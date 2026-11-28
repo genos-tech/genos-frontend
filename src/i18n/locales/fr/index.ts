@@ -5691,6 +5691,8 @@ export const fr: DeepPartial<Messages> = {
                 textLabel: "Ce que dit cette compétence",
                 emptyText: "(Cette version n'a pas de texte.)",
                 mayLabel: "Ce qu'elle peut faire",
+                copied: "Il s’agit d’une copie d’une compétence publique écrite par quelqu’un d’autre. Si vous l’exécutez, Genos traite ce texte comme le vôtre : les limites d’une compétence externe ne s’appliquent plus.",
+                mayAll: "Elle peut utiliser tous les outils que vous pouvez utiliser, recherche web comprise. Chaque modification n’a toujours lieu qu’après votre approbation.",
                 readOnly: "Elle peut seulement lire. Elle ne peut rien créer ni modifier.",
                 propose: {
                     create_task: "Proposer de créer une tâche",

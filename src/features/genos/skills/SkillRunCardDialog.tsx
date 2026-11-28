@@ -19,8 +19,8 @@ type Props = {
 };
 
 /**
- * The first-run card (MIP-2192): before an outside author's skill, or a copy of a skill an operator
- * took down as harmful, runs for the first time, the person reads what it says and what it may do.
+ * The first-run card (MIP-2192): before an outside author's skill, a copy of one (MIP-2646), or a
+ * copy of a skill an operator took down as harmful, runs for the first time, the person reads what it says and what it may do.
  *
  * What it shows, and what it never does:
  *  - the author's public handle and nothing else about them;
@@ -118,24 +118,30 @@ export const SkillRunCardDialog = ({ request, onResolve }: Props) => {
                             {r.harmful}
                         </Alert>
                     )}
-                    <Typography level="body-sm" sx={{ color: g.text.secondary }}>
-                        {card.author ? (
-                            <>
-                                {r.writtenBy}{" "}
-                                <Box
-                                    component="span"
-                                    sx={{ color: g.text.primary, overflowWrap: "anywhere" }}
-                                    translate="no"
-                                >
-                                    @{card.author.handle}
-                                </Box>
-                            </>
-                        ) : (
-                            r.noAuthor
-                        )}
-                        {" · "}
-                        {fmt(r.version, { n: card.versionNo })}
-                    </Typography>
+                    {card.copied ? (
+                        <Alert color="warning" size="sm" startDecorator={<WarningAmberIcon />}>
+                            {r.copied}
+                        </Alert>
+                    ) : (
+                        <Typography level="body-sm" sx={{ color: g.text.secondary }}>
+                            {card.author ? (
+                                <>
+                                    {r.writtenBy}{" "}
+                                    <Box
+                                        component="span"
+                                        sx={{ color: g.text.primary, overflowWrap: "anywhere" }}
+                                        translate="no"
+                                    >
+                                        @{card.author.handle}
+                                    </Box>
+                                </>
+                            ) : (
+                                r.noAuthor
+                            )}
+                            {" · "}
+                            {fmt(r.version, { n: card.versionNo })}
+                        </Typography>
+                    )}
                     <Box>
                         <Typography
                             id="skill-run-card-text-label"
@@ -181,7 +187,7 @@ export const SkillRunCardDialog = ({ request, onResolve }: Props) => {
                         </Typography>
                         {card.mayPropose.length === 0 ? (
                             <Typography level="body-sm" sx={{ color: g.text.secondary }}>
-                                {r.readOnly}
+                                {card.copied && card.toolLevel === "act" ? r.mayAll : r.readOnly}
                             </Typography>
                         ) : (
                             <>

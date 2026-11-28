@@ -1146,7 +1146,7 @@ export const PROPOSE_TOOLS = ["create_task", "create_note", "create_todo_item"] 
 export type ProposeTool = (typeof PROPOSE_TOOLS)[number];
 
 /** What the person reads before a skill runs for the first time (an outside author's version, or a
- *  copy of a skill an operator took down as harmful). `author` is the public handle and display
+ *  copy of an outside author's skill, or of a skill an operator took down as harmful). `author` is the public handle and display
  *  name, never anything else about the person. */
 export type RunCard = {
     skillId: string;
@@ -1160,6 +1160,9 @@ export type RunCard = {
     author: SkillAuthor | null;
     outside: boolean;
     harmful: boolean;
+    /** The person's (or a teammate's) copy of someone else's public skill: after the yes it is not
+     *  held to what an outside skill may do (MIP-2646). */
+    copied: boolean;
     confirmed: boolean;
 };
 
@@ -1185,6 +1188,7 @@ export const parseRunCard = (raw: unknown): RunCard | null => {
         author: parseAuthor(r.author),
         outside: r.outside === true,
         harmful: r.harmful === true,
+        copied: r.copied === true,
         confirmed: r.confirmed === true,
     };
 };

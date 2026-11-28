@@ -42,6 +42,8 @@ A skill is a note of written steps with a name. In the box, type / at the start 
 
 You can pick and run your own skills and the ones you have installed, and nothing else. In Settings > Genos > Skills there are four lists: **My skills** are the ones you wrote, **Team skills** are the ones teammates share with the team, **Installed** are the ones you installed, and the **Genos Hub** holds every public skill. To use a teammate's skill or a public one, open it in Team skills or the Genos Hub and click **Install**. Uninstall takes it out of your lists again. A few general skills (unread-summary, comments-waiting-on-me, triage, wrapup and weekly-review) are installed for you from the start, and you can uninstall them too. If you run a skill you have not installed, Genos says where to install it. The / list and the schedule's skill list end with **Find more skills in the Genos Hub**.
 
+A copy of a public skill someone else wrote keeps that origin, and so does a copy of the copy. The first time you run it, Genos shows you the whole text and asks you to confirm. After that it runs as your own skill. A teammate who runs your shared copy is asked once for each version. While public skills are turned off, such a copy cannot be run.
+
 ## Scheduled reports by Genos AI, and dashboard pages
 
 A schedule (Settings > Genos > Schedules, Core and above) prepares a report at times you choose. Most reports are plain: built from your data, with no AI and no credits.
