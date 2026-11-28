@@ -1,0 +1,8 @@
+# Railway builds this service with Nixpacks (railway.toml, and genos-platform
+# .railway/railway.ts). Nixpacks' own install phase is a plain `npm ci`, which
+# runs every dependency's install script, i.e. code from the registry on the
+# build machine (MIP-2269). Only patch-package is needed, so install without
+# scripts and run it by hand, as CI and Dockerfile.cloudrun do. README: "Install
+# scripts". `npm run build` (the build phase) still runs `postbuild`.
+[phases.install]
+cmds = ["npm ci --ignore-scripts", "npx patch-package"]
