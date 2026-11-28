@@ -343,11 +343,24 @@ describe("what a restored card carries into its decision (MIP-2627)", () => {
     });
 
     it("keeps the Undo when the resumed answer is cancelled before anything arrives", async () => {
+        // Nothing ever arrives (a mock left by an earlier test would answer at once).
+        vi.mocked(decideAgent).mockImplementation(() => new Promise<void>(() => {}));
         const { result } = await resume([{ ...waiting, undo: [earlier] }]);
         act(() => result.current.onApprove());
         act(() => result.current.onCancel());
         expect(result.current.turns).toHaveLength(1);
         expect(result.current.turns[0].undo).toMatchObject([undoRef]);
+    });
+
+    it("keeps the turn and its notice when cancelled with no earlier write", async () => {
+        // Nothing ever arrives (a mock left by an earlier test would answer at once).
+        vi.mocked(decideAgent).mockImplementation(() => new Promise<void>(() => {}));
+        const { result } = await resume([{ ...waiting, dropped_references: ["message"] }]);
+        act(() => result.current.onApprove());
+        act(() => result.current.onCancel());
+        expect(result.current.turns).toMatchObject([
+            { askedQuery: "Add a comment", droppedReferences: ["message"] },
+        ]);
     });
 
     it("does not carry them into the next ask", async () => {

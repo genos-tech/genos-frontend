@@ -871,7 +871,9 @@ export const useAgentQA = ({
                     // A card cancelled before anything else arrived (a restored one has no
                     // tool events, MIP-2604): the question must not vanish with it.
                     prev.pendingApproval !== null ||
-                    Boolean(prev.carriedUndo);
+                    Boolean(prev.carriedUndo) ||
+                    // As on `done`: the notice is content too.
+                    Boolean(prev.droppedReferences?.length);
                 if (hasContent) {
                     const snapshot = waitingSnapshot(prev);
                     setTurns((prevTurns) => appendTurn(prevTurns, snapshot));
