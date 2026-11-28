@@ -35,6 +35,24 @@ describe("the pane divider", () => {
         );
     });
 
+    // MIP-2615: the grab area is wider than the line and a drag can run ahead of
+    // it, and a keyboard user never hovers.
+    it.each(["horizontal", "vertical"])(
+        "%s: highlights on hover, during a drag and on keyboard focus",
+        (direction) => {
+            const base = `.gp-pane-handle[data-panel-group-direction="${direction}"]`;
+            const css = read("index.css").replace(/\s+/g, " ");
+            expect(css).toContain(
+                `${base}:hover, ${base}[data-resize-handle-state="drag"], ${base}[data-resize-handle-active="keyboard"] {`
+            );
+        }
+    );
+
+    it("the empty main chat pane renders no handle and no nested Panel", () => {
+        const source = read("features/chat/components/panels/MainChatPanel.tsx");
+        expect(source).not.toMatch(/<ResizeHandle|<SelectChatPanel/);
+    });
+
     it.each([
         "features/chat/MainChatPane.tsx",
         "features/chat/components/panels/ChatNotePanel.tsx",

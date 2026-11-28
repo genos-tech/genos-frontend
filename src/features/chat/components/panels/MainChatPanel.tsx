@@ -2,7 +2,6 @@ import { Box } from "@mui/joy";
 import { Panel } from "react-resizable-panels";
 import { Socket } from "socket.io-client";
 
-import { ResizeHandle } from "../../../../components/ui/ResizeHandle";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
@@ -13,7 +12,7 @@ import { UserProps } from "../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../types/chat";
 import { TaskCommentProps } from "../../../../types/tasks";
 import { MessagesPane } from "../../MainChatPane";
-import { SelectChatPanel } from "./SelectChatPanel";
+import { SelectChatEmptyState } from "./SelectChatPanel";
 
 interface MainChatPanelProps {
     useCM: ChatManagementState;
@@ -89,8 +88,7 @@ export const MainChatPanel = ({
                         width: "100%",
                     }}
                 >
-                    <ResizeHandle key="select-chat-resize-handle" />
-                    <SelectChatPanel setMainChatPanelSize={setMainChatPanelSize} />
+                    <SelectChatEmptyState />
                 </Box>
             )}
         </Panel>
