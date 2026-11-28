@@ -37,11 +37,11 @@ Configure the backend endpoints and other build-time settings via a
 `VITE_VAPID_PUBLIC_KEY` for web push). See
 `genos-platform/docker/docker-compose.yml` for the values used in local dev.
 
-## Install scripts are off in CI and in the image (MIP-2269)
+## Install scripts are off in CI, in the image and on Railway (MIP-2269)
 
 A dependency's `postinstall` runs arbitrary code on the build machine, which
-holds the build-time `VITE_*` values. CI and `Dockerfile.cloudrun` therefore
-install with `npm ci --ignore-scripts` and then run `npx patch-package`
+holds the build-time `VITE_*` values. CI, `Dockerfile.cloudrun` and Railway
+therefore install with `npm ci --ignore-scripts` and then run `npx patch-package`
 explicitly (the one script this repo needs: it applies `patches/`).
 
 Packages in `package-lock.json` that declare an install script
@@ -59,8 +59,9 @@ Packages in `package-lock.json` that declare an install script
 
 After a dependency update, re-check the list with
 `node -e 'for (const [k,v] of Object.entries(require("./package-lock.json").packages)) if (v.hasInstallScript) console.log(k)'`.
-Railway's own build still runs whatever install step Nixpacks chooses (scripts
-on); see the PR that introduced this for the setting to change there.
+Railway builds with Nixpacks, whose own install step is a plain `npm ci`, so
+`nixpacks.toml` replaces it with the same two commands (the build step stays
+`npm run build`, which also runs this repo's `postbuild`).
 
 ## Working in a git worktree
 
