@@ -1708,6 +1708,8 @@ export const es: DeepPartial<Messages> = {
                 textLabel: "Lo que dice esta habilidad",
                 emptyText: "(Esta versión no tiene texto.)",
                 mayLabel: "Lo que puede hacer",
+                copied: "Es una copia de una skill pública escrita por otra persona. Si la ejecutas, Genos tratará este texto como tuyo: dejan de aplicarse los límites de una skill externa.",
+                mayAll: "Puede usar todas las herramientas que tú puedes usar, incluida la búsqueda web. Cada cambio sigue ocurriendo solo después de que lo apruebes.",
                 readOnly: "Solo puede leer. No puede crear ni cambiar nada.",
                 propose: {
                     create_task: "Proponer crear una tarea",

@@ -1610,6 +1610,8 @@ export const settings = {
             textLabel: "What this skill says",
             emptyText: "(This version has no text.)",
             mayLabel: "What it may do",
+            copied: "This is a copy of a public skill someone else wrote. If you run it, Genos treats this text as your own: the limits on an outside skill no longer apply.",
+            mayAll: "It can use every tool you can, web search included. Each change still happens only after you approve it.",
             readOnly: "It can only read. It cannot create or change anything.",
             propose: {
                 create_task: "Propose creating a task",

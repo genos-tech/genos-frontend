@@ -5376,6 +5376,8 @@ export const zh: DeepPartial<Messages> = {
                 textLabel: "此技能的内容",
                 emptyText: "（此版本没有文本。）",
                 mayLabel: "它可以做什么",
+                copied: "这是他人编写的公开技能的副本。如果你运行它，Genos 会把这段文字当作你自己的内容，对外部技能的限制将不再适用。",
+                mayAll: "它可以使用你能使用的所有工具，包括网页搜索。每项更改仍需你批准后才会执行。",
                 readOnly: "它只能读取，不能创建或更改任何内容。",
                 propose: {
                     create_task: "建议创建任务",

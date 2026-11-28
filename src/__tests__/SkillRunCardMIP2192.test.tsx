@@ -37,6 +37,7 @@ const card = (over: Partial<RunCard> = {}): RunCard => ({
     author: { handle: "ayumi", displayName: "Ayumi Tanaka" },
     outside: true,
     harmful: false,
+    copied: false,
     confirmed: false,
     ...over,
 });
@@ -68,6 +69,16 @@ describe("SkillRunCardDialog", () => {
         renderCard();
         await screen.findByText("Summarise my week.");
         expect(api.fetchRunCard).toHaveBeenCalledWith("tok", "s1", "team-1", 3);
+    });
+
+    it("says a copy of a stranger's skill runs without the outside limits (MIP-2646)", async () => {
+        load(card({ copied: true, outside: false, author: null, toolLevel: "act" }));
+        renderCard();
+        await screen.findByText("Summarise my week.");
+        expect(screen.getByText(/copy of a public skill someone else wrote/)).toBeInTheDocument();
+        expect(screen.getByText(/every tool you can, web search included/)).toBeInTheDocument();
+        expect(screen.queryByText(/No author named/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/It can only read/)).not.toBeInTheDocument();
     });
 
     it("starts focus on Cancel, so a reflex Enter runs nothing", async () => {
