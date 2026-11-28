@@ -63,6 +63,20 @@ Railway builds with Nixpacks, whose own install step is a plain `npm ci`, so
 `nixpacks.toml` replaces it with the same two commands (the build step stays
 `npm run build`, which also runs this repo's `postbuild`).
 
+## Base image (MIP-2635)
+
+`nixpacks.toml` pins the image Railway's Nixpacks builds on and runs from
+(`buildImage`, tag and digest). Nothing updates it: Dependabot does not read
+that file. Move it by hand a few times a year, or when a scan names it:
+
+1. Find the tag the Nixpacks version in a Railway build log uses by default
+   (`UBUNTU_BASE_IMAGE` in Nixpacks `src/nixpacks/images.rs` at that version).
+2. `docker buildx imagetools inspect <image>:<tag>` prints its digest.
+3. After the deploy, the build log's `FROM` line must show that tag and digest.
+
+`src/__tests__/basePinnedMIP2635.test.ts` fails if the digest is dropped.
+`Dockerfile.cloudrun` is not what Railway builds.
+
 ## Working in a git worktree
 
 A worktree has no `node_modules`, and a worktree must run against the packages
@@ -82,10 +96,11 @@ Remove the symlink before committing (`rm node_modules`).
 
 ## Deployment (Railway)
 
-Configured by `railway.toml`:
+Configured by genos-platform `.railway/railway.ts` (and `railway.toml` until
+Railway stops reading it on 2026-12-01):
 
-- **Build:** `npm install --no-audit --no-fund && npm run build`
-- **Start:** `npx serve -s dist -l $PORT` (static serve of the built SPA)
+- **Build:** Nixpacks: the install in `nixpacks.toml`, then `npm run build`
+- **Start:** `exec node scripts/serve-spa.mjs dist` (static server of the built SPA)
 - **Restart policy:** `ON_FAILURE`
 
 The build is memory-hungry; CI raises Node's heap (`NODE_OPTIONS=--max-old-space-size=4096`)
