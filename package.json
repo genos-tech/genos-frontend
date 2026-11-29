@@ -63,7 +63,7 @@
         "idb": "^8.0.4",
         "jszip": "^3.10.2",
         "katex": "0.18.10",
-        "lucide-react": "^1.80.0",
+        "lucide-react": "^1.81.0",
         "luxon": "^3.7.2",
         "mermaid": "11.17.2",
         "posthog-js": "^1.455.2",
