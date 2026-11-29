@@ -1593,6 +1593,8 @@ export const ja: DeepPartial<Messages> = {
                 refusalBurst: "1 分間に多数のリクエストを拒否されました",
                 appConnected: "あなたのアカウントに接続されました",
                 apiKeyCreated: "API キーとして作成されました",
+                keyLeaked:
+                    "公開されている場所で、あなたの API キーの 1 つを GitHub が検出したため、Genos が取り消しました。まだ必要な場合は、新しいキーを作成してください。",
                 fallback: "変更を加えました",
                 moreItems: "ほか {count} 件",
             },

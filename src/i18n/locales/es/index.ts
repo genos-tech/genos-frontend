@@ -3040,6 +3040,8 @@ export const es: DeepPartial<Messages> = {
                 refusalBurst: "recibió muchas solicitudes rechazadas en un minuto",
                 appConnected: "se conectó a tu cuenta",
                 apiKeyCreated: "se creó una clave de API",
+                keyLeaked:
+                    "GitHub encontró una de tus claves de API en un lugar público, así que Genos la revocó. Crea una clave nueva si todavía la necesitas.",
                 fallback: "hizo un cambio",
                 moreItems: "+{count} más",
             },

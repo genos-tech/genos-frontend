@@ -3039,6 +3039,8 @@ export const hi: DeepPartial<Messages> = {
                 refusalBurst: "के कई अनुरोध एक मिनट में अस्वीकार हुए",
                 appConnected: "आपके खाते से जोड़ा गया",
                 apiKeyCreated: "API कुंजी बनाई गई",
+                keyLeaked:
+                    "GitHub को आपकी एक API कुंजी किसी सार्वजनिक जगह पर मिली, इसलिए Genos ने उसे रद्द कर दिया। अगर अब भी ज़रूरत है, तो नई कुंजी बनाएँ।",
                 fallback: "ने एक बदलाव किया",
                 moreItems: "+{count} और",
             },

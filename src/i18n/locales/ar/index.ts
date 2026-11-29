@@ -2984,6 +2984,8 @@ export const ar: DeepPartial<Messages> = {
                 refusalBurst: "رُفضت له طلبات كثيرة في دقيقة واحدة",
                 appConnected: "تم ربطه بحسابك",
                 apiKeyCreated: "تم إنشاء مفتاح API",
+                keyLeaked:
+                    "عثر GitHub على أحد مفاتيح API الخاصة بك في مكان عام، لذا ألغاه Genos. أنشئ مفتاحًا جديدًا إذا كنت لا تزال بحاجة إليه.",
                 fallback: "أجرى تغييرًا",
                 moreItems: "+{count} أخرى",
             },

@@ -201,6 +201,33 @@ describe("aiAppNotice wording", () => {
         );
     });
 
+    // MIP-2271: the leaked-key notice is the approved sentence, in every language, with no
+    // key name in front of it. The row keeps the key's name as its title.
+    it("words a leaked key's revocation with its own sentence", () => {
+        const leaked = parseAiAppNotice(
+            meta({
+                verb: "revoked",
+                kind: "app",
+                action: "leaked_key",
+                app: "CI bot",
+                items: [{ kind: "app", id: "k1", title: "CI bot", url: "" }],
+            })
+        );
+        const want =
+            "GitHub found one of your API keys in a public place, so Genos revoked it. Create a new key if you still need one.";
+        expect(aiAppSentence(leaked, S)).toBe(want);
+        expect(aiAppHeadline(leaked, S)).toBe(want);
+        for (const catalog of [ar, es, fr, hi, ja, zh]) {
+            const strings = catalog.chat!.activity!.aiApp as AiAppStrings;
+            expect(strings.keyLeaked).toBeTruthy();
+            expect(strings.keyLeaked).not.toBe(want);
+            expect(aiAppHeadline(leaked, strings)).toBe(strings.keyLeaked);
+        }
+        // Another reason to revoke would not claim a leak.
+        const other = parseAiAppNotice(meta({ verb: "revoked", kind: "app", items: [] }));
+        expect(aiAppSentence(other, S)).toBe("made a change");
+    });
+
     it("survives a malformed meta: no items, no count, no app", () => {
         const n = parseAiAppNotice({ aiApp: true, items: "nope", count: -2 });
         expect(n.items).toEqual([]);
