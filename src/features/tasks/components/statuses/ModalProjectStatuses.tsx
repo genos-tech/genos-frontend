@@ -1,4 +1,4 @@
-import { KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { KeyboardEvent, lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
@@ -59,6 +59,9 @@ import { QuickActionsPane } from "./QuickActionsPane";
 import { StatusColorMenu } from "./StatusColorMenu";
 import { useCategoryName } from "./useCategoryName";
 
+// The diagram brings @xyflow/react: fetched when the tab is first opened.
+const StatusFlowPane = lazy(() => import("../../flow/StatusFlowPane"));
+
 type Props = {
     projectId: number;
     open: boolean;
@@ -69,7 +72,7 @@ type Props = {
     automation?: AutomationContextData;
 };
 
-export type ProjectSettingsTab = "statuses" | "automation" | "quickActions";
+export type ProjectSettingsTab = "statuses" | "automation" | "quickActions" | "flow";
 
 type Deleting = { row: ProjectStatusDef; inUse: number | null; replacementId: number | null };
 
@@ -373,6 +376,8 @@ export const ModalProjectStatuses = ({
     const [announcement, setAnnouncement] = useState("");
 
     const [tab, setTab] = useState<ProjectSettingsTab>("statuses");
+    /** The quick action the Flow tab asked to edit. */
+    const [editAction, setEditAction] = useState<number | null>(null);
     const rules = useAutomationPane({
         projectId,
         data: automation,
@@ -382,6 +387,7 @@ export const ModalProjectStatuses = ({
     });
     const onRules = automation != null && tab === "automation";
     const onQuick = tab === "quickActions";
+    const onFlow = tab === "flow";
     const panelA11y = !(onRules && rules.subView)
         ? {
               role: "tabpanel",
@@ -389,7 +395,9 @@ export const ModalProjectStatuses = ({
                   ? t.tasks.automation.tabAutomation
                   : onQuick
                     ? t.tasks.quickActions.tab
-                    : t.tasks.automation.tabStatuses,
+                    : onFlow
+                      ? t.tasks.statusFlow.tab
+                      : t.tasks.automation.tabStatuses,
           }
         : {};
 
@@ -402,6 +410,7 @@ export const ModalProjectStatuses = ({
             setEditingId(null);
             setAdding(false);
             setDeleting(null);
+            setEditAction(null);
         }
     }, [open, projectId, accessToken]);
 
@@ -990,14 +999,17 @@ export const ModalProjectStatuses = ({
                 hostZIndex={hostZIndex}
                 icon={<DonutLargeRoundedIcon sx={{ color: g.accent.text }} />}
                 open={open}
-                size="lg"
+                // The diagram needs the width (MIP-2623); the other tabs are lists.
+                size={onFlow ? "profile" : "lg"}
                 title={automation ? words.menuItem : words.title}
                 description={
                     onRules
                         ? t.tasks.automation.description
                         : onQuick
                           ? t.tasks.quickActions.description
-                          : words.description
+                          : onFlow
+                            ? t.tasks.statusFlow.description
+                            : words.description
                 }
                 fullScreenOnMobile
                 // An unsaved rule is asked about first.
@@ -1061,8 +1073,16 @@ export const ModalProjectStatuses = ({
                                     label: t.tasks.quickActions.tab,
                                     panelId: "project-settings-panel",
                                 },
+                                {
+                                    id: "flow",
+                                    label: t.tasks.statusFlow.tab,
+                                    panelId: "project-settings-panel",
+                                },
                             ]}
-                            onChange={(id) => setTab(id as ProjectSettingsTab)}
+                            onChange={(id) => {
+                                setEditAction(null);
+                                setTab(id as ProjectSettingsTab);
+                            }}
                         />
                     )}
                 </Box>
@@ -1071,6 +1091,38 @@ export const ModalProjectStatuses = ({
                 <Box id="project-settings-panel" sx={{ minHeight: { sm: 420 } }} {...panelA11y}>
                     {onRules ? (
                         rules.body
+                    ) : onFlow && !entry.loaded ? (
+                        <SkeletonRows count={6} label={t.tasks.statusFlow.loading} />
+                    ) : onFlow && entry.failed ? (
+                        <ErrorState
+                            size="sm"
+                            title={words.loadFailed}
+                            onRetry={() => void refreshProjectStatuses(projectId, accessToken)}
+                        />
+                    ) : onFlow ? (
+                        <Suspense
+                            fallback={
+                                <SkeletonRows count={6} label={t.tasks.statusFlow.loading} />
+                            }
+                        >
+                            <StatusFlowPane
+                                layer={layer}
+                                lookups={rules.lookups}
+                                projectId={projectId}
+                                rows={rows}
+                                rules={automation ? rules.list : undefined}
+                                onOpenTab={setTab}
+                                onReloadRules={rules.reload}
+                                onEditAction={(actionId) => {
+                                    setEditAction(actionId);
+                                    setTab("quickActions");
+                                }}
+                                onEditRule={(rule) => {
+                                    setTab("automation");
+                                    rules.edit(rule);
+                                }}
+                            />
+                        </Suspense>
                     ) : onQuick && !entry.loaded ? (
                         <SkeletonRows count={6} label={t.tasks.quickActions.tab} />
                     ) : onQuick && entry.failed ? (
@@ -1081,6 +1133,7 @@ export const ModalProjectStatuses = ({
                         />
                     ) : onQuick ? (
                         <QuickActionsPane
+                            initialEditing={editAction}
                             layer={layer}
                             projectId={projectId}
                             rows={rows}

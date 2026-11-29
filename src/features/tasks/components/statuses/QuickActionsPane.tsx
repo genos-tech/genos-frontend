@@ -62,6 +62,8 @@ type Props = {
     onSetUp: () => void;
     settingUp: boolean;
     setUpFailed: boolean;
+    /** The action to open the editor of, when the pane is opened for it (MIP-2623). */
+    initialEditing?: number | null;
 };
 
 const touchSx = { "@media (pointer: coarse)": { minHeight: 44 } } as const;
@@ -336,6 +338,7 @@ export const QuickActionsPane = ({
     onSetUp,
     settingUp,
     setUpFailed,
+    initialEditing = null,
 }: Props) => {
     const { t } = useTranslation();
     const words = t.tasks.quickActions;
@@ -344,12 +347,25 @@ export const QuickActionsPane = ({
     const actions = entry.actions;
 
     /** An action's id, or "add" for the new one. */
-    const [editing, setEditing] = useState<number | "add" | null>(null);
+    const [editing, setEditing] = useState<number | "add" | null>(initialEditing);
     const [deleting, setDeleting] = useState<ProjectStatusAction | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
     const [error, setError] = useState<{ at: number; text: string } | null>(null);
     const [announcement, setAnnouncement] = useState("");
     const body = useRef<HTMLDivElement>(null);
+
+    // Opened for one action (from the Flow tab): its form comes into view with the focus.
+    useEffect(() => {
+        if (initialEditing == null) return;
+        const timer = window.setTimeout(() => {
+            const row = body.current?.querySelector<HTMLElement>(
+                `[data-action-id="${initialEditing}"]`
+            );
+            row?.scrollIntoView?.({ block: "nearest" });
+            row?.querySelector<HTMLElement>("input")?.focus();
+        }, 100);
+        return () => window.clearTimeout(timer);
+    }, [initialEditing]);
 
     // A teammate may have changed the list since it was first read, and a set-up gives the
     // computed defaults their rows.

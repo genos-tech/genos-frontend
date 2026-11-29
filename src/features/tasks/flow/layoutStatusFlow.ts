@@ -44,9 +44,9 @@ export type LayoutOptions = {
     labelOf: (edge: StatusFlowEdge) => { text: string; width: number };
 };
 
-export const NODE = { across: { width: 134, height: 42 }, down: { width: 120, height: 44 } };
+export const NODE = { across: { width: 134, height: 48 }, down: { width: 120, height: 48 } };
 /** The room between two columns: the widest label a desktop's arrow may have, and a margin. */
-const COLUMN_GAP = 132;
+const COLUMN_GAP = 152;
 export const MAX_LABEL_WIDTH = COLUMN_GAP - 12;
 const LABEL_HEIGHT = 22;
 const LANE = { across: 28, down: 18 };
@@ -80,7 +80,7 @@ const ordered = (nodes: StatusFlowNode[]): StatusFlowNode[] => {
 const placeAcross = (flow: StatusFlow): Item[] => {
     const { width, height } = NODE.across;
     const gap = COLUMN_GAP;
-    const step = height + 60;
+    const step = height + 56;
     const items: Item[] = [];
     const place = (node: StatusFlowNode, level: number, v: number) =>
         items.push({ node, level, u: level * (width + gap), v, du: width, dv: height });

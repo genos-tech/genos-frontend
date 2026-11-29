@@ -1,0 +1,276 @@
+/**
+ * The Flow tab of "Statuses and automation" (MIP-2623): it draws what the other tabs hold,
+ * says what each arrow does, warns, and sends someone who may change it to the right editor.
+ * The canvas itself needs a browser's layout, so it is stood in for by its buttons here.
+ */
+import { CssVarsProvider } from "@mui/joy/styles";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { AutomationRule } from "../features/tasks/automation/types";
+import { ModalProjectStatuses } from "../features/tasks/components/statuses/ModalProjectStatuses";
+import type { StatusFlowCanvasProps } from "../features/tasks/flow/StatusFlowCanvas";
+import {
+    __resetProjectStatusActionsStore,
+    setProjectStatusActions,
+} from "../hooks/tasks/useProjectStatusActions";
+import {
+    __resetProjectStatusesStore,
+    setProjectStatuses,
+} from "../hooks/tasks/useProjectStatuses";
+import { ar } from "../i18n/locales/ar";
+import { en } from "../i18n/locales/en";
+import { es } from "../i18n/locales/es";
+import { fr } from "../i18n/locales/fr";
+import { hi } from "../i18n/locales/hi";
+import { ja } from "../i18n/locales/ja";
+import { zh } from "../i18n/locales/zh";
+import { ProjectStatusAction, ProjectStatusDef } from "../types/tasks";
+
+vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
+vi.mock("../features/tasks/flow/StatusFlowCanvas", () => ({
+    StatusFlowCanvas: ({ flow, text, onSelect, onFullScreen }: StatusFlowCanvasProps) => (
+        <div data-testid="canvas">
+            {flow.nodes.map((n) => (
+                <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => onSelect({ kind: "node", id: n.id })}
+                >
+                    box {text.nodeName(n)}
+                </button>
+            ))}
+            {flow.edges.map((e) => (
+                <button
+                    key={e.id}
+                    type="button"
+                    onClick={() => onSelect({ kind: "edge", id: e.id })}
+                >
+                    {text.arrowName(e)}
+                </button>
+            ))}
+            {onFullScreen && (
+                <button type="button" onClick={onFullScreen}>
+                    full
+                </button>
+            )}
+        </div>
+    ),
+}));
+vi.mock("../features/tasks/services/projectStatuses", () => ({
+    loadProjectStatuses: vi.fn().mockResolvedValue(null),
+    reorderProjectStatuses: vi.fn(),
+    deleteProjectStatus: vi.fn(),
+    createProjectStatus: vi.fn(),
+    updateProjectStatus: vi.fn(),
+    setBoardColumnsPerStatus: vi.fn(),
+}));
+vi.mock("../features/tasks/services/projectStatusActions", () => ({
+    loadProjectStatusActions: vi.fn().mockResolvedValue(null),
+    createProjectStatusAction: vi.fn(),
+    updateProjectStatusAction: vi.fn(),
+    deleteProjectStatusAction: vi.fn(),
+    reorderProjectStatusActions: vi.fn(),
+}));
+const loadRules = vi.fn();
+vi.mock("../features/tasks/automation/service", () => ({
+    loadRules: (...args: unknown[]) => loadRules(...args),
+    createRule: vi.fn(),
+    updateRule: vi.fn(),
+    deleteRule: vi.fn(),
+    dryRunRule: vi.fn(),
+    orderRules: vi.fn(),
+    loadRuns: vi.fn(),
+}));
+vi.mock("../features/tasks/sprint-milestone/services/loadProjectMilestones", () => ({
+    loadProjectMilestones: vi.fn().mockResolvedValue({ milestones: [] }),
+}));
+vi.mock("../features/tasks/sprint-milestone/services/loadProjectSprints", () => ({
+    loadProjectSprints: vi.fn().mockResolvedValue({ sprints: [] }),
+}));
+vi.mock("../hooks/tasks/useProjectCustomFields", () => ({
+    useProjectCustomFields: () => ({ fields: [], loaded: true }),
+}));
+
+const status = (
+    statusId: number,
+    name: string,
+    category: string,
+    builtinKey: string | null
+): ProjectStatusDef => ({
+    statusId,
+    name,
+    category,
+    builtinKey,
+    color: "",
+    sortOrder: statusId,
+    isDefault: builtinKey != null,
+    isArchived: false,
+    canTurnOff: true,
+    canDelete: builtinKey == null,
+});
+
+const ROWS = [
+    status(1, "Open", "Open", "Open"),
+    status(3, "WIP", "WIP", "WIP"),
+    status(4, "QA", "WIP", null),
+    status(6, "Closed", "Closed", "Closed"),
+];
+
+const ACTION: ProjectStatusAction = {
+    actionId: 11,
+    beforeStatusId: 1,
+    afterStatusId: 3,
+    beforeKey: "Open",
+    afterKey: "WIP",
+    title: "Pick it up",
+    defaultKey: "start",
+    enabled: true,
+};
+
+const rule = (ruleId: number, extra: Partial<AutomationRule> = {}): AutomationRule => ({
+    ruleId,
+    name: `Rule ${ruleId}`,
+    position: ruleId,
+    enabled: true,
+    disabledReason: "",
+    triggerType: "status_changed",
+    triggerValue: { status: "WIP" },
+    conditions: [],
+    movesTask: false,
+    appliesTo: "task",
+    destination: null,
+    setStatus: "WIP",
+    setCustomStatusId: 4,
+    setAssigneeId: null,
+    addTag: null,
+    ownerId: "u1",
+    ...extra,
+});
+
+const RULES = [
+    rule(1, { name: "To QA" }),
+    rule(2, { name: "Also to Closed", setStatus: "Closed", setCustomStatusId: null }),
+    rule(3, { name: "Tag only", setStatus: null, setCustomStatusId: null, addTag: "x" }),
+];
+
+const automation = {
+    projects: [],
+    members: [],
+    myself: { userId: "u1" } as never,
+    profiles: {},
+    chats: [],
+};
+
+const open = () => {
+    render(
+        <CssVarsProvider>
+            <ModalProjectStatuses automation={automation} projectId={7} open onClose={vi.fn()} />
+        </CssVarsProvider>
+    );
+    fireEvent.click(screen.getByRole("tab", { name: en.tasks.statusFlow.tab }));
+};
+
+beforeEach(() => {
+    __resetProjectStatusesStore();
+    __resetProjectStatusActionsStore();
+    setProjectStatuses(7, { statuses: ROWS, canManage: true });
+    setProjectStatusActions(7, { actions: [ACTION], canManage: true, canAct: true });
+    loadRules.mockResolvedValue({ ok: true, data: { rules: RULES, planAllows: true } });
+});
+afterEach(cleanup);
+
+const words = en.tasks.statusFlow;
+const actionArrow = "Quick action Pick it up: Open to WIP";
+
+describe("the Flow tab", () => {
+    it("draws the quick actions and rules, and says what is not drawn", async () => {
+        open();
+        expect(await screen.findByRole("button", { name: actionArrow })).toBeTruthy();
+        expect(
+            screen.getByRole("button", { name: /Automation rule To QA: WIP to QA/ })
+        ).toBeTruthy();
+        expect(screen.getByText(words.ownMoves)).toBeTruthy();
+        expect(screen.getByText("1 rule doesn't change status.")).toBeTruthy();
+    });
+
+    it("warns on a rule that never runs, without blocking anything", async () => {
+        open();
+        fireEvent.click(
+            await screen.findByRole("button", {
+                name: new RegExp(`Also to Closed.*${words.warning}`),
+            })
+        );
+        const card = screen.getByTestId("flow-card");
+        expect(within(card).getByText(/Never runs: “To QA”/)).toBeTruthy();
+        expect(within(card).getByText(words.noChainAlways)).toBeTruthy();
+    });
+
+    it("opens the rule's editor from its card", async () => {
+        open();
+        fireEvent.click(await screen.findByRole("button", { name: /Automation rule To QA/ }));
+        fireEvent.click(screen.getByRole("button", { name: words.editRule }));
+        expect(await screen.findByDisplayValue("To QA")).toBeTruthy();
+    });
+
+    it("opens the quick action's editor from its card", async () => {
+        open();
+        fireEvent.click(await screen.findByRole("button", { name: actionArrow }));
+        fireEvent.click(screen.getByRole("button", { name: words.editAction }));
+        expect(await screen.findByDisplayValue("Pick it up")).toBeTruthy();
+    });
+
+    it("offers no editing to someone who cannot manage", async () => {
+        setProjectStatusActions(7, { actions: [ACTION], canManage: false, canAct: false });
+        open();
+        fireEvent.click(await screen.findByRole("button", { name: actionArrow }));
+        expect(screen.getByTestId("flow-card")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: words.editAction })).toBeNull();
+    });
+
+    it("lists a status's arrows, and Escape closes the card but not the dialog", async () => {
+        open();
+        fireEvent.click(await screen.findByRole("button", { name: "box WIP" }));
+        const card = screen.getByTestId("flow-card");
+        expect(within(card).getByText(words.into)).toBeTruthy();
+        expect(within(card).getByText(words.outOf)).toBeTruthy();
+        fireEvent.keyDown(card, { key: "Escape" });
+        expect(screen.queryByTestId("flow-card")).toBeNull();
+        expect(screen.getByTestId("status-flow")).toBeTruthy();
+    });
+
+    it("shows the milestone rules on their own", async () => {
+        open();
+        await screen.findByRole("button", { name: actionArrow });
+        fireEvent.click(screen.getByRole("button", { name: words.milestones }));
+        expect(screen.queryByRole("button", { name: /Automation rule/ })).toBeNull();
+        // Quick actions are one list for both.
+        expect(screen.getByRole("button", { name: actionArrow })).toBeTruthy();
+    });
+
+    it("still draws the quick actions where the rules could not be read", async () => {
+        loadRules.mockResolvedValue({ ok: false });
+        open();
+        expect(await screen.findByText(words.loadFailed)).toBeTruthy();
+    });
+
+    it("says so when nothing connects the statuses", async () => {
+        setProjectStatusActions(7, { actions: [], canManage: true, canAct: true });
+        loadRules.mockResolvedValue({ ok: true, data: { rules: [], planAllows: false } });
+        open();
+        expect(await screen.findByTestId("flow-empty")).toBeTruthy();
+    });
+
+    it("opens the same diagram over the whole screen", async () => {
+        open();
+        fireEvent.click(await screen.findByRole("button", { name: "full" }));
+        expect(screen.getAllByTestId("canvas")).toHaveLength(2);
+    });
+
+    it("has every string in all 7 locales", () => {
+        const keys = Object.keys(en.tasks.statusFlow).sort();
+        for (const dict of [ja, zh, es, fr, hi, ar]) {
+            expect(Object.keys(dict.tasks?.statusFlow ?? {}).sort()).toEqual(keys);
+        }
+    });
+});
