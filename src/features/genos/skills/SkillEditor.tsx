@@ -542,7 +542,9 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
                         </Typography>
                         {skill.moderationReason && (
                             <Typography level="body-sm">
-                                {fmt(m.moderation.reason, { reason: skill.moderationReason })}
+                                {skill.moderationKind === "first_review"
+                                    ? m.moderation.firstReview
+                                    : fmt(m.moderation.reason, { reason: skill.moderationReason })}
                             </Typography>
                         )}
                     </Box>
