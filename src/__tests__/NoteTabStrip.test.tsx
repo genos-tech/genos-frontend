@@ -86,7 +86,10 @@ describe("NoteTabStrip", () => {
             expect(x.getAttribute("aria-hidden")).toBe("true");
         }
         for (const tab of screen.getAllByRole("tab")) {
-            expect(tab.getAttribute("aria-keyshortcuts")).toBe("Delete");
+            // The selected tab also names the app's close chord (MIP-2708).
+            expect(tab.getAttribute("aria-keyshortcuts")).toBe(
+                tab.getAttribute("aria-selected") === "true" ? "Delete Control+Alt+W" : "Delete"
+            );
         }
     });
 

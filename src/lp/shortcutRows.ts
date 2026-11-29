@@ -25,6 +25,8 @@ export const LP_SHORTCUT_ORDER: ReadonlyArray<ShortcutId | null> = [
     "global.history",
     "global.taskGraph",
     "global.todo",
+    "notes.closeTab",
+    "notes.switchTab",
     null,
 ];
 

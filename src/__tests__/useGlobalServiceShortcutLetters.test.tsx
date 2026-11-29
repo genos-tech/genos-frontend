@@ -164,3 +164,16 @@ describe("letter shortcuts", () => {
         });
     });
 });
+
+describe("note-tab chords and the cycle preview (MIP-2708)", () => {
+    it.each(["w", "ArrowLeft", "ArrowRight"])(
+        "Cmd, Ctrl, then %s drops the preview, so releasing Cmd stays on the page",
+        (key) => {
+            const { result } = setup({});
+            press({ key: "Control", ctrlKey: true, metaKey: true });
+            expect(result.current.previewIndex).not.toBeNull();
+            press({ key, ctrlKey: true, metaKey: true });
+            expect(result.current.previewIndex).toBeNull();
+        }
+    );
+});

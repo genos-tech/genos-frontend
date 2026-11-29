@@ -307,6 +307,18 @@ export const useGlobalServiceShortcut = (
                 return;
             }
 
+            // The note-tab chords (MIP-2708) are handled by the tab strip, but they hold the
+            // cycle's own keys (Cmd then Ctrl): drop the preview so releasing Cmd stays here.
+            if (
+                previewIndexRef.current !== null &&
+                (matchesShortcut("notes.closeTab", e, platform) ||
+                    matchesShortcut("notes.switchTab", e, platform))
+            ) {
+                previewIndexRef.current = null;
+                setPreviewIndex(null);
+                return;
+            }
+
             // Cycle gesture: hold-key (Cmd/mac, Alt/other) is held AND the
             // event itself is the Ctrl tap. Each Ctrl keydown advances the
             // preview. Shift inverts the direction.

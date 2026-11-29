@@ -1885,6 +1885,8 @@ export const settings = {
                 tasksNew: "Open Tasks and start a new task",
                 notesNew: "Open Notes and create a new My Note",
                 filterNotes: "Filter the notes list (on Notes)",
+                closeNoteTab: "Close the open note tab",
+                switchNoteTab: "Go to the note tab on the left or right",
                 calendar: "Open compact calendar",
                 meetClipboard: "Copy a fresh Meet link to clipboard",
                 openHistory: "Open history",

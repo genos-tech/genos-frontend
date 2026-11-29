@@ -31,6 +31,8 @@ describe("landing page shortcut rows", () => {
             "Ctrl + ⌘ + H",
             "Ctrl + ⌘ + G",
             "Ctrl + ⌘ + X",
+            "Ctrl + ⌘ + W",
+            "Ctrl + ⌘ + ← / →",
             "↑ / ↓, Enter",
         ]);
     });
@@ -40,6 +42,7 @@ describe("landing page shortcut rows", () => {
         expect(keys[0]).toBe("Ctrl + K");
         expect(keys[1]).toBe("Hold Alt + Tap Ctrl to cycle");
         expect(keys[2]).toBe("Ctrl + Alt + T");
+        expect(keys.slice(9, 11)).toEqual(["Ctrl + Alt + W", "Ctrl + Alt + ← / →"]);
         expect(keys.slice(2, 9).every((k) => k.startsWith("Ctrl + Alt + "))).toBe(true);
     });
 

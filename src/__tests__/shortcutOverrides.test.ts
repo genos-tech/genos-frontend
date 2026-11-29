@@ -36,11 +36,12 @@ afterEach(() => {
 });
 
 describe("what can be changed", () => {
-    it("is Spotlight and the seven letter shortcuts, nothing else", () => {
+    it("is Spotlight, the seven letter shortcuts and closing a note tab, nothing else", () => {
         expect(REBINDABLE_IDS).toEqual([
             "global.spotlight",
             "global.tasksNew",
             "global.notesNew",
+            "notes.closeTab",
             "global.calendar",
             "global.meetClipboard",
             "global.history",

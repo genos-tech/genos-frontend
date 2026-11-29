@@ -182,6 +182,8 @@ export const NavItem = ({
         onKeyDown?.(event as KeyboardEvent<HTMLDivElement>);
         // Only for the row itself: arrows inside something it contains (an input) are theirs.
         if (event.target !== event.currentTarget) return;
+        // A modified arrow is an app shortcut (the note tabs, MIP-2708).
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.defaultPrevented || !onToggleExpanded || !expandable) return;
         const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
         const open = rtl ? "ArrowLeft" : "ArrowRight";

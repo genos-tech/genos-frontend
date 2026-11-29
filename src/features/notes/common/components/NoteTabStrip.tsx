@@ -1,7 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { Box } from "@mui/joy";
 
 import { TabStrip, type TabItem } from "../../../../components/ui/feedback/TabStrip";
 import { useTranslation } from "../../../../i18n";
+import { ariaKeyShortcuts, shortcutText, useShortcutsVersion } from "../../../../shortcuts";
+import { useNoteTabShortcuts } from "../hooks/useNoteTabShortcuts";
 import { originOfNote } from "../utils/noteTypeAlias";
 import { HtmlNoteChipFor } from "./HtmlNoteChip";
 import { NoteOriginIcon } from "./noteOrigin";
@@ -43,6 +46,11 @@ const tabIds = (tabs: NoteTabLike[]): string[] => {
 export const NoteTabStrip = ({ tabs, selectedIndex, onSelect, onCloseTab }: NoteTabStripProps) => {
     const { t } = useTranslation();
     const ids = useMemo(() => tabIds(tabs), [tabs]);
+    const rootRef = useRef<HTMLDivElement>(null);
+    useNoteTabShortcuts({ rootRef, tabs, selectedIndex, onSelect, onCloseTab });
+    useShortcutsVersion();
+    // The chord that switches, as a second line of each tab's native hint.
+    const switchHint = tabs.length > 1 ? shortcutText("notes.switchTab") : undefined;
     const items = useMemo<TabItem[]>(
         () =>
             tabs.map((tab, i) => ({
@@ -50,28 +58,36 @@ export const NoteTabStrip = ({ tabs, selectedIndex, onSelect, onCloseTab }: Note
                 label: tab.title,
                 badge: <HtmlNoteChipFor note={tab} />,
                 title: tab.title,
+                hint: switchHint,
                 // The family the note came from, as everywhere else it is listed (MIP-1429).
                 icon: <NoteOriginIcon noteType={originOfNote(tab.noteType, tab.bucket)} />,
                 closable: true,
             })),
-        [tabs, ids]
+        [tabs, ids, switchHint]
     );
 
     return (
-        <TabStrip
-            ariaLabel={t.notes.tabs.ariaLabel}
-            closeLabel={t.notes.tabs.closeTab}
-            maxLabelWidth={140}
-            tabs={items}
-            value={ids[selectedIndex] ?? ""}
-            onChange={(id) => {
-                const index = ids.indexOf(id);
-                if (index >= 0) onSelect(index);
-            }}
-            onClose={(id) => {
-                const index = ids.indexOf(id);
-                if (index >= 0) void onCloseTab(index, Number(tabs[index].noteId));
-            }}
-        />
+        // Only a handle on the strip's place in the page; it draws no box.
+        <Box ref={rootRef} sx={{ display: "contents" }}>
+            <TabStrip
+                ariaLabel={t.notes.tabs.ariaLabel}
+                closeLabel={t.notes.tabs.closeTab}
+                maxLabelWidth={140}
+                tabs={items}
+                value={ids[selectedIndex] ?? ""}
+                closeShortcut={{
+                    text: shortcutText("notes.closeTab"),
+                    aria: ariaKeyShortcuts("notes.closeTab"),
+                }}
+                onChange={(id) => {
+                    const index = ids.indexOf(id);
+                    if (index >= 0) onSelect(index);
+                }}
+                onClose={(id) => {
+                    const index = ids.indexOf(id);
+                    if (index >= 0) void onCloseTab(index, Number(tabs[index].noteId));
+                }}
+            />
+        </Box>
     );
 };
