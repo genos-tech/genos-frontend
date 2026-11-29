@@ -288,7 +288,9 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
         if (res.ok) {
             setChanged(true);
             setBodyEdited(false);
-            toast.success(fmt(e.published, { n: res.data.versionNo }));
+            // A version the scan holds is not published to anybody yet (MIP-2676): say that.
+            if (res.data.status === "in_review") toast.neutral(m.moderation.title.in_review);
+            else toast.success(fmt(e.published, { n: res.data.versionNo }));
             void loadVersions();
             void fetchSkill(accessToken, skill.id).then((r) => r.ok && setSkill(r.data));
         } else if (res.reason === "conflict") {
@@ -537,9 +539,17 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
             {skill.mine && isModerated(skill.status) && (
                 <Alert color="warning" role="status" size="sm" variant="soft">
                     <Box>
-                        <Typography level="title-sm">
-                            {m.moderation.title[skill.status as keyof typeof m.moderation.title]}
-                        </Typography>
+                        {/* The title says nobody else can run it: not true while the team still
+                            does (MIP-2676), so the review sentence stands alone. */}
+                        {!skill.teamStillUses && (
+                            <Typography level="title-sm">
+                                {
+                                    m.moderation.title[
+                                        skill.status as keyof typeof m.moderation.title
+                                    ]
+                                }
+                            </Typography>
+                        )}
                         {skill.moderationReason && (
                             <Typography level="body-sm">
                                 {skill.moderationKind === "first_review"
@@ -613,9 +623,13 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
                             {e.unpublishedChanges}
                         </Chip>
                     )}
-                    <Typography level="body-xs" sx={{ color: "text.tertiary", minWidth: 0 }}>
-                        {fmt(e.saveHint, { n: skill.publishedVersionNo })}
-                    </Typography>
+                    {/* Publishing is refused while the skill is held, so "until you publish"
+                        would promise something that cannot happen (MIP-2676). */}
+                    {!isModerated(skill.status) && (
+                        <Typography level="body-xs" sx={{ color: "text.tertiary", minWidth: 0 }}>
+                            {fmt(e.saveHint, { n: skill.publishedVersionNo })}
+                        </Typography>
+                    )}
                 </Box>
             )}
             {dirty && editable && (
