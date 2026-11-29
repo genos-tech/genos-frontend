@@ -28,8 +28,8 @@ vi.mock("../features/admin/services/passwordReset", () => ({ requestPasswordRese
 type Options = { sitekey: string; callback: (token: string) => void };
 let widgets: Options[] = [];
 const fake = {
-    render: vi.fn((_: HTMLElement, options: Options) => {
-        widgets.push(options);
+    render: vi.fn((_: HTMLElement, options: Record<string, unknown>) => {
+        widgets.push(options as unknown as Options);
         return `w${widgets.length}`;
     }),
     reset: vi.fn(),
