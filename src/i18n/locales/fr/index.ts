@@ -6781,6 +6781,8 @@ export const fr: DeepPartial<Messages> = {
             dragToReorder: "Glisser pour réorganiser",
             dragToResizeColumn: "Glisser pour redimensionner la colonne",
             resetFilters: "Réinitialiser tous les filtres",
+            expandAll: "Tout développer",
+            collapseAll: "Tout réduire",
             sprintSettings: "Paramètres du sprint",
             manageSprints: "Gérer les sprints",
             sprintBurndown: "Clôturées dans le sprint / Créées dans le sprint",

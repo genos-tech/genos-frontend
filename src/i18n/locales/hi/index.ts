@@ -3626,6 +3626,8 @@ export const hi: DeepPartial<Messages> = {
             dragToReorder: "क्रम बदलने के लिए ड्रैग करें",
             dragToResizeColumn: "कॉलम का साइज़ बदलने के लिए ड्रैग करें",
             resetFilters: "सभी फ़िल्टर डिफ़ॉल्ट पर रीसेट करें",
+            expandAll: "सभी विस्तृत करें",
+            collapseAll: "सभी संक्षिप्त करें",
             sprintSettings: "स्प्रिंट सेटिंग्स",
             manageSprints: "स्प्रिंट मैनेज करें",
             sprintBurndown: "स्प्रिंट में बंद / स्प्रिंट में बनाए गए",
