@@ -31,6 +31,7 @@ const EXPECTED_PROCESSORS = [
     "Google（サインイン・カレンダー）",
     "GitHub",
     "ブラウザ提供元のプッシュ通知サービス（Apple・Google・Mozilla）",
+    "Cloudflare",
 ];
 
 const renderPage = () =>
@@ -258,6 +259,16 @@ describe("PrivacyPage", () => {
         expect(ja).toContain(
             "有料プランは直ちに終了し、利用中の期間の料金は返金されません。お支払いの記録は Stripe が保持します。"
         );
+    });
+
+    // MIP-2698: Ken approved this English sentence on 2026-11-29; it is used verbatim.
+    it("names Cloudflare Turnstile with the approved sentence, in both languages", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText(container.textContent ?? "");
+        expect(en).toContain(
+            "Cloudflare: To keep automated abuse off our sign-up, sign-in and password-reset forms, we use Cloudflare Turnstile. When you use one of these forms, Cloudflare receives technical information from your browser, such as your IP address, browser details and how the page is used, to judge whether you are a person."
+        );
+        expect(ja).toMatch(/Cloudflare：[^]*?Cloudflare Turnstile を利用しています/);
     });
 
     it("does not make claims that are unverified or placeholders", () => {

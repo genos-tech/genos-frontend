@@ -92,4 +92,9 @@ export const PROCESSORS: Processor[] = [
         ja: "プッシュ通知の配信。通知内容（送信者名とメッセージの抜粋を含む）は暗号化されて送信されます。",
         en: "Delivery of push notifications by the browser vendor's push service (Apple, Google, Mozilla). The notification content, which includes the sender's name and a message excerpt, is sent encrypted.",
     },
+    {
+        name: "Cloudflare",
+        ja: "新規登録・サインイン・パスワード再設定のフォームを自動化された不正利用から守るため、Cloudflare Turnstile を利用しています。これらのフォームを使用すると、人による操作かどうかを判定するために、IP アドレス、ブラウザの情報、ページの使われ方などの技術的な情報が、お使いのブラウザから Cloudflare に送られます。",
+        en: "To keep automated abuse off our sign-up, sign-in and password-reset forms, we use Cloudflare Turnstile. When you use one of these forms, Cloudflare receives technical information from your browser, such as your IP address, browser details and how the page is used, to judge whether you are a person.",
+    },
 ];
