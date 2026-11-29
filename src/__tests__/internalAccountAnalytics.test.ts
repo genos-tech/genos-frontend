@@ -89,8 +89,16 @@ describe("a marked account", () => {
         sendBoth(analytics);
         noteAccountMark({ is_internal: true });
         await analytics.whenReady();
+        expect(posthog.init).not.toHaveBeenCalled();
         expect(posthog.capture).not.toHaveBeenCalled();
         expect(posthog.identify).not.toHaveBeenCalled();
+
+        // Unmarked again: it starts then.
+        noteAccountMark({ is_internal: false });
+        sendBoth(analytics);
+        await analytics.whenReady();
+        expect(posthog.init).toHaveBeenCalledTimes(1);
+        expect(posthog.capture).toHaveBeenCalledTimes(1);
     });
 
     it("stops a library that was already running, its own events too", async () => {
@@ -115,6 +123,8 @@ describe("a marked account", () => {
 
         const { analytics, noteAccountMark } = await load();
         analytics.init();
+        // A sign-in as another user wipes this browser's per-user keys first.
+        localStorage.removeItem("genos-analytics-internal:v1");
         noteAccountMark({ is_internal: false });
         sendBoth(analytics);
         await analytics.whenReady();

@@ -99,16 +99,20 @@ const readUserEnabledFromStorage = (): boolean => {
     }
 };
 
-// What `setInternalAccount` was last told on this page; the stored copy until then.
+// Seeded from the stored copy at the first question, then what `setInternalAccount` was last told.
+// Kept in memory because a sign-in as another user wipes the stored copy before it says who they
+// are: re-reading storage then would see no change, and analytics would stay off.
 let internalAccount: boolean | null = null;
 
 const isInternalAccount = (): boolean => {
-    if (internalAccount !== null) return internalAccount;
-    try {
-        return window.localStorage.getItem(INTERNAL_ACCOUNT_STORAGE_KEY) === "1";
-    } catch {
-        return false;
+    if (internalAccount === null) {
+        try {
+            internalAccount = window.localStorage.getItem(INTERNAL_ACCOUNT_STORAGE_KEY) === "1";
+        } catch {
+            internalAccount = false;
+        }
     }
+    return internalAccount;
 };
 
 // Loads and configures posthog-js. Idempotent, and a no-op without a key/host or while the
@@ -130,6 +134,13 @@ const start = (enabled?: boolean, onMarketingPage = false): void => {
 
     loading = import("posthog-js")
         .then(({ default: posthog }) => {
+            // The account turned out to be marked while the chunk was loading: do not initialise
+            // (that alone writes the library's storage). A later unmark starts again.
+            if (isInternalAccount()) {
+                initialized = false;
+                queue = [];
+                return;
+            }
             posthog.init(key, {
                 api_host: host,
                 autocapture: false,

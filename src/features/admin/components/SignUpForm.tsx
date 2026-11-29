@@ -31,7 +31,11 @@ import { clearUserScopedLocalStorage, useAuth } from "../../../context/authState
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
 import { fmt, useTranslation } from "../../../i18n";
 import { trackSignupCompleted } from "../../../services/marketingFunnel";
-import { privateProfileFromWire, setPrivateProfile } from "../../../services/privateProfileStore";
+import {
+    noteAccountMark,
+    privateProfileFromWire,
+    setPrivateProfile,
+} from "../../../services/privateProfileStore";
 import { purplePalette } from "../../../theme/purplePalette";
 import { OAUTH_INTEGRATIONS_ENABLED } from "../../integrations/featureFlags";
 import { parseOAuthProvider, type OAuthProvider } from "../../integrations/oauthProvider";
@@ -202,6 +206,9 @@ export const SignUpForm = () => {
             acceptedTerms
         );
         if (signUpRes && "access" in signUpRes) {
+            // A new account is never marked: a mark left by an earlier account must not
+            // silence it (MIP-2653).
+            noteAccountMark({ is_internal: false });
             // The API created the account: count it (no email, name or id is sent; MIP-1778).
             trackSignupCompleted("invite");
             // Invite signup: the backend auto-verified the email and issued
