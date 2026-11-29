@@ -4121,6 +4121,9 @@ export const zh: DeepPartial<Messages> = {
             loadFailed: "无法加载已连接的应用。",
             saveFailed: "无法保存该更改。",
             revokeFailed: "无法撤销该应用，请重试。",
+            reEnable: "重新启用",
+            reEnableNamed: "重新启用 {name}",
+            reEnableFailed: "无法重新启用该应用，请重试。",
             unnamed: "未命名应用",
             scopeRead: "只读",
             scopeWrite: "读写",
@@ -4256,6 +4259,11 @@ export const zh: DeepPartial<Messages> = {
                 allowDestructive:
                     "同时允许无法撤销或会更改访问权限的操作（删除日历事件、里程碑、冲刺、笔记和笔记文件夹；将成员加入项目或批准其加入请求；分享笔记）",
                 destructiveChip: "可删除",
+                // A key Genos paused after unusual activity (MIP-2259).
+                paused: "已暂停",
+                reEnable: "重新启用",
+                reEnableNamed: "重新启用 {name}",
+                reEnableFailed: "无法重新启用该密钥，请重试。",
                 revokeDialog: {
                     title: "撤销此 API 密钥？",
                     body: "使用它的一切会立即停止工作，且已撤销的密钥无法重新启用。如果仍需访问，请创建新密钥。",

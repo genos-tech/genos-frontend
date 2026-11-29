@@ -71,6 +71,9 @@ export const settings = {
         loadFailed: "Couldn't load your connected apps.",
         saveFailed: "Couldn't save that change.",
         revokeFailed: "Couldn't revoke that app. Try again.",
+        reEnable: "Re-enable",
+        reEnableNamed: "Re-enable {name}",
+        reEnableFailed: "Couldn't re-enable that app. Try again.",
         unnamed: "Unnamed app",
         scopeRead: "Read",
         scopeWrite: "Read & write",
@@ -451,6 +454,11 @@ export const settings = {
             allowDestructive:
                 "Also allow actions that can't be undone or that change who has access (deleting calendar events, milestones, sprints, notes and note folders; adding people to projects or approving their requests to join; sharing notes)",
             destructiveChip: "Can delete",
+            // A key Genos paused after unusual activity (MIP-2259).
+            paused: "Paused",
+            reEnable: "Re-enable",
+            reEnableNamed: "Re-enable {name}",
+            reEnableFailed: "Couldn't re-enable that key. Try again.",
             revokeDialog: {
                 title: "Revoke this API key?",
                 body: "Anything using it stops working right away, and a revoked key can't be turned back on. Create a new key if you still need access.",

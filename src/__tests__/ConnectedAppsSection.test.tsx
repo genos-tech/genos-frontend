@@ -12,10 +12,12 @@ vi.mock("../context/authState", () => ({
 const listMcpConnections = vi.fn();
 const updateMcpConnection = vi.fn();
 const revokeMcpConnection = vi.fn();
+const resumeMcpConnection = vi.fn();
 vi.mock("../services/mcpConnections", () => ({
     listMcpConnections: (...a: unknown[]) => listMcpConnections(...a),
     updateMcpConnection: (...a: unknown[]) => updateMcpConnection(...a),
     revokeMcpConnection: (...a: unknown[]) => revokeMcpConnection(...a),
+    resumeMcpConnection: (...a: unknown[]) => resumeMcpConnection(...a),
     // The no-activity check (MIP-2022) is not what this file is about: it answers "not quiet".
     fetchAgentQuiet: async () => ({ connected: true, quiet: false, days: 3 }),
 }));
@@ -47,6 +49,7 @@ beforeEach(() => {
     listMcpConnections.mockReset();
     updateMcpConnection.mockReset();
     revokeMcpConnection.mockReset();
+    resumeMcpConnection.mockReset();
     listMcpConnections.mockResolvedValue({ connections: [CONN], availableTeams: AVAILABLE });
 });
 
@@ -294,5 +297,44 @@ describe("ConnectedAppsSection", () => {
         await user.click(screen.getByRole("button", { name: "Revoke" }));
         await waitFor(() => expect(screen.queryByTestId("connected-app")).toBeNull());
         expect(screen.queryByText("Couldn't revoke that app. Try again.")).toBeNull();
+    });
+});
+
+describe("an app Genos paused after unusual activity (MIP-2259)", () => {
+    const PAUSED = { ...CONN, suspendedAt: "2026-11-29T00:00:00Z" };
+
+    beforeEach(() => {
+        listMcpConnections.mockResolvedValue({ connections: [PAUSED], availableTeams: AVAILABLE });
+    });
+
+    it("says it is paused and re-enables it", async () => {
+        resumeMcpConnection.mockResolvedValue({ ok: true, connection: CONN });
+        render(<ConnectedAppsSection />);
+        const card = await screen.findByTestId("connected-app");
+        expect(within(card).getByText("Paused")).toBeTruthy();
+        // Not the plan pause: the plan sentence would be wrong here.
+        expect(within(card).queryByText(/your plan doesn't include/)).toBeNull();
+
+        await userEvent.setup().click(screen.getByRole("button", { name: "Re-enable Claude" }));
+        await waitFor(() => expect(resumeMcpConnection).toHaveBeenCalledWith("tok", "c1"));
+        await waitFor(() => expect(screen.queryByText("Paused")).toBeNull());
+        expect(screen.queryByRole("button", { name: "Re-enable Claude" })).toBeNull();
+    });
+
+    it("stays paused and says so when re-enabling fails", async () => {
+        resumeMcpConnection.mockResolvedValue({ ok: false, gone: false, error: null });
+        render(<ConnectedAppsSection />);
+        await screen.findByTestId("connected-app");
+        await userEvent.setup().click(screen.getByRole("button", { name: "Re-enable Claude" }));
+        expect(await screen.findByText("Couldn't re-enable that app. Try again.")).toBeTruthy();
+        expect(screen.getByText("Paused")).toBeTruthy();
+    });
+
+    it("offers no Re-enable on an app that is not paused", async () => {
+        listMcpConnections.mockResolvedValue({ connections: [CONN], availableTeams: AVAILABLE });
+        render(<ConnectedAppsSection />);
+        await screen.findByTestId("connected-app");
+        expect(screen.queryByRole("button", { name: "Re-enable Claude" })).toBeNull();
+        expect(screen.queryByText("Paused")).toBeNull();
     });
 });
