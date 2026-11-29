@@ -552,6 +552,15 @@ export const useAutomationPane = ({
         actions: view.kind === "list" || view.kind === "runs" ? undefined : actions(),
         dialogs,
         announcement,
+        /** What the Flow tab draws and explains (MIP-2623): the rules as read (null while
+         *  loading), the names their ids stand for, a re-read, and the editor of one rule. */
+        list,
+        lookups,
+        reload: () => {
+            setList(null);
+            void load();
+        },
+        edit: openEditor,
         /** How many rules the engine turned off. */
         needsFix: rules.filter((r) => !r.enabled && r.disabledReason).length,
         guard,
