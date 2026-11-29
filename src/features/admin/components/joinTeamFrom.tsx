@@ -594,7 +594,7 @@ export const JoinTeam = () => {
                     )}
 
                     <form
-                        onSubmit={(event: React.FormEvent<FindTeamFormElement>) => {
+                        onSubmit={(event: React.SubmitEvent<FindTeamFormElement>) => {
                             event.preventDefault();
                             const formElements = event.currentTarget.elements;
                             const teamId = formElements.teamId.value;
@@ -688,7 +688,7 @@ export const JoinTeam = () => {
                 )}
 
                 <form
-                    onSubmit={(event: React.FormEvent<JoinTeamFormElement>) => {
+                    onSubmit={(event: React.SubmitEvent<JoinTeamFormElement>) => {
                         event.preventDefault();
                         const formElements = event.currentTarget.elements;
                         const teamName = formElements.teamName.value;

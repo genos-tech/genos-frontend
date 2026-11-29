@@ -780,7 +780,7 @@ describe("one turn, with or without the providers", () => {
             </CssVarsProvider>
         );
         // React's generated ids (`aria-labelledby` on a chip) differ per mount.
-        const stable = (html: string) => html.replace(/«r\w+»/g, "«id»");
+        const stable = (html: string) => html.replace(/_r_\w+_|«r\w+»/g, "«id»");
         const bareHtml = stable(bare.container.innerHTML);
         bare.unmount();
         const wrapped = render(
