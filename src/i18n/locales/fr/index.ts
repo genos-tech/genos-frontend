@@ -5755,6 +5755,8 @@ export const fr: DeepPartial<Messages> = {
                         "Cette compétence a été retirée. Personne d'autre ne peut la lire ni l'exécuter.",
                 },
                 reason: "Motif : {reason}",
+                firstReview:
+                    "Merci ! Les nouvelles compétences publiques passent par une courte vérification avant d'apparaître dans Genos Hub. Nous l'ajouterons à la liste une fois vérifiée ; vous n'avez rien à faire.",
             },
             problems: {
                 titleEmpty: "Un titre est requis.",

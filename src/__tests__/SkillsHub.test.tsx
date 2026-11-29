@@ -523,6 +523,31 @@ describe("publishing to the Hub", () => {
         expect(screen.getByRole("button", { name: "Stop sharing publicly" })).toBeInTheDocument();
     });
 
+    // MIP-2665: a first public version is held, so the app must not say it was published.
+    it("says the skill waits for a review, not that it was published, when it is held", async () => {
+        const approved =
+            "Thanks! New public skills get a short review before they're listed in Genos Hub. We'll list it once it's checked; nothing for you to do.";
+        const held = parseSkill({
+            ...skill({ visibility: "public", publishedVersionNo: 1 }),
+            status: "in_review",
+            moderationReason: approved,
+            moderationKind: "first_review",
+        });
+        expect(held?.moderationKind).toBe("first_review");
+        vi.mocked(api.fetchPublishCheck).mockResolvedValue(check({ handle: "ana-lopez" }));
+        vi.mocked(api.publishToHub).mockResolvedValue({ ok: true, data: held! });
+        const success = vi.spyOn(toast, "success");
+        const neutral = vi.spyOn(toast, "neutral");
+        const user = await openDialog();
+        const dialog = await screen.findByRole("dialog");
+        await user.click(await within(dialog).findByRole("checkbox"));
+        await user.click(within(dialog).getByRole("button", { name: "Publish" }));
+        await waitFor(() => expect(neutral).toHaveBeenCalledWith(approved));
+        expect(success).not.toHaveBeenCalledWith("Published to the Hub.");
+        // The page shows the same sentence, without "Reason:".
+        expect(await screen.findByText(approved, { selector: "p" })).toBeInTheDocument();
+    });
+
     it("does not ask for a handle again once there is one", async () => {
         vi.mocked(api.fetchPublishCheck).mockResolvedValue(check({ handle: "ana-lopez" }));
         const user = await openDialog();

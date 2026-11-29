@@ -97,7 +97,15 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
             ...(needsHandle && displayName.trim() ? { displayName: displayName.trim() } : {}),
         });
         if (res.ok) {
-            toast.success(p.done);
+            // A held skill is not in the Hub yet (MIP-2665): say that, not "published".
+            if (res.data.status === "in_review") {
+                const held = t.settings.genosSkills.moderation;
+                toast.neutral(
+                    res.data.moderationKind === "first_review"
+                        ? held.firstReview
+                        : held.title.in_review
+                );
+            } else toast.success(p.done);
             onPublished(res.data);
             return true;
         }

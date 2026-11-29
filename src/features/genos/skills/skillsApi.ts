@@ -133,6 +133,9 @@ export type SkillRow = {
     status: string;
     /** An operator's sentence about a held, hidden or taken-down skill; the owner's own rows only. */
     moderationReason: string;
+    /** "first_review": held only because it is the skill's first public version (MIP-2665), so the
+     *  app says so in the reader's language instead of showing the reason. Absent otherwise. */
+    moderationKind?: "first_review";
     currentVersionNo: number;
     publishedVersionNo: number;
     createdAt: string | null;
@@ -423,6 +426,7 @@ export const parseSkill = (raw: unknown): SkillRow | null => {
         ),
         status: str(r.status, 40),
         moderationReason: str(r.moderationReason, 600),
+        moderationKind: r.moderationKind === "first_review" ? "first_review" : undefined,
         currentVersionNo: int(r.currentVersionNo),
         publishedVersionNo: int(r.publishedVersionNo),
         createdAt: when(r.createdAt),

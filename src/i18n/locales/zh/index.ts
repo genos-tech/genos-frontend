@@ -5430,6 +5430,8 @@ export const zh: DeepPartial<Messages> = {
                     taken_down: "此技能已被下架，其他人无法查看或运行。",
                 },
                 reason: "原因：{reason}",
+                firstReview:
+                    "谢谢！新的公开技能在列入 Genos Hub 之前会经过简短审核。审核完成后我们会将其列出，您无需任何操作。",
             },
             problems: {
                 titleEmpty: "标题为必填项。",

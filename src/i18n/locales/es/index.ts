@@ -1765,6 +1765,8 @@ export const es: DeepPartial<Messages> = {
                         "Esta habilidad fue retirada. Nadie más puede leerla ni ejecutarla.",
                 },
                 reason: "Motivo: {reason}",
+                firstReview:
+                    "¡Gracias! Las habilidades públicas nuevas pasan una breve revisión antes de aparecer en Genos Hub. La publicaremos en la lista cuando esté revisada; no tienes que hacer nada.",
             },
             problems: {
                 titleEmpty: "El título es obligatorio.",

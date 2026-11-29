@@ -5649,6 +5649,8 @@ export const ja: DeepPartial<Messages> = {
                     taken_down: "このスキルは削除されました。ほかの人は読めず、実行もできません。",
                 },
                 reason: "理由：{reason}",
+                firstReview:
+                    "ありがとうございます。新しい公開スキルは、Genos Hub に掲載する前に短い確認を行います。確認が済み次第掲載しますので、操作は必要ありません。",
             },
             problems: {
                 titleEmpty: "タイトルは必須です。",
