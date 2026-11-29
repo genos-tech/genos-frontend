@@ -10,9 +10,11 @@ type Options = {
     onCloseTab: (index: number, noteId: number) => void | Promise<void>;
 };
 
-/** Hidden by an ancestor? A kept-alive page (chat, tasks, notes) stays mounted behind another. */
+/** Hidden (itself or by an ancestor)? A kept-alive page (chat, tasks, notes) stays mounted behind another. */
 const isOnScreen = (element: HTMLElement | null): boolean => {
     if (!element || element.closest("[inert]")) return false;
+    // Inherited, so the element itself answers: a closed dialog that stays mounted.
+    if (getComputedStyle(element).visibility === "hidden") return false;
     for (let node: HTMLElement | null = element; node; node = node.parentElement) {
         if (getComputedStyle(node).display === "none") return false;
     }

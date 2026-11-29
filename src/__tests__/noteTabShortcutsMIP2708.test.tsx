@@ -181,6 +181,18 @@ describe("on the tab strip", () => {
         expect(onClose).not.toHaveBeenCalled();
     });
 
+    it("a closed dialog that stays mounted does not block them", () => {
+        mac();
+        render(
+            <>
+                <Harness />
+                <div aria-modal="true" role="dialog" style={{ visibility: "hidden" }} />
+            </>
+        );
+        press("w", MAC);
+        expect(onClose).toHaveBeenCalled();
+    });
+
     it("with one tab: close works, the arrows do nothing", () => {
         mac();
         render(<Harness start={0} tabs={[TABS[0]]} />);
