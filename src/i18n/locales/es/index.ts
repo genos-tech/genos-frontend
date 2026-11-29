@@ -754,12 +754,16 @@ export const es: DeepPartial<Messages> = {
                 "Tus notas privadas, tareas e historial de IA se eliminan; los equipos donde eras el último miembro se cierran.",
             confirmBullet3:
                 "El trabajo hecho con tus compañeros permanece en su espacio, atribuido a «Usuario eliminado».",
+            confirmBulletPaidPlan:
+                "Tu plan de pago termina de inmediato y el periodo en curso no se reembolsa. Stripe conserva el registro de tus pagos.",
             confirmTypeLabel: "Escribe DELETE para confirmar",
             confirmPasswordLabel: "Tu contraseña",
             confirmDeleteButton: "Eliminar mi cuenta",
             cancel: "Cancelar",
             errorPassword: "La contraseña no es correcta.",
             errorOwnership: "Primero transfiere la propiedad de tus equipos.",
+            errorBillingCancel:
+                "No pudimos cancelar tu suscripción, así que tu cuenta no se ha eliminado. Inténtalo de nuevo en un minuto.",
             errorGeneric: "Algo salió mal. Inténtalo de nuevo.",
         },
         aiCreditUsage: {
@@ -2260,6 +2264,9 @@ export const es: DeepPartial<Messages> = {
             loadFailed: "No se pudieron cargar tus apps conectadas.",
             saveFailed: "No se pudo guardar ese cambio.",
             revokeFailed: "No se pudo revocar esa app. Inténtalo de nuevo.",
+            reEnable: "Reactivar",
+            reEnableNamed: "Reactivar {name}",
+            reEnableFailed: "No se pudo reactivar esa app. Inténtalo de nuevo.",
             unnamed: "App sin nombre",
             scopeRead: "Lectura",
             scopeWrite: "Lectura y escritura",
@@ -2401,6 +2408,11 @@ export const es: DeepPartial<Messages> = {
                 allowDestructive:
                     "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas)",
                 destructiveChip: "Puede eliminar",
+                // A key Genos paused after unusual activity (MIP-2259).
+                paused: "En pausa",
+                reEnable: "Reactivar",
+                reEnableNamed: "Reactivar {name}",
+                reEnableFailed: "No se pudo reactivar esa clave. Inténtalo de nuevo.",
                 revokeDialog: {
                     title: "¿Revocar esta clave de API?",
                     body: "Todo lo que la use dejará de funcionar de inmediato, y una clave revocada no se puede volver a activar. Crea una clave nueva si aún necesitas acceso.",

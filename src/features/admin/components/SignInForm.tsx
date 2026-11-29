@@ -445,7 +445,7 @@ export const SignInForm = () => {
                             )}
 
                             <form
-                                onSubmit={(event: React.FormEvent<SignInFormElement>) => {
+                                onSubmit={(event: React.SubmitEvent<SignInFormElement>) => {
                                     event.preventDefault();
                                     const formElements = event.currentTarget.elements;
                                     const email = formElements.email.value;

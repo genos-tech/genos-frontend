@@ -23,6 +23,7 @@ vi.mock("../features/admin/services/accountLifecycle", () => ({
         canDelete: true,
         requiresPassword: false,
         blockingTeams: [],
+        endsPaidPlan: false,
     }),
     deleteAccount: vi.fn(),
     downloadAccountExport: vi.fn(),

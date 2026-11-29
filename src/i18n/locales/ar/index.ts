@@ -740,12 +740,16 @@ export const ar: DeepPartial<Messages> = {
                 "ستُحذف ملاحظاتك الخاصة ومهامك وسجل الذكاء الاصطناعي؛ وتُغلق الفرق التي كنت آخر عضو فيها.",
             confirmBullet3:
                 "يبقى العمل الذي أنجزته مع زملائك في مساحتهم منسوبًا إلى «مستخدم محذوف».",
+            confirmBulletPaidPlan:
+                "تنتهي خطتك المدفوعة فورًا، ولا يُسترد مبلغ الفترة الحالية. وتحتفظ Stripe بسجل مدفوعاتك.",
             confirmTypeLabel: "اكتب DELETE للتأكيد",
             confirmPasswordLabel: "كلمة المرور",
             confirmDeleteButton: "احذف حسابي",
             cancel: "إلغاء",
             errorPassword: "كلمة المرور غير صحيحة.",
             errorOwnership: "انقل ملكية فرقك أولًا.",
+            errorBillingCancel:
+                "تعذّر إلغاء اشتراكك، لذا لم يُحذف حسابك. حاول مرة أخرى بعد دقيقة.",
             errorGeneric: "حدث خطأ ما. حاول مرة أخرى.",
         },
         aiCreditUsage: {
@@ -2213,6 +2217,9 @@ export const ar: DeepPartial<Messages> = {
             loadFailed: "تعذّر تحميل تطبيقاتك المتصلة.",
             saveFailed: "تعذّر حفظ هذا التغيير.",
             revokeFailed: "تعذّر إبطال هذا التطبيق. حاول مرة أخرى.",
+            reEnable: "إعادة التفعيل",
+            reEnableNamed: "إعادة تفعيل {name}",
+            reEnableFailed: "تعذّرت إعادة تفعيل هذا التطبيق. حاول مرة أخرى.",
             unnamed: "تطبيق بلا اسم",
             scopeRead: "قراءة",
             scopeWrite: "قراءة وكتابة",
@@ -2351,6 +2358,11 @@ export const ar: DeepPartial<Messages> = {
                 allowDestructive:
                     "السماح أيضًا بالإجراءات التي لا يمكن التراجع عنها أو التي تغيّر من لديه حق الوصول (حذف أحداث التقويم والمعالم والسبرنتات والملاحظات ومجلدات الملاحظات؛ إضافة أشخاص إلى المشاريع أو الموافقة على طلبات انضمامهم؛ مشاركة الملاحظات)",
                 destructiveChip: "يمكنه الحذف",
+                // A key Genos paused after unusual activity (MIP-2259).
+                paused: "متوقف مؤقتًا",
+                reEnable: "إعادة التفعيل",
+                reEnableNamed: "إعادة تفعيل {name}",
+                reEnableFailed: "تعذّرت إعادة تفعيل هذا المفتاح. حاول مرة أخرى.",
                 revokeDialog: {
                     title: "إبطال مفتاح API هذا؟",
                     body: "يتوقف كل ما يستخدمه عن العمل فورًا، ولا يمكن إعادة تفعيل مفتاح تم إبطاله. أنشئ مفتاحًا جديدًا إذا كنت لا تزال بحاجة إلى الوصول.",

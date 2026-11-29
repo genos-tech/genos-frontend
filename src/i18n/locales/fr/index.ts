@@ -4366,6 +4366,9 @@ export const fr: DeepPartial<Messages> = {
             loadFailed: "Impossible de charger vos apps connectées.",
             saveFailed: "Impossible d'enregistrer cette modification.",
             revokeFailed: "Impossible de révoquer cette app. Réessayez.",
+            reEnable: "Réactiver",
+            reEnableNamed: "Réactiver {name}",
+            reEnableFailed: "Impossible de réactiver cette app. Réessayez.",
             unnamed: "App sans nom",
             scopeRead: "Lecture",
             scopeWrite: "Lecture et écriture",
@@ -4509,6 +4512,11 @@ export const fr: DeepPartial<Messages> = {
                 allowDestructive:
                     "Autoriser aussi les actions irréversibles ou qui modifient les accès (supprimer des événements d'agenda, des jalons, des sprints, des notes et des dossiers de notes ; ajouter des personnes à des projets ou approuver leurs demandes d'adhésion ; partager des notes)",
                 destructiveChip: "Peut supprimer",
+                // A key Genos paused after unusual activity (MIP-2259).
+                paused: "En pause",
+                reEnable: "Réactiver",
+                reEnableNamed: "Réactiver {name}",
+                reEnableFailed: "Impossible de réactiver cette clé. Réessayez.",
                 revokeDialog: {
                     title: "Révoquer cette clé API ?",
                     body: "Tout ce qui l'utilise cesse de fonctionner immédiatement, et une clé révoquée ne peut pas être réactivée. Créez une nouvelle clé si vous avez encore besoin d'un accès.",
@@ -4688,12 +4696,16 @@ export const fr: DeepPartial<Messages> = {
                 "Vos notes privées, tâches et historique IA sont supprimés ; les équipes où vous étiez le dernier membre sont fermées.",
             confirmBullet3:
                 "Le travail réalisé avec vos collègues reste dans leur espace, attribué à « Utilisateur supprimé ».",
+            confirmBulletPaidPlan:
+                "Votre forfait payant prend fin immédiatement et la période en cours n'est pas remboursée. Stripe conserve l'historique de vos paiements.",
             confirmTypeLabel: "Tapez DELETE pour confirmer",
             confirmPasswordLabel: "Votre mot de passe",
             confirmDeleteButton: "Supprimer mon compte",
             cancel: "Annuler",
             errorPassword: "Mot de passe incorrect.",
             errorOwnership: "Transférez d'abord la propriété de vos équipes.",
+            errorBillingCancel:
+                "Impossible de résilier votre abonnement : votre compte n'a donc pas été supprimé. Réessayez dans une minute.",
             errorGeneric: "Une erreur est survenue. Réessayez.",
         },
         aiCreditUsage: {

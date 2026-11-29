@@ -71,6 +71,9 @@ export const settings = {
         loadFailed: "Couldn't load your connected apps.",
         saveFailed: "Couldn't save that change.",
         revokeFailed: "Couldn't revoke that app. Try again.",
+        reEnable: "Re-enable",
+        reEnableNamed: "Re-enable {name}",
+        reEnableFailed: "Couldn't re-enable that app. Try again.",
         unnamed: "Unnamed app",
         scopeRead: "Read",
         scopeWrite: "Read & write",
@@ -451,6 +454,11 @@ export const settings = {
             allowDestructive:
                 "Also allow actions that can't be undone or that change who has access (deleting calendar events, milestones, sprints, notes and note folders; adding people to projects or approving their requests to join; sharing notes)",
             destructiveChip: "Can delete",
+            // A key Genos paused after unusual activity (MIP-2259).
+            paused: "Paused",
+            reEnable: "Re-enable",
+            reEnableNamed: "Re-enable {name}",
+            reEnableFailed: "Couldn't re-enable that key. Try again.",
             revokeDialog: {
                 title: "Revoke this API key?",
                 body: "Anything using it stops working right away, and a revoked key can't be turned back on. Create a new key if you still need access.",
@@ -647,12 +655,16 @@ export const settings = {
             "Your private notes, todos and AI history are deleted; teams where you were the last member are closed.",
         confirmBullet3:
             "Work you did with teammates stays in their workspace, attributed to “Deleted user”.",
+        confirmBulletPaidPlan:
+            "Your paid plan ends immediately, and the current period is not refunded. Stripe keeps its record of your payments.",
         confirmTypeLabel: "Type DELETE to confirm",
         confirmPasswordLabel: "Your password",
         confirmDeleteButton: "Delete my account",
         cancel: "Cancel",
         errorPassword: "That password is incorrect.",
         errorOwnership: "Transfer ownership of your teams first.",
+        errorBillingCancel:
+            "We couldn't cancel your subscription, so your account was not deleted. Try again in a minute.",
         errorGeneric: "Something went wrong. Please try again.",
     },
     aiCreditUsage: {
