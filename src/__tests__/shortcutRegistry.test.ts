@@ -207,6 +207,8 @@ describe("editable-target policy", () => {
         "global.history",
         "global.taskGraph",
         "global.todo",
+        // a letter too (MIP-2708); the note-tab arrows are not: AltGr+arrow types nothing
+        "notes.closeTab",
     ];
     const skipping = (platform: Platform) =>
         SHORTCUT_IDS.filter((id) => editablePolicy(id, platform) === "skip").sort();
@@ -224,7 +226,7 @@ describe("editable-target policy", () => {
         expect(skipping("mac")).toEqual(EVERYWHERE);
     });
 
-    it("on Windows and Linux the seven Ctrl+Alt letter chords keep out of editors too (MIP-1311)", () => {
+    it("on Windows and Linux the Ctrl+Alt letter chords keep out of editors too (MIP-1311)", () => {
         expect(skipping("other")).toEqual([...EVERYWHERE, ...LETTERS].sort());
     });
 

@@ -169,6 +169,8 @@ export const featuresPage = {
             { label: "Toggle History of recently opened items" },
             { label: "Open the task diagram for the current task" },
             { label: "Open the To-Do list" },
+            { label: "Close the open note tab" },
+            { label: "Move to the note tab on the left or right" },
             {
                 keys: "↑ / ↓, Enter",
                 label: "In Spotlight: move through results, then open or ask",

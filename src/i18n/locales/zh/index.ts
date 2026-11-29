@@ -2661,6 +2661,8 @@ export const zh: DeepPartial<Messages> = {
                 {
                     label: "打开待办事项列表",
                 },
+                { label: "关闭当前打开的笔记标签页" },
+                { label: "切换到左侧或右侧的笔记标签页" },
                 {
                     keys: "↑ / ↓, Enter",
                     label: "在 Spotlight 中：浏览结果，然后打开或询问",
@@ -5871,6 +5873,8 @@ export const zh: DeepPartial<Messages> = {
                     tasksNew: "打开任务并新建任务",
                     notesNew: "打开笔记并新建“我的笔记”",
                     filterNotes: "筛选笔记列表（在笔记页）",
+                    closeNoteTab: "关闭当前打开的笔记标签页",
+                    switchNoteTab: "切换到左侧或右侧的笔记标签页",
                     calendar: "打开紧凑型日历",
                     meetClipboard: "将新的 Meet 链接复制到剪贴板",
                     openHistory: "打开历史记录",

@@ -59,6 +59,8 @@ export type TabItem = {
     panelId?: string;
     /** Native hint for a truncated label. */
     title?: string;
+    /** A second line of that hint only, not part of the tab's name. */
+    hint?: string;
 };
 
 type TabStripProps = {
@@ -76,6 +78,8 @@ type TabStripProps = {
     maxLabelWidth?: number;
     /** Draw the baseline under the whole strip. Default true. */
     baseline?: boolean;
+    /** The app shortcut that closes the SELECTED tab: shown on its x, and announced. */
+    closeShortcut?: { text: string; aria: string };
 };
 
 // The hidden "Close <title>" button: a pixel until focused, then a visible, labelled
@@ -141,6 +145,7 @@ export const TabStrip = ({
     size = "md",
     maxLabelWidth,
     baseline = true,
+    closeShortcut,
 }: TabStripProps) => {
     const listRef = useRef<HTMLDivElement>(null);
     // Which edges have more tabs behind them. `start` / `end` follow the page direction.
@@ -239,6 +244,8 @@ export const TabStrip = ({
             }
             return;
         }
+        // A modified arrow is an app shortcut (MIP-2708), not a move inside the strip.
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (enabled.length === 0) return;
         const idx = Math.max(
             0,
@@ -327,15 +334,21 @@ export const TabStrip = ({
                         >
                             <Box
                                 aria-controls={tab.panelId}
-                                aria-keyshortcuts={tab.closable && onClose ? "Delete" : undefined}
                                 aria-selected={selected}
                                 component="button"
                                 data-tab-id={tab.id}
                                 disabled={tab.disabled}
                                 role="tab"
                                 tabIndex={tab.id === stopId ? 0 : -1}
-                                title={tab.title}
+                                title={tab.hint ? `${tab.title ?? ""}\n${tab.hint}` : tab.title}
                                 type="button"
+                                aria-keyshortcuts={
+                                    tab.closable && onClose
+                                        ? selected && closeShortcut
+                                            ? `Delete ${closeShortcut.aria}`
+                                            : "Delete"
+                                        : undefined
+                                }
                                 sx={{
                                     all: "unset",
                                     boxSizing: "border-box",
@@ -416,7 +429,6 @@ export const TabStrip = ({
                                 <Box
                                     component="span"
                                     data-tab-close={tab.id}
-                                    title={closeLabel}
                                     sx={{
                                         boxSizing: "border-box",
                                         display: "inline-flex",
@@ -446,6 +458,11 @@ export const TabStrip = ({
                                             },
                                         },
                                     }}
+                                    title={
+                                        selected && closeShortcut
+                                            ? `${closeLabel} (${closeShortcut.text})`
+                                            : closeLabel
+                                    }
                                     aria-hidden
                                     onClick={(e) => {
                                         e.stopPropagation();
@@ -486,6 +503,9 @@ export const TabStrip = ({
                                 sx={closeButtonSx}
                                 tabIndex={-1}
                                 type="button"
+                                aria-keyshortcuts={
+                                    tab.id === value ? closeShortcut?.aria : undefined
+                                }
                                 onClick={() => closeAndHandOff(tab.id)}
                             >
                                 {/* The visible text is the accessible name (WCAG 2.5.3). */}

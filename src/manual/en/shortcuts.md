@@ -10,14 +10,14 @@ Where a shortcut uses a modifier key, the Mac key and the Windows/Linux key ofte
 
 ## Changing a shortcut
 
-You can change eight shortcuts: Spotlight (Cmd-K / Ctrl-K) and the seven letter shortcuts for actions. In Settings > Shortcuts, select the keys of the shortcut, then press the new ones. The new keys must be Ctrl and Cmd (Ctrl and Alt on Windows/Linux) with one letter or number. Escape or Cancel stops without changing anything.
+You can change nine shortcuts: Spotlight (Cmd-K / Ctrl-K), the seven letter shortcuts for actions, and closing a note tab. In Settings > Shortcuts, select the keys of the shortcut, then press the new ones. The new keys must be Ctrl and Cmd (Ctrl and Alt on Windows/Linux) with one letter or number. Escape or Cancel stops without changing anything.
 
 - Genos refuses keys that another shortcut already uses, and a few that the system takes (Ctrl-Cmd-Q, F and D on a Mac; Ctrl-Alt-D and L elsewhere). A browser or another app can still take some combinations before Genos sees them.
 - A changed shortcut is marked Custom. Use its reset button, or Reset all, to get the built-in keys back.
 - Changes are saved to your account. Mac keys and Windows/Linux keys are kept separately.
 - On Windows and Linux, a changed shortcut does nothing while you type in an editor or text field, Spotlight included.
 
-The other shortcuts (switching parts of Genos, undo, send, create task, chat arrows, the notes filter, and the table, board and calendar keys) cannot be changed.
+The other shortcuts (switching parts of Genos, undo, send, create task, chat arrows, note tab arrows, the notes filter, and the table, board and calendar keys) cannot be changed.
 
 ## Anywhere in Genos
 
@@ -47,6 +47,13 @@ On Windows and Linux these letter shortcuts do nothing while you type in an edit
 - Enter: open the highlighted result as a preview. If no result is highlighted, Enter sends your question to Genos.
 - Shift-Enter: start a new line in a long question without sending it.
 - Cmd-click (Ctrl-click) a result: open the full page instead of a preview.
+
+## Note tabs
+
+These work wherever the tabs of your open notes are on screen: on the Notes page, and in the note pane beside your tasks.
+
+- Ctrl-Cmd-W on a Mac (Ctrl-Alt-W on Windows/Linux): close the note on screen, the same as the x on its tab. On Windows and Linux it does nothing while you type in an editor or text field.
+- Ctrl-Cmd-Left/Right on a Mac (Ctrl-Alt-Left/Right on Windows/Linux): go to the tab on the left or right. They stop at the first and last tab, and work while you type. On some Windows computers the graphics driver uses Ctrl-Alt-arrows to rotate the screen; you can turn that off in the driver's settings.
 
 ## In chat
 
