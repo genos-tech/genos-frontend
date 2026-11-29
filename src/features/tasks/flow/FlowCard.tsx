@@ -20,6 +20,7 @@ import { useCategoryName } from "../components/statuses/useCategoryName";
 import type { FlowItem, StatusFlow, StatusFlowEdge } from "./buildStatusFlow";
 import { arrowColor } from "./flowStyles";
 import type { FlowLayout } from "./layoutStatusFlow";
+import { SelfRule } from "./SelfRule";
 import type { FlowSelection } from "./StatusFlowCanvas";
 import type { FlowText } from "./useFlowText";
 
@@ -36,6 +37,8 @@ export type FlowCardProps = {
     /** The plan lets rules be edited. */
     planAllows: boolean;
     onSelect: (selection: FlowSelection) => void;
+    /** In the list: under the move it is about, not over a canvas. */
+    inline?: boolean;
     onEditRule: (rule: AutomationRule) => void;
     onEditAction: (actionId: number) => void;
 };
@@ -178,24 +181,31 @@ const Item = ({
 };
 
 export const FlowCard = (props: FlowCardProps) => {
-    const { flow, layout, text, selection, onSelect } = props;
+    const { flow, layout, text, selection, onSelect, inline } = props;
     const { t } = useTranslation();
     const words = t.tasks.statusFlow;
     const root = useRef<HTMLDivElement>(null);
-    // The focus comes to the card, and goes back to what opened it.
+    // The focus comes to the card, and goes back to what opened it when the card closes.
     useEffect(() => {
         const opener = document.activeElement as HTMLElement | null;
         root.current?.focus({ preventScroll: true });
+        // Under its row in the list, it may open below the edge of the screen.
+        if (inline) root.current?.scrollIntoView?.({ block: "nearest" });
         return () => {
+            // Pressing another arrow moved the focus there already: it is left where it is.
+            const active = document.activeElement;
+            if (active && active !== document.body) return;
             if (opener?.isConnected) opener.focus({ preventScroll: true });
         };
-    }, [selection.id]);
+    }, [selection.id, inline]);
 
     const node = selection.kind === "node" ? flow.nodes.find((n) => n.id === selection.id) : null;
     const bundle =
-        selection.kind === "edge"
-            ? (layout.edges.find((e) => e.id === selection.id)?.bundle ?? [selection.id])
-            : [];
+        selection.kind !== "edge"
+            ? []
+            : inline
+              ? [selection.id]
+              : (layout.edges.find((e) => e.id === selection.id)?.bundle ?? [selection.id]);
     const arrows = flow.edges.filter((e) => bundle.includes(e.id));
     if (!node && !arrows.length) return null;
 
@@ -265,22 +275,26 @@ export const FlowCard = (props: FlowCardProps) => {
             tabIndex={-1}
             sx={{
                 // Over the canvas: at its side, and a sheet from the bottom on a phone.
-                position: "absolute",
-                zIndex: 5,
-                insetInlineEnd: { xs: 0, sm: 8 },
-                insetInlineStart: { xs: 0, sm: "auto" },
-                bottom: { xs: 0, sm: "auto" },
-                top: { xs: "auto", sm: 52 },
-                width: { sm: 280 },
-                maxHeight: { xs: "70%", sm: "calc(100% - 60px)" },
-                overflowY: "auto",
-                overscrollBehavior: "contain",
+                ...(inline
+                    ? { mx: 1, mb: 0.5 }
+                    : {
+                          position: "absolute",
+                          zIndex: 5,
+                          insetInlineEnd: { xs: 0, sm: 8 },
+                          insetInlineStart: { xs: 0, sm: "auto" },
+                          bottom: { xs: 0, sm: "auto" },
+                          top: { xs: "auto", sm: 8 },
+                          width: { sm: 280 },
+                          maxHeight: { xs: "70%", sm: "calc(100% - 64px)" },
+                          overflowY: "auto",
+                          overscrollBehavior: "contain",
+                          boxShadow: g.shadow.md,
+                      }),
                 px: 1.5,
                 py: 0.5,
                 background: g.surface.raised,
                 border: `1px solid ${g.border.default}`,
                 borderRadius: g.radius.md,
-                boxShadow: g.shadow.md,
                 "&:focus": { outline: "none" },
             }}
             onKeyDown={(e) => {
@@ -326,9 +340,7 @@ export const FlowCard = (props: FlowCardProps) => {
                                 {words.stays}
                             </Box>
                             {stays.map(({ item }) => (
-                                <Box key={item.rule.ruleId} sx={{ py: 0.5 }}>
-                                    <RuleSummary rule={item.rule} />
-                                </Box>
+                                <SelfRule key={item.rule.ruleId} item={item} />
                             ))}
                         </Box>
                     )}

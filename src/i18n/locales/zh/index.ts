@@ -6826,6 +6826,11 @@ export const zh: DeepPartial<Messages> = {
             addStatus: "添加状态",
         },
         statusFlow: {
+            viewLabel: "查看方式",
+            viewDiagram: "图表",
+            viewList: "列表",
+            listLabel: "状态流程(列表)",
+            noWayOut: "没有从这里继续移动的操作。",
             tab: "流程",
             description: "快捷操作和自动化规则所做的状态移动。此处不会修改任何内容。",
             loading: "正在加载流程",

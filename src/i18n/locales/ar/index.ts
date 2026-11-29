@@ -4729,6 +4729,11 @@ export const ar: DeepPartial<Messages> = {
             addStatus: "إضافة حالة",
         },
         statusFlow: {
+            viewLabel: "عرض بصيغة",
+            viewDiagram: "مخطط",
+            viewList: "قائمة",
+            listLabel: "تدفق الحالات كقائمة",
+            noWayOut: "لا شيء ينقل عنصرًا من هنا.",
             tab: "التدفق",
             description:
                 "التنقلات التي تقوم بها الإجراءات السريعة وقواعد الأتمتة. لا يتغير شيء هنا.",

@@ -164,6 +164,15 @@ describe("buildStatusFlow: boxes", () => {
         expect(edgeFaded(flow.edges[0])).toBe(true);
     });
 
+    it("keeps the box of a turned-off status for what is off, when that is shown", () => {
+        const rows = ROWS.map((r) => (r.statusId === QA ? { ...r, isArchived: true } : r));
+        const off = [action(QA, CLOSED, { enabled: false })];
+        expect(flowOf([], off, { statuses: rows }).edges).toEqual([]);
+        const shown = flowOf([], off, { statuses: rows, showOff: true });
+        expect(shown.edges).toHaveLength(1);
+        expect(shown.nodes.map((n) => n.id)).toContain(s(QA));
+    });
+
     it("draws the built-in statuses and the computed defaults of a project with none", () => {
         const computed = action(0, 0, {
             actionId: null,

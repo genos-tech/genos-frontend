@@ -48,6 +48,8 @@ export const NODE = { across: { width: 134, height: 48 }, down: { width: 120, he
 /** The room between two columns: the widest label a desktop's arrow may have, and a margin. */
 const COLUMN_GAP = 152;
 export const MAX_LABEL_WIDTH = COLUMN_GAP - 12;
+/** A phone's label is an icon alone. */
+export const COMPACT_LABEL_WIDTH = 26;
 const LABEL_HEIGHT = 22;
 const LANE = { across: 28, down: 18 };
 const CORNER = 10;
