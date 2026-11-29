@@ -255,7 +255,17 @@ describe("analytics.init", () => {
         analytics.init();
         await analytics.whenReady();
 
+        // Behaviour, not identity: the wrapper first drops everything for a marked account
+        // (MIP-2653), then sanitizes.
         const options = posthogMock.init.mock.calls[0][1];
-        expect(options.before_send).toBe(sanitizeCaptureResult);
+        const raw = event({
+            properties: {
+                $current_url: "https://app.example.com/tasks?token=secret",
+                $referrer: "https://mail.example.com/inbox",
+                $timezone: "Asia/Tokyo",
+            },
+        });
+        expect(options.before_send(raw)).toEqual(sanitizeCaptureResult(raw));
+        expect(options.before_send(raw)).not.toEqual(raw);
     });
 });

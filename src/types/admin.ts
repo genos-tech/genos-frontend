@@ -109,6 +109,9 @@ export type SignInResponse = {
     location_shared?: boolean;
     about_me: string;
     ts_joined_at: string;
+    // A team-internal or test account: no analytics for it (MIP-2653). Optional: an older api
+    // omits it.
+    is_internal?: boolean;
 };
 
 export type DemoSignInResponse = SignInResponse & {

@@ -4509,6 +4509,7 @@ export const ja: DeepPartial<Messages> = {
                     "mfa.recovery_used": "リカバリーコードを使用",
                     "mfa.recovery_regenerated": "リカバリーコードを再発行",
                     "operator.mfa_reset": "サポートが2段階認証をリセット",
+                    "operator.internal_mark_changed": "サポートが社内アカウントの設定を変更",
                     "signin.succeeded": "サインイン",
                     "signin.failed": "サインイン失敗",
                     signout: "サインアウト",

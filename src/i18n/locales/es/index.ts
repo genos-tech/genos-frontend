@@ -2475,6 +2475,7 @@ export const es: DeepPartial<Messages> = {
                     "mfa.recovery_used": "Código de recuperación usado",
                     "mfa.recovery_regenerated": "Códigos de recuperación reemplazados",
                     "operator.mfa_reset": "Verificación en dos pasos restablecida por soporte",
+                    "operator.internal_mark_changed": "Soporte cambió la marca de cuenta interna",
                     "signin.succeeded": "Inicio de sesión",
                     "signin.failed": "Error al iniciar sesión",
                     signout: "Cierre de sesión",

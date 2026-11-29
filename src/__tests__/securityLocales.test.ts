@@ -36,6 +36,7 @@ const ACTIONS = [
     "mfa.recovery_used",
     "mfa.recovery_regenerated",
     "operator.mfa_reset",
+    "operator.internal_mark_changed",
 ] as const;
 
 describe("the security namespace has every string in every locale", () => {

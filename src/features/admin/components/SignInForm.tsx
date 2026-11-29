@@ -34,6 +34,7 @@ import { useTranslation } from "../../../i18n";
 import { markDemoStarted } from "../../../services/demoFunnel";
 import {
     clearPrivateProfile,
+    noteAccountMark,
     privateProfileFromWire,
     setPrivateProfile,
 } from "../../../services/privateProfileStore";
@@ -156,6 +157,7 @@ export const SignInForm = () => {
         localStorage.setItem("avatarImgPath", signInRes.profile_image_file_name || "");
         // Email, phone, country, location and bio: memory only (MIP-619).
         setPrivateProfile(privateProfileFromWire(signInRes));
+        noteAccountMark(signInRes);
 
         if (signInRes.user_id) {
             if (isDifferentUser) {
@@ -208,6 +210,7 @@ export const SignInForm = () => {
             localStorage.setItem("customStatus", res.custom_status || "");
             localStorage.setItem("avatarImgPath", res.profile_image_file_name || "");
             setPrivateProfile(privateProfileFromWire(res));
+            noteAccountMark(res);
             // Demo-specific: pre-set the team so we can skip /jointeam.
             localStorage.setItem("teamId", res.team_id);
             localStorage.setItem("teamName", res.team_name);

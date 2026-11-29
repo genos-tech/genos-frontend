@@ -533,6 +533,7 @@ export const settings = {
                 "mfa.recovery_used": "Recovery code used",
                 "mfa.recovery_regenerated": "Recovery codes replaced",
                 "operator.mfa_reset": "Two-step verification reset by support",
+                "operator.internal_mark_changed": "Internal account mark changed by support",
                 "signin.failed": "Sign-in failed",
                 signout: "Signed out",
                 "password.reset_requested": "Password reset requested",
