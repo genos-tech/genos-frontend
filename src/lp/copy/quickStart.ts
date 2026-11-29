@@ -160,7 +160,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                         },
                         {
                             title: "Choose the team and press Allow",
-                            body: "Genos shows which app is asking, what it may do and which teams it may use. Deleting is not on this list unless the app asks for it, and even then it is off until you tick it.",
+                            body: "Genos shows which app is asking, what it may do and which teams it may use. Deleting, and changing who has access, stay off unless you tick them.",
                             show: [
                                 {
                                     kind: "shot",
@@ -559,7 +559,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                         },
                         {
                             title: "チームを選んで「許可」を押す",
-                            body: "どのアプリが求めているか、何ができるか、どのチームを使えるかが表示されます。削除は、アプリが求めたときだけ表示され、チェックを入れるまでオフのままです。",
+                            body: "どのアプリが求めているか、何ができるか、どのチームを使えるかが表示されます。削除と、アクセスできる人の変更は、チェックを入れない限りオフのままです。",
                             show: [
                                 {
                                     kind: "shot",
