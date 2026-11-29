@@ -324,7 +324,12 @@ describe("sign-in: forgot password", () => {
         await act(async () => {
             fireEvent.submit(form);
         });
-        expect(requestPasswordReset).toHaveBeenCalledWith("me@example.com", expect.any(Function));
+        // The third argument is the Turnstile token: none while the check is off (MIP-2294).
+        expect(requestPasswordReset).toHaveBeenCalledWith(
+            "me@example.com",
+            expect.any(Function),
+            undefined
+        );
         await waitFor(() => expect(facts().title).toBe("Check your inbox"));
         expect(screen.queryByRole("button", { name: "Send reset link" })).toBeNull();
     });

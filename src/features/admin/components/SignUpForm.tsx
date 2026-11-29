@@ -43,9 +43,11 @@ import { redirectToOAuthLogin } from "../../integrations/services/oauth";
 import { resendVerificationEmail } from "../services/emailVerification";
 import { signUp } from "../services/signup";
 import { validatePassword } from "../utils/passwordValidation";
+import { turnstileSiteKey } from "../utils/turnstile";
 import { GoogleIcon } from "./icons/GoogleIcon";
 import { LanguageSwitchButton } from "./LanguageSwitchButton";
 import { SignUpConsent } from "./SignUpConsent";
+import { TurnstileCheck, type TurnstileHandle } from "./TurnstileCheck";
 
 const maskEmail = (email: string): string => {
     const [local, domain] = email.split("@");
@@ -104,6 +106,8 @@ export const SignUpForm = () => {
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [consentError, setConsentError] = useState(false);
     const consentRef = useRef<HTMLInputElement>(null);
+    // The human check above the submit button (MIP-2294); nothing when it is off.
+    const humanCheck = useRef<TurnstileHandle>(null);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const styles = isDark ? SignUpFormStyles.dark : SignUpFormStyles.light;
@@ -197,14 +201,18 @@ export const SignUpForm = () => {
     };
 
     const _signup = async (username: string, email: string, password: string) => {
+        // No await while the check is off, so the request goes out as before.
+        const token = turnstileSiteKey() ? await humanCheck.current?.getToken() : undefined;
         const signUpRes = await signUp(
             username,
             email,
             password,
             setErrorMessage,
             inviteToken || undefined,
-            acceptedTerms
+            acceptedTerms,
+            token
         );
+        humanCheck.current?.reset();
         if (signUpRes && "access" in signUpRes) {
             // A new account is never marked: a mark left by an earlier account must not
             // silence it (MIP-2653).
@@ -712,6 +720,8 @@ export const SignUpForm = () => {
                                 </FormControl>
 
                                 {!preselected && consentBox}
+
+                                <TurnstileCheck ref={humanCheck} />
 
                                 <Button
                                     size="lg"
