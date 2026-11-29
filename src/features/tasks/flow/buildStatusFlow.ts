@@ -403,8 +403,13 @@ export const buildStatusFlow = ({
     }
 
     const statusNodes: StatusFlowNode[] = rows
-        // A status that is turned off shows only while an arrow still points at it.
-        .filter((r) => !r.isArchived || live.has(statusNodeId(r.statusId)))
+        // A status that is turned off shows only while an arrow still points at it, or when
+        // what is turned off is asked for and touches it.
+        .filter((r) => {
+            const id = statusNodeId(r.statusId);
+            if (!r.isArchived || live.has(id)) return true;
+            return showOff && (touched.has(id) || selfRules.some((s) => s.nodeId === id));
+        })
         .map((row) => ({
             id: statusNodeId(row.statusId),
             kind: "status",

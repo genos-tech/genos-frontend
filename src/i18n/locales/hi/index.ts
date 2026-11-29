@@ -4067,6 +4067,11 @@ export const hi: DeepPartial<Messages> = {
             addStatus: "स्थिति जोड़ें",
         },
         statusFlow: {
+            viewLabel: "देखने का तरीका",
+            viewDiagram: "डायग्राम",
+            viewList: "सूची",
+            listLabel: "स्थिति फ़्लो सूची में",
+            noWayOut: "यहाँ से आइटम को आगे कुछ नहीं ले जाता।",
             tab: "फ़्लो",
             description:
                 "आपकी क्विक एक्शन और ऑटोमेशन नियमों से होने वाले बदलाव। यहाँ कुछ नहीं बदलता।",

@@ -1,4 +1,4 @@
-import { KeyboardEvent, lazy, Suspense, useEffect, useId, useRef, useState } from "react";
+import { KeyboardEvent, lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
@@ -364,7 +364,9 @@ export const ModalProjectStatuses = ({
     const { accessToken } = useAuth();
     const entry = useProjectStatuses(open ? projectId : null);
     const quick = useProjectStatusActions(open ? projectId : null, accessToken);
-    const rows = sortStatuses(entry.statuses);
+    // One array while the list is the same: the Flow diagram is rebuilt, and refitted, on a
+    // new one.
+    const rows = useMemo(() => sortStatuses(entry.statuses), [entry.statuses]);
     const layer = hostZIndex != null ? hostZIndex + 2 : MODAL_FRAME_DEFAULT_Z_INDEX;
     const errorId = useId();
 

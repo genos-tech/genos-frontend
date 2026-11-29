@@ -814,6 +814,11 @@ export const tasks = {
     },
     // The read-only status flow diagram, the fourth tab of the same dialog (MIP-2623).
     statusFlow: {
+        viewLabel: "View as",
+        viewDiagram: "Diagram",
+        viewList: "List",
+        listLabel: "Status flow as a list",
+        noWayOut: "Nothing here moves an item on.",
         tab: "Flow",
         description:
             "The moves your quick actions and automation rules make. Nothing changes here.",

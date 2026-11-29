@@ -10,6 +10,7 @@ import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../context/authState";
+import { useIsMobile } from "../../../hooks/common/useIsMobile";
 import {
     refreshProjectStatusActions,
     useProjectStatusActions,
@@ -19,10 +20,11 @@ import { g, type } from "../../../theme/tokens";
 import type { ProjectStatusDef } from "../../../types/tasks";
 import { LookupsContext, type Lookups } from "../automation/lookups";
 import type { AutomationRule, RuleList, RuleTarget } from "../automation/types";
-import { buildStatusFlow } from "./buildStatusFlow";
+import { buildStatusFlow, edgeWarned } from "./buildStatusFlow";
 import { FlowCard } from "./FlowCard";
+import { FlowList } from "./FlowList";
 import { ACTION_COLOR, RULE_COLOR } from "./flowStyles";
-import { layoutStatusFlow } from "./layoutStatusFlow";
+import { COMPACT_LABEL_WIDTH, layoutStatusFlow } from "./layoutStatusFlow";
 import { FlowSelection, StatusFlowCanvas } from "./StatusFlowCanvas";
 import { useFlowText } from "./useFlowText";
 
@@ -42,6 +44,10 @@ export type StatusFlowPaneProps = {
     onOpenTab: (tab: "automation" | "quickActions") => void;
 };
 
+/** What is looked at: the same in the tab and over the whole screen. */
+type FlowChoice = { target: RuleTarget; showOff: boolean; view: "diagram" | "list" };
+
+const FIRST_CHOICE: FlowChoice = { target: "task", showOff: false, view: "diagram" };
 const NO_RULES: RuleList = { rules: [], planAllows: false };
 const touchSx = { "@media (pointer: coarse)": { minHeight: 44 } } as const;
 const quietSx = { ...type("body-xs"), color: g.text.tertiary } as const;
@@ -61,18 +67,22 @@ const FlowView = ({
     onFullScreen,
     ...props
 }: StatusFlowPaneProps & {
+    choice: FlowChoice;
+    onChoice: (change: Partial<FlowChoice>) => void;
     data: RuleList;
     actions: ReturnType<typeof useProjectStatusActions>;
     /** Over the whole screen: the canvas takes the height. */
     full?: boolean;
     onFullScreen?: () => void;
 }) => {
-    const { rows, onOpenTab } = props;
+    const { rows, onOpenTab, choice, onChoice } = props;
     const { t } = useTranslation();
     const words = t.tasks.statusFlow;
-    const [target, setTarget] = useState<RuleTarget>("task");
-    const [showOff, setShowOff] = useState(false);
+    const { target, showOff, view } = choice;
     const [selection, setSelection] = useState<FlowSelection>(null);
+    // A phone's diagram runs top to bottom, and its arrows carry icons alone.
+    const phone = useIsMobile();
+    const listed = view === "list";
 
     const flow = useMemo(
         () =>
@@ -89,14 +99,30 @@ const FlowView = ({
     // Every label is part of what the layout reads, so it follows the language too.
     const labels = flow.edges.map((e) => text.labelOf(e).text).join("\n");
     const layout = useMemo(
-        () => layoutStatusFlow(flow, { direction: "across", labelOf: text.labelOf }),
+        () =>
+            layoutStatusFlow(flow, {
+                direction: phone ? "down" : "across",
+                labelOf: phone
+                    ? (edge) => ({
+                          ...text.labelOf(edge),
+                          // A second icon where there is a warning to show.
+                          width: edgeWarned(edge) ? COMPACT_LABEL_WIDTH + 16 : COMPACT_LABEL_WIDTH,
+                      })
+                    : text.labelOf,
+            }),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [flow, labels]
+        [flow, labels, phone]
     );
 
+    // Only where the switch would change the picture shown.
     const anyOff =
-        data.rules.some((r) => !r.enabled && !r.disabledReason) ||
-        actions.actions.some((a) => !a.enabled);
+        data.rules.some(
+            (r) =>
+                (r.appliesTo ?? "task") === target &&
+                (r.movesTask || !!r.setStatus) &&
+                !r.enabled &&
+                !r.disabledReason
+        ) || actions.actions.some((a) => !a.enabled);
     const withoutMove = flow.rulesWithoutMove.length;
 
     const link = (tab: "automation" | "quickActions", label: string) => (
@@ -109,6 +135,23 @@ const FlowView = ({
         >
             {label}
         </Button>
+    );
+
+    const card = selection && (
+        <FlowCard
+            canManage={actions.canManage}
+            flow={flow}
+            inline={listed}
+            layout={layout}
+            planAllows={data.planAllows}
+            rules={data.rules}
+            selection={selection}
+            target={target}
+            text={text}
+            onEditAction={props.onEditAction}
+            onEditRule={props.onEditRule}
+            onSelect={setSelection}
+        />
     );
 
     return (
@@ -137,7 +180,7 @@ const FlowView = ({
                     value={target}
                     onChange={(_e, next) => {
                         if (!next) return;
-                        setTarget(next as RuleTarget);
+                        onChoice({ target: next as RuleTarget });
                         setSelection(null);
                     }}
                 >
@@ -146,6 +189,24 @@ const FlowView = ({
                     </Button>
                     <Button sx={touchSx} value="milestone">
                         {words.milestones}
+                    </Button>
+                </ToggleButtonGroup>
+                <ToggleButtonGroup
+                    aria-label={words.viewLabel}
+                    size="sm"
+                    sx={{ marginInlineStart: "auto" }}
+                    value={view}
+                    onChange={(_e, next) => {
+                        if (!next) return;
+                        onChoice({ view: next as FlowChoice["view"] });
+                        setSelection(null);
+                    }}
+                >
+                    <Button sx={touchSx} value="diagram">
+                        {words.viewDiagram}
+                    </Button>
+                    <Button sx={touchSx} value="list">
+                        {words.viewList}
                     </Button>
                 </ToggleButtonGroup>
                 {(anyOff || showOff) && (
@@ -167,56 +228,60 @@ const FlowView = ({
                             size="sm"
                             slotProps={{ input: { role: "switch" } }}
                             onChange={(e) => {
-                                setShowOff(e.target.checked);
+                                onChoice({ showOff: e.target.checked });
                                 setSelection(null);
                             }}
                         />
                     </Box>
                 )}
             </Box>
-            <Box
-                sx={{
-                    position: "relative",
-                    border: `1px solid ${g.border.subtle}`,
-                    borderRadius: g.radius.md,
-                    background: g.bg.default,
-                    overflow: "hidden",
-                    // The diagram is a picture of left and right: it does not mirror.
-                    ...(full
-                        ? { flex: 1, minHeight: 0 }
-                        : { height: "clamp(320px, 52vh, 600px)" }),
-                }}
-            >
-                <Box dir="ltr" sx={{ position: "absolute", inset: 0 }}>
-                    <StatusFlowCanvas
-                        // A different picture is fitted afresh.
-                        key={`${target}-${showOff}`}
-                        flow={flow}
-                        layout={layout}
-                        selection={selection}
-                        text={text}
-                        onFullScreen={onFullScreen}
-                        onSelect={setSelection}
-                    />
-                </Box>
-                {selection && (
-                    <LookupsContext.Provider value={props.lookups}>
-                        <FlowCard
-                            canManage={actions.canManage}
+            <LookupsContext.Provider value={props.lookups}>
+                <Box
+                    sx={{
+                        position: "relative",
+                        border: `1px solid ${g.border.subtle}`,
+                        borderRadius: g.radius.md,
+                        background: listed ? g.surface.raised : g.bg.default,
+                        overflow: listed ? "auto" : "hidden",
+                        ...(full
+                            ? { flex: 1, minHeight: 0 }
+                            : !listed && {
+                                  height: {
+                                      xs: "clamp(360px, 60vh, 640px)",
+                                      md: "clamp(320px, 52vh, 600px)",
+                                  },
+                              }),
+                    }}
+                >
+                    {listed ? (
+                        <FlowList
+                            card={card}
                             flow={flow}
-                            layout={layout}
-                            planAllows={data.planAllows}
-                            rules={data.rules}
                             selection={selection}
-                            target={target}
                             text={text}
-                            onEditAction={props.onEditAction}
-                            onEditRule={props.onEditRule}
                             onSelect={setSelection}
                         />
-                    </LookupsContext.Provider>
-                )}
-            </Box>
+                    ) : (
+                        <>
+                            {/* A picture of left to right: it does not mirror. */}
+                            <Box dir="ltr" sx={{ position: "absolute", inset: 0 }}>
+                                <StatusFlowCanvas
+                                    // A different picture is fitted afresh.
+                                    key={`${target}-${showOff}-${phone}`}
+                                    compact={phone}
+                                    flow={flow}
+                                    layout={layout}
+                                    selection={selection}
+                                    text={text}
+                                    onFullScreen={onFullScreen}
+                                    onSelect={setSelection}
+                                />
+                            </Box>
+                            {card}
+                        </>
+                    )}
+                </Box>
+            </LookupsContext.Provider>
             {flow.edges.length === 0 && (
                 <Box
                     data-testid="flow-empty"
@@ -286,6 +351,9 @@ export const StatusFlowPane = (props: StatusFlowPaneProps) => {
     const { accessToken } = useAuth();
     const actions = useProjectStatusActions(projectId, accessToken);
     const [fullScreen, setFullScreen] = useState(false);
+    const [choice, setChoice] = useState(FIRST_CHOICE);
+    const onChoice = (change: Partial<FlowChoice>) =>
+        setChoice((previous) => ({ ...previous, ...change }));
 
     const data = rules === undefined ? NO_RULES : rules;
     const actionsFailed = actions.failed && actions.actions.length === 0;
@@ -328,7 +396,9 @@ export const StatusFlowPane = (props: StatusFlowPaneProps) => {
             <FlowView
                 {...props}
                 actions={actions}
+                choice={choice}
                 data={data}
+                onChoice={onChoice}
                 onFullScreen={() => setFullScreen(true)}
             />
             {fullScreen && (
@@ -346,9 +416,11 @@ export const StatusFlowPane = (props: StatusFlowPaneProps) => {
                         {...leaving}
                         // Above the full screen, for the pickers of a card.
                         actions={actions}
+                        choice={choice}
                         data={data}
                         lookups={{ ...props.lookups, popupZ: layer + 20 }}
                         full
+                        onChoice={onChoice}
                     />
                 </ModalFrame>
             )}

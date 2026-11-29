@@ -7098,6 +7098,11 @@ export const ja: DeepPartial<Messages> = {
             addStatus: "ステータスを追加",
         },
         statusFlow: {
+            viewLabel: "表示形式",
+            viewDiagram: "図",
+            viewList: "リスト",
+            listLabel: "ステータスフロー(リスト)",
+            noWayOut: "ここから先へ移すものはありません。",
             tab: "フロー",
             description:
                 "クイックアクションと自動化ルールによる移動です。ここでは何も変更されません。",
@@ -7119,7 +7124,7 @@ export const ja: DeepPartial<Messages> = {
             waiting: "待機",
             newTask: "新しいタスク",
             newMilestone: "新しいマイルストーン",
-            anyStatus: "どのステータスでも",
+            anyStatus: "全ステータス",
             anotherProject: "別のプロジェクト",
             deletedProject: "削除されたプロジェクト",
             keepsStatus: "ステータスは変わりません",

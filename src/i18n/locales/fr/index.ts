@@ -7226,6 +7226,11 @@ export const fr: DeepPartial<Messages> = {
             addStatus: "Ajouter un statut",
         },
         statusFlow: {
+            viewLabel: "Afficher en",
+            viewDiagram: "Diagramme",
+            viewList: "Liste",
+            listLabel: "Flux des statuts en liste",
+            noWayOut: "Rien ne fait avancer un élément d’ici.",
             tab: "Flux",
             description:
                 "Les changements faits par vos actions rapides et règles d’automatisation. Rien ne se modifie ici.",

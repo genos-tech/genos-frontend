@@ -267,6 +267,58 @@ describe("the Flow tab", () => {
         expect(screen.getAllByTestId("canvas")).toHaveLength(2);
     });
 
+    it("says the same as a list, with the card under the move", async () => {
+        open();
+        await screen.findByRole("button", { name: actionArrow });
+        fireEvent.click(screen.getByRole("button", { name: words.viewList }));
+        expect(screen.queryByTestId("canvas")).toBeNull();
+        const list = screen.getByTestId("flow-list");
+        // Every status is read, and a gap in the flow is said.
+        expect(within(list).getByRole("heading", { name: "Closed" })).toBeTruthy();
+        expect(within(list).getAllByText(words.noWayOut).length).toBeGreaterThan(0);
+        const move = within(list).getByRole("button", { name: actionArrow });
+        fireEvent.click(move);
+        expect(move.getAttribute("aria-expanded")).toBe("true");
+        const card = screen.getByTestId("flow-card");
+        expect(within(card).getByRole("button", { name: words.editAction })).toBeTruthy();
+        fireEvent.keyDown(card, { key: "Escape" });
+        expect(screen.queryByTestId("flow-card")).toBeNull();
+        expect(screen.getByTestId("flow-list")).toBeTruthy();
+    });
+
+    it("keeps what is looked at when it goes over the whole screen", async () => {
+        open();
+        await screen.findByRole("button", { name: actionArrow });
+        fireEvent.click(screen.getByRole("button", { name: words.milestones }));
+        fireEvent.click(screen.getByRole("button", { name: "full" }));
+        const pressed = screen
+            .getAllByRole("button", { name: words.milestones, hidden: true })
+            .map((b) => b.getAttribute("aria-pressed"));
+        expect(pressed).toEqual(["true", "true"]);
+    });
+
+    it("says that a rule with no arrow needs fixing", async () => {
+        loadRules.mockResolvedValue({
+            ok: true,
+            data: {
+                rules: [
+                    rule(9, {
+                        name: "Stays in QA",
+                        enabled: false,
+                        disabledReason: "bad_status",
+                        triggerValue: { custom_status_id: 4 },
+                    }),
+                ],
+                planAllows: true,
+            },
+        });
+        open();
+        fireEvent.click(await screen.findByRole("button", { name: "box QA" }));
+        const line = screen.getByTestId("flow-self-rule");
+        expect(within(line).getByText("Stays in QA")).toBeTruthy();
+        expect(within(line).getByText(words.needsFix)).toBeTruthy();
+    });
+
     it("has every string in all 7 locales", () => {
         const keys = Object.keys(en.tasks.statusFlow).sort();
         for (const dict of [ja, zh, es, fr, hi, ar]) {

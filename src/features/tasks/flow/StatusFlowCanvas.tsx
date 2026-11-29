@@ -20,6 +20,7 @@ import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import FitScreenRoundedIcon from "@mui/icons-material/FitScreenRounded";
 import FullscreenRoundedIcon from "@mui/icons-material/FullscreenRounded";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { Box, IconButton } from "@mui/joy";
@@ -39,10 +40,9 @@ import {
     useStore,
 } from "@xyflow/react";
 
-import { useProjectStatuses } from "../../../hooks/tasks/useProjectStatuses";
 import { useTranslation } from "../../../i18n";
 import { focusRing, g, type } from "../../../theme/tokens";
-import { statusRowOf } from "../automation/lookups";
+import { coarsePointer } from "../automation/helpers";
 import { StatusLabel } from "../components/meta/StatusLabel";
 import { rowColorCss } from "../utils/projectStatus";
 import {
@@ -52,6 +52,7 @@ import {
     type StatusFlowEdge,
     type StatusFlowNode,
 } from "./buildStatusFlow";
+import { ExternalStatus } from "./ExternalStatus";
 import { arrowColor, DIMMED, FADED, RULE_DASH } from "./flowStyles";
 import type { Box as Box2, FlowLayout, PlacedEdge } from "./layoutStatusFlow";
 import type { FlowText } from "./useFlowText";
@@ -91,17 +92,6 @@ const Handles = () => (
 );
 
 type BoxData = { node: StatusFlowNode };
-
-const ExternalStatus = ({ node }: { node: StatusFlowNode & { kind: "external" } }) => {
-    const { t } = useTranslation();
-    const { statuses } = useProjectStatuses(
-        node.status ? node.projectId : null,
-        node.status?.customStatusId
-    );
-    if (!node.status) return <>{t.tasks.statusFlow.keepsStatus}</>;
-    const row = statusRowOf(node.status, statuses);
-    return row ? <StatusLabel row={row} status={row.category} /> : null;
-};
 
 const BoxNode = memo(({ data }: NodeProps<Node<BoxData>>) => {
     const { node } = data;
@@ -304,7 +294,9 @@ const ArrowEdge = memo(({ id, data }: EdgeProps<Edge<ArrowData>>) => {
                             justifyContent: "center",
                             gap: "3px",
                             height: 22,
-                            ...(compact ? { width: 26, p: 0 } : { maxWidth: label.width, px: 1 }),
+                            ...(compact
+                                ? { width: label.width, p: 0 }
+                                : { maxWidth: label.width, px: 1 }),
                             ...type("body-xs"),
                             fontFamily: g.font.body,
                             lineHeight: 1,
@@ -322,12 +314,22 @@ const ArrowEdge = memo(({ id, data }: EdgeProps<Edge<ArrowData>>) => {
                             "&:focus:not(:focus-visible)": { outline: "none" },
                             "&:focus-visible": { ...focusRing, opacity: 1 },
                         }}
-                        onClick={() => onSelect(pressed ? null : { kind: "edge", id: edge.id })}
+                        onClick={(e) => {
+                            // The label's click would reach the arrow's and open it again.
+                            e.stopPropagation();
+                            onSelect(pressed ? null : { kind: "edge", id: edge.id });
+                        }}
                     >
                         {parts.needsFix ? (
                             <ErrorOutlineRoundedIcon />
+                        ) : edge.kind === "rule" ? (
+                            <BoltRoundedIcon />
                         ) : (
-                            edge.kind === "rule" && <BoltRoundedIcon />
+                            // A desktop's label says what it is by its words and solid line.
+                            compact && <PlayArrowRoundedIcon />
+                        )}
+                        {compact && parts.warned && (
+                            <WarningAmberRoundedIcon sx={{ "&&": { color: g.warning.text } }} />
                         )}
                         {!compact && (
                             <>
@@ -390,31 +392,36 @@ const Markers = ({ id }: { id: string }) => (
     </svg>
 );
 
-/** Space kept around the drawing when it is fitted. */
-const MARGIN = 12;
+/** Space kept around the drawing when it is fitted, and below it for the view buttons. */
+const MARGIN = 10;
+/** A touch screen's buttons are 44px targets. */
+const BUTTONS = { mouse: 44, touch: 62 };
 
 /** The view that shows all of `bounds` (arrows and labels too, which React Flow's own fit
  *  leaves out), never larger than life. */
-const viewOf = (bounds: Box2, width: number, height: number) => {
+const viewOf = (bounds: Box2, width: number, height: number, below: number) => {
     const zoom = Math.min(
         1,
         (width - MARGIN * 2) / Math.max(1, bounds.width),
-        (height - MARGIN * 2) / Math.max(1, bounds.height)
+        (height - MARGIN - below) / Math.max(1, bounds.height)
     );
     return {
         x: (width - bounds.width * zoom) / 2 - bounds.x * zoom,
-        y: (height - bounds.height * zoom) / 2 - bounds.y * zoom,
+        y: (height - below + MARGIN - bounds.height * zoom) / 2 - bounds.y * zoom,
         zoom,
     };
 };
 
-const useFit = (bounds: Box2) => {
+const useFit = ({ x, y, width: w, height: h }: Box2) => {
     const { setViewport } = useReactFlow();
     const width = useStore((s) => s.width);
     const height = useStore((s) => s.height);
     return useCallback(() => {
-        if (width && height) void setViewport(viewOf(bounds, width, height));
-    }, [bounds, width, height, setViewport]);
+        if (!width || !height) return;
+        const below = coarsePointer() ? BUTTONS.touch : BUTTONS.mouse;
+        void setViewport(viewOf({ x, y, width: w, height: h }, width, height, below));
+        // The numbers, not the object: a redraw of the same picture keeps the zoom and place.
+    }, [x, y, w, h, width, height, setViewport]);
 };
 
 const ViewButtons = ({ bounds, onFullScreen }: { bounds: Box2; onFullScreen?: () => void }) => {

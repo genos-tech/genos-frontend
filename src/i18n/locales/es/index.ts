@@ -4809,6 +4809,11 @@ export const es: DeepPartial<Messages> = {
             addStatus: "Añadir estado",
         },
         statusFlow: {
+            viewLabel: "Ver como",
+            viewDiagram: "Diagrama",
+            viewList: "Lista",
+            listLabel: "Flujo de estados en lista",
+            noWayOut: "Nada mueve un elemento desde aquí.",
             tab: "Flujo",
             description:
                 "Los cambios que hacen tus acciones rápidas y reglas de automatización. Aquí no se modifica nada.",
