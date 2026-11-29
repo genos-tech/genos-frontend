@@ -33,6 +33,9 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * it is not stated) and the paid-plan sentence on account deletion (MIP-2287, also in the
  * deletion dialog).
  *
+ * Ken approved on 2026-11-29: the English Cloudflare Turnstile sentence (MIP-2698, in
+ * privacyProcessors.ts); its Japanese is a translation of it.
+ *
  * This text is rendered to users, so nothing here is a placeholder. What
  * could NOT be stated as fact is left OUT of the page and listed for the
  * owner (legal sign-off) in the pull request instead:
