@@ -12,6 +12,7 @@ vi.mock("../context/authState", () => ({
 const listApiKeys = vi.fn();
 const createApiKey = vi.fn();
 const revokeApiKey = vi.fn();
+const resumeApiKey = vi.fn();
 const listTeamApiKeys = vi.fn();
 const revokeTeamApiKey = vi.fn();
 const listTeamSecurityEvents = vi.fn();
@@ -28,6 +29,7 @@ vi.mock("../services/developerApi", async () => {
         listApiKeys: (...a: unknown[]) => listApiKeys(...a),
         createApiKey: (...a: unknown[]) => createApiKey(...a),
         revokeApiKey: (...a: unknown[]) => revokeApiKey(...a),
+        resumeApiKey: (...a: unknown[]) => resumeApiKey(...a),
         listTeamApiKeys: (...a: unknown[]) => listTeamApiKeys(...a),
         revokeTeamApiKey: (...a: unknown[]) => revokeTeamApiKey(...a),
         listTeamSecurityEvents: (...a: unknown[]) => listTeamSecurityEvents(...a),
@@ -527,5 +529,40 @@ describe("DeveloperSettingsSection", () => {
         expect(await screen.findByText(/No API keys yet/i)).toBeInTheDocument();
         expect(screen.queryByText("Team API keys")).not.toBeInTheDocument();
         expect(screen.queryByText(/No team keys right now/i)).not.toBeInTheDocument();
+    });
+
+    // A key Genos paused after unusual activity (MIP-2259).
+    it("labels a paused key and re-enables it", async () => {
+        listApiKeys
+            .mockResolvedValueOnce([{ ...KEY, suspendedAt: "2026-11-29T00:00:00Z" }])
+            .mockResolvedValue([KEY]);
+        resumeApiKey.mockResolvedValue(true);
+        render(<DeveloperSettingsSection teamId="t1" />);
+        expect(await screen.findByText("Paused")).toBeInTheDocument();
+
+        await userEvent.setup().click(screen.getByRole("button", { name: "Re-enable CI bot" }));
+        await waitFor(() => expect(resumeApiKey).toHaveBeenCalledWith("tok", "k1"));
+        await waitFor(() => expect(screen.queryByText("Paused")).not.toBeInTheDocument());
+    });
+
+    it("keeps a key paused and says so when re-enabling fails", async () => {
+        listApiKeys.mockResolvedValue([{ ...KEY, suspendedAt: "2026-11-29T00:00:00Z" }]);
+        resumeApiKey.mockResolvedValue(false);
+        render(<DeveloperSettingsSection teamId="t1" />);
+        await userEvent
+            .setup()
+            .click(await screen.findByRole("button", { name: "Re-enable CI bot" }));
+        expect(
+            await screen.findByText("Couldn't re-enable that key. Try again.")
+        ).toBeInTheDocument();
+        expect(screen.getByText("Paused")).toBeInTheDocument();
+    });
+
+    // The team list labels it too; only the key's owner can re-enable it.
+    it("labels a paused team key without offering Re-enable there", async () => {
+        listTeamApiKeys.mockResolvedValue([{ ...TEAM_KEY, suspendedAt: "2026-11-29T00:00:00Z" }]);
+        render(<DeveloperSettingsSection teamId="t1" />);
+        expect(await screen.findByText("Paused")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Re-enable/ })).not.toBeInTheDocument();
     });
 });

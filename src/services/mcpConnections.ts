@@ -144,6 +144,9 @@ export interface McpConnection {
      *  ended, or a subscription lapsed). Kept, refused on every call, and back
      *  when the plan is. Absent on an older backend = not paused. */
     paused?: boolean;
+    /** Set while Genos has paused the app after unusual activity (MIP-2259): every call is
+     *  refused until the member re-enables it. Absent on an older backend = not paused. */
+    suspendedAt?: string | null;
     client: {
         name: string;
         kind: "registered" | "metadata_document";
@@ -253,6 +256,25 @@ export const revokeMcpConnection = async (
     try {
         await api.delete(`/mcp/connections/${id}/`, SILENT);
         return { ok: true };
+    } catch (error) {
+        return { ok: false, ...writeFailure(error) };
+    }
+};
+
+/** Re-enables an app Genos paused after unusual activity (MIP-2259). */
+export const resumeMcpConnection = async (
+    accessToken: string | null,
+    id: string
+): Promise<UpdateConnectionResult> => {
+    const api = authApi(accessToken);
+    if (!api) return { ok: false, gone: false, error: null };
+    try {
+        const res = await api.post<McpConnection>(
+            `/mcp/connections/${id}/resume/`,
+            undefined,
+            SILENT
+        );
+        return { ok: true, connection: res.data };
     } catch (error) {
         return { ok: false, ...writeFailure(error) };
     }

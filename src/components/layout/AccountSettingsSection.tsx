@@ -169,6 +169,8 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
                 prev ? { ...prev, canDelete: false, blockingTeams: result.teams } : prev
             );
             setConfirmOpen(false);
+        } else if (result.status === "billing_cancel_failed") {
+            setDeleteError(m.errorBillingCancel);
         } else setDeleteError(m.errorGeneric);
     };
 
@@ -366,6 +368,11 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
                     <Typography component="li" level="body-xs">
                         {m.confirmBullet3}
                     </Typography>
+                    {status?.endsPaidPlan && (
+                        <Typography component="li" level="body-xs">
+                            {m.confirmBulletPaidPlan}
+                        </Typography>
+                    )}
                 </Stack>
             </ConfirmDialog>
         </Stack>

@@ -4122,6 +4122,9 @@ export const zh: DeepPartial<Messages> = {
             loadFailed: "无法加载已连接的应用。",
             saveFailed: "无法保存该更改。",
             revokeFailed: "无法撤销该应用，请重试。",
+            reEnable: "重新启用",
+            reEnableNamed: "重新启用 {name}",
+            reEnableFailed: "无法重新启用该应用，请重试。",
             unnamed: "未命名应用",
             scopeRead: "只读",
             scopeWrite: "读写",
@@ -4257,6 +4260,11 @@ export const zh: DeepPartial<Messages> = {
                 allowDestructive:
                     "同时允许无法撤销或会更改访问权限的操作（删除日历事件、里程碑、冲刺、笔记和笔记文件夹；将成员加入项目或批准其加入请求；分享笔记）",
                 destructiveChip: "可删除",
+                // A key Genos paused after unusual activity (MIP-2259).
+                paused: "已暂停",
+                reEnable: "重新启用",
+                reEnableNamed: "重新启用 {name}",
+                reEnableFailed: "无法重新启用该密钥，请重试。",
                 revokeDialog: {
                     title: "撤销此 API 密钥？",
                     body: "使用它的一切会立即停止工作，且已撤销的密钥无法重新启用。如果仍需访问，请创建新密钥。",
@@ -4428,12 +4436,15 @@ export const zh: DeepPartial<Messages> = {
             confirmBullet2:
                 "你的私人笔记、待办和 AI 记录将被删除；你是最后一名成员的团队将被关闭。",
             confirmBullet3: "你与队友共同完成的工作会保留在他们的工作区，署名为“已删除用户”。",
+            confirmBulletPaidPlan:
+                "你的付费套餐会立即终止，当前周期的费用不予退还。Stripe 会保留你的付款记录。",
             confirmTypeLabel: "输入 DELETE 以确认",
             confirmPasswordLabel: "你的密码",
             confirmDeleteButton: "删除我的账户",
             cancel: "取消",
             errorPassword: "密码不正确。",
             errorOwnership: "请先转移团队所有权。",
+            errorBillingCancel: "无法取消你的订阅，因此账户未被删除。请稍后再试。",
             errorGeneric: "出了点问题，请重试。",
         },
         aiCreditUsage: {
