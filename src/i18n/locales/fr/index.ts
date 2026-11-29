@@ -4393,7 +4393,7 @@ export const fr: DeepPartial<Messages> = {
             // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "Connecter une app d'IA",
-                intro: "Aucune clé API n'est nécessaire. Ajoutez l'adresse ci-dessous à l'app, connectez-vous à Genos quand elle vous le demande, puis choisissez ce que l'app peut faire.",
+                intro: "Pas de clé d'API nécessaire. Vous connectez une fois : ajoutez Genos à votre app, connectez-vous quand elle le demande, puis choisissez ce que l'app peut faire.",
                 urlLabel: "Adresse à coller dans l'app",
                 copy: "Copier",
                 copied: "Copié",
@@ -4404,18 +4404,18 @@ export const fr: DeepPartial<Messages> = {
                 copyCommandAria: "Copier la commande",
                 claudeTitle: "claude.ai et Claude Desktop",
                 claudeSteps: [
-                    "Dans Claude, ouvrez Customize, puis Connectors, et choisissez Add custom connector.",
-                    "Collez l'adresse ci-dessus et confirmez.",
-                    "Connectez-vous à Genos quand Claude vous le demande.",
-                    "Sur la page d'approbation, choisissez l'équipe et ce que l'app peut faire : lire, effectuer des modifications et supprimer, qui est décoché au départ.",
-                    "Appuyez sur Autoriser.",
+                    "Dans Claude, ouvrez Customize, puis Connectors, choisissez Add custom connector et collez l'adresse ci-dessus.",
+                    "Connectez-vous à Genos quand Claude le demande, choisissez l'équipe et ce que l'app peut faire (lire, effectuer des modifications et supprimer, décoché au départ), puis appuyez sur Autoriser.",
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "Exécutez cette commande dans votre terminal.",
-                    "Dans Claude Code, exécutez /mcp et connectez-vous à Genos.",
-                    "Sur la page d'approbation, choisissez l'équipe et ce qu'elle peut faire, puis appuyez sur Autoriser.",
+                    "Exécutez les deux commandes du plugin ci-dessous dans le chat de Claude Code (si on vous demande où l'installer, choisissez Install for you). Lancez ensuite /mcp, connectez-vous à Genos, choisissez l'équipe et ce que Claude peut faire, puis appuyez sur Autoriser.",
+                    "Lancez /genos:setup, puis démarrez une nouvelle session. Il vérifie la connexion et, après votre accord, enregistre les règles de Genos dans votre fichier de mémoire.",
                 ],
+                claudeCodeNoPlugin:
+                    "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp dans Claude Code. Elle connecte Genos sans les compétences.",
+                claudeCodeNoBrowser:
+                    "Pas de navigateur sur cet ordinateur (SSH, serveur) ? /mcp affiche une adresse de connexion. Ouvrez-la sur un autre ordinateur, puis, dans la minute qui suit Autoriser, collez l'adresse complète sur laquelle votre navigateur s'arrête.",
                 chatgptTitle: "ChatGPT",
                 chatgptBody:
                     "Bientôt : Genos est en cours de référencement dans l'annuaire de ChatGPT.",
@@ -4423,10 +4423,9 @@ export const fr: DeepPartial<Messages> = {
                 revoke: "Pour déconnecter une app, révoquez-la dans Réglages → Développeur → Apps connectées.",
                 trap: "Collez l'adresse complète, avec le chemin à la fin. Sans lui, Claude indique qu'il s'est connecté, puis signale que Genos a refusé sa requête.",
                 // TODO(copy): plugin wording (MIP-1870), English draft until it is translated.
-                pluginTitle: "Or add the Genos plugin: the connection plus ready-made skills",
+                pluginTitle: "Facultatif dans claude.ai et Claude Desktop : le plugin Genos",
                 pluginIntro:
-                    "The plugin bundles this connection with Genos skills you call by name, such as /genos:catchup, and with /genos:setup, which saves the Genos rules to your memory file. Optional: the address above works on its own.",
-                pluginCodeLabel: "Claude Code: run these two commands in the chat",
+                    "Le plugin ajoute des compétences Genos que vous appelez par leur nom, comme /genos:catchup. Claude Code l'obtient aux étapes ci-dessus. La connexion fonctionne sans lui.",
                 pluginCopyAria: "Copy the plugin commands",
                 pluginDesktopLabel:
                     "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
@@ -4439,7 +4438,7 @@ export const fr: DeepPartial<Messages> = {
             // TODO(copy): MIP-2020 draft wording for a native reader (Connect your AI).
             connectAi: {
                 title: "Connectez votre IA",
-                intro: "Pas de clé d'API nécessaire. Choisissez votre app, suivez les étapes et connectez-vous à Genos quand elle le demande.",
+                intro: "Pas de clé d'API nécessaire. Choisissez votre app et suivez ses étapes : vous connectez une fois, et c'est fait.",
                 statusNone: "Pas encore connectée. Choisissez votre app ci-dessous.",
                 statusConnected: "Connectée",
                 statusActivity: "Activité de l'agent vue {when}",
@@ -4455,17 +4454,16 @@ export const fr: DeepPartial<Messages> = {
                 tabClaudeDesktop: "claude.ai et Desktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "Exécutez ces deux commandes dans le chat de Claude Code, l'une après l'autre.",
-                    "Exécutez /mcp, connectez-vous à Genos, puis choisissez l'équipe et ce que Claude peut faire.",
-                    "Lancez /genos:setup. Il vérifie la connexion et, après votre accord, enregistre les règles de Genos dans votre fichier de mémoire.",
+                    "Exécutez ces deux commandes dans le chat de Claude Code (si on vous demande où l'installer, choisissez Install for you). Lancez ensuite /mcp, connectez-vous à Genos et choisissez l'équipe et ce que Claude peut faire. Genos peut redemander votre mot de passe.",
+                    "Lancez /genos:setup, puis démarrez une nouvelle session. Il vérifie la connexion, enregistre les règles de Genos dans votre fichier de mémoire après votre accord et propose un pack de compétences facultatif pour votre travail.",
                 ],
                 claudeCodeCommandLabel: "Commandes pour le chat de Claude Code",
                 claudeCodeCommandAria: "Copier les deux commandes du plugin",
                 claudeCodeAloneLabel:
-                    "Sans plugin ? Cette commande dans votre terminal connecte Genos à elle seule.",
+                    "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp. Elle connecte Genos sans les compétences.",
                 claudeDesktopSteps: [
                     "Dans Claude, ouvrez Customize puis Connectors. Ajoutez Genos depuis l'annuaire ; s'il n'y figure pas encore, choisissez Add custom connector et collez l'adresse ci-dessous.",
-                    "Connectez-vous à Genos quand Claude le demande, choisissez l'équipe et ce que Claude peut faire, puis appuyez sur Autoriser.",
+                    "Connectez-vous à Genos quand Claude le demande, choisissez l'équipe et ce que Claude peut faire, puis appuyez sur Autoriser. C'est tout. Genos peut d'abord redemander votre mot de passe.",
                 ],
                 claudeDesktopAddressLabel: "Adresse du connecteur personnalisé",
                 chatgptSteps: [

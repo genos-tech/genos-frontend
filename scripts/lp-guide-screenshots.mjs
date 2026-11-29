@@ -641,8 +641,10 @@ const SCENES = {
         const tabs = dialog.getByRole("tab", { name: "Claude Code" });
         const command = dialog.getByText("/plugin marketplace add", { exact: false }).first();
         const c = await boxOf(command, "plugin command");
-        // Cut above the second command box: on a local stack it shows the local api address.
-        const bottom = c.y + 128;
+        // Cut above the second command box and its label: on a local stack it shows the local
+        // api address.
+        const alone = await boxOf(dialog.getByTestId("mcp-command"), "one-command box");
+        const bottom = Math.min(b.y + b.height, alone.y - 30);
         return {
             clip: rect(b.x, b.y, b.width, bottom - b.y),
             pins: [await at(tabs, "app tabs", 0, 0.5), { x: c.x - 16, y: c.y + c.height / 2 }],

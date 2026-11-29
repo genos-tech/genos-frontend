@@ -4323,7 +4323,7 @@ export const ja: DeepPartial<Messages> = {
             // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "AI アプリを接続する",
-                intro: "API キーは不要です。下のアドレスをアプリに追加し、求められたら Genos にサインインして、アプリに許可する内容を選びます。",
+                intro: "API キーは不要です。接続は一度だけ。アプリに Genos を追加し、求められたらサインインして、アプリに許可する内容を選びます。",
                 urlLabel: "アプリに貼り付けるアドレス",
                 copy: "コピー",
                 copied: "コピーしました",
@@ -4334,28 +4334,27 @@ export const ja: DeepPartial<Messages> = {
                 copyCommandAria: "コマンドをコピー",
                 claudeTitle: "claude.ai と Claude Desktop",
                 claudeSteps: [
-                    "Claude で Customize、Connectors の順に開き、Add custom connector を選びます。",
-                    "上のアドレスを貼り付けて確定します。",
-                    "Claude から求められたら、Genos にサインインします。",
-                    "承認ページで、チームと、アプリに許可する内容（読み取り、変更、削除）を選びます。削除は最初はオフです。",
-                    "「許可」を押します。",
+                    "Claude で Customize、Connectors の順に開き、Add custom connector を選んで、上のアドレスを貼り付けます。",
+                    "Claude から求められたら Genos にサインインし、チームと、アプリに許可する内容（読み取り、変更、削除。削除は最初はオフ）を選んで「許可」を押します。",
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "ターミナルで次のコマンドを実行します。",
-                    "Claude Code で /mcp を実行し、Genos にサインインします。",
-                    "承認ページでチームと許可する内容を選び、「許可」を押します。",
+                    "下の 2 つのプラグインコマンドを Claude Code のチャットで実行します（インストール先を聞かれたら Install for you を選びます）。続けて /mcp を実行して Genos にサインインし、チームと Claude に許可する内容を選んで「許可」を押します。",
+                    "/genos:setup を実行してから、新しいセッションを始めます。接続を確認し、了承したあとで Genos のルールをメモリファイルに保存します。",
                 ],
+                claudeCodeNoPlugin:
+                    "プラグインなしの場合: 代わりにこのコマンドをターミナルで実行し、Claude Code で /mcp を実行します。スキルなしで Genos を接続します。",
+                claudeCodeNoBrowser:
+                    "そのコンピューターにブラウザがない場合（SSH やサーバー）: /mcp にサインイン用のアドレスが表示されます。別のコンピューターで開き、「許可」を押してから 1 分以内に、ブラウザが最後に表示したアドレス全体を貼り戻します。",
                 chatgptTitle: "ChatGPT",
                 chatgptBody: "対応予定: Genos は ChatGPT のディレクトリへの掲載を準備中です。",
                 plan: "接続には Core プラン以上が必要です。Free では、承認ページに「現在のプランでは利用できません」と表示されます。",
                 revoke: "接続を解除するには、「設定 → Developer → 接続済みアプリ」で取り消します。",
                 trap: "アドレスは末尾のパスまで含めて、そのまま貼り付けてください。パスがないと、Claude はサインインできたと表示したあと、Genos にリクエストを拒否されたと報告します。",
                 // TODO(copy): plugin wording (MIP-1870) draft.
-                pluginTitle: "プラグインを入れる（スキルと接続をまとめて）",
+                pluginTitle: "claude.ai と Claude Desktop では任意: Genos プラグイン",
                 pluginIntro:
-                    "プラグインには上の接続と、/genos:catchup のように名前で呼び出せる Genos のスキルが入ります。/genos:setup を実行すると、Genos のルールがメモリファイルに保存されます。任意です。上のアドレスだけでも使えます。",
-                pluginCodeLabel: "Claude Code: チャットで次の 2 行を実行します",
+                    "プラグインは、/genos:catchup のように名前で呼び出せる Genos のスキルを追加します。Claude Code では上の手順で入ります。プラグインがなくても接続は使えます。",
                 pluginCopyAria: "プラグインのコマンドをコピー",
                 pluginDesktopLabel:
                     "claude.ai または Claude Desktop: zip をダウンロードし、Customize の Plugins からアップロードします。",
@@ -4368,7 +4367,7 @@ export const ja: DeepPartial<Messages> = {
             // Connect your AI (MIP-2020). Menu names (Customize, Connectors, Add custom connector, Settings → Profile) stay English: they are the other app's own labels.
             connectAi: {
                 title: "AI を接続する",
-                intro: "API キーは不要です。使うアプリを選び、手順に沿って、求められたら Genos にサインインします。",
+                intro: "API キーは不要です。使うアプリを選んで手順に沿ってください。一度接続すれば完了です。",
                 statusNone: "まだ接続されていません。下から使うアプリを選んでください。",
                 statusConnected: "接続済み",
                 statusActivity: "エージェントの動作を確認しました（{when}）",
@@ -4382,17 +4381,16 @@ export const ja: DeepPartial<Messages> = {
                 tabClaudeDesktop: "claude.ai と Desktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "Claude Code のチャットで、次の 2 行を順に実行します。",
-                    "/mcp を実行して Genos にサインインし、チームと Claude に許可する内容を選びます。",
-                    "/genos:setup を実行します。接続を確認し、あなたが了承したあとで、Genos のルールをメモリファイルに保存します。",
+                    "次の 2 行を Claude Code のチャットで実行します（インストール先を聞かれたら Install for you を選びます）。続けて /mcp を実行して Genos にサインインし、チームと Claude に許可する内容を選びます。パスワードをもう一度求められることがあります。",
+                    "/genos:setup を実行してから、新しいセッションを始めます。接続を確認し、あなたが了承したあとで Genos のルールをメモリファイルに保存し、作業に合うスキルパック（任意）を提案します。",
                 ],
                 claudeCodeCommandLabel: "Claude Code のチャットで実行するコマンド",
                 claudeCodeCommandAria: "プラグインの 2 つのコマンドをコピー",
                 claudeCodeAloneLabel:
-                    "プラグインなしの場合: ターミナルでこの 1 行を実行すると、Genos だけを接続できます。",
+                    "プラグインなしの場合: 代わりにこの 1 行をターミナルで実行し、/mcp を実行します。スキルなしで Genos を接続します。",
                 claudeDesktopSteps: [
                     "Claude で Customize、Connectors の順に開きます。ディレクトリから Genos を追加します。まだ掲載されていない場合は Add custom connector を選び、下のアドレスを貼り付けます。",
-                    "Claude から求められたら Genos にサインインし、チームと Claude に許可する内容を選んで「許可」を押します。",
+                    "Claude から求められたら Genos にサインインし、チームと Claude に許可する内容を選んで「許可」を押します。これで完了です。先にパスワードをもう一度求められることがあります。",
                 ],
                 claudeDesktopAddressLabel: "カスタムコネクタ用のアドレス",
                 chatgptSteps: [

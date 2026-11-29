@@ -505,12 +505,12 @@ export const GUIDES: Record<string, GuideStep[]> = {
             shot: "connect",
             en: {
                 title: "Connect Claude, no API key",
-                line: "Settings → Developer. Core and above.",
+                line: "Connect once. Settings → Developer, Core and above.",
                 pins: ["Pick your app", "Follow its steps: copy and paste"],
             },
             ja: {
                 title: "APIキー不要でClaudeを接続",
-                line: "設定 → 開発者。Core以上。",
+                line: "接続は一度だけ。設定 → 開発者、Core以上。",
                 pins: ["使うアプリを選ぶ", "手順どおりにコピーして貼り付け"],
             },
         },

@@ -2238,7 +2238,7 @@ export const ar: DeepPartial<Messages> = {
             // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "ربط تطبيق ذكاء اصطناعي",
-                intro: "لا حاجة إلى مفتاح API. أضف العنوان أدناه إلى التطبيق، وسجّل الدخول إلى Genos عندما يطلب ذلك، ثم اختر ما يمكن للتطبيق فعله.",
+                intro: "لا حاجة إلى مفتاح API. تتصل مرة واحدة: أضف Genos إلى تطبيقك، وسجّل الدخول عندما يُطلب منك، ثم اختر ما يمكن للتطبيق فعله.",
                 urlLabel: "العنوان الذي تلصقه في التطبيق",
                 copy: "نسخ",
                 copied: "تم النسخ",
@@ -2248,28 +2248,27 @@ export const ar: DeepPartial<Messages> = {
                 copyCommandAria: "نسخ الأمر",
                 claudeTitle: "claude.ai و Claude Desktop",
                 claudeSteps: [
-                    "في Claude، افتح Customize ثم Connectors، واختر Add custom connector.",
-                    "الصق العنوان أعلاه وأكّد.",
-                    "سجّل الدخول إلى Genos عندما يطلب Claude ذلك.",
-                    "في صفحة الموافقة، اختر الفريق وما يمكن للتطبيق فعله: القراءة وإجراء التغييرات والحذف، وهو غير محدد في البداية.",
-                    "اضغط «سماح».",
+                    "في Claude، افتح Customize ثم Connectors، واختر Add custom connector والصق العنوان أعلاه.",
+                    "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يمكن للتطبيق فعله (القراءة وإجراء التغييرات والحذف، وهو غير محدد في البداية)، ثم اضغط «سماح».",
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "شغّل هذا الأمر في الطرفية.",
-                    "في Claude Code، شغّل /mcp وسجّل الدخول إلى Genos.",
-                    "في صفحة الموافقة، اختر الفريق وما يمكنه فعله، ثم اضغط «سماح».",
+                    "شغّل أمرَي الإضافة أدناه في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل /mcp وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله، واضغط «سماح».",
+                    "شغّل /genos:setup ثم ابدأ جلسة جديدة. يتحقق من الاتصال، وبعد موافقتك يحفظ قواعد Genos في ملف الذاكرة الخاص بك.",
                 ],
+                claudeCodeNoPlugin:
+                    "بدون الإضافة؟ شغّل هذا الأمر في الطرفية بدلًا من ذلك، ثم شغّل /mcp في Claude Code. يربط Genos من دون المهارات.",
+                claudeCodeNoBrowser:
+                    "لا يوجد متصفح على ذلك الجهاز (SSH أو خادم)؟ يعرض /mcp عنوان تسجيل دخول. افتحه على جهاز آخر، ثم الصق العنوان الكامل الذي ينتهي إليه متصفحك خلال دقيقة من ضغط «سماح».",
                 chatgptTitle: "ChatGPT",
                 chatgptBody: "قريبًا: يجري إدراج Genos في دليل ChatGPT.",
                 plan: "يتطلب الربط خطة Core أو أعلى. في خطة Free تذكر صفحة الموافقة أن ذلك غير متاح في خطتك.",
                 revoke: "لفصل تطبيق، أبطِله من الإعدادات ← المطور ← التطبيقات المتصلة.",
                 trap: "الصق العنوان كاملًا، بما في ذلك المسار في آخره. بدونه يذكر Claude أنه سجّل الدخول، ثم يُبلغ بأن Genos رفض طلبه.",
                 // TODO(copy): plugin wording (MIP-1870), Arabic draft to be reviewed.
-                pluginTitle: "أو أضف إضافة Genos: الاتصال مع مهارات جاهزة",
+                pluginTitle: "اختياري في claude.ai وClaude Desktop: إضافة Genos",
                 pluginIntro:
-                    "تجمع الإضافة هذا الاتصال مع مهارات Genos تستدعيها بالاسم، مثل /genos:catchup، ومع /genos:setup الذي يحفظ قواعد Genos في ملف الذاكرة الخاص بك. اختيارية: يعمل العنوان أعلاه وحده.",
-                pluginCodeLabel: "Claude Code: شغّل هذين الأمرين في المحادثة",
+                    "تضيف الإضافة مهارات Genos تستدعيها بالاسم، مثل /genos:catchup. يحصل عليها Claude Code في الخطوات أعلاه. يعمل الاتصال من دونها.",
                 pluginCopyAria: "نسخ أوامر الإضافة",
                 pluginDesktopLabel:
                     "claude.ai أو Claude Desktop: نزّل ملف zip ثم ارفعه من Customize ثم Plugins.",
@@ -2282,7 +2281,7 @@ export const ar: DeepPartial<Messages> = {
             // TODO(copy): MIP-2020 draft wording for a native reader (Connect your AI).
             connectAi: {
                 title: "اربط الذكاء الاصطناعي الخاص بك",
-                intro: "لا حاجة إلى مفتاح API. اختر تطبيقك، واتبع الخطوات، وسجّل الدخول إلى Genos عندما يُطلب منك.",
+                intro: "لا حاجة إلى مفتاح API. اختر تطبيقك واتبع خطواته: تتصل مرة واحدة وينتهي الأمر.",
                 statusNone: "لم يتم الربط بعد. اختر تطبيقك أدناه.",
                 statusConnected: "متصل",
                 statusActivity: "تم رصد نشاط الوكيل ({when})",
@@ -2297,16 +2296,16 @@ export const ar: DeepPartial<Messages> = {
                 tabClaudeDesktop: "claude.ai وDesktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "شغّل هذين الأمرين في محادثة Claude Code، واحدًا بعد الآخر.",
-                    "شغّل /mcp وسجّل الدخول إلى Genos، ثم اختر الفريق وما يُسمح لـ Claude بفعله.",
-                    "شغّل /genos:setup. يتحقق من الاتصال، وبعد موافقتك يحفظ قواعد Genos في ملف الذاكرة الخاص بك.",
+                    "شغّل هذين الأمرين في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل /mcp وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله. قد يطلب Genos كلمة المرور مرة أخرى.",
+                    "شغّل /genos:setup ثم ابدأ جلسة جديدة. يتحقق من الاتصال، ويحفظ قواعد Genos في ملف الذاكرة بعد موافقتك، ويقترح حزمة مهارات اختيارية لعملك.",
                 ],
                 claudeCodeCommandLabel: "أوامر محادثة Claude Code",
                 claudeCodeCommandAria: "نسخ أمرَي الإضافة",
-                claudeCodeAloneLabel: "بدون الإضافة؟ هذا الأمر الواحد في الطرفية يربط Genos وحده.",
+                claudeCodeAloneLabel:
+                    "بدون الإضافة؟ شغّل هذا الأمر الواحد في الطرفية بدلًا من ذلك، ثم شغّل /mcp. يربط Genos من دون المهارات.",
                 claudeDesktopSteps: [
                     "في Claude افتح Customize ثم Connectors. أضف Genos من الدليل؛ وإن لم يكن مدرجًا بعد فاختر Add custom connector والصق العنوان أدناه.",
-                    "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يُسمح لـ Claude بفعله، ثم اضغط «سماح».",
+                    "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يُسمح لـ Claude بفعله، ثم اضغط «سماح». هذا كل شيء. قد يطلب Genos كلمة المرور مرة أخرى أولًا.",
                 ],
                 claudeDesktopAddressLabel: "عنوان الموصّل المخصص",
                 chatgptSteps: [

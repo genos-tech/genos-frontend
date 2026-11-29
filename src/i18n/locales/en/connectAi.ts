@@ -14,7 +14,7 @@
  */
 export const connectAi = {
     title: "Connect your AI",
-    intro: "No API key needed. Pick your app, follow the steps, and sign in to Genos when it asks.",
+    intro: "No API key needed. Pick your app and follow its steps: you connect once, then you are done.",
     // The connection check.
     statusNone: "Not connected yet. Pick your app below.",
     statusConnected: "Connected",
@@ -33,18 +33,17 @@ export const connectAi = {
     tabChatgpt: "ChatGPT",
     // Claude Code.
     claudeCodeSteps: [
-        "Run these two commands in the Claude Code chat, one after the other.",
-        "Run /mcp, sign in to Genos, then choose the team and what Claude may do.",
-        "Run /genos:setup. It checks the connection and, after your yes, saves the Genos rules to your memory file.",
+        "Run these two commands in the Claude Code chat (if asked where to install, choose Install for you). Then run /mcp, sign in to Genos, and choose the team and what Claude may do. Genos may ask for your password again.",
+        "Run /genos:setup, then start a new session. Setup checks the connection, saves the Genos rules to your memory file after your yes, and suggests an optional skill pack for your work.",
     ],
     claudeCodeCommandLabel: "Commands for the Claude Code chat",
     claudeCodeCommandAria: "Copy the two plugin commands",
     claudeCodeAloneLabel:
-        "No plugin? This one command in your terminal connects Genos on its own.",
+        "No plugin? Run this one command in your terminal instead, then run /mcp. It connects Genos without the skills.",
     // claude.ai and Claude Desktop.
     claudeDesktopSteps: [
         "In Claude, open Customize, then Connectors. Add Genos from the directory; if it is not listed yet, choose Add custom connector and paste the address below.",
-        "Sign in to Genos when Claude asks, choose the team and what Claude may do, then press Allow.",
+        "Sign in to Genos when Claude asks, choose the team and what Claude may do, then press Allow. That is all. Genos may ask for your password again first.",
     ],
     claudeDesktopAddressLabel: "Address for the custom connector",
     // ChatGPT.

@@ -14,18 +14,21 @@ The address looks like `https://<your Genos API address>/api/public/v1/mcp/core`
 
 **Claude Code**
 
-1. In the Claude Code chat, run the two commands shown in the panel. They add the Genos plugin.
-2. Run /mcp, sign in to Genos, then choose the team and what Claude may do.
-3. Run /genos:setup. It checks the connection. If you say yes, it saves the Genos rules to your memory file.
+You connect once, in two steps.
 
-If you do not want the plugin, the panel also shows one terminal command, `claude mcp add --transport http genos <address>`, which connects Genos on its own. The plugin adds ready-made skills you call by name, such as /genos:catchup.
+1. In the Claude Code chat, run the two commands shown in the panel. They add the Genos plugin. If you are asked where to install it, choose Install for you. Then run /mcp, sign in to Genos, and choose the team and what Claude may do.
+2. Run /genos:setup, then start a new session. Setup checks the connection. If you say yes, it saves the Genos rules to your memory file. It also suggests a skill pack for your work, which is optional.
+
+If the computer has no browser (SSH, a server), /mcp shows a sign-in address. Open it on another computer, then paste back the full address your browser ends on, within a minute of pressing Allow.
+
+If you do not want the plugin, run the one terminal command the panel also shows, `claude mcp add --transport http genos <address>`, then /mcp. It connects Genos without the skills. The plugin adds ready-made skills you call by name, such as /genos:catchup.
 
 **claude.ai and Claude Desktop**
 
 1. In Claude, open Customize, then Connectors. Add Genos from the directory. If it is not listed yet, choose Add custom connector and paste the address.
-2. Sign in to Genos when Claude asks. Choose the team and what Claude may do, then press Allow.
+2. Sign in to Genos when Claude asks. Choose the team and what Claude may do, then press Allow. That is all.
 
-To add the plugin there instead, download the zip from the panel and upload it under Customize, Plugins.
+The plugin is optional here. To add it, download the zip from the panel and upload it under Customize, Plugins.
 
 **ChatGPT**
 
