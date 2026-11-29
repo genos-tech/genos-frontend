@@ -4608,12 +4608,16 @@ export const ja: DeepPartial<Messages> = {
                 "プライベートなノート、To-Do、AI履歴は削除されます。あなたが最後のメンバーだったチームは閉鎖されます。",
             confirmBullet3:
                 "チームメンバーと行った作業は「削除済みユーザー」として相手のワークスペースに残ります。",
+            confirmBulletPaidPlan:
+                "有料プランは直ちに終了し、利用中の期間の料金は返金されません。お支払いの記録は Stripe が保持します。",
             confirmTypeLabel: "確認のため DELETE と入力してください",
             confirmPasswordLabel: "パスワード",
             confirmDeleteButton: "アカウントを削除する",
             cancel: "キャンセル",
             errorPassword: "パスワードが正しくありません。",
             errorOwnership: "先にチームのオーナー権限を譲渡してください。",
+            errorBillingCancel:
+                "サブスクリプションを解約できなかったため、アカウントは削除されていません。少し待ってから、もう一度お試しください。",
             errorGeneric: "問題が発生しました。もう一度お試しください。",
         },
         aiCreditUsage: {

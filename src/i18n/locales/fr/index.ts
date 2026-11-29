@@ -4687,12 +4687,16 @@ export const fr: DeepPartial<Messages> = {
                 "Vos notes privées, tâches et historique IA sont supprimés ; les équipes où vous étiez le dernier membre sont fermées.",
             confirmBullet3:
                 "Le travail réalisé avec vos collègues reste dans leur espace, attribué à « Utilisateur supprimé ».",
+            confirmBulletPaidPlan:
+                "Votre forfait payant prend fin immédiatement et la période en cours n'est pas remboursée. Stripe conserve l'historique de vos paiements.",
             confirmTypeLabel: "Tapez DELETE pour confirmer",
             confirmPasswordLabel: "Votre mot de passe",
             confirmDeleteButton: "Supprimer mon compte",
             cancel: "Annuler",
             errorPassword: "Mot de passe incorrect.",
             errorOwnership: "Transférez d'abord la propriété de vos équipes.",
+            errorBillingCancel:
+                "Impossible de résilier votre abonnement : votre compte n'a donc pas été supprimé. Réessayez dans une minute.",
             errorGeneric: "Une erreur est survenue. Réessayez.",
         },
         aiCreditUsage: {

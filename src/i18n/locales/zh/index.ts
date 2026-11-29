@@ -4427,12 +4427,15 @@ export const zh: DeepPartial<Messages> = {
             confirmBullet2:
                 "你的私人笔记、待办和 AI 记录将被删除；你是最后一名成员的团队将被关闭。",
             confirmBullet3: "你与队友共同完成的工作会保留在他们的工作区，署名为“已删除用户”。",
+            confirmBulletPaidPlan:
+                "你的付费套餐会立即终止，当前周期的费用不予退还。Stripe 会保留你的付款记录。",
             confirmTypeLabel: "输入 DELETE 以确认",
             confirmPasswordLabel: "你的密码",
             confirmDeleteButton: "删除我的账户",
             cancel: "取消",
             errorPassword: "密码不正确。",
             errorOwnership: "请先转移团队所有权。",
+            errorBillingCancel: "无法取消你的订阅，因此账户未被删除。请稍后再试。",
             errorGeneric: "出了点问题，请重试。",
         },
         aiCreditUsage: {

@@ -754,12 +754,16 @@ export const es: DeepPartial<Messages> = {
                 "Tus notas privadas, tareas e historial de IA se eliminan; los equipos donde eras el último miembro se cierran.",
             confirmBullet3:
                 "El trabajo hecho con tus compañeros permanece en su espacio, atribuido a «Usuario eliminado».",
+            confirmBulletPaidPlan:
+                "Tu plan de pago termina de inmediato y el periodo en curso no se reembolsa. Stripe conserva el registro de tus pagos.",
             confirmTypeLabel: "Escribe DELETE para confirmar",
             confirmPasswordLabel: "Tu contraseña",
             confirmDeleteButton: "Eliminar mi cuenta",
             cancel: "Cancelar",
             errorPassword: "La contraseña no es correcta.",
             errorOwnership: "Primero transfiere la propiedad de tus equipos.",
+            errorBillingCancel:
+                "No pudimos cancelar tu suscripción, así que tu cuenta no se ha eliminado. Inténtalo de nuevo en un minuto.",
             errorGeneric: "Algo salió mal. Inténtalo de nuevo.",
         },
         aiCreditUsage: {

@@ -228,6 +228,38 @@ describe("PrivacyPage", () => {
         );
     });
 
+    // MIP-2289 / MIP-2287: the wording Ken approved on 2026-11-29. The periods match the
+    // retention policies in genos-api (`origin/services/retention.py`).
+    it("states the retention periods and drops the old 'no deletion period' claim", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText((container.textContent ?? "").replace(/\s+/g, " "));
+        expect(en).toContain(
+            "Some records are deleted automatically on a schedule: task change history after 365 days (the earlier text of a description that an AI app rewrote, after 30 days); earlier versions of notes after 90 days; webhook delivery logs after 30 days; AI assistant questions and answers after 180 days, and their tool output after 30 days; security records after up to 365 days (the IP address and browser after 90 days); AI-app notices and the AI-app call log after 90 days. Your current messages, tasks and notes have no automatic deletion period."
+        );
+        expect(ja).toMatch(
+            /タスクの変更履歴は 365 日後[^]*?30 日後）、ノートの過去の版は 90 日後、Webhook の配信ログは 30 日後/
+        );
+        expect(ja).toMatch(/質問と回答は 180 日後（そのツール出力は 30 日後）/);
+        expect(ja).toMatch(/最長 365 日後（IP アドレスとブラウザの情報は 90 日後）/);
+        expect(ja).toContain(
+            "現在のメッセージ、タスク、ノートには、自動の削除期間を設けていません"
+        );
+        expect(en).not.toContain("content has no automatic deletion period yet");
+        // The 7-year billing redaction is not scheduled, so the page does not promise it.
+        expect(`${ja}${en}`).not.toMatch(/7 ?years|7 ?年/);
+    });
+
+    it("says deleting the account ends the paid plan at once, with no refund", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText((container.textContent ?? "").replace(/\s+/g, " "));
+        expect(en).toContain(
+            "Your paid plan ends immediately, and the current period is not refunded. Stripe keeps its record of your payments."
+        );
+        expect(ja).toContain(
+            "有料プランは直ちに終了し、利用中の期間の料金は返金されません。お支払いの記録は Stripe が保持します。"
+        );
+    });
+
     it("does not make claims that are unverified or placeholders", () => {
         const { container } = renderPage();
         const text = container.textContent ?? "";
