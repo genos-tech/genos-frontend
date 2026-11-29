@@ -450,7 +450,7 @@ export const SignUpForm = () => {
                         )}
 
                         <form
-                            onSubmit={(event: React.FormEvent<SignUpFormElement>) => {
+                            onSubmit={(event: React.SubmitEvent<SignUpFormElement>) => {
                                 event.preventDefault();
                                 const formElements = event.currentTarget.elements;
                                 const name = formElements.userName.value;

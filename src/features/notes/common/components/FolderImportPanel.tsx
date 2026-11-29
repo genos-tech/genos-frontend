@@ -30,16 +30,6 @@ import {
     type ImportDestination,
 } from "../services/runFolderImport";
 
-// `webkitdirectory` turns a file input into a folder picker. It predates
-// any standard and React's JSX types don't carry it, but every browser
-// this app supports implements it — and it's the only thing that hands
-// back a directory tree from a plain <input>.
-declare module "react" {
-    interface InputHTMLAttributes<T> extends AriaAttributes, DOMAttributes<T> {
-        webkitdirectory?: string;
-    }
-}
-
 /** Rows rendered before the preview truncates. Long enough to show the
  *  shape of a real export, short enough not to make the dialog a page. */
 const PREVIEW_ROWS = 60;
