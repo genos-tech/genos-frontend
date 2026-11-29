@@ -15,12 +15,15 @@ export interface AccountDeletionStatus {
      *  not demand one they can never satisfy. */
     requiresPassword: boolean;
     blockingTeams: BlockingTeam[];
+    /** Deleting ends a paid plan: the person's own, or that of a team closing with them. */
+    endsPaidPlan: boolean;
 }
 
 interface StatusWire {
     can_delete: boolean;
     requires_password: boolean;
     blocking_teams: BlockingTeam[];
+    ends_paid_plan?: boolean;
 }
 
 export const getAccountDeletionStatus = async (
@@ -34,6 +37,7 @@ export const getAccountDeletionStatus = async (
             canDelete: res.data.can_delete,
             requiresPassword: res.data.requires_password,
             blockingTeams: res.data.blocking_teams ?? [],
+            endsPaidPlan: res.data.ends_paid_plan === true,
         };
     } catch {
         // Unknown state — the panel keeps the destructive action
@@ -46,6 +50,8 @@ export type DeleteAccountResult =
     | { status: "deleted" }
     | { status: "ownership_required"; teams: BlockingTeam[] }
     | { status: "bad_password" }
+    /** Stripe could not cancel the subscription, so nothing was deleted (MIP-2287). */
+    | { status: "billing_cancel_failed" }
     | { status: "error" };
 
 export const deleteAccount = async (
@@ -70,6 +76,10 @@ export const deleteAccount = async (
             return { status: "ownership_required", teams: data?.blocking_teams ?? [] };
         }
         if (status === 403) return { status: "bad_password" };
+        const code = (err as { response?: { data?: { code?: string } } })?.response?.data?.code;
+        if (status === 503 && code === "subscription_cancel_failed") {
+            return { status: "billing_cancel_failed" };
+        }
         return { status: "error" };
     }
 };

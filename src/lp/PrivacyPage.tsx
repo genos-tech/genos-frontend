@@ -28,6 +28,11 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * the Google Cloud Storage cost reports, embeddings on Vertex, the export.
  * The wording is a draft for Ken's re-read; counsel's text is still pending.
  *
+ * Ken approved on 2026-11-29: the retention periods paragraph (MIP-2289; they match
+ * `origin/services/retention.py` in genos-api; the 7-year billing redaction is not scheduled, so
+ * it is not stated) and the paid-plan sentence on account deletion (MIP-2287, also in the
+ * deletion dialog).
+ *
  * This text is rendered to users, so nothing here is a placeholder. What
  * could NOT be stated as fact is left OUT of the page and listed for the
  * owner (legal sign-off) in the pull request instead:
@@ -142,9 +147,13 @@ const JA_SECTIONS: Section[] = [
                     データはアカウントが有効な間保存されます。プランによるメッセージ履歴の表示期間は「非表示」であり、データの削除ではありません（アップグレードすると再び表示されます）。
                 </p>
                 <p>
-                    一部の記録には自動で削除される期間があります。たとえば、セキュリティの監査記録は最長
-                    365 日、AI アプリからの通知と AI アプリの呼び出しログは 90
-                    日保存されます。チャット、タスク、ノートなどの内容には、現時点で自動の削除期間を設けていません。
+                    一部の記録は、決められた期間が過ぎると自動で削除されます。タスクの変更履歴は
+                    365 日後（AI アプリが書き換えた説明文の、書き換え前の本文は 30
+                    日後）、ノートの過去の版は 90 日後、Webhook の配信ログは 30 日後、AI
+                    アシスタントへの質問と回答は 180 日後（そのツール出力は 30
+                    日後）、セキュリティの記録は最長 365 日後（IP アドレスとブラウザの情報は 90
+                    日後）、AI アプリからの通知と AI アプリの呼び出しログは 90
+                    日後です。現在のメッセージ、タスク、ノートには、自動の削除期間を設けていません。
                 </p>
                 <p>
                     <b>AI アプリの呼び出しログ</b>
@@ -160,7 +169,9 @@ const JA_SECTIONS: Section[] = [
                     ：アプリ内の「設定 → アカウント →
                     アカウントを削除」から、ご自身で実行できます。実行すると、すべての端末から直ちにサインアウトされ、氏名・メールアドレス・プロフィールが匿名化されます。非公開のノート・To-Do・AI
                     の利用履歴は削除され、API キーは無効化されます。Google・GitHub
-                    との連携情報は当サービスから削除され、各サービス側の許可の取り消しも行います。チームのメンバーと共同で作成した内容（チームのノートを含む）はそのチームに残り、「削除されたユーザー」の名義になります。あなたが最後のメンバーであるチームは閉鎖され、そのチームのデータ（メッセージ、タスク、ノート、ファイルなど）はすべて完全に削除されます。他のメンバーがいるチームのオーナーである場合は、先にオーナー権限を譲渡する必要があります。
+                    との連携情報は当サービスから削除され、各サービス側の許可の取り消しも行います。有料プランは直ちに終了し、利用中の期間の料金は返金されません。お支払いの記録は
+                    Stripe
+                    が保持します。チームのメンバーと共同で作成した内容（チームのノートを含む）はそのチームに残り、「削除されたユーザー」の名義になります。あなたが最後のメンバーであるチームは閉鎖され、そのチームのデータ（メッセージ、タスク、ノート、ファイルなど）はすべて完全に削除されます。他のメンバーがいるチームのオーナーである場合は、先にオーナー権限を譲渡する必要があります。
                 </p>
                 <p>
                     この操作の対象は当サービス内のデータです。次のものは、この操作では自動的には削除されません。
@@ -274,9 +285,13 @@ const EN_SECTIONS: Section[] = [
                     messages, they don't delete them (upgrading restores visibility).
                 </p>
                 <p>
-                    Some records are deleted automatically on a schedule: security audit records
-                    after up to 365 days, AI-app notices and the AI-app call log after 90 days.
-                    Chat, task, note and similar content has no automatic deletion period yet.
+                    Some records are deleted automatically on a schedule: task change history after
+                    365 days (the earlier text of a description that an AI app rewrote, after 30
+                    days); earlier versions of notes after 90 days; webhook delivery logs after 30
+                    days; AI assistant questions and answers after 180 days, and their tool output
+                    after 30 days; security records after up to 365 days (the IP address and
+                    browser after 90 days); AI-app notices and the AI-app call log after 90 days.
+                    Your current messages, tasks and notes have no automatic deletion period.
                 </p>
                 <p>
                     <b>AI-app call log:</b> when a connected AI app uses Genos for you, Genos keeps
@@ -293,11 +308,12 @@ const EN_SECTIONS: Section[] = [
                     are signed out on every device immediately. Your private notes, to-dos and AI
                     history are deleted, your API keys are revoked, and the Google and GitHub
                     connection details we store are removed; we also revoke the access at Google
-                    and GitHub. Work you did with teammates, including team notes, stays in their
-                    workspace, attributed to "Deleted user". A team where you were the last member
-                    is closed and all of its data (messages, tasks, notes, files and more) is
-                    permanently deleted. If you own a team that still has other members, you must
-                    transfer ownership first.
+                    and GitHub. Your paid plan ends immediately, and the current period is not
+                    refunded. Stripe keeps its record of your payments. Work you did with
+                    teammates, including team notes, stays in their workspace, attributed to
+                    "Deleted user". A team where you were the last member is closed and all of its
+                    data (messages, tasks, notes, files and more) is permanently deleted. If you
+                    own a team that still has other members, you must transfer ownership first.
                 </p>
                 <p>
                     Deletion covers the data within the service. The following are not deleted

@@ -655,12 +655,16 @@ export const settings = {
             "Your private notes, todos and AI history are deleted; teams where you were the last member are closed.",
         confirmBullet3:
             "Work you did with teammates stays in their workspace, attributed to “Deleted user”.",
+        confirmBulletPaidPlan:
+            "Your paid plan ends immediately, and the current period is not refunded. Stripe keeps its record of your payments.",
         confirmTypeLabel: "Type DELETE to confirm",
         confirmPasswordLabel: "Your password",
         confirmDeleteButton: "Delete my account",
         cancel: "Cancel",
         errorPassword: "That password is incorrect.",
         errorOwnership: "Transfer ownership of your teams first.",
+        errorBillingCancel:
+            "We couldn't cancel your subscription, so your account was not deleted. Try again in a minute.",
         errorGeneric: "Something went wrong. Please try again.",
     },
     aiCreditUsage: {

@@ -740,12 +740,16 @@ export const ar: DeepPartial<Messages> = {
                 "ستُحذف ملاحظاتك الخاصة ومهامك وسجل الذكاء الاصطناعي؛ وتُغلق الفرق التي كنت آخر عضو فيها.",
             confirmBullet3:
                 "يبقى العمل الذي أنجزته مع زملائك في مساحتهم منسوبًا إلى «مستخدم محذوف».",
+            confirmBulletPaidPlan:
+                "تنتهي خطتك المدفوعة فورًا، ولا يُسترد مبلغ الفترة الحالية. وتحتفظ Stripe بسجل مدفوعاتك.",
             confirmTypeLabel: "اكتب DELETE للتأكيد",
             confirmPasswordLabel: "كلمة المرور",
             confirmDeleteButton: "احذف حسابي",
             cancel: "إلغاء",
             errorPassword: "كلمة المرور غير صحيحة.",
             errorOwnership: "انقل ملكية فرقك أولًا.",
+            errorBillingCancel:
+                "تعذّر إلغاء اشتراكك، لذا لم يُحذف حسابك. حاول مرة أخرى بعد دقيقة.",
             errorGeneric: "حدث خطأ ما. حاول مرة أخرى.",
         },
         aiCreditUsage: {
