@@ -489,6 +489,9 @@ export const ConnectAppPanel = ({
                                             ),
                                         }}
                                     />
+                                    <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                                        {c.claudeCodeNoBrowser}
+                                    </Typography>
                                     {address && (
                                         <CopyBox
                                             label={ai.claudeCodeAloneLabel}

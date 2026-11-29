@@ -136,10 +136,11 @@ describe("Connect your AI has every string in every locale", () => {
         }
     );
 
-    it("English says install the plugin, sign in, then run /genos:setup", () => {
-        expect(AI.claudeCodeSteps).toHaveLength(3);
-        expect(AI.claudeCodeSteps[1]).toContain("/mcp");
-        expect(AI.claudeCodeSteps[2]).toContain("/genos:setup");
+    it("English connects in two steps: plugin and sign-in, then /genos:setup (MIP-2023)", () => {
+        expect(AI.claudeCodeSteps).toHaveLength(2);
+        expect(AI.claudeCodeSteps[0]).toContain("/mcp");
+        expect(AI.claudeCodeSteps[1]).toContain("/genos:setup");
+        expect(AI.claudeDesktopSteps).toHaveLength(2);
     });
 
     it.each(NAMES)("%s keeps {days} in the no-activity line and has the link label", (name) => {

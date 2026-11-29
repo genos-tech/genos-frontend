@@ -369,21 +369,19 @@ export default function DevelopersPage() {
 
                                 <h4>{connectApp.claudeCodeTitle}</h4>
                                 <ol>
-                                    <li>{connectApp.claudeCodeSteps[0]}</li>
-                                </ol>
-                                <Pre label="the whole setup, no key">
-                                    {claudeCodeAddCommand(MCP_ADDRESS)}
-                                </Pre>
-                                <ol start={2}>
-                                    {connectApp.claudeCodeSteps.slice(1).map((step) => (
+                                    {connectApp.claudeCodeSteps.map((step) => (
                                         <li key={step}>{step}</li>
                                     ))}
                                 </ol>
+                                <Pre label="the plugin, Claude Code">{PLUGIN_COMMANDS}</Pre>
+                                <p className="lp-small">{connectApp.claudeCodeNoBrowser}</p>
+                                <p>{connectApp.claudeCodeNoPlugin}</p>
+                                <Pre label="the whole setup, no key">
+                                    {claudeCodeAddCommand(MCP_ADDRESS)}
+                                </Pre>
 
                                 <h4>{connectApp.pluginTitle}</h4>
                                 <p>{connectApp.pluginIntro}</p>
-                                <p>{connectApp.pluginCodeLabel}</p>
-                                <Pre label="the plugin, Claude Code">{PLUGIN_COMMANDS}</Pre>
                                 <p>{connectApp.pluginDesktopLabel}</p>
                                 <p>
                                     <a

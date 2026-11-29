@@ -13,7 +13,7 @@
  */
 export const connectApp = {
     title: "Connect an AI app",
-    intro: "No API key needed. Add the address below to the app, sign in to Genos when it asks, then choose what the app may do.",
+    intro: "No API key needed. Connect once: add Genos to your app, sign in when it asks, then choose what the app may do.",
     urlLabel: "Address to paste into the app",
     copy: "Copy",
     copied: "Copied",
@@ -23,28 +23,27 @@ export const connectApp = {
     copyCommandAria: "Copy the command",
     claudeTitle: "claude.ai and Claude Desktop",
     claudeSteps: [
-        "In Claude, open Customize, then Connectors, and choose Add custom connector.",
-        "Paste the address above and confirm.",
-        "Sign in to Genos when Claude asks.",
-        "On the approval page, choose the team and what the app may do: read, make changes, and deleting, which starts unticked.",
-        "Press Allow.",
+        "In Claude, open Customize, then Connectors, choose Add custom connector and paste the address above.",
+        "Sign in to Genos when Claude asks, choose the team and what the app may do (read, make changes, and deleting, which starts unticked), then press Allow.",
     ],
     claudeCodeTitle: "Claude Code",
     claudeCodeSteps: [
-        "Run this command in your terminal.",
-        "In Claude Code, run /mcp and sign in to Genos.",
-        "On the approval page, choose the team and what it may do, then press Allow.",
+        "Run the two plugin commands below in the Claude Code chat (if asked where to install, choose Install for you). Then run /mcp, sign in to Genos, choose the team and what Claude may do, and press Allow.",
+        "Run /genos:setup, then start a new session. Setup checks the connection and, after your yes, saves the Genos rules to your memory file.",
     ],
+    claudeCodeNoPlugin:
+        "No plugin? Run this command in your terminal instead, then run /mcp in Claude Code. It connects Genos without the skills.",
+    claudeCodeNoBrowser:
+        "No browser on that computer (SSH, a server)? /mcp shows a sign-in address. Open it on another computer, then paste back the full address your browser ends on, within a minute of pressing Allow.",
     chatgptTitle: "ChatGPT",
     chatgptBody: "Planned: Genos is being listed in ChatGPT's directory.",
     plan: "Connecting needs the Core plan or above. On Free, the approval page says it isn't on your plan.",
     revoke: "To disconnect an app, revoke it under Settings → Developer → Connected apps.",
     trap: "Paste the whole address, including the path at the end. Without it Claude says it signed in, then reports that Genos refused its request.",
     // The optional Genos plugin (MIP-1870). Its address and commands live in utils/mcpConnect.ts, never here.
-    pluginTitle: "Or add the Genos plugin: the connection plus ready-made skills",
+    pluginTitle: "Optional in claude.ai and Claude Desktop: the Genos plugin",
     pluginIntro:
-        "The plugin bundles this connection with Genos skills you call by name, such as /genos:catchup, and with /genos:setup, which saves the Genos rules to your memory file. Optional: the address above works on its own.",
-    pluginCodeLabel: "Claude Code: run these two commands in the chat",
+        "The plugin adds Genos skills you call by name, such as /genos:catchup. Claude Code gets it in the steps above. The connection works without it.",
     pluginCopyAria: "Copy the plugin commands",
     pluginDesktopLabel:
         "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",

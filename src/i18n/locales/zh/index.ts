@@ -4148,7 +4148,7 @@ export const zh: DeepPartial<Messages> = {
             // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "连接 AI 应用",
-                intro: "无需 API 密钥。把下面的地址添加到应用中，在应用要求时登录 Genos，然后选择应用可以做什么。",
+                intro: "无需 API 密钥。只需连接一次：把 Genos 添加到应用中，在提示时登录，然后选择应用可以做什么。",
                 urlLabel: "要粘贴到应用中的地址",
                 copy: "复制",
                 copied: "已复制",
@@ -4158,28 +4158,27 @@ export const zh: DeepPartial<Messages> = {
                 copyCommandAria: "复制命令",
                 claudeTitle: "claude.ai 和 Claude Desktop",
                 claudeSteps: [
-                    "在 Claude 中打开 Customize，然后打开 Connectors，选择 Add custom connector。",
-                    "粘贴上面的地址并确认。",
-                    "Claude 提示时，登录 Genos。",
-                    "在批准页面选择团队，以及应用可以做什么：读取、进行更改和删除（删除默认不勾选）。",
-                    "点击“允许”。",
+                    "在 Claude 中打开 Customize，然后打开 Connectors，选择 Add custom connector 并粘贴上面的地址。",
+                    "Claude 提示时登录 Genos，选择团队以及应用可以做什么（读取、进行更改和删除，删除默认不勾选），然后点击“允许”。",
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "在终端中运行下面的命令。",
-                    "在 Claude Code 中运行 /mcp，并登录 Genos。",
-                    "在批准页面选择团队和允许的操作，然后点击“允许”。",
+                    "在 Claude Code 聊天中运行下面两条插件命令（如果询问安装到哪里，请选择 Install for you）。然后运行 /mcp，登录 Genos，选择团队以及 Claude 可以做什么，并点击“允许”。",
+                    "运行 /genos:setup，然后开始一个新会话。它会检查连接，并在你确认后把 Genos 的规则保存到你的记忆文件中。",
                 ],
+                claudeCodeNoPlugin:
+                    "不用插件？改为在终端运行这条命令，然后在 Claude Code 中运行 /mcp。它只连接 Genos，不带技能。",
+                claudeCodeNoBrowser:
+                    "那台电脑没有浏览器（SSH、服务器）？/mcp 会显示登录地址。在另一台电脑上打开它，点击“允许”后一分钟内，把浏览器最后停留的完整地址粘贴回来。",
                 chatgptTitle: "ChatGPT",
                 chatgptBody: "即将推出：Genos 正在上架 ChatGPT 的目录。",
                 plan: "连接需要 Core 及以上套餐。在 Free 套餐下，批准页面会提示当前套餐不支持。",
                 revoke: "要断开某个应用，请在“设置 → 开发者 → 已连接的应用”中撤销。",
                 trap: "请粘贴完整的地址，包括末尾的路径。缺少路径时，Claude 会显示已登录成功，随后报告 Genos 拒绝了它的请求。",
                 // TODO(copy): plugin wording (MIP-1870), English draft until it is translated.
-                pluginTitle: "Or add the Genos plugin: the connection plus ready-made skills",
+                pluginTitle: "claude.ai 和 Claude Desktop 可选：Genos 插件",
                 pluginIntro:
-                    "The plugin bundles this connection with Genos skills you call by name, such as /genos:catchup, and with /genos:setup, which saves the Genos rules to your memory file. Optional: the address above works on its own.",
-                pluginCodeLabel: "Claude Code: run these two commands in the chat",
+                    "插件会添加可按名称调用的 Genos 技能，例如 /genos:catchup。Claude Code 在上面的步骤中已经安装。没有插件，连接同样可用。",
                 pluginCopyAria: "Copy the plugin commands",
                 pluginDesktopLabel:
                     "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
@@ -4191,7 +4190,7 @@ export const zh: DeepPartial<Messages> = {
             // TODO(copy): MIP-2020 draft wording for a native reader (Connect your AI).
             connectAi: {
                 title: "连接你的 AI",
-                intro: "无需 API 密钥。选择你的应用，按步骤操作，在提示时登录 Genos。",
+                intro: "无需 API 密钥。选择你的应用并按步骤操作：连接一次即可完成。",
                 statusNone: "尚未连接。请在下方选择你的应用。",
                 statusConnected: "已连接",
                 statusActivity: "已检测到智能体活动（{when}）",
@@ -4205,16 +4204,16 @@ export const zh: DeepPartial<Messages> = {
                 tabClaudeDesktop: "claude.ai 和 Desktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "在 Claude Code 聊天中依次运行下面两条命令。",
-                    "运行 /mcp，登录 Genos，然后选择团队以及 Claude 可以做什么。",
-                    "运行 /genos:setup。它会检查连接，并在你确认后，把 Genos 的规则保存到你的记忆文件中。",
+                    "在 Claude Code 聊天中运行这两条命令（如果询问安装到哪里，请选择 Install for you）。然后运行 /mcp，登录 Genos，并选择团队以及 Claude 可以做什么。Genos 可能会再次要求输入密码。",
+                    "运行 /genos:setup，然后开始一个新会话。它会检查连接，在你确认后把 Genos 的规则保存到记忆文件中，并推荐一个适合你工作的可选技能包。",
                 ],
                 claudeCodeCommandLabel: "在 Claude Code 聊天中运行的命令",
                 claudeCodeCommandAria: "复制两条插件命令",
-                claudeCodeAloneLabel: "不用插件？在终端运行这一条命令即可单独连接 Genos。",
+                claudeCodeAloneLabel:
+                    "不用插件？改为在终端运行这一条命令，然后运行 /mcp。它只连接 Genos，不带技能。",
                 claudeDesktopSteps: [
                     "在 Claude 中依次打开 Customize、Connectors。从目录中添加 Genos；如果还没有上架，请选择 Add custom connector 并粘贴下面的地址。",
-                    "Claude 提示时登录 Genos，选择团队以及 Claude 可以做什么，然后点击“允许”。",
+                    "Claude 提示时登录 Genos，选择团队以及 Claude 可以做什么，然后点击“允许”。这样就完成了。Genos 可能会先再次要求输入密码。",
                 ],
                 claudeDesktopAddressLabel: "自定义连接器的地址",
                 chatgptSteps: [
