@@ -2260,6 +2260,9 @@ export const es: DeepPartial<Messages> = {
             loadFailed: "No se pudieron cargar tus apps conectadas.",
             saveFailed: "No se pudo guardar ese cambio.",
             revokeFailed: "No se pudo revocar esa app. Inténtalo de nuevo.",
+            reEnable: "Reactivar",
+            reEnableNamed: "Reactivar {name}",
+            reEnableFailed: "No se pudo reactivar esa app. Inténtalo de nuevo.",
             unnamed: "App sin nombre",
             scopeRead: "Lectura",
             scopeWrite: "Lectura y escritura",
@@ -2400,6 +2403,11 @@ export const es: DeepPartial<Messages> = {
                 allowDestructive:
                     "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas)",
                 destructiveChip: "Puede eliminar",
+                // A key Genos paused after unusual activity (MIP-2259).
+                paused: "En pausa",
+                reEnable: "Reactivar",
+                reEnableNamed: "Reactivar {name}",
+                reEnableFailed: "No se pudo reactivar esa clave. Inténtalo de nuevo.",
                 revokeDialog: {
                     title: "¿Revocar esta clave de API?",
                     body: "Todo lo que la use dejará de funcionar de inmediato, y una clave revocada no se puede volver a activar. Crea una clave nueva si aún necesitas acceso.",

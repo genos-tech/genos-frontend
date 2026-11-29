@@ -15,6 +15,7 @@ import { fmt, useTranslation } from "../../i18n";
 import {
     listMcpConnections,
     McpConnection,
+    resumeMcpConnection,
     revokeMcpConnection,
     updateMcpConnection,
 } from "../../services/mcpConnections";
@@ -86,6 +87,21 @@ export const ConnectedAppsSection = () => {
         setConfirming(null);
         setConnections((cur) => (cur ?? []).filter((c) => c.id !== id));
         if (!res.ok) void refresh();
+    };
+
+    const resume = async (id: string) => {
+        setBusy(id);
+        setError(null);
+        const res = await resumeMcpConnection(accessToken, id);
+        setBusy(null);
+        if (res.ok) {
+            replace(res.connection);
+        } else if (res.gone) {
+            setError(a.gone);
+            await refresh();
+        } else {
+            setError(a.reEnableFailed);
+        }
     };
 
     const save = async (
@@ -174,7 +190,7 @@ export const ConnectedAppsSection = () => {
                                         </Typography>
                                     )}
                                 </Box>
-                                {c.paused && (
+                                {(c.paused || c.suspendedAt) && (
                                     <Chip color="warning" size="sm" variant="soft">
                                         {a.paused}
                                     </Chip>
@@ -363,7 +379,19 @@ export const ConnectedAppsSection = () => {
                                     </Stack>
                                 </Alert>
                             ) : (
-                                <Stack direction="row" spacing={1}>
+                                <Stack direction="row" flexWrap="wrap" spacing={1} useFlexGap>
+                                    {c.suspendedAt && (
+                                        <Button
+                                            loading={busy === c.id}
+                                            size="sm"
+                                            aria-label={fmt(a.reEnableNamed, {
+                                                name: c.client.name || c.client.host || a.unnamed,
+                                            })}
+                                            onClick={() => void resume(c.id)}
+                                        >
+                                            {a.reEnable}
+                                        </Button>
+                                    )}
                                     <Button
                                         color="neutral"
                                         size="sm"

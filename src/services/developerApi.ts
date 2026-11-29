@@ -27,6 +27,9 @@ export interface ApiKey {
     lastUsedAt: string | null;
     expiresAt: string | null;
     createdAt: string;
+    /** Set while Genos has paused the key after unusual activity (MIP-2259): it is refused
+     *  until its owner re-enables it. Absent on an older backend = not paused. */
+    suspendedAt?: string | null;
 }
 
 interface ApiKeyWire {
@@ -39,6 +42,7 @@ interface ApiKeyWire {
     lastUsedAt: string | null;
     expiresAt: string | null;
     createdAt: string;
+    suspendedAt?: string | null;
 }
 
 export interface WebhookEndpoint {
@@ -171,6 +175,18 @@ export const revokeApiKey = async (accessToken: string | null, id: string): Prom
     if (!api) return false;
     try {
         await api.delete(`/api-keys/${id}/`);
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+/** Re-enables a key Genos paused (MIP-2259). Only the key's owner can. */
+export const resumeApiKey = async (accessToken: string | null, id: string): Promise<boolean> => {
+    const api = authApi(accessToken);
+    if (!api) return false;
+    try {
+        await api.post(`/api-keys/${id}/resume/`, undefined, { suppressErrorToast: true });
         return true;
     } catch {
         return false;

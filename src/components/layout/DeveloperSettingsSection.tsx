@@ -36,6 +36,7 @@ import {
     listScopeOptions,
     listTeamApiKeys,
     listWebhooks,
+    resumeApiKey,
     revokeApiKey,
     revokeTeamApiKey,
     ScopeOptions,
@@ -106,6 +107,9 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
     // key reads can ask for the delete, and only this says yes to it.
     const [keyAllowDestructive, setKeyAllowDestructive] = useState(false);
     const [keyBusy, setKeyBusy] = useState(false);
+    // The paused key being re-enabled, and the one whose re-enable failed (MIP-2259).
+    const [resumingKey, setResumingKey] = useState<string | null>(null);
+    const [resumeFailed, setResumeFailed] = useState<string | null>(null);
 
     const [pendingRemoval, setPendingRemoval] = useState<PendingRemoval | null>(null);
     const [hookUrl, setHookUrl] = useState("");
@@ -176,6 +180,16 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
             setKeyAllowDestructive(false);
             void refresh();
         }
+    };
+
+    const onResumeKey = async (id: string) => {
+        setResumingKey(id);
+        setResumeFailed(null);
+        const ok = await resumeApiKey(accessToken, id);
+        if (!ok) setResumeFailed(id);
+        // Refetched either way: a key revoked elsewhere leaves the list.
+        await refresh();
+        setResumingKey(null);
     };
 
     const onCreateHook = async () => {
@@ -405,7 +419,28 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                                 <Typography level="body-xs" sx={{ opacity: 0.7 }} noWrap>
                                     {expiryLabel(k)}
                                 </Typography>
+                                {k.suspendedAt && (
+                                    <Button
+                                        aria-label={fmt(d.keys.reEnableNamed, { name: k.name })}
+                                        loading={resumingKey === k.id}
+                                        size="sm"
+                                        sx={{ mt: 0.75 }}
+                                        onClick={() => void onResumeKey(k.id)}
+                                    >
+                                        {d.keys.reEnable}
+                                    </Button>
+                                )}
+                                {k.suspendedAt && resumeFailed === k.id && (
+                                    <Typography color="danger" level="body-xs" role="alert">
+                                        {d.keys.reEnableFailed}
+                                    </Typography>
+                                )}
                             </Box>
+                            {k.suspendedAt && (
+                                <Chip color="warning" size="sm" variant="soft">
+                                    {d.keys.paused}
+                                </Chip>
+                            )}
                             {k.allowDestructive && (
                                 <Chip color="danger" size="sm" variant="soft">
                                     {d.keys.destructiveChip}
@@ -480,6 +515,12 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                                         · {expiryLabel(k)}
                                     </Typography>
                                 </Box>
+                                {/* Only its owner can re-enable it, from their own list above. */}
+                                {k.suspendedAt && (
+                                    <Chip color="warning" size="sm" variant="soft">
+                                        {d.keys.paused}
+                                    </Chip>
+                                )}
                                 {k.allowDestructive && (
                                     <Chip color="danger" size="sm" variant="soft">
                                         {d.keys.destructiveChip}

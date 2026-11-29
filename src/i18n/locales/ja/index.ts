@@ -4296,6 +4296,9 @@ export const ja: DeepPartial<Messages> = {
             loadFailed: "接続済みアプリを読み込めませんでした。",
             saveFailed: "変更を保存できませんでした。",
             revokeFailed: "取り消せませんでした。もう一度お試しください。",
+            reEnable: "再有効化",
+            reEnableNamed: "{name} を再有効化",
+            reEnableFailed: "このアプリを再有効化できませんでした。もう一度お試しください。",
             unnamed: "名前のないアプリ",
             scopeRead: "Read",
             scopeWrite: "Read & write",
@@ -4434,6 +4437,11 @@ export const ja: DeepPartial<Messages> = {
                 allowDestructive:
                     "取り消せない操作や、アクセス権を変更する操作（カレンダーの予定・マイルストーン・スプリント・ノート・ノートフォルダの削除、プロジェクトへのメンバー追加と参加リクエストの承認、ノートの共有）も許可する",
                 destructiveChip: "削除可",
+                // A key Genos paused after unusual activity (MIP-2259).
+                paused: "一時停止中",
+                reEnable: "再有効化",
+                reEnableNamed: "{name} を再有効化",
+                reEnableFailed: "このキーを再有効化できませんでした。もう一度お試しください。",
                 revokeDialog: {
                     title: "この API キーを取り消しますか？",
                     body: "このキーを使っているものはすぐに動作しなくなり、取り消したキーを元に戻すことはできません。まだアクセスが必要な場合は、新しいキーを作成してください。",
