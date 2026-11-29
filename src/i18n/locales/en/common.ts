@@ -69,7 +69,7 @@ export const common = {
     recentAuth: {
         title: "Confirm it's you",
         description:
-            "For your security, enter your password before adding an API key, a webhook or an AI app. You won't be asked again for a few minutes.",
+            "For your security, enter your password before adding an API key, a webhook or an AI app, or re-enabling a paused one. You won't be asked again for a few minutes.",
         passwordLabel: "Your password",
         confirm: "Continue",
         cancel: "Cancel",

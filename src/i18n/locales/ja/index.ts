@@ -2003,7 +2003,7 @@ export const ja: DeepPartial<Messages> = {
         recentAuth: {
             title: "ご本人確認",
             description:
-                "セキュリティのため、API キー、Webhook、AI アプリを追加する前にパスワードを入力してください。数分間は再入力を求められません。",
+                "セキュリティのため、API キー、Webhook、AI アプリを追加する前や、一時停止中のものを再度有効にする前にパスワードを入力してください。数分間は再入力を求められません。",
             passwordLabel: "パスワード",
             confirm: "続ける",
             cancel: "キャンセル",

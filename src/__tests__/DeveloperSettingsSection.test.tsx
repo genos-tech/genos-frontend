@@ -9,6 +9,12 @@ vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "tok" }),
 }));
 
+const confirmPassword = vi.fn();
+vi.mock("../services/recentAuth", async () => ({
+    ...(await vi.importActual<typeof import("../services/recentAuth")>("../services/recentAuth")),
+    confirmPassword: (...a: unknown[]) => confirmPassword(...a),
+}));
+
 const listApiKeys = vi.fn();
 const createApiKey = vi.fn();
 const revokeApiKey = vi.fn();
@@ -536,18 +542,18 @@ describe("DeveloperSettingsSection", () => {
         listApiKeys
             .mockResolvedValueOnce([{ ...KEY, suspendedAt: "2026-11-29T00:00:00Z" }])
             .mockResolvedValue([KEY]);
-        resumeApiKey.mockResolvedValue(true);
+        resumeApiKey.mockResolvedValue({ status: "resumed" });
         render(<DeveloperSettingsSection teamId="t1" />);
         expect(await screen.findByText("Paused")).toBeInTheDocument();
 
         await userEvent.setup().click(screen.getByRole("button", { name: "Re-enable CI bot" }));
-        await waitFor(() => expect(resumeApiKey).toHaveBeenCalledWith("tok", "k1"));
+        await waitFor(() => expect(resumeApiKey).toHaveBeenCalledWith("tok", "k1", undefined));
         await waitFor(() => expect(screen.queryByText("Paused")).not.toBeInTheDocument());
     });
 
     it("keeps a key paused and says so when re-enabling fails", async () => {
         listApiKeys.mockResolvedValue([{ ...KEY, suspendedAt: "2026-11-29T00:00:00Z" }]);
-        resumeApiKey.mockResolvedValue(false);
+        resumeApiKey.mockResolvedValue({ status: "error" });
         render(<DeveloperSettingsSection teamId="t1" />);
         await userEvent
             .setup()
@@ -555,6 +561,44 @@ describe("DeveloperSettingsSection", () => {
         expect(
             await screen.findByText("Couldn't re-enable that key. Try again.")
         ).toBeInTheDocument();
+        expect(screen.getByText("Paused")).toBeInTheDocument();
+    });
+
+    // Re-enabling asks for the password again (MIP-2697).
+    it("asks for the password when the server refuses, then re-enables", async () => {
+        listApiKeys
+            .mockResolvedValueOnce([{ ...KEY, suspendedAt: "2026-11-29T00:00:00Z" }])
+            .mockResolvedValue([KEY]);
+        resumeApiKey
+            .mockResolvedValueOnce({ status: "recent_auth" })
+            .mockResolvedValue({ status: "resumed" });
+        confirmPassword.mockResolvedValue({ status: "ok", token: "pw-token" });
+        render(<DeveloperSettingsSection teamId="t1" />);
+        const user = userEvent.setup();
+        await user.click(await screen.findByRole("button", { name: "Re-enable CI bot" }));
+
+        const dialog = await screen.findByRole("dialog");
+        await user.type(within(dialog).getByLabelText("Your password"), "secret-pass");
+        await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+
+        await waitFor(() =>
+            expect(resumeApiKey).toHaveBeenLastCalledWith("tok", "k1", "pw-token")
+        );
+        await waitFor(() => expect(screen.queryByText("Paused")).not.toBeInTheDocument());
+    });
+
+    it("stays paused without an error when the password prompt is cancelled", async () => {
+        listApiKeys.mockResolvedValue([{ ...KEY, suspendedAt: "2026-11-29T00:00:00Z" }]);
+        resumeApiKey.mockResolvedValue({ status: "recent_auth" });
+        render(<DeveloperSettingsSection teamId="t1" />);
+        const user = userEvent.setup();
+        await user.click(await screen.findByRole("button", { name: "Re-enable CI bot" }));
+        const dialog = await screen.findByRole("dialog");
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(resumeApiKey).toHaveBeenCalledTimes(1);
+        expect(screen.queryByText("Couldn't re-enable that key. Try again.")).toBeNull();
         expect(screen.getByText("Paused")).toBeInTheDocument();
     });
 

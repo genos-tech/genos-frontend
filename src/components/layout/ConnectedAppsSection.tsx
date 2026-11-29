@@ -92,10 +92,16 @@ export const ConnectedAppsSection = () => {
     const resume = async (id: string) => {
         setBusy(id);
         setError(null);
-        const res = await resumeMcpConnection(accessToken, id);
+        const res = await guard(
+            (recentAuthToken) => resumeMcpConnection(accessToken, id, recentAuthToken),
+            (r) => !r.ok && r.recentAuth === true
+        );
         setBusy(null);
         if (res.ok) {
             replace(res.connection);
+        } else if (res.recentAuth) {
+            // The person cancelled the password prompt: the app stays paused.
+            return;
         } else if (res.gone) {
             setError(a.gone);
             await refresh();

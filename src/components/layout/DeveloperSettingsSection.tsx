@@ -83,7 +83,8 @@ type Props = {
 export const DeveloperSettingsSection = ({ teamId }: Props) => {
     const { t, locale } = useTranslation();
     const { accessToken } = useAuth();
-    // Creating a key or a webhook asks for the password again (MIP-2240).
+    // Creating a key or a webhook, or re-enabling a paused key, asks for the password again
+    // (MIP-2240, MIP-2697).
     const { guard, dialog: recentAuthDialog } = useRecentAuthPrompt();
     const d = t.settings.developer;
 
@@ -185,8 +186,12 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
     const onResumeKey = async (id: string) => {
         setResumingKey(id);
         setResumeFailed(null);
-        const ok = await resumeApiKey(accessToken, id);
-        if (!ok) setResumeFailed(id);
+        const res = await guard(
+            (recentAuthToken) => resumeApiKey(accessToken, id, recentAuthToken),
+            (r) => r.status === "recent_auth"
+        );
+        // `recent_auth` here means the password prompt was cancelled: nothing to say.
+        if (res.status === "error") setResumeFailed(id);
         // Refetched either way: a key revoked elsewhere leaves the list.
         await refresh();
         setResumingKey(null);

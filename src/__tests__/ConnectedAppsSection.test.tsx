@@ -9,6 +9,12 @@ vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "tok" }),
 }));
 
+const confirmPassword = vi.fn();
+vi.mock("../services/recentAuth", async () => ({
+    ...(await vi.importActual<typeof import("../services/recentAuth")>("../services/recentAuth")),
+    confirmPassword: (...a: unknown[]) => confirmPassword(...a),
+}));
+
 const listMcpConnections = vi.fn();
 const updateMcpConnection = vi.fn();
 const revokeMcpConnection = vi.fn();
@@ -316,7 +322,9 @@ describe("an app Genos paused after unusual activity (MIP-2259)", () => {
         expect(within(card).queryByText(/your plan doesn't include/)).toBeNull();
 
         await userEvent.setup().click(screen.getByRole("button", { name: "Re-enable Claude" }));
-        await waitFor(() => expect(resumeMcpConnection).toHaveBeenCalledWith("tok", "c1"));
+        await waitFor(() =>
+            expect(resumeMcpConnection).toHaveBeenCalledWith("tok", "c1", undefined)
+        );
         await waitFor(() => expect(screen.queryByText("Paused")).toBeNull());
         expect(screen.queryByRole("button", { name: "Re-enable Claude" })).toBeNull();
     });
@@ -327,6 +335,45 @@ describe("an app Genos paused after unusual activity (MIP-2259)", () => {
         await screen.findByTestId("connected-app");
         await userEvent.setup().click(screen.getByRole("button", { name: "Re-enable Claude" }));
         expect(await screen.findByText("Couldn't re-enable that app. Try again.")).toBeTruthy();
+        expect(screen.getByText("Paused")).toBeTruthy();
+    });
+
+    // Re-enabling asks for the password again (MIP-2697).
+    it("asks for the password when the server refuses, then re-enables", async () => {
+        resumeMcpConnection
+            .mockResolvedValueOnce({ ok: false, gone: false, error: null, recentAuth: true })
+            .mockResolvedValue({ ok: true, connection: CONN });
+        confirmPassword.mockResolvedValue({ status: "ok", token: "pw-token" });
+        render(<ConnectedAppsSection />);
+        const user = userEvent.setup();
+        await user.click(await screen.findByRole("button", { name: "Re-enable Claude" }));
+
+        const dialog = await screen.findByRole("dialog");
+        await user.type(within(dialog).getByLabelText("Your password"), "secret-pass");
+        await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+
+        await waitFor(() =>
+            expect(resumeMcpConnection).toHaveBeenLastCalledWith("tok", "c1", "pw-token")
+        );
+        await waitFor(() => expect(screen.queryByText("Paused")).toBeNull());
+    });
+
+    it("stays paused without an error when the password prompt is cancelled", async () => {
+        resumeMcpConnection.mockResolvedValue({
+            ok: false,
+            gone: false,
+            error: null,
+            recentAuth: true,
+        });
+        render(<ConnectedAppsSection />);
+        const user = userEvent.setup();
+        await user.click(await screen.findByRole("button", { name: "Re-enable Claude" }));
+        const dialog = await screen.findByRole("dialog");
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(resumeMcpConnection).toHaveBeenCalledTimes(1);
+        expect(screen.queryByText("Couldn't re-enable that app. Try again.")).toBeNull();
         expect(screen.getByText("Paused")).toBeTruthy();
     });
 
