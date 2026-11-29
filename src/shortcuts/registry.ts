@@ -193,6 +193,30 @@ export const SHORTCUTS = {
         label: (t) => t.settings?.shortcuts?.global?.rows?.filterNotes,
         editable: "skip",
     },
+    // The open note tabs (MIP-2708). Their listeners are `useNoteTabShortcuts`, mounted by the
+    // tab strip, so they exist only where the strip is on screen. Ctrl+W alone is the browser's.
+    "notes.closeTab": {
+        kind: "chord",
+        rebindable: true,
+        scope: "notes",
+        group: "global",
+        keys: letter("w"),
+        label: (t) => t.settings?.shortcuts?.global?.rows?.closeNoteTab,
+        editable: LETTER_EDITABLE,
+    },
+    // Two keys, so not rebindable (a custom chord is one letter or digit). AltGr+arrow types
+    // nothing, so these work while typing on every platform.
+    "notes.switchTab": {
+        kind: "chord",
+        scope: "notes",
+        group: "global",
+        keys: {
+            mac: [{ key: ["ArrowLeft", "ArrowRight"], mods: ["ctrl", "meta"], forbid: ["alt"] }],
+            other: [{ key: ["ArrowLeft", "ArrowRight"], mods: ["ctrl", "alt"], forbid: ["meta"] }],
+        },
+        label: (t) => t.settings?.shortcuts?.global?.rows?.switchNoteTab,
+        editable: "allow",
+    },
     "global.calendar": {
         kind: "chord",
         rebindable: true,
@@ -629,6 +653,28 @@ export const defaultShortcutParts = (
 /** The parts joined for a tooltip: `Ctrl+⌘+T`. */
 export const shortcutText = (id: ShortcutId, platform: Platform = currentPlatform()): string =>
     shortcutParts(id, platform).join("+");
+
+const ARIA_MOD: Record<Modifier, string> = {
+    ctrl: "Control",
+    meta: "Meta",
+    alt: "Alt",
+    shift: "Shift",
+};
+
+/** The current chord(s) of `id` in `aria-keyshortcuts` syntax: `Control+Meta+W`. */
+export const ariaKeyShortcuts = (
+    id: ShortcutId,
+    platform: Platform = currentPlatform()
+): string => {
+    const chord = effectiveChords(id, platform)[0];
+    if (!chord) return "";
+    const keys = typeof chord.key === "string" ? [chord.key] : chord.key;
+    return keys
+        .map((k) =>
+            [...chord.mods.map((m) => ARIA_MOD[m]), k.length === 1 ? k.toUpperCase() : k].join("+")
+        )
+        .join(" ");
+};
 
 /** The modifier that is held in the cycle gesture, and the key that is tapped. */
 export const cycleKeys = (

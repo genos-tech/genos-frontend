@@ -2814,6 +2814,8 @@ export const fr: DeepPartial<Messages> = {
                 {
                     label: "Ouvrir la liste des tâches",
                 },
+                { label: "Fermer l’onglet de note ouvert" },
+                { label: "Passer à l’onglet de note de gauche ou de droite" },
                 {
                     keys: "↑ / ↓, Entrée",
                     label: "Dans Spotlight : parcourir les résultats, puis ouvrir ou demander",
@@ -6224,6 +6226,8 @@ export const fr: DeepPartial<Messages> = {
                     tasksNew: "Ouvrir Tâches et créer une nouvelle tâche",
                     notesNew: "Ouvrir Notes et créer une nouvelle note personnelle",
                     filterNotes: "Filtrer la liste des notes (dans Notes)",
+                    closeNoteTab: "Fermer l’onglet de note ouvert",
+                    switchNoteTab: "Aller à l’onglet de note de gauche ou de droite",
                     calendar: "Ouvrir le calendrier compact",
                     meetClipboard: "Copier un nouveau lien Meet dans le presse-papiers",
                     openHistory: "Ouvrir l'historique",

@@ -2784,6 +2784,8 @@ export const ja: DeepPartial<Messages> = {
                 {
                     label: "To-Doリストを開く",
                 },
+                { label: "開いているノートのタブを閉じる" },
+                { label: "左右のノートのタブに移動する" },
                 {
                     keys: "↑ / ↓、入力",
                     label: "Spotlight の場合: 結果内を移動し、開くか質問します",
@@ -6105,6 +6107,8 @@ export const ja: DeepPartial<Messages> = {
                     tasksNew: "タスクを開いて新規タスクを作成",
                     notesNew: "ノートを開いて新規マイノートを作成",
                     filterNotes: "ノート一覧を絞り込む（ノート画面）",
+                    closeNoteTab: "開いているノートのタブを閉じる",
+                    switchNoteTab: "左右のノートのタブに移動",
                     calendar: "オープンコンパクトカレンダー",
                     meetClipboard: "新しい Meet リンクをクリップボードにコピーします",
                     openHistory: "履歴を開く",

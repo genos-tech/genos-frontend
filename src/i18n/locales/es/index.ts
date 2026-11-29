@@ -2149,6 +2149,8 @@ export const es: DeepPartial<Messages> = {
                     tasksNew: "Abrir Tareas y empezar una nueva tarea",
                     notesNew: "Abrir Notas y crear una nueva nota personal",
                     filterNotes: "Filtrar la lista de notas (en Notas)",
+                    closeNoteTab: "Cerrar la pestaña de nota abierta",
+                    switchNoteTab: "Ir a la pestaña de nota de la izquierda o la derecha",
                     cycle: "Cambiar entre servicios",
                     undo: "Deshacer una eliminación (mientras se muestra el aviso Deshacer)",
                     calendar: "Abrir calendario compacto",
@@ -8576,6 +8578,8 @@ export const es: DeepPartial<Messages> = {
                 {
                     label: "Abrir la lista de tareas pendientes",
                 },
+                { label: "Cerrar la pestaña de nota abierta" },
+                { label: "Pasar a la pestaña de nota de la izquierda o la derecha" },
                 {
                     keys: "↑ / ↓, Enter",
                     label: "En Spotlight: desplazarse por los resultados, luego abrir o preguntar",

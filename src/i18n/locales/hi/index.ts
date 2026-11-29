@@ -2580,6 +2580,8 @@ export const hi: DeepPartial<Messages> = {
                     tasksNew: "टास्क खोलें और एक नया टास्क शुरू करें",
                     notesNew: "नोट खोलें और एक नया My Note बनाएँ",
                     filterNotes: "नोट सूची फ़िल्टर करें (नोट्स में)",
+                    closeNoteTab: "खुला नोट टैब बंद करें",
+                    switchNoteTab: "बाएँ या दाएँ वाले नोट टैब पर जाएँ",
                     calendar: "कॉम्पैक्ट कैलेंडर खोलें",
                     meetClipboard: "एक ताज़ा मीट लिंक को क्लिपबोर्ड पर कॉपी करें",
                     openHistory: "हिस्ट्री खोलें",
@@ -8498,6 +8500,8 @@ export const hi: DeepPartial<Messages> = {
                 {
                     label: "टू-डू सूची खोलें",
                 },
+                { label: "खुला नोट टैब बंद करें" },
+                { label: "बाएँ या दाएँ वाले नोट टैब पर जाएँ" },
                 {
                     keys: "↑ / ↓, Enter",
                     label: "स्पॉटलाइट में: परिणामों पर आगे बढ़ें, फिर खोलें या पूछें",

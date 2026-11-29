@@ -2,6 +2,7 @@ export {
     EDITOR_CHORDS,
     SHORTCUT_IDS,
     SHORTCUTS,
+    ariaKeyShortcuts,
     chordMatches,
     chordParts,
     currentPlatform,
