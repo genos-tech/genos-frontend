@@ -34,7 +34,7 @@
 //               with ws(s) variants for the socket hosts (socket.io
 //               long-polls over http(s) before upgrading).
 //   worker-src  'self' blob: — Vite-bundled module workers (db/workers).
-//   frame-src   ONE route and nothing else (MIP-2228): `<django>/h/`, the
+//   frame-src   ONE route of ours and nothing else (MIP-2228): `<django>/h/`, the
 //               API's HTML-note page route. HTML notes show an
 //               AI-written page in a sandboxed iframe whose `src` is that
 //               short-lived URL; the API answers it with its own header
@@ -43,7 +43,8 @@
 //               `srcdoc` frame would inherit this policy and every inline
 //               script would be blocked.) A path-ended source matches that
 //               prefix only: no other URL on the API host, and no other
-//               host, can be framed. frame-ancestors 'none' mirrors
+//               host, can be framed (a build with a Turnstile site key also frames
+//               challenges.cloudflare.com, MIP-2294). frame-ancestors 'none' mirrors
 //               X-Frame-Options: DENY (it protects the app, not the frame).
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -125,16 +126,22 @@ const connectSrc = uniq([
     posthogAssetsOrigin,
 ]);
 
+// Cloudflare Turnstile on the sign-in forms (MIP-2294): its script and its iframe, and only
+// in a build that has the site key.
+const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY?.trim()
+    ? "https://challenges.cloudflare.com"
+    : null;
+
 const csp = [
     `default-src 'self'`,
-    `script-src ${uniq(["'self'", posthogOrigin, posthogAssetsOrigin]).join(" ")}`,
+    `script-src ${uniq(["'self'", posthogOrigin, posthogAssetsOrigin, turnstileOrigin]).join(" ")}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src ${uniq(["'self'", "data:", "blob:", djangoOrigin, mediaOrigin, ...EXTERNAL_IMAGE_HOSTS]).join(" ")}`,
     `font-src 'self' data:`,
     `connect-src ${connectSrc.join(" ")}`,
     `media-src ${uniq(["'self'", "blob:", "data:", djangoOrigin, mediaOrigin]).join(" ")}`,
     `worker-src 'self' blob:`,
-    `frame-src ${djangoOrigin}/h/`,
+    `frame-src ${uniq([`${djangoOrigin}/h/`, turnstileOrigin]).join(" ")}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

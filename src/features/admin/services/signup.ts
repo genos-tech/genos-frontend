@@ -4,6 +4,7 @@ import { getMessages } from "../../../i18n";
 import { nonAuthApi } from "../../../services/api";
 import type { SignUpResponse, SignUpVerificationResponse } from "../../../types/admin";
 import { passwordRejectionMessage } from "../utils/passwordRejection";
+import { isHumanCheckRefusal } from "../utils/turnstile";
 
 export const signUp = async (
     username: string,
@@ -11,7 +12,8 @@ export const signUp = async (
     password: string,
     setErrorMessage?: (value: string) => void,
     inviteToken?: string,
-    acceptedTerms = false
+    acceptedTerms = false,
+    turnstileToken?: string
 ): Promise<SignUpResponse | SignUpVerificationResponse | undefined> => {
     try {
         const api = nonAuthApi();
@@ -28,6 +30,7 @@ export const signUp = async (
         // auto-verifies, auto-joins the team, and returns a SignUpResponse
         // (with `access`) instead of the verification-email response.
         if (inviteToken) body.invite_token = inviteToken;
+        if (turnstileToken) body.turnstile_token = turnstileToken;
         const res = await api.post("/user/signup/", body);
         return res.data as SignUpResponse | SignUpVerificationResponse;
     } catch (error: unknown) {
@@ -36,6 +39,8 @@ export const signUp = async (
             if (!error.response) {
                 console.error("Network error:", error.message);
                 setErrorMessage?.(m.network);
+            } else if (isHumanCheckRefusal(error.response)) {
+                setErrorMessage?.(m.humanCheck);
             } else if (
                 error.response.status === 400 &&
                 (error.response.data as { code?: string } | undefined)?.code ===

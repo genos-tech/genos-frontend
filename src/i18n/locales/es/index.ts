@@ -6952,6 +6952,8 @@ export const es: DeepPartial<Messages> = {
                     "Esta contraseña es demasiado común o fácil de adivinar. Elige otra.",
                 passwordBreached:
                     "Esta contraseña aparece en una filtración de datos conocida. Elige otra.",
+                humanCheck:
+                    "No se superó la comprobación de que eres una persona. Complétala e inténtalo de nuevo.",
                 duplicateName: "Prueba con un nombre diferente.",
                 demoRateLimited:
                     "Demasiados inicios de sesión demo desde esta red. Inténtalo de nuevo más tarde.",

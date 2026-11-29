@@ -7,15 +7,21 @@ import type {
     SignInResponse,
     SignInUnverifiedResult,
 } from "../../../types/admin";
+import { isHumanCheckRefusal } from "../utils/turnstile";
 
 export const signIn = async (
     email: string,
     password: string,
-    setErrorMessage?: (value: string) => void
+    setErrorMessage?: (value: string) => void,
+    turnstileToken?: string
 ): Promise<SignInResponse | SignInUnverifiedResult | SignInMfaResult | undefined> => {
     try {
         const api = nonAuthApi();
-        const res = await api.post("/user/signin/", { email, password });
+        const res = await api.post("/user/signin/", {
+            email,
+            password,
+            ...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
+        });
         // Two-factor on: the server sends no session, only the pending token for the code step.
         if (res.data?.mfa_required === true && typeof res.data.mfa_token === "string") {
             return { kind: "mfa", token: res.data.mfa_token };
@@ -39,6 +45,8 @@ export const signIn = async (
                     kind: "unverified",
                     email: error.response.data?.email ?? email,
                 };
+            } else if (isHumanCheckRefusal(error.response)) {
+                setErrorMessage?.(m.humanCheck);
             } else if (error.response.status === 401) {
                 console.error("Unauthorized. Please log in again.");
                 setErrorMessage?.(m.unauthorized);

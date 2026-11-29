@@ -3,6 +3,7 @@ import axios from "axios";
 import { getMessages } from "../../../i18n";
 import { nonAuthApi } from "../../../services/api";
 import { passwordRejectionMessage } from "../utils/passwordRejection";
+import { isHumanCheckRefusal } from "../utils/turnstile";
 
 /**
  * Step 1 of the reset flow: ask the backend to email a reset link.
@@ -11,11 +12,15 @@ import { passwordRejectionMessage } from "../utils/passwordRejection";
  */
 export const requestPasswordReset = async (
     email: string,
-    setErrorMessage?: (value: string) => void
+    setErrorMessage?: (value: string) => void,
+    turnstileToken?: string
 ): Promise<boolean> => {
     try {
         const api = nonAuthApi();
-        await api.post("/user/password-reset/request/", { email });
+        await api.post("/user/password-reset/request/", {
+            email,
+            ...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
+        });
         return true;
     } catch (error: unknown) {
         const m = getMessages().admin.auth.errors;
@@ -23,6 +28,8 @@ export const requestPasswordReset = async (
             if (!error.response) {
                 console.error("Network error:", error.message);
                 setErrorMessage?.(m.network);
+            } else if (isHumanCheckRefusal(error.response)) {
+                setErrorMessage?.(m.humanCheck);
             } else {
                 console.error("API error:", error.response.status, error.response.data);
                 setErrorMessage?.(m.generic);

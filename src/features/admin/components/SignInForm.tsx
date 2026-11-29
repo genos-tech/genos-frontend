@@ -49,9 +49,11 @@ import { demoSignIn } from "../services/demoSignin";
 import { resendVerificationEmail } from "../services/emailVerification";
 import { requestPasswordReset } from "../services/passwordReset";
 import { signIn } from "../services/signin";
+import { turnstileSiteKey } from "../utils/turnstile";
 import { GoogleIcon } from "./icons/GoogleIcon";
 import { LanguageSwitchButton } from "./LanguageSwitchButton";
 import { SignInCodeStep } from "./SignInCodeStep";
+import { TurnstileCheck, type TurnstileHandle } from "./TurnstileCheck";
 
 interface FormElements extends HTMLFormControlsCollection {
     email: HTMLInputElement;
@@ -92,6 +94,10 @@ export const SignInForm = () => {
     // and show "Check your inbox" with no form (MIP-1193).
     const forgotAttemptRef = useRef(0);
 
+    // The human check above each submit button (MIP-2294); nothing when it is off.
+    const signInCheck = useRef<TurnstileHandle>(null);
+    const forgotCheck = useRef<TurnstileHandle>(null);
+
     // Closing resets the transient dialog state, so the next open starts fresh.
     const closeForgotPassword = () => {
         forgotAttemptRef.current += 1;
@@ -104,7 +110,10 @@ export const SignInForm = () => {
     const _signin = async (email: string, password: string) => {
         setUnverifiedEmail(null);
         setResendStatus("idle");
-        const signInRes = await signIn(email, password, setErrorMessage);
+        // No await while the check is off, so the request goes out as before.
+        const token = turnstileSiteKey() ? await signInCheck.current?.getToken() : undefined;
+        const signInRes = await signIn(email, password, setErrorMessage, token);
+        signInCheck.current?.reset();
 
         if (signInRes && "kind" in signInRes && signInRes.kind === "unverified") {
             setUnverifiedEmail(signInRes.email);
@@ -576,6 +585,8 @@ export const SignInForm = () => {
                                         </Link>
                                     </Box>
 
+                                    <TurnstileCheck ref={signInCheck} />
+
                                     <Button
                                         size="lg"
                                         startDecorator={<LoginRoundedIcon />}
@@ -688,11 +699,23 @@ export const SignInForm = () => {
                             setForgotError(null);
                             setForgotSubmitting(true);
                             const attempt = ++forgotAttemptRef.current;
-                            const ok = await requestPasswordReset(forgotEmail, (message) => {
-                                if (attempt === forgotAttemptRef.current) setForgotError(message);
-                            });
+                            const token = turnstileSiteKey()
+                                ? await forgotCheck.current?.getToken()
+                                : undefined;
+                            // Closed while the check was finishing: send nothing.
+                            if (attempt !== forgotAttemptRef.current) return;
+                            const ok = await requestPasswordReset(
+                                forgotEmail,
+                                (message) => {
+                                    if (attempt === forgotAttemptRef.current) {
+                                        setForgotError(message);
+                                    }
+                                },
+                                token
+                            );
                             // The dialog was closed or reopened while this was in flight.
                             if (attempt !== forgotAttemptRef.current) return;
+                            forgotCheck.current?.reset();
                             setForgotSubmitting(false);
                             if (ok) setForgotSucceeded(true);
                         }}
@@ -714,6 +737,11 @@ export const SignInForm = () => {
                             <Alert color="danger" sx={{ mt: 1.5 }}>
                                 {forgotError}
                             </Alert>
+                        )}
+                        {turnstileSiteKey() && (
+                            <Box sx={{ mt: 1.5 }}>
+                                <TurnstileCheck ref={forgotCheck} />
+                            </Box>
                         )}
                     </form>
                 )}

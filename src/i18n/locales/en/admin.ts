@@ -135,6 +135,7 @@ export const admin = {
                 "This password is too common or too easy to guess. Please choose another.",
             passwordBreached:
                 "This password has appeared in a known data breach. Please choose another.",
+            humanCheck: "The human check didn't pass. Please complete it and try again.",
             duplicateName: "Please try with a different name.",
             demoRateLimited: "Too many demo sign-ins from this network. Please try again later.",
             demoFailed: "Could not create demo session. Please try again later.",

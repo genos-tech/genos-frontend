@@ -122,3 +122,20 @@ describe("the rest of the policy is untouched", () => {
         }
     });
 });
+
+describe("Cloudflare Turnstile (MIP-2294)", () => {
+    const CF = "https://challenges.cloudflare.com";
+
+    it("adds nothing to a build with no site key", () => {
+        const d = directives(PROD);
+        expect(d["script-src"]).not.toContain(CF);
+        expect(d["frame-src"]).not.toContain(CF);
+    });
+
+    it("allows its script and frame, and nothing else, with a site key", () => {
+        const d = directives({ ...PROD, VITE_TURNSTILE_SITE_KEY: "0x4AAA" });
+        expect(d["script-src"]).toContain(CF);
+        expect(d["frame-src"]).toEqual(["https://api.genosai.dev/h/", CF]);
+        expect(d["connect-src"]).not.toContain(CF);
+    });
+});

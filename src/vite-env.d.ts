@@ -35,6 +35,9 @@ interface ImportMetaEnv {
      * flow no-ops (in-app notifications are unaffected).
      */
     readonly VITE_VAPID_PUBLIC_KEY?: string;
+    /** Cloudflare Turnstile site key (public). Unset = no human check on the sign-up,
+     *  sign-in and password-reset forms (MIP-2294). */
+    readonly VITE_TURNSTILE_SITE_KEY?: string;
     /**
      * PostHog product analytics (see `services/analytics.ts`). Both are
      * PUBLIC client-side values — the project API key ships in the served
