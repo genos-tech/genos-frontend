@@ -372,7 +372,14 @@ export const ConnectAppPanel = ({
                 {open && (
                     <Stack spacing={2} sx={{ px: 1.25, pb: 1.5, minWidth: 0 }}>
                         <Typography level="body-sm" sx={{ color: g.text.secondary }}>
-                            {ai.intro}
+                            {ai.intro}{" "}
+                            <Link
+                                href="/docs/quick-start"
+                                rel="noopener noreferrer"
+                                target="_blank"
+                            >
+                                {ai.quickStartLink}
+                            </Link>
                         </Typography>
 
                         {/* The connection check. Not connected is a plain line, not a warning;

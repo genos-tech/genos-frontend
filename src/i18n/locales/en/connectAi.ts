@@ -15,6 +15,8 @@
 export const connectAi = {
     title: "Connect your AI",
     intro: "No API key needed. Pick your app and follow its steps: you connect once, then you are done.",
+    // The public quick start page, in a new tab.
+    quickStartLink: "Quick start guide, with pictures",
     // The connection check.
     statusNone: "Not connected yet. Pick your app below.",
     statusConnected: "Connected",

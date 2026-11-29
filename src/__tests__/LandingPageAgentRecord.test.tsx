@@ -180,7 +180,7 @@ describe("the agent-record top of /home", () => {
         renderHome(lang);
         const copy = HOME_COPY[lang];
         const connect = screen.getByRole("link", { name: copy.hero.primary });
-        expect(connect.getAttribute("href")).toBe("/developers#connect-an-ai-app");
+        expect(connect.getAttribute("href")).toBe("/docs/quick-start");
         const demo = screen
             .getAllByRole("link", { name: copy.hero.secondary })
             .map((a) => a.getAttribute("href"));

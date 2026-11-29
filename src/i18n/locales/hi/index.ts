@@ -841,6 +841,7 @@ export const hi: DeepPartial<Messages> = {
             connectAi: {
                 title: "अपना AI कनेक्ट करें",
                 intro: "API कुंजी की ज़रूरत नहीं है। अपना ऐप चुनें और उसके चरण पूरे करें: एक बार कनेक्ट करें, बस हो गया।",
+                quickStartLink: "चित्रों के साथ क्विक स्टार्ट गाइड",
                 statusNone: "अभी कनेक्ट नहीं है। नीचे अपना ऐप चुनें।",
                 statusConnected: "कनेक्टेड",
                 statusActivity: "एजेंट की गतिविधि दिखी ({when})",

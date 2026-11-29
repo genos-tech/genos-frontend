@@ -4373,6 +4373,7 @@ export const ja: DeepPartial<Messages> = {
             connectAi: {
                 title: "AI を接続する",
                 intro: "API キーは不要です。使うアプリを選んで手順に沿ってください。一度接続すれば完了です。",
+                quickStartLink: "画像つきのクイックスタート",
                 statusNone: "まだ接続されていません。下から使うアプリを選んでください。",
                 statusConnected: "接続済み",
                 statusActivity: "エージェントの動作を確認しました（{when}）",

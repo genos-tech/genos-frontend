@@ -56,8 +56,8 @@ const IDEA_ICON: Record<IdeaKey, typeof TrendingUp> = {
 
 const HOW_ICON = [MessageSquareText, FileText, Eye] as const;
 
-/** Where "Connect Claude" goes: the steps, which also say what the plan needs. */
-const CONNECT_PATH = "/developers#connect-an-ai-app";
+/** Where "Connect Claude" and "See how to connect" go: the quick start, which also says the plan it needs. */
+const CONNECT_PATH = "/docs/quick-start";
 
 const withTools = (text: string) => text.replace("{tools}", String(mcpToolFloor()));
 

@@ -2291,6 +2291,7 @@ export const ar: DeepPartial<Messages> = {
             connectAi: {
                 title: "اربط الذكاء الاصطناعي الخاص بك",
                 intro: "لا حاجة إلى مفتاح API. اختر تطبيقك واتبع خطواته: تتصل مرة واحدة وينتهي الأمر.",
+                quickStartLink: "دليل البدء السريع، بالصور",
                 statusNone: "لم يتم الربط بعد. اختر تطبيقك أدناه.",
                 statusConnected: "متصل",
                 statusActivity: "تم رصد نشاط الوكيل ({when})",

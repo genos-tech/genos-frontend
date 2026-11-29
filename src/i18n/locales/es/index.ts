@@ -2339,6 +2339,7 @@ export const es: DeepPartial<Messages> = {
             connectAi: {
                 title: "Conecta tu IA",
                 intro: "No necesitas clave de API. Elige tu app y sigue sus pasos: conectas una vez y listo.",
+                quickStartLink: "Guía de inicio rápido, con imágenes",
                 statusNone: "Aún no está conectada. Elige tu app abajo.",
                 statusConnected: "Conectado",
                 statusActivity: "Actividad del agente vista {when}",
