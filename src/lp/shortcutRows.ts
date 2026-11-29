@@ -49,5 +49,7 @@ export const shortcutRows = (
                 label: item.label,
             };
         }
-        return { keys: defaultShortcutParts(id, platform).join(" + "), label: item.label };
+        // "← / →" stays on one line when a narrow screen wraps the keys.
+        const parts = defaultShortcutParts(id, platform).map((p) => p.replace(/ /g, "\u00a0"));
+        return { keys: parts.join(" + "), label: item.label };
     });
