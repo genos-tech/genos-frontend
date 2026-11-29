@@ -1,0 +1,149 @@
+/**
+ * /docs/quick-start (MIP-2692): the copy's own rules, where a test can check them. Every picture is
+ * in `public/`, every link goes somewhere, both languages describe the same steps, and the sentence
+ * to paste is the one the app shows.
+ */
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+
+import { connectAi } from "../i18n/locales/en/connectAi";
+import { ja as jaApp } from "../i18n/locales/ja";
+import {
+    GENERAL_SKILLS,
+    QUICK_START_COPY,
+    QUICK_START_PREFERENCE,
+    type QuickStartStep,
+} from "../lp/copy/quickStart";
+import { GUIDE_SHOTS } from "../lp/guides/guideShots";
+import { RULES_TEXT } from "../lp/quickstart/rulesText";
+import shotSizes from "../lp/quickstart/shotSizes.json";
+import QuickStartPage from "../lp/QuickStartPage";
+import { routeFor } from "../lp/seo/routes";
+
+const LANGS = ["en", "ja"] as const;
+const PUBLIC = resolve(__dirname, "../../public");
+const sizes = shotSizes as unknown as Record<string, number[]>;
+
+const everyString = (v: unknown): string[] =>
+    typeof v === "string"
+        ? [v]
+        : Array.isArray(v)
+          ? v.flatMap(everyString)
+          : v && typeof v === "object"
+            ? Object.values(v).flatMap(everyString)
+            : [];
+
+const stepsOf = (lang: (typeof LANGS)[number]): QuickStartStep[] => {
+    const c = QUICK_START_COPY[lang];
+    return [
+        ...Object.values(c.connect.tabs).flatMap((t) => t.steps),
+        ...c.setup.steps,
+        ...c.work.steps,
+    ];
+};
+
+describe("quick start copy", () => {
+    it.each(LANGS)("%s: every picture exists and has its size", (lang) => {
+        const c = QUICK_START_COPY[lang];
+        const shots = stepsOf(lang).flatMap((s) => s.show ?? []);
+        const genos = [
+            ...shots.flatMap((s) => (s.kind === "shot" ? [s.name] : [])),
+            ...c.trouble.items.flatMap((i) => (i.shot ? [i.shot.name] : [])),
+        ];
+        expect(genos.length).toBeGreaterThan(4);
+        for (const name of genos) {
+            expect(sizes[name], name).toHaveLength(2);
+            const narrow = sizes[`${name}-narrow`] ? ["-narrow", "-narrow-dark"] : [];
+            for (const suffix of ["", "-dark", ...narrow]) {
+                const file = `${PUBLIC}/lp/quickstart/${lang}/${name}${suffix}.webp`;
+                expect(existsSync(file), file).toBe(true);
+            }
+        }
+        const terms = shots.flatMap((s) => (s.kind === "term" ? [s.name] : []));
+        expect(terms.length).toBeGreaterThan(5);
+        for (const name of terms) {
+            for (const full of [name, `${name}-narrow`]) {
+                expect(sizes[`term/${full}`], full).toHaveLength(2);
+                const file = `${PUBLIC}/lp/quickstart/term/${full}.webp`;
+                expect(existsSync(file), file).toBe(true);
+            }
+        }
+        expect(GUIDE_SHOTS.connect[lang]).toBeDefined();
+    });
+
+    it("Japanese shows the same steps and pictures as English, in the same order", () => {
+        const shape = (lang: (typeof LANGS)[number]) =>
+            stepsOf(lang).map((s) =>
+                (s.show ?? []).map((x) => ("name" in x ? `${x.kind}:${x.name}` : x.kind))
+            );
+        expect(shape("ja")).toEqual(shape("en"));
+        const packs = (lang: (typeof LANGS)[number]) =>
+            QUICK_START_COPY[lang].skills.packs.map((p) => [p.pack, p.example]);
+        expect(packs("ja")).toEqual(packs("en"));
+        expect(QUICK_START_COPY.ja.trouble.items).toHaveLength(
+            QUICK_START_COPY.en.trouble.items.length
+        );
+    });
+
+    it.each(LANGS)("%s lists the skills setup suggests, each pack with one of its own", (lang) => {
+        const { general, packs } = QUICK_START_COPY[lang].skills;
+        expect(general.map(([name]) => name)).toEqual([...GENERAL_SKILLS]);
+        for (const p of packs) expect(p.example.startsWith(`/${p.pack}:`), p.example).toBe(true);
+    });
+
+    it.each(LANGS)("%s links only to real sections and routes", (lang) => {
+        const c = QUICK_START_COPY[lang];
+        const text = everyString(c).join("\n");
+        for (const m of text.matchAll(/\]\(#([a-z-]+)\)/g)) {
+            expect(["connect", "setup", "work", "skills", "trouble"]).toContain(m[1]);
+        }
+        const routes = [...text.matchAll(/\]\((\/[a-z-/]+)\)/g)].map((m) => m[1]);
+        for (const to of [...routes, ...c.next.links.map((l) => l.to)]) {
+            expect(routeFor(to), to).toBeDefined();
+        }
+    });
+
+    it("pastes the same sentence as Settings, Connect your AI", () => {
+        expect(QUICK_START_PREFERENCE.en).toBe(connectAi.prefText);
+        expect(QUICK_START_PREFERENCE.ja).toBe(jaApp.settings?.connectedApps?.connectAi?.prefText);
+    });
+
+    it("names no plugin version and no personal data", () => {
+        const text = [...LANGS.flatMap((l) => everyString(QUICK_START_COPY[l])), RULES_TEXT].join(
+            "\n"
+        );
+        expect(text).not.toMatch(/\d+\.\d+\.\d+/);
+        expect(text).not.toMatch(/[\w.]+@[\w-]+\.[a-z]{2,}/i);
+        expect(RULES_TEXT).toMatch(/^<!-- genos-rules:begin /);
+        expect(RULES_TEXT).toContain("<!-- genos-rules:end -->");
+    });
+
+    it.each(LANGS)("%s says ChatGPT is not tested end to end", (lang) => {
+        expect(QUICK_START_COPY[lang].connect.tabs.chatgpt.after).toMatch(
+            /not been tested|動作確認できていません/
+        );
+    });
+});
+
+describe("QuickStartPage", () => {
+    it("shows the Claude Code steps first and the other apps on their tabs", () => {
+        render(
+            <MemoryRouter initialEntries={["/docs/quick-start"]}>
+                <QuickStartPage />
+            </MemoryRouter>
+        );
+        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+            QUICK_START_COPY.en.title
+        );
+        const code = QUICK_START_COPY.en.connect.tabs.claudeCode.steps[0].title;
+        const claude = QUICK_START_COPY.en.connect.tabs.claude.steps[1].title;
+        expect(screen.getByRole("heading", { name: code })).toBeTruthy();
+        expect(screen.queryByRole("heading", { name: claude })).toBeNull();
+        fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
+        expect(screen.getByRole("heading", { name: claude })).toBeTruthy();
+        expect(screen.queryByRole("heading", { name: code })).toBeNull();
+    });
+});

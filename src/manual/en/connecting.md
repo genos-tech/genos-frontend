@@ -10,6 +10,8 @@ You can let an AI app such as Claude or ChatGPT work in Genos as you. The app si
 
 The quickest way is Settings → Developer → Connected apps → "Connect your AI". It has one tab per app (Claude Code, claude.ai & Desktop, ChatGPT), each with its steps and the exact address to paste. It also shows whether an app is connected and when one last did something in Genos.
 
+The [quick start guide](https://genosai.dev/docs/quick-start) shows each step with pictures: connecting, what /genos:setup does, and what Claude then keeps in Genos.
+
 The address looks like `https://<your Genos API address>/api/public/v1/mcp/core`. Copy it from the panel. Paste the whole address, including the path at the end, with no slash and nothing after it. Without the full path, Claude says it signed in and then reports that Genos refused its request.
 
 **Claude Code**

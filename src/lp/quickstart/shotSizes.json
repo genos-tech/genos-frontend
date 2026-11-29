@@ -1,0 +1,23 @@
+{
+    "task": [564, 670],
+    "comment": [630, 664],
+    "note": [632, 540],
+    "board": [1150, 230],
+    "consent": [488, 514],
+    "confirm": [440, 300],
+    "board-narrow": [390, 326],
+    "term/mcp2-narrow": [428, 288],
+    "term/scope-narrow": [428, 834],
+    "term/setup-start-narrow": [428, 498],
+    "term/setup-where-narrow": [428, 351],
+    "term/setup-write-narrow": [428, 519],
+    "term/work-ask-narrow": [428, 582],
+    "term/work-done-narrow": [428, 456],
+    "term/mcp2": [782, 288],
+    "term/scope": [782, 603],
+    "term/setup-start": [782, 393],
+    "term/setup-where": [782, 246],
+    "term/setup-write": [782, 414],
+    "term/work-ask": [782, 372],
+    "term/work-done": [782, 372]
+}

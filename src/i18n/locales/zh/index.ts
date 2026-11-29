@@ -4191,6 +4191,7 @@ export const zh: DeepPartial<Messages> = {
             connectAi: {
                 title: "连接你的 AI",
                 intro: "无需 API 密钥。选择你的应用并按步骤操作：连接一次即可完成。",
+                quickStartLink: "图文快速入门",
                 statusNone: "尚未连接。请在下方选择你的应用。",
                 statusConnected: "已连接",
                 statusActivity: "已检测到智能体活动（{when}）",

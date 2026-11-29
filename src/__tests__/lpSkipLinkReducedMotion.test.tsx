@@ -28,6 +28,7 @@ import LegalPage from "../lp/LegalPage";
 import MigratePage from "../lp/MigratePage";
 import PlansPage from "../lp/PlansPage";
 import PrivacyPage from "../lp/PrivacyPage";
+import QuickStartPage from "../lp/QuickStartPage";
 import SecurityPage from "../lp/SecurityPage";
 import SegmentLandingPage from "../lp/SegmentLandingPage";
 import SupportPage from "../lp/SupportPage";
@@ -73,6 +74,12 @@ const PUBLIC_PAGES: PublicPage[] = [
     },
     { name: "changelog", entry: "/changelog", path: "/changelog", element: <ChangelogPage /> },
     { name: "docs", entry: "/docs", path: "/docs", element: <DocsPage /> },
+    {
+        name: "quick start",
+        entry: "/docs/quick-start",
+        path: "/docs/quick-start",
+        element: <QuickStartPage />,
+    },
     {
         name: "segment (teams)",
         entry: "/for-teams",

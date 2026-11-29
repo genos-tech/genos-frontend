@@ -66,6 +66,20 @@ export const DOCS_META: Record<SeoLang, Meta> = {
     },
 };
 
+/** MIP-2692: the path from "no connection" to the first piece of work in Claude. */
+export const QUICK_START_META: Record<SeoLang, Meta> = {
+    ja: {
+        title: "クイックスタート：Claude で Genos を使う | Genos",
+        description:
+            "Claude Code、claude.ai、ChatGPT から Genos に接続する手順、/genos:setup がすること、最初に頼んだ仕事がどう記録されるか、スキル、困ったときの対処。",
+    },
+    en: {
+        title: "Quick start: Genos with Claude | Genos",
+        description:
+            "Connect Claude Code, claude.ai or ChatGPT to Genos, what /genos:setup does, what a first request leaves in Genos, the skills, and fixes for common problems.",
+    },
+};
+
 /** MIP-1257: dated updates, the public roadmap and the RSS feed. */
 export const CHANGELOG_META: Record<SeoLang, Meta> = {
     ja: {

@@ -52,6 +52,7 @@ const GenosFeaturesPage = lazy(() => import("./lp/FeaturesPage"));
 const GenosLandingPage = lazy(() => import("./lp/LandingPage"));
 const GenosLegalPage = lazy(() => import("./lp/LegalPage"));
 const GenosPlansPage = lazy(() => import("./lp/PlansPage"));
+const GenosQuickStartPage = lazy(() => import("./lp/QuickStartPage"));
 const GenosPrivacyPage = lazy(() => import("./lp/PrivacyPage"));
 const GenosTermsPage = lazy(() => import("./lp/TermsPage"));
 const GenosSubprocessorsPage = lazy(() => import("./lp/SubprocessorsPage"));
@@ -181,6 +182,8 @@ const tree = (
 
             {/* The manual hub (MIP-1259, MIP-2331): search and every topic. Public, like /support. */}
             <Route element={publicPage(GenosDocsPage)} path="/docs" />
+            {/* Genos with Claude, step by step (MIP-2692). A page of its own, not a manual topic. */}
+            <Route element={publicPage(GenosQuickStartPage)} path="/docs/quick-start" />
             {/* One manual topic (MIP-2331), rendered from src/manual/manual.<lang>.json. */}
             <Route element={publicPage(GenosDocsPage)} path="/docs/:topic" />
 

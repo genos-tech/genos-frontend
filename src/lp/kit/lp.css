@@ -3082,3 +3082,281 @@ a.lp-row:hover .lp-row__arrow {
 .lp-prose .lp-flow {
     margin: 20px 0;
 }
+
+/* ---------- quick start (MIP-2692) ---------- */
+.lp-container--quick {
+    max-width: 960px;
+}
+.lp-qs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+}
+.lp-qs-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 40px;
+    border-top: 1px solid var(--lp-border-subtle);
+    scroll-margin-top: 64px;
+}
+.lp-qs .lp-h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+}
+.lp-qs .lp-tabs {
+    justify-self: start;
+}
+.lp-qs-link {
+    color: var(--lp-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.lp-qs-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 0.9375rem;
+}
+.lp-qs-toc a {
+    color: var(--lp-accent-text);
+    padding-block: 4px;
+}
+.lp-qs-toc a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.lp-root .lp-qs-list {
+    padding-left: 1.25em;
+    list-style: disc;
+    color: var(--lp-text-secondary);
+}
+.lp-qs-list li + li {
+    margin-top: 6px;
+}
+
+/* The drawing: text colours follow the page, so it needs no dark copy. */
+.lp-qs-d {
+    margin: 0;
+}
+.lp-qs-d svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: inherit;
+}
+.lp-root .lp-qs-d__narrow {
+    display: none;
+}
+.lp-qs-d text {
+    fill: var(--lp-text);
+}
+.lp-qs-d__lane {
+    fill: var(--lp-bg-subtle);
+}
+.lp-qs-d__lane--genos {
+    fill: var(--lp-accent-subtle);
+}
+.lp-qs-d .lp-qs-d__label {
+    font-weight: 600;
+    fill: var(--lp-text-secondary);
+}
+.lp-qs-d__stage {
+    font-weight: 600;
+}
+.lp-qs-d__box rect {
+    fill: var(--lp-surface);
+    stroke: var(--lp-border);
+}
+.lp-qs-d__box--genos rect {
+    stroke: var(--lp-accent);
+}
+.lp-qs-d__arrow line {
+    stroke: var(--lp-text-tertiary);
+    stroke-width: 2;
+}
+.lp-qs-d__arrow path {
+    fill: var(--lp-text-tertiary);
+}
+@media (max-width: 720px) {
+    .lp-root .lp-qs-d__wide {
+        display: none;
+    }
+    .lp-root .lp-qs-d__narrow {
+        display: block;
+        max-width: 420px;
+        margin-inline: auto;
+    }
+}
+
+/* Numbered steps: the number in a gutter, the words and the pictures beside it. */
+.lp-root .lp-qs-steps {
+    list-style: none;
+    counter-reset: lp-qs;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+}
+.lp-qs-steps > li {
+    counter-increment: lp-qs;
+    position: relative;
+    padding-left: 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+.lp-qs-steps > li::before {
+    content: counter(lp-qs);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--lp-accent);
+    color: var(--lp-accent-fg);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+}
+.lp-qs-steps__text > * + * {
+    margin-top: 4px;
+}
+.lp-qs-steps__text .lp-body {
+    max-width: 68ch;
+}
+.lp-qs-after {
+    max-width: 72ch;
+    padding-left: 48px;
+}
+
+.lp-qs-pic {
+    display: block;
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--lp-surface);
+}
+.lp-qs-pic img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+.lp-qs-pic--term {
+    /* The terminal's own background, in both modes. */
+    background: #1a1b1e;
+}
+.lp-qs-flow .lp-caption {
+    margin-top: 8px;
+}
+
+.lp-qs-copy__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.lp-qs-copy pre,
+.lp-qs-rules pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--lp-border);
+    border-radius: 10px;
+    background: var(--lp-bg-subtle);
+    font-family: var(--lp-mono);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.lp-qs-copy .lp-qs-copy__plain {
+    font-family: inherit;
+}
+.lp-qs-copy__row .lp-btn {
+    flex: none;
+}
+
+.lp-qs-rules summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--lp-accent-text);
+    padding-block: 6px;
+}
+.lp-qs-rules pre {
+    margin-top: 12px;
+    max-height: 480px;
+    overflow: auto;
+    font-size: 0.8125rem;
+}
+
+.lp-root .lp-qs-skills {
+    margin: 0;
+}
+.lp-qs-skills > div {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 4px 20px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--lp-border-subtle);
+}
+.lp-qs-skills > div:last-child {
+    border-bottom: 0;
+}
+.lp-qs-skills dt {
+    font-weight: 600;
+}
+.lp-qs-skills dd {
+    margin: 0;
+    color: var(--lp-text-secondary);
+}
+.lp-qs-skills--packs :is(dt, dd) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+.lp-qs-skills dt .lp-code {
+    font-weight: 400;
+}
+.lp-qs-plus {
+    color: var(--lp-text-tertiary);
+}
+.lp-faq details[open] .lp-qs-plus {
+    transform: rotate(45deg);
+}
+.lp-faq details > div .lp-qs-shot {
+    margin-top: 14px;
+}
+@media (max-width: 640px) {
+    .lp-qs .lp-tabs button {
+        padding: 0 9px;
+        font-size: 0.8125rem;
+    }
+    .lp-qs-steps > li {
+        padding-left: 0;
+    }
+    /* Pictures need the whole width on a phone, so the number sits beside the title only. */
+    .lp-qs-steps__text {
+        padding-left: 42px;
+        min-height: 30px;
+    }
+    .lp-qs-after {
+        padding-left: 0;
+    }
+    .lp-qs-copy__row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .lp-qs-copy__row .lp-btn {
+        align-self: flex-start;
+    }
+    .lp-qs-skills > div {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

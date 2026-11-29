@@ -10,6 +10,8 @@ Claude や ChatGPT などの AI アプリに、あなたとして Genos で作�
 
 いちばん手早いのは、「設定 → Developer → 接続済みアプリ → **AI を接続する**」です。アプリごとにタブ(Claude Code、claude.ai と Desktop、ChatGPT)があり、それぞれ手順と、貼り付けるアドレスがそのまま載っています。アプリが接続済みかどうか、最後に Genos で何かをしたのがいつかも表示されます。
 
+[クイックスタート](https://genosai.dev/docs/quick-start)では、接続、/genos:setup がすること、そのあと Claude が Genos に残すものを、画像つきで順に説明しています。
+
 アドレスは `https://<your Genos API address>/api/public/v1/mcp/core` のような形です。パネルからコピーしてください。末尾のパスを含めたアドレス全体を貼り付け、末尾にスラッシュや余計な文字を付けないでください。パスが欠けていると、Claude はサインインしたと言ったあとで、Genos がリクエストを拒否したと報告します。
 
 **Claude Code**

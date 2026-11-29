@@ -70,6 +70,7 @@ export const DOCS_COPY: Record<Lang, DocsCopy> = {
         other: {
             heading: "Other pages",
             links: [
+                { to: "/docs/quick-start", label: "Quick start: Genos with Claude" },
                 { to: "/features-guide", label: "Features guide" },
                 { to: "/demo-guide", label: "Demo guide" },
                 { to: "/developers", label: "Developers: REST API, MCP tools and webhooks" },
@@ -108,6 +109,7 @@ export const DOCS_COPY: Record<Lang, DocsCopy> = {
         other: {
             heading: "関連ページ",
             links: [
+                { to: "/docs/quick-start", label: "クイックスタート：Claude で Genos を使う" },
                 { to: "/features-guide", label: "機能ガイド" },
                 { to: "/demo-guide", label: "デモの見方" },
                 { to: "/developers", label: "開発者向け：REST API、MCP ツール、Webhook" },
