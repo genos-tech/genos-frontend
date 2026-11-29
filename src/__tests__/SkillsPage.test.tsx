@@ -630,7 +630,10 @@ describe("a team skill", () => {
 
     it("tells the team a new version is out, reads the versions again and clears the flag", async () => {
         serve(withUnpublished());
-        vi.mocked(api.publishSkill).mockResolvedValue({ ok: true, data: { versionNo: 2 } });
+        vi.mocked(api.publishSkill).mockResolvedValue({
+            ok: true,
+            data: { versionNo: 2, status: "active" },
+        });
         const success = vi.spyOn(toast, "success");
         const user = userEvent.setup();
         renderPage();

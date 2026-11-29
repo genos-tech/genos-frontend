@@ -668,3 +668,77 @@ describe("taking a skill back from the team", () => {
         expect(screen.queryByRole("dialog", { name: "Make this skill private?" })).toBeNull();
     });
 });
+
+describe("a skill that is held (MIP-2676)", () => {
+    const HINT = "Saving keeps your changes private. Teammates use version 1 until you publish.";
+    const TITLE = "This skill is held for review. Nobody else can read or run it yet.";
+    const REVIEW =
+        "Thanks! New public skills get a short review before they're listed in Genos Hub. We'll list it once it's checked; nothing for you to do.";
+    const held = (over: Partial<SkillRow> = {}) =>
+        asOwner({
+            visibility: "public",
+            status: "in_review",
+            moderationReason: "The automatic check flagged version 2.",
+            ...over,
+        });
+
+    const openOwn = async (row: SkillRow) => {
+        serve(row);
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole("button", { name: "Weekly update" }));
+        await screen.findByTestId("body-editor");
+        return user;
+    };
+
+    it("does not promise that teammates use a version until a publish", async () => {
+        await openOwn(held());
+        expect(screen.getByText(TITLE)).toBeInTheDocument();
+        expect(screen.queryByText(HINT)).toBeNull();
+    });
+
+    it("keeps the line for a skill that is not held", async () => {
+        await openOwn(asOwner());
+        expect(screen.getByText(HINT)).toBeInTheDocument();
+    });
+
+    it("does not say nobody else can run it while the team still does", async () => {
+        await openOwn(
+            held({
+                moderationReason: REVIEW,
+                moderationKind: "first_review",
+                teamStillUses: true,
+            })
+        );
+        expect(screen.getByText(REVIEW)).toBeInTheDocument();
+        expect(screen.queryByText(TITLE)).toBeNull();
+    });
+
+    it("reads teamStillUses from the server", () => {
+        const row = { ...held(), teamStillUses: true };
+        expect(parseSkill(row)?.teamStillUses).toBe(true);
+        expect(parseSkill(held())?.teamStillUses).toBeUndefined();
+    });
+
+    it.each([
+        ["in_review", "neutral"],
+        ["active", "success"],
+    ])("after publishing a version that is %s", async (status, kind) => {
+        const row = asOwner({ visibility: "public", hasUnpublishedChanges: true });
+        vi.mocked(api.publishSkill).mockResolvedValue({
+            ok: true,
+            data: { versionNo: 2, status },
+        });
+        const success = vi.spyOn(toast, "success");
+        const neutral = vi.spyOn(toast, "neutral");
+        const user = await openOwn(row);
+        await user.click(screen.getByRole("button", { name: "Publish changes" }));
+        if (kind === "neutral") {
+            await waitFor(() => expect(neutral).toHaveBeenCalledWith(TITLE));
+            expect(success).not.toHaveBeenCalled();
+        } else {
+            await waitFor(() => expect(success).toHaveBeenCalledWith("Published version 2."));
+            expect(neutral).not.toHaveBeenCalled();
+        }
+    });
+});
