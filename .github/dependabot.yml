@@ -57,6 +57,28 @@ updates:
                     "version-update:semver-minor",
                     "version-update:semver-patch",
                 ]
+          # Must be the version `@emotion/cache` bundles, or the RTL cache crashes Arabic
+          # screens (MIP-1107; rtlCachePlaceholder.test.tsx).
+          - dependency-name: "stylis"
+            update-types:
+                [
+                    "version-update:semver-major",
+                    "version-update:semver-minor",
+                    "version-update:semver-patch",
+                ]
+          # A KaTeX 0.x minor is breaking, and `@blocknote/math-block` asks for `^0.18`:
+          # move it together with BlockNote. Patches still arrive.
+          - dependency-name: "katex"
+            update-types: ["version-update:semver-major", "version-update:semver-minor"]
+          # Later releases (0.4.26, 0.5.x) report more warnings than the lint ratchet's
+          # baseline allows; move it together with the baseline.
+          - dependency-name: "eslint-plugin-react-refresh"
+            update-types:
+                [
+                    "version-update:semver-major",
+                    "version-update:semver-minor",
+                    "version-update:semver-patch",
+                ]
           # Pinned by the lockfile: a new release reformats the tree.
           - dependency-name: "prettier"
             update-types:
