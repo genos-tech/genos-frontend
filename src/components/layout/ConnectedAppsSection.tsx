@@ -379,14 +379,14 @@ export const ConnectedAppsSection = () => {
                                     </Stack>
                                 </Alert>
                             ) : (
-                                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                                <Stack direction="row" flexWrap="wrap" spacing={1} useFlexGap>
                                     {c.suspendedAt && (
                                         <Button
+                                            loading={busy === c.id}
+                                            size="sm"
                                             aria-label={fmt(a.reEnableNamed, {
                                                 name: c.client.name || c.client.host || a.unnamed,
                                             })}
-                                            loading={busy === c.id}
-                                            size="sm"
                                             onClick={() => void resume(c.id)}
                                         >
                                             {a.reEnable}
