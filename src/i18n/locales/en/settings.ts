@@ -1665,6 +1665,8 @@ export const settings = {
                 taken_down: "This skill was taken down. Nobody else can read or run it.",
             },
             reason: "Reason: {reason}",
+            firstReview:
+                "Thanks! New public skills get a short review before they're listed in Genos Hub. We'll list it once it's checked; nothing for you to do.",
         },
         problems: {
             titleEmpty: "A title is required.",
