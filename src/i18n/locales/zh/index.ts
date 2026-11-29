@@ -1518,6 +1518,8 @@ export const zh: DeepPartial<Messages> = {
                 refusalBurst: "在一分钟内被拒绝了大量请求",
                 appConnected: "已连接到你的账户",
                 apiKeyCreated: "API 密钥已创建",
+                keyLeaked:
+                    "GitHub 在公开位置发现了你的一个 API 密钥，因此 Genos 已将其撤销。如果仍需要，请创建一个新密钥。",
                 fallback: "做了一项更改",
                 moreItems: "另有 {count} 项",
             },

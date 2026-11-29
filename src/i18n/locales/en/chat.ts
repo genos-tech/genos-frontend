@@ -381,6 +381,8 @@ export const chat = {
             refusalBurst: "was refused many requests in a minute",
             appConnected: "was connected to your account",
             apiKeyCreated: "API key was created",
+            keyLeaked:
+                "GitHub found one of your API keys in a public place, so Genos revoked it. Create a new key if you still need one.",
             fallback: "made a change",
             moreItems: "+{count} more",
         },

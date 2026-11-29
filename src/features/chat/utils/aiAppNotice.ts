@@ -69,6 +69,7 @@ export interface AiAppStrings {
     refusalBurst: string;
     appConnected: string;
     apiKeyCreated: string;
+    keyLeaked: string;
     fallback: string;
     moreItems: string;
 }
@@ -260,11 +261,20 @@ export function aiAppSentence(notice: AiAppNotice, s: AiAppStrings): string {
                 return notice.action === "api_key" ? s.apiKeyCreated : s.appConnected;
             }
             break;
+        // GitHub reported one of the member's keys as public, so Genos revoked it (MIP-2271).
+        case "revoked":
+            if (isLeakedKey(notice)) return s.keyLeaked;
+            break;
     }
     return s.fallback;
 }
 
-/** "Claude Code created task QR-12 Fix login" — the whole line. */
+const isLeakedKey = (notice: AiAppNotice): boolean =>
+    notice.verb === "revoked" && notice.kind === "app" && notice.action === "leaked_key";
+
+/** "Claude Code created task QR-12 Fix login" — the whole line. The leaked-key notice is a
+ *  sentence of its own, with no app in front of it: the key's name is not who did it. */
 export function aiAppHeadline(notice: AiAppNotice, s: AiAppStrings): string {
+    if (isLeakedKey(notice)) return s.keyLeaked;
     return fill(s.withApp, { app: notice.app, sentence: aiAppSentence(notice, s) });
 }
