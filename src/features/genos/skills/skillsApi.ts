@@ -136,6 +136,9 @@ export type SkillRow = {
     /** "first_review": held only because it is the skill's first public version (MIP-2665), so the
      *  app says so in the reader's language instead of showing the reason. Absent otherwise. */
     moderationKind?: "first_review";
+    /** Held for the Hub listing only: the team or the chosen people who had it still read and run
+     *  it (MIP-2676), so nothing may say that nobody can. Absent otherwise. */
+    teamStillUses?: boolean;
     currentVersionNo: number;
     publishedVersionNo: number;
     createdAt: string | null;
@@ -427,6 +430,7 @@ export const parseSkill = (raw: unknown): SkillRow | null => {
         status: str(r.status, 40),
         moderationReason: str(r.moderationReason, 600),
         moderationKind: r.moderationKind === "first_review" ? "first_review" : undefined,
+        teamStillUses: r.teamStillUses === true ? true : undefined,
         currentVersionNo: int(r.currentVersionNo),
         publishedVersionNo: int(r.publishedVersionNo),
         createdAt: when(r.createdAt),
@@ -870,7 +874,7 @@ export const publishSkill = async (
     accessToken: string | null,
     skillId: string,
     changelog = ""
-): Promise<Result<{ versionNo: number }>> => {
+): Promise<Result<{ versionNo: number; status: string }>> => {
     const api = authApi(accessToken);
     if (!api) return NO_API;
     try {
@@ -879,7 +883,11 @@ export const publishSkill = async (
             { changelog },
             OPTIONS
         );
-        return { ok: true, data: { versionNo: int(rec(rec(res.data)?.version)?.versionNo) } };
+        const data = rec(res.data);
+        return {
+            ok: true,
+            data: { versionNo: int(rec(data?.version)?.versionNo), status: str(data?.status, 40) },
+        };
     } catch (error) {
         return failure(error);
     }
