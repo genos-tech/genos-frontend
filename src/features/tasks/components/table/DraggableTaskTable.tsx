@@ -1772,6 +1772,8 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                 }}
             >
                 <TaskFilterMenu
+                    canCollapse={canCollapse}
+                    canExpand={canExpand}
                     predefinedTagsFilters={predefinedTagsFilters}
                     savedFiltersProjectId={usePM.currentProject?.projectId}
                     savedFiltersTeamId={myself.teamId}
@@ -1786,11 +1788,9 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                         "table",
                         usePM.currentProject?.projectId
                     )}
-                    onOpenColumnSettings={() => setIsColumnSettingsOpen(true)}
-                    canCollapse={canCollapse}
-                    canExpand={canExpand}
                     onCollapseAll={collapseAll}
                     onExpandAll={expandAll}
+                    onOpenColumnSettings={() => setIsColumnSettingsOpen(true)}
                 />
                 <TaskTableColumnSettings
                     customColumns={customColumns}
