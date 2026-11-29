@@ -301,7 +301,8 @@
 
 /* The one pane divider (MIP-2606): the line the task page draws between its
    table and preview. `components/ui/ResizeHandle` renders it; panes that cannot
-   be resized use `paneDivider` (components/ui/paneDivider.ts). */
+   be resized use `paneDivider` (components/ui/paneDivider.ts). It is highlighted
+   on hover, for the whole of a drag and on keyboard focus (MIP-2615). */
 .gp-pane-handle {
     flex-shrink: 0;
     background-color: var(--g-border);
@@ -318,12 +319,16 @@
     cursor: row-resize;
 }
 
-.gp-pane-handle[data-panel-group-direction="horizontal"]:hover {
+.gp-pane-handle[data-panel-group-direction="horizontal"]:hover,
+.gp-pane-handle[data-panel-group-direction="horizontal"][data-resize-handle-state="drag"],
+.gp-pane-handle[data-panel-group-direction="horizontal"][data-resize-handle-active="keyboard"] {
     width: 8px;
     background-color: grey;
 }
 
-.gp-pane-handle[data-panel-group-direction="vertical"]:hover {
+.gp-pane-handle[data-panel-group-direction="vertical"]:hover,
+.gp-pane-handle[data-panel-group-direction="vertical"][data-resize-handle-state="drag"],
+.gp-pane-handle[data-panel-group-direction="vertical"][data-resize-handle-active="keyboard"] {
     height: 8px;
     background-color: grey;
 }
