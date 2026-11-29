@@ -44,6 +44,7 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 - **Filtering by status:** in a project with its own statuses, the table's **Status** filter lists them in one list; tick the ones you want. Saved filters remember them.
 - **Board columns:** the board has a column per category. With **Show a column for each status** on, it has a column per status, and dropping a card in one gives it that status. A turned-off status keeps a column while cards still have it.
 - **Saved filters:** **Saved Filters** saves the current filters under a name. Everyone in the project can use it.
+- **Expand all and Collapse all:** with a single milestone filtered in the task table, two buttons left of **Saved Filters** open every sub-task row at every level, or close them again.
 - **Quick add:** in the task table, a quick task needs only a title. To apply the project's required fields there too, turn on Settings → Tasks → Quick task creation.
 
 ## Automation rules and guards

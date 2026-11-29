@@ -3587,6 +3587,8 @@ export const ar: DeepPartial<Messages> = {
             dragToReorder: "اسحب لإعادة الترتيب",
             dragToResizeColumn: "اسحب لتغيير حجم العمود",
             resetFilters: "إعادة تعيين جميع عوامل التصفية إلى الإعداد الافتراضي",
+            expandAll: "توسيع الكل",
+            collapseAll: "طي الكل",
             sprintSettings: "إعدادات السبرنت",
             manageSprints: "إدارة السبرنتات",
             sprintBurndown: "المغلقة في السبرنت / المُنشأة في السبرنت",

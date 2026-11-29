@@ -3654,6 +3654,8 @@ export const es: DeepPartial<Messages> = {
             dragToReorder: "Arrastra para reordenar",
             dragToResizeColumn: "Arrastra para redimensionar la columna",
             resetFilters: "Restablecer todos los filtros",
+            expandAll: "Expandir todo",
+            collapseAll: "Contraer todo",
             sprintSettings: "Ajustes del sprint",
             manageSprints: "Gestionar sprints",
             sprintBurndown: "Cerradas en el sprint / Creadas en el sprint",

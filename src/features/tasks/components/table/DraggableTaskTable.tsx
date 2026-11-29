@@ -701,6 +701,21 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
     // field, so the dragged row carries a stale root until the next reload).
     const familyKeyByRow = useMemo(() => new Map<string, string>(), []);
 
+    // The tree's top-level rows. Ghost roots are ancestors that happen to be top-level
+    // tasks; merge them with the matching roots and sort so their position is stable.
+    const rootRows = useMemo(() => {
+        const rootMatches = currentDisplayingTasks.filter((t) => t.parentTaskId == null);
+        return ghostInfo.ghostRoots.length > 0
+            ? sortTasks([...rootMatches, ...ghostInfo.ghostRoots])
+            : rootMatches;
+    }, [currentDisplayingTasks, ghostInfo, sortTasks]);
+
+    // Rows forced open whatever `expandedRows` says (see `displayRows`).
+    const forcedOpenIds = useMemo(
+        () => new Set<string>([...ghostInfo.ancestorIds, ...milestoneAutoExpandIds]),
+        [ghostInfo, milestoneAutoExpandIds]
+    );
+
     const displayRows = useMemo(() => {
         depthMap.clear();
         familyKeyByRow.clear();
@@ -714,10 +729,9 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
         // around a matching subtask). A milestone picked in the milestone
         // filter is opened because that selection is itself the request to
         // see its tasks.
-        const forcedOpen = [...ghostInfo.ancestorIds, ...milestoneAutoExpandIds];
         const effectiveExpanded =
-            forcedOpen.length > 0
-                ? new Set<string>([...expandedRows, ...forcedOpen])
+            forcedOpenIds.size > 0
+                ? new Set<string>([...expandedRows, ...forcedOpenIds])
                 : expandedRows;
 
         // `familyKey` is the id of the root this branch descends from, passed
@@ -734,27 +748,43 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
             }
         };
 
-        const rootMatches = currentDisplayingTasks.filter((t) => t.parentTaskId == null);
-        // Ghost roots are ancestors that happen to be top-level tasks; merge
-        // them with the matching roots and sort so their position is stable.
-        const parentRows =
-            ghostInfo.ghostRoots.length > 0
-                ? sortTasks([...rootMatches, ...ghostInfo.ghostRoots])
-                : rootMatches;
-        for (const row of parentRows) {
+        for (const row of rootRows) {
             insertWithChildren(row, 0, String(row.id));
         }
         return result;
     }, [
-        currentDisplayingTasks,
+        rootRows,
+        forcedOpenIds,
         expandedRows,
         childrenByParentEffective,
-        ghostInfo,
-        milestoneAutoExpandIds,
-        sortTasks,
         familyKeyByRow,
         depthMap,
     ]);
+
+    // Expand all / Collapse all (MIP-2705). Every row, at any depth, that has children
+    // in the tree on screen.
+    const treeParentIds = useMemo(() => {
+        const ids: string[] = [];
+        const visit = (task: TaskTableProps) => {
+            const children = childrenByParentEffective.get(String(task.id));
+            if (!children?.length) return;
+            ids.push(String(task.id));
+            children.forEach(visit);
+        };
+        rootRows.forEach(visit);
+        return ids;
+    }, [rootRows, childrenByParentEffective]);
+
+    const canExpand = treeParentIds.some((id) => !expandedRows.has(id) && !forcedOpenIds.has(id));
+    // Forced-open rows (ghost ancestors, the milestone picked in the filter) stay open after
+    // Collapse all: that is how a match stays visible. So they do not enable the button.
+    const canCollapse = treeParentIds.some((id) => expandedRows.has(id) && !forcedOpenIds.has(id));
+
+    // Only the rows there now: a row that becomes a parent after a filter change stays closed.
+    const expandAll = useCallback(() => {
+        setExpandedRows((prev) => new Set([...prev, ...treeParentIds]));
+    }, [treeParentIds]);
+    const collapseAll = useCallback(() => setExpandedRows(new Set()), []);
 
     // Hover family-focus: two static rules, added to the document once. The
     // hover itself is a delegated pointer handler on the table body (see
@@ -1742,6 +1772,8 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                 }}
             >
                 <TaskFilterMenu
+                    canCollapse={canCollapse}
+                    canExpand={canExpand}
                     predefinedTagsFilters={predefinedTagsFilters}
                     savedFiltersProjectId={usePM.currentProject?.projectId}
                     savedFiltersTeamId={myself.teamId}
@@ -1756,6 +1788,8 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                         "table",
                         usePM.currentProject?.projectId
                     )}
+                    onCollapseAll={collapseAll}
+                    onExpandAll={expandAll}
                     onOpenColumnSettings={() => setIsColumnSettingsOpen(true)}
                 />
                 <TaskTableColumnSettings

@@ -6661,6 +6661,8 @@ export const ja: DeepPartial<Messages> = {
             dragToReorder: "ドラッグして並び替え",
             dragToResizeColumn: "ドラッグして列幅を変更",
             resetFilters: "すべての絞り込みを初期状態に戻す",
+            expandAll: "すべて展開",
+            collapseAll: "すべて折りたたむ",
             sprintSettings: "スプリント設定",
             manageSprints: "スプリントを管理",
             sprintBurndown: "スプリント内Close件数 / スプリント内作成件数",

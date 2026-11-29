@@ -258,6 +258,8 @@ export const tasks = {
         dragToReorder: "Drag to reorder",
         dragToResizeColumn: "Drag to resize column",
         resetFilters: "Reset all filters to default",
+        expandAll: "Expand all",
+        collapseAll: "Collapse all",
         sprintSettings: "Sprint settings",
         manageSprints: "Manage sprints",
         sprintBurndown: "Closed in sprint / Created in sprint",

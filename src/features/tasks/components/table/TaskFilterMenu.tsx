@@ -11,6 +11,8 @@ import KeyboardArrowRightRoundedIcon from "@mui/icons-material/KeyboardArrowRigh
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
+import UnfoldLessIcon from "@mui/icons-material/UnfoldLess";
+import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 import { Box, IconButton, Stack, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 
@@ -241,6 +243,12 @@ type TaskFilterMenuProps = {
     // out of `filterStorageKey`, which is a storage detail.
     savedFiltersProjectId?: number | null;
     savedFiltersTeamId?: string | null;
+    // Optional: the task table's Expand all / Collapse all (MIP-2705). The buttons show
+    // only when these are passed AND a single milestone is filtered.
+    onExpandAll?: () => void;
+    onCollapseAll?: () => void;
+    canExpand?: boolean;
+    canCollapse?: boolean;
 };
 
 export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
@@ -260,6 +268,10 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
         setMilestoneAutoExpandIds,
         savedFiltersProjectId,
         savedFiltersTeamId,
+        onExpandAll,
+        onCollapseAll,
+        canExpand,
+        canCollapse,
     } = props;
 
     // Selection restored from localStorage for the CURRENT key. Read
@@ -1233,6 +1245,11 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
     // never fetched again: turning Closed off and on costs nothing.
     const projectScope = useProjectStatusScope(savedFiltersProjectId);
     const scopeMilestoneId = useTM.tableMilestoneFilterId;
+    // The sidebar's milestone scope, or exactly one milestone picked here ("No milestone"
+    // is not one).
+    const isSingleMilestoneFiltered =
+        scopeMilestoneId != null ||
+        (selectedMilestoneKeys.length === 1 && typeof selectedMilestoneKeys[0] === "number");
     // Null while the category of a picked status is not read yet: nothing to ask for.
     const scopeLabels = statusScopeLabels(selectedStatus, statusRows);
     const statusNeed = statusesNeeded({
@@ -3143,6 +3160,35 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                 )}
 
                 <Box sx={{ flex: 1 }} />
+
+                {/* Hidden (not disabled) unless a single milestone is in view (Ken). */}
+                {onExpandAll && onCollapseAll && isSingleMilestoneFiltered && (
+                    <>
+                        {/* The span keeps the tooltip working on a disabled button. */}
+                        <AppTooltip title={t.tasks.tooltips.expandAll}>
+                            <span>
+                                <FilterIconButton
+                                    aria-label={t.tasks.tooltips.expandAll}
+                                    disabled={!canExpand}
+                                    onClick={onExpandAll}
+                                >
+                                    <UnfoldMoreIcon />
+                                </FilterIconButton>
+                            </span>
+                        </AppTooltip>
+                        <AppTooltip title={t.tasks.tooltips.collapseAll}>
+                            <span>
+                                <FilterIconButton
+                                    aria-label={t.tasks.tooltips.collapseAll}
+                                    disabled={!canCollapse}
+                                    onClick={onCollapseAll}
+                                >
+                                    <UnfoldLessIcon />
+                                </FilterIconButton>
+                            </span>
+                        </AppTooltip>
+                    </>
+                )}
 
                 {/* Saved Filters — named, project-shared selections.
                     Sits after the dimension filters and before Reset:

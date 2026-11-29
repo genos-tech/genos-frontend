@@ -6405,6 +6405,8 @@ export const zh: DeepPartial<Messages> = {
             dragToReorder: "拖动以重新排序",
             dragToResizeColumn: "拖动以调整列宽",
             resetFilters: "重置所有筛选条件为默认",
+            expandAll: "全部展开",
+            collapseAll: "全部折叠",
             sprintSettings: "冲刺设置",
             manageSprints: "管理冲刺",
             sprintBurndown: "本冲刺已关闭 / 本冲刺已创建",
