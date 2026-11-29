@@ -2423,6 +2423,7 @@ export const ar: DeepPartial<Messages> = {
                     "mfa.recovery_used": "تم استخدام رمز استرداد",
                     "mfa.recovery_regenerated": "تم استبدال رموز الاسترداد",
                     "operator.mfa_reset": "أعاد الدعم ضبط التحقق بخطوتين",
+                    "operator.internal_mark_changed": "غيّر الدعم وسم الحساب الداخلي",
                     "signin.succeeded": "تسجيل الدخول",
                     "signin.failed": "فشل تسجيل الدخول",
                     signout: "تسجيل الخروج",

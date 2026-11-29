@@ -4585,6 +4585,8 @@ export const fr: DeepPartial<Messages> = {
                     "mfa.recovery_used": "Code de récupération utilisé",
                     "mfa.recovery_regenerated": "Codes de récupération remplacés",
                     "operator.mfa_reset": "Validation en deux étapes réinitialisée par le support",
+                    "operator.internal_mark_changed":
+                        "Le support a modifié le marquage « compte interne »",
                     "signin.succeeded": "Connexion réussie",
                     "signin.failed": "Échec de la connexion",
                     signout: "Déconnexion",

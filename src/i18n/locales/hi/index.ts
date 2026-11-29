@@ -981,6 +981,7 @@ export const hi: DeepPartial<Messages> = {
                     "mfa.recovery_used": "रिकवरी कोड इस्तेमाल किया गया",
                     "mfa.recovery_regenerated": "रिकवरी कोड बदले गए",
                     "operator.mfa_reset": "सपोर्ट ने दो-चरणीय सत्यापन रीसेट किया",
+                    "operator.internal_mark_changed": "सपोर्ट ने आंतरिक खाते का चिह्न बदला",
                     "signin.succeeded": "साइन इन किया",
                     "signin.failed": "साइन इन विफल",
                     signout: "साइन आउट किया",

@@ -4331,6 +4331,7 @@ export const zh: DeepPartial<Messages> = {
                     "mfa.recovery_used": "已使用恢复码",
                     "mfa.recovery_regenerated": "已更换恢复码",
                     "operator.mfa_reset": "支持人员已重置两步验证",
+                    "operator.internal_mark_changed": "支持人员更改了内部账号标记",
                     "signin.succeeded": "已登录",
                     "signin.failed": "登录失败",
                     signout: "已登出",

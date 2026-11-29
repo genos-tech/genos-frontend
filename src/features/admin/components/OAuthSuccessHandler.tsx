@@ -11,7 +11,11 @@ import { DatabaseUtils } from "../../../db/utils";
 import { fmt, useTranslation } from "../../../i18n";
 import { authApi } from "../../../services/api";
 import { trackSignupCompleted } from "../../../services/marketingFunnel";
-import { privateProfileFromWire, setPrivateProfile } from "../../../services/privateProfileStore";
+import {
+    noteAccountMark,
+    privateProfileFromWire,
+    setPrivateProfile,
+} from "../../../services/privateProfileStore";
 import { refreshSession } from "../../../services/refreshSession";
 import { purplePalette } from "../../../theme/purplePalette";
 import { takeReturn } from "../../../utils/pendingReturn";
@@ -35,6 +39,8 @@ interface MeResponse {
     location_shared?: boolean;
     about_me: string | null;
     ts_created_at: string;
+    // No analytics for a marked account (MIP-2653); an older api omits it.
+    is_internal?: boolean;
 }
 
 // The bounce page sees every Google / GitHub sign-in, new or returning, and the API does not say
@@ -186,6 +192,7 @@ export const OAuthSuccessHandler = () => {
                 localStorage.setItem("avatarImgPath", me.profile_image_file_name || "");
                 // Email, country, location and bio: memory only (MIP-619).
                 setPrivateProfile(privateProfileFromWire(me));
+                noteAccountMark(me);
 
                 if (isDifferentUser) {
                     await DatabaseUtils.clearTeamScopedStores();

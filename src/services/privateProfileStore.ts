@@ -1,3 +1,4 @@
+import { analytics } from "./analytics";
 import { authApi } from "./api";
 
 // Module-singleton holding the signed-in user's own private profile fields:
@@ -25,6 +26,17 @@ export type PrivateProfileWire = {
     email?: string | null;
     current_location?: string | null;
     about_me?: string | null;
+    /** A team-internal or test account (MIP-2653). Not part of the store: see `noteAccountMark`. */
+    is_internal?: boolean;
+};
+
+/**
+ * Every server answer that carries the signed-in account's profile also says whether the account
+ * is marked internal; analytics is told before anything is sent for it (MIP-2653). A response
+ * without the field (an older server, sign-up) changes nothing.
+ */
+export const noteAccountMark = (wire: PrivateProfileWire): void => {
+    if (typeof wire.is_internal === "boolean") analytics.setInternalAccount(wire.is_internal);
 };
 
 // Where these fields used to be cached. Swept on boot so a device that
@@ -100,6 +112,7 @@ const load = async (
         // Something wrote while we waited: a sign-in already filled the
         // store (keep that), or a sign-out cleared it (stay cleared).
         if (version !== startedAt) return loaded ? current : null;
+        noteAccountMark(res.data);
         write(privateProfileFromWire(res.data), true);
         return current;
     } catch (err) {

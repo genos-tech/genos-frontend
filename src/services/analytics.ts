@@ -11,7 +11,10 @@
  *     consent banner; see `components/AnalyticsRouteGate` and `services/marketingConsent`),
  *   - nobody has pressed "Accept" yet: the app asks once, after sign-in (MIP-1781), and
  *     `init()` starts nothing until the stored choice (`services/consentStorage`) says
- *     "accepted", or
+ *     "accepted",
+ *   - the signed-in account is marked internal or test (MIP-2653, `setInternalAccount`): the
+ *     library is not started, nothing is captured or identified, and what an already started
+ *     library tries to send on its own is dropped, or
  *   - the user has switched analytics off (Settings, or the marketing banner / footer).
  *
  * `init()` reads the opt-out preference directly from localStorage so it
@@ -31,6 +34,10 @@ import { sanitizeCaptureResult, sanitizeMarketingCaptureResult } from "./analyti
 import { readConsent } from "./consentStorage";
 
 const PREFERENCES_STORAGE_KEY = "genos-analytics-preferences:v1";
+// Set while the account last signed in to in this browser is marked internal (MIP-2653). Kept so a
+// reload sends nothing before the profile has been fetched again. Not under PostHog's `ph_` names,
+// and not cleared at sign-out: the next account's sign-in says what it is.
+const INTERNAL_ACCOUNT_STORAGE_KEY = "genos-analytics-internal:v1";
 
 type IdentityTraits = {
     teamId?: string;
@@ -92,11 +99,23 @@ const readUserEnabledFromStorage = (): boolean => {
     }
 };
 
+// What `setInternalAccount` was last told on this page; the stored copy until then.
+let internalAccount: boolean | null = null;
+
+const isInternalAccount = (): boolean => {
+    if (internalAccount !== null) return internalAccount;
+    try {
+        return window.localStorage.getItem(INTERNAL_ACCOUNT_STORAGE_KEY) === "1";
+    } catch {
+        return false;
+    }
+};
+
 // Loads and configures posthog-js. Idempotent, and a no-op without a key/host or while the
 // preference is off. `enabled` is the value a caller has just decided on (the switch being
 // turned on); without it the stored preference decides.
 const start = (enabled?: boolean, onMarketingPage = false): void => {
-    if (initialized) return;
+    if (initialized || isInternalAccount()) return;
     const key = import.meta.env.VITE_POSTHOG_KEY;
     const host = import.meta.env.VITE_POSTHOG_HOST;
     if (!key || !host) return;
@@ -118,9 +137,14 @@ const start = (enabled?: boolean, onMarketingPage = false): void => {
                 disable_session_recording: true,
                 persistence: "localStorage+cookie",
                 // What leaves the browser must match the privacy page (MIP-1741).
-                before_send: onMarketingPage
-                    ? sanitizeMarketingCaptureResult
-                    : sanitizeCaptureResult,
+                // The last gate for a marked account (MIP-2653): the library sends some events on
+                // its own (web vitals), and it may have started before the account was known.
+                before_send: (event) =>
+                    isInternalAccount()
+                        ? null
+                        : (onMarketingPage
+                              ? sanitizeMarketingCaptureResult
+                              : sanitizeCaptureResult)(event),
                 // Do not keep the landing address and referrer in the browser, on any start
                 // (MIP-1778, MIP-1798): probed with 1.445.4, the cookie and localStorage hold
                 // `$initial_person_info` = the FULL landing URL (query string and all) and the
@@ -225,7 +249,7 @@ export const analytics = {
         properties?: Record<string, unknown>,
         options?: CaptureOptions
     ): void {
-        if (!initialized || !userEnabled) return;
+        if (!initialized || !userEnabled || isInternalAccount()) return;
         if (client) {
             if (options) client.capture(event, properties, options);
             else client.capture(event, properties);
@@ -236,14 +260,18 @@ export const analytics = {
         // Replayed after the chunk loads: pin the moment it actually happened.
         const timestamp = new Date();
         queue.push((posthog) => {
+            // The account turned out to be marked while the chunk was loading.
+            if (isInternalAccount()) return;
             posthog.capture(event, properties, { ...options, timestamp });
             scrubSessionProps(posthog);
         });
     },
 
     identify(distinctId: string, traits?: IdentityTraits): void {
-        if (!initialized || !userEnabled || !distinctId) return;
-        whenLoaded((posthog) => posthog.identify(distinctId, traits));
+        if (!initialized || !userEnabled || !distinctId || isInternalAccount()) return;
+        whenLoaded((posthog) => {
+            if (!isInternalAccount()) posthog.identify(distinctId, traits);
+        });
     },
 
     init(): void {
@@ -260,9 +288,32 @@ export const analytics = {
         start(true, true);
     },
 
-    /** Whether the library has been started and the person has not switched it off. */
+    /**
+     * Whether the signed-in account is marked internal or test, as the server just said
+     * (MIP-2653). True: nothing more is sent, and an identity the library holds is dropped.
+     * False after true (another account signed in, or the mark came off): analytics starts again,
+     * still subject to consent and the person's own switch.
+     */
+    setInternalAccount(internal: boolean): void {
+        const was = isInternalAccount();
+        internalAccount = internal;
+        try {
+            if (internal) window.localStorage.setItem(INTERNAL_ACCOUNT_STORAGE_KEY, "1");
+            else window.localStorage.removeItem(INTERNAL_ACCOUNT_STORAGE_KEY);
+        } catch {
+            // Storage blocked: the mark holds for this page.
+        }
+        if (was === internal) return;
+        if (internal) {
+            if (initialized) whenLoaded((posthog) => posthog.reset());
+        } else if (entered) {
+            start();
+        }
+    },
+
+    /** Whether the library has been started and nothing keeps it from sending. */
     isActive(): boolean {
-        return initialized && userEnabled;
+        return initialized && userEnabled && !isInternalAccount();
     },
 
     /** Whether a PostHog key and host were built in. Without them nothing here does anything. */
@@ -285,7 +336,7 @@ export const analytics = {
      * performance recorder) honours the same choice: off until "Accept" (MIP-1781).
      */
     isEnabled(): boolean {
-        return userEnabled && readConsent() === "accepted";
+        return userEnabled && readConsent() === "accepted" && !isInternalAccount();
     },
 
     setEnabled(enabled: boolean): void {
