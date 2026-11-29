@@ -1918,7 +1918,7 @@ export const zh: DeepPartial<Messages> = {
         recentAuth: {
             title: "确认是您本人",
             description:
-                "为了您的安全，添加 API 密钥、webhook 或 AI 应用前请输入密码。几分钟内不会再次询问。",
+                "为了您的安全，添加 API 密钥、webhook 或 AI 应用，或重新启用已暂停的项目前，请输入密码。几分钟内不会再次询问。",
             passwordLabel: "您的密码",
             confirm: "继续",
             cancel: "取消",

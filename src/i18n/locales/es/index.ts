@@ -251,7 +251,7 @@ export const es: DeepPartial<Messages> = {
         recentAuth: {
             title: "Confirma que eres tú",
             description:
-                "Por tu seguridad, escribe tu contraseña antes de añadir una clave de API, un webhook o una app de IA. No se te volverá a pedir durante unos minutos.",
+                "Por tu seguridad, escribe tu contraseña antes de añadir una clave de API, un webhook o una app de IA, o de reactivar uno que esté en pausa. No se te volverá a pedir durante unos minutos.",
             passwordLabel: "Tu contraseña",
             confirm: "Continuar",
             cancel: "Cancelar",

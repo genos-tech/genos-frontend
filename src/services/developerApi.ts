@@ -181,15 +181,29 @@ export const revokeApiKey = async (accessToken: string | null, id: string): Prom
     }
 };
 
+export type ResumeApiKeyResult =
+    | { status: "resumed" }
+    // The server wants the password typed again first (MIP-2697); see `useRecentAuthPrompt`.
+    | { status: "recent_auth" }
+    | { status: "error" };
+
 /** Re-enables a key Genos paused (MIP-2259). Only the key's owner can. */
-export const resumeApiKey = async (accessToken: string | null, id: string): Promise<boolean> => {
+export const resumeApiKey = async (
+    accessToken: string | null,
+    id: string,
+    recentAuthToken?: string
+): Promise<ResumeApiKeyResult> => {
     const api = authApi(accessToken);
-    if (!api) return false;
+    if (!api) return { status: "error" };
     try {
-        await api.post(`/api-keys/${id}/resume/`, undefined, { suppressErrorToast: true });
-        return true;
-    } catch {
-        return false;
+        await api.post(
+            `/api-keys/${id}/resume/`,
+            recentAuthToken ? { recent_auth_token: recentAuthToken } : undefined,
+            { suppressErrorToast: true }
+        );
+        return { status: "resumed" };
+    } catch (error: unknown) {
+        return { status: isRecentAuthRefusal(error) ? "recent_auth" : "error" };
     }
 };
 

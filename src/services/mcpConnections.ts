@@ -264,14 +264,16 @@ export const revokeMcpConnection = async (
 /** Re-enables an app Genos paused after unusual activity (MIP-2259). */
 export const resumeMcpConnection = async (
     accessToken: string | null,
-    id: string
+    id: string,
+    /** From `useRecentAuthPrompt`; the server asks for it before re-enabling (MIP-2697). */
+    recentAuthToken?: string
 ): Promise<UpdateConnectionResult> => {
     const api = authApi(accessToken);
     if (!api) return { ok: false, gone: false, error: null };
     try {
         const res = await api.post<McpConnection>(
             `/mcp/connections/${id}/resume/`,
-            undefined,
+            recentAuthToken ? { recent_auth_token: recentAuthToken } : undefined,
             SILENT
         );
         return { ok: true, connection: res.data };

@@ -2031,7 +2031,7 @@ export const fr: DeepPartial<Messages> = {
         recentAuth: {
             title: "Confirmez que c'est vous",
             description:
-                "Pour votre sécurité, saisissez votre mot de passe avant d'ajouter une clé API, un webhook ou une app IA. Il ne vous sera pas redemandé pendant quelques minutes.",
+                "Pour votre sécurité, saisissez votre mot de passe avant d'ajouter une clé API, un webhook ou une app IA, ou d'en réactiver une en pause. Il ne vous sera pas redemandé pendant quelques minutes.",
             passwordLabel: "Votre mot de passe",
             confirm: "Continuer",
             cancel: "Annuler",
