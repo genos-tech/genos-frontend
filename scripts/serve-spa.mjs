@@ -99,7 +99,13 @@ export const pickPage = (pages, pathname, search) => {
     if (key === null) return null;
     const wantJa = new URLSearchParams(search).get("lang") === "ja";
     // `lang=ja` only has its own file on pages that toggle; elsewhere the English file is right.
-    return (wantJa && pages.get(`ja:${key}`)) || pages.get(`en:${key}`) || null;
+    // A Japanese blog post is the reverse: one address, and only a Japanese file.
+    return (
+        (wantJa && pages.get(`ja:${key}`)) ||
+        pages.get(`en:${key}`) ||
+        pages.get(`ja:${key}`) ||
+        null
+    );
 };
 
 export const createSpaServer = (distDir) => {

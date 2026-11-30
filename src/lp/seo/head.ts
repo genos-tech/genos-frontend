@@ -15,6 +15,17 @@ export interface HeadSpec {
     type?: "website" | "article";
     /** ISO date, for articles. */
     publishedTime?: string;
+    /**
+     * A blog article: the one language it is written in, and, when it has been written in both,
+     * the two addresses (each its own page, so no `?lang=`).
+     */
+    article?: ArticleLang;
+}
+
+export interface ArticleLang {
+    lang: SeoLang;
+    /** Paths, e.g. `{ en: "/blog/x", ja: "/blog/x-ja" }`. */
+    versions?: Record<SeoLang, string>;
 }
 
 export type HeadTag =
@@ -69,8 +80,18 @@ export const buildHeadTags = (spec: HeadSpec): HeadTag[] => {
         { kind: "link", rel: "canonical", href: url },
     ];
     if (lang) tags.push(m("property", "og:locale", OG_LOCALE[lang]));
+    // English articles carry no og:locale, as before; a Japanese one says so.
+    if (spec.article?.lang === "ja") tags.push(m("property", "og:locale", OG_LOCALE.ja));
     if (spec.type === "article" && spec.publishedTime) {
         tags.push(m("property", "article:published_time", spec.publishedTime));
+    }
+    const versions = spec.article?.versions;
+    if (versions) {
+        tags.push(
+            { kind: "link", rel: "alternate", hreflang: "en", href: pageUrl(versions.en) },
+            { kind: "link", rel: "alternate", hreflang: "ja", href: pageUrl(versions.ja) },
+            { kind: "link", rel: "alternate", hreflang: "x-default", href: pageUrl(versions.en) }
+        );
     }
     if (toggles) {
         tags.push(
@@ -90,3 +111,19 @@ export const buildHeadTags = (spec: HeadSpec): HeadTag[] => {
  */
 export const htmlLangFor = (path: string, lang?: SeoLang): SeoLang | undefined =>
     routeFor(path)?.langs === "toggle" ? (lang ?? "en") : undefined;
+
+/** The head's language facts for a blog article, from its manifest entry. */
+export const articleLangOf = (article: {
+    slug: string;
+    language: string;
+    translation?: string;
+}): ArticleLang => {
+    const lang: SeoLang = article.language === "ja" ? "ja" : "en";
+    if (!article.translation) return { lang };
+    const own = `/blog/${article.slug}`;
+    const other = `/blog/${article.translation}`;
+    return {
+        lang,
+        versions: lang === "ja" ? { ja: own, en: other } : { en: own, ja: other },
+    };
+};

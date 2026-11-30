@@ -27,9 +27,12 @@ const publicPathsInRouter = (): string[] => {
     return out;
 };
 
-const articles = articlesManifest
-    .filter((a) => a.language === "en")
-    .map((a) => ({ slug: a.slug, publishedAt: a.publishedAt }));
+const articles = articlesManifest as Array<{
+    slug: string;
+    publishedAt: string;
+    language: string;
+    translation?: string;
+}>;
 
 describe("route list", () => {
     it("is exactly the public pages main.tsx registers outside the auth stack", () => {
@@ -42,7 +45,7 @@ describe("route list", () => {
         expect(publicPathsInRouter()).toContain("/blog/:slug");
     });
 
-    it("treats any blog article as an English-only page", () => {
+    it("gives a blog article no language toggle of its own", () => {
         expect(routeFor("/blog/anything")?.langs).toBe("en-only");
         expect(routeFor("/blog/")?.path).toBe("/blog");
         expect(routeFor("/workspace/tasks")).toBeUndefined();

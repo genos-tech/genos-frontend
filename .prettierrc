@@ -31,5 +31,13 @@
         "^[./]"
     ],
     "importOrderParserPlugins": ["typescript", "jsx", "decorators-legacy"],
-    "importOrderTypeScriptVersion": "5.0.0"
+    "importOrderTypeScriptVersion": "5.0.0",
+    "overrides": [
+        {
+            "files": "src/lp/blog/articles/*.md",
+            "options": {
+                "embeddedLanguageFormatting": "off"
+            }
+        }
+    ]
 }

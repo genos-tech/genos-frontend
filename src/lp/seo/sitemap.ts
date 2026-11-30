@@ -1,10 +1,13 @@
-import { pageUrl } from "./head";
+import { articleLangOf, pageUrl } from "./head";
 import { LP_ROUTES, SITE_ORIGIN, type LpRoute } from "./routes";
 
 export interface SitemapArticle {
     slug: string;
     /** `YYYY-MM-DD`. */
     publishedAt: string;
+    language?: string;
+    /** The slug of the same post in the other language. */
+    translation?: string;
 }
 
 const escapeXml = (s: string): string =>
@@ -52,7 +55,15 @@ export const buildSitemapXml = (
         }
     }
     for (const a of articles) {
-        url(`${SITE_ORIGIN}/blog/${a.slug}`, [], a.publishedAt);
+        const versions = articleLangOf({ ...a, language: a.language ?? "en" }).versions;
+        const alternates = versions
+            ? [
+                  link("en", pageUrl(versions.en)),
+                  link("ja", pageUrl(versions.ja)),
+                  link("x-default", pageUrl(versions.en)),
+              ]
+            : [];
+        url(`${SITE_ORIGIN}/blog/${a.slug}`, alternates, a.publishedAt);
     }
 
     return (

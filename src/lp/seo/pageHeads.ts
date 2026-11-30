@@ -1,7 +1,14 @@
 import { HOME_COPY } from "../copy/home";
 import { SEGMENTS, type SegmentKey } from "../segments";
 import type { StaticBody } from "./blogBody";
-import { buildHeadTags, htmlLangFor, type HeadSpec, type HeadTag, type SeoLang } from "./head";
+import {
+    articleLangOf,
+    buildHeadTags,
+    htmlLangFor,
+    type HeadSpec,
+    type HeadTag,
+    type SeoLang,
+} from "./head";
 import { injectBody, injectHead } from "./injectHead";
 import { manualTopicPaths, type ManualHeads } from "./manualHeads";
 import {
@@ -81,6 +88,7 @@ export interface BlogArticleHead {
     excerpt: string;
     publishedAt: string;
     language: string;
+    translation?: string;
 }
 
 const SEGMENT_PATHS: Record<string, SegmentKey> = {
@@ -102,10 +110,10 @@ const TOGGLE_META: Record<string, Record<SeoLang, Meta>> = {
     "/security": SECURITY_META,
     "/accessibility": ACCESSIBILITY_META,
     "/changelog": CHANGELOG_META,
+    "/blog": BLOG_META,
 };
 
 const SINGLE_META: Record<string, Meta> = {
-    "/blog": BLOG_META,
     "/developers": DEVELOPERS_META,
     "/privacy": PRIVACY_META,
     "/subprocessors": SUBPROCESSORS_META,
@@ -167,6 +175,7 @@ export const headSpecFor = (
             type: "article",
             publishedTime: article.publishedAt,
             path: `/blog/${article.slug}`,
+            article: articleLangOf(article),
         });
     }
     return undefined;
@@ -184,7 +193,7 @@ export interface PageHead {
 
 /**
  * One entry per distinct served head: every fixed route (and its `?lang=ja`
- * twin where the page toggles), every English blog article and every manual topic.
+ * twin where the page toggles), every blog article and every manual topic.
  */
 export const allPageHeads = (
     articles: readonly BlogArticleHead[],
@@ -193,19 +202,22 @@ export const allPageHeads = (
     const paths = [
         ...LP_ROUTES.map((r) => r.path),
         ...manualTopicPaths(manual),
-        ...articles.filter((a) => a.language === "en").map((a) => `/blog/${a.slug}`),
+        ...articles.map((a) => `/blog/${a.slug}`),
     ];
     const out: PageHead[] = [];
     for (const path of paths) {
         const toggles = routeFor(path)?.langs === "toggle";
-        for (const lang of toggles ? (["en", "ja"] as const) : (["en"] as const)) {
+        // A Japanese post has one file, filed under `ja` (serve-spa.mjs falls back to it).
+        const slug = /^\/blog\/([^/]+)$/.exec(path)?.[1];
+        const only = articles.find((a) => a.slug === slug)?.language === "ja" ? "ja" : "en";
+        for (const lang of toggles ? (["en", "ja"] as const) : ([only] as const)) {
             const spec = headSpecFor(path, lang, articles, manual);
             if (!spec) continue;
             out.push({
                 path,
                 lang,
                 title: spec.title,
-                htmlLang: htmlLangFor(spec.path, spec.lang),
+                htmlLang: spec.article?.lang === "ja" ? "ja" : htmlLangFor(spec.path, spec.lang),
                 tags: buildHeadTags(spec),
             });
         }

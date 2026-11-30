@@ -120,7 +120,7 @@ const PAGES: PageCase[] = [
     { path: "/plans", load: () => import("../lp/PlansPage"), langs: "toggle" },
     { path: "/support", load: () => import("../lp/SupportPage"), langs: "toggle" },
     { path: "/developers", load: () => import("../lp/DevelopersPage"), langs: "en-only" },
-    { path: "/blog", load: () => import("../lp/BlogPage"), langs: "en-only" },
+    { path: "/blog", load: () => import("../lp/BlogPage"), langs: "toggle" },
     { path: "/privacy", load: () => import("../lp/PrivacyPage"), langs: "bilingual" },
     { path: "/legal", load: () => import("../lp/LegalPage"), langs: "bilingual" },
 ];
@@ -216,7 +216,7 @@ describe("audience pages and blog articles", () => {
         expect(document.documentElement.lang).toBe("ja");
     });
 
-    it("every blog article is an English article page with its own title and date", async () => {
+    it("every blog article is an article page in its own language, paired with its translation", async () => {
         const BlogArticlePage = (await import("../lp/BlogArticlePage")).default;
         for (const meta of articlesManifest) {
             document.head.innerHTML = "<title>Genos</title>";
@@ -234,7 +234,17 @@ describe("audience pages and blog articles", () => {
             expect(content('meta[property="og:type"]')).toBe("article");
             expect(content('meta[property="article:published_time"]')).toBe(meta.publishedAt);
             expect(href('link[rel="canonical"]')).toBe(`${SITE_ORIGIN}${path}`);
-            expect(document.head.querySelector('link[rel="alternate"]')).toBeNull();
+            expect(document.documentElement.lang, meta.slug).toBe(meta.language);
+            if ("translation" in meta) {
+                const other = `${SITE_ORIGIN}/blog/${meta.translation}`;
+                const otherLang = meta.language === "ja" ? "en" : "ja";
+                expect(href(`link[rel="alternate"][hreflang="${otherLang}"]`)).toBe(other);
+                expect(href(`link[rel="alternate"][hreflang="${meta.language}"]`)).toBe(
+                    `${SITE_ORIGIN}${path}`
+                );
+            } else {
+                expect(document.head.querySelector('link[rel="alternate"]')).toBeNull();
+            }
             unmount();
         }
     });
