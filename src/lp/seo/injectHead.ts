@@ -64,3 +64,20 @@ export const injectHead = (indexHtml: string, spec: InjectSpec): string => {
     }
     return html;
 };
+
+/**
+ * Writes a page's static text into `#root` and its structured data into `<head>`. Throws if the
+ * template has no empty `#root`: the build must fail rather than ship pages without their text.
+ */
+export const injectBody = (html: string, body: string, jsonLd?: string): string => {
+    const root = '<div id="root"></div>';
+    if (!html.includes(root)) throw new Error("injectBody: index.html has no empty #root");
+    let out = html.replace(root, () => `<div id="root">${body}</div>`);
+    if (jsonLd) {
+        out = out.replace(
+            "</head>",
+            () => `    <script type="application/ld+json">${jsonLd}</script>\n    </head>`
+        );
+    }
+    return out;
+};

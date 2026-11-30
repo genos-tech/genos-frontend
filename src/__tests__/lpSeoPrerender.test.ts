@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { blogBodies } from "../../scripts/lpSeo";
 import { createSpaServer, pickPage, routeKey } from "../../scripts/serve-spa.mjs";
 import articlesManifest from "../lp/blog/articles.json";
 import { buildHeadTags } from "../lp/seo/head";
@@ -60,7 +61,7 @@ beforeAll(async () => {
             ],
         })
     );
-    const pages = buildSeoPages(template, articles);
+    const pages = buildSeoPages(template, articles, {}, blogBodies(root));
     for (const p of pages) {
         mkdirSync(dirname(join(dist, p.file)), { recursive: true });
         writeFileSync(join(dist, p.file), p.html);
@@ -145,6 +146,35 @@ describe("every sitemap URL is served with its own head", () => {
             expect(doc.getElementById("root")).not.toBeNull();
         });
     }
+});
+
+describe("the blog's text is in the served HTML", () => {
+    const page = async (path: string) => parse(await (await fetch(base + path)).text());
+
+    it.each(articles.map((a) => [a.slug, a] as const))("%s", async (slug, article) => {
+        const doc = await page(`/blog/${slug}`);
+        const root = doc.getElementById("root")!;
+        expect(root.querySelector("h1")?.textContent).toBe(article.title);
+        // The post itself, not only its title: its sections and a few hundred characters.
+        expect(root.querySelectorAll("h2").length).toBeGreaterThan(1);
+        expect(root.textContent!.length).toBeGreaterThan(800);
+        // A flow reads as steps, not as a code block.
+        expect(root.querySelector("code.language-flow")).toBeNull();
+        const data = [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) =>
+            JSON.parse(s.textContent!)
+        );
+        expect(data.find((d) => d["@type"] === "BlogPosting")?.headline).toBe(article.title);
+    });
+
+    it("links every post from the index", async () => {
+        const doc = await page("/blog");
+        const links = [...doc.querySelectorAll("#root a")].map((a) => a.getAttribute("href"));
+        for (const a of articles) expect(links).toContain(`/blog/${a.slug}`);
+    });
+
+    it("leaves other pages' #root empty", async () => {
+        expect((await page("/plans")).getElementById("root")!.innerHTML).toBe("");
+    });
 });
 
 describe("pages without their own meta", () => {

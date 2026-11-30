@@ -1,7 +1,8 @@
 import { HOME_COPY } from "../copy/home";
 import { SEGMENTS, type SegmentKey } from "../segments";
+import type { StaticBody } from "./blogBody";
 import { buildHeadTags, htmlLangFor, type HeadSpec, type HeadTag, type SeoLang } from "./head";
-import { injectHead } from "./injectHead";
+import { injectBody, injectHead } from "./injectHead";
 import { manualTopicPaths, type ManualHeads } from "./manualHeads";
 import {
     ACCESSIBILITY_META,
@@ -220,15 +221,23 @@ export interface SeoPage {
     html: string;
 }
 
+/** The static text of a page, when it has one (the blog: `blogBody.ts`, which stays out of the app). */
+export type BodyFor = (path: string, lang: SeoLang) => StaticBody | undefined;
+
 /** The `_seo/**` copies of `index.html` the build writes, one per `allPageHeads` entry. */
 export const buildSeoPages = (
     template: string,
     articles: readonly BlogArticleHead[],
-    manual: ManualHeads = {}
+    manual: ManualHeads = {},
+    bodyFor?: BodyFor
 ): SeoPage[] =>
-    allPageHeads(articles, manual).map((head) => ({
-        path: head.path,
-        lang: head.lang,
-        file: `_seo/${head.lang}${head.path === "/" ? "/index" : head.path}.html`,
-        html: injectHead(template, head),
-    }));
+    allPageHeads(articles, manual).map((head) => {
+        const html = injectHead(template, head);
+        const text = bodyFor?.(head.path, head.lang);
+        return {
+            path: head.path,
+            lang: head.lang,
+            file: `_seo/${head.lang}${head.path === "/" ? "/index" : head.path}.html`,
+            html: text ? injectBody(html, text.body, text.jsonLd) : html,
+        };
+    });

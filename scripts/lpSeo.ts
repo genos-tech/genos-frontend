@@ -4,8 +4,9 @@ import type { Plugin } from "vite";
 
 import type { ChangelogEntry } from "../src/lp/changelog/changelog";
 import { buildChangelogRss } from "../src/lp/changelog/rss";
+import { articleBody, indexBody, type BlogBodyArticle } from "../src/lp/seo/blogBody";
 import { manualTopicHeads, manualTopicPaths, type ManualHeads } from "../src/lp/seo/manualHeads";
-import { buildSeoPages, type BlogArticleHead } from "../src/lp/seo/pageHeads";
+import { buildSeoPages, type BlogArticleHead, type BodyFor } from "../src/lp/seo/pageHeads";
 import { buildSitemapXml, type SitemapArticle } from "../src/lp/seo/sitemap";
 import type { Manual } from "../src/manual/manualSource";
 
@@ -53,6 +54,23 @@ const readManualHeads = (root: string): ManualHeads => {
     return heads;
 };
 
+/** The text of `/blog` and of each post, from the same snapshots the app shows. */
+export const blogBodies = (root: string): BodyFor => {
+    const articles = (readManifest(root) as BlogBodyArticle[]).filter((a) => a.language === "en");
+    // Newest first; posts of one day keep the manifest's order, as on the page.
+    const newest = [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    return (path) => {
+        if (path === "/blog") return indexBody(newest, "What you can do with Genos");
+        const article = articles.find((a) => path === `/blog/${a.slug}`);
+        if (!article) return undefined;
+        const markdown = readFileSync(
+            join(root, "src/lp/blog/articles", `${article.slug}.md`),
+            "utf8"
+        ).replace(/^<!--[\s\S]*?-->\s*/u, "");
+        return articleBody(article, markdown);
+    };
+};
+
 export const lpSeo = (): Plugin => {
     let root = process.cwd();
     return {
@@ -89,7 +107,12 @@ export const lpSeo = (): Plugin => {
                 throw new Error("lp-seo: no index.html in the bundle to write page heads from");
             }
             const template = String(index.source);
-            const pages = buildSeoPages(template, readManifest(root), readManualHeads(root));
+            const pages = buildSeoPages(
+                template,
+                readManifest(root),
+                readManualHeads(root),
+                blogBodies(root)
+            );
             for (const page of pages) {
                 this.emitFile({ type: "asset", fileName: page.file, source: page.html });
             }
