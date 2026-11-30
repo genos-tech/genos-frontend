@@ -1,5 +1,77 @@
 [
     {
+        "slug": "use-genos-with-your-tools",
+        "source": "blog/use-genos-with-your-tools.md",
+        "bodyHeading": "## Article body",
+        "title": "Keep your tools: add Genos next to Slack, Jira and docs",
+        "excerpt": "Add one place for what falls between your tools, without a migration.",
+        "language": "en",
+        "translation": "use-genos-with-your-tools-ja",
+        "category": "With your tools",
+        "publishedAt": "2026-11-30",
+        "coverFlow": ["Your tools", "Claude", "Genos"]
+    },
+    {
+        "slug": "use-genos-with-your-tools-ja",
+        "source": "blog/ja/use-genos-with-your-tools.md",
+        "bodyHeading": "## Article body",
+        "title": "今のツールはそのまま:SlackやJiraの隣にGenosを足す",
+        "excerpt": "移行せずに、ツールの間からこぼれるものの置き場所を足す。",
+        "language": "ja",
+        "translation": "use-genos-with-your-tools",
+        "category": "ツール併用",
+        "publishedAt": "2026-11-30",
+        "coverFlow": ["今のツール", "Claude", "Genos"]
+    },
+    {
+        "slug": "slack-and-email-to-tasks",
+        "source": "blog/slack-and-email-to-tasks.md",
+        "bodyHeading": "## Article body",
+        "title": "Turn a Slack thread or email into a task with Claude",
+        "excerpt": "Give a request from chat or mail an owner, a date and a link back.",
+        "language": "en",
+        "translation": "slack-and-email-to-tasks-ja",
+        "category": "With your tools",
+        "publishedAt": "2026-11-30",
+        "coverFlow": ["Thread or mail", "Claude", "Task", "Link back"]
+    },
+    {
+        "slug": "slack-and-email-to-tasks-ja",
+        "source": "blog/ja/slack-and-email-to-tasks.md",
+        "bodyHeading": "## Article body",
+        "title": "SlackのスレッドやメールをClaudeでタスクにする",
+        "excerpt": "チャットやメールの依頼に、担当と期限と元へのリンクを付ける。",
+        "language": "ja",
+        "translation": "slack-and-email-to-tasks",
+        "category": "ツール併用",
+        "publishedAt": "2026-11-30",
+        "coverFlow": ["スレッドやメール", "Claude", "タスク", "元へのリンク"]
+    },
+    {
+        "slug": "one-note-for-scattered-links",
+        "source": "blog/one-note-for-scattered-links.md",
+        "bodyHeading": "## Article body",
+        "title": "One note for links scattered across Slack, Notion and Docs",
+        "excerpt": "Say what was decided and where each source lives, in one place.",
+        "language": "en",
+        "translation": "one-note-for-scattered-links-ja",
+        "category": "With your tools",
+        "publishedAt": "2026-11-30",
+        "coverFlow": ["Scattered links", "One note", "Ask later"]
+    },
+    {
+        "slug": "one-note-for-scattered-links-ja",
+        "source": "blog/ja/one-note-for-scattered-links.md",
+        "bodyHeading": "## Article body",
+        "title": "SlackやNotion、ドキュメントに散らばるリンクを一つのノートに",
+        "excerpt": "何が決まり、根拠がどこにあるかを一か所にまとめる。",
+        "language": "ja",
+        "translation": "one-note-for-scattered-links",
+        "category": "ツール併用",
+        "publishedAt": "2026-11-30",
+        "coverFlow": ["散らばるリンク", "一つのノート", "後で聞く"]
+    },
+    {
         "slug": "claude-mcp-task-management",
         "source": "blog/claude-mcp-task-management.md",
         "bodyHeading": "## Article body",
