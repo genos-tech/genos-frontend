@@ -47,9 +47,9 @@ const slugs = new Set();
 const sources = new Set();
 
 for (const article of manifest) {
-    if (article.language !== "en") {
+    if (article.language !== "en" && article.language !== "ja") {
         throw new Error(
-            `${article.slug}: LP blog is English-only (got language="${article.language}")`
+            `${article.slug}: the blog is English and Japanese only (got language="${article.language}")`
         );
     }
     if (slugs.has(article.slug)) throw new Error(`Duplicate blog slug: ${article.slug}`);

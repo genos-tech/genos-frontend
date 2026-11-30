@@ -3,13 +3,16 @@ import { Link, Navigate, useParams } from "react-router-dom";
 
 import { formatBlogDate, getBlogArticle, listBlogArticles } from "./blog/blog";
 import { BlogMarkdown } from "./blog/BlogMarkdown";
+import { BLOG_COPY } from "./copy/blog";
 import { DEMO_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
+import { articleLangOf } from "./seo/head";
 import { articleMeta, BLOG_META } from "./seo/pageMeta";
 import { useDocumentMeta } from "./useDocumentMeta";
 
 /**
- * `/blog/:slug` — one English LP blog article.
+ * `/blog/:slug` — one LP blog article, in English or Japanese. The words around the post follow
+ * the post's language, not the header's toggle.
  */
 export default function BlogArticlePage() {
     const { slug = "" } = useParams<{ slug: string }>();
@@ -25,8 +28,9 @@ export default function BlogArticlePage() {
                   path: `/blog/${article.slug}`,
                   type: "article",
                   publishedTime: article.publishedAt,
+                  article: articleLangOf(article),
               }
-            : { ...BLOG_META, path: "/blog" }
+            : { ...BLOG_META.en, path: "/blog" }
     );
 
     if (!article) {
@@ -34,26 +38,27 @@ export default function BlogArticlePage() {
     }
 
     const others = listBlogArticles()
-        .filter((a) => a.slug !== article.slug)
+        .filter((a) => a.slug !== article.slug && a.language === article.language)
         .slice(0, 3);
+    const copy = BLOG_COPY[article.language];
 
     return (
         <LpShell active="blog">
             {({ appHref }) => (
-                <div lang="en">
+                <div lang={article.language}>
                     <article>
                         <header className="lp-pagehead">
                             <div className="lp-container lp-container--narrow lp-stack-m">
                                 <Link className="lp-link" to="/blog">
                                     <ArrowLeft size={16} aria-hidden />
-                                    Blog
+                                    {copy.back}
                                 </Link>
                                 <p className="lp-kicker">{article.category}</p>
                                 <h1 className="lp-title">{article.title}</h1>
                                 <p className="lp-lead">{article.excerpt}</p>
                                 <p className="lp-small">
                                     <time dateTime={article.publishedAt}>
-                                        {formatBlogDate(article.publishedAt)}
+                                        {formatBlogDate(article.publishedAt, article.language)}
                                     </time>
                                     <span className="lp-sep" aria-hidden>
                                         ·
@@ -71,11 +76,8 @@ export default function BlogArticlePage() {
                         <div className="lp-pagesection">
                             <div className="lp-cta">
                                 <div className="lp-stack-s">
-                                    <h2 className="lp-h3">Try Genos</h2>
-                                    <p className="lp-body">
-                                        Chat, tasks, and notes in one connected workspace — with AI
-                                        that cites its sources. Demo needs no signup.
-                                    </p>
+                                    <h2 className="lp-h3">{copy.tryHeading}</h2>
+                                    <p className="lp-body">{copy.tryBody}</p>
                                 </div>
                                 <a
                                     className="lp-btn lp-btn--primary"
@@ -84,7 +86,7 @@ export default function BlogArticlePage() {
                                     rel="noreferrer"
                                     target="_blank"
                                 >
-                                    Open genosai.dev
+                                    {copy.tryButton}
                                     <ArrowRight size={16} aria-hidden />
                                 </a>
                             </div>
@@ -92,7 +94,7 @@ export default function BlogArticlePage() {
 
                         {others.length > 0 && (
                             <section className="lp-pagesection lp-stack-m">
-                                <h2 className="lp-h3">More from the blog</h2>
+                                <h2 className="lp-h3">{copy.more}</h2>
                                 <div className="lp-posts">
                                     {others.map((other) => (
                                         <Link

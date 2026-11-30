@@ -129,10 +129,17 @@ export const DEVELOPERS_META: Meta = {
         "Genos developer reference: the REST API, MCP tools, outbound webhooks and the realtime event stream.",
 };
 
-/** English-only index. */
-export const BLOG_META: Meta = {
-    title: "Blog | Genos",
-    description: "Short, mostly visual posts about what you can do with Genos.",
+/** The index, in the language the page is shown in. */
+export const BLOG_META: Record<"ja" | "en", Meta> = {
+    en: {
+        title: "Blog | Genos",
+        description: "Short, mostly visual posts about what you can do with Genos.",
+    },
+    ja: {
+        title: "ブログ | Genos",
+        description:
+            "タスク管理、Claude連携、議事録、週報など、Genosでできることを画像つきの短い記事で紹介します。",
+    },
 };
 
 /** One URL carries both languages; Japanese is the operative text. */

@@ -26,9 +26,7 @@ import { buildSitemapXml } from "../lp/seo/sitemap";
 const root = resolve(__dirname, "../..");
 const template = readFileSync(join(root, "index.html"), "utf8");
 const articles = articlesManifest as Parameters<typeof buildSeoPages>[1];
-const sitemapArticles = articles
-    .filter((a) => a.language === "en")
-    .map((a) => ({ slug: a.slug, publishedAt: a.publishedAt }));
+const sitemapArticles = articles;
 
 /** Pages that have no meta of their own yet: they keep index.html's generic head. Listed so a new gap fails here. */
 const NO_OWN_META: string[] = [];
@@ -135,11 +133,13 @@ describe("every sitemap URL is served with its own head", () => {
             expect(attr(doc, 'link[rel="canonical"]', "href")).toBe(url);
             // hreflang set (en, ja, x-default) wherever the page has two languages
             const toggles = LP_ROUTES.find((r) => r.path === u.pathname)?.langs === "toggle";
+            const post = articles.find((a) => u.pathname === `/blog/${a.slug}`);
             expect(doc.head.querySelectorAll('link[rel="alternate"][hreflang]')).toHaveLength(
-                toggles ? 3 : 0
+                toggles || post?.translation ? 3 : 0
             );
-            // <html lang>: ja only on the Japanese version of a toggling page
-            expect(doc.documentElement.lang).toBe(toggles && lang === "ja" ? "ja" : "en");
+            // <html lang>: ja on the Japanese version of a toggling page, and on a Japanese post
+            const japanese = (toggles && lang === "ja") || post?.language === "ja";
+            expect(doc.documentElement.lang).toBe(japanese ? "ja" : "en");
             // everything else from index.html survives
             expect(doc.querySelector('script[type="application/ld+json"]')).not.toBeNull();
             expect(doc.querySelector('script[type="module"]')).not.toBeNull();
@@ -158,6 +158,7 @@ describe("the blog's text is in the served HTML", () => {
         // The post itself, not only its title: its sections and a few hundred characters.
         expect(root.querySelectorAll("h2").length).toBeGreaterThan(1);
         expect(root.textContent!.length).toBeGreaterThan(800);
+        expect(root.querySelector("article")?.getAttribute("lang")).toBe(article.language);
         // A flow reads as steps, not as a code block.
         expect(root.querySelector("code.language-flow")).toBeNull();
         const data = [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) =>
@@ -192,9 +193,9 @@ describe("serve-spa", () => {
     it("picks the Japanese file only where the page has one, whatever else is in the query", async () => {
         const ja = await (await get("/plans?utm=x&lang=ja")).text();
         expect(parse(ja).documentElement.lang).toBe("ja");
-        const en = await (await get("/blog?lang=ja")).text();
+        const en = await (await get("/developers?lang=ja")).text();
         expect(parse(en).documentElement.lang).toBe("en");
-        expect(attr(parse(en), 'link[rel="canonical"]', "href")).toBe(`${SITE_ORIGIN}/blog`);
+        expect(attr(parse(en), 'link[rel="canonical"]', "href")).toBe(`${SITE_ORIGIN}/developers`);
     });
 
     it("matches the router: case, trailing slash, the /home alias", async () => {

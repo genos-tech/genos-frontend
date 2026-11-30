@@ -23,7 +23,8 @@ export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
  *  - `toggle`: the whole page switches language, so it has two versions
  *    (`/path` for English, `/path?lang=ja` for Japanese) that point at each
  *    other with hreflang.
- *  - `en-only`: written in English only (developer reference, blog).
+ *  - `en-only`: written in English only (developer reference). A blog article is one URL in one
+ *    language too; a Japanese post has its own slug (`HeadSpec.article`).
  *  - `bilingual`: one URL that carries both languages at once (the legal
  *    pages: Japanese is the operative text, English a summary). No alternates.
  */
@@ -53,7 +54,7 @@ export const LP_ROUTES: readonly LpRoute[] = [
     { path: "/features-guide", langs: "toggle" },
     { path: "/demo-guide", langs: "toggle" },
     { path: "/plans", langs: "toggle" },
-    { path: "/blog", langs: "en-only" },
+    { path: "/blog", langs: "toggle" },
     { path: "/developers", langs: "en-only" },
     { path: "/contact", langs: "toggle" },
     { path: "/support", langs: "toggle" },
@@ -74,7 +75,7 @@ const BLOG_ARTICLE = /^\/blog\/[^/]+$/;
 /** `/docs/<topic>`: one manual topic (MIP-2331). The topics come from the manual JSON. */
 const DOCS_TOPIC = /^\/docs\/[a-z0-9-]+$/;
 
-/** The route a path belongs to; a blog article is an English-only page, a manual topic toggles. */
+/** The route a path belongs to; a blog article has no toggle, a manual topic toggles. */
 export const routeFor = (path: string): LpRoute | undefined => {
     const clean = path.length > 1 ? path.replace(/\/+$/, "") : path;
     // React Router matches case-insensitively, so `/Plans` is the plans page.

@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 
 import type { ChangelogEntry } from "../src/lp/changelog/changelog";
 import { buildChangelogRss } from "../src/lp/changelog/rss";
+import { BLOG_HEADING } from "../src/lp/copy/blog";
 import { articleBody, indexBody, type BlogBodyArticle } from "../src/lp/seo/blogBody";
 import { manualTopicHeads, manualTopicPaths, type ManualHeads } from "../src/lp/seo/manualHeads";
 import { buildSeoPages, type BlogArticleHead, type BodyFor } from "../src/lp/seo/pageHeads";
@@ -27,10 +28,13 @@ const readManifest = (root: string): BlogArticleHead[] =>
 const readArticles = (root: string): SitemapArticle[] => {
     const manifest = JSON.parse(
         readFileSync(join(root, "src/lp/blog/articles.json"), "utf8")
-    ) as Array<{ slug: string; publishedAt: string; language: string }>;
-    return manifest
-        .filter((a) => a.language === "en")
-        .map((a) => ({ slug: a.slug, publishedAt: a.publishedAt }));
+    ) as Array<SitemapArticle>;
+    return manifest.map(({ slug, publishedAt, language, translation }) => ({
+        slug,
+        publishedAt,
+        language,
+        translation,
+    }));
 };
 
 // The changelog entries, read from disk for the same reason as the manifest above.
@@ -54,13 +58,18 @@ const readManualHeads = (root: string): ManualHeads => {
     return heads;
 };
 
-/** The text of `/blog` and of each post, from the same snapshots the app shows. */
+/** The text of `/blog` (in both languages) and of each post, from the same snapshots the app shows. */
 export const blogBodies = (root: string): BodyFor => {
-    const articles = (readManifest(root) as BlogBodyArticle[]).filter((a) => a.language === "en");
+    const articles = readManifest(root) as BlogBodyArticle[];
     // Newest first; posts of one day keep the manifest's order, as on the page.
     const newest = [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-    return (path) => {
-        if (path === "/blog") return indexBody(newest, "What you can do with Genos");
+    return (path, lang) => {
+        if (path === "/blog") {
+            // Every post of both languages is linked, so a crawler reaches all of them from either.
+            const mine = newest.filter((a) => a.language === lang);
+            const other = newest.filter((a) => a.language !== lang);
+            return indexBody([...mine, ...other], BLOG_HEADING[lang]);
+        }
         const article = articles.find((a) => path === `/blog/${a.slug}`);
         if (!article) return undefined;
         const markdown = readFileSync(
