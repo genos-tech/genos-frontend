@@ -25,12 +25,26 @@ import type { PerfNavigationKind } from "./classifyNavigation";
  * Plus an `idle_minute` sample for every full minute with no input, so the
  * once-a-minute refresh churn (MIP-960) is measured too.
  *
+ * And ONE `boot` sample per page load that lands in the app (MIP-2717): the
+ * window starts at the navigation start (t = 0), not at a click, and is
+ * `BOOT_WINDOW_MS` long. Its fields mean the same things (long tasks and API
+ * requests in the window, `content_ms` without background traffic), except:
+ *
+ *  - `paint_ms`  first contentful paint (what the boot screen first showed),
+ *                not an input's Event Timing duration.
+ *  - `shell_ms`  navigation start → the boot gate opened and the app shell
+ *                was drawn (null when it had not by the end of the window).
+ *  - `warm`      1 when IndexedDB held this team's data at the start (the
+ *                shell then draws from the cache), 0 when it was cold.
+ *
+ * `shell_ms` and `warm` exist only on `boot` samples.
+ *
  * The window is fixed (`WINDOW_MS`) and the sample is finalized a little later
  * (`FINALIZE_AFTER_MS`) so slow responses to requests started inside it are
  * counted. A new interaction closes the previous window early.
  */
 
-export type PerfKind = PerfNavigationKind | "idle_minute";
+export type PerfKind = PerfNavigationKind | "idle_minute" | "boot";
 
 export interface PerfSample {
     kind: PerfKind;
@@ -41,10 +55,17 @@ export interface PerfSample {
     longest_ms: number;
     requests: number;
     window_ms: number;
+    /** `boot` only. */
+    shell_ms?: number | null;
+    /** `boot` only: 1 = warm cache, 0 = cold. */
+    warm?: 0 | 1;
 }
 
 export const WINDOW_MS = 3000;
 export const FINALIZE_AFTER_MS = 5000;
+/** A page load takes longer to settle than a click: cold boots hold the shell for up to 8 s. */
+export const BOOT_WINDOW_MS = 12_000;
+export const BOOT_FINALIZE_AFTER_MS = 14_000;
 export const IDLE_WINDOW_MS = 60_000;
 /** A route change this soon after an input event is attributed to it. */
 export const RECENT_INPUT_MS = 2500;
@@ -63,10 +84,14 @@ interface RequestSpan extends Span {
 }
 
 interface Open {
-    kind: PerfNavigationKind;
+    kind: PerfNavigationKind | "boot";
     t0: number;
     /** Set when a later interaction closed this window early. */
     closedAt: number | null;
+    windowMs: number;
+    finalizeAfterMs: number;
+    /** `boot` only. */
+    warm?: boolean;
 }
 
 const clampInt = (n: number): number => Math.max(0, Math.min(MAX_MS, Math.round(n)));
@@ -78,6 +103,8 @@ export class PerfRecorderCore {
     private lastInputAt = -Infinity;
     private open: Open[] = [];
     private lastPath: string | null = null;
+    private firstPaintAt: number | null = null;
+    private shellAt: number | null = null;
 
     private idleStart: number;
     private idleDirty = false;
@@ -108,6 +135,30 @@ export class PerfRecorderCore {
         this.paints.push({ t, d: duration });
     }
 
+    /** The browser's first contentful paint, in the same clock as `boot`'s `t0`. */
+    firstContentfulPaint(t: number): void {
+        if (this.firstPaintAt === null) this.firstPaintAt = t;
+    }
+
+    /** A page load that landed in the app began at `t0` (the navigation start). */
+    boot(t0: number, warm: boolean): void {
+        if (this.open.some((o) => o.kind === "boot")) return;
+        this.open.push({
+            kind: "boot",
+            t0,
+            closedAt: null,
+            windowMs: BOOT_WINDOW_MS,
+            finalizeAfterMs: BOOT_FINALIZE_AFTER_MS,
+            warm,
+        });
+        this.idleDirty = true;
+    }
+
+    /** The boot gate opened and the shell was drawn. Only the first call counts. */
+    shellReady(t: number): void {
+        if (this.shellAt === null) this.shellAt = t;
+    }
+
     /**
      * The tab was hidden or shown. Hidden time is not measured (browsers
      * throttle a hidden tab), so a minute that touched it is skipped, and the
@@ -134,13 +185,19 @@ export class PerfRecorderCore {
 
         const t0 = this.lastInputAt;
         for (const o of this.open) if (o.closedAt === null) o.closedAt = t0;
-        this.open.push({ kind, t0, closedAt: null });
+        this.open.push({
+            kind,
+            t0,
+            closedAt: null,
+            windowMs: WINDOW_MS,
+            finalizeAfterMs: FINALIZE_AFTER_MS,
+        });
         this.idleDirty = true;
     }
 
     /** When `tick` next has something to do, or null. */
     nextDueAt(): number | null {
-        const dues = this.open.map((o) => o.t0 + FINALIZE_AFTER_MS);
+        const dues = this.open.map((o) => o.t0 + o.finalizeAfterMs);
         dues.push(this.idleStart + IDLE_WINDOW_MS);
         return Math.min(...dues);
     }
@@ -148,7 +205,7 @@ export class PerfRecorderCore {
     tick(now: number): void {
         const still: Open[] = [];
         for (const o of this.open) {
-            if (now >= o.t0 + FINALIZE_AFTER_MS) this.emit(this.finalize(o));
+            if (now >= o.t0 + o.finalizeAfterMs) this.emit(this.finalize(o));
             else still.push(o);
         }
         this.open = still;
@@ -172,7 +229,7 @@ export class PerfRecorderCore {
     }
 
     private finalize(o: Open): PerfSample {
-        const windowEnd = Math.min(o.t0 + WINDOW_MS, o.closedAt ?? Infinity);
+        const windowEnd = Math.min(o.t0 + o.windowMs, o.closedAt ?? Infinity);
         const tasks = this.longTasks.filter((s) => s.start >= o.t0 && s.start < windowEnd);
         const reqs = this.requests.filter((s) => s.start >= o.t0 && s.start < windowEnd);
 
@@ -183,6 +240,25 @@ export class PerfRecorderCore {
             ...tasks.map((s) => s.end),
             ...reqs.filter((s) => !s.background).map((s) => s.end),
         ];
+
+        if (o.kind === "boot") {
+            const shell =
+                this.shellAt !== null && this.shellAt - o.t0 <= o.windowMs
+                    ? this.shellAt - o.t0
+                    : null;
+            return {
+                kind: "boot",
+                paint_ms: this.firstPaintAt === null ? null : clampInt(this.firstPaintAt - o.t0),
+                settle_ms: ends.length ? clampInt(Math.max(...ends) - o.t0) : null,
+                content_ms: contentEnds.length ? clampInt(Math.max(...contentEnds) - o.t0) : null,
+                blocked_ms: clampInt(blocked),
+                longest_ms: clampInt(longest),
+                requests: reqs.length,
+                window_ms: clampInt(windowEnd - o.t0),
+                shell_ms: shell === null ? null : clampInt(shell),
+                warm: o.warm ? 1 : 0,
+            };
+        }
 
         const events = this.paints.filter((p) => p.t >= o.t0 - 100 && p.t <= o.t0 + 1000);
         const paint = events.length ? Math.max(...events.map((p) => p.d)) : null;

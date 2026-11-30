@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { classifyNavigation } from "../services/perf/classifyNavigation";
 import {
+    BOOT_FINALIZE_AFTER_MS,
+    BOOT_WINDOW_MS,
     FINALIZE_AFTER_MS,
     IDLE_WINDOW_MS,
     PerfRecorderCore,
@@ -86,9 +88,18 @@ describe("PerfRecorderCore: interactions", () => {
 
     it("ignores route changes that are not an interaction we time", () => {
         const { core, out } = make();
-        click(core, 1000, "/workspace/chat/dm/a", "/workspace/chat/dm/b");
+        click(core, 1000, "/workspace/chat/dm/a", "/workspace/chat/dm/a/message/9");
         core.tick(10_000);
         expect(out).toEqual([]);
+    });
+
+    it("times a chat switch like any other click (MIP-2717)", () => {
+        const { core, out } = make();
+        click(core, 1000, "/workspace/chat/dm/a", "/workspace/chat/dm/b");
+        core.request(1160, 1500);
+        core.tick(1000 + FINALIZE_AFTER_MS);
+        expect(out).toHaveLength(1);
+        expect(out[0]).toMatchObject({ kind: "chat_switch", requests: 1, settle_ms: 500 });
     });
 
     it("closes the earlier window when the next interaction starts", () => {
@@ -273,5 +284,100 @@ describe("PerfRecorderCore: idle minutes", () => {
         core.tick(2 * IDLE_WINDOW_MS);
         expect(out[0].blocked_ms).toBe(700);
         expect(out[1].blocked_ms).toBe(0);
+    });
+});
+
+describe("PerfRecorderCore: boot (MIP-2717)", () => {
+    it("reports one boot sample: first paint, shell time, warm flag, settle and requests", () => {
+        const { core, out } = make();
+        core.boot(0, true);
+        core.firstContentfulPaint(400);
+        core.shellReady(900);
+        core.shellReady(5000); // only the first counts
+        core.longTask(500, 350); // 500-850
+        core.request(300, 1500); // content
+        core.request(600, 9000, true); // background: settle only
+        core.request(13_000, 13_500); // after the window
+        core.tick(BOOT_FINALIZE_AFTER_MS - 1);
+        expect(out.filter((s) => s.kind === "boot")).toEqual([]);
+        core.tick(BOOT_FINALIZE_AFTER_MS);
+        expect(out).toEqual([
+            {
+                kind: "boot",
+                paint_ms: 400,
+                settle_ms: 9000,
+                content_ms: 1500,
+                blocked_ms: 350,
+                longest_ms: 350,
+                requests: 2,
+                window_ms: BOOT_WINDOW_MS,
+                shell_ms: 900,
+                warm: 1,
+            },
+        ]);
+    });
+
+    it("says cold, and leaves paint and shell null when the browser or the gate gave none", () => {
+        const { core, out } = make();
+        core.boot(0, false);
+        core.tick(BOOT_FINALIZE_AFTER_MS);
+        expect(out[0]).toMatchObject({
+            kind: "boot",
+            paint_ms: null,
+            shell_ms: null,
+            settle_ms: null,
+            content_ms: null,
+            requests: 0,
+            warm: 0,
+        });
+    });
+
+    it("keeps the first contentful paint when the browser reports another", () => {
+        const { core, out } = make();
+        core.boot(0, true);
+        core.firstContentfulPaint(400);
+        core.firstContentfulPaint(2500);
+        core.tick(BOOT_FINALIZE_AFTER_MS);
+        expect(out[0].paint_ms).toBe(400);
+    });
+
+    it("does not count a shell that opened after the window as a boot time", () => {
+        const { core, out } = make();
+        core.boot(0, false);
+        core.shellReady(BOOT_WINDOW_MS + 1);
+        core.tick(BOOT_FINALIZE_AFTER_MS);
+        expect(out[0].shell_ms).toBeNull();
+    });
+
+    it("emits at most one boot sample, and none of the other kinds carry its fields", () => {
+        const { core, out } = make();
+        core.boot(0, true);
+        core.boot(0, true);
+        click(core, 20_000, `${TASKS}/task/4`, `${TASKS}/task/5`);
+        core.tick(20_000 + FINALIZE_AFTER_MS);
+        expect(out.filter((s) => s.kind === "boot")).toHaveLength(1);
+        const switchSample = out.find((s) => s.kind === "task_switch")!;
+        expect(switchSample).not.toHaveProperty("shell_ms");
+        expect(switchSample).not.toHaveProperty("warm");
+    });
+
+    it("a click during boot closes the boot window early and keeps its own sample", () => {
+        const { core, out } = make();
+        core.boot(0, true);
+        click(core, 3000, `${TASKS}/task/4`, `${TASKS}/task/5`);
+        core.tick(3000 + FINALIZE_AFTER_MS);
+        expect(out).toHaveLength(1);
+        expect(out[0]).toMatchObject({ kind: "task_switch" });
+        core.tick(BOOT_FINALIZE_AFTER_MS);
+        expect(out[1]).toMatchObject({ kind: "boot", window_ms: 3000 });
+    });
+
+    it("the minute of the boot is not an idle minute, the next quiet one is", () => {
+        const { core, out } = make();
+        core.boot(0, true);
+        core.tick(IDLE_WINDOW_MS + 1); // the boot minute: the page was loading, not idle
+        expect(out.map((s) => s.kind)).toEqual(["boot"]);
+        core.tick(2 * IDLE_WINDOW_MS + 2);
+        expect(out.map((s) => s.kind)).toEqual(["boot", "idle_minute"]);
     });
 });
