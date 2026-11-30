@@ -1,5 +1,77 @@
 [
     {
+        "slug": "claude-mcp-task-management",
+        "source": "blog/claude-mcp-task-management.md",
+        "bodyHeading": "## Article body",
+        "title": "Task management with Claude over MCP: a checklist",
+        "excerpt": "Using Notion or another tool? Four questions before Claude runs your tasks.",
+        "language": "en",
+        "translation": "claude-mcp-task-management-ja",
+        "category": "Connected AI",
+        "publishedAt": "2026-11-30",
+        "cover": "/lp/guide/en/graph.webp"
+    },
+    {
+        "slug": "claude-mcp-task-management-ja",
+        "source": "blog/ja/claude-mcp-task-management.md",
+        "bodyHeading": "## Article body",
+        "title": "Claude×MCPでタスク管理:Notionなどと連携する前の確認事項",
+        "excerpt": "Claude にタスクを任せる前に確認したい4つのこと。",
+        "language": "ja",
+        "translation": "claude-mcp-task-management",
+        "category": "Claude連携",
+        "publishedAt": "2026-11-30",
+        "cover": "/lp/guide/ja/graph.webp"
+    },
+    {
+        "slug": "daily-planning-with-claude",
+        "source": "blog/daily-planning-with-claude.md",
+        "bodyHeading": "## Article body",
+        "title": "Plan your day with Claude: ask what needs you",
+        "excerpt": "Start the morning from what is saved, not from what you remember.",
+        "language": "en",
+        "translation": "daily-planning-with-claude-ja",
+        "category": "Connected AI",
+        "publishedAt": "2026-11-30",
+        "coverFlow": ["Ask", "Briefing", "Next step"]
+    },
+    {
+        "slug": "daily-planning-with-claude-ja",
+        "source": "blog/ja/daily-planning-with-claude.md",
+        "bodyHeading": "## Article body",
+        "title": "Claudeで朝のタスク整理:今日やることを聞く",
+        "excerpt": "記憶ではなく、保存された内容から一日を始める。",
+        "language": "ja",
+        "translation": "daily-planning-with-claude",
+        "category": "Claude連携",
+        "publishedAt": "2026-11-30",
+        "coverFlow": ["聞く", "状況まとめ", "次の一歩"]
+    },
+    {
+        "slug": "ai-work-log",
+        "source": "blog/ai-work-log.md",
+        "bodyHeading": "## Article body",
+        "title": "AI work log: end the day with Claude",
+        "excerpt": "Correct a draft of your day instead of writing one from nothing.",
+        "language": "en",
+        "translation": "ai-work-log-ja",
+        "category": "Connected AI",
+        "publishedAt": "2026-11-30",
+        "cover": "/lp/shots/en/record.webp"
+    },
+    {
+        "slug": "ai-work-log-ja",
+        "source": "blog/ja/ai-work-log.md",
+        "bodyHeading": "## Article body",
+        "title": "AIで作業記録:一日の終わりをClaudeと振り返る",
+        "excerpt": "白紙から書かず、一日の下書きを直す。",
+        "language": "ja",
+        "translation": "ai-work-log",
+        "category": "Claude連携",
+        "publishedAt": "2026-11-30",
+        "cover": "/lp/shots/ja/record.webp"
+    },
+    {
         "slug": "claude-task-management",
         "source": "blog/claude-task-management.md",
         "bodyHeading": "## Article body",
