@@ -119,7 +119,9 @@ export function useDocumentMeta(meta: DocumentMeta) {
         document.title = meta.title;
         const root = document.documentElement;
         const previousLang = root.lang;
-        const htmlLang = article?.lang === "ja" ? "ja" : htmlLangFor(path, lang);
+        // A post is in one language, so say it both ways: a Japanese page loaded directly would
+        // otherwise leave `ja` on <html> for the English post opened after it.
+        const htmlLang = article ? article.lang : htmlLangFor(path, lang);
         if (htmlLang) root.lang = htmlLang;
         const restoreHead = applyHead(tags);
 

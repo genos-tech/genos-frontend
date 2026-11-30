@@ -14,6 +14,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { BLOG_COPY } from "../copy/blog";
 import { SITE_ORIGIN } from "./routes";
 
 export interface BlogBodyArticle {
@@ -22,6 +23,7 @@ export interface BlogBodyArticle {
     excerpt: string;
     publishedAt: string;
     language: string;
+    translation?: string;
 }
 
 export interface StaticBody {
@@ -74,20 +76,31 @@ const wrap = (markup: string): string => `${STYLE}<main data-blog-static>${marku
 const safeJson = (value: unknown): string => JSON.stringify(value).replace(/</g, "\\u003c");
 
 export const articleBody = (article: BlogBodyArticle, markdown: string): StaticBody => {
+    const lang = article.language === "ja" ? "ja" : "en";
+    const date = new Date(`${article.publishedAt}T00:00:00Z`).toLocaleDateString(
+        lang === "ja" ? "ja-JP" : "en-US",
+        { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }
+    );
     const el = createElement(
         "article",
         { lang: article.language },
-        createElement("p", null, createElement("a", { href: "/blog" }, "Blog")),
-        createElement("h1", null, article.title),
-        createElement("p", null, article.excerpt),
         createElement(
             "p",
             null,
-            createElement("time", { dateTime: article.publishedAt }, article.publishedAt)
+            createElement(
+                "a",
+                { href: lang === "ja" ? "/blog?lang=ja" : "/blog" },
+                BLOG_COPY[lang].back
+            )
         ),
+        createElement("h1", null, article.title),
+        createElement("p", null, article.excerpt),
+        createElement("p", null, createElement("time", { dateTime: article.publishedAt }, date)),
         createElement(ReactMarkdown, { components, remarkPlugins: [remarkGfm] }, markdown)
     );
     const url = `${SITE_ORIGIN}/blog/${article.slug}`;
+    // Not marked for removal on mount: a crawler that runs JavaScript reads it from the rendered
+    // page. It goes stale only after in-app navigation, which a crawler does not do.
     return {
         body: wrap(renderToStaticMarkup(el)),
         jsonLd: safeJson({

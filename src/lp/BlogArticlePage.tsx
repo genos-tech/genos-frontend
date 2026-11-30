@@ -41,6 +41,13 @@ export default function BlogArticlePage() {
         .filter((a) => a.slug !== article.slug && a.language === article.language)
         .slice(0, 3);
     const copy = BLOG_COPY[article.language];
+    // `?lang=ja` so the index opened from a Japanese post is the one that lists it.
+    const indexPath = article.language === "ja" ? "/blog?lang=ja" : "/blog";
+    // The demo opens in the post's language even before the header toggle has been used.
+    const demoHref = (href: string) =>
+        article.language === "ja" && !href.includes("lang=")
+            ? `${href}${href.includes("?") ? "&" : "?"}lang=ja`
+            : href;
 
     return (
         <LpShell active="blog">
@@ -49,7 +56,7 @@ export default function BlogArticlePage() {
                     <article>
                         <header className="lp-pagehead">
                             <div className="lp-container lp-container--narrow lp-stack-m">
-                                <Link className="lp-link" to="/blog">
+                                <Link className="lp-link" to={indexPath}>
                                     <ArrowLeft size={16} aria-hidden />
                                     {copy.back}
                                 </Link>
@@ -82,7 +89,7 @@ export default function BlogArticlePage() {
                                 <a
                                     className="lp-btn lp-btn--primary"
                                     data-cta="blog_article_try_demo"
-                                    href={appHref(DEMO_URL)}
+                                    href={demoHref(appHref(DEMO_URL))}
                                     rel="noreferrer"
                                     target="_blank"
                                 >

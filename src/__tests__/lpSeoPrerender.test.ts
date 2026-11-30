@@ -17,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { blogBodies } from "../../scripts/lpSeo";
 import { createSpaServer, pickPage, routeKey } from "../../scripts/serve-spa.mjs";
 import articlesManifest from "../lp/blog/articles.json";
+import { listBlogArticlesFor } from "../lp/blog/blog";
 import { buildHeadTags } from "../lp/seo/head";
 import { PRERENDER_ATTR } from "../lp/seo/injectHead";
 import { buildSeoPages, headSpecFor } from "../lp/seo/pageHeads";
@@ -167,10 +168,10 @@ describe("the blog's text is in the served HTML", () => {
         expect(data.find((d) => d["@type"] === "BlogPosting")?.headline).toBe(article.title);
     });
 
-    it("links every post from the index", async () => {
-        const doc = await page("/blog");
+    it.each(["en", "ja"] as const)("links the same posts as the %s index", async (lang) => {
+        const doc = await page(lang === "ja" ? "/blog?lang=ja" : "/blog");
         const links = [...doc.querySelectorAll("#root a")].map((a) => a.getAttribute("href"));
-        for (const a of articles) expect(links).toContain(`/blog/${a.slug}`);
+        expect(links).toEqual(listBlogArticlesFor(lang).map((a) => `/blog/${a.slug}`));
     });
 
     it("leaves other pages' #root empty", async () => {

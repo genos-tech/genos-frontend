@@ -75,6 +75,13 @@ describe("LP blog", () => {
         expect(getBlogArticle(first.slug)?.body).toContain("Genos");
     });
 
+    it("sends a Japanese post's back link to the index that lists it", () => {
+        const post = listBlogArticles().find((a) => a.language === "ja")!;
+        renderBlog(`/blog/${post.slug}`);
+        const back = document.querySelector(".lp-pagehead a.lp-link");
+        expect(back?.getAttribute("href")).toBe("/blog?lang=ja");
+    });
+
     it("takes no post from the platform drafts folder", () => {
         for (const meta of articlesManifest) {
             expect(meta.source, meta.slug).toMatch(/^blog\/(ja\/)?[a-z0-9-]+\.md$/);

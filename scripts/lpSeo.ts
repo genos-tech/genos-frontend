@@ -65,10 +65,16 @@ export const blogBodies = (root: string): BodyFor => {
     const newest = [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
     return (path, lang) => {
         if (path === "/blog") {
-            // Every post of both languages is linked, so a crawler reaches all of them from either.
-            const mine = newest.filter((a) => a.language === lang);
-            const other = newest.filter((a) => a.language !== lang);
-            return indexBody([...mine, ...other], BLOG_HEADING[lang]);
+            // The same list as the page (`listBlogArticlesFor`); the sitemap names every post.
+            const english = newest.filter((a) => a.language === "en");
+            const listed =
+                lang === "en"
+                    ? english
+                    : [
+                          ...newest.filter((a) => a.language === "ja"),
+                          ...english.filter((a) => !a.translation),
+                      ];
+            return indexBody(listed, BLOG_HEADING[lang]);
         }
         const article = articles.find((a) => path === `/blog/${a.slug}`);
         if (!article) return undefined;
