@@ -40,12 +40,35 @@ export interface PerfRecorderOptions {
     apiBase: string;
     /** The user's analytics opt-out. */
     isEnabled: () => boolean;
+    /** True when IndexedDB already held this team's data when the page loaded (a warm boot). */
+    isWarm?: () => boolean;
 }
 
 export interface PerfRecorder {
     navigated: (path: string) => void;
+    /** The boot gate opened and the app shell was drawn (MIP-2717). */
+    shellReady: () => void;
     stop: () => void;
 }
+
+/**
+ * Where a page load that landed in the app began, in `performance.now()`
+ * terms (0, the navigation start), or null when this document was not loaded
+ * on a `/workspace` route. A sign-in that then moves to the app inside the
+ * same document is not a boot: the time before it was spent on the sign-in
+ * page, so it would be a number nobody can act on.
+ */
+export const detectBootStart = (perf: Pick<Performance, "getEntriesByType"> = performance) => {
+    try {
+        const nav = perf.getEntriesByType?.("navigation")?.[0] as
+            | PerformanceNavigationTiming
+            | undefined;
+        if (!nav?.name) return null;
+        return /^\/workspace(\/|$)/.test(new URL(nav.name).pathname) ? 0 : null;
+    } catch {
+        return null;
+    }
+};
 
 /** The entry script's content hash identifies the build without any config. */
 export const detectBuildId = (doc: Document = document): string => {
@@ -87,7 +110,7 @@ const safe = <A extends unknown[]>(fn: (...args: A) => void) => {
 };
 
 export const startPerfRecorder = (opts: PerfRecorderOptions): PerfRecorder => {
-    const noop: PerfRecorder = { navigated: () => {}, stop: () => {} };
+    const noop: PerfRecorder = { navigated: () => {}, shellReady: () => {}, stop: () => {} };
     if (typeof window === "undefined" || typeof PerformanceObserver === "undefined") return noop;
     if (Math.random() >= PERF_SAMPLE_RATE) return noop;
 
@@ -142,6 +165,17 @@ export const startPerfRecorder = (opts: PerfRecorderOptions): PerfRecorder => {
         );
     };
 
+    const bootStart = detectBootStart();
+    if (bootStart !== null) {
+        let warm = false;
+        try {
+            warm = opts.isWarm?.() ?? false;
+        } catch {
+            // A storage error reads as a cold boot.
+        }
+        core.boot(bootStart, warm);
+    }
+
     const observers: PerformanceObserver[] = [];
     const observe = (
         type: string,
@@ -162,19 +196,31 @@ export const startPerfRecorder = (opts: PerfRecorderOptions): PerfRecorder => {
         }
     };
 
-    observe("longtask", (e) => core.longTask(e.startTime, e.duration));
-    observe("resource", (e) => {
-        const r = e as PerformanceResourceTiming;
-        if (!API_INITIATORS.has(r.initiatorType)) return;
-        if (!r.name.startsWith(opts.apiBase)) return;
-        // Our own upload is not "the app's" traffic.
-        if (r.name.includes("/client-perf/")) return;
-        core.request(
-            r.startTime,
-            r.responseEnd || r.startTime + r.duration,
-            isBackgroundRequest(r.name, opts.apiBase)
-        );
-    });
+    // `buffered`: the boot happens before this starts, and its entries are still in the buffer.
+    observe("longtask", (e) => core.longTask(e.startTime, e.duration), { buffered: true });
+    observe(
+        "paint",
+        (e) => {
+            if (e.name === "first-contentful-paint") core.firstContentfulPaint(e.startTime);
+        },
+        { buffered: true }
+    );
+    observe(
+        "resource",
+        (e) => {
+            const r = e as PerformanceResourceTiming;
+            if (!API_INITIATORS.has(r.initiatorType)) return;
+            if (!r.name.startsWith(opts.apiBase)) return;
+            // Our own upload is not "the app's" traffic.
+            if (r.name.includes("/client-perf/")) return;
+            core.request(
+                r.startTime,
+                r.responseEnd || r.startTime + r.duration,
+                isBackgroundRequest(r.name, opts.apiBase)
+            );
+        },
+        { buffered: true }
+    );
     observe(
         "event",
         (e) => {
@@ -203,6 +249,9 @@ export const startPerfRecorder = (opts: PerfRecorderOptions): PerfRecorder => {
         navigated: safe((path: string) => {
             core.navigated(path, performance.now());
             schedule();
+        }),
+        shellReady: safe(() => {
+            core.shellReady(performance.now());
         }),
         stop: () => {
             stopped = true;

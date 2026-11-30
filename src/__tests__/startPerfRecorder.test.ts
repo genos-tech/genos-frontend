@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
     buildPayload,
+    detectBootStart,
     detectBuildId,
     FLUSH_AT_QUEUE,
     FLUSH_EVERY_MS,
@@ -13,15 +14,17 @@ const API = "http://api.test/api/v2";
 const TASKS = "/workspace/tasks/project/1";
 
 class FakeObserver {
-    static supportedEntryTypes = ["longtask", "resource", "event"];
+    static supportedEntryTypes = ["longtask", "resource", "event", "paint"];
     static all: FakeObserver[] = [];
     type = "";
+    buffered = false;
     disconnected = false;
     constructor(private readonly cb: (list: { getEntries: () => unknown[] }) => void) {
         FakeObserver.all.push(this);
     }
-    observe(o: { type: string }) {
+    observe(o: { type: string; buffered?: boolean }) {
         this.type = o.type;
+        this.buffered = !!o.buffered;
     }
     disconnect() {
         this.disconnected = true;
@@ -49,12 +52,14 @@ let fetchMock: ReturnType<typeof vi.fn>;
 let enabled = true;
 let token: string | null = "tok";
 
+let warm = false;
 const start = () =>
     startPerfRecorder({
         getToken: () => token,
         getHomesMounted: () => 2,
         apiBase: API,
         isEnabled: () => enabled,
+        isWarm: () => warm,
     });
 
 const sentBodies = () =>
@@ -280,7 +285,7 @@ describe("startPerfRecorder", () => {
         const rec = start();
         expect(FakeObserver.all.map((o) => o.type)).toEqual(["resource"]);
         rec.stop();
-        FakeObserver.supportedEntryTypes = ["longtask", "resource", "event"];
+        FakeObserver.supportedEntryTypes = ["longtask", "resource", "event", "paint"];
     });
 });
 
@@ -335,5 +340,120 @@ describe("detectBuildId", () => {
     it("is empty when there is no entry script", () => {
         document.head.innerHTML = "";
         expect(detectBuildId()).toBe("");
+    });
+});
+
+describe("boot sample (MIP-2717)", () => {
+    const landedOn = (url: string | null) =>
+        vi
+            .spyOn(performance, "getEntriesByType")
+            .mockImplementation((type: string) =>
+                type === "navigation" && url
+                    ? ([{ name: url }] as unknown as PerformanceEntry[])
+                    : []
+            );
+    const hide = () => {
+        Object.defineProperty(document, "visibilityState", {
+            value: "hidden",
+            configurable: true,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+        Object.defineProperty(document, "visibilityState", {
+            value: "visible",
+            configurable: true,
+        });
+    };
+
+    it.each([
+        ["a deep link into the app", "http://app.test/workspace/tasks/project/1/task/5", 0],
+        ["the app root", "http://app.test/workspace", 0],
+        ["a sign-in page", "http://app.test/signin", null],
+        ["the landing page", "http://app.test/", null],
+        ["a path that only starts with the word", "http://app.test/workspaces", null],
+    ])("detectBootStart: %s", (_name, url, expected) => {
+        landedOn(url);
+        expect(detectBootStart()).toBe(expected);
+    });
+
+    it("detectBootStart is null without navigation timing or with a bad URL", () => {
+        landedOn(null);
+        expect(detectBootStart()).toBeNull();
+        landedOn("not a url");
+        expect(detectBootStart()).toBeNull();
+    });
+
+    it("records one boot sample for a page that landed in the app and uploads it", () => {
+        landedOn("http://app.test/workspace/tasks");
+        warm = true;
+        const rec = start();
+        expect(observer("longtask").buffered).toBe(true);
+        expect(observer("resource").buffered).toBe(true);
+        expect(observer("paint").buffered).toBe(true);
+
+        observer("paint").emit([
+            { name: "first-paint", startTime: 150 },
+            { name: "first-contentful-paint", startTime: 420 },
+        ]);
+        observer("resource").emit([
+            {
+                name: `${API}/team/getMyTeams/`,
+                initiatorType: "fetch",
+                startTime: 200,
+                responseEnd: 900,
+                duration: 700,
+            },
+        ]);
+        observer("longtask").emit([{ startTime: 300, duration: 250 }]);
+        now = 1100;
+        rec.shellReady();
+        advance(15_000);
+        hide();
+
+        const samples = sentBodies().flatMap((b) => b.samples);
+        const boot = samples.filter((x) => x.kind === "boot");
+        expect(boot).toHaveLength(1);
+        expect(boot[0]).toMatchObject({
+            paint_ms: 420,
+            shell_ms: 1100,
+            warm: 1,
+            requests: 1,
+            blocked_ms: 250,
+            content_ms: 900,
+        });
+        rec.stop();
+    });
+
+    it("a page that did not land in the app records no boot sample", () => {
+        landedOn("http://app.test/signin");
+        const rec = start();
+        rec.shellReady();
+        advance(15_000);
+        hide();
+        expect(
+            sentBodies()
+                .flatMap((b) => b.samples)
+                .filter((x) => x.kind === "boot")
+        ).toEqual([]);
+        rec.stop();
+    });
+
+    it("a storage error while asking for warmth reads as cold", () => {
+        landedOn("http://app.test/workspace/tasks");
+        const rec = startPerfRecorder({
+            getToken: () => token,
+            getHomesMounted: () => 1,
+            apiBase: API,
+            isEnabled: () => enabled,
+            isWarm: () => {
+                throw new Error("storage");
+            },
+        });
+        advance(15_000);
+        hide();
+        const boot = sentBodies()
+            .flatMap((b) => b.samples)
+            .find((x) => x.kind === "boot");
+        expect(boot).toMatchObject({ warm: 0 });
+        rec.stop();
     });
 });

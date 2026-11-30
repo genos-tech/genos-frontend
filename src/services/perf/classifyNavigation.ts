@@ -13,6 +13,8 @@ export type PerfNavigationKind =
     | "task_switch"
     | "note_open"
     | "note_switch"
+    | "chat_open"
+    | "chat_switch"
     | "project_switch"
     | "service_switch";
 
@@ -33,6 +35,14 @@ const taskRoute = (path: string): { project: string | null; item: string | null 
 
 /** `/workspace/notes/my/1199` → "my/1199" (null for the bare notes page). */
 const noteItem = (path: string): string | null => {
+    const rest = WORKSPACE.exec(path)?.[2] ?? "";
+    const m = /^([^/]+\/[^/]+)/.exec(rest);
+    return m ? m[1] : null;
+};
+
+/** `/workspace/chat/dm/5/message/9` → "dm/5" (null for the bare chat page or a list like `/workspace/chat/dm`).
+ *  Only the chat itself counts: moving to another message of the same chat is not a switch. */
+const chatItem = (path: string): string | null => {
     const rest = WORKSPACE.exec(path)?.[2] ?? "";
     const m = /^([^/]+\/[^/]+)/.exec(rest);
     return m ? m[1] : null;
@@ -63,6 +73,13 @@ export const classifyNavigation = (
         const prev = noteItem(prevPath);
         const next = noteItem(nextPath);
         if (next && next !== prev) return prev ? "note_switch" : "note_open";
+        return null;
+    }
+
+    if (nextService === "chat") {
+        const prev = chatItem(prevPath);
+        const next = chatItem(nextPath);
+        if (next && next !== prev) return prev ? "chat_switch" : "chat_open";
         return null;
     }
 

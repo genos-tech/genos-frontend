@@ -119,7 +119,7 @@ import {
 } from "./services/api";
 import { channelService } from "./services/channel/channelService";
 import { useChannelServiceBootstrap } from "./services/channel/useChannelServiceBootstrap";
-import { markTeamHydrated } from "./services/hydrationState";
+import { isTeamHydrated, markTeamHydrated } from "./services/hydrationState";
 import { intentDestination } from "./services/notifications/intentDestination";
 import { NotificationsProvider } from "./services/notifications/NotificationsContext";
 import { NotificationToastHost } from "./services/notifications/NotificationToastHost";
@@ -1329,6 +1329,7 @@ const AppBody = () => {
             getHomesMounted: () => perfHomesRef.current,
             apiBase: import.meta.env.VITE_API_BASE_URL,
             isEnabled: () => analytics.isEnabled(),
+            isWarm: () => isTeamHydrated(localStorage.getItem("teamId") ?? ""),
         });
         perfRecorderRef.current = recorder;
         return () => {
@@ -1339,6 +1340,10 @@ const AppBody = () => {
     useEffect(() => {
         perfRecorderRef.current?.navigated(location.pathname);
     }, [location.pathname]);
+    // The boot gate opened: the shell is on screen (the `boot` sample's `shell_ms`).
+    useEffect(() => {
+        if (!useUISM.isLoading) perfRecorderRef.current?.shellReady();
+    }, [useUISM.isLoading]);
 
     // Prewarm the lazy route chunks once the shell is up and the browser is
     // idle, so the first visit to a section doesn't pay the chunk download.
