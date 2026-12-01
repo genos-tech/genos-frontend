@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 
 import type { UserProps } from "../../types/admin";
+import { coalesceInFlight } from "../../utils/coalesceInFlight";
 import { useChatManagement } from "../chats/useChatManagement";
 import { useInboxManagement } from "../inbox/useInboxManagement";
 import { useNoteManagement } from "../notes/useNoteManagement";
@@ -129,10 +130,16 @@ export const useServiceInitialization = ({
             // populate the (now-removed) orphan instance's local state.
 
             // Load note metadata
-            useNM.getMyNoteMeta();
-            useNM.getMyNoteFolders();
-            useNM.getTaskNoteMeta();
-            useNM.getChatNoteMeta();
+            // One run with `useNoteManagement`'s load on a team's arrival, which fires at the same
+            // boot moment (MIP-2718).
+            void coalesceInFlight(`boot-note-lists:${myself.teamId}`, () =>
+                Promise.all([
+                    useNM.getMyNoteMeta(),
+                    useNM.getMyNoteFolders(),
+                    useNM.getTaskNoteMeta(),
+                    useNM.getChatNoteMeta(),
+                ])
+            );
         }
     }, [isLoading]);
 
