@@ -125,6 +125,7 @@ import { NotificationsProvider } from "./services/notifications/NotificationsCon
 import { NotificationToastHost } from "./services/notifications/NotificationToastHost";
 import { NotificationIntent } from "./services/notifications/types";
 import { startPerfRecorder, type PerfRecorder } from "./services/perf/startPerfRecorder";
+import { currentConnection, shouldPrewarm } from "./services/prewarmHomes";
 import { refreshAllData } from "./services/refreshAllData";
 import { useRuntimeConfigBootstrap } from "./services/runtimeConfig/useRuntimeConfig";
 import { switchService } from "./services/serviceSwitch/serviceSwitchStore";
@@ -1350,6 +1351,9 @@ const AppBody = () => {
     // React.lazy dedupes, so this only pre-warms.
     useEffect(() => {
         if (useUISM.isLoading) return;
+        // Not on Save-Data or a 3g-or-slower connection: five sections share a 1.4 MB editor bundle the
+        // person may never need (MIP-2721). A section loads on its first click as it always could.
+        if (!shouldPrewarm(currentConnection())) return;
         const w = window as unknown as {
             requestIdleCallback?: (cb: () => void) => number;
             cancelIdleCallback?: (h: number) => void;
