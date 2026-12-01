@@ -125,7 +125,7 @@ import { NotificationsProvider } from "./services/notifications/NotificationsCon
 import { NotificationToastHost } from "./services/notifications/NotificationToastHost";
 import { NotificationIntent } from "./services/notifications/types";
 import { startPerfRecorder, type PerfRecorder } from "./services/perf/startPerfRecorder";
-import { schedulePrewarm } from "./services/prewarmHomes";
+import { currentConnection, shouldPrewarm } from "./services/prewarmHomes";
 import { refreshAllData } from "./services/refreshAllData";
 import { useRuntimeConfigBootstrap } from "./services/runtimeConfig/useRuntimeConfig";
 import { switchService } from "./services/serviceSwitch/serviceSwitchStore";
@@ -1346,19 +1346,29 @@ const AppBody = () => {
         if (!useUISM.isLoading) perfRecorderRef.current?.shellReady();
     }, [useUISM.isLoading]);
 
-    // Prewarm the lazy route chunks so the first visit to a section does not pay the download. They
-    // all share the 1.4 MB (gzip) editor bundle, so it waits until the boot is over, skips Save-Data and
-    // slow connections, and loads one section at a time (MIP-2721; `services/prewarmHomes.ts`).
+    // Prewarm the lazy route chunks once the shell is up and the browser is
+    // idle, so the first visit to a section doesn't pay the chunk download.
     // React.lazy dedupes, so this only pre-warms.
     useEffect(() => {
         if (useUISM.isLoading) return;
-        return schedulePrewarm([
-            () => import("./features/tasks/taskHome"),
-            () => import("./features/chat/chatHome"),
-            () => import("./features/notes/NoteHome"),
-            () => import("./features/inbox/inboxHome"),
-            () => import("./features/genos/GenosHome"),
-        ]);
+        // Not on Save-Data or a 3g-or-slower connection: five sections share a 1.4 MB editor bundle the
+        // person may never need (MIP-2721). A section loads on its first click as it always could.
+        if (!shouldPrewarm(currentConnection())) return;
+        const w = window as unknown as {
+            requestIdleCallback?: (cb: () => void) => number;
+            cancelIdleCallback?: (h: number) => void;
+        };
+        const ric: (cb: () => void) => number =
+            w.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+        const cic: (h: number) => void = w.cancelIdleCallback ?? window.clearTimeout;
+        const handle = ric(() => {
+            void import("./features/chat/chatHome");
+            void import("./features/tasks/taskHome");
+            void import("./features/notes/NoteHome");
+            void import("./features/inbox/inboxHome");
+            void import("./features/genos/GenosHome");
+        });
+        return () => cic(handle);
     }, [useUISM.isLoading]);
 
     // Shared manager bag for the three keep-alive Homes (identical prop set).
