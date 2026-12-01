@@ -115,6 +115,7 @@ import {
     TeamNoteFolderProps,
     TeamNoteMetaProps,
 } from "../../types/notes";
+import { coalesceInFlight } from "../../utils/coalesceInFlight";
 import { keepIfEqual } from "../../utils/keepIfEqual";
 import { smoothScrollBehavior } from "../../utils/motion";
 import {
@@ -2197,10 +2198,16 @@ export const useNoteManagement = (
         const arrived = hasTeam && !hadTeamRef.current;
         hadTeamRef.current = hasTeam;
         if (!arrived) return;
-        void getMyNoteMeta();
-        void getMyNoteFolders();
-        void getTaskNoteMeta();
-        void getChatNoteMeta();
+        // Shared with `useServiceInitialization`'s boot load of the same four lists (MIP-2718):
+        // when both fire in the same moment, the API answers once.
+        void coalesceInFlight(`boot-note-lists:${myself.teamId}`, () =>
+            Promise.all([
+                getMyNoteMeta(),
+                getMyNoteFolders(),
+                getTaskNoteMeta(),
+                getChatNoteMeta(),
+            ])
+        );
         // The functions are re-made every render and read the `myself` of that render, which is the
         // one that has the team; the effect is keyed on the team alone on purpose.
         // eslint-disable-next-line react-hooks/exhaustive-deps

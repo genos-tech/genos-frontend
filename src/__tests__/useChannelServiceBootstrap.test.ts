@@ -64,6 +64,24 @@ describe("useChannelServiceBootstrap", () => {
         expect(ioFactory).not.toHaveBeenCalled();
     });
 
+    it("waits for who and which team before it opens a socket or loads anything (MIP-2718)", async () => {
+        // Before identity hydrates (the first ~50 ms of a page load) the effect ran with empty ids:
+        // a socket the server refuses plus a second round of pins/flags/reminders when the ids
+        // arrived. A single socket, once, with both known.
+        const { rerender } = renderHook(
+            ({ user, team }: { user: string | null; team: string | null }) =>
+                useChannelServiceBootstrap("tok-1", user, team),
+            { initialProps: { user: null as string | null, team: null as string | null } }
+        );
+        expect(ioFactory).not.toHaveBeenCalled();
+        rerender({ user: "user-a", team: null });
+        expect(ioFactory).not.toHaveBeenCalled();
+        rerender({ user: "user-a", team: "team-a" });
+        expect(ioFactory).toHaveBeenCalledTimes(1);
+        const opts = ioFactory.mock.calls[0][1] as { query: { userId: string; teamId: string } };
+        expect(opts.query).toMatchObject({ userId: "user-a", teamId: "team-a" });
+    });
+
     it("opens a /v3 socket on mount with auth in the headers + query", () => {
         renderHook(() => useChannelServiceBootstrap("tok-1", "user-a", "team-a"));
         expect(ioFactory).toHaveBeenCalledTimes(1);

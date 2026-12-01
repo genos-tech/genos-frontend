@@ -145,13 +145,22 @@ export const useTeamManagement = (
     // suppressing any further refresh for that team.
     const initCurrentTeamRef = useRef(initCurrentTeam);
     initCurrentTeamRef.current = initCurrentTeam;
+    // The latest `myself`, for the 60 s refresh below: the effect is keyed on WHO and WHICH TEAM, not on
+    // the object (MIP-2718). Keyed on the object it re-ran, and asked for the team, the team list and
+    // the whole roster again, for every field that changed on it (the private profile landing after
+    // boot, a status, an avatar): two or three rounds of the same requests on every page load.
+    const myselfRef = useRef(myself);
+    myselfRef.current = myself;
+    // The token's arrival re-runs the lookup (the first run can come before it, and findTeam reads it);
+    // a renewal does not.
+    const hasToken = Boolean(accessToken);
     useEffect(() => {
         void initCurrentTeamRef.current();
 
         if (!myself.userId) return;
 
         const refresh = () => {
-            void loadProfiles(myself, true);
+            void loadProfiles(myselfRef.current, true);
         };
 
         refresh();
@@ -163,7 +172,8 @@ export const useTeamManagement = (
                 intervalRef.current = null;
             }
         };
-    }, [myself]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [myself.userId, myself.teamId, hasToken]);
 
     return {
         currentTeamId,

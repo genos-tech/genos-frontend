@@ -72,6 +72,12 @@ export function useChannelServiceBootstrap(
             // gets cleaned up by the unmount path of the previous run.
             return;
         }
+        // Wait for who and which team (MIP-2718), like the legacy socket does for the user. Before
+        // identity hydrates (the first ~50 ms of a page load) this effect used to open a socket the
+        // server refuses and load pins, flags and reminders; the run that follows when `userId` and
+        // `teamId` arrive then did it all again, 2 x the requests on every reload. A member without a
+        // team has no channels to sync.
+        if (!userId || !teamId) return;
 
         // Open the `/v3` namespace socket. `io(url + ns, opts)` shares
         // a manager with sibling sockets on the same url, so this does

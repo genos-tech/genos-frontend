@@ -321,6 +321,7 @@ export const useProjectManagement = (
     //      throttle to expire and a later re-render succeeds).
     // Skipping the effect entirely until myself is ready means the
     // first valid run is the only run, no wasted call.
+    const hasToken = Boolean(accessToken);
     useEffect(() => {
         if (!myself.teamId || !myself.userId) return;
         const intervalMs: number = 1000;
@@ -337,7 +338,12 @@ export const useProjectManagement = (
                 })();
             }, 500); // wait 500ms
         }
-    }, [myself]);
+        // Keyed on who, which team and whether there is a token yet, not on the `myself` object
+        // (MIP-2718): the object is new for every field that lands on it after boot, and each run asked
+        // for the project list again. The token's ARRIVAL stays a key because the load reads it and the
+        // first run can come before it; a renewed token (a string to another string) does not re-run.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [myself.userId, myself.teamId, hasToken]);
 
     return {
         teamProjects,

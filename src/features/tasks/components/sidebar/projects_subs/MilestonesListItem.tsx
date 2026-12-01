@@ -270,6 +270,11 @@ export const MilestonesListItem = memo(function MilestonesListItem({
     // devices; there is no socket push for them, same as sprint moves.
     const { loadFoldersForProject, tsLastMilestonesLoaded } = useSM;
     useEffect(() => {
+        // Not before the milestones have loaded once (MIP-2718): `tsLastMilestonesLoaded` is one value
+        // for every project, so the first run at mount and the run when the milestones land were two
+        // full rounds of requests, one per project in the sidebar. The run that follows a load is the
+        // one this comment above asks for.
+        if (tsLastMilestonesLoaded === undefined) return;
         void loadFoldersForProject(currentProjectId);
     }, [loadFoldersForProject, currentProjectId, tsLastMilestonesLoaded]);
 
