@@ -27,8 +27,9 @@ import { Team, TeamProfileProps, UserProps } from "../../types/admin";
 import { UserAvatar } from "../ui/avatars/UserAvatar";
 import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
 import { plainButtonSx } from "../ui/plainButtonStyles";
+import { LazySettingsModal } from "./LazySettingsModal";
 import { useOpenSettingsRequest } from "./settingsEvents";
-import { SettingsModal, SettingsTabKey } from "./SettingsModal";
+import type { SettingsTabKey } from "./SettingsModal";
 
 type MobileAccountSheetProps = {
     open: boolean;
@@ -371,7 +372,7 @@ export const MobileAccountSheet = (props: MobileAccountSheetProps) => {
             )}
 
             {settingsMounted && (
-                <SettingsModal
+                <LazySettingsModal
                     initialTab={settingsTab}
                     myself={myself}
                     open={settingsOpen}

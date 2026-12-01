@@ -32,8 +32,9 @@ import { AppTooltip } from "../ui/AppTooltip";
 import { AvatarWithStatus } from "../ui/avatars/avatarWithStatus";
 import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
 import { NAV_HOVER_MEDIA, navButtonPlateOffSx, navFocusSx, navToneSx } from "../ui/nav/navStyles";
+import { LazySettingsModal } from "./LazySettingsModal";
 import { useOpenSettingsRequest } from "./settingsEvents";
-import { SettingsModal, SettingsTabKey } from "./SettingsModal";
+import type { SettingsTabKey } from "./SettingsModal";
 
 /**
  * Side padding of every rail button. The rail is 68px wide and its labels
@@ -547,7 +548,7 @@ export const Sidebar = (props: SidebarProps) => {
                 />
             )}
 
-            <SettingsModal
+            <LazySettingsModal
                 initialTab={settingsTab}
                 myself={myself}
                 open={openSettings}
