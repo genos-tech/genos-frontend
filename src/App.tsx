@@ -57,14 +57,14 @@ import {
     requestOpenCalendarEvent,
 } from "./features/calendar/calendarEventLink";
 import { CalendarEventLinkHost } from "./features/calendar/components/CalendarEventLinkHost";
-import { CalendarModal } from "./features/calendar/components/CalendarModal";
+import { LazyCalendarModal } from "./features/calendar/components/LazyCalendarModal";
 import { useIsV3ChatEnabled } from "./features/channel/chatRolloutFlags";
 import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
+import { LazySpotlightSettingsModal } from "./features/spotlight/LazySpotlightSettingsModal";
 import { SpotlightOverlay } from "./features/spotlight/SpotlightOverlay";
-import { SpotlightSettingsModal } from "./features/spotlight/SpotlightSettingsModal";
 import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
 import { useSpotlight } from "./features/spotlight/useSpotlight";
 import { TaskAskHost } from "./features/taskAsk";
@@ -1555,7 +1555,7 @@ const AppBody = () => {
                                                                 }
                                                             />
                                                         </HashMentionDataProvider>
-                                                        <SpotlightSettingsModal
+                                                        <LazySpotlightSettingsModal
                                                             open={spotlightSettingsOpen}
                                                             teamId={useTEM.currentTeamId}
                                                             onClose={() =>
@@ -1717,7 +1717,7 @@ const AppBody = () => {
                                                                                                         undefined
                                                                                                     }
                                                                                                 />
-                                                                                                <CalendarModal
+                                                                                                <LazyCalendarModal
                                                                                                     open={
                                                                                                         calendarModal.isOpen
                                                                                                     }
