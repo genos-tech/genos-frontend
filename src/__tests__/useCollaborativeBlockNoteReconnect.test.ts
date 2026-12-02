@@ -18,6 +18,7 @@ import * as Y from "yjs";
 
 import {
     ACCESS_CHECK_UNAVAILABLE,
+    jittered,
     RECONNECT_ATTEMPT_TIMEOUT_MS,
     RECONNECT_DELAYS_MS,
 } from "../hooks/common/collabReconnect";
@@ -120,15 +121,56 @@ const reconnectSucceeds = (provider: FakeProvider, scope = "read-write") =>
         provider.configuration.onSynced({ state: true });
     });
 
+// The waits are jittered (MIP-2734): 0.5 makes the factor exactly 1, so the tests below can say
+// "after 1, 2, 4, 8 and 16 seconds". The jitter itself is pinned in its own describe.
+let randomSpy: ReturnType<typeof vi.spyOn>;
+
 beforeEach(() => {
     providers.length = 0;
     editor.document = [];
     editor.replaceBlocks.mockClear();
     vi.useFakeTimers();
+    randomSpy = vi.spyOn(Math, "random").mockReturnValue(0.5);
 });
 
 afterEach(() => {
+    randomSpy.mockRestore();
     vi.useRealTimers();
+});
+
+describe("the waits are jittered so open editors do not retry in lockstep", () => {
+    it("scales a wait by a factor in [0.5, 1.5)", () => {
+        expect(jittered(1000, () => 0)).toBe(500);
+        expect(jittered(1000, () => 0.5)).toBe(1000);
+        expect(jittered(1000, () => 0.999)).toBe(1499);
+        expect(jittered(16000, () => 0)).toBe(8000);
+    });
+
+    it("waits the jittered time before the first reconnect, not the bare delay", async () => {
+        randomSpy.mockReturnValue(0); // factor 0.5: 500 ms instead of 1000
+        mount();
+        const provider = providers.at(-1)!;
+        refuse(provider, ACCESS_CHECK_UNAVAILABLE);
+        await wait(499);
+        expect(provider.connect).toHaveBeenCalledTimes(0);
+        await wait(1);
+        expect(provider.connect).toHaveBeenCalledTimes(1);
+    });
+
+    it("two editors refused at the same instant do not reconnect at the same instant", async () => {
+        mount();
+        mount();
+        const [first, second] = providers.slice(-2);
+        randomSpy.mockReturnValueOnce(0.1);
+        refuse(first, ACCESS_CHECK_UNAVAILABLE);
+        randomSpy.mockReturnValueOnce(0.9);
+        refuse(second, ACCESS_CHECK_UNAVAILABLE);
+        await wait(700);
+        expect(first.connect).toHaveBeenCalledTimes(1);
+        expect(second.connect).toHaveBeenCalledTimes(0);
+        await wait(700);
+        expect(second.connect).toHaveBeenCalledTimes(1);
+    });
 });
 
 describe("reconnecting after the collab server could not check access", () => {

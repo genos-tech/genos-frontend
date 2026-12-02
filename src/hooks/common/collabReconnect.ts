@@ -20,6 +20,15 @@ export const ACCESS_CHECK_UNAVAILABLE = "access-check-unavailable";
 export const RECONNECT_DELAYS_MS: readonly number[] = [1000, 2000, 4000, 8000, 16000];
 
 /**
+ * Each wait is stretched or shrunk by a random factor in [0.5, 1.5) (MIP-2734). The api answering 502 for
+ * a few seconds while it swaps deployments is seen by every open editor of every user at once; waits of
+ * exactly 1, 2, 4, 8 and 16 s sent them all back in lockstep, in waves.
+ */
+export function jittered(ms: number, random: () => number = Math.random): number {
+    return Math.round(ms * (0.5 + random()));
+}
+
+/**
  * How long a reconnect has to be answered, counted from `connect()`. Collab
  * asks the api for up to 15 s in the worst case (a hung api) before it
  * answers a refusal, so this leaves some slack on top. An attempt nobody
@@ -95,7 +104,7 @@ export function createCollabReconnect(
         pending = !exhausted;
         getProvider().configuration.websocketProvider.disconnect();
         if (exhausted) return false;
-        const delay = delaysMs[attempts++];
+        const delay = jittered(delaysMs[attempts++]);
         timer = setTimeout(() => {
             if (cancelled) return;
             getProvider()

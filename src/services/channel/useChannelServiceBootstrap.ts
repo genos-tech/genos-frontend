@@ -89,6 +89,10 @@ export function useChannelServiceBootstrap(
             reconnectionAttempts: 100,
             reconnectionDelay: 5000,
             reconnectionDelayMax: 60000,
+            // Full jitter on the retry delay (MIP-2734): after a sockets or API deploy every open tab reconnects,
+            // and with the default factor (0.5) they all landed in the same 2.5-7.5 s window. 1 spreads the
+            // first attempt over 0-10 s; each connect then costs the API a handful of calls.
+            randomizationFactor: 1,
             timeout: 100000,
             withCredentials: true,
             // Auth: same dual surface as the legacy socket (header +
