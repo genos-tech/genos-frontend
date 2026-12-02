@@ -328,15 +328,24 @@ export const useProjectManagement = (
         const now = Date.now();
         const last = tsLastLoadProjectAndTasks.current;
         if (last === undefined || now - last >= intervalMs) {
-            setTimeout(() => {
-                (async () => {
-                    await loadProjectsAndTasks(
-                        localStorage.getItem("lastProjectId")
-                            ? Number(localStorage.getItem("lastProjectId"))
-                            : -1
-                    );
-                })();
-            }, 500); // wait 500ms
+            // 500 ms ONLY while a team switch is still settling (MIP-2723): `currentTeamId` is advanced by
+            // `useAppInitialization` once the wipe of the old team's IndexedDB stores has finished, and
+            // rows written before that would be wiped with them. On a plain page load the two ids agree,
+            // there is nothing to wait for, and the fixed wait put half a second in front of every
+            // project list, task list, sprint and milestone request of the Tasks page.
+            const switching = !!currentTeamId && currentTeamId !== myself.teamId;
+            setTimeout(
+                () => {
+                    (async () => {
+                        await loadProjectsAndTasks(
+                            localStorage.getItem("lastProjectId")
+                                ? Number(localStorage.getItem("lastProjectId"))
+                                : -1
+                        );
+                    })();
+                },
+                switching ? 500 : 0
+            );
         }
         // Keyed on who, which team and whether there is a token yet, not on the `myself` object
         // (MIP-2718): the object is new for every field that lands on it after boot, and each run asked
