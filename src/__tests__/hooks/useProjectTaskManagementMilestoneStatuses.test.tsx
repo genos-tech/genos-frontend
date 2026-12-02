@@ -24,9 +24,11 @@ import { useProjectTaskManagement } from "../../hooks/common/useProjectTaskManag
 vi.mock("../../features/tasks/services/loadTeamProjects", () => ({
     loadTeamProjects: vi.fn(async () => undefined),
 }));
-vi.mock("../../features/tasks/services/loadProjectTasks", () => ({
-    loadProjectTasks: vi.fn(async () => undefined),
-}));
+vi.mock("../../features/tasks/services/loadProjectTasks", () => {
+    // The boot callers (MIP-2723) go through `loadProjectTasksAtBoot`: one stub answers both names.
+    const load = vi.fn(async () => undefined);
+    return { loadProjectTasks: load, loadProjectTasksAtBoot: load };
+});
 vi.mock("../../features/tasks/services/popSpecificProjectTasks", () => ({
     popSpecificProjectTasks: vi.fn(async () => []),
 }));

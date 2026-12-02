@@ -1,6 +1,6 @@
 import { activityChannel, inboxChannel, usersChannel } from "../db/workers/channels";
 import { markInboxSyncing } from "../features/inbox/inboxResyncEvent";
-import { loadProjectTasks } from "../features/tasks/services/loadProjectTasks";
+import { loadProjectTasksAtBoot } from "../features/tasks/services/loadProjectTasks";
 import { UserProps } from "../types/admin";
 import { channelService } from "./channel/channelService";
 import { syncStatus, type SyncScope } from "./syncStatus";
@@ -103,13 +103,13 @@ export const refreshAllData = async ({
     ];
     if (currentProjectId != null && currentProjectId > 0) {
         scopes.push(null);
-        // Go through the `loadProjectTasks` wrapper (not `tasksChannel`
-        // directly) so this shares the wrapper's in-flight dedup keyed on
-        // `teamId:projectId` — on boot `useProjectManagement` fetches the same
-        // project's tasks, and overlapping calls now collapse to one request.
+        // Go through the `loadProjectTasks` wrapper (not `tasksChannel` directly): on boot
+        // `useProjectManagement` fetches the same project's tasks, and `loadProjectTasksAtBoot` makes
+        // the two callers share ONE request (MIP-2723: that load now starts before this one is asked,
+        // so overlap in time can no longer be what joins them).
         tasks.push(
             withTimeout(
-                loadProjectTasks(myself, currentProjectId, accessToken),
+                loadProjectTasksAtBoot(myself, currentProjectId, accessToken),
                 "loadProjectTasks"
             )
         );

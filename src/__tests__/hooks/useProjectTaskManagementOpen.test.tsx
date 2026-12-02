@@ -26,9 +26,11 @@ vi.mock("../../features/tasks/services/loadSpecificTask", () => ({
 vi.mock("../../features/tasks/services/loadTeamProjects", () => ({
     loadTeamProjects: vi.fn(async () => undefined),
 }));
-vi.mock("../../features/tasks/services/loadProjectTasks", () => ({
-    loadProjectTasks: vi.fn(async () => undefined),
-}));
+vi.mock("../../features/tasks/services/loadProjectTasks", () => {
+    // The boot callers (MIP-2723) go through `loadProjectTasksAtBoot`: one stub answers both names.
+    const load = vi.fn(async () => undefined);
+    return { loadProjectTasks: load, loadProjectTasksAtBoot: load };
+});
 // A project change now reads the project's rows at once (it used to wait 1 s);
 // without this stub that read would reach for the IndexedDB worker. The store
 // holds what the test puts in the table, so that read lands the same rows.

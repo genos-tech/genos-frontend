@@ -6,7 +6,10 @@ import {
 } from "../../features/agentQA/approvedProjectWrites";
 import { archivedJoinedProjects } from "../../features/archive/archiveApi";
 import { getArchiveSnapshot, setArchivedProjects } from "../../features/archive/archiveState";
-import { loadProjectTasks } from "../../features/tasks/services/loadProjectTasks";
+import {
+    loadProjectTasks,
+    loadProjectTasksAtBoot,
+} from "../../features/tasks/services/loadProjectTasks";
 import { isProjectGoneError } from "../../features/tasks/services/loadProjectTasksFromApi";
 import { loadTeamProjects } from "../../features/tasks/services/loadTeamProjects";
 import { syncStatus, tasksScope } from "../../services/syncStatus";
@@ -101,7 +104,8 @@ export const useProjectManagement = (
     const loadPickedProjectTasks = async (pickedProjectId: number): Promise<boolean> => {
         let gone = false;
         try {
-            await loadProjectTasks(myself, pickedProjectId, accessToken);
+            // Joins the load the page already started for this project, if any (see `loadProjectTasksAtBoot`).
+            await loadProjectTasksAtBoot(myself, pickedProjectId, accessToken);
         } catch (error) {
             gone = isProjectGoneError(error);
             console.error(`Failed to load the tasks of project ${pickedProjectId}`, error);
@@ -334,6 +338,16 @@ export const useProjectManagement = (
             // there is nothing to wait for, and the fixed wait put half a second in front of every
             // project list, task list, sprint and milestone request of the Tasks page.
             const switching = !!currentTeamId && currentTeamId !== myself.teamId;
+            // The remembered project's rows go out NOW, together with the project list, instead of after it
+            // (MIP-2723): the list only says which project to open, and the answer is nearly always the one
+            // the person had open. The pick below joins this load. Not while switching: the remembered id may
+            // be the old team's project and the wipe is not done.
+            const remembered = Number(localStorage.getItem("lastProjectId"));
+            if (accessToken && !switching && Number.isInteger(remembered) && remembered > 0) {
+                loadProjectTasksAtBoot(myself, remembered, accessToken).catch(() => {
+                    /* reported to the sync status by loadProjectTasks; the pick handles a gone project */
+                });
+            }
             setTimeout(
                 () => {
                     (async () => {

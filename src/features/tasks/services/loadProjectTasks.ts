@@ -103,3 +103,35 @@ export const loadProjectTasks = (
     inFlight.set(key, entry);
     return entry.promise;
 };
+
+// The loads of a page's start (MIP-2723). On boot three callers want the same project's rows: the project
+// list's pick (`useProjectManagement`), the boot refresh (`refreshAllData`), and, since the rows are now
+// requested WITHOUT waiting for the project list, an early start of the remembered project. They used to
+// collapse into one request only because they overlapped in time (the in-flight cache above); started
+// earlier, the first one finishes before the next asks and the others would repeat the request. So a boot
+// caller joins a boot load that STARTED within `BOOT_JOIN_MS`, finished or not. Clicks, wakes and retries
+// do not use this: they always ask the server.
+const BOOT_JOIN_MS = 8_000;
+const bootLoads = new Map<string, { startedAt: number; promise: Promise<ThreadMessageProps[]> }>();
+
+/** For tests: forget the boot loads (the memo is module state, so one test would join another's). */
+export const resetBootProjectTasks = () => bootLoads.clear();
+
+export const loadProjectTasksAtBoot = (
+    myself: UserProps,
+    projectId: number,
+    accessToken: string | null
+): Promise<ThreadMessageProps[]> => {
+    // Nothing is asked without a token, and the empty answer must not stand in for the real one.
+    if (!accessToken) return Promise.resolve([]);
+    const key = `${myself.teamId}:${projectId}`;
+    const joined = bootLoads.get(key);
+    if (joined && Date.now() - joined.startedAt < BOOT_JOIN_MS) return joined.promise;
+    const promise = loadProjectTasks(myself, projectId, accessToken);
+    bootLoads.set(key, { startedAt: Date.now(), promise });
+    // A failed load is not kept: the next boot caller asks again, as it would have.
+    promise.catch(() => {
+        if (bootLoads.get(key)?.promise === promise) bootLoads.delete(key);
+    });
+    return promise;
+};
