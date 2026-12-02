@@ -25,9 +25,11 @@ import { ProjectProps } from "../../types/tasks";
 vi.mock("../../features/tasks/services/loadTeamProjects", () => ({
     loadTeamProjects: vi.fn(async () => undefined),
 }));
-vi.mock("../../features/tasks/services/loadProjectTasks", () => ({
-    loadProjectTasks: vi.fn(async () => []),
-}));
+vi.mock("../../features/tasks/services/loadProjectTasks", () => {
+    // The boot callers (MIP-2723) go through `loadProjectTasksAtBoot`: one stub answers both names.
+    const load = vi.fn(async () => []);
+    return { loadProjectTasks: load, loadProjectTasksAtBoot: load };
+});
 
 // No userId: the hook's own "load on mount" effect stays out of the way.
 const myself = { userId: "", teamId: "t1", userName: "Me" } as unknown as UserProps;

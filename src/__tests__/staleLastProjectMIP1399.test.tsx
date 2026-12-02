@@ -9,6 +9,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tasksChannel } from "../db/workers/channels";
+import { resetBootProjectTasks } from "../features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "../features/tasks/services/loadTeamProjects";
 import { useProjectManagement } from "../hooks/common/useProjectManagement";
 import { syncStatus } from "../services/syncStatus";
@@ -37,6 +38,8 @@ const requestedProjects = () =>
     request.mock.calls.map(([, payload]) => (payload as { projectId: number }).projectId);
 
 beforeEach(() => {
+    // A boot load is joined for a few seconds (MIP-2723); every test here starts a new page load.
+    resetBootProjectTasks();
     request.mockReset();
     request.mockResolvedValue("done");
     listMock.mockReset();

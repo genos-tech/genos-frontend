@@ -40,9 +40,11 @@ vi.mock("../../features/tasks/services/loadSpecificTask", () => ({
 vi.mock("../../features/tasks/services/loadTeamProjects", () => ({
     loadTeamProjects: vi.fn(async () => undefined),
 }));
-vi.mock("../../features/tasks/services/loadProjectTasks", () => ({
-    loadProjectTasks: vi.fn(async () => []),
-}));
+vi.mock("../../features/tasks/services/loadProjectTasks", () => {
+    // The boot callers (MIP-2723) go through `loadProjectTasksAtBoot`: one stub answers both names.
+    const load = vi.fn(async () => []);
+    return { loadProjectTasks: load, loadProjectTasksAtBoot: load };
+});
 vi.mock("../../hooks/tasks/useSprintMilestoneManagement", () => {
     const stub = {
         loadConfigForProject: vi.fn(async () => undefined),

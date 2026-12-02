@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
 import { onTasksBulkChanged } from "../../features/tasks/services/taskEvents";
@@ -85,24 +85,52 @@ export const useProjectTaskManagement = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [usePM.teamProjects]);
 
-    // Load sprint config + sprints + milestones whenever the active
-    // project changes. Each loader is idempotent and replaces only its
-    // own slice in the per-project keyed maps.
-    useEffect(() => {
-        if (!usePM.currentProject || !usePM.currentProject.projectId) return;
-        const projectId = usePM.currentProject.projectId;
-        // These three loaders are independent — each hits a different endpoint
-        // and replaces only its own per-project state slice — so fire them in
-        // parallel instead of a serial await chain, which was 3x the latency
-        // in series on a slow backend. `allSettled` so one failure doesn't stop
-        // the others (the old serial chain aborted the rest on the first throw).
-        void Promise.allSettled([
+    // Sprint config + sprints + milestones of one project: three independent requests, one slice of state
+    // each, so they go out together. `allSettled` so one failure doesn't stop the others.
+    const loadProjectExtras = (projectId: number) =>
+        Promise.allSettled([
             useSM.loadConfigForProject(projectId),
             useSM.loadSprintsForProject(projectId),
             useSM.loadMilestonesForProject(projectId, {
                 statuses: MILESTONE_LIST_STATUSES,
             }),
         ]);
+
+    // The remembered project's config, sprints and milestones, requested BEFORE the project list has said
+    // which project is open (MIP-2723): they only need the project's id, which the page remembers, and
+    // waiting for the list put its whole round trip in front of them. Only on a plain page load (a team
+    // switch is still wiping the old team's stores, and the id may be the old team's project), and only
+    // once per id; when the list then opens that project, the effect below skips its own load.
+    const earlyExtrasFor = useRef<number | null>(null);
+    const hasToken = Boolean(accessToken);
+    const switching = !!currentTeamId && currentTeamId !== myself?.teamId;
+    useEffect(() => {
+        if (!myself?.teamId || !myself?.userId || !hasToken || switching) return;
+        if (usePM.currentProject) return;
+        const remembered = Number(localStorage.getItem("lastProjectId"));
+        if (!Number.isInteger(remembered) || remembered <= 0) return;
+        if (earlyExtrasFor.current === remembered) return;
+        earlyExtrasFor.current = remembered;
+        void loadProjectExtras(remembered);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [myself?.teamId, myself?.userId, hasToken, switching, !!usePM.currentProject]);
+
+    // Load sprint config + sprints + milestones whenever the active
+    // project changes. Each loader is idempotent and replaces only its
+    // own slice in the per-project keyed maps.
+    useEffect(() => {
+        if (!usePM.currentProject || !usePM.currentProject.projectId) return;
+        const projectId = usePM.currentProject.projectId;
+        // Already asked for by the early load above, for this very project: don't ask twice. Once only:
+        // a later change to this project (or a switch back to it) loads as usual.
+        if (earlyExtrasFor.current === projectId) {
+            earlyExtrasFor.current = null;
+            return;
+        }
+        earlyExtrasFor.current = null;
+        // The three loaders are independent (see `loadProjectExtras`): in parallel, not a serial await
+        // chain, which was 3x the latency in series on a slow backend.
+        void loadProjectExtras(projectId);
     }, [usePM.currentProject?.projectId]);
 
     // Handle new project creation
