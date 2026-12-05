@@ -64,7 +64,7 @@ const PERSONAL_KINDS = new Set(["my", "shared", "team"]);
 export const HashNoteHtmlMark = ({ noteKind, noteId }: { noteKind: string; noteId: number }) => {
     const { notes, ensureNotes } = useHashMentionData();
     // A note link on screen needs the lists to know the note's format.
-    useEffect(() => ensureNotes(), [ensureNotes]);
+    useEffect(() => ensureNotes?.(), [ensureNotes]);
     const family = (k: string) => (PERSONAL_KINDS.has(k) ? "personal" : k);
     const entry = notes.find(
         (n) => Number(n.noteId) === Number(noteId) && family(n.kind) === family(noteKind)

@@ -72,7 +72,7 @@ export type HashMentionData = {
      * Load the note lists if nothing has yet (MIP-2725: they are not loaded at boot).
      * For a reader of `notes` that is not the `#` menu. Cheap to call again.
      */
-    ensureNotes: () => void;
+    ensureNotes?: () => void;
 };
 
 const EMPTY: HashMentionData = {

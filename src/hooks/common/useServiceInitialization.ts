@@ -134,10 +134,11 @@ export const useServiceInitialization = ({
     // (MIP-2725). On the notes page the sidebar loads the shared and team lists itself.
     const noteListsNeeded =
         activeService === "notes" || useNM.isTaskNoteVisible || useCM.isChatNoteVisibleInChat;
+    const { ensureNoteLists } = useNM;
     useEffect(() => {
         if (isLoading !== false || !noteListsNeeded) return;
-        useNM.ensureNoteLists({ withShared: activeService !== "notes" });
-    }, [isLoading, noteListsNeeded, activeService, myself.teamId]);
+        ensureNoteLists({ withShared: activeService !== "notes" });
+    }, [isLoading, noteListsNeeded, activeService, myself.teamId, ensureNoteLists]);
 
     return {
         useNM,
