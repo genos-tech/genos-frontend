@@ -2,7 +2,9 @@ import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 
 import { rememberDeletedUsers } from "../../components/ui/avatars/userDirectory";
 import { usersChannel } from "../../db/workers/channels";
+import { leaveDepartedTeam } from "../../features/admin/services/departedTeam";
 import { findTeam } from "../../features/admin/services/findTeam";
+import { joinTeam } from "../../features/admin/services/joinTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
 import { popTeamMembers } from "../../features/admin/services/popTeamMembers";
 import { FindTeamResponse, Team, UserProps } from "../../types/admin";
@@ -114,17 +116,34 @@ export const useTeamManagement = (
     };
 
     const initCurrentTeam = async () => {
-        const findTeamRes: FindTeamResponse = await findTeam(accessToken, myself.teamId);
+        if (!myself.teamId) return;
+        // `/team/exist/` answers "does this team exist and what is it
+        // called" for anyone, so it cannot say whether WE belong to it.
+        // The my-teams list can, and it is the heartbeat's endpoint —
+        // already warm and server-cached.
+        const [findTeamRes, teams]: [FindTeamResponse, Team[] | undefined] = await Promise.all([
+            findTeam(accessToken, myself.teamId),
+            loadMyTeams(accessToken, myself.userId),
+        ]);
+        // A list that does not name the stored team suggests the person left or was removed
+        // (a guest's host team IS listed). The list is cached for a while on the server, so it
+        // can lag behind a join: `/team/join/`, which is not cached and writes nothing for a
+        // member, has the last word. The storage check skips an answer about a team this
+        // browser has since moved off.
+        if (
+            myself.userId &&
+            Array.isArray(teams) &&
+            !teams.some((tm) => tm.teamId === myself.teamId) &&
+            (await joinTeam(accessToken, myself.teamId, myself.userId))?.refused &&
+            localStorage.getItem("teamId") === myself.teamId
+        ) {
+            leaveDepartedTeam();
+            return;
+        }
         if (findTeamRes && findTeamRes.exist === true) {
-            // `/team/exist/` answers "does this team exist and what is it
-            // called" for anyone, so it cannot say whether WE belong to it.
-            // The my-teams list can, and it is the heartbeat's endpoint —
-            // already warm and server-cached. Without this flag a host-team
-            // shell is indistinguishable from a small team, and every
-            // member-only control renders for someone the server will
-            // refuse. Failure leaves it undefined, i.e. treated as member,
-            // which is what the app did before this existed.
-            const teams: Team[] | undefined = await loadMyTeams(accessToken, myself.userId);
+            // Without this flag a host-team shell is indistinguishable from a small
+            // team, and every member-only control renders for someone the server will
+            // refuse. A failed list leaves it undefined, i.e. treated as member.
             const mine = teams?.find((tm) => tm.teamId === myself.teamId);
             setCurrentTeam({ ...findTeamRes.teamDetails, isGuest: mine?.isGuest });
         }

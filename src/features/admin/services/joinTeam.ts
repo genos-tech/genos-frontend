@@ -36,6 +36,10 @@ export const joinTeam = async (
                 if (setErrorMessage) {
                     setErrorMessage(m.unauthorized);
                 }
+            } else if (error.response?.status === 403) {
+                // Not a member any more: the caller must not enter the team.
+                setErrorMessage?.(getMessages().app.snackbar.permissionDenied);
+                return { refused: true };
             } else {
                 console.error("API error:", error.response?.status, error.response?.data);
             }

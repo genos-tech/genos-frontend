@@ -41,6 +41,7 @@ import {
     downloadAccountExport,
     getAccountDeletionStatus,
 } from "../../features/admin/services/accountLifecycle";
+import { forgetTeam } from "../../features/admin/services/departedTeam";
 import { leaveTeam } from "../../features/admin/services/leaveTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
 import { useSignOut } from "../../hooks/common/useSignOut";
@@ -138,11 +139,10 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
         setLeaveTarget(null);
         if (team.teamId === activeTeamId) {
             // Same exit as the team profile's own Leave: /jointeam reads
-            // teamId/teamName fresh, so clearing them is what forces a
+            // teamId/teamName fresh, so forgetting them is what forces a
             // clean re-entry instead of the workspace rendering a team
             // this user is no longer in.
-            localStorage.removeItem("teamId");
-            localStorage.removeItem("teamName");
+            forgetTeam();
             onNavigateAway?.();
             navigate("/jointeam");
             return true;

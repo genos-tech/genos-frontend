@@ -14,6 +14,7 @@ import { PendingInvitesSection } from "../features/admin/components/modals/Pendi
 import { loadOpenWork, removeMember } from "../features/admin/services/removeMember";
 import { authApi } from "../services/api";
 import { handleMembershipRemoved } from "../services/channel/membershipRemoved";
+import { isTeamWipePending } from "../services/hydrationState";
 import { listTeamInvites, revokeTeamInvite } from "../services/teamIntegrations";
 
 vi.mock("../services/api", () => ({ authApi: vi.fn(), nonAuthApi: vi.fn() }));
@@ -280,7 +281,9 @@ describe("the live notice", () => {
         });
         handleMembershipRemoved({ ...NOTICE, scope: "team" });
         Object.defineProperty(window, "location", { configurable: true, value: original });
-        expect(assign).toHaveBeenCalledWith("/workspace");
+        expect(assign).toHaveBeenCalledWith("/jointeam");
+        // The next team entered must not read this one's cache.
+        expect(isTeamWipePending()).toBe(true);
         expect(localStorage.getItem("teamId")).toBeNull();
         expect(refreshChannels).not.toHaveBeenCalled();
     });

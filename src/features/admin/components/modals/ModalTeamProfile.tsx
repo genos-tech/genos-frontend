@@ -46,6 +46,7 @@ import { buildAvatarSrc } from "../../../../utils/avatarSrc";
 import { extractYYYYMMDD } from "../../../../utils/dateUtils";
 import { canManageMembers, MemberRole, resolveMyRole } from "../../../../utils/memberRoles";
 import { withoutDeletedUsers } from "../../../../utils/teamRoster";
+import { forgetTeam } from "../../services/departedTeam";
 import { leaveTeam } from "../../services/leaveTeam";
 import { loadOpenWork, removeMember } from "../../services/removeMember";
 import { setTeamMemberRole } from "../../services/setTeamMemberRole";
@@ -250,9 +251,8 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
         if (!ok) return false;
         // The /jointeam screen reads teamId/teamName fresh and the
         // workspace bootstrap re-fetches on team change, so clearing
-        // these two keys is enough to force a clean re-entry.
-        localStorage.removeItem("teamId");
-        localStorage.removeItem("teamName");
+        // the team keys is enough to force a clean re-entry.
+        forgetTeam();
         setOpenModalTeamProfile(false);
         navigate("/jointeam");
         return true;

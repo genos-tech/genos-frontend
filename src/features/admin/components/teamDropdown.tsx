@@ -81,12 +81,17 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
     };
 
     const handleClicked = (team: Team) => {
-        switchTeam({
+        void switchTeam({
             accessToken,
             myself,
             setMyself,
             teamId: team.teamId,
             teamName: team.teamName,
+            onRefused: () => {
+                const next = (teams ?? []).filter((entry) => entry.teamId !== team.teamId);
+                rememberTeamList(myself.userId, next);
+                setTeams(next);
+            },
         });
     };
 

@@ -92,11 +92,34 @@ describe("switchTeam", () => {
         expect(joinTeam).toHaveBeenCalledWith("token", "t-other", "u-1");
     });
 
-    it("makes the team active, and forgets the old project", () => {
+    it("makes the team active, and forgets the old project", async () => {
         localStorage.setItem("lastProjectId", "42");
-        switchTeam(args);
+        await switchTeam(args);
         expect(localStorage.getItem("teamId")).toBe("t-other");
         expect(localStorage.getItem("lastProjectId")).toBeNull();
         expect(setMyself).toHaveBeenCalled();
+    });
+
+    it("stays put and drops the team when the server refuses", async () => {
+        localStorage.setItem("teamId", "t-mine");
+        localStorage.setItem("lastProjectId", "42");
+        vi.mocked(joinTeam).mockResolvedValueOnce({ refused: true });
+        const onRefused = vi.fn();
+        await switchTeam({ ...args, onRefused });
+        expect(onRefused).toHaveBeenCalled();
+        expect(setMyself).not.toHaveBeenCalled();
+        expect(localStorage.getItem("teamId")).toBe("t-mine");
+        expect(localStorage.getItem("lastProjectId")).toBe("42");
+    });
+
+    it("lets only the latest of two picks switch", async () => {
+        let answerFirst!: (value: unknown) => void;
+        vi.mocked(joinTeam).mockReturnValueOnce(new Promise((r) => (answerFirst = r)));
+        const first = switchTeam(args);
+        await switchTeam({ ...args, teamId: "t-second" });
+        answerFirst({});
+        await first;
+        expect(localStorage.getItem("teamId")).toBe("t-second");
+        expect(setMyself).toHaveBeenCalledTimes(1);
     });
 });

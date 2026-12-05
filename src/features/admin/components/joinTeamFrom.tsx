@@ -155,10 +155,12 @@ export const JoinTeam = () => {
                 setMoveToTeamErrorMessage
             );
 
-            localStorage.setItem("teamId", teamId);
-            localStorage.setItem("teamName", teamName);
-
-            if (joinTeamRes) {
+            if (joinTeamRes?.refused) {
+                setJoinedTeams((prev) => prev.filter((team) => team.teamId !== teamId));
+            } else if (joinTeamRes) {
+                // Only after the server agreed: a reload goes wherever `teamId` points.
+                localStorage.setItem("teamId", teamId);
+                localStorage.setItem("teamName", teamName);
                 // A Settings link followed before sign-in lands on its tab (MIP-2323).
                 navigate(takeWorkspaceReturn() ?? "/workspace");
                 return true;
