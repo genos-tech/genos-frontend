@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BlockNoteSchema, PartialBlock, type User } from "@blocknote/core";
 import { CommentsExtension, DefaultThreadStoreAuth } from "@blocknote/core/comments";
-import { withCollaboration, YjsThreadStore } from "@blocknote/core/yjs";
+import { blocksToYXmlFragment, withCollaboration, YjsThreadStore } from "@blocknote/core/yjs";
 import { useCreateBlockNote } from "@blocknote/react";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
@@ -212,6 +212,18 @@ export function useCollaborativeBlockNote({
             }
 
             seededRef.current = true;
+            // A read-only editor (the note editors are, until the body is in: MIP-2838) loses a
+            // local write: the binding puts the shared document back, and the empty paragraph it
+            // holds was stored for the note (MIP-2878). That happens when the document syncs
+            // after the access-check retries, before the editor re-renders as editable. Then the
+            // copy goes straight into the shared document, which the binding shows.
+            const writeBody = (blocks: PartialBlock[]) => {
+                if (editor.isEditable === false) {
+                    blocksToYXmlFragment(editor, blocks as never, fragment);
+                } else {
+                    editor.replaceBlocks(editor.document, blocks);
+                }
+            };
             setTimeout(() => {
                 if (!editor) return;
                 // A block the schema cannot build (an unknown type, a code language the editor has
@@ -223,15 +235,14 @@ export function useCollaborativeBlockNote({
                 try {
                     const safe = sanitizeBlocksForEditor(body, editor, report);
                     logSanitizeReport("seeding the note body", report);
-                    editor.replaceBlocks(editor.document, safe);
+                    writeBody(safe);
                     seededCopyRef.current = JSON.stringify(editor.document);
                     markLoaded(fragment);
                 } catch (error) {
                     console.error("[editor] could not seed the note body:", error);
                     try {
                         const text = body.map((b) => blockPlainText(b)).filter(Boolean);
-                        editor.replaceBlocks(
-                            editor.document,
+                        writeBody(
                             (text.length > 0
                                 ? text.map((content) => ({ type: "paragraph", content }))
                                 : [{ type: "paragraph" }]) as PartialBlock[]
