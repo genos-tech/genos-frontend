@@ -172,7 +172,12 @@ describe("TaskTabBlock — New Note in the modal-hosted preview", () => {
 describe("TaskTabBlock — Import note (MIP-850)", () => {
     const pickAndImport = async () => {
         fireEvent.click(screen.getByText("Import note"));
-        const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+        // The dialog's code is fetched at its first open (MIP-2816).
+        const input = await waitFor(() => {
+            const found = document.querySelector<HTMLInputElement>('input[type="file"]');
+            expect(found).not.toBeNull();
+            return found!;
+        });
         const file = Object.assign(new File(["# Plan"], "plan.md"), {
             text: async () => "# Plan",
         });

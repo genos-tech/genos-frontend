@@ -54,7 +54,7 @@ import {
 import { downloadFile } from "../../../../../utils/downloadUtils";
 import { AttachmentActionsMenu } from "../../../../notes/common/components/AttachmentActionsMenu";
 import { HtmlNoteChipFor } from "../../../../notes/common/components/HtmlNoteChip";
-import { ModalImportMarkdown } from "../../../../notes/common/components/ModalImportMarkdown";
+import { LazyModalImportMarkdown } from "../../../../notes/common/components/LazyModalImportMarkdown";
 import { isImportableTextFile } from "../../../../notes/common/services/importableAttachment";
 import { isHtmlNote } from "../../../../notes/common/utils/htmlNote";
 import { ModalCommentFocusContext } from "../../../context/modalCommentFocus";
@@ -418,7 +418,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
         <Box sx={{ flexGrow: 1, overflowX: "hidden" }}>
             <FileSizeRejectionSnackbar rejection={rejection} onDismiss={dismissRejection} />
             {taskContent.project && (
-                <ModalImportMarkdown
+                <LazyModalImportMarkdown
                     hostZIndex={hostZIndex}
                     myself={myself}
                     open={importNoteOpen || importAttachment != null}
