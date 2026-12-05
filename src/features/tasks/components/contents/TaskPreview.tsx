@@ -634,7 +634,11 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
             });
         }
         taskEditState.setCurrentTaskId(next.id);
-        taskEditState.setTaskTitle(next.title);
+        // Typing a title changes only the draft, so a reload that brings no new title must not
+        // reset it (a cached task is re-read right after it opens, MIP-2752).
+        if (prevId !== nextId || next.title !== taskEditState.tmpCurrentTaskContent?.title) {
+            taskEditState.setTaskTitle(next.title);
+        }
         // A reload of the SAME task must not put the server's older body over words that are
         // still waiting to be saved: the next autosave would store the older one (MIP-2443).
         if (prevId !== nextId || !hasUnsavedBody()) {
@@ -1497,6 +1501,8 @@ const MilestonePreviewInner = ({
     // the lightweight `Milestone` shape doesn't carry.
     const [backingTask, setBackingTask] = useState<TaskProps | null>(null);
 
+    const backingAskedRef = useRef<number | null>(null);
+
     // Load the backing task whenever the milestone (or its taskId)
     // changes so attachments + tags + assignee info are accurate.
     useEffect(() => {
@@ -1508,13 +1514,26 @@ const MilestonePreviewInner = ({
         }
         let cancelled = false;
         (async () => {
-            const loaded: TaskProps[] = await loadSpecificTask(
+            // The first load of this backing task asks the server: a cached copy cannot be
+            // trusted for files, because a milestone's updated time does not move when one is
+            // added (MIP-2752). Later reloads may use the cache, which that load refreshed.
+            // Not shown from the cache first: a late answer could undo a file removed or added
+            // here in the meantime.
+            const first = backingAskedRef.current !== taskId;
+            let loaded: TaskProps[] = await loadSpecificTask(
                 myself,
                 projectId,
                 taskId,
-                accessToken
+                accessToken,
+                { forceRefresh: first }
             );
-            if (!cancelled && loaded?.length) {
+            // Offline: the cached copy is better than none.
+            if (first && !loaded.length) {
+                loaded = await loadSpecificTask(myself, projectId, taskId, accessToken);
+            } else if (loaded.length) {
+                backingAskedRef.current = taskId;
+            }
+            if (!cancelled && loaded.length) {
                 setBackingTask(loaded[0]);
             }
         })();
