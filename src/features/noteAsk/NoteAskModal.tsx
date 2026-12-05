@@ -36,6 +36,7 @@ import {
     markdownAnswerSx,
     type AgentQALabels,
 } from "../agentQA";
+import { useFollowAnswer } from "../agentQA/useFollowAnswer";
 import { SpotlightResult } from "../spotlight/types";
 import { UseNoteAskReturn } from "./useNoteAsk";
 
@@ -108,6 +109,8 @@ export const NoteAskModal = ({ state, onSelectSource }: NoteAskModalProps) => {
         ask.answer ||
         ask.toolEvents.length > 0 ||
         ask.pendingApproval !== null;
+
+    const followRef = useFollowAnswer(ask.isStreaming);
 
     const noteTitle = state.summary?.noteTitle || "";
 
@@ -209,21 +212,28 @@ export const NoteAskModal = ({ state, onSelectSource }: NoteAskModalProps) => {
 
             <Divider sx={{ my: 2 }} />
 
-            {/* Conversation */}
-            <Typography level="title-sm" sx={{ mb: 1 }}>
-                {t.noteAsk.conversation.header}
-            </Typography>
-            <AgentQAConversation
-                labels={labels}
-                state={state.agentQA}
-                turnLabels={turnLabels}
-                onSelectSource={onSelectSource}
-            />
+            {/* Followed to its end while an answer streams. */}
+            <Box ref={followRef}>
+                {/* Conversation */}
+                <Typography level="title-sm" sx={{ mb: 1 }}>
+                    {t.noteAsk.conversation.header}
+                </Typography>
+                <AgentQAConversation
+                    labels={labels}
+                    state={state.agentQA}
+                    turnLabels={turnLabels}
+                    onSelectSource={onSelectSource}
+                />
 
-            {/* Input — disabled until the summary loads so the
-                    agent's system prompt has the summary to inject. */}
-            <Box sx={{ mt: 1 }}>
-                <AgentQAInput disabled={!state.summary} labels={labels} state={state.agentQA} />
+                {/* Input — disabled until the summary loads so the
+                        agent's system prompt has the summary to inject. */}
+                <Box sx={{ mt: 1 }}>
+                    <AgentQAInput
+                        disabled={!state.summary}
+                        labels={labels}
+                        state={state.agentQA}
+                    />
+                </Box>
             </Box>
         </ModalFrame>
     );
