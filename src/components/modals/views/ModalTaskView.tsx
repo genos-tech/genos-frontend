@@ -10,6 +10,7 @@ import { revalidateCachedTask } from "../../../features/tasks/services/revalidat
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../hooks/notes/useNoteManagement";
 import { SprintMilestoneManagementState } from "../../../hooks/tasks/useSprintMilestoneManagement";
@@ -84,6 +85,8 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
         [target.commentId, target.taskId]
     );
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
+
     useEffect(() => {
         let cancelled = false;
         setIsLoading(true);
@@ -96,7 +99,7 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
                     myself,
                     target.projectId,
                     target.taskId,
-                    accessToken
+                    getToken()
                 );
                 if (cancelled) return;
                 const loaded = Array.isArray(result) ? result[0] : undefined;
@@ -111,7 +114,7 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
                     myself,
                     target.projectId,
                     result,
-                    accessToken
+                    getToken()
                 );
                 if (fresh && !cancelled) {
                     setModalTask((prev) => (prev === loaded ? fresh : prev));
@@ -128,7 +131,7 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
         return () => {
             cancelled = true;
         };
-    }, [target.projectId, target.taskId, accessToken, myself]);
+    }, [target.projectId, target.taskId, getToken, sessionKey, myself]);
 
     if (errorMessage) {
         return (

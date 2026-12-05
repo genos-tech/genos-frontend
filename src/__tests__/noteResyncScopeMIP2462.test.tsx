@@ -6,7 +6,7 @@
  * The real `useNoteManagement`, note panels, save engine and `GenosNoteEditor` run. The collab
  * document is a fake with the editor's contract (`document`, `replaceBlocks`).
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,6 +25,9 @@ const world = vi.hoisted(() => ({
     onChange: new Map<unknown, () => void>(),
     replaced: [] as { doc: string; text: string }[],
     puts: [] as { url: string; noteId: number; text: string }[],
+    // A document named here opens without its live text (MIP-2855); `setLoaded` loads it.
+    unloaded: new Set<string>(),
+    setLoaded: new Map<string, (loaded: boolean) => void>(),
 }));
 
 vi.mock("../services/api", async (importOriginal) => ({
@@ -78,7 +81,14 @@ vi.mock("../components/editors/genos/useGenosEditor", () => ({
             };
             world.editors.set(documentName, editor);
         }
-        return { editor: world.editors.get(documentName), threadStore: null, collabScope: null };
+        const [bodyLoaded, setLoaded] = useState(() => !world.unloaded.has(documentName));
+        world.setLoaded.set(documentName, setLoaded);
+        return {
+            editor: world.editors.get(documentName),
+            threadStore: null,
+            collabScope: null,
+            bodyLoaded,
+        };
     },
 }));
 vi.mock("@blocknote/mantine", async (importOriginal) => ({
@@ -199,6 +209,8 @@ beforeEach(() => {
     world.onChange.clear();
     world.replaced.length = 0;
     world.puts.length = 0;
+    world.unloaded.clear();
+    world.setLoaded.clear();
     for (const n of [note(1, 5), note(1, 6), note(2, 5)]) upsertNoteCache(n);
 });
 afterEach(() => {
@@ -252,6 +264,21 @@ describe("restoring one note", () => {
         await wait(0);
 
         expect(world.replaced.map((r) => r.doc)).toEqual(["my-note:5", "my-note:6", "my-note:5"]);
+    });
+});
+
+describe("restoring a note whose live text has not loaded (MIP-2855)", () => {
+    it("is applied once the live text has loaded, not into the saved copy", async () => {
+        world.unloaded.add("my-note:5");
+        await mount();
+
+        await act(() => useNM.restoreNoteVersion(1, 5, 1));
+        await wait(0);
+        expect(world.replaced).toEqual([]);
+
+        await act(() => world.setLoaded.get("my-note:5")!(true));
+        await wait(0);
+        expect(world.replaced).toEqual([{ doc: "my-note:5", text: "restored" }]);
     });
 });
 

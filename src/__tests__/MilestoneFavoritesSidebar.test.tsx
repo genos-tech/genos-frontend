@@ -333,10 +333,10 @@ describe("the Favorites folder", () => {
         expect(f.setCurrentPreviewMilestoneId).toHaveBeenCalledWith(2);
     });
 
-    it("marks the open milestone as selected", () => {
+    it("marks the milestone the task filter is on as selected", () => {
         mountFavorites({
             favorites: [fav(1, 1, "Alpha launch"), fav(2, 2, "Beta launch")],
-            tm: { currentPreviewKind: "milestone", currentPreviewMilestoneId: 2 },
+            tm: { tableMilestoneFilterId: 2 },
         });
         expect(rowButton("Beta launch").classList.contains("Mui-selected")).toBe(true);
         expect(rowButton("Alpha launch").classList.contains("Mui-selected")).toBe(false);

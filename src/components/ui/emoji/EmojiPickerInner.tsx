@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import data from "@emoji-mart/data";
 import Picker from "@emoji-mart/react";
 
-import { useTranslation } from "../../../i18n";
+import { useTranslation, type Locale } from "../../../i18n";
 import { getTeamEmojiSnapshot, subscribeTeamEmoji } from "../../../services/teamEmojiStore";
 
 // Thin wrapper that pairs the emoji-mart data set with the picker
@@ -12,6 +12,28 @@ import { getTeamEmojiSnapshot, subscribeTeamEmoji } from "../../../services/team
 // them in the main app bundle. Without this split they ended up in the
 // startup chunk because every chat / task surface that *could* show the
 // picker eagerly imported the picker component.
+
+// emoji-mart's own wording ("Search", the category names, ...) for the app's
+// language. One chunk per language, fetched when a picker opens in it. English is
+// built into emoji-mart. Without `i18n`, emoji-mart would fetch other languages
+// from a CDN.
+const PICKER_WORDING: Record<Exclude<Locale, "en">, () => Promise<{ default: unknown }>> = {
+    ar: () => import("@emoji-mart/data/i18n/ar.json"),
+    es: () => import("@emoji-mart/data/i18n/es.json"),
+    fr: () => import("@emoji-mart/data/i18n/fr.json"),
+    hi: () => import("@emoji-mart/data/i18n/hi.json"),
+    ja: () => import("@emoji-mart/data/i18n/ja.json"),
+    zh: () => import("@emoji-mart/data/i18n/zh.json"),
+};
+
+const loadPickerWording = (locale: Exclude<Locale, "en">) => async () => {
+    try {
+        return (await PICKER_WORDING[locale]()).default;
+    } catch {
+        // A chunk that cannot load must not leave the picker empty.
+        return (await import("@emoji-mart/data/i18n/en.json")).default;
+    }
+};
 
 type Props = {
     theme: "light" | "dark";
@@ -26,7 +48,7 @@ type Props = {
 
 export const EmojiPickerInner = ({ theme, onEmojiSelect, includeCustom = true }: Props) => {
     const teamEmoji = useSyncExternalStore(subscribeTeamEmoji, getTeamEmojiSnapshot);
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
 
     // emoji-mart 5.x custom-category shape. The Picker re-runs its init
     // on every mount and re-merges this array, so a picker opened after
@@ -47,7 +69,17 @@ export const EmojiPickerInner = ({ theme, onEmojiSelect, includeCustom = true }:
         ];
     }, [includeCustom, t.common.editor.teamEmojiGroup, teamEmoji]);
 
-    return <Picker custom={custom} data={data} theme={theme} onEmojiSelect={onEmojiSelect} />;
+    // The picker reads `i18n` when it is created, so a language change remounts it.
+    return (
+        <Picker
+            key={locale}
+            custom={custom}
+            data={data}
+            i18n={locale === "en" ? undefined : loadPickerWording(locale)}
+            theme={theme}
+            onEmojiSelect={onEmojiSelect}
+        />
+    );
 };
 
 export default EmojiPickerInner;

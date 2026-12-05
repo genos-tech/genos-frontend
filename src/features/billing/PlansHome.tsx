@@ -8,6 +8,7 @@ import { BILLING_REFRESHED } from "../../components/layout/BillingReturnSnackbar
 import { CreditBalance } from "../../components/layout/settings/CreditBalance";
 import { useAuth } from "../../context/authState";
 import { useCurrencyPreference } from "../../hooks/common/useCurrencyPreference";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import type { FullMessages } from "../../i18n/types";
@@ -154,6 +155,7 @@ const PlanCell = ({ cell, p }: { cell: MatrixCell; p: PlanStrings }) => {
 
 export const PlansHome = () => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const { t, locale } = useTranslation(withSettings);
     // Display currency. The subscription's REAL currency is read off
     // Stripe and is unaffected by this — see useCurrencyPreference.
@@ -189,34 +191,35 @@ export const PlansHome = () => {
     const [actionError, setActionError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!accessToken) return;
+        const token = getToken();
+        if (!token) return;
         let cancelled = false;
-        void fetchBillingPlans(accessToken, currency).then((res) => {
+        void fetchBillingPlans(token, currency).then((res) => {
             if (cancelled) return;
             setPlans(res);
             setFailed(res === null);
         });
-        void fetchBillingConfig(accessToken).then((cfg) => {
+        void fetchBillingConfig(token).then((cfg) => {
             if (!cancelled) setConfig(cfg);
         });
         // Owned teams only — empty for everyone else, so the team
         // section simply doesn't render.
-        void fetchTeamBillingConfig(accessToken).then((cfg) => {
+        void fetchTeamBillingConfig(token).then((cfg) => {
             if (!cancelled) setTeamConfig(cfg);
         });
         // Null for a free user, an operator-set tier, or any failure —
         // the banner then falls back to its no-Stripe copy rather than
         // showing a renewal date it doesn't have.
-        void fetchBillingSubscription(accessToken).then((sub) => {
+        void fetchBillingSubscription(token).then((sub) => {
             if (!cancelled) setSubscription(sub);
         });
         // Both fail soft to null: a packs section that cannot load is
         // simply not offered, which is better than a page that breaks
         // over an upsell.
-        void fetchCreditPacks(accessToken, currency).then((catalogue) => {
+        void fetchCreditPacks(token, currency).then((catalogue) => {
             if (!cancelled) setCreditPacks(catalogue);
         });
-        void fetchAgentFeatures(accessToken).then((features) => {
+        void fetchAgentFeatures(token).then((features) => {
             if (cancelled) return;
             setCredits(features?.credits ?? null);
             setTrialEndsAt(features?.trial_ends_at ?? null);
@@ -228,7 +231,7 @@ export const PlansHome = () => {
         // in whichever currency they were requested in, so switching
         // has to re-ask the server rather than re-render stale numbers
         // under a new symbol. `reloadKey` is the post-checkout signal.
-    }, [accessToken, currency, reloadKey]);
+    }, [getToken, sessionKey, currency, reloadKey]);
 
     // Returning from Stripe is a full page load, so this page mounts and
     // fetches while `BillingReturnSnackbar`'s reconcile is still in

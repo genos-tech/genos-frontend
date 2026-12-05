@@ -55,6 +55,7 @@ import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { SkeletonRows } from "../../components/ui/feedback/Skeleton";
 import { ConfirmDialog } from "../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../context/authState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { fetchAgentFeatures } from "../../services/agentApi";
 import { useCalendarSources } from "../calendar/hooks/useCalendarSources";
@@ -717,6 +718,7 @@ const LockedIntegrationPanel = ({
 
 export const IntegrationsHome = () => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [tab, setTab] = useState<TabKey>("connections");
@@ -727,11 +729,12 @@ export const IntegrationsHome = () => {
     const [tierIntegrations, setTierIntegrations] = useState<Set<string> | null>(null);
 
     useEffect(() => {
-        if (!accessToken) return;
-        void fetchAgentFeatures(accessToken).then((f) => {
+        const token = getToken();
+        if (!token) return;
+        void fetchAgentFeatures(token).then((f) => {
             setTierIntegrations(f?.integrations ? new Set(f.integrations) : null);
         });
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const integrationAllowed = (name: "google_calendar" | "github") =>
         tierIntegrations === null || tierIntegrations.has(name);

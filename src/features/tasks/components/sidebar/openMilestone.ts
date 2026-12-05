@@ -3,9 +3,21 @@ import { startTransition } from "react";
 import { beginMilestoneSwitch } from "../../state/milestoneSwitchStore";
 import type { SidebarTreePM, SidebarTreeTM } from "./useSidebarSlices";
 
+// Only what a click needs, so the tree's slices and Recents' slices both fit.
+type OpenMilestonePM = Pick<SidebarTreePM, "currentProject" | "teamProjects" | "openProject">;
+type OpenMilestoneTM = Pick<
+    SidebarTreeTM,
+    | "tableMilestoneFilterId"
+    | "closeTaskPreview"
+    | "setTableMilestoneFilter"
+    | "setCurrentPreviewKind"
+    | "setCurrentPreviewMilestoneId"
+    | "setIsTaskPreviewVisible"
+>;
+
 /**
- * What clicking a milestone in the task sidebar does, shared by the project tree
- * and the Favorites list (MIP-1053) so the two cannot drift: switch to the
+ * What clicking a milestone in the task sidebar does, shared by the project tree,
+ * the Favorites list (MIP-1053) and Recents (MIP-2860) so they cannot drift: switch to the
  * milestone's project if another one is open, show the milestone's preview, and
  * scope the task table / sprint board to it.
  *
@@ -13,7 +25,7 @@ import type { SidebarTreePM, SidebarTreeTM } from "./useSidebarSlices";
  * lifts the scope again; a click that changes project always scopes on.
  */
 export const openMilestoneFromSidebar = (
-    { usePM, useTM }: { usePM: SidebarTreePM; useTM: SidebarTreeTM },
+    { usePM, useTM }: { usePM: OpenMilestonePM; useTM: OpenMilestoneTM },
     milestoneId: number,
     projectId: number
 ) => {

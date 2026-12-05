@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded";
 import { Box, Stack, Typography } from "@mui/joy";
 
@@ -36,17 +36,47 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
     // an "active work" view by default; reopening or re-listing is a
     // desktop concern. A row whose milestone is Closed or Deleted is hidden
     // too, whatever its own status says (MIP-1389).
+    //
+    // A milestone picked in the sidebar narrows the list, as it does the desktop
+    // table (MIP-2875): the milestone's own row and the tasks directly in it.
+    // A second tap on the sidebar row lifts the scope. A finished milestone picked
+    // there lists its history, as on desktop.
+    const scopeId = useTM.tableMilestoneFilterId;
+    const backing = useMemo(
+        () =>
+            scopeId == null
+                ? undefined
+                : useTM.allTasks.find((t) => t.isMilestone === true && t.milestoneId === scopeId),
+        [useTM.allTasks, scopeId]
+    );
+    // A finished milestone's rows may not be loaded yet (the first load asks for ongoing
+    // statuses only), its own row included.
+    const finishedScope = backing != null && isFinishedStatus(backing.status);
+    const needsHistory = scopeId != null && (backing == null || finishedScope);
+    const { ensureProjectStatuses } = useTM;
+    useEffect(() => {
+        if (projectId && needsHistory) void ensureProjectStatuses(projectId, null);
+        // Keyed on what is asked for; the loader's identity changes every render.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [projectId, needsHistory, scopeId]);
+
     const tasks = useMemo<TaskTableProps[]>(() => {
         if (!projectId) return [];
         const verdicts = selectAncestorVerdicts(useTM.allTasks);
+        const backingId = backing?.id ?? null;
+        const inView = (t: TaskTableProps) => {
+            if (scopeId == null) return t.parentTaskId == null;
+            const underBacking = backingId != null && String(t.parentTaskId) === String(backingId);
+            return underBacking || (t.parentTaskId == null && t.milestoneId === scopeId);
+        };
         return useTM.allTasks.filter(
             (t) =>
                 t.projectId === projectId &&
-                t.parentTaskId == null &&
+                inView(t) &&
                 effectiveStatusOf(t, verdicts) !== "Deleted" &&
-                !isFinishedStatus(effectiveStatusOf(t, verdicts))
+                (finishedScope || !isFinishedStatus(effectiveStatusOf(t, verdicts)))
         );
-    }, [useTM.allTasks, projectId]);
+    }, [useTM.allTasks, projectId, scopeId, backing, finishedScope]);
 
     const openTask = (taskId: string | null) => {
         if (!taskId) return;

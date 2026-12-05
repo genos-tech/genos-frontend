@@ -37,6 +37,7 @@ import {
     selectSidebarLiveMilestones,
     selectSidebarPastMilestones,
 } from "../../../sprint-milestone/utils/sortMilestones";
+import { useFilteredMilestoneIds } from "../../../state/milestoneFilterStore";
 import { ProjectStatusName } from "../../statuses/ProjectStatusName";
 import { openMilestoneFromSidebar } from "../openMilestone";
 import { useSidebarOpen } from "../useSidebarOpen";
@@ -230,6 +231,7 @@ export const MilestonesListItem = memo(function MilestonesListItem({
 
     const projectSprints = useSM.projectSprints[currentProjectId];
     const sprints = useMemo(() => projectSprints ?? [], [projectSprints]);
+    const filteredIds = useFilteredMilestoneIds(currentProjectId, useTM.tableMilestoneFilterId);
 
     const milestones: Milestone[] = useMemo(
         () =>
@@ -318,9 +320,7 @@ export const MilestonesListItem = memo(function MilestonesListItem({
                   t.tasks.sidebar.sprintFallback);
         const favorited = useSM.isMilestoneFavorited(m.milestoneId);
         const toggleFavorite = () => void useSM.toggleMilestoneFavorite(m);
-        const selected =
-            useTM.currentPreviewKind === "milestone" &&
-            useTM.currentPreviewMilestoneId === m.milestoneId;
+        const selected = filteredIds.has(m.milestoneId);
         // A mouse keeps no room for the star and the menu (they take the progress counter's
         // place on hover); a touch device, where they are always visible, keeps 32px each.
         const rowSx = { ...indentSx(depth), ...milestoneActionsSx };
