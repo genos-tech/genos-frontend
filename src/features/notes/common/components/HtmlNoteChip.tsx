@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import WebRoundedIcon from "@mui/icons-material/WebRounded";
 import { Chip } from "@mui/joy";
 
@@ -61,7 +62,11 @@ const PERSONAL_KINDS = new Set(["my", "shared", "team"]);
  * (the same ones the `#` menu uses); a note that is not in them gets no chip rather than a request.
  */
 export const HashNoteHtmlMark = ({ noteKind, noteId }: { noteKind: string; noteId: number }) => {
-    const { notes } = useHashMentionData();
+    const { notes, ensureNotes } = useHashMentionData();
+    // A note link on screen needs the lists to know the note's format.
+    useEffect(() => {
+        ensureNotes?.();
+    }, [ensureNotes]);
     const family = (k: string) => (PERSONAL_KINDS.has(k) ? "personal" : k);
     const entry = notes.find(
         (n) => Number(n.noteId) === Number(noteId) && family(n.kind) === family(noteKind)

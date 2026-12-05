@@ -6,6 +6,7 @@ import { UserProps } from "../../../../types/admin";
 import { TaskProps } from "../../../../types/tasks";
 import { keepIfEqual } from "../../../../utils/keepIfEqual";
 import { loadSpecificTask } from "../../../tasks/services/loadSpecificTask";
+import { revalidateCachedTask } from "../../../tasks/services/revalidateCachedTask";
 
 interface UseTaskPreviewProps {
     currentTaskNote: { projectId: number; taskId: number } | null;
@@ -56,6 +57,18 @@ export const useTaskPreview = ({
                 // re-renders for it (MIP-1677). Every write here used to be a commit of the whole app.
                 setCurrentPreviewTask((prev) => keepIfEqual(prev, loadedTask[0]));
                 setCurrentTask((prev) => keepIfEqual(prev, loadedTask[0]));
+                const fresh = await revalidateCachedTask(
+                    myself,
+                    projectId,
+                    loadedTask,
+                    accessToken
+                );
+                if (!fresh || !shouldApply()) return;
+                // Only over the copy that was just shown, never over a later edit (MIP-2752).
+                const replace = (prev: TaskProps | undefined) =>
+                    prev && keepIfEqual(prev, loadedTask[0]) === prev ? fresh : prev;
+                setCurrentPreviewTask(replace);
+                setCurrentTask(replace);
             }
         } catch (error) {
             if (shouldApply()) console.error("Failed to load task:", error);

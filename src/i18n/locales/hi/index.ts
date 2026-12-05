@@ -7476,6 +7476,7 @@ export const hi: DeepPartial<Messages> = {
             requestToJoin: "जॉइन करने का अनुरोध",
             searchTeam: "टीम खोजें",
             createTeam: "टीम बनाएँ",
+            joiningTeam: "टीम में शामिल हो रहे हैं…",
             joinRequestSent: "ने टीम जॉइन करने का अनुरोध भेजा है!",
             alreadyJoined: "पहले से जॉइन है",
             hasJoined: "जॉइन कर लिया है",
@@ -7732,9 +7733,6 @@ export const hi: DeepPartial<Messages> = {
             setYourRole: "अपनी भूमिका सेट करें",
             chooseRole: "एक भूमिका चुनें",
             cancel: "रद्द करें",
-        },
-        guard: {
-            loading: "लोड हो रहा है…",
         },
     },
     agentApproval: {

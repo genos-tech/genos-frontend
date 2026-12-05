@@ -40,7 +40,6 @@ import { forceDeleteTask } from "../../../../../services/forceDelete";
 import { useNotificationsContext } from "../../../../../services/notifications/notificationsContextState";
 import { g } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
-import { TaskNoteProps } from "../../../../../types/notes";
 import { TaskProps } from "../../../../../types/tasks";
 import { askGenosMenuItem } from "../../../../spotlight/askGenosMenuItem";
 import { askGenosTaskRequest } from "../../../../taskAsk/taskAskLink";
@@ -641,28 +640,12 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                                         if (useNM.setIsTaskNoteVisible && taskContent.project) {
                                             useTM.setIsTaskTableVisible(false);
                                             useNM.setIsTaskNoteVisible(true);
-                                            if (useNM.taskNoteMeta.length > 0) {
-                                                const meta = useNM
-                                                    .taskNoteMeta[0] as TaskNoteProps;
-                                                useNM.tabsApi.openTab({
-                                                    kind: "task",
-                                                    noteType: 2,
-                                                    noteId: meta.noteId,
-                                                    projectId: meta.projectId,
-                                                    taskId: meta.taskId,
-                                                    id: `task-${meta.noteId}`,
-                                                    title: meta.title,
-                                                    teamId: myself.teamId,
-                                                });
-                                            } else {
-                                                if (taskContent.project && taskContent.id) {
-                                                    useNM.handleCreateNewTaskNote(
-                                                        null,
-                                                        taskContent.project.projectId,
-                                                        taskContent.id,
-                                                        taskContent.title
-                                                    );
-                                                }
+                                            if (taskContent.project && taskContent.id) {
+                                                void useNM.openOrCreateTaskNote(
+                                                    taskContent.project.projectId,
+                                                    Number(taskContent.id),
+                                                    taskContent.title
+                                                );
                                             }
                                         }
                                     },

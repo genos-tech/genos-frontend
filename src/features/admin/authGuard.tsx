@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { Box } from "@mui/joy";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
+import { LoadingDots } from "../../components/ui/misc/LoadingIndicator";
 import { useAuth } from "../../context/authState";
 import { useTranslation } from "../../i18n";
 import { resolveLoggedInLandingPath } from "../../utils/lastWorkspacePath";
@@ -12,9 +14,19 @@ import {
 } from "../../utils/settingsDeepLink";
 import { asSkillsList, SKILLS_LIST_PARAM } from "../genos/skills/openSkillsList";
 
+// Shown for the one commit before the guard decides. The dots stay invisible for their first
+// 150 ms, so a normal navigation paints nothing instead of an unstyled line of text (MIP-2773).
+const GuardLoading = () => {
+    const { t } = useTranslation();
+    return (
+        <Box sx={{ display: "flex", justifyContent: "center", my: "auto", py: 4 }}>
+            <LoadingDots label={t.common.feedback.loading} />
+        </Box>
+    );
+};
+
 export const AuthGuard = () => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
     const { pathname, search } = useLocation();
     const [loading, setLoading] = useState(true);
 
@@ -22,7 +34,7 @@ export const AuthGuard = () => {
         setLoading(false);
     }, [accessToken]);
 
-    if (loading) return <div>{t.admin.guard.loading}</div>;
+    if (loading) return <GuardLoading />;
 
     if (localStorage.getItem("isSigningIn") === "yes") return <Outlet />;
     // A signed-out visit to a Settings link keeps its tab through sign-in (MIP-2323).
@@ -37,14 +49,13 @@ export const AuthGuard = () => {
 
 export const GuestGuard = () => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         setLoading(false);
     }, [accessToken]);
 
-    if (loading) return <div>{t.admin.guard.loading}</div>;
+    if (loading) return <GuardLoading />;
 
     // Still signed in → restore last workspace page (or Genos home).
     // No team yet → /jointeam so they can pick/create one. Signed out

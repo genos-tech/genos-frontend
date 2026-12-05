@@ -356,6 +356,7 @@ export const ja: DeepPartial<Messages> = {
             requestToJoin: "参加をリクエスト",
             searchTeam: "チームを検索",
             createTeam: "チームを作成",
+            joiningTeam: "チームに参加しています…",
             joinRequestSent: "チームへの参加をリクエストしました。",
             alreadyJoined: "参加済み",
             hasJoined: "が参加しました",
@@ -609,9 +610,6 @@ export const ja: DeepPartial<Messages> = {
             setYourRole: "ロールを設定",
             chooseRole: "ロールを選択",
             cancel: "キャンセル",
-        },
-        guard: {
-            loading: "読み込み中…",
         },
     },
     agentApproval: {

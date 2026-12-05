@@ -52,6 +52,7 @@ const taskMeta = [
 ] as TaskNoteMetaProps[];
 
 const useNM = {
+    ensureNoteLists: () => {},
     myNoteFolders: [],
     // Read to tell a personal destination from a team one, which decides
     // which folder API a whole-folder import creates against.
