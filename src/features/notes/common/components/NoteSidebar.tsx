@@ -114,9 +114,10 @@ import { FavoriteFolderItem } from "./FavoriteFolderItem";
 import { FavoriteNoteItem } from "./FavoriteNoteItem";
 import { FavoriteNoteSection } from "./FavoriteNoteSection";
 import { GroupedNoteSection } from "./GroupedNoteSection";
+import { LazyModalImportMarkdown } from "./LazyModalImportMarkdown";
 import { ModalDeleteNote } from "./ModalDeleteNote";
 import { ExportFolderTarget, ModalExportFolder } from "./ModalExportFolder";
-import { ImportMarkdownContext, ModalImportMarkdown } from "./ModalImportMarkdown";
+import type { ImportMarkdownContext } from "./ModalImportMarkdown";
 import { NoteFilterResults } from "./NoteFilterResults";
 import { NoteListState } from "./NoteListState";
 import { NoteOriginIcon } from "./noteOrigin";
@@ -2066,7 +2067,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 the destination, so no picker is shown — unlike the note
                 header's copy of this dialog. */}
             {importModalContext && (
-                <ModalImportMarkdown
+                <LazyModalImportMarkdown
                     context={importModalContext}
                     myself={myself}
                     open={importModalContext !== null}
