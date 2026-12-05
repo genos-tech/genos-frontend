@@ -465,6 +465,19 @@ input[type="checkbox"] {
     background-color: #474747 !important;
 }
 
+/* Code and formulas read left to right in every language. On a right-to-left page
+ * (Arabic) they are otherwise laid out mirrored: `E = mc^2` reads backwards, a matrix
+ * swaps its columns and a Python `def` puts its colon first. The text around them
+ * stays right to left (MIP-2693). */
+[dir="rtl"]
+    :is(pre, code, .katex, .katex-display, .bn-block-content[data-content-type="codeBlock"]) {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+[dir="rtl"] :is(pre, .bn-block-content[data-content-type="codeBlock"]) {
+    text-align: left;
+}
+
 /* Wrap/Unwrap toggles
  *
  * Two independent classes the floating top-right toggle buttons in
