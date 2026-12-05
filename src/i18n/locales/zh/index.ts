@@ -324,6 +324,7 @@ export const zh: DeepPartial<Messages> = {
             requestToJoin: "申请加入",
             searchTeam: "搜索团队",
             createTeam: "创建团队",
+            joiningTeam: "正在加入团队…",
             joinRequestSent: "已发送加入团队的申请！",
             alreadyJoined: "已加入",
             hasJoined: "已加入",
@@ -572,9 +573,6 @@ export const zh: DeepPartial<Messages> = {
             setYourRole: "设置你的角色",
             chooseRole: "选择一个角色",
             cancel: "取消",
-        },
-        guard: {
-            loading: "加载中…",
         },
     },
     agentApproval: {

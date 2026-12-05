@@ -367,6 +367,7 @@ export const fr: DeepPartial<Messages> = {
             requestToJoin: "Demander à rejoindre",
             searchTeam: "Rechercher l'équipe",
             createTeam: "Créer l'équipe",
+            joiningTeam: "Connexion à l’équipe…",
             joinRequestSent: "A envoyé une demande pour rejoindre l'équipe !",
             alreadyJoined: "Déjà membre",
             hasJoined: "A rejoint",
@@ -624,9 +625,6 @@ export const fr: DeepPartial<Messages> = {
             setYourRole: "Définir votre rôle",
             chooseRole: "Choisir un rôle",
             cancel: "ANNULER",
-        },
-        guard: {
-            loading: "Chargement…",
         },
     },
     agentApproval: {

@@ -78,6 +78,11 @@ export const SignInForm = () => {
     const [demoLoading, setDemoLoading] = useState<boolean>(false);
     const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
     const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent">("idle");
+    // On from the click until the next screen is on screen, or the attempt fails (MIP-2773).
+    // It is NOT reset on success: /jointeam renders in a transition, so this form stays up
+    // until it commits. The ref stops a second Enter before React has re-rendered.
+    const [submitting, setSubmitting] = useState(false);
+    const submittingRef = useRef(false);
     // Set when the password was right and the account has two-step verification on: the code
     // step shows instead of the form until it trades this token for a session (MIP-2239).
     const [mfaToken, setMfaToken] = useState<string | null>(null);
@@ -108,6 +113,23 @@ export const SignInForm = () => {
     };
 
     const _signin = async (email: string, password: string) => {
+        if (submittingRef.current) return;
+        submittingRef.current = true;
+        setSubmitting(true);
+        let leaving = false;
+        try {
+            leaving = await _attemptSignIn(email, password);
+        } finally {
+            if (!leaving) {
+                submittingRef.current = false;
+                setSubmitting(false);
+            }
+        }
+    };
+
+    // True when the app is on its way to the next screen.
+    const _attemptSignIn = async (email: string, password: string): Promise<boolean> => {
+        setErrorMessage(null);
         setUnverifiedEmail(null);
         setResendStatus("idle");
         // No await while the check is off, so the request goes out as before.
@@ -118,22 +140,23 @@ export const SignInForm = () => {
         if (signInRes && "kind" in signInRes && signInRes.kind === "unverified") {
             setUnverifiedEmail(signInRes.email);
             setErrorMessage(null);
-            return;
+            return false;
         }
 
         if (signInRes && "kind" in signInRes && signInRes.kind === "mfa") {
             setErrorMessage(null);
             setMfaToken(signInRes.token);
-            return;
+            return false;
         }
 
         if (signInRes && "access" in signInRes) {
-            await _finishSignIn(signInRes);
+            return _finishSignIn(signInRes);
         }
+        return false;
     };
 
     // Everything after a session exists, from the password or from the code step.
-    const _finishSignIn = async (signInRes: SignInResponse) => {
+    const _finishSignIn = async (signInRes: SignInResponse): Promise<boolean> => {
         // Capture the previously signed-in user before we touch
         // localStorage below, so we can decide whether to wipe the
         // previous user's caches. `userId` is intentionally preserved
@@ -175,9 +198,10 @@ export const SignInForm = () => {
 
             // Someone sent here to approve an AI app goes back to that request.
             navigate(takeReturn() ?? "/jointeam");
-        } else {
-            console.error("Failed to get userId from sign-in response:", signInRes);
+            return true;
         }
+        console.error("Failed to get userId from sign-in response:", signInRes);
+        return false;
     };
 
     const _resendVerification = async () => {
@@ -190,6 +214,7 @@ export const SignInForm = () => {
     const _demoSignin = async () => {
         setDemoLoading(true);
         setErrorMessage(null);
+        let leaving = false;
         try {
             // Clear any cached data from a prior session (real user OR
             // a previous demo). Without this, a stale userId / teamId
@@ -244,9 +269,10 @@ export const SignInForm = () => {
                 /* storage unavailable: the workspace fills in on the next load */
             }
 
+            leaving = true;
             navigate("/workspace");
         } finally {
-            setDemoLoading(false);
+            if (!leaving) setDemoLoading(false);
         }
     };
 
@@ -454,13 +480,14 @@ export const SignInForm = () => {
                             )}
 
                             <form
+                                aria-busy={submitting}
                                 onSubmit={(event: React.SubmitEvent<SignInFormElement>) => {
                                     event.preventDefault();
                                     const formElements = event.currentTarget.elements;
                                     const email = formElements.email.value;
                                     const password = formElements.password.value;
 
-                                    if (!email || !password) {
+                                    if (!email || !password || demoLoading) {
                                         return;
                                     }
 
@@ -588,6 +615,9 @@ export const SignInForm = () => {
                                     <TurnstileCheck ref={signInCheck} />
 
                                     <Button
+                                        disabled={demoLoading}
+                                        loading={submitting}
+                                        loadingPosition="start"
                                         size="lg"
                                         startDecorator={<LoginRoundedIcon />}
                                         sx={{ mt: 1 }}
@@ -605,6 +635,7 @@ export const SignInForm = () => {
 
                             <Stack sx={{ gap: 0.75 }}>
                                 <Button
+                                    disabled={submitting}
                                     loading={demoLoading}
                                     loadingPosition="start"
                                     startDecorator={<ScienceRoundedIcon />}

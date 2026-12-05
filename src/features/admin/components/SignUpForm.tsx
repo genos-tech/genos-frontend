@@ -200,7 +200,31 @@ export const SignUpForm = () => {
         return false;
     };
 
+    // On from the click until the next screen is on screen, or the attempt fails (MIP-2773).
+    const [submitting, setSubmitting] = useState(false);
+    const submittingRef = useRef(false);
+
     const _signup = async (username: string, email: string, password: string) => {
+        if (submittingRef.current) return;
+        submittingRef.current = true;
+        setSubmitting(true);
+        let leaving = false;
+        try {
+            leaving = await _attemptSignUp(username, email, password);
+        } finally {
+            if (!leaving) {
+                submittingRef.current = false;
+                setSubmitting(false);
+            }
+        }
+    };
+
+    // True when the app is on its way to the next screen.
+    const _attemptSignUp = async (
+        username: string,
+        email: string,
+        password: string
+    ): Promise<boolean> => {
         // No await while the check is off, so the request goes out as before.
         const token = turnstileSiteKey() ? await humanCheck.current?.getToken() : undefined;
         const signUpRes = await signUp(
@@ -236,7 +260,7 @@ export const SignUpForm = () => {
             // Memory only (MIP-619); a brand-new account has no other field yet.
             setPrivateProfile(privateProfileFromWire({ email: signUpRes.user.email }));
             navigate("/jointeam");
-            return;
+            return true;
         }
         if (signUpRes && signUpRes.message === "verification_email_sent" && "email" in signUpRes) {
             trackSignupCompleted("email");
@@ -244,6 +268,7 @@ export const SignUpForm = () => {
             setErrorMessage(null);
         }
         // Anything else: setErrorMessage has been called by the service.
+        return false;
     };
 
     const _resendVerification = async () => {
@@ -450,6 +475,7 @@ export const SignUpForm = () => {
                         )}
 
                         <form
+                            aria-busy={submitting}
                             onSubmit={(event: React.SubmitEvent<SignUpFormElement>) => {
                                 event.preventDefault();
                                 const formElements = event.currentTarget.elements;
@@ -724,6 +750,8 @@ export const SignUpForm = () => {
                                 <TurnstileCheck ref={humanCheck} />
 
                                 <Button
+                                    loading={submitting}
+                                    loadingPosition="start"
                                     size="lg"
                                     startDecorator={<PersonAddRoundedIcon />}
                                     sx={{ mt: 1 }}

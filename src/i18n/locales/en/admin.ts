@@ -231,6 +231,7 @@ export const admin = {
         joinRequestSent: "Request to join the team sent.",
         alreadyJoined: "Already joined",
         hasJoined: "Has joined",
+        joiningTeam: "Joining team…",
         signOut: "Sign Out",
     },
     teamDropdown: {
@@ -616,8 +617,5 @@ export const admin = {
         setYourRole: "Set Your Role",
         chooseRole: "Choose a role",
         cancel: "CANCEL",
-    },
-    guard: {
-        loading: "Loading...",
     },
 } as const;

@@ -6946,6 +6946,7 @@ export const ar: DeepPartial<Messages> = {
             requestToJoin: "طلب الانضمام",
             searchTeam: "البحث عن فريق",
             createTeam: "إنشاء فريق",
+            joiningTeam: "جارٍ الانضمام إلى الفريق…",
             joinRequestSent: "تم إرسال طلب الانضمام إلى الفريق!",
             alreadyJoined: "منضم بالفعل",
             hasJoined: "انضم",
@@ -7072,9 +7073,6 @@ export const ar: DeepPartial<Messages> = {
             setYourRole: "حدد دورك",
             chooseRole: "اختر دورًا",
             cancel: "إلغاء",
-        },
-        guard: {
-            loading: "جارٍ التحميل...",
         },
         connectedTeams: {
             loadFailed: "تعذّر تحميل الفرق المتصلة",
