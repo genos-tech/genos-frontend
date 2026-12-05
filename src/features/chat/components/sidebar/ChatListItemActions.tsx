@@ -9,7 +9,7 @@ import QuestionAnswerRoundedIcon from "@mui/icons-material/QuestionAnswerRounded
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import SplitscreenIcon from "@mui/icons-material/Splitscreen";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import { Badge, Dropdown, IconButton, MenuButton, Stack, Typography } from "@mui/joy";
+import { Badge, Box, Dropdown, IconButton, MenuButton, Stack, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { toast } from "../../../../components/ui/feedback/toastStore";
@@ -27,7 +27,8 @@ import { forceDeleteAllMyMessages } from "../../../../services/forceDelete";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { AllChatProps } from "../../../../types/chat";
-import { extractYYYYMMDDHHMM } from "../../../../utils/dateUtils";
+import { extractShortTime, extractYYYYMMDDHHMM } from "../../../../utils/dateUtils";
+import { CHAT_ROW } from "./ChatListItem.types";
 
 // The pin and "..." are 32px buttons side by side: on a touch screen each is a 44px-tall tap,
 // invisible and exactly as wide as the button, so the two never cover each other (MIP-1455).
@@ -244,6 +245,10 @@ export const ChatListItemActions: React.FC<ChatListItemActionsProps> = ({
  * of the latest message (wide screens) and the unread dot. Not an action, so it
  * lives in the row's `trailing` slot and is never hidden.
  */
+// Row widths where the time gives way to the name.
+const ROW_SHORT_TIME_MAX_PX = 279;
+const ROW_NO_TIME_MAX_PX = 219;
+
 export const ChatListItemMeta: React.FC<{ chat: AllChatProps }> = ({ chat }) => {
     // PUNCH LIST (v3 chatId migration): `lastReadMessageId` is `string`
     // post-flip; `messageId` is still `number`. Round-trip via
@@ -251,7 +256,9 @@ export const ChatListItemMeta: React.FC<{ chat: AllChatProps }> = ({ chat }) => 
     // (no false-positive unread dot).
     const hasUnread =
         chat.latestMessage && Number(chat.lastReadMessageId || "0") < chat.latestMessage.messageId;
-    const time = chat.latestMessage ? extractYYYYMMDDHHMM(chat.latestMessage.tsSent) : "";
+    const sent = chat.latestMessage?.tsSent ?? "";
+    const time = sent ? extractYYYYMMDDHHMM(sent) : "";
+    const shortTime = time ? extractShortTime(sent) : "";
     return (
         <Stack alignItems="center" direction="row" spacing={0.75}>
             {time && (
@@ -259,10 +266,36 @@ export const ChatListItemMeta: React.FC<{ chat: AllChatProps }> = ({ chat }) => 
                     className={NAV_HIDE_ON_ACTIONS_CLASS}
                     level="body-xs"
                     // The time stays on a phone too: when a message came is core to a chat row (MIP-1177).
-                    sx={{ color: g.text.tertiary }}
+                    // A narrow desktop list gives its width to the name first (MIP-2814).
+                    sx={{
+                        color: g.text.tertiary,
+                        [`@container ${CHAT_ROW} (max-width: ${ROW_NO_TIME_MAX_PX}px)`]: {
+                            display: "none",
+                        },
+                    }}
                     noWrap
                 >
-                    {time}
+                    <Box
+                        component="span"
+                        sx={{
+                            [`@container ${CHAT_ROW} (max-width: ${ROW_SHORT_TIME_MAX_PX}px)`]: {
+                                display: "none",
+                            },
+                        }}
+                    >
+                        {time}
+                    </Box>
+                    <Box
+                        component="span"
+                        sx={{
+                            display: "none",
+                            [`@container ${CHAT_ROW} (max-width: ${ROW_SHORT_TIME_MAX_PX}px)`]: {
+                                display: "inline",
+                            },
+                        }}
+                    >
+                        {shortTime}
+                    </Box>
                 </Typography>
             )}
             {hasUnread && <CircleIcon color="primary" sx={{ fontSize: 10 }} />}

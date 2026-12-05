@@ -14,7 +14,7 @@ import { prefetchChannel } from "../../../../services/channel/channelPrefetch";
 import { useChatListItem } from "../../hooks/useChatListItem";
 import { ModalAddMembers } from "../modals/ModalAddMembers";
 import { ModalAssignGMTags } from "../modals/ModalAssignGMTags";
-import { ChatListItemProps } from "./ChatListItem.types";
+import { CHAT_ROW, ChatListItemProps } from "./ChatListItem.types";
 import { ChatListItemActions, ChatListItemMeta } from "./ChatListItemActions";
 import { ChatListItemAvatar } from "./ChatListItemAvatar";
 import { chatListItemPropsAreEqual } from "./chatListItemEquality";
@@ -114,7 +114,7 @@ export const ChatListItem = memo((props: ChatListItemProps) => {
                 lines={2}
                 selected={selected}
                 unread={Boolean(hasUnread)}
-                sx={{ mx: 1 }}
+                sx={{ mx: 1, containerType: "inline-size", containerName: CHAT_ROW }}
                 icon={
                     // The avatar opens a profile and is 32px: a 44 x 44 tap on a touch screen,
                     // by an invisible area (MIP-1455). `display: contents` keeps the row's

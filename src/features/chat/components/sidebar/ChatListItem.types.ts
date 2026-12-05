@@ -66,3 +66,6 @@ export interface ChatListItemState {
     selected: boolean;
     isYou: boolean;
 }
+
+/** The chat row is a size container: its time gives way on a narrow list (MIP-2814). */
+export const CHAT_ROW = "chat-row";
