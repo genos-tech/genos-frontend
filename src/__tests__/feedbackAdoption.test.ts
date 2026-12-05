@@ -152,6 +152,8 @@ describe("feedback adoption", () => {
             "components/ui/feedback/Skeleton.tsx": "the Spinner itself",
             "components/ui/feedback/FileUploadProgress.tsx":
                 "determinate progress rings (a percentage), not a wait of unknown length",
+            "theme/tokens/joyComponents.ts":
+                "renders none: colours the track of the Button's own `loading` ring",
         };
         const offenders = files
             .filter(({ text }) => /\bCircularProgress\b/.test(text))
