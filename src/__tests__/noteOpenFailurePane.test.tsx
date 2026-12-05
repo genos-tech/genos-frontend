@@ -20,7 +20,7 @@ import { NoteLoadState } from "../features/notes/common/components/NoteLoadState
 import { clearNoteCache, useNoteData } from "../hooks/notes/useNoteData";
 import { useNoteManagement } from "../hooks/notes/useNoteManagement";
 import type { NoteTab } from "../hooks/notes/useNoteTabs";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 
 // ---- HTTP, faked at axios -------------------------------------------------

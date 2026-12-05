@@ -6,6 +6,7 @@ import { SkeletonLines } from "../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../context/authState";
 import { useHashMentionData } from "../../../context/HashMentionDataContext";
 import { fmt, useTranslation, type Locale } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { g } from "../../../theme/tokens";
 import type { TaskProps, TaskTableProps } from "../../../types/tasks";
 import { formatMonthDay } from "../../../utils/calendarDate";
@@ -102,7 +103,7 @@ const dueColor = (daysLeft: number | null | undefined): string => {
 // available yet. Mirrors `LinkedPrCard` + `PrHoverDetails`. The pieces are the task
 // family's (MIP-1124): status, priority, effort and tags read as on every card.
 export const TaskMentionHoverCard = ({ projectId, taskId, displayId, title }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const { accessToken } = useAuth();
     const { myself, tasks, projects } = useHashMentionData();
     const [result, setResult] = useState<TaskStatusResult | null>(null);

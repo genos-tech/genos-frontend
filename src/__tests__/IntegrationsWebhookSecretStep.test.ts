@@ -17,7 +17,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getLoadedMessages, loadLocale } from "../i18n/localeLoaders";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { Locale } from "../i18n/types";
 
 const LOCALES: Locale[] = ["en", "ar", "es", "fr", "hi", "ja", "zh"];

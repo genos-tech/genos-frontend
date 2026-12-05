@@ -4,6 +4,7 @@ import { Box, Stack, Typography } from "@mui/joy";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { VelocityGranularity, VelocityPoint } from "../../services/loadTaskVelocity";
 
 type Props = {
@@ -97,7 +98,7 @@ export const TaskVelocityChart = ({
     textMuted,
     textSecondary,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const v = t.tasks.dashboard.velocity;
 
     // Measure the scroll container so buckets can stretch to fill it.

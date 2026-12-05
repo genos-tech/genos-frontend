@@ -19,7 +19,7 @@ import {
     PINNABLE_BUBBLE_ACTIONS,
 } from "../hooks/common/bubbleActionsPreferenceState";
 import { BubbleActionsPreferenceProvider } from "../hooks/common/useBubbleActionsPreference";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../features/chat/components/modals/ModalDeleteMessage", () => ({
     ModalDeleteMessage: () => null,

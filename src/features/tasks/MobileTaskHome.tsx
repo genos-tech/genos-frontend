@@ -33,6 +33,7 @@ import { useSoloCreatePane } from "../../hooks/tasks/useSoloCreatePane";
 import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../i18n";
+import { withTasks } from "../../i18n/sections/tasks";
 import { emitRequestError } from "../../services/requestErrorNotifier";
 import { UserProps } from "../../types/admin";
 import { archiveProject, unarchiveProject } from "../archive/archiveApi";
@@ -91,7 +92,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const isDark = mode === "dark";
     // CSV task import (MIP-1835): not offered on an archived project.
     const [openImportCsv, setOpenImportCsv] = useState(false);

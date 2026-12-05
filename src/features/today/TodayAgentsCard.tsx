@@ -3,6 +3,7 @@ import { Box, Typography } from "@mui/joy";
 
 import { useNumberFormat } from "../../components/ui/dashboard";
 import { useTranslation } from "../../i18n";
+import { withTasks } from "../../i18n/sections/tasks";
 import { requestAppNavigate } from "../../services/appNavigate";
 import { focusRing, g } from "../../theme/tokens";
 import { AGENT_VIEW_PARAM, AGENT_VIEW_VALUE } from "../tasks/agentActivity/agentActivityFilters";
@@ -21,7 +22,7 @@ type Props = {
  * the last day), never text, and does not exist at all on a day with no agent activity.
  */
 export const TodayAgentsCard = ({ data }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const nf = useNumberFormat();
     if (!data || data.sessions <= 0) return null;
     const a = t.tasks.dashboard.today.agents;

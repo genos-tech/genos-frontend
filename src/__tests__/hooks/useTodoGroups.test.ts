@@ -36,7 +36,7 @@ import {
 } from "../../features/chat/components/todo/services/todoSchedules";
 import { __resetUndoables, flushUndoables } from "../../hooks/common/useUndoableAction";
 import { useTodoGroups } from "../../hooks/useTodoGroups";
-import { en } from "../../i18n/locales/en";
+import { enFull as en } from "../../i18n/locales/en/full";
 import { UserProps } from "../../types/admin";
 import {
     TodoCategoryProps,

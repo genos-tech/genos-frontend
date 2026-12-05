@@ -10,6 +10,7 @@ import { Clickable } from "../../../components/ui/Clickable";
 import { DataState } from "../../../components/ui/feedback/DataState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import { useSyncFailure } from "../../../services/syncStatus";
 import { focusRing, g } from "../../../theme/tokens";
 import { smoothScrollBehavior } from "../../../utils/motion";
@@ -48,7 +49,7 @@ export const InboxSection = ({
 }: InboxSectionExtendedProps) => {
     const items = useUnreadItems(allItems, unreadOnly, selectedItemId);
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const isDark = mode === "dark";
     const navigate = useNavigate();
     // A failed inbox load with nothing cached must not read as "all caught up" (MIP-1298).

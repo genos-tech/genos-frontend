@@ -5,6 +5,7 @@ import { DashboardCard } from "../../../../../components/ui/dashboard";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { useTranslation } from "../../../../../i18n";
 import { fmt } from "../../../../../i18n/interpolate";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { AgentWorkDecision } from "../../../services/loadAgentWork";
 import { agentDecisionPath, agentKindOf, formatAgentWhen } from "./agentActivityLinks";
@@ -12,7 +13,7 @@ import { AgentChip } from "./agentActivityParts";
 
 /** Notes titled "Decision: …" in the window, the viewer's own or shared with them. */
 export const AgentDecisionsList = ({ decisions }: { decisions: AgentWorkDecision[] }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     const navigate = useNavigate();
     return (

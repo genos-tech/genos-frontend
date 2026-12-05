@@ -10,6 +10,7 @@ import { ProjectAvatar } from "../../../../components/ui/avatars/ProjectAvatar";
 import { DataState } from "../../../../components/ui/feedback/DataState";
 import { SkeletonRows } from "../../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { projectAvatarSrc } from "../../utils/projectAvatar";
 import { ProjectIdentityRow } from "../ProjectIdentityRow";
 import type { TaskDashboardTab, TaskHomeContentProps } from "./taskHomeTypes";
@@ -54,7 +55,7 @@ export const TaskHomeHeader = ({
     useUISM,
     socket,
 }: TaskHomeHeaderProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // Find the PM chat mirroring the focused project so its avatar renders
     // (else the generic WorkRoundedIcon fallback below shows). Post
     // v3-migration `chat.chatId` is the Channel UUID, not the numeric

@@ -7,13 +7,14 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { Box } from "@mui/joy";
 
 import { useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { g, type } from "../../../theme/tokens";
 import { RuleSummary } from "../automation/RuleSentence";
 import type { FlowRuleItem } from "./buildStatusFlow";
 import { FADED } from "./flowStyles";
 
 export const SelfRule = ({ item }: { item: FlowRuleItem }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const mark = item.needsFix ? words.needsFix : item.off ? words.off : "";
     return (

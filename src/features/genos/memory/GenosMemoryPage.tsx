@@ -3,6 +3,7 @@ import { Box, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { ConversationsSection } from "./ConversationsSection";
 import { McpUseSection } from "./McpUseSection";
 import { MemoryControlSections } from "./MemoryControlSections";
@@ -38,7 +39,7 @@ interface Props {
  * would slot into: add a sibling here, touch nothing else.
  */
 export const GenosMemoryPage = ({ teamId, onOpenLanguageSettings }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const m = t.settings.genosMemory;
     // Deleting a conversation also deletes the answer built from it, so the

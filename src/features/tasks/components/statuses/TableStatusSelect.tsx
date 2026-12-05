@@ -3,6 +3,7 @@ import { Box } from "@mui/joy";
 
 import { useProjectStatuses } from "../../../../hooks/tasks/useProjectStatuses";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { STATUS_DELETED, STATUS_NAMES } from "../../meta/taskStatuses";
 import { pickableStatuses, resolveStatusRow, statusRowName } from "../../utils/projectStatus";
@@ -30,7 +31,7 @@ export const TableStatusSelect = ({
     /** Rows outside the table do not delete a task (MIP-2757): that has its own Undo path. */
     hideDeleted?: boolean;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { statuses } = useProjectStatuses(projectId, customStatusId);
     const current = resolveStatusRow(statuses, status, customStatusId);
 

@@ -19,6 +19,8 @@ import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { SkeletonLines } from "../../../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../../../context/authState";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
+import type { FullMessages } from "../../../../../i18n/types";
 import { focusRing, g } from "../../../../../theme/tokens";
 import { TaskProgressPage } from "../../../../../types/tasks";
 import { requestAskGenosWithDraft } from "../../../../spotlight/askGenosAbout";
@@ -42,8 +44,8 @@ import { StatusLabel } from "../../meta/StatusLabel";
 import { TaskMentionHoverCard } from "../../TaskMentionHoverCard";
 import { statusText, type StatusLabels } from "../taskHomeHelpers";
 
-type Msgs = ReturnType<typeof useTranslation>["t"]["tasks"]["dashboard"]["milestoneProgress"];
-type AgeMsgs = ReturnType<typeof useTranslation>["t"]["tasks"]["activity"];
+type Msgs = FullMessages["tasks"]["dashboard"]["milestoneProgress"];
+type AgeMsgs = FullMessages["tasks"]["activity"];
 type Locale = ReturnType<typeof useTranslation>["locale"];
 
 // MIP-1187: the Milestones tab of the Tasks dashboard. Per ongoing milestone of the
@@ -75,7 +77,7 @@ export const MilestoneProgressTab = ({
     projectName,
     onOpenMilestone,
 }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const { accessToken } = useAuth();
     const m = t.tasks.dashboard.milestoneProgress;
@@ -382,7 +384,7 @@ const MilestoneCard = ({
     const shownAttention = summary.attention.slice(0, ATTENTION_LIMIT);
     const hiddenAttention = summary.attention.length - shownAttention.length;
 
-    const { t: tr } = useTranslation();
+    const { t: tr } = useTranslation(withTasks);
     const openLabel = tr.tasks.dashboard.project.openMilestoneFor;
     return (
         // The whole card opens the milestone (Ken, 2026-11-22). A real <button>
@@ -715,7 +717,7 @@ const RecentProgress = ({
     projectId: number;
 }) => {
     const { m, age } = labels;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Stack component="ul" spacing={0.75} sx={{ listStyle: "none", m: 0, p: 0 }}>
             {entries.map((e) => (

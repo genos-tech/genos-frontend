@@ -9,6 +9,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { todayCalendarIso } from "../../../../utils/calendarDate";
 import { StatusLabel } from "../../components/meta/StatusLabel";
 import { Sprint } from "../types";
@@ -36,7 +37,7 @@ const SprintRow = ({
     useSM: SprintMilestoneManagementState;
     sprints: Sprint[];
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const [editing, setEditing] = useState(false);
     const [name, setName] = useState(sprint.name);
     const [start, setStart] = useState(sprint.startDate);
@@ -239,7 +240,7 @@ const SprintRow = ({
 };
 
 export const SprintManagerDialog = ({ open, onClose, projectId, useSM }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const theme = useTheme();
     const [showAdd, setShowAdd] = useState(false);
     const [adhocName, setAdhocName] = useState("");

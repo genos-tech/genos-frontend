@@ -28,6 +28,7 @@ import { NavItem } from "../../components/ui/nav/NavItem";
 import { NAV_KEEP_CLASS } from "../../components/ui/nav/navStyles";
 import { SectionHeader } from "../../components/ui/nav/SectionHeader";
 import { fmt, useTranslation } from "../../i18n";
+import { withGenos } from "../../i18n/sections/genos";
 import type { AgentSessionSummary } from "../../services/agentApi";
 import { g } from "../../theme/tokens";
 import { relativeTimeLabel } from "../spotlight/SpotlightContent";
@@ -71,7 +72,7 @@ export const GenosSessionSidebar = ({
     onRetry,
 }: Props) => {
     const { mode } = useColorScheme();
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withGenos);
     const isDark = mode === "dark";
     const isSearching = search.trim().length > 0;
     // The server already sorts pinned-first; splitting rather than

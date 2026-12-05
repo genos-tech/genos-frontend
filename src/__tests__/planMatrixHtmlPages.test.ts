@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 
 import { planMatrixGroups, type MatrixCell } from "../features/billing/planMatrix";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 import type { PlanTier } from "../services/billingApi";
 import payload from "./fixtures/plansPayloadTierPlanV2.json";

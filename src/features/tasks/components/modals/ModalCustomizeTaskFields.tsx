@@ -26,6 +26,7 @@ import { ProjectManagementState } from "../../../../hooks/common/useProjectManag
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TagListProps, TaskEffortLevelProps, TaskPriorityProps } from "../../../../types/tasks";
@@ -88,7 +89,7 @@ export const ModalCustomizeTaskFields: React.FC<Props> = ({
     onClose,
 }) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { mode } = useColorScheme();
     const theme = useTheme();
     const isDark = mode === "dark";

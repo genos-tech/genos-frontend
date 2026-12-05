@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { JoinTeam } from "../features/admin/components/joinTeamFrom";
 import { createTeam } from "../features/admin/services/createTeam";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "tok", setAccessToken: vi.fn() }),

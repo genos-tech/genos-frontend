@@ -1,7 +1,7 @@
 import { fmt } from "../../i18n";
-import type { Messages } from "../../i18n/types";
+import type { FullMessages } from "../../i18n/types";
 
-type PlanStrings = Messages["settings"]["planUsage"];
+type PlanStrings = FullMessages["settings"]["planUsage"];
 
 const UNITS = [
     { bytes: 1024 ** 3, key: "matrixGb", slot: "gb", places: 2 },

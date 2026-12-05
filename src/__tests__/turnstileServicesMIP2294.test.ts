@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { requestPasswordReset } from "../features/admin/services/passwordReset";
 import { signIn } from "../features/admin/services/signin";
 import { signUp } from "../features/admin/services/signup";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const post = vi.fn();
 vi.mock("../services/api", () => ({ nonAuthApi: () => ({ post }) }));

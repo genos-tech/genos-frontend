@@ -44,7 +44,8 @@ import {
     agentWorkParams,
     loadAgentWork,
 } from "../features/tasks/services/loadAgentWork";
-import { fmt, getMessages } from "../i18n";
+import { fmt } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { authApi } from "../services/api";
 import realErrorsFixture from "./fixtures/agentWork.real.errors.json";
 import realPageFixture from "./fixtures/agentWork.real.json";

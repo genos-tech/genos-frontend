@@ -19,7 +19,7 @@ import { parseOverview, parseTop } from "../features/genos/memory/memoryApi";
 import { MemoryControlSections } from "../features/genos/memory/MemoryControlSections";
 import { suggestionText, whyPhrases } from "../features/genos/memory/memoryWords";
 import { I18nProvider, loadLocale } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 
 const api = {

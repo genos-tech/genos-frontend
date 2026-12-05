@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TaskTitleBlock } from "../features/tasks/components/contents/base/TaskTitleBlock";
 import { ModalConvertTaskMilestone } from "../features/tasks/components/modals/ModalConvertTaskMilestone";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const convert = vi.hoisted(() => ({
     toMilestone: vi.fn(async () => true),

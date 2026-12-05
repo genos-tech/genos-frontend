@@ -3,6 +3,7 @@ import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import { IconButton } from "@mui/joy";
 
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { FAVORITE_COLOR } from "./milestoneFolderMenusHelpers";
 
@@ -20,7 +21,7 @@ export const ProjectFavoriteStar = ({
     isFavorited: boolean;
     onToggle: () => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const label = isFavorited
         ? t.tasks.sidebar.removeFromFavorites
         : t.tasks.sidebar.addToFavorites;

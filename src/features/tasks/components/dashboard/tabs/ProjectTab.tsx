@@ -12,6 +12,7 @@ import {
 } from "../../../../../components/ui/dashboard";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import { TaskListPanel } from "../../card";
 import { DashboardTaskRow } from "../DashboardTaskRow";
@@ -94,7 +95,7 @@ export const ProjectTab = ({
     myself,
     ...analytics
 }: ProjectTabProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const [list, setList] = useState<AttentionList>("overdue");
     const [expanded, setExpanded] = useState(false);

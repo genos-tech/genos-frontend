@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { GenosReportCard } from "../../../features/inbox/components/GenosReportCard";
 import { parseGenosReportV2 } from "../../../features/inbox/utils/genosReportV2";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { focusRing, g, type } from "../../../theme/tokens";
 
 /** The two schedules a Core member starts with, as the server seeds them (MIP-1178). */
@@ -40,7 +41,7 @@ type Props = {
  * the member's language; nothing here comes from the server (its `planMessage` is English-only).
  */
 export const SchedulesUpgradePrompt = memo(({ hasKept, onNavigateAway }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const navigate = useNavigate();
     const s = t.settings.schedules;
 

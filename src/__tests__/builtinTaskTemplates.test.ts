@@ -7,7 +7,7 @@ import {
     TASK_TEMPLATE_OPTIONS,
     TASK_TEMPLATES,
 } from "../features/tasks/utils/taskTemplates";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import golden from "./fixtures/taskTemplates.golden.json";
 
 // MIP-1606. The four built-in body templates are written down ONCE, in

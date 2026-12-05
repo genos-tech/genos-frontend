@@ -16,7 +16,7 @@ import { AvatarContextProvider } from "../components/ui/avatars/AvatarContext";
 import { DraggableTaskRow } from "../features/tasks/components/table/DraggableTaskRow";
 import { defaultColumns } from "../features/tasks/components/table/DraggableTaskTable";
 import type { TaskManagementState } from "../hooks/tasks/useTaskManagement";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 import type { TaskTableProps } from "../types/tasks";
 

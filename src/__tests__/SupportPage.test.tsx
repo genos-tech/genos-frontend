@@ -14,7 +14,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 import { SUPPORT_EMAIL, SUPPORT_MCP_ADDRESS, SUPPORT_UI_LABELS } from "../lp/supportLabels";
 import SupportPage from "../lp/SupportPage";

@@ -21,7 +21,7 @@ import { LOADING_INDICATOR_DELAY_MS } from "../components/ui/misc/LoadingIndicat
 import { NoteContentRenderer } from "../features/notes/common/components/NoteContentRenderer";
 import { clearNoteCache } from "../hooks/notes/useNoteData";
 import { useNoteManagement } from "../hooks/notes/useNoteManagement";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 
 // ---- HTTP, faked at axios -------------------------------------------------

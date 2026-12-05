@@ -23,7 +23,7 @@ import { defaultColumns } from "../features/tasks/components/table/DraggableTask
 import { formatRelativeAge } from "../features/tasks/utils/relativeAge";
 import type { TaskManagementState } from "../hooks/tasks/useTaskManagement";
 import { I18nProvider, loadLocale } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { LOCALE_STORAGE_KEY } from "../i18n/localeSource";
 import type { Locale } from "../i18n/types";
 import type { UserProps } from "../types/admin";

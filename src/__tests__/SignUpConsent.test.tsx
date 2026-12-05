@@ -13,7 +13,7 @@ import { SignUpForm } from "../features/admin/components/SignUpForm";
 import { PRIVACY_PATH, TERMS_PATH } from "../features/admin/legalPaths";
 import { signUp } from "../features/admin/services/signup";
 import { oauthLoginUrl, redirectToOAuthLogin } from "../features/integrations/services/oauth";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../context/authState", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../context/authState")>()),

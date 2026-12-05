@@ -6,6 +6,7 @@ import { Box, Divider, Option, Select, Stack, Typography } from "@mui/joy";
 
 import { useDensityPreference } from "../../hooks/common/densityContext";
 import { useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { Density, isDensity } from "../../theme/density";
 import { SettingRow } from "../ui/settings/SettingRow";
 
@@ -25,7 +26,7 @@ const ICONS: Record<Density, ComponentType<{ sx?: object }>> = {
 
 export const DensitySetting = () => {
     const { density, setDensity } = useDensityPreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const a = t.settings.appearance;
     const labels: Record<Density, string> = {
         compact: a.densityCompact,

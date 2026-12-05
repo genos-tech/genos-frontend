@@ -1,5 +1,6 @@
 /** What the boxes and arrows of a status flow say, in the reader's language (MIP-2623). */
 import { fmt, useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import type { RuleTarget } from "../automation/types";
 import { statusRowName } from "../utils/projectStatus";
 import { actionTitle } from "../utils/quickActions";
@@ -20,7 +21,7 @@ const textWidth = (text: string): number =>
     [...text].reduce((sum, c) => sum + ((c.codePointAt(0) ?? 0) > 0x08ff ? 12 : 7), 0);
 
 export const useFlowText = (flow: StatusFlow, target: RuleTarget) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
 
     const nodeName = (node: StatusFlowNode | undefined): string => {

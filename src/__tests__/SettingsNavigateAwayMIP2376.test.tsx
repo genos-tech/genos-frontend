@@ -10,7 +10,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SETTINGS_TABS, SettingsModal } from "../components/layout/SettingsModal";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { SettingsTabKey } from "../manual/settingsMap";
 import {
     closeModalPages,

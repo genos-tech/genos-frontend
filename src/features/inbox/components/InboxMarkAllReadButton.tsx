@@ -7,6 +7,7 @@ import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import { focusRing } from "../../../theme/tokens";
 import type { UserProps } from "../../../types/admin";
 import type { InboxItemProps } from "../../../types/common";
@@ -30,7 +31,7 @@ type Props = {
  * replaces the message. Disabled only when there is nothing unread.
  */
 export const InboxMarkAllReadButton = ({ items, myself, onChanged }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const { accessToken } = useAuth();
     const [busy, setBusy] = useState(false);
     const inFlight = useRef(false);

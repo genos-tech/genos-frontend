@@ -2,6 +2,7 @@ import { Card, Stack, Typography } from "@mui/joy";
 import type { SxProps } from "@mui/joy/styles/types";
 
 import { fmt, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 
 /**
  * "Your free month of Core ends on <date>" (MIP-1737). Shown wherever the plan is named while the
@@ -23,7 +24,7 @@ export const TrialEndNote = ({
     card?: boolean;
     sx?: SxProps;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const p = t.settings.planUsage;
     const date = new Date(endsAt);
     // An unreadable value says nothing rather than "Invalid Date".

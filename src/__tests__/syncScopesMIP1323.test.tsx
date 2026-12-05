@@ -22,7 +22,7 @@ import { SyncAwareEmpty } from "../features/chat/components/sidebar/ChatList";
 import { NoteListState } from "../features/notes/common/components/NoteListState";
 import { JoinProjectListItem } from "../features/tasks/components/sidebar/projects_subs/JoinProjectListItem";
 import { loadProjectTasks } from "../features/tasks/services/loadProjectTasks";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { channelService } from "../services/channel/channelService";
 import {
     syncStatus,

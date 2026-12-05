@@ -12,6 +12,7 @@ import {
 } from "../../features/admin/consent/connectionEdit";
 import { clientAddress } from "../../features/admin/consent/consentLogic";
 import { fmt, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import {
     listMcpConnections,
     McpConnection,
@@ -39,7 +40,7 @@ import { useAgentQuiet } from "./useAgentQuiet";
  * inside every host this runs in.
  */
 export const ConnectedAppsSection = () => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const { guard, dialog: recentAuthDialog } = useRecentAuthPrompt();
     const a = t.settings.connectedApps;

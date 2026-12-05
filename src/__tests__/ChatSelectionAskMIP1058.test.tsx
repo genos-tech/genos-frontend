@@ -14,7 +14,7 @@ import { NoteModalHostZIndexProvider } from "../components/modals/noteModalHostZ
 import { ChatSelectionAsk } from "../features/chat/components/shared/ChatSelectionAsk";
 import { askMessageProps, readMessageSelection } from "../features/chat/utils/messageSelection";
 import { onAskGenosAboutSelection } from "../features/spotlight/askGenosAbout";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const A = "5b0c3a52-6a31-4f1a-9a30-0e7f4a8f1c11";
 const B = "9d3a1b64-2c57-4c0e-8b5e-3f1a2b6c7d88";

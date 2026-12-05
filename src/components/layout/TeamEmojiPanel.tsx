@@ -7,6 +7,7 @@ import { useColorScheme } from "@mui/joy/styles";
 
 import { useTeamEmojiContext } from "../../context/TeamEmojiContext";
 import { fmt, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { UserProps } from "../../types/admin";
 import { CustomEmojiImg } from "../editors/CustomEmojiImg";
 import { AppTooltip } from "../ui/AppTooltip";
@@ -38,7 +39,7 @@ const ALLOWED_EXT = /\.(png|jpe?g|gif|webp|svg)$/i;
 // back to the literal :name: text.
 export const TeamEmojiPanel = ({ myself, teamMemberProfiles }: Props) => {
     const { mode } = useColorScheme();
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const isDark = mode === "dark";
     const {
         teamEmoji,

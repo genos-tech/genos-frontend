@@ -15,7 +15,7 @@ import { onAskGenosAbout } from "../features/spotlight/askGenosAbout";
 import { onAskGenosAboutTask } from "../features/taskAsk/taskAskLink";
 import { TaskPreview } from "../features/tasks/components/contents/TaskPreview";
 import { loadTaskDependenciesInto } from "../features/tasks/services/loadTaskDependencies";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 type Pending = { url: string; resolve: (data: unknown) => void; reject: (e: unknown) => void };
 const network = vi.hoisted(() => ({

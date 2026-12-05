@@ -22,6 +22,7 @@ import { rowTargets } from "../../../features/schedules/scheduleRowParams";
 import { describeRule } from "../../../features/schedules/scheduleRule";
 import { useRunningPoll } from "../../../features/schedules/useRunningPoll";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import {
     createSchedule,
     deleteSchedule,
@@ -101,7 +102,7 @@ export const SchedulesSection = ({
     onNavigateAway,
     editorHost,
 }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const s = t.settings.schedules;
     const effortWords = {

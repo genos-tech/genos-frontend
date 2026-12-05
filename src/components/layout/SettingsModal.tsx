@@ -95,6 +95,7 @@ import {
     useSidebarVisibility,
 } from "../../hooks/common/useSidebarVisibility";
 import { fmt, Locale, useTranslation } from "../../i18n";
+import { withSettings, type SettingsMessages } from "../../i18n/sections/settings";
 import type { SettingsTabKey } from "../../manual/settingsMap";
 import { SubscriptionTier } from "../../services/agentApi";
 import { NotificationSettingsPanel } from "../../services/notifications/NotificationSettingsPanel";
@@ -204,7 +205,7 @@ const SIDEBAR_TAB_ICON_SX = { fontSize: NAV_ICON_SIZE, flexShrink: 0 } as const;
 const ColorThemeRow = () => {
     const { themeId, setThemeId } = useColorTheme();
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const isDark = mode === "dark";
 
     return (
@@ -268,7 +269,7 @@ const ColorThemeRow = () => {
 
 const AppearanceSection = () => {
     const { preference, setPreference } = useThemePreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -361,7 +362,7 @@ const AppearanceSection = () => {
 
 const MessageLayoutSection = () => {
     const { style, setStyle } = useBubbleStylePreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -422,7 +423,7 @@ const MessageLayoutSection = () => {
  */
 const SidebarSection = () => {
     const { loading, isVisible, setVisible } = useSidebarVisibility();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -479,7 +480,7 @@ const SidebarSection = () => {
  */
 const QuickReactionsSection = () => {
     const { emojis, setEmojiAt, reset } = useQuickReactionsPreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     // Which slot the picker is currently editing; null = picker closed.
@@ -606,7 +607,7 @@ type ActionRow = { icon: ReactNode; label: string; hint?: string };
  */
 export const MessageActionsSection = () => {
     const { pinned, setPinned, reset } = useBubbleActionsPreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     // `hint`: one line saying what the action is FOR, where two of them could be mistaken
     // for each other. Flag is a message to read again; Add to To-Do is one to act on (MIP-1433).
     // Reply and Edit say where they do NOT show: the pins are one list for chat messages, thread
@@ -711,7 +712,7 @@ export const MessageActionsSection = () => {
 
 const DoubleClickTodoSection = () => {
     const { enabled, setEnabled } = useDoubleClickTodoPreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -761,7 +762,7 @@ const TIER_BADGE_COLOR: Record<SubscriptionTier, { bg: string; fg: string }> = {
     enterprise: { bg: "warning.softBg", fg: "warning.softColor" },
 };
 
-const tierBadgeLabel = (tier: string, t: ReturnType<typeof useTranslation>["t"]): string => {
+const tierBadgeLabel = (tier: string, t: SettingsMessages): string => {
     const labels: Record<SubscriptionTier, string> = {
         free: t.settings.llmModel.tierFree,
         core: t.settings.llmModel.tierCore,
@@ -796,7 +797,7 @@ const HELD_BACK_PROVIDERS = new Set(["claude", "openai"]);
 // surfaces.
 export const LlmModelSection = () => {
     const { data, loading, setChoice, setEffort } = useLlmModelPreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     // A demo visitor runs on the default model whatever they pick: the server pins it and spends
     // from a small fixed budget (MIP-2341), so the picker would offer a choice that does nothing.
     // `useIsDemoUser` is false until the profile loads and on any failure, so a real user never
@@ -1182,7 +1183,7 @@ export const LlmModelSection = () => {
 // `useSpotlightPreferences` internally).
 export const SpotlightSection = () => {
     const { aiAnswers, webSearch, setAiAnswers, setWebSearch } = useSpotlightPreferences();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
 
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
@@ -1242,7 +1243,7 @@ export const SpotlightSection = () => {
 /** Exported for its test (MIP-1781). */
 export const PrivacySection = () => {
     const { enabled, setEnabled } = useAnalyticsPreferences();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -1275,7 +1276,7 @@ export const PrivacySection = () => {
 };
 
 const LanguageSection = () => {
-    const { t, locale, setLocale } = useTranslation();
+    const { t, locale, setLocale } = useTranslation(withSettings);
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -1335,7 +1336,7 @@ const LanguageSection = () => {
 
 const QuickAddRequiredFieldsSection = () => {
     const { enforce, setEnforce } = useQuickAddRequiredFieldsPreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -1377,7 +1378,7 @@ const QuickAddRequiredFieldsSection = () => {
 
 const AutoCloseOnPrMergeSection = () => {
     const { enabled, loading, setEnabled } = useAutoCloseOnPrMergePreference();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -1421,7 +1422,7 @@ const AutoSyncCalendarSection = () => {
     const { enabled, loading, setEnabled, backfill, backfillRunning } =
         useAutoSyncCalendarPreference();
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     // Local connection probe. Two booleans because sign-in-via-Google
     // produces "connected but no calendar scope" — the toggle is only
     // useful when BOTH are true. Null = still loading.
@@ -1689,7 +1690,7 @@ export type { SettingsTabKey };
 type SettingsTabDef = {
     key: SettingsTabKey;
     Icon: ElementType;
-    label: (t: ReturnType<typeof useTranslation>["t"]) => string;
+    label: (t: SettingsMessages) => string;
     /** Left out of the rail and the panels when false (build switch). */
     enabled: boolean;
 };
@@ -1839,7 +1840,7 @@ export const SettingsModal = ({
     useUISM,
 }: Props) => {
     const theme = useTheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     // The tab rail is a LEFT SIDEBAR on desktop and a scrollable TOP
     // STRIP on mobile. Not a styling preference: `orientation` is what
     // makes Joy's `Tabs` a row vs a column, and the vertical rail's

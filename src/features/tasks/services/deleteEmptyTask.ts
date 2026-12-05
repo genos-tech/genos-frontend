@@ -1,4 +1,5 @@
 import { getMessages } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { UserProps } from "../../../types/admin";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
@@ -37,7 +38,7 @@ export const deleteEmptyTask = async (props: deleteEmptyTaskProps) => {
     );
 
     if (!taskDeleteResponse.ok && taskDeleteResponse.status !== 404) {
-        throw new Error(getMessages().tasks.errors.deleteEmptyTaskFailed);
+        throw new Error(withTasks(getMessages()).tasks.errors.deleteEmptyTaskFailed);
     }
     // Clear the global on 404 too — a stale id is precisely what we don't
     // want left pointing at a row that isn't there.

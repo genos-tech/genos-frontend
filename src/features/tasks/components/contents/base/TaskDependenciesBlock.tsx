@@ -12,6 +12,7 @@ import { useUrlLinkModal } from "../../../../../hooks/common/UrlLinkModalContext
 import { ProjectManagementState } from "../../../../../hooks/common/useProjectManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { TaskDependencyRef, TaskProps } from "../../../../../types/tasks";
 import { StatusChip } from "../../autocompletes/ACTaskSelector";
@@ -66,7 +67,7 @@ export const TaskDependenciesBlock = ({
 }: Props) => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const depsT = t.tasks.dependencies;
     const urlLinkModal = useUrlLinkModal();
 

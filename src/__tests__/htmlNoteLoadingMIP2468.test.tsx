@@ -12,7 +12,7 @@ import {
 } from "../features/notes/common/components/HtmlNoteView";
 import { requestHtmlNoteReload } from "../features/notes/common/services/htmlNoteReload";
 import { HTML_NOTE_LOADED_KEY } from "../features/notes/common/utils/htmlNote";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const load = vi.hoisted(() => ({ fn: vi.fn() }));
 vi.mock("../features/notes/common/services/loadHtmlNote", () => ({

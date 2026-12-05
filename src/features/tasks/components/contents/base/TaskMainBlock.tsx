@@ -17,6 +17,7 @@ import { UIStateManagementState } from "../../../../../hooks/common/useUIStateMa
 import { SprintMilestoneManagementState } from "../../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { TagListProps, TaskProps } from "../../../../../types/tasks";
 import { keepIfEqual } from "../../../../../utils/keepIfEqual";
@@ -225,7 +226,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const urlLinkModal = useUrlLinkModal();
     const isRequired = (field: string) => requiredFields?.includes(field) === true;
     // Only a milestone, a ROOT task or a task directly in a milestone picks

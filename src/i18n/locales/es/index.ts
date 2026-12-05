@@ -1,10 +1,10 @@
-import type { DeepPartial, Messages } from "../../types";
+import type { DeepPartial, FullMessages } from "../../types";
 
 /**
  * Spanish dictionary. Neutral Latin-American / international Spanish suitable
  * for a workplace product. Kept complete against the canonical English catalog.
  */
-export const es: DeepPartial<Messages> = {
+export const es: DeepPartial<FullMessages> = {
     common: {
         skipToContent: "Ir al contenido",
         searchField: {

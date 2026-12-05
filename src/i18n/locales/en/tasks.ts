@@ -68,16 +68,8 @@ export const tasks = {
         unauthorizedNoToken: "Unauthorized. Auth toke is not found.",
         messageIdExists: "Message Id already exists.",
         unauthorizedPleaseLogin: "Unauthorized. Please log in again.",
-        collaboratorNotOnProject:
-            "{name} can't be a collaborator: they are not a member of this project, so they could not open the task. Add them to the project first.",
         subTaskProjectMoveForbidden:
             "This task lives in the project of the task or milestone it sits under. Move that one to bring this task with it.",
-    },
-    moveNotice: {
-        notesNarrowed:
-            "{count, plural, one {# person lost their} other {# people lost their}} Owner role on task notes because they are not on the destination project. Moving back restores the role.",
-        reportersOutsideDestination:
-            "{count, plural, one {# person who filed these tasks is} other {# people who filed these tasks are}} not on the destination project or its team.",
     },
 
     // Common autocomplete placeholders.
@@ -314,27 +306,6 @@ export const tasks = {
             noMembersMatchingSearch: "No teammates match your search",
             membersSelected: "{count} member(s) selected",
         },
-        deleteProject: {
-            heading: "Delete Project?",
-            body: "This action cannot be undone",
-            // Every line below is verified against what the API actually does
-            // (see the delete-scope tests in genos-api `test_project_views`).
-            // A warning users rely on before an irreversible action has to be
-            // exactly true — not reassuring, and not vague.
-            destroyedTitle: "Permanently deleted:",
-            destroyedMilestones: "All milestones",
-            destroyedTasks: "All tasks, with their comments, attachments and notes",
-            destroyedSprints: "All sprints and the sprint schedule",
-            destroyedMembersTags: "Project members and tags",
-            // The PM channel is soft-deleted, so the messages are not erased —
-            // but nobody can reach them again. Saying "kept" would imply the
-            // history is still readable; saying "deleted" would be untrue.
-            chatNote:
-                "The project chat disappears for everyone. Its messages aren't erased, but nobody can open them again.",
-            cancelButton: "Cancel",
-            confirmButton: "Delete Project",
-            unexpectedError: "Unexpected error",
-        },
         joinProject: {
             requestHeading: "Request to Join",
             joinHeading: "Join Project",
@@ -418,10 +389,7 @@ export const tasks = {
 
     // Picker components.
     // Cross-team sharing, wherever a project identifies itself in a list.
-    projects: {
-        sharedByTeam: "Shared with your team by {team}",
-        sharedByAnotherTeam: "Shared with your team by another team",
-    },
+    projects: {},
 
     // Milestone folders (MIP-847).
     folders: {
@@ -725,7 +693,6 @@ export const tasks = {
         menuItem: "Statuses and automation",
         title: "Statuses",
         description: "Statuses for this project. Changes save as you make them.",
-        ready: "Ready",
         introTitle: "Use your own statuses",
         introBody: "Rename, recolour or add statuses. Nothing changes until you set them up.",
         setUp: "Set up statuses",
@@ -1154,25 +1121,6 @@ export const tasks = {
         milestoneExpand:
             "Filtering by a specific milestone opens it automatically so you can see its tasks. Other filters leave rows collapsed.",
     },
-    filters: {
-        all: "All",
-        open: "Open",
-        wip: "WIP",
-        blocked: "Blocked",
-        pending: "Pending",
-        closed: "Closed",
-        rejected: "Rejected",
-        expired: "Expired",
-        deleted: "Deleted",
-        ongoing: "Ongoing",
-        minimal: "Minimal",
-        low: "Low",
-        normal: "Normal",
-        moderate: "Moderate",
-        high: "High",
-        critical: "Critical",
-        extensive: "Extensive",
-    },
     meta: {
         none: "None",
     },
@@ -1211,22 +1159,6 @@ export const tasks = {
             loadFailed: "Couldn't load the changes under this",
             loadMore: "Load more",
             deleted: "deleted",
-        },
-        // The mark on a change made through a connected AI app or an API key (MIP-1376).
-        via: {
-            mcp: "via MCP",
-            apiKey: "via API key",
-            mcpHint: "Made through a connected AI app (MCP), not typed in Genos",
-            mcpHintNamed: "Made through your connected app “{name}” (MCP), not typed in Genos",
-            apiKeyHint: "Made with an API key, not typed in Genos",
-            apiKeyHintNamed: "Made with your API key “{name}”, not typed in Genos",
-            // Which official AI app a connected-app change came through (MIP-1568): the
-            // app's small mark replaces the chip, these words are its name and tooltip.
-            // Brand names are not translated.
-            apps: { claude: "Claude", chatgpt: "ChatGPT" },
-            viaApp: "via {app}",
-            appHint: "Made through {app}, a connected AI app, not typed in Genos",
-            appHintNamed: "Made through {app} (your connected app “{name}”), not typed in Genos",
         },
         // Restoring the description an agent, an API key or MCP replaced
         // (MIP-738). Offered on the history row that kept the old body.
@@ -2139,23 +2071,6 @@ export const tasks = {
         chipRemaining: "{count} Remaining",
         assigneeWorkload: "Assignee Workload",
         tagInsights: "Tag Insights",
-    },
-
-    // Strings injected into BlockNote-format chat messages by
-    // utils/TaskMessageTemplate.ts (non-React, uses getMessages()).
-    messageTemplate: {
-        statusLabel: "Status: ",
-        priorityLabel: "Priority: ",
-        effortLabel: "Effort: ",
-        assigneeLabel: "Assignee: ",
-        reporterLabel: "Reporter: ",
-        dueLabel: "Due: ",
-        sprintLabel: "Sprint: ",
-        assigneesLabel: "Assignees: ",
-        unassigned: "Unassigned",
-        // A person whose account row is gone (the reporter is NULL after a hard delete): the
-        // same words the server writes on the same card (genos-api `task_card.DELETED_USER`).
-        deletedUser: "Deleted user",
     },
 
     // Task graph (React Flow diagram) — tooltips on nodes and modal chrome.

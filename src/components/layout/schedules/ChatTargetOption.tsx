@@ -23,6 +23,7 @@ import {
 } from "../../../features/tasks/components/ProjectIdentityRow";
 import { usePersonalGMTags } from "../../../hooks/common/personalGMTagsState";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { g } from "../../../theme/tokens";
 import { MAX_TARGET_TAGS, useChatTargetAvatar, type DeliverTarget } from "./chatTarget";
 
@@ -189,7 +190,7 @@ export const ChatTargetOption = ({
     /** The empty row's words when it means "every chat" rather than the Inbox. */
     allLabel?: string;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const s = t.settings.schedules;
     const { projects } = useHashMentionData();
     const avatarSrc = useChatTargetAvatar(target);

@@ -26,7 +26,7 @@ import { ModalNoteHistory } from "../features/notes/common/components/ModalNoteH
 import { _resetPersonalGMTagsStoreForTests } from "../hooks/common/personalGMTagsState";
 import { PersonalGMTagsBootstrap } from "../hooks/common/usePersonalGMTags";
 import { useTeamEmoji } from "../hooks/common/useTeamEmoji";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 
 // ---- HTTP, faked at axios (same shape as loadStates.test.tsx) ---------------

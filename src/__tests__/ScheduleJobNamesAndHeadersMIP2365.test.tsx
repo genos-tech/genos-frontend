@@ -15,9 +15,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SchedulesSection } from "../components/layout/schedules/SchedulesSection";
 import { HashMentionDataProvider, type HashMentionData } from "../context/HashMentionDataContext";
 import { localizeJob } from "../features/schedules/scheduleParams";
-import { I18nProvider, loadLocale, type Messages } from "../i18n";
+import { I18nProvider, loadLocale, type FullMessages } from "../i18n";
 import { ar } from "../i18n/locales/ar";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { es } from "../i18n/locales/es";
 import { fr } from "../i18n/locales/fr";
 import { hi } from "../i18n/locales/hi";
@@ -28,7 +28,7 @@ vi.setConfig({ testTimeout: 30000 });
 
 const E = en.settings.schedules;
 // The raw catalogs are partial (a locale may ship a key late); these tests want them whole.
-const whole = (l: unknown) => (l as Messages).settings.schedules;
+const whole = (l: unknown) => (l as FullMessages).settings.schedules;
 const J = whole(ja);
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));

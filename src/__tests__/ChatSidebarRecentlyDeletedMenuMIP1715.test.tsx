@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ChatSidebar } from "../features/chat/components/sidebar/ChatSidebar";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../features/chat/components/sidebar/ChatList", () => ({ ChatList: () => null }));
 vi.mock("../features/chat/components/sidebar/ChatSearch", () => ({ ChatSearch: () => null }));

@@ -22,7 +22,8 @@ import { resolveDisplayName } from "../components/ui/avatars/avatarContextHelper
 import { forgetEveryone, rememberPeople } from "../components/ui/avatars/userDirectory";
 import { MentionChipV3 } from "../features/channel/components/MentionChipV3";
 import { MessageBody as ChannelMessageBody } from "../features/channel/components/MessageBody";
-import { getMessages, loadLocale } from "../i18n";
+import { loadLocale } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { LOCALE_STORAGE_KEY } from "../i18n/localeSource";
 import type { UserProps } from "../types/admin";
 import { storedMentionName } from "../utils/mentionName";

@@ -17,6 +17,9 @@ import {
 import { Link } from "react-router-dom";
 
 import { I18nProvider, useTranslation } from "../i18n";
+import { withDemoPage } from "../i18n/sections/demoPage";
+import { withFeaturesPage } from "../i18n/sections/featuresPage";
+import { withSettings } from "../i18n/sections/settings";
 import { DEMO_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { Shot } from "./kit/Shot";
@@ -67,7 +70,7 @@ const FEATURE_ICONS: Record<(typeof FEATURE_ORDER)[number], React.ComponentType>
 };
 
 function FeaturesBody({ lang, appHref }: { lang: Lang; appHref: (url: string) => string }) {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withFeaturesPage, withDemoPage);
     const copy = t.featuresPage;
     // Keys from the registry for this visitor's system; the catalog holds the labels.
     const shortcuts = shortcutRows(copy.shortcuts.items, t.settings.shortcuts.global.cycleCombo);

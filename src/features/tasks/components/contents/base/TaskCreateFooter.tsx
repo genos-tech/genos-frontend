@@ -12,6 +12,7 @@ import { ChatManagementState } from "../../../../../hooks/chats/useChatManagemen
 import { ProjectManagementState } from "../../../../../hooks/common/useProjectManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { fmt, getMessages, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { shortcutText } from "../../../../../shortcuts";
 import { UserProps } from "../../../../../types/admin";
 import { TaskProps } from "../../../../../types/tasks";
@@ -82,7 +83,7 @@ export const TaskCreateFooter = forwardRef<TaskCreateFooterHandle, TaskCreateFoo
         } = props;
 
         const { mode } = useColorScheme();
-        const { t } = useTranslation();
+        const { t } = useTranslation(withTasks);
         const isDark = mode === "dark";
         const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
@@ -105,7 +106,7 @@ export const TaskCreateFooter = forwardRef<TaskCreateFooterHandle, TaskCreateFoo
             // the flag: the cache has detached by now, so the retry this
             // message asks for runs against a healthy editor.
             if (consumeYjsPersistenceFailure(`task-body:${taskContent.id}`)) {
-                setTitleError(getMessages().tasks.errors.bodyEditorUnavailable);
+                setTitleError(withTasks(getMessages()).tasks.errors.bodyEditorUnavailable);
                 setTitleErrorOpen(true);
                 return;
             }

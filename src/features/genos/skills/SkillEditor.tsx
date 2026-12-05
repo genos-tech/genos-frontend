@@ -14,6 +14,7 @@ import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
 import { SkillBodyEditor, type SkillBodyEditorHandle } from "./SkillBodyEditor";
 import { SkillDetailsForm } from "./SkillDetailsForm";
@@ -95,7 +96,7 @@ const followsTitle = (skill: SkillRow, defaultTitle: string): boolean =>
  * draft differs from the published one.
  */
 export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBack }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const m = t.settings.genosSkills;
     const e = m.editor;
     const defaultTitle = m.newDefaultTitle;

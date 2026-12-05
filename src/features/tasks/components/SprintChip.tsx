@@ -1,6 +1,7 @@
 import { CSSProperties } from "react";
 
 import { useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 
 type SprintChipProps = {
     /** Resolved sprint name, or null/undefined when the row/milestone has
@@ -34,7 +35,7 @@ const chip: CSSProperties = {
  * body so the sprint pill reads the same everywhere.
  */
 export const SprintChip = ({ name }: SprintChipProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const has = !!(name && name.trim());
     return (
         <span

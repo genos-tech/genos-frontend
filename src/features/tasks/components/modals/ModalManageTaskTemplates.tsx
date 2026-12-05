@@ -19,6 +19,7 @@ import { TeamManagementState } from "../../../../hooks/common/useTeamManagement"
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { CustomTaskTemplate } from "../../utils/taskTemplates";
@@ -55,7 +56,7 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
     onClose,
 }) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const theme = useTheme();
     const tt = t.tasks.modals.manageTemplates;
 

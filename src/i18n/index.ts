@@ -11,4 +11,4 @@ export {
     RTL_LOCALES,
     subscribeDocumentDirection,
 } from "./types";
-export type { Direction, Locale, Messages } from "./types";
+export type { Direction, FullMessages, Locale, Messages } from "./types";

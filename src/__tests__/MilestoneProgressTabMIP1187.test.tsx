@@ -7,9 +7,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MilestoneProgressTab } from "../features/tasks/components/dashboard/milestoneProgress/MilestoneProgressTab";
 import { loadTaskProgress } from "../features/tasks/services/loadTaskProgress";
 import { EffectiveTask } from "../features/tasks/utils/effectiveTasks";
-import { fmt, I18nProvider, loadLocale } from "../i18n";
+import { fmt, I18nProvider } from "../i18n";
 import { ar } from "../i18n/locales/ar";
-import { en } from "../i18n/locales/en";
+import { enFull as en, loadFullLocale } from "../i18n/locales/en/full";
 
 // MIP-1187: the Milestones tab of the Tasks dashboard. Mounts the real tab with seeded
 // task rows; the progress request is stubbed so the expand-to-load path is exercised.
@@ -77,7 +77,7 @@ const mount = (list: EffectiveTask[] = tasks, milestones = [milestone], loaded =
     );
 
 const mountIn = async (locale: "fr" | "ar") => {
-    await loadLocale(locale);
+    await loadFullLocale(locale);
     window.localStorage.setItem("genos-locale", locale);
     const view = mount();
     await act(async () => {
@@ -142,7 +142,7 @@ describe("MilestoneProgressTab (MIP-1187)", () => {
 
     it("names the legend statuses in the active locale", async () => {
         await mountIn("fr");
-        const fr = await loadLocale("fr");
+        const fr = await loadFullLocale("fr");
         expect(legendItem(`${fr.tasks.dashboard.statusLabels.blocked} 1`)).toBeTruthy();
         expect(legendItem("Blocked 1")).toBeNull();
     });

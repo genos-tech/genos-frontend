@@ -12,6 +12,7 @@ import { Clickable } from "../../../../../../components/ui/Clickable";
 import { Toast } from "../../../../../../components/ui/feedback/Toast";
 import { useOptionalAccessToken } from "../../../../../../context/authState";
 import { useTranslation } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { TaskProps } from "../../../../../../types/tasks";
 import { isWebUrl, safeWebHref } from "../../../../../../utils/safeHref";
 import { getPageTitle } from "../../../../utils/getPageTitle";
@@ -42,7 +43,7 @@ type DynamicURLManagerProps = {
 
 export const DynamicURLManager = (props: DynamicURLManagerProps) => {
     const { taskContent, setTaskContent, setTaskUpdated, hiddenAutoLinkUrls } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // Optional: a missing token only means no fetched title.
     const accessToken = useOptionalAccessToken();
     const { mode } = useColorScheme();
@@ -305,7 +306,7 @@ type LinkDisplayProps = {
 };
 
 const LinkDisplay = ({ link, editingId, onEdit, onSave, onDelete }: LinkDisplayProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const [editUrl, setEditUrl] = useState(link.url);
     const [editTitle, setEditTitle] = useState(link.title);
     // The only value that may reach an `href` below: the stored URL if it is a web

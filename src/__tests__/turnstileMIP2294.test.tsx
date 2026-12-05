@@ -15,7 +15,7 @@ import { requestPasswordReset } from "../features/admin/services/passwordReset";
 import { signIn } from "../features/admin/services/signin";
 import { signUp } from "../features/admin/services/signup";
 import { TURNSTILE_SCRIPT_URL } from "../features/admin/utils/turnstile";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../context/authState", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../context/authState")>()),

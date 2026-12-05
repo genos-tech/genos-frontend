@@ -15,7 +15,7 @@ import { Milestone } from "../features/tasks/sprint-milestone/types";
 import { mergeProjectRows } from "../features/tasks/utils/mergeProjectRows";
 import { formatRelativeAge, parseServerTime } from "../features/tasks/utils/relativeAge";
 import { buildTierComparator, SORT_FIELD_OPTIONS } from "../features/tasks/utils/sortTask";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { UserProps } from "../types/admin";
 import { TaskTableProps } from "../types/tasks";
 

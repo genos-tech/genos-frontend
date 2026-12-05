@@ -25,6 +25,7 @@ import { UIStateManagementState } from "../../../../hooks/common/useUIStateManag
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { compareText } from "../../../../i18n/collate";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import {
@@ -261,7 +262,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
         onOpenDiagram,
     } = props;
 
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const { accessToken } = useAuth();
     const isChild = depth > 0;
     const taskIdStr = String(task.id);

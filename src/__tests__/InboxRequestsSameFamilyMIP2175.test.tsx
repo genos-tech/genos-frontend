@@ -15,7 +15,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AvatarContextProvider } from "../components/ui/avatars/AvatarContext";
 import { findActor, joinTitleKey, splitAroundName } from "../features/inbox/components/inboxActor";
 import { InboxBubble } from "../features/inbox/components/InboxBubble";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { InboxItemProps } from "../types/common";
 
 vi.mock("../components/editors/bnChatPreview", () => ({

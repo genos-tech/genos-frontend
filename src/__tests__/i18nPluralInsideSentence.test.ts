@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { fmt } from "../i18n/interpolate";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { Locale } from "../i18n/types";
 
 /**

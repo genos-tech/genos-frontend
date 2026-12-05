@@ -16,6 +16,7 @@ import {
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useOptionalAccessToken } from "../../../../context/authState";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { WORKFLOW_STATUS_NAMES } from "../../meta/taskStatuses";
 import {
@@ -79,7 +80,7 @@ export const ModalImportTasksCsv = ({
     onChanged,
     hostZIndex,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const c = t.tasks.importCsv;
     const accessToken = useOptionalAccessToken();
     const fileInputRef = useRef<HTMLInputElement>(null);

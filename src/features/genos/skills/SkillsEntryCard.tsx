@@ -4,6 +4,7 @@ import { Button, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { fetchSkills, type SkillList } from "./skillsApi";
 
 type Props = {
@@ -20,7 +21,7 @@ type Props = {
  * of the plan's skills are used.
  */
 export const SkillsEntryCard = ({ teamId, onOpen }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const m = t.settings.genosSkills.entry;
     const { accessToken } = useAuth();
     const [list, setList] = useState<SkillList | null>(null);

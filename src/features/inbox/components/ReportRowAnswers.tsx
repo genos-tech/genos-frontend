@@ -31,6 +31,8 @@ import { Box, Button, Typography } from "@mui/joy";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
+import type { FullMessages } from "../../../i18n/types";
 import { focusRing, g, type } from "../../../theme/tokens";
 import {
     answerKey,
@@ -91,10 +93,7 @@ const ANSWERS: ReadonlyArray<{ key: AnswerKey; icon: ReactElement }> = [
 ];
 
 /** The refusals the member can read, in plain words. Anything else is one generic line. */
-const reasonText = (
-    entry: AnswerEntry,
-    c: ReturnType<typeof useTranslation>["t"]["inbox"]["report"]
-): string => {
+const reasonText = (entry: AnswerEntry, c: FullMessages["inbox"]["report"]): string => {
     if (entry.reason === "recording_off") return c.answerRecordingOff;
     if (entry.reason === "not_found") return c.answerGone;
     return entry.phase === "undo-failed" ? c.answerUndoFailed : c.answerFailed;
@@ -113,7 +112,7 @@ const canHover = (): boolean =>
     window.matchMedia("(hover: hover)").matches;
 
 export const ReportRowAnswers = memo(({ userId, teamId, taskId, name, children }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const c = t.inbox.report;
     const { accessToken } = useAuth();
     const [hover] = useState(canHover);

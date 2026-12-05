@@ -7,6 +7,7 @@ import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { useIsMobile } from "../../../../../hooks/common/useIsMobile";
 import { useIsTouch } from "../../../../../hooks/common/useIsTouch";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { capRowTags, RowTag } from "./capRowTags";
 
 type TaskRowTagsProps = { taskId?: number; tags: RowTag[] };
@@ -62,7 +63,7 @@ export const TaskRowTags = ({ taskId, tags }: TaskRowTagsProps) => {
 
 /** The "+N" chip: the tags that did not fit, listed on hover/focus, or on a tap on a touch screen. */
 export const TaskRowMoreTags = ({ tags }: { tags: RowTag[] }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const isPhone = useIsMobile();
     // A touch screen has no hover: a tap opens the list. Keyed on the input device, not the
     // width, so a narrow desktop window keeps hover and focus.

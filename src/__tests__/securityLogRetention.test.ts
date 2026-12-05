@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 
 const find = (node: unknown, key: string): Record<string, unknown> | undefined => {

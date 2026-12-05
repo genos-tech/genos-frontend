@@ -17,7 +17,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import FeaturesPage from "../lp/FeaturesPage";
 import { LP_SHORTCUT_ORDER } from "../lp/shortcutRows";
 

@@ -16,7 +16,7 @@ import { InboxBubble } from "../features/inbox/components/InboxBubble";
 import { UrlLinkModalProvider } from "../hooks/common/UrlLinkModalContext";
 import { useUrlLinkModalState } from "../hooks/common/useUrlLinkModalState";
 import { ar } from "../i18n/locales/ar";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { es } from "../i18n/locales/es";
 import { fr } from "../i18n/locales/fr";
 import { hi } from "../i18n/locales/hi";

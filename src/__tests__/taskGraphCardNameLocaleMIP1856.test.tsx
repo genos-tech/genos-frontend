@@ -14,7 +14,9 @@ import { act, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskFlowCanvas } from "../features/tasks/diagram/components/TaskFlowCanvas";
-import { fmt, I18nProvider, loadLocale, useTranslation } from "../i18n";
+import { fmt, I18nProvider, useTranslation } from "../i18n";
+import { loadFullLocale } from "../i18n/locales/en/full";
+import { withTasks, type TasksMessages } from "../i18n/sections/tasks";
 import type { TaskTableProps } from "../types/tasks";
 
 const loadTaskGraph = vi.fn();
@@ -68,14 +70,14 @@ const wrapperOf = (id: number) =>
 
 // Captures the translator the provider hands out, so the test can build the expected name from the
 // same messages the card reads.
-let captured: ReturnType<typeof useTranslation>["t"] | null = null;
+let captured: TasksMessages | null = null;
 const Probe = () => {
-    captured = useTranslation().t;
+    captured = useTranslation(withTasks).t;
     return null;
 };
 
 const renderCanvasIn = async (locale: "en" | "ja" | "es") => {
-    await loadLocale(locale);
+    await loadFullLocale(locale);
     window.localStorage.setItem("genos-locale", locale);
     const view = render(
         <CssVarsProvider>

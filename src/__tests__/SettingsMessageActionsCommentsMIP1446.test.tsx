@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { MessageActionsSection } from "../components/layout/SettingsModal";
 import { PINNABLE_BUBBLE_ACTIONS } from "../hooks/common/bubbleActionsPreferenceState";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 afterEach(cleanup);
 
@@ -64,7 +64,7 @@ describe("Settings: Message actions on task comments", () => {
 describe("the line is translated in every locale", () => {
     const CODES = ["en", "ja", "zh", "es", "fr", "hi", "ar"];
     const load = async (code: string) =>
-        (await import(`../i18n/locales/${code}`))[code] as typeof en;
+        code === "en" ? en : ((await import(`../i18n/locales/${code}`))[code] as typeof en);
 
     it.each(CODES)("%s has its own wording", async (code) => {
         const line = (await load(code)).settings.messageActions.notOnComments;

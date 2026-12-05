@@ -3,6 +3,7 @@ import { Socket } from "socket.io-client";
 
 import { cacheFullTask, invalidateCachedFullTask } from "../../../db/services/task-full.service";
 import { getMessages } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { authApi } from "../../../services/api";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { UserProps } from "../../../types/admin";
@@ -60,11 +61,11 @@ const putTask = async (
         const serverText = typeof data?.error === "string" && data.error ? data.error : null;
         const reason =
             code === "subtask_project_move_forbidden"
-                ? getMessages().tasks.errors.subTaskProjectMoveForbidden
+                ? withTasks(getMessages()).tasks.errors.subTaskProjectMoveForbidden
                 : (collaboratorRefusalText(serverText, collaborators) ?? serverText);
         if (reason) emitRequestError("serverMessage", reason);
         // A 400 with nothing to say keeps the callback's old fallback text.
-        setErrorMessage?.(reason ?? getMessages().tasks.errors.messageIdExists);
+        setErrorMessage?.(reason ?? withTasks(getMessages()).tasks.errors.messageIdExists);
         throw new TaskSaveRefusedError(reason, code, refusedCollaboratorId(serverText));
     }
 };
@@ -107,7 +108,7 @@ export const sendUpdatedSpecificTask = async (
         onStaleProject?: (projectId: number) => void;
     }
 ) => {
-    const errMsgs = getMessages().tasks.errors;
+    const errMsgs = withTasks(getMessages()).tasks.errors;
     let stored = false;
     try {
         if (!updatedTask.project?.projectName) {

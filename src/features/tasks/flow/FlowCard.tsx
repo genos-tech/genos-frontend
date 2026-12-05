@@ -11,6 +11,7 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { Box, Button, IconButton } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../theme/tokens";
 import { isHidden, turnedOffCode } from "../automation/helpers";
 import { RuleSummary } from "../automation/RuleSentence";
@@ -67,7 +68,7 @@ const Item = ({
     ...props
 }: FlowCardProps & { item: FlowItem; edge: StatusFlowEdge }) => {
     const { rules, canManage, planAllows, text, target, onEditRule, onEditAction } = props;
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const automation = useAutomationWords(target);
     const categoryName = useCategoryName();
@@ -182,7 +183,7 @@ const Item = ({
 
 export const FlowCard = (props: FlowCardProps) => {
     const { flow, layout, text, selection, onSelect, inline } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const root = useRef<HTMLDivElement>(null);
     // The focus comes to the card, and goes back to what opened it when the card closes.

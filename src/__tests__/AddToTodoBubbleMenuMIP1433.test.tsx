@@ -21,7 +21,7 @@ import {
     PINNABLE_BUBBLE_ACTIONS,
 } from "../hooks/common/bubbleActionsPreferenceState";
 import { BubbleActionsPreferenceProvider } from "../hooks/common/useBubbleActionsPreference";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../features/chat/components/modals/ModalDeleteMessage", () => ({
     ModalDeleteMessage: () => null,
@@ -184,8 +184,8 @@ describe("the pin preference", () => {
 describe("the definition, said in Settings", () => {
     it("says what each of the two is for, in every locale", async () => {
         const locales = await Promise.all(
-            ["en", "ja", "zh", "es", "fr", "hi", "ar"].map(
-                async (l) => (await import(`../i18n/locales/${l}`))[l] as typeof en
+            ["en", "ja", "zh", "es", "fr", "hi", "ar"].map(async (l) =>
+                l === "en" ? en : ((await import(`../i18n/locales/${l}`))[l] as typeof en)
             )
         );
         for (const messages of locales) {

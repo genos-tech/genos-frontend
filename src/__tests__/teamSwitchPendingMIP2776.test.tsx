@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TeamDropdown } from "../features/admin/components/teamDropdown";
 import { resetTeamListCacheForTests } from "../features/admin/services/teamListCache";
 import { useAppInitialization } from "../hooks/common/useAppInitialization";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { isPending, resetPendingForTests } from "../services/pending/pendingStore";
 import type { UserProps } from "../types/admin";
 

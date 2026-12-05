@@ -15,7 +15,7 @@ import { useNoteAsk } from "../features/noteAsk/useNoteAsk";
 import { ThreadAskModal } from "../features/threadAsk/ThreadAskModal";
 import { useThreadAsk } from "../features/threadAsk/useThreadAsk";
 import { UrlLinkModalProvider } from "../hooks/common/UrlLinkModalContext";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 
 vi.mock("../features/agentQA", async () => {

@@ -67,6 +67,7 @@ import {
 } from "../../../features/schedules/scheduleParams";
 import { useIsMobile } from "../../../hooks/common/useIsMobile";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { requestAppNavigate } from "../../../services/appNavigate";
 import type {
     ChatTarget,
@@ -147,7 +148,7 @@ export const ScheduleFormPanel = ({
     onSubmit,
     onCancel,
 }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const s = t.settings.schedules;
     const effortWords: Record<EffortLevel, string> = {
         low: t.settings.llmModel.effortLow,

@@ -1,5 +1,6 @@
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { Milestone } from "../../sprint-milestone/types";
 import { TaskCardFrame } from "../card";
 import { StatusLabel } from "../meta/StatusLabel";
@@ -23,7 +24,7 @@ type Props = {
 // Clicking the card opens the milestone's task graph (a hover tooltip signals
 // that).
 export const AssignedMilestoneCard = ({ milestone, sprintName, onOpen }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     return (
         <AppTooltip title={t.tasks.dashboard.assignedMilestones.openDiagram}>

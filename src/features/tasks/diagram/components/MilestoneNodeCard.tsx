@@ -8,6 +8,7 @@ import { NodeProps } from "@xyflow/react";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { fmt, useTranslation, type Locale } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { formatMonthDay } from "../../../../utils/calendarDate";
 import {
@@ -53,7 +54,7 @@ export const MilestoneNodeView = ({
     data: TaskNodeData;
     withHandles?: boolean;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
 
     const {
         task,

@@ -55,6 +55,8 @@ import type { Milestone } from "../../../features/tasks/sprint-milestone/types";
 import { isOverdueDate } from "../../../features/tasks/utils/dueWindow";
 import { fmt, useTranslation } from "../../../i18n";
 import { compareText } from "../../../i18n/collate";
+import { withSettings } from "../../../i18n/sections/settings";
+import { withTasks } from "../../../i18n/sections/tasks";
 import type { ChatTarget } from "../../../services/schedules";
 import { focusRing, g } from "../../../theme/tokens";
 import type { ProjectProps } from "../../../types/tasks";
@@ -94,7 +96,7 @@ export const ProjectParamSelect = ({
     onChange,
     required = false,
 }: Props & { required?: boolean }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const s = t.settings.schedules;
     const projects = useJoinedProjects();
     const avatars = useProjectAvatars();
@@ -180,7 +182,7 @@ const filterMilestones = createFilterOptions<MilestoneOption>({
  *  rows with and without a due date or progress have the same height. The due date turns red
  *  AND says "Overdue" (colour alone is not an answer); a finished milestone is never overdue. */
 const MilestoneOptionRow = ({ milestone }: { milestone: Milestone }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings, withTasks);
     const s = t.settings.schedules;
     const due = formatMonthDay(milestone.dueDate, locale);
     const overdue = !isFinishedStatus(milestone.status) && isOverdueDate(milestone.dueDate);
@@ -240,7 +242,7 @@ const MilestoneOptionRow = ({ milestone }: { milestone: Milestone }) => {
  *  adds what the milestone is (status, id, due date, progress), and the closed field carries
  *  the chosen milestone's status icon the way the project picker carries its avatar. */
 export const MilestoneParamSelect = ({ value, onChange }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const s = t.settings.schedules;
     const projects = useJoinedProjects();
     const avatars = useProjectAvatars();
@@ -372,7 +374,7 @@ export const ChatTargetSelect = ({
     /** The text of a chat in the closed field and for filtering. */
     label: (c: ChatTarget) => string;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const popupZIndex = useDialogPopupZIndex();
     // `null` is the Inbox row.
     const options: DeliverTarget[] = noInbox ? chats : [INBOX_TARGET, ...chats];
@@ -420,7 +422,7 @@ export const ChatTargetSelect = ({
  *  from what the app already holds (no request); the server checks again on save and at every
  *  run. A stored chat that is no longer listed stays selectable as "(unavailable)". */
 export const ChatParamSelect = ({ value, onChange }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings, withTasks);
     const s = t.settings.schedules;
     const { allChats } = useHashMentionData();
     const chats = allChats
@@ -484,7 +486,7 @@ export const SkillParamSelect = ({
     onChange,
     forDashboard = false,
 }: Props & { forDashboard?: boolean }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const s = t.settings.schedules;
     const { rows, hubEnabled } = useRunnableSkillList();
     const popupZIndex = useDialogPopupZIndex();
@@ -714,7 +716,7 @@ export const FolderParamSelect = ({
     disabled?: boolean;
     onChange: (saveTo: SaveTo, folderId: string) => void;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings, withTasks);
     const s = t.settings.schedules;
     const popupZIndex = useDialogPopupZIndex();
     const { mine, team, loading, failed } = useNoteFolders();
