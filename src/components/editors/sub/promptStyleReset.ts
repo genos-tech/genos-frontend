@@ -49,20 +49,61 @@ export const resetPromptStyle = (
     // Typed or pasted over a selection of the whole instruction.
     if (from > start || to < end) return null;
     if (now.textContent === line.textContent) return null;
-    const plain = newState.tr;
+    // Restyling text an input method is still composing ends the composition early ("n日本"), so
+    // that line is only noted here and restyled once the composition is over.
+    if (tr.getMeta("composition") !== undefined) {
+        return newState.tr.setMeta(composedLine, $at.start());
+    }
+    return plainLine(newState, $at.start());
+};
+
+const plainLine = (state: EditorState, pos: number): Transaction => {
+    const $pos = state.doc.resolve(pos);
+    const plain = state.tr;
     for (const name of ["italic", "textColor"]) {
-        const mark = newState.schema.marks[name];
-        if (mark) plain.removeMark($at.start(), $at.end(), mark);
+        const mark = state.schema.marks[name];
+        if (mark) plain.removeMark($pos.start(), $pos.end(), mark);
     }
     return plain.setStoredMarks([]);
 };
 
+/** Where a line waiting for its composition to end starts, or null. */
+const composedLine = new PluginKey<number | null>("promptStyleReset");
+
 export const promptStyleReset = createExtension({
     key: "prompt-style-reset",
     prosemirrorPlugins: [
-        new Plugin({
-            key: new PluginKey("promptStyleReset"),
+        new Plugin<number | null>({
+            key: composedLine,
+            state: {
+                init: () => null,
+                apply: (tr, pos) => {
+                    const noted = tr.getMeta(composedLine) as number | null | undefined;
+                    if (noted !== undefined) return noted;
+                    return pos === null ? null : tr.mapping.map(pos);
+                },
+            },
             appendTransaction: resetPromptStyle,
+            // Its own listener: `handleDOMEvents` stops at the first plugin that claims an event.
+            view: (view) => {
+                let timer: ReturnType<typeof setTimeout> | undefined;
+                const restyle = () => {
+                    // After ProseMirror has read the composed text.
+                    timer = setTimeout(() => {
+                        const pos = composedLine.getState(view.state);
+                        if (pos === null || pos === undefined) return;
+                        view.dispatch(plainLine(view.state, pos).setMeta(composedLine, null));
+                    }, 50);
+                };
+                const dom = view.dom;
+                dom.addEventListener("compositionend", restyle);
+                return {
+                    destroy: () => {
+                        clearTimeout(timer);
+                        dom.removeEventListener("compositionend", restyle);
+                    },
+                };
+            },
         }),
     ],
 });

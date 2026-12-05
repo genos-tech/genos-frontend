@@ -72,4 +72,17 @@ describe("prompt style reset", () => {
             ["mine", GREY],
         ]);
     });
+
+    it("waits for an input method to finish before restyling", async () => {
+        const editor = prompt();
+        select(editor, 0, 11);
+        const { from, to } = view(editor).state.selection;
+        view(editor).dispatch(
+            view(editor).state.tr.insertText("にほん", from, to).setMeta("composition", 1)
+        );
+        expect(styles(editor)).toEqual([["にほん", GREY]]);
+        view(editor).dom.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+        await new Promise((done) => setTimeout(done, 100));
+        expect(styles(editor)).toEqual([["にほん", {}]]);
+    });
 });
