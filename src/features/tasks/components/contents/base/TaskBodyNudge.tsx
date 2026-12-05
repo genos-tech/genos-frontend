@@ -53,7 +53,7 @@ export const TaskBodyNudge = (props: TaskBodyNudgeProps) => {
                 visibility: hidden ? "hidden" : "visible",
             }}
         >
-            <Typography level="body-xs" sx={{ color: "text.tertiary", minWidth: 0 }}>
+            <Typography level="body-xs" sx={{ color: "text.tertiary", minWidth: 0, textWrap: "balance" }}>
                 {copy.text}
             </Typography>
             <IconButton
