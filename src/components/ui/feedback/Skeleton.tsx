@@ -13,6 +13,16 @@ import { g } from "../../../theme/tokens";
  * `SkeletonLines` for a block of text, and `Spinner` for a wait with no
  * known shape (a field, one value, a dialog body, a page).
  *
+ * Which loading feedback to use (MIP-2765), everything delayed ~150 ms except a clicked
+ * button, which answers at once:
+ *   - a button was clicked -> that Button's `loading`;
+ *   - a list is filling -> `SkeletonRows`; a block of text -> `SkeletonLines`;
+ *   - a pane, dialog or page is loading -> `Spinner` / the dots, with a caption;
+ *   - a wait with NO visible control (team switch, a lazy chunk, a menu item that fetches)
+ *     -> `trackPending` from `services/pending/pendingStore` (the top progress bar);
+ *   - a full-screen transition -> `InitialLoad` / `LoadingIndicator`.
+ * A failure always ends the wait (toast or inline error), never a spinner left behind.
+ *
  * Each one announces itself once as "Loading" (`role="status"`) instead of
  * every bar being read out.
  */
