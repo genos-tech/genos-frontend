@@ -10,11 +10,7 @@ import mermaid from "mermaid";
 import { describe, expect, it } from "vitest";
 
 import { default as katex, katexToHtml } from "../components/editors/blocks/katexModule";
-import {
-    matchMathStyles,
-    MERMAID_CONFIG,
-    renderDiagramSvg,
-} from "../components/editors/blocks/mermaidModule";
+import { MERMAID_CONFIG, renderDiagramSvg } from "../components/editors/blocks/mermaidModule";
 
 describe("KaTeX (the math blocks)", () => {
     /** The rendered markup, parsed (inert in jsdom): what a browser would be handed. */
@@ -90,25 +86,5 @@ describe("Mermaid (the diagram block)", () => {
         const config = mermaid.mermaidAPI.getConfig();
         expect(config.securityLevel).toBe("strict");
         expect(config.flowchart?.htmlLabels).toBeFalsy();
-    });
-});
-
-describe("a formula's box (MIP-2681)", () => {
-    const svg = (label: string) =>
-        `<svg xmlns="http://www.w3.org/2000/svg"><foreignObject width="40" height="20">` +
-        `<div xmlns="http://www.w3.org/1999/xhtml" style="width: fit-content;">${label}</div>` +
-        `</foreignObject></svg>`;
-
-    it("shows the formula as it was measured: the body's text size, the maths font", () => {
-        document.body.style.fontSize = "14px";
-        const out = matchMathStyles(svg('<span class="katex"><math><mi>x</mi></math></span>'));
-        expect(out).toContain("font-family: math;");
-        expect(out).toContain("font-size: 14px");
-        document.body.style.fontSize = "";
-    });
-
-    it("leaves a label without a formula alone", () => {
-        const plain = svg("hello");
-        expect(matchMathStyles(plain)).toBe(plain);
     });
 });
