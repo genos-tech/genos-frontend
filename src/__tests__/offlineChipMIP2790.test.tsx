@@ -50,4 +50,18 @@ describe("OfflineChip (MIP-2790)", () => {
 
         expect(chip()).toBeNull();
     });
+
+    it.each([
+        ["unsynced", "Offline, not saved"],
+        ["refused", "Not connected"],
+    ] as const)(
+        "does not say it is reconnecting when stopped: %s (MIP-2826)",
+        (stopped, words) => {
+            render(<OfflineChip status="disconnected" stopped={stopped} />);
+            wait(OFFLINE_CHIP_DELAY_MS);
+
+            expect(screen.getByText(words)).toBeInTheDocument();
+            expect(chip()).toBeNull();
+        }
+    );
 });

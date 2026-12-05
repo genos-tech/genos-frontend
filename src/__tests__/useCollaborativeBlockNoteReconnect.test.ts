@@ -229,6 +229,7 @@ describe("reconnecting after the collab server could not check access", () => {
         refuse(provider, "permission-denied");
         await wait(0);
         expect(result.current.connectionStatus).toBe("disconnected");
+        expect(result.current.offlineStopped).toBe("refused");
         // The offline copy, immediately: this is also what shows the spy
         // below can see a seed when there is one.
         expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
@@ -513,7 +514,7 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
     };
 
     it("asks again on a throwaway connection, not the editor's own", async () => {
-        const { provider, unmount } = await giveUp();
+        const { result, provider, unmount } = await giveUp();
         await wait(SLOW_RETRY_DELAY_MS);
         expect(providers).toHaveLength(2);
         expect(providers[1].configuration.document).not.toBe(provider.configuration.document);
@@ -525,6 +526,8 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
         expect(providers[1].configuration.websocketProvider.destroy).toHaveBeenCalled();
         await wait(SLOW_RETRY_DELAY_MS);
         expect(providers).toHaveLength(3);
+        // Still trying, so still "reconnecting".
+        expect(result.current.offlineStopped).toBeNull();
         unmount();
     });
 
@@ -558,6 +561,8 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
 
         expect(provider.destroy).not.toHaveBeenCalled();
         expect(result.current.connectionStatus).toBe("disconnected");
+        // Nothing will try again, and the chip must not say so (MIP-2826).
+        expect(result.current.offlineStopped).toBe("unsynced");
         unmount();
     });
 

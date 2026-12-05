@@ -19,7 +19,11 @@ import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsP
 import { getMessages } from "../../i18n";
 import { UserProps } from "../../types/admin";
 import { resolveInsecureFileUrl } from "../../utils/downloadUtils";
-import { createCollabReconnect, type CollabReconnect } from "./collabReconnect";
+import {
+    ACCESS_CHECK_UNAVAILABLE,
+    createCollabReconnect,
+    type CollabReconnect,
+} from "./collabReconnect";
 
 const COLLAB_URL = import.meta.env.VITE_COLLAB_URL;
 const MEDIA_URL = import.meta.env.VITE_MEDIA_ROOT_DJANGO;
@@ -64,6 +68,13 @@ type UseCollaborativeBlockNoteOptions = {
 
 export type ConnectionStatus = "connecting" | "connected" | "disconnected";
 
+/**
+ * Why a disconnected editor will not come back by itself (MIP-2826). "unsynced": the collab server
+ * answers again, but someone typed into the offline copy, so the editor is left alone. "refused":
+ * the server's refusal was final.
+ */
+export type OfflineStopped = "unsynced" | "refused" | null;
+
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
     if (path.startsWith("http://") || path.startsWith("https://")) return path;
@@ -92,6 +103,7 @@ export function useCollaborativeBlockNote({
     // access on every connect, so a reconnect after a role change updates
     // it. `undefined` until then, and for an editor with no provider.
     const [collabScope, setCollabScope] = useState<string | undefined>(undefined);
+    const [offlineStopped, setOfflineStopped] = useState<OfflineStopped>(null);
     const seededRef = useRef(false);
     // The editor's content right after the offline copy was written into the Y.Doc (null: nothing
     // was written). A rebuild after the slow retries must not carry that copy along (MIP-2799).
@@ -134,6 +146,10 @@ export function useCollaborativeBlockNote({
     }, []);
     const safeSetCollabScope = useCallback((scope: string | undefined) => {
         if (mountedRef.current) setCollabScope(scope);
+    }, []);
+
+    const safeSetOfflineStopped = useCallback((stopped: OfflineStopped) => {
+        if (mountedRef.current) setOfflineStopped(stopped);
     }, []);
 
     const isDocumentEmpty = useCallback((fragment: Y.XmlFragment, editor: any): boolean => {
@@ -286,7 +302,10 @@ export function useCollaborativeBlockNote({
             const seeded = seededCopyRef.current;
             // Typed into the offline copy: neither keeping nor dropping that copy is safe
             // beside the server's body, so leave the editor as it is.
-            if (seeded !== null && JSON.stringify(editorRef.current?.document) !== seeded) return;
+            if (seeded !== null && JSON.stringify(editorRef.current?.document) !== seeded) {
+                safeSetOfflineStopped("unsynced");
+                return;
+            }
             reconnect.cancel();
             // Take our copy out of the document as an ordinary delete: the local cache records
             // it too, so replaying the cache can't bring the copy back beside the server's body.
@@ -327,6 +346,8 @@ export function useCollaborativeBlockNote({
                 // held back (see `seedDocument`), so the status reads
                 // "disconnected" throughout, as it always has.
                 reconnect.refused(reason);
+                // Any other reason is not retried (see `refused`).
+                if (reason !== ACCESS_CHECK_UNAVAILABLE) safeSetOfflineStopped("refused");
                 safeSetConnectionStatus("disconnected");
                 trySeedFallback();
             },
@@ -336,6 +357,7 @@ export function useCollaborativeBlockNote({
                 // so a drop was never visible (MIP-2790).
                 if (data?.state === false) return;
                 reconnect.settle();
+                safeSetOfflineStopped(null);
                 safeSetConnectionStatus("connected");
                 syncedRef.current = true;
                 fragmentRef.current = frag;
@@ -369,7 +391,8 @@ export function useCollaborativeBlockNote({
     // granted anything yet: don't carry the previous document's scope over.
     useEffect(() => {
         safeSetCollabScope(undefined);
-    }, [provider, safeSetCollabScope]);
+        safeSetOfflineStopped(null);
+    }, [provider, safeSetCollabScope, safeSetOfflineStopped]);
 
     // Retry seeding when initialBody arrives after sync or connection failure
     useEffect(() => {
@@ -579,6 +602,7 @@ export function useCollaborativeBlockNote({
         editor,
         provider,
         connectionStatus,
+        offlineStopped,
         collabScope,
         threadStore,
     };

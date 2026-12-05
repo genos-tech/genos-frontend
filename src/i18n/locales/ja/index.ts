@@ -3528,6 +3528,12 @@ export const ja: DeepPartial<Messages> = {
             titlePlaceholder: "ノートのタイトル",
             offlineChip: "オフライン、再接続中…",
             offlineTooltip: "変更はこの端末に保存され、接続が戻ると同期されます。",
+            offlineUnsyncedChip: "オフライン、未保存",
+            offlineUnsyncedTooltip:
+                "ここで入力した内容はサーバーに保存されておらず、自動では同期されません。コピーしてから、ページを再読み込みしてください。",
+            offlineRefusedChip: "未接続",
+            offlineRefusedTooltip:
+                "サーバーがこのノートのリアルタイム接続を拒否したため、ここでの変更はサーバーに保存されません。必要な内容をコピーしてから、ページを再読み込みしてください。",
             savedChip: "保存済み",
         },
         confirm: {

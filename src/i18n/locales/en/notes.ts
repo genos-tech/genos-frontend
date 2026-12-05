@@ -127,6 +127,12 @@ export const notes = {
         offlineChip: "Offline, reconnecting…",
         offlineTooltip:
             "Your changes are saved on this device and will sync when the connection returns.",
+        offlineUnsyncedChip: "Offline, not saved",
+        offlineUnsyncedTooltip:
+            "What you typed here is not saved to the server and will not sync by itself. Copy it, then reload the page.",
+        offlineRefusedChip: "Not connected",
+        offlineRefusedTooltip:
+            "The server refused the live connection for this note, so changes here are not saved to the server. Copy anything you need, then reload the page.",
         savedChip: "Saved",
     },
     confirm: {

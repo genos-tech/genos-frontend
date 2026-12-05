@@ -3574,6 +3574,12 @@ export const fr: DeepPartial<Messages> = {
             offlineChip: "Hors ligne, reconnexion…",
             offlineTooltip:
                 "Vos modifications sont enregistrées sur cet appareil et seront synchronisées au retour de la connexion.",
+            offlineUnsyncedChip: "Hors ligne, non enregistré",
+            offlineUnsyncedTooltip:
+                "Ce que vous avez saisi ici n'est pas enregistré sur le serveur et ne se synchronisera pas tout seul. Copiez-le, puis rechargez la page.",
+            offlineRefusedChip: "Non connecté",
+            offlineRefusedTooltip:
+                "Le serveur a refusé la connexion en direct pour cette note : les modifications faites ici ne sont pas enregistrées sur le serveur. Copiez ce dont vous avez besoin, puis rechargez la page.",
             savedChip: "Enregistré",
         },
         confirm: {

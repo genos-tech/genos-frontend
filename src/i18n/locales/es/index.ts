@@ -5643,6 +5643,12 @@ export const es: DeepPartial<Messages> = {
             offlineChip: "Sin conexión, reconectando…",
             offlineTooltip:
                 "Tus cambios se guardan en este dispositivo y se sincronizarán cuando vuelva la conexión.",
+            offlineUnsyncedChip: "Sin conexión, sin guardar",
+            offlineUnsyncedTooltip:
+                "Lo que has escrito aquí no está guardado en el servidor y no se sincronizará solo. Cópialo y vuelve a cargar la página.",
+            offlineRefusedChip: "Sin conexión al servidor",
+            offlineRefusedTooltip:
+                "El servidor ha rechazado la conexión en directo de esta nota, así que los cambios hechos aquí no se guardan en el servidor. Copia lo que necesites y vuelve a cargar la página.",
             savedChip: "Guardado",
         },
         confirm: {
