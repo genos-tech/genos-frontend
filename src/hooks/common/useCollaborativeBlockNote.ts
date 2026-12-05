@@ -282,7 +282,11 @@ export function useCollaborativeBlockNote({
                 safeSetConnectionStatus("disconnected");
                 trySeedFallback();
             },
-            onSynced: () => {
+            onSynced: (data) => {
+                // The provider also reports `state: false`, when the socket closes: reading that
+                // as "synced" set the status back to "connected" right after `onDisconnect`,
+                // so a drop was never visible (MIP-2790).
+                if (data?.state === false) return;
                 reconnect.settle();
                 safeSetConnectionStatus("connected");
                 syncedRef.current = true;

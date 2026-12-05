@@ -124,6 +124,9 @@ export const notes = {
         resetTypeTooltip: "Reset Type",
         downloadTooltip: "Download",
         titlePlaceholder: "Note Title",
+        offlineChip: "Offline, reconnecting…",
+        offlineTooltip:
+            "Your changes are saved on this device and will sync when the connection returns.",
         savedChip: "Saved",
     },
     confirm: {
