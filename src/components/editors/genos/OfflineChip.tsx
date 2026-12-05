@@ -49,7 +49,6 @@ export const OfflineChip = ({ status }: { status: ConnectionStatus }) => {
                         startDecorator={
                             <>
                                 <Box
-                                    aria-hidden
                                     sx={{
                                         display: { xs: "none", sm: "block" },
                                         width: 8,
@@ -61,13 +60,14 @@ export const OfflineChip = ({ status }: { status: ConnectionStatus }) => {
                                             animation: "none",
                                         },
                                     }}
+                                    aria-hidden
                                 />
                                 <Box
-                                    aria-hidden
                                     sx={{
                                         display: { xs: "flex", sm: "none" },
                                         color: g.warning.text,
                                     }}
+                                    aria-hidden
                                 >
                                     <CloudOffRoundedIcon sx={{ fontSize: 16 }} />
                                 </Box>

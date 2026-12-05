@@ -66,11 +66,11 @@ export const QuickStatusChip = ({
     return (
         <Box
             ref={button}
+            // Not `disabled`: focus must be able to stay here through the Undo window.
+            aria-disabled={quick.waiting || undefined}
             aria-haspopup="listbox"
             aria-label={fmt(t.tasks.quickStatus.changeAria, { task: label })}
             component="button"
-            // Not `disabled`: focus must be able to stay here through the Undo window.
-            aria-disabled={quick.waiting || undefined}
             type="button"
             sx={{
                 display: "inline-flex",

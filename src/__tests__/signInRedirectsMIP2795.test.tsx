@@ -53,10 +53,10 @@ const App = ({ token, path }: { token: string | null; path: string }) => {
                 <MemoryRouter initialEntries={[path]}>
                     <Routes>
                         <Route element={<GuestGuard />}>
-                            <Route path="/signin" element={<SignInForm />} />
+                            <Route element={<SignInForm />} path="/signin" />
                         </Route>
-                        <Route path="/jointeam" element={<JoinTeam />} />
-                        <Route path="/workspace" element={<p>workspace screen</p>} />
+                        <Route element={<JoinTeam />} path="/jointeam" />
+                        <Route element={<p>workspace screen</p>} path="/workspace" />
                     </Routes>
                 </MemoryRouter>
             </AuthContext.Provider>
@@ -82,7 +82,7 @@ describe("signing in as a different user", () => {
             localStorage.setItem("teamId", "old-team");
             return { access: "a", user_id: "u1" } as never;
         });
-        render(<App token={null} path="/signin" />);
+        render(<App path="/signin" token={null} />);
         const c = en.admin.auth.signIn;
         const email = await screen.findByPlaceholderText(c.emailPlaceholder);
 
@@ -112,7 +112,7 @@ describe("an invite redeemed while the access token is renewed", () => {
         vi.mocked(previewInvite).mockResolvedValue({ valid: false } as never);
         const answer = deferred<Awaited<ReturnType<typeof acceptInvite>>>();
         vi.mocked(acceptInvite).mockReturnValue(answer.promise);
-        render(<App token="first" path="/jointeam" />);
+        render(<App path="/jointeam" token="first" />);
         await waitFor(() => expect(acceptInvite).toHaveBeenCalled());
 
         await act(async () => changeToken("renewed"));

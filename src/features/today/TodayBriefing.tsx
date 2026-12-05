@@ -263,10 +263,10 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                 href={taskHref(task)}
                 keepsOnTomorrow={actions === "stays"}
                 projectAvatarSrc={task.projectId != null ? avatars.get(task.projectId) : undefined}
+                source={d.window}
                 task={withProjectName(task, projects)}
                 onAction={actions && onAction ? (act) => onAction(task, act) : undefined}
                 onOpen={open}
-                source={d.window}
                 onStatus={
                     actions && onStatus
                         ? (next, statusName) => onStatus(task, next, statusName, d.window)
