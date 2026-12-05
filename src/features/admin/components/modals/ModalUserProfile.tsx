@@ -20,7 +20,9 @@ import { useOptionalAvatarContext } from "../../../../components/ui/avatars/Avat
 import { BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
 import { EmojiPicker } from "../../../../components/ui/emoji/EmojiPicker";
 import { FileSizeRejectionSnackbar } from "../../../../components/ui/feedback/FileSizeRejectionSnackbar";
+import { ImageUploading } from "../../../../components/ui/feedback/ImageUploading";
 import { useFileSizeGuard } from "../../../../components/ui/feedback/useFileSizeGuard";
+import { useImageUpload } from "../../../../components/ui/feedback/useImageUpload";
 import { ExternalChip } from "../../../../components/ui/misc/ExternalChip";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonStyle";
@@ -160,7 +162,7 @@ export const UserProfile = (props: UserProfileProps) => {
         // use always "jpg"
         return `profile.jpg`;
     };
-    const handleSelectedFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const uploadSelectedFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFiles = event.target.files;
         if (!selectedFiles || selectedFiles.length !== 1) return;
 
@@ -231,6 +233,7 @@ export const UserProfile = (props: UserProfileProps) => {
             }
         }
     };
+    const imageUpload = useImageUpload(uploadSelectedFile);
 
     const profileTitle =
         isYou === true
@@ -387,20 +390,22 @@ export const UserProfile = (props: UserProfileProps) => {
                                     alignSelf: { xs: "center", md: "auto" },
                                 }}
                             >
-                                <BaseAvatar
-                                    size={{ xs: "xxl", md: "hero" }}
-                                    src={buildAvatarSrc(profileUser?.avatarImgPath)}
-                                    sx={{
-                                        fontSize: { xs: "36px", md: "48px" },
-                                        border: `3px solid ${g.border.default}`,
-                                        cursor: "pointer",
-                                        transition: "all 0.3s ease",
-                                        "&:hover": { transform: "scale(1.02)" },
-                                    }}
-                                    onClick={() => setOpenUserProfile(true)}
-                                >
-                                    {initialOf(profileUser?.userName)}
-                                </BaseAvatar>
+                                <ImageUploading active={imageUpload.uploading}>
+                                    <BaseAvatar
+                                        size={{ xs: "xxl", md: "hero" }}
+                                        src={buildAvatarSrc(profileUser?.avatarImgPath)}
+                                        sx={{
+                                            fontSize: { xs: "36px", md: "48px" },
+                                            border: `3px solid ${g.border.default}`,
+                                            cursor: "pointer",
+                                            transition: "all 0.3s ease",
+                                            "&:hover": { transform: "scale(1.02)" },
+                                        }}
+                                        onClick={() => setOpenUserProfile(true)}
+                                    >
+                                        {initialOf(profileUser?.userName)}
+                                    </BaseAvatar>
+                                </ImageUploading>
 
                                 {myself.userId === profileUser?.userId && (
                                     <Box
@@ -416,13 +421,14 @@ export const UserProfile = (props: UserProfileProps) => {
                                             multiple={false}
                                             style={{ display: "none" }}
                                             type="file"
-                                            onChange={handleSelectedFiles}
+                                            onChange={imageUpload.onFileChange}
                                         />
                                         <AppTooltip
                                             size="sm"
                                             title={t.admin.userProfile.editProfileImage}
                                         >
                                             <IconButton
+                                                loading={imageUpload.uploading}
                                                 size="sm"
                                                 variant="soft"
                                                 sx={{

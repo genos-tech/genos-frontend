@@ -12,6 +12,7 @@ export const es: DeepPartial<Messages> = {
         },
         feedback: {
             loading: "Cargando…",
+            imageUploadFailed: "No se pudo subir la imagen. Inténtalo de nuevo.",
             loadFailedBody: "Comprueba tu conexión e inténtalo de nuevo.",
             demoSetup: {
                 preparing: "Preparando tu espacio de trabajo de ejemplo…",
