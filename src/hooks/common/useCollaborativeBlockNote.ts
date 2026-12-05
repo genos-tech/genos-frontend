@@ -77,6 +77,14 @@ export type ConnectionStatus = "connecting" | "connected" | "disconnected";
  */
 export type OfflineStopped = "unsynced" | "refused" | null;
 
+/**
+ * How long the collab server has to answer at all before the note is shown from its saved copy,
+ * read-only (MIP-2855). A socket that never opens (the server is down or unreachable) makes the
+ * provider retry silently: it reports neither a disconnect nor a refusal, so without this the
+ * editor stayed empty. A normal answer takes well under a second.
+ */
+export const FIRST_ANSWER_TIMEOUT_MS = 10_000;
+
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
     if (path.startsWith("http://") || path.startsWith("https://")) return path;
@@ -116,6 +124,16 @@ export function useCollaborativeBlockNote({
     const seededCopyRef = useRef<string | null>(null);
     // Bumped to build a fresh provider and Y.Doc once the collab server answers again.
     const [generation, setGeneration] = useState(0);
+    // The Y.Doc whose server did not answer within FIRST_ANSWER_TIMEOUT_MS (MIP-2855). For that
+    // document the saved copy is never written into the Y.Doc: it is shown in an editor of its own,
+    // read-only, so nothing can sync in beside it (MIP-2827). Kept per document, like `loadedDoc`.
+    const [unansweredDoc, setUnansweredDoc] = useState<Y.Doc | null>(null);
+    const unansweredRef = useRef(false);
+    // The current provider heard from the server (any answer, a refusal included), and it
+    // went down before syncing. Refs, set in the provider's callbacks: the React status lags a
+    // render behind, and after a rebuild it still holds the previous document's value.
+    const answeredRef = useRef(false);
+    const droppedRef = useRef(false);
     const editorRef = useRef<any>(null);
     const initialBodyRef = useRef(initialBody);
     initialBodyRef.current = initialBody;
@@ -189,6 +207,8 @@ export function useCollaborativeBlockNote({
     const seedDocument = useCallback(
         (fragment: Y.XmlFragment) => {
             if (seededRef.current) return;
+            // The server never answered: the saved copy is shown read-only, outside the Y.Doc.
+            if (unansweredRef.current) return;
             // Not while a reconnect is pending (MIP-921): the collab server
             // refused only because it could not check access, and the next
             // attempt is likely to sync the real document. Seeding the REST
@@ -255,6 +275,9 @@ export function useCollaborativeBlockNote({
         seededCopyRef.current = null;
         fragmentRef.current = null;
         reconnectRef.current = null;
+        unansweredRef.current = false;
+        answeredRef.current = false;
+        droppedRef.current = false;
 
         const yjsDoc = new Y.Doc();
         const frag = yjsDoc.getXmlFragment("document-store");
@@ -336,6 +359,7 @@ export function useCollaborativeBlockNote({
             // The last reconnect went unanswered: where a refusal would have
             // left us, with the offline copy.
             () => {
+                droppedRef.current = true;
                 safeSetConnectionStatus("disconnected");
                 trySeedFallback();
             },
@@ -347,14 +371,24 @@ export function useCollaborativeBlockNote({
             name: documentName,
             document: yjsDoc,
             token: () => accessTokenRef.current ?? "",
-            onConnect: () => safeSetConnectionStatus("connected"),
-            onAuthenticated: () => safeSetCollabScope(hocuspocusProvider.authorizedScope),
+            onConnect: () => {
+                answeredRef.current = true;
+                safeSetConnectionStatus("connected");
+            },
+            onAuthenticated: () => {
+                answeredRef.current = true;
+                safeSetCollabScope(hocuspocusProvider.authorizedScope);
+            },
             onDisconnect: () => {
+                answeredRef.current = true;
+                droppedRef.current = true;
                 safeSetConnectionStatus("disconnected");
                 // If we disconnected before ever syncing, seed immediately
                 if (!syncedRef.current) trySeedFallback();
             },
             onAuthenticationFailed: ({ reason }) => {
+                answeredRef.current = true;
+                droppedRef.current = true;
                 // When the collab server could not ask the api whether we may
                 // open this document (it is restarting), this schedules a
                 // reconnect instead of leaving the person with a dead editor.
@@ -372,6 +406,17 @@ export function useCollaborativeBlockNote({
                 // as "synced" set the status back to "connected" right after `onDisconnect`,
                 // so a drop was never visible (MIP-2790).
                 if (data?.state === false) return;
+                answeredRef.current = true;
+                // It answered after all, while the saved copy is on screen. Start over on a fresh
+                // provider and Y.Doc, so the editor is bound to the document before it syncs and
+                // the body comes from the server alone.
+                if (unansweredRef.current) {
+                    if (reconnect.cancelled || !mountedRef.current) return;
+                    reconnect.cancel();
+                    setConnectionStatus("connecting");
+                    setGeneration((n) => n + 1);
+                    return;
+                }
                 reconnect.settle();
                 safeSetOfflineStopped(null);
                 safeSetConnectionStatus("connected");
@@ -404,31 +449,55 @@ export function useCollaborativeBlockNote({
         }
     }, [provider, accessToken]);
 
+    // The server has not answered at all (MIP-2855): say so, and show the saved copy read-only.
+    useEffect(() => {
+        if (!provider) return;
+        const timer = setTimeout(() => {
+            if (!mountedRef.current || syncedRef.current || answeredRef.current) return;
+            unansweredRef.current = true;
+            setConnectionStatus("disconnected");
+            setUnansweredDoc(doc);
+        }, FIRST_ANSWER_TIMEOUT_MS);
+        return () => clearTimeout(timer);
+    }, [provider, doc]);
+    // The saved copy has arrived: the editor shows it, built without the provider. Until then a
+    // copy from the browser's cache, if there is one, stays on screen, read-only.
+    const showSavedCopy = !!provider && unansweredDoc === doc && initialBody !== undefined;
+    const editorProvider = showSavedCopy ? null : provider;
+    // Rebuild the read-only editor if the saved copy changes while it is shown (it is read once).
+    const savedCopyKey = useMemo(
+        () => (showSavedCopy ? JSON.stringify(initialBody) : ""),
+        [showSavedCopy, initialBody]
+    );
+
     // A new provider (another document, or a refreshed token) hasn't been
     // granted anything yet: don't carry the previous document's scope over.
+    // Nor its connection status: this one has not answered yet (MIP-2855).
     useEffect(() => {
         safeSetCollabScope(undefined);
         safeSetOfflineStopped(null);
-    }, [provider, safeSetCollabScope, safeSetOfflineStopped]);
+        safeSetConnectionStatus("connecting");
+    }, [provider, safeSetCollabScope, safeSetOfflineStopped, safeSetConnectionStatus]);
 
     // Retry seeding when initialBody arrives after sync or connection failure
     useEffect(() => {
         if (!seededRef.current && fragment && initialBody && initialBody.length > 0) {
-            // Seed if we've already synced or if connection already failed
-            if (syncedRef.current || connectionStatus === "disconnected") {
+            // Seed if we've already synced or if THIS provider's connection failed (the status
+            // can still be the previous document's for a render after a rebuild).
+            if (syncedRef.current || (connectionStatus === "disconnected" && droppedRef.current)) {
                 seedDocument(fragment);
             }
         }
     }, [initialBody, seedDocument, fragment, connectionStatus]);
 
     const threadStore = useMemo(() => {
-        if (!enableComments || !provider) return null;
+        if (!enableComments || !editorProvider) return null;
         return new YjsThreadStore(
             userId,
             doc.getMap("threads"),
             new DefaultThreadStoreAuth(userId, "editor")
         );
-    }, [doc, provider, userId, enableComments]);
+    }, [doc, editorProvider, userId, enableComments]);
 
     // `resolveUsers` is invoked by the comments extension on demand to look up
     // display info for a given user id. We MUST keep its identity stable across
@@ -550,7 +619,7 @@ export function useCollaborativeBlockNote({
             promptStyleReset,
         ];
 
-        if (!provider) {
+        if (!editorProvider) {
             const opts: Record<string, any> = {
                 ...TAB_INDENT_OPTIONS,
                 tables: genosTableOptions,
@@ -592,15 +661,18 @@ export function useCollaborativeBlockNote({
                 // Hocuspocus types `awareness` as `Awareness | null`; BlockNote's
                 // option wants `Awareness | undefined`. This hook creates the
                 // provider without `awareness: null`, so it always has one.
-                provider: provider as never,
+                provider: editorProvider as never,
                 fragment,
                 user,
             },
         });
 
         return opts;
+        // `savedCopyKey`: the read-only saved copy is `initialContent`, read when the editor is made.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
-        provider,
+        editorProvider,
+        savedCopyKey,
         schema,
         dictionary,
         uploadFile,
@@ -611,7 +683,8 @@ export function useCollaborativeBlockNote({
     ]);
 
     const editor = useCreateBlockNote(editorOptions as any, [
-        provider,
+        editorProvider,
+        savedCopyKey,
         documentName,
         commentsExtension,
         extensionsFingerprint,
@@ -626,7 +699,10 @@ export function useCollaborativeBlockNote({
         offlineStopped,
         collabScope,
         threadStore,
-        /** False while the editor does not hold the note's text yet: keep it read-only. */
-        bodyLoaded: !provider || loadedDoc === doc,
+        /**
+         * False while the editor does not hold the note's live text: keep it read-only. That
+         * includes the saved copy shown when the server never answered (MIP-2855).
+         */
+        bodyLoaded: !provider || (unansweredDoc !== doc && loadedDoc === doc),
     };
 }

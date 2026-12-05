@@ -354,6 +354,10 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     const restoredBodyRef = useRef(body);
     restoredBodyRef.current = body;
     const lastSeenResyncRef = useRef({ noteId: note.noteId, signal: resyncSignal });
+    // A restore that came while the editor did not hold the live text (the saved copy shown
+    // read-only because the server never answered, MIP-2855): applied once the text has loaded,
+    // or the live document would come back without it.
+    const pendingRestoreRef = useRef<{ body: typeof body } | null>(null);
 
     // Distinguish "real user input" from "initial sync" / "collab
     // remote update" so opening a note doesn't trigger an auto-save.
@@ -373,11 +377,16 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     useEffect(() => {
         const seen = lastSeenResyncRef.current;
         lastSeenResyncRef.current = { noteId: note.noteId, signal: resyncSignal };
-        if (seen.noteId !== note.noteId || seen.signal === resyncSignal) return;
-        if (!editor) return;
+        if (seen.noteId !== note.noteId) pendingRestoreRef.current = null;
+        else if (seen.signal !== resyncSignal) {
+            pendingRestoreRef.current = { body: restoredBodyRef.current };
+        }
+        const pending = pendingRestoreRef.current;
+        if (!pending || !editor || !bodyLoaded) return;
+        pendingRestoreRef.current = null;
         // The replace below is the restore's own, already stored: not this person's edit.
         userInteractedRef.current = false;
-        const next = restoredBodyRef.current;
+        const next = pending.body;
         // BlockNote requires at least one block; if the restored body is
         // empty, substitute a single empty paragraph so the editor
         // visibly clears instead of silently keeping the previous content.
@@ -397,7 +406,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
             // will pick up the seeded body via useCollaborativeBlockNote's
             // retry effect.
         }
-    }, [resyncSignal, editor, provider, documentName, note.noteId]);
+    }, [resyncSignal, editor, provider, documentName, note.noteId, bodyLoaded]);
 
     // Debounced document→parent sync. `onChange` fires on every keystroke;
     // serializing the whole document (`editor.document`) and re-rendering
