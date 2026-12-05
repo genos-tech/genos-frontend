@@ -111,12 +111,3 @@ export function destroyYjsPersistence(
         return Promise.resolve();
     }
 }
-
-/**
- * Close `persistence` and delete its database: for a local copy that must not be replayed into the
- * next Y.Doc. Rejects when the delete fails, so the caller can keep what it has instead.
- */
-export function discardYjsPersistence(persistence: IndexeddbPersistence): Promise<void> {
-    deregisterYjsDocument(persistence.name);
-    return Promise.resolve(persistence.clearData());
-}

@@ -15,11 +15,7 @@ import {
 } from "../../components/editors/safeBlocks";
 import { safeInitialContent } from "../../components/editors/safeInitialContent";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
-import {
-    createYjsPersistence,
-    destroyYjsPersistence,
-    discardYjsPersistence,
-} from "../../db/utils/yjsPersistence";
+import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
 import { getMessages } from "../../i18n";
 import { UserProps } from "../../types/admin";
 import { resolveInsecureFileUrl } from "../../utils/downloadUtils";
@@ -277,26 +273,24 @@ export function useCollaborativeBlockNote({
             return () => {
                 setTimeout(() => {
                     probeProvider.destroy();
+                    // Its own socket too: `destroy()` leaves that one's check interval running.
+                    probeProvider.configuration.websocketProvider.destroy();
                     probeDoc.destroy();
                 }, 0);
             };
         };
 
         // The collab server answers again after the fast attempts ran out.
-        const onRecovered = async () => {
-            const seeded = seededCopyRef.current;
-            if (seeded !== null) {
-                // Typed into the offline copy: a rebuild would drop it, so leave the editor be.
-                if (JSON.stringify(editorRef.current?.document) !== seeded) return;
-                try {
-                    await discardYjsPersistence(idb);
-                } catch (error) {
-                    console.error("[editor] could not drop the offline copy:", error);
-                    return;
-                }
-            }
+        const onRecovered = () => {
             if (reconnect.cancelled || !mountedRef.current) return;
+            const seeded = seededCopyRef.current;
+            // Typed into the offline copy: neither keeping nor dropping that copy is safe
+            // beside the server's body, so leave the editor as it is.
+            if (seeded !== null && JSON.stringify(editorRef.current?.document) !== seeded) return;
             reconnect.cancel();
+            // Take our copy out of the document as an ordinary delete: the local cache records
+            // it too, so replaying the cache can't bring the copy back beside the server's body.
+            if (seeded !== null) frag.delete(0, frag.length);
             // Not "disconnected", or the offline copy is seeded into the new document at once.
             setConnectionStatus("connecting");
             setGeneration((n) => n + 1);
@@ -310,7 +304,7 @@ export function useCollaborativeBlockNote({
                 safeSetConnectionStatus("disconnected");
                 trySeedFallback();
             },
-            { slow: { probe, onRecovered: () => void onRecovered() } }
+            { slow: { probe, onRecovered } }
         );
 
         const hocuspocusProvider = new HocuspocusProvider({

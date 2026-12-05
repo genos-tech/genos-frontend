@@ -27,7 +27,10 @@ import { useCollaborativeBlockNote } from "../hooks/common/useCollaborativeBlock
 
 type Configuration = {
     document: Y.Doc;
-    websocketProvider: { disconnect: ReturnType<typeof vi.fn> };
+    websocketProvider: {
+        disconnect: ReturnType<typeof vi.fn>;
+        destroy: ReturnType<typeof vi.fn>;
+    };
     onAuthenticated: () => void;
     onAuthenticationFailed: (data: { reason: string }) => void;
     onDisconnect: (data: { event: { code: number } }) => void;
@@ -45,7 +48,6 @@ const fakes = vi.hoisted(() => {
     vi.stubEnv("VITE_COLLAB_URL", "ws://collab.test");
     return {
         providers: [] as FakeProvider[],
-        discard: vi.fn(() => Promise.resolve()),
         // What the editor shows. `replaceBlocks` is how the hook seeds its
         // offline copy into the Yjs doc.
         editor: { document: [] as unknown[], replaceBlocks: vi.fn() },
@@ -64,7 +66,10 @@ vi.mock("@hocuspocus/provider", () => ({
             const disconnect = vi.fn(() =>
                 queueMicrotask(() => this.configuration.onDisconnect({ event: { code: 1005 } }))
             );
-            this.configuration = { ...configuration, websocketProvider: { disconnect } };
+            this.configuration = {
+                ...configuration,
+                websocketProvider: { disconnect, destroy: vi.fn() },
+            };
             providers.push(this as unknown as FakeProvider);
         }
     },
@@ -76,7 +81,6 @@ vi.mock("@blocknote/react", async (importOriginal) => ({
 }));
 vi.mock("../db/utils/yjsPersistence", () => ({
     createYjsPersistence: () => ({}),
-    discardYjsPersistence: () => fakes.discard(),
     destroyYjsPersistence: () => Promise.resolve(),
 }));
 
@@ -501,7 +505,10 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
         }
         await wait(0);
         editor.replaceBlocks.mockClear();
-        fakes.discard.mockClear();
+        // Stands for the copy the editor wrote into the Y.Doc.
+        provider.configuration.document
+            .getXmlFragment("document-store")
+            .insert(0, [new Y.XmlText("offline copy")]);
         return { ...hook, provider };
     };
 
@@ -515,6 +522,7 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
         refuse(providers[1], ACCESS_CHECK_UNAVAILABLE);
         await wait(0);
         expect(providers[1].destroy).toHaveBeenCalled();
+        expect(providers[1].configuration.websocketProvider.destroy).toHaveBeenCalled();
         await wait(SLOW_RETRY_DELAY_MS);
         expect(providers).toHaveLength(3);
         unmount();
@@ -523,10 +531,14 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
     it("rebuilds without the offline copy once collab answers, and reads as connected", async () => {
         const { result, provider, unmount } = await giveUp();
         await wait(SLOW_RETRY_DELAY_MS);
+        const old = provider.configuration.document.getXmlFragment("document-store");
+        // `doc.destroy()` follows, so look before it does.
+        const length = vi.fn();
+        provider.configuration.document.on("update", () => length(old.length));
         await act(async () => providers[1].configuration.onSynced({ state: true }));
         await wait(0);
 
-        expect(fakes.discard).toHaveBeenCalledTimes(1);
+        expect(length).toHaveBeenLastCalledWith(0);
         expect(provider.destroy).toHaveBeenCalled();
         expect(providers).toHaveLength(3);
         // The new document gets nothing from REST before the server's own body arrives.
@@ -544,7 +556,6 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
         await act(async () => providers[1].configuration.onSynced({ state: true }));
         await wait(0);
 
-        expect(fakes.discard).not.toHaveBeenCalled();
         expect(provider.destroy).not.toHaveBeenCalled();
         expect(result.current.connectionStatus).toBe("disconnected");
         unmount();
