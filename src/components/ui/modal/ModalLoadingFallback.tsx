@@ -1,11 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Box } from "@mui/joy";
 
 import { useTranslation } from "../../../i18n";
 import { beginPending } from "../../../services/pending/pendingStore";
 import { Spinner } from "../feedback/Skeleton";
 import { LOADING_INDICATOR_DELAY_MS } from "../misc/LoadingIndicator";
-import { ModalFrame, type ModalFrameProps } from "./ModalFrame";
+import { addStandIn } from "./dialogStandIns";
+import {
+    MODAL_FRAME_DEFAULT_Z_INDEX,
+    MODAL_FRAME_HOST_OFFSET,
+    ModalFrame,
+    type ModalFrameProps,
+} from "./ModalFrame";
 
 type ModalLoadingFallbackProps = Pick<
     ModalFrameProps,
@@ -34,6 +40,12 @@ export const ModalLoadingFallback = (props: ModalLoadingFallbackProps) => {
         const timer = setTimeout(() => setShown(true), LOADING_INDICATOR_DELAY_MS);
         return () => clearTimeout(timer);
     }, []);
+
+    const layer =
+        props.hostZIndex != null
+            ? props.hostZIndex + MODAL_FRAME_HOST_OFFSET
+            : (props.zIndex ?? MODAL_FRAME_DEFAULT_Z_INDEX);
+    useLayoutEffect(() => (shown ? addStandIn(layer) : undefined), [shown, layer]);
 
     if (!shown) return null;
 
