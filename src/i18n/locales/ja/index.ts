@@ -1939,6 +1939,7 @@ export const ja: DeepPartial<Messages> = {
         },
         feedback: {
             loading: "読み込み中…",
+            imageUploadFailed: "画像をアップロードできませんでした。もう一度お試しください。",
             loadFailedBody: "接続を確認して、もう一度お試しください。",
             demoSetup: {
                 preparing: "サンプルワークスペースを準備しています…",

@@ -12,6 +12,7 @@ export const hi: DeepPartial<Messages> = {
         },
         feedback: {
             loading: "लोड हो रहा है…",
+            imageUploadFailed: "छवि अपलोड नहीं हो सकी। फिर से कोशिश करें।",
             loadFailedBody: "अपना कनेक्शन जाँचें, फिर दोबारा कोशिश करें।",
             demoSetup: {
                 preparing: "आपका नमूना वर्कस्पेस तैयार किया जा रहा है…",

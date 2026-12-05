@@ -35,7 +35,9 @@ import { useUserProfile } from "../../../../components/ui/avatars/AvatarContext"
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
 import { BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
 import { FileSizeRejectionSnackbar } from "../../../../components/ui/feedback/FileSizeRejectionSnackbar";
+import { ImageUploading } from "../../../../components/ui/feedback/ImageUploading";
 import { useFileSizeGuard } from "../../../../components/ui/feedback/useFileSizeGuard";
+import { useImageUpload } from "../../../../components/ui/feedback/useImageUpload";
 import { SearchField } from "../../../../components/ui/fields/SearchField";
 import { MemberRoleControl } from "../../../../components/ui/memberRoles/MemberRoleControl";
 import { useMemberRemoval } from "../../../../components/ui/memberRoles/useMemberRemoval";
@@ -431,7 +433,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
     // mostly a safety net against accidentally selecting a 4K RAW.
     const { rejection, dismissRejection, filterFiles } = useFileSizeGuard();
 
-    const handleSelectedFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const uploadSelectedFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFiles = event.target.files;
         if (!selectedFiles || selectedFiles.length !== 1) return;
 
@@ -486,6 +488,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
         // the same filename.
         bumpGMProfileImageVersion(gmChat.chatType, gmChatIdLegacy);
     };
+    const imageUpload = useImageUpload(uploadSelectedFile);
 
     // v3 source. Derive `GMProfileProps` from `channelService.snapshot`
     // and re-derive on every channelService notify so the owner badge,
@@ -623,16 +626,18 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                     alignSelf: { xs: "center", md: "auto" },
                                 }}
                             >
-                                <BaseAvatar
-                                    size="display"
-                                    src={avatarSrc}
-                                    sx={{
-                                        fontSize: "50px",
-                                        border: `3px solid ${g.border.default}`,
-                                    }}
-                                >
-                                    <GroupsRoundedIcon sx={{ fontSize: 100 }} />
-                                </BaseAvatar>
+                                <ImageUploading active={imageUpload.uploading}>
+                                    <BaseAvatar
+                                        size="display"
+                                        src={avatarSrc}
+                                        sx={{
+                                            fontSize: "50px",
+                                            border: `3px solid ${g.border.default}`,
+                                        }}
+                                    >
+                                        <GroupsRoundedIcon sx={{ fontSize: 100 }} />
+                                    </BaseAvatar>
+                                </ImageUploading>
 
                                 {/* Edit Button — owner/editor only, matching
                                             the backend gate on the v3 channel image
@@ -651,13 +656,14 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                             multiple={false}
                                             style={{ display: "none" }}
                                             type="file"
-                                            onChange={handleSelectedFiles}
+                                            onChange={imageUpload.onFileChange}
                                         />
                                         <AppTooltip
                                             size="sm"
                                             title={t.chat.modals.gmProfile.editProfileImageTooltip}
                                         >
                                             <IconButton
+                                                loading={imageUpload.uploading}
                                                 variant="soft"
                                                 sx={{
                                                     background: g.accent.subtle,

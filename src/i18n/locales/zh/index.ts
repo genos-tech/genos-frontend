@@ -1854,6 +1854,7 @@ export const zh: DeepPartial<Messages> = {
         },
         feedback: {
             loading: "加载中…",
+            imageUploadFailed: "无法上传图片，请重试。",
             loadFailedBody: "请检查网络连接后重试。",
             demoSetup: {
                 preparing: "正在准备你的示例工作区…",

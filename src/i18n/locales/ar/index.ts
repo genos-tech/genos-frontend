@@ -13,6 +13,7 @@ export const ar: DeepPartial<Messages> = {
         },
         feedback: {
             loading: "جارٍ التحميل…",
+            imageUploadFailed: "تعذّر رفع الصورة. حاول مرة أخرى.",
             loadFailedBody: "تحقّق من اتصالك ثم حاول مرة أخرى.",
             demoSetup: {
                 preparing: "جارٍ إعداد مساحة العمل التجريبية…",

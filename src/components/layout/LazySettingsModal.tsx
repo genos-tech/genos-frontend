@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ComponentProps } from "react";
+import { useTheme } from "@mui/joy/styles";
 
 import { ModalLoadingFallback } from "../ui/modal/ModalLoadingFallback";
 import type { SettingsModal as SettingsModalComponent } from "./SettingsModal";
@@ -15,6 +16,8 @@ const SettingsModalImpl = lazy(() =>
 export type SettingsModalProps = ComponentProps<typeof SettingsModalComponent>;
 
 export const LazySettingsModal = (props: SettingsModalProps) => {
+    // The real dialog's own layer.
+    const theme = useTheme();
     const [everOpened, setEverOpened] = useState(props.open);
     useEffect(() => {
         if (props.open) setEverOpened(true);
@@ -27,6 +30,7 @@ export const LazySettingsModal = (props: SettingsModalProps) => {
                     <ModalLoadingFallback
                         height={760}
                         size="xl"
+                        zIndex={theme.zIndex.modal}
                         clearBottomBar
                         onClose={props.onClose}
                     />
