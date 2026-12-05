@@ -128,6 +128,11 @@ export function useCollaborativeBlockNote({
     // read-only, so nothing can sync in beside it (MIP-2827). Kept per document, like `loadedDoc`.
     const [unansweredDoc, setUnansweredDoc] = useState<Y.Doc | null>(null);
     const unansweredRef = useRef(false);
+    // The current provider heard from the server (any answer, a refusal included), and it
+    // went down before syncing. Refs, set in the provider's callbacks: the React status lags a
+    // render behind, and after a rebuild it still holds the previous document's value.
+    const answeredRef = useRef(false);
+    const droppedRef = useRef(false);
     const editorRef = useRef<any>(null);
     const initialBodyRef = useRef(initialBody);
     initialBodyRef.current = initialBody;
@@ -270,6 +275,8 @@ export function useCollaborativeBlockNote({
         fragmentRef.current = null;
         reconnectRef.current = null;
         unansweredRef.current = false;
+        answeredRef.current = false;
+        droppedRef.current = false;
 
         const yjsDoc = new Y.Doc();
         const frag = yjsDoc.getXmlFragment("document-store");
@@ -351,6 +358,7 @@ export function useCollaborativeBlockNote({
             // The last reconnect went unanswered: where a refusal would have
             // left us, with the offline copy.
             () => {
+                droppedRef.current = true;
                 safeSetConnectionStatus("disconnected");
                 trySeedFallback();
             },
@@ -362,14 +370,24 @@ export function useCollaborativeBlockNote({
             name: documentName,
             document: yjsDoc,
             token: () => accessTokenRef.current ?? "",
-            onConnect: () => safeSetConnectionStatus("connected"),
-            onAuthenticated: () => safeSetCollabScope(hocuspocusProvider.authorizedScope),
+            onConnect: () => {
+                answeredRef.current = true;
+                safeSetConnectionStatus("connected");
+            },
+            onAuthenticated: () => {
+                answeredRef.current = true;
+                safeSetCollabScope(hocuspocusProvider.authorizedScope);
+            },
             onDisconnect: () => {
+                answeredRef.current = true;
+                droppedRef.current = true;
                 safeSetConnectionStatus("disconnected");
                 // If we disconnected before ever syncing, seed immediately
                 if (!syncedRef.current) trySeedFallback();
             },
             onAuthenticationFailed: ({ reason }) => {
+                answeredRef.current = true;
+                droppedRef.current = true;
                 // When the collab server could not ask the api whether we may
                 // open this document (it is restarting), this schedules a
                 // reconnect instead of leaving the person with a dead editor.
@@ -387,6 +405,7 @@ export function useCollaborativeBlockNote({
                 // as "synced" set the status back to "connected" right after `onDisconnect`,
                 // so a drop was never visible (MIP-2790).
                 if (data?.state === false) return;
+                answeredRef.current = true;
                 // It answered after all, while the saved copy is on screen. Start over on a fresh
                 // provider and Y.Doc, so the editor is bound to the document before it syncs and
                 // the body comes from the server alone.
@@ -430,14 +449,10 @@ export function useCollaborativeBlockNote({
     }, [provider, accessToken]);
 
     // The server has not answered at all (MIP-2855): say so, and show the saved copy read-only.
-    const statusRef = useRef(connectionStatus);
-    statusRef.current = connectionStatus;
     useEffect(() => {
         if (!provider) return;
         const timer = setTimeout(() => {
-            if (!mountedRef.current || syncedRef.current || statusRef.current !== "connecting") {
-                return;
-            }
+            if (!mountedRef.current || syncedRef.current || answeredRef.current) return;
             unansweredRef.current = true;
             setConnectionStatus("disconnected");
             setUnansweredDoc(doc);
@@ -456,16 +471,19 @@ export function useCollaborativeBlockNote({
 
     // A new provider (another document, or a refreshed token) hasn't been
     // granted anything yet: don't carry the previous document's scope over.
+    // Nor its connection status: this one has not answered yet (MIP-2855).
     useEffect(() => {
         safeSetCollabScope(undefined);
         safeSetOfflineStopped(null);
-    }, [provider, safeSetCollabScope, safeSetOfflineStopped]);
+        safeSetConnectionStatus("connecting");
+    }, [provider, safeSetCollabScope, safeSetOfflineStopped, safeSetConnectionStatus]);
 
     // Retry seeding when initialBody arrives after sync or connection failure
     useEffect(() => {
         if (!seededRef.current && fragment && initialBody && initialBody.length > 0) {
-            // Seed if we've already synced or if connection already failed
-            if (syncedRef.current || connectionStatus === "disconnected") {
+            // Seed if we've already synced or if THIS provider's connection failed (the status
+            // can still be the previous document's for a render after a rebuild).
+            if (syncedRef.current || (connectionStatus === "disconnected" && droppedRef.current)) {
                 seedDocument(fragment);
             }
         }

@@ -488,6 +488,8 @@ describe("reconnecting after the collab server could not check access", () => {
         rerender({ documentName: "task-body:2" });
         const second = providers.at(-1)!;
         expect(second).not.toBe(first);
+        // Its server answers, so it is not shown from the saved copy (MIP-2855).
+        act(() => (second.configuration as unknown as { onConnect: () => void }).onConnect());
 
         await wait(120_000);
         expect(first.connect).not.toHaveBeenCalled();
@@ -698,6 +700,46 @@ describe("the server never answers: the saved copy, read-only (MIP-2855)", () =>
         expect(result.current.connectionStatus).toBe("disconnected");
         expect(result.current.bodyLoaded).toBe(false);
         expect(editor.replaceBlocks).not.toHaveBeenCalled();
+    });
+
+    it("times out for another document after the first one synced", async () => {
+        const { result, rerender } = mount();
+        reconnectSucceeds(providers.at(-1)!);
+        rerender({ documentName: "task-body:2" });
+        expect(result.current.connectionStatus).toBe("connecting");
+        await wait(FIRST_ANSWER_TIMEOUT_MS);
+        expect(result.current.connectionStatus).toBe("disconnected");
+        expect(editorOptions.current?.initialContent).toEqual(REST_COPY);
+        expect(result.current.bodyLoaded).toBe(false);
+    });
+
+    it("does not seed another document because the previous one had dropped", async () => {
+        const { result, rerender } = mount();
+        reconnectSucceeds(providers.at(-1)!);
+        act(() => providers.at(-1)!.configuration.onDisconnect({ event: { code: 1006 } }));
+        await wait(0);
+        expect(result.current.connectionStatus).toBe("disconnected");
+        editor.document = [];
+        editor.replaceBlocks.mockClear();
+        rerender({ documentName: "task-body:2" });
+        await wait(1000);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(result.current.bodyLoaded).toBe(false);
+    });
+
+    it("counts a refusal just before the deadline as an answer", async () => {
+        const { result } = mount();
+        await wait(FIRST_ANSWER_TIMEOUT_MS - 1);
+        act(() => {
+            providers
+                .at(-1)!
+                .configuration.onAuthenticationFailed({ reason: "permission-denied" });
+            vi.advanceTimersByTime(1);
+        });
+        await wait(0);
+        // The refusal's own path: its offline copy, not the saved-copy view.
+        expect(result.current.offlineStopped).toBe("refused");
+        expect(editorIsLive()).toBe(true);
     });
 
     it("seeds an empty server document as usual after it starts over", async () => {
