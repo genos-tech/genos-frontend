@@ -61,11 +61,28 @@ describe("bootstrap adapter (MIP-2720)", () => {
         ]);
     });
 
-    it("drops a part once the same resource is written", async () => {
+    it("forgets what is left once anything is written", async () => {
         const { api } = setup();
         await api.get("/user/me/");
         await api.patch("/user/preferences/language/", { language: "fr" });
         expect((await api.get("/user/preferences/language/")).data).toEqual({ from: "endpoint" });
+    });
+
+    it("keeps its answers through the app's own background writes", async () => {
+        const { api } = setup();
+        await api.get("/user/me/");
+        await api.post("/user/presence/heartbeat/", {});
+        expect((await api.get("/user/preferences/language/")).data).toEqual({ language: "ja" });
+    });
+
+    it("never answers another account's request", async () => {
+        const { api, sent } = setup();
+        await api.get("/user/me/");
+        const other = { headers: { Authorization: "Bearer b" } };
+        expect((await api.get("/user/preferences/language/", other)).data).toEqual({
+            from: "endpoint",
+        });
+        expect(sent).toHaveLength(2);
     });
 
     it("answers nothing after the first seconds", async () => {

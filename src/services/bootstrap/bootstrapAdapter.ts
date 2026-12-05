@@ -7,10 +7,14 @@
  * endpoint. So does anything the bootstrap did not answer, including everything when it fails or the
  * API is older than it.
  */
-import axios, { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from "axios";
+import axios, { AxiosAdapter, AxiosResponse } from "axios";
 
 /** After this long from the first covered request, nothing is answered from the bootstrap. */
 export const BOOTSTRAP_TTL_MS = 10_000;
+/** A slower bootstrap is given up on: every covered request is waiting for it. */
+const BOOTSTRAP_TIMEOUT_MS = 5_000;
+/** Writes the app makes on its own that change nothing the bootstrap holds. */
+const HARMLESS_WRITES = /\/(user\/presence\/heartbeat|user\/signin\/refresh|client-perf)\/$/;
 
 /** The paths worth waiting for the bootstrap for; the server may answer fewer. */
 const COVERED_PATHS = new Set([
@@ -23,7 +27,6 @@ const COVERED_PATHS = new Set([
     "/api/v2/user/notification-preferences/",
     "/api/v2/team/exist/",
     "/api/v2/team/getMyTeams/",
-    "/api/v2/team-emoji/",
     "/api/v2/mention-group/",
     "/api/v2/todo/groups/",
     "/api/v2/todo/categories/",
@@ -54,19 +57,18 @@ const keyOf = (url: URL) => {
 export const createBootstrapAdapter = (real: AxiosAdapter): AxiosAdapter => {
     let parts: Promise<Map<string, unknown>> | null = null;
     let startedAt = 0;
+    let owner: unknown = null;
 
-    const load = async (config: InternalAxiosRequestConfig, url: URL, token: unknown) => {
+    const load = async (url: URL, token: unknown) => {
         const query: Record<string, string> = {};
         const teamId = localStorage.getItem("teamId");
         if (teamId) query.team_id = teamId;
         const projectId = window.location.pathname.match(/\/project\/(\d+)/)?.[1];
         if (projectId) query.project_id = projectId;
         try {
-            const res = await axios
-                .create({ adapter: real })
-                .get<{
-                    parts: Part[];
-                }>(`${url.origin}/api/v2/bootstrap/`, { params: query, headers: { Authorization: String(token) }, timeout: config.timeout });
+            const res = await axios.create({ adapter: real }).get<{
+                parts: Part[];
+            }>(`${url.origin}/api/v2/bootstrap/`, { params: query, headers: { Authorization: String(token) }, timeout: BOOTSTRAP_TIMEOUT_MS });
             return new Map(res.data.parts.map((p) => [keyOf(toUrl(p.url)), p.data]));
         } catch {
             return new Map<string, unknown>();
@@ -78,22 +80,27 @@ export const createBootstrapAdapter = (real: AxiosAdapter): AxiosAdapter => {
         const url = toUrl(axios.getUri(config));
         const method = (config.method ?? "get").toLowerCase();
         if (method !== "get") {
-            // A write makes the bootstrap's copy of that resource stale.
-            void parts?.then((map) => {
-                for (const key of map.keys())
-                    if (key.startsWith(`${url.pathname}?`)) map.delete(key);
-            });
+            // Any write may change a list read through another path: forget what is left.
+            if (!HARMLESS_WRITES.test(url.pathname)) void parts?.then((map) => map.clear());
             return real(config);
         }
         const token = config.headers?.Authorization;
         if (!token || !COVERED_PATHS.has(url.pathname)) return real(config);
         if (!parts) {
             startedAt = Date.now();
-            parts = load(config, url, token);
+            owner = token;
+            parts = load(url, token);
         }
-        const map = await parts;
+        // Sign-out does not reload the page: another token never gets these answers.
+        if (token !== owner) return real(config);
+        // An aborted request does not wait; the real adapter rejects it as cancelled.
+        const aborted = new Promise<null>((resolve) => {
+            config.signal?.addEventListener?.("abort", () => resolve(null));
+        });
+        const map = await Promise.race([parts, aborted]);
+        if (!map || config.signal?.aborted) return real(config);
         const key = keyOf(url);
-        if (!map.has(key) || config.signal?.aborted) return real(config);
+        if (!map.has(key)) return real(config);
         const data = map.get(key);
         map.delete(key);
         return {
