@@ -91,6 +91,12 @@ const deferredMe = () => {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    // No test here may reach a real server (MIP-2891). With VITE_API_BASE_URL set, an unstubbed
+    // refresh stays in flight into a later test, which then shares it (`refreshSession`).
+    vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => new Response(JSON.stringify({ access: "tok" }), { status: 200 }))
+    );
     localStorage.clear();
     clearPrivateProfile();
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -287,10 +293,6 @@ describe("AcceptInviteHandler", () => {
             invited_email: "bob@example.com",
         });
         localStorage.setItem("isSigningIn", "yes");
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => new Response(JSON.stringify({ access: "tok" }), { status: 200 }))
-        );
     });
 
     it("learns the signed-in email from the server to spot a wrong account", async () => {
