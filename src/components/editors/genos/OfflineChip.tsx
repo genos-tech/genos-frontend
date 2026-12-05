@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { keyframes } from "@emotion/react";
+import CloudOffRoundedIcon from "@mui/icons-material/CloudOffRounded";
 import { Box, Chip } from "@mui/joy";
 
 import type { ConnectionStatus } from "../../../hooks/common/useCollaborativeBlockNote";
@@ -18,6 +19,7 @@ const pulse = keyframes`
 /**
  * "Offline, reconnecting…" in the note header while the live connection has been down for more
  * than two seconds (MIP-2790). The first connect ("connecting") is not a drop and shows nothing.
+ * On a phone it is an icon: the words would leave the note's title one letter wide.
  */
 export const OfflineChip = ({ status }: { status: ConnectionStatus }) => {
     const { t } = useTranslation();
@@ -45,22 +47,47 @@ export const OfflineChip = ({ status }: { status: ConnectionStatus }) => {
                         tabIndex={0}
                         variant="soft"
                         startDecorator={
-                            <Box
-                                sx={{
-                                    width: 8,
-                                    height: 8,
-                                    borderRadius: "50%",
-                                    background: g.warning.text,
-                                    animation: `${pulse} 1.6s ease-in-out infinite`,
-                                    "@media (prefers-reduced-motion: reduce)": {
-                                        animation: "none",
-                                    },
-                                }}
-                                aria-hidden
-                            />
+                            <>
+                                <Box
+                                    aria-hidden
+                                    sx={{
+                                        display: { xs: "none", sm: "block" },
+                                        width: 8,
+                                        height: 8,
+                                        borderRadius: "50%",
+                                        background: g.warning.text,
+                                        animation: `${pulse} 1.6s ease-in-out infinite`,
+                                        "@media (prefers-reduced-motion: reduce)": {
+                                            animation: "none",
+                                        },
+                                    }}
+                                />
+                                <Box
+                                    aria-hidden
+                                    sx={{
+                                        display: { xs: "flex", sm: "none" },
+                                        color: g.warning.text,
+                                    }}
+                                >
+                                    <CloudOffRoundedIcon sx={{ fontSize: 16 }} />
+                                </Box>
+                            </>
                         }
                     >
-                        {t.notes.editor.offlineChip}
+                        <Box
+                            component="span"
+                            sx={{
+                                // Hidden from sight on a phone, still read out.
+                                position: { xs: "absolute", sm: "static" },
+                                width: { xs: "1px", sm: "auto" },
+                                height: { xs: "1px", sm: "auto" },
+                                overflow: { xs: "hidden", sm: "visible" },
+                                clipPath: { xs: "inset(50%)", sm: "none" },
+                                display: "inline-block",
+                            }}
+                        >
+                            {t.notes.editor.offlineChip}
+                        </Box>
                     </Chip>
                 </AppTooltip>
             )}

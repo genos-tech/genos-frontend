@@ -272,6 +272,21 @@ describe("reconnecting after the collab server could not check access", () => {
         expect(editor.replaceBlocks).toHaveBeenCalledWith(editor.document, REST_COPY);
     });
 
+    it("a drop after the sync reads as disconnected, though the provider un-syncs on close", () => {
+        const { result } = mount();
+        const provider = providers.at(-1)!;
+        act(() => provider.configuration.onSynced({ state: true }));
+        expect(result.current.connectionStatus).toBe("connected");
+
+        // The order of the real provider: `disconnect`, then `synced` with `state: false`.
+        act(() => {
+            provider.configuration.onDisconnect({ event: { code: 1006 } });
+            provider.configuration.onSynced({ state: false });
+        });
+
+        expect(result.current.connectionStatus).toBe("disconnected");
+    });
+
     it("a drop between re-authentication and the sync doesn't seed either", async () => {
         mount();
         const provider = providers.at(-1)!;
