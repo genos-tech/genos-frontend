@@ -125,6 +125,7 @@ export const ar: DeepPartial<Messages> = {
         },
         initialLoad: {
             loading: "جارٍ التحميل",
+            switchingTeam: "جارٍ تبديل الفريق…",
             preparingWorkspace: "جارٍ تجهيز مساحة العمل الخاصة بك",
             takingLonger: "هل يستغرق الأمر وقتًا أطول من المتوقع؟",
             offlineTitle: "أنت غير متصل بالإنترنت",

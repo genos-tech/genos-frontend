@@ -53,6 +53,7 @@ import { TopProgressBar } from "./components/ui/feedback/TopProgressBar";
 import { UndoableRouteFlush } from "./components/ui/feedback/UndoableRouteFlush";
 import { InitialLoad } from "./components/ui/misc/InitialLoad";
 import { RouteLoadingFallback } from "./components/ui/misc/RouteLoadingFallback";
+import { SwitchingTeamScreen } from "./components/ui/misc/SwitchingTeamScreen";
 import {
     calendarEventRefFromSource,
     requestOpenCalendarEvent,
@@ -217,6 +218,7 @@ const AppBody = () => {
         useMGM,
         useTEJ,
         supersededByTeamName,
+        isSwitchingTeam,
     } = useAppInitialization();
 
     // Analytics: identify the user when their profile is available and
@@ -1617,7 +1619,9 @@ const AppBody = () => {
                                                             ref={meetClipboardRef}
                                                             accessToken={accessToken}
                                                         />
-                                                        {useUISM.isLoading ? (
+                                                        {isSwitchingTeam ? (
+                                                            <SwitchingTeamScreen />
+                                                        ) : useUISM.isLoading ? (
                                                             <InitialLoad
                                                                 firstRefreshDone={firstRefreshDone}
                                                                 myself={myself}

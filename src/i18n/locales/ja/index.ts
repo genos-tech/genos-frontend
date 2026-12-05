@@ -2281,6 +2281,7 @@ export const ja: DeepPartial<Messages> = {
         },
         initialLoad: {
             loading: "読み込み中",
+            switchingTeam: "チームを切り替えています…",
             preparingWorkspace: "ワークスペースを準備しています",
             takingLonger: "時間がかかっていますか？",
             stillConnecting:

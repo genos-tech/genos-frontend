@@ -350,6 +350,7 @@ export const hi: DeepPartial<Messages> = {
         },
         initialLoad: {
             loading: "लोड हो रहा है",
+            switchingTeam: "टीम बदली जा रही है…",
             preparingWorkspace: "आपका वर्कस्पेस तैयार किया जा रहा है",
             takingLonger: "उम्मीद से ज़्यादा समय लग रहा है?",
             offlineTitle: "आप ऑफ़लाइन हैं",

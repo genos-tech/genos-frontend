@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { keyframes } from "@emotion/react";
 import { Box, Button, Typography } from "@mui/joy";
 
@@ -44,41 +44,12 @@ const dotPulse = keyframes`
     40% { transform: scale(1); opacity: 1; }
 `;
 
-export const InitialLoad = (props: InitialLoadProps) => {
-    const { myself, setIsLoading, setCurrentMainChat, firstRefreshDone } = props;
-    const { accessToken } = useAuth();
+/**
+ * The full-screen "Loading" page of the workspace boot. Also shown on its own while a team
+ * switch clears the previous team's cache (MIP-2776), before there is anything to load.
+ */
+export const BootScreen = ({ subtitle, children }: { subtitle: string; children?: ReactNode }) => {
     const { t } = useTranslation();
-    const [showSignIn, setShowSignIn] = useState(false);
-    // Offline changes what the slow-boot prompt should say. The default
-    // copy blames the session ("may have expired — sign in again"), which
-    // offline is both wrong and unactionable: the sign-in page can't
-    // submit without a network either. Track connectivity so the prompt
-    // can tell the truth instead.
-    const [isOffline, setIsOffline] = useState<boolean>(
-        typeof navigator !== "undefined" && navigator.onLine === false
-    );
-
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setShowSignIn(true);
-        }, 5000);
-
-        return () => clearTimeout(timer);
-    }, []);
-
-    useEffect(() => {
-        const goOffline = () => setIsOffline(true);
-        const goOnline = () => setIsOffline(false);
-        window.addEventListener("offline", goOffline);
-        window.addEventListener("online", goOnline);
-        return () => {
-            window.removeEventListener("offline", goOffline);
-            window.removeEventListener("online", goOnline);
-        };
-    }, []);
-
-    loadInitialData(myself, accessToken, setIsLoading, setCurrentMainChat, firstRefreshDone);
-
     return (
         <Box
             sx={{
@@ -145,6 +116,7 @@ export const InitialLoad = (props: InitialLoadProps) => {
 
             {/* Main content container */}
             <Box
+                role="status"
                 sx={{
                     display: "flex",
                     flexDirection: "column",
@@ -207,10 +179,52 @@ export const InitialLoad = (props: InitialLoadProps) => {
                         letterSpacing: "0.1em",
                     }}
                 >
-                    {t.common.initialLoad.preparingWorkspace}
+                    {subtitle}
                 </Typography>
             </Box>
 
+            {children}
+        </Box>
+    );
+};
+
+export const InitialLoad = (props: InitialLoadProps) => {
+    const { myself, setIsLoading, setCurrentMainChat, firstRefreshDone } = props;
+    const { accessToken } = useAuth();
+    const { t } = useTranslation();
+    const [showSignIn, setShowSignIn] = useState(false);
+    // Offline changes what the slow-boot prompt should say. The default
+    // copy blames the session ("may have expired — sign in again"), which
+    // offline is both wrong and unactionable: the sign-in page can't
+    // submit without a network either. Track connectivity so the prompt
+    // can tell the truth instead.
+    const [isOffline, setIsOffline] = useState<boolean>(
+        typeof navigator !== "undefined" && navigator.onLine === false
+    );
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setShowSignIn(true);
+        }, 5000);
+
+        return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
+        const goOffline = () => setIsOffline(true);
+        const goOnline = () => setIsOffline(false);
+        window.addEventListener("offline", goOffline);
+        window.addEventListener("online", goOnline);
+        return () => {
+            window.removeEventListener("offline", goOffline);
+            window.removeEventListener("online", goOnline);
+        };
+    }, []);
+
+    loadInitialData(myself, accessToken, setIsLoading, setCurrentMainChat, firstRefreshDone);
+
+    return (
+        <BootScreen subtitle={t.common.initialLoad.preparingWorkspace}>
             {/* Sign in prompt with smooth fade-in */}
             {showSignIn && (
                 <Box
@@ -294,6 +308,6 @@ export const InitialLoad = (props: InitialLoadProps) => {
                     )}
                 </Box>
             )}
-        </Box>
+        </BootScreen>
     );
 };

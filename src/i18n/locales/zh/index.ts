@@ -2175,6 +2175,7 @@ export const zh: DeepPartial<Messages> = {
         },
         initialLoad: {
             loading: "加载中",
+            switchingTeam: "正在切换团队…",
             preparingWorkspace: "正在准备你的工作空间",
             takingLonger: "加载时间比预期长？",
             offlineTitle: "你已离线",

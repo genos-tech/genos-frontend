@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "../../context/authState";
 import { initDB } from "../../db/config/schema";
@@ -10,6 +10,8 @@ import { useMentionGroups } from "./useMentionGroups";
 import { useTeamEmoji } from "./useTeamEmoji";
 import { useTeamManagement } from "./useTeamManagement";
 import { useUIStateManagement } from "./useUIStateManagement";
+
+const SWITCH_CEILING_MS = 8_000;
 
 export const useAppInitialization = () => {
     const { accessToken } = useAuth();
@@ -34,6 +36,10 @@ export const useAppInitialization = () => {
     // runs on `myself` only and reads the latest ones through this ref.
     const managersRef = useRef({ useTEM, useUISM });
     managersRef.current = { useTEM, useUISM };
+
+    // On from the moment a switch is seen until the boot screen takes over (MIP-2776): clearing
+    // the previous team's cache can take a while, and the old team must not sit there meanwhile.
+    const [isSwitchingTeam, setIsSwitchingTeam] = useState(false);
 
     // Initialize database
     useEffect(() => {
@@ -61,7 +67,10 @@ export const useAppInitialization = () => {
                 // BEFORE flipping isLoading on, so InitialLoad's workers re-fetch
                 // fresh data into an empty cache. Without this, stale chats/projects/
                 // notes/tasks from the previous team leak into the new team.
-                (async () => {
+                setIsSwitchingTeam(true);
+                // A wipe that never answers must not hold the screen.
+                const ceiling = setTimeout(() => setIsSwitchingTeam(false), SWITCH_CEILING_MS);
+                const clear = async () => {
                     await DatabaseUtils.clearTeamScopedStores();
                     // The new team's IDB is now empty — drop the hydrated
                     // marker so `loadInitialData` treats it as a cold start
@@ -73,7 +82,11 @@ export const useAppInitialization = () => {
                     useTEM.setCurrentTeamId(myself.teamId);
                     useUISM.setIsLoading(true);
                     lastInitializedTeamIdRef.current = myself.teamId;
-                })();
+                };
+                void clear().finally(() => {
+                    clearTimeout(ceiling);
+                    setIsSwitchingTeam(false);
+                });
             } else {
                 useTEM.setCurrentTeamId(myself.teamId);
                 useUISM.setIsLoading(true);
@@ -87,6 +100,7 @@ export const useAppInitialization = () => {
         myself,
         setMyself,
         useUISM,
+        isSwitchingTeam,
         useTEM,
         useMGM,
         useTEJ,

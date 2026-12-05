@@ -2312,6 +2312,7 @@ export const fr: DeepPartial<Messages> = {
         },
         initialLoad: {
             loading: "Chargement",
+            switchingTeam: "Changement d’équipe…",
             preparingWorkspace: "Préparation de votre espace de travail",
             takingLonger: "Cela prend plus de temps que prévu ?",
             offlineTitle: "Vous êtes hors ligne",

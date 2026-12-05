@@ -7,12 +7,15 @@ import { Socket } from "socket.io-client";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { BaseAvatar } from "../../../components/ui/avatars/BaseAvatar";
+import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
+import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingFallback";
 import {
     MenuDivider,
     MenuGroupLabel,
     MenuRow,
     MenuSurface,
 } from "../../../components/ui/MoreMenu";
+import { PROFILE_MODAL_Z_INDEX } from "../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../context/authState";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
@@ -21,8 +24,10 @@ import { fmt, useTranslation } from "../../../i18n";
 import { focusRing, g } from "../../../theme/tokens";
 import { Team, TeamProfileProps, UserProps } from "../../../types/admin";
 import { buildAvatarSrc } from "../../../utils/avatarSrc";
+import { useTeamProfileFetch } from "../hooks/useTeamProfileFetch";
 import { loadMyTeams, membershipTeams } from "../services/loadMyTeams";
 import { switchTeam } from "../services/switchTeam";
+import { cachedTeamList, rememberTeamList } from "../services/teamListCache";
 import { ModalTeamProfile } from "./modals/ModalTeamProfile";
 
 type TeamDropdownProps = {
@@ -48,7 +53,9 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
         setOpenUserProfile,
     } = props;
     const { accessToken } = useAuth();
-    const [teams, setTeams] = useState<Team[]>([]);
+    // null until a list has been read: that is a different thing from "no teams".
+    const [teams, setTeams] = useState<Team[] | null>(() => cachedTeamList(myself.userId));
+    const [listFailed, setListFailed] = useState(false);
     const [teamProfile, setTeamProfile] = useState<TeamProfileProps | null>(null);
     const [openModalTeamProfile, setOpenModalTeamProfile] = useState<boolean>(false);
     const { t } = useTranslation();
@@ -60,9 +67,16 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
     // and Escape did not close it: MIP-1202).
     const handleOpenChange = (_event: unknown, open: boolean) => {
         if (!open || accessToken === null) return;
+        setListFailed(false);
         (async () => {
-            const loadedTeams: Team[] = await loadMyTeams(accessToken, myself.userId);
-            setTeams(membershipTeams(loadedTeams));
+            const loaded: Team[] | undefined = await loadMyTeams(accessToken, myself.userId);
+            if (!loaded) {
+                setListFailed(true);
+                return;
+            }
+            const next = membershipTeams(loaded);
+            rememberTeamList(myself.userId, next);
+            setTeams(next);
         })();
     };
 
@@ -76,25 +90,26 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
         });
     };
 
-    const handleShowTeamProfileClick = () => {
-        if (accessToken !== null) {
-            (async () => {
-                const loadedTeamProfile: TeamProfileProps[] = await loadMyTeams(
-                    accessToken,
-                    myself.userId
-                );
-                setTeamProfile(
-                    loadedTeamProfile.find(
-                        (team: TeamProfileProps) => team.teamId === myself.teamId
-                    ) || null
-                );
-                setOpenModalTeamProfile(true);
-            })();
+    const profileFetch = useTeamProfileFetch(
+        accessToken,
+        myself.userId,
+        myself.teamId,
+        (found) => {
+            setTeamProfile(found);
+            setOpenModalTeamProfile(true);
         }
-    };
+    );
 
     return (
         <Box sx={{ display: "flex", alignItems: "center" }}>
+            {profileFetch.loading && (
+                <ModalLoadingFallback
+                    size="profile"
+                    zIndex={PROFILE_MODAL_Z_INDEX}
+                    fullScreenOnMobile
+                    onClose={profileFetch.cancel}
+                />
+            )}
             {teamProfile && (
                 <ModalTeamProfile
                     myself={myself}
@@ -154,7 +169,10 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
                     <MenuGroupLabel>{t.admin.teamDropdown.management}</MenuGroupLabel>
 
                     {/* Show Team Profile */}
-                    <MenuRow icon={<VisibilityRoundedIcon />} onClick={handleShowTeamProfileClick}>
+                    <MenuRow
+                        icon={<VisibilityRoundedIcon />}
+                        onClick={() => void profileFetch.open()}
+                    >
                         {t.admin.teamDropdown.showTeamProfile}
                     </MenuRow>
 
@@ -163,12 +181,15 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
                     <MenuGroupLabel>
                         <Box sx={{ alignItems: "center", display: "flex", gap: 0.75 }}>
                             <GroupsRoundedIcon sx={{ fontSize: 12 }} />
-                            {fmt(t.admin.teamDropdown.yourTeams, { count: teams.length })}
+                            {teams
+                                ? fmt(t.admin.teamDropdown.yourTeams, { count: teams.length })
+                                : t.admin.joinTeam.yourTeams}
                         </Box>
                     </MenuGroupLabel>
 
                     {/* Team List */}
-                    {teams.map((team) => {
+                    {teams === null && !listFailed && <SkeletonRows count={2} />}
+                    {teams?.map((team) => {
                         const isCurrentTeam = team.teamId === myself.teamId;
                         return (
                             <MenuRow
