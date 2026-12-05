@@ -302,7 +302,12 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         [bodyBackoff, myself.userId]
     );
 
+    // Assigned below, where the two body baselines are.
+    const isBodyChangedRef = useRef<() => boolean>(() => false);
+    const isBodyChanged = useCallback(() => isBodyChangedRef.current(), []);
+
     const sendUpdatedTask = useSendUpdatedTask({
+        isBodyChanged,
         socket,
         myself,
         accessToken,
@@ -379,6 +384,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     const isBodyDirty = (): boolean => {
         return JSON.stringify(currentBodyRef.current ?? []) !== lastLoadedBodyRef.current;
     };
+    isBodyChangedRef.current = () => !!taskEditStateRef.current.taskBodyEdited && isBodyDirty();
     /** For the moments that cannot wait for the editor's debounce: takes its text first. */
     const hasUnsavedBody = (): boolean => {
         flushBody();

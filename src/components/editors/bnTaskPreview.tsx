@@ -45,6 +45,7 @@ import { useGenosCollabEditor } from "./genos/useGenosEditor";
 import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "./sub/bodySync";
 import { CommentsWithMentions } from "./sub/CommentEditorWithMentions";
 import { CustomDragHandleMenu } from "./sub/CustomDragHandleMenu";
+import { isFromElsewhere } from "./sub/remoteChange";
 import { useCommentMentionEmitter } from "./sub/useCommentMentionEmitter";
 import { WrapToggleButtons } from "./sub/WrapToggleButtons";
 
@@ -330,6 +331,11 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                 // so the FIRST paint already has the content-derived height.
                 style={{ "--task-body-editor-height": `${editorHeight}px` } as CSSProperties}
                 sx={{ position: "relative" }}
+                // A checkbox, a drag handle, a toolbar or the GIF picker changes the body
+                // with no key pressed (MIP-2806).
+                onPointerDownCapture={() => {
+                    userInteractedRef.current = true;
+                }}
             >
                 <FileUploadStatusBadge count={editorUploadCount} />
                 <Box sx={{ position: "absolute", top: 8, right: 8, zIndex: 10 }}>
@@ -373,7 +379,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                     onBeforeInput={() => {
                         userInteractedRef.current = true;
                     }}
-                    onChange={() => {
+                    onChange={(_editor, { getChanges }) => {
                         // Heavy work (serialize + line count + parent
                         // re-render) is debounced off the keystroke path.
                         syncBodyToParent.run();
@@ -387,7 +393,14 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                         // save cycle. Transition-wrapped, the render yields
                         // to typing; the 3s autosave loop reads the flag
                         // well after the transition commits.
-                        if (userInteractedRef.current && setTaskBodyEdited) {
+                        // What arrives from the shared document (an agent's write, another
+                        // person, the first sync) is not this person's edit: saving it back
+                        // recorded one in their name (MIP-2806).
+                        if (
+                            userInteractedRef.current &&
+                            setTaskBodyEdited &&
+                            !isFromElsewhere(getChanges())
+                        ) {
                             startTransition(() => {
                                 setTaskBodyEdited(true);
                                 if (setTaskBodySaved) {
