@@ -251,6 +251,8 @@ export const SaveAnswerButtons = memo((props: SaveProps) => {
                 <Suspense
                     fallback={
                         <ModalLoadingFallback
+                            // The task dialog's own height, so it is replaced without a jump.
+                            height={376}
                             size="md"
                             zIndex={SAVE_TASK_DIALOG_LAYER}
                             onClose={closeDialog}

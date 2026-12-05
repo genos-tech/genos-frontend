@@ -22,6 +22,9 @@ export const LazySpotlightSettingsModal = (
             fallback={
                 props.open ? (
                     <ModalLoadingFallback
+                        // The real dialog's content overflows, so it stands as tall as the window
+                        // allows; ModalFrame caps this to that.
+                        height={2000}
                         size="md"
                         // The layer of the dialog it stands in for.
                         zIndex={13200}
