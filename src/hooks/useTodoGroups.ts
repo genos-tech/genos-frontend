@@ -3,7 +3,10 @@ import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { TodoService } from "../db/services/todo.service";
 import { TODO_CHANGED_EVENT } from "../features/agentQA/todoWriteTools";
 import { parseRecurrence } from "../features/calendar/utils/rrule";
-import { loadTodoGroups } from "../features/chat/components/todo/services/loadTodoGroups";
+import {
+    loadTodoGroups,
+    TodoWindowInfo,
+} from "../features/chat/components/todo/services/loadTodoGroups";
 import {
     createTodoCategory,
     deleteTodoCategory,
@@ -49,6 +52,7 @@ import {
     TodoReminderProps,
     TodoScheduleProps,
 } from "../types/chat";
+import { localCalendarIso, parseCalendarDate } from "../utils/calendarDate";
 import { getLocalCurrentDate } from "../utils/dateUtils";
 import { keepIfEqual } from "../utils/keepIfEqual";
 import { runUndoable, useUndoHidden } from "./common/useUndoableAction";
@@ -84,6 +88,17 @@ export type TodoDeleteLabels = { message: ReactNode; errorMessage: ReactNode };
 
 export type UseTodoGroupsState = ReturnType<typeof useTodoGroups>;
 
+/** What startup loads besides every group with an open item (MIP-2842). The server's bootstrap
+ *  answer uses the same number. */
+export const TODO_RECENT_DAYS = 30;
+const TODO_OLDER_STEP_DAYS = 60;
+
+const daysBefore = (isoDate: string, days: number) => {
+    const date = parseCalendarDate(isoDate) as Date;
+    date.setDate(date.getDate() - days);
+    return localCalendarIso(date);
+};
+
 export const useTodoGroups = (myself: UserProps, accessToken: string | null) => {
     // `rawGroups` is what the server last said (and the materializer, the refetch
     // and the item mutators work on). `groups`, further down, is what the screen
@@ -102,6 +117,41 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     const [reminderByItemId, setReminderByItemId] = useState<
         ReadonlyMap<number, TodoReminderProps>
     >(() => new Map());
+
+    // How far back the list is loaded (MIP-2842): startup brings recent and still-open groups,
+    // older ones are read when the person goes to them. `null` = the server sent everything.
+    const [windowInfo, setWindowInfo] = useState<TodoWindowInfo | null>(null);
+    const windowRef = useRef<TodoWindowInfo | null>(null);
+    const showWindow = useCallback((info: TodoWindowInfo | null) => {
+        windowRef.current = info;
+        setWindowInfo(info);
+    }, []);
+
+    // Every read of the list goes through here, so a re-read keeps the older days already
+    // loaded. `commit` says whether the answer may be shown: one that reaches less far back
+    // than what is on screen (it was asked before older days arrived) may not.
+    const readGroups = useCallback(
+        async (token: string | null, fullSince?: string) => {
+            let info: TodoWindowInfo | null = null;
+            const since = fullSince ?? windowRef.current?.fullSince;
+            const groups = await loadTodoGroups(myself, token, undefined, undefined, {
+                ...(since ? { fullSince: since } : { recentDays: TODO_RECENT_DAYS }),
+                onWindow: (answer) => {
+                    info = answer;
+                },
+            });
+            if (!groups) return;
+            const commit = () => {
+                const shown = windowRef.current;
+                const next = info as TodoWindowInfo | null;
+                if (shown && next && next.fullSince > shown.fullSince) return false;
+                showWindow(next);
+                return true;
+            };
+            return { groups, commit };
+        },
+        [myself, showWindow]
+    );
 
     // Ref so handlers always see the latest groups without re-binding.
     const groupsRef = useRef<TodoGroupProps[]>([]);
@@ -129,6 +179,8 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     useEffect(() => {
         if (!sessionKey || !myself.userId || !myself.teamId) return;
         let cancelled = false;
+        // Another person's or team's window says nothing about this one.
+        showWindow(null);
         // Reminders ride alongside rather than inside the `Promise.all`
         // below: they only annotate rows that are perfectly usable without
         // them, so putting them in the batch would make the list the user
@@ -148,12 +200,13 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             if (!cancelled && cached.length > 0) {
                 setGroups(cached);
             }
-            const [fresh, cats, scheds] = await Promise.all([
-                loadTodoGroups(myself, accessTokenRef.current),
+            const [read, cats, scheds] = await Promise.all([
+                readGroups(accessTokenRef.current),
                 loadTodoCategories(accessTokenRef.current, myself),
                 loadTodoSchedules(accessTokenRef.current, myself),
             ]);
-            if (!cancelled && fresh) {
+            const fresh = !cancelled && read?.commit() ? read.groups : undefined;
+            if (fresh) {
                 setGroups(fresh);
             }
             if (!cancelled && cats) {
@@ -286,12 +339,12 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             // for this date, so we get its real metadata (timestamps,
             // localDate) instead of the stub.
             if (created && !groupsRef.current.some((g) => g.groupId === created.groupId)) {
-                const fresh = await loadTodoGroups(myself, accessToken);
-                if (fresh) setGroups(fresh);
+                const read = await readGroups(accessToken);
+                if (read?.commit()) setGroups(read.groups);
             }
             return created;
         },
-        [accessToken, myself, upsertItem]
+        [accessToken, myself, readGroups, upsertItem]
     );
 
     // The server deletes a to-do's sub-items with it (a hard delete, nesting is one
@@ -496,11 +549,11 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             });
             // Reconcile: group ordering is the server's (`-local_date`), and
             // an emptied source day may now be gone from the window.
-            const fresh = await loadTodoGroups(myself, accessToken);
-            if (fresh) setGroups(fresh);
+            const read = await readGroups(accessToken);
+            if (read?.commit()) setGroups(read.groups);
             return true;
         },
-        [accessToken, myself]
+        [accessToken, readGroups]
     );
 
     // Delete a to-do with an Undo window (MIP-1300): it (and its sub-items and
@@ -637,11 +690,11 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
                 // Items previously linked to this category now have
                 // category_id=null on the server (SET_NULL). Refetch
                 // groups so the local view matches.
-                const fresh = await loadTodoGroups(myself, accessToken);
-                if (fresh) setGroups(fresh);
+                const read = await readGroups(accessToken);
+                if (read?.commit()) setGroups(read.groups);
             }
         },
-        [accessToken, myself]
+        [accessToken, readGroups]
     );
 
     // Schedules (recurring todos) --------------------------------------
@@ -782,9 +835,55 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     const refresh = useCallback(async () => {
         // Same identity guard as the load effect above.
         if (!myself.userId || !myself.teamId) return;
-        const fresh = await loadTodoGroups(myself, accessToken);
-        if (fresh) setGroups(fresh);
-    }, [accessToken, myself]);
+        const read = await readGroups(accessToken);
+        if (read?.commit()) setGroups(read.groups);
+    }, [accessToken, myself, readGroups]);
+
+    // Older days (MIP-2842) ----------------------------------------------
+
+    const readBackTo = useCallback(
+        async (fullSince: string) => {
+            const read = await readGroups(accessTokenRef.current, fullSince);
+            if (!read?.commit()) return false;
+            setGroups(read.groups);
+            return true;
+        },
+        [readGroups]
+    );
+
+    const loadingOlderRef = useRef(false);
+    /** Read further back, until at least one more group shows or nothing is left. */
+    const loadOlder = useCallback(async () => {
+        if (loadingOlderRef.current) return;
+        loadingOlderRef.current = true;
+        try {
+            const before = windowRef.current?.older.groups ?? 0;
+            while (before > 0 && windowRef.current?.older.groups === before) {
+                const { fullSince, from } = windowRef.current;
+                const next = daysBefore(fullSince, TODO_OLDER_STEP_DAYS);
+                if (!(await readBackTo(next > from ? next : from))) break;
+                if (next <= from) break;
+            }
+        } finally {
+            loadingOlderRef.current = false;
+        }
+    }, [readBackTo]);
+
+    /** Have this day loaded, if it is one that was left out. */
+    const ensureLoadedFrom = useCallback(
+        async (localDate: string) => {
+            const shown = windowRef.current;
+            if (!shown || shown.older.groups === 0 || localDate >= shown.fullSince) return;
+            await readBackTo(localDate > shown.from ? localDate : shown.from);
+        },
+        [readBackTo]
+    );
+
+    /** Have everything loaded: for a to-do whose day is not known. */
+    const ensureAll = useCallback(async () => {
+        const shown = windowRef.current;
+        if (shown && shown.older.groups > 0) await readBackTo(shown.from);
+    }, [readBackTo]);
 
     // External invalidator: anything that mutates todos outside the
     // hook (currently the agent's to-do write tools, from Spotlight and
@@ -812,14 +911,14 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         const seq = ++pushSeqRef.current;
         const shown = groupsRef.current;
         // One loader failing must not discard the others, nor reject out of a fire-and-forget call.
-        const [fresh, cats, reminders] = await Promise.all([
-            loadTodoGroups(myself, accessToken).catch(() => undefined),
+        const [read, cats, reminders] = await Promise.all([
+            readGroups(accessToken).catch(() => undefined),
             loadTodoCategories(accessToken, myself).catch(() => undefined),
             loadTodoReminders(accessToken).catch(() => undefined),
         ]);
         if (seq !== pushSeqRef.current) return true;
         if (groupsRef.current !== shown) return false;
-        if (fresh) setGroups((prev) => mergeFreshGroups(prev, fresh));
+        if (read?.commit()) setGroups((prev) => mergeFreshGroups(prev, read.groups));
         if (cats) setCategories((prev) => keepIfEqual(prev, cats));
         if (reminders) {
             setReminderByItemId((prev) => {
@@ -831,7 +930,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             });
         }
         return true;
-    }, [accessToken, myself]);
+    }, [accessToken, myself, readGroups]);
     const pushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const reloadAfterPushRef = useRef(reloadAfterPush);
     reloadAfterPushRef.current = reloadAfterPush;
@@ -874,6 +973,12 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         todayGroup,
         incompleteCount,
         isLoading,
+        hasOlder: (windowInfo?.older.groups ?? 0) > 0,
+        olderItemCount: windowInfo?.older.items ?? 0,
+        loadedFrom: windowInfo?.fullSince,
+        loadOlder,
+        ensureLoadedFrom,
+        ensureAll,
         addItem,
         patchItem,
         moveItem,
