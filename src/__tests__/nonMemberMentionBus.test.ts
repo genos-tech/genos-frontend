@@ -67,4 +67,20 @@ describe("nonMemberMentionBus", () => {
         });
         expect(seen).not.toHaveBeenCalled();
     });
+
+    it("marks a report that answers a sent chat message", () => {
+        const seen = vi.fn();
+        registerNonMemberMentionListener(seen);
+        const report = {
+            scopeKind: "channel",
+            scopeId: "c-1",
+            scopeName: "design",
+            users: [{ userId: "u1", userName: "A" }],
+            canAdd: false,
+        };
+
+        notifyNonMemberMentions({ nonMemberMentions: report }, { fromMessage: true });
+
+        expect(seen).toHaveBeenCalledWith({ ...report, fromMessage: true });
+    });
 });

@@ -531,6 +531,10 @@ export const common = {
         add: "Add them",
         share: "Share it",
         bodyShare: "{names} can't see this — {scope} isn't shared with them.",
+        notNotified: "{names} weren't notified: they're not in {scope}.",
+        addToChannel: "Add to channel",
+        addToProject: "Add to project",
+        thisChat: "this chat",
         dismiss: "Dismiss",
     },
 } as const;

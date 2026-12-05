@@ -62,6 +62,21 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
 
     const names = pending.users.map((u) => u.userName).join(", ");
     const isNote = pending.scopeKind === "personal_note";
+    const strings = t.common.nonMemberMention;
+    // Offered only to people who may add members there.
+    const canAdd = pending.canAdd !== false;
+    const addLabel = isNote
+        ? strings.share
+        : !pending.fromMessage
+          ? strings.add
+          : pending.scopeKind === "project"
+            ? strings.addToProject
+            : strings.addToChannel;
+    const body = isNote
+        ? strings.bodyShare
+        : pending.fromMessage
+          ? strings.notNotified
+          : strings.body;
 
     const handleAdd = async () => {
         setBusy(true);
@@ -125,39 +140,47 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
             // mid-read is worse than none.
             duration={null}
             tone="warning"
-            actions={
-                <Stack alignItems="center" direction="row" spacing={0.5}>
-                    <Button
-                        color="warning"
-                        disabled={busy}
-                        loading={busy}
-                        size="sm"
-                        startDecorator={<PersonAddAltRoundedIcon sx={{ fontSize: 16 }} />}
-                        variant="solid"
-                        onClick={() => void handleAdd()}
-                    >
-                        {isNote ? t.common.nonMemberMention.share : t.common.nonMemberMention.add}
-                    </Button>
+            // The buttons sit under the text, not beside it: side by side they squeeze the
+            // sentence into a few characters per line on a phone.
+            actions={null}
+            open
+        >
+            <Stack spacing={1}>
+                <Typography level="body-sm">
+                    {/* A note is SHARED, not joined — the two read very
+                        differently and "add them to My note" is wrong. */}
+                    {fmt(body, { names, scope: pending.scopeName || strings.thisChat })}
+                </Typography>
+                <Stack
+                    direction="row"
+                    flexWrap="wrap"
+                    justifyContent="flex-end"
+                    spacing={0.5}
+                    useFlexGap
+                >
+                    {canAdd ? (
+                        <Button
+                            color="warning"
+                            disabled={busy}
+                            loading={busy}
+                            size="sm"
+                            startDecorator={<PersonAddAltRoundedIcon sx={{ fontSize: 16 }} />}
+                            variant="solid"
+                            onClick={() => void handleAdd()}
+                        >
+                            {addLabel}
+                        </Button>
+                    ) : null}
                     <Button
                         color="neutral"
                         size="sm"
                         variant="plain"
                         onClick={() => setPending(null)}
                     >
-                        {t.common.nonMemberMention.dismiss}
+                        {strings.dismiss}
                     </Button>
                 </Stack>
-            }
-            open
-        >
-            <Typography level="body-sm">
-                {/* A note is SHARED, not joined — the two read very
-                        differently and "add them to My note" is wrong. */}
-                {fmt(
-                    isNote ? t.common.nonMemberMention.bodyShare : t.common.nonMemberMention.body,
-                    { names, scope: pending.scopeName }
-                )}
-            </Typography>
+            </Stack>
         </Toast>
     );
 };

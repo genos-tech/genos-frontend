@@ -23,6 +23,11 @@ export type NonMemberMentionPayload = {
     scopeId: string;
     scopeName: string;
     users: { userId: string; userName: string }[];
+    // Chat surfaces only: may the person being told add these people? Absent means yes.
+    canAdd?: boolean;
+    // Set by the client when the report answers a chat message it just sent (MIP-2759): the
+    // people named were mentioned there and not notified.
+    fromMessage?: boolean;
 };
 
 type Listener = (payload: NonMemberMentionPayload) => void;
@@ -58,8 +63,12 @@ const isValid = (value: unknown): value is NonMemberMentionPayload => {
  * malformed one is dropped rather than surfacing a prompt with no
  * usable scope. Saving a note must never fail because of a UI hint.
  */
-export const notifyNonMemberMentions = (data: unknown): void => {
+export const notifyNonMemberMentions = (
+    data: unknown,
+    options: { fromMessage?: boolean } = {}
+): void => {
     if (!_listener || !data || typeof data !== "object") return;
     const payload = (data as { nonMemberMentions?: unknown }).nonMemberMentions;
-    if (isValid(payload)) _listener(payload);
+    if (isValid(payload))
+        _listener(options.fromMessage ? { ...payload, fromMessage: true } : payload);
 };
