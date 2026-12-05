@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ComponentProps } from "react";
 
+import { ModalLoadingFallback } from "../ui/modal/ModalLoadingFallback";
 import type { SettingsModal as SettingsModalComponent } from "./SettingsModal";
 
 // Settings is a 2,200-line modal that pulls the schedules, developer, integrations, memory and
@@ -20,7 +21,18 @@ export const LazySettingsModal = (props: SettingsModalProps) => {
     }, [props.open]);
     if (!everOpened && !props.open) return null;
     return (
-        <Suspense fallback={null}>
+        <Suspense
+            fallback={
+                props.open ? (
+                    <ModalLoadingFallback
+                        height={760}
+                        size="xl"
+                        clearBottomBar
+                        onClose={props.onClose}
+                    />
+                ) : null
+            }
+        >
             <SettingsModalImpl {...props} />
         </Suspense>
     );

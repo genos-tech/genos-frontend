@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ComponentProps } from "react";
 
+import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingFallback";
 import type { CalendarModal as CalendarModalComponent } from "./CalendarModal";
 
 // The calendar (month, timeline and event views, about 140 kB of source) is opened on demand, but
@@ -16,7 +17,13 @@ export const LazyCalendarModal = (props: ComponentProps<typeof CalendarModalComp
     }, [props.open]);
     if (!everOpened && !props.open) return null;
     return (
-        <Suspense fallback={null}>
+        <Suspense
+            fallback={
+                props.open ? (
+                    <ModalLoadingFallback size="app" fullScreenOnMobile onClose={props.onClose} />
+                ) : null
+            }
+        >
             <CalendarModalImpl {...props} />
         </Suspense>
     );

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ComponentProps } from "react";
 
+import { ModalLoadingFallback } from "../../components/ui/modal/ModalLoadingFallback";
 import type { SpotlightSettingsModal as SpotlightSettingsModalComponent } from "./SpotlightSettingsModal";
 
 // Its sections come from the Settings modal, which is large (see `LazySettingsModal`): fetched when it
@@ -17,7 +18,18 @@ export const LazySpotlightSettingsModal = (
     }, [props.open]);
     if (!everOpened && !props.open) return null;
     return (
-        <Suspense fallback={null}>
+        <Suspense
+            fallback={
+                props.open ? (
+                    <ModalLoadingFallback
+                        size="md"
+                        // The layer of the dialog it stands in for.
+                        zIndex={13200}
+                        onClose={props.onClose}
+                    />
+                ) : null
+            }
+        >
             <SpotlightSettingsModalImpl {...props} />
         </Suspense>
     );

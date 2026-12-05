@@ -7,6 +7,8 @@ import { createPortal } from "react-dom";
 // after the user clicks an emoji button, by which time the chunk has
 // usually downloaded; first-click latency is the trade-off and feels
 // acceptable for a non-critical-path feature.
+import { EmojiPickerFallback } from "./EmojiPickerFallback";
+
 const EmojiPickerInner = lazy(() => import("./EmojiPickerInner"));
 
 type EmojiPickerProps = {
@@ -90,7 +92,7 @@ export const EmojiPicker = ({
                 boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.2)",
             }}
         >
-            <Suspense fallback={null}>
+            <Suspense fallback={<EmojiPickerFallback />}>
                 <EmojiPickerInner
                     includeCustom={includeCustom}
                     theme={mode === "dark" ? "dark" : "light"}
