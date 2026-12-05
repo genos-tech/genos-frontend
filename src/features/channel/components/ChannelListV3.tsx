@@ -36,6 +36,7 @@ import { channelService } from "../../../services/channel/channelService";
 import { useSyncFailure } from "../../../services/syncStatus";
 import { ChannelKind, type Channel } from "../../../types/channel";
 import { useChannelList } from "../hooks/useChannelList";
+import { formatUnread } from "../utils/formatUnread";
 
 interface ChannelListV3Props {
     selectedChannelId: string | null;
@@ -149,10 +150,10 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
             >
                 <strong>Channels (v3)</strong>
                 <AppTooltip
-                    title={`DM ${unreadByKind[ChannelKind.DM]} | GM ${unreadByKind[ChannelKind.GM]} | PM ${unreadByKind[ChannelKind.PM]} | MDM ${unreadByKind[ChannelKind.MDM]}`}
+                    title={`DM ${formatUnread(unreadByKind[ChannelKind.DM])} | GM ${formatUnread(unreadByKind[ChannelKind.GM])} | PM ${formatUnread(unreadByKind[ChannelKind.PM])} | MDM ${formatUnread(unreadByKind[ChannelKind.MDM])}`}
                 >
                     <span data-testid="channel-list-v3-total-unread" style={{ opacity: 0.7 }}>
-                        {totalUnread}
+                        {formatUnread(totalUnread)}
                     </span>
                 </AppTooltip>
             </header>
@@ -339,7 +340,7 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
                                                         fontSize: 11,
                                                     }}
                                                 >
-                                                    {c.unreadCount}
+                                                    {formatUnread(c.unreadCount)}
                                                 </span>
                                             )}
                                             <AppTooltip
