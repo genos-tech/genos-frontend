@@ -1,4 +1,10 @@
 export const tasks = {
+    quickStatus: {
+        changeAria: "Change status of {task}",
+        changedToast: "{task}: status set to {status}",
+        failed: "Couldn't change the status of {task}",
+        gone: "This task no longer exists",
+    },
     list: {
         empty: "No tasks yet",
         searchPlaceholder: "Search tasks…",
@@ -1922,6 +1928,7 @@ export const tasks = {
             // MIP-1992: quick actions on a row. Drafts for a native reader (TODO(copy)).
             actions: {
                 group: "Quick actions for {task}",
+                status: "Change status",
                 done: "Mark done",
                 tomorrow: "Move to tomorrow",
                 doneToast: "{task} marked done",

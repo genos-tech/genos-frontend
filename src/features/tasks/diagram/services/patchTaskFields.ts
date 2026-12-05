@@ -17,6 +17,8 @@ export type TaskPatchPayload = {
     due_date?: string | null;
     status?: string;
     status_code?: number | null;
+    /** One of the project's own statuses (MIP-2493). */
+    custom_status?: number;
     parent_task_id?: number | null;
     // milestone is explicitly nullable on the backend; surface it so
     // re-parenting across a milestone boundary works.
@@ -27,7 +29,7 @@ export const patchTaskFields = async (
     taskId: number,
     patch: TaskPatchPayload,
     accessToken: string | null
-): Promise<{ ok: boolean; error?: string }> => {
+): Promise<{ ok: boolean; error?: string; status?: number }> => {
     try {
         const api = authApi(accessToken);
         if (!api) return { ok: false, error: "Unauthorized." };
@@ -38,7 +40,7 @@ export const patchTaskFields = async (
             const msg =
                 (error.response?.data as { error?: string } | undefined)?.error ??
                 "Failed to update task.";
-            return { ok: false, error: msg };
+            return { ok: false, error: msg, status: error.response?.status };
         }
         return { ok: false, error: "Unexpected error." };
     }

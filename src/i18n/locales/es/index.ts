@@ -3413,6 +3413,12 @@ export const es: DeepPartial<Messages> = {
         },
     },
     tasks: {
+        quickStatus: {
+            changeAria: "Cambiar el estado de {task}",
+            changedToast: "{task}: estado cambiado a {status}",
+            failed: "No se pudo cambiar el estado de {task}",
+            gone: "Esta tarea ya no existe",
+        },
         list: {
             empty: "Aún no hay tareas",
             searchPlaceholder: "Buscar tareas…",
@@ -4545,6 +4551,7 @@ export const es: DeepPartial<Messages> = {
                     group: "Acciones rápidas para {task}",
                     done: "Marcar como hecha",
                     tomorrow: "Pasar a mañana",
+                    status: "Cambiar estado",
                     doneToast: "{task} marcada como hecha",
                     tomorrowToast: "{task} pasada al {date}",
                     failed: "No se pudo actualizar {task}. No se cambió nada.",

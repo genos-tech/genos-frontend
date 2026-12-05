@@ -6420,6 +6420,12 @@ export const ja: DeepPartial<Messages> = {
         },
     },
     tasks: {
+        quickStatus: {
+            changeAria: "{task} のステータスを変更",
+            changedToast: "{task}: ステータスを {status} にしました",
+            failed: "{task} のステータスを変更できませんでした",
+            gone: "このタスクはもうありません",
+        },
         list: {
             empty: "タスクはまだありません",
             searchPlaceholder: "タスクを検索…",
@@ -8225,6 +8231,7 @@ export const ja: DeepPartial<Messages> = {
                     group: "{task} のクイック操作",
                     done: "完了にする",
                     tomorrow: "明日に移す",
+                    status: "ステータスを変更",
                     doneToast: "{task} を完了にしました",
                     tomorrowToast: "{task} を {date} に移しました",
                     failed: "{task} を更新できませんでした。何も変更されていません。",
