@@ -19,7 +19,7 @@ describe("the boot splash in index.html (MIP-2774)", () => {
         expect(style).not.toMatch(/url\(|@import/);
         expect(splash).not.toMatch(/<img|<link|\son\w+=/);
         // The CSP allows no inline script; the JSON-LD data block is not one.
-        expect(html).not.toMatch(/<script>/);
+        expect(html).not.toMatch(/<script\s*>/i);
     });
 
     it("gives way to a public page's own text in the build", () => {
