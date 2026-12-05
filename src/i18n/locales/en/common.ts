@@ -373,6 +373,7 @@ export const common = {
     },
     initialLoad: {
         loading: "Loading",
+        switchingTeam: "Switching team…",
         preparingWorkspace: "Preparing your workspace",
         takingLonger: "Taking longer than expected?",
         // Shown after 5 s on the boot screen while the workspace is still

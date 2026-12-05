@@ -61,7 +61,9 @@ describe("useAppInitialization team-switch effect", () => {
         h.useMyself.mockReturnValue({ myself: user("t2"), setMyself: vi.fn() });
         rerender();
         await waitFor(() => expect(calls()).toBe(2));
-        // The call came from the latest render's manager, not the first one.
-        expect(uisms[uisms.length - 1].setIsLoading).toHaveBeenCalledTimes(1);
+        // The call came from a later render's manager, not the first one (which only made the
+        // initial call). The switch also re-renders the hook (MIP-2776), so it need not be the
+        // very last one.
+        expect(uisms[0].setIsLoading).toHaveBeenCalledTimes(1);
     });
 });

@@ -28,17 +28,19 @@ import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import { Socket } from "socket.io-client";
 
+import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingFallback";
+import { PROFILE_MODAL_Z_INDEX } from "../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../context/authState";
 import { ModalProjectProfile } from "../../../features/admin/components/modals/ModalProjectProfile";
 import { ModalTeamProfile } from "../../../features/admin/components/modals/ModalTeamProfile";
 import { UserProfile } from "../../../features/admin/components/modals/ModalUserProfile";
-import { loadMyTeams } from "../../../features/admin/services/loadMyTeams";
 import { ModalGMProfile } from "../../../features/chat/components/modals/ModalGMProfile";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../hooks/common/useUIStateManagement";
 import { TeamProfileProps, UserProps } from "../../../types/admin";
 import { InboxItemProps } from "../../../types/common";
+import { useTeamProfileFetch } from "../../admin/hooks/useTeamProfileFetch";
 import { resolveInboxTarget } from "../utils/resolveInboxTarget";
 import { InboxLinkChip } from "./InboxLinkChip";
 
@@ -80,6 +82,18 @@ export const InboxTargetChip = (props: InboxTargetChipProps) => {
     const [openUserProfile, setOpenUserProfile] = useState(false);
     const [avatarUserId, setAvatarUserId] = useState<string | undefined>(undefined);
 
+    // The team profile isn't held in state anywhere, so it's fetched on click. The modal opens
+    // once it has it; until then a frame stands in (same as `teamDropdown`).
+    const profileFetch = useTeamProfileFetch(
+        accessToken,
+        myself.userId,
+        myself.teamId,
+        (found) => {
+            setTeamProfile(found);
+            setOpenTeam(true);
+        }
+    );
+
     // `itemOptionals.team_name` is what the request actually stored; these are
     // only fallbacks for a row that predates it.
     const currentTeamName = useTEM.currentTeam?.teamName || myself.teamName || "";
@@ -87,27 +101,10 @@ export const InboxTargetChip = (props: InboxTargetChipProps) => {
 
     if (!target) return null;
 
-    // The team profile isn't held in state anywhere, so it's fetched on click
-    // (mirrors `teamDropdown`'s handler). Opening only after it resolves keeps
-    // the modal from mounting against a null profile.
-    const handleOpenTeam = async () => {
-        if (!accessToken) return;
-        const teams: TeamProfileProps[] = await loadMyTeams(accessToken, myself.userId);
-        const found = teams.find((tm) => tm.teamId === myself.teamId) ?? null;
-        if (!found) {
-            console.error("[InboxTargetChip] current team not found in loadMyTeams", {
-                teamId: myself.teamId,
-            });
-            return;
-        }
-        setTeamProfile(found);
-        setOpenTeam(true);
-    };
-
     const handleClick = () => {
         if (target.kind === "project") setOpenProject(true);
         else if (target.kind === "gm") setOpenGM(true);
-        else void handleOpenTeam();
+        else void profileFetch.open();
     };
 
     return (
@@ -147,6 +144,15 @@ export const InboxTargetChip = (props: InboxTargetChipProps) => {
                     useCM={useCM}
                     useTEM={useTEM}
                     useUISM={useUISM}
+                />
+            )}
+
+            {profileFetch.loading && (
+                <ModalLoadingFallback
+                    size="profile"
+                    zIndex={PROFILE_MODAL_Z_INDEX}
+                    fullScreenOnMobile
+                    onClose={profileFetch.cancel}
                 />
             )}
 
