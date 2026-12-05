@@ -70,8 +70,10 @@ export const injectHead = (indexHtml: string, spec: InjectSpec): string => {
  * template has no empty `#root`: the build must fail rather than ship pages without their text.
  */
 export const injectBody = (html: string, body: string, jsonLd?: string): string => {
-    const root = '<div id="root"></div>';
-    if (!html.includes(root)) throw new Error("injectBody: index.html has no empty #root");
+    // Empty, or holding only the boot splash (MIP-2774), which the page's text replaces.
+    const root =
+        /<div id="root">\s*(?:<!-- boot-splash -->[\s\S]*?<!-- \/boot-splash -->\s*)?<\/div>/;
+    if (!root.test(html)) throw new Error("injectBody: index.html has no empty #root");
     let out = html.replace(root, () => `<div id="root">${body}</div>`);
     if (jsonLd) {
         out = out.replace(

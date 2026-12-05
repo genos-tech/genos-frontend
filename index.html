@@ -80,10 +80,80 @@
                 ]
             }
         </script>
+        <!-- Boot splash (MIP-2774): the dots of the boot screen, in plain HTML and CSS, until
+             React replaces the content of #root. No script (the CSP allows none inline) and no
+             text (no translations yet). It fades in after 150 ms so a cached load never shows it.
+             The dots sit where `BootScreen` draws its own, so the hand-over does not jump. -->
+        <style>
+            #boot-splash {
+                position: fixed;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                background: #fff;
+                opacity: 0;
+                animation: boot-splash-in 0.2s ease-out 0.15s forwards;
+            }
+            #boot-splash span {
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+                transform: translateY(-45px) scale(0.6);
+                animation: boot-splash-dot 1.4s ease-in-out infinite;
+            }
+            #boot-splash span:nth-child(2) {
+                animation-delay: 0.16s;
+            }
+            #boot-splash span:nth-child(3) {
+                animation-delay: 0.32s;
+            }
+            @media (prefers-color-scheme: dark) {
+                #boot-splash {
+                    background: #12121a;
+                }
+            }
+            @keyframes boot-splash-in {
+                to {
+                    opacity: 1;
+                }
+            }
+            @keyframes boot-splash-dot {
+                0%,
+                80%,
+                100% {
+                    transform: translateY(-45px) scale(0.6);
+                    opacity: 0.5;
+                }
+                40% {
+                    transform: translateY(-45px) scale(1);
+                    opacity: 1;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #boot-splash span {
+                    transform: translateY(-45px);
+                    animation: boot-splash-fade 3s ease-in-out infinite;
+                }
+                @keyframes boot-splash-fade {
+                    50% {
+                        opacity: 0.4;
+                    }
+                }
+            }
+        </style>
     </head>
 
     <body>
-        <div id="root"></div>
+        <div id="root">
+            <!-- boot-splash -->
+            <div id="boot-splash" role="status" aria-label="Loading">
+                <span></span><span></span><span></span>
+            </div>
+            <!-- /boot-splash -->
+        </div>
         <script type="module" src="/src/main.tsx"></script>
     </body>
 </html>
