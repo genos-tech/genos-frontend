@@ -544,8 +544,10 @@ describe("reconnecting after the collab server could not check access", () => {
 
 describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", () => {
     /** Mounts, and has every fast attempt refused. */
-    const giveUp = async () => {
-        const hook = mount();
+    const giveUp = async (
+        props: Partial<Parameters<typeof useCollaborativeBlockNote>[0]> = {}
+    ) => {
+        const hook = mount(props);
         const provider = providers[0];
         refuse(provider, ACCESS_CHECK_UNAVAILABLE);
         for (const delay of RECONNECT_DELAYS_MS) {
@@ -598,6 +600,34 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
         expect(showsSavedCopy()).toBe(true);
         expect(result.current.bodyLoaded).toBe(false);
         expect(result.current.offlineStopped).toBeNull();
+        unmount();
+    });
+
+    it("stops asking once a slow try is refused for good, and says it is not connected", async () => {
+        const { result, unmount } = await giveUp();
+        await wait(SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(2);
+        // Access was removed meanwhile (MIP-2837).
+        refuse(providers[1], "permission-denied");
+        await wait(0);
+        expect(result.current.offlineStopped).toBe("refused");
+        expect(result.current.connectionStatus).toBe("disconnected");
+        await wait(10 * SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(2);
+        unmount();
+    });
+
+    it("keeps asking after a refusal while the token is due for renewal", async () => {
+        // genos-collab refuses an expired token with the same generic reason: the renewed one
+        // goes with the next try.
+        const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) - 60 }));
+        const { result, unmount } = await giveUp({ accessToken: `h.${payload}.s` });
+        await wait(SLOW_RETRY_DELAY_MS);
+        refuse(providers[1], "permission-denied");
+        await wait(0);
+        expect(result.current.offlineStopped).toBeNull();
+        await wait(SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(3);
         unmount();
     });
 
