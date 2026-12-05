@@ -19,6 +19,7 @@ import { seedingEditors } from "../../components/editors/sub/remoteChange";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
 import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
 import { getMessages } from "../../i18n";
+import { isDueForRefresh } from "../../services/accessTokenExpiry";
 import { UserProps } from "../../types/admin";
 import { resolveInsecureFileUrl } from "../../utils/downloadUtils";
 import {
@@ -300,14 +301,22 @@ export function useCollaborativeBlockNote({
             }
         };
 
-        const probe = (done: (ok: boolean) => void) => {
+        const probe = (done: (ok: boolean, final?: boolean) => void) => {
             const probeDoc = new Y.Doc();
             const probeProvider = new HocuspocusProvider({
                 url: COLLAB_URL,
                 name: documentName,
                 document: probeDoc,
                 token: () => accessTokenRef.current ?? "",
-                onAuthenticationFailed: () => done(false),
+                // Any refusal but "could not check access" means no (access was removed, MIP-2837),
+                // unless the token is about to expire: genos-collab refuses an expired one the same
+                // way, and the next try sends the renewed token.
+                onAuthenticationFailed: ({ reason }) =>
+                    done(
+                        false,
+                        reason !== ACCESS_CHECK_UNAVAILABLE &&
+                            !isDueForRefresh(accessTokenRef.current, Date.now())
+                    ),
                 onSynced: (data) => {
                     if (data?.state !== false) done(true);
                 },
@@ -350,7 +359,14 @@ export function useCollaborativeBlockNote({
                 safeSetConnectionStatus("disconnected");
                 trySeedFallback();
             },
-            { slow: { probe, onRecovered } }
+            {
+                slow: {
+                    probe,
+                    onRecovered,
+                    // Refused for good: say so ("Not connected"), as a first refusal does.
+                    onRefused: () => safeSetOfflineStopped("refused"),
+                },
+            }
         );
 
         const hocuspocusProvider = new HocuspocusProvider({
