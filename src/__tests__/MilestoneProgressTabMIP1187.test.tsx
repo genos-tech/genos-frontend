@@ -9,7 +9,7 @@ import { loadTaskProgress } from "../features/tasks/services/loadTaskProgress";
 import { EffectiveTask } from "../features/tasks/utils/effectiveTasks";
 import { fmt, I18nProvider, loadLocale } from "../i18n";
 import { ar } from "../i18n/locales/ar";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 // MIP-1187: the Milestones tab of the Tasks dashboard. Mounts the real tab with seeded
 // task rows; the progress request is stubbed so the expand-to-load path is exercised.

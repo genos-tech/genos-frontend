@@ -8,6 +8,7 @@ import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 
 import { TabStrip, type TabItem } from "../../../../components/ui/feedback/TabStrip";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import type { TaskDashboardTab } from "./taskHomeTypes";
 import type { TaskHomeData } from "./useTaskHomeData";
 
@@ -20,7 +21,7 @@ type TaskHomeTabBarProps = Pick<TaskHomeData, "activeTab" | "setActiveTab">;
  * beside them live in the page header.
  */
 export const TaskHomeTabBar = ({ activeTab, setActiveTab }: TaskHomeTabBarProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const tabs = useMemo<TabItem[]>(
         () => [
             { id: "today", label: t.tasks.dashboard.tabToday, icon: <TodayRoundedIcon /> },

@@ -27,7 +27,7 @@ import {
 import { TaskCommentBubble } from "../features/tasks/components/contents/base/sub/TaskCommentBubble";
 import { BubbleActionsPreferenceProvider } from "../hooks/common/useBubbleActionsPreference";
 import { DoubleClickTodoPreferenceProvider } from "../hooks/common/useDoubleClickTodoPreference";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { TaskCommentProps } from "../types/tasks";
 
 // ---- a fake channelService (flag state the task comment can subscribe to) ---------------------

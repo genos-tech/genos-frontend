@@ -3,6 +3,7 @@ import { Box } from "@mui/joy";
 import type { NodeProps } from "@xyflow/react";
 
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import type { BandLabelData } from "../utils/layoutDiagramGraph";
 
@@ -12,7 +13,7 @@ import type { BandLabelData } from "../utils/layoutDiagramGraph";
  * not a card: it takes no clicks and has no handles.
  */
 export const BandLabelNode = memo(({ data }: NodeProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const side = (data as BandLabelData).side;
     return (
         <Box

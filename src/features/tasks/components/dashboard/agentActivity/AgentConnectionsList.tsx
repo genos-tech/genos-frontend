@@ -5,6 +5,7 @@ import { DashboardCard } from "../../../../../components/ui/dashboard";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { useTranslation } from "../../../../../i18n";
 import { fmt } from "../../../../../i18n/interpolate";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { AgentWorkConnection } from "../../../services/loadAgentWork";
 import { familyKind, formatAgentWhen } from "./agentActivityLinks";
@@ -12,7 +13,7 @@ import { AgentChip } from "./agentActivityParts";
 
 /** The AI apps the viewer has connected, and when each last wrote or was used. */
 export const AgentConnectionsList = ({ connections }: { connections: AgentWorkConnection[] }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     return (
         <DashboardCard title={a.connections.title}>

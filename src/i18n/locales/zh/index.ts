@@ -1,9 +1,9 @@
-import type { DeepPartial, Messages } from "../../types";
+import type { DeepPartial, FullMessages } from "../../types";
 
 /**
  * Simplified Chinese (zh-Hans) dictionary.
  */
-export const zh: DeepPartial<Messages> = {
+export const zh: DeepPartial<FullMessages> = {
     admin: {
         slackImport: {
             title: "从 Slack 导入",

@@ -10,6 +10,7 @@ import { TeamManagementState } from "../../../../hooks/common/useTeamManagement"
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { useProjectMemberIds } from "../../../../hooks/tasks/useProjectMemberIds";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../types/admin";
 import { personFilterOptions, personLabel } from "../../../../utils/personLabel";
 import {
@@ -78,7 +79,7 @@ export const MultiMemberPicker = ({
     ownerUserId,
     dropDisallowed,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const youSuffix = t.tasks.autocomplete.youSuffix;
 
     const {

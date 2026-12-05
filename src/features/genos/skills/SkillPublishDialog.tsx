@@ -16,6 +16,7 @@ import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
 import {
     fetchPublishCheck,
@@ -46,7 +47,7 @@ type CheckState =
  * public until the confirm button is pressed, and the server checks everything again then.
  */
 export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const p = t.settings.genosSkills.hub.publish;
     const [state, setState] = useState<CheckState>({ status: "loading" });

@@ -8,6 +8,8 @@ import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { g } from "../../../theme/tokens";
 import {
     MARKS,
@@ -58,7 +60,7 @@ export const MemoryNoticedSection = ({
     mark,
     clearMark,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const m = t.settings.genosMemory.control.noticed;
     const [open, setOpen] = useState(false);
     // Tasks marked from this list in this view (Undo is offered), and per-task trouble.
@@ -337,7 +339,7 @@ const TopRow = ({
     problem: string | null;
     onMark: (next: "not_important" | null) => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const m = t.settings.genosMemory.control.noticed;
     const label = `${item.displayId} ${item.title}`.trim();
     const phrases = item.why ? whyPhrases(item.why, t.settings.genosMemory.control.why) : [];
@@ -426,7 +428,7 @@ const SuggestionRow = ({
     problem: string | null;
     onMark: (next: "priority_is_right" | null) => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const m = t.settings.genosMemory.control.noticed;
     const label = `${suggestion.displayId} ${suggestion.title}`.trim();
     return (
@@ -497,7 +499,7 @@ const MarkedList = ({
     problem: string | null;
     onClear: (item: Markable) => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const m = t.settings.genosMemory.control.noticed;
     const names = t.settings.genosMemory.control.markNames as Record<string, string | undefined>;
     return (

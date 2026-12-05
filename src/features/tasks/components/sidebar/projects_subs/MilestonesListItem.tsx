@@ -26,6 +26,7 @@ import {
     NAV_OVERLAY_FADE,
 } from "../../../../../components/ui/nav/navStyles";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import { Milestone, MilestoneFolder } from "../../../sprint-milestone/types";
@@ -225,7 +226,7 @@ export const MilestonesListItem = memo(function MilestonesListItem({
     useTEM,
     myself,
 }: Props) {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     const projectSprints = useSM.projectSprints[currentProjectId];
     const sprints = useMemo(() => projectSprints ?? [], [projectSprints]);
@@ -720,7 +721,7 @@ const MilestoneTreeFolder = ({
 };
 
 const AddMilestoneRow = ({ onClick }: { onClick: () => void }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <NavItem
             icon={<AddIcon />}
@@ -732,7 +733,7 @@ const AddMilestoneRow = ({ onClick }: { onClick: () => void }) => {
 };
 
 const AddFolderRow = ({ onClick }: { onClick: () => void }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <NavItem
             icon={<FolderRoundedIcon />}

@@ -4,6 +4,7 @@ import IconButton from "@mui/joy/IconButton";
 
 import { MenuRow, MenuSurface } from "../../../../components/ui/MoreMenu";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g } from "../../../../theme/tokens";
 import { STATUS_PALETTE, StatusColorKey } from "../../../../theme/tokens/statusPalette";
 import { ProjectStatusDef } from "../../../../types/tasks";
@@ -70,7 +71,7 @@ export const StatusColorMenu = ({
     disabled?: boolean;
     onPick: (color: string) => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.projectStatuses;
     const choices = [
         { color: "", label: words.categoryColor, shown: statusColorCss("", row.category) },

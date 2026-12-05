@@ -1,4 +1,5 @@
 import { fmt, getMessages, type Locale } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { formatDueLabel, type DueTone } from "../../utils/dashboardRowFormat";
 import { deriveDaysLeft } from "../../utils/daysLeft";
 
@@ -18,7 +19,7 @@ export const dueDisplay = (
     locale: Locale
 ): DueDisplay => {
     if (style === "row") return formatDueLabel(dueDate ?? null, locale);
-    const b = getMessages(locale).tasks.board;
+    const b = withTasks(getMessages(locale)).tasks.board;
     // Fresh from dueDate: the row's `daysLeft` is a stale server snapshot, and a
     // cleared date must not claim "Expired" off a stale negative.
     const days = dueDate ? deriveDaysLeft(dueDate) : null;

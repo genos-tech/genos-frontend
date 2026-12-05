@@ -3,6 +3,7 @@ import ArrowDropDownRoundedIcon from "@mui/icons-material/ArrowDropDownRounded";
 import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../theme/tokens";
 import { StatusLabel } from "../components/meta/StatusLabel";
 import { QuickStatusPicker } from "./QuickStatusPicker";
@@ -23,7 +24,7 @@ export const QuickStatusChip = ({
     status: string;
     customStatusId: number | null;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const loaded = { category: status, customStatusId };
     const quick = useQuickStatus(taskId, loaded);
     const change = useChangeStatus();

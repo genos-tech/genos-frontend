@@ -1,4 +1,4 @@
-import type { Messages } from "../../../../i18n/types";
+import type { FullMessages, Messages } from "../../../../i18n/types";
 import { isFinishedStatus } from "../../meta/taskStatuses";
 import { STATUS_TONE, toneSolid } from "../../meta/taskTone";
 import { Milestone } from "../../sprint-milestone/types";
@@ -88,7 +88,7 @@ export const taskUpdatedAtById = (
     return out;
 };
 
-export type StatusLabels = Messages["tasks"]["dashboard"]["statusLabels"];
+export type StatusLabels = FullMessages["tasks"]["dashboard"]["statusLabels"];
 
 /**
  * The dashboard's own word for a status ("Completed", not the stored "Closed"); a status it has

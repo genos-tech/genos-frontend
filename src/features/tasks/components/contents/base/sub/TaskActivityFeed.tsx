@@ -35,6 +35,8 @@ import { ChatManagementState } from "../../../../../../hooks/chats/useChatManage
 import { TeamManagementState } from "../../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation, type Locale } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
+import type { FullMessages } from "../../../../../../i18n/types";
 import { focusRing, g } from "../../../../../../theme/tokens";
 import { UserProps } from "../../../../../../types/admin";
 import {
@@ -59,7 +61,7 @@ import { ActivityStatusChip } from "../../../statuses/ActivityStatusChip";
 import { EffortLabel } from "../../../table/cellEditors";
 import { RestoreBodyControl } from "./RestoreBodyControl";
 
-type ActivityMessages = ReturnType<typeof useTranslation>["t"]["tasks"]["activity"];
+type ActivityMessages = FullMessages["tasks"]["activity"];
 
 type TaskActivityFeedProps = {
     /** Pre-loaded audit rows. Owned + fetched by `TaskPreview` so this
@@ -218,7 +220,7 @@ const PrCommentActivityRow = ({
     activity: TaskActivityProps;
     isDark: boolean;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const metadata = activity.metadata ?? {};
     const githubUsername =
         typeof metadata.github_username === "string"
@@ -369,7 +371,7 @@ const PrMergeCloseActivityRow = ({
     activity: TaskActivityProps;
     isDark: boolean;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const metadata = activity.metadata ?? {};
     const prUrl = typeof metadata.prUrl === "string" ? (metadata.prUrl as string) : undefined;
     const prRef = formatPrRefFromUrl(prUrl);
@@ -497,7 +499,7 @@ const automationSentence = (
 // A project rule acted, or could not (`automation_applied` / `automation_refused`). The row is
 // attributed to the rule, not to its owner, who did nothing at that moment.
 const AutomationActivityRow = ({ activity }: { activity: TaskActivityProps }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     return (
         <Stack
             alignItems="center"
@@ -561,7 +563,7 @@ const PrLinkActivityRow = ({
     activity: TaskActivityProps;
     isDark: boolean;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const metadata = activity.metadata ?? {};
     const prUrl = typeof metadata.pr_url === "string" ? (metadata.pr_url as string) : undefined;
     const prRef = formatPrRefFromUrl(prUrl);
@@ -664,7 +666,7 @@ const PrUnlinkedRef = ({
     metadata: Record<string, unknown> | null | undefined;
     isDark: boolean;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const prUrl = typeof metadata?.pr_url === "string" ? (metadata.pr_url as string) : undefined;
     const prRef = formatPrRefFromUrl(prUrl);
     const repo = typeof metadata?.repo === "string" ? (metadata.repo as string) : null;
@@ -957,7 +959,7 @@ const ValueChip = ({
     fieldName?: string | null;
     isDark: boolean;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // A status or priority is drawn the way it is everywhere else (MIP-1122).
     if (fieldName === "status" && isStatusName(label)) return <StatusLabel status={label} />;
     if (fieldName === "priority" && isPriorityName(label)) {
@@ -1025,7 +1027,7 @@ const AgentSessionBlock = ({
     entry: Extract<ActivityEntry, { kind: "session" }>;
     renderRow: (row: TaskActivityProps) => ReactElement;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const [open, setOpen] = useState(false);
     const panelId = useId();
     const { via, rows } = entry;
@@ -1141,7 +1143,7 @@ export const TaskActivityFeed = ({
     useCM,
     useUISM,
 }: TaskActivityFeedProps) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
 

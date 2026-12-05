@@ -21,7 +21,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingsModal } from "../components/layout/SettingsModal";
 import { GenosHome } from "../features/genos/GenosHome";
 import { GenosSessionSidebar } from "../features/genos/GenosSessionSidebar";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 // Big dialogs rendered through Joy: slow when the whole suite shares the machine.
 vi.setConfig({ testTimeout: 30000 });

@@ -5,6 +5,7 @@ import { Box, Button, Stack, Typography } from "@mui/joy";
 
 import { invisibleHitAreaSx } from "../../../components/ui/touchTargets";
 import { useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import { g } from "../../../theme/tokens";
 
 type Props = {
@@ -21,7 +22,7 @@ type Props = {
  * as history, not as a disabled control. Both stay left-aligned with the text and wrap on a phone.
  */
 export const InboxRequestActions = ({ status, onApprove, onReject, error }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const handled = status === "approved" || status === "rejected";
     const approved = status === "approved";
     // Answering removes the button that has focus: hand focus to the status that replaces it, so

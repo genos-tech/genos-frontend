@@ -10,6 +10,7 @@ import { ChatManagementState } from "../../../../../../hooks/chats/useChatManage
 import { TeamManagementState } from "../../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { g } from "../../../../../../theme/tokens";
 import { UserProps } from "../../../../../../types/admin";
 import {
@@ -117,7 +118,7 @@ export const TaskProgressFeed = ({
     useUISM,
 }: Props) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     const [entries, setEntries] = useState<TaskActivityProps[]>([]);
     const [nextCursor, setNextCursor] = useState<string | null>(null);

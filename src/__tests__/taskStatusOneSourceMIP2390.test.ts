@@ -53,6 +53,7 @@ const ALLOWED: Record<string, string> = {
     "features/tasks/components/meta/statusIcons.tsx": "one icon per status",
     "features/tasks/sprint-milestone/types.ts": "the MilestoneStatus type",
     "i18n/locales/en/tasks.ts": "translation keys, English",
+    "i18n/locales/en/tasksCore.ts": "translation keys, English (the boot-path part)",
     "i18n/locales/ja/index.ts": "translation keys, Japanese",
     // Not caught by the detector (each status sits in its own 8+ line block), listed so the next
     // person finds them: the board's fixed COLUMNS (sprintBoardHelpers.ts), bucket keys

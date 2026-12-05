@@ -4,6 +4,7 @@ import { Box, Chip, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
 import { fmt, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { AgentUseRow, listTeamAgentUse } from "../../services/developerApi";
 import { EmptyState } from "../ui/feedback/EmptyState";
 
@@ -33,7 +34,7 @@ const groupByWeek = (rows: AgentUseRow[]): Week[] => {
  * in the rows only because the caller is the owner (D7).
  */
 export const AgentUseSection = ({ teamId }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const s = t.settings.developer.agentUse;
 

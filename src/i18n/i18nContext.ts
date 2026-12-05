@@ -24,20 +24,32 @@ import { Locale, Messages } from "./types";
  * flash past.
  */
 
-interface I18nContextValue {
-    t: Messages;
+interface I18nContextValue<M extends Messages = Messages> {
+    t: M;
     locale: Locale;
     setLocale: (l: Locale) => void;
 }
 
 export const I18nContext = createContext<I18nContextValue | null>(null);
 
-export const useTranslation = (): I18nContextValue => {
-    const ctx = useContext(I18nContext);
-    if (!ctx) {
-        // Provider not mounted (e.g. consumed before App tree, or in a stripped
-        // test render). Return a stable English stub so callers don't crash.
-        return { t: en, locale: "en", setLocale: () => {} };
-    }
-    return ctx;
-};
+const STUB: I18nContextValue = { t: en, locale: "en", setLocale: () => {} };
+
+/** The strings of a section are asked for by name: `useTranslation(withTasks)` (`./sections`). */
+export function useTranslation(): I18nContextValue;
+export function useTranslation<A extends Messages>(first: (m: Messages) => A): I18nContextValue<A>;
+export function useTranslation<A extends Messages, B extends A>(
+    first: (m: Messages) => A,
+    second: (m: A) => B
+): I18nContextValue<B>;
+export function useTranslation<A extends Messages, B extends A, C extends B>(
+    first: (m: Messages) => A,
+    second: (m: A) => B,
+    third: (m: B) => C
+): I18nContextValue<C>;
+export function useTranslation(...sections: Array<(m: Messages) => Messages>): I18nContextValue {
+    // Provider not mounted (e.g. consumed before App tree, or in a stripped
+    // test render): a stable English stub so callers don't crash.
+    const context = useContext(I18nContext) ?? STUB;
+    if (!sections.length) return context;
+    return { ...context, t: sections.reduce((messages, add) => add(messages), context.t) };
+}

@@ -19,6 +19,7 @@ import {
 import { useIsMobile } from "../../../../../hooks/common/useIsMobile";
 import { useTranslation } from "../../../../../i18n";
 import { fmt } from "../../../../../i18n/interpolate";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { AgentFilters, hasActiveAgentFilters } from "../../../agentActivity/agentActivityFilters";
 import {
@@ -70,7 +71,7 @@ export const AgentFilterBar = ({
     projectAvatars,
     people,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     const isMobile = useIsMobile();
     const [sheetOpen, setSheetOpen] = useState(false);

@@ -18,7 +18,7 @@ import { cssOf } from "./utils/cssOf";
 
 import { LOADING_INDICATOR_DELAY_MS } from "../components/ui/misc/LoadingIndicator";
 import { NoteLoadState } from "../features/notes/common/components/NoteLoadState";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 afterEach(cleanup);
 

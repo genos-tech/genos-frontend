@@ -1,5 +1,5 @@
 import { fmt } from "../../../i18n";
-import type { Messages } from "../../../i18n/types";
+import type { FullMessages, Messages } from "../../../i18n/types";
 import { formatCredits } from "../../../utils/formatCredits";
 import { type AiCost } from "../utils/inboxAi";
 
@@ -35,7 +35,7 @@ export const costText = (
     return `${used} · ${deducted}`;
 };
 
-export type Copy = Messages["inbox"]["aiUsage"];
+export type Copy = FullMessages["inbox"]["aiUsage"];
 
 /** Hundredths of a credit, so a figure reads exactly as it would in Settings ("1.83", "2"). */
 export const credits = (milli: number): string => formatCredits(Math.round(milli / 10) / 100);

@@ -1,11 +1,11 @@
-import type { DeepPartial, Messages } from "../../types";
+import type { DeepPartial, FullMessages } from "../../types";
 
 /**
  * Arabic dictionary. Modern Standard Arabic (MSA / فُصْحَى) suitable for
  * cross-region workplace audiences. Arabic is rendered right-to-left (RTL) —
  * see `I18nProvider` which mirrors the locale's `dir` onto `<html>`.
  */
-export const ar: DeepPartial<Messages> = {
+export const ar: DeepPartial<FullMessages> = {
     common: {
         skipToContent: "تخطي إلى المحتوى",
         searchField: {

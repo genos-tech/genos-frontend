@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { DashboardCard } from "../../../../../components/ui/dashboard";
 import { useTranslation } from "../../../../../i18n";
 import { fmt } from "../../../../../i18n/interpolate";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { agentGroupKey, AgentWorkGroup, AgentWorkItem } from "../../../services/loadAgentWork";
 import { agentKindOf, agentTargetPath, formatAgentWhen } from "./agentActivityLinks";
@@ -31,7 +32,7 @@ export const AgentProjectGroups = ({
     loadMoreFailed,
     onLoadMore,
 }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     // A group with no rows on this page is left out: its rows are on a later page, and
     // "Load more" folds them in. Its count is still in the totals.
@@ -93,7 +94,7 @@ const AgentRow = ({
     projectId: number | null;
     locale: string;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     const navigate = useNavigate();
     const template = a.actions[item.action as keyof typeof a.actions] ?? a.actions.other;

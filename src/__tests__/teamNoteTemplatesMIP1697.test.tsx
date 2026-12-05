@@ -11,7 +11,7 @@ import {
     defaultTemplatePick,
     resolveTemplate,
 } from "../features/notes/templates/templateMenuItems";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const api = vi.hoisted(() => ({
     get: vi.fn(),

@@ -5,6 +5,7 @@ import { Box, Button, Typography } from "@mui/joy";
 import { DashboardCard, useNumberFormat } from "../../../../../components/ui/dashboard";
 import { useTranslation } from "../../../../../i18n";
 import { fmt } from "../../../../../i18n/interpolate";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../../theme/tokens";
 import { refusedOrFailed } from "../../../agentActivity/agentSessions";
 import type { AgentWorkSession } from "../../../services/loadAgentWork";
@@ -23,7 +24,7 @@ type Props = {
 
 /** "no completion comment" warning: text plus an icon, never colour alone. */
 const NoCommentFlag = () => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     return (
         <Box
@@ -57,7 +58,7 @@ const SessionRow = ({
     active: boolean;
     onPick: (runId: string | null) => void;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const a = t.tasks.dashboard.agentActivity;
     const counts: { key: string; label: string; value: number; danger?: boolean }[] = [
@@ -175,7 +176,7 @@ const SessionRow = ({
  * per read.
  */
 export const AgentSessionsView = ({ sessions, total, activeRunId, onPick }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     const [shown, setShown] = useState(FIRST_PAGE);
     const [showProblems, setShowProblems] = useState(false);

@@ -1,6 +1,7 @@
 import type { ElementType } from "react";
 
-import { fmt, type Messages } from "../../../i18n";
+import { fmt } from "../../../i18n";
+import type { InboxMessages } from "../../../i18n/sections/inbox";
 import type { InboxItemProps } from "../../../types/common";
 import {
     MESSAGE_REMINDER,
@@ -25,7 +26,7 @@ export type ReminderParts = {
  */
 export const reminderParts = (
     item: Pick<InboxItemProps, "itemType" | "itemOptionals">,
-    t: Messages
+    t: InboxMessages
 ): ReminderParts | null => {
     if (item.itemType !== MESSAGE_REMINDER) return null;
     const optionals = item.itemOptionals;

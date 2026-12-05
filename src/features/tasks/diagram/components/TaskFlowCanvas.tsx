@@ -1,3 +1,5 @@
+import { withTasks } from "../../../../i18n/sections/tasks";
+
 import "@xyflow/react/dist/style.css";
 
 import {
@@ -178,7 +180,7 @@ const CanvasInner = ({
 }: Props) => {
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const isDark = mode === "dark";
     const P = isDark ? purplePalette.dark : purplePalette.light;
     // React Flow's Background and MiniMap write their `color` / `nodeColor`

@@ -33,7 +33,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EMPTY_ASK_STATE } from "../features/agentQA/types";
 import { SpotlightContent } from "../features/spotlight/SpotlightContent";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../services/searchApi", () => ({
     searchSpotlight: vi.fn(async () => ({ results: [] })),

@@ -21,7 +21,7 @@ import { TodoItemRow } from "../features/chat/components/todo/TodoItemRow";
 import { ChatManagementState } from "../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../hooks/common/useUIStateManagement";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { UserProps } from "../types/admin";
 import { TodoCategoryProps, TodoItemProps } from "../types/chat";
 

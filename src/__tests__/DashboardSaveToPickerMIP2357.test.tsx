@@ -14,7 +14,8 @@ import { ScheduleFormPanel } from "../components/layout/schedules/ScheduleFormPa
 import { HashMentionDataProvider } from "../context/HashMentionDataContext";
 import { loadMyNoteFolders } from "../features/notes/my-notes/services/loadMyNoteFolders";
 import { loadTeamNoteFolders } from "../features/notes/team-notes/services/loadTeamNoteFolders";
-import { fmt, getMessages } from "../i18n";
+import { fmt } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import type { Schedule, ScheduleJob } from "../services/schedules";
 import type { UserProps } from "../types/admin";
 import type { MyNoteFolderProps, TeamNoteFolderProps } from "../types/notes";

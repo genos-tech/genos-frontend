@@ -5,6 +5,8 @@ import { Box, Button, Stack, Typography } from "@mui/joy";
 import { ConfirmDialog } from "../../../../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../../../../context/authState";
 import { fmt, useTranslation } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
+import type { FullMessages } from "../../../../../../i18n/types";
 import { TaskActivityProps } from "../../../../../../types/tasks";
 import { restoreTaskBody } from "../../../../services/restoreTaskBody";
 import { emitTaskTouched } from "../../../../services/taskEvents";
@@ -22,7 +24,7 @@ type Props = {
 const viaText = (
     activity: TaskActivityProps,
     viewerId: string | number | null | undefined,
-    r: ReturnType<typeof useTranslation>["t"]["tasks"]["activity"]["restore"]
+    r: FullMessages["tasks"]["activity"]["restore"]
 ): string => {
     const via = activity.metadata?.via;
     const kind = (via as { kind?: unknown } | null | undefined)?.kind;
@@ -47,7 +49,7 @@ const viaText = (
  * success the only thing left to do is refresh the history.
  */
 export const RestoreBodyControl = ({ taskId, activity, viewerId }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { accessToken } = useAuth();
     const r = t.tasks.activity.restore;
     const [open, setOpen] = useState(false);

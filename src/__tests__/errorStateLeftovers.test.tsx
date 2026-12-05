@@ -14,7 +14,7 @@ import { LinkedPrCard } from "../features/integrations/components/LinkedPrCard";
 import { getPullDetail } from "../features/integrations/services/github";
 import { clearPrStatusCache } from "../features/integrations/services/prStatusCache";
 import { TaskPaneError } from "../features/tasks/components/contents/base/TaskPaneError";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const answers = vi.hoisted(() => ({ queue: [] as Array<{ match: string; out: unknown }> }));
 const calls = vi.hoisted(() => ({ urls: [] as string[] }));

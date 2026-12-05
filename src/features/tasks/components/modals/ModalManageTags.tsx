@@ -14,6 +14,7 @@ import { useAuth } from "../../../../context/authState";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TagListProps } from "../../../../types/tasks";
@@ -46,7 +47,7 @@ export const ModalManageTags: React.FC<Props> = ({
     setProjectTags,
 }) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [editingTag, setEditingTag] = useState<string | null>(null);
     const [editName, setEditName] = useState("");

@@ -23,6 +23,8 @@ import {
 } from "../../../../hooks/common/taskSortPreferencesState";
 import { useTaskTableColumnPreferences } from "../../../../hooks/common/useTaskTableColumnPreferences";
 import { useTranslation } from "../../../../i18n";
+import { withSettings } from "../../../../i18n/sections/settings";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { isSortDirection, isSortField, SORT_FIELD_OPTIONS } from "../../utils/sortTask";
 import { ColumnDef, defaultColumns, FIXED_LEADING_FIELDS } from "./DraggableTaskTable";
 
@@ -54,7 +56,7 @@ const SortTierRow = ({
     onChange: (next: SortTier | null) => void;
     disabled?: boolean;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const field = tier?.field ?? "none";
     const direction = tier?.direction ?? "asc";
     return (
@@ -143,7 +145,7 @@ const setTierAtIndex = (current: SortTier[], index: 0 | 1, next: SortTier | null
  * `DraggableTaskTable.defaultColumns`.
  */
 export const TaskTableColumnSettings = ({ open, onClose, customColumns }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const { fieldOrder, visibilityOverrides, setVisibility, setFieldOrder, reset } =

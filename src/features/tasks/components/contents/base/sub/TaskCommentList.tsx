@@ -12,6 +12,7 @@ import { UIStateManagementState } from "../../../../../../hooks/common/useUIStat
 import { useUndoHidden } from "../../../../../../hooks/common/useUndoableAction";
 import { TaskManagementState } from "../../../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../../types/chat";
 import { TaskCommentProps } from "../../../../../../types/tasks";
@@ -130,7 +131,7 @@ export const TaskCommentList = ({
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const navigate = useNavigate();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     // A comment being deleted leaves the list at once while its Undo window is
     // open (the real DELETE goes out when it ends). Filtered here, ABOVE the

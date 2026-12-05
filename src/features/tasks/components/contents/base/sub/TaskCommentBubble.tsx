@@ -34,6 +34,7 @@ import { TeamManagementState } from "../../../../../../hooks/common/useTeamManag
 import { UIStateManagementState } from "../../../../../../hooks/common/useUIStateManagement";
 import { useUndoableAction } from "../../../../../../hooks/common/useUndoableAction";
 import { fmt, useTranslation } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { channelService } from "../../../../../../services/channel/channelService";
 import { forceDeleteComment } from "../../../../../../services/forceDelete";
 import { g } from "../../../../../../theme/tokens";
@@ -153,7 +154,7 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
         viaApp,
     } = props;
 
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const { accessToken } = useAuth();
     const runUndoable = useUndoableAction();
     const { style } = useBubbleStylePreference();

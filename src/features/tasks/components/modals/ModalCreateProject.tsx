@@ -14,6 +14,7 @@ import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ownTeamOnly } from "../../../../utils/teamRoster";
@@ -39,7 +40,7 @@ export const ModalCreateProject: React.FC<Props> = ({
     useCM,
 }) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isPrivate, setIsPrivate] = useState(false);

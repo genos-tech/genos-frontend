@@ -5,6 +5,7 @@ import { useAuth } from "../../../context/authState";
 import { invalidateCachedFullTask } from "../../../db/services/task-full.service";
 import { runUndoable, useUndoHidden } from "../../../hooks/common/useUndoableAction";
 import { fmt, useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { patchTaskFields, TaskPatchPayload } from "../diagram/services/patchTaskFields";
 import { STATUS_CLOSED } from "../meta/taskStatuses";
 import {
@@ -113,7 +114,7 @@ export type StatusChange = {
 
 export const useChangeStatus = () => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const token = useRef(accessToken);
     token.current = accessToken;
 

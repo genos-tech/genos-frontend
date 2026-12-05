@@ -15,6 +15,7 @@ import { useUrlLinkModal } from "../../../hooks/common/UrlLinkModalContext";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import { g, type } from "../../../theme/tokens";
 import { UserProps } from "../../../types/admin";
 import { InboxItemProps } from "../../../types/common";
@@ -89,7 +90,7 @@ export const InboxBubble = (props: InboxBubbleProps) => {
         selected,
     } = props;
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const isDark = mode === "dark";
     const { itemType, itemBody, itemOptionals } = inboxItem;
 

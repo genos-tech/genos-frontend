@@ -18,6 +18,7 @@ import { UserAvatar } from "../../../../../components/ui/avatars/UserAvatar";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { useProjectCustomFields } from "../../../../../hooks/tasks/useProjectCustomFields";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { CustomFieldValues, ProjectCustomFieldDef, TaskProps } from "../../../../../types/tasks";
 import {
@@ -320,7 +321,7 @@ type CustomFieldsBlockProps = {
  */
 export const CustomFieldsBlock = (props: CustomFieldsBlockProps) => {
     const { taskContent, setTaskContent, setTaskUpdated, useTEM, hostZIndex, isDark } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const projectId = taskContent.project?.projectId ?? null;
     const { fields, canManage } = useProjectCustomFields(projectId);
     const [openManage, setOpenManage] = useState(false);

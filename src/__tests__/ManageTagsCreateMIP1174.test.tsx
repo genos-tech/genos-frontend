@@ -10,7 +10,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModalManageTags } from "../features/tasks/components/modals/ModalManageTags";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
 

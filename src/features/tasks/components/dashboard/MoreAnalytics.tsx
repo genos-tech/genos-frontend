@@ -5,6 +5,7 @@ import { Box, Button, Typography } from "@mui/joy";
 import { DashboardCard, useNumberFormat } from "../../../../components/ui/dashboard";
 import { formatRelativeTime } from "../../../../components/ui/dashboard/relativeTime";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { TaskListItem, TaskListPanel } from "../card";
 import type { TaskHomeData } from "./useTaskHomeData";
@@ -30,7 +31,7 @@ export const MoreAnalytics = ({
     recentTasks: TaskHomeData["recentTasks"];
     children: ReactNode;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const regionId = useId();
     const [allRecent, setAllRecent] = useState(false);

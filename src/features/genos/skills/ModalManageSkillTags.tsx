@@ -9,6 +9,7 @@ import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { InlineTitleEdit } from "../../../components/ui/fields/InlineTitleEdit";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { g } from "../../../theme/tokens";
 import { TagColorOption } from "../../../types/tasks";
 import { ColorPickerMenu } from "../../tasks/components/contents/base/sub/TagColorPickerMenu";
@@ -60,7 +61,7 @@ export const ModalManageSkillTags = ({
     onUpdate,
     onDelete,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const f = t.settings.genosSkills.fields;
     // Two-click delete: the first click arms the row, the second confirms.
     const [armedDeleteId, setArmedDeleteId] = useState<number | null>(null);

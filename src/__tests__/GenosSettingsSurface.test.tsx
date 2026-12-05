@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingsModal } from "../components/layout/SettingsModal";
 import { SpotlightSettingsModal } from "../features/spotlight/SpotlightSettingsModal";
 import { I18nProvider, loadLocale } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 import { LOCALE_STORAGE_KEY } from "../i18n/localeSource";
 

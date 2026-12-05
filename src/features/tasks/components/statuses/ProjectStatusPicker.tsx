@@ -5,6 +5,7 @@ import Autocomplete from "@mui/joy/Autocomplete";
 import AutocompleteOption from "@mui/joy/AutocompleteOption";
 
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { ProjectStatusDef } from "../../../../types/tasks";
 import { STATUS_DELETED } from "../../meta/taskStatuses";
@@ -45,7 +46,7 @@ export const ProjectStatusPicker = ({
     onPick: (category: string, statusId?: number) => void;
     field?: PickerField;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const current = resolveStatusRow(rows, status, customStatusId);
     const value = current ? rowChoice(current) : status ? systemChoice(status) : null;
     const options: Choice[] = [

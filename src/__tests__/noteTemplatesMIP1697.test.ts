@@ -2,7 +2,7 @@ import type { PartialBlock } from "@blocknote/core";
 import { describe, expect, it } from "vitest";
 
 import { buildNoteTemplate, NOTE_TEMPLATE_IDS } from "../features/notes/templates/noteTemplates";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const copy = en.notes.noteTemplates;
 const day = new Date(2026, 10, 22);

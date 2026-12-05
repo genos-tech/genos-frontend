@@ -13,6 +13,7 @@ import { TeamManagementState } from "../../../../hooks/common/useTeamManagement"
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { accessTokenSessionKey } from "../../../../services/accessTokenExpiry";
 import { UserProps } from "../../../../types/admin";
 import { SearchTeamTasksResponse, TagListProps } from "../../../../types/tasks";
@@ -87,7 +88,7 @@ const TaskSidebarBody = memo(function TaskSidebarBody(props: TaskSidebarBodyProp
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const isMobile = useIsMobile();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     // Recents = the tasks THIS user opened, newest open first (MIP-1063). The
     // server caps it at 20 per project and checks access on every read, so

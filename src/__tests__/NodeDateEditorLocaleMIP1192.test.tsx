@@ -8,7 +8,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NodeDateEditor } from "../features/tasks/diagram/components/nodeParts";
-import { getMessages, I18nProvider, loadLocale } from "../i18n";
+import { I18nProvider, loadLocale } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { LOCALE_STORAGE_KEY } from "../i18n/localeSource";
 
 afterEach(() => {
@@ -34,7 +35,7 @@ const mount = () =>
 
 describe("NodeDateEditor", () => {
     it("shows the catalog's words in English", async () => {
-        const m = await loadLocale("en");
+        const m = getMessages("en");
         mount();
         expect(screen.getByRole("dialog", { name: m.tasks.diagram.editSchedule })).toBeTruthy();
         expect(screen.getByText(m.tasks.fields.startDate)).toBeTruthy();

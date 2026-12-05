@@ -20,7 +20,7 @@ import {
     type TeamCreateFailure,
 } from "../features/admin/services/teamCreateFailure";
 import { getMessages } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const copy = teamCreateCopy(getMessages());
 const HINT = "Try with different team_name";

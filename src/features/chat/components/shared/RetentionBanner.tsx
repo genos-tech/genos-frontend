@@ -4,6 +4,7 @@ import { Box, Link, Typography } from "@mui/joy";
 import { useNavigate } from "react-router-dom";
 
 import { fmt, useTranslation } from "../../../../i18n";
+import { withSettings } from "../../../../i18n/sections/settings";
 import { channelService } from "../../../../services/channel/channelService";
 
 /**
@@ -26,7 +27,7 @@ export const RetentionBanner = ({
 }: {
     channelId: string | number | null | undefined;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const navigate = useNavigate();
     const snapshot = useSyncExternalStore(
         channelService.subscribe,

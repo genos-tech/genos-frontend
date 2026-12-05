@@ -1,11 +1,12 @@
 import { StatStrip, StatTile, useNumberFormat } from "../../../../../components/ui/dashboard";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { AGENT_KINDS, AgentWorkTotals } from "../../../services/loadAgentWork";
 import { AgentChip } from "./agentActivityParts";
 
 /** Totals by agent and the decisions recorded in the window: one tile each, in the shared strip. */
 export const AgentSummaryRow = ({ totals }: { totals: AgentWorkTotals }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const a = t.tasks.dashboard.agentActivity;
     return (

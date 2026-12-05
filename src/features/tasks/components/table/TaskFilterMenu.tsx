@@ -23,6 +23,7 @@ import { useProjectStatuses } from "../../../../hooks/tasks/useProjectStatuses";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TaskTableProps } from "../../../../types/tasks";
@@ -312,7 +313,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const styles = isDark ? TaskFilterMenuStyles.dark : TaskFilterMenuStyles.light;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // Resolve a `FilterProps` to its localized display string. Ad-hoc
     // filters (e.g. project tags) carry no `labelKey` and fall back to
     // their user-supplied `label`.

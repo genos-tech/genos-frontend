@@ -19,6 +19,7 @@ import { UserAvatar } from "../../../components/ui/avatars/UserAvatar";
 import { PersonPicker } from "../../../components/ui/PersonPicker";
 import { useMentionGroupsContext } from "../../../context/MentionGroupsContext";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import type { UserProps } from "../../../types/admin";
 import type { AllChatProps } from "../../../types/chat";
 import { ownTeamOnly } from "../../../utils/teamRoster";
@@ -68,7 +69,7 @@ export const SkillSharesField = ({
     disabled = false,
     problem = null,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const m = t.settings.genosSkills.shares;
     const { mentionGroups } = useMentionGroupsContext();
 

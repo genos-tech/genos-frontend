@@ -8,6 +8,7 @@ import { DataState } from "../../../../components/ui/feedback/DataState";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../../context/authState";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g as tokens } from "../../../../theme/tokens";
 import {
     loadTaskVelocity,
@@ -92,7 +93,7 @@ export const TaskVelocitySection = ({
     members,
     taskUpdatedAt,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const v = t.tasks.dashboard.velocity;
     const { accessToken } = useAuth();
 

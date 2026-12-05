@@ -32,7 +32,7 @@ import {
     type SavedFilterPayload,
 } from "../features/tasks/services/projectSavedFilters";
 import { __resetUndoables, flushUndoables } from "../hooks/common/useUndoableAction";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../features/tasks/services/projectSavedFilters", async (importActual) => ({
     // The keepalive variant is the real one: its fetch is what the page-close test reads.

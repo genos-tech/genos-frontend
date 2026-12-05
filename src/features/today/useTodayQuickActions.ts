@@ -4,6 +4,7 @@ import { useAuth } from "../../context/authState";
 import { runUndoable, useUndoHidden } from "../../hooks/common/useUndoableAction";
 import type { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../i18n";
+import { withTasks } from "../../i18n/sections/tasks";
 import { TaskTableProps } from "../../types/tasks";
 import { parseCalendarDate } from "../../utils/calendarDate";
 import { patchTaskFields } from "../tasks/diagram/services/patchTaskFields";
@@ -126,7 +127,7 @@ type Deps = {
 
 export const useTodayQuickActions = ({ useTM, localDate, data }: Deps) => {
     const { accessToken } = useAuth();
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const latest = useRef({ useTM, accessToken, t, locale, localDate, data });
     latest.current = { useTM, accessToken, t, locale, localDate, data };
 

@@ -19,7 +19,7 @@ import { NoteSearchBar } from "../features/notes/common/components/NoteSearchBar
 import { NoteUnreadProvider } from "../features/notes/common/context/NoteUnreadContext";
 import { useNoteFilter } from "../features/notes/common/hooks/useNoteFilter";
 import type { NoteManagementState } from "../hooks/notes/useNoteManagement";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 afterEach(cleanup);
 

@@ -1,5 +1,6 @@
 import { fmt } from "../../i18n";
 import type { en } from "../../i18n/locales/en";
+import type { FullMessages } from "../../i18n/types";
 import type { BriefingChange, BriefingReasonCode, BriefingTask } from "./briefingToday";
 
 /**
@@ -10,7 +11,7 @@ import type { BriefingChange, BriefingReasonCode, BriefingTask } from "./briefin
  * page says the data in the viewer's language; the English sentence is only the fallback for a
  * code this build does not know (a newer server), never the normal case.
  */
-export type TodayCopy = (typeof en)["tasks"]["dashboard"]["today"];
+export type TodayCopy = FullMessages["tasks"]["dashboard"]["today"];
 
 const FIELD_KEYS = [
     "title",

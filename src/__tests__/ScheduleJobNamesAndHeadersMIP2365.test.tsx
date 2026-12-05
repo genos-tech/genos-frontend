@@ -17,7 +17,7 @@ import { HashMentionDataProvider, type HashMentionData } from "../context/HashMe
 import { localizeJob } from "../features/schedules/scheduleParams";
 import { I18nProvider, loadLocale, type Messages } from "../i18n";
 import { ar } from "../i18n/locales/ar";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { es } from "../i18n/locales/es";
 import { fr } from "../i18n/locales/fr";
 import { hi } from "../i18n/locales/hi";

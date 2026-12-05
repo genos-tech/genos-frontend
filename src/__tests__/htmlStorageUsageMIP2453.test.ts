@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { storageLabel } from "../features/billing/storageLabel";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const label = (bytes: number) => storageLabel(bytes, en.settings.planUsage, "en");
 

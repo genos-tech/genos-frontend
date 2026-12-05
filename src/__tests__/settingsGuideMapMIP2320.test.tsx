@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import { SETTINGS_TABS, SettingsModal } from "../components/layout/SettingsModal";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ALL_GUIDE_IDS, SETTINGS_MAP, type SettingsTabKey } from "../manual/settingsMap";
 
 // Same boundaries as SettingsModalMobileLayout: the panels that fetch on mount are stubbed, so

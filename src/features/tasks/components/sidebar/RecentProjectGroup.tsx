@@ -6,6 +6,7 @@ import { Box, List, ListItem } from "@mui/joy";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { SearchTeamTasksResponse } from "../../../../types/tasks";
 import {
@@ -42,7 +43,7 @@ export const RecentProjectGroup = ({
     selectedTaskId,
     onOpenTask,
 }: RecentProjectGroupProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     // The user's choice is remembered on this device (MIP-1055). The reveal below
     // is NOT part of it: opening the folder of the task they have open is

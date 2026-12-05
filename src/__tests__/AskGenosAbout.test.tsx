@@ -37,7 +37,7 @@ import {
     type TaskAskRequest,
 } from "../features/taskAsk/taskAskLink";
 import { TaskTitleBlock } from "../features/tasks/components/contents/base/TaskTitleBlock";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../services/searchApi", () => ({
     searchSpotlight: vi.fn(async () => ({ results: [] })),

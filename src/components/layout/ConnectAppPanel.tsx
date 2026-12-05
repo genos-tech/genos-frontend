@@ -22,6 +22,8 @@ import {
 import { useAuth } from "../../context/authState";
 import { formatRelativeAge } from "../../features/tasks/utils/relativeAge";
 import { fmt, getDocumentDirection, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
+import { withTasks } from "../../i18n/sections/tasks";
 import { fetchAgentFeatures } from "../../services/agentApi";
 import { g } from "../../theme/tokens";
 import {
@@ -119,7 +121,7 @@ const CopyBox = ({
     /** Accessible name of the Copy button; defaults to the address or command wording. */
     copyAria?: string;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const c = t.settings.connectedApps.connect;
     const { ref, state, copy } = useCopy(text);
     const labelId = useId();
@@ -266,7 +268,7 @@ export const ConnectAppPanel = ({
     /** The latest `lastUsedAt` over them (see `latestActivity`), or null. */
     lastActivityAt: string | null;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings, withTasks);
     const { accessToken } = useAuth();
     const c = t.settings.connectedApps.connect;
     const ai = t.settings.connectedApps.connectAi;

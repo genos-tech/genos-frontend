@@ -15,7 +15,7 @@ import { TaskDueDateInput } from "../features/tasks/components/contents/base/sub
 import { TaskStartDateInput } from "../features/tasks/components/contents/base/sub/TaskStartDateInput";
 import { TaskCustomBarBlock } from "../features/tasks/components/contents/base/TaskCustomBarBlock";
 import { I18nProvider, loadLocale } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../features/tasks/services/loadTaskComments", () => ({
     loadTaskComments: vi.fn(async () => []),

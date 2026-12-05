@@ -5,38 +5,34 @@ import { app } from "./app";
 import { calendar } from "./calendar";
 import { chat } from "./chat";
 import { common } from "./common";
-import { demoPage } from "./demoPage";
-import { featuresPage } from "./featuresPage";
-import { genos } from "./genos";
 import { history } from "./history";
-import { inbox } from "./inbox";
 import { integrations } from "./integrations";
 import { layout } from "./layout";
 import { noteAsk } from "./noteAsk";
 import { notes } from "./notes";
 import { security } from "./security";
 import { services } from "./services";
-import { settings } from "./settings";
+import { settingsCore } from "./settingsCore";
 import { sidebar } from "./sidebar";
 import { spotlight } from "./spotlight";
 import { taskAsk } from "./taskAsk";
-import { tasks } from "./tasks";
+import { tasksCore } from "./tasksCore";
 import { threadAsk } from "./threadAsk";
 
+// The catalog in the entry chunk. The other sections: `../../sections`.
+// The whole English catalog, for tests and locale typing: `./full`.
 export const en = {
     common,
     app,
     sidebar,
     layout,
-    settings,
+    settings: settingsCore,
     security,
     chat,
-    tasks,
+    tasks: tasksCore,
     notes,
-    inbox,
     integrations,
     spotlight,
-    genos,
     threadAsk,
     noteAsk,
     taskAsk,
@@ -46,6 +42,4 @@ export const en = {
     agentSave,
     calendar,
     history,
-    featuresPage,
-    demoPage,
 } as const;

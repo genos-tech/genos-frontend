@@ -3,6 +3,7 @@ import type { Socket } from "socket.io-client";
 
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import type { InboxItemProps } from "../../../types/common";
 import { addInboxItem } from "../../admin/services/addInboxItem";
 import { respondToOwnershipClaim } from "../../admin/services/ownershipClaim";
@@ -39,7 +40,7 @@ export const useInboxResponse = (
     onItemChanged?: () => void
 ): InboxResponse => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const [localStatus, setLocalStatus] = useState<"approved" | "rejected" | null>(null);
     // Answering something you no longer have standing to answer (a claim after ownership moved,
     // a share the host withdrew) has to say so, not no-op.

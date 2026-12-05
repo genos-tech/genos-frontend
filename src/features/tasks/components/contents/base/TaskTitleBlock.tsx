@@ -36,6 +36,7 @@ import { NoteManagementState } from "../../../../../hooks/notes/useNoteManagemen
 import { SprintMilestoneManagementState } from "../../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { forceDeleteTask } from "../../../../../services/forceDelete";
 import { useNotificationsContext } from "../../../../../services/notifications/notificationsContextState";
 import { g } from "../../../../../theme/tokens";
@@ -132,7 +133,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const styles = isDark ? TaskHeaderStyles.dark : TaskHeaderStyles.light;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // Per-task notification mute (lives in the ⋮ menu below, not as a
     // header icon). Null when rendered outside the NotificationsProvider.
     const notifCtx = useNotificationsContext();

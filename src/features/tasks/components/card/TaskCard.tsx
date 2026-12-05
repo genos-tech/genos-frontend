@@ -3,6 +3,7 @@ import { Box } from "@mui/joy";
 
 import { useResolvedUserName } from "../../../../components/ui/avatars/AvatarContext";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { PriorityIcon } from "../meta/PriorityIcon";
 import { StatusLabel } from "../meta/StatusLabel";
@@ -241,7 +242,7 @@ export const TaskCard = ({
     dragging,
     onOpen,
 }: TaskCardProps) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const shownStatus = status ?? task.status;
     const due =
         showDue && (dueWhenEmpty || task.dueDate)

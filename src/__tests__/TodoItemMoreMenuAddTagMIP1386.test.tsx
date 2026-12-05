@@ -8,7 +8,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TodoItemMoreMenu } from "../features/chat/components/todo/TodoItemMoreMenu";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../hooks/common/UrlLinkModalContext", () => ({
     useUrlLinkModal: () => ({ openModalByHref: vi.fn() }),

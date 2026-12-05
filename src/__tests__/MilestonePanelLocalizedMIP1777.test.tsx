@@ -25,7 +25,7 @@ import {
     setProjectStatuses,
 } from "../hooks/tasks/useProjectStatuses";
 import { fmt, I18nProvider, loadLocale } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 type Pending = { url: string; resolve: (data: unknown) => void; reject: (e: unknown) => void };
 const network = vi.hoisted(() => ({

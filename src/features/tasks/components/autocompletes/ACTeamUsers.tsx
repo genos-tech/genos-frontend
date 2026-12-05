@@ -10,6 +10,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../types/admin";
 import { TaskProps } from "../../../../types/tasks";
 import { personFilterOptions, personLabel } from "../../../../utils/personLabel";
@@ -57,7 +58,7 @@ export const ACTeamUsers = (props: ACTeamUsersProps) => {
         field,
     } = props;
 
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const youSuffix = t.tasks.autocomplete.youSuffix;
 
     // Self on top, then alphabetical by userName — mirrors the

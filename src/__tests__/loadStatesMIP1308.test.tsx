@@ -19,7 +19,7 @@ import { SprintBoard } from "../features/tasks/components/board/SprintBoard";
 import { TaskSubTasksBlock } from "../features/tasks/components/contents/base/TaskSubTasksBlock";
 import { ProjectsListItem } from "../features/tasks/components/sidebar/ProjectsListItem";
 import { SavedFiltersMenu } from "../features/tasks/components/table/SavedFiltersMenu";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { syncStatus, tasksScope } from "../services/syncStatus";
 import type { TaskProps, TaskTableProps } from "../types/tasks";
 

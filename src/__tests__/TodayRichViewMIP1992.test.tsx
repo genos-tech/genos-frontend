@@ -12,7 +12,7 @@ import type { TodayCopy } from "../features/today/briefingWords";
 import { TodayBriefing } from "../features/today/TodayBriefing";
 import { progressOf, summaryParts, summarySentence } from "../features/today/todaySummary";
 import { TodayTaskRow } from "../features/today/TodayTaskRow";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 
 const navigate = vi.hoisted(() => vi.fn());

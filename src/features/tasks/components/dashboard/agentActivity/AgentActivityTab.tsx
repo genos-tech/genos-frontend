@@ -8,6 +8,7 @@ import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { SkeletonLines } from "../../../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../../../i18n";
 import { fmt } from "../../../../../i18n/interpolate";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import {
     AgentFilters,
@@ -59,7 +60,7 @@ const peopleFrom = (rows: AgentWorkUserAgentRow[]): { id: string; name: string }
  * failure is a calm state here; nothing in this tab throws into the dashboard.
  */
 export const AgentActivityTab = ({ projects, projectRecords, projectAvatars, teamId }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     const location = useLocation();
     const [search, setSearch] = useSearchParams();

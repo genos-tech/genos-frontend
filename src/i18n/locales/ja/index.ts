@@ -1,7 +1,7 @@
-import type { DeepPartial, Messages } from "../../types";
+import type { DeepPartial, FullMessages } from "../../types";
 
 /** Japanese dictionary. Kept in canonical English-key order for complete coverage. */
-export const ja: DeepPartial<Messages> = {
+export const ja: DeepPartial<FullMessages> = {
     admin: {
         slackImport: {
             title: "Slack からインポート",

@@ -4,6 +4,7 @@
  */
 
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import type { DueTone } from "../../components/card";
 import { isFinishedStatus } from "../../meta/taskStatuses";
@@ -21,7 +22,7 @@ export const useScheduleLabel = (
     schedule: ScheduleStatus,
     status: string | null | undefined
 ): string | null => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const days = schedule.daysUntilDue;
     if (days == null) return null;
     const s = t.tasks.diagram.schedule;

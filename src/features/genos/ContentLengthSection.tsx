@@ -11,6 +11,7 @@ import {
     useContentLengthPreference,
 } from "../../hooks/common/useContentLengthPreference";
 import { useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 
 /**
  * Settings -> Genos -> "How much Genos writes" (MIP-1540): Short / Standard / Long, saved when
@@ -22,7 +23,7 @@ import { useTranslation } from "../../i18n";
  * the text is that radio's `<label>`, so a click or tap on it picks the option.
  */
 export const ContentLengthSection = () => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const s = t.settings.contentLength;
     const { value, status, setValue, reload } = useContentLengthPreference();
     const headingId = useId();

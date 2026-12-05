@@ -7,6 +7,7 @@ import { DashboardCard, MeterRow, useNumberFormat } from "../../../../../compone
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { SkeletonLines } from "../../../../../components/ui/feedback/Skeleton";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../../theme/tokens";
 import { toneSolid, type Tone } from "../../../meta/taskTone";
 import type { DueBucket } from "../../../utils/taskWeight";
@@ -44,7 +45,7 @@ export const TeamLoadCard = ({
     open,
     onToggle,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const c = t.tasks.dashboard.capacity;
     const p = t.tasks.dashboard.people;
@@ -207,7 +208,7 @@ const WorkloadTable = ({
     assigneeWorkload: TaskHomeData["assigneeWorkload"];
     nearTermById: Map<string, number>;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const d = t.tasks.dashboard;
     const columns = [

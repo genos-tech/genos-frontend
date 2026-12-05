@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import {
     CreditCharge,
     CreditUsage,
@@ -39,7 +40,7 @@ const asJob = (job: string): CreditUsageJob =>
     (JOB_ORDER as string[]).includes(job) ? (job as CreditUsageJob) : "other";
 
 export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () => void } = {}) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const u = t.settings.aiCreditUsage;
     const { accessToken } = useAuth();
     const navigate = useNavigate();

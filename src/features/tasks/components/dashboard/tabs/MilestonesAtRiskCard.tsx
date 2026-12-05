@@ -7,6 +7,7 @@ import {
     useNumberFormat,
 } from "../../../../../components/ui/dashboard";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import { isFinishedStatus } from "../../../meta/taskStatuses";
 import { STATUS_TONE, StatusName } from "../../../meta/taskTone";
@@ -40,7 +41,7 @@ export const MilestonesAtRiskCard = ({
     onOpenMilestone,
     onShowAll,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const d = t.tasks.dashboard;
     const risky = useMemo(() => {

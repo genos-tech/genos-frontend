@@ -35,7 +35,7 @@ import {
     takePendingAskRefs,
     withAskGenosToken,
 } from "../features/spotlight/askGenosAbout";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const ACCOUNT = "8f5e4733-1a2b-4c3d-8e9f-0123456789ab";
 

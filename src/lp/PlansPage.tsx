@@ -5,7 +5,9 @@ import { Link } from "react-router-dom";
 import { MatrixCell, planMatrixGroups } from "../features/billing/planMatrix";
 import { useCurrencyPreference } from "../hooks/common/useCurrencyPreference";
 import { I18nProvider, useTranslation } from "../i18n";
-import type { Messages } from "../i18n/types";
+import { withFeaturesPage } from "../i18n/sections/featuresPage";
+import { withSettings } from "../i18n/sections/settings";
+import type { FullMessages, Messages } from "../i18n/types";
 import { BillingPlans, fetchPublicBillingPlans, PlanTier } from "../services/billingApi";
 import { formatPrice } from "../utils/currency";
 import { BillingFaq } from "./BillingFaq";
@@ -18,7 +20,7 @@ import { useDocumentMeta } from "./useDocumentMeta";
 
 const CONTACT_SALES_MAILTO = "mailto:genos.support@genosai.dev?subject=Genos%20Enterprise";
 
-type PlanStrings = Messages["settings"]["planUsage"];
+type PlanStrings = FullMessages["settings"]["planUsage"];
 
 /** One matrix cell: included, not included, or a value. Icons are decoration, the words are the content. */
 const Cell = ({ cell, p }: { cell: MatrixCell; p: PlanStrings }) => {
@@ -48,7 +50,7 @@ const Cell = ({ cell, p }: { cell: MatrixCell; p: PlanStrings }) => {
 };
 
 function PlansBody({ lang }: { lang: Lang }) {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings, withFeaturesPage);
     const p = t.settings.planUsage;
     const [plans, setPlans] = useState<BillingPlans | null>(null);
     const [failed, setFailed] = useState(false);

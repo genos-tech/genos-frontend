@@ -17,6 +17,7 @@ import { useAuth } from "../../../context/authState";
 import { storageLabel } from "../../../features/billing/storageLabel";
 import { TrialEndNote } from "../../../features/billing/TrialEndNote";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import {
     AgentFeatures,
     fetchAgentFeatures,
@@ -164,7 +165,7 @@ export const PlanUsageSection = ({
     onOpenCreditUsage,
 }: { onNavigateAway?: () => void; onOpenCreditUsage?: () => void } = {}) => {
     const { accessToken } = useAuth();
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const navigate = useNavigate();
     const [data, setData] = useState<AgentFeatures | null>(null);
     const [failed, setFailed] = useState(false);

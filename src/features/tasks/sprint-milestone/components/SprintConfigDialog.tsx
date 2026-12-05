@@ -19,6 +19,7 @@ import { useTheme } from "@mui/joy/styles";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { todayCalendarIso } from "../../../../utils/calendarDate";
 import { Sprint } from "../types";
@@ -98,7 +99,7 @@ const computeRealignmentPlan = (
 };
 
 export const SprintConfigDialog = ({ open, onClose, projectId, useSM }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const theme = useTheme();
     const [durationDays, setDurationDays] = useState<number>(14);
     const [anchorDate, setAnchorDate] = useState<string>(todayIso());

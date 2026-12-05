@@ -6,6 +6,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { fmt, useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import { focusRing } from "../../../theme/tokens";
 import { requestInboxResync } from "../inboxResyncEvent";
 
@@ -22,7 +23,7 @@ import { requestInboxResync } from "../inboxResyncEvent";
  * pressing it again replaces the answer instead of stacking.
  */
 export const InboxSyncButton = () => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const [syncing, setSyncing] = useState(false);
     const alive = useRef(true);
     useEffect(() => {

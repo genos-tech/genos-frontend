@@ -5,6 +5,7 @@ import { Autocomplete, AutocompleteOption, Box, ListSubheader } from "@mui/joy";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { searchSurfaceSx } from "../../../../components/ui/fields/searchFieldStyles";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { useTaskSearchBar, type TaskSearchOption } from "../../hooks/useTaskSearchBar";
@@ -95,7 +96,7 @@ export const TaskSearchBar = memo(function TaskSearchBar({
     projectId,
     openTask,
 }: TaskSearchBarProps) {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const s = t.tasks.sidebar;
     const bar = useTaskSearchBar({ myself, accessToken, projectId });
     const { options, loadMore, setQuery, setActive } = bar;

@@ -13,6 +13,7 @@ import {
 } from "../../../../../components/ui/dashboard";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import {
     isSameMember,
@@ -90,7 +91,7 @@ export const PeopleTab = ({
     myself,
     usePM,
 }: PeopleTabProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const d = t.tasks.dashboard;
     const p = d.people;

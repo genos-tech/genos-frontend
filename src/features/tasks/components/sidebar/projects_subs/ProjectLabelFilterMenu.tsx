@@ -5,6 +5,7 @@ import { Box, Dropdown, IconButton, MenuButton, Typography } from "@mui/joy";
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { MenuDivider, MenuRow, MenuSurface } from "../../../../../components/ui/MoreMenu";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import type { ProjectLabelProps } from "../../../../../types/tasks";
 
@@ -22,7 +23,7 @@ export const ProjectLabelFilterMenu = ({
     onToggle: (labelId: number) => void;
     onClear: () => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const filterActive = activeIds.length > 0;
     return (
         <Dropdown>

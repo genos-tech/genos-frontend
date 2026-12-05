@@ -22,7 +22,7 @@ import {
     TodoMentionPoolProvider,
     type TodoMentionPool,
 } from "../features/chat/components/todo/titleMentions";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { TodoScheduleProps } from "../types/chat";
 
 const openModalByHref = vi.fn();
