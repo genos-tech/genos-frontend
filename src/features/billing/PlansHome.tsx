@@ -182,7 +182,9 @@ export const PlansHome = () => {
     const [reloadKey, setReloadKey] = useState(0);
     const [failed, setFailed] = useState(false);
     // Checkout/portal navigate away on success; stay busy until then.
-    const [busy, setBusy] = useState(false);
+    // Which button was pressed: it spins, the others only lock (MIP-2779).
+    const [busyKey, setBusyKey] = useState<string | null>(null);
+    const busy = busyKey !== null;
     const [actionError, setActionError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -240,13 +242,13 @@ export const PlansHome = () => {
 
     const p = t.settings.planUsage;
 
-    const runBillingAction = (action: () => Promise<void>) => {
+    const runBillingAction = (key: string, action: () => Promise<void>) => {
         if (!accessToken || busy) return;
-        setBusy(true);
+        setBusyKey(key);
         setActionError(null);
         action().catch((e: unknown) => {
             setActionError(e instanceof Error && e.message ? e.message : p.billingError);
-            setBusy(false);
+            setBusyKey(null);
         });
     };
 
@@ -357,6 +359,7 @@ export const PlansHome = () => {
                 return (
                     <Button
                         disabled={busy}
+                        loading={busyKey === `startCheckout:${cta.plan}:${currency}`}
                         size="sm"
                         variant={cta.plan === "pro" ? "solid" : "soft"}
                         // Pro is the tier we expect most people to buy,
@@ -364,7 +367,9 @@ export const PlansHome = () => {
                         // core and max flank it as soft.
                         fullWidth
                         onClick={() =>
-                            runBillingAction(() => startCheckout(accessToken!, cta.plan, currency))
+                            runBillingAction(`startCheckout:${cta.plan}:${currency}`, () =>
+                                startCheckout(accessToken!, cta.plan, currency)
+                            )
                         }
                     >
                         {p[UPGRADE_LABEL_KEY[cta.plan]]}
@@ -378,11 +383,12 @@ export const PlansHome = () => {
                 return (
                     <Button
                         disabled={busy}
+                        loading={busyKey === `openBillingPortal:update:${cta.plan}`}
                         size="sm"
                         variant={cta.kind === "upgrade" ? "solid" : "outlined"}
                         fullWidth
                         onClick={() =>
-                            runBillingAction(() =>
+                            runBillingAction(`openBillingPortal:update:${cta.plan}`, () =>
                                 openBillingPortal(accessToken!, "update", cta.plan)
                             )
                         }
@@ -397,11 +403,14 @@ export const PlansHome = () => {
                     <Button
                         color="neutral"
                         disabled={busy}
+                        loading={busyKey === "openBillingPortal:cancel"}
                         size="sm"
                         variant="outlined"
                         fullWidth
                         onClick={() =>
-                            runBillingAction(() => openBillingPortal(accessToken!, "cancel"))
+                            runBillingAction("openBillingPortal:cancel", () =>
+                                openBillingPortal(accessToken!, "cancel")
+                            )
                         }
                     >
                         {p.cancelPlan}
@@ -517,10 +526,13 @@ export const PlansHome = () => {
                             {config?.has_billing_account && (
                                 <Button
                                     disabled={busy}
+                                    loading={busyKey === "openBillingPortal"}
                                     size="sm"
                                     variant="solid"
                                     onClick={() =>
-                                        runBillingAction(() => openBillingPortal(accessToken!))
+                                        runBillingAction("openBillingPortal", () =>
+                                            openBillingPortal(accessToken!)
+                                        )
                                     }
                                 >
                                     {p.manageBilling}
@@ -797,13 +809,19 @@ export const PlansHome = () => {
                                         disabled={busy}
                                         size="sm"
                                         variant="outlined"
+                                        loading={
+                                            busyKey ===
+                                            `startCreditPackCheckout:${pack.pack}:${currency}`
+                                        }
                                         onClick={() =>
-                                            runBillingAction(() =>
-                                                startCreditPackCheckout(
-                                                    accessToken!,
-                                                    pack.pack,
-                                                    currency
-                                                )
+                                            runBillingAction(
+                                                `startCreditPackCheckout:${pack.pack}:${currency}`,
+                                                () =>
+                                                    startCreditPackCheckout(
+                                                        accessToken!,
+                                                        pack.pack,
+                                                        currency
+                                                    )
                                             )
                                         }
                                     >
@@ -879,17 +897,23 @@ export const PlansHome = () => {
                                                             key={plan}
                                                             disabled={busy}
                                                             size="sm"
+                                                            loading={
+                                                                busyKey ===
+                                                                `startTeamCheckout:${team.team_id}:${plan}:${currency}`
+                                                            }
                                                             variant={
                                                                 plan === "pro" ? "solid" : "soft"
                                                             }
                                                             onClick={() =>
-                                                                runBillingAction(() =>
-                                                                    startTeamCheckout(
-                                                                        accessToken!,
-                                                                        team.team_id,
-                                                                        plan,
-                                                                        currency
-                                                                    )
+                                                                runBillingAction(
+                                                                    `startTeamCheckout:${team.team_id}:${plan}:${currency}`,
+                                                                    () =>
+                                                                        startTeamCheckout(
+                                                                            accessToken!,
+                                                                            team.team_id,
+                                                                            plan,
+                                                                            currency
+                                                                        )
                                                                 )
                                                             }
                                                         >
@@ -916,13 +940,19 @@ export const PlansHome = () => {
                                                             disabled={busy}
                                                             size="sm"
                                                             variant="soft"
+                                                            loading={
+                                                                busyKey ===
+                                                                `openTeamBillingPortal:${team.team_id}:switch`
+                                                            }
                                                             onClick={() =>
-                                                                runBillingAction(() =>
-                                                                    openTeamBillingPortal(
-                                                                        accessToken!,
-                                                                        team.team_id,
-                                                                        "switch"
-                                                                    )
+                                                                runBillingAction(
+                                                                    `openTeamBillingPortal:${team.team_id}:switch`,
+                                                                    () =>
+                                                                        openTeamBillingPortal(
+                                                                            accessToken!,
+                                                                            team.team_id,
+                                                                            "switch"
+                                                                        )
                                                                 )
                                                             }
                                                         >
@@ -933,13 +963,19 @@ export const PlansHome = () => {
                                                             disabled={busy}
                                                             size="sm"
                                                             variant="outlined"
+                                                            loading={
+                                                                busyKey ===
+                                                                `openTeamBillingPortal:${team.team_id}:cancel`
+                                                            }
                                                             onClick={() =>
-                                                                runBillingAction(() =>
-                                                                    openTeamBillingPortal(
-                                                                        accessToken!,
-                                                                        team.team_id,
-                                                                        "cancel"
-                                                                    )
+                                                                runBillingAction(
+                                                                    `openTeamBillingPortal:${team.team_id}:cancel`,
+                                                                    () =>
+                                                                        openTeamBillingPortal(
+                                                                            accessToken!,
+                                                                            team.team_id,
+                                                                            "cancel"
+                                                                        )
                                                                 )
                                                             }
                                                         >
@@ -949,12 +985,18 @@ export const PlansHome = () => {
                                                             disabled={busy}
                                                             size="sm"
                                                             variant="plain"
+                                                            loading={
+                                                                busyKey ===
+                                                                `openTeamBillingPortal:${team.team_id}`
+                                                            }
                                                             onClick={() =>
-                                                                runBillingAction(() =>
-                                                                    openTeamBillingPortal(
-                                                                        accessToken!,
-                                                                        team.team_id
-                                                                    )
+                                                                runBillingAction(
+                                                                    `openTeamBillingPortal:${team.team_id}`,
+                                                                    () =>
+                                                                        openTeamBillingPortal(
+                                                                            accessToken!,
+                                                                            team.team_id
+                                                                        )
                                                                 )
                                                             }
                                                         >

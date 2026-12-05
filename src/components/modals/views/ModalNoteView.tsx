@@ -39,6 +39,7 @@ import {
     TaskNoteTarget,
     TeamNoteTarget,
 } from "../../../utils/parseInternalUrl";
+import { LoadingDots } from "../../ui/misc/LoadingIndicator";
 import { NoteModalHostZIndexProvider } from "../noteModalHostZIndex";
 
 type NoteTarget =
@@ -211,7 +212,11 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
 
     if (errorMessage) return <CenteredMessage>{errorMessage}</CenteredMessage>;
     if (isLoading || !modalNote)
-        return <CenteredMessage>{t.common.modalView.loadingNote}</CenteredMessage>;
+        return (
+            <CenteredMessage>
+                <LoadingDots label={t.common.modalView.loadingNote} />
+            </CenteredMessage>
+        );
 
     const wrapper = (children: React.ReactNode) => (
         // Expose the host modal's z to the note's Joy dialogs (Share,

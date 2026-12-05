@@ -223,7 +223,17 @@ export const JoinTeam = () => {
     };
 
     const [foundTeamDetails, setFoundTeamDetails] = useState<Team>();
+    const [searching, setSearching] = useState(false);
     const getTeamInfo = async (teamId: string) => {
+        if (searching) return;
+        setSearching(true);
+        try {
+            await findAndShowTeam(teamId);
+        } finally {
+            setSearching(false);
+        }
+    };
+    const findAndShowTeam = async (teamId: string) => {
         const findTeamRes: FindTeamResponse = await findTeam(
             accessToken,
             teamId,
@@ -715,6 +725,7 @@ export const JoinTeam = () => {
                             />
                         </FormControl>
                         <Button
+                            loading={searching}
                             startDecorator={<SearchRoundedIcon />}
                             sx={{ mt: 2 }}
                             type="submit"
@@ -723,6 +734,7 @@ export const JoinTeam = () => {
                             {t.admin.joinTeam.searchTeam}
                         </Button>
                     </form>
+                    {searching && <SkeletonRows count={1} />}
                 </Box>
             )}
 
