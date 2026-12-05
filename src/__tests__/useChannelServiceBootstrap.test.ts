@@ -219,6 +219,23 @@ describe("useChannelServiceBootstrap — active flags (MIP-1438)", () => {
         await vi.waitFor(() => expect(flags).toHaveBeenCalledTimes(2));
     });
 
+    it("a renewed token reads them no more, but still opens a new socket (MIP-2780)", async () => {
+        const { flags } = stubReads();
+        const jwt = (user: string, n: number) =>
+            `h.${btoa(JSON.stringify({ user_id: user, exp: n }))}.s`;
+        const { rerender } = renderHook(
+            ({ tok }) => useChannelServiceBootstrap(tok, "user-a", "team-a"),
+            { initialProps: { tok: jwt("user-a", 1) } }
+        );
+        await vi.waitFor(() => expect(flags).toHaveBeenCalledTimes(1));
+        rerender({ tok: jwt("user-a", 2) });
+        await Promise.resolve();
+        expect(ioFactory).toHaveBeenCalledTimes(2);
+        expect(flags).toHaveBeenCalledTimes(1);
+        rerender({ tok: jwt("user-b", 1) });
+        await vi.waitFor(() => expect(flags).toHaveBeenCalledTimes(2));
+    });
+
     it("reads nothing when signed out", () => {
         const { flags } = stubReads();
         renderHook(() => useChannelServiceBootstrap(null, null, null));

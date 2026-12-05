@@ -23,6 +23,7 @@ import {
 import { viewingSurfaceToken } from "../../services/notifications/viewingSurface";
 import { UserProps } from "../../types/admin";
 import { NotificationPauseState, useNotificationPause } from "./useNotificationPause";
+import { useTokenSession } from "./useTokenSession";
 
 export type WebNotificationPermission = NotificationPermission | "unsupported";
 
@@ -97,10 +98,7 @@ export const useNotifications = (
     accessToken: string | null,
     onOpenIntent?: (intent: NotificationIntent) => void
 ): NotificationsState => {
-    const accessTokenRef = useRef<string | null>(accessToken);
-    useEffect(() => {
-        accessTokenRef.current = accessToken;
-    }, [accessToken]);
+    const { getToken, sessionKey } = useTokenSession(accessToken);
 
     const pushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pendingPatchRef = useRef<Partial<NotificationPreference>>({});
@@ -116,6 +114,7 @@ export const useNotifications = (
     // When the push subscription was last upserted server-side, so the
     // revalidation effect below can throttle itself.
     const lastEnsuredAtRef = useRef<number>(0);
+    const revalidateFailedRef = useRef(false);
 
     const flushPush = useCallback(async () => {
         if (pushTimerRef.current) {
@@ -125,8 +124,8 @@ export const useNotifications = (
         const patch = pendingPatchRef.current;
         pendingPatchRef.current = {};
         if (Object.keys(patch).length === 0) return;
-        await updateNotificationPreferences(accessTokenRef.current, patch);
-    }, []);
+        await updateNotificationPreferences(getToken(), patch);
+    }, [getToken]);
 
     // The manager is a singleton built once: it reads the user id and the
     // open-intent handler as they were on the first render (later changes
@@ -189,26 +188,26 @@ export const useNotifications = (
     // Initial hydrate from backend once we have a token.
     useEffect(() => {
         let cancelled = false;
-        if (!accessToken || !myself.userId) return;
+        if (!sessionKey || !myself.userId) return;
         (async () => {
-            const prefs = await getNotificationPreferences(accessToken);
+            const prefs = await getNotificationPreferences(getToken());
             if (cancelled) return;
             manager.hydratePreferences(prefs);
         })();
         return () => {
             cancelled = true;
         };
-    }, [manager, accessToken, myself.userId]);
+    }, [manager, sessionKey, getToken, myself.userId]);
 
     // Subscribe to Web Push once permission is granted, and tell the
     // manager so it stops firing the page-context hidden-tab notification
     // (the service worker owns OS notifications from server pushes). No-ops
     // when unsupported / VITE_VAPID_PUBLIC_KEY unset.
     useEffect(() => {
-        if (!accessToken || !myself.userId || permission !== "granted") return;
+        if (!sessionKey || !myself.userId || permission !== "granted") return;
         let cancelled = false;
         (async () => {
-            const active = await ensurePushSubscription(accessTokenRef.current);
+            const active = await ensurePushSubscription(getToken());
             if (cancelled) return;
             lastEnsuredAtRef.current = Date.now();
             setPushActive(active);
@@ -217,11 +216,11 @@ export const useNotifications = (
         return () => {
             cancelled = true;
         };
-    }, [manager, accessToken, myself.userId, permission]);
+    }, [manager, sessionKey, getToken, myself.userId, permission]);
 
     // Re-assert the subscription when the user comes back to the tab.
     //
-    // The effect above runs once per token / permission change, which for a
+    // The effect above runs once per session / permission change, which for a
     // long-lived tab means once. But a subscription can stop working with no
     // event either side observes: the server PRUNES an endpoint the push
     // service rejects with 404/410, and a 403 (the push service refusing the
@@ -251,18 +250,19 @@ export const useNotifications = (
     // to rely on it, and an interval in a background tab would be a POST an
     // hour for nothing.
     useEffect(() => {
-        if (!accessToken || !myself.userId || permission !== "granted") return;
+        if (!sessionKey || !myself.userId || permission !== "granted") return;
         let cancelled = false;
         const onVisible = () => {
             if (document.visibilityState !== "visible") return;
             if (Date.now() - lastEnsuredAtRef.current < PUSH_REVALIDATE_MS) return;
             lastEnsuredAtRef.current = Date.now();
             void (async () => {
-                const active = await ensurePushSubscription(accessTokenRef.current);
-                // Same guard as the effect above: a token change can re-run
+                const active = await ensurePushSubscription(getToken());
+                // Same guard as the effect above: a permission change can re-run
                 // this while a request is in flight, and the newer one's
                 // answer must win.
                 if (cancelled) return;
+                revalidateFailedRef.current = !active;
                 setPushActive(active);
                 manager.setPushActive(active);
             })();
@@ -272,7 +272,18 @@ export const useNotifications = (
             cancelled = true;
             document.removeEventListener("visibilitychange", onVisible);
         };
-    }, [manager, accessToken, myself.userId, permission]);
+    }, [manager, sessionKey, getToken, myself.userId, permission]);
+
+    // Waking a laptop runs the check above before the expired token is renewed, so it fails. Try
+    // once more with the renewed one; only then, so a renewal otherwise sends nothing (MIP-2780).
+    useEffect(() => {
+        if (!accessToken || !revalidateFailedRef.current) return;
+        revalidateFailedRef.current = false;
+        void ensurePushSubscription(accessToken).then((active) => {
+            setPushActive(active);
+            manager.setPushActive(active);
+        });
+    }, [manager, accessToken]);
 
     // Route a push click (while a tab is open) to the deep-link target.
     useEffect(() => {
@@ -284,8 +295,8 @@ export const useNotifications = (
     // once and never removed — a push that arrives with no listener bound is
     // a reminder nobody sees. See `pushBridge.ts`.
     useEffect(() => {
-        initPushBridge(() => accessTokenRef.current);
-    }, []);
+        initPushBridge(getToken);
+    }, [getToken]);
 
     // "I have a visible tab" heartbeat — drives server-side push
     // suppression so an open, focused tab gets the in-app toast rather than
@@ -297,10 +308,10 @@ export const useNotifications = (
     // notifications, while the server went on suppressing push for the
     // remaining ~60s of the TTL — nothing notified in between.
     useEffect(() => {
-        if (!accessToken || !myself.userId) return;
+        if (!sessionKey || !myself.userId) return;
         const beat = () => {
             if (document.visibilityState === "visible") {
-                void sendPresenceHeartbeat(accessTokenRef.current, viewingSurfaceRef.current);
+                void sendPresenceHeartbeat(getToken(), viewingSurfaceRef.current);
             }
         };
         beatRef.current = beat;
@@ -308,11 +319,11 @@ export const useNotifications = (
         const interval = setInterval(beat, 45_000);
         const onVisibilityChange = () => {
             if (document.visibilityState === "visible") beat();
-            else clearPresence(accessTokenRef.current);
+            else clearPresence(getToken());
         };
         // `pagehide` too: iOS often skips a final visibilitychange when the
         // app is swiped away, and this is the last code that runs.
-        const onPageHide = () => clearPresence(accessTokenRef.current);
+        const onPageHide = () => clearPresence(getToken());
         document.addEventListener("visibilitychange", onVisibilityChange);
         window.addEventListener("pagehide", onPageHide);
         return () => {
@@ -321,7 +332,7 @@ export const useNotifications = (
             document.removeEventListener("visibilitychange", onVisibilityChange);
             window.removeEventListener("pagehide", onPageHide);
         };
-    }, [accessToken, myself.userId]);
+    }, [sessionKey, getToken, myself.userId]);
 
     // Refresh permission state on tab focus in case the user changed it via
     // browser settings without a prompt.

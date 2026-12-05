@@ -40,6 +40,7 @@ import { TodoChangedDetail, V3_TODO_CHANGED_EVENT } from "../features/chat/servi
 import { reminderSweepDelayMs } from "../features/chat/utils/reminderSweep";
 import { occursOn } from "../features/chat/utils/todoSchedule";
 import { requestInboxResync } from "../features/inbox/inboxResyncEvent";
+import { accessTokenSessionKey } from "../services/accessTokenExpiry";
 import { UserProps } from "../types/admin";
 import {
     TodoCategoryProps,
@@ -108,6 +109,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     // Same for the token: an Undo window outlives a render.
     const accessTokenRef = useRef(accessToken);
     accessTokenRef.current = accessToken;
+    const sessionKey = accessTokenSessionKey(accessToken);
     // Same for schedules — the materializer reads them from a ref so the
     // effects that call it don't need `schedules` in their dep arrays.
     const schedulesRef = useRef<TodoScheduleProps[]>([]);
@@ -125,7 +127,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     // with an empty `myself` — an unguarded fetch then hits
     // /todo/groups/?team_id= and 500s on the server's UUID validation.
     useEffect(() => {
-        if (!myself.userId || !myself.teamId) return;
+        if (!sessionKey || !myself.userId || !myself.teamId) return;
         let cancelled = false;
         // Reminders ride alongside rather than inside the `Promise.all`
         // below: they only annotate rows that are perfectly usable without
@@ -135,7 +137,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         // `undefined` means the read FAILED, which is not the same as "no
         // reminders" — keep whatever we had rather than telling the user
         // theirs are gone.
-        void loadTodoReminders(accessToken).then((reminders) => {
+        void loadTodoReminders(accessTokenRef.current).then((reminders) => {
             if (!cancelled && reminders) {
                 setReminderByItemId(new Map(reminders.map((r) => [r.itemId, r])));
             }
@@ -147,9 +149,9 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
                 setGroups(cached);
             }
             const [fresh, cats, scheds] = await Promise.all([
-                loadTodoGroups(myself, accessToken),
-                loadTodoCategories(accessToken, myself),
-                loadTodoSchedules(accessToken, myself),
+                loadTodoGroups(myself, accessTokenRef.current),
+                loadTodoCategories(accessTokenRef.current, myself),
+                loadTodoSchedules(accessTokenRef.current, myself),
             ]);
             if (!cancelled && fresh) {
                 setGroups(fresh);
@@ -173,7 +175,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [myself.userId, myself.teamId, accessToken]);
+    }, [myself.userId, myself.teamId, sessionKey]);
 
     // A to-do deleted with Undo (MIP-1300) leaves the screen at once, but the
     // server still has it until the window ends. So the hide sits HERE, at the

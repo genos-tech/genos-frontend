@@ -27,6 +27,7 @@ import { io, Socket } from "socket.io-client";
 
 import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
 import { setMediaAccessToken } from "../../utils/mediaAuth";
+import { accessTokenSessionKey } from "../accessTokenExpiry";
 import { channelService } from "./channelService";
 import { registerSocketRouter, V3_NAMESPACE } from "./socketRouter";
 
@@ -197,6 +198,25 @@ export function useChannelServiceBootstrap(
         };
         next.on("connect", onConnect);
 
+        return () => {
+            next.off("connect", onConnect);
+            unsubscribeRouter();
+            next.disconnect();
+            channelService.setSocket(null);
+            setSocket(null);
+        };
+        // `teamId` is a dependency because the socket's `query.teamId`
+        // decides which `team:{id}` room the v3 connect handler joins.
+        // Left out, a team switch kept the connection in the previous
+        // team's room and re-hydrated its channels from IDB.
+    }, [accessToken, userId, teamId]);
+
+    // Not part of the socket effect: that one re-runs on every token renewal, and these loads only
+    // need the token to send (`channelService` holds the latest one), so they follow the session
+    // (MIP-2780). Declared after it, so the socket exists first, as before.
+    const sessionKey = accessTokenSessionKey(accessToken);
+    useEffect(() => {
+        if (!sessionKey || !userId || !teamId) return;
         // Best-effort cache load. Doesn't block the socket — hooks
         // can start rendering off whatever lands first (cache or live).
         //
@@ -214,19 +234,7 @@ export function useChannelServiceBootstrap(
             void channelService.fetchActiveFlags();
             void channelService.fetchReminders();
         });
-
-        return () => {
-            next.off("connect", onConnect);
-            unsubscribeRouter();
-            next.disconnect();
-            channelService.setSocket(null);
-            setSocket(null);
-        };
-        // `teamId` is a dependency because the socket's `query.teamId`
-        // decides which `team:{id}` room the v3 connect handler joins.
-        // Left out, a team switch kept the connection in the previous
-        // team's room and re-hydrated its channels from IDB.
-    }, [accessToken, userId, teamId]);
+    }, [sessionKey, userId, teamId]);
 
     return { socket };
 }

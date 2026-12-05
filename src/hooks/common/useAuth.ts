@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { getPrivateProfile, subscribePrivateProfile } from "../../services/privateProfileStore";
 import { UserProps } from "../../types/admin";
 import { getLocalCurrentTimestamp } from "../../utils/dateUtils";
+import { useTokenSession } from "./useTokenSession";
 
 // localStorage keys that `fetchUserData` reads into `myself`. The
 // cross-tab `storage` listener only re-pulls when one of these (or
@@ -25,6 +26,7 @@ const WATCHED_STORAGE_KEYS = new Set<string>([
 ]);
 
 export const useMyself = (accessToken: string | null) => {
+    const { sessionKey } = useTokenSession(accessToken);
     const [myself, setMyself] = useState<UserProps>({
         teamId: "",
         teamName: "",
@@ -59,7 +61,7 @@ export const useMyself = (accessToken: string | null) => {
     useEffect(() => {
         const fetchUserData = () => {
             // Once superseded the tab is frozen — never re-pull identity
-            // (a token refresh re-runs this effect, and localStorage now
+            // (a new session re-runs this effect, and localStorage now
             // holds the winning team, which would un-freeze the tab and
             // resume the leaky in-place migration we're avoiding).
             if (supersededRef.current) return;
@@ -96,7 +98,7 @@ export const useMyself = (accessToken: string | null) => {
         };
 
         // Add a small delay to ensure localStorage is updated. Must be
-        // cleared on cleanup: unmounting (or a token refresh re-running
+        // cleared on cleanup: unmounting (or a new session re-running
         // this effect) within the 50ms window otherwise leaves an orphan
         // timer that fires after teardown — a stale setMyself in prod,
         // and in vitest a crash when it outlives the jsdom environment.
@@ -166,7 +168,7 @@ export const useMyself = (accessToken: string | null) => {
             window.removeEventListener("storage", onStorage);
             unsubscribeProfile();
         };
-    }, [accessToken]);
+    }, [sessionKey]);
 
     return { myself, setMyself, supersededByTeamName };
 };

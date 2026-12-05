@@ -14,19 +14,34 @@ export const REFRESH_AHEAD_MS = 5 * 60 * 1000;
 // off, or a very short lifetime) cannot start a refresh loop.
 export const MIN_REFRESH_DELAY_MS = 10 * 1000;
 
-/** The token's `exp` in ms since the epoch, or null when it cannot be read. */
-export const accessTokenExpiryMs = (token: string | null | undefined): number | null => {
+/** The token's claims, or null when it cannot be read. */
+const accessTokenClaims = (token: string | null | undefined): Record<string, unknown> | null => {
     if (!token) return null;
     const parts = token.split(".");
     if (parts.length !== 3) return null;
     try {
         const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
         const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-        const payload = JSON.parse(atob(padded)) as { exp?: unknown };
-        return typeof payload.exp === "number" ? payload.exp * 1000 : null;
+        return JSON.parse(atob(padded)) as Record<string, unknown>;
     } catch {
         return null;
     }
+};
+
+/** The token's `exp` in ms since the epoch, or null when it cannot be read. */
+export const accessTokenExpiryMs = (token: string | null | undefined): number | null => {
+    const exp = accessTokenClaims(token)?.exp;
+    return typeof exp === "number" ? exp * 1000 : null;
+};
+
+/**
+ * Who a signed-in token is for: the same across renewals, different for another account, null when
+ * signed out. A token that names nobody is its own session (reload on any change).
+ */
+export const accessTokenSessionKey = (token: string | null | undefined): string | null => {
+    if (!token) return null;
+    const userId = accessTokenClaims(token)?.user_id;
+    return userId === undefined || userId === null ? token : String(userId);
 };
 
 /**

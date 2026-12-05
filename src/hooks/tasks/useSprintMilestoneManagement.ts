@@ -47,6 +47,7 @@ import {
 } from "../../features/tasks/sprint-milestone/types";
 import { upsertMilestoneInList } from "../../features/tasks/sprint-milestone/utils/milestoneListState";
 import { overlayPendingMilestoneDeletes } from "../../features/tasks/utils/pendingTaskDelete";
+import { useTokenSession } from "../common/useTokenSession";
 import { useUndoHidden } from "../common/useUndoableAction";
 
 // Every milestone mutation goes through `_sync_backing_task` on the
@@ -252,6 +253,7 @@ export interface SprintMilestoneManagementState {
 export const useSprintMilestoneManagement = (
     accessToken: string | null
 ): SprintMilestoneManagementState => {
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const [sprintConfig, setSprintConfig] = useState<SprintConfig | null>(null);
     const [projectSprints, setProjectSprintsState] = useState<Record<number, Sprint[]>>({});
     const [currentSprint, setCurrentSprint] = useState<Sprint | null>(null);
@@ -589,7 +591,7 @@ export const useSprintMilestoneManagement = (
 
     const loadFoldersForProject = useCallback(
         async (projectId: number): Promise<MilestoneFolder[]> => {
-            const res = await loadMilestoneFolders(projectId, accessToken);
+            const res = await loadMilestoneFolders(projectId, getToken());
             // A failed read resolves to `undefined`; keep what we had rather
             // than blanking the sidebar's folders on a transient error.
             if (!res) return [];
@@ -597,7 +599,7 @@ export const useSprintMilestoneManagement = (
             setProjectFolders((prev) => ({ ...prev, [projectId]: folders }));
             return folders;
         },
-        [accessToken]
+        [getToken]
     );
 
     const createFolder = useCallback(
@@ -758,15 +760,15 @@ export const useSprintMilestoneManagement = (
     favoritesRef.current = milestoneFavorites;
 
     const refreshMilestoneFavorites = useCallback(async () => {
-        const res = await loadMilestoneFavorites(accessToken);
+        const res = await loadMilestoneFavorites(getToken());
         // A failed read resolves to `undefined`: keep the list we had.
         if (res) setMilestoneFavorites(res.favorites ?? []);
-    }, [accessToken]);
+    }, [getToken]);
 
     useEffect(() => {
-        if (!accessToken) return;
+        if (!sessionKey) return;
         void refreshMilestoneFavorites();
-    }, [accessToken, refreshMilestoneFavorites]);
+    }, [sessionKey, refreshMilestoneFavorites]);
 
     const favoriteIds = useMemo(
         () => new Set(milestoneFavorites.map((f) => f.milestoneId)),
