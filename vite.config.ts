@@ -107,6 +107,10 @@ export default defineConfig({
                     ) {
                         return "vendor-editor";
                     }
+                    // The picker's wording is one chunk per language, loaded on demand.
+                    if (id.includes("@emoji-mart/data/i18n/")) {
+                        return undefined;
+                    }
                     if (id.includes("emoji-mart") || id.includes("@emoji-mart")) {
                         return "vendor-emoji";
                     }
