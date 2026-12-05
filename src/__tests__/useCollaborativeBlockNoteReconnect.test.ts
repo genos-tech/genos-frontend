@@ -21,6 +21,7 @@ import {
     jittered,
     RECONNECT_ATTEMPT_TIMEOUT_MS,
     RECONNECT_DELAYS_MS,
+    SLOW_RETRY_DELAY_MS,
 } from "../hooks/common/collabReconnect";
 import { useCollaborativeBlockNote } from "../hooks/common/useCollaborativeBlockNote";
 
@@ -44,6 +45,7 @@ const fakes = vi.hoisted(() => {
     vi.stubEnv("VITE_COLLAB_URL", "ws://collab.test");
     return {
         providers: [] as FakeProvider[],
+        discard: vi.fn(() => Promise.resolve()),
         // What the editor shows. `replaceBlocks` is how the hook seeds its
         // offline copy into the Yjs doc.
         editor: { document: [] as unknown[], replaceBlocks: vi.fn() },
@@ -74,6 +76,7 @@ vi.mock("@blocknote/react", async (importOriginal) => ({
 }));
 vi.mock("../db/utils/yjsPersistence", () => ({
     createYjsPersistence: () => ({}),
+    discardYjsPersistence: () => fakes.discard(),
     destroyYjsPersistence: () => Promise.resolve(),
 }));
 
@@ -483,5 +486,74 @@ describe("reconnecting after the collab server could not check access", () => {
         await wait(0);
         expect(result.current.connectionStatus).toBe("disconnected");
         expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", () => {
+    /** Mounts, and has every fast attempt refused. */
+    const giveUp = async () => {
+        const hook = mount();
+        const provider = providers[0];
+        refuse(provider, ACCESS_CHECK_UNAVAILABLE);
+        for (const delay of RECONNECT_DELAYS_MS) {
+            await wait(delay);
+            refuse(provider, ACCESS_CHECK_UNAVAILABLE);
+        }
+        await wait(0);
+        editor.replaceBlocks.mockClear();
+        fakes.discard.mockClear();
+        return { ...hook, provider };
+    };
+
+    it("asks again on a throwaway connection, not the editor's own", async () => {
+        const { provider, unmount } = await giveUp();
+        await wait(SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(2);
+        expect(providers[1].configuration.document).not.toBe(provider.configuration.document);
+        expect(provider.connect).toHaveBeenCalledTimes(RECONNECT_DELAYS_MS.length);
+
+        refuse(providers[1], ACCESS_CHECK_UNAVAILABLE);
+        await wait(0);
+        expect(providers[1].destroy).toHaveBeenCalled();
+        await wait(SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(3);
+        unmount();
+    });
+
+    it("rebuilds without the offline copy once collab answers, and reads as connected", async () => {
+        const { result, provider, unmount } = await giveUp();
+        await wait(SLOW_RETRY_DELAY_MS);
+        await act(async () => providers[1].configuration.onSynced({ state: true }));
+        await wait(0);
+
+        expect(fakes.discard).toHaveBeenCalledTimes(1);
+        expect(provider.destroy).toHaveBeenCalled();
+        expect(providers).toHaveLength(3);
+        // The new document gets nothing from REST before the server's own body arrives.
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(result.current.connectionStatus).toBe("connecting");
+        reconnectSucceeds(providers[2]);
+        expect(result.current.connectionStatus).toBe("connected");
+        unmount();
+    });
+
+    it("leaves an offline copy someone typed into alone", async () => {
+        const { result, provider, unmount } = await giveUp();
+        editor.document = [{ type: "paragraph", content: "typed while offline" }];
+        await wait(SLOW_RETRY_DELAY_MS);
+        await act(async () => providers[1].configuration.onSynced({ state: true }));
+        await wait(0);
+
+        expect(fakes.discard).not.toHaveBeenCalled();
+        expect(provider.destroy).not.toHaveBeenCalled();
+        expect(result.current.connectionStatus).toBe("disconnected");
+        unmount();
+    });
+
+    it("stops with the editor", async () => {
+        const { unmount } = await giveUp();
+        unmount();
+        await wait(10 * SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(1);
     });
 });

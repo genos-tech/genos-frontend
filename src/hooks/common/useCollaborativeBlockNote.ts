@@ -15,7 +15,11 @@ import {
 } from "../../components/editors/safeBlocks";
 import { safeInitialContent } from "../../components/editors/safeInitialContent";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
-import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
+import {
+    createYjsPersistence,
+    destroyYjsPersistence,
+    discardYjsPersistence,
+} from "../../db/utils/yjsPersistence";
 import { getMessages } from "../../i18n";
 import { UserProps } from "../../types/admin";
 import { resolveInsecureFileUrl } from "../../utils/downloadUtils";
@@ -93,6 +97,11 @@ export function useCollaborativeBlockNote({
     // it. `undefined` until then, and for an editor with no provider.
     const [collabScope, setCollabScope] = useState<string | undefined>(undefined);
     const seededRef = useRef(false);
+    // The editor's content right after the offline copy was written into the Y.Doc (null: nothing
+    // was written). A rebuild after the slow retries must not carry that copy along (MIP-2799).
+    const seededCopyRef = useRef<string | null>(null);
+    // Bumped to build a fresh provider and Y.Doc once the collab server answers again.
+    const [generation, setGeneration] = useState(0);
     const editorRef = useRef<any>(null);
     const initialBodyRef = useRef(initialBody);
     initialBodyRef.current = initialBody;
@@ -191,6 +200,7 @@ export function useCollaborativeBlockNote({
                     const safe = sanitizeBlocksForEditor(body, editor, report);
                     logSanitizeReport("seeding the note body", report);
                     editor.replaceBlocks(editor.document, safe);
+                    seededCopyRef.current = JSON.stringify(editor.document);
                 } catch (error) {
                     console.error("[editor] could not seed the note body:", error);
                     try {
@@ -201,6 +211,7 @@ export function useCollaborativeBlockNote({
                                 ? text.map((content) => ({ type: "paragraph", content }))
                                 : [{ type: "paragraph" }]) as PartialBlock[]
                         );
+                        seededCopyRef.current = JSON.stringify(editor.document);
                     } catch {
                         // The editor is gone (unmounted); nothing is left to seed.
                     }
@@ -213,6 +224,7 @@ export function useCollaborativeBlockNote({
     const { doc, provider, idbProvider, fragment, reconnect } = useMemo(() => {
         seededRef.current = false;
         syncedRef.current = false;
+        seededCopyRef.current = null;
         fragmentRef.current = null;
         reconnectRef.current = null;
 
@@ -244,9 +256,50 @@ export function useCollaborativeBlockNote({
         const idb = createYjsPersistence(documentName, yjsDoc);
 
         const trySeedFallback = () => {
-            if (!seededRef.current) {
+            if (!seededRef.current && !reconnect.cancelled) {
                 seedDocument(frag);
             }
+        };
+
+        const probe = (done: (ok: boolean) => void) => {
+            const probeDoc = new Y.Doc();
+            const probeProvider = new HocuspocusProvider({
+                url: COLLAB_URL,
+                name: documentName,
+                document: probeDoc,
+                token: () => accessTokenRef.current ?? "",
+                onAuthenticationFailed: () => done(false),
+                onSynced: (data) => {
+                    if (data?.state !== false) done(true);
+                },
+            });
+            // Later, not here: `done` runs inside one of the provider's own callbacks.
+            return () => {
+                setTimeout(() => {
+                    probeProvider.destroy();
+                    probeDoc.destroy();
+                }, 0);
+            };
+        };
+
+        // The collab server answers again after the fast attempts ran out.
+        const onRecovered = async () => {
+            const seeded = seededCopyRef.current;
+            if (seeded !== null) {
+                // Typed into the offline copy: a rebuild would drop it, so leave the editor be.
+                if (JSON.stringify(editorRef.current?.document) !== seeded) return;
+                try {
+                    await discardYjsPersistence(idb);
+                } catch (error) {
+                    console.error("[editor] could not drop the offline copy:", error);
+                    return;
+                }
+            }
+            if (reconnect.cancelled || !mountedRef.current) return;
+            reconnect.cancel();
+            // Not "disconnected", or the offline copy is seeded into the new document at once.
+            setConnectionStatus("connecting");
+            setGeneration((n) => n + 1);
         };
 
         const reconnect = createCollabReconnect(
@@ -256,7 +309,8 @@ export function useCollaborativeBlockNote({
             () => {
                 safeSetConnectionStatus("disconnected");
                 trySeedFallback();
-            }
+            },
+            { slow: { probe, onRecovered: () => void onRecovered() } }
         );
 
         const hocuspocusProvider = new HocuspocusProvider({
@@ -303,7 +357,7 @@ export function useCollaborativeBlockNote({
             fragment: frag,
             reconnect,
         };
-    }, [documentName, hasAccessToken, seedDocument]);
+    }, [documentName, hasAccessToken, seedDocument, generation]);
 
     // Hand a renewed token to the open connection. genos-collab re-checks access with the token the
     // connection opened with, and that one expires after 30 min: it keeps the connection on the new
