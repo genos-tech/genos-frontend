@@ -114,6 +114,7 @@ export const useNotifications = (
     // When the push subscription was last upserted server-side, so the
     // revalidation effect below can throttle itself.
     const lastEnsuredAtRef = useRef<number>(0);
+    const revalidateFailedRef = useRef(false);
 
     const flushPush = useCallback(async () => {
         if (pushTimerRef.current) {
@@ -261,6 +262,7 @@ export const useNotifications = (
                 // this while a request is in flight, and the newer one's
                 // answer must win.
                 if (cancelled) return;
+                revalidateFailedRef.current = !active;
                 setPushActive(active);
                 manager.setPushActive(active);
             })();
@@ -271,6 +273,17 @@ export const useNotifications = (
             document.removeEventListener("visibilitychange", onVisible);
         };
     }, [manager, sessionKey, getToken, myself.userId, permission]);
+
+    // Waking a laptop runs the check above before the expired token is renewed, so it fails. Try
+    // once more with the renewed one; only then, so a renewal otherwise sends nothing (MIP-2780).
+    useEffect(() => {
+        if (!accessToken || !revalidateFailedRef.current) return;
+        revalidateFailedRef.current = false;
+        void ensurePushSubscription(accessToken).then((active) => {
+            setPushActive(active);
+            manager.setPushActive(active);
+        });
+    }, [manager, accessToken]);
 
     // Route a push click (while a tab is open) to the deep-link target.
     useEffect(() => {
