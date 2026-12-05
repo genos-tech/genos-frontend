@@ -16,6 +16,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { onPreferenceSynced, pushPreference } from "./syncedPreferences";
+
 const STORAGE_KEY = "genos.currency";
 
 /**
@@ -94,17 +96,24 @@ export const useCurrencyPreference = (): CurrencyPreference => {
         }
     });
 
-    useEffect(() => {
+    useEffect(
+        () =>
+            onPreferenceSynced(STORAGE_KEY, () =>
+                setExplicit(window.localStorage.getItem(STORAGE_KEY))
+            ),
+        []
+    );
+
+    const setCurrency = useCallback((code: string | null) => {
+        const next = code ? code.toLowerCase() : null;
+        setExplicit(next);
         try {
-            if (explicit) window.localStorage.setItem(STORAGE_KEY, explicit);
+            if (next) window.localStorage.setItem(STORAGE_KEY, next);
             else window.localStorage.removeItem(STORAGE_KEY);
         } catch {
             // Nothing to do — the choice just won't survive a reload.
         }
-    }, [explicit]);
-
-    const setCurrency = useCallback((code: string | null) => {
-        setExplicit(code ? code.toLowerCase() : null);
+        pushPreference(STORAGE_KEY);
     }, []);
 
     return {

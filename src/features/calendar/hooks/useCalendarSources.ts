@@ -6,13 +6,13 @@
  * selection so reopening the modal shows the same overlay the user set
  * up last time.
  *
- * Selection lives in localStorage rather than on the server: it's a
- * per-device presentation preference, the same call
- * `useCalendarViewPreference` makes for the view tabs.
+ * Selection is read from localStorage; the account holds a copy
+ * (`syncedPreferences`, MIP-2763), like the view tabs.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { onPreferenceSynced, pushPreference } from "../../../hooks/common/syncedPreferences";
 import {
     CalendarListResponse,
     CalendarSource,
@@ -53,6 +53,7 @@ const readStoredSelection = (): string[] | null => {
 const writeStoredSelection = (keys: string[]): void => {
     try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
+        pushPreference(STORAGE_KEY);
     } catch {
         // Quota / private mode. The in-memory selection still drives
         // this session correctly; only persistence is lost.
@@ -107,6 +108,17 @@ export const useCalendarSources = (
     // ticks the user made since — it must seed once per mount, not once
     // per fetch.
     const seededRef = useRef(false);
+
+    // The modal stays mounted once opened, so take the account's ticks when they
+    // arrive: a later tick must not send the old set back (MIP-2763).
+    useEffect(
+        () =>
+            onPreferenceSynced(STORAGE_KEY, () => {
+                const stored = readStoredSelection();
+                if (stored && seededRef.current) setSelectedKeys(new Set(stored));
+            }),
+        []
+    );
 
     useEffect(() => {
         if (!enabled || !accessToken) {

@@ -2,9 +2,12 @@ import { useEffect } from "react";
 
 import { useAuth } from "../../context/authState";
 import { useTranslation } from "../../i18n";
+import { isLocale, LOCALE_STORAGE_KEY } from "../../i18n/localeSource";
 import { authApi } from "../../services/api";
 
 const PREF_URL = "/user/preferences/language/";
+/** The language this device took from the account, as opposed to one picked on it. */
+export const ADOPTED_LOCALE_KEY = "genos-locale-adopted";
 
 /**
  * Should the client write the active locale to the server?
@@ -36,19 +39,30 @@ export const shouldReportLanguage = ({
  */
 export const useReportUiLanguage = (): void => {
     const { accessToken } = useAuth();
-    const { locale } = useTranslation();
+    const { locale, setLocale } = useTranslation();
 
     useEffect(() => {
         const api = authApi(accessToken);
         if (!api || !locale) return;
+
+        const chosen = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+        const follows = !chosen || chosen === window.localStorage.getItem(ADOPTED_LOCALE_KEY);
+        if (!follows) window.localStorage.removeItem(ADOPTED_LOCALE_KEY);
 
         let cancelled = false;
         (async () => {
             try {
                 const res = await api.get<{ language: string }>(PREF_URL);
                 if (cancelled) return;
-                if (!shouldReportLanguage({ active: locale, stored: res.data.language ?? "" }))
+                const stored = res.data.language ?? "";
+                // A device that never chose opens in the account's language
+                // (MIP-2763) instead of writing its browser's over it.
+                if (follows && stored !== locale && isLocale(stored)) {
+                    window.localStorage.setItem(ADOPTED_LOCALE_KEY, stored);
+                    setLocale(stored);
                     return;
+                }
+                if (!shouldReportLanguage({ active: locale, stored })) return;
                 await api.patch(PREF_URL, { language: locale });
             } catch {
                 /* see the docstring — a failure just leaves English in use */
@@ -57,5 +71,5 @@ export const useReportUiLanguage = (): void => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken, locale]);
+    }, [accessToken, locale, setLocale]);
 };

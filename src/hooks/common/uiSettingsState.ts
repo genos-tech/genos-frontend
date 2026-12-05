@@ -39,6 +39,26 @@ export const UI_SETTINGS_URL = "/user/preferences/ui-settings/";
 // pre-auth read of a synced pref can still see the account's value from
 // the previous session instead of falling back to the built-in default.
 const CACHE_KEY = "genos-ui-settings:v1";
+// Changes the server has not confirmed (offline, a 5xx). Resent on the next
+// load, so the account's older value doesn't replace them.
+const PENDING_KEY = "genos-ui-settings:pending:v1";
+
+export const readPending = (): UiSettingsMap => {
+    try {
+        const parsed: unknown = JSON.parse(window.localStorage.getItem(PENDING_KEY) ?? "{}");
+        return parsed && typeof parsed === "object" ? (parsed as UiSettingsMap) : {};
+    } catch {
+        return {};
+    }
+};
+
+export const writePending = (pending: UiSettingsMap) => {
+    try {
+        window.localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+    } catch {
+        // Quota / private mode: the change is still applied in memory.
+    }
+};
 
 export const readCache = (): UiSettingsMap => {
     if (typeof window === "undefined") return {};
@@ -70,6 +90,8 @@ export interface UiSettingsContextValue {
      *  current token, so consumers know the synced values are available
      *  (or that they should keep using their local value). */
     loaded: boolean;
+    /** Counts the server's successful answers; 0 until the first one. */
+    revision: number;
     /** Read a synced value, or `fallback` when the key is unset. */
     get: <T>(key: string, fallback: T) => T;
     /** Optimistically set (or, with `null`, delete) a synced value and
@@ -86,7 +108,7 @@ export const useUiSettings = (): UiSettingsContextValue => {
         // Provider not mounted (e.g. a component rendered outside the App
         // tree, or a test). Degrade to a no-op store so consumers keep
         // working off their localStorage values.
-        return { loaded: false, get: (_key, fallback) => fallback, set: () => {} };
+        return { loaded: false, revision: 0, get: (_key, fallback) => fallback, set: () => {} };
     }
     return ctx;
 };
