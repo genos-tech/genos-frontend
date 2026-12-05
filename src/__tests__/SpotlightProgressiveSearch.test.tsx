@@ -1,4 +1,4 @@
-// Progressive Spotlight search: the debounced query fires TWO passes —
+// Progressive Spotlight search: a settled query fires TWO passes —
 // an instant keyword-only pass (use_vector: false, no query embedding
 // server-side) that paints first, and the authoritative hybrid pass
 // that replaces it. These tests pin the ordering contract:
@@ -64,8 +64,25 @@ const openAndType = async (query: string) => {
         hook.result.current.open();
         hook.result.current.setQuery(query);
     });
-    // Let the search debounce (DEBOUNCE_MS in useSpotlight, 400ms) fire
-    // and both passes get issued.
+    // Past both pauses (DEBOUNCE_MS and HYBRID_DEBOUNCE_MS in
+    // useSpotlight), so both passes are issued.
+    await act(async () => {
+        await vi.advanceTimersByTimeAsync(700);
+    });
+    return hook;
+};
+
+type Hook = ReturnType<typeof useSpotlight>;
+
+const sent = () =>
+    mockSearch.mock.calls.map(([a]) => `${a.query}:${a.use_vector ? "hybrid" : "keyword"}`);
+
+const pauseShort = async (query: string) => {
+    const hook = renderHook(() => useSpotlight({ accessToken: "token", teamId: "team-1" }));
+    act(() => {
+        hook.result.current.open();
+        hook.result.current.setQuery(query);
+    });
     await act(async () => {
         await vi.advanceTimersByTimeAsync(450);
     });
@@ -139,5 +156,85 @@ describe("Spotlight progressive search", () => {
         });
         expect(hook.result.current.error).not.toBeNull();
         expect(hook.result.current.results).toEqual([]);
+    });
+
+    it("sends the keyword pass on a short pause and the hybrid pass on a longer one", async () => {
+        armSearchMock();
+        const hook = renderHook(() => useSpotlight({ accessToken: "token", teamId: "team-1" }));
+        act(() => hook.result.current.open());
+        const type = async (query: string, pause: number) => {
+            act(() => hook.result.current.setQuery(query));
+            await act(async () => {
+                await vi.advanceTimersByTimeAsync(pause);
+            });
+        };
+
+        await type("road", 450);
+        await type("roadm", 450);
+        expect(sent()).toEqual(["road:keyword", "roadm:keyword"]);
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(2000);
+        });
+        // A trailing space is the same search.
+        await type("roadm ", 2000);
+        expect(sent()).toEqual(["road:keyword", "roadm:keyword", "roadm:hybrid"]);
+    });
+
+    it("searchNow sends the waiting hybrid pass at once, and only once", async () => {
+        armSearchMock();
+        const hook = await pauseShort("roadmap");
+        expect(sent()).toEqual(["roadmap:keyword"]);
+
+        await act(async () => {
+            hook.result.current.searchNow("roadmap");
+            hook.result.current.searchNow("roadmap");
+        });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(2000);
+        });
+        expect(sent()).toEqual(["roadmap:keyword", "roadmap:hybrid"]);
+    });
+
+    it("searchNow sends both passes at once for text the search has not seen", async () => {
+        armSearchMock();
+        const hook = await pauseShort("road");
+
+        await act(async () => {
+            hook.result.current.searchNow("roadmap");
+        });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(0);
+        });
+        expect(sent()).toEqual(["road:keyword", "roadmap:keyword", "roadmap:hybrid"]);
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(2000);
+        });
+        expect(sent()).toHaveLength(3);
+    });
+
+    it.each([
+        ["the query is cleared", (h: Hook) => h.setQuery("")],
+        ["the overlay closes", (h: Hook) => h.close()],
+    ])("drops the waiting hybrid pass when %s", async (_name, leave) => {
+        armSearchMock();
+        const hook = await pauseShort("roadmap");
+
+        act(() => leave(hook.result.current));
+        await act(async () => {
+            hook.result.current.searchNow("");
+            await vi.advanceTimersByTimeAsync(2000);
+        });
+        expect(sent()).toEqual(["roadmap:keyword"]);
+    });
+
+    it("keeps loading, not 'no matches', while an empty keyword answer waits for hybrid", async () => {
+        const lanes = armSearchMock();
+        const hook = await pauseShort("roadmap");
+
+        await act(async () => {
+            lanes.keyword.resolve([]);
+        });
+        expect(hook.result.current.isLoading).toBe(true);
     });
 });

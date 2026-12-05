@@ -1559,6 +1559,7 @@ const AppBody = () => {
                                                                 onPreview={handleSpotlightPreview}
                                                                 onQueryChange={spotlight.setQuery}
                                                                 onReject={spotlight.onReject}
+                                                                onSearchNow={spotlight.searchNow}
                                                                 onSelect={handleSpotlightSelect}
                                                                 onUndo={spotlight.undoStep}
                                                                 onChangeFilterProjects={

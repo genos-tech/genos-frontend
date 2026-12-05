@@ -406,6 +406,7 @@ export const GenosHome = ({
                         onPreview={onPreview}
                         onQueryChange={spotlight.setQuery}
                         onReject={spotlight.onReject}
+                        onSearchNow={spotlight.searchNow}
                         onSelect={onSelect}
                         onToggleFilterService={spotlight.onToggleFilterService}
                         onUndo={spotlight.undoStep}
