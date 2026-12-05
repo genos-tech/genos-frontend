@@ -5,6 +5,7 @@ import {
     ProjectStatusActionsPayload,
 } from "../../features/tasks/services/projectStatusActions";
 import { ProjectStatusAction } from "../../types/tasks";
+import { useTokenSession } from "../common/useTokenSession";
 
 /**
  * The read store of each project's quick status actions (MIP-2603), shared by the preview
@@ -108,17 +109,20 @@ export const useProjectStatusActions = (
     );
     const entry = useSyncExternalStore(subscribe, read, read);
     const wasArchived = useRef(archived);
+    // A renewed token is not a reason to read again (MIP-2894).
+    const { getToken, sessionKey } = useTokenSession(accessToken);
 
     useEffect(() => {
         const unarchived = wasArchived.current && !archived;
         wasArchived.current = archived;
-        if (projectId == null || !accessToken) return;
+        const token = getToken();
+        if (projectId == null || !token) return;
         const known = store.get(projectId);
         const stale = Date.now() - (readAt.get(projectId) ?? 0) > STALE_MS;
         if (unarchived || !known?.loaded || known.failed || stale) {
-            void refreshProjectStatusActions(projectId, accessToken, { afterChange: unarchived });
+            void refreshProjectStatusActions(projectId, token, { afterChange: unarchived });
         }
-    }, [projectId, accessToken, archived]);
+    }, [projectId, getToken, sessionKey, archived]);
 
     return entry;
 };

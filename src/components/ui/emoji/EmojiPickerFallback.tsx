@@ -4,6 +4,7 @@ import { Box } from "@mui/joy";
 import { beginPending } from "../../../services/pending/pendingStore";
 import { Spinner } from "../feedback/Skeleton";
 import { LOADING_INDICATOR_DELAY_MS } from "../misc/LoadingIndicator";
+import { EMOJI_PICKER_RADIUS } from "./emojiPickerRadius";
 
 /**
  * Holds the picker's place, at its size, while its code and emoji data download (MIP-2777).
@@ -30,6 +31,7 @@ export const EmojiPickerFallback = () => {
                 alignItems: "center",
                 justifyContent: "center",
                 bgcolor: "background.popup",
+                borderRadius: EMOJI_PICKER_RADIUS,
                 visibility: shown ? "visible" : "hidden",
             }}
         >

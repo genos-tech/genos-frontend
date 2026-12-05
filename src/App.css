@@ -917,7 +917,9 @@ input[type="checkbox"] {
     scrollbar-color: var(--g-border-strong) transparent;
 }
 
-.bn-root[data-changing-font-demo] .bn-editor * {
+/* A formula keeps KaTeX's maths fonts. `:where` adds no specificity, so for everything else
+   this rule weighs what it did (MIP-2879). */
+.bn-root[data-changing-font-demo] .bn-editor *:not(:where(.katex, .katex *)) {
     font-family:
         "Inter",
         -apple-system,

@@ -3,6 +3,7 @@ import { Box, Stack } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { compareText } from "../../../i18n/collate";
 import { purplePalette } from "../../../theme/purplePalette";
@@ -350,18 +351,20 @@ export const PrStatusCell = ({ taskId, accessToken }: Props) => {
         shown.current = pulls;
     }, [pulls]);
     const handledResync = useRef(resync.id);
+    // Read at send time: a renewed token must not blank and re-read every row (MIP-2894).
+    const { getToken, sessionKey } = useTokenSession(accessToken);
 
     useEffect(() => {
         let cancelled = false;
         setPulls(null);
         (async () => {
-            const list = await loadLinkedPullsBatched(accessToken, taskId);
+            const list = await loadLinkedPullsBatched(getToken(), taskId);
             if (!cancelled) setPulls(list);
         })();
         return () => {
             cancelled = true;
         };
-    }, [accessToken, taskId]);
+    }, [getToken, sessionKey, taskId]);
 
     // Re-sync (MIP-1409). A row still loading for the first time has nothing to refresh: its
     // own load is the sync. A poll only covers a row that shows an open or draft PR.
@@ -369,7 +372,7 @@ export const PrStatusCell = ({ taskId, accessToken }: Props) => {
         if (resync.id === handledResync.current) return undefined;
         handledResync.current = resync.id;
         const before = shown.current;
-        if (!accessToken || before == null) return undefined;
+        if (!getToken() || before == null) return undefined;
         if (resync.reason === "poll" && !before.some((p) => !isFinishedPull(p))) return undefined;
         let cancelled = false;
         // A click's Refresh button waits for this (MIP-1411).
@@ -377,7 +380,7 @@ export const PrStatusCell = ({ taskId, accessToken }: Props) => {
         (async () => {
             let went = false;
             try {
-                const next = await refreshLinkedPullsBatched(accessToken, taskId, {
+                const next = await refreshLinkedPullsBatched(getToken(), taskId, {
                     fresh: resync.reason === "manual",
                 });
                 if (resync.reason === "poll") reportPrResyncOutcome(resync.id, next !== null);
@@ -407,7 +410,7 @@ export const PrStatusCell = ({ taskId, accessToken }: Props) => {
         return () => {
             cancelled = true;
         };
-    }, [resync.id, resync.reason, accessToken, taskId]);
+    }, [resync.id, resync.reason, getToken, sessionKey, taskId]);
 
     if (!pulls || pulls.length === 0) return null;
     const sorted = [...pulls].sort(byRepoThenNumber);
