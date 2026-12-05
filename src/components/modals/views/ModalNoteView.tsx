@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
@@ -153,6 +153,13 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
     );
     useNoteDeleted(closeIfDeleted);
 
+    // A note opened here counts as opened: it goes to the top of "Recents" (MIP-2750). Once
+    // per note, however often it is loaded again (a refreshed token). The latest function, as
+    // it reads the Recents list of the render it came from.
+    const recordOpen = useRef(useNM.recordNoteOpen);
+    recordOpen.current = useNM.recordNoteOpen;
+    const recorded = useRef<string | null>(null);
+
     useEffect(() => {
         let cancelled = false;
         setIsLoading(true);
@@ -183,6 +190,11 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
                 }
                 setModalNote(fetched);
                 setIsLoading(false);
+                const key = `${backendNoteType}:${target.noteId}`;
+                if (recorded.current !== key) {
+                    recorded.current = key;
+                    void recordOpen.current(target.noteId, backendNoteType);
+                }
             } catch (e) {
                 if (!cancelled) {
                     console.error("ModalNoteView load failed:", e);

@@ -10,8 +10,8 @@
 //   - In-memory `Map` shared across hook instances per session, so revisits
 //     are instant and don't trigger a refetch storm.
 //   - IDB-first via `NoteService`, backend fallback via `loadSpecificNote`.
-//   - `recordNoteOpen` is called once per first successful resolve so
-//     the recents list still reorders.
+//   - "Recents" is not recorded here: `useNoteManagement.recordNoteOpen` is called by the
+//     note pages' load paths and by `ModalNoteView`.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
