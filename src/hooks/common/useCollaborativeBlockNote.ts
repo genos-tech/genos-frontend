@@ -14,6 +14,7 @@ import {
     type SanitizeReport,
 } from "../../components/editors/safeBlocks";
 import { safeInitialContent } from "../../components/editors/safeInitialContent";
+import { promptStyleReset } from "../../components/editors/sub/promptStyleReset";
 import { seedingEditors } from "../../components/editors/sub/remoteChange";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
 import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
@@ -543,7 +544,11 @@ export function useCollaborativeBlockNote({
     const editorOptions = useMemo(() => {
         // Every document-style editor (notes, task bodies) indents with Tab and
         // keeps the key when there is nothing to indent (MIP-664).
-        const extraExtensions = [...(extensionsRef.current ?? []), tabStaysInEditor];
+        const extraExtensions = [
+            ...(extensionsRef.current ?? []),
+            tabStaysInEditor,
+            promptStyleReset,
+        ];
 
         if (!provider) {
             const opts: Record<string, any> = {
