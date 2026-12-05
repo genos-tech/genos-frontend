@@ -28,12 +28,17 @@ export const MERMAID_CONFIG = {
     suppressErrorRendering: true,
 } as const;
 
-let initialised = false;
-const initialise = () => {
-    if (initialised) return;
-    initialised = true;
+let initialisedDark: boolean | undefined;
+const initialise = (dark: boolean) => {
+    if (initialisedDark === dark) return;
+    initialisedDark = dark;
+    // The theme follows the editor's (MIP-2859): Mermaid's light colours are unreadable on a
+    // dark note. `initialize` replaces the whole configuration, so every setting goes again.
     // Mermaid reads `htmlLabels` for these diagrams, which its types do not list.
-    mermaid.initialize({ ...MERMAID_CONFIG } as unknown as MermaidConfig);
+    mermaid.initialize({
+        ...MERMAID_CONFIG,
+        theme: dark ? "dark" : "default",
+    } as unknown as MermaidConfig);
 };
 
 /** The viewBox of a rendered diagram, cut to its content (Mermaid leaves a lot of room). */
@@ -83,8 +88,12 @@ export const setSvgFontFamily = (svg: string, fontFamily: string): string => {
 let counter = 0;
 
 /** Mermaid's SVG for a diagram's source; rejects with Mermaid's message when it is invalid. */
-export const renderDiagramSvg = async (source: string, fontFamily?: string): Promise<string> => {
-    initialise();
+export const renderDiagramSvg = async (
+    source: string,
+    fontFamily?: string,
+    dark = false
+): Promise<string> => {
+    initialise(dark);
     await mermaid.parse(source);
     const { svg } = await mermaid.render(`mermaid-preview-${counter++}`, source);
     const trimmed = trimDiagramSvg(svg);
