@@ -266,13 +266,21 @@ export const JoinTeam = () => {
     // into the team. `inviteConsumedRef` guards against a double-accept if
     // the effect re-runs (re-render / StrictMode) before the async clear.
     const inviteConsumedRef = useRef(false);
+    // Only leaving the page abandons the redeem. A token renewal mid-accept must not:
+    // the server has already added the person, and nothing else would finish (MIP-2795).
+    const mountedRef = useRef(true);
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
     useEffect(() => {
         if (inviteConsumedRef.current) return;
         const token = localStorage.getItem("pendingInviteToken");
         if (!token || !accessToken) return;
 
         inviteConsumedRef.current = true;
-        let cancelled = false;
         (async () => {
             let leaving = false;
             try {
@@ -286,7 +294,7 @@ export const JoinTeam = () => {
                 // storage, which no longer holds either (MIP-619); if either is
                 // unknown, the server's check decides.
                 //
-                // No `cancelled` check before the accept: a token refresh re-runs
+                // No unmounted check before the accept: a token refresh re-runs
                 // this effect, the ref above stops the re-run, so this run is
                 // the only one that will redeem the invite.
                 const [preview, profile] = await Promise.all([
@@ -301,7 +309,7 @@ export const JoinTeam = () => {
                 }
 
                 const r = await acceptInvite(accessToken, token);
-                if (cancelled) return;
+                if (!mountedRef.current) return;
                 // Clear on every terminal outcome so a stale token can't leak
                 // into a later, unrelated sign-in on this device.
                 localStorage.removeItem("pendingInviteToken");
@@ -318,9 +326,6 @@ export const JoinTeam = () => {
                 if (!leaving) setRedeemingInvite(false);
             }
         })();
-        return () => {
-            cancelled = true;
-        };
     }, [accessToken]);
 
     useEffect(() => {
