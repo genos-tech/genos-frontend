@@ -21,12 +21,16 @@ import {
     jittered,
     RECONNECT_ATTEMPT_TIMEOUT_MS,
     RECONNECT_DELAYS_MS,
+    SLOW_RETRY_DELAY_MS,
 } from "../hooks/common/collabReconnect";
 import { useCollaborativeBlockNote } from "../hooks/common/useCollaborativeBlockNote";
 
 type Configuration = {
     document: Y.Doc;
-    websocketProvider: { disconnect: ReturnType<typeof vi.fn> };
+    websocketProvider: {
+        disconnect: ReturnType<typeof vi.fn>;
+        destroy: ReturnType<typeof vi.fn>;
+    };
     onAuthenticated: () => void;
     onAuthenticationFailed: (data: { reason: string }) => void;
     onDisconnect: (data: { event: { code: number } }) => void;
@@ -62,7 +66,10 @@ vi.mock("@hocuspocus/provider", () => ({
             const disconnect = vi.fn(() =>
                 queueMicrotask(() => this.configuration.onDisconnect({ event: { code: 1005 } }))
             );
-            this.configuration = { ...configuration, websocketProvider: { disconnect } };
+            this.configuration = {
+                ...configuration,
+                websocketProvider: { disconnect, destroy: vi.fn() },
+            };
             providers.push(this as unknown as FakeProvider);
         }
     },
@@ -483,5 +490,81 @@ describe("reconnecting after the collab server could not check access", () => {
         await wait(0);
         expect(result.current.connectionStatus).toBe("disconnected");
         expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", () => {
+    /** Mounts, and has every fast attempt refused. */
+    const giveUp = async () => {
+        const hook = mount();
+        const provider = providers[0];
+        refuse(provider, ACCESS_CHECK_UNAVAILABLE);
+        for (const delay of RECONNECT_DELAYS_MS) {
+            await wait(delay);
+            refuse(provider, ACCESS_CHECK_UNAVAILABLE);
+        }
+        await wait(0);
+        editor.replaceBlocks.mockClear();
+        // Stands for the copy the editor wrote into the Y.Doc.
+        provider.configuration.document
+            .getXmlFragment("document-store")
+            .insert(0, [new Y.XmlText("offline copy")]);
+        return { ...hook, provider };
+    };
+
+    it("asks again on a throwaway connection, not the editor's own", async () => {
+        const { provider, unmount } = await giveUp();
+        await wait(SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(2);
+        expect(providers[1].configuration.document).not.toBe(provider.configuration.document);
+        expect(provider.connect).toHaveBeenCalledTimes(RECONNECT_DELAYS_MS.length);
+
+        refuse(providers[1], ACCESS_CHECK_UNAVAILABLE);
+        await wait(0);
+        expect(providers[1].destroy).toHaveBeenCalled();
+        expect(providers[1].configuration.websocketProvider.destroy).toHaveBeenCalled();
+        await wait(SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(3);
+        unmount();
+    });
+
+    it("rebuilds without the offline copy once collab answers, and reads as connected", async () => {
+        const { result, provider, unmount } = await giveUp();
+        await wait(SLOW_RETRY_DELAY_MS);
+        const old = provider.configuration.document.getXmlFragment("document-store");
+        // `doc.destroy()` follows, so look before it does.
+        const length = vi.fn();
+        provider.configuration.document.on("update", () => length(old.length));
+        await act(async () => providers[1].configuration.onSynced({ state: true }));
+        await wait(0);
+
+        expect(length).toHaveBeenLastCalledWith(0);
+        expect(provider.destroy).toHaveBeenCalled();
+        expect(providers).toHaveLength(3);
+        // The new document gets nothing from REST before the server's own body arrives.
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(result.current.connectionStatus).toBe("connecting");
+        reconnectSucceeds(providers[2]);
+        expect(result.current.connectionStatus).toBe("connected");
+        unmount();
+    });
+
+    it("leaves an offline copy someone typed into alone", async () => {
+        const { result, provider, unmount } = await giveUp();
+        editor.document = [{ type: "paragraph", content: "typed while offline" }];
+        await wait(SLOW_RETRY_DELAY_MS);
+        await act(async () => providers[1].configuration.onSynced({ state: true }));
+        await wait(0);
+
+        expect(provider.destroy).not.toHaveBeenCalled();
+        expect(result.current.connectionStatus).toBe("disconnected");
+        unmount();
+    });
+
+    it("stops with the editor", async () => {
+        const { unmount } = await giveUp();
+        unmount();
+        await wait(10 * SLOW_RETRY_DELAY_MS);
+        expect(providers).toHaveLength(1);
     });
 });

@@ -38,7 +38,26 @@ export function jittered(ms: number, random: () => number = Math.random): number
  */
 export const RECONNECT_ATTEMPT_TIMEOUT_MS = 20_000;
 
+/**
+ * How long between tries once the attempts above are used up (jittered like them), so an editor
+ * left open comes back by itself (MIP-2799).
+ */
+export const SLOW_RETRY_DELAY_MS = 60_000;
+
+/**
+ * What happens after the last attempt. The slow tries must not use the editor's own provider: by
+ * then the offline copy may be in its Y.Doc, and a sync would put the server's body beside it.
+ * So `probe` asks on a throwaway connection, and `onRecovered` rebuilds the editor.
+ */
+export type SlowRetry = {
+    /** Try once, report through `done`, and return how to drop the attempt. */
+    probe: (done: (ok: boolean) => void) => () => void;
+    onRecovered: () => void;
+};
+
 export type CollabReconnect = {
+    /** True after `cancel()`: this provider's callbacks have nothing left to do. */
+    readonly cancelled: boolean;
     /**
      * True from a refusal that is being retried until the document has synced
      * or the retries run out. The editor must not seed its offline copy while
@@ -47,8 +66,8 @@ export type CollabReconnect = {
     readonly pending: boolean;
     /**
      * The provider reported `authenticationFailed`. Schedules a reconnect
-     * when the reason is `ACCESS_CHECK_UNAVAILABLE` and attempts are left;
-     * otherwise the refusal is final and `pending` is false afterwards.
+     * when the reason is `ACCESS_CHECK_UNAVAILABLE` and attempts are left
+     * (after the last one the slow tries start); `pending` is false otherwise.
      */
     refused(reason: string): void;
     /** The document synced: the retries are over, forget the attempts made. */
@@ -81,16 +100,36 @@ export function createCollabReconnect(
     {
         delaysMs = RECONNECT_DELAYS_MS,
         attemptTimeoutMs = RECONNECT_ATTEMPT_TIMEOUT_MS,
-    }: { delaysMs?: readonly number[]; attemptTimeoutMs?: number } = {}
+        slow,
+    }: { delaysMs?: readonly number[]; attemptTimeoutMs?: number; slow?: SlowRetry } = {}
 ): CollabReconnect {
     let attempts = 0;
     let pending = false;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
+    let dropProbe: (() => void) | undefined;
+
     const clearTimer = () => {
         if (timer !== undefined) clearTimeout(timer);
         timer = undefined;
+        dropProbe?.();
+        dropProbe = undefined;
+    };
+
+    const scheduleSlowTry = ({ probe, onRecovered }: SlowRetry) => {
+        timer = setTimeout(() => {
+            let answered = false;
+            const done = (ok: boolean) => {
+                if (answered || cancelled) return;
+                answered = true;
+                clearTimer();
+                if (ok) onRecovered();
+                else scheduleSlowTry({ probe, onRecovered });
+            };
+            timer = setTimeout(() => done(false), attemptTimeoutMs);
+            dropProbe = probe(done);
+        }, jittered(SLOW_RETRY_DELAY_MS));
     };
 
     // The socket is closed in every case, so that the provider's own
@@ -103,7 +142,10 @@ export function createCollabReconnect(
         // wait in place.
         pending = !exhausted;
         getProvider().configuration.websocketProvider.disconnect();
-        if (exhausted) return false;
+        if (exhausted) {
+            if (slow && !cancelled) scheduleSlowTry(slow);
+            return false;
+        }
         const delay = jittered(delaysMs[attempts++]);
         timer = setTimeout(() => {
             if (cancelled) return;
@@ -123,6 +165,9 @@ export function createCollabReconnect(
     };
 
     return {
+        get cancelled() {
+            return cancelled;
+        },
         get pending() {
             return pending;
         },
