@@ -49,6 +49,7 @@ import { UrlLinkModal } from "./components/modals/UrlLinkModal";
 import { AvatarContextProvider } from "./components/ui/avatars/AvatarContext";
 import { useAvatarContextValue } from "./components/ui/avatars/useAvatarContextValue";
 import { ToastHost } from "./components/ui/feedback/Toast";
+import { TopProgressBar } from "./components/ui/feedback/TopProgressBar";
 import { UndoableRouteFlush } from "./components/ui/feedback/UndoableRouteFlush";
 import { InitialLoad } from "./components/ui/misc/InitialLoad";
 import { RouteLoadingFallback } from "./components/ui/misc/RouteLoadingFallback";
@@ -1456,6 +1457,7 @@ const AppBody = () => {
                                                             onOpenIntent={openIntent}
                                                         />
                                                         <ServiceSwitchLoader />
+                                                        <TopProgressBar />
                                                         <ServiceSwitcherOverlay
                                                             mruOrder={serviceSwitcherMruOrder}
                                                             previewIndex={

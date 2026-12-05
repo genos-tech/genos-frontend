@@ -2,6 +2,7 @@ import { Box, CssBaseline, GlobalStyles, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Outlet } from "react-router-dom";
 
+import { TopProgressBar } from "../../../components/ui/feedback/TopProgressBar";
 import { SignInFormStyles } from "../../../components/ui/styles/commonStyle";
 import { fmt, I18nProvider, useTranslation } from "../../../i18n";
 import { ColorThemeProvider } from "../../../theme/ColorThemeProvider";
@@ -49,6 +50,7 @@ const AuthShellInner = () => {
                     width: "100%",
                 }}
             >
+                <TopProgressBar />
                 <AdminHeader />
                 <Outlet />
                 <Box component="footer" sx={{ py: 3 }}>
