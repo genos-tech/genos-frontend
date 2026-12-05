@@ -67,6 +67,7 @@ const renderBlock = ({
     openModalByHref: ReturnType<typeof vi.fn>;
 }) => {
     const useNM = {
+        ensureNoteLists: vi.fn(),
         handleCreateNewTaskNote,
         setIsTaskNoteVisible,
         tabsApi: { openTab: vi.fn() },
