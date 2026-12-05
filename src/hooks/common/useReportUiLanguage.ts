@@ -57,7 +57,12 @@ export const useReportUiLanguage = (): void => {
                 const stored = res.data.language ?? "";
                 // A device that never chose opens in the account's language
                 // (MIP-2763) instead of writing its browser's over it.
-                if (follows && stored !== locale && isLocale(stored)) {
+                // Except an "en" met by a device that has neither chosen nor adopted
+                // anything: until MIP-2836 the workspace saved "en" for everyone, so that
+                // value is not a choice, and adopting it would turn a Japanese UI English.
+                // The device's language is reported over it instead.
+                const unreliable = !chosen && stored === "en";
+                if (follows && !unreliable && stored !== locale && isLocale(stored)) {
                     window.localStorage.setItem(ADOPTED_LOCALE_KEY, stored);
                     setLocale(stored);
                     return;

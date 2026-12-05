@@ -75,6 +75,7 @@ import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
+import { UiLanguageBridge } from "./hooks/common/UiLanguageBridge";
 import { UrlLinkModalProvider } from "./hooks/common/UrlLinkModalContext";
 import { useAnalyticsIdentity } from "./hooks/common/useAnalyticsIdentity";
 import { useAnalyticsPageviews } from "./hooks/common/useAnalyticsPageviews";
@@ -99,7 +100,6 @@ import { QuickAddRequiredFieldsPreferenceProvider } from "./hooks/common/useQuic
 import { QuickReactionsPreferenceProvider } from "./hooks/common/useQuickReactionsPreference";
 import { useReconcileMyselfAvatar } from "./hooks/common/useReconcileMyselfAvatar";
 import { useReportBrowserTimezone } from "./hooks/common/useReportBrowserTimezone";
-import { useReportUiLanguage } from "./hooks/common/useReportUiLanguage";
 import { useSelfEchoReconcile } from "./hooks/common/useSelfEchoReconcile";
 import { useServiceInitialization } from "./hooks/common/useServiceInitialization";
 import { SpotlightPreferencesProvider } from "./hooks/common/useSpotlightPreferences";
@@ -338,10 +338,6 @@ const AppBody = () => {
     // other source for it — `TIME_ZONE` is UTC, so without this every
     // boundary is UTC's. Silent and once per session; see the hook.
     useReportBrowserTimezone();
-
-    // Same contract for the UI language: notification emails render in
-    // the user's locale, and the server has no other source for it.
-    useReportUiLanguage();
 
     // Daily todo groups — one instance for the whole app: the chat todo
     // pane (prop-drilled through ChatHome) and the agent-input "#"
@@ -1457,6 +1453,7 @@ const AppBody = () => {
                 <UiSettingsProvider>
                     <ShortcutOverridesBridge />
                     <SyncedPreferencesBridge />
+                    <UiLanguageBridge />
                     <ThemePreferenceProvider>
                         <BubbleStylePreferenceProvider>
                             <BubbleActionsPreferenceProvider>
