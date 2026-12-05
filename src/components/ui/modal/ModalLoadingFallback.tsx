@@ -28,7 +28,7 @@ export const ModalLoadingFallback = (props: ModalLoadingFallbackProps) => {
     if (!shown) return null;
 
     return (
-        <ModalFrame {...props} open title={t.common.feedback.loading}>
+        <ModalFrame {...props} title={t.common.feedback.loading} open>
             <Box aria-busy="true" sx={{ display: "flex", justifyContent: "center", py: 6 }}>
                 <Spinner size="lg" />
             </Box>

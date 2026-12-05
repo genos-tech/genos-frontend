@@ -27,15 +27,8 @@ import { buildAvatarSrc } from "../../../utils/avatarSrc";
 import { useTeamProfileFetch } from "../hooks/useTeamProfileFetch";
 import { loadMyTeams, membershipTeams } from "../services/loadMyTeams";
 import { switchTeam } from "../services/switchTeam";
+import { cachedTeamList, rememberTeamList } from "../services/teamListCache";
 import { ModalTeamProfile } from "./modals/ModalTeamProfile";
-
-// The last list read, so the menu opens with it and refreshes behind (MIP-2776). Memory only,
-// and only ever shown to the user it was read for. A team switch remounts this component.
-let lastTeams: { userId: string; teams: Team[] } | null = null;
-
-export const resetTeamListCacheForTests = () => {
-    lastTeams = null;
-};
 
 type TeamDropdownProps = {
     useTEM: TeamManagementState;
@@ -61,9 +54,7 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
     } = props;
     const { accessToken } = useAuth();
     // null until a list has been read: that is a different thing from "no teams".
-    const [teams, setTeams] = useState<Team[] | null>(() =>
-        lastTeams?.userId === myself.userId ? lastTeams.teams : null
-    );
+    const [teams, setTeams] = useState<Team[] | null>(() => cachedTeamList(myself.userId));
     const [listFailed, setListFailed] = useState(false);
     const [teamProfile, setTeamProfile] = useState<TeamProfileProps | null>(null);
     const [openModalTeamProfile, setOpenModalTeamProfile] = useState<boolean>(false);
@@ -84,7 +75,7 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
                 return;
             }
             const next = membershipTeams(loaded);
-            lastTeams = { userId: myself.userId, teams: next };
+            rememberTeamList(myself.userId, next);
             setTeams(next);
         })();
     };

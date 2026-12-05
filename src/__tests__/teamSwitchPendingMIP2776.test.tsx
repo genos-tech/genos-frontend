@@ -3,10 +3,8 @@ import { CssVarsProvider } from "@mui/joy/styles";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-    resetTeamListCacheForTests,
-    TeamDropdown,
-} from "../features/admin/components/teamDropdown";
+import { TeamDropdown } from "../features/admin/components/teamDropdown";
+import { resetTeamListCacheForTests } from "../features/admin/services/teamListCache";
 import { useAppInitialization } from "../hooks/common/useAppInitialization";
 import { en } from "../i18n/locales/en";
 import { isPending, resetPendingForTests } from "../services/pending/pendingStore";
