@@ -149,6 +149,8 @@ describe("TodoTagFilterBar counts", () => {
             <CssVarsProvider>
                 <TodoTagFilterBar
                     categories={[category(10, "Work"), category(20, "Home"), category(30, "Big")]}
+                    isDark={false}
+                    selected={picks()}
                     counts={
                         new Map<TagFilterKey, number>([
                             [10, 3],
@@ -156,8 +158,6 @@ describe("TodoTagFilterBar counts", () => {
                             [NO_TAG, 7],
                         ])
                     }
-                    isDark={false}
-                    selected={picks()}
                     onClear={() => {}}
                     onToggle={() => {}}
                 />
