@@ -24,7 +24,11 @@ import { StatusLabel } from "../tasks/components/meta/StatusLabel";
 import { ToneLabel } from "../tasks/components/meta/ToneLabel";
 import { ProjectAvatar } from "../tasks/components/ProjectIdentityRow";
 import { QuickStatusPicker } from "../tasks/quickStatus/QuickStatusPicker";
-import { useQuickStatus, type QuickStatus } from "../tasks/quickStatus/useQuickStatusChange";
+import {
+    isClosingStatus,
+    useQuickStatus,
+    type QuickStatus,
+} from "../tasks/quickStatus/useQuickStatusChange";
 import type { BriefingBlocked, BriefingTask } from "./briefingToday";
 import type { TodayCopy } from "./briefingWords";
 import { ROW_MIN_HEIGHT, rowDivider } from "./rowDivider";
@@ -65,6 +69,8 @@ export type TodayTaskRowProps = {
     onStatus?: (next: QuickStatus, statusName: string) => void;
     /** "Move to tomorrow" leaves this row on screen (it still shows, with its new day). */
     keepsOnTomorrow?: boolean;
+    /** The loaded answer this row comes from: a newer one outranks a saved pick. */
+    source?: object;
     onOpen: (href: string) => void;
 };
 
@@ -79,6 +85,7 @@ export const TodayTaskRow = ({
     onAction,
     onStatus,
     keepsOnTomorrow = false,
+    source,
     onOpen,
 }: TodayTaskRowProps) => {
     const { locale } = useTranslation();
@@ -97,10 +104,12 @@ export const TodayTaskRow = ({
     const open = pressed;
     const [picking, setPicking] = useState(false);
     const statusButton = useRef<HTMLButtonElement | null>(null);
-    const { shown } = useQuickStatus(task.taskId, {
-        category: task.status ?? "",
-        customStatusId: task.customStatusId ?? null,
-    });
+    const statusButtonRow = useRef<HTMLButtonElement | null>(null);
+    const { shown, waiting } = useQuickStatus(
+        task.taskId,
+        { category: task.status ?? "", customStatusId: task.customStatusId ?? null },
+        source
+    );
     useEffect(() => {
         if (!open) return undefined;
         const away = (e: Event) => {
@@ -298,6 +307,7 @@ export const TodayTaskRow = ({
             }}
         >
             <Box
+                ref={statusButtonRow}
                 component="button"
                 type="button"
                 sx={{
@@ -350,7 +360,12 @@ export const TodayTaskRow = ({
                             customStatusId={shown.customStatusId}
                             projectId={task.projectId!}
                             status={shown.category || "Open"}
-                            onPick={onStatus}
+                            onPick={(next, statusName) => {
+                                // The row is about to leave: move on first, as "Mark done" does.
+                                if (isClosingStatus(next.category) && statusButtonRow.current)
+                                    focusNeighbour(statusButtonRow.current);
+                                onStatus(next, statusName);
+                            }}
                             onClose={() => {
                                 setPicking(false);
                                 setPressed(false);
@@ -359,7 +374,7 @@ export const TodayTaskRow = ({
                                 );
                             }}
                         />
-                    ) : onStatus ? (
+                    ) : onStatus && !waiting ? (
                         <AppTooltip title={a.actions.status}>
                             <IconButton
                                 ref={statusButton}

@@ -82,6 +82,45 @@ describe("quick status change", () => {
         expect(hook.result.current.row.waiting).toBe(false);
     });
 
+    it("sends picks one after another and falls back to the last accepted one", async () => {
+        let release: (v: object) => void = () => undefined;
+        patch
+            .mockImplementationOnce(() => new Promise((resolve) => (release = resolve)))
+            .mockResolvedValueOnce({ ok: false, status: 403 });
+        const hook = mount();
+        await pick(hook, "WIP");
+        await pick(hook, "Blocked");
+        expect(patch).toHaveBeenCalledTimes(1);
+        await act(async () => release({ ok: true }));
+        expect(patch).toHaveBeenCalledTimes(2);
+        expect(hook.result.current.row.shown.category).toBe("WIP");
+    });
+
+    it("lets a newer answer outrank a saved pick", async () => {
+        const before = {};
+        const hook = renderHook(
+            ({ source }) => ({
+                change: useChangeStatus(),
+                row: useQuickStatus(7, loaded, source),
+            }),
+            { initialProps: { source: before } }
+        );
+        await act(async () => {
+            hook.result.current.change({
+                taskId: 7,
+                projectId: 1,
+                next: { category: "WIP", customStatusId: null },
+                loaded,
+                label: "x",
+                statusName: "WIP",
+                source: before,
+            });
+        });
+        expect(hook.result.current.row.shown.category).toBe("WIP");
+        hook.rerender({ source: {} });
+        expect(hook.result.current.row.shown).toEqual(loaded);
+    });
+
     it("gives way to a newer status the list loads", async () => {
         const hook = mount();
         await pick(hook, "WIP");

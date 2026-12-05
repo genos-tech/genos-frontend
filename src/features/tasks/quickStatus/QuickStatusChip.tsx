@@ -69,7 +69,8 @@ export const QuickStatusChip = ({
             aria-haspopup="listbox"
             aria-label={fmt(t.tasks.quickStatus.changeAria, { task: label })}
             component="button"
-            disabled={quick.waiting}
+            // Not `disabled`: focus must be able to stay here through the Undo window.
+            aria-disabled={quick.waiting || undefined}
             type="button"
             sx={{
                 display: "inline-flex",
@@ -84,12 +85,12 @@ export const QuickStatusChip = ({
                 font: "inherit",
                 cursor: "pointer",
                 "&:hover": { background: "var(--joy-palette-neutral-softBg)" },
-                "&:disabled": { cursor: "default" },
+                "&[aria-disabled]": { cursor: "default" },
                 "&:focus-visible": focusRing,
             }}
             onClick={(e) => {
                 e.stopPropagation();
-                setEditing(true);
+                if (!quick.waiting) setEditing(true);
             }}
         >
             <StatusLabel customStatusId={custom} projectId={projectId} status={category} />

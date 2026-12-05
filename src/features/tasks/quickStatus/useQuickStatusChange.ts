@@ -26,7 +26,15 @@ export type QuickStatus = { category: string; customStatusId: number | null };
 
 /** `from`: what the row had loaded when the first pick was made. The pick is shown only over
  *  that: once a list loads something else, the server's word is newer. */
-type Entry = { shown: QuickStatus | null; from: QuickStatus; gone: boolean };
+type Entry = {
+    shown: QuickStatus | null;
+    from: QuickStatus;
+    gone: boolean;
+    /** The write behind `shown` landed. */
+    saved: boolean;
+    /** The loaded answer it was picked against, for a list that is read again (Today). */
+    source?: object;
+};
 
 let entries = new Map<number, Entry>();
 const listeners = new Set<() => void>();
@@ -51,6 +59,10 @@ const keyOf = (taskId: number) => `quickstatus:${taskId}`;
 
 /** The newest pick per task: an older write that fails late must not undo a newer one. */
 const latestPick = new Map<number, number>();
+/** Writes of one task go one after another, so they reach the server in the order picked. */
+const queue = new Map<number, Promise<unknown>>();
+/** The last status the server accepted from here: what a refused pick falls back to. */
+const accepted = new Map<number, QuickStatus>();
 
 export const bodyOf = (next: QuickStatus): TaskPatchPayload =>
     next.customStatusId != null
@@ -70,13 +82,15 @@ const announce = (taskId: number, projectId: number) => {
 };
 
 /** What was picked for this row, over what it loaded; null picked: show what was loaded. */
-export const useQuickStatus = (taskId: number | null, loaded: QuickStatus) => {
+export const useQuickStatus = (taskId: number | null, loaded: QuickStatus, source?: object) => {
     const entry = useSyncExternalStore(subscribe, () =>
         taskId == null ? undefined : entries.get(taskId)
     );
     const hidden = useUndoHidden();
     const applies =
         entry != null &&
+        // A newer answer than the one picked against is the server's word, once saved.
+        !(entry.saved && source && entry.source && source !== entry.source) &&
         (same(loaded, entry.from) || (entry.shown != null && same(loaded, entry.shown)));
     return {
         shown: (applies && entry.shown) || loaded,
@@ -94,6 +108,7 @@ export type StatusChange = {
     /** How the task and the new status are named in the toasts. */
     label: string;
     statusName: string;
+    source?: object;
 };
 
 export const useChangeStatus = () => {
@@ -103,26 +118,40 @@ export const useChangeStatus = () => {
     token.current = accessToken;
 
     return useCallback(
-        ({ taskId, projectId, next, loaded, label, statusName }: StatusChange) => {
+        ({ taskId, projectId, next, loaded, label, statusName, source }: StatusChange) => {
             const copy = t.tasks.quickStatus;
             const held = entries.get(taskId);
             const from = held && same(loaded, held.from) ? held.from : loaded;
-            const before = held && same(loaded, held.from) ? held.shown : null;
+            // A newer loaded answer makes what was accepted before it history.
+            if (held && (!same(loaded, held.from) || source !== held.source))
+                accepted.delete(taskId);
             const pick = (latestPick.get(taskId) ?? 0) + 1;
             latestPick.set(taskId, pick);
-            const show = (shown: QuickStatus | null, gone = false) => {
-                if (latestPick.get(taskId) === pick) setEntry(taskId, { shown, from, gone });
+            const show = (shown: QuickStatus | null, gone = false, saved = false) => {
+                if (latestPick.get(taskId) === pick)
+                    setEntry(taskId, { shown, from, gone, saved, source });
             };
             const restore = () => {
-                if (!entries.get(taskId)?.gone) show(before);
+                const last = accepted.get(taskId) ?? null;
+                if (!entries.get(taskId)?.gone) show(last, false, last != null);
             };
-            const write = async () => {
+            const send = async () => {
                 const res = await patchTaskFields(taskId, bodyOf(next), token.current);
                 if (!res.ok) {
-                    if (res.status === 404) show(before, true);
+                    if (res.status === 404) show(null, true);
                     throw new Error(res.error ?? "task update failed");
                 }
+                accepted.set(taskId, next);
+                show(next, false, true);
                 announce(taskId, projectId);
+            };
+            const write = () => {
+                const run = (queue.get(taskId) ?? Promise.resolve()).then(send, send);
+                queue.set(
+                    taskId,
+                    run.catch(() => undefined)
+                );
+                return run;
             };
             const failed = fmt(copy.failed, { task: label });
             show(next);
@@ -136,7 +165,10 @@ export const useChangeStatus = () => {
             runUndoable({
                 key: keyOf(taskId),
                 message: fmt(copy.changedToast, { task: label, status: statusName }),
-                errorMessage: failed,
+                // Read when it fails: a deleted task says so rather than "couldn't change".
+                get errorMessage() {
+                    return entries.get(taskId)?.gone ? copy.gone : failed;
+                },
                 keepOnNavigate: true,
                 releaseOnCommit: true,
                 commit: write,
@@ -163,4 +195,6 @@ export const useChangeStatus = () => {
 export const __resetQuickStatus = () => {
     entries = new Map();
     latestPick.clear();
+    queue.clear();
+    accepted.clear();
 };

@@ -43,7 +43,7 @@ import { BriefingTodayView } from "./useBriefingToday";
 type Props = {
     /** Page only: "Mark done" / "Move to tomorrow" on the member's own rows (MIP-1992). */
     onAction?: (task: BriefingTask, action: TodayAction) => void;
-    onStatus?: (task: BriefingTask, next: QuickStatus, statusName: string) => void;
+    onStatus?: (task: BriefingTask, next: QuickStatus, statusName: string, source: object) => void;
     view: BriefingTodayView;
     /** Page only: one more block under the day's summary (the "Your agents today" card, MIP-2004). */
     extra?: ReactNode;
@@ -266,9 +266,10 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                 task={withProjectName(task, projects)}
                 onAction={actions && onAction ? (act) => onAction(task, act) : undefined}
                 onOpen={open}
+                source={d.window}
                 onStatus={
                     actions && onStatus
-                        ? (next, statusName) => onStatus(task, next, statusName)
+                        ? (next, statusName) => onStatus(task, next, statusName, d.window)
                         : undefined
                 }
             />

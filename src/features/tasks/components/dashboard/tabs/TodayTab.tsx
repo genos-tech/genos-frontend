@@ -30,7 +30,7 @@ export const TodayTab = ({ todayView, useTM, myself }: TodayTabProps) => {
             extra={<TodayAgentsCard data={agents} />}
             view={view}
             onAction={onAction}
-            onStatus={(task, next, statusName) => {
+            onStatus={(task, next, statusName, source) => {
                 if (task.projectId == null) return;
                 // A closing status takes the row off Today with Undo, like "Mark done".
                 if (isClosingStatus(next.category)) {
@@ -47,6 +47,7 @@ export const TodayTab = ({ todayView, useTM, myself }: TodayTabProps) => {
                     },
                     label: `${task.displayId} ${task.title}`,
                     statusName,
+                    source,
                 });
             }}
         />
