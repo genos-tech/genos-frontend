@@ -36,6 +36,28 @@ export const HTML_NOTE_LOADED_KEY = "genosHtmlNoteLoaded";
  *  server itself rendered, and the viewer listens only when the API says this revision is one. */
 export const HTML_NOTE_OPEN_KEY = "genosHtmlNoteOpen";
 
+/** A Cmd/Ctrl chord pressed while the page has the focus: the app gets no keydown then, so the
+ *  page's first script passes the press on, with the nonce. */
+export const HTML_NOTE_KEY_KEY = "genosHtmlNoteKey";
+
+/** The forwarded press as `KeyboardEvent` init, or null for anything that is not a Cmd/Ctrl chord. */
+export const htmlNoteKeyInit = (value: unknown): KeyboardEventInit | null => {
+    if (!value || typeof value !== "object") return null;
+    const { key, code, meta, ctrl, alt, shift } = value as Record<string, unknown>;
+    if (typeof key !== "string" || typeof code !== "string") return null;
+    if (meta !== true && ctrl !== true) return null;
+    return {
+        key,
+        code,
+        metaKey: meta === true,
+        ctrlKey: ctrl === true,
+        altKey: alt === true,
+        shiftKey: shift === true,
+        bubbles: true,
+        cancelable: true,
+    };
+};
+
 /** The routes a page's link may open, matched whole: the same shapes the server writes
  *  (genos-api `services/dashboard_links.is_app_path`). No query, fragment, dot segment, escape or
  *  other host can match. */
