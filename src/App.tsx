@@ -219,6 +219,7 @@ const AppBody = () => {
         useTEJ,
         supersededByTeamName,
         isSwitchingTeam,
+        isSwitchStalled,
     } = useAppInitialization();
 
     // Analytics: identify the user when their profile is available and
@@ -1620,7 +1621,9 @@ const AppBody = () => {
                                                             accessToken={accessToken}
                                                         />
                                                         {isSwitchingTeam ? (
-                                                            <SwitchingTeamScreen />
+                                                            <SwitchingTeamScreen
+                                                                stalled={isSwitchStalled}
+                                                            />
                                                         ) : useUISM.isLoading ? (
                                                             <InitialLoad
                                                                 firstRefreshDone={firstRefreshDone}

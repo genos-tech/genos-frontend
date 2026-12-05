@@ -3,7 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/authState";
 import { initDB } from "../../db/config/schema";
 import { DatabaseUtils } from "../../db/utils/database";
-import { clearTeamHydrated } from "../../services/hydrationState";
+import {
+    clearTeamHydrated,
+    clearTeamWipePending,
+    isTeamWipePending,
+    markTeamWipePending,
+} from "../../services/hydrationState";
 import { syncStatus } from "../../services/syncStatus";
 import { useMyself } from "./useAuth";
 import { useMentionGroups } from "./useMentionGroups";
@@ -40,6 +45,11 @@ export const useAppInitialization = () => {
     // On from the moment a switch is seen until the boot screen takes over (MIP-2776): clearing
     // the previous team's cache can take a while, and the old team must not sit there meanwhile.
     const [isSwitchingTeam, setIsSwitchingTeam] = useState(false);
+    // The wipe has taken too long: the screen stays and offers a reload (MIP-2800).
+    const [isSwitchStalled, setIsSwitchStalled] = useState(false);
+    // The team the unfinished wipe is for, and which wipe is the latest one.
+    const wipeTargetRef = useRef<string | null>(null);
+    const wipeAttemptRef = useRef(0);
 
     // Initialize database
     useEffect(() => {
@@ -58,41 +68,60 @@ export const useAppInitialization = () => {
         // here too fired findTeam twice on boot. This effect only owns the
         // team-switch IDB wipe + isLoading toggle below.
         const { useTEM, useUISM } = managersRef.current;
-        if (myself.teamId !== useTEM.currentTeamId) {
-            const previousTeamId = lastInitializedTeamIdRef.current;
-            const isTeamSwitch = previousTeamId !== "" && previousTeamId !== myself.teamId;
+        const target = myself.teamId;
+        const wipingFor = wipeTargetRef.current;
+        // While a wipe runs, only a different target starts over (switching back included).
+        if (target === (wipingFor ?? useTEM.currentTeamId)) return;
 
-            if (isTeamSwitch) {
-                // The user switched teams. Wipe all team-scoped IndexedDB stores
-                // BEFORE flipping isLoading on, so InitialLoad's workers re-fetch
-                // fresh data into an empty cache. Without this, stale chats/projects/
-                // notes/tasks from the previous team leak into the new team.
-                setIsSwitchingTeam(true);
-                // A wipe that never answers must not hold the screen.
-                const ceiling = setTimeout(() => setIsSwitchingTeam(false), SWITCH_CEILING_MS);
-                const clear = async () => {
-                    await DatabaseUtils.clearTeamScopedStores();
-                    // The new team's IDB is now empty — drop the hydrated
-                    // marker so `loadInitialData` treats it as a cold start
-                    // (waits for the first refresh) instead of flashing an
-                    // empty shell from the wiped cache.
-                    clearTeamHydrated();
-                    // ...and so is what the previous team's sync said failed.
-                    syncStatus.reset();
-                    useTEM.setCurrentTeamId(myself.teamId);
-                    useUISM.setIsLoading(true);
-                    lastInitializedTeamIdRef.current = myself.teamId;
-                };
-                void clear().finally(() => {
-                    clearTimeout(ceiling);
-                    setIsSwitchingTeam(false);
-                });
-            } else {
-                useTEM.setCurrentTeamId(myself.teamId);
-                useUISM.setIsLoading(true);
-                lastInitializedTeamIdRef.current = myself.teamId;
-            }
+        const previousTeamId = lastInitializedTeamIdRef.current;
+        const needsWipe =
+            wipingFor !== null ||
+            (previousTeamId !== "" && previousTeamId !== target) ||
+            // A reload cut a wipe short: finish it before this team loads.
+            (previousTeamId === "" && isTeamWipePending());
+        const enterTeam = () => {
+            useTEM.setCurrentTeamId(target);
+            useUISM.setIsLoading(true);
+            lastInitializedTeamIdRef.current = target;
+        };
+        if (!needsWipe) {
+            enterTeam();
+            return;
         }
+
+        // The user switched teams. Wipe all team-scoped IndexedDB stores
+        // BEFORE flipping isLoading on, so InitialLoad's workers re-fetch
+        // fresh data into an empty cache. Without this, stale chats/projects/
+        // notes/tasks from the previous team leak into the new team.
+        const attempt = ++wipeAttemptRef.current;
+        wipeTargetRef.current = target;
+        markTeamWipePending();
+        setIsSwitchingTeam(true);
+        setIsSwitchStalled(false);
+        const ceiling = setTimeout(() => {
+            if (attempt === wipeAttemptRef.current) setIsSwitchStalled(true);
+        }, SWITCH_CEILING_MS);
+        const clear = async () => {
+            const wiped = await DatabaseUtils.clearTeamScopedStores();
+            // A later switch owns the screen and what happens next.
+            if (attempt !== wipeAttemptRef.current) return;
+            if (wiped !== false) clearTeamWipePending();
+            // The new team's IDB is now empty — drop the hydrated
+            // marker so `loadInitialData` treats it as a cold start
+            // (waits for the first refresh) instead of flashing an
+            // empty shell from the wiped cache.
+            clearTeamHydrated();
+            // ...and so is what the previous team's sync said failed.
+            syncStatus.reset();
+            enterTeam();
+        };
+        void clear().finally(() => {
+            clearTimeout(ceiling);
+            if (attempt !== wipeAttemptRef.current) return;
+            wipeTargetRef.current = null;
+            setIsSwitchingTeam(false);
+            setIsSwitchStalled(false);
+        });
     }, [myself]);
 
     return {
@@ -101,6 +130,7 @@ export const useAppInitialization = () => {
         setMyself,
         useUISM,
         isSwitchingTeam,
+        isSwitchStalled,
         useTEM,
         useMGM,
         useTEJ,
