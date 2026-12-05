@@ -360,18 +360,18 @@ export const TodayTaskRow = ({
                             customStatusId={shown.customStatusId}
                             projectId={task.projectId!}
                             status={shown.category || "Open"}
-                            onPick={(next, statusName) => {
-                                // The row is about to leave: move on first, as "Mark done" does.
-                                if (isClosingStatus(next.category) && statusButtonRow.current)
-                                    focusNeighbour(statusButtonRow.current);
-                                onStatus(next, statusName);
-                            }}
                             onClose={() => {
                                 setPicking(false);
                                 setPressed(false);
                                 requestAnimationFrame(() =>
                                     statusButton.current?.focus({ preventScroll: true })
                                 );
+                            }}
+                            onPick={(next, statusName) => {
+                                // The row is about to leave: move on first, as "Mark done" does.
+                                if (isClosingStatus(next.category) && statusButtonRow.current)
+                                    focusNeighbour(statusButtonRow.current);
+                                onStatus(next, statusName);
                             }}
                         />
                     ) : onStatus && !waiting ? (
