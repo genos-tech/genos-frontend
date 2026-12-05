@@ -106,6 +106,10 @@ export function useCollaborativeBlockNote({
     const [collabScope, setCollabScope] = useState<string | undefined>(undefined);
     const [offlineStopped, setOfflineStopped] = useState<OfflineStopped>(null);
     const seededRef = useRef(false);
+    // The Y.Doc that holds the note's text: synced, or filled with the saved copy. Until the
+    // current one does, the editor is empty and typing into it would be saved as the whole body
+    // (MIP-2838). Kept per document, so a rebuild starts over without a reset.
+    const [loadedDoc, setLoadedDoc] = useState<Y.Doc | null>(null);
     // The editor's content right after the offline copy was written into the Y.Doc (null: nothing
     // was written). A rebuild after the slow retries must not carry that copy along (MIP-2799).
     const seededCopyRef = useRef<string | null>(null);
@@ -153,6 +157,10 @@ export function useCollaborativeBlockNote({
         if (mountedRef.current) setOfflineStopped(stopped);
     }, []);
 
+    const markLoaded = useCallback((fragment: Y.XmlFragment) => {
+        if (mountedRef.current) setLoadedDoc(fragment.doc);
+    }, []);
+
     const isDocumentEmpty = useCallback((fragment: Y.XmlFragment, editor: any): boolean => {
         const content = fragment.toJSON();
         if (!content || content === "" || content === "<undefined></undefined>") return true;
@@ -198,6 +206,7 @@ export function useCollaborativeBlockNote({
             const editor = editorRef.current;
             if (!isDocumentEmpty(fragment, editor)) {
                 seededRef.current = true;
+                markLoaded(fragment);
                 return;
             }
 
@@ -215,6 +224,7 @@ export function useCollaborativeBlockNote({
                     logSanitizeReport("seeding the note body", report);
                     editor.replaceBlocks(editor.document, safe);
                     seededCopyRef.current = JSON.stringify(editor.document);
+                    markLoaded(fragment);
                 } catch (error) {
                     console.error("[editor] could not seed the note body:", error);
                     try {
@@ -226,6 +236,7 @@ export function useCollaborativeBlockNote({
                                 : [{ type: "paragraph" }]) as PartialBlock[]
                         );
                         seededCopyRef.current = JSON.stringify(editor.document);
+                        markLoaded(fragment);
                     } catch {
                         // The editor is gone (unmounted); nothing is left to seed.
                     }
@@ -234,7 +245,7 @@ export function useCollaborativeBlockNote({
                 }
             }, 0);
         },
-        [isDocumentEmpty]
+        [isDocumentEmpty, markLoaded]
     );
 
     const { doc, provider, idbProvider, fragment, reconnect } = useMemo(() => {
@@ -365,6 +376,7 @@ export function useCollaborativeBlockNote({
                 safeSetConnectionStatus("connected");
                 syncedRef.current = true;
                 fragmentRef.current = frag;
+                markLoaded(frag);
                 seedDocument(frag);
             },
         });
@@ -609,5 +621,7 @@ export function useCollaborativeBlockNote({
         offlineStopped,
         collabScope,
         threadStore,
+        /** False while the editor does not hold the note's text yet: keep it read-only. */
+        bodyLoaded: !provider || loadedDoc === doc,
     };
 }

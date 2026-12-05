@@ -573,3 +573,37 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
         expect(providers).toHaveLength(1);
     });
 });
+
+describe("read-only until the text has loaded (MIP-2838)", () => {
+    it("is not loaded while the server cannot be reached and no copy is in yet", async () => {
+        const { result } = mount();
+        expect(result.current.bodyLoaded).toBe(false);
+        // The retries of a refusal: nothing is seeded, so nothing may be typed.
+        refuse(providers.at(-1)!, ACCESS_CHECK_UNAVAILABLE);
+        await wait(500);
+        expect(result.current.bodyLoaded).toBe(false);
+    });
+
+    it("is loaded once the saved copy is written in", async () => {
+        const { result } = mount();
+        act(() => providers.at(-1)!.configuration.onDisconnect({ event: { code: 1006 } }));
+        await wait(0);
+        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
+        expect(result.current.bodyLoaded).toBe(true);
+    });
+
+    it("stays unloaded when disconnected with no saved copy to show", async () => {
+        const { result } = mount({ initialBody: [] });
+        act(() => providers.at(-1)!.configuration.onDisconnect({ event: { code: 1006 } }));
+        await wait(0);
+        expect(result.current.bodyLoaded).toBe(false);
+    });
+
+    it("is loaded on sync, and starts over for another document", async () => {
+        const { result, rerender } = mount();
+        reconnectSucceeds(providers.at(-1)!);
+        expect(result.current.bodyLoaded).toBe(true);
+        rerender({ documentName: "task-body:2" });
+        expect(result.current.bodyLoaded).toBe(false);
+    });
+});

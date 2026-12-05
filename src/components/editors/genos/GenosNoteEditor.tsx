@@ -266,23 +266,30 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
 
     const documentName = `${note.documentPrefix}:${note.noteId}`;
 
-    const { editor, provider, threadStore, collabScope, connectionStatus, offlineStopped } =
-        useGenosCollabEditor({
-            documentName,
-            ctx: {
-                teamMemberProfiles: useTEM.teamMemberProfiles,
-                socket,
-                myself,
-                setMyself,
-                useUISM,
-                useCM,
-            },
-            accessToken,
-            dictionary,
-            uploadFile,
-            body,
-        });
-    const isEditable = isNoteEditable(myRoleId, collabScope);
+    const {
+        editor,
+        provider,
+        threadStore,
+        collabScope,
+        connectionStatus,
+        offlineStopped,
+        bodyLoaded,
+    } = useGenosCollabEditor({
+        documentName,
+        ctx: {
+            teamMemberProfiles: useTEM.teamMemberProfiles,
+            socket,
+            myself,
+            setMyself,
+            useUISM,
+            useCM,
+        },
+        accessToken,
+        dictionary,
+        uploadFile,
+        body,
+    });
+    const isEditable = isNoteEditable(myRoleId, collabScope) && bodyLoaded;
     // An archived project or chat is read-only, comments included (MIP-1693): the comment button is
     // not offered and the sidebar says why. The server refuses the write either way.
     const archiveState = useArchiveState();
