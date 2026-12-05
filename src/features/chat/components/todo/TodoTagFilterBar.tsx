@@ -16,6 +16,8 @@ type Props = {
     /** A phone header that has to be short: rows are `COMPACT_ROW` tall, the tap target stays 44px
      *  (an invisible hit area, not layout). */
     compact?: boolean;
+    /** Open to-dos per tag. "No tag" shows none, and neither does a tag at 0. */
+    counts?: ReadonlyMap<TagFilterKey, number>;
 };
 
 /**
@@ -31,12 +33,14 @@ export const TodoTagFilterBar = ({
     onClear,
     isDark,
     compact = false,
+    counts,
 }: Props) => {
     const { t } = useTranslation();
     if (categories.length === 0) return null;
 
     const pick = (key: TagFilterKey, label: string, color: string) => {
         const on = selected.has(key);
+        const open = key === NO_TAG ? 0 : (counts?.get(key) ?? 0);
         return (
             <Box
                 key={String(key)}
@@ -90,6 +94,7 @@ export const TodoTagFilterBar = ({
                     }}
                 >
                     <ProjectTagChip
+                        count={open > 99 ? "99+" : open > 0 ? String(open) : undefined}
                         fontSize="0.75rem"
                         isDark={isDark}
                         label={label}
