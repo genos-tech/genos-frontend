@@ -3,6 +3,8 @@
 //   - Escape closes it.
 //   - Typing in the search input fires debounced searches against
 //     /api/v2/search/. Results render live. AI is NOT invoked.
+//     A short pause sends the keyword pass only; the hybrid pass waits
+//     for a longer one, or for an Enter that leaves the results up.
 //   - Pressing Enter (or clicking the "Ask" button in the overlay)
 //     calls `onAsk(query)` which streams an answer from
 //     /api/v2/agent/ask. Phase 12: each completed turn is snapshotted
@@ -106,6 +108,10 @@ export type { AskState, CompletedTurn, ToolEvent };
 // ~550 ms, and fewer mid-typing result landings means fewer App-level
 // re-renders while the user is still composing.
 const DEBOUNCE_MS = 400;
+// The hybrid pass embeds the query, so it waits for a longer pause: about
+// 800 ms after the last keystroke, which is this plus the overlay's 150 ms
+// write debounce (MIP-2899). A pause shorter than that costs no embedding.
+const HYBRID_DEBOUNCE_MS = 650;
 const RESULT_LIMIT = 20;
 // Typeahead relevance thresholds passed explicitly to the search view so
 // the *relative* floor drives result cutoff, not the absolute one.
@@ -176,6 +182,9 @@ export interface UseSpotlightReturn {
     close: () => void;
     query: string;
     setQuery: (q: string) => void;
+    // Enter on a search that stays on screen: send whatever is still waiting
+    // for `text` now. Each pass still goes out at most once.
+    searchNow: (text: string) => void;
     results: SpotlightResult[];
     isLoading: boolean;
     error: string | null;
@@ -309,6 +318,10 @@ export const useSpotlight = ({
     // user typed" (debounce) apart from "same query, different filter"
     // (fire immediately — a chip click should feel instant).
     const lastSearchedQueryRef = useRef<string | null>(null);
+    // `searchNow`'s two ways in: the current search's "send what is left", and
+    // a query it asked for before the search effect has seen it.
+    const flushSearchRef = useRef<(() => void) | null>(null);
+    const immediateQueryRef = useRef<string | null>(null);
     // Read latest open state from inside the global keydown listener
     // without re-registering it on every render.
     const isOpenRef = useRef(isOpen);
@@ -631,10 +644,13 @@ export const useSpotlight = ({
 
     // ---- Debounced search on query change while the surface shows
     // (overlay open OR the Genos page active). ----
+    // Trimmed, so a space typed after a word does not search it again.
+    const searchText = query.trim();
     useEffect(() => {
         if (!isOpen && !isPageActive) return;
-        const trimmed = query.trim();
-        if (!trimmed) {
+        const immediate = immediateQueryRef.current === searchText;
+        immediateQueryRef.current = null;
+        if (!searchText) {
             // Empty query: clear out any previous results immediately.
             abortRef.current?.abort();
             abortRef.current = null;
@@ -653,8 +669,8 @@ export const useSpotlight = ({
         // A re-run with the same query — a filter-chip toggle or a
         // project pick — fires immediately so narrowing feels like a
         // click, not a pause.
-        const delay = trimmed === lastSearchedQueryRef.current ? 0 : DEBOUNCE_MS;
-        lastSearchedQueryRef.current = trimmed;
+        const rerun = immediate || searchText === lastSearchedQueryRef.current;
+        lastSearchedQueryRef.current = searchText;
         // Selected services → entity_types; undefined (spread away)
         // when no chips are active so the request stays byte-identical
         // to the unfiltered wire format.
@@ -675,62 +691,61 @@ export const useSpotlight = ({
         const controller = new AbortController();
         abortRef.current = controller;
 
-        const timer = window.setTimeout(async () => {
+        // Progressive render: two passes on the same signal.
+        // The keyword-only pass (use_vector: false) skips the
+        // server's query-embedding step entirely — the dominant
+        // cost of a hybrid search, and uncacheable for typeahead
+        // since every keystroke prefix is new text — so it goes
+        // first, lands in a few hundred ms and paints. The full
+        // hybrid pass is sent after a longer pause and replaces it.
+        // `hybridLanded` guards ordering: a slow keyword response
+        // must never clobber already-rendered hybrid results.
+        let keywordSent = false;
+        let hybridSent = false;
+        let hybridLanded = false;
+        let keywordLanded = false;
+        const request = {
+            query: searchText,
+            team_id: teamId,
+            limit: RESULT_LIMIT,
+            min_score_ratio: RESULT_MIN_SCORE_RATIO,
+            min_score: RESULT_MIN_SCORE,
+            ...(entityTypes ? { entity_types: entityTypes } : {}),
+            // Both lanes carry the scope. If only the hybrid lane
+            // did, the fast keyword pass would paint unfiltered
+            // rows that then visibly swap out — a flash of results
+            // from projects the user just excluded.
+            ...(projectIds ? { project_ids: projectIds } : {}),
+            accessToken,
+            signal: controller.signal,
+        };
+
+        const sendKeyword = () => {
+            if (keywordSent || controller.signal.aborted) return;
+            keywordSent = true;
             setIsLoading(true);
             setError(null);
-
-            // Progressive render: two passes race on the same signal.
-            // The keyword-only pass (use_vector: false) skips the
-            // server's query-embedding step entirely — the dominant
-            // cost of a hybrid search, and uncacheable for typeahead
-            // since every keystroke prefix is new text — so it lands
-            // in a few hundred ms and paints first. The full hybrid
-            // pass replaces it when ready. `hybridLanded` guards
-            // ordering: a slow keyword response must never clobber
-            // already-rendered hybrid results.
-            let hybridLanded = false;
-            let keywordLanded = false;
-
-            void searchSpotlight({
-                query: trimmed,
-                team_id: teamId,
-                limit: RESULT_LIMIT,
-                min_score_ratio: RESULT_MIN_SCORE_RATIO,
-                min_score: RESULT_MIN_SCORE,
-                use_vector: false,
-                ...(entityTypes ? { entity_types: entityTypes } : {}),
-                // Both lanes carry the scope. If only the hybrid lane
-                // did, the fast keyword pass would paint unfiltered
-                // rows that then visibly swap out — a flash of results
-                // from projects the user just excluded.
-                ...(projectIds ? { project_ids: projectIds } : {}),
-                accessToken,
-                signal: controller.signal,
-            })
+            void searchSpotlight({ ...request, use_vector: false })
                 .then((data) => {
                     if (controller.signal.aborted || hybridLanded) return;
                     keywordLanded = true;
-                    setResults(data.results || []);
-                    setIsLoading(false);
+                    const rows = data.results || [];
+                    setResults(rows);
+                    // No keyword match is not yet "no matches": the
+                    // hybrid pass is still to come.
+                    if (rows.length > 0) setIsLoading(false);
                 })
                 .catch(() => {
-                    // Fast lane is best-effort — the hybrid pass below
+                    // Fast lane is best-effort — the hybrid pass
                     // is authoritative and owns error surfacing.
                 });
+        };
 
+        const sendHybrid = async () => {
+            if (hybridSent || controller.signal.aborted) return;
+            hybridSent = true;
             try {
-                const data = await searchSpotlight({
-                    query: trimmed,
-                    team_id: teamId,
-                    limit: RESULT_LIMIT,
-                    min_score_ratio: RESULT_MIN_SCORE_RATIO,
-                    min_score: RESULT_MIN_SCORE,
-                    use_vector: true,
-                    ...(entityTypes ? { entity_types: entityTypes } : {}),
-                    ...(projectIds ? { project_ids: projectIds } : {}),
-                    accessToken,
-                    signal: controller.signal,
-                });
+                const data = await searchSpotlight({ ...request, use_vector: true });
                 // Drop the response if a newer request has already
                 // started (defensive — abort *should* fire first, but
                 // the timing window exists).
@@ -748,13 +763,38 @@ export const useSpotlight = ({
             } finally {
                 if (!controller.signal.aborted) setIsLoading(false);
             }
-        }, delay);
+        };
+
+        const sendBoth = () => {
+            sendKeyword();
+            void sendHybrid();
+        };
+        // A re-run sends both at once; typing sends them one pause apart.
+        const timers = rerun
+            ? [window.setTimeout(sendBoth, 0)]
+            : [
+                  window.setTimeout(sendKeyword, DEBOUNCE_MS),
+                  window.setTimeout(sendHybrid, HYBRID_DEBOUNCE_MS),
+              ];
+        const clearTimers = () => timers.forEach((timer) => window.clearTimeout(timer));
+        flushSearchRef.current = () => {
+            clearTimers();
+            sendBoth();
+        };
 
         return () => {
-            window.clearTimeout(timer);
+            flushSearchRef.current = null;
+            clearTimers();
             controller.abort();
         };
-    }, [query, isOpen, isPageActive, teamId, accessToken, filterServices, filterProjectIds]);
+    }, [searchText, isOpen, isPageActive, teamId, accessToken, filterServices, filterProjectIds]);
+
+    const searchNow = useCallback((text: string) => {
+        setQuery(text);
+        const trimmed = text.trim();
+        if (trimmed === lastSearchedQueryRef.current) flushSearchRef.current?.();
+        else immediateQueryRef.current = trimmed;
+    }, []);
 
     // Chip toggle for the overlay's filter row. Selection order is
     // preserved (pure helper); the search effect above re-fires with
@@ -1054,6 +1094,7 @@ export const useSpotlight = ({
         close,
         query,
         setQuery,
+        searchNow,
         results: visibleResults,
         isLoading,
         error,

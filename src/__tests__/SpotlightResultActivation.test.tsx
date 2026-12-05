@@ -54,14 +54,15 @@ const NOTE = result({ entity_type: "note", entity_id: "note:5", title: "Retro no
 
 const onSelect = vi.fn();
 const onPreview = vi.fn();
+const onSearchNow = vi.fn();
 
 // `query` is a token that appears in no fixture title: HighlightedText
 // splits a matched title across spans, which would break name matching.
-const renderResults = (results: SpotlightResult[]) =>
+const renderResults = (results: SpotlightResult[], aiAnswers = true) =>
     render(
         <CssVarsProvider>
             <SpotlightOverlay
-                aiAnswersEnabled={true}
+                aiAnswersEnabled={aiAnswers}
                 ask={{ ...EMPTY_ASK_STATE }}
                 backToHistoryList={vi.fn()}
                 closeHistory={vi.fn()}
@@ -87,6 +88,7 @@ const renderResults = (results: SpotlightResult[]) =>
                 onPreview={onPreview}
                 onQueryChange={vi.fn()}
                 onReject={vi.fn()}
+                onSearchNow={onSearchNow}
                 onSelect={onSelect}
                 onToggleFilterService={vi.fn()}
             />
@@ -99,6 +101,7 @@ describe("Spotlight result activation", () => {
     beforeEach(() => {
         onSelect.mockClear();
         onPreview.mockClear();
+        onSearchNow.mockClear();
     });
 
     it("opens the preview modal on a plain click", () => {
@@ -137,5 +140,30 @@ describe("Spotlight result activation", () => {
         fireEvent.keyDown(input, { key: "Enter" });
         expect(onPreview).toHaveBeenCalledWith(TASK);
         expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("sends the waiting search on Enter with AI answers off", () => {
+        renderResults([TASK], false);
+        fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+        expect(onSearchNow).toHaveBeenCalledWith("zebra");
+        expect(onPreview).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["an Enter that confirms an IME composition", { isComposing: true }],
+        ["an Enter that asks", {}],
+        ["Shift+Enter", { shiftKey: true }],
+    ])("does not search on %s", (_name, init) => {
+        renderResults([TASK]);
+        fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter", ...init });
+        expect(onSearchNow).not.toHaveBeenCalled();
+    });
+
+    it("does not search on an Enter that opens the highlighted row", () => {
+        renderResults([TASK]);
+        const input = screen.getByRole("textbox");
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+        fireEvent.keyDown(input, { key: "Enter" });
+        expect(onSearchNow).not.toHaveBeenCalled();
     });
 });

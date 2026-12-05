@@ -107,6 +107,9 @@ type SpotlightMessages = Messages["spotlight"];
 export interface SpotlightContentProps {
     query: string;
     onQueryChange: (q: string) => void;
+    // Enter that does nothing else with the results up: send the search still waiting for this
+    // text (`useSpotlight.searchNow`).
+    onSearchNow?: (q: string) => void;
     results: SpotlightResult[];
     isLoading: boolean;
     error: string | null;
@@ -275,6 +278,7 @@ const FILTER_CHIP_ICON: Record<SpotlightFilterService, React.ReactNode> = {
 export const SpotlightContent = ({
     query,
     onQueryChange,
+    onSearchNow,
     results,
     isLoading,
     error,
@@ -544,6 +548,17 @@ export const SpotlightContent = ({
         pendingQueryRef.current = null;
         onAsk(localInput, consumeMentions(localInput));
     }, [onAsk, localInput, consumeMentions]);
+
+    // Also writes a query still inside the debounce window above.
+    const searchNow = useCallback(() => {
+        if (!onSearchNow) return;
+        if (queryWriteTimerRef.current !== null) {
+            window.clearTimeout(queryWriteTimerRef.current);
+            queryWriteTimerRef.current = null;
+        }
+        pendingQueryRef.current = null;
+        onSearchNow(localInput);
+    }, [onSearchNow, localInput]);
 
     const syncMentionCaret = useCallback(() => {
         const ta = inputRef.current;
@@ -942,6 +957,9 @@ export const SpotlightContent = ({
                                 // modifier guard above deliberately makes
                                 // any modified Enter a no-op.)
                                 if (selectedIndex >= 0 && results[selectedIndex]) {
+                                    // No `searchNow` here: a row can close Spotlight
+                                    // and navigate, which would abort a search just
+                                    // sent. If it stays up, the timer sends it.
                                     handleRowSelect(results[selectedIndex]);
                                     return;
                                 }
@@ -950,7 +968,11 @@ export const SpotlightContent = ({
                                 // user approval. The input itself stays
                                 // editable so the search typeahead keeps
                                 // working in the results section below.
-                                if (askDisabled) return;
+                                if (askDisabled) {
+                                    searchNow();
+                                    return;
+                                }
+                                // No search here: the ask clears the input.
                                 submitAsk();
                             }
                         }}
