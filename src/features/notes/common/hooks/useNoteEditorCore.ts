@@ -223,9 +223,11 @@ export function useNoteEditorCore<T extends EditableNote>({
         else keepUnsavedNoteBody(userId, target.noteKey, body, target.serverBody);
     }, []);
 
-    /** `onlyIfChanged`: do not send a body the server has already confirmed. */
+    /** The body goes only when the person changed it here and the server has not confirmed it
+     *  yet. Otherwise a rename goes without it, and no rename means no request: this browser's
+     *  copy can be older than an agent's write (MIP-2819). */
     const save = useCallback(
-        async (target: NoteSaveSession<T>, onlyIfChanged: boolean) => {
+        async (target: NoteSaveSession<T>) => {
             // Read the editor NOW: its sync into `body` is debounced, and it may be gone by
             // the time an earlier save of this note lets this one go.
             const typed = target.edited ? target.bodyReadRef.current?.() : undefined;
@@ -235,7 +237,8 @@ export function useNoteEditorCore<T extends EditableNote>({
             const startedAt = Date.now();
             const typedHere = target.edited;
             let sentTitle: string | null = null;
-            let sent: T | null = null;
+            let titleOnly = false;
+            let saved: T;
             try {
                 const stored = await sendNoteSave(target, () => {
                     const { myself, accessToken, socket } = senderRef.current;
@@ -243,15 +246,14 @@ export function useNoteEditorCore<T extends EditableNote>({
                     if (target.dropped || !note || !accessToken) return null;
                     // An earlier save may have taken a while: read the editor again.
                     if (target.edited) target.body = target.bodyReadRef.current?.() ?? target.body;
-                    if (
-                        onlyIfChanged &&
-                        !target.pendingTitle &&
-                        JSON.stringify(target.body ?? []) === target.confirmedBody
-                    ) {
+                    titleOnly =
+                        !target.edited ||
+                        JSON.stringify(target.body ?? []) === target.confirmedBody;
+                    if (titleOnly) {
                         // Typed and then undone, or already carried by the save before this one.
                         target.edited = false;
                         if (isShown()) setNoteBodyEditedState(false);
-                        return null;
+                        if (!target.pendingTitle) return null;
                     }
                     // Resolve the title from the freshest source at SAVE time. A save
                     // triggered by a BODY edit must never carry this panel's snapshot of the
@@ -266,10 +268,10 @@ export function useNoteEditorCore<T extends EditableNote>({
                         title: sentTitle || persisted?.title || note.title,
                         body: target.body || [],
                     } as T;
-                    sent = payload;
-                    return { note: payload, myself, accessToken, socket };
+                    return { note: payload, myself, accessToken, socket, titleOnly };
                 });
-                if (!stored || !sent) return;
+                if (!stored) return;
+                saved = stored as T;
             } catch (error) {
                 console.error("Failed to update note:", error);
                 // Nothing was stored. Stay "edited" and send it again when that can help.
@@ -302,19 +304,17 @@ export function useNoteEditorCore<T extends EditableNote>({
                 }
             }
 
-            const saved = sent as T;
             target.backoff.reset();
-            target.confirmedBody = JSON.stringify(saved.body);
-            target.serverBody = bodyFingerprint(saved.body);
-            settleUnsavedNoteBody(
-                senderRef.current.myself.userId,
-                target.noteKey,
-                saved.body ?? [],
-                {
-                    startedAt,
-                    typed: typedHere,
-                }
-            );
+            if (!titleOnly) {
+                target.confirmedBody = JSON.stringify(saved.body);
+                target.serverBody = bodyFingerprint(saved.body);
+                settleUnsavedNoteBody(
+                    senderRef.current.myself.userId,
+                    target.noteKey,
+                    saved.body ?? [],
+                    { startedAt, typed: typedHere }
+                );
+            }
             // Words typed while the save was in flight (or still waiting in the editor's
             // debounce) are not in what was sent.
             const now = isShown() && target.edited ? target.bodyReadRef.current?.() : undefined;
@@ -333,7 +333,7 @@ export function useNoteEditorCore<T extends EditableNote>({
         [keepIfUnsaved]
     );
 
-    const updateNote = useCallback(() => save(session, false), [save, session]);
+    const updateNote = useCallback(() => save(session), [save, session]);
 
     // Debounced auto-save: fires AUTO_SAVE_DELAY_MS after the user's last body
     // edit. Each new edit resets the timer, so a continuously typing user is
@@ -346,7 +346,7 @@ export function useNoteEditorCore<T extends EditableNote>({
                 setSaveRound((n) => n + 1);
                 return;
             }
-            void save(session, true);
+            void save(session);
         }, AUTO_SAVE_DELAY_MS);
 
         return () => clearTimeout(timerId);
@@ -367,7 +367,7 @@ export function useNoteEditorCore<T extends EditableNote>({
             }
             if (!session.edited) return;
             keepIfUnsaved(session);
-            void save(session, true);
+            void save(session);
         },
         [session, save, keepIfUnsaved]
     );

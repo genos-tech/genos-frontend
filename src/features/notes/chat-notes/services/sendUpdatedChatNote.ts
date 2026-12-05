@@ -42,6 +42,7 @@ export const sendUpdatedChatNote = async (
                     threadId: updatedNote.threadId,
                 });
             }
+            return res?.data;
         } else {
             console.error("Unauthorized. Auth toke is not found.");
             if (setErrorMessage) {

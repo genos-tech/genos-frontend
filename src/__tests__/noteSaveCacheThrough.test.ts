@@ -65,9 +65,9 @@ describe("saveNote cache write-through", () => {
 
         // The save must not report failure: the backend PUT succeeded and
         // IDB is only a cache.
-        await expect(
-            saveNote(taskNote("Renamed"), myself, "token", null)
-        ).resolves.toBeUndefined();
+        await expect(saveNote(taskNote("Renamed"), myself, "token", null)).resolves.toMatchObject({
+            title: "Renamed",
+        });
         expect(getCachedNote("task", 7)?.title).toBe("Renamed");
     });
 

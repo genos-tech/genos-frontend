@@ -28,6 +28,7 @@ type Put = {
     noteId: number;
     title: string;
     text: string;
+    hasBody: boolean;
     ok: () => void;
     fail: (status?: number, code?: string) => void;
 };
@@ -53,12 +54,13 @@ vi.mock("../services/api", async (importOriginal) => ({
                 },
             };
         },
-        put: (_url: string, data: { note_id: number; title: string; body: { text: string }[] }) =>
+        put: (_url: string, data: { note_id: number; title: string; body?: { text: string }[] }) =>
             new Promise((resolve, reject) => {
                 net.puts.push({
                     noteId: data.note_id,
                     title: data.title,
-                    text: data.body[0]?.text ?? "",
+                    text: data.body?.[0]?.text ?? "",
+                    hasBody: data.body !== undefined,
                     ok: () => resolve({ data: {} }),
                     fail: (status, code) =>
                         reject(
@@ -213,6 +215,45 @@ describe("words typed while a save is on its way", () => {
         act(() => ed.result.current.handleTitleBlur());
         await wait(0);
         expect(net.puts[1].title).toBe("Renamed");
+    });
+});
+
+describe("a save the person did not edit the body for (MIP-2819)", () => {
+    it("renames without the body", async () => {
+        const ed = mount(note(1));
+        act(() => ed.result.current.handleTitleChange("Renamed"));
+        await act(async () => void ed.result.current.handleTitleBlur());
+
+        expect(net.puts).toHaveLength(1);
+        expect(net.puts[0]).toMatchObject({ title: "Renamed", hasBody: false });
+    });
+
+    it("sends nothing when neither the title nor the body changed", async () => {
+        const ed = mount(note(1));
+        ed.editor.text = "an older copy";
+        await act(async () => void ed.result.current.updateNote());
+        await wait(10_000);
+
+        expect(net.puts).toHaveLength(0);
+    });
+
+    it("renames without a body the server already confirmed", async () => {
+        const ed = mount(note(1));
+        await typeAndSend(ed, "body");
+        await answer(net.puts[0].ok);
+        act(() => ed.result.current.handleTitleChange("Renamed"));
+        await act(async () => void ed.result.current.handleTitleBlur());
+
+        expect(net.puts[1]).toMatchObject({ title: "Renamed", hasBody: false });
+    });
+
+    it("still sends the words typed before a rename", async () => {
+        const ed = mount(note(1));
+        await ed.keystroke("mine");
+        act(() => ed.result.current.handleTitleChange("Renamed"));
+        await act(async () => void ed.result.current.handleTitleBlur());
+
+        expect(net.puts[0]).toMatchObject({ title: "Renamed", text: "mine" });
     });
 });
 
@@ -454,7 +495,8 @@ describe("words that could not be saved (MIP-2463)", () => {
         act(() => again.result.current.handleTitleChange("Renamed"));
         await act(async () => void again.result.current.handleTitleBlur());
 
-        expect(net.puts[2].text).toBe("repaired words");
+        expect(net.puts[2].title).toBe("Renamed");
+        expect(net.puts[2].hasBody).toBe(false);
     });
 
     it("stops trying, and says so, when the repair is refused", async () => {

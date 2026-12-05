@@ -204,6 +204,7 @@ describe("useNoteEditorCore cross-surface title sync", () => {
         expect(result.current.title).toBe("Real Title");
 
         // A body autosave must now PUT the fresh title, not the stale one.
+        act(() => result.current.setNoteBodyEdited(true));
         await act(async () => {
             await result.current.updateNote();
         });
@@ -254,6 +255,7 @@ describe("useNoteEditorCore cross-surface title sync", () => {
         });
         expect(result.current.title).toBe("");
 
+        act(() => result.current.setNoteBodyEdited(true));
         await act(async () => {
             await result.current.updateNote();
         });
@@ -303,6 +305,7 @@ describe("useNoteEditorCore cross-surface title sync", () => {
         // The rename IS in the shared cache, because every save writes it.
         upsertNoteCache(taskNote("Renamed Elsewhere") as never);
 
+        act(() => result.current.setNoteBodyEdited(true));
         await act(async () => {
             await result.current.updateNote();
         });
