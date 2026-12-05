@@ -80,6 +80,31 @@ export const setSvgFontFamily = (svg: string, fontFamily: string): string => {
     return new XMLSerializer().serializeToString(element);
 };
 
+/**
+ * Mermaid sizes a formula's box by drawing the formula in `<body>`, but the diagram sits in
+ * the editor, which has larger text and gives `math` the text font. The formula outgrew its
+ * box and was cut off, and Chrome draws no radical sign without a maths font (MIP-2681).
+ * Each formula is shown as it was measured: the body's text size and the maths font.
+ */
+export const matchMathStyles = (svg: string): string => {
+    const root = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+    const labels = [...root.querySelectorAll("foreignObject > div")].filter((label) =>
+        label.querySelector(".katex")
+    );
+    if (labels.length === 0) return svg;
+    const { fontSize, lineHeight } = getComputedStyle(document.body);
+    const add = (element: Element, css: string) => {
+        const style = (element.getAttribute("style") ?? "").replace(/;?\s*$/, "");
+        element.setAttribute("style", style ? `${style}; ${css}` : css);
+    };
+    for (const label of labels) {
+        add(label, `font-size: ${fontSize}; line-height: ${lineHeight};`);
+        // Every element, not only `math`: the editor styles each descendant.
+        label.querySelectorAll("math, math *").forEach((el) => add(el, "font-family: math;"));
+    }
+    return new XMLSerializer().serializeToString(root);
+};
+
 let counter = 0;
 
 /** Mermaid's SVG for a diagram's source; rejects with Mermaid's message when it is invalid. */
@@ -88,7 +113,7 @@ export const renderDiagramSvg = async (source: string, fontFamily?: string): Pro
     await mermaid.parse(source);
     const { svg } = await mermaid.render(`mermaid-preview-${counter++}`, source);
     const trimmed = trimDiagramSvg(svg);
-    return fontFamily ? setSvgFontFamily(trimmed, fontFamily) : trimmed;
+    return matchMathStyles(fontFamily ? setSvgFontFamily(trimmed, fontFamily) : trimmed);
 };
 
 export default mermaid;
