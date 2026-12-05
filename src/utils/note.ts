@@ -232,6 +232,23 @@ export function collectDescendantFolderIds(
 // Used by the task/chat re-anchor actions to optimistically patch every
 // descendant row the backend cascade will touch. Tolerates
 // cycle-corrupt input via the collected set.
+/**
+ * The parent a moved note keeps: its own when that parent is in the place the note moves to, none
+ * otherwise, as the server decides it (MIP-2882). `inTarget` says whether a note is in that place.
+ * Without this the sidebar kept nesting a moved note under its old parent until a reload, and the
+ * old parent could not be deleted ("has child notes", MIP-2887).
+ */
+export function parentAfterMove<T extends { noteId: number; parentNoteId: number | null }>(
+    items: T[],
+    noteId: number,
+    inTarget: (note: T) => boolean
+): number | null {
+    const parentId = items.find((n) => n.noteId === noteId)?.parentNoteId ?? null;
+    if (parentId == null) return null;
+    const parent = items.find((n) => n.noteId === parentId);
+    return parent && inTarget(parent) ? parentId : null;
+}
+
 export function collectNoteDescendantIds(
     items: { noteId: number; parentNoteId: number | null }[],
     rootId: number
