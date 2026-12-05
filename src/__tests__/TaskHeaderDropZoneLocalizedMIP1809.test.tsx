@@ -23,9 +23,9 @@ import {
     __resetProjectStatusesStore,
     setProjectStatuses,
 } from "../hooks/tasks/useProjectStatuses";
-import { I18nProvider, loadLocale } from "../i18n";
+import { I18nProvider } from "../i18n";
 import { ar } from "../i18n/locales/ar";
-import { enFull as en } from "../i18n/locales/en/full";
+import { enFull as en, loadFullLocale } from "../i18n/locales/en/full";
 import { es } from "../i18n/locales/es";
 import { fr } from "../i18n/locales/fr";
 import { hi } from "../i18n/locales/hi";
@@ -83,7 +83,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const inLocale = async (locale: L, ui: React.ReactElement) => {
-    await loadLocale(locale);
+    await loadFullLocale(locale);
     window.localStorage.setItem("genos-locale", locale);
     return render(
         <CssVarsProvider>
@@ -138,7 +138,7 @@ describe("the task header's Start / Complete buttons", () => {
 
     for (const locale of ["ja", "ar"] as const) {
         it(`${locale}: Start Task on an Open task, Resume Task on a Pending one`, async () => {
-            const c = await loadLocale(locale);
+            const c = await loadFullLocale(locale);
             for (const [status, name] of [
                 ["Open", c.tasks.preview.startTask],
                 ["Pending", c.tasks.preview.resumeTask],
@@ -151,7 +151,7 @@ describe("the task header's Start / Complete buttons", () => {
         });
 
         it(`${locale}: Complete Task on a WIP task`, async () => {
-            const c = await loadLocale(locale);
+            const c = await loadFullLocale(locale);
             await inLocale(locale, titleBlock("WIP"));
             expect(
                 screen.getByRole("button", { name: c.tasks.preview.completeTask })
@@ -170,7 +170,7 @@ describe("the create form's drop zone", () => {
 
     for (const locale of ["ja", "ar"] as const) {
         it(`${locale}: both lines come from the catalog`, async () => {
-            const c = await loadLocale(locale);
+            const c = await loadFullLocale(locale);
             await inLocale(locale, dropZone);
             expect(screen.getByText(c.tasks.tabs.dropFilesHere)).toBeInTheDocument();
             expect(screen.getByText(c.tasks.tabs.dropFilesBrowse)).toBeInTheDocument();

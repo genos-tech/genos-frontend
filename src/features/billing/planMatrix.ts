@@ -27,7 +27,7 @@
 // the permissive claim is also the truthful one.
 
 import { fmt } from "../../i18n";
-import type { FullMessages, Messages } from "../../i18n/types";
+import type { FullMessages } from "../../i18n/types";
 import type { HtmlPageLimits, PlanTier } from "../../services/billingApi";
 import { storageLabel } from "./storageLabel";
 

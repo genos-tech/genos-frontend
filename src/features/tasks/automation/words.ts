@@ -1,6 +1,6 @@
 import { useTranslation } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
-import type { FullMessages, Messages } from "../../../i18n/types";
+import type { FullMessages } from "../../../i18n/types";
 import type { RuleTarget } from "./types";
 
 export type AutomationWords = FullMessages["tasks"]["automation"];

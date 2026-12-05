@@ -3,7 +3,7 @@
 // the fallback for a rule this build does not know or cannot complete.
 
 import { fmt } from "../../i18n";
-import type { FullMessages, Messages } from "../../i18n/types";
+import type { FullMessages } from "../../i18n/types";
 import type { Schedule } from "../../services/schedules";
 import { weekdayName } from "./scheduleFormat";
 

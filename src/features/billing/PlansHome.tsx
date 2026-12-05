@@ -10,7 +10,7 @@ import { useAuth } from "../../context/authState";
 import { useCurrencyPreference } from "../../hooks/common/useCurrencyPreference";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
-import type { FullMessages, Messages } from "../../i18n/types";
+import type { FullMessages } from "../../i18n/types";
 import { CreditsBlock, fetchAgentFeatures, SubscriptionTier } from "../../services/agentApi";
 import {
     BillingConfig,

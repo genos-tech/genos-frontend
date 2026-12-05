@@ -1,5 +1,4 @@
 import { fmt } from "../../i18n";
-import type { en } from "../../i18n/locales/en";
 import type { FullMessages } from "../../i18n/types";
 import type { BriefingChange, BriefingReasonCode, BriefingTask } from "./briefingToday";
 

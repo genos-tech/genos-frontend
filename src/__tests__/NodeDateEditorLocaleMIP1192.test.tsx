@@ -8,8 +8,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NodeDateEditor } from "../features/tasks/diagram/components/nodeParts";
-import { I18nProvider, loadLocale } from "../i18n";
-import { getFullMessages as getMessages } from "../i18n/locales/en/full";
+import { I18nProvider } from "../i18n";
+import { getFullMessages as getMessages, loadFullLocale } from "../i18n/locales/en/full";
 import { LOCALE_STORAGE_KEY } from "../i18n/localeSource";
 
 afterEach(() => {
@@ -47,7 +47,7 @@ describe("NodeDateEditor", () => {
     it.each(["ja", "zh", "es", "fr", "hi", "ar"] as const)(
         "speaks %s: no English literal is left",
         async (locale) => {
-            const m = await loadLocale(locale);
+            const m = await loadFullLocale(locale);
             localStorage.setItem(LOCALE_STORAGE_KEY, locale);
             mount();
             const en = getMessages("en");

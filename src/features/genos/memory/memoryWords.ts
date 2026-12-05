@@ -1,5 +1,5 @@
 import { fmt } from "../../../i18n";
-import type { FullMessages, Messages } from "../../../i18n/types";
+import type { FullMessages } from "../../../i18n/types";
 import type { Suggestion, Why } from "./memoryApi";
 
 type Control = FullMessages["settings"]["genosMemory"]["control"];

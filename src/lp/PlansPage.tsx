@@ -7,7 +7,7 @@ import { useCurrencyPreference } from "../hooks/common/useCurrencyPreference";
 import { I18nProvider, useTranslation } from "../i18n";
 import { withFeaturesPage } from "../i18n/sections/featuresPage";
 import { withSettings } from "../i18n/sections/settings";
-import type { FullMessages, Messages } from "../i18n/types";
+import type { FullMessages } from "../i18n/types";
 import { BillingPlans, fetchPublicBillingPlans, PlanTier } from "../services/billingApi";
 import { formatPrice } from "../utils/currency";
 import { BillingFaq } from "./BillingFaq";

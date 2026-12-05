@@ -1,4 +1,4 @@
-import type { FullMessages, Messages } from "../../../../i18n/types";
+import type { FullMessages } from "../../../../i18n/types";
 import { isFinishedStatus } from "../../meta/taskStatuses";
 import { STATUS_TONE, toneSolid } from "../../meta/taskTone";
 import { Milestone } from "../../sprint-milestone/types";

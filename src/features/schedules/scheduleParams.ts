@@ -10,7 +10,6 @@
 // things. A parameter that is not listed here (a job added on the server) keeps
 // the label made from its key, so it still shows up with no change to this file.
 
-import type { Messages } from "../../i18n";
 import type { FullMessages } from "../../i18n/types";
 import type { SettingGuideId } from "../../manual/settingsMap";
 import type { JobParam, ScheduleJob } from "../../services/schedules";
