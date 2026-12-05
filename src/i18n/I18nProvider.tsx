@@ -1,5 +1,6 @@
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
+import { trackPending } from "../services/pending/pendingStore";
 import { setAppLocale } from "./collate";
 import { I18nContext } from "./i18nContext";
 import { setPluralLocale } from "./interpolate";
@@ -31,7 +32,8 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
     // Already-loaded locales resolve from cache in a microtask, so switching
     // back to a previously used language stays instant.
     const setLocale = useCallback((l: Locale) => {
-        void loadLocale(l).then((messages) => {
+        // The top bar while the language's strings download (MIP-2779).
+        void trackPending(loadLocale(l)).then((messages) => {
             setT(messages);
             setLocaleState(l);
             persistLocale(l);
