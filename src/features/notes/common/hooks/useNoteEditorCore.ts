@@ -175,6 +175,14 @@ export function useNoteEditorCore<T extends EditableNote>({
     const setBody = useCallback<Dispatch<SetStateAction<PartialBlock[] | undefined>>>(
         (value) => {
             session.body = typeof value === "function" ? value(session.body) : value;
+            // Changed with nothing typed here: someone else's words. What this browser last sent
+            // is no longer what is stored, so typing it back must be sent (MIP-2819).
+            if (
+                !session.edited &&
+                session.confirmedBody !== null &&
+                JSON.stringify(session.body) !== session.confirmedBody
+            )
+                session.confirmedBody = null;
             if (sessionRef.current === session) setBodyState(session.body);
         },
         [session]

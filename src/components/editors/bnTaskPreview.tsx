@@ -45,7 +45,7 @@ import { useGenosCollabEditor } from "./genos/useGenosEditor";
 import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "./sub/bodySync";
 import { CommentsWithMentions } from "./sub/CommentEditorWithMentions";
 import { CustomDragHandleMenu } from "./sub/CustomDragHandleMenu";
-import { isFromElsewhere } from "./sub/remoteChange";
+import { isFromElsewhere, seedingEditors } from "./sub/remoteChange";
 import { useCommentMentionEmitter } from "./sub/useCommentMentionEmitter";
 import { WrapToggleButtons } from "./sub/WrapToggleButtons";
 
@@ -379,7 +379,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                     onBeforeInput={() => {
                         userInteractedRef.current = true;
                     }}
-                    onChange={(_editor, { getChanges }) => {
+                    onChange={(changedEditor, { getChanges }) => {
                         // Heavy work (serialize + line count + parent
                         // re-render) is debounced off the keystroke path.
                         syncBodyToParent.run();
@@ -399,7 +399,8 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                         if (
                             userInteractedRef.current &&
                             setTaskBodyEdited &&
-                            !isFromElsewhere(getChanges())
+                            !isFromElsewhere(getChanges()) &&
+                            !seedingEditors.has(changedEditor)
                         ) {
                             startTransition(() => {
                                 setTaskBodyEdited(true);

@@ -63,7 +63,7 @@ import { CommentsSidebarToggle } from "../sub/CommentsSidebarToggle";
 import { CustomDragHandleMenu } from "../sub/CustomDragHandleMenu";
 import { NoteLinkContext, useNoteLinkApi } from "../sub/NoteLinkContext";
 import { ReadOnlyBlockLinkButton } from "../sub/ReadOnlyBlockLinkButton";
-import { isFromElsewhere } from "../sub/remoteChange";
+import { isFromElsewhere, seedingEditors } from "../sub/remoteChange";
 import { useCommentMentionEmitter } from "../sub/useCommentMentionEmitter";
 import { useNoteDeepLink, type DeepLinkEditor } from "../sub/useNoteDeepLink";
 import { WrapToggleButtons } from "../sub/WrapToggleButtons";
@@ -583,7 +583,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                         if (
                             userInteractedRef.current &&
                             setNoteBodyEdited &&
-                            !isFromElsewhere(getChanges())
+                            !isFromElsewhere(getChanges()) &&
+                            !seedingEditors.has(_editor)
                         ) {
                             setNoteBodyEdited(true);
                             if (setNoteBodySaved) {

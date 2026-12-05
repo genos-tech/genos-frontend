@@ -247,6 +247,18 @@ describe("a save the person did not edit the body for (MIP-2819)", () => {
         expect(net.puts[1]).toMatchObject({ title: "Renamed", hasBody: false });
     });
 
+    it("sends the words typed back over someone else's change", async () => {
+        const ed = mount(note(1));
+        await typeAndSend(ed, "A");
+        await answer(net.puts[0].ok);
+        ed.editor.text = "agent";
+        await ed.sync();
+        await ed.keystroke("A");
+        await wait(3000);
+
+        expect(texts()).toEqual(["A", "A"]);
+    });
+
     it("still sends the words typed before a rename", async () => {
         const ed = mount(note(1));
         await ed.keystroke("mine");

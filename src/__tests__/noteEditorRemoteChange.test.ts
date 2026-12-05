@@ -6,10 +6,18 @@
 import { describe, expect, it } from "vitest";
 
 import source from "../components/editors/genos/GenosNoteEditor.tsx?raw";
+import hook from "../hooks/common/useCollaborativeBlockNote.ts?raw";
 
 describe("GenosNoteEditor", () => {
     it("does not mark a change from the shared document as an edit", () => {
         expect(source).toContain("!isFromElsewhere(getChanges())");
+    });
+
+    it("does not mark the fallback seed as an edit", () => {
+        expect(source).toContain("!seedingEditors.has(_editor)");
+        expect(hook).toMatch(
+            /seedingEditors\.add\(editor\)[\s\S]+seedingEditors\.delete\(editor\)/
+        );
     });
 
     it("counts a pointer press as interaction", () => {
