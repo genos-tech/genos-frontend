@@ -4,6 +4,7 @@ import { cacheFullTask, getCachedFullTask } from "../../../db/services/task-full
 import { authApi } from "../../../services/api";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
+import { servedFromCache } from "./servedFromCache";
 import { inFlightTaskKey, inFlightTaskLoads } from "./taskLoadInFlight";
 
 // Defensive scrub for stale cache entries: strip any negative-id
@@ -68,7 +69,9 @@ const fetchSpecificTask = async (
                     !expected ||
                     (cached.updatedAt != null && String(cached.updatedAt) >= String(expected))
                 ) {
-                    return [scrubInFlightAttachments(cached)];
+                    const answer = [scrubInFlightAttachments(cached)];
+                    servedFromCache.add(answer);
+                    return answer;
                 }
             }
         }
