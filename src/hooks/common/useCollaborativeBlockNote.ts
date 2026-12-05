@@ -507,7 +507,8 @@ export function useCollaborativeBlockNote({
     useEffect(() => {
         if (savedCopyDoc !== doc || savedCopyReasonRef.current !== "viewer") return;
         const onChange = () => {
-            fragment.unobserveDeep(onChange);
+            // The listener goes in the cleanup below, once the state change re-renders.
+            if (savedCopyReasonRef.current !== "viewer") return;
             savedCopyReasonRef.current = null;
             markLoaded(fragment);
             if (mountedRef.current) setSavedCopyDoc(null);
