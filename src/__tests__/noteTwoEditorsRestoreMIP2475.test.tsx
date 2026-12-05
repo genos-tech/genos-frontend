@@ -76,7 +76,7 @@ vi.mock("../components/editors/genos/useGenosEditor", () => ({
             world.mounted.push({ editor, doc });
             return { editor, provider };
         });
-        return { ...made, threadStore: null, collabScope: null };
+        return { ...made, threadStore: null, collabScope: null, bodyLoaded: true };
     },
 }));
 vi.mock("@blocknote/mantine", async (importOriginal) => ({
