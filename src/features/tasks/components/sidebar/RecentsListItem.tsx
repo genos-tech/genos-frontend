@@ -75,22 +75,28 @@ export const RecentsListItem = memo(function RecentsListItem(props: RecentsListI
         const isThisRow = (m: { taskId?: number | null }) => m.taskId === task.taskId;
         let milestone = useSM.projectMilestones[group.projectId]?.find(isThisRow);
         if (!milestone) {
-            const before = now.current.useTM;
+            const before = now.current;
             const loaded = await useSM.loadMilestonesForProject(group.projectId, {
                 statuses: MILESTONE_LIST_STATUSES,
             });
             // Something else was opened while this loaded: leave it there.
-            const after = now.current.useTM;
+            const after = now.current;
             if (
                 click !== lastClick.current ||
-                after.currentPreviewTaskId !== before.currentPreviewTaskId ||
-                after.tableMilestoneFilterId !== before.tableMilestoneFilterId
+                after.usePM.currentProject?.projectId !== before.usePM.currentProject?.projectId ||
+                after.useTM.currentPreviewTaskId !== before.useTM.currentPreviewTaskId ||
+                after.useTM.tableMilestoneFilterId !== before.useTM.tableMilestoneFilterId
             ) {
                 return;
             }
             milestone = loaded.find(isThisRow);
         }
-        if (!milestone) return openTask(group, task);
+        // The sidebar can only switch to a project it lists.
+        const { currentProject, teamProjects } = now.current.usePM;
+        const reachable =
+            currentProject?.projectId === group.projectId ||
+            teamProjects?.some((p) => p.projectId === group.projectId);
+        if (!milestone || !reachable) return openTask(group, task);
         openMilestoneFromSidebar(now.current, milestone.milestoneId, group.projectId);
     };
 

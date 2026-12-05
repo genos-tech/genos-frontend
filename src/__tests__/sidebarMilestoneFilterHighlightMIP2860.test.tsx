@@ -146,7 +146,7 @@ describe("a click on a row in Recents", () => {
             </CssVarsProvider>
         );
         fireEvent.click(screen.getByText("Alpha"));
-        return { tm, load };
+        return { tm, pm, load };
     };
 
     it("opens a milestone row's preview and scopes the table to it, as a favorite does", async () => {
@@ -188,6 +188,15 @@ describe("a click on a row in Recents", () => {
         await act(async () => void fireEvent.click(screen.getByText("Launch")));
         expect(tm.setCurrentPreviewTaskId).toHaveBeenCalledWith(700);
         expect(tm.setTableMilestoneFilter).not.toHaveBeenCalled();
+    });
+
+    it("opens it as a task when the sidebar does not list its project", async () => {
+        const { tm, pm } = open();
+        pm.currentProject = { projectId: 2 };
+        pm.teamProjects = [];
+        await act(async () => void fireEvent.click(screen.getByText("Write it")));
+        await act(async () => void fireEvent.click(screen.getByText("Launch")));
+        expect(tm.setCurrentPreviewTaskId).toHaveBeenCalledWith(700);
     });
 
     it("leaves a task row's click as it was", () => {
