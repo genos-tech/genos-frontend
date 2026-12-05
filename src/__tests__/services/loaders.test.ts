@@ -182,13 +182,10 @@ describe("refreshAllData", () => {
         });
 
         expect(inboxReq).toHaveBeenCalledWith("loadInbox", { myself, accessToken: "tok" });
-        // `forceFull: true` — the wake refresh forces a full activity reload so
-        // an `is_read` flip on another device (invisible to the incremental,
-        // `ts_created_at`-keyed delta) re-syncs the unread badge.
+        // No `forceFull`: the loader asks for a delta and the ids still unread (MIP-2722).
         expect(activityReq).toHaveBeenCalledWith("loadActivityHistory", {
             myself,
             accessToken: "tok",
-            forceFull: true,
         });
         expect(usersReq).toHaveBeenCalledWith("loadTeamMembers", { myself, accessToken: "tok" });
         // Wake also re-pulls the channel list for cross-device chat unread.
