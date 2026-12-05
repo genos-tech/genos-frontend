@@ -26,7 +26,8 @@ export const SwitchingTeamScreen = ({ stalled = false }: { stalled?: boolean }) 
                     <Typography
                         sx={{
                             fontSize: "0.9rem",
-                            color: "rgba(255,255,255,0.6)",
+                            color: "common.white",
+                            opacity: 0.6,
                             textAlign: "center",
                         }}
                     >

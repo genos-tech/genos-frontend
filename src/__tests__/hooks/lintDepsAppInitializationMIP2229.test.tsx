@@ -24,7 +24,12 @@ vi.mock("../../db/config/schema", () => ({ initDB: vi.fn() }));
 vi.mock("../../db/utils/database", () => ({
     DatabaseUtils: { clearTeamScopedStores: h.clearTeamScopedStores },
 }));
-vi.mock("../../services/hydrationState", () => ({ clearTeamHydrated: vi.fn() }));
+vi.mock("../../services/hydrationState", () => ({
+    clearTeamWipePending: vi.fn(),
+    isTeamWipePending: () => false,
+    markTeamWipePending: vi.fn(),
+    clearTeamHydrated: vi.fn(),
+}));
 vi.mock("../../services/syncStatus", () => ({ syncStatus: { reset: vi.fn() } }));
 
 const user = (teamId: string) => ({ userId: "u1", teamId }) as UserProps;
