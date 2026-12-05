@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ComponentProps } from "react";
+import { useTheme } from "@mui/joy/styles";
 
 import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingFallback";
 import type { CalendarModal as CalendarModalComponent } from "./CalendarModal";
@@ -11,6 +12,8 @@ const CalendarModalImpl = lazy(() =>
 );
 
 export const LazyCalendarModal = (props: ComponentProps<typeof CalendarModalComponent>) => {
+    // The real dialog's own layer.
+    const theme = useTheme();
     const [everOpened, setEverOpened] = useState(props.open);
     useEffect(() => {
         if (props.open) setEverOpened(true);
@@ -20,7 +23,12 @@ export const LazyCalendarModal = (props: ComponentProps<typeof CalendarModalComp
         <Suspense
             fallback={
                 props.open ? (
-                    <ModalLoadingFallback size="app" fullScreenOnMobile onClose={props.onClose} />
+                    <ModalLoadingFallback
+                        size="app"
+                        zIndex={theme.zIndex.modal}
+                        fullScreenOnMobile
+                        onClose={props.onClose}
+                    />
                 ) : null
             }
         >
