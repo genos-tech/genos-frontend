@@ -156,6 +156,12 @@ export const extractMMDD = (ts: string) => {
     return `${month}. ${+tsLocal.slice(8, 10)}, ${tsLocal.slice(0, 4)}`;
 };
 
+/** For a narrow list row: the clock for today, else the day without the clock. */
+export const extractShortTime = (ts: string) =>
+    checkTimestampDay(ts) === "today"
+        ? convertAlmostIsoUtcToLocalFormatted(ts).slice(11, 16)
+        : extractMMDD(ts);
+
 export const extractYYYYMMDD = (ts: string) => {
     const tsLocal = convertAlmostIsoUtcToLocalFormatted(ts);
     const tsDay: string = checkTimestampDay(ts);
