@@ -94,36 +94,36 @@ describe("useFavoriteProjects", () => {
         <UiSettingsProvider>{children}</UiSettingsProvider>
     );
 
-    it("stars and unstars, persisting the flat id list under favoriteProjectIds", () => {
+    it("stars and unstars, persisting the flat id list under favoriteProjectIds", async () => {
         const { result } = renderHook(() => useFavoriteProjects(), { wrapper });
         expect(result.current.ids).toEqual([]);
 
-        act(() => result.current.setFavorite(7, true));
-        act(() => result.current.setFavorite(9, true));
+        await act(async () => result.current.setFavorite(7, true));
+        await act(async () => result.current.setFavorite(9, true));
         expect(result.current.ids).toEqual([7, 9]);
         expect(result.current.idSet.has(7)).toBe(true);
         expect(patch).toHaveBeenLastCalledWith("/user/preferences/ui-settings/", {
             favoriteProjectIds: [7, 9],
         });
 
-        act(() => result.current.setFavorite(7, false));
+        await act(async () => result.current.setFavorite(7, false));
         expect(result.current.ids).toEqual([9]);
         expect(patch).toHaveBeenLastCalledWith("/user/preferences/ui-settings/", {
             favoriteProjectIds: [9],
         });
     });
 
-    it("deletes the key when the last star is removed", () => {
+    it("deletes the key when the last star is removed", async () => {
         const { result } = renderHook(() => useFavoriteProjects(), { wrapper });
-        act(() => result.current.setFavorite(7, true));
-        act(() => result.current.setFavorite(7, false));
+        await act(async () => result.current.setFavorite(7, true));
+        await act(async () => result.current.setFavorite(7, false));
         expect(result.current.ids).toEqual([]);
         expect(patch).toHaveBeenLastCalledWith("/user/preferences/ui-settings/", {
             favoriteProjectIds: null,
         });
     });
 
-    it("is a no-op when the state already matches", () => {
+    it("is a no-op when the state already matches", async () => {
         const { result } = renderHook(() => useFavoriteProjects(), { wrapper });
         act(() => result.current.setFavorite(7, true));
         patch.mockClear();

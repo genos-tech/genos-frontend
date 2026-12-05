@@ -2,12 +2,13 @@ import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { CacheProvider } from "@emotion/react";
 import { CssVarsProvider } from "@mui/joy/styles";
 
+import { onPreferenceSynced, pushPreference } from "../hooks/common/syncedPreferences";
 import { Direction, getDocumentDirection, subscribeDocumentDirection } from "../i18n";
 import { ColorThemeContext, ColorThemeContextValue, INITIAL_THEME_ID } from "./colorThemeState";
 import { buildJoyTheme } from "./purplePalette";
 import { getRtlCache } from "./rtlCache";
 import { ThemeId } from "./themePalettes";
-import { applyThemeId, storeThemeId } from "./themeStyles";
+import { applyThemeId, readStoredThemeId, storeThemeId, THEME_STORAGE_KEY } from "./themeStyles";
 import { resolvedPrimitives } from "./tokens/primitives";
 
 export const ColorThemeProvider = ({ children }: { children: ReactNode }) => {
@@ -17,7 +18,19 @@ export const ColorThemeProvider = ({ children }: { children: ReactNode }) => {
         setThemeIdState(id);
         applyThemeId(id);
         storeThemeId(id);
+        pushPreference(THEME_STORAGE_KEY);
     }, []);
+
+    // The account's accent colour arrived (MIP-2763).
+    useEffect(
+        () =>
+            onPreferenceSynced(THEME_STORAGE_KEY, () => {
+                const id = readStoredThemeId();
+                setThemeIdState(id);
+                applyThemeId(id);
+            }),
+        []
+    );
 
     // Reading direction, tracked here because this provider renders
     // `CssVarsProvider` and therefore sits ABOVE `I18nProvider` — it can't

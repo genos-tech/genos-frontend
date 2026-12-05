@@ -74,6 +74,7 @@ import { LazyTaskDiagram } from "./features/tasks/diagram/components/LazyTaskDia
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
 import { UrlLinkModalProvider } from "./hooks/common/UrlLinkModalContext";
 import { useAnalyticsIdentity } from "./hooks/common/useAnalyticsIdentity";
 import { useAnalyticsPageviews } from "./hooks/common/useAnalyticsPageviews";
@@ -1454,6 +1455,7 @@ const AppBody = () => {
                 <SessionSupersededOverlay teamName={supersededByTeamName} />
                 <UiSettingsProvider>
                     <ShortcutOverridesBridge />
+                    <SyncedPreferencesBridge />
                     <ThemePreferenceProvider>
                         <BubbleStylePreferenceProvider>
                             <BubbleActionsPreferenceProvider>

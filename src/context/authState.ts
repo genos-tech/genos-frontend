@@ -52,6 +52,9 @@ export const AUTH_LOCAL_STORAGE_KEYS = [
 // `clearUserScopedLocalStorage` so signing in as someone else doesn't reset
 // theme, locale, or layout choices.
 //
+// Settings that follow the account (`syncedPreferences`) are deliberately absent:
+// kept, one user's would be copied into the next user's account.
+//
 // When you add a new preference hook in `hooks/common/`, add its storage
 // key here too — otherwise it'll get wiped the next time a different user
 // signs in on the same device.
@@ -65,11 +68,8 @@ export const DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS = [
     "genos-bubble-style-preference-v2",
     "genos-bubble-pinned-actions-v1",
     "genos-locale",
-    "genos-spotlight-preferences:v1",
+    "genos-locale-adopted",
     "genos-analytics-preferences:v1",
-    "genos-double-click-todo-preference:v1",
-    "genos.sprintBoard.sortTiers.v2",
-    "genos.taskTable.sortTiers.v2",
 ];
 
 // Transient cross-auth handoff state that must survive the user-change

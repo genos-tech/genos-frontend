@@ -4,12 +4,16 @@ import { useAuth } from "../../context/authState";
 import { authApi } from "../../services/api";
 import {
     readCache,
+    readPending,
     UI_SETTINGS_URL,
     UiSettingsContext,
     UiSettingsContextValue,
     UiSettingsMap,
     writeCache,
+    writePending,
 } from "./uiSettingsState";
+
+const REFETCH_AFTER_MS = 30_000;
 
 export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
     const { accessToken } = useAuth();
@@ -25,11 +29,50 @@ export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
     const settingsRef = useRef(settings);
     settingsRef.current = settings;
 
-    // Load the account's blob once per token. Server value wins over the
+    const [revision, setRevision] = useState(0);
+    // PATCHes go one at a time: the server merges read-modify-write, and an
+    // older value must not land after a newer one.
+    const writes = useRef<Promise<void> | null>(null);
+    // Keys set while a GET is out; its answer may predate them.
+    const setDuringFetch = useRef<UiSettingsMap>({});
+
+    const send = useCallback(
+        (key: string, value: unknown) => {
+            const api = authApi(accessToken);
+            if (!api) return;
+            writePending({ ...readPending(), [key]: value });
+            const settle = () => {
+                const pending = readPending();
+                if (JSON.stringify(pending[key]) !== JSON.stringify(value)) return;
+                delete pending[key];
+                writePending(pending);
+            };
+            const run = () =>
+                api.patch(UI_SETTINGS_URL, { [key]: value }).then(settle, (error) => {
+                    // A refused value (4xx) is final. An expired token (401/403), offline
+                    // and 5xx are retried on the next load.
+                    const status = error?.response?.status;
+                    if (status >= 400 && status < 500 && status !== 401 && status !== 403) {
+                        settle();
+                    }
+                });
+            const next: Promise<void> = (writes.current ? writes.current.then(run) : run()).then(
+                () => {
+                    if (writes.current === next) writes.current = null;
+                }
+            );
+            writes.current = next;
+        },
+        [accessToken]
+    );
+
+    // Load the account's blob once per token, and again when the window gets
+    // focus (another device may have changed it). Server value wins over the
     // cache; on failure we keep the cache and still flip `loaded` so
     // consumers stop waiting and use their local values.
     useEffect(() => {
         let cancelled = false;
+        let fetchedAt = 0;
         setLoaded(false);
         const api = authApi(accessToken);
         if (!api) {
@@ -38,26 +81,40 @@ export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
             // treat "server has no value" as authoritative.
             return;
         }
-        (async () => {
+        const load = async () => {
+            fetchedAt = Date.now();
+            setDuringFetch.current = {};
             try {
                 const res = await api.get<{ ui_settings: UiSettingsMap }>(UI_SETTINGS_URL);
                 if (cancelled) return;
-                const blob =
+                const server =
                     res.data?.ui_settings && typeof res.data.ui_settings === "object"
                         ? res.data.ui_settings
                         : {};
+                const unsent = readPending();
+                const blob = { ...server, ...unsent, ...setDuringFetch.current };
+                for (const key of Object.keys(blob)) if (blob[key] === null) delete blob[key];
+                settingsRef.current = blob;
                 setSettings(blob);
                 writeCache(blob);
+                setRevision((n) => n + 1);
+                for (const [key, value] of Object.entries(unsent)) send(key, value);
             } catch {
                 // Endpoint missing / network error — keep the cached blob.
             } finally {
                 if (!cancelled) setLoaded(true);
             }
-        })();
+        };
+        void load();
+        const onFocus = () => {
+            if (Date.now() - fetchedAt > REFETCH_AFTER_MS) void load();
+        };
+        window.addEventListener("focus", onFocus);
         return () => {
             cancelled = true;
+            window.removeEventListener("focus", onFocus);
         };
-    }, [accessToken]);
+    }, [accessToken, send]);
 
     const get = useCallback(
         <T,>(key: string, fallback: T): T => {
@@ -75,21 +132,20 @@ export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
             } else {
                 next[key] = value;
             }
+            // Now, not on the next render: several keys can be set in one tick.
+            settingsRef.current = next;
+            setDuringFetch.current[key] = value ?? null;
             setSettings(next);
             writeCache(next);
-            const api = authApi(accessToken);
-            if (!api) return;
-            // Fire-and-forget PATCH; the optimistic state already applied.
-            // A failure leaves the server behind but the local cache
-            // correct, and the next successful set/GET reconciles.
-            void api.patch(UI_SETTINGS_URL, { [key]: value ?? null }).catch(() => {});
+            // The optimistic state already applied.
+            send(key, value ?? null);
         },
-        [accessToken]
+        [send]
     );
 
     const value = useMemo<UiSettingsContextValue>(
-        () => ({ loaded, get, set }),
-        [loaded, get, set]
+        () => ({ loaded, revision, get, set }),
+        [loaded, revision, get, set]
     );
 
     return <UiSettingsContext.Provider value={value}>{children}</UiSettingsContext.Provider>;

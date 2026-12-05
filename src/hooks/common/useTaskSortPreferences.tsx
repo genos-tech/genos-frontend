@@ -1,6 +1,7 @@
-import { ReactNode, useCallback, useState } from "react";
+import { ReactNode, useCallback, useEffect, useState } from "react";
 
 import { SortTier } from "../../features/tasks/utils/sortTask";
+import { onPreferenceSynced, pushPreference } from "./syncedPreferences";
 import {
     DEFAULT_SPRINT_BOARD_TIERS,
     DEFAULT_TABLE_TIERS,
@@ -24,6 +25,21 @@ export const TaskSortPreferencesProvider = ({ children }: { children: ReactNode 
         null
     );
 
+    useEffect(() => {
+        const offBoard = onPreferenceSynced(SPRINT_BOARD_STORAGE_KEY, () =>
+            setSprintBoardSortTiersState(
+                readTiers(SPRINT_BOARD_STORAGE_KEY, DEFAULT_SPRINT_BOARD_TIERS)
+            )
+        );
+        const offTable = onPreferenceSynced(TABLE_STORAGE_KEY, () =>
+            setTableSortTiersState(readTiers(TABLE_STORAGE_KEY, DEFAULT_TABLE_TIERS))
+        );
+        return () => {
+            offBoard();
+            offTable();
+        };
+    }, []);
+
     const setTableSortOverride = useCallback(
         (tiers: SortTier[] | null, projectId: number | null) => {
             setTableSortOverrideState(
@@ -39,6 +55,7 @@ export const TaskSortPreferencesProvider = ({ children }: { children: ReactNode 
         if (typeof window !== "undefined") {
             try {
                 window.localStorage.setItem(SPRINT_BOARD_STORAGE_KEY, JSON.stringify(sanitized));
+                pushPreference(SPRINT_BOARD_STORAGE_KEY);
             } catch {
                 // ignore
             }
@@ -54,6 +71,7 @@ export const TaskSortPreferencesProvider = ({ children }: { children: ReactNode 
         if (typeof window !== "undefined") {
             try {
                 window.localStorage.setItem(TABLE_STORAGE_KEY, JSON.stringify(sanitized));
+                pushPreference(TABLE_STORAGE_KEY);
             } catch {
                 // ignore
             }

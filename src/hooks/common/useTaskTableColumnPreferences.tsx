@@ -1,10 +1,11 @@
 import { useCallback, useSyncExternalStore } from "react";
 
+import { onPreferenceSynced, pushPreference } from "./syncedPreferences";
+
 /**
- * Per-device user preferences for the task table's column layout —
- * order + visibility. Persisted to localStorage so the customizations
- * survive across sessions on this device. Per-device on purpose:
- * different screens / monitors warrant different layouts.
+ * User preferences for the task table's column layout — order +
+ * visibility. Read from localStorage; the account holds a copy so they
+ * follow the user to other devices (`syncedPreferences`, MIP-2763).
  *
  * Architecture: a **module-level store** with subscribers, surfaced
  * via `useSyncExternalStore`. Multiple components calling this hook
@@ -112,8 +113,16 @@ const setStoreState = (
     if (next === storeState) return;
     storeState = next;
     writeToStorage(storeState);
+    pushPreference(STORAGE_KEY);
     listeners.forEach((l) => l());
 };
+
+onPreferenceSynced(STORAGE_KEY, () => {
+    const next = readFromStorage();
+    if (JSON.stringify(next) === JSON.stringify(storeState)) return;
+    storeState = next;
+    listeners.forEach((l) => l());
+});
 
 interface UseTaskTableColumnPreferencesResult extends TaskTableColumnPreferences {
     /** Flip visibility for one field. Does NOT touch `fieldOrder` — order
