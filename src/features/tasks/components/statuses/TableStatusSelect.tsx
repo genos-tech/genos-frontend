@@ -19,6 +19,7 @@ export const TableStatusSelect = ({
     customStatusId,
     onPick,
     onClose,
+    hideDeleted = false,
 }: {
     projectId: number | null;
     status: string;
@@ -26,6 +27,8 @@ export const TableStatusSelect = ({
     /** `statusId` is set when one of the project's statuses was picked. */
     onPick: (category: string, statusId?: number) => void;
     onClose: () => void;
+    /** Rows outside the table do not delete a task (MIP-2757): that has its own Undo path. */
+    hideDeleted?: boolean;
 }) => {
     const { t } = useTranslation();
     const { statuses } = useProjectStatuses(projectId, customStatusId);
@@ -53,15 +56,27 @@ export const TableStatusSelect = ({
                       </Box>
                   ),
               })),
-              {
-                  value: STATUS_DELETED,
-                  node: statusSelectNode(STATUS_DELETED),
-                  header: (
-                      <Box sx={{ borderTop: `1px solid ${g.border.subtle}`, width: "100%" }} />
-                  ),
-              },
+              ...(hideDeleted
+                  ? []
+                  : [
+                        {
+                            value: STATUS_DELETED,
+                            node: statusSelectNode(STATUS_DELETED),
+                            header: (
+                                <Box
+                                    sx={{
+                                        borderTop: `1px solid ${g.border.subtle}`,
+                                        width: "100%",
+                                    }}
+                                />
+                            ),
+                        },
+                    ]),
           ]
-        : STATUS_NAMES.map((name) => ({ value: name, node: statusSelectNode(name) }));
+        : STATUS_NAMES.filter((name) => !hideDeleted || name !== STATUS_DELETED).map((name) => ({
+              value: name,
+              node: statusSelectNode(name),
+          }));
 
     // The task reads as a row where there is one; a status with none (Deleted, or a category
     // whose statuses are all off) falls back to the system value.

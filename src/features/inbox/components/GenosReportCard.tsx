@@ -31,6 +31,7 @@ import { PriorityIcon } from "../../tasks/components/meta/PriorityIcon";
 import { StatusLabel } from "../../tasks/components/meta/StatusLabel";
 import { isFinishedStatus } from "../../tasks/meta/taskStatuses";
 import { toneCss, type Tone } from "../../tasks/meta/taskTone";
+import { QuickStatusChip } from "../../tasks/quickStatus/QuickStatusChip";
 import { isInternalReportLink } from "../utils/genosReport";
 import type {
     GenosReportV2,
@@ -124,15 +125,52 @@ const RowShell = ({
     link,
     onOpen,
     sx,
+    name,
     children,
 }: {
     link: string | null;
     onOpen: Open;
     sx: object;
+    /** Set when the row holds a control of its own: the link is then stretched over the row
+     *  under this name, beside the control instead of around it (MIP-2757). */
+    name?: string;
     children: ReactNode;
 }) => {
     if (link === null) return <Box sx={sx}>{children}</Box>;
-    if (!isInternalReportLink(link)) {
+    const internal = isInternalReportLink(link);
+    const openHere = (e: MouseEvent) => {
+        stopRowOpen(e);
+        // Let the browser keep its own "open in new tab" gestures.
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        onOpen(link);
+    };
+    if (name !== undefined) {
+        return (
+            <Box sx={{ ...rowLinkSx, ...sx, position: "relative" }}>
+                <Box
+                    aria-label={name}
+                    component="a"
+                    href={link}
+                    sx={{
+                        position: "absolute",
+                        inset: 0,
+                        borderRadius: "inherit",
+                        "&:focus-visible": { ...focusRing, outlineOffset: "-2px" },
+                    }}
+                    {...(internal
+                        ? { onClick: openHere }
+                        : {
+                              onClick: stopRowOpen,
+                              rel: "noopener noreferrer nofollow",
+                              target: "_blank",
+                          })}
+                />
+                {children}
+            </Box>
+        );
+    }
+    if (!internal) {
         return (
             <Box
                 component="a"
@@ -147,18 +185,7 @@ const RowShell = ({
         );
     }
     return (
-        <Box
-            component="a"
-            href={link}
-            sx={{ ...rowLinkSx, ...sx }}
-            onClick={(e: MouseEvent) => {
-                stopRowOpen(e);
-                // Let the browser keep its own "open in new tab" gestures.
-                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                e.preventDefault();
-                onOpen(link);
-            }}
-        >
+        <Box component="a" href={link} sx={{ ...rowLinkSx, ...sx }} onClick={openHere}>
             {children}
         </Box>
     );
@@ -266,9 +293,12 @@ const TaskRow = ({
     const due = dueFor(item, todayIso, t, locale);
     const title = item.title !== "" ? item.title : item.text;
     const notable = item.priority !== null && NOTABLE_PRIORITIES.has(item.priority);
+    // A task the report can name by id and project can have its status changed here.
+    const canPick = item.status !== null && item.taskId !== null && item.project !== null;
     const row = (
         <RowShell
             link={item.link}
+            name={canPick ? [item.displayId, title].filter(Boolean).join(" ") : undefined}
             sx={{
                 display: "grid",
                 gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "minmax(0, 1fr) auto" },
@@ -324,6 +354,11 @@ const TaskRow = ({
                     // From `sm` the three marks sit in fixed slots, so a column of rows reads
                     // as a column: status under status, due date under due date.
                     "& > [data-slot]": { display: "flex", alignItems: "center" },
+                    // Above the row's stretched link, so the status is its own control.
+                    "& > [data-slot='status'] > button, & > [data-slot='status'] > span": {
+                        position: "relative",
+                        zIndex: 1,
+                    },
                     "& > [data-slot]:empty": { display: { xs: "none", sm: "flex" } },
                     "& > [data-slot='status']": { minWidth: { sm: SLOT_STATUS } },
                     "& > [data-slot='priority']": { width: { sm: SLOT_PRIORITY } },
@@ -334,7 +369,16 @@ const TaskRow = ({
                 }}
             >
                 <span data-slot="status">
-                    {item.status !== null && <StatusLabel status={item.status} />}
+                    {item.status !== null && !canPick && <StatusLabel status={item.status} />}
+                    {canPick && (
+                        <QuickStatusChip
+                            customStatusId={item.customStatusId}
+                            label={[item.displayId, title].filter(Boolean).join(" ")}
+                            projectId={item.project!.id}
+                            status={item.status!}
+                            taskId={item.taskId!}
+                        />
+                    )}
                     {item.status === null && item.statusOther !== "" && (
                         <Box component="span" sx={{ ...type("body-sm"), color: g.text.secondary }}>
                             {item.statusOther}

@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import BlockRoundedIcon from "@mui/icons-material/BlockRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
+import SwapVertRoundedIcon from "@mui/icons-material/SwapVertRounded";
 import { Box, IconButton } from "@mui/joy";
 
 import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
@@ -22,6 +23,12 @@ import { PriorityIcon } from "../tasks/components/meta/PriorityIcon";
 import { StatusLabel } from "../tasks/components/meta/StatusLabel";
 import { ToneLabel } from "../tasks/components/meta/ToneLabel";
 import { ProjectAvatar } from "../tasks/components/ProjectIdentityRow";
+import { QuickStatusPicker } from "../tasks/quickStatus/QuickStatusPicker";
+import {
+    isClosingStatus,
+    useQuickStatus,
+    type QuickStatus,
+} from "../tasks/quickStatus/useQuickStatusChange";
 import type { BriefingBlocked, BriefingTask } from "./briefingToday";
 import type { TodayCopy } from "./briefingWords";
 import { ROW_MIN_HEIGHT, rowDivider } from "./rowDivider";
@@ -58,8 +65,12 @@ export type TodayTaskRowProps = {
     copy: TodayCopy;
     /** Quick actions (MIP-1992): set on the rows that are the member's own; none on the card. */
     onAction?: (action: TodayAction) => void;
+    /** "Change status" (MIP-2757), beside the other actions. */
+    onStatus?: (next: QuickStatus, statusName: string) => void;
     /** "Move to tomorrow" leaves this row on screen (it still shows, with its new day). */
     keepsOnTomorrow?: boolean;
+    /** The loaded answer this row comes from: a newer one outranks a saved pick. */
+    source?: object;
     onOpen: (href: string) => void;
 };
 
@@ -72,7 +83,9 @@ export const TodayTaskRow = ({
     compact = false,
     copy: a,
     onAction,
+    onStatus,
     keepsOnTomorrow = false,
+    source,
     onOpen,
 }: TodayTaskRowProps) => {
     const { locale } = useTranslation();
@@ -89,6 +102,14 @@ export const TodayTaskRow = ({
     const [pressed, setPressed] = useState(false);
     const longPress = useLongPress(() => setPressed(true));
     const open = pressed;
+    const [picking, setPicking] = useState(false);
+    const statusButton = useRef<HTMLButtonElement | null>(null);
+    const statusButtonRow = useRef<HTMLButtonElement | null>(null);
+    const { shown, waiting } = useQuickStatus(
+        task.taskId,
+        { category: task.status ?? "", customStatusId: task.customStatusId ?? null },
+        source
+    );
     useEffect(() => {
         if (!open) return undefined;
         const away = (e: Event) => {
@@ -106,7 +127,12 @@ export const TodayTaskRow = ({
             <Box component="span" sx={visuallyHidden}>
                 {kind}
             </Box>
-            <StatusLabel status={task.status} iconOnly />
+            <StatusLabel
+                customStatusId={shown.customStatusId}
+                projectId={task.projectId}
+                status={shown.category || undefined}
+                iconOnly
+            />
             {task.isMilestone ? (
                 <AppTooltip title={a.row.milestone}>
                     <Box component="span" sx={{ display: "inline-flex" }}>
@@ -244,7 +270,7 @@ export const TodayTaskRow = ({
         <Box
             ref={rowRef}
             component="li"
-            data-actions-open={open ? "true" : undefined}
+            data-actions-open={open || picking ? "true" : undefined}
             data-kind={kind}
             sx={{
                 listStyle: "none",
@@ -281,6 +307,7 @@ export const TodayTaskRow = ({
             }}
         >
             <Box
+                ref={statusButtonRow}
                 component="button"
                 type="button"
                 sx={{
@@ -328,6 +355,40 @@ export const TodayTaskRow = ({
                         "@media (prefers-reduced-motion: reduce)": { transition: "none" },
                     }}
                 >
+                    {onStatus && picking ? (
+                        <QuickStatusPicker
+                            customStatusId={shown.customStatusId}
+                            projectId={task.projectId!}
+                            status={shown.category || "Open"}
+                            onPick={(next, statusName) => {
+                                // The row is about to leave: move on first, as "Mark done" does.
+                                if (isClosingStatus(next.category) && statusButtonRow.current)
+                                    focusNeighbour(statusButtonRow.current);
+                                onStatus(next, statusName);
+                            }}
+                            onClose={() => {
+                                setPicking(false);
+                                setPressed(false);
+                                requestAnimationFrame(() =>
+                                    statusButton.current?.focus({ preventScroll: true })
+                                );
+                            }}
+                        />
+                    ) : onStatus && !waiting ? (
+                        <AppTooltip title={a.actions.status}>
+                            <IconButton
+                                ref={statusButton}
+                                aria-haspopup="listbox"
+                                aria-label={`${a.actions.status}: ${task.displayId}`}
+                                size="sm"
+                                sx={actionButtonSx}
+                                variant="plain"
+                                onClick={() => setPicking(true)}
+                            >
+                                <SwapVertRoundedIcon />
+                            </IconButton>
+                        </AppTooltip>
+                    ) : null}
                     <AppTooltip title={a.actions.done}>
                         <IconButton
                             aria-label={`${a.actions.done}: ${task.displayId}`}

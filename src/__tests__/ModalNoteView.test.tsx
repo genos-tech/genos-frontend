@@ -72,7 +72,7 @@ const baseProps = {
     useTM: {},
     usePM: {},
     // Only read on the success path (`useNM.myNoteMeta.length` etc.).
-    useNM: { myNoteMeta: [], taskNoteMeta: [], chatNoteMeta: [] },
+    useNM: { myNoteMeta: [], taskNoteMeta: [], chatNoteMeta: [], recordNoteOpen: vi.fn() },
     hostZIndex: 10020,
 };
 
@@ -173,4 +173,45 @@ describe("ModalNoteView closes when its note is deleted (MIP-1457)", () => {
         act(() => emitNoteDeleted({ noteType: 2, noteIds: [433] }));
         expect(baseProps.onClose).not.toHaveBeenCalled();
     });
+});
+
+describe("a note opened in the modal counts in Recents (MIP-2750)", () => {
+    const record = baseProps.useNM.recordNoteOpen;
+    beforeEach(() => {
+        mockedLoad.mockReset();
+        record.mockReset();
+    });
+
+    const view = (target: NoteTarget, accessToken = "token") => (
+        <CssVarsProvider>
+            <ModalNoteView
+                {...(baseProps as unknown as React.ComponentProps<typeof ModalNoteView>)}
+                accessToken={accessToken}
+                target={target}
+            />
+        </CssVarsProvider>
+    );
+
+    it("records once, after the load, also when it loads again", async () => {
+        mockedLoad.mockResolvedValue({ noteId: 433, title: "n" } as never);
+        const target: NoteTarget = { kind: "sharedNote", noteId: 433 };
+        const { rerender } = render(view(target));
+        expect(record).not.toHaveBeenCalled();
+        expect(await screen.findByTestId("my-note-main")).toBeInTheDocument();
+        await act(async () => rerender(view(target, "refreshed")));
+        expect(mockedLoad).toHaveBeenCalledTimes(2);
+        expect(record).toHaveBeenCalledTimes(1);
+        expect(record).toHaveBeenCalledWith(433, 1);
+    });
+
+    it.each([[{ error: "forbidden" }], [undefined]])(
+        "records nothing when the note does not open (%j)",
+        async (answer) => {
+            mockedLoad.mockResolvedValue(answer as never);
+            await act(async () => {
+                render(view({ kind: "myNote", noteId: 433 }));
+            });
+            expect(record).not.toHaveBeenCalled();
+        }
+    );
 });

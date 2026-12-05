@@ -3390,6 +3390,12 @@ export const hi: DeepPartial<Messages> = {
         },
     },
     tasks: {
+        quickStatus: {
+            changeAria: "{task} की स्थिति बदलें",
+            changedToast: "{task}: स्थिति {status} की गई",
+            failed: "{task} की स्थिति नहीं बदली जा सकी",
+            gone: "यह कार्य अब मौजूद नहीं है",
+        },
         list: {
             empty: "अभी कोई टास्क नहीं",
             searchPlaceholder: "टास्क खोजें…",
@@ -5180,6 +5186,7 @@ export const hi: DeepPartial<Messages> = {
                     group: "{task} के त्वरित कार्य",
                     done: "पूर्ण करें",
                     tomorrow: "कल पर ले जाएँ",
+                    status: "स्थिति बदलें",
                     doneToast: "{task} पूर्ण हुआ",
                     tomorrowToast: "{task} को {date} पर ले जाया गया",
                     failed: "{task} अपडेट नहीं हो सका। कुछ नहीं बदला।",

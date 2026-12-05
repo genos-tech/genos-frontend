@@ -54,6 +54,8 @@ export type ReportItemV2 = {
     /** A status string the app does not know: shown as plain text, never styled. */
     statusOther: string;
     priority: ReportPriority | null;
+    /** The project's own status behind `status` (MIP-2757); null when none or an older report. */
+    customStatusId: number | null;
     /** `YYYY-MM-DD`, a real day. */
     dueDate: string | null;
     overdueDays: number | null;
@@ -215,6 +217,7 @@ const parseItem = (entry: unknown): ReportItemV2 | null => {
         title,
         status,
         statusOther: isTask && status === null ? asText(raw.status, MAX_DISPLAY_ID) : "",
+        customStatusId: isTask ? asInt(raw.custom_status_id, 1, Number.MAX_SAFE_INTEGER) : null,
         priority: isTask ? oneOf(REPORT_PRIORITIES, raw.priority) : null,
         dueDate: isTask ? asDate(raw.due_date) : null,
         overdueDays: isTask ? asInt(raw.overdue_days, 1, MAX_OVERDUE_DAYS) : null,
