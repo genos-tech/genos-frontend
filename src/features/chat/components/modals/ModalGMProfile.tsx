@@ -480,8 +480,13 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
         // re-derives `allChats`. Other tabs see the new image on their
         // next `listChannels` / `syncChannel` poll — an acceptable
         // gap that matches the legacy behavior.
-        await channelService.syncChannel(gmChat.chatId);
-        await useCM.funcSetAllChats();
+        // The upload is done: a refresh that fails here is not an upload error (MIP-2800).
+        try {
+            await channelService.syncChannel(gmChat.chatId);
+            await useCM.funcSetAllChats();
+        } catch (error) {
+            console.warn("Refresh after the group image upload failed:", error);
+        }
         // Bump the per-chat image version so this modal and every
         // mounted GMAvatar refetch with a fresh `?v=N` query string —
         // covers the case where the backend wrote the new bytes under
