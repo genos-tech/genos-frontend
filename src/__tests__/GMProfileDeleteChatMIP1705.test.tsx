@@ -7,6 +7,7 @@ import { CssVarsProvider } from "@mui/joy/styles";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { toast } from "../components/ui/feedback/toastStore";
 import { ModalGMProfile } from "../features/chat/components/modals/ModalGMProfile";
 import { en } from "../i18n/locales/en";
 import type { UserProps } from "../types/admin";
@@ -56,12 +57,13 @@ const snapshot = {
 };
 
 const deleteChannel = vi.fn();
+const syncChannel = vi.fn(() => Promise.resolve());
 vi.mock("../services/channel/channelService", () => ({
     channelService: {
         getSnapshot: () => snapshot,
         subscribe: () => () => {},
         refreshChannelMembers: () => Promise.resolve(),
-        syncChannel: () => Promise.resolve(),
+        syncChannel: () => syncChannel(),
         deleteChannel: (...a: unknown[]) => deleteChannel(...a),
     },
 }));
@@ -148,5 +150,24 @@ describe("the group profile's delete button", () => {
 
         await waitFor(() => expect(screen.getByText(copy.genericError)).toBeTruthy());
         expect(setOpen).not.toHaveBeenCalledWith(false);
+    });
+});
+
+describe("the group profile's image upload (MIP-2800)", () => {
+    it("shows no upload error when only the refresh after it fails", async () => {
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+        syncChannel.mockRejectedValueOnce(new Error("offline"));
+        const failed = vi.spyOn(toast, "error");
+        renderModal("u-owner");
+        await screen.findByRole("button", { name: copy.button });
+
+        const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+        const file = new File(["x"], "a.png", { type: "image/png" });
+        fireEvent.change(input, { target: { files: [file] } });
+
+        await waitFor(() => expect(syncChannel).toHaveBeenCalled());
+        await new Promise((r) => setTimeout(r, 0));
+        expect(failed).not.toHaveBeenCalled();
+        vi.unstubAllGlobals();
     });
 });

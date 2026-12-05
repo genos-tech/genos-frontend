@@ -24,9 +24,9 @@ export const QuickStatusPicker = ({
     return (
         <TableStatusSelect
             customStatusId={customStatusId}
-            hideDeleted
             projectId={projectId}
             status={status}
+            hideDeleted
             onClose={onClose}
             onPick={(category, statusId) => {
                 const row = statuses.find((r) => r.statusId === statusId);

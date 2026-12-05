@@ -26,3 +26,18 @@ export const markTeamHydrated = (teamId: string): void => {
 export const clearTeamHydrated = (): void => {
     localStorage.removeItem(HYDRATED_TEAM_KEY);
 };
+
+// Set from the start of a team-switch wipe until it succeeds. A reload in between would
+// otherwise boot the new team over the previous team's cache (MIP-2800).
+const TEAM_WIPE_PENDING_KEY = "genos.teamWipePending.v1";
+
+export const isTeamWipePending = (): boolean =>
+    localStorage.getItem(TEAM_WIPE_PENDING_KEY) !== null;
+
+export const markTeamWipePending = (): void => {
+    localStorage.setItem(TEAM_WIPE_PENDING_KEY, "1");
+};
+
+export const clearTeamWipePending = (): void => {
+    localStorage.removeItem(TEAM_WIPE_PENDING_KEY);
+};

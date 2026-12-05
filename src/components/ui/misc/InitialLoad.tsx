@@ -188,6 +188,38 @@ export const BootScreen = ({ subtitle, children }: { subtitle: string; children?
     );
 };
 
+/** The Reload button of the boot screens. */
+export const BootReloadButton = () => {
+    const { t } = useTranslation();
+    return (
+        <Button
+            variant="outlined"
+            sx={{
+                borderColor: "rgba(99, 102, 241, 0.5)",
+                color: "rgba(255,255,255,0.9)",
+                px: 4,
+                py: 1,
+                fontSize: "0.85rem",
+                fontWeight: 500,
+                letterSpacing: "0.05em",
+                borderRadius: "8px",
+                transition: "all 0.3s ease",
+                background: "rgba(99, 102, 241, 0.1)",
+                backdropFilter: "blur(10px)",
+                "&:hover": {
+                    borderColor: "rgba(99, 102, 241, 0.8)",
+                    background: "rgba(99, 102, 241, 0.2)",
+                    transform: "translateY(-2px)",
+                    boxShadow: "0 8px 25px rgba(99, 102, 241, 0.25)",
+                },
+            }}
+            onClick={() => window.location.reload()}
+        >
+            {t.common.initialLoad.reload}
+        </Button>
+    );
+};
+
 export const InitialLoad = (props: InitialLoadProps) => {
     const { myself, setIsLoading, setCurrentMainChat, firstRefreshDone } = props;
     const { accessToken } = useAuth();
@@ -279,33 +311,7 @@ export const InitialLoad = (props: InitialLoadProps) => {
                         retries the load. No button offline: a reload can't
                         reach the server, so the `online` listener swaps the
                         prompt back the moment the connection returns. */}
-                    {!isOffline && (
-                        <Button
-                            variant="outlined"
-                            sx={{
-                                borderColor: "rgba(99, 102, 241, 0.5)",
-                                color: "rgba(255,255,255,0.9)",
-                                px: 4,
-                                py: 1,
-                                fontSize: "0.85rem",
-                                fontWeight: 500,
-                                letterSpacing: "0.05em",
-                                borderRadius: "8px",
-                                transition: "all 0.3s ease",
-                                background: "rgba(99, 102, 241, 0.1)",
-                                backdropFilter: "blur(10px)",
-                                "&:hover": {
-                                    borderColor: "rgba(99, 102, 241, 0.8)",
-                                    background: "rgba(99, 102, 241, 0.2)",
-                                    transform: "translateY(-2px)",
-                                    boxShadow: "0 8px 25px rgba(99, 102, 241, 0.25)",
-                                },
-                            }}
-                            onClick={() => window.location.reload()}
-                        >
-                            {t.common.initialLoad.reload}
-                        </Button>
-                    )}
+                    {!isOffline && <BootReloadButton />}
                 </Box>
             )}
         </BootScreen>

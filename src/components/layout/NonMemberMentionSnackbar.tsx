@@ -136,13 +136,13 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
 
     return (
         <Toast
+            // The buttons sit under the text, not beside it: side by side they squeeze the
+            // sentence into a few characters per line on a phone.
+            actions={null}
             // No auto-hide: this asks a question, and a prompt that vanishes
             // mid-read is worse than none.
             duration={null}
             tone="warning"
-            // The buttons sit under the text, not beside it: side by side they squeeze the
-            // sentence into a few characters per line on a phone.
-            actions={null}
             open
         >
             <Stack spacing={1}>

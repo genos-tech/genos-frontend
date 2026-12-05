@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
     useMyself: vi.fn(),
     clearTeamScopedStores: vi.fn(),
     setIsLoading: vi.fn(),
+    isTeamWipePending: vi.fn(),
 }));
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
@@ -38,7 +39,12 @@ vi.mock("../db/config/schema", () => ({ initDB: vi.fn() }));
 vi.mock("../db/utils/database", () => ({
     DatabaseUtils: { clearTeamScopedStores: h.clearTeamScopedStores },
 }));
-vi.mock("../services/hydrationState", () => ({ clearTeamHydrated: vi.fn() }));
+vi.mock("../services/hydrationState", () => ({
+    clearTeamHydrated: vi.fn(),
+    clearTeamWipePending: vi.fn(),
+    isTeamWipePending: () => h.isTeamWipePending(),
+    markTeamWipePending: vi.fn(),
+}));
 vi.mock("../services/syncStatus", () => ({ syncStatus: { reset: vi.fn() } }));
 
 const TEAMS = [
@@ -76,6 +82,74 @@ describe("switching team", () => {
 
         await act(async () => wipe.resolve());
         expect(result.current.isSwitchingTeam).toBe(false);
+        expect(h.setIsLoading).toHaveBeenCalledWith(true);
+    });
+});
+
+describe("a slow or repeated switch (MIP-2800)", () => {
+    const user = (teamId: string) => ({ userId: "u1", teamId }) as UserProps;
+    const start = () => {
+        h.useMyself.mockReturnValue({ myself: user("t1"), setMyself: vi.fn() });
+        const hook = renderHook(() => useAppInitialization());
+        h.setIsLoading.mockClear();
+        return hook;
+    };
+    const switchTo = (hook: ReturnType<typeof start>, teamId: string) => {
+        const wipe = deferred<void>();
+        h.clearTeamScopedStores.mockReturnValue(wipe.promise);
+        h.useMyself.mockReturnValue({ myself: user(teamId), setMyself: vi.fn() });
+        hook.rerender();
+        return wipe;
+    };
+
+    it("keeps the screen past the ceiling and says it has stalled", async () => {
+        vi.useFakeTimers();
+        const hook = start();
+        const wipe = switchTo(hook, "t2");
+
+        act(() => void vi.advanceTimersByTime(60_000));
+        expect(hook.result.current.isSwitchingTeam).toBe(true);
+        expect(hook.result.current.isSwitchStalled).toBe(true);
+        expect(h.setIsLoading).not.toHaveBeenCalled();
+
+        await act(async () => wipe.resolve());
+        expect(hook.result.current.isSwitchingTeam).toBe(false);
+        expect(hook.result.current.isSwitchStalled).toBe(false);
+        vi.useRealTimers();
+    });
+
+    it.each(["t3", "t1"])(
+        "waits for the latest wipe after a second switch to %s",
+        async (next) => {
+            const hook = start();
+            const first = switchTo(hook, "t2");
+            const second = switchTo(hook, next);
+
+            await act(async () => first.resolve());
+            expect(hook.result.current.isSwitchingTeam).toBe(true);
+            expect(h.setIsLoading).not.toHaveBeenCalled();
+
+            await act(async () => second.resolve());
+            expect(hook.result.current.isSwitchingTeam).toBe(false);
+            expect(h.setIsLoading).toHaveBeenCalledTimes(1);
+        }
+    );
+});
+
+describe("a boot after a reload cut a wipe short (MIP-2800)", () => {
+    it("wipes before the team loads", async () => {
+        h.isTeamWipePending.mockReturnValue(true);
+        const wipe = deferred<void>();
+        h.clearTeamScopedStores.mockReturnValue(wipe.promise);
+        h.useMyself.mockReturnValue({
+            myself: { userId: "u1", teamId: "t2" },
+            setMyself: vi.fn(),
+        });
+        const { result } = renderHook(() => useAppInitialization());
+
+        expect(result.current.isSwitchingTeam).toBe(true);
+        expect(h.setIsLoading).not.toHaveBeenCalled();
+        await act(async () => wipe.resolve());
         expect(h.setIsLoading).toHaveBeenCalledWith(true);
     });
 });
