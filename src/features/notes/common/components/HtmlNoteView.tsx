@@ -11,9 +11,11 @@ import { g } from "../../../../theme/tokens";
 import { onHtmlNoteReload } from "../services/htmlNoteReload";
 import { loadHtmlNoteFrame } from "../services/loadHtmlNote";
 import {
+    HTML_NOTE_KEY_KEY,
     HTML_NOTE_LOADED_KEY,
     HTML_NOTE_OPEN_KEY,
     HTML_NOTE_SANDBOX,
+    htmlNoteKeyInit,
     isHtmlNotePageLink,
 } from "../utils/htmlNote";
 import { NoteLoadState } from "./NoteLoadState";
@@ -198,7 +200,12 @@ export const HtmlNoteView = ({
             if (data && typeof data === "object" && data[HTML_NOTE_LOADED_KEY] === frameNonce) {
                 confirmedRef.current = true;
                 setRevealedKey(frameKey);
+                return;
             }
+            // A shortcut pressed inside the page, replayed where the app listens (MIP-2762).
+            if (!data || typeof data !== "object" || data.nonce !== frameNonce) return;
+            const init = htmlNoteKeyInit(data[HTML_NOTE_KEY_KEY]);
+            if (init) document.dispatchEvent(new KeyboardEvent("keydown", init));
         };
         window.addEventListener("message", onMessage);
         return () => window.removeEventListener("message", onMessage);
