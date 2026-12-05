@@ -201,7 +201,11 @@ const revealRules = (child: string) =>
         "@media (hover: none)": { [`& ${child}`]: { opacity: 1 } },
     }) as const;
 const cssRevealed = revealRules("> .bubble-toolbar");
-const cssRevealedBottom = revealRules(".bubble-actions-bottom");
+const cssRevealedBottom = {
+    ...revealRules(".bubble-actions-bottom"),
+    // A row holding a control marked `data-keep-shown` (the vote just given) stays on screen.
+    "& .bubble-actions-bottom:has([data-keep-shown])": { opacity: 1 },
+} as const;
 
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UserProps } from "../../../../types/admin";
 import { TaskProps } from "../../../../types/tasks";
 import { keepIfEqual } from "../../../../utils/keepIfEqual";
@@ -75,6 +76,7 @@ export const useTaskPreview = ({
         }
     };
 
+    const { sessionKey } = useTokenSession(accessToken);
     // Re-created on every render, and the load below must not re-run for that.
     const setPreviewTaskRef = useLatestRef(setPreviewTask);
 
@@ -93,7 +95,8 @@ export const useTaskPreview = ({
         // only depended on `currentTaskNote` it never retried — so the
         // pill stayed hidden until a *different* note was clicked. Listing
         // `pathname` re-runs the load once the route catches up;
-        // `accessToken` does the same if the JWT resolves late.
+        // `sessionKey` does the same if the JWT resolves late, and unlike the token
+        // string it does not change on a renewal (MIP-2894).
         if (!currentTaskNote || !onNotesRoute) {
             return;
         }
@@ -106,7 +109,7 @@ export const useTaskPreview = ({
         return () => {
             cancelled = true;
         };
-    }, [currentTaskNote, onNotesRoute, accessToken, setPreviewTaskRef]);
+    }, [currentTaskNote, onNotesRoute, sessionKey, setPreviewTaskRef]);
 
     return {
         currentTask,

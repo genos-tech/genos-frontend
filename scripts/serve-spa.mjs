@@ -11,7 +11,9 @@
 //
 // What is kept from `serve -s`: unknown paths get index.html with 200 (the SPA
 // router decides), headers come from dist/serve.json (security headers, CSP,
-// Cache-Control), gzip for text, ETag + 304. What changes: a missing file under
+// Cache-Control), gzip for text, ETag + 304. A file with a `.br` copy beside it
+// (scripts/precompress.mjs) goes out as brotli to a browser that accepts it, and
+// a page names the reader's language catalog in a `modulepreload` (MIP-2726). What changes: a missing file under
 // /assets/ is a 404 (serve returned HTML there), and /_seo/* is never served.
 // Node built-ins only. If the manifest is missing every route gets index.html,
 // which is exactly the old behaviour.
@@ -108,12 +110,49 @@ export const pickPage = (pages, pathname, search) => {
     );
 };
 
+/**
+ * The non-English catalog a page load is likely to ask for: `?lang=`, else the browser's first
+ * language. A guess from what the request says; a language picked in the app is not visible
+ * here, and a wrong guess costs one unused download.
+ */
+export const preferredLocale = (search, acceptLanguage) => {
+    const asked = new URLSearchParams(search).get("lang");
+    const first = String(acceptLanguage ?? "")
+        .split(",")[0]
+        .trim();
+    return (asked || first).slice(0, 2).toLowerCase();
+};
+
+const loadLocaleChunks = (dist) => {
+    const file = join(dist, "locale-chunks.json");
+    return existsSync(file)
+        ? new Map(Object.entries(JSON.parse(readFileSync(file, "utf8"))))
+        : null;
+};
+
 export const createSpaServer = (distDir) => {
     const dist = resolve(distDir);
     const rules = loadHeaderRules(dist);
     const pages = loadManifest(dist);
     const indexHtml = readFileSync(join(dist, "index.html"));
     const gzCache = new Map();
+    const localeChunks = loadLocaleChunks(dist);
+    const hintedPages = new Map();
+
+    /** `page` with the preload of `locale`'s catalog, or as it is when there is none. */
+    const hinted = (page, locale) => {
+        const chunk = localeChunks?.get(locale);
+        if (!chunk) return page;
+        let byLocale = hintedPages.get(page);
+        if (!byLocale) hintedPages.set(page, (byLocale = new Map()));
+        let out = byLocale.get(locale);
+        if (!out) {
+            const tag = `<link rel="modulepreload" crossorigin href="${chunk}">`;
+            out = Buffer.from(page.toString("utf8").replace("</head>", () => `${tag}</head>`));
+            byLocale.set(locale, out);
+        }
+        return out;
+    };
 
     const etagOf = (buf) => `"${createHash("sha1").update(buf).digest("base64url").slice(0, 27)}"`;
 
@@ -126,7 +165,7 @@ export const createSpaServer = (distDir) => {
         }
         for (const [k, v] of Object.entries(extra)) res.setHeader(k, v);
         res.setHeader("Content-Type", type);
-        res.setHeader("Vary", "Accept-Encoding");
+        res.setHeader("Vary", res.getHeader("Vary") ?? "Accept-Encoding");
         if (etag) {
             res.setHeader("ETag", etag);
             if (req.headers["if-none-match"] === etag) {
@@ -134,6 +173,7 @@ export const createSpaServer = (distDir) => {
                 return res.end();
             }
         }
+        const encodedAlready = extra["Content-Encoding"] === "br";
         const wantsGzip = /\bgzip\b/.test(String(req.headers["accept-encoding"] ?? ""));
         const finish = (buf, encoded) => {
             if (encoded) res.setHeader("Content-Encoding", "gzip");
@@ -141,7 +181,7 @@ export const createSpaServer = (distDir) => {
             res.statusCode = status;
             res.end(req.method === "HEAD" ? undefined : buf);
         };
-        if (wantsGzip && COMPRESSIBLE.test(type) && body.length > 1024) {
+        if (!encodedAlready && wantsGzip && COMPRESSIBLE.test(type) && body.length > 1024) {
             const cacheKey = etag ?? null;
             const hit = cacheKey && gzCache.get(cacheKey);
             if (hit) return finish(hit, true);
@@ -195,15 +235,22 @@ export const createSpaServer = (distDir) => {
         // A real file in dist (never a directory, never outside it).
         const abs = resolve(join(dist, decoded));
         if (abs.startsWith(dist + sep) && existsSync(abs) && statSync(abs).isFile()) {
-            const entry = readStatic(abs, statSync(abs));
             const type = TYPES[extname(abs).toLowerCase()] ?? "application/octet-stream";
-            return send(req, res, 200, entry.buf, type, {}, entry.etag);
+            const packed = `${abs}.br`;
+            const brotli =
+                /\bbr\b/.test(String(req.headers["accept-encoding"] ?? "")) && existsSync(packed);
+            const file = brotli ? packed : abs;
+            const entry = readStatic(file, statSync(file));
+            const extra = brotli ? { "Content-Encoding": "br" } : {};
+            return send(req, res, 200, entry.buf, type, extra, entry.etag);
         }
         // A missing built asset is a 404, not the SPA shell.
         if (key.startsWith("/assets/")) return notFound(req, res);
 
         const page = pickPage(pages, url.pathname, url.search) ?? indexHtml;
-        return send(req, res, 200, page, TYPES[".html"], {}, etagOf(page));
+        const body = hinted(page, preferredLocale(url.search, req.headers["accept-language"]));
+        const vary = { Vary: "Accept-Encoding, Accept-Language" };
+        return send(req, res, 200, body, TYPES[".html"], vary, etagOf(body));
     });
 };
 

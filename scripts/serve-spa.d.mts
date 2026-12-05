@@ -7,3 +7,4 @@ export function pickPage(
     search: string
 ): Buffer | null;
 export function createSpaServer(distDir: string): Server;
+export function preferredLocale(search: string, acceptLanguage: string | undefined): string;

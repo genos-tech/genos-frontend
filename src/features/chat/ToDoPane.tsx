@@ -22,6 +22,7 @@ import {
     selectCompletedToday,
 } from "./utils/todoCompletion";
 import {
+    countIncompleteByTag,
     filterGroupsByTags,
     itemTagKey,
     pruneTagFilter,
@@ -275,6 +276,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     const totalItems = loadedItems + (olderItemCount ?? 0);
     const completedItems = totalItems - incompleteCount;
     const completedTodayCount = useMemo(() => countCompletedToday(groups), [groups]);
+    const openByTag = useMemo(() => countIncompleteByTag(groups), [groups]);
 
     const startingRef = useRef(false);
     // An empty "Untitled todo" placeholder for that day, opening the pane for
@@ -737,6 +739,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                         <TodoTagFilterBar
                             categories={categories}
                             compact={isMobile}
+                            counts={openByTag}
                             isDark={isDark}
                             selected={tagFilter}
                             onClear={() => setTagFilter(new Set())}

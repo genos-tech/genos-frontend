@@ -8,6 +8,7 @@ import { DataState } from "../../../../../../components/ui/feedback/DataState";
 import { useAuth } from "../../../../../../context/authState";
 import { ChatManagementState } from "../../../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../../../../i18n";
 import { withTasks } from "../../../../../../i18n/sections/tasks";
@@ -118,6 +119,7 @@ export const TaskProgressFeed = ({
     useUISM,
 }: Props) => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const { t } = useTranslation(withTasks);
 
     const [entries, setEntries] = useState<TaskActivityProps[]>([]);
@@ -140,7 +142,7 @@ export const TaskProgressFeed = ({
         }
         setLoading(true);
         setFailed(false);
-        const page = await loadTaskProgress(accessToken, taskId, {
+        const page = await loadTaskProgress(getToken(), taskId, {
             minDepth: 1,
             limit: PAGE_SIZE,
             version,
@@ -153,17 +155,17 @@ export const TaskProgressFeed = ({
         }
         setEntries(page.entries);
         setNextCursor(page.nextCursor);
-    }, [accessToken, taskId, version]);
+    }, [getToken, taskId, version]);
 
     useEffect(() => {
         void load();
-    }, [load]);
+    }, [load, sessionKey]);
 
     const loadMore = async () => {
         if (!nextCursor || loadingMore) return;
         const mine = requestRef.current;
         setLoadingMore(true);
-        const page = await loadTaskProgress(accessToken, taskId, {
+        const page = await loadTaskProgress(getToken(), taskId, {
             cursor: nextCursor,
             minDepth: 1,
             limit: PAGE_SIZE,

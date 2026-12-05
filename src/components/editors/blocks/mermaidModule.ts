@@ -28,12 +28,17 @@ export const MERMAID_CONFIG = {
     suppressErrorRendering: true,
 } as const;
 
-let initialised = false;
-const initialise = () => {
-    if (initialised) return;
-    initialised = true;
+let initialisedDark: boolean | undefined;
+const initialise = (dark: boolean) => {
+    if (initialisedDark === dark) return;
+    initialisedDark = dark;
+    // The theme follows the editor's (MIP-2859): Mermaid's light colours are unreadable on a
+    // dark note. `initialize` replaces the whole configuration, so every setting goes again.
     // Mermaid reads `htmlLabels` for these diagrams, which its types do not list.
-    mermaid.initialize({ ...MERMAID_CONFIG } as unknown as MermaidConfig);
+    mermaid.initialize({
+        ...MERMAID_CONFIG,
+        theme: dark ? "dark" : "default",
+    } as unknown as MermaidConfig);
 };
 
 /** The viewBox of a rendered diagram, cut to its content (Mermaid leaves a lot of room). */
@@ -80,15 +85,44 @@ export const setSvgFontFamily = (svg: string, fontFamily: string): string => {
     return new XMLSerializer().serializeToString(element);
 };
 
+/**
+ * Mermaid sizes a formula's box by drawing the formula in `<body>`, but the diagram sits in
+ * the editor, which has larger text and gives `math` the text font. The formula outgrew its
+ * box and was cut off, and Chrome draws no radical sign without a maths font (MIP-2681).
+ * Each formula is shown as it was measured: the body's text size and the maths font.
+ */
+export const matchMathStyles = (svg: string): string => {
+    const root = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+    const labels = [...root.querySelectorAll("foreignObject > div")].filter((label) =>
+        label.querySelector(".katex")
+    );
+    if (labels.length === 0) return svg;
+    const { fontSize, lineHeight } = getComputedStyle(document.body);
+    const add = (element: Element, css: string) => {
+        const style = (element.getAttribute("style") ?? "").replace(/;?\s*$/, "");
+        element.setAttribute("style", style ? `${style}; ${css}` : css);
+    };
+    for (const label of labels) {
+        add(label, `font-size: ${fontSize}; line-height: ${lineHeight};`);
+        // Every element, not only `math`: the editor styles each descendant.
+        label.querySelectorAll("math, math *").forEach((el) => add(el, "font-family: math;"));
+    }
+    return new XMLSerializer().serializeToString(root);
+};
+
 let counter = 0;
 
 /** Mermaid's SVG for a diagram's source; rejects with Mermaid's message when it is invalid. */
-export const renderDiagramSvg = async (source: string, fontFamily?: string): Promise<string> => {
-    initialise();
+export const renderDiagramSvg = async (
+    source: string,
+    fontFamily?: string,
+    dark = false
+): Promise<string> => {
+    initialise(dark);
     await mermaid.parse(source);
     const { svg } = await mermaid.render(`mermaid-preview-${counter++}`, source);
     const trimmed = trimDiagramSvg(svg);
-    return fontFamily ? setSvgFontFamily(trimmed, fontFamily) : trimmed;
+    return matchMathStyles(fontFamily ? setSvgFontFamily(trimmed, fontFamily) : trimmed);
 };
 
 export default mermaid;

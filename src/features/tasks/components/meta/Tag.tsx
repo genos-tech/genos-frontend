@@ -10,6 +10,8 @@ type TagProps = {
     /** `md` is the larger chip of the task/milestone preview fields: 24px high,
      *  13px text, a 6px dot, on the same token steps as the Project field beside it. */
     size?: "sm" | "md";
+    /** A short number after the label (the To-do filter's open count, MIP-2760). */
+    count?: string;
 };
 
 const chipMd: CSSProperties = {
@@ -48,6 +50,7 @@ export const Tag = ({
     label,
     color,
     size = "sm",
+    count,
     fontSize = size === "md"
         ? "var(--g-type-body-sm-size, 0.8125rem)"
         : "var(--g-type-body-xs-size, 0.75rem)",
@@ -65,5 +68,8 @@ export const Tag = ({
             }}
         />
         <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
+        {count && (
+            <span style={{ flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{count}</span>
+        )}
     </span>
 );

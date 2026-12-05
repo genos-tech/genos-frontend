@@ -41,6 +41,7 @@ import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, Messages, useTranslation } from "../../../../i18n";
@@ -114,9 +115,10 @@ import { FavoriteFolderItem } from "./FavoriteFolderItem";
 import { FavoriteNoteItem } from "./FavoriteNoteItem";
 import { FavoriteNoteSection } from "./FavoriteNoteSection";
 import { GroupedNoteSection } from "./GroupedNoteSection";
+import { LazyModalImportMarkdown } from "./LazyModalImportMarkdown";
 import { ModalDeleteNote } from "./ModalDeleteNote";
 import { ExportFolderTarget, ModalExportFolder } from "./ModalExportFolder";
-import { ImportMarkdownContext, ModalImportMarkdown } from "./ModalImportMarkdown";
+import type { ImportMarkdownContext } from "./ModalImportMarkdown";
 import { NoteFilterResults } from "./NoteFilterResults";
 import { NoteListState } from "./NoteListState";
 import { NoteOriginIcon } from "./noteOrigin";
@@ -308,6 +310,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     const isDark = mode === "dark";
     const { t } = useTranslation();
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     // Unread @mention state (from the activity feed). Drives the "Unread"
     // section here and the per-note dots inside the tree/recents/favorites.
     const { unreadNotes } = useNoteUnread();
@@ -542,13 +545,13 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     myselfRef.current = myself;
     const reloadTeamTemplates = useCallback(async () => {
         const teamId = myselfRef.current.teamId;
-        const loaded = await loadTeamNoteTemplates(myselfRef.current, accessToken);
+        const loaded = await loadTeamNoteTemplates(myselfRef.current, getToken());
         // A slow answer for the team the person just left must not replace the new team's list.
         if (myselfRef.current.teamId === teamId) setTeamTemplates(loaded);
-    }, [accessToken]);
+    }, [getToken]);
     useEffect(() => {
-        if (accessToken) void reloadTeamTemplates();
-    }, [reloadTeamTemplates, accessToken, myself.teamId]);
+        if (getToken()) void reloadTeamTemplates();
+    }, [reloadTeamTemplates, getToken, sessionKey, myself.teamId]);
 
     const openTemplatePicker = (create: (o: ResolvedNoteOverrides | undefined) => unknown) => {
         // Refresh first: a template added in another tab or by a teammate shows up.
@@ -2066,7 +2069,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 the destination, so no picker is shown — unlike the note
                 header's copy of this dialog. */}
             {importModalContext && (
-                <ModalImportMarkdown
+                <LazyModalImportMarkdown
                     context={importModalContext}
                     myself={myself}
                     open={importModalContext !== null}

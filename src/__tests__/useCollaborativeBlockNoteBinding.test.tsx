@@ -214,6 +214,32 @@ describe("the editor the hook builds", () => {
         expect(xml.split("the copy the REST api sent")).toHaveLength(2);
     });
 
+    it("writes the stored body into the shared document while the editor is still read-only (MIP-2878)", async () => {
+        // The note editors stay read-only until the body is in (MIP-2838). When the document
+        // syncs after collab's access-check retries, the seed runs before that re-render: the
+        // body went into the read-only editor, the binding put the empty document back, and an
+        // empty paragraph was stored for the note. Seen in a real browser; jsdom keeps the write,
+        // so the editor here drops a local write while it is read-only, as the browser did.
+        mountHook({ initialBody: [{ type: "paragraph", content: "the copy the REST api sent" }] });
+        const provider = providers.at(-1) as {
+            document: Y.Doc;
+            configuration: { onSynced: (e: { state: boolean }) => void };
+        };
+        const editor = realEditor();
+        editor.isEditable = false;
+        const replaceBlocks = editor.replaceBlocks.bind(editor);
+        editor.replaceBlocks = ((...args: Parameters<typeof replaceBlocks>) =>
+            editor.isEditable ? replaceBlocks(...args) : undefined) as never;
+
+        act(() => provider.configuration.onSynced({ state: true }));
+        await new Promise((resolve) => setTimeout(resolve, 40));
+
+        expect(plainText(provider.document.getXmlFragment(FRAGMENT))).toContain(
+            "the copy the REST api sent"
+        );
+        expect(JSON.stringify(realEditor().document)).toContain("the copy the REST api sent");
+    });
+
     it("does not overwrite a shared document that already has a body with the stored copy", async () => {
         mountHook({ initialBody: [{ type: "paragraph", content: "the stale REST copy" }] });
         const provider = providers.at(-1) as {

@@ -59,6 +59,10 @@ const formatDateLocal = (date: Date): string => {
     );
 };
 
+// Despite the names below, the input is not "UTC without a zone". A server timestamp carries
+// its zone (`Z` or `+00:00`); the one zone-less input is this browser's own
+// `getLocalCurrentTimestamp` (an optimistic row), which must be read as local. So never
+// append a `Z` here.
 const convertAlmostIsoUtcToLocalFormatted = (utcTimestamp: string): string => {
     const isoTimestamp = utcTimestamp.replace(" ", "T");
     const date = new Date(isoTimestamp);
@@ -89,7 +93,8 @@ const checkTimestampDay = (
 
     // Difference in milliseconds
     const diffMs = inputDate.getTime() - todayDate.getTime();
-    const diffDays = diffMs / (1000 * 60 * 60 * 24); // convert ms to days
+    // Rounded: the two midnights around a daylight-saving change are 23 or 25 hours apart.
+    const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
 
     if (diffDays === 0) {
         return "today";

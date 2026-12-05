@@ -20,6 +20,7 @@ import { addNote } from "../../features/notes/common/services/addNote";
 import { loadSpecificNote } from "../../features/notes/common/services/loadSpecificNote";
 import { UserProps } from "../../types/admin";
 import { ChatNoteProps, MyNoteProps, TaskNoteProps } from "../../types/notes";
+import { useTokenSession } from "../common/useTokenSession";
 import type { NoteTab } from "./useNoteTabs";
 
 export type ResolvedNote = MyNoteProps | TaskNoteProps | ChatNoteProps;
@@ -182,6 +183,7 @@ export function useNoteData<T extends ResolvedNote = ResolvedNote>(
     options: UseNoteDataOptions
 ): UseNoteDataResult<T> {
     const { myself, accessToken, onFirstResolve } = options;
+    const { getToken, sessionKey } = useTokenSession(accessToken);
 
     const [note, setNote] = useState<T | null>(() => {
         if (!tab) return null;
@@ -231,7 +233,7 @@ export function useNoteData<T extends ResolvedNote = ResolvedNote>(
         setAccessDenied(false);
         setNotFound(false);
         (async () => {
-            const resolved = await fetchForTab(tab, myself, accessToken);
+            const resolved = await fetchForTab(tab, myself, getToken());
             if (cancelled) return;
             if (resolved === FORBIDDEN) {
                 // Deliberately NOT cached: once the owner approves the
@@ -258,7 +260,7 @@ export function useNoteData<T extends ResolvedNote = ResolvedNote>(
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tab?.id, accessToken, myself.teamId, myself.userId, reloadKey]);
+    }, [tab?.id, sessionKey, myself.teamId, myself.userId, reloadKey]);
 
     // Adopt cross-surface writes to THIS tab's note. When another mounted
     // panel (or the chat-page panel) saves a rename, `writeCache` fires

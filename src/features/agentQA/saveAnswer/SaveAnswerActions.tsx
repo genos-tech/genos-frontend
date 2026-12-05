@@ -125,7 +125,18 @@ const useSaveState = (turnKey: string, kind: SaveKind) => {
 };
 
 const buttonSx = { minWidth: 0, p: "3px" } as const;
+const savedSx = { ...buttonSx, cursor: "default" } as const;
 const iconSx = { fontSize: 14 } as const;
+
+const failureText = (
+    kind: SaveKind,
+    failure: SaveFailure | undefined,
+    s: ReturnType<typeof useTranslation>["t"]["agentSave"]
+) => {
+    if (failure === "limitReached") return s.note.limitReached;
+    if (failure === "tooLong") return kind === "note" ? s.note.tooLong : s.task.tooLong;
+    return s.note.failed;
+};
 
 export const SaveAnswerButtons = memo((props: SaveProps) => {
     const { turnKey, askedQuery, answer, answerSources, sourcesById } = props;
@@ -187,25 +198,32 @@ export const SaveAnswerButtons = memo((props: SaveProps) => {
 
     const noteButton =
         note.status === "saved" ? (
-            <IconButton
-                aria-label={s.note.saved}
-                color="success"
-                size="sm"
-                sx={buttonSx}
-                variant="plain"
-                disabled
-            >
-                <CheckRoundedIcon sx={iconSx} />
-            </IconButton>
+            // `aria-disabled`: Joy would grey a disabled button's green check.
+            <AppTooltip title={s.note.saved}>
+                <IconButton
+                    aria-label={s.note.saved}
+                    color="success"
+                    size="sm"
+                    sx={savedSx}
+                    variant="plain"
+                    aria-disabled
+                >
+                    <CheckRoundedIcon sx={iconSx} />
+                </IconButton>
+            </AppTooltip>
         ) : note.status === "saving" ? (
             <IconButton aria-label={s.note.saving} size="sm" sx={buttonSx} variant="plain" loading>
                 <StickyNote2RoundedIcon sx={iconSx} />
             </IconButton>
         ) : (
-            <AppTooltip title={s.note.tooltip}>
+            <AppTooltip
+                title={
+                    note.status === "error" ? failureText("note", note.failure, s) : s.note.tooltip
+                }
+            >
                 <IconButton
                     aria-label={s.note.button}
-                    color="neutral"
+                    color={note.status === "error" ? "danger" : "neutral"}
                     size="sm"
                     sx={buttonSx}
                     variant="plain"
@@ -218,21 +236,28 @@ export const SaveAnswerButtons = memo((props: SaveProps) => {
 
     const taskButton =
         task.status === "saved" ? (
-            <IconButton
-                aria-label={s.task.saved}
-                color="success"
-                size="sm"
-                sx={buttonSx}
-                variant="plain"
-                disabled
-            >
-                <CheckRoundedIcon sx={iconSx} />
-            </IconButton>
+            // `aria-disabled`: Joy would grey a disabled button's green check.
+            <AppTooltip title={s.task.saved}>
+                <IconButton
+                    aria-label={s.task.saved}
+                    color="success"
+                    size="sm"
+                    sx={savedSx}
+                    variant="plain"
+                    aria-disabled
+                >
+                    <CheckRoundedIcon sx={iconSx} />
+                </IconButton>
+            </AppTooltip>
         ) : (
-            <AppTooltip title={s.task.tooltip}>
+            <AppTooltip
+                title={
+                    task.status === "error" ? failureText("task", task.failure, s) : s.task.tooltip
+                }
+            >
                 <IconButton
                     aria-label={s.task.button}
-                    color="neutral"
+                    color={task.status === "error" ? "danger" : "neutral"}
                     size="sm"
                     sx={buttonSx}
                     variant="plain"
@@ -292,16 +317,6 @@ export const SaveAnswerButtons = memo((props: SaveProps) => {
     );
 });
 SaveAnswerButtons.displayName = "SaveAnswerButtons";
-
-const failureText = (
-    kind: SaveKind,
-    failure: SaveFailure | undefined,
-    s: ReturnType<typeof useTranslation>["t"]["agentSave"]
-) => {
-    if (failure === "limitReached") return s.note.limitReached;
-    if (failure === "tooLong") return kind === "note" ? s.note.tooLong : s.task.tooLong;
-    return s.note.failed;
-};
 
 export const SaveAnswerStatus = memo((props: SaveProps) => {
     const { turnKey, onPreview } = props;

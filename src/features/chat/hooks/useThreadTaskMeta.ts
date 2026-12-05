@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "../../../context/authState";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { TaskManagementState } from "../../../hooks/tasks/useTaskManagement";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
@@ -50,6 +51,7 @@ export const useThreadTaskMeta = ({
     setCurrentThreadTaskId,
 }: UseThreadTaskMetaArgs): TaskProps | null => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const [meta, setMeta] = useState<TaskProps | null>(null);
     // Mirror for the effect below: when the by-thread lookup resolves a
     // task and writes the context id, `knownTaskId` changes and re-runs
@@ -72,6 +74,7 @@ export const useThreadTaskMeta = ({
               : null;
 
     useEffect(() => {
+        const token = getToken();
         let cancelled = false;
         if (
             metaRef.current &&
@@ -83,7 +86,7 @@ export const useThreadTaskMeta = ({
             return;
         }
         setMeta(null);
-        if (!accessToken || !threadKey || chatType === undefined || chatId === null) {
+        if (!token || !threadKey || chatType === undefined || chatId === null) {
             return;
         }
 
@@ -106,7 +109,7 @@ export const useThreadTaskMeta = ({
                         myself,
                         projectId,
                         knownTaskId,
-                        accessToken
+                        token
                     );
                     if (cancelled) return;
                     if (loaded && loaded[0]) {
@@ -128,7 +131,7 @@ export const useThreadTaskMeta = ({
                 chatType,
                 chatId,
                 threadKey,
-                accessToken
+                token
             );
             if (cancelled) return;
             if (byThread[0]) {
@@ -147,7 +150,7 @@ export const useThreadTaskMeta = ({
         // lookup should re-run only when the thread identity or its
         // known task changes — not on every chat-state render.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [threadKey, knownTaskId, chatType, chatId, accessToken]);
+    }, [threadKey, knownTaskId, chatType, chatId, getToken, sessionKey]);
 
     return meta;
 };

@@ -10,8 +10,7 @@
  *
  * What this does:
  *  - The one gradient left in the app: a PRIMARY SOLID Button. Disabled
- *    keeps Joy's flat disabled look (its `&.Mui-disabled` rule is more
- *    specific than the plain `background` here).
+ *    (and not loading) shows Joy's flat disabled look.
  *  - Buttons move only the properties that change (never `transition: all`),
  *    with the shared durations and curve, off under reduced motion.
  *  - `touch-action: manipulation` on buttons: no double-tap zoom delay.
@@ -47,6 +46,9 @@ export const joyComponents = {
                         [`${ENABLED}:hover, ${ENABLED}:active`]: {
                             background: "var(--g-brand-gradient-hover)",
                         },
+                        // The gradient is an image, which Joy's disabled colour does not
+                        // cover (MIP-2824). A loading button is also disabled and keeps it.
+                        "&.Mui-disabled:not(.MuiButton-loading)": { backgroundImage: "none" },
                         // The spinner's arc is the gradient's own purple: it reads by its
                         // track, which Joy makes near-black in dark mode (MIP-2813).
                         "&.MuiButton-loading .MuiCircularProgress-root": {

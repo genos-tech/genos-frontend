@@ -23,6 +23,8 @@ type RecentProjectGroupProps = {
     group: RecentTaskGroup;
     /** `useTM.currentPreviewTaskId`; -1 when nothing is open. */
     selectedTaskId: number;
+    /** Backing task ids of the milestones in the task filter. */
+    filteredMilestoneTaskIds: ReadonlySet<number>;
     onOpenTask: (group: RecentTaskGroup, task: SearchTeamTasksResponse) => void;
 };
 
@@ -41,6 +43,7 @@ type RecentProjectGroupProps = {
 export const RecentProjectGroup = ({
     group,
     selectedTaskId,
+    filteredMilestoneTaskIds,
     onOpenTask,
 }: RecentProjectGroupProps) => {
     const { t } = useTranslation(withTasks);
@@ -110,7 +113,12 @@ export const RecentProjectGroup = ({
                 <List sx={navNestedListSx}>
                     {open &&
                         shown.map((task) => {
-                            const isSelected = task.taskId === selectedTaskId;
+                            // A milestone row follows the task filter (MIP-2860), a task row the
+                            // open task.
+                            const isSelected =
+                                task.isMilestone === true
+                                    ? filteredMilestoneTaskIds.has(task.taskId)
+                                    : task.taskId === selectedTaskId;
                             return (
                                 <NavItem
                                     key={`recent-task-${task.taskId}`}

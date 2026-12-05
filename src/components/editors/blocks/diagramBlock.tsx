@@ -8,7 +8,7 @@
  * `runsBefore: ["codeBlock"]`. `parity.test.ts` checks them against the installed package.
  * New: the preview loads Mermaid with `import()` on the first diagram that is drawn.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 /* eslint-disable react-refresh/only-export-components -- a spec module: its exports are specs and menu items, not components to hot-reload */
 import {
     createBlockConfig,
@@ -38,7 +38,7 @@ export const diagramBlockConfig = createBlockConfig(
  * Mermaid's drawing of a source. It is loaded on the first non-empty source. As in the
  * package, a source that does not render keeps the last good drawing next to the error.
  */
-const useDiagramSvg = (source: string, element: HTMLElement | undefined) => {
+const useDiagramSvg = (source: string, element: HTMLElement | undefined, dark: boolean) => {
     const [svg, setSvg] = useState("");
     const [error, setError] = useState<string | undefined>();
     useEffect(() => {
@@ -52,7 +52,7 @@ const useDiagramSvg = (source: string, element: HTMLElement | undefined) => {
         (async () => {
             try {
                 const { renderDiagramSvg } = await loadMermaid();
-                const drawn = await renderDiagramSvg(source, fontFamily);
+                const drawn = await renderDiagramSvg(source, fontFamily, dark);
                 if (!cancelled) {
                     setSvg(drawn);
                     setError(undefined);
@@ -65,13 +65,24 @@ const useDiagramSvg = (source: string, element: HTMLElement | undefined) => {
         return () => {
             cancelled = true;
         };
-    }, [source, element]);
+    }, [source, element, dark]);
     return { svg, error };
+};
+
+// Read from the page rather than Joy's context, which `useColorScheme` requires: a block
+// can be drawn where no provider is.
+const SCHEME_ATTRIBUTE = "data-joy-color-scheme";
+const isDarkScheme = () => document.documentElement.getAttribute(SCHEME_ATTRIBUTE) === "dark";
+const watchColorScheme = (changed: () => void) => {
+    const observer = new MutationObserver(changed);
+    observer.observe(document.documentElement, { attributeFilter: [SCHEME_ATTRIBUTE] });
+    return () => observer.disconnect();
 };
 
 const DiagramBlockView = (props: ReactCustomBlockRenderProps<typeof diagramBlockConfig>) => {
     const source = plainContentToString(props.block.content).trim();
-    const { svg, error } = useDiagramSvg(source, props.editor.domElement);
+    const dark = useSyncExternalStore(watchColorScheme, isDarkScheme);
+    const { svg, error } = useDiagramSvg(source, props.editor.domElement, dark);
     const dictionary = getDiagramDictionary(props.editor).block;
     return (
         <SourceBlockWithPreview

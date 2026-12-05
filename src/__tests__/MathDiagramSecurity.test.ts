@@ -7,7 +7,7 @@
  * behaviour: a later change that loosens either fails here.
  */
 import mermaid from "mermaid";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { default as katex, katexToHtml } from "../components/editors/blocks/katexModule";
 import { MERMAID_CONFIG, renderDiagramSvg } from "../components/editors/blocks/mermaidModule";
@@ -86,5 +86,22 @@ describe("Mermaid (the diagram block)", () => {
         const config = mermaid.mermaidAPI.getConfig();
         expect(config.securityLevel).toBe("strict");
         expect(config.flowchart?.htmlLabels).toBeFalsy();
+    });
+});
+
+describe("Mermaid's theme (MIP-2859)", () => {
+    it("follows the editor's, and keeps the safe settings", async () => {
+        const initialize = vi.spyOn(mermaid, "initialize");
+        for (const dark of [true, false]) {
+            await renderDiagramSvg("graph TD\n  A --> B", undefined, dark).catch(() => undefined);
+            expect(initialize).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    securityLevel: "strict",
+                    htmlLabels: false,
+                    theme: dark ? "dark" : "default",
+                })
+            );
+        }
+        initialize.mockRestore();
     });
 });

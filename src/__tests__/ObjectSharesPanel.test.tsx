@@ -154,6 +154,19 @@ describe("ObjectSharesPanel", () => {
         expect(handlers.onAdmit.mock.calls[0][1]).toBe("u1");
     });
 
+    it("does not offer a colleague who has it through the owning team", async () => {
+        renderPanel({
+            shares: [share({ canAdmit: true, side: "received", ownerTeamMemberIds: ["u1"] })],
+        });
+        await userEvent.click(screen.getByLabelText(/add someone from your team/i));
+        // The only person on the roster is left out, so no picker option for them.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(screen.queryByRole("option", { name: /ann/i })).toBeNull();
+        const input = screen.queryByPlaceholderText(/add someone from your team/i);
+        if (input) await userEvent.type(input, "An");
+        expect(screen.queryByRole("option", { name: /ann/i })).toBeNull();
+    });
+
     it("removes a participant through the caller's own writer", async () => {
         const handlers = renderPanel();
         // `fireEvent`, not `userEvent`: this button sits in a Joy Chip

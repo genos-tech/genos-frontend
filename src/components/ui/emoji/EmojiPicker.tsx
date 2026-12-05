@@ -2,12 +2,14 @@ import { lazy, Suspense, useEffect, useRef } from "react";
 import { useColorScheme } from "@mui/joy/styles";
 import { createPortal } from "react-dom";
 
+import { FAB_AVOID_ATTR } from "../../layout/spotlightFabPosition";
+import { EmojiPickerFallback } from "./EmojiPickerFallback";
 // The actual emoji-mart picker + its data table is code-split: lazy import
 // keeps ~80 kB (gzipped) out of the main bundle. The picker only mounts
 // after the user clicks an emoji button, by which time the chunk has
 // usually downloaded; first-click latency is the trade-off and feels
 // acceptable for a non-critical-path feature.
-import { EmojiPickerFallback } from "./EmojiPickerFallback";
+import { EMOJI_PICKER_RADIUS } from "./emojiPickerRadius";
 
 const EmojiPickerInner = lazy(() => import("./EmojiPickerInner"));
 
@@ -74,11 +76,9 @@ export const EmojiPicker = ({
     const pickerContent = showEmojiPicker && (
         <div
             ref={emojiPickerRef}
-            className={
-                useFixedPosition
-                    ? "fixed z-[99999] bg-white shadow-lg rounded"
-                    : "absolute z-[10030] bg-white shadow-lg rounded"
-            }
+            // The phone's "Open Genos" button moves out of the picker's way (MIP-2817).
+            {...{ [FAB_AVOID_ATTR]: "" }}
+            className={useFixedPosition ? "fixed z-[99999]" : "absolute z-[10030]"}
             style={{
                 top: pickerTopPosition,
                 bottom:
@@ -90,6 +90,9 @@ export const EmojiPicker = ({
                 position: useFixedPosition ? "fixed" : "absolute",
                 zIndex: useFixedPosition ? 99999 : 10030,
                 boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.2)",
+                // The picker paints its own background with these corners. A background or a
+                // smaller radius here shows as light wedges in dark mode (MIP-2889).
+                borderRadius: EMOJI_PICKER_RADIUS,
             }}
         >
             <Suspense fallback={<EmojiPickerFallback />}>

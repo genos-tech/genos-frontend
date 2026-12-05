@@ -317,7 +317,11 @@ describe("Save as note", () => {
         const done = screen.getAllByRole("button", {
             name: "Saved to My Notes",
         })[0] as HTMLButtonElement;
-        expect(done.disabled).toBe(true);
+        // Not `disabled`, which greys the green check (MIP-2766); a click does nothing.
+        expect(done.getAttribute("aria-disabled")).toBe("true");
+        expect(done.disabled).toBe(false);
+        fireEvent.click(done);
+        expect(post).toHaveBeenCalledTimes(1);
     });
 
     it("sends ONE request for two clicks", async () => {

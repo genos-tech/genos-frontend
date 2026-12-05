@@ -42,10 +42,8 @@ import { UserProps } from "../../../../types/admin";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { SpotlightResult } from "../../../spotlight/types";
 import { ModalDeleteChatNote } from "../../chat-notes/modals/ModalDeleteChatNote";
-import {
-    ImportMarkdownContext,
-    ModalImportMarkdown,
-} from "../../common/components/ModalImportMarkdown";
+import { LazyModalImportMarkdown } from "../../common/components/LazyModalImportMarkdown";
+import type { ImportMarkdownContext } from "../../common/components/ModalImportMarkdown";
 import { ModalNoteHistory } from "../../common/components/ModalNoteHistory";
 import { ContextCrumb, NoteBreadcrumbs } from "../../common/components/NoteBreadcrumbs";
 import { NoteFocusButton } from "../../common/components/NoteFocusButton";
@@ -705,7 +703,7 @@ export const ChatNoteHeader = ({
                 {/* Markdown import — creates a NEW chat note under the same
                     chat/thread from a local .md file. */}
                 {importContext != null && (
-                    <ModalImportMarkdown
+                    <LazyModalImportMarkdown
                         context={importContext}
                         hostZIndex={hostZIndex}
                         myself={myself}

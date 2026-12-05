@@ -21,6 +21,7 @@ import {
 
 import { useAuth } from "../../context/authState";
 import { formatRelativeAge } from "../../features/tasks/utils/relativeAge";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, getDocumentDirection, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import { withTasks } from "../../i18n/sections/tasks";
@@ -270,6 +271,7 @@ export const ConnectAppPanel = ({
 }) => {
     const { t, locale } = useTranslation(withSettings, withTasks);
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const c = t.settings.connectedApps.connect;
     const ai = t.settings.connectedApps.connectAi;
     // `null` until the person (or a pointer elsewhere) decides: the default can change
@@ -301,15 +303,16 @@ export const ConnectAppPanel = ({
 
     // The plan decides one notice only, so a failed read just leaves the notice out.
     useEffect(() => {
-        if (!accessToken) return;
+        const token = getToken();
+        if (!token) return;
         let cancelled = false;
-        void fetchAgentFeatures(accessToken).then((features) => {
+        void fetchAgentFeatures(token).then((features) => {
             if (!cancelled) setIsFree(features?.tier === "free");
         });
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const connected = listKnown && connectionCount > 0;
     const when = lastActivityAt

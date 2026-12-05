@@ -1,4 +1,4 @@
-import { leaveDepartedTeam } from "../../features/admin/services/departedTeam";
+import { isTabTeam, leaveDepartedTeam } from "../../features/admin/services/departedTeam";
 import { resetTaskCards } from "../../features/chat/taskCards/taskCardStore";
 import { channelService } from "./channelService";
 
@@ -25,7 +25,7 @@ export type MembershipRemovedNotice = {
  */
 export const handleMembershipRemoved = (notice: MembershipRemovedNotice): void => {
     if (!notice || typeof notice !== "object") return;
-    if (notice.scope === "team" && notice.teamId === localStorage.getItem("teamId")) {
+    if (notice.scope === "team" && isTabTeam(notice.teamId)) {
         leaveDepartedTeam();
         return;
     }

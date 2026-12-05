@@ -10,6 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AutomationRule } from "../features/tasks/automation/types";
 import { ModalProjectStatuses } from "../features/tasks/components/statuses/ModalProjectStatuses";
 import type { StatusFlowCanvasProps } from "../features/tasks/flow/StatusFlowCanvas";
+// The dialog loads the pane with `lazy()`. Imported here so that it is already in memory when a
+// test opens the tab: else the first test's wait also covers transforming and importing the module,
+// which under load took longer than the wait allows (MIP-2682).
+import "../features/tasks/flow/StatusFlowPane";
+
 import {
     __resetProjectStatusActionsStore,
     setProjectStatusActions,

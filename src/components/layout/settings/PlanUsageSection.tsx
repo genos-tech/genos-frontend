@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/authState";
 import { storageLabel } from "../../../features/billing/storageLabel";
 import { TrialEndNote } from "../../../features/billing/TrialEndNote";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import {
@@ -165,6 +166,7 @@ export const PlanUsageSection = ({
     onOpenCreditUsage,
 }: { onNavigateAway?: () => void; onOpenCreditUsage?: () => void } = {}) => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const { t, locale } = useTranslation(withSettings);
     const navigate = useNavigate();
     const [data, setData] = useState<AgentFeatures | null>(null);
@@ -178,9 +180,10 @@ export const PlanUsageSection = ({
     const [billingError, setBillingError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!accessToken) return;
+        const token = getToken();
+        if (!token) return;
         let cancelled = false;
-        void fetchAgentFeatures(accessToken).then((features) => {
+        void fetchAgentFeatures(token).then((features) => {
             if (cancelled) return;
             setData(features);
             setFailed(features === null);
@@ -188,18 +191,18 @@ export const PlanUsageSection = ({
         // Billing availability is independent of the usage payload —
         // a null config (old backend / Stripe unset) keeps the
         // "coming soon" placeholder.
-        void fetchBillingConfig(accessToken).then((cfg) => {
+        void fetchBillingConfig(token).then((cfg) => {
             if (!cancelled) setBilling(cfg);
         });
         // Renewal/expiry row. Null (no billing account, no live
         // subscription, or any failure) just hides the row.
-        void fetchBillingSubscription(accessToken).then((sub) => {
+        void fetchBillingSubscription(token).then((sub) => {
             if (!cancelled) setSubscription(sub);
         });
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const runBillingAction = (action: () => Promise<void>) => {
         if (!accessToken || billingBusy) return;

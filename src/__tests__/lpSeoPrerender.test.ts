@@ -174,8 +174,10 @@ describe("the blog's text is in the served HTML", () => {
         expect(links).toEqual(listBlogArticlesFor(lang).map((a) => `/blog/${a.slug}`));
     });
 
-    it("leaves other pages' #root empty", async () => {
-        expect((await page("/plans")).getElementById("root")!.innerHTML).toBe("");
+    it("puts no text in other pages' #root, only the boot splash", async () => {
+        const root = (await page("/plans")).getElementById("root")!;
+        expect(root.textContent!.trim()).toBe("");
+        expect([...root.children].map((el) => el.id)).toEqual(["boot-splash"]);
     });
 });
 

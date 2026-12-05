@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { UserProps } from "../../../types/admin";
 import { TaskActivityProps } from "../../../types/tasks";
 import { loadTaskActivities } from "../services/loadTaskActivities";
@@ -37,6 +38,7 @@ export const useTaskActivities = (
     reload: () => void;
 } => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const [activities, setActivities] = useState<TaskActivityProps[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [refreshNonce, setRefreshNonce] = useState(0);
@@ -67,7 +69,7 @@ export const useTaskActivities = (
         let cancelled = false;
         (async () => {
             setIsLoading(true);
-            const rows = await loadTaskActivities(myself, resolvedId, accessToken);
+            const rows = await loadTaskActivities(myself, resolvedId, getToken());
             if (cancelled) return;
             // A failure empties the list: the old rows may belong to another task.
             setActivities(rows ?? []);
@@ -80,7 +82,7 @@ export const useTaskActivities = (
         // `myself` is a fresh object most renders; the loader only reads
         // `teamId` off it, so keying on that avoids a refetch loop.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [resolvedId, refreshNonce, accessToken, myself.teamId]);
+    }, [resolvedId, refreshNonce, sessionKey, myself.teamId]);
 
     return { activities, isLoading, loadFailed, reload };
 };

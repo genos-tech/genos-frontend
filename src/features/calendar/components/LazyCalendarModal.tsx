@@ -24,6 +24,8 @@ export const LazyCalendarModal = (props: ComponentProps<typeof CalendarModalComp
             fallback={
                 props.open ? (
                     <ModalLoadingFallback
+                        // The connected month view's height, so it does not grow into it.
+                        height={671}
                         size="app"
                         zIndex={theme.zIndex.modal}
                         fullScreenOnMobile
