@@ -24,8 +24,8 @@ type TaskBodyNudgeProps = {
  * One line under the title of a task that was saved with little more than its title (MIP-2784).
  *
  * Whether it takes a place is decided once, when the task opens, so it never pushes the page
- * down later. When the body gets its content the line only turns invisible; the space goes
- * with the next task.
+ * down later. When the body gets its content, or the viewer stops being someone to remind, the
+ * line only turns invisible; the space goes with the next task.
  */
 export const TaskBodyNudge = (props: TaskBodyNudgeProps) => {
     const { taskId, userId, storedBody, editorThin, eligible } = props;
@@ -33,13 +33,18 @@ export const TaskBodyNudge = (props: TaskBodyNudgeProps) => {
     const readOnly = useProjectReadOnly();
     const decide = () => ({
         taskId,
-        placed: isThinTaskBody(storedBody) && !isBodyNudgeDismissed(userId, taskId),
+        placed:
+            eligible &&
+            !readOnly &&
+            isThinTaskBody(storedBody) &&
+            !isBodyNudgeDismissed(userId, taskId),
     });
     const [opened, setOpened] = useState(decide);
     if (opened.taskId !== taskId) setOpened(decide());
 
-    if (opened.taskId !== taskId || !opened.placed || !eligible || readOnly) return null;
-    const hidden = editorThin === false;
+    if (opened.taskId !== taskId || !opened.placed) return null;
+    // Closing or reassigning the task only hides the line, so nothing below it jumps.
+    const hidden = editorThin === false || !eligible || readOnly;
     const copy = t.tasks.preview.bodyNudge;
 
     return (
@@ -53,7 +58,10 @@ export const TaskBodyNudge = (props: TaskBodyNudgeProps) => {
                 visibility: hidden ? "hidden" : "visible",
             }}
         >
-            <Typography level="body-xs" sx={{ color: "text.tertiary", minWidth: 0, textWrap: "balance" }}>
+            <Typography
+                level="body-xs"
+                sx={{ color: "text.tertiary", minWidth: 0, textWrap: "balance" }}
+            >
                 {copy.text}
             </Typography>
             <IconButton

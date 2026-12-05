@@ -82,6 +82,18 @@ describe("TaskBodyNudge", () => {
         expect(line()).toBeNull();
     });
 
+    it("keeps its place, unseen, when the task is closed or reassigned", () => {
+        const view = render(nudge());
+        view.rerender(nudge({ eligible: false }));
+        expect(line()).not.toBeVisible();
+    });
+
+    it("does not push the page down for someone who becomes the assignee", () => {
+        const view = render(nudge({ eligible: false }));
+        view.rerender(nudge());
+        expect(line()).toBeNull();
+    });
+
     it("stays dismissed for that task only", () => {
         const view = render(nudge());
         fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
