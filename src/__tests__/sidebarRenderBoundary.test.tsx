@@ -520,7 +520,7 @@ describe("a change of something the sidebar shows", () => {
         await mount();
         expect(isSelected("Ship beta")).toBe(false);
         const before = snapshot();
-        patch({ tm: { currentPreviewKind: "milestone", currentPreviewMilestoneId: 200 } });
+        patch({ tm: { tableMilestoneFilterId: 200 } });
         expect(isSelected("Ship beta")).toBe(true);
         expect(isSelected("Ship alpha")).toBe(false);
         expect(snapshot().milestoneRows).toBeGreaterThan(before.milestoneRows);
@@ -590,8 +590,9 @@ describe("a change of something the sidebar shows", () => {
     });
 
     // A value only the project / milestone tree reads. The tree re-renders where it
-    // reads it and NOWHERE ELSE: not Recents, not the view buttons, not the search
-    // box, and (for what only `ProjectsListItem` reads) not the milestone rows.
+    // reads it and NOWHERE ELSE: not the view buttons, not the search box, (for what
+    // only `ProjectsListItem` reads) not the milestone rows, and not Recents unless
+    // its milestone rows' highlight depends on it (MIP-2860).
     it.each<[string, Patch, boolean]>([
         ["useCM.allChats", { cm: { allChats: [] } }, false],
         // One slice carries `currentTeam` and `teamMemberProfiles` to the whole tree.
@@ -608,7 +609,7 @@ describe("a change of something the sidebar shows", () => {
         ["useTM.tableMilestoneFilterId", { tm: { tableMilestoneFilterId: 100 } }, true],
     ])(
         "%s re-renders the tree where it is read and nothing else",
-        async (_name, change, milestonesRead) => {
+        async (name, change, milestonesRead) => {
             await mount();
             const before = snapshot();
             patch(change);
@@ -619,7 +620,16 @@ describe("a change of something the sidebar shows", () => {
             } else {
                 expect(after.milestoneRows).toBe(before.milestoneRows);
             }
-            expect(after.recents).toBe(before.recents);
+            const recentsRead = [
+                "useSM.projectMilestones",
+                "usePM.currentProject",
+                "useTM.tableMilestoneFilterId",
+            ].includes(name);
+            if (recentsRead) {
+                expect(after.recents).toBeGreaterThan(before.recents);
+            } else {
+                expect(after.recents).toBe(before.recents);
+            }
             expect(after.views).toBe(before.views);
             expect(after.search).toBe(before.search);
         }
