@@ -47,6 +47,11 @@ export const joyComponents = {
                         [`${ENABLED}:hover, ${ENABLED}:active`]: {
                             background: "var(--g-brand-gradient-hover)",
                         },
+                        // The spinner's arc is the gradient's own purple: it reads by its
+                        // track, which Joy makes near-black in dark mode (MIP-2813).
+                        "&.MuiButton-loading .MuiCircularProgress-root": {
+                            "--CircularProgress-trackColor": "var(--joy-palette-common-white)",
+                        },
                     }),
             }),
         },

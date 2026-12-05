@@ -204,6 +204,16 @@ describe("Joy Button: the only gradient left", () => {
         expect(style["&:hover, &:active"]).toBeUndefined();
     });
 
+    it("a loading primary solid button keeps a white spinner track in both modes", () => {
+        const style = root({ ownerState: { variant: "solid", color: "primary" } }) as Record<
+            string,
+            unknown
+        >;
+        expect(style["&.MuiButton-loading .MuiCircularProgress-root"]).toEqual({
+            "--CircularProgress-trackColor": "var(--joy-palette-common-white)",
+        });
+    });
+
     it.each([
         ["solid", "neutral"],
         ["solid", "danger"],
