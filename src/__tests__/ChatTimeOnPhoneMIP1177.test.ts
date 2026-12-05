@@ -37,8 +37,18 @@ describe("the last-message time is shown on a phone too", () => {
             "extractYYYYMMDDHHMM(flaggedMessage.tsSent)",
         ],
     ])("%s", (_name, file, needle) => {
-        const tag = timeTypography(source(file), needle);
+        // The chat list row also hides its time by the ROW's width (MIP-2814). That is not a
+        // phone rule: the threshold stays under the narrowest phone row (304px at 320px).
+        const tag = timeTypography(source(file), needle).replace(
+            /\[`@container [^\]]*\]: \{\s*display: "none",?\s*\},?/g,
+            ""
+        );
         expect(tag).not.toMatch(/display:\s*\{[^}]*xs:\s*"none"/);
         expect(tag).not.toContain('display: "none"');
     });
+});
+
+it("hides the chat list time only on rows narrower than any phone's", () => {
+    const text = source("features/chat/components/sidebar/ChatListItemActions.tsx");
+    expect(Number(/ROW_NO_TIME_MAX_PX = (\d+)/.exec(text)?.[1])).toBeLessThan(304);
 });
