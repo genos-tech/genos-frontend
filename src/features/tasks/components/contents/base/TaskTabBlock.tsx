@@ -465,6 +465,12 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                         // Japanese wrapped each label letter by letter (MIP-1768).
                         flexWrap: "nowrap",
                         overflowX: "auto",
+                        // The strip only ever moves sideways, with no bar (as `TabStrip`
+                        // does). `overflowX: auto` alone makes the other axis `auto` too,
+                        // so it also scrolled up and down by 1px (MIP-2747).
+                        overflowY: "hidden",
+                        scrollbarWidth: "none",
+                        "&::-webkit-scrollbar": { display: "none" },
                         borderBottom: "1px solid",
                         borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
                         [`&& .${tabClasses.root}`]: {
@@ -473,6 +479,9 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                             flex: "0 0 auto",
                             whiteSpace: "nowrap",
                             bgcolor: "transparent",
+                            // The indicator sits inside the strip: Joy puts it below,
+                            // where `overflowY: hidden` would cut it in half.
+                            "&::after": { bottom: 0 },
                             borderRadius: "10px 10px 0 0",
                             px: 2,
                             py: 1,

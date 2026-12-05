@@ -132,6 +132,13 @@ describe("the task panel's tab strip", () => {
         expect(list.flexWrap).toBe("nowrap");
     });
 
+    // MIP-2747: the header scrolled up and down by 1px and showed bars.
+    it("moves only sideways, with no scrollbar", () => {
+        const list = getComputedStyle(strip());
+        expect(list.overflowY).toBe("hidden");
+        expect(list.getPropertyValue("scrollbar-width")).toBe("none");
+    });
+
     it("never shrinks a tab below its label, and never breaks the label", () => {
         strip();
         const tabsInStrip = screen.getAllByRole("tab");
