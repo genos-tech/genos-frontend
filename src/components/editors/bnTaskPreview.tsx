@@ -102,6 +102,8 @@ type BnTaskPreviewProps = {
     /** Filled with "run the pending body sync now", so a host that is about to save or to go
      *  away can read the last words typed (MIP-2443). */
     flushRef?: RefObject<(() => void) | null>;
+    /** The create form: nothing is saved yet, so there is nothing to wait for (MIP-2838). */
+    isNewTask?: boolean;
 };
 export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     const {
@@ -119,6 +121,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         useUISM,
         onEditorReady,
         flushRef,
+        isNewTask = false,
     } = props;
 
     const { mode } = useColorScheme();
@@ -178,7 +181,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
 
     const documentName = `task-body:${taskId}`;
 
-    const { editor, threadStore } = useGenosCollabEditor({
+    const { editor, threadStore, bodyLoaded } = useGenosCollabEditor({
         documentName,
         ctx: {
             teamMemberProfiles: useTEM.teamMemberProfiles,
@@ -357,6 +360,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                 <BlockNoteView
                     className="bn-box"
                     comments={false}
+                    editable={isNewTask || bodyLoaded}
                     editor={editor as any}
                     emojiPicker={false}
                     formattingToolbar={false}

@@ -39,6 +39,7 @@ export const TaskCreateBodyBlock = (props: TaskCreateBodyBlockProps) => {
                 <div className="md-content">
                     <BnTaskPreview
                         body={body || []}
+                        isNewTask={true}
                         myself={myself}
                         setBody={setBody}
                         setMyself={setMyself}
