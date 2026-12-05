@@ -1,5 +1,5 @@
 import { createExtension } from "@blocknote/core";
-import type { Node as PMNode } from "prosemirror-model";
+import type { Mark, Node as PMNode } from "prosemirror-model";
 import { Plugin, PluginKey, type EditorState, type Transaction } from "prosemirror-state";
 
 /**
@@ -10,15 +10,17 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from "prosemirr
  * Only a line that was ENTIRELY italic and grey counts, so styles someone applied to part of a line
  * of their own stay as they are.
  */
+const isGrey = (mark: Mark) => mark.type.name === "textColor" && mark.attrs.stringValue === "gray";
+
+/** Italic AND grey: the instruction's own style, not one of the two someone chose. */
+const isPromptText = (node: PMNode) =>
+    node.marks.some((m) => m.type.name === "italic") && node.marks.some(isGrey);
+
 const isPromptLine = (block: PMNode): boolean => {
     if (!block.isTextblock || block.content.size === 0) return false;
     let prompt = true;
     block.forEach((child) => {
-        const italic = child.marks.some((m) => m.type.name === "italic");
-        const grey = child.marks.some(
-            (m) => m.type.name === "textColor" && m.attrs.stringValue === "gray"
-        );
-        if (!italic || !grey) prompt = false;
+        if (!isPromptText(child)) prompt = false;
     });
     return prompt;
 };
@@ -47,7 +49,8 @@ export const resetPromptStyle = (
     if (now.content.size === 0) return newState.tr.setStoredMarks([]);
 
     // Typed or pasted over a selection of the whole instruction.
-    if (from > start || to < end) return null;
+    // A selection running into the next line is an ordinary edit.
+    if (from > start || to !== end) return null;
     if (now.textContent === line.textContent) return null;
     // Restyling text an input method is still composing ends the composition early ("n日本"), so
     // that line is only noted here and restyled once the composition is over.
@@ -60,10 +63,14 @@ export const resetPromptStyle = (
 const plainLine = (state: EditorState, pos: number): Transaction => {
     const $pos = state.doc.resolve(pos);
     const plain = state.tr;
-    for (const name of ["italic", "textColor"]) {
-        const mark = state.schema.marks[name];
-        if (mark) plain.removeMark($pos.start(), $pos.end(), mark);
-    }
+    // Only text carrying both: pasted formatting of its own stays.
+    $pos.parent.forEach((child, offset) => {
+        if (!isPromptText(child)) return;
+        const from = $pos.start() + offset;
+        child.marks
+            .filter((m) => m.type.name === "italic" || isGrey(m))
+            .forEach((m) => plain.removeMark(from, from + child.nodeSize, m));
+    });
     return plain.setStoredMarks([]);
 };
 
@@ -88,8 +95,11 @@ export const promptStyleReset = createExtension({
             view: (view) => {
                 let timer: ReturnType<typeof setTimeout> | undefined;
                 const restyle = () => {
-                    // After ProseMirror has read the composed text.
+                    // After ProseMirror has read the composed text. If the next composition has
+                    // already begun, its own end brings us back here.
+                    clearTimeout(timer);
                     timer = setTimeout(() => {
+                        if (view.composing) return;
                         const pos = composedLine.getState(view.state);
                         if (pos === null || pos === undefined) return;
                         view.dispatch(plainLine(view.state, pos).setMeta(composedLine, null));

@@ -85,4 +85,46 @@ describe("prompt style reset", () => {
         await new Promise((done) => setTimeout(done, 100));
         expect(styles(editor)).toEqual([["にほん", {}]]);
     });
+
+    it("keeps pasted formatting of its own", () => {
+        const editor = prompt();
+        select(editor, 0, 11);
+        const { from, to } = view(editor).state.selection;
+        const { schema } = view(editor).state;
+        view(editor).dispatch(
+            view(editor).state.tr.replaceWith(
+                from,
+                to,
+                schema.text("slanted", [schema.marks.italic.create()])
+            )
+        );
+        expect(styles(editor)).toEqual([["slanted", { italic: true }]]);
+    });
+
+    it("leaves a selection that runs into the next line alone", () => {
+        const editor = BlockNoteEditor.create({
+            initialContent: [
+                {
+                    id: "a",
+                    type: "paragraph",
+                    content: [{ type: "text", text: "Ask", styles: GREY }],
+                },
+                {
+                    id: "b",
+                    type: "paragraph",
+                    content: [{ type: "text", text: "kept", styles: { italic: true } }],
+                },
+            ],
+            extensions: [promptStyleReset],
+        });
+        const el = document.createElement("div");
+        document.body.appendChild(el);
+        mounted.push(el);
+        editor.mount(el);
+        editor.setSelection("a", "b");
+        const { from } = editor.prosemirrorView.state.selection;
+        editor._tiptapEditor.commands.setTextSelection({ from, to: from + 9 });
+        editor.prosemirrorView.dispatch(editor.prosemirrorView.state.tr.deleteSelection());
+        expect(JSON.stringify(editor.document[0].content)).toContain('"italic":true');
+    });
 });
