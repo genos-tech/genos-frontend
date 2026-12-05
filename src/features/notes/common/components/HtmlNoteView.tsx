@@ -324,7 +324,7 @@ export const HtmlNoteView = ({
                         // banner); 180px leaves room for the header, tab strip, title and label.
                         height: fillHeight ? "auto" : "calc(var(--app-vh) - 180px)",
                         border: "1px solid",
-                        borderColor: revealed && ready ? g.border.default : "transparent",
+                        borderColor: revealed && ready ? g.border.subtle : "transparent",
                         borderRadius: g.radius.md,
                         overflow: "hidden",
                         // A page with no background of its own is written for white; until it is
