@@ -127,28 +127,43 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         setWindowInfo(info);
     }, []);
 
+    // Counts the person / team / session the list belongs to: an answer asked for an
+    // earlier one is never shown.
+    const listRef = useRef(0);
+
     // Every read of the list goes through here, so a re-read keeps the older days already
-    // loaded. `commit` says whether the answer may be shown: one that reaches less far back
-    // than what is on screen (it was asked before older days arrived) may not.
+    // loaded. `commit` says whether the answer may be shown.
     const readGroups = useCallback(
         async (token: string | null, fullSince?: string) => {
-            let info: TodoWindowInfo | null = null;
-            const since = fullSince ?? windowRef.current?.fullSince;
-            const groups = await loadTodoGroups(myself, token, undefined, undefined, {
-                ...(since ? { fullSince: since } : { recentDays: TODO_RECENT_DAYS }),
-                onWindow: (answer) => {
-                    info = answer;
-                },
-            });
-            if (!groups) return;
-            const commit = () => {
-                const shown = windowRef.current;
+            const list = listRef.current;
+            let since = fullSince ?? windowRef.current?.fullSince;
+            for (;;) {
+                let info: TodoWindowInfo | null = null;
+                const groups = await loadTodoGroups(myself, token, undefined, undefined, {
+                    ...(since ? { fullSince: since } : { recentDays: TODO_RECENT_DAYS }),
+                    onWindow: (answer) => {
+                        info = answer;
+                    },
+                });
+                if (!groups) return;
                 const next = info as TodoWindowInfo | null;
-                if (shown && next && next.fullSince > shown.fullSince) return false;
-                showWindow(next);
-                return true;
-            };
-            return { groups, commit };
+                const reachesLess = () =>
+                    next !== null &&
+                    windowRef.current !== null &&
+                    next.fullSince > windowRef.current.fullSince;
+                // Older days arrived while this was asked: ask again, as far back as those,
+                // rather than drop what changed or take days off the screen.
+                if (list === listRef.current && reachesLess()) {
+                    since = windowRef.current!.fullSince;
+                    continue;
+                }
+                const commit = () => {
+                    if (list !== listRef.current || reachesLess()) return false;
+                    showWindow(next);
+                    return true;
+                };
+                return { groups, commit };
+            }
         },
         [myself, showWindow]
     );
@@ -180,6 +195,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         if (!sessionKey || !myself.userId || !myself.teamId) return;
         let cancelled = false;
         // Another person's or team's window says nothing about this one.
+        listRef.current += 1;
         showWindow(null);
         // Reminders ride alongside rather than inside the `Promise.all`
         // below: they only annotate rows that are perfectly usable without

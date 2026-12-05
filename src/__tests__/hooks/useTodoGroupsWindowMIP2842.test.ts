@@ -108,6 +108,33 @@ describe("useTodoGroups window", () => {
         expect(result.current.groups).toHaveLength(2);
     });
 
+    it("never shows the previous team's older days after a team switch", async () => {
+        const view = renderHook((me: UserProps) => useTodoGroups(me, "token"), {
+            initialProps: myself,
+        });
+        await waitFor(() => expect(view.result.current.isLoading).toBe(false));
+        let answer = () => {};
+        load.mockImplementationOnce(
+            (...args) =>
+                new Promise((resolve) => {
+                    answer = () => resolve(server(...args));
+                })
+        );
+        let older = Promise.resolve();
+        act(() => void (older = view.result.current.ensureLoadedFrom(OLD)));
+        load.mockImplementation(async (...args) => {
+            await server(...args);
+            return [group(9, "2026-05-21")];
+        });
+        view.rerender({ ...myself, teamId: "t2" });
+        await act(async () => {
+            answer();
+            await older;
+        });
+        await waitFor(() => expect(view.result.current.isLoading).toBe(false));
+        expect(view.result.current.groups.map((g) => g.groupId)).toEqual([9]);
+    });
+
     it("stops walking back when a read fails", async () => {
         const result = await mount();
         load.mockResolvedValue(undefined);

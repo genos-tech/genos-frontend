@@ -100,7 +100,13 @@ export const ModalTodoView = (props: ModalTodoViewProps) => {
         // Unreachable for the whole list (`resolved` is always true there);
         // narrows `localDate` for the fetch below.
         const localDate = target.localDate;
-        if (resolved || useTG.isLoading || localDate === undefined) return;
+        if (resolved) {
+            // A later re-read may drop the day again: then it is looked up again.
+            lookingUpRef.current = null;
+            setLookedUp(null);
+            return;
+        }
+        if (useTG.isLoading || localDate === undefined) return;
         if (lookingUpRef.current === targetKey) return;
         lookingUpRef.current = targetKey;
         const stale = () => lookingUpRef.current !== targetKey;
