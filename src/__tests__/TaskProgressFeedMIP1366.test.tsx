@@ -15,8 +15,9 @@ import type { TaskActivityProps, TaskProgressPage } from "../types/tasks";
 vi.mock("../components/ui/avatars/avatarWithStatus", () => ({
     AvatarWithStatus: () => <span />,
 }));
+const auth = vi.hoisted(() => ({ accessToken: "tok" }));
 vi.mock("../context/authState", () => ({
-    useAuth: () => ({ accessToken: "tok" }),
+    useAuth: () => auth,
 }));
 vi.mock("../features/tasks/services/loadTaskProgress", () => ({
     loadTaskProgress: vi.fn(),
@@ -73,10 +74,24 @@ const ui = ({ taskId = 70, version = "v1" }: Overrides = {}) => (
     </CssVarsProvider>
 );
 
-beforeEach(() => load.mockReset());
+beforeEach(() => {
+    load.mockReset();
+    auth.accessToken = "tok";
+});
 afterEach(cleanup);
 
 describe("TaskProgressFeed", () => {
+    it("is not read again when the token is renewed (MIP-2840)", async () => {
+        const jwt = (n: number) => `h.${btoa(JSON.stringify({ user_id: "u1", exp: 2e9 + n }))}.s`;
+        auth.accessToken = jwt(1);
+        load.mockResolvedValue(page([entry(1)]));
+        const view = render(ui());
+        await screen.findByTestId("task-progress-feed");
+        auth.accessToken = jwt(2);
+        view.rerender(ui());
+        expect(load).toHaveBeenCalledTimes(1);
+    });
+
     it("asks for what is UNDER the task, not its own changes", async () => {
         load.mockResolvedValue(page([entry(1)]));
         render(ui({ taskId: 70, version: "2026-11-09 10:00:00+00:00" }));

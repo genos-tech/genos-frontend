@@ -13,6 +13,7 @@ import { ChatManagementState } from "../../../../../hooks/chats/useChatManagemen
 import { useUrlLinkModal } from "../../../../../hooks/common/UrlLinkModalContext";
 import { ProjectManagementState } from "../../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { SprintMilestoneManagementState } from "../../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
@@ -224,6 +225,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
         requiredFields,
     } = props;
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const { t } = useTranslation(withTasks);
@@ -314,7 +316,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
             const token = ++branchesFetchTokenRef.current;
             if (opts?.bypassCache) setBranchesRefreshing(true);
             try {
-                const branches = await tryLoadLinkedBranches(accessToken, taskContent.id, opts);
+                const branches = await tryLoadLinkedBranches(getToken(), taskContent.id, opts);
                 if (token !== branchesFetchTokenRef.current) return;
                 // A failed lookup keeps what is on screen; only a real answer
                 // replaces it, and an identical one is not a state write.
@@ -326,12 +328,12 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                 }
             }
         },
-        [accessToken, taskContent.id, taskContent.displayId]
+        [getToken, taskContent.id, taskContent.displayId]
     );
 
     useEffect(() => {
         void fetchLinkedBranches();
-    }, [fetchLinkedBranches]);
+    }, [fetchLinkedBranches, sessionKey]);
 
     // Refetch when the user returns to the window — typical workflow is
     // create a branch on GitHub → alt-tab back → expect to see it here.
@@ -391,7 +393,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
         const token = ++pullsFetchTokenRef.current;
         if (opts?.bypassCache) setPullsRefreshing(true);
         try {
-            const pulls = await tryLoadLinkedPulls(accessToken, taskContent.id, opts);
+            const pulls = await tryLoadLinkedPulls(getToken(), taskContent.id, opts);
             if (token !== pullsFetchTokenRef.current) return;
             if (pulls === null || pulls.length === 0) return;
             const existingLinks = taskContent.links ?? [];
@@ -455,7 +457,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
     // Initial discovery on task open.
     useEffect(() => {
         void fetchLinkedPullsRef.current();
-    }, [taskContent.id, taskContent.displayId, accessToken]);
+    }, [taskContent.id, taskContent.displayId, sessionKey]);
 
     // Refetch when the user returns to the window — covers "open a PR
     // on GitHub for an already-linked branch → alt-tab back → expect to
