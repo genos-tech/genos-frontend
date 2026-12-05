@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { installCommentsWakeResync } from "../../features/tasks/services/commentsResync";
@@ -8,6 +8,7 @@ import { UserProps } from "../../types/admin";
 import { getLocalCurrentTimestamp } from "../../utils/dateUtils";
 import { resolveDisplayZone } from "../../utils/userTimezone";
 import { PRESENCE_CHANGED_EVENT } from "./presenceEvents";
+import { noteSocketToken, useSocketTokenRebind } from "./useSocketTokenRebind";
 
 const ws_url = import.meta.env.VITE_WS_BASE_URL;
 
@@ -130,10 +131,18 @@ export const useWebSocket = (
     // browser after a long sleep and still have missed events.
     useEffect(() => installCommentsWakeResync(), []);
 
+    // A renewed token goes to the open socket; the number grows only if that fails.
+    const socketGeneration = useSocketTokenRebind(socketInstance, accessToken);
+    const hasToken = Boolean(accessToken);
+    const tokenRef = useRef(accessToken);
+    useEffect(() => {
+        tokenRef.current = accessToken;
+    }, [accessToken]);
+
     // Initialize WebSocket connection.
     //
-    // Keyed on the three things a socket actually carries — the token in
-    // its header, and the identity behind its query. Depending on the
+    // Keyed on what a socket actually carries — that there is a token, and
+    // the identity behind its query. A new token alone is rebound above. Depending on the
     // whole `myself` object meant every unrelated field on it rebuilt the
     // connection: a regenerated `tsLastSeen`, an avatar reconciled
     // against the team-members store, a custom status. None of those
@@ -149,16 +158,18 @@ export const useWebSocket = (
     // team-switch IndexedDB wipe has finished, and the socket is one of
     // the consumers that must not run ahead of that.
     useEffect(() => {
-        if (!accessToken || !myself.userId) return;
+        const token = tokenRef.current;
+        if (!token || !myself.userId) return;
 
-        const _socket = createSocket(accessToken);
+        const _socket = createSocket(token);
+        noteSocketToken(_socket, token);
         setSocketInstance((prev) => {
             if (prev) {
                 prev.disconnect();
             }
             return _socket;
         });
-    }, [accessToken, myself.userId, currentTeamId]);
+    }, [hasToken, myself.userId, currentTeamId, socketGeneration]);
 
     // Poll socket.connected status instead of relying on event listeners,
     // because cleanupWebSocketHandlers removes all listeners for shared events.
