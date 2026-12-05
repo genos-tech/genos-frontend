@@ -191,7 +191,7 @@ describe("useNoteEditorCore cross-surface title sync", () => {
         // for this suite's `currentNote`.
         clearNoteCache();
         saveNoteMock.mockReset();
-        saveNoteMock.mockResolvedValue(undefined);
+        saveNoteMock.mockResolvedValue(undefined as never);
     });
 
     it("adopts a title changed on another surface so a later save can't revert it", async () => {
