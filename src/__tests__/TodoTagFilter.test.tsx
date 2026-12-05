@@ -13,6 +13,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TodoTagFilterBar } from "../features/chat/components/todo/TodoTagFilterBar";
 import {
+    countIncompleteByTag,
     filterGroupsByTags,
     itemTagKey,
     NO_TAG,
@@ -119,6 +120,56 @@ describe("persistence", () => {
             JSON.stringify([10, "x", -3, 1.5])
         );
         expect(readTagFilter()).toEqual(picks(10));
+    });
+});
+
+// MIP-2760
+describe("countIncompleteByTag", () => {
+    const done = (i: TodoItemProps) => ({ ...i, isCompleted: true });
+
+    it("counts open items only, a sub-item under its parent's tag, across days", () => {
+        const g = [
+            group(1, [item(1, 10), item(2, null, 1), item(3, null), done(item(4, 10))]),
+            group(2, [item(5, 10), item(6, 20)]),
+        ];
+
+        expect(countIncompleteByTag(g)).toEqual(
+            new Map<TagFilterKey, number>([
+                [10, 3],
+                [NO_TAG, 1],
+                [20, 1],
+            ])
+        );
+    });
+});
+
+describe("TodoTagFilterBar counts", () => {
+    it("shows a tag's open count, caps it, and shows none for zero or No tag", () => {
+        render(
+            <CssVarsProvider>
+                <TodoTagFilterBar
+                    categories={[category(10, "Work"), category(20, "Home"), category(30, "Big")]}
+                    counts={
+                        new Map<TagFilterKey, number>([
+                            [10, 3],
+                            [30, 120],
+                            [NO_TAG, 7],
+                        ])
+                    }
+                    isDark={false}
+                    selected={picks()}
+                    onClear={() => {}}
+                    onToggle={() => {}}
+                />
+            </CssVarsProvider>
+        );
+
+        expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
+            "Work3",
+            "Home",
+            "Big99+",
+            "No tag",
+        ]);
     });
 });
 

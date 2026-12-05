@@ -35,6 +35,25 @@ export const itemTagKey = (
 };
 
 /**
+ * How many to-dos are still open under each tag, sub-items under their parent's
+ * tag, over the whole list: the numbers add up with the "Incomplete" chip.
+ */
+export const countIncompleteByTag = (
+    groups: readonly TodoGroupProps[]
+): Map<TagFilterKey, number> => {
+    const counts = new Map<TagFilterKey, number>();
+    for (const group of groups) {
+        const byId = new Map(group.items.map((i) => [i.itemId, i] as const));
+        for (const item of group.items) {
+            if (item.isCompleted) continue;
+            const key = keyOf(item, byId);
+            counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+    }
+    return counts;
+};
+
+/**
  * `groups` with only the items the filter admits. A group left with no items
  * stays in the list; the caller decides which empty days are worth showing.
  */

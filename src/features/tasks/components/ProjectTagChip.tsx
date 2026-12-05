@@ -10,6 +10,8 @@ type ProjectTagChipProps = {
     fontSize?: string | number;
     /** `md`: the larger chip of the task/milestone preview tag fields (MIP-1984). */
     size?: "sm" | "md";
+    /** A short number after the label. */
+    count?: string;
 };
 
 /**
@@ -25,10 +27,12 @@ export const ProjectTagChip = ({
     // The size the chip always had (0.7rem): the table's tag column is narrow
     // and a larger default truncates "sample-tag".
     size = "sm",
+    count,
     fontSize = "var(--table-tag-size, 0.7rem)",
 }: ProjectTagChipProps) => (
     <Tag
         color={tagColor}
+        count={count}
         fontSize={size === "md" ? undefined : fontSize}
         label={label}
         size={size}
