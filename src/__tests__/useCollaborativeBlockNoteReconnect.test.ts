@@ -23,7 +23,10 @@ import {
     RECONNECT_DELAYS_MS,
     SLOW_RETRY_DELAY_MS,
 } from "../hooks/common/collabReconnect";
-import { useCollaborativeBlockNote } from "../hooks/common/useCollaborativeBlockNote";
+import {
+    FIRST_ANSWER_TIMEOUT_MS,
+    useCollaborativeBlockNote,
+} from "../hooks/common/useCollaborativeBlockNote";
 
 type Configuration = {
     document: Y.Doc;
@@ -51,9 +54,11 @@ const fakes = vi.hoisted(() => {
         // What the editor shows. `replaceBlocks` is how the hook seeds its
         // offline copy into the Yjs doc.
         editor: { document: [] as unknown[], replaceBlocks: vi.fn() },
+        // The options the editor was last built with.
+        editorOptions: { current: null as Record<string, unknown> | null },
     };
 });
-const { providers, editor } = fakes;
+const { providers, editor, editorOptions } = fakes;
 
 vi.mock("@hocuspocus/provider", () => ({
     HocuspocusProvider: class {
@@ -77,7 +82,10 @@ vi.mock("@hocuspocus/provider", () => ({
 vi.mock("@blocknote/react", async (importOriginal) => ({
     // The editors' own specs (math, diagram) are built from the real module.
     ...(await importOriginal<Record<string, unknown>>()),
-    useCreateBlockNote: () => editor,
+    useCreateBlockNote: (opts: Record<string, unknown>) => {
+        editorOptions.current = opts;
+        return editor;
+    },
 }));
 vi.mock("../db/utils/yjsPersistence", () => ({
     createYjsPersistence: () => ({}),
@@ -605,5 +613,103 @@ describe("read-only until the text has loaded (MIP-2838)", () => {
         expect(result.current.bodyLoaded).toBe(true);
         rerender({ documentName: "task-body:2" });
         expect(result.current.bodyLoaded).toBe(false);
+    });
+});
+
+describe("the server never answers: the saved copy, read-only (MIP-2855)", () => {
+    /** Built from the saved copy, not bound to the live document (whose own placeholder differs). */
+    const editorIsLive = () =>
+        JSON.stringify(editorOptions.current?.initialContent) !== JSON.stringify(REST_COPY);
+
+    it("keeps waiting, with nothing on screen to type into, until the time is up", async () => {
+        const { result } = mount();
+        await wait(FIRST_ANSWER_TIMEOUT_MS - 1);
+        expect(result.current.connectionStatus).toBe("connecting");
+        expect(editorIsLive()).toBe(true);
+        expect(result.current.bodyLoaded).toBe(false);
+    });
+
+    it("then says it is offline and shows the saved copy, read-only, outside the Y.Doc", async () => {
+        const { result } = mount();
+        await wait(FIRST_ANSWER_TIMEOUT_MS);
+        expect(result.current.connectionStatus).toBe("disconnected");
+        expect(editorOptions.current?.initialContent).toEqual(REST_COPY);
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(result.current.threadStore).toBeNull();
+        // Never written into the Y.Doc, the slow retries included.
+        await wait(10 * 60_000);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(providers).toHaveLength(1);
+    });
+
+    it("does not time out when the server answered in time", async () => {
+        const { result } = mount();
+        await wait(FIRST_ANSWER_TIMEOUT_MS / 2);
+        reconnectSucceeds(providers.at(-1)!);
+        await wait(FIRST_ANSWER_TIMEOUT_MS);
+        expect(result.current.connectionStatus).toBe("connected");
+        expect(editorIsLive()).toBe(true);
+        expect(result.current.bodyLoaded).toBe(true);
+    });
+
+    it("waits for the saved copy if it arrives late, and shows it then", async () => {
+        const { result, rerender } = mount({ initialBody: undefined });
+        await wait(FIRST_ANSWER_TIMEOUT_MS);
+        expect(result.current.connectionStatus).toBe("disconnected");
+        // A copy from the browser's cache, if any, stays on screen meanwhile.
+        expect(editorIsLive()).toBe(true);
+        rerender({ initialBody: REST_COPY });
+        expect(editorOptions.current?.initialContent).toEqual(REST_COPY);
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+    });
+
+    it("starts over on a fresh document when the server answers, so the body comes once", async () => {
+        const { result } = mount();
+        await wait(FIRST_ANSWER_TIMEOUT_MS);
+        const first = providers.at(-1)!;
+        // The provider kept trying on its own and gets through.
+        reconnectSucceeds(first);
+        expect(providers).toHaveLength(2);
+        const second = providers.at(-1)!;
+        expect(second.configuration.document).not.toBe(first.configuration.document);
+        expect(result.current.connectionStatus).toBe("connecting");
+        expect(editorIsLive()).toBe(true);
+        expect(result.current.bodyLoaded).toBe(false);
+
+        reconnectSucceeds(second);
+        expect(result.current.connectionStatus).toBe("connected");
+        expect(result.current.bodyLoaded).toBe(true);
+        // The server's body only: the saved copy was never written anywhere.
+        await wait(0);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(
+            second.configuration.document.getXmlFragment("document-store").toString()
+        ).toContain("the body from the server");
+        expect(second.configuration.document.getXmlFragment("document-store").length).toBe(1);
+    });
+
+    it("stays on the read-only copy when the server answers with a refusal", async () => {
+        const { result } = mount();
+        await wait(FIRST_ANSWER_TIMEOUT_MS);
+        refuse(providers.at(-1)!, "permission-denied");
+        await wait(0);
+        expect(result.current.offlineStopped).toBe("refused");
+        expect(result.current.connectionStatus).toBe("disconnected");
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+    });
+
+    it("seeds an empty server document as usual after it starts over", async () => {
+        const { result } = mount();
+        await wait(FIRST_ANSWER_TIMEOUT_MS);
+        // The first answer: an empty document on the server.
+        act(() => providers.at(-1)!.configuration.onSynced({ state: true }));
+        const second = providers.at(-1)!;
+        act(() => second.configuration.onSynced({ state: true }));
+        await wait(0);
+        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
+        expect(editor.replaceBlocks).toHaveBeenCalledWith(editor.document, REST_COPY);
+        expect(result.current.bodyLoaded).toBe(true);
     });
 });
