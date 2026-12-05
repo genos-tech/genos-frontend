@@ -31,7 +31,7 @@ const user = (over: Partial<UserProps> = {}) =>
 beforeEach(() => {
     vi.clearAllMocks();
     h.findTeam.mockResolvedValue({ exist: false });
-    h.loadMyTeams.mockResolvedValue([]);
+    h.loadMyTeams.mockResolvedValue([{ teamId: "t1" }, { teamId: "t2" }]);
     h.popTeamMembers.mockResolvedValue([]);
     h.usersRequest.mockResolvedValue({});
 });
