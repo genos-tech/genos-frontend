@@ -29,7 +29,7 @@ import type { ChatManagementState } from "../hooks/chats/useChatManagement";
 import type { TeamManagementState } from "../hooks/common/useTeamManagement";
 import type { UIStateManagementState } from "../hooks/common/useUIStateManagement";
 import { __resetUndoables, flushUndoables } from "../hooks/common/useUndoableAction";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 import type { TaskCommentProps } from "../types/tasks";
 

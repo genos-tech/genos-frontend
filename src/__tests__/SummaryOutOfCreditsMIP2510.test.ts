@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getMessages } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 import { fetchNoteSummary, fetchThreadSummary } from "../services/agentApi";
 

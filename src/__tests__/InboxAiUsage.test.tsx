@@ -18,7 +18,7 @@ import { costText } from "../features/inbox/components/aiUsageFooterHelpers";
 import { InboxBubble } from "../features/inbox/components/InboxBubble";
 import { resetInboxAiStore } from "../features/inbox/inboxAiStore";
 import { readAiUsage } from "../features/inbox/utils/inboxAi";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { InboxItemProps } from "../types/common";
 
 const calls = vi.hoisted(() => ({

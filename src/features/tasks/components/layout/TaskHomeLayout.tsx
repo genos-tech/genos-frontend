@@ -19,6 +19,7 @@ import { useSoloCreatePane } from "../../../../hooks/tasks/useSoloCreatePane";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { useSyncFailure } from "../../../../services/syncStatus";
 import { UserProps } from "../../../../types/admin";
 import { useIsProjectArchived } from "../../../archive/archiveState";
@@ -88,7 +89,7 @@ export const TaskHomeLayout = ({
     setOpenJoinProject,
 }: TaskHomeLayoutProps) => {
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const projectsSync = useSyncFailure("projects");
     const ls = mode === "dark" ? LayoutStyles.dark : LayoutStyles.light;
 

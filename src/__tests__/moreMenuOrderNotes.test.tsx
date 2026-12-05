@@ -19,7 +19,7 @@ import { ChatNoteHeader } from "../features/notes/chat-notes/components/ChatNote
 import { NoteHeaderActions } from "../features/notes/common/components/NoteHeaderActions";
 import { MyNoteFolderTree } from "../features/notes/my-notes/components/MyNoteFolderTree";
 import { TeamNoteFolderTree } from "../features/notes/team-notes/components/TeamNoteFolderTree";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "t" }),

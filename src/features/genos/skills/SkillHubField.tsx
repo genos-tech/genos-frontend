@@ -1,6 +1,7 @@
 import { Box, Button, Chip, FormControl, FormHelperText, FormLabel, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { StarButton } from "./SkillHub";
 import type { SkillRow } from "./skillsApi";
 
@@ -19,7 +20,7 @@ type FieldProps = {
  * the owner and only while the server's `GENOS_SKILLS_PUBLIC` switch is on.
  */
 export const SkillHubField = ({ skill, onPublish, onUnpublish, busy }: FieldProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const h = t.settings.genosSkills.hub;
     const isPublic = skill.visibility === "public";
     return (
@@ -57,7 +58,7 @@ type StripProps = {
  * read, not controlled.
  */
 export const SkillHubStrip = ({ skill, onStar }: StripProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const h = t.settings.genosSkills.hub;
     const byline = skill.isOfficial
         ? h.official

@@ -18,10 +18,12 @@ import type { Plugin } from "vite";
 //      that is a bug every time, and the fix is small (find the edge, make it
 //      dynamic or split the module). Escape hatch below for emergencies.
 //
-//   2. BUDGET (warning only). Total gzip of the critical path. This one is
-//      advisory on purpose: legitimate features do add bytes, and a build that
-//      refuses to produce a deployable artifact over a size threshold is a bad
-//      trade. It prints the number on every build so drift stays visible.
+//   2. BUDGET (fails CI, warns elsewhere). Total gzip of the critical path.
+//      With `ENFORCE_BUNDLE_BUDGET=1`, which only `frontend-build` in ci.yml
+//      sets, going over fails the build. Everywhere else it warns: Railway runs
+//      the same `npm run build`, and a size threshold must not be what stops a
+//      production deploy (a hotfix, a rollback). It only warned everywhere until
+//      MIP-2716, and the path went from 738 to 863 kB without anyone seeing it.
 
 // Chunks that must never be statically reachable from the entry. Names come
 // from `manualChunks` in vite.config.ts. Add to this list when you split a
@@ -32,15 +34,31 @@ const MUST_STAY_LAZY = [
     "vendor-dnd", // @hello-pangea/dnd
 ];
 
-// Advisory ceiling for entry + transitive static imports + CSS, gzipped.
-// Measured at 695 kB after the #196-#199 series; the headroom is for normal
-// feature growth, not for re-admitting a vendor chunk.
+// Ceiling for entry + transitive static imports + CSS, gzipped. Measured at
+// 733 kB when it became enforced (MIP-2716). Over it, first move what the first
+// screen does not need off the path; English strings go in a section
+// (src/i18n/sections). Raising the number is a decision, not a fix.
 const CRITICAL_PATH_BUDGET_KB = 760;
 
 // Emergency override. If you ever genuinely need to ship with a guard
 // violation, set SKIP_BUNDLE_GUARD=1 — but prefer fixing the edge: every
 // occurrence so far has been a one-line import, not a design constraint.
 const skip = () => process.env.SKIP_BUNDLE_GUARD === "1";
+
+export const judgeBudget = (
+    kb: number,
+    enforce: boolean
+): { level: "ok" | "warn" | "error"; message: string } => {
+    const summary = `[bundle-guard] critical path: ${kb.toFixed(1)} kB gzip (budget ${CRITICAL_PATH_BUDGET_KB} kB)`;
+    if (kb <= CRITICAL_PATH_BUDGET_KB) return { level: "ok", message: summary };
+    return {
+        level: enforce ? "error" : "warn",
+        message:
+            `${summary}: OVER BUDGET by ${(kb - CRITICAL_PATH_BUDGET_KB).toFixed(1)} kB. ` +
+            `Find what joined the entry chunk and load it with the screen that needs it ` +
+            `(dynamic import(), or a section in src/i18n/sections for English strings).`,
+    };
+};
 
 export const bundleGuard = (): Plugin => ({
     name: "bundle-guard",
@@ -145,7 +163,7 @@ export const bundleGuard = (): Plugin => ({
             }
         }
 
-        // --- 2. budget (advisory) ---
+        // --- 2. budget ---
         let bytes = 0;
         const gz = (source: string | Uint8Array) =>
             gzipSync(typeof source === "string" ? Buffer.from(source) : Buffer.from(source), {
@@ -164,16 +182,9 @@ export const bundleGuard = (): Plugin => ({
             }
         }
 
-        const kb = bytes / 1024;
-        const summary = `[bundle-guard] critical path: ${kb.toFixed(1)} kB gzip (budget ${CRITICAL_PATH_BUDGET_KB} kB)`;
-        if (kb > CRITICAL_PATH_BUDGET_KB) {
-            this.warn(
-                `${summary} — OVER BUDGET by ${(kb - CRITICAL_PATH_BUDGET_KB).toFixed(1)} kB. ` +
-                    `Not a build failure, but worth a look before merging: check whether a new ` +
-                    `dependency landed in the entry chunk that could be lazy instead.`
-            );
-        } else {
-            this.info?.(summary);
-        }
+        const verdict = judgeBudget(bytes / 1024, process.env.ENFORCE_BUNDLE_BUDGET === "1");
+        if (verdict.level === "error" && !skip()) this.error(verdict.message);
+        else if (verdict.level === "ok") console.log(verdict.message);
+        else this.warn(verdict.message);
     },
 });

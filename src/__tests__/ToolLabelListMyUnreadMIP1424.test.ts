@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getToolLabel } from "../features/agentQA/toolLabels";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const CODES = ["en", "ja", "zh", "es", "fr", "hi", "ar"];
 const load = async (code: string) => (await import(`../i18n/locales/${code}`))[code] as typeof en;

@@ -29,6 +29,7 @@ import { useProjectCustomFields } from "../../../../hooks/tasks/useProjectCustom
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { useTasksSyncFailure } from "../../../../services/syncStatus";
 import { focusRing } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -461,7 +462,7 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
     } = props;
     const { mode: colorMode } = useColorScheme();
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const syncFailure = useTasksSyncFailure(usePM.currentProject?.projectId);
     const isDark = colorMode === "dark";
     // The table's one tab stop (MIP-1230): see useGridNav.

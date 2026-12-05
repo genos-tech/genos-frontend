@@ -31,7 +31,7 @@ import { NoteUnreadProvider } from "../features/notes/common/context/NoteUnreadC
 import { chatRows } from "../features/notes/common/utils/flattenNoteGroups";
 import { folderFavoriteMenuItem } from "../features/notes/common/utils/folderFavoriteMenuItem";
 import type { NoteManagementState } from "../hooks/notes/useNoteManagement";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 afterEach(cleanup);
 

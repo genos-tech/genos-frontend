@@ -1,4 +1,5 @@
 import { fmt, getMessages, type Locale } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { calendarDaysUntil, parseCalendarDate } from "../../../utils/calendarDate";
 import { predefinedPriorityFilters } from "../types/TaskTableTypes";
 
@@ -22,12 +23,12 @@ export type DueTone = "overdue" | "today" | "soon" | "later" | "none";
 
 // Compact, human-readable due-date label. `tone` lets the caller pick the
 // right color without re-parsing the date.
-// Wording and date come from the same `locale` (the app's, from `useTranslation()`), never the browser's.
+// Wording and date come from the same `locale` (the app's, from `useTranslation(withTasks)`), never the browser's.
 export const formatDueLabel = (
     dueDate: string | null,
     locale: Locale
 ): { text: string; tone: DueTone } => {
-    const labels = getMessages(locale).tasks.dueLabel;
+    const labels = withTasks(getMessages(locale)).tasks.dueLabel;
     if (!dueDate) return { text: labels.noDueDate, tone: "none" };
     // A calendar day, not a UTC instant (MIP-1811).
     const d = parseCalendarDate(dueDate);

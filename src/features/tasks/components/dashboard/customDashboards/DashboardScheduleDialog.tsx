@@ -9,6 +9,8 @@ import { toast } from "../../../../../components/ui/feedback/toastStore";
 import { ModalFrame } from "../../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../../context/authState";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withSettings } from "../../../../../i18n/sections/settings";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import {
     createSchedule,
     listSchedules,
@@ -49,7 +51,7 @@ type Props = {
  * switched (the form lists only this one), so a dashboard stays a dashboard.
  */
 export const DashboardScheduleDialog = ({ open, teamId, editing, onClose, onSaved }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withTasks);
     const c = t.tasks.dashboard.customDashboards;
     const s = t.settings.schedules;
     const { accessToken } = useAuth();

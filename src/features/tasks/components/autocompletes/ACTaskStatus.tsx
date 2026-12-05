@@ -6,6 +6,7 @@ import { Socket } from "socket.io-client";
 
 import { useProjectStatuses } from "../../../../hooks/tasks/useProjectStatuses";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { TaskProps, TaskStatusProps } from "../../../../types/tasks";
 import { isDeletingStatus } from "../../utils/deletedStatus";
 import { keptCustomStatusId } from "../../utils/projectStatus";
@@ -35,7 +36,7 @@ export const ACTaskStatus = (props: ACTaskStatusProps) => {
         props;
     const { field } = props;
 
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const options = useMemo(
         () => (onDeleteTask ? statuses : statuses.filter((s) => s.status !== "Deleted")),
         [onDeleteTask]

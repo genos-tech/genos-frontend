@@ -24,7 +24,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSendUpdatedTask } from "../hooks/tasks/useSendUpdatedTask";
 import { useTaskEditState } from "../hooks/tasks/useTaskEditState";
 import { useTaskSaveTriggers } from "../hooks/tasks/useTaskSaveTriggers";
-import { getMessages } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { subscribeRequestErrors } from "../services/requestErrorNotifier";
 import { UserProps } from "../types/admin";
 import { TaskProps } from "../types/tasks";

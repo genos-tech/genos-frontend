@@ -14,8 +14,8 @@ import { TaskCommentList } from "../features/tasks/components/contents/base/sub/
 import { TaskDueDateInput } from "../features/tasks/components/contents/base/sub/TaskDueDateInput";
 import { TaskStartDateInput } from "../features/tasks/components/contents/base/sub/TaskStartDateInput";
 import { TaskCustomBarBlock } from "../features/tasks/components/contents/base/TaskCustomBarBlock";
-import { I18nProvider, loadLocale } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { I18nProvider } from "../i18n";
+import { enFull as en, loadFullLocale } from "../i18n/locales/en/full";
 
 vi.mock("../features/tasks/services/loadTaskComments", () => ({
     loadTaskComments: vi.fn(async () => []),
@@ -24,7 +24,7 @@ vi.mock("../features/tasks/services/loadTaskComments", () => ({
 type L = "en" | "ja" | "ar";
 
 const inLocale = async (locale: L, ui: React.ReactElement) => {
-    await loadLocale(locale);
+    await loadFullLocale(locale);
     window.localStorage.setItem("genos-locale", locale);
     return render(
         <CssVarsProvider>
@@ -42,14 +42,14 @@ beforeEach(() => window.localStorage.removeItem("genos-locale"));
 describe("task / milestone panel leaves are not hard-coded English (MIP-1777)", () => {
     for (const locale of ["ja", "ar"] as const) {
         it(`${locale}: the Saved chip`, async () => {
-            const c = await loadLocale(locale);
+            const c = await loadFullLocale(locale);
             await inLocale(locale, <TaskCustomBarBlock taskBodySaved />);
             expect(screen.getByText(c.notes.editor.savedChip)).toBeInTheDocument();
             expect(screen.queryByText("Saved")).toBeNull();
         });
 
         it(`${locale}: the due date TBD button and the start date Clear button`, async () => {
-            const c = await loadLocale(locale);
+            const c = await loadFullLocale(locale);
             await inLocale(
                 locale,
                 <>
@@ -68,7 +68,7 @@ describe("task / milestone panel leaves are not hard-coded English (MIP-1777)", 
         });
 
         it(`${locale}: the empty comment list`, async () => {
-            const c = await loadLocale(locale);
+            const c = await loadFullLocale(locale);
             await inLocale(
                 locale,
                 <TaskCommentList

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { I18nProvider, useTranslation } from "../i18n";
+import { withDemoPage } from "../i18n/sections/demoPage";
 import { DEMO_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { useSyncAppLocale } from "./kit/useSyncAppLocale";
@@ -83,7 +84,7 @@ function PromptButton({
 }
 
 function DemoBody({ lang, appHref }: { lang: Lang; appHref: (url: string) => string }) {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withDemoPage);
     const copy = t.demoPage;
     useSyncAppLocale(lang);
     useDocumentMeta({

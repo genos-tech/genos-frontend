@@ -19,7 +19,8 @@ import { buildCreate, validateForm } from "../features/schedules/scheduleForm";
 import { paramApplies, paramRequiredNow } from "../features/schedules/scheduleParams";
 import { CustomDashboardsTab } from "../features/tasks/components/dashboard/customDashboards/CustomDashboardsTab";
 import { loadCustomDashboards } from "../features/tasks/services/loadCustomDashboards";
-import { fmt, getMessages } from "../i18n";
+import { fmt } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import {
     createSchedule,
     listSchedules,

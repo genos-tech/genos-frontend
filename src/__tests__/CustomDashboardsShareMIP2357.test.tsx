@@ -19,7 +19,8 @@ import {
     type DashboardShareHost,
 } from "../features/tasks/components/dashboard/customDashboards/CustomDashboardsTab";
 import { loadCustomDashboards } from "../features/tasks/services/loadCustomDashboards";
-import { fmt, getMessages } from "../i18n";
+import { fmt } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
 vi.mock("../features/tasks/services/loadCustomDashboards", () => ({

@@ -7,6 +7,7 @@ import { Box, IconButton, Typography } from "@mui/joy";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useQuickAddRequiredFieldsPreference } from "../../../../hooks/common/quickAddRequiredFieldsPreferenceState";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { LimitReachedError } from "../../../../services/limitErrors";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -92,7 +93,7 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
         onClose,
         onDirtyChange,
     } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // Off by default — see `useQuickAddRequiredFieldsPreference`.
     const { enforce: enforceRequiredFields } = useQuickAddRequiredFieldsPreference();
 

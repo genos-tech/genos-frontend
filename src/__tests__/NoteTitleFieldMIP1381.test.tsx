@@ -17,7 +17,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cssOf } from "./utils/cssOf";
 
 import { NoteTitleField } from "../features/notes/common/components/NoteTitleField";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const mobile = vi.hoisted(() => ({ value: false }));
 vi.mock("../hooks/common/useIsMobile", () => ({ useIsMobile: () => mobile.value }));

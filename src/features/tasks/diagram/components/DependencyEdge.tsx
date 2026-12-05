@@ -3,6 +3,7 @@ import { BaseEdge, EdgeLabelRenderer, EdgeProps, getBezierPath } from "@xyflow/r
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { DEPENDENCY_COLOR, DEPENDENCY_COLOR_ACTIVE } from "../types";
 import { DIMMED_OPACITY } from "../utils/lineage";
 
@@ -32,7 +33,7 @@ export const DependencyEdge = memo(
         markerEnd,
         data,
     }: EdgeProps) => {
-        const { t } = useTranslation();
+        const { t } = useTranslation(withTasks);
         const [hovered, setHovered] = useState(false);
         const [path, labelX, labelY] = getBezierPath({
             sourceX,

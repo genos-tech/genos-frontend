@@ -3,6 +3,7 @@ import { Alert, Button, Input, Typography } from "@mui/joy";
 
 import { ModalFrame } from "../../../../../components/ui/modal/ModalFrame";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 
 export type MilestoneFolderModalState =
     | { mode: "create" }
@@ -28,7 +29,7 @@ const MAX_NAME_LENGTH = 100;
  * the milestones inside are kept.
  */
 export const ModalMilestoneFolder = ({ state, onClose, onCreate, onRename, onDelete }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const [name, setName] = useState("");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);

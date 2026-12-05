@@ -6,6 +6,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { TabStrip, type TabItem } from "../../../components/ui/feedback/TabStrip";
 import { useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 
 type InboxTab = "requests" | "activities";
 
@@ -21,7 +22,7 @@ const PATHS: Record<InboxTab, string> = {
 };
 
 export const InboxTabHeader = ({ requestCount, activityCount }: InboxTabHeaderProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const navigate = useNavigate();
     const location = useLocation();
 

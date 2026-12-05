@@ -16,6 +16,7 @@ import { TeamManagementState } from "../../../../../hooks/common/useTeamManageme
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { TaskProps } from "../../../../../types/tasks";
 import { joinOpenLanding, useTaskOpenLanding } from "../../../hooks/TaskOpenLandingContext";
@@ -70,7 +71,7 @@ type TaskSubTasksBlockProps = {
     hostZIndex?: number;
 };
 export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const {
         SectionHeader,
         useTEM,

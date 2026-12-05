@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AskGenosToolbarButton } from "../components/editors/AskGenosToolbarButton";
 import type { AgentMentionRef } from "../features/agentQA/mentions/types";
 import { onAskGenosAboutSelection } from "../features/spotlight/askGenosAbout";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const selected = vi.hoisted(() => ({ text: "" }));
 vi.mock("@blocknote/react", () => ({

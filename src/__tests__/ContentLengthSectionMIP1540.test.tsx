@@ -15,7 +15,7 @@ import { toast } from "../components/ui/feedback/toastStore";
 import { ContentLengthSection } from "../features/genos/ContentLengthSection";
 import { normalizeContentLength } from "../hooks/common/useContentLengthPreference";
 import { ar } from "../i18n/locales/ar";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { es } from "../i18n/locales/es";
 import { fr } from "../i18n/locales/fr";
 import { hi } from "../i18n/locales/hi";

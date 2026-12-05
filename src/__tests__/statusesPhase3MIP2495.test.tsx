@@ -30,7 +30,7 @@ import {
     setProjectStatuses,
 } from "../hooks/tasks/useProjectStatuses";
 import type { TaskManagementState } from "../hooks/tasks/useTaskManagement";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ProjectStatusDef, TaskTableProps } from "../types/tasks";
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));

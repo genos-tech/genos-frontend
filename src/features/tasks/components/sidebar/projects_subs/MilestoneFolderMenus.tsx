@@ -11,6 +11,7 @@ import {
     MenuSurface,
 } from "../../../../../components/ui/MoreMenu";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { MilestoneFolder } from "../../../sprint-milestone/types";
 import { FAVORITE_COLOR } from "./milestoneFolderMenusHelpers";
@@ -53,7 +54,7 @@ export const MilestoneRowMenu = ({
     onToggleFavorite,
     onOpenChange,
 }: MilestoneRowMenuProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Dropdown onOpenChange={onOpenChange && ((_, open) => onOpenChange(open))}>
             <MenuButton
@@ -123,7 +124,7 @@ export const MilestoneFavoriteStar = ({
     isFavorited: boolean;
     onToggle: () => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const label = isFavorited
         ? t.tasks.sidebar.removeFromFavorites
         : t.tasks.sidebar.addToFavorites;
@@ -244,7 +245,7 @@ type FolderMenuProps = {
 
 /** Rename / delete one folder. Any project member may. */
 export const FolderMenu = ({ folderName, onRename, onDelete }: FolderMenuProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Dropdown>
             <MenuButton

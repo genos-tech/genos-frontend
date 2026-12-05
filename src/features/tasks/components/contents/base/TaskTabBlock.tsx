@@ -41,6 +41,7 @@ import { useUndoHidden } from "../../../../../hooks/common/useUndoableAction";
 import { NoteManagementState } from "../../../../../hooks/notes/useNoteManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../types/chat";
 import { TaskNoteProps } from "../../../../../types/notes";
@@ -122,7 +123,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     const {
         socket,

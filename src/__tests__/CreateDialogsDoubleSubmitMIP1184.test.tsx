@@ -10,7 +10,7 @@ import { ModalCreateTeam } from "../features/admin/components/modals/ModalCreate
 import { ModalCreateGM } from "../features/chat/components/modals/ModalCreateGM";
 import { createChatGroup } from "../features/chat/services/createChatGroup";
 import { ModalCreateProject } from "../features/tasks/components/modals/ModalCreateProject";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
 vi.mock("../features/admin/services/popTeamMembers", () => ({

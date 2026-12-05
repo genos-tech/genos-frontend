@@ -32,6 +32,7 @@ import {
     useProjectStatuses,
 } from "../../../../hooks/tasks/useProjectStatuses";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { ProjectStatusDef } from "../../../../types/tasks";
 import type { AutomationContextData } from "../../automation/lookups";
@@ -196,7 +197,7 @@ const CountsAsSelect = ({
     disabled?: boolean;
     onChange: (category: string) => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const categoryName = useCategoryName();
     return (
         <Select
@@ -254,7 +255,7 @@ const AddStatusForm = ({
     onSave: (name: string, category: string) => Promise<boolean>;
     onCancel: () => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.projectStatuses;
     const [name, setName] = useState("");
     const [category, setCategory] = useState(STATUS_CATEGORIES[0]);
@@ -358,7 +359,7 @@ export const ModalProjectStatuses = ({
     hostZIndex,
     automation,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.projectStatuses;
     const categoryName = useCategoryName();
     const { accessToken } = useAuth();

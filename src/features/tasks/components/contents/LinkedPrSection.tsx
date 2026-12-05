@@ -1,6 +1,7 @@
 import { Stack } from "@mui/joy";
 
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { TaskProps } from "../../../../types/tasks";
 import { LinkedPrCard } from "../../../integrations/components/LinkedPrCard";
 import { parsePrUrl } from "../../../integrations/utils/parsePrUrl";
@@ -28,7 +29,7 @@ export const LinkedPrSection = ({
     isDark: boolean;
     accessToken: string | null;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const prUrls = (links ?? []).map((l) => l.url).filter((u) => parsePrUrl(u) !== null);
     if (prUrls.length === 0) return null;
     return (

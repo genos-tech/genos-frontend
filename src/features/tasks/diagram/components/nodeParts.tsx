@@ -21,6 +21,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { invisibleHitAreaSx } from "../../../../components/ui/touchTargets";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { DEPENDENCY_COLOR, HANDLE } from "../types";
 import type { ScheduleHealthTone } from "../utils/scheduleStatus";
@@ -253,7 +254,7 @@ export const NodeDateEditor = ({
     onClose: () => void;
     onSave: (patch: { startDate: string | null; dueDate: string | null }) => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const [draftStart, setDraftStart] = useState<string>(startDate ?? "");

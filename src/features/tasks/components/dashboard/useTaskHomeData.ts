@@ -3,6 +3,7 @@ import { useColorScheme } from "@mui/joy/styles";
 
 import { useAuth } from "../../../../context/authState";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { useSyncFailure, useTasksSyncFailure } from "../../../../services/syncStatus";
 import { TaskTableProps } from "../../../../types/tasks";
 import { startOfTodayMs, todayCalendarIso } from "../../../../utils/calendarDate";
@@ -32,7 +33,7 @@ export const useTaskHomeData = (props: TaskHomeContentProps) => {
     const { useTM, usePM, useSM, myself, useCM } = props;
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const projectsSync = useSyncFailure("projects");
     const projectAvatars = useMemo(() => projectAvatarSrcMap(useCM.allChats), [useCM.allChats]);
     // The open project's rows: the cards below are computed from them, so a read that

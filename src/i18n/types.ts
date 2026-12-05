@@ -1,4 +1,5 @@
-import { en } from "./locales/en";
+import type { en } from "./locales/en";
+import type { enFull } from "./locales/en/full";
 
 /**
  * Messages — the canonical, deep-readonly shape of every user-visible string
@@ -11,6 +12,9 @@ import { en } from "./locales/en";
  * deep-merge-fall-back to English at runtime.
  */
 export type Messages = typeof en;
+
+/** Every key, including the sections `Messages` leaves out. What a locale translates. */
+export type FullMessages = typeof enFull;
 
 export type Locale = "en" | "ja" | "es" | "fr" | "zh" | "ar" | "hi";
 

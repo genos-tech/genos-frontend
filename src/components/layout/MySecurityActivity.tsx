@@ -3,6 +3,7 @@ import { Box, Button, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
 import { useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { listMySecurityEvents, SecurityEvent } from "../../services/developerApi";
 import { DataState } from "../ui/feedback/DataState";
 import { ErrorState } from "../ui/feedback/ErrorState";
@@ -20,7 +21,7 @@ import { SecurityEventRow } from "./SecurityLogSection";
  * would be a false statement about someone's own account.
  */
 export const MySecurityActivity = () => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const m = t.settings.account;
 

@@ -3,6 +3,7 @@ import { Box, Chip, Stack, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { purplePalette } from "../../../../../theme/purplePalette";
 import { TaskDeliveryProps, TaskDeliveryState } from "../../../../../types/tasks";
 import { PrHoverDetails } from "../../../../integrations/components/PrHoverDetails";
@@ -91,7 +92,7 @@ const DeliveryPrLink = ({
  * never from this pane. Renders nothing when there are no rows.
  */
 export const TaskDeliveriesBlock = ({ deliveries, taskStatus, isDark, accessToken }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     if (deliveries.length === 0) return null;
 
     const stateLabel: Record<TaskDeliveryState, string> = {

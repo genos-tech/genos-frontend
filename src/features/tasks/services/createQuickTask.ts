@@ -1,4 +1,5 @@
 import { fmt, getMessages } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { LimitReachedError, parseLimitReached } from "../../../services/limitErrors";
 import { UserProps } from "../../../types/admin";
 import { TagListProps } from "../../../types/tasks";
@@ -115,7 +116,7 @@ export const createQuickTask = async (
         // generic failure copy.
         const limitErr = await parseLimitReached(res);
         if (limitErr) {
-            const errMsgs = getMessages().tasks.errors;
+            const errMsgs = withTasks(getMessages()).tasks.errors;
             throw new LimitReachedError(
                 limitErr.limit != null
                     ? fmt(errMsgs.taskLimitReached, {

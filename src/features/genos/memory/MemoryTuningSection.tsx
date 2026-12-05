@@ -3,6 +3,7 @@ import BalanceRoundedIcon from "@mui/icons-material/BalanceRounded";
 import { Box, Button, Option, Select, Sheet, Stack, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { g, type } from "../../../theme/tokens";
 import {
     LEVELS,
@@ -35,7 +36,7 @@ const isLevel = (value: string): value is LevelKey =>
  * recording is off, so the controls are disabled then and the section says why.
  */
 export const MemoryTuningSection = ({ overview, setLevel, resetTuning }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const m = t.settings.genosMemory.control.tuning;
     const words = t.settings.genosMemory.control;
     const [busy, setBusy] = useState<string | null>(null);

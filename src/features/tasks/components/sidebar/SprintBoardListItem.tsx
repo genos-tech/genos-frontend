@@ -3,6 +3,7 @@ import ViewKanbanIcon from "@mui/icons-material/ViewKanban";
 
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import type { SidebarBoardViewTM } from "./useSidebarSlices";
 
 type SprintBoardListItemProps = {
@@ -15,7 +16,7 @@ export const SprintBoardListItem = memo(function SprintBoardListItem(
 ) {
     const { useTM } = props;
     const isSelected = useTM.isSprintBoardVisible === true;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     return (
         <NavItem

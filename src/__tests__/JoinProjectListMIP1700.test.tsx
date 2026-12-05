@@ -13,7 +13,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { JoinProjectListItem } from "../features/tasks/components/sidebar/projects_subs/JoinProjectListItem";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { ProjectLabelProps, ProjectProps } from "../types/tasks";
 
 const label = (labelId: number, name: string): ProjectLabelProps => ({

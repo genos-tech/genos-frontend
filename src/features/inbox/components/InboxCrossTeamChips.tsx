@@ -23,6 +23,7 @@ import StickyNote2RoundedIcon from "@mui/icons-material/StickyNote2Rounded";
 import { Chip, Stack } from "@mui/joy";
 
 import { useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import { g } from "../../../theme/tokens";
 import { InboxItemProps } from "../../../types/common";
 
@@ -48,7 +49,7 @@ type InboxCrossTeamChipsProps = {
 
 export const InboxCrossTeamChips = (props: InboxCrossTeamChipsProps) => {
     const { inboxItem } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
 
     const optionals = inboxItem.itemOptionals ?? {};
     const isConnection = inboxItem.itemType === TEAM_CONNECTION;

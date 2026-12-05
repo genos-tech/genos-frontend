@@ -1,8 +1,8 @@
 import { fmt } from "../../../i18n";
-import type { Messages } from "../../../i18n/types";
+import type { FullMessages } from "../../../i18n/types";
 import type { Suggestion, Why } from "./memoryApi";
 
-type Control = Messages["settings"]["genosMemory"]["control"];
+type Control = FullMessages["settings"]["genosMemory"]["control"];
 
 /**
  * A reason in the member's language, from the server's structured `why` (counts per signal, days

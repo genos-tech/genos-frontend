@@ -5,6 +5,7 @@ import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
 import { REPORT_NOTE_MAX, REPORT_REASONS, reportSkill, type ReportReason } from "./skillsApi";
 
@@ -21,7 +22,7 @@ type Props = {
  * retry does no harm.
  */
 export const SkillReportDialog = ({ skill, onClose }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const r = t.settings.genosSkills.report;
     const [reason, setReason] = useState<ReportReason | null>(null);

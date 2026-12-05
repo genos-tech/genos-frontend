@@ -33,7 +33,7 @@ import {
 } from "../features/spotlight/askGenosAbout";
 import { SpotlightOverlay } from "../features/spotlight/SpotlightOverlay";
 import { useSpotlight } from "../features/spotlight/useSpotlight";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { askAgentStream } from "../services/agentApi";
 
 vi.mock("../services/searchApi", () => ({

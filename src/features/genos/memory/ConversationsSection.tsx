@@ -9,6 +9,7 @@ import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import {
     deleteAgentSession,
     deleteAllAgentSessions,
@@ -52,7 +53,7 @@ type Target = { kind: "one"; session: AgentSessionSummary } | { kind: "all" };
  * shape as the shared-answers list below it).
  */
 export const ConversationsSection = ({ accessToken, teamId, onChanged }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const m = t.settings.genosMemory.conversations;
     const { sessions, isLoading, loadFailed, reload } = useGenosSessions({
         accessToken,

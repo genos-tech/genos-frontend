@@ -18,7 +18,7 @@ import { sendUpdatedSpecificTask } from "../features/tasks/services/sendUpdatedS
 import { TaskNotSavedError } from "../features/tasks/services/taskNotSavedError";
 import { TaskSaveRefusedError } from "../features/tasks/services/taskSaveRefusedError";
 import { updateTaskFromTable } from "../features/tasks/services/updateTaskFromTable";
-import { getMessages } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { subscribeRequestErrors } from "../services/requestErrorNotifier";
 import { UserProps } from "../types/admin";
 import { TaskProps, TaskTableProps } from "../types/tasks";

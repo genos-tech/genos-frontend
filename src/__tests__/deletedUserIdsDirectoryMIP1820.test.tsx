@@ -24,7 +24,8 @@ import {
 import { usersChannel } from "../db/workers/channels";
 import { MessageBody as ChannelMessageBody } from "../features/channel/components/MessageBody";
 import { useTeamManagement } from "../hooks/common/useTeamManagement";
-import { getMessages, loadLocale } from "../i18n";
+import { loadLocale } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { LOCALE_STORAGE_KEY } from "../i18n/localeSource";
 import type { UserProps } from "../types/admin";
 import { isDeletedUser } from "../utils/teamRoster";

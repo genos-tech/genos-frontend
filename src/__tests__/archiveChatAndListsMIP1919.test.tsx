@@ -15,7 +15,7 @@ import {
     setArchivedProjects,
 } from "../features/archive/archiveState";
 import { fmt, I18nProvider } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { channelService } from "../services/channel/channelService";
 
 const get = vi.fn();

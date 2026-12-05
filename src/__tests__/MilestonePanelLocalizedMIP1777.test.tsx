@@ -24,8 +24,8 @@ import {
     __resetProjectStatusesStore,
     setProjectStatuses,
 } from "../hooks/tasks/useProjectStatuses";
-import { fmt, I18nProvider, loadLocale } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { fmt, I18nProvider } from "../i18n";
+import { enFull as en, loadFullLocale } from "../i18n/locales/en/full";
 
 type Pending = { url: string; resolve: (data: unknown) => void; reject: (e: unknown) => void };
 const network = vi.hoisted(() => ({
@@ -250,7 +250,7 @@ const Host = ({ status }: { status: string }) => {
 };
 
 const mount = async (locale: "en" | "ja" | "ar", status: string) => {
-    await loadLocale(locale);
+    await loadFullLocale(locale);
     window.localStorage.setItem("genos-locale", locale);
     const view = render(
         <CssVarsProvider>
@@ -301,7 +301,7 @@ describe("the milestone panel header reads in the member's language (MIP-1777)",
     for (const locale of ["ja", "ar"] as const) {
         it(`${locale}: an Open milestone shows the translated chip, Start button and total`, async () => {
             await mount(locale, "Open");
-            const c = await loadLocale(locale);
+            const c = await loadFullLocale(locale);
             expect(c.tasks.preview.startMilestone).not.toBe(en.tasks.preview.startMilestone);
             expect(
                 screen.getByRole("button", { name: c.tasks.preview.startMilestone })
@@ -318,7 +318,7 @@ describe("the milestone panel header reads in the member's language (MIP-1777)",
 
         it(`${locale}: a WIP milestone shows the translated Complete button`, async () => {
             await mount(locale, "WIP");
-            const c = await loadLocale(locale);
+            const c = await loadFullLocale(locale);
             expect(
                 screen.getByRole("button", { name: c.tasks.preview.completeMilestone })
             ).toBeInTheDocument();
@@ -343,7 +343,7 @@ describe("the milestone panel header reads in the member's language (MIP-1777)",
 
     it("a Pending milestone offers Resume (MIP-2603)", async () => {
         await mount("ja", "Pending");
-        const ja = await loadLocale("ja");
+        const ja = await loadFullLocale("ja");
         expect(
             screen.getByRole("button", { name: ja.tasks.preview.resumeMilestone })
         ).toBeInTheDocument();

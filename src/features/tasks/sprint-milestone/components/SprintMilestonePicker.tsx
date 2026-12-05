@@ -6,6 +6,7 @@ import { Autocomplete, Box, Chip, LinearProgress, Stack, Typography } from "@mui
 import { AvatarGroup, BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { stripOwnerState } from "../../../../utils/joyAutocomplete";
 import { PickerField, pickerInputProps } from "../../components/autocompletes/pickerField";
 import { StatusLabel } from "../../components/meta/StatusLabel";
@@ -86,7 +87,7 @@ export const SprintMilestonePicker = ({
     milestonePlaceholder,
     field,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const NO_SPRINT = useMemo(() => makeNoSprint(t.tasks.picker.noSprintLabel), [t]);
     const NO_MILESTONE = useMemo(() => makeNoMilestone(t.tasks.picker.noMilestoneLabel), [t]);
     const sprints: Sprint[] = useMemo(

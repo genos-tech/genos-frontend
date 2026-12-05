@@ -18,7 +18,7 @@ import { FOLLOW_EVERY_MS, followRun, stopFollowing } from "../features/schedules
 import { announceRunResult } from "../features/schedules/runScheduleAndAnnounce";
 import { CustomDashboardsTab } from "../features/tasks/components/dashboard/customDashboards/CustomDashboardsTab";
 import { loadCustomDashboards } from "../features/tasks/services/loadCustomDashboards";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { Schedule } from "../services/schedules";
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));

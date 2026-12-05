@@ -1,5 +1,6 @@
 import { ModalConfirmAction } from "../../../../components/ui/misc/ModalConfirmAction";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 
 type Props = {
     /** Which way: a root task becoming a milestone, or a milestone becoming a task. */
@@ -26,7 +27,7 @@ export const ModalConvertTaskMilestone = ({
     onConfirm,
     onClose,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words =
         direction === "toMilestone"
             ? {

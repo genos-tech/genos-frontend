@@ -5,6 +5,7 @@ import { Box, Chip, IconButton, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
 import { fmt, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import {
     endTeamMcpConnection,
     listTeamMcpConnections,
@@ -23,7 +24,7 @@ import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
  * get a 404: an empty list would read as a fact about the team rather than about their access.
  */
 export const TeamConnectedAppsSection = ({ teamId }: { teamId: string }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const a = t.settings.developer.teamApps;
     const [rows, setRows] = useState<TeamMcpConnection[] | null>(null);

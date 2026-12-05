@@ -11,6 +11,7 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { Box } from "@mui/joy";
 
 import { useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../theme/tokens";
 import { StatusLabel } from "../components/meta/StatusLabel";
 import {
@@ -36,7 +37,7 @@ export type FlowListProps = {
 
 /** A box's name, with what its box says beside it: turned off, or the status it gets. */
 const Name = ({ node, text }: { node: StatusFlowNode; text: FlowText }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const quiet = { ...type("body-xs"), color: g.text.tertiary };
     if (node.kind === "status") {
         return (
@@ -63,7 +64,7 @@ const Name = ({ node, text }: { node: StatusFlowNode; text: FlowText }) => {
 };
 
 export const FlowList = ({ flow, text, selection, onSelect, card }: FlowListProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const byId = new Map(flow.nodes.map((n) => [n.id, n]));
     // Every box something starts from, and every status, so a gap is read too.

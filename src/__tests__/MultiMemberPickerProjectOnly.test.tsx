@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MultiMemberPicker } from "../features/tasks/components/autocompletes/MultiMemberPicker";
 import { resetProjectMemberIdsCache } from "../hooks/tasks/useProjectMemberIds";
-import { getMessages } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 
 const get = vi.fn();

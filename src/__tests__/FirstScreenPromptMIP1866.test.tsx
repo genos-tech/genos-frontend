@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FirstScreenPrompt } from "../components/layout/FirstScreenPrompt";
 import { I18nProvider } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const install = vi.hoisted(() => ({ canPrompt: true, isMobile: true }));
 

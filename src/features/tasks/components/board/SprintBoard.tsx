@@ -17,6 +17,7 @@ import { useProjectStatuses } from "../../../../hooks/tasks/useProjectStatuses";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { useTasksSyncFailure } from "../../../../services/syncStatus";
 import { UserProps } from "../../../../types/admin";
 import { TagListProps, TaskTableProps } from "../../../../types/tasks";
@@ -67,7 +68,7 @@ export const SprintBoard = (props: SprintBoardProps) => {
     const { teamMembers, teamMemberProfiles, myself, usePM, useSM, useTM, socket } = props;
     const { mode: colorMode } = useColorScheme();
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // The first read of the project's tasks: in flight, or failed (MIP-1298's shared sync state).
     const syncFailure = useTasksSyncFailure(usePM.currentProject?.projectId);
     // MIP-2000: the board shows every status (its Closed column too), so its filter bar asks for

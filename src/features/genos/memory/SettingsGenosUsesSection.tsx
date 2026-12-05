@@ -3,6 +3,7 @@ import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { Box, Button, Divider, Sheet, Stack, Typography } from "@mui/joy";
 
 import { fmt, useTranslation, type Locale } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { authApi } from "../../../services/api";
 import { detectBrowserTimezone } from "../../../utils/userTimezone";
 
@@ -41,7 +42,7 @@ const LANGUAGE_NAME_KEY = {
  * where the value comes from and how to change it (the device) instead.
  */
 export const SettingsGenosUsesSection = ({ accessToken, onOpenLanguageSettings }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const m = t.settings.genosMemory.settingsUsed;
     // What this browser will report is the best guess until the server's own
     // value arrives, and the fallback if that request fails.

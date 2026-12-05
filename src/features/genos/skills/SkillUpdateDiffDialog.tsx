@@ -7,6 +7,7 @@ import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { g, type } from "../../../theme/tokens";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
 import { diffLineKind, type DiffLineKind } from "./skillDiffLines";
@@ -46,7 +47,7 @@ const LINE_STYLE: Record<DiffLineKind, { background: string; color: string }> = 
  * All text is drawn as plain text, never parsed.
  */
 export const SkillUpdateDiffDialog = ({ skill, onClose, onUpdated }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const r = t.settings.genosSkills.updateDiff;
     const f = t.settings.genosSkills.fields;

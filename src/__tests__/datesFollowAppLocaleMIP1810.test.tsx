@@ -35,7 +35,8 @@ import { TaskNodeView } from "../features/tasks/diagram/components/TaskNodeCard"
 import type { TaskNodeData } from "../features/tasks/diagram/types";
 import { getScheduleStatus } from "../features/tasks/diagram/utils/scheduleStatus";
 import { formatDueLabel } from "../features/tasks/utils/dashboardRowFormat";
-import { fmt, getMessages, I18nProvider, loadLocale } from "../i18n";
+import { fmt, I18nProvider, loadLocale } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { LOCALE_STORAGE_KEY } from "../i18n/localeSource";
 import type { Locale } from "../i18n/types";
 import { authApi } from "../services/api";

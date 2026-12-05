@@ -4,6 +4,7 @@ import AutocompleteOption from "@mui/joy/AutocompleteOption";
 import { useColorScheme } from "@mui/joy/styles";
 
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { TagListProps, TaskProps } from "../../../../types/tasks";
 import { ProjectTagChip } from "../ProjectTagChip";
 import { PickerField, pickerInputProps } from "./pickerField";
@@ -29,7 +30,7 @@ export const ACProjectTags = (props: ACProjectTagsProps) => {
     } = props;
 
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     return (
         <Autocomplete

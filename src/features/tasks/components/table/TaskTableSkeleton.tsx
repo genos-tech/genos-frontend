@@ -1,6 +1,7 @@
 import { Box, Skeleton } from "@mui/joy";
 
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 
 /**
@@ -99,7 +100,7 @@ const Cell = ({ shape, row }: { shape: Shape; row: number }) => {
 };
 
 export const TaskTableSkeleton = ({ columns, gutterWidth, rows = 8, label }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const widthOf = (c: TaskTableSkeletonColumn) =>
         c.width + (c.field === "__expand" ? EXPAND_BORDER : 0);
     const total = gutterWidth + columns.reduce((sum, c) => sum + widthOf(c), 0);

@@ -3,6 +3,7 @@ import TableChartIcon from "@mui/icons-material/TableChart";
 
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import type { SidebarTableViewTM } from "./useSidebarSlices";
 
 type TaskTableListItemProps = {
@@ -13,7 +14,7 @@ type TaskTableListItemProps = {
 export const TaskTableListItem = memo(function TaskTableListItem(props: TaskTableListItemProps) {
     const { useTM } = props;
     const isSelected = useTM.isTaskTableVisible === true;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     return (
         <NavItem

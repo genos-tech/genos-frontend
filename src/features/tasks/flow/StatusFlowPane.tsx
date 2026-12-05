@@ -16,6 +16,7 @@ import {
     useProjectStatusActions,
 } from "../../../hooks/tasks/useProjectStatusActions";
 import { fmt, useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { g, type } from "../../../theme/tokens";
 import type { ProjectStatusDef } from "../../../types/tasks";
 import { LookupsContext, type Lookups } from "../automation/lookups";
@@ -76,7 +77,7 @@ const FlowView = ({
     onFullScreen?: () => void;
 }) => {
     const { rows, onOpenTab, choice, onChoice } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const { target, showOff, view } = choice;
     const [selection, setSelection] = useState<FlowSelection>(null);
@@ -346,7 +347,7 @@ const FlowView = ({
 
 export const StatusFlowPane = (props: StatusFlowPaneProps) => {
     const { projectId, rules, layer, onReloadRules, onEditRule, onEditAction, onOpenTab } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const { accessToken } = useAuth();
     const actions = useProjectStatusActions(projectId, accessToken);

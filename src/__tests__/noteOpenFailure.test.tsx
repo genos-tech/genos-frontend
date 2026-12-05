@@ -16,7 +16,7 @@ import { __resetToasts, useToasts } from "../components/ui/feedback/toastStore";
 import { loadSpecificNote } from "../features/notes/common/services/loadSpecificNote";
 import { clearNoteCache } from "../hooks/notes/useNoteData";
 import { useNoteManagement } from "../hooks/notes/useNoteManagement";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 
 // Every loader useNoteManagement can reach is mocked: a real one goes to axios.

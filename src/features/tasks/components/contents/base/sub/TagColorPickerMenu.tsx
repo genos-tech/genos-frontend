@@ -4,6 +4,7 @@ import { Box, Dropdown, IconButton, MenuButton } from "@mui/joy";
 
 import { MenuRow, MenuSurface } from "../../../../../../components/ui/MoreMenu";
 import { useTranslation } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { g } from "../../../../../../theme/tokens";
 import { TagColorOption } from "../../../../../../types/tasks";
 import { getContrastTextColor } from "../../../../utils/contrastTextColor";
@@ -70,7 +71,7 @@ export const ColorPickerMenu: React.FC<ColorPickerMenuProps> = ({
     onSelectColor,
     zIndex = 10010,
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // A Dropdown + MenuButton like every other menu: Joy then moves focus into the menu
     // on open, and Escape closes the menu and returns focus to the button. With an
     // `anchorEl` and `open` held here, focus stayed on the button (Arrow keys did

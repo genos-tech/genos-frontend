@@ -5,6 +5,7 @@ import { Box, Button, Sheet, Stack, Typography } from "@mui/joy";
 
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import {
     OPEN_SKILLS_EVENT,
     takePendingSkillsList,
@@ -60,7 +61,7 @@ export const GenosSettingsPanel = ({
     onOpenLanguageSettings,
     skillsHost,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const m = t.settings.genosMemory;
     const [view, setView] = useState<View>("settings");
     // The list of the Skills page asked for from elsewhere ("Find more skills in the Genos Hub",

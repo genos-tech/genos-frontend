@@ -265,6 +265,10 @@ jobs:
                   # Node's default old-space heap (~2GB) OOMs during vite's
                   # chunk-rendering on this large app; GitHub runners have ~7GB.
                   NODE_OPTIONS: --max-old-space-size=4096
+                  # MIP-2716: the critical-path budget FAILS this check. Set here and
+                  # nowhere else, so Railway's build of the same code only warns and an
+                  # over-budget main can still be deployed.
+                  ENFORCE_BUNDLE_BUDGET: "1"
 
     # Type-checks the TESTS (MIP-1315). `frontend-build` (`tsc -b`) excludes
     # `src/__tests__` and `*.test.ts(x)` on purpose, so that stale test-fixture type

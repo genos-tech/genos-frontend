@@ -20,7 +20,7 @@ import { ChatListItemForFlagMessages } from "../features/chat/components/sidebar
 import { TaskCommentBubble } from "../features/tasks/components/contents/base/sub/TaskCommentBubble";
 import { BubbleActionsPreferenceProvider } from "../hooks/common/useBubbleActionsPreference";
 import { DoubleClickTodoPreferenceProvider } from "../hooks/common/useDoubleClickTodoPreference";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ChannelKind, type Channel, type Flag, type Message } from "../types/channel";
 import { TaskCommentProps } from "../types/tasks";
 

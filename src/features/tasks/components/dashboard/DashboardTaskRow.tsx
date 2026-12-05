@@ -2,6 +2,7 @@ import { Box } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { TaskTableProps } from "../../../../types/tasks";
 import { computeTaskWeight, MAX_TASK_WEIGHT, weightBand } from "../../utils/taskWeight";
@@ -33,7 +34,7 @@ type DashboardTaskRowProps = {
  * Layout: weight · status · id · title … priority · due · sprint · assignee.
  */
 export const DashboardTaskRow = ({ task, sprintName, onClick }: DashboardTaskRowProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const weight = computeTaskWeight(task);
     const wb = weightBand(weight);
     return (

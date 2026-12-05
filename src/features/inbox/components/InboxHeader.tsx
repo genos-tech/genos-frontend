@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 
 import { PageHeader } from "../../../components/ui/page/PageHeader";
 import { useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import { g } from "../../../theme/tokens";
 import type { UserProps } from "../../../types/admin";
 import type { InboxItemProps } from "../../../types/common";
@@ -29,7 +30,7 @@ export const InboxHeader = ({
     unreadOnly,
     onToggleUnreadOnly,
 }: InboxHeaderProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const location = useLocation();
     // "Mark all as read" only ever touches the Activities half, so it is offered there and
     // nowhere else: on Requests it would read as clearing the requests.

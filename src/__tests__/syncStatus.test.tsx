@@ -24,7 +24,7 @@ import { SyncAwareEmpty } from "../features/chat/components/sidebar/ChatList";
 import { InboxSection } from "../features/inbox/components/InboxSection";
 import { MobileTaskList } from "../features/tasks/MobileTaskList";
 import { loadProjectTasks } from "../features/tasks/services/loadProjectTasks";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { refreshAllData } from "../services/refreshAllData";
 import { syncStatus } from "../services/syncStatus";
 import type { UserProps } from "../types/admin";

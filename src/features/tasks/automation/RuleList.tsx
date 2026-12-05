@@ -16,6 +16,7 @@ import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { MoreMenu, MoreMenuItem } from "../../../components/ui/MoreMenu";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { focusRing, g, type } from "../../../theme/tokens";
 import { rowSx } from "../components/statuses/listStyles";
 import { MAX_RULES } from "./draft";
@@ -28,7 +29,7 @@ import { reasonText, useAutomationWords, wordsFor } from "./words";
 
 const PlanNote = ({ kept, onLeave }: { kept: boolean; onLeave: () => void }) => {
     const words = useAutomationWords();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const navigate = useNavigate();
     const plans = t.settings.schedules;
     return (

@@ -4,6 +4,7 @@ import { Autocomplete, Chip, Stack, Typography } from "@mui/joy";
 
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { stripOwnerState } from "../../../../utils/joyAutocomplete";
 import { OPTION_LISTBOX_SLOT_PROPS } from "./sprintMilestonePickerHelpers";
 
@@ -32,7 +33,7 @@ export const MilestoneFolderPicker = ({
     disabled,
     size = "sm",
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const folders = useMemo(
         () => (projectId ? (useSM.projectFolders[projectId] ?? []) : []),
         [projectId, useSM.projectFolders]

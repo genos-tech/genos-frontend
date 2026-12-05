@@ -6,6 +6,7 @@ import { useTheme } from "@mui/joy/styles";
 import { OPEN_SKILLS_EVENT } from "../../../features/genos/skills/openSkillsList";
 import type { SkillsHost } from "../../../features/genos/skills/skillsHost";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { g } from "../../../theme/tokens";
 import { ModalFrame } from "../../ui/modal/ModalFrame";
 import { SchedulesSection } from "./SchedulesSection";
@@ -29,7 +30,7 @@ type Props = {
  * would hide them behind itself.
  */
 export const SchedulesModal = ({ open, onClose, teamId, editorHost }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const theme = useTheme();
     // "Find more skills in the Genos Hub" opens Settings (MIP-2589): this dialog steps aside.
     useEffect(() => {

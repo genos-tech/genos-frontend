@@ -20,7 +20,8 @@ import {
     collaboratorRefusalText,
     refusedCollaboratorId,
 } from "../features/tasks/utils/collaboratorRefusal";
-import { fmt, getMessages } from "../i18n";
+import { fmt } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { subscribeRequestErrors } from "../services/requestErrorNotifier";
 import type { UserProps } from "../types/admin";
 

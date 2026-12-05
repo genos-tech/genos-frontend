@@ -16,6 +16,7 @@ import {
 import { MenuDivider, MenuRow, MenuSurface } from "../../../components/ui/MoreMenu";
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
 import { ModalManageSkillTags } from "./ModalManageSkillTags";
@@ -57,7 +58,7 @@ export const SkillTagsField = ({
     onChange,
     onCatalogRewrite,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const f = t.settings.genosSkills.fields;
     const { accessToken } = useAuth();
     const [tags, setTags] = useState<SkillTag[]>([]);

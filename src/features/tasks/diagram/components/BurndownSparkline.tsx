@@ -3,6 +3,7 @@ import { useColorScheme } from "@mui/joy/styles";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { purplePalette } from "../../../../theme/purplePalette";
 import { BurndownPoint } from "../types";
 import { ScheduleHealthTone } from "../utils/scheduleStatus";
@@ -21,7 +22,7 @@ type Props = {
 // precise numbers live in the chips next to it.
 export const BurndownSparkline = ({ data, total, tone, width = 220, height = 44 }: Props) => {
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const isDark = mode === "dark";
     const P = isDark ? purplePalette.dark : purplePalette.light;
     const actualColor = HEALTH_COLOR[tone];

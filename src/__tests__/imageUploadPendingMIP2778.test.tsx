@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ImageUploading } from "../components/ui/feedback/ImageUploading";
 import { useImageUpload } from "../components/ui/feedback/useImageUpload";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { isPending, resetPendingForTests } from "../services/pending/pendingStore";
 
 const toastError = vi.hoisted(() => vi.fn());

@@ -8,6 +8,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { touchTargetSx } from "../../../../components/ui/touchTargets";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { purplePalette } from "../../../../theme/purplePalette";
 
 // Bottom-left floating legend. Explains the edge grammar:
@@ -18,7 +19,7 @@ import { purplePalette } from "../../../../theme/purplePalette";
 // the corner during pan/zoom.
 export const DiagramLegend = () => {
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const isDark = mode === "dark";
     const P = isDark ? purplePalette.dark : purplePalette.light;
     const [open, setOpen] = useState(true);

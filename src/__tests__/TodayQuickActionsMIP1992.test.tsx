@@ -19,7 +19,7 @@ import {
     useTodayQuickActions,
 } from "../features/today/useTodayQuickActions";
 import { __resetUndoables, flushUndoables } from "../hooks/common/useUndoableAction";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const patch = vi.hoisted(() => vi.fn());
 vi.mock("../features/tasks/diagram/services/patchTaskFields", () => ({ patchTaskFields: patch }));

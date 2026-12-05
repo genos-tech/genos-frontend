@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetArchiveStateForTests } from "../features/archive/archiveState";
 import { canCustomizeTaskFields } from "../features/archive/projectOwner";
 import { TaskHeader } from "../features/tasks/components/header/TaskHeader";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { ProjectProps } from "../types/tasks";
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));

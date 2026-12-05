@@ -1,4 +1,5 @@
 import { getMessages } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { listSchedules, type RunOutcome } from "../../services/schedules";
 
 export const FOLLOW_EVERY_MS = 5000;
@@ -34,7 +35,7 @@ export const followRun = ({ accessToken, teamId, id, startedAt, onEnd }: FollowO
     };
     const unknown = (): RunOutcome => ({
         status: "failed",
-        error: getMessages().settings.schedules.runStopped,
+        error: withSettings(getMessages()).settings.schedules.runStopped,
         title: "",
         items: 0,
     });

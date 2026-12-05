@@ -46,6 +46,7 @@ import { leaveTeam } from "../../features/admin/services/leaveTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
 import { useSignOut } from "../../hooks/common/useSignOut";
 import { useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { Team, UserProps } from "../../types/admin";
 import { SkeletonRows, Spinner } from "../ui/feedback/Skeleton";
 import { ModalLeaveConfirm } from "../ui/misc/ModalLeaveConfirm";
@@ -67,7 +68,7 @@ type Props = {
 
 export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const signOut = useSignOut();
     const navigate = useNavigate();
     const m = t.settings.account;

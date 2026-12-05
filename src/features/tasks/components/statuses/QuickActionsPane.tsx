@@ -28,6 +28,7 @@ import {
     useProjectStatusActions,
 } from "../../../../hooks/tasks/useProjectStatusActions";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { ProjectStatusAction, ProjectStatusDef, TaskProps } from "../../../../types/tasks";
 import {
@@ -96,7 +97,7 @@ const Pair = ({
     action: ProjectStatusAction;
     rows: readonly ProjectStatusDef[];
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const before = actionRow(rows, action.beforeStatusId, action.beforeKey);
     const after = actionRow(rows, action.afterStatusId, action.afterKey);
     const name = (row: ProjectStatusDef | undefined, key: string | null) =>
@@ -155,7 +156,7 @@ const ActionForm = ({
     onSave: (input: ActionInput) => Promise<string | null>;
     onCancel: () => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.quickActions;
     const [draft, setDraft] = useState<Draft>(initial);
     const [saving, setSaving] = useState(false);
@@ -340,7 +341,7 @@ export const QuickActionsPane = ({
     setUpFailed,
     initialEditing = null,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.quickActions;
     const { accessToken } = useAuth();
     const entry = useProjectStatusActions(projectId, accessToken);

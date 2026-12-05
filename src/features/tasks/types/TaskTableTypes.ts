@@ -1,3 +1,4 @@
+import type { FullMessages } from "../../../i18n/types";
 import { TaskTypesProps } from "../../../types/tasks";
 import { buildTaskListGroups } from "../meta/taskStatuses";
 import { PRIORITY_TONE, STATUS_TONE, Tone, toneBase, toneSolid } from "../meta/taskTone";
@@ -21,7 +22,7 @@ export type FilterProps = {
     // When set, the consumer should look the rendered label up via
     // `t.tasks.filters[labelKey]`. Omitted for ad-hoc filters whose
     // label is user-supplied data (project tags, etc.).
-    labelKey?: keyof (typeof import("../../../i18n/locales/en/tasks").tasks)["filters"];
+    labelKey?: keyof FullMessages["tasks"]["filters"];
     filterModel: FilterModel;
     lightModeColor: string;
     darkModeColor: string;

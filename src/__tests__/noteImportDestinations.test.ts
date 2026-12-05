@@ -15,7 +15,7 @@ import {
     chatDestinationKey,
     taskDestinationKey,
 } from "../features/notes/common/services/noteImportDestinations";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ChatNoteMetaProps, TaskNoteMetaProps } from "../types/notes";
 
 const taskNote = (over: Partial<TaskNoteMetaProps>): TaskNoteMetaProps => ({

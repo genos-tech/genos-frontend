@@ -27,11 +27,11 @@
 // the permissive claim is also the truthful one.
 
 import { fmt } from "../../i18n";
-import type { Messages } from "../../i18n/types";
+import type { FullMessages } from "../../i18n/types";
 import type { HtmlPageLimits, PlanTier } from "../../services/billingApi";
 import { storageLabel } from "./storageLabel";
 
-type PlanStrings = Messages["settings"]["planUsage"];
+type PlanStrings = FullMessages["settings"]["planUsage"];
 
 /**
  * A cell is deliberately not just a string.

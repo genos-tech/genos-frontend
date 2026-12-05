@@ -20,7 +20,7 @@ import {
     runsRightAway,
     validateForm,
 } from "../features/schedules/scheduleForm";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { ScheduleJob } from "../services/schedules";
 
 vi.setConfig({ testTimeout: 30000 });

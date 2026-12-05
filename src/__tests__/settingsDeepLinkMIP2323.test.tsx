@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requestOpenSettings, useOpenSettingsRequest } from "../components/layout/settingsEvents";
 import { SETTINGS_TABS, SettingsModal } from "../components/layout/SettingsModal";
 import { AuthGuard } from "../features/admin/authGuard";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { SETTINGS_MAP, type SettingsTabKey } from "../manual/settingsMap";
 import { isAllowedReturn, takeReturn, takeWorkspaceReturn } from "../utils/pendingReturn";
 import {

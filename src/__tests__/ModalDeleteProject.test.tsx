@@ -11,7 +11,7 @@ import axios from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ModalDeleteProject } from "../features/tasks/components/modals/ModalDeleteProject";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { errorMessageFrom } from "../utils/errorMessage";
 
 const del = vi.hoisted(() => vi.fn());

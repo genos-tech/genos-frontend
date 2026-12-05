@@ -31,6 +31,7 @@ import {
     useProjectCustomFields,
 } from "../../../../hooks/tasks/useProjectCustomFields";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import {
     CustomFieldOption,
@@ -81,7 +82,7 @@ export const ModalManageCustomFields: React.FC<Props> = ({
     hostZIndex,
 }) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const { fields } = useProjectCustomFields(projectId);

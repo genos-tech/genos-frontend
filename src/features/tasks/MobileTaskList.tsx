@@ -11,6 +11,7 @@ import { SkeletonRows } from "../../components/ui/feedback/Skeleton";
 import { ProjectManagementState } from "../../hooks/common/useProjectManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../i18n";
+import { withTasks } from "../../i18n/sections/tasks";
 import { useSyncFailure, useTasksSyncFailure } from "../../services/syncStatus";
 import { TaskTableProps } from "../../types/tasks";
 import { isFinishedStatus } from "./meta/taskStatuses";
@@ -26,7 +27,7 @@ type MobileTaskListProps = {
 // status, priority, assignee, due date, milestone flag, tags. Tapping a card
 // opens the task preview overlay.
 export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const projectId = usePM.currentProject?.projectId;
     const sync = useTasksSyncFailure(projectId);
     const projectsSync = useSyncFailure("projects");

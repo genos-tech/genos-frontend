@@ -15,6 +15,7 @@ import { toast } from "../../../components/ui/feedback/toastStore";
 import { PersonPicker } from "../../../components/ui/PersonPicker";
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import type { UserProps } from "../../../types/admin";
 import { addSkillEditor, removeSkillEditor, type SkillPerson, type SkillRow } from "./skillsApi";
 
@@ -36,7 +37,7 @@ type Props = {
  * Save: an invitation is not a draft.
  */
 export const SkillEditorsField = ({ skill, myId, teamMembers, onChange }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const m = t.settings.genosSkills.team;
     const { accessToken } = useAuth();
     const [busy, setBusy] = useState(false);

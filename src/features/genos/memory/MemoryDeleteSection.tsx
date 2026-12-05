@@ -4,6 +4,7 @@ import { Box, Button, Checkbox, Sheet, Stack, Typography } from "@mui/joy";
 
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { g } from "../../../theme/tokens";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "./confirmLayer";
 import type { Failure, ForgetWhat, Forgotten } from "./memoryApi";
@@ -36,7 +37,7 @@ const total = (done: Forgotten): number => {
  * named; the recording switch is never touched by a delete.
  */
 export const MemoryDeleteSection = ({ remove }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const m = t.settings.genosMemory.control.remove;
     const [target, setTarget] = useState<ForgetWhat | null>(null);
     const [busy, setBusy] = useState(false);

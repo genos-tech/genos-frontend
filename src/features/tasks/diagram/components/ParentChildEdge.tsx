@@ -2,6 +2,7 @@ import { memo } from "react";
 import { BaseEdge, EdgeProps, getSmoothStepPath, useInternalNode } from "@xyflow/react";
 
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { DIMMED_OPACITY } from "../utils/lineage";
 import { roundedPolylinePath, routePoints, type StructureRoute } from "../utils/structureRoutes";
@@ -54,7 +55,7 @@ const ParentChildLine = ({
     style,
     data,
 }: Pick<EdgeProps, "selected" | "style" | "data"> & { path: string }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const d = (data as ParentChildEdgeData | undefined) ?? {};
     const active = selected || d.lineage === "active";
     const tooltipText =

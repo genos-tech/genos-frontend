@@ -24,7 +24,7 @@ import {
     CustomDashboardsResult,
     loadCustomDashboards,
 } from "../features/tasks/services/loadCustomDashboards";
-import { getMessages } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { runScheduleNow } from "../services/schedules";
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));

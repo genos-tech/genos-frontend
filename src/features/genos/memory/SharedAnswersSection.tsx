@@ -9,6 +9,7 @@ import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { SettingRow } from "../../../components/ui/settings/SettingRow";
 import { useShareAnswersPreference } from "../../../hooks/common/useShareAnswersPreference";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import type { SharedAnswer } from "../../../services/agentApi";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "./confirmLayer";
@@ -35,7 +36,7 @@ interface Props {
  * what goes: turning the switch OFF, and stopping one answer.
  */
 export const SharedAnswersSection = ({ accessToken, teamId, refreshKey }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const m = t.settings.genosMemory.shared;
     const pref = useShareAnswersPreference();
     const list = useSharedAnswers({ accessToken, teamId, refreshKey });

@@ -21,6 +21,8 @@ import { ChatManagementState } from "../../../../../hooks/chats/useChatManagemen
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withSettings } from "../../../../../i18n/sections/settings";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { deleteSchedule, runScheduleNow } from "../../../../../services/schedules";
 import { focusRing, g } from "../../../../../theme/tokens";
 import type { UserProps } from "../../../../../types/admin";
@@ -341,7 +343,7 @@ type Props = {
  * so a link lands on it.
  */
 export const CustomDashboardsTab = ({ teamId, share }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings, withTasks);
     const c = t.tasks.dashboard.customDashboards;
     const { accessToken } = useAuth();
     const location = useLocation();

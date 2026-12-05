@@ -22,7 +22,7 @@ import {
     signUpPathFor,
 } from "../features/integrations/oauthProvider";
 import { redirectToOAuthLogin } from "../features/integrations/services/oauth";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../context/authState", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../context/authState")>()),
