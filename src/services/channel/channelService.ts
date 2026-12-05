@@ -61,6 +61,7 @@ import {
 } from "../../types/channel";
 import { isV3Uuid } from "../../utils/legacyId";
 import { attachArchivedToast } from "../api";
+import { notifyNonMemberMentions } from "../nonMemberMentionBus";
 import { syncStatus } from "../syncStatus";
 
 // A page of the chat list. The server pages at the size it is asked for (capped
@@ -1963,6 +1964,9 @@ export class ChannelService {
                 // duplicate it. Self-sent, so no unread bump; the #17
                 // thread-reply guard applies.
                 this._clearEcho(correlationId, msg);
+                // A chat send goes over the socket, so the axios interceptor never sees
+                // who was mentioned but isn't in the chat: report it from the ack.
+                notifyNonMemberMentions(msg, { fromMessage: true });
                 this.handleMessageCreated(msg);
                 this._removePending(correlationId);
                 // The broadcast also dedupes off the correlation id, but
