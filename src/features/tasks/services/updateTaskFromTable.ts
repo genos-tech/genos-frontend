@@ -140,6 +140,9 @@ export const updateTaskFromTable = async (
             // string), so leave the field out of this PUT altogether.
             {
                 sendStartDate: false,
+                // Nor does it change the description, and a cached one may be older than an
+                // agent's write (MIP-2806).
+                sendContent: false,
                 onNotSaved: (_retry, error) => (notSaved = { error }),
             }
         );

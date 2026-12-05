@@ -58,6 +58,9 @@ export interface UseSendUpdatedTaskParams {
      *  typing), so the PUT must read the ref for the freshest content. */
     bodyRef?: { current: PartialBlock[] };
 
+    /** Whether the person changed the body since it was last stored. Without it the body is
+     *  always sent. */
+    isBodyChanged?: () => boolean;
     /** Writes what the editor holds NOW into `bodyRef` (its sync to the host is debounced).
      *  Called before a save is built, and after it to see whether words were typed that it did
      *  not carry (MIP-2443). */
@@ -107,6 +110,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
         taskEditState?.setStartIntervalUpdatingTask ?? params.setStartIntervalUpdatingTask!;
 
     const bodyRef = params.bodyRef;
+    const isBodyChanged = params.isBodyChanged;
     const flushBody = params.flushBody;
     const onBodySettled = params.onBodySettled;
     const onBodyNotStored = params.onBodyNotStored;
@@ -137,6 +141,10 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 title: taskTitle === "" ? initTaskTitle : taskTitle,
                 body: bodyRef ? bodyRef.current : body,
             };
+            // Only a body the person changed goes out: the copy held here may be older than the
+            // stored one (an agent's write the editor never received), and sending it with a
+            // status change put it back (MIP-2806). Read now, with the body.
+            const sendContent = isBodyChanged ? isBodyChanged() : true;
             // An unsaved-body repair of this task goes first: it carries older text
             // (MIP-2455). Only AFTER the body is read above: by the time the repair is over
             // `bodyRef` may hold the next task's.
@@ -217,10 +225,9 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 setCurrentPreviewTask((prev) => (prev ? stamp(prev) : prev));
             };
             sentNegativeIds.forEach((id) => uploadingRef.current.add(uploadKey(id)));
-            const endBodySave = trackTaskBodySave(
-                Number(baseTaskContent.id),
-                baseTaskContent.body ?? []
-            );
+            const endBodySave = sendContent
+                ? trackTaskBodySave(Number(baseTaskContent.id), baseTaskContent.body ?? [])
+                : () => {};
             try {
                 uploadAttachments = await sendUpdatedSpecificTask(
                     socket,
@@ -230,6 +237,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                     accessToken,
                     undefined,
                     {
+                        sendContent,
                         onCollaboratorsPruned: dropPrunedCollaborators,
                         onStoredProject,
                         onStaleProject: (projectId) => {
@@ -406,7 +414,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 // save, and a retry that then fails would leave the edits
                 // looking saved. The retry's own end clears them.
                 const sendAgain = collaboratorsPutBack || movePutBack;
-                if (!sendAgain) {
+                if (!sendAgain && sendContent) {
                     onBodySettled?.(Number(baseTaskContent.id), baseTaskContent.body ?? [], {
                         stored: false,
                         startedAt,
@@ -415,7 +423,8 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 setTaskUpdated(sendAgain);
                 if (!sendAgain) {
                     setTaskStatusUpdated(false);
-                    setTaskBodyEdited(false);
+                    // A refused save that carried no body says nothing about what was typed.
+                    if (sendContent) setTaskBodyEdited(false);
                 }
                 setStartIntervalUpdatingTask(false);
                 return;
@@ -543,6 +552,8 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // person moved on must not clear them for the next task.
             const stillShown =
                 !taskSwitched && Number(shownTaskIdRef.current) === Number(baseTaskContent.id);
+            // A save without the body says nothing about it: the flags and baselines stay.
+            if (!sendContent) return;
             if (failed) {
                 // Not saved: the body stays marked as edited, so the autosave sends it again.
                 if (failed.retry) onBodyNotStored?.();
@@ -584,6 +595,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             body,
             bodyRef,
             flushBody,
+            isBodyChanged,
             onBodySettled,
             onBodyNotStored,
             setUploadedFiles,
