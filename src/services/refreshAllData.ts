@@ -83,17 +83,9 @@ export const refreshAllData = async ({
     const tasks: Array<Promise<unknown>> = [
         withTimeout(inboxChannel.request("loadInbox", { myself, accessToken }), "loadInbox"),
         withTimeout(
-            // `forceFull: true` — a bare `loadActivityHistory` runs an
-            // INCREMENTAL delta keyed on `ts_created_at`, but `Activity` has
-            // no `ts_updated_at`, so an `is_read` flip on another device is
-            // never in the delta window. Only a full reload re-fetches the
-            // now-read rows and clears their unread badge here. See the
-            // worker handler for the checkpoint mechanics.
-            activityChannel.request("loadActivityHistory", {
-                myself,
-                accessToken,
-                forceFull: true,
-            }),
+            // A delta plus the ids still unread: a read on another device clears its badge
+            // here, without re-downloading the window (MIP-2722).
+            activityChannel.request("loadActivityHistory", { myself, accessToken }),
             "loadActivityHistory"
         ),
         withTimeout(

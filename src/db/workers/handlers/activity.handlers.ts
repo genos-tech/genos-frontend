@@ -7,6 +7,7 @@ import axios from "axios";
 import { loadActivityHistory } from "../../../features/chat/components/sidebar/activity/services/loadActivityHistory";
 import { v3ApiBaseURL } from "../../../services/v3Api";
 import type { ActivityMessageProps } from "../../../types/chat";
+import { CheckpointRepository } from "../../repositories/checkpoints";
 import { ActivityService } from "../../services";
 import type { ActivityRequests } from "../contracts";
 import type { HandlerMap } from "../poolWorker";
@@ -17,6 +18,10 @@ const BATCH_SIZE = 1000;
 // only adds new rows, so without this prune the store would grow
 // unboundedly across sessions.
 const ACTIVITY_RETENTION_DAYS = 30;
+// The backstop full reload: it picks up what a delta never hears about (a renamed task or
+// chat, a row that became visible again).
+export const ACTIVITY_FULL_RELOAD_MS = 24 * 60 * 60 * 1000;
+const checkpointRepo = new CheckpointRepository();
 const activityService = new ActivityService();
 
 export const activityHandlers: HandlerMap<ActivityRequests> = {
@@ -24,13 +29,28 @@ export const activityHandlers: HandlerMap<ActivityRequests> = {
         await activityService.addActivityMessage(activityMessage);
     },
 
-    loadActivityHistory: async ({ myself, accessToken, forceFull }) => {
+    loadActivityHistory: async ({ myself, accessToken }) => {
+        // Boot and wake both come here. A delta, plus the server's lists of the ids it holds
+        // and of those still unread, keeps read and deleted rows right across devices; the
+        // whole window is fetched only when the last full load is old (MIP-2722).
+        const record = await checkpointRepo.getCheckpointRecord("activity-v7");
+        const fullAt = record?.fullAt;
+        // The watermark describes one team's feed.
+        const fullDue =
+            !fullAt ||
+            record.teamId !== myself.teamId ||
+            Date.now() - Date.parse(fullAt) > ACTIVITY_FULL_RELOAD_MS;
+        // Taken BEFORE the request: a row that arrives while it runs is not in the server's
+        // lists, and must not be removed or marked read for that.
+        const cached = fullDue
+            ? []
+            : (await activityService.getAllActivityMessages()).filter(
+                  (m) => m.teamId === myself.teamId
+              );
+        let listed: { ids: Set<string>; unread: Set<string> } | null = null;
+        let wasFull = fullDue;
         await syncWithCheckpoint({
-            // Caller-forced full reload (wake refresh) — re-fetches rows
-            // whose `is_read` flipped on another device, which the
-            // `ts_created_at`-keyed incremental delta never sees because
-            // `Activity` has no `ts_updated_at`.
-            forceFull,
+            forceFull: fullDue,
             // Bumped to "activity-v7": rows now carry `teamId`, which the
             // feed filters on. Rows already in IDB don't have it and an
             // incremental sync never re-fetches them, so without the bump
@@ -66,7 +86,20 @@ export const activityHandlers: HandlerMap<ActivityRequests> = {
             // Previous bump (activity-v2): de-duped live-push vs REST ids.
             key: "activity-v7",
             fetcher: async (since) => {
-                const response = await loadActivityHistory(myself, accessToken, since);
+                let response = await loadActivityHistory(myself, accessToken, since);
+                wasFull = since === null;
+                // No list of unread ids: only a full load can tell what was read.
+                if (response && since !== null && response.listed === null) {
+                    response = await loadActivityHistory(myself, accessToken, null);
+                    if (response) response = { ...response, forceFull: true };
+                    wasFull = true;
+                }
+                if (response?.listed) {
+                    listed = {
+                        ids: new Set(response.listed.ids),
+                        unread: new Set(response.listed.unreadIds),
+                    };
+                }
                 if (!response) {
                     throw new Error("Failed to load activity history");
                 }
@@ -99,7 +132,25 @@ export const activityHandlers: HandlerMap<ActivityRequests> = {
                         toUpsert.slice(i, i + BATCH_SIZE)
                     );
                 }
+                if (hadCheckpoint && listed) {
+                    for (const { activityId, isRead } of cached) {
+                        if (!listed.ids.has(activityId)) {
+                            await activityService.deleteActivityMessage(activityId);
+                            continue;
+                        }
+                        if (isRead || listed.unread.has(activityId)) continue;
+                        // The row as it is now: the delta above may have replaced it.
+                        const row = await activityService.getActivityMessage(activityId);
+                        if (row) {
+                            await activityService.addActivityMessage({ ...row, isRead: true });
+                        }
+                    }
+                }
             },
+            checkpointMeta: () => ({
+                teamId: myself.teamId,
+                fullAt: wasFull ? new Date().toISOString() : fullAt,
+            }),
         });
 
         const cutoff = new Date(

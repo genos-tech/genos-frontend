@@ -18,10 +18,14 @@ export interface CheckpointRecord {
     // that project. Absent = all of them (every record written before this field existed),
     // so an old browser keeps its watermark. A watermark always describes ONE set.
     statuses?: string[];
+    // Only on the activity row (MIP-2722): when the whole window was last fetched.
+    fullAt?: string;
+    // Only on the activity row: the team the watermark was taken for.
+    teamId?: string;
 }
 
 /** What a loader stores next to its watermark. */
-export type CheckpointMeta = Pick<CheckpointRecord, "statuses">;
+export type CheckpointMeta = Pick<CheckpointRecord, "statuses" | "fullAt" | "teamId">;
 
 // The roster's deleted-account ids (MIP-1820), kept in the checkpoint store so
 // they live and die with the roster's own watermark: a team switch clears this
@@ -48,6 +52,8 @@ export class CheckpointRepository extends BaseRepository<CheckpointRecord> {
             serverTime,
             lastUpdated: new Date().toISOString(),
             ...(meta?.statuses ? { statuses: meta.statuses } : {}),
+            ...(meta?.fullAt ? { fullAt: meta.fullAt } : {}),
+            ...(meta?.teamId ? { teamId: meta.teamId } : {}),
         });
     }
 

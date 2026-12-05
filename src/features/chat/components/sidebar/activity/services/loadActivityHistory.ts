@@ -19,6 +19,9 @@ export interface ActivityDeltaResponse {
     serverTime: string;
     activity: ActivityDeltaItem[];
     forceFull?: boolean;
+    // Delta only: every id the server's feed holds, and those still unread. Null when it did
+    // not say (an older API, or too many to list), so only a full load can tell.
+    listed: { ids: string[]; unreadIds: string[] } | null;
 }
 
 export const loadActivityHistory = async (
@@ -39,6 +42,8 @@ export const loadActivityHistory = async (
         const params: string[] = [];
         if (since) {
             params.push(`since=${encodeURIComponent(since)}`);
+            // A delta never re-sends a row read elsewhere; ask which are unread (MIP-2722).
+            params.push("read_state=1");
         } else {
             const cutoff = new Date(Date.now() - periodDays * 24 * 60 * 60 * 1000).toISOString();
             params.push(`since=${encodeURIComponent(cutoff)}`);
@@ -60,6 +65,7 @@ export const loadActivityHistory = async (
         // access to their chat (MIP-1513). Ids only, no content.
         const tombstones: string[] = [];
         let serverTime: string | undefined;
+        let listed: { ids: string[]; unreadIds: string[] } | null = null;
         let cursor: string | null = null;
         for (let page = 0; ; page += 1) {
             if (page >= MAX_PAGES) {
@@ -80,6 +86,9 @@ export const loadActivityHistory = async (
             // Only the first page carries them: the server sends `[]` on a
             // `cursor` page, and ignoring later pages here keeps a server that
             // repeats the list from queueing it once per page.
+            if (page === 0 && Array.isArray(res.data?.ids) && Array.isArray(res.data.unread_ids)) {
+                listed = { ids: res.data.ids, unreadIds: res.data.unread_ids };
+            }
             if (page === 0 && Array.isArray(res.data?.tombstones)) {
                 for (const id of res.data.tombstones) {
                     if (typeof id === "string" && id) {
@@ -114,6 +123,7 @@ export const loadActivityHistory = async (
                 ),
             ],
             forceFull: false,
+            listed,
         };
     } catch (error: unknown) {
         if (axios.isAxiosError(error)) {

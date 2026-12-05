@@ -17,6 +17,7 @@ import { deleteDB } from "idb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DB_NAME } from "../db/config";
+import { CheckpointRepository } from "../db/repositories/checkpoints";
 import { ActivityService } from "../db/services";
 import { activityHandlers } from "../db/workers/handlers/activity.handlers";
 import { loadActivityHistory } from "../features/chat/components/sidebar/activity/services/loadActivityHistory";
@@ -226,7 +227,6 @@ describe("the worker handler stores every row of a long history", () => {
         await activityHandlers.loadActivityHistory({
             myself,
             accessToken: "tok",
-            forceFull: true,
         } as never);
 
         const stored = await new ActivityService().getAllActivityMessages();
@@ -259,7 +259,6 @@ describe("the worker handler stores every row of a long history", () => {
             activityHandlers.loadActivityHistory({
                 myself,
                 accessToken: "tok",
-                forceFull: true,
             } as never)
         ).rejects.toThrow();
 
@@ -352,7 +351,13 @@ describe("the worker handler applies tombstones", () => {
     it("removes a tombstoned row from the store on an incremental sync", async () => {
         await firstSync();
         vi.mocked(axios.get).mockResolvedValueOnce({
-            data: { activities: [], tombstones: ["a-2"], server_time: "2026-08-04T00:00:09Z" },
+            data: {
+                activities: [],
+                tombstones: ["a-2"],
+                ids: ["a-1", "a-2", "a-3"],
+                unread_ids: [],
+                server_time: "2026-08-04T00:00:09Z",
+            },
         } as never);
 
         await activityHandlers.loadActivityHistory({ myself, accessToken: "tok" } as never);
@@ -366,10 +371,21 @@ describe("the worker handler applies tombstones", () => {
         await firstSync();
         vi.mocked(axios.get)
             .mockResolvedValueOnce({
-                data: { activities: [], server_time: "2026-08-04T00:00:09Z" },
+                data: {
+                    activities: [],
+                    ids: ["a-1", "a-2", "a-3"],
+                    unread_ids: [],
+                    server_time: "2026-08-04T00:00:09Z",
+                },
             } as never)
             .mockResolvedValueOnce({
-                data: { activities: [], tombstones: [], server_time: "2026-08-04T00:00:10Z" },
+                data: {
+                    activities: [],
+                    tombstones: [],
+                    ids: ["a-1", "a-2", "a-3"],
+                    unread_ids: [],
+                    server_time: "2026-08-04T00:00:10Z",
+                },
             } as never);
 
         await activityHandlers.loadActivityHistory({ myself, accessToken: "tok" } as never);
@@ -384,6 +400,8 @@ describe("the worker handler applies tombstones", () => {
             data: {
                 activities: [wire(4)],
                 tombstones: ["never-cached"],
+                ids: ["a-1", "a-2", "a-3"],
+                unread_ids: [],
                 server_time: "2026-08-04T00:00:09Z",
             },
         } as never);
@@ -395,10 +413,14 @@ describe("the worker handler applies tombstones", () => {
 
     it("a full reload still ends up without the tombstoned row", async () => {
         await firstSync();
+        // The backstop: no record of a recent full load, so this one is full again.
+        await new CheckpointRepository().forgetCheckpoint("activity-v7");
         vi.mocked(axios.get).mockResolvedValueOnce({
             data: {
                 activities: [wire(1), wire(3)],
                 tombstones: ["a-2"],
+                ids: ["a-1", "a-2", "a-3"],
+                unread_ids: [],
                 server_time: "2026-08-04T00:00:09Z",
             },
         } as never);
@@ -406,7 +428,6 @@ describe("the worker handler applies tombstones", () => {
         await activityHandlers.loadActivityHistory({
             myself,
             accessToken: "tok",
-            forceFull: true,
         } as never);
 
         expect(await ids()).toEqual(["a-1", "a-3"]);
