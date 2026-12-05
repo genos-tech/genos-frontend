@@ -23,8 +23,26 @@ import { useEffect, useState } from "react";
 import ThumbDownAltRoundedIcon from "@mui/icons-material/ThumbDownAltRounded";
 import ThumbUpAltRoundedIcon from "@mui/icons-material/ThumbUpAltRounded";
 import { IconButton } from "@mui/joy";
+import { keyframes } from "@emotion/react";
 
 import { AppTooltip } from "../../components/ui/AppTooltip";
+
+// The one-time "your click was taken" bounce of the chosen thumb (MIP-2766).
+const pop = keyframes`
+    50% { transform: scale(1.2); }
+`;
+
+// `aria-disabled`, not `disabled`: Joy greys a disabled button, which hid the
+// colour of the vote that was just given.
+const thumbSx = (chosen: boolean, locked: boolean, popping: boolean) => ({
+    minWidth: 0,
+    p: "3px",
+    ...(locked && { cursor: "default", opacity: chosen ? 1 : 0.4 }),
+    ...(popping && {
+        "& svg": { animation: `${pop} 200ms ease-out` },
+        "@media (prefers-reduced-motion: reduce)": { "& svg": { animation: "none" } },
+    }),
+});
 
 const VOTE_STORAGE_PREFIX = "agent_feedback_vote:";
 
@@ -83,6 +101,9 @@ export const FeedbackThumbs = ({
     // Locked once any vote exists (fresh click, persisted, or seeded).
     const [locked, setLocked] = useState<boolean>(() => seed() !== 0);
 
+    // The vote clicked on this mount: it alone bounces, a restored one does not.
+    const [popped, setPopped] = useState<number>(0);
+
     // Re-seed when this instance is reused for a different run — the
     // history list can reuse mounts across turns, and a prior turn's
     // vote/lock must not leak onto the next.
@@ -90,6 +111,7 @@ export const FeedbackThumbs = ({
         const next = runId ? (readStoredVote(runId) ?? initialRating) : 0;
         setRating(next);
         setLocked(next !== 0);
+        setPopped(0);
     }, [runId, initialRating]);
 
     if (!runId || !onFeedback) return null;
@@ -100,6 +122,7 @@ export const FeedbackThumbs = ({
         if (locked) return;
         setRating(next);
         setLocked(true);
+        setPopped(next);
         writeStoredVote(runId, next);
         onFeedback(runId, next);
     };
@@ -112,11 +135,13 @@ export const FeedbackThumbs = ({
         <>
             <AppTooltip title={upLabel}>
                 <IconButton
+                    aria-disabled={locked}
                     aria-label={upLabel}
+                    aria-pressed={rating === 1}
                     color={rating === 1 ? "success" : "neutral"}
-                    disabled={locked}
+                    data-keep-shown={rating === 1 || undefined}
                     size="sm"
-                    sx={{ minWidth: 0, p: "3px" }}
+                    sx={thumbSx(rating === 1, locked, popped === 1)}
                     variant={rating === 1 ? "soft" : "plain"}
                     onClick={() => handleFeedback(1)}
                 >
@@ -125,11 +150,13 @@ export const FeedbackThumbs = ({
             </AppTooltip>
             <AppTooltip title={downLabel}>
                 <IconButton
+                    aria-disabled={locked}
                     aria-label={downLabel}
+                    aria-pressed={rating === -1}
                     color={rating === -1 ? "danger" : "neutral"}
-                    disabled={locked}
+                    data-keep-shown={rating === -1 || undefined}
                     size="sm"
-                    sx={{ minWidth: 0, p: "3px" }}
+                    sx={thumbSx(rating === -1, locked, popped === -1)}
                     variant={rating === -1 ? "soft" : "plain"}
                     onClick={() => handleFeedback(-1)}
                 >
