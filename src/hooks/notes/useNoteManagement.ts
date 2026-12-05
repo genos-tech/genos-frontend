@@ -193,6 +193,9 @@ export type NoteOpenFailure = {
     retrying: boolean;
 };
 
+/** How long after a failed note-list load the one retry goes out. */
+export const NOTE_LIST_RETRY_MS = 5000;
+
 export interface NoteManagementState {
     // New tab strip API (synchronous; replaces the legacy
     // tabItems/selectedTabIndex/loadNote dance).
@@ -246,7 +249,9 @@ export interface NoteManagementState {
     myNoteFolderForest: MyNoteFolderForest;
     getMyNoteFolders: () => Promise<void>;
     /** Load the note lists once per team, when something is about to read them (MIP-2725). */
-    ensureNoteLists: (options?: { withShared?: boolean }) => void;
+    ensureNoteLists: (options?: { withShared?: boolean }) => Promise<void>;
+    /** Open this task's note, or make one when it has none. Asks the server which. */
+    openOrCreateTaskNote: (projectId: number, taskId: number, title?: string) => Promise<void>;
     /** The lists were asked for, so the change refresh keeps them current. */
     noteListsWanted: () => boolean;
     createMyNoteFolder: (name: string, parentFolderId: number | null) => Promise<void>;
@@ -764,6 +769,7 @@ export const useNoteManagement = (
         opts?: NoteCreateOverrides
     ): Promise<ChatNoteProps | null> => {
         if (!accessToken) return null;
+        await ensureNoteLists({ withShared: false });
 
         try {
             const templates = getMessages().notes.create.templates;
@@ -916,6 +922,8 @@ export const useNoteManagement = (
         opts?: NoteCreateOverrides
     ): Promise<TaskNoteProps | null> => {
         if (!accessToken) return null;
+        // A list load still in flight would replace the row added below (MIP-2725).
+        await ensureNoteLists({ withShared: false });
 
         try {
             const templates = getMessages().notes.create.templates;
@@ -997,6 +1005,30 @@ export const useNoteManagement = (
         return null;
     };
 
+    // "Open note" on a task. The list may not be loaded yet (MIP-2725), and an empty one
+    // must not read as "this task has no note": that would make a second note.
+    const openOrCreateTaskNote = async (projectId: number, taskId: number, title?: string) => {
+        if (noTeamYet) return;
+        const loaded: TaskNoteMetaProps[] = await loadTaskNoteMeta(myself, accessToken);
+        if (!Array.isArray(loaded)) return;
+        const own = loaded.filter((n) => Number(n.taskId) === Number(taskId));
+        const note = own.find((n) => !n.parentNoteId) ?? own[0];
+        if (!note) {
+            await handleCreateNewTaskNote(null, projectId, taskId, title);
+            return;
+        }
+        tabsApi.openTab({
+            kind: "task",
+            noteType: 2,
+            noteId: note.noteId,
+            projectId: note.projectId,
+            taskId: note.taskId,
+            id: `task-${note.noteId}`,
+            title: note.title,
+            teamId: myself.teamId,
+        });
+    };
+
     const getTaskNoteMeta = async () => {
         if (noTeamYet) return false;
         const loadedNotes: TaskNoteMetaProps[] = await loadTaskNoteMeta(myself, accessToken);
@@ -1025,6 +1057,7 @@ export const useNoteManagement = (
         opts?: NoteCreateOverrides
     ): Promise<boolean> => {
         if (!accessToken) return false;
+        await ensureNoteLists({ withShared: false });
 
         // Which sidebar space the note belongs to. A folder id alone
         // can't tell us — a My Notes folder id and a Team Notes folder
@@ -2387,27 +2420,38 @@ export const useNoteManagement = (
             return loaded.every(Boolean);
         },
     };
-    const ensureNoteLists = useCallback((options?: { withShared?: boolean }) => {
+    const ensureNoteLists = useCallback(async (options?: { withShared?: boolean }) => {
         const teamId = teamIdRef.current;
         if (!teamId) return;
         noteListsWantedRef.current = true;
-        const load = (
+        const load = async (
             key: string,
             loadedTeam: { current: string | null },
-            run: () => Promise<boolean>
-        ) => {
+            run: () => Promise<boolean>,
+            retry = true
+        ): Promise<void> => {
             if (loadedTeam.current === teamId) return;
-            // A failed load leaves the team unmarked, so the next trigger asks again.
-            void coalesceInFlight(`${key}:${teamId}`, async () => {
+            await coalesceInFlight(`${key}:${teamId}`, async () => {
                 if (await run()) loadedTeam.current = teamId;
             });
+            // The tokens were recorded at boot, so no change tick would ask again: one
+            // retry here, and a later reader asks again too.
+            if (!retry || loadedTeam.current === teamId) return;
+            setTimeout(() => {
+                if (teamIdRef.current === teamId) void load(key, loadedTeam, run, false);
+            }, NOTE_LIST_RETRY_MS);
         };
-        load("note-lists", noteListsTeamRef, () => noteListLoadersRef.current.main());
+        const loads = [
+            load("note-lists", noteListsTeamRef, () => noteListLoadersRef.current.main()),
+        ];
         if (options?.withShared !== false) {
-            load("note-lists-shared", sharedListsTeamRef, () =>
-                noteListLoadersRef.current.shared()
+            loads.push(
+                load("note-lists-shared", sharedListsTeamRef, () =>
+                    noteListLoadersRef.current.shared()
+                )
             );
         }
+        await Promise.all(loads);
     }, []);
     const noteListsWanted = useCallback(() => noteListsWantedRef.current, []);
 
@@ -2838,6 +2882,7 @@ export const useNoteManagement = (
         currentTaskNoteChain,
         setCurrentTaskNoteChain,
         getTaskNoteMeta,
+        openOrCreateTaskNote,
 
         // My notes
         currentMyNote,

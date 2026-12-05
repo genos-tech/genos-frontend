@@ -17,13 +17,19 @@ import { loadFavoriteNotesMeta } from "../features/notes/favorite-notes/services
 import { loadMyNoteFolders } from "../features/notes/my-notes/services/loadMyNoteFolders";
 import { loadMyNoteMeta } from "../features/notes/my-notes/services/loadMyNoteMeta";
 import { loadRecentNotesMeta } from "../features/notes/recent-notes/services";
+import { createEmptyTaskNote } from "../features/notes/task-notes/services/createEmptyTaskNote";
 import { loadTaskNoteMeta } from "../features/notes/task-notes/services/loadTaskNoteMeta";
 import { loadTeamNoteFolders } from "../features/notes/team-notes/services/loadTeamNoteFolders";
 import { loadTeamNotesMeta } from "../features/notes/team-notes/services/loadTeamNotesMeta";
-import { useNoteManagement } from "../hooks/notes/useNoteManagement";
+import { NOTE_LIST_RETRY_MS, useNoteManagement } from "../hooks/notes/useNoteManagement";
 import { syncStatus } from "../services/syncStatus";
 import type { UserProps } from "../types/admin";
+import { resetCoalesceInFlight } from "../utils/coalesceInFlight";
 
+vi.mock("../features/notes/task-notes/services/createEmptyTaskNote", async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    createEmptyTaskNote: vi.fn(async () => null),
+}));
 vi.mock("../features/notes/my-notes/services/loadMyNoteMeta", () => ({
     loadMyNoteMeta: vi.fn(async () => []),
 }));
@@ -77,6 +83,8 @@ const settle = () => act(async () => void (await new Promise((r) => setTimeout(r
 const calls = (fn: unknown) => vi.mocked(fn as () => unknown).mock.calls.length;
 
 beforeEach(() => {
+    resetCoalesceInFlight();
+    vi.mocked(createEmptyTaskNote).mockClear();
     for (const loader of Object.values(LOADERS)) vi.mocked(loader as () => unknown).mockClear();
     syncStatus.report("notes:favorites", true);
     syncStatus.report("notes:recents", true);
@@ -217,6 +225,73 @@ describe("ensureNoteLists", () => {
         expect(calls(loadTaskNoteMeta)).toBe(2);
         await ensure();
         expect(calls(loadTaskNoteMeta)).toBe(2);
+    });
+
+    it("retries a failed load once, by itself", async () => {
+        vi.useFakeTimers();
+        try {
+            vi.mocked(loadTaskNoteMeta).mockResolvedValue(undefined as never);
+            const { hook } = mount("team-1");
+            await act(async () => void hook.result.current.ensureNoteLists());
+            await act(async () => void (await vi.advanceTimersByTimeAsync(NOTE_LIST_RETRY_MS)));
+            expect(calls(loadTaskNoteMeta)).toBe(2);
+            await act(
+                async () => void (await vi.advanceTimersByTimeAsync(NOTE_LIST_RETRY_MS * 3))
+            );
+            expect(calls(loadTaskNoteMeta)).toBe(2);
+        } finally {
+            vi.useRealTimers();
+            vi.mocked(loadTaskNoteMeta).mockResolvedValue([] as never);
+        }
+    });
+
+    describe("openOrCreateTaskNote", () => {
+        const note = (noteId: number, taskId: number, parentNoteId: number | null) => ({
+            noteId,
+            noteType: 2,
+            projectId: 3,
+            taskId,
+            parentNoteId,
+            title: `n${noteId}`,
+        });
+        const open = async (answer: unknown) => {
+            vi.mocked(loadTaskNoteMeta).mockResolvedValueOnce(answer as never);
+            const { hook } = mount("team-1");
+            await act(async () => hook.result.current.openOrCreateTaskNote(3, 9, "T"));
+            return hook.result.current.tabsApi.tabs.map((tab) => tab.id);
+        };
+
+        it("opens this task's own top note, before any list was loaded", async () => {
+            const tabs = await open([note(1, 8, null), note(3, 9, 2), note(2, 9, null)]);
+            expect(tabs).toContain("task-2");
+            expect(tabs).not.toContain("task-1");
+            expect(createEmptyTaskNote).not.toHaveBeenCalled();
+        });
+
+        it("makes one only when the server says the task has none", async () => {
+            await open([note(1, 8, null)]);
+            expect(createEmptyTaskNote).toHaveBeenCalledTimes(1);
+        });
+
+        it("does neither when the question could not be asked", async () => {
+            const tabs = await open(undefined);
+            expect(tabs).toEqual([]);
+            expect(createEmptyTaskNote).not.toHaveBeenCalled();
+        });
+    });
+
+    it("a new note waits for a list load in flight, so the answer cannot drop it", async () => {
+        let answer!: (v: unknown) => void;
+        vi.mocked(loadTaskNoteMeta).mockImplementationOnce(
+            () => new Promise((resolve) => (answer = resolve)) as never
+        );
+        const { hook } = mount("team-1");
+        await act(async () => void hook.result.current.ensureNoteLists({ withShared: false }));
+        await act(async () => void hook.result.current.handleCreateNewTaskNote(null, 3, 9));
+        expect(createEmptyTaskNote).not.toHaveBeenCalled();
+        await act(async () => answer([]));
+        await settle();
+        expect(createEmptyTaskNote).toHaveBeenCalledTimes(1);
     });
 
     it("loads again after the lists were emptied, even back on the same team", async () => {
