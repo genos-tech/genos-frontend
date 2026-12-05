@@ -866,6 +866,7 @@ export const JoinTeam = () => {
             <Typography level="body-sm" sx={{ color: styles.subtitleColor }} textAlign="center">
                 <Link
                     component="button"
+                    disabled={pending !== null}
                     level="title-sm"
                     type="button"
                     sx={{
@@ -879,7 +880,6 @@ export const JoinTeam = () => {
                             color: styles.linkHover,
                         },
                     }}
-                    disabled={pending !== null}
                     onClick={() => void runPending({ kind: "signout" }, _signOut)}
                 >
                     {pending?.kind === "signout" ? (
