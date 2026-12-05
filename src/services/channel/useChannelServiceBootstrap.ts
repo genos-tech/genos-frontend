@@ -22,10 +22,11 @@
  * through `channelService` mutation methods and don't touch this.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
+import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSocketTokenRebind";
 import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
 import { channelService } from "./channelService";
@@ -67,8 +68,17 @@ export function useChannelServiceBootstrap(
     // team could still be applied into the new team's store.
     channelService.setCurrentTeamId(teamId);
 
+    // A renewed token goes to the open socket; the number grows only if that fails (MIP-2781).
+    const socketGeneration = useSocketTokenRebind(socket, accessToken);
+    const hasToken = Boolean(accessToken);
+    const tokenRef = useRef(accessToken);
     useEffect(() => {
-        if (!accessToken) {
+        tokenRef.current = accessToken;
+    }, [accessToken]);
+
+    useEffect(() => {
+        const token = tokenRef.current;
+        if (!token) {
             // Not signed in — leave the service idle. Any prior socket
             // gets cleaned up by the unmount path of the previous run.
             return;
@@ -111,8 +121,9 @@ export function useChannelServiceBootstrap(
                 // No `userEmail`: the /v3 handler never read it, and it
                 // isn't stored any more (MIP-619).
             },
-            extraHeaders: { Authorization: accessToken || "" },
+            extraHeaders: { Authorization: token },
         });
+        noteSocketToken(next, token);
 
         const unsubscribeRouter = registerSocketRouter(next);
         channelService.setSocket(next);
@@ -209,7 +220,7 @@ export function useChannelServiceBootstrap(
         // decides which `team:{id}` room the v3 connect handler joins.
         // Left out, a team switch kept the connection in the previous
         // team's room and re-hydrated its channels from IDB.
-    }, [accessToken, userId, teamId]);
+    }, [hasToken, userId, teamId, socketGeneration]);
 
     // Not part of the socket effect: that one re-runs on every token renewal, and these loads only
     // need the token to send (`channelService` holds the latest one), so they follow the session
