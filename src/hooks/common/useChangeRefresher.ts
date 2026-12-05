@@ -19,6 +19,11 @@ interface UseChangeRefresherArgs {
     /** The open project, if any. */
     projectId: number | null | undefined;
     /**
+     * The host's boot loads fetch the lists themselves, so store the tokens as soon
+     * as there is a session and let the first trigger be a delta (MIP-2725).
+     */
+    primeOnSession?: boolean;
+    /**
      * The loaders of each collection, from the CURRENT render (they close over
      * that render's state setters). Read through a ref at run time, so the
      * returned `refresh` stays referentially stable.
@@ -75,6 +80,20 @@ export const useChangeRefresher = (args: UseChangeRefresherArgs): ThrottledRefre
     const signedIn = Boolean(args.accessToken);
     useEffect(() => {
         refresher.reset();
+    }, [refresher, signedIn, args.userId, args.teamId]);
+
+    // `primeOnSession`: asked next to the boot loads. Declared after the reset
+    // above, which must run first.
+    useEffect(() => {
+        const { accessToken, userId, teamId, projectId, primeOnSession } = argsRef.current;
+        if (!primeOnSession || !accessToken || !userId || !teamId) return;
+        // The remembered project is the one boot is about to open.
+        const open = projectId ?? (Number(localStorage.getItem("lastProjectId")) || null);
+        void refresher.prime({
+            identity: `${userId}:${teamId}`,
+            projectId: open,
+            fetchChanges: () => loadChanges(accessToken, teamId, open),
+        });
     }, [refresher, signedIn, args.userId, args.teamId]);
 
     useEffect(() => {

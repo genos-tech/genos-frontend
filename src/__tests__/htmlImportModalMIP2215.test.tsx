@@ -36,6 +36,7 @@ const PAGE =
     "<!doctype html><html><head><title>Sprint burndown</title></head><body>x</body></html>";
 
 const useNM = {
+    ensureNoteLists: vi.fn(),
     myNoteFolders: [],
     teamNoteFolders: [],
     taskNoteMeta: [],

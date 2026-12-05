@@ -88,6 +88,7 @@ import { useGlobalServiceShortcut } from "./hooks/common/useGlobalServiceShortcu
 import { HistoryProvider } from "./hooks/common/useHistory";
 import { resolveIdleThresholdMs, useIdleAutoReload } from "./hooks/common/useIdleAutoReload";
 import { useKeyboardInset } from "./hooks/common/useKeyboardInset";
+import { useNoteListsOnDemand } from "./hooks/common/useNoteListsOnDemand";
 import { useNotifications } from "./hooks/common/useNotifications";
 import { PersonalGMTagsBootstrap } from "./hooks/common/usePersonalGMTags";
 import { useProjectRoomSync } from "./hooks/common/useProjectRoomSync";
@@ -364,20 +365,25 @@ const AppBody = () => {
     // `setCurrentProject` when it finds a joined project: a background refresh
     // must never yank the user's open project out from under them. Chats are left
     // out on purpose, the v3 channel service keeps `allChats` live over the socket.
-    const refreshHashMentionData = useChangeRefresher({
+    // A note list nobody has asked for yet is not refreshed either (MIP-2725): "true" lets
+    // the token be recorded, and the first reader loads the list fresh.
+    const ifNoteListsWanted = (load: () => Promise<boolean>) =>
+        useNM.noteListsWanted() ? load() : Promise.resolve(true);
+
+    const refreshChangedData = useChangeRefresher({
         accessToken,
         buildGroups: (projectId) =>
             buildChangeLoaderGroups(
                 {
-                    getChatNoteMeta: () => useNM.getChatNoteMeta(),
+                    getChatNoteMeta: () => ifNoteListsWanted(useNM.getChatNoteMeta),
                     // Team Notes postdate this refresh and were never added, so a
                     // folder someone shared with you, or a note they filed in one
                     // you can already see, stayed missing until a full reload.
-                    getMyNoteMeta: () => useNM.getMyNoteMeta(),
-                    getSharedNoteMeta: () => useNM.getSharedNoteMeta(),
-                    getTaskNoteMeta: () => useNM.getTaskNoteMeta(),
-                    getTeamNoteFolders: () => useNM.getTeamNoteFolders(),
-                    getTeamNoteMeta: () => useNM.getTeamNoteMeta(),
+                    getMyNoteMeta: () => ifNoteListsWanted(useNM.getMyNoteMeta),
+                    getSharedNoteMeta: () => ifNoteListsWanted(useNM.getSharedNoteMeta),
+                    getTaskNoteMeta: () => ifNoteListsWanted(useNM.getTaskNoteMeta),
+                    getTeamNoteFolders: () => ifNoteListsWanted(useNM.getTeamNoteFolders),
+                    getTeamNoteMeta: () => ifNoteListsWanted(useNM.getTeamNoteMeta),
                     loadProjects: async () => {
                         const projects = await loadTeamProjects(myself, accessToken);
                         if (!Array.isArray(projects)) return false;
@@ -394,10 +400,19 @@ const AppBody = () => {
                 },
                 projectId
             ),
+        // Boot loads the project, its tasks and sprints; the note lists load on demand.
+        primeOnSession: true,
         projectId: usePM.currentProject?.projectId,
         teamId: myself?.teamId,
         userId: myself?.userId,
     });
+
+    // The `#` menu is a reader of the note lists: ask for them, then refresh what changed.
+    const { ensureNoteLists } = useNM;
+    const refreshHashMentionData = useCallback(() => {
+        ensureNoteLists();
+        refreshChangedData();
+    }, [ensureNoteLists, refreshChangedData]);
 
     // Backing data for the "#" mention menu, fed to every editor's
     // `HashSuggestionMenuController` via `HashMentionDataProvider`. See
@@ -405,6 +420,7 @@ const AppBody = () => {
     const hashMentionData = useHashMentionData({
         allChats: useCM.allChats,
         chatNoteMeta: useNM.chatNoteMeta,
+        ensureNotes: ensureNoteLists,
         myNoteMeta: useNM.myNoteMeta,
         myself,
         projects: usePM.teamProjects,
@@ -911,6 +927,12 @@ const AppBody = () => {
         // announce an answer that finished after the overlay was closed.
         notificationManager: useNotif.manager,
         isPageActive: isGenosPage,
+    });
+    // Spotlight and the task preview show note rows; typing may open the `#` menu.
+    useNoteListsOnDemand({
+        ensureNoteLists: useNM.ensureNoteLists,
+        readerOpen: spotlight.isOpen || useTM.isTaskPreviewVisible,
+        ready: !useUISM.isLoading,
     });
     // The page and the overlay never show simultaneously: navigating to
     // the page (sidebar button, deep link, notification onOpen) closes

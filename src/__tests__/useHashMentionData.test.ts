@@ -19,6 +19,7 @@ const noop = () => {};
 const base = (): UseHashMentionDataInputs => ({
     allChats: [],
     chatNoteMeta: [],
+    ensureNotes: noop,
     myNoteMeta: [],
     myself: null,
     projects: [],

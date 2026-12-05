@@ -56,6 +56,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
         count: 1,
         why: 'Escape dismisses the "Ask Genos" button next to selected text (MIP-1058); not a shortcut anyone looks up, and the listener exists only while the button is showing',
     },
+    "hooks/common/useNoteListsOnDemand.ts": {
+        count: 1,
+        why: "not a shortcut: any key in a text field loads the note lists the `#` menu reads (MIP-2725); it handles no key and prevents nothing",
+    },
     "lp/kit/LpShell.tsx": { count: 1, why: "Escape on the marketing site, a separate surface" },
 };
 
