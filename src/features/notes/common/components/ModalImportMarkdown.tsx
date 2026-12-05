@@ -83,6 +83,7 @@ interface Props {
     useNM: Pick<
         NoteManagementState,
         | "chatNoteMeta"
+        | "ensureNoteLists"
         | "getChatNoteMeta"
         | "getMyNoteFolders"
         | "getMyNoteMeta"
@@ -294,6 +295,12 @@ export const ModalImportMarkdown = ({
             live = false;
         };
     }, [open, mode, accessToken]);
+
+    // The destination picker reads the note lists, which load on demand (MIP-2725).
+    const { ensureNoteLists } = useNM;
+    useEffect(() => {
+        if (open) ensureNoteLists();
+    }, [open, ensureNoteLists]);
 
     // Task / chat destinations, keyed by their anchor. Only real tasks and
     // real chats can hold a note, so these lists carry no project or

@@ -15,6 +15,7 @@ import { HashMentionData } from "./HashMentionDataContext";
 export type UseHashMentionDataInputs = {
     allChats: AllChatProps[];
     chatNoteMeta: ChatNoteMetaProps[];
+    ensureNotes: HashMentionData["ensureNotes"];
     myNoteMeta: MyNoteMetaProps[];
     myself: UserProps | null;
     projects: ProjectProps[];
@@ -42,6 +43,7 @@ export type UseHashMentionDataInputs = {
 export const useHashMentionData = ({
     allChats,
     chatNoteMeta,
+    ensureNotes,
     myNoteMeta,
     myself,
     projects,
@@ -68,6 +70,7 @@ export const useHashMentionData = ({
             todoGroups,
             myself,
             refresh,
+            ensureNotes,
         }),
         [
             tasks,
@@ -81,5 +84,6 @@ export const useHashMentionData = ({
             todoGroups,
             myself,
             refresh,
+            ensureNotes,
         ]
     );

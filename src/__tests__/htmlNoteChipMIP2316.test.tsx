@@ -73,6 +73,7 @@ describe("#note link", () => {
         todoGroups: [],
         myself: null,
         refresh: () => {},
+        ensureNotes: () => {},
     });
     const entry = (noteId: number, bodyFormat?: "html") =>
         ({ kind: "my", noteId, noteType: 1, title: "t", bodyFormat }) as never;

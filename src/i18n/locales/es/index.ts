@@ -7089,6 +7089,7 @@ export const es: DeepPartial<Messages> = {
             requestToJoin: "Solicitar unirse",
             searchTeam: "Buscar equipo",
             createTeam: "Crear equipo",
+            joiningTeam: "Uniéndote al equipo…",
             joinRequestSent: "¡Se ha enviado una solicitud para unirse al equipo!",
             alreadyJoined: "Ya te has unido",
             hasJoined: "Se ha unido",
@@ -7218,9 +7219,6 @@ export const es: DeepPartial<Messages> = {
             setYourRole: "Define tu rol",
             chooseRole: "Elige un rol",
             cancel: "CANCELAR",
-        },
-        guard: {
-            loading: "Cargando…",
         },
         connectedTeams: {
             loadFailed: "No se pudieron cargar los equipos conectados",

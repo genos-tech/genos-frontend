@@ -62,6 +62,7 @@ const SHELL_NM = {
         "getMyNoteMeta",
         "getTaskNoteMeta",
         "getChatNoteMeta",
+        "ensureNoteLists",
         "handleCreateNewMyNote",
         "handleCreateNewTaskNote",
         "handleCreateNewChatNote",

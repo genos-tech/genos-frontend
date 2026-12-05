@@ -211,6 +211,12 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
         8: 3,
     };
     const noteTypeForActivity = NOTE_CHAT_TYPE_TO_NOTE_TYPE[activity.chatType];
+    // A personal-note row may be a TEAM or SHARED note, and only the lists tell (`noteBucket`);
+    // they are not loaded at boot (MIP-2725).
+    const ensureNoteLists = useNM?.ensureNoteLists;
+    React.useEffect(() => {
+        if (noteTypeForActivity === 1) void ensureNoteLists?.();
+    }, [noteTypeForActivity, ensureNoteLists]);
 
     // chatType → URL path segment. Mirrors `MessageBubble.handleMessageClick`
     // so activity-click navigation lands on the same canonical URL the

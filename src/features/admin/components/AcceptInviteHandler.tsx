@@ -60,6 +60,7 @@ export const AcceptInviteHandler = () => {
     const [phase, setPhase] = useState<Phase>(token ? "loading" : "invalid");
     const [invitedEmail, setInvitedEmail] = useState("");
     const [currentEmail, setCurrentEmail] = useState("");
+    const [signingOut, setSigningOut] = useState(false);
 
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
@@ -123,6 +124,8 @@ export const AcceptInviteHandler = () => {
     }, [token, navigate, setAccessToken]);
 
     const handleSignOutAndContinue = async () => {
+        // Stays on: the full reload below is what ends this wait.
+        setSigningOut(true);
         try {
             await fetch(`${base_url}/user/signout/`, {
                 method: "POST",
@@ -218,6 +221,8 @@ export const AcceptInviteHandler = () => {
                             {t.admin.acceptInvite.mismatchShort}
                         </Alert>
                         <Button
+                            loading={signingOut}
+                            loadingPosition="start"
                             size="lg"
                             startDecorator={<LogoutRoundedIcon />}
                             fullWidth

@@ -16,8 +16,10 @@
  *     the loaders run bumps the server token past the stored one, so the next
  *     trigger refetches. Never "re-read the token afterwards": that could
  *     record a change the loaders did not see.
- *   * A FULL refresh (every loader, today's behaviour) runs on the first run,
- *     after the identity (user, team) changes, at least every ten minutes (the
+ *   * A page load PRIMES the tokens instead (`prime`, MIP-2725): the boot loads
+ *     fetch the lists themselves, so the first trigger is a delta.
+ *   * A FULL refresh (every loader, today's behaviour) runs on the first run of
+ *     an unprimed refresher, after the identity (user, team) changes, at least every ten minutes (the
  *     backstop: it heals a write that forgot to bump, and the joined display
  *     fields, such as an assignee's name, that a delta never re-sends), and
  *     whenever `/changes/` fails or answers with something unusable. A 404
@@ -99,6 +101,13 @@ export interface ChangeRefreshResult {
 }
 
 export interface ChangeRefresher {
+    /**
+     * Record the current tokens WITHOUT running any loader, for a page load whose
+     * boot loads fetch the same lists anyway: the first trigger then runs only what
+     * changed. Does nothing once a run or an earlier prime has recorded tokens, and
+     * a failed `/changes/` leaves the first run a full one.
+     */
+    prime: (input: Omit<ChangeRefreshInput, "groups">) => Promise<void>;
     run: (input: ChangeRefreshInput) => Promise<ChangeRefreshResult>;
     /** Forget every token and abandon any run still in flight. */
     reset: () => void;
@@ -202,5 +211,30 @@ export const createChangeRefresher = (now: () => number = Date.now): ChangeRefre
         return { full, ran: due, stored, changesFailed };
     };
 
-    return { run, reset: forget };
+    const prime = async (input: Omit<ChangeRefreshInput, "groups">): Promise<void> => {
+        if (input.identity !== identity) {
+            forget();
+            identity = input.identity;
+        }
+        if (!input.fetchChanges || lastFullAt !== null) return;
+        const myGeneration = generation;
+        const startedAt = now();
+        let tokens: ChangeTokens | null = null;
+        try {
+            tokens = parseChangeTokens(await input.fetchChanges());
+        } catch {
+            return;
+        }
+        // A reset, or a run that recorded its own tokens, while we waited.
+        if (!tokens || myGeneration !== generation || lastFullAt !== null) return;
+        lastFullAt = startedAt;
+        for (const c of CHANGE_COLLECTIONS) {
+            if (c !== "tasks_project") teamTokens[c] = tokens[c];
+        }
+        if (tokens.tasks_project !== null && input.projectId !== null) {
+            projectTokens.set(input.projectId, tokens.tasks_project);
+        }
+    };
+
+    return { prime, run, reset: forget };
 };

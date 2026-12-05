@@ -6,6 +6,7 @@ import { Socket } from "socket.io-client";
 import { TaskPreview } from "../../../features/tasks/components/contents/TaskPreview";
 import { ModalCommentFocusContext } from "../../../features/tasks/context/modalCommentFocus";
 import { loadSpecificTask } from "../../../features/tasks/services/loadSpecificTask";
+import { revalidateCachedTask } from "../../../features/tasks/services/revalidateCachedTask";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
@@ -106,6 +107,15 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
                 }
                 setModalTask(loaded as TaskProps);
                 setIsLoading(false);
+                const fresh = await revalidateCachedTask(
+                    myself,
+                    target.projectId,
+                    result,
+                    accessToken
+                );
+                if (fresh && !cancelled) {
+                    setModalTask((prev) => (prev === loaded ? fresh : prev));
+                }
             } catch (e) {
                 if (!cancelled) {
                     console.error("ModalTaskView load failed:", e);

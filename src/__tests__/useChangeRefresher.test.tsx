@@ -66,11 +66,12 @@ type Props = {
 const SIGNED_IN: Props = { accessToken: "tok", userId: "u1", teamId: "team-a", projectId: 7 };
 
 // Wired like App: the project loaders exist only while a project is open.
-const mountHost = (host = makeHost(), initial: Props = SIGNED_IN) => {
+const mountHost = (host = makeHost(), initial: Props = SIGNED_IN, primeOnSession = false) => {
     const view = renderHook(
         (props: Props) =>
             useChangeRefresher({
                 ...props,
+                primeOnSession,
                 buildGroups: (projectId) => ({
                     ...host.groups,
                     tasks_project: projectId ? host.groups.tasks_project : [],
@@ -341,6 +342,79 @@ describe("useChangeRefresher", () => {
             await elapse(NOTE_LIST_POLL_MS);
             expect(b.host.calls("projects")).toBe(2);
             expect(a.host.calls("projects")).toBe(1);
+        });
+    });
+
+    describe("primeOnSession (MIP-2725)", () => {
+        const primed = (initial: Props = SIGNED_IN) => mountHost(makeHost(), initial, true);
+
+        it("records the tokens with one /changes/ and no loader, so the first tick is a delta", async () => {
+            const { host } = primed();
+            await elapse(0);
+            expect(changesCalls().map(([url]) => url)).toEqual([
+                "/changes/?team_id=team-a&project_id=7",
+            ]);
+            await elapse(NOTE_LIST_POLL_MS);
+            expect(changesCalls()).toHaveLength(2);
+            expect(host.total()).toBe(0);
+
+            net.tokens.notes_task = "moved";
+            await elapse(NOTE_LIST_POLL_MS);
+            expect(host.total()).toBe(SIZES.notes_task);
+        });
+
+        it("keeps the 10-minute full backstop", async () => {
+            const { host } = primed();
+            await elapse(NOTE_LIST_POLL_MS * 9);
+            expect(host.total()).toBe(0);
+            await elapse(NOTE_LIST_POLL_MS);
+            expect(host.total()).toBe(LOADERS_PER_FULL_REFRESH);
+        });
+
+        it("a failed prime leaves the first tick a full refresh", async () => {
+            net.get.mockRejectedValueOnce(new Error("offline"));
+            const { host } = primed();
+            await elapse(NOTE_LIST_POLL_MS);
+            expect(host.total()).toBe(LOADERS_PER_FULL_REFRESH);
+        });
+
+        it("asks for the remembered project when none is open yet", async () => {
+            localStorage.setItem("lastProjectId", "7");
+            const { host, rerender } = primed({ ...SIGNED_IN, projectId: null });
+            await elapse(0);
+            expect(changesCalls()[0][0]).toBe("/changes/?team_id=team-a&project_id=7");
+            rerender(SIGNED_IN);
+            await elapse(NOTE_LIST_POLL_MS);
+            expect(host.total()).toBe(0);
+            localStorage.removeItem("lastProjectId");
+        });
+
+        it("primes again for a new team", async () => {
+            const { host, rerender } = primed();
+            await elapse(0);
+            rerender({ ...SIGNED_IN, teamId: "team-b" });
+            await elapse(0);
+            expect(changesCalls().at(-1)![0]).toContain("team_id=team-b");
+            await elapse(NOTE_LIST_POLL_MS);
+            expect(host.total()).toBe(0);
+        });
+
+        it("asks nothing signed out", async () => {
+            primed({ accessToken: null, userId: null, teamId: null, projectId: null });
+            await elapse(0);
+            expect(changesCalls()).toHaveLength(0);
+        });
+
+        it("a prime answered after a team switch records nothing", async () => {
+            let answer!: (v: unknown) => void;
+            net.get.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+            net.get.mockRejectedValueOnce(new Error("offline"));
+            const { host, rerender } = primed();
+            rerender({ ...SIGNED_IN, teamId: "team-b" });
+            await elapse(0);
+            await act(async () => answer({ data: { tokens: fixture.tokens } }));
+            await elapse(NOTE_LIST_POLL_MS);
+            expect(host.total()).toBe(LOADERS_PER_FULL_REFRESH);
         });
     });
 });

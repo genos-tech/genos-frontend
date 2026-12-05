@@ -25,6 +25,7 @@ import {
 import { popSpecificProjectTasks } from "../../features/tasks/services/popSpecificProjectTasks";
 import { primeProjectScopeFromStore } from "../../features/tasks/services/primeProjectScope";
 import { ProjectTemplateDefaults } from "../../features/tasks/services/projectTemplateDefaults";
+import { revalidateCachedTask } from "../../features/tasks/services/revalidateCachedTask";
 import {
     applyTreePositionToDescendants,
     resolveRootTaskId,
@@ -838,6 +839,18 @@ export const useTaskManagement = (
                 String(loadedTask[0].id) === String(currentPreviewTaskIdRef.current)
             ) {
                 setCurrentPreviewTask(loadedTask[0]);
+                // Not awaited: the cached copy is on screen already (MIP-2752).
+                void revalidateCachedTask(myself, projectId, loadedTask, accessToken).then(
+                    (fresh) => {
+                        // Only over the very copy that was shown: an edit or a newer load made
+                        // since then must not be undone.
+                        if (fresh) {
+                            setCurrentPreviewTask((prev) =>
+                                prev === loadedTask[0] ? fresh : prev
+                            );
+                        }
+                    }
+                );
             } else {
                 markFailedIfSelected();
             }

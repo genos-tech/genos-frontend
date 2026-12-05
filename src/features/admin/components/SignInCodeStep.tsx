@@ -22,7 +22,8 @@ type Props = {
     /** The pending token from the password step. It is good for five minutes and for nothing else. */
     token: string;
     /** The session came back: finish signing in exactly as after a password. */
-    onSignedIn: (res: SignInResponse) => void | Promise<void>;
+    /** Resolves true when the app is leaving this screen: the button then stays busy. */
+    onSignedIn: (res: SignInResponse) => Promise<boolean> | boolean | void;
     /** The sign-in card's own colours, passed in so this step looks like the form it replaces. */
     styles: (typeof SignInFormStyles)["light"];
     palette: (typeof purplePalette)["light"];
@@ -55,8 +56,12 @@ export const SignInCodeStep = ({ token, styles, palette, onSignedIn, onBack }: P
         setError(null);
         const res = await signInWithCode(token, code);
         if (res.ok) {
-            await onSignedIn(res.data);
-            setBusy(false);
+            let leaving = false;
+            try {
+                leaving = (await onSignedIn(res.data)) === true;
+            } finally {
+                if (!leaving) setBusy(false);
+            }
             return;
         }
         setBusy(false);

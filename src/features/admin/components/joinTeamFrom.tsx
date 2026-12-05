@@ -25,6 +25,8 @@ import { useNavigate } from "react-router-dom";
 import { io, Socket } from "socket.io-client";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
+import { SkeletonRows, Spinner } from "../../../components/ui/feedback/Skeleton";
+import { LoadingDots } from "../../../components/ui/misc/LoadingIndicator";
 import { JoinTeamFormStyles } from "../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../context/authState";
 import { useTeamSetupFields } from "../../../hooks/common/useTeamSetupFields";
@@ -61,6 +63,11 @@ interface JoinTeamFormElement extends HTMLFormElement {
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
 
+/** The longest the team picker stays hidden behind "Joining team…". */
+const INVITE_WAIT_MAX_MS = 15_000;
+
+type PendingAction = { kind: "team"; teamId: string } | { kind: "create" } | { kind: "signout" };
+
 export const JoinTeam = () => {
     const navigate = useNavigate();
     const { t } = useTranslation();
@@ -75,6 +82,38 @@ export const JoinTeam = () => {
     const { withStarter, departments, problem } = setup;
     const { accessToken, setAccessToken } = useAuth();
     const [joinedTeams, setJoinedTeams] = useState<Team[]>([]);
+    // On from the first paint: after a reload the access token arrives a moment later.
+    const [teamsLoading, setTeamsLoading] = useState(
+        () => localStorage.getItem("userId") !== null
+    );
+    // The one action being waited for (MIP-2773). It stays set when the action succeeds,
+    // because this page stays up until the next one commits; the ref stops a double click.
+    const [pending, setPending] = useState<PendingAction | null>(null);
+    const pendingRef = useRef(false);
+    const runPending = async (action: PendingAction, run: () => Promise<boolean>) => {
+        if (pendingRef.current) return;
+        pendingRef.current = true;
+        setPending(action);
+        let leaving = false;
+        try {
+            leaving = await run();
+        } finally {
+            if (!leaving) {
+                pendingRef.current = false;
+                setPending(null);
+            }
+        }
+    };
+    // An invite waiting to be redeemed: the team picker would only be in the way.
+    const [redeemingInvite, setRedeemingInvite] = useState(
+        () => !!localStorage.getItem("pendingInviteToken")
+    );
+    // A request that never answers must not keep the picker hidden.
+    useEffect(() => {
+        if (!redeemingInvite) return;
+        const timer = setTimeout(() => setRedeemingInvite(false), INVITE_WAIT_MAX_MS);
+        return () => clearTimeout(timer);
+    }, [redeemingInvite]);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const styles = isDark ? JoinTeamFormStyles.dark : JoinTeamFormStyles.light;
@@ -104,7 +143,8 @@ export const JoinTeam = () => {
         });
     };
 
-    const moveToTeam = async (teamId: string, teamName: string) => {
+    // True when the app is on its way to the workspace.
+    const moveToTeam = async (teamId: string, teamName: string): Promise<boolean> => {
         const userId: string | null = localStorage.getItem("userId");
 
         if (userId) {
@@ -121,8 +161,10 @@ export const JoinTeam = () => {
             if (joinTeamRes) {
                 // A Settings link followed before sign-in lands on its tab (MIP-2323).
                 navigate(takeWorkspaceReturn() ?? "/workspace");
+                return true;
             }
         }
+        return false;
     };
 
     const getApproveToJoinTeam = async (targetTeamDetails: Team) => {
@@ -140,7 +182,7 @@ export const JoinTeam = () => {
         }
     };
 
-    const _createTeam = async (teamName: string) => {
+    const _createTeam = async (teamName: string): Promise<boolean> => {
         const userId: string | null = localStorage.getItem("userId");
         if (userId) {
             setCreateFailure(null);
@@ -154,13 +196,30 @@ export const JoinTeam = () => {
             );
             await sleepMilliSeconds(100);
             if (createTeamRes) {
-                moveToTeam(createTeamRes.teamDetails.teamId, createTeamRes.teamDetails.teamName);
-            } else {
-                navigate("/jointeam");
+                return moveToTeam(
+                    createTeamRes.teamDetails.teamId,
+                    createTeamRes.teamDetails.teamName
+                );
             }
-        } else {
-            navigate("/jointeam");
         }
+        navigate("/jointeam");
+        return false;
+    };
+
+    const _signOut = async (): Promise<boolean> => {
+        try {
+            await fetch(`${base_url}/user/signout/`, {
+                method: "POST",
+                credentials: "include",
+            });
+        } catch (error) {
+            console.error("Error signing out:", error);
+        }
+        localStorage.setItem("isSigningIn", "");
+        clearPrivateProfile();
+        setAccessToken(null);
+        navigate("/signin");
+        return true;
     };
 
     const [foundTeamDetails, setFoundTeamDetails] = useState<Team>();
@@ -190,8 +249,12 @@ export const JoinTeam = () => {
         const userId: string | null = localStorage.getItem("userId");
         if (accessToken !== null && userId !== null) {
             (async () => {
-                const loadedTeams: Team[] = await loadMyTeams(accessToken, userId);
-                setJoinedTeams(membershipTeams(loadedTeams));
+                try {
+                    const loadedTeams: Team[] = await loadMyTeams(accessToken, userId);
+                    setJoinedTeams(membershipTeams(loadedTeams));
+                } finally {
+                    setTeamsLoading(false);
+                }
             })();
         }
     }, [accessToken]);
@@ -211,43 +274,49 @@ export const JoinTeam = () => {
         inviteConsumedRef.current = true;
         let cancelled = false;
         (async () => {
-            // If the stashed invite is for a different email than the
-            // signed-in user — e.g. a previous user on a shared device
-            // abandoned an invite — it isn't ours to redeem. Clear it
-            // silently: don't redeem or show a mismatch error to someone
-            // who never requested an invite. (acceptInvite also enforces the
-            // match server-side, so this can't wrongly add anyone either
-            // way.) Both addresses are asked for rather than read from
-            // storage, which no longer holds either (MIP-619); if either is
-            // unknown, the server's check decides.
-            //
-            // No `cancelled` check before the accept: a token refresh re-runs
-            // this effect, the ref above stops the re-run, so this run is
-            // the only one that will redeem the invite.
-            const [preview, profile] = await Promise.all([
-                previewInvite(token),
-                ensurePrivateProfile(accessToken),
-            ]);
-            const pendingEmail = preview.valid ? preview.invited_email.toLowerCase() : "";
-            const myEmail = (profile?.userEmail ?? "").toLowerCase();
-            if (pendingEmail && myEmail && pendingEmail !== myEmail) {
-                localStorage.removeItem("pendingInviteToken");
-                return;
-            }
+            let leaving = false;
+            try {
+                // If the stashed invite is for a different email than the
+                // signed-in user — e.g. a previous user on a shared device
+                // abandoned an invite — it isn't ours to redeem. Clear it
+                // silently: don't redeem or show a mismatch error to someone
+                // who never requested an invite. (acceptInvite also enforces the
+                // match server-side, so this can't wrongly add anyone either
+                // way.) Both addresses are asked for rather than read from
+                // storage, which no longer holds either (MIP-619); if either is
+                // unknown, the server's check decides.
+                //
+                // No `cancelled` check before the accept: a token refresh re-runs
+                // this effect, the ref above stops the re-run, so this run is
+                // the only one that will redeem the invite.
+                const [preview, profile] = await Promise.all([
+                    previewInvite(token),
+                    ensurePrivateProfile(accessToken),
+                ]);
+                const pendingEmail = preview.valid ? preview.invited_email.toLowerCase() : "";
+                const myEmail = (profile?.userEmail ?? "").toLowerCase();
+                if (pendingEmail && myEmail && pendingEmail !== myEmail) {
+                    localStorage.removeItem("pendingInviteToken");
+                    return;
+                }
 
-            const r = await acceptInvite(accessToken, token);
-            if (cancelled) return;
-            // Clear on every terminal outcome so a stale token can't leak
-            // into a later, unrelated sign-in on this device.
-            localStorage.removeItem("pendingInviteToken");
-            if (r.ok && r.team_id) {
-                localStorage.setItem("teamId", r.team_id);
-                localStorage.setItem("teamName", r.team_name ?? "");
-                navigate("/workspace");
-            } else if (r.error === "email_mismatch") {
-                setMoveToTeamErrorMessage(t.admin.acceptInvite.mismatchShort);
+                const r = await acceptInvite(accessToken, token);
+                if (cancelled) return;
+                // Clear on every terminal outcome so a stale token can't leak
+                // into a later, unrelated sign-in on this device.
+                localStorage.removeItem("pendingInviteToken");
+                if (r.ok && r.team_id) {
+                    localStorage.setItem("teamId", r.team_id);
+                    localStorage.setItem("teamName", r.team_name ?? "");
+                    leaving = true;
+                    navigate("/workspace");
+                } else if (r.error === "email_mismatch") {
+                    setMoveToTeamErrorMessage(t.admin.acceptInvite.mismatchShort);
+                }
+                // else: silently fall through to the normal team picker.
+            } finally {
+                if (!leaving) setRedeemingInvite(false);
             }
-            // else: silently fall through to the normal team picker.
         })();
         return () => {
             cancelled = true;
@@ -282,6 +351,9 @@ export const JoinTeam = () => {
             boxShadow: styles.inputFocusShadow,
         },
     };
+
+    // Without a token there is nothing to redeem it with yet, so nothing to wait for.
+    const showInviteWait = redeemingInvite && accessToken !== null;
 
     return (
         <Box
@@ -319,8 +391,14 @@ export const JoinTeam = () => {
                 {t.admin.joinTeam.title}
             </Typography>
 
+            {showInviteWait && (
+                <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+                    <LoadingDots label={t.admin.joinTeam.joiningTeam} />
+                </Box>
+            )}
+
             {/* Your Teams Section */}
-            {joinedTeams.length > 0 && (
+            {!showInviteWait && (teamsLoading || joinedTeams.length > 0) && (
                 <Box
                     sx={{
                         background: styles.cardBg,
@@ -368,7 +446,10 @@ export const JoinTeam = () => {
                         </Typography>
                     </Stack>
 
+                    {teamsLoading && <SkeletonRows count={2} />}
+
                     <List
+                        aria-busy={pending?.kind === "team"}
                         className={`custom-scrollbar-${isDark ? "dark" : "light"}`}
                         sx={{
                             maxHeight: 250,
@@ -381,6 +462,7 @@ export const JoinTeam = () => {
                         {joinedTeams.map((team) => (
                             <AppTooltip key={team.teamId} title={team.teamEmail}>
                                 <ListItemButton
+                                    disabled={pending !== null}
                                     sx={{
                                         background: styles.listItemBg,
                                         border: `1px solid ${styles.listItemBorder}`,
@@ -395,7 +477,10 @@ export const JoinTeam = () => {
                                         },
                                     }}
                                     onClick={() => {
-                                        moveToTeam(team.teamId, team.teamName);
+                                        void runPending(
+                                            { kind: "team", teamId: team.teamId },
+                                            () => moveToTeam(team.teamId, team.teamName)
+                                        );
                                     }}
                                 >
                                     <ListItemDecorator>
@@ -422,13 +507,16 @@ export const JoinTeam = () => {
                                     <Typography level="title-md" sx={{ fontWeight: 500 }}>
                                         {team.teamName}
                                     </Typography>
-                                    <LoginRoundedIcon
-                                        sx={{
-                                            ml: "auto",
-                                            color: styles.subtitleColor,
-                                            fontSize: 18,
-                                        }}
-                                    />
+                                    <Box sx={{ ml: "auto", display: "flex", width: 18 }}>
+                                        {pending?.kind === "team" &&
+                                        pending.teamId === team.teamId ? (
+                                            <Spinner />
+                                        ) : (
+                                            <LoginRoundedIcon
+                                                sx={{ color: styles.subtitleColor, fontSize: 18 }}
+                                            />
+                                        )}
+                                    </Box>
                                 </ListItemButton>
                             </AppTooltip>
                         ))}
@@ -437,7 +525,7 @@ export const JoinTeam = () => {
             )}
 
             {/* Found Team Section */}
-            {foundTeamDetails !== undefined && (
+            {!showInviteWait && foundTeamDetails !== undefined && (
                 <Box
                     sx={{
                         background: styles.cardBg,
@@ -531,7 +619,7 @@ export const JoinTeam = () => {
             )}
 
             {/* Search Team Section */}
-            {foundTeamDetails === undefined && (
+            {!showInviteWait && foundTeamDetails === undefined && (
                 <Box
                     sx={{
                         background: styles.cardBg,
@@ -638,9 +726,10 @@ export const JoinTeam = () => {
                 </Box>
             )}
 
-            {/* Create Team Section */}
+            {/* Create Team Section: hidden, not unmounted, so what was typed survives. */}
             <Box
                 sx={{
+                    display: showInviteWait ? "none" : undefined,
                     background: styles.cardBg,
                     border: `1px solid ${styles.cardBorder}`,
                     borderRadius: "20px",
@@ -688,11 +777,12 @@ export const JoinTeam = () => {
                 )}
 
                 <form
+                    aria-busy={pending?.kind === "create"}
                     onSubmit={(event: React.SubmitEvent<JoinTeamFormElement>) => {
                         event.preventDefault();
                         const formElements = event.currentTarget.elements;
                         const teamName = formElements.teamName.value;
-                        _createTeam(teamName);
+                        void runPending({ kind: "create" }, () => _createTeam(teamName));
                     }}
                 >
                     <FormControl error={createFailure?.field === "teamName"} required>
@@ -759,7 +849,9 @@ export const JoinTeam = () => {
                         }}
                     />
                     <Button
-                        disabled={problem !== null}
+                        disabled={problem !== null || pending !== null}
+                        loading={pending?.kind === "create"}
+                        loadingPosition="start"
                         startDecorator={<AddCircleRoundedIcon />}
                         sx={{ mt: 2 }}
                         type="submit"
@@ -774,6 +866,7 @@ export const JoinTeam = () => {
             <Typography level="body-sm" sx={{ color: styles.subtitleColor }} textAlign="center">
                 <Link
                     component="button"
+                    disabled={pending !== null}
                     level="title-sm"
                     type="button"
                     sx={{
@@ -787,22 +880,13 @@ export const JoinTeam = () => {
                             color: styles.linkHover,
                         },
                     }}
-                    onClick={async () => {
-                        try {
-                            await fetch(`${base_url}/user/signout/`, {
-                                method: "POST",
-                                credentials: "include",
-                            });
-                        } catch (error) {
-                            console.error("Error signing out:", error);
-                        }
-                        localStorage.setItem("isSigningIn", "");
-                        clearPrivateProfile();
-                        setAccessToken(null);
-                        navigate("/signin");
-                    }}
+                    onClick={() => void runPending({ kind: "signout" }, _signOut)}
                 >
-                    <ArrowBackRoundedIcon sx={{ fontSize: 16 }} />
+                    {pending?.kind === "signout" ? (
+                        <Spinner size="xs" />
+                    ) : (
+                        <ArrowBackRoundedIcon sx={{ fontSize: 16 }} />
+                    )}
                     {t.admin.joinTeam.signOut}
                 </Link>
             </Typography>
