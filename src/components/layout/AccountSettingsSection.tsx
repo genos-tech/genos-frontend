@@ -359,7 +359,11 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
                 onClose={() => setConfirmOpen(false)}
                 onConfirm={handleDelete}
             >
-                <Stack component="ul" spacing={0.5} sx={{ pl: 2.5, my: 0.5 }}>
+                <Stack
+                    component="ul"
+                    spacing={0.5}
+                    sx={{ pl: 2.5, my: 0.5, "& > li": { display: "list-item" } }}
+                >
                     <Typography component="li" level="body-xs">
                         {m.confirmBullet1}
                     </Typography>
