@@ -340,6 +340,13 @@ export const ChatSidebar = (props: ChatSidebarProps) => {
                             spacing={0.5}
                             sx={{
                                 gap: 0.5,
+                                // A narrowed sidebar is thinner than the five tabs (MIP-2828):
+                                // they give up a few pixels, then wrap, so none is cut off.
+                                // Basis: five tabs and four 8px gaps.
+                                flex: "0 1 212px",
+                                "@media (pointer: coarse)": { flexBasis: 252 },
+                                minWidth: 0,
+                                flexWrap: "wrap",
                                 overflow: "visible", // let Stack overflow remain visible
                                 position: "relative", // ensure context for absolute positioning
                                 "& > .MuiBadge-root": {
@@ -373,11 +380,15 @@ export const ChatSidebar = (props: ChatSidebarProps) => {
                                             invisible={unreadCount === 0}
                                             size="sm"
                                             sx={{
-                                                // The count is not a target: a tap on it is a
-                                                // tap on the tab (44px on a touch screen).
+                                                flex: "1 1 32px",
+                                                maxWidth: 36,
                                                 "@media (pointer: coarse)": {
+                                                    flex: "0 0 44px",
+                                                    maxWidth: 44,
                                                     "& .MuiBadge-badge": { pointerEvents: "none" },
                                                 },
+                                                // The count is not a target: a tap on it is a
+                                                // tap on the tab (44px on a touch screen).
                                                 "& .MuiBadge-badge": {
                                                     background: isDark
                                                         ? `linear-gradient(135deg, rgba(${item.colorScheme.darkRgb}, 1) 0%, rgba(${item.colorScheme.darkRgb}, 0.8) 100%)`
@@ -396,7 +407,7 @@ export const ChatSidebar = (props: ChatSidebarProps) => {
                                             <Clickable
                                                 label={t.chat.sidebar[item.labelKey]}
                                                 sx={{
-                                                    width: 36,
+                                                    width: "100%",
                                                     height: 36,
                                                     // 44px target on a touch screen (MIP-1319).
                                                     ...touchTargetSx("&"),
