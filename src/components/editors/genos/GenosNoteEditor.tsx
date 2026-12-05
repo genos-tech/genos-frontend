@@ -265,21 +265,22 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
 
     const documentName = `${note.documentPrefix}:${note.noteId}`;
 
-    const { editor, provider, threadStore, collabScope, connectionStatus } = useGenosCollabEditor({
-        documentName,
-        ctx: {
-            teamMemberProfiles: useTEM.teamMemberProfiles,
-            socket,
-            myself,
-            setMyself,
-            useUISM,
-            useCM,
-        },
-        accessToken,
-        dictionary,
-        uploadFile,
-        body,
-    });
+    const { editor, provider, threadStore, collabScope, connectionStatus, offlineStopped } =
+        useGenosCollabEditor({
+            documentName,
+            ctx: {
+                teamMemberProfiles: useTEM.teamMemberProfiles,
+                socket,
+                myself,
+                setMyself,
+                useUISM,
+                useCM,
+            },
+            accessToken,
+            dictionary,
+            uploadFile,
+            body,
+        });
     const isEditable = isNoteEditable(myRoleId, collabScope);
     // An archived project or chat is read-only, comments included (MIP-1693): the comment button is
     // not offered and the sidebar says why. The server refuses the write either way.
@@ -500,7 +501,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                         adjacent across every layout. Never shrunk: it is the
                         title that gives way. */}
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
-                        <OfflineChip status={connectionStatus} />
+                        <OfflineChip status={connectionStatus} stopped={offlineStopped} />
                         {noteBodySaved && (
                             <Chip
                                 color="neutral"

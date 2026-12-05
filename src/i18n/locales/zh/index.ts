@@ -3384,6 +3384,12 @@ export const zh: DeepPartial<Messages> = {
             titlePlaceholder: "笔记标题",
             offlineChip: "已离线，正在重新连接…",
             offlineTooltip: "您的更改已保存在此设备上，连接恢复后会同步。",
+            offlineUnsyncedChip: "已离线，未保存",
+            offlineUnsyncedTooltip:
+                "您在此处输入的内容未保存到服务器，也不会自动同步。请先复制，然后重新加载页面。",
+            offlineRefusedChip: "未连接",
+            offlineRefusedTooltip:
+                "服务器拒绝了此笔记的实时连接，因此在此处所做的更改不会保存到服务器。请复制需要的内容，然后重新加载页面。",
             savedChip: "已保存",
         },
         confirm: {

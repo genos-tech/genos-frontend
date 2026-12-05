@@ -5549,6 +5549,12 @@ export const ar: DeepPartial<Messages> = {
             titlePlaceholder: "عنوان الملاحظة",
             offlineChip: "غير متصل، جارٍ إعادة الاتصال…",
             offlineTooltip: "تُحفظ تغييراتك على هذا الجهاز وستتم مزامنتها عند عودة الاتصال.",
+            offlineUnsyncedChip: "غير متصل، لم يُحفظ",
+            offlineUnsyncedTooltip:
+                "ما كتبته هنا غير محفوظ على الخادم ولن تتم مزامنته من تلقاء نفسه. انسخه ثم أعد تحميل الصفحة.",
+            offlineRefusedChip: "غير متصل بالخادم",
+            offlineRefusedTooltip:
+                "رفض الخادم الاتصال المباشر لهذه الملاحظة، لذا لا تُحفظ التغييرات هنا على الخادم. انسخ ما تحتاج إليه ثم أعد تحميل الصفحة.",
             savedChip: "تم الحفظ",
         },
         confirm: {

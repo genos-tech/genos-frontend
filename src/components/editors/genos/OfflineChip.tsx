@@ -3,7 +3,10 @@ import { keyframes } from "@emotion/react";
 import CloudOffRoundedIcon from "@mui/icons-material/CloudOffRounded";
 import { Box, Chip } from "@mui/joy";
 
-import type { ConnectionStatus } from "../../../hooks/common/useCollaborativeBlockNote";
+import type {
+    ConnectionStatus,
+    OfflineStopped,
+} from "../../../hooks/common/useCollaborativeBlockNote";
 import { useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
 import { AppTooltip } from "../../ui/AppTooltip";
@@ -20,8 +23,15 @@ const pulse = keyframes`
  * "Offline, reconnecting…" in the note header while the live connection has been down for more
  * than two seconds (MIP-2790). The first connect ("connecting") is not a drop and shows nothing.
  * On a phone it is an icon: the words would leave the note's title one letter wide.
+ * `stopped` says the editor will not come back by itself, and the words say so (MIP-2826).
  */
-export const OfflineChip = ({ status }: { status: ConnectionStatus }) => {
+export const OfflineChip = ({
+    status,
+    stopped = null,
+}: {
+    status: ConnectionStatus;
+    stopped?: OfflineStopped;
+}) => {
     const { t } = useTranslation();
     const down = status === "disconnected";
     const [lasted, setLasted] = useState(false);
@@ -35,11 +45,17 @@ export const OfflineChip = ({ status }: { status: ConnectionStatus }) => {
         };
     }, [down]);
 
+    const text = {
+        retrying: [t.notes.editor.offlineChip, t.notes.editor.offlineTooltip],
+        unsynced: [t.notes.editor.offlineUnsyncedChip, t.notes.editor.offlineUnsyncedTooltip],
+        refused: [t.notes.editor.offlineRefusedChip, t.notes.editor.offlineRefusedTooltip],
+    }[stopped ?? "retrying"];
+
     // The live region is there from the start, or the chip's arrival is not announced.
     return (
         <Box aria-live="polite" sx={{ display: "flex", flexShrink: 0, minWidth: 0 }}>
             {down && lasted && (
-                <AppTooltip maxWidth={260} title={t.notes.editor.offlineTooltip}>
+                <AppTooltip maxWidth={260} title={text[1]}>
                     <Chip
                         color="neutral"
                         size="sm"
@@ -55,7 +71,9 @@ export const OfflineChip = ({ status }: { status: ConnectionStatus }) => {
                                         height: 8,
                                         borderRadius: "50%",
                                         background: g.warning.text,
-                                        animation: `${pulse} 1.6s ease-in-out infinite`,
+                                        animation: stopped
+                                            ? "none"
+                                            : `${pulse} 1.6s ease-in-out infinite`,
                                         "@media (prefers-reduced-motion: reduce)": {
                                             animation: "none",
                                         },
@@ -86,7 +104,7 @@ export const OfflineChip = ({ status }: { status: ConnectionStatus }) => {
                                 display: "inline-block",
                             }}
                         >
-                            {t.notes.editor.offlineChip}
+                            {text[0]}
                         </Box>
                     </Chip>
                 </AppTooltip>
