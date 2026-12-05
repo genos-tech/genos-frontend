@@ -170,6 +170,9 @@ export const SignInForm = () => {
             // their drafts / last-opened state / Spotlight history
             // don't leak into the new session.
             clearUserScopedLocalStorage();
+            // Before the session shows: GuestGuard redirects as soon as it does, which
+            // would open the next screen over the previous user's caches (MIP-2795).
+            if (signInRes.user_id) await DatabaseUtils.clearTeamScopedStores();
         }
 
         setAccessToken(signInRes.access);
@@ -192,10 +195,6 @@ export const SignInForm = () => {
         noteAccountMark(signInRes);
 
         if (signInRes.user_id) {
-            if (isDifferentUser) {
-                await DatabaseUtils.clearTeamScopedStores();
-            }
-
             // Someone sent here to approve an AI app goes back to that request.
             navigate(takeReturn() ?? "/jointeam");
             return true;
