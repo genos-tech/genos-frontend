@@ -40,12 +40,21 @@ export const HTML_NOTE_OPEN_KEY = "genosHtmlNoteOpen";
  *  page's first script passes the press on, with the nonce. */
 export const HTML_NOTE_KEY_KEY = "genosHtmlNoteKey";
 
+// Not replayed: a modifier on its own (the service switcher opens on it and waits for a key-up that
+// never comes from the frame), and with Cmd or Ctrl alone the keys that edit text inside the page
+// (Ctrl+Z there must not also undo the last thing done in the app).
+const LONE_MODIFIERS = new Set(["Control", "Meta", "Alt", "AltGraph", "Shift"]);
+const PAGE_EDITING_KEYS = new Set(["z", "y", "x", "c", "v", "a", "enter", "backspace", "delete"]);
+
 /** The forwarded press as `KeyboardEvent` init, or null for anything that is not a Cmd/Ctrl chord. */
 export const htmlNoteKeyInit = (value: unknown): KeyboardEventInit | null => {
     if (!value || typeof value !== "object") return null;
     const { key, code, meta, ctrl, alt, shift } = value as Record<string, unknown>;
     if (typeof key !== "string" || typeof code !== "string") return null;
     if (meta !== true && ctrl !== true) return null;
+    if (LONE_MODIFIERS.has(key)) return null;
+    const oneModifier = (meta !== true || ctrl !== true) && alt !== true;
+    if (oneModifier && PAGE_EDITING_KEYS.has(key.toLowerCase())) return null;
     return {
         key,
         code,

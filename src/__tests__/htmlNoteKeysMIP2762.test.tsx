@@ -58,6 +58,19 @@ describe("a shortcut pressed inside an HTML note", () => {
         expect(seen).toEqual([true]);
     });
 
+    it("leaves a lone modifier and the page's own editing keys alone", async () => {
+        const el = await show();
+        for (const press of [
+            { key: "Control", code: "ControlLeft" },
+            { key: "z", code: "KeyZ" },
+            { key: "Z", code: "KeyZ", shift: true },
+            { key: "Enter", code: "Enter" },
+        ]) {
+            post(el.contentWindow, { [HTML_NOTE_KEY_KEY]: { ...chord, ...press }, nonce: NONCE });
+        }
+        expect(seen).toEqual([]);
+    });
+
     it("is ignored without the nonce, from another window, or without Cmd/Ctrl", async () => {
         const el = await show();
         post(el.contentWindow, { [HTML_NOTE_KEY_KEY]: chord });
