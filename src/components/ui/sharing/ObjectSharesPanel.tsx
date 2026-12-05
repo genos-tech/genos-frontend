@@ -129,8 +129,12 @@ export const ObjectSharesPanel = ({
     };
 
     const shareRow = (share: ObjectShare) => {
-        const admitted = new Set(share.participants.map((p) => p.userId));
-        const addable = roster.filter((r) => !admitted.has(r.userId) && r.userId !== myUserId);
+        // Not offered: who is already in, and who has this through the owning team.
+        const taken = new Set([
+            ...share.participants.map((p) => p.userId),
+            ...(share.ownerTeamMemberIds ?? []),
+        ]);
+        const addable = roster.filter((r) => !taken.has(r.userId) && r.userId !== myUserId);
         return (
             <Box
                 key={share.grantId}
