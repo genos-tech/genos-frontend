@@ -65,16 +65,23 @@ export type SidebarBoardViewTM = SliceOf<TaskManagementState, typeof BOARD_VIEW_
 // --------------------------------------------------------------------- Recents
 
 const RECENTS_TM = {
-    values: ["currentPreviewTaskId", "setIsTaskPreviewVisible"],
+    values: ["currentPreviewTaskId", "setIsTaskPreviewVisible", "tableMilestoneFilterId"],
     latest: ["setCurrentPreviewTaskId"],
 } as const satisfies SliceSpec<TaskManagementState>;
 export type SidebarRecentsTM = SliceOf<TaskManagementState, typeof RECENTS_TM>;
 
 const RECENTS_PM = {
-    values: ["setCurrentProject"],
+    values: ["setCurrentProject", "currentProject"],
     latest: [],
 } as const satisfies SliceSpec<ProjectManagementState>;
 export type SidebarRecentsPM = SliceOf<ProjectManagementState, typeof RECENTS_PM>;
+
+// Only to match a recent milestone row to the task filter (MIP-2860).
+const RECENTS_SM = {
+    values: ["projectMilestones"],
+    latest: [],
+} as const satisfies SliceSpec<SprintMilestoneManagementState>;
+export type SidebarRecentsSM = SliceOf<SprintMilestoneManagementState, typeof RECENTS_SM>;
 
 // ------------------------------------------- Projects and Milestones (the tree)
 // Everything `ProjectsListItem`, `MilestonesListItem`, `JoinProjectListItem` and
@@ -145,6 +152,7 @@ export const SIDEBAR_SLICE_SPECS = {
     boardViewTM: BOARD_VIEW_TM,
     recentsTM: RECENTS_TM,
     recentsPM: RECENTS_PM,
+    recentsSM: RECENTS_SM,
     treeTM: TREE_TM,
     treePM: TREE_PM,
     treeSM: TREE_SM,
@@ -156,7 +164,7 @@ export type SidebarSlices = {
     shell: { tm: SidebarShellTM; pm: SidebarShellPM };
     tableView: { tm: SidebarTableViewTM };
     boardView: { tm: SidebarBoardViewTM };
-    recents: { tm: SidebarRecentsTM; pm: SidebarRecentsPM };
+    recents: { tm: SidebarRecentsTM; pm: SidebarRecentsPM; sm: SidebarRecentsSM };
     tree: {
         tm: SidebarTreeTM;
         pm: SidebarTreePM;
@@ -191,6 +199,7 @@ export const useSidebarSlices = ({
     const boardViewTM = useManagerSlice(useTM, BOARD_VIEW_TM);
     const recentsTM = useManagerSlice(useTM, RECENTS_TM);
     const recentsPM = useManagerSlice(usePM, RECENTS_PM);
+    const recentsSM = useManagerSlice(useSM, RECENTS_SM);
     const treeTM = useManagerSlice(useTM, TREE_TM);
     const treePM = useManagerSlice(usePM, TREE_PM);
     const treeSM = useManagerSlice(useSM, TREE_SM);
@@ -202,7 +211,7 @@ export const useSidebarSlices = ({
             shell: { tm: shellTM, pm: shellPM },
             tableView: { tm: tableViewTM },
             boardView: { tm: boardViewTM },
-            recents: { tm: recentsTM, pm: recentsPM },
+            recents: { tm: recentsTM, pm: recentsPM, sm: recentsSM },
             tree: { tm: treeTM, pm: treePM, sm: treeSM, tem: treeTEM, cm: treeCM },
         }),
         [
@@ -212,6 +221,7 @@ export const useSidebarSlices = ({
             boardViewTM,
             recentsTM,
             recentsPM,
+            recentsSM,
             treeTM,
             treePM,
             treeSM,
