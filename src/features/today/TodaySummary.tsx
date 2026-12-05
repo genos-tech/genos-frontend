@@ -11,7 +11,7 @@ import { g, type } from "../../theme/tokens";
 import type { BriefingToday } from "./briefingToday";
 import type { TodayCopy } from "./briefingWords";
 import { SUMMARY_GRID_SX } from "./sectionStyles";
-import { greetingKey, progressOf, summarySentence } from "./todaySummary";
+import { greetingKey, progressOf, summarySentence } from "./todaySummaryRules";
 
 type Props = {
     data: BriefingToday;
