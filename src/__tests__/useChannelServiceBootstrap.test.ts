@@ -8,7 +8,7 @@
  *     hydrate is kicked off
  *   - on unmount, the socket is disconnected and the service is cleared
  *   - re-rendering with the same token is idempotent (no extra socket)
- *   - changing the token disconnects the old socket and opens a new one
+ *   - a renewed token goes to the open socket; it is replaced only if that fails (MIP-2781)
  *   - rendering with a null token doesn't open a socket
  */
 
@@ -34,6 +34,12 @@ class FakeSocket {
     });
     off = vi.fn();
     emit = vi.fn();
+    /** What the server answers to `rebind_token`. */
+    rebindOk = true;
+    timeout = () => ({
+        emit: (_event: string, _data: unknown, ack: (e: unknown, a: { ok: boolean }) => void) =>
+            ack(null, { ok: this.rebindOk }),
+    });
     disconnect = vi.fn(() => {
         this.connected = false;
     });
@@ -129,20 +135,34 @@ describe("useChannelServiceBootstrap", () => {
         expect(ioFactory).toHaveBeenCalledTimes(1);
     });
 
-    it("changing the token disconnects the old socket and opens a fresh one", () => {
+    it("keeps the socket when the server takes the new token", () => {
         const { rerender } = renderHook(
-            ({ tok, uid }: { tok: string | null; uid: string | null }) =>
-                useChannelServiceBootstrap(tok, uid, "team-a"),
-            { initialProps: { tok: "tok-1", uid: "user-a" } }
+            ({ tok }: { tok: string }) => useChannelServiceBootstrap(tok, "user-a", "team-a"),
+            { initialProps: { tok: "tok-1" } }
+        );
+        const sock = ioFactory.mock.results[0].value as FakeSocket;
+        act(() => {
+            rerender({ tok: "tok-2" });
+        });
+        expect(ioFactory).toHaveBeenCalledTimes(1);
+        expect(sock.disconnect).not.toHaveBeenCalled();
+    });
+
+    it("opens a fresh socket with the new token when the server does not take it", () => {
+        const { rerender } = renderHook(
+            ({ tok }: { tok: string }) => useChannelServiceBootstrap(tok, "user-a", "team-a"),
+            { initialProps: { tok: "tok-1" } }
         );
         const oldSock = ioFactory.mock.results[0].value as FakeSocket;
+        oldSock.rebindOk = false;
         act(() => {
-            rerender({ tok: "tok-2", uid: "user-a" });
+            rerender({ tok: "tok-2" });
         });
         expect(ioFactory).toHaveBeenCalledTimes(2);
         expect(oldSock.disconnect).toHaveBeenCalledTimes(1);
-        const newSock = ioFactory.mock.results[1].value as FakeSocket;
-        expect(newSock).not.toBe(oldSock);
+        expect(ioFactory.mock.calls[1][1]).toMatchObject({
+            extraHeaders: { Authorization: "tok-2" },
+        });
     });
 
     it("reconnects on a team switch so the socket leaves the old team's room", () => {
@@ -219,7 +239,7 @@ describe("useChannelServiceBootstrap — active flags (MIP-1438)", () => {
         await vi.waitFor(() => expect(flags).toHaveBeenCalledTimes(2));
     });
 
-    it("a renewed token reads them no more, but still opens a new socket (MIP-2780)", async () => {
+    it("a renewed token reads them no more (MIP-2780)", async () => {
         const { flags } = stubReads();
         const jwt = (user: string, n: number) =>
             `h.${btoa(JSON.stringify({ user_id: user, exp: n }))}.s`;
@@ -230,7 +250,6 @@ describe("useChannelServiceBootstrap — active flags (MIP-1438)", () => {
         await vi.waitFor(() => expect(flags).toHaveBeenCalledTimes(1));
         rerender({ tok: jwt("user-a", 2) });
         await Promise.resolve();
-        expect(ioFactory).toHaveBeenCalledTimes(2);
         expect(flags).toHaveBeenCalledTimes(1);
         rerender({ tok: jwt("user-b", 1) });
         await vi.waitFor(() => expect(flags).toHaveBeenCalledTimes(2));

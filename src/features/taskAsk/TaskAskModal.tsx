@@ -33,6 +33,7 @@ import {
     buildAgentTurnLabels,
     type AgentQALabels,
 } from "../agentQA";
+import { useFollowAnswer } from "../agentQA/useFollowAnswer";
 import type { SpotlightResult } from "../spotlight/types";
 import type { UseTaskAskReturn } from "./useTaskAsk";
 
@@ -77,6 +78,8 @@ export const TaskAskModal = ({ state, onSelectSource, onAskInGeneral }: TaskAskM
         Boolean(ask.answer) ||
         ask.toolEvents.length > 0 ||
         ask.pendingApproval !== null;
+
+    const followRef = useFollowAnswer(ask.isStreaming);
     const hasConversation = agentQA.turns.length > 0 || hasInFlightAnswer;
 
     // The subject: what the conversation is about, by the name the member knows it by. Clamped to two
@@ -208,43 +211,48 @@ export const TaskAskModal = ({ state, onSelectSource, onAskInGeneral }: TaskAskM
                 />
             )}
 
-            {(hasConversation || (state.status !== "gone" && state.status !== "loading")) && (
-                <AgentQAConversation
-                    labels={labels}
-                    state={conversationState}
-                    turnLabels={turnLabels}
-                    onSelectSource={onSelectSource}
-                />
-            )}
-
-            {/* A live region that is always there, so the sentence is announced when it appears. */}
-            <Box aria-live="polite">
-                {gone && (
-                    <EmptyState
-                        body={t.taskAsk.gone.body}
-                        data-empty="task-ask-gone"
-                        icon={<LinkOffRoundedIcon />}
-                        size="sm"
-                        action={
-                            onAskInGeneral
-                                ? {
-                                      label: t.taskAsk.gone.askInGeneral,
-                                      onClick: () => askInGeneral(),
-                                  }
-                                : undefined
-                        }
-                        title={
-                            isMilestone ? t.taskAsk.gone.titleMilestone : t.taskAsk.gone.titleTask
-                        }
+            {/* Followed to its end while an answer streams. */}
+            <Box ref={followRef}>
+                {(hasConversation || (state.status !== "gone" && state.status !== "loading")) && (
+                    <AgentQAConversation
+                        labels={labels}
+                        state={conversationState}
+                        turnLabels={turnLabels}
+                        onSelectSource={onSelectSource}
                     />
                 )}
-            </Box>
 
-            {!gone && (
-                <Box ref={inputWrapRef} sx={{ mt: 1 }}>
-                    <AgentQAInput disabled={!state.canAsk} labels={labels} state={agentQA} />
+                {/* A live region that is always there, so the sentence is announced when it appears. */}
+                <Box aria-live="polite">
+                    {gone && (
+                        <EmptyState
+                            body={t.taskAsk.gone.body}
+                            data-empty="task-ask-gone"
+                            icon={<LinkOffRoundedIcon />}
+                            size="sm"
+                            action={
+                                onAskInGeneral
+                                    ? {
+                                          label: t.taskAsk.gone.askInGeneral,
+                                          onClick: () => askInGeneral(),
+                                      }
+                                    : undefined
+                            }
+                            title={
+                                isMilestone
+                                    ? t.taskAsk.gone.titleMilestone
+                                    : t.taskAsk.gone.titleTask
+                            }
+                        />
+                    )}
                 </Box>
-            )}
+
+                {!gone && (
+                    <Box ref={inputWrapRef} sx={{ mt: 1 }}>
+                        <AgentQAInput disabled={!state.canAsk} labels={labels} state={agentQA} />
+                    </Box>
+                )}
+            </Box>
         </ModalFrame>
     );
 };

@@ -24,7 +24,8 @@ const renderThumbs = (props: Parameters<typeof FeedbackThumbs>[0]) =>
 // the tooltip's own markup.
 const thumb = (label: string) => screen.getByRole("button", { name: label }) as HTMLButtonElement;
 
-const isDisabled = (label: string) => thumb(label).disabled === true;
+// `aria-disabled`, not `disabled`: a disabled Joy button would grey the vote's colour (MIP-2766).
+const isDisabled = (label: string) => thumb(label).getAttribute("aria-disabled") === "true";
 
 describe("FeedbackThumbs", () => {
     beforeEach(() => {
@@ -58,6 +59,23 @@ describe("FeedbackThumbs", () => {
         expect(onFeedback).toHaveBeenLastCalledWith("run-42", -1);
         expect(isDisabled("Good answer")).toBe(true);
         expect(isDisabled("Needs work")).toBe(true);
+    });
+
+    it("shows the vote as pressed, not greyed, and sends a second click nowhere", async () => {
+        const user = userEvent.setup();
+        const onFeedback = vi.fn();
+        renderThumbs({ runId: "run-42", onFeedback });
+
+        await user.click(thumb("Good answer"));
+        await user.click(thumb("Good answer"));
+        await user.click(thumb("Needs work"));
+
+        expect(onFeedback).toHaveBeenCalledTimes(1);
+        expect(thumb("Good answer").getAttribute("aria-pressed")).toBe("true");
+        expect(thumb("Needs work").getAttribute("aria-pressed")).toBe("false");
+        expect(thumb("Good answer").disabled).toBe(false);
+        expect(thumb("Good answer").hasAttribute("data-keep-shown")).toBe(true);
+        expect(thumb("Needs work").hasAttribute("data-keep-shown")).toBe(false);
     });
 
     it("persists the vote so a re-mount opens locked (no re-vote)", async () => {

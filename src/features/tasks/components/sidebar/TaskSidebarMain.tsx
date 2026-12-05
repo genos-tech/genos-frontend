@@ -262,6 +262,7 @@ const TaskSidebarBody = memo(function TaskSidebarBody(props: TaskSidebarBodyProp
                     <RecentsListItem
                         recentTasks={recentTasks}
                         usePM={slices.recents.pm}
+                        useSM={slices.recents.sm}
                         useTM={slices.recents.tm}
                     />
 

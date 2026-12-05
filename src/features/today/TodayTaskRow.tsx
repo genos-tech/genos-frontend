@@ -33,7 +33,7 @@ import type { BriefingBlocked, BriefingTask } from "./briefingToday";
 import type { TodayCopy } from "./briefingWords";
 import { ROW_MIN_HEIGHT, rowDivider } from "./rowDivider";
 import { TodayAction } from "./todayActions";
-import { dueOf } from "./todaySummary";
+import { dueOf } from "./todaySummaryRules";
 
 /**
  * One task or milestone of the Today view (MIP-1992), built only from the pieces every task

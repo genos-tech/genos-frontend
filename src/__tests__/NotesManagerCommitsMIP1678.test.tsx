@@ -45,6 +45,20 @@ vi.mock("../features/notes/favorite-notes/services", async (importOriginal) => (
     })),
 }));
 
+// Opening a note tab makes the hook read the note, its members and its versions. Left unmocked,
+// those are real requests that fail after the file has finished, and the services' `console.error`
+// then lands while Vitest is closing the worker: "Closing rpc while onUserConsoleLog was pending"
+// fails the run with every test passing (MIP-2711).
+vi.mock("../features/notes/common/services/loadSpecificNote", () => ({
+    loadSpecificNote: vi.fn(async () => undefined),
+}));
+vi.mock("../features/notes/common/services/loadNoteRoles", () => ({
+    loadNoteRoles: vi.fn(async () => []),
+}));
+vi.mock("../features/notes/common/services/loadNoteVersions", () => ({
+    loadNoteVersions: vi.fn(async () => []),
+}));
+
 const myself = { teamId: "team-1", userId: "user-1" } as UserProps;
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 20))));
 
@@ -102,5 +116,8 @@ describe("the legacy tab mirrors", () => {
         for (const s of seen) expect(s.items).toBe(s.tabs);
         expect(result.current.tabItems.map((t) => t.noteId)).toEqual([1, 2]);
         expect(result.current.selectedTabIndex).toBe(1);
+
+        // Let the reads the opens started finish inside the test.
+        await settle();
     });
 });

@@ -69,6 +69,7 @@ const setup = (overrides: { recentTasks?: SearchTeamTasksResponse[]; selected?: 
             <RecentsListItem
                 recentTasks={recentTasks}
                 usePM={usePM as never}
+                useSM={{ projectMilestones: {} } as never}
                 useTM={{ ...useTMBase, currentPreviewTaskId: selected } as never}
             />
         </CssVarsProvider>

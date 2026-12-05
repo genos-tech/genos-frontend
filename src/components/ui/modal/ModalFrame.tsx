@@ -1,4 +1,4 @@
-import { ReactNode, useId, useRef } from "react";
+import { ReactNode, useId, useRef, useState } from "react";
 import { keyframes } from "@emotion/react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Box, IconButton, Modal, ModalDialog } from "@mui/joy";
@@ -6,6 +6,7 @@ import { Box, IconButton, Modal, ModalDialog } from "@mui/joy";
 import { useTranslation } from "../../../i18n";
 import { focusRing, g, type } from "../../../theme/tokens";
 import { touchTargetSx } from "../touchTargets";
+import { hasStandIn } from "./dialogStandIns";
 import { useCoveredOverlay } from "./overlayStack";
 
 /**
@@ -213,7 +214,7 @@ export const ModalFrame = ({
               // centered card again.
               width: { xs: "100vw", md: typeof width === "number" ? width : width.md },
               maxWidth: { xs: "100vw", md: inset },
-              height: { xs: "100dvh", md: "auto" },
+              height: { xs: "100dvh", md: height != null ? fixed(inner) : "auto" },
               maxHeight: { xs: "100dvh", md: inner },
               m: { xs: 0, md: "auto" },
           }
@@ -230,6 +231,11 @@ export const ModalFrame = ({
         hostZIndex != null
             ? hostZIndex + MODAL_FRAME_HOST_OFFSET
             : (zIndex ?? MODAL_FRAME_DEFAULT_Z_INDEX);
+
+    // Read while mounting, when the loading frame this replaces is still there (MIP-2815).
+    // Once closed, the next open fades in as usual.
+    const [replacesStandIn, setReplacesStandIn] = useState(() => open && hasStandIn(layer));
+    if (replacesStandIn && !open) setReplacesStandIn(false);
 
     // Under another overlay this one's blur is wasted work on every frame the top one draws
     // (MIP-2556).
@@ -308,7 +314,7 @@ export const ModalFrame = ({
                     color: g.text.primary,
                     fontFamily: g.font.body,
                     textAlign: "start",
-                    animation: `${enter} ${g.motion.base} ${g.easeOut}`,
+                    animation: replacesStandIn ? "none" : `${enter} ${g.motion.base} ${g.easeOut}`,
                     "@media (prefers-reduced-motion: reduce)": { animation: "none" },
                 }}
             >

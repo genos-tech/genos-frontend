@@ -204,6 +204,16 @@ describe("Joy Button: the only gradient left", () => {
         expect(style["&:hover, &:active"]).toBeUndefined();
     });
 
+    it("a disabled primary solid button drops the gradient, but not while loading", () => {
+        const style = root({ ownerState: { variant: "solid", color: "primary" } }) as Record<
+            string,
+            unknown
+        >;
+        expect(style["&.Mui-disabled:not(.MuiButton-loading)"]).toEqual({
+            backgroundImage: "none",
+        });
+    });
+
     it("a loading primary solid button keeps a white spinner track in both modes", () => {
         const style = root({ ownerState: { variant: "solid", color: "primary" } }) as Record<
             string,

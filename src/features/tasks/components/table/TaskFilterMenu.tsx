@@ -41,6 +41,7 @@ import {
     selectVisibleMilestones,
     selectVisibleSprints,
 } from "../../sprint-milestone/utils/sortMilestones";
+import { publishHeaderMilestoneFilter } from "../../state/milestoneFilterStore";
 import { useProjectStatusScope } from "../../state/projectStatusScopeStore";
 import {
     FilterProps,
@@ -894,6 +895,14 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
             (rehydrateKeys(stored.milestoneKeys) as MilestoneFilterKey[] | null) ?? [MILESTONE_ALL]
     );
     const [openMilestoneFilter, setOpenMilestoneFilter] = React.useState(false);
+    // MIP-2860: the sidebar highlights the milestones picked here.
+    useEffect(() => {
+        if (savedFiltersProjectId == null) return;
+        publishHeaderMilestoneFilter(
+            savedFiltersProjectId,
+            selectedMilestoneKeys.filter((k): k is number => typeof k === "number")
+        );
+    }, [savedFiltersProjectId, selectedMilestoneKeys]);
     // When the project changes (or the visible milestone set drops a
     // currently-selected id, e.g. a milestone got soft-deleted), keep
     // the selection consistent so we don't end up filtering by a stale

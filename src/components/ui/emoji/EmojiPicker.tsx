@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef } from "react";
 import { useColorScheme } from "@mui/joy/styles";
 import { createPortal } from "react-dom";
 
+import { FAB_AVOID_ATTR } from "../../layout/spotlightFabPosition";
 // The actual emoji-mart picker + its data table is code-split: lazy import
 // keeps ~80 kB (gzipped) out of the main bundle. The picker only mounts
 // after the user clicks an emoji button, by which time the chunk has
@@ -74,6 +75,8 @@ export const EmojiPicker = ({
     const pickerContent = showEmojiPicker && (
         <div
             ref={emojiPickerRef}
+            // The phone's "Open Genos" button moves out of the picker's way (MIP-2817).
+            {...{ [FAB_AVOID_ATTR]: "" }}
             className={
                 useFixedPosition
                     ? "fixed z-[99999] bg-white shadow-lg rounded"

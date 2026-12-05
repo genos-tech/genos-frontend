@@ -52,7 +52,8 @@ import { requestHtmlNoteReload } from "../services/htmlNoteReload";
 import { isHtmlNote } from "../utils/htmlNote";
 import { getMyNoteRoleId, NOTE_ROLE_OWNER } from "../utils/noteRoles";
 import { isPersonalNoteBucket, toBackendNoteType } from "../utils/noteTypeAlias";
-import { ImportMarkdownContext, ModalImportMarkdown } from "./ModalImportMarkdown";
+import { LazyModalImportMarkdown } from "./LazyModalImportMarkdown";
+import type { ImportMarkdownContext } from "./ModalImportMarkdown";
 import { ModalNoteHistory } from "./ModalNoteHistory";
 import { ModalNoteSharing } from "./ModalNoteSharing";
 import { NoteFocusButton } from "./NoteFocusButton";
@@ -794,7 +795,7 @@ export const NoteHeaderActions = ({
                 local .md file (title defaults to the file name; my-notes
                 pick a destination folder). */}
             {importContext != null && (
-                <ModalImportMarkdown
+                <LazyModalImportMarkdown
                     context={importContext}
                     hostZIndex={hostZIndex}
                     myself={myself}

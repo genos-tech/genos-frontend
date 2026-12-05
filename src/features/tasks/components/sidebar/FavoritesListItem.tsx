@@ -9,6 +9,7 @@ import { SectionHeader } from "../../../../components/ui/nav/SectionHeader";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
+import { useFilteredMilestoneIds } from "../../state/milestoneFilterStore";
 import { projectAvatarSrcMap } from "../../utils/projectAvatar";
 import { parseServerTime } from "../../utils/relativeAge";
 import { StatusLabel } from "../meta/StatusLabel";
@@ -112,6 +113,11 @@ export const FavoritesListItem = memo(function FavoritesListItem({
         }
     }, [currentPreviewKind, currentPreviewMilestoneId, noteMilestoneOpened]);
 
+    const filteredIds = useFilteredMilestoneIds(
+        usePM.currentProject?.projectId,
+        useTM.tableMilestoneFilterId
+    );
+
     if (rows.length === 0) return null;
 
     return (
@@ -131,9 +137,7 @@ export const FavoritesListItem = memo(function FavoritesListItem({
             >
                 <List sx={{ ...navNestedListSx, "--List-gap": "0px" }}>
                     {rows.map((row) => {
-                        const selected =
-                            currentPreviewKind === "milestone" &&
-                            currentPreviewMilestoneId === row.milestoneId;
+                        const selected = filteredIds.has(row.milestoneId);
                         return (
                             <NavItem
                                 key={row.milestoneId}

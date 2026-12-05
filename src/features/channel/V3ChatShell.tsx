@@ -12,7 +12,7 @@
  * is dormant.
  */
 
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ChannelListV3 } from "./components/ChannelListV3";
@@ -20,12 +20,12 @@ import type { ImportableAttachment } from "./components/MessageAttachments";
 import { MessagesPaneV3 } from "./components/MessagesPaneV3";
 import { ThreadPanelV3 } from "./components/ThreadPanelV3";
 
-import { ModalLoadingFallback } from "../../components/ui/modal/ModalLoadingFallback";
 import { paneDivider } from "../../components/ui/paneDivider";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
 import type { NoteManagementState } from "../../hooks/notes/useNoteManagement";
 import { channelService } from "../../services/channel/channelService";
 import type { UserProps } from "../../types/admin";
+import { LazyModalImportMarkdown } from "../notes/common/components/LazyModalImportMarkdown";
 
 // The rollout gates (`isV3ChatEnabled` / `useIsV3ChatEnabled` /
 // `useV3ChatEnabledForKind`) used to live here; they moved to
@@ -33,15 +33,6 @@ import type { UserProps } from "../../types/admin";
 // drag this module's import graph — which reaches the message
 // composer and the whole BlockNote editor stack — into the initial
 // entry chunk. Import flags from there; this module is loaded lazily.
-
-// The import dialog pulls in the markdown converter (and with it
-// `@blocknote/core`), so it is fetched only once someone actually asks to
-// import an attachment, not with the shell.
-const ModalImportMarkdown = lazy(() =>
-    import("../notes/common/components/ModalImportMarkdown").then((m) => ({
-        default: m.ModalImportMarkdown,
-    }))
-);
 
 interface V3ChatShellProps {
     /** The signed-in user and the notes state, for "Import as note" on a
@@ -148,27 +139,23 @@ export function V3ChatShell({ myself, useNM }: V3ChatShellProps = {}) {
     // on top of the composer.
     const importDialog =
         canImport && importing ? (
-            <Suspense
-                fallback={<ModalLoadingFallback size="md" onClose={() => setImporting(null)} />}
-            >
-                <ModalImportMarkdown
-                    key={importing.file.url}
-                    context={{ kind: "my" }}
-                    myself={myself}
-                    open={true}
-                    useNM={useNM}
-                    initialFile={{
-                        url: importing.file.url,
-                        name: importing.file.name,
-                        defaultDestination: {
-                            kind: "chat",
-                            channelId: importing.channelId,
-                            chatType: 0,
-                        },
-                    }}
-                    onClose={() => setImporting(null)}
-                />
-            </Suspense>
+            <LazyModalImportMarkdown
+                key={importing.file.url}
+                context={{ kind: "my" }}
+                myself={myself}
+                open={true}
+                useNM={useNM}
+                initialFile={{
+                    url: importing.file.url,
+                    name: importing.file.name,
+                    defaultDestination: {
+                        kind: "chat",
+                        channelId: importing.channelId,
+                        chatType: 0,
+                    },
+                }}
+                onClose={() => setImporting(null)}
+            />
         ) : null;
 
     if (isMobile) {

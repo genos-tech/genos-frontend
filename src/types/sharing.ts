@@ -50,6 +50,8 @@ export interface ObjectShare {
     status: ShareStatus;
     side: "given" | "received";
     canAdmit: boolean;
+    /** Our own people who also belong to the owning team: an add skips them. */
+    ownerTeamMemberIds?: string[];
     /** The host's managers, who alone decide how much the guests may do. */
     canSetCeiling: boolean;
     participants: ShareParticipant[];

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { UserProps } from "../../../types/admin";
 import { TaskDeliveryProps } from "../../../types/tasks";
 import { loadTaskDeliveries } from "../services/loadTaskDeliveries";
@@ -29,6 +30,7 @@ export const useTaskDeliveries = (
     taskId: number | null | undefined
 ): TaskDeliveryProps[] => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const [deliveries, setDeliveries] = useState<TaskDeliveryProps[]>([]);
     const [focusNonce, setFocusNonce] = useState(0);
     const landing = useTaskOpenLanding();
@@ -57,7 +59,7 @@ export const useTaskDeliveries = (
             ? passThroughTicket
             : joinOpenLanding(landing, resolvedId, "deliveries");
         (async () => {
-            const rows = await loadTaskDeliveries(myself, resolvedId, accessToken, {
+            const rows = await loadTaskDeliveries(myself, resolvedId, getToken(), {
                 forceRefresh: causedByFocus,
             });
             ticket.land(() => {
@@ -71,7 +73,7 @@ export const useTaskDeliveries = (
         // `myself` is deliberately keyed by its team only: the object is
         // rebuilt on unrelated profile updates.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [resolvedId, myself.teamId, accessToken, focusNonce]);
+    }, [resolvedId, myself.teamId, sessionKey, focusNonce]);
 
     return deliveries;
 };
