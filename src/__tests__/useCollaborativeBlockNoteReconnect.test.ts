@@ -136,6 +136,21 @@ const reconnectSucceeds = (provider: FakeProvider, scope = "read-write") =>
         provider.configuration.onSynced({ state: true });
     });
 
+/**
+ * The editor is built from the saved copy, read-only, not bound to the live document (MIP-2855,
+ * MIP-2827): the copy is on screen, and nothing of it is in the Y.Doc.
+ */
+const showsSavedCopy = () =>
+    JSON.stringify(editorOptions.current?.initialContent) === JSON.stringify(REST_COPY);
+
+/** The server's document arrives empty: nobody has opened it yet. */
+const syncEmpty = (provider: FakeProvider, scope = "read-write") =>
+    act(() => {
+        provider.authorizedScope = scope;
+        provider.configuration.onAuthenticated();
+        provider.configuration.onSynced({ state: true });
+    });
+
 // The waits are jittered (MIP-2734): 0.5 makes the factor exactly 1, so the tests below can say
 // "after 1, 2, 4, 8 and 16 seconds". The jitter itself is pinned in its own describe.
 let randomSpy: ReturnType<typeof vi.spyOn>;
@@ -207,23 +222,27 @@ describe("reconnecting after the collab server could not check access", () => {
         }
     });
 
-    it("stops after the last attempt and settles for the offline copy, as it always did", async () => {
+    it("stops after the last attempt; the saved copy shows read-only throughout, never in the Y.Doc", async () => {
         const { result } = mount();
         const provider = providers.at(-1)!;
 
         for (const delay of RECONNECT_DELAYS_MS) {
             refuse(provider, ACCESS_CHECK_UNAVAILABLE);
             await wait(delay);
+            expect(showsSavedCopy()).toBe(true);
+            expect(result.current.bodyLoaded).toBe(false);
         }
         expect(provider.connect).toHaveBeenCalledTimes(RECONNECT_DELAYS_MS.length);
         expect(editor.replaceBlocks).not.toHaveBeenCalled();
 
-        // The sixth refusal is final.
+        // The sixth refusal is final. The copy used to be written into the Y.Doc here, and the
+        // browser's cache kept it, to sync in beside the server's body on the next open (MIP-2827).
         refuse(provider, ACCESS_CHECK_UNAVAILABLE);
         await wait(0);
         expect(result.current.connectionStatus).toBe("disconnected");
-        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
-        expect(editor.replaceBlocks).toHaveBeenCalledWith(editor.document, REST_COPY);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(provider.configuration.document.getXmlFragment("document-store").length).toBe(0);
+        expect(showsSavedCopy()).toBe(true);
 
         await wait(120_000);
         expect(provider.connect).toHaveBeenCalledTimes(RECONNECT_DELAYS_MS.length);
@@ -238,9 +257,10 @@ describe("reconnecting after the collab server could not check access", () => {
         await wait(0);
         expect(result.current.connectionStatus).toBe("disconnected");
         expect(result.current.offlineStopped).toBe("refused");
-        // The offline copy, immediately: this is also what shows the spy
-        // below can see a seed when there is one.
-        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
+        // The saved copy, immediately, read-only and outside the Y.Doc.
+        expect(showsSavedCopy()).toBe(true);
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
 
         await wait(120_000);
         expect(provider.connect).not.toHaveBeenCalled();
@@ -258,14 +278,20 @@ describe("reconnecting after the collab server could not check access", () => {
         expect(provider.connect).toHaveBeenCalledTimes(1);
         expect(result.current.connectionStatus).toBe("disconnected");
         expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(showsSavedCopy()).toBe(true);
 
-        // The retry gets through and the server's document syncs in.
+        // The retry gets through: it starts over on a fresh provider and Y.Doc, whose sync
+        // brings the server's document.
         reconnectSucceeds(provider);
+        expect(providers).toHaveLength(2);
+        const fresh = providers.at(-1)!;
+        reconnectSucceeds(fresh);
         await wait(1000);
         expect(result.current.connectionStatus).toBe("connected");
         expect(result.current.collabScope).toBe("read-write");
+        expect(showsSavedCopy()).toBe(false);
         expect(editor.replaceBlocks, "the REST copy was never written").not.toHaveBeenCalled();
-        expect(provider.configuration.document.getXmlFragment("document-store").length).toBe(1);
+        expect(fresh.configuration.document.getXmlFragment("document-store").length).toBe(1);
     });
 
     it("still seeds the REST copy when the retry reaches a document that is empty on the server", async () => {
@@ -279,10 +305,9 @@ describe("reconnecting after the collab server could not check access", () => {
         await wait(1000);
         expect(editor.replaceBlocks).not.toHaveBeenCalled();
 
-        act(() => {
-            provider.configuration.onAuthenticated();
-            provider.configuration.onSynced({ state: true });
-        });
+        syncEmpty(provider);
+        // Started over: the fresh document's own sync is the one that seeds.
+        syncEmpty(providers.at(-1)!);
         await wait(0);
         expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
         expect(editor.replaceBlocks).toHaveBeenCalledWith(editor.document, REST_COPY);
@@ -351,8 +376,8 @@ describe("reconnecting after the collab server could not check access", () => {
         // (A timer started from inside a timer runs a millisecond later.)
         await wait(1);
         expect(result.current.connectionStatus).toBe("disconnected");
-        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
-        expect(editor.replaceBlocks).toHaveBeenCalledWith(editor.document, REST_COPY);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(showsSavedCopy()).toBe(true);
 
         await wait(10 * 60_000);
         expect(provider.connect).toHaveBeenCalledTimes(RECONNECT_DELAYS_MS.length);
@@ -368,11 +393,13 @@ describe("reconnecting after the collab server could not check access", () => {
         await wait(1000);
         await wait(5000);
         reconnectSucceeds(provider);
+        reconnectSucceeds(providers.at(-1)!);
         const closes = socket.disconnect.mock.calls.length;
 
         await wait(10 * 60_000);
         expect(socket.disconnect).toHaveBeenCalledTimes(closes);
         expect(provider.connect).toHaveBeenCalledTimes(1);
+        expect(providers).toHaveLength(2);
         expect(result.current.connectionStatus).toBe("connected");
         expect(editor.replaceBlocks).not.toHaveBeenCalled();
     });
@@ -400,11 +427,13 @@ describe("reconnecting after the collab server could not check access", () => {
         refuse(provider, ACCESS_CHECK_UNAVAILABLE);
         await wait(1000);
         act(() => provider.configuration.onSynced({ state: true }));
+        act(() => providers.at(-1)!.configuration.onSynced({ state: true }));
         await wait(0);
+        expect(provider.destroy).toHaveBeenCalled();
         expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
     });
 
-    it("doesn't seed a REST copy that arrives while it is retrying either", async () => {
+    it("shows a REST copy that arrives while it is retrying, and never writes it in", async () => {
         const { result, rerender } = mount({ initialBody: undefined });
         const provider = providers.at(-1)!;
 
@@ -413,18 +442,20 @@ describe("reconnecting after the collab server could not check access", () => {
         rerender({ initialBody: REST_COPY });
         await wait(500);
         expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(showsSavedCopy()).toBe(true);
 
-        // ... but it is still the fallback once the retries are used up.
+        // Nor once the retries are used up.
         for (const delay of RECONNECT_DELAYS_MS) {
             await wait(delay);
             refuse(provider, ACCESS_CHECK_UNAVAILABLE);
         }
         await wait(0);
         expect(result.current.connectionStatus).toBe("disconnected");
-        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(showsSavedCopy()).toBe(true);
     });
 
-    it("a refusal for another reason during the retries ends them, with the offline copy", async () => {
+    it("a refusal for another reason during the retries ends them, with the saved copy", async () => {
         const { result } = mount();
         const provider = providers.at(-1)!;
 
@@ -436,7 +467,8 @@ describe("reconnecting after the collab server could not check access", () => {
         refuse(provider, "permission-denied");
         await wait(0);
         expect(result.current.connectionStatus).toBe("disconnected");
-        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(showsSavedCopy()).toBe(true);
 
         await wait(120_000);
         expect(provider.connect).toHaveBeenCalledTimes(1);
@@ -453,17 +485,22 @@ describe("reconnecting after the collab server could not check access", () => {
         expect(provider.connect).toHaveBeenCalledTimes(2);
 
         reconnectSucceeds(provider);
+        // Started over on a fresh provider, which syncs.
+        const fresh = providers.at(-1)!;
+        expect(fresh).not.toBe(provider);
+        reconnectSucceeds(fresh);
         await wait(120_000);
         expect(provider.connect).toHaveBeenCalledTimes(2);
+        expect(fresh.connect).not.toHaveBeenCalled();
         expect(result.current.connectionStatus).toBe("connected");
 
         // The socket drops later and the re-authentication is refused again:
         // back to a 1 s wait, not the 4 s the last incident had reached.
-        refuse(provider, ACCESS_CHECK_UNAVAILABLE);
+        refuse(fresh, ACCESS_CHECK_UNAVAILABLE);
         await wait(999);
-        expect(provider.connect).toHaveBeenCalledTimes(2);
+        expect(fresh.connect).not.toHaveBeenCalled();
         await wait(1);
-        expect(provider.connect).toHaveBeenCalledTimes(3);
+        expect(fresh.connect).toHaveBeenCalledTimes(1);
     });
 
     it("unmounting cancels a pending reconnect", async () => {
@@ -496,11 +533,12 @@ describe("reconnecting after the collab server could not check access", () => {
         expect(second.connect).not.toHaveBeenCalled();
 
         // The first document's pending retry must not hold back the second's
-        // offline copy.
+        // saved copy.
         refuse(second, "permission-denied");
         await wait(0);
         expect(result.current.connectionStatus).toBe("disconnected");
-        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
+        expect(showsSavedCopy()).toBe(true);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
     });
 });
 
@@ -515,11 +553,6 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
             refuse(provider, ACCESS_CHECK_UNAVAILABLE);
         }
         await wait(0);
-        editor.replaceBlocks.mockClear();
-        // Stands for the copy the editor wrote into the Y.Doc.
-        provider.configuration.document
-            .getXmlFragment("document-store")
-            .insert(0, [new Y.XmlText("offline copy")]);
         return { ...hook, provider };
     };
 
@@ -541,17 +574,15 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
         unmount();
     });
 
-    it("rebuilds without the offline copy once collab answers, and reads as connected", async () => {
+    it("starts over on a fresh document once collab answers, and reads as connected", async () => {
         const { result, provider, unmount } = await giveUp();
         await wait(SLOW_RETRY_DELAY_MS);
         const old = provider.configuration.document.getXmlFragment("document-store");
-        // `doc.destroy()` follows, so look before it does.
-        const length = vi.fn();
-        provider.configuration.document.on("update", () => length(old.length));
         await act(async () => providers[1].configuration.onSynced({ state: true }));
         await wait(0);
 
-        expect(length).toHaveBeenLastCalledWith(0);
+        // Nothing to take out of the old document: the saved copy was never written in.
+        expect(old.length).toBe(0);
         expect(provider.destroy).toHaveBeenCalled();
         expect(providers).toHaveLength(3);
         // The new document gets nothing from REST before the server's own body arrives.
@@ -562,17 +593,11 @@ describe("after the fast attempts run out, it keeps trying slowly (MIP-2799)", (
         unmount();
     });
 
-    it("leaves an offline copy someone typed into alone", async () => {
-        const { result, provider, unmount } = await giveUp();
-        editor.document = [{ type: "paragraph", content: "typed while offline" }];
-        await wait(SLOW_RETRY_DELAY_MS);
-        await act(async () => providers[1].configuration.onSynced({ state: true }));
-        await wait(0);
-
-        expect(provider.destroy).not.toHaveBeenCalled();
-        expect(result.current.connectionStatus).toBe("disconnected");
-        // Nothing will try again, and the chip must not say so (MIP-2826).
-        expect(result.current.offlineStopped).toBe("unsynced");
+    it("leaves nothing to type into while it waits: the saved copy is read-only", async () => {
+        const { result, unmount } = await giveUp();
+        expect(showsSavedCopy()).toBe(true);
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(result.current.offlineStopped).toBeNull();
         unmount();
     });
 
@@ -594,12 +619,13 @@ describe("read-only until the text has loaded (MIP-2838)", () => {
         expect(result.current.bodyLoaded).toBe(false);
     });
 
-    it("is loaded once the saved copy is written in", async () => {
+    it("a drop before the sync shows the saved copy, still read-only", async () => {
         const { result } = mount();
         act(() => providers.at(-1)!.configuration.onDisconnect({ event: { code: 1006 } }));
         await wait(0);
-        expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
-        expect(result.current.bodyLoaded).toBe(true);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(showsSavedCopy()).toBe(true);
+        expect(result.current.bodyLoaded).toBe(false);
     });
 
     it("stays unloaded when disconnected with no saved copy to show", async () => {
@@ -737,9 +763,9 @@ describe("the server never answers: the saved copy, read-only (MIP-2855)", () =>
             vi.advanceTimersByTime(1);
         });
         await wait(0);
-        // The refusal's own path: its offline copy, not the saved-copy view.
+        // The refusal's own path, which shows the saved copy too.
         expect(result.current.offlineStopped).toBe("refused");
-        expect(editorIsLive()).toBe(true);
+        expect(showsSavedCopy()).toBe(true);
     });
 
     it("seeds an empty server document as usual after it starts over", async () => {
@@ -753,5 +779,123 @@ describe("the server never answers: the saved copy, read-only (MIP-2855)", () =>
         expect(editor.replaceBlocks).toHaveBeenCalledTimes(1);
         expect(editor.replaceBlocks).toHaveBeenCalledWith(editor.document, REST_COPY);
         expect(result.current.bodyLoaded).toBe(true);
+    });
+});
+
+describe("the saved copy stays out of a Y.Doc that has not synced, or may not be written (MIP-2827, MIP-2890)", () => {
+    const fragmentOf = (provider: FakeProvider) =>
+        provider.configuration.document.getXmlFragment("document-store");
+
+    it("a drop before the first sync: the copy is shown, and the server's body later comes once", async () => {
+        const { result } = mount();
+        const provider = providers.at(-1)!;
+        act(() => provider.configuration.onDisconnect({ event: { code: 1006 } }));
+        await wait(0);
+        expect(showsSavedCopy()).toBe(true);
+        expect(fragmentOf(provider).length).toBe(0);
+
+        // The provider reconnects by itself and the server's document syncs: started over on a
+        // fresh Y.Doc, which gets the server's body and nothing else.
+        reconnectSucceeds(provider);
+        const fresh = providers.at(-1)!;
+        expect(fresh).not.toBe(provider);
+        reconnectSucceeds(fresh);
+        await wait(0);
+        expect(showsSavedCopy()).toBe(false);
+        expect(result.current.bodyLoaded).toBe(true);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(fragmentOf(fresh).length).toBe(1);
+        expect(fragmentOf(fresh).toString()).toContain("the body from the server");
+    });
+
+    it("a document cached on this device stays the live one offline, so edits to it merge", async () => {
+        const { result } = mount();
+        const provider = providers.at(-1)!;
+        // The browser's cache replays the document as it last synced here.
+        act(() => {
+            fragmentOf(provider).insert(0, [new Y.XmlText("cached body")]);
+            editor.document = [{ type: "paragraph", content: [{ type: "text", text: "cached" }] }];
+        });
+        refuse(provider, "permission-denied");
+        await wait(0);
+        expect(showsSavedCopy()).toBe(false);
+        expect(result.current.bodyLoaded).toBe(true);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+    });
+
+    it("a cached document waits, read-only, while a reconnect is pending", async () => {
+        const { result } = mount();
+        const provider = providers.at(-1)!;
+        act(() => {
+            fragmentOf(provider).insert(0, [new Y.XmlText("cached body")]);
+            editor.document = [{ type: "paragraph", content: [{ type: "text", text: "cached" }] }];
+        });
+        refuse(provider, ACCESS_CHECK_UNAVAILABLE);
+        await wait(0);
+        expect(result.current.bodyLoaded).toBe(false);
+        for (const delay of RECONNECT_DELAYS_MS) {
+            await wait(delay);
+            refuse(provider, ACCESS_CHECK_UNAVAILABLE);
+        }
+        await wait(0);
+        expect(showsSavedCopy()).toBe(false);
+        expect(result.current.bodyLoaded).toBe(true);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+    });
+
+    it("a viewer of a document nobody has opened sees the saved copy, and nothing is written", async () => {
+        const { result } = mount();
+        const provider = providers.at(-1)!;
+        syncEmpty(provider, "readonly");
+        await wait(0);
+        expect(result.current.collabScope).toBe("readonly");
+        expect(showsSavedCopy()).toBe(true);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(fragmentOf(provider).length).toBe(0);
+    });
+
+    it("the viewer follows the document again once someone who may write fills it", async () => {
+        const { result } = mount();
+        const provider = providers.at(-1)!;
+        syncEmpty(provider, "readonly");
+        await wait(0);
+        expect(showsSavedCopy()).toBe(true);
+
+        // An editor opened it and seeded the body, which syncs to the viewer.
+        act(() => {
+            const remote = new Y.Doc();
+            remote
+                .getXmlFragment("document-store")
+                .insert(0, [new Y.XmlText("seeded by an editor")]);
+            Y.applyUpdate(provider.configuration.document, Y.encodeStateAsUpdate(remote));
+        });
+        await wait(0);
+        expect(showsSavedCopy()).toBe(false);
+        expect(result.current.bodyLoaded).toBe(true);
+        expect(providers).toHaveLength(1);
+        expect(fragmentOf(provider).length).toBe(1);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+    });
+
+    it("a viewer of a document stored as one empty paragraph sees the saved copy too", async () => {
+        mount();
+        const provider = providers.at(-1)!;
+        act(() => {
+            fragmentOf(provider).insert(0, [new Y.XmlElement("blockGroup")]);
+            editor.document = [{ type: "paragraph", content: [], children: [] }];
+        });
+        syncEmpty(provider, "readonly");
+        await wait(0);
+        expect(showsSavedCopy()).toBe(true);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
+        expect(fragmentOf(provider).length).toBe(1);
+    });
+
+    it("a viewer of a document with a body sees the live document", async () => {
+        mount();
+        reconnectSucceeds(providers.at(-1)!, "readonly");
+        await wait(0);
+        expect(showsSavedCopy()).toBe(false);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
     });
 });

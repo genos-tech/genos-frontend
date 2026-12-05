@@ -119,16 +119,23 @@ export function useCollaborativeBlockNote({
     // current one does, the editor is empty and typing into it would be saved as the whole body
     // (MIP-2838). Kept per document, so a rebuild starts over without a reset.
     const [loadedDoc, setLoadedDoc] = useState<Y.Doc | null>(null);
-    // The editor's content right after the offline copy was written into the Y.Doc (null: nothing
-    // was written). A rebuild after the slow retries must not carry that copy along (MIP-2799).
-    const seededCopyRef = useRef<string | null>(null);
     // Bumped to build a fresh provider and Y.Doc once the collab server answers again.
     const [generation, setGeneration] = useState(0);
-    // The Y.Doc whose server did not answer within FIRST_ANSWER_TIMEOUT_MS (MIP-2855). For that
-    // document the saved copy is never written into the Y.Doc: it is shown in an editor of its own,
-    // read-only, so nothing can sync in beside it (MIP-2827). Kept per document, like `loadedDoc`.
-    const [unansweredDoc, setUnansweredDoc] = useState<Y.Doc | null>(null);
-    const unansweredRef = useRef(false);
+    // The Y.Doc whose note is shown from its saved copy, in an editor of its own, read-only,
+    // instead of from the Y.Doc (kept per document, like `loadedDoc`). The saved copy is written
+    // into a Y.Doc only once the server's document has synced and is empty: a copy written before
+    // that, or by someone who may not write, stays on this device (in the Y.Doc and the browser's
+    // cache of it) and syncs in later beside the server's body, under another client id, so the
+    // body shows twice (MIP-2827, MIP-2890). Why it is shown:
+    // - "offline": the document has not synced. The server never answered (MIP-2855), refused, or
+    //   dropped before the first sync. Ends when it syncs: then a fresh provider and Y.Doc start
+    //   over, so the body comes from the server alone.
+    // - "viewer": synced, empty on the server, and this person may only read. Ends when the
+    //   document changes (someone who may write filled it), and the editor follows it again.
+    const [savedCopyDoc, setSavedCopyDoc] = useState<Y.Doc | null>(null);
+    const savedCopyReasonRef = useRef<"offline" | "viewer" | null>(null);
+    // The current provider's `authorizedScope`, as a ref: `seedDocument` reads it in a callback.
+    const scopeRef = useRef<string | undefined>(undefined);
     // The current provider heard from the server (any answer, a refusal included), and it
     // went down before syncing. Refs, set in the provider's callbacks: the React status lags a
     // render behind, and after a rebuild it still holds the previous document's value.
@@ -180,6 +187,14 @@ export function useCollaborativeBlockNote({
         if (mountedRef.current) setLoadedDoc(fragment.doc);
     }, []);
 
+    const showSavedCopyInstead = useCallback(
+        (fragment: Y.XmlFragment, reason: "offline" | "viewer") => {
+            savedCopyReasonRef.current = reason;
+            if (mountedRef.current) setSavedCopyDoc(fragment.doc);
+        },
+        []
+    );
+
     const isDocumentEmpty = useCallback((fragment: Y.XmlFragment, editor: any): boolean => {
         const content = fragment.toJSON();
         if (!content || content === "" || content === "<undefined></undefined>") return true;
@@ -207,24 +222,31 @@ export function useCollaborativeBlockNote({
     const seedDocument = useCallback(
         (fragment: Y.XmlFragment) => {
             if (seededRef.current) return;
-            // The server never answered: the saved copy is shown read-only, outside the Y.Doc.
-            if (unansweredRef.current) return;
-            // Not while a reconnect is pending (MIP-921): the collab server
-            // refused only because it could not check access, and the next
-            // attempt is likely to sync the real document. Seeding the REST
-            // copy now writes it into the Yjs doc under this client's id, and
-            // the server's own copy (seeded once, by whoever opened the
-            // document first, under another id) then syncs in beside it: the
-            // body appears twice. Every way into here (a refusal, the socket
-            // closing, a REST copy that arrives late) stops at this check.
-            // When the attempts run out the refusal is final and the seed goes
-            // ahead as it always did.
-            if (reconnectRef.current?.pending) return;
+            // Already shown from the saved copy, outside the Y.Doc.
+            if (savedCopyReasonRef.current) return;
 
             const body = initialBodyRef.current;
             if (!body || body.length === 0) return;
 
             const editor = editorRef.current;
+            if (!syncedRef.current) {
+                // Not synced (a refusal, the socket closing, a REST copy that arrives late, the
+                // server never answering). A document this device has cached is the live text as
+                // last synced here: edits to it merge with the server's. Not while a reconnect is
+                // pending (MIP-921), though: the next attempt is likely to sync.
+                if (!isDocumentEmpty(fragment, editor)) {
+                    if (reconnectRef.current?.pending) return;
+                    seededRef.current = true;
+                    markLoaded(fragment);
+                    return;
+                }
+                // Nothing cached: show the saved copy, read-only, and write nothing into the
+                // Y.Doc. It used to be written in after the retries ran out, and stayed in the
+                // browser's cache: the next open showed it beside the server's body (MIP-2827).
+                showSavedCopyInstead(fragment, "offline");
+                return;
+            }
+
             if (!isDocumentEmpty(fragment, editor)) {
                 seededRef.current = true;
                 markLoaded(fragment);
@@ -232,6 +254,12 @@ export function useCollaborativeBlockNote({
             }
 
             seededRef.current = true;
+            // Someone who may only read: the server would refuse the write, and the copy would
+            // stay on this device, to show beside the body an editor writes later (MIP-2890).
+            if (scopeRef.current === "readonly") {
+                showSavedCopyInstead(fragment, "viewer");
+                return;
+            }
             // A read-only editor (the note editors are, until the body is in: MIP-2838) loses a
             // local write: the binding puts the shared document back, and the empty paragraph it
             // holds was stored for the note (MIP-2878). That happens when the document syncs
@@ -256,7 +284,6 @@ export function useCollaborativeBlockNote({
                     const safe = sanitizeBlocksForEditor(body, editor, report);
                     logSanitizeReport("seeding the note body", report);
                     writeBody(safe);
-                    seededCopyRef.current = JSON.stringify(editor.document);
                     markLoaded(fragment);
                 } catch (error) {
                     console.error("[editor] could not seed the note body:", error);
@@ -267,7 +294,6 @@ export function useCollaborativeBlockNote({
                                 ? text.map((content) => ({ type: "paragraph", content }))
                                 : [{ type: "paragraph" }]) as PartialBlock[]
                         );
-                        seededCopyRef.current = JSON.stringify(editor.document);
                         markLoaded(fragment);
                     } catch {
                         // The editor is gone (unmounted); nothing is left to seed.
@@ -277,16 +303,16 @@ export function useCollaborativeBlockNote({
                 }
             }, 0);
         },
-        [isDocumentEmpty, markLoaded]
+        [isDocumentEmpty, markLoaded, showSavedCopyInstead]
     );
 
     const { doc, provider, idbProvider, fragment, reconnect } = useMemo(() => {
         seededRef.current = false;
         syncedRef.current = false;
-        seededCopyRef.current = null;
         fragmentRef.current = null;
         reconnectRef.current = null;
-        unansweredRef.current = false;
+        savedCopyReasonRef.current = null;
+        scopeRef.current = undefined;
         answeredRef.current = false;
         droppedRef.current = false;
 
@@ -349,18 +375,12 @@ export function useCollaborativeBlockNote({
         // The collab server answers again after the fast attempts ran out.
         const onRecovered = () => {
             if (reconnect.cancelled || !mountedRef.current) return;
-            const seeded = seededCopyRef.current;
-            // Typed into the offline copy: neither keeping nor dropping that copy is safe
-            // beside the server's body, so leave the editor as it is.
-            if (seeded !== null && JSON.stringify(editorRef.current?.document) !== seeded) {
-                safeSetOfflineStopped("unsynced");
-                return;
-            }
+            // Start over on a fresh provider and Y.Doc. Nothing of ours to take out first: an
+            // unsynced document never gets the saved copy written in (it is shown beside it), and
+            // edits to a cached or synced one are in the browser's cache, which the new Y.Doc
+            // replays before it syncs (MIP-2827).
             reconnect.cancel();
-            // Take our copy out of the document as an ordinary delete: the local cache records
-            // it too, so replaying the cache can't bring the copy back beside the server's body.
-            if (seeded !== null) frag.delete(0, frag.length);
-            // Not "disconnected", or the offline copy is seeded into the new document at once.
+            // Not "disconnected", or the new document is taken for one that dropped at once.
             setConnectionStatus("connecting");
             setGeneration((n) => n + 1);
         };
@@ -388,6 +408,7 @@ export function useCollaborativeBlockNote({
             },
             onAuthenticated: () => {
                 answeredRef.current = true;
+                scopeRef.current = hocuspocusProvider.authorizedScope;
                 safeSetCollabScope(hocuspocusProvider.authorizedScope);
             },
             onDisconnect: () => {
@@ -421,7 +442,7 @@ export function useCollaborativeBlockNote({
                 // It answered after all, while the saved copy is on screen. Start over on a fresh
                 // provider and Y.Doc, so the editor is bound to the document before it syncs and
                 // the body comes from the server alone.
-                if (unansweredRef.current) {
+                if (savedCopyReasonRef.current === "offline") {
                     if (reconnect.cancelled || !mountedRef.current) return;
                     reconnect.cancel();
                     setConnectionStatus("connecting");
@@ -465,21 +486,35 @@ export function useCollaborativeBlockNote({
         if (!provider) return;
         const timer = setTimeout(() => {
             if (!mountedRef.current || syncedRef.current || answeredRef.current) return;
-            unansweredRef.current = true;
+            savedCopyReasonRef.current = "offline";
             setConnectionStatus("disconnected");
-            setUnansweredDoc(doc);
+            setSavedCopyDoc(doc);
         }, FIRST_ANSWER_TIMEOUT_MS);
         return () => clearTimeout(timer);
     }, [provider, doc]);
     // The saved copy has arrived: the editor shows it, built without the provider. Until then a
     // copy from the browser's cache, if there is one, stays on screen, read-only.
-    const showSavedCopy = !!provider && unansweredDoc === doc && initialBody !== undefined;
+    const showSavedCopy = !!provider && savedCopyDoc === doc && initialBody !== undefined;
     const editorProvider = showSavedCopy ? null : provider;
     // Rebuild the read-only editor if the saved copy changes while it is shown (it is read once).
     const savedCopyKey = useMemo(
         () => (showSavedCopy ? JSON.stringify(initialBody) : ""),
         [showSavedCopy, initialBody]
     );
+
+    // A viewer sees the saved copy until the document changes: someone who may write has filled
+    // it. Then the editor follows the document again, which now holds the body once.
+    useEffect(() => {
+        if (savedCopyDoc !== doc || savedCopyReasonRef.current !== "viewer") return;
+        const onChange = () => {
+            fragment.unobserveDeep(onChange);
+            savedCopyReasonRef.current = null;
+            markLoaded(fragment);
+            if (mountedRef.current) setSavedCopyDoc(null);
+        };
+        fragment.observeDeep(onChange);
+        return () => fragment.unobserveDeep(onChange);
+    }, [savedCopyDoc, doc, fragment, markLoaded]);
 
     // A new provider (another document, or a refreshed token) hasn't been
     // granted anything yet: don't carry the previous document's scope over.
@@ -714,6 +749,6 @@ export function useCollaborativeBlockNote({
          * False while the editor does not hold the note's live text: keep it read-only. That
          * includes the saved copy shown when the server never answered (MIP-2855).
          */
-        bodyLoaded: !provider || (unansweredDoc !== doc && loadedDoc === doc),
+        bodyLoaded: !provider || (savedCopyDoc !== doc && loadedDoc === doc),
     };
 }
