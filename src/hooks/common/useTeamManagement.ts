@@ -2,7 +2,11 @@ import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 
 import { rememberDeletedUsers } from "../../components/ui/avatars/userDirectory";
 import { usersChannel } from "../../db/workers/channels";
-import { leaveDepartedTeam } from "../../features/admin/services/departedTeam";
+import {
+    isTabTeam,
+    leaveDepartedTeam,
+    rememberTabTeam,
+} from "../../features/admin/services/departedTeam";
 import { findTeam } from "../../features/admin/services/findTeam";
 import { joinTeam } from "../../features/admin/services/joinTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
@@ -115,6 +119,8 @@ export const useTeamManagement = (
         }
     };
 
+    useEffect(() => rememberTabTeam(myself.teamId), [myself.teamId]);
+
     const initCurrentTeam = async () => {
         if (!myself.teamId) return;
         // `/team/exist/` answers "does this team exist and what is it
@@ -128,7 +134,7 @@ export const useTeamManagement = (
         // A list that does not name the stored team suggests the person left or was removed
         // (a guest's host team IS listed). The list is cached for a while on the server, so it
         // can lag behind a join: `/team/join/`, which is not cached and writes nothing for a
-        // member, has the last word (it refuses a guest too, but says they have access). The storage check skips an answer about a team this
+        // member, has the last word (it refuses a guest too, but says they have access). `isTabTeam` skips an answer about a team this
         // browser has since moved off.
         if (
             myself.userId &&
@@ -136,7 +142,7 @@ export const useTeamManagement = (
             !teams.some((tm) => tm.teamId === myself.teamId) &&
             (await joinTeam(accessToken, myself.teamId, myself.userId, undefined, true))
                 ?.refused &&
-            localStorage.getItem("teamId") === myself.teamId
+            isTabTeam(myself.teamId)
         ) {
             leaveDepartedTeam();
             return;
