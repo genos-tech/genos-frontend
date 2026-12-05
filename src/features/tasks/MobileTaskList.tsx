@@ -36,17 +36,32 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
     // an "active work" view by default; reopening or re-listing is a
     // desktop concern. A row whose milestone is Closed or Deleted is hidden
     // too, whatever its own status says (MIP-1389).
+    //
+    // A milestone picked in the sidebar narrows the list, as it does the desktop
+    // table (MIP-2875): the milestone's own row and the tasks directly in it.
+    // A second tap on the sidebar row lifts the scope.
+    const scopeId = useTM.tableMilestoneFilterId;
     const tasks = useMemo<TaskTableProps[]>(() => {
         if (!projectId) return [];
         const verdicts = selectAncestorVerdicts(useTM.allTasks);
+        const backingId =
+            scopeId == null
+                ? null
+                : (useTM.allTasks.find((t) => t.isMilestone === true && t.milestoneId === scopeId)
+                      ?.id ?? null);
+        const inView = (t: TaskTableProps) => {
+            if (scopeId == null) return t.parentTaskId == null;
+            const underBacking = backingId != null && String(t.parentTaskId) === String(backingId);
+            return underBacking || (t.parentTaskId == null && t.milestoneId === scopeId);
+        };
         return useTM.allTasks.filter(
             (t) =>
                 t.projectId === projectId &&
-                t.parentTaskId == null &&
+                inView(t) &&
                 effectiveStatusOf(t, verdicts) !== "Deleted" &&
                 !isFinishedStatus(effectiveStatusOf(t, verdicts))
         );
-    }, [useTM.allTasks, projectId]);
+    }, [useTM.allTasks, projectId, scopeId]);
 
     const openTask = (taskId: string | null) => {
         if (!taskId) return;
