@@ -15,6 +15,7 @@ import { ProjectManagementState } from "../../../../hooks/common/useProjectManag
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation, type Locale } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { formatMonthDay } from "../../../../utils/calendarDate";
@@ -89,7 +90,7 @@ export const ModalTaskDiagram = ({
     zIndex,
     highlightAssigneeId,
 }: ModalTaskDiagramProps) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const effectiveZIndex = zIndex ?? DIAGRAM_DEFAULT_Z_INDEX;
 
     // Schedule rollup published by the canvas after each graph load.

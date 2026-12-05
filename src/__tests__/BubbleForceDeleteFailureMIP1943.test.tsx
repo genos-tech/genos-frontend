@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BubbleMoreMenu } from "../features/chat/components/bubbles/BubbleMoreMenu";
 import { BubbleActionsPreferenceProvider } from "../hooks/common/useBubbleActionsPreference";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const forceDeleteMessage = vi.hoisted(() => vi.fn());
 const deleteMessage = vi.hoisted(() => vi.fn());

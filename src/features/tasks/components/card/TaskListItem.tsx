@@ -3,6 +3,7 @@ import { Box } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g } from "../../../../theme/tokens";
 import { PriorityIcon } from "../meta/PriorityIcon";
 import { StatusLabel } from "../meta/StatusLabel";
@@ -72,7 +73,7 @@ export const TaskListItem = ({
     untitled,
     onOpen,
 }: TaskListItemProps) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const compact = variant === "compact";
     const shownStatus = status ?? task.status;
     const due = dueDisplay(task.dueDate, "row", locale);

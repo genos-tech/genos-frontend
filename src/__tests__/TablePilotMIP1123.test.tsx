@@ -30,7 +30,7 @@ import {
     FilterDropdown,
 } from "../features/tasks/components/table/filterBarParts";
 import { PRIORITY_NAMES, STATUS_NAMES } from "../features/tasks/meta/taskTone";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 
 // Not `new URL(…, import.meta.url)`: Vite rewrites that form as an asset import.

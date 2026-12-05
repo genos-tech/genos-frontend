@@ -23,7 +23,7 @@ import {
     __resetProjectStatusesStore,
     setProjectStatuses,
 } from "../hooks/tasks/useProjectStatuses";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 import { ProjectStatusDef } from "../types/tasks";
 

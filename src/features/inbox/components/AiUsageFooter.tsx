@@ -25,6 +25,8 @@ import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
+import { withSettings } from "../../../i18n/sections/settings";
 import { g, type } from "../../../theme/tokens";
 import type { InboxItemProps } from "../../../types/common";
 import {
@@ -65,7 +67,7 @@ const Footer = ({
     usage: NonNullable<ReturnType<typeof readAiUsage>>;
     userId: string;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withInbox);
     const c = t.inbox.aiUsage;
     // The AI part was left out for lack of credits (MIP-1960).
     const outOfCredits = usage.source?.noCredits === true;
@@ -139,7 +141,7 @@ const Switch = ({
     usedAi: boolean;
     userId: string;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withInbox);
     const { accessToken } = useAuth();
     const navigate = useNavigate();
     const c = t.inbox.aiUsage;

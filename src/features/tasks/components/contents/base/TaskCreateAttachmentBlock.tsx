@@ -15,6 +15,7 @@ import {
 import { useFileSizeGuard } from "../../../../../components/ui/feedback/useFileSizeGuard";
 import { PlainButton } from "../../../../../components/ui/PlainButton";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { AttachmentFileProps, TaskProps } from "../../../../../types/tasks";
 import { getLocalCurrentTimestamp } from "../../../../../utils/dateUtils";
 import { downloadFile } from "../../../../../utils/downloadUtils";
@@ -35,7 +36,7 @@ export const TaskCreateAttachmentBlock = (props: TaskCreateAttachmentBlockProps)
     const { taskContent, setTaskContent, isUploading = false } = props;
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     const attachments = taskContent.attachments ?? [];
     const previews = useAttachmentPreviews(attachments);

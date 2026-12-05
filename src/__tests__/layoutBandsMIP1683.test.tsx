@@ -39,7 +39,7 @@ import {
     MIN_ROW_COLUMNS,
     rowColumnsFor,
 } from "../features/tasks/diagram/utils/layoutOptions";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = (rel: string) => readFileSync(join(here, "..", rel), "utf8");

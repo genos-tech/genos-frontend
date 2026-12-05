@@ -19,7 +19,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AvatarContextProvider } from "../components/ui/avatars/AvatarContext";
 import { DraggableTaskTable } from "../features/tasks/components/table/DraggableTaskTable";
 import { GRID_COL_ATTR, GRID_ROW_ATTR } from "../features/tasks/components/table/useGridNav";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 import type { TaskTableProps } from "../types/tasks";
 

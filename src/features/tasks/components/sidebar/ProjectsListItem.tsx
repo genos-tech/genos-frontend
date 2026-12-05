@@ -9,6 +9,7 @@ import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { SectionHeader } from "../../../../components/ui/nav/SectionHeader";
 import { useFavoriteProjects } from "../../../../hooks/common/useFavoriteProjects";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { useSyncFailure } from "../../../../services/syncStatus";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -58,7 +59,7 @@ type ProjectsListItemProps = {
 
 export const ProjectsListItem = memo(function ProjectsListItem(props: ProjectsListItemProps) {
     const { usePM, setOpenJoinProject, useTM, useSM, useTEM, useCM, myself } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // The project list is read once for the whole app (cache first). When that read failed
     // and nothing is cached, "no projects" is not what happened (MIP-1308).
     const projectsSync = useSyncFailure("projects");

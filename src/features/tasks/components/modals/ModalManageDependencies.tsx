@@ -18,6 +18,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import {
@@ -175,7 +176,7 @@ export const ModalManageDependencies = ({
 }: Props) => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const depsT = t.tasks.dependencies;
 
     const taskId = taskContent.id ?? null;

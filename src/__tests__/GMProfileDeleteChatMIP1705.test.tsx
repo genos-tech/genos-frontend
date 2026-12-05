@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { toast } from "../components/ui/feedback/toastStore";
 import { ModalGMProfile } from "../features/chat/components/modals/ModalGMProfile";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 import type { AllChatProps } from "../types/chat";
 

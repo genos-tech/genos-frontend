@@ -1,5 +1,6 @@
 import { toast } from "../../components/ui/feedback/toastStore";
 import { fmt, getMessages } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { requestAppNavigate } from "../../services/appNavigate";
 import { runScheduleNow } from "../../services/schedules";
 import { requestInboxResync } from "../inbox/inboxResyncEvent";
@@ -70,7 +71,7 @@ export const announceRunResult = async (
     from?: { accessToken: string | null; teamId: string },
     isMessage = false
 ): Promise<RunResult> => {
-    const s = getMessages().settings.schedules;
+    const s = withSettings(getMessages()).settings.schedules;
     const toastId = `schedule-run-${id}`;
 
     if (res.ok && res.outcome.status === "started") {

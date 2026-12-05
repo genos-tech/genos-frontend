@@ -2,6 +2,7 @@ import { Socket } from "socket.io-client";
 
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { getMessages } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { channelService } from "../../../services/channel/channelService";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
@@ -68,7 +69,7 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
         setCurrentPreviewTaskId,
     } = props;
 
-    const errMsgs = getMessages().tasks.errors;
+    const errMsgs = withTasks(getMessages()).tasks.errors;
 
     // Every "this didn't work" exit goes through here: show the reason in
     // the create form's snackbar (rendered by `TaskTitleBlock`) AND tell

@@ -4,6 +4,7 @@ import { Box, Button, Table, Typography } from "@mui/joy";
 import { DashboardCard } from "../../../../../components/ui/dashboard";
 import { useTranslation } from "../../../../../i18n";
 import { fmt } from "../../../../../i18n/interpolate";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { AgentWorkUserAgentRow } from "../../../services/loadAgentWork";
 import { AgentChip } from "./agentActivityParts";
@@ -15,7 +16,7 @@ const SHOWN_PROJECTS = 3;
  * the top projects. Sorted by the change count only (the spec's one sort), most first.
  */
 export const AgentWhoTable = ({ rows }: { rows: AgentWorkUserAgentRow[] }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     const [descending, setDescending] = useState(true);
     const sorted = useMemo(

@@ -24,6 +24,7 @@ import {
 
 import { useAuth } from "../../context/authState";
 import { fmt, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import {
     API_KEY_EXPIRY_DAYS,
     ApiKey,
@@ -81,7 +82,7 @@ type Props = {
  * copy-first treatment that has to be dismissed deliberately.
  */
 export const DeveloperSettingsSection = ({ teamId }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     // Creating a key or a webhook, or re-enabling a paused key, asks for the password again
     // (MIP-2240, MIP-2697).

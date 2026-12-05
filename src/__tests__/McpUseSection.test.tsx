@@ -14,7 +14,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { McpUseSection } from "../features/genos/memory/McpUseSection";
 import { I18nProvider } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const api = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));
 

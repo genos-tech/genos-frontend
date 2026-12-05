@@ -8,6 +8,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 import { focusRing, g } from "../../../theme/tokens";
 import type { InboxItemProps } from "../../../types/common";
 import { holdUnread, readKey, releaseHold } from "../readHold";
@@ -15,7 +16,7 @@ import { markInboxRead, markInboxUnread } from "../services/markInboxRead";
 
 /** The small accent dot that says "you haven't looked at this yet". */
 export const UnreadDot = () => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     return (
         <Box
             component="span"
@@ -53,7 +54,7 @@ type ToggleProps = {
  * it, so a failure leaves the card as the server has it and says so.
  */
 export const ReadToggleButton = ({ inboxItem, userId, teamId, onChanged }: ToggleProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
     const { accessToken } = useAuth();
     const [busy, setBusy] = useState(false);
     const markingRead = !inboxItem.isRead;

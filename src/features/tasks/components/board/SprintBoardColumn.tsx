@@ -11,6 +11,7 @@ import { flushSync } from "react-dom";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { ROVING_ITEM_ATTR } from "../../../../hooks/common/roving";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ProjectStatusDef, TaskTableProps } from "../../../../types/tasks";
@@ -115,7 +116,7 @@ const StatusColumnHeader = ({
     count: number;
     quickAdd: React.ReactNode;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const categoryName = useCategoryName();
     const label = fmt(t.tasks.board.statusColumnLabel, {
         name: title,
@@ -264,7 +265,7 @@ const SprintBoardColumnImpl = ({
     const mode: "light" | "dark" | undefined =
         colorMode === "light" || colorMode === "dark" ? colorMode : undefined;
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const columnTitle = column.row
         ? statusRowName(column.row, t.tasks)
         : t.tasks.board[column.titleKey];

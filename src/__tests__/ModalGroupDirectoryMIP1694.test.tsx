@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModalGroupDirectory } from "../features/chat/components/modals/ModalGroupDirectory";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { channelService } from "../services/channel/channelService";
 
 const copy = en.chat.groupDirectory;

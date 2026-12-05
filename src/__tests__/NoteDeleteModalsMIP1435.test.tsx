@@ -11,7 +11,7 @@ import { ModalDeleteChatNote } from "../features/notes/chat-notes/modals/ModalDe
 import { ModalDeleteMyNote } from "../features/notes/my-notes/modals/ModalDeleteMyNote";
 import { ModalDeleteTaskNote } from "../features/notes/task-notes/modals/ModalDeleteTaskNote";
 import type { NoteManagementState } from "../hooks/notes/useNoteManagement";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 afterEach(cleanup);
 

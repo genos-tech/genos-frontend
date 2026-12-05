@@ -17,7 +17,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 
 import { MessagesPaneV3 } from "../features/channel/components/MessagesPaneV3";
 import { ThreadPanelV3 } from "../features/channel/components/ThreadPanelV3";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { channelService } from "../services/channel/channelService";
 import { ChannelKind, type Channel, type DeltaEnvelope, type Message } from "../types/channel";
 

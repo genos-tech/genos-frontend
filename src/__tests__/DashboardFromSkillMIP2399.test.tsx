@@ -14,7 +14,7 @@ import { ScheduleFormPanel } from "../components/layout/schedules/ScheduleFormPa
 import { HashMentionDataProvider, type HashMentionData } from "../context/HashMentionDataContext";
 import { showsEffort } from "../features/schedules/scheduleEffort";
 import { paramApplies, paramRequiredNow } from "../features/schedules/scheduleParams";
-import { getMessages } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import type { ScheduleJob } from "../services/schedules";
 
 vi.setConfig({ testTimeout: 30000 });

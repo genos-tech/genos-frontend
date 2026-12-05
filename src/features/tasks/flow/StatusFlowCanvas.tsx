@@ -3,6 +3,8 @@
  * boxes and the arrows' routes come ready from `layoutStatusFlow`; React Flow only draws them
  * and moves the view. Boxes and arrow labels are buttons, so the keyboard reaches both.
  */
+import { withTasks } from "../../../i18n/sections/tasks";
+
 import "@xyflow/react/dist/style.css";
 
 import {
@@ -95,7 +97,7 @@ type BoxData = { node: StatusFlowNode };
 
 const BoxNode = memo(({ data }: NodeProps<Node<BoxData>>) => {
     const { node } = data;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { text, selection, lit, onSelect } = useCanvas();
     const name = text.nodeName(node);
     const pressed = selection?.kind === "node" && selection.id === node.id;
@@ -206,7 +208,7 @@ const BoxNode = memo(({ data }: NodeProps<Node<BoxData>>) => {
 type HeadData = { column: FlowColumn };
 
 const HeadNode = memo(({ data }: NodeProps<Node<HeadData>>) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Box
             sx={{
@@ -223,7 +225,7 @@ const HeadNode = memo(({ data }: NodeProps<Node<HeadData>>) => {
 });
 
 const WaitingNode = memo(() => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Box
             sx={{
@@ -248,7 +250,7 @@ const WaitingNode = memo(() => {
 type ArrowData = { edge: StatusFlowEdge; placed: PlacedEdge };
 
 const ArrowEdge = memo(({ id, data }: EdgeProps<Edge<ArrowData>>) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { text, selection, lit, onSelect, markers, compact } = useCanvas();
     const { edge, placed } = data as ArrowData;
     const parts = text.labelParts(edge);
@@ -425,7 +427,7 @@ const useFit = ({ x, y, width: w, height: h }: Box2) => {
 };
 
 const ViewButtons = ({ bounds, onFullScreen }: { bounds: Box2; onFullScreen?: () => void }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const { zoomIn, zoomOut } = useReactFlow();
     const fit = useFit(bounds);
@@ -478,7 +480,7 @@ const Canvas = ({
     onFullScreen,
     compact,
 }: StatusFlowCanvasProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const markers = `flow${useId().replace(/\W/g, "")}`;
 
     const lit = useMemo(() => {

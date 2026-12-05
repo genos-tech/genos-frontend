@@ -36,6 +36,7 @@ import { MenuRow, MenuSurface, MoreMenu } from "../../../components/ui/MoreMenu"
 import { PlainButton } from "../../../components/ui/PlainButton";
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
@@ -86,7 +87,7 @@ type ListState =
  * opens on it, so the editor is the form and there is no half-made skill in a dialog.
  */
 export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const m = t.settings.genosSkills;
     const { accessToken } = useAuth();
     const [view, setView] = useState<View>({ kind: "list" });
@@ -510,7 +511,7 @@ const SkillListItem = ({
     onUninstall,
     onInstall,
 }: ItemProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const l = t.settings.genosSkills.list;
     const tm = t.settings.genosSkills.team;
     const h = t.settings.genosSkills.hub;

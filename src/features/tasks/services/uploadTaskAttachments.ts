@@ -1,4 +1,5 @@
 import { fmt, getMessages } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { resolveUploadLimitBytes } from "../../../services/uploadLimit";
 import { AttachmentFileProps } from "../../../types/tasks";
 import { formatLimitLabel, isFileSizeAllowed } from "../../../utils/uploadLimits";
@@ -80,7 +81,7 @@ export const uploadTaskAttachments = async (
         if (limitBytes !== null && filePayload instanceof File) {
             if (!isFileSizeAllowed(filePayload, limitBytes)) {
                 throw new Error(
-                    fmt(getMessages().common.editor.fileSizeExceeded, {
+                    fmt(withTasks(getMessages()).common.editor.fileSizeExceeded, {
                         name: filename,
                         label: formatLimitLabel(limitBytes),
                     })
@@ -124,7 +125,9 @@ export const uploadTaskAttachments = async (
                 filename,
                 mime,
             });
-            throw new Error(`${getMessages().tasks.errors.attachmentUploadFailed} (${detail})`);
+            throw new Error(
+                `${withTasks(getMessages()).tasks.errors.attachmentUploadFailed} (${detail})`
+            );
         }
         if (data) uploaded.push(data);
     }

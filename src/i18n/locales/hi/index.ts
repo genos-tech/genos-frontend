@@ -1,10 +1,10 @@
-import type { DeepPartial, Messages } from "../../types";
+import type { DeepPartial, FullMessages } from "../../types";
 
 /**
  * Complete Hindi dictionary for Genos-owned UI. BlockNote built-in strings
  * remain upstream English because BlockNote does not provide a Hindi catalog.
  */
-export const hi: DeepPartial<Messages> = {
+export const hi: DeepPartial<FullMessages> = {
     common: {
         skipToContent: "सामग्री पर जाएँ",
         searchField: {

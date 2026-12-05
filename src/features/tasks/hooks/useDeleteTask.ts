@@ -5,6 +5,7 @@ import { runUndoable } from "../../../hooks/common/useUndoableAction";
 import type { SprintMilestoneManagementState } from "../../../hooks/tasks/useSprintMilestoneManagement";
 import type { TaskManagementState } from "../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { TaskTableProps } from "../../../types/tasks";
 import {
     afterTaskDeleted,
@@ -62,7 +63,7 @@ type Deps = {
 
 export const useDeleteTask = (deps: Deps) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // The latest of everything, read when the toast is clicked or has gone: a row
     // keeps the callback of the render it last drew in, and the commit runs up to
     // 8 s after the click.

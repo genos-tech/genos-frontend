@@ -10,6 +10,7 @@ import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 
@@ -49,7 +50,7 @@ export const ModalJoinProject: React.FC<Props> = ({
     setOpenJoinProject,
 }) => {
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     async function joinProject(): Promise<void> {

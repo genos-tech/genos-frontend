@@ -3,6 +3,7 @@ import { Sheet } from "@mui/joy";
 import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { MemoryDeleteSection } from "./MemoryDeleteSection";
 import { MemoryNoticedSection } from "./MemoryNoticedSection";
 import { MemoryStoredSection } from "./MemoryStoredSection";
@@ -24,7 +25,7 @@ interface Props {
  * is the one place recording is paused (it is not repeated here).
  */
 export const MemoryControlSections = ({ accessToken, teamId, refreshKey }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const m = t.settings.genosMemory.control.stored;
     const control = useMemoryControl({ accessToken, teamId, refreshKey });
 

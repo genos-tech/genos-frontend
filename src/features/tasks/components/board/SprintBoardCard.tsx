@@ -7,6 +7,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { ROVING_GROUP_ATTR, ROVING_ITEM_ATTR } from "../../../../hooks/common/roving";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TaskTableProps } from "../../../../types/tasks";
@@ -60,7 +61,7 @@ const SprintBoardCardImpl = ({
     inClosedColumn = false,
     hideStatusMark = false,
 }: SprintBoardCardProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     // Open the task graph anchored on this card. Root cards only (see the prop
     // doc) — same icon + tooltip as the preview header's trigger. ALWAYS

@@ -21,6 +21,7 @@
  */
 import { en } from "../i18n/locales/en";
 import { ja as jaMessages } from "../i18n/locales/ja";
+import { withSettings } from "../i18n/sections/settings";
 import {
     SETTINGS_MAP,
     type GuideItem,
@@ -121,7 +122,7 @@ const PLAN: Record<GuideItem["plan"], string> = {
     whenCreditsOn: "When AI credits are on",
 };
 
-const DICTIONARIES: Record<string, unknown> = { en, ja: jaMessages };
+const DICTIONARIES: Record<string, unknown> = { en: withSettings(en), ja: jaMessages };
 
 const isJa = (language: string) => language === "ja";
 

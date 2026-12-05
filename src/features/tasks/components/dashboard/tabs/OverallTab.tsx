@@ -19,6 +19,7 @@ import {
 } from "../../../../../components/ui/dashboard";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { EFFORT_TONE, PRIORITY_TONE, STATUS_TONE, type Tone } from "../../../meta/taskTone";
 import { taskMetaLabel } from "../../../utils/taskMeta";
 import { ProjectTagChip } from "../../ProjectTagChip";
@@ -53,7 +54,7 @@ export const ProjectAnalytics = ({
     textMuted,
     sectionHeaderColor,
 }: ProjectAnalyticsProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // ── Stacked bar helper ──
     const renderStackedBar = (segments: { color: string; value: number }[], total: number) => (
         <Box

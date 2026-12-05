@@ -21,7 +21,7 @@ import type { AutomationRule } from "../features/tasks/automation/types";
 import { wordsFor } from "../features/tasks/automation/words";
 import { ModalProjectStatuses } from "../features/tasks/components/statuses/ModalProjectStatuses";
 import { __resetProjectStatusesStore } from "../hooks/tasks/useProjectStatuses";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { UserProps } from "../types/admin";
 import { ProjectProps, ProjectStatusDef } from "../types/tasks";
 

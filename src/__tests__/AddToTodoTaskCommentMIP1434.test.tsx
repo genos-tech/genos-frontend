@@ -27,7 +27,7 @@ import { DoubleClickTodoPreferenceProvider } from "../hooks/common/useDoubleClic
 import { TeamManagementState } from "../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../hooks/common/useUIStateManagement";
 import { __resetUndoables } from "../hooks/common/useUndoableAction";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { UserProps } from "../types/admin";
 import { TaskCommentProps } from "../types/tasks";
 

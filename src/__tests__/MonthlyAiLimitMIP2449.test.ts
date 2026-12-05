@@ -7,8 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { costText } from "../features/inbox/components/aiUsageFooterHelpers";
 import { GENOS_REPORT_ITEM_TYPE } from "../features/inbox/utils/genosReport";
 import { readAiUsage } from "../features/inbox/utils/inboxAi";
-import { getMessages } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en, getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 import {
     askAgentStream,

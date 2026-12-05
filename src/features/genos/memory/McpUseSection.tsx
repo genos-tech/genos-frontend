@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { SettingRow } from "../../../components/ui/settings/SettingRow";
 import { useMemberEventsPreference } from "../../../hooks/common/useMemberEventsPreference";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "./confirmLayer";
 
 interface Props {
@@ -27,7 +28,7 @@ interface Props {
  * it back on needs no question: nothing is back-filled.
  */
 export const McpUseSection = ({ onChanged }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const m = t.settings.genosMemory.mcpUse;
     const pref = useMemberEventsPreference();
     const helperId = useId();

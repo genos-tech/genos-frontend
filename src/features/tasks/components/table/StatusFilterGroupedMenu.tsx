@@ -2,6 +2,7 @@ import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import { Box, ListDivider } from "@mui/joy";
 
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { ProjectStatusDef } from "../../../../types/tasks";
 import { predefinedStatusFilters, type FilterProps } from "../../types/TaskTableTypes";
@@ -29,7 +30,7 @@ const Count = ({ label, count }: { label: string; count: number | null }) =>
 
 /** A status as its row names and colours it, or the built-in where the category has none. */
 const StatusRowLabel = ({ category, row }: { category: string; row?: ProjectStatusDef }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
             <StatusLabel row={row} status={category} />
@@ -65,7 +66,7 @@ export const StatusFilterGroupedMenu = ({
     onCategory: (category: string) => void;
     onStatus: (row: ProjectStatusDef) => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const labelOf = (filter: FilterProps) =>
         filter.labelKey ? t.tasks.filters[filter.labelKey] : filter.label;
     const picked = new Set(selection.map(pickedStatusId));

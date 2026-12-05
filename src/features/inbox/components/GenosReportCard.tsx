@@ -25,6 +25,8 @@ import { useNavigate } from "react-router-dom";
 import { BaseAvatar } from "../../../components/ui/avatars/BaseAvatar";
 import { useUrlLinkModal } from "../../../hooks/common/UrlLinkModalContext";
 import { fmt, useTranslation, type Locale } from "../../../i18n";
+import { withInbox, type InboxMessages } from "../../../i18n/sections/inbox";
+import { withTasks, type TasksMessages } from "../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../theme/tokens";
 import { DueText, type DueTone } from "../../tasks/components/card";
 import { PriorityIcon } from "../../tasks/components/meta/PriorityIcon";
@@ -249,7 +251,7 @@ const ProjectHeader = ({ project, avatar }: { project: ReportProject; avatar?: s
 const dueFor = (
     item: ReportItemV2,
     todayIso: string,
-    t: ReturnType<typeof useTranslation>["t"],
+    t: InboxMessages & TasksMessages,
     locale: Locale
 ): { text: string; tone: DueTone } | null => {
     // A finished task has no due date worth showing.
@@ -289,7 +291,7 @@ const TaskRow = ({
     /** A sibling row has the buttons: keep this row's marks in the same column. */
     reserveAnswers?: boolean;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks, withInbox);
     const due = dueFor(item, todayIso, t, locale);
     const title = item.title !== "" ? item.title : item.text;
     const notable = item.priority !== null && NOTABLE_PRIORITIES.has(item.priority);
@@ -628,7 +630,7 @@ const Section = ({
     todayIso: string;
     answerer?: Answerer;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks, withInbox);
     const [open, setOpen] = useState(index < OPEN_SECTIONS);
     const [showAll, setShowAll] = useState(false);
     const uid = useId();
@@ -835,7 +837,7 @@ const Section = ({
 const NOTE_STATS = new Set(["still_same", "quieted"]);
 
 const StatStrip = ({ report }: { report: GenosReportV2 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks, withInbox);
     if (report.stats.length === 0) return null;
     const labelOf = (key: string): string => {
         const heading = report.sections.find((s) => s.key === key)?.heading;
@@ -949,7 +951,7 @@ export const GenosReportCard = memo(
         teamId,
         costOnly = false,
     }: CardProps) => {
-        const { t } = useTranslation();
+        const { t } = useTranslation(withTasks, withInbox);
         const navigate = useNavigate();
         const urlLinkModal = useUrlLinkModal();
         // Per draw, not frozen at mount: a card drawn again after midnight names the right day.

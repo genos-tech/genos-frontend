@@ -17,7 +17,7 @@ import { ThreadAskModal } from "../features/threadAsk/ThreadAskModal";
 import type { UseThreadAskReturn } from "../features/threadAsk/useThreadAsk";
 import { UrlLinkModalProvider } from "../hooks/common/UrlLinkModalContext";
 import { I18nProvider, loadLocale } from "../i18n";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
 import { LOCALE_STORAGE_KEY } from "../i18n/localeSource";
 

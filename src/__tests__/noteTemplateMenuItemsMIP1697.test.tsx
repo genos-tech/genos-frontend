@@ -4,7 +4,7 @@ import {
     buildTemplateMenuItems,
     resolveTemplate,
 } from "../features/notes/templates/templateMenuItems";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const copy = en.notes.noteTemplates;
 

@@ -6,6 +6,7 @@ import { useColorScheme } from "@mui/joy/styles";
 
 import { useQuickAddRequiredFieldsPreference } from "../../../../hooks/common/quickAddRequiredFieldsPreferenceState";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { LimitReachedError } from "../../../../services/limitErrors";
 import { TagListProps } from "../../../../types/tasks";
 import { QuickAddDraft } from "../../utils/quickAddDraft";
@@ -57,7 +58,7 @@ export const SprintBoardQuickAddCard = ({
     onSubmit,
     onClose,
 }: SprintBoardQuickAddCardProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const { enforce: enforceRequiredFields } = useQuickAddRequiredFieldsPreference();

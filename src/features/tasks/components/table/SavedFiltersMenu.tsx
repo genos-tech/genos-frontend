@@ -40,6 +40,7 @@ import { useAuth } from "../../../../context/authState";
 import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { useUndoableAction, useUndoHidden } from "../../../../hooks/common/useUndoableAction";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import {
     createProjectSavedFilter,
     deleteProjectSavedFilter,
@@ -108,7 +109,7 @@ export const SavedFiltersMenu = ({
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const styles = isDark ? TaskFilterMenuStyles.dark : TaskFilterMenuStyles.light;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const ts = t.tasks.savedFilters;
     const accent = isDark ? SAVED_ACCENT_DARK : SAVED_ACCENT;
 

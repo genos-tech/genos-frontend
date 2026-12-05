@@ -13,6 +13,7 @@ import {
 
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { UserProps } from "../../../types/admin";
 import { ProjectProps } from "../../../types/tasks";
 
@@ -26,7 +27,7 @@ type TaskInitProps = {
 export default function TaskInit(props: TaskInitProps) {
     const { myself, setCurrentProject } = props;
     const { accessToken } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const [projectName, setProjectName] = useState<string>("");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 

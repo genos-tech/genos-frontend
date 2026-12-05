@@ -1,10 +1,10 @@
-import type { DeepPartial, Messages } from "../../types";
+import type { DeepPartial, FullMessages } from "../../types";
 
 /**
  * French dictionary. Translations target a neutral, international French
  * tone suitable for a workplace collaboration product.
  */
-export const fr: DeepPartial<Messages> = {
+export const fr: DeepPartial<FullMessages> = {
     admin: {
         slackImport: {
             title: "Importer depuis Slack",

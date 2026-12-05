@@ -18,6 +18,7 @@ import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import { Box, LinearProgress, Stack, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { CreditsBlock } from "../../../services/agentApi";
 import { formatCredits } from "../../../utils/formatCredits";
 
@@ -31,7 +32,7 @@ import { formatCredits } from "../../../utils/formatCredits";
  * would say "in 0 days".
  */
 const useResetLabel = (periodEndIso: string): string => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return useMemo(() => {
         const end = new Date(periodEndIso);
         if (Number.isNaN(end.getTime())) return "";
@@ -52,7 +53,7 @@ type Props = {
 };
 
 export const CreditBalance = ({ credits, hideUpgradeNote, tier }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const resetLabel = useResetLabel(credits.period_end_iso);
 
     if (credits.unlimited || credits.limit === null || credits.balance === null) {
@@ -173,7 +174,7 @@ export const CreditBalance = ({ credits, hideUpgradeNote, tier }: Props) => {
  * it replaces the "Today's usage" list.
  */
 export const CreditUsageSection = ({ credits, tier }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     return (
         <Box>
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>

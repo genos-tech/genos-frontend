@@ -3,6 +3,7 @@ import Autocomplete from "@mui/joy/Autocomplete";
 import AutocompleteOption from "@mui/joy/AutocompleteOption";
 
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { TaskProps } from "../../../../types/tasks";
 import { effortLevels, taskMetaLabel } from "../../utils/taskMeta";
 import { EffortLabel } from "../table/cellEditors";
@@ -15,7 +16,7 @@ type ACTaskEffortLevelProps = {
 export const ACTaskEffortLevel = (props: ACTaskEffortLevelProps) => {
     const { taskContent, setTaskContent, setTaskUpdated } = props;
 
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     return (
         <Autocomplete

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { getToolLabel } from "../features/agentQA";
 import { ApprovalCard } from "../features/agentQA/ApprovalCard";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { PendingApprovalPayload } from "../services/agentApi";
 
 const renderCard = (tool_name: string, args: Record<string, unknown>) => {

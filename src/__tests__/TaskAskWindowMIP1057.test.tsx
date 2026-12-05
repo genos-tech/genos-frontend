@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SpotlightResult } from "../features/spotlight/types";
 import { TaskAskHost } from "../features/taskAsk";
 import { requestAskGenosAboutTask, type TaskAskRequest } from "../features/taskAsk/taskAskLink";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { askAgentStream, fetchTaskSession, type TaskSessionResult } from "../services/agentApi";
 
 vi.mock("../services/agentApi", async (importOriginal) => {

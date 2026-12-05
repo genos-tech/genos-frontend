@@ -4,6 +4,7 @@ import { Box, Chip, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
 import { fmt, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { listTeamSecurityEvents, SecurityEvent } from "../../services/developerApi";
 import { LoadMoreList } from "../ui/misc/LoadMoreList";
 
@@ -28,7 +29,7 @@ const IP_SX = { display: "inline-block", maxWidth: "100%", fontFamily: "monospac
  * person's own log (Account) so the two cannot describe an event differently.
  */
 export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const s = t.settings.developer.securityLog;
 
     // The server's English label covers an action added after this
@@ -91,7 +92,7 @@ export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
  * the one error shown, because by then the owner knows the log exists.
  */
 export const SecurityLogSection = ({ teamId }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const { accessToken } = useAuth();
     const s = t.settings.developer.securityLog;
 

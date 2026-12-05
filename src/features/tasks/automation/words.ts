@@ -1,8 +1,9 @@
 import { useTranslation } from "../../../i18n";
-import type { Messages } from "../../../i18n/types";
+import { withTasks } from "../../../i18n/sections/tasks";
+import type { FullMessages } from "../../../i18n/types";
 import type { RuleTarget } from "./types";
 
-export type AutomationWords = Messages["tasks"]["automation"];
+export type AutomationWords = FullMessages["tasks"]["automation"];
 
 /** The words of a rule that acts on `target`: a milestone rule says "milestone". */
 export const wordsFor = (words: AutomationWords, target?: RuleTarget): AutomationWords =>
@@ -16,7 +17,7 @@ export const wordsFor = (words: AutomationWords, target?: RuleTarget): Automatio
         : words;
 
 export const useAutomationWords = (target?: RuleTarget): AutomationWords =>
-    wordsFor(useTranslation().t.tasks.automation, target);
+    wordsFor(useTranslation(withTasks).t.tasks.automation, target);
 
 /** Codes that say the same thing as another. */
 const ALIASES: Record<string, string> = {

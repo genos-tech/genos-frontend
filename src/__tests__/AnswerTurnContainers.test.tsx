@@ -30,7 +30,7 @@ import { TaskAskModal } from "../features/taskAsk/TaskAskModal";
 import type { UseTaskAskReturn } from "../features/taskAsk/useTaskAsk";
 import { ThreadAskModal } from "../features/threadAsk/ThreadAskModal";
 import type { UseThreadAskReturn } from "../features/threadAsk/useThreadAsk";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { PendingApprovalPayload } from "../services/agentApi";
 
 // The mention picker drags in the team/task/note stores and isn't under test.

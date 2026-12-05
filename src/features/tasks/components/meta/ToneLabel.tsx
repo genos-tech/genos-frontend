@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { SPRINT_TONE, toneCss, type Tone } from "../../meta/taskTone";
 
 type ToneLabelProps = {
@@ -75,7 +76,7 @@ export const ToneLabel = ({ tone, icon, dot = false, size = "xs", children }: To
  * component for the sprint manager and the sprint/milestone picker.
  */
 export const SprintStatusLabel = ({ status }: { status: string | null | undefined }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const key = (status ?? "").trim();
     if (!key) return null;
     const own = Object.prototype.hasOwnProperty;

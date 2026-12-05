@@ -14,6 +14,7 @@ import {
 } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { draftFrom, type DraftProblems, type SkillDraft } from "./skillDraft";
 import { SkillIconField } from "./SkillIconField";
 import { SKILL_LIMITS, type SkillEffort, type SkillRow } from "./skillsApi";
@@ -63,7 +64,7 @@ export const SkillDetailsForm = ({
     onChange,
     onTagCatalogRewrite,
 }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const f = t.settings.genosSkills.fields;
     const p = t.settings.genosSkills.problems;
     // A problem is shown for a field once the person has been in it, or when a save asked.

@@ -1,8 +1,9 @@
 import { fmt, getMessages } from "../../../i18n";
+import { withInbox } from "../../../i18n/sections/inbox";
 
 // Export helper for generating approval notification body
 export const getItemBody = (requestType: number, targetName: string) => {
-    const messages = getMessages();
+    const messages = withInbox(getMessages());
     const requestNameLookUp: Record<number, string> = {
         1: messages.inbox.requestTargets.team,
         2: messages.inbox.requestTargets.project,

@@ -14,7 +14,7 @@
 import { describe, expect, it } from "vitest";
 
 import { planMatrixGroups } from "../features/billing/planMatrix";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { PlanTier } from "../services/billingApi";
 
 const p = en.settings.planUsage;

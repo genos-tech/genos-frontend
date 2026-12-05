@@ -1,0 +1,23 @@
+// The whole English catalog. For tests and for typing the other locales ONLY: an
+// app module that imports it puts every section back in the entry chunk.
+import { en } from ".";
+import { getMessages } from "../../getMessages";
+import { loadLocale } from "../../localeLoaders";
+import { withDemoPage } from "../../sections/demoPage";
+import { withFeaturesPage } from "../../sections/featuresPage";
+import { withGenos } from "../../sections/genos";
+import { withInbox } from "../../sections/inbox";
+import { withSettings } from "../../sections/settings";
+import { withTasks } from "../../sections/tasks";
+import type { Locale } from "../../types";
+
+const addAll = (messages: typeof en) =>
+    withDemoPage(withFeaturesPage(withGenos(withInbox(withSettings(withTasks(messages))))));
+
+export const enFull = addAll(en);
+
+/** `getMessages` with every section, for tests that compare against another locale. */
+export const getFullMessages = (locale?: Locale) => addAll(getMessages(locale));
+
+/** `loadLocale`, with every section. */
+export const loadFullLocale = async (locale: Locale) => addAll(await loadLocale(locale));

@@ -12,6 +12,7 @@ import { useAuth } from "../../../../context/authState";
 import { useProjectStatusActions } from "../../../../hooks/tasks/useProjectStatusActions";
 import { useProjectStatuses } from "../../../../hooks/tasks/useProjectStatuses";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { useIsProjectArchived } from "../../../archive/archiveState";
 import { actionTitle, QuickAction, quickActionsFor } from "../../utils/quickActions";
 import { quickActionLook } from "./quickActionIcon";
@@ -42,7 +43,7 @@ export const QuickStatusButtons = ({
     hostZIndex,
     onPick,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const { accessToken } = useAuth();
     const statuses = useProjectStatuses(projectId, customStatusId);
     const archived = useIsProjectArchived(projectId);

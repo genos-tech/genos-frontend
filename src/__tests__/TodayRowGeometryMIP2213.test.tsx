@@ -15,7 +15,7 @@ import type { TodayCopy } from "../features/today/briefingWords";
 import { ROW_MIN_HEIGHT } from "../features/today/rowDivider";
 import { TodayBriefing } from "../features/today/TodayBriefing";
 import { TodayTaskRow, type TodayTaskRowProps } from "../features/today/TodayTaskRow";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("../features/tasks/components/TaskMentionHoverCard", () => ({
     TaskMentionHoverCard: () => null,

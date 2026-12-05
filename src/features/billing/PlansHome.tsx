@@ -9,7 +9,8 @@ import { CreditBalance } from "../../components/layout/settings/CreditBalance";
 import { useAuth } from "../../context/authState";
 import { useCurrencyPreference } from "../../hooks/common/useCurrencyPreference";
 import { fmt, useTranslation } from "../../i18n";
-import type { Messages } from "../../i18n/types";
+import { withSettings } from "../../i18n/sections/settings";
+import type { FullMessages } from "../../i18n/types";
 import { CreditsBlock, fetchAgentFeatures, SubscriptionTier } from "../../services/agentApi";
 import {
     BillingConfig,
@@ -52,7 +53,7 @@ import { TrialEndNote } from "./TrialEndNote";
  * contact-sales mailto.
  */
 
-type PlanStrings = Messages["settings"]["planUsage"];
+type PlanStrings = FullMessages["settings"]["planUsage"];
 
 // MIP-1902: the Enterprise button opens the contact form's Enterprise variant (MIP-1261).
 const CONTACT_SALES_HREF = "/contact?topic=enterprise";
@@ -153,7 +154,7 @@ const PlanCell = ({ cell, p }: { cell: MatrixCell; p: PlanStrings }) => {
 
 export const PlansHome = () => {
     const { accessToken } = useAuth();
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     // Display currency. The subscription's REAL currency is read off
     // Stripe and is unaffected by this — see useCurrencyPreference.
     const { currency } = useCurrencyPreference();

@@ -23,7 +23,7 @@ import { ModalNoteHistory } from "../features/notes/common/components/ModalNoteH
 import { ModalNoteSharing } from "../features/notes/common/components/ModalNoteSharing";
 import { ModalFolderName } from "../features/notes/my-notes/modals/ModalFolderName";
 import { ModalMoveToFolder } from "../features/notes/my-notes/modals/ModalMoveToFolder";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { UserProps } from "../types/admin";
 
 vi.mock("../context/authState", () => ({

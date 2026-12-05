@@ -17,6 +17,8 @@ import { AppTooltip } from "../../components/ui/AppTooltip";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { useHashMentionData } from "../../context/HashMentionDataContext";
 import { fmt, useTranslation } from "../../i18n";
+import { withTasks } from "../../i18n/sections/tasks";
+import type { FullMessages } from "../../i18n/types";
 import { requestAppNavigate } from "../../services/appNavigate";
 import { focusRing, g } from "../../theme/tokens";
 import { formatAgentWhen } from "../tasks/components/dashboard/agentActivity/agentActivityLinks";
@@ -181,7 +183,7 @@ const withProjectName = (
                   projects.find((p) => p.projectId === task.projectId)?.projectName ?? null,
           };
 
-type TodayCopy = ReturnType<typeof useTranslation>["t"]["tasks"]["dashboard"]["today"];
+type TodayCopy = FullMessages["tasks"]["dashboard"]["today"];
 
 const mentionWhere = (m: BriefingMention, a: TodayCopy): string => {
     if (m.source === "chat") return m.chatTitle || a.mentionChat;
@@ -199,7 +201,7 @@ const total = (d: BriefingToday): number =>
     d.delegatedTotal;
 
 export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const a = t.tasks.dashboard.today;
     const open = (href: string) => requestAppNavigate(href);
     const { allChats, projects } = useHashMentionData();

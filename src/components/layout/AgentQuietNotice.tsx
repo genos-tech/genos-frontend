@@ -2,6 +2,7 @@ import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import { Link, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../i18n";
+import { withSettings } from "../../i18n/sections/settings";
 import { g } from "../../theme/tokens";
 
 /**
@@ -18,7 +19,7 @@ export const AgentQuietNotice = ({
     onCheck: () => void;
     testId?: string;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const ai = t.settings.connectedApps.connectAi;
     return (
         <Typography

@@ -35,6 +35,7 @@ import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { LimitReachedError } from "../../../../services/limitErrors";
 import { shortcutText, useShortcut } from "../../../../shortcuts";
 import { UserProps } from "../../../../types/admin";
@@ -147,7 +148,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     // Init task contents
     const [taskContent, setTaskContent] = useState<TaskProps>();

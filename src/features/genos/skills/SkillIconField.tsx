@@ -6,6 +6,7 @@ import { Box, Button, FormControl, FormLabel, IconButton } from "@mui/joy";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { EmojiPicker } from "../../../components/ui/emoji/EmojiPicker";
 import { useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 
 type Props = {
     /** The icon as stored: an emoji, or the text an older skill was given. */
@@ -46,7 +47,7 @@ const focusPickerSearch = (): (() => void) => {
  * toggles it, and focus goes into the picker when it opens and back to the button when it closes.
  */
 export const SkillIconField = ({ value, disabled, onChange }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const f = t.settings.genosSkills.fields;
     const anchorRef = useRef<HTMLButtonElement>(null);
     const [pos, setPos] = useState<{ top: number; left: number } | null>(null);

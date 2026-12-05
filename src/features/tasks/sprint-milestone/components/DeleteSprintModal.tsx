@@ -3,6 +3,7 @@ import { Alert } from "@mui/joy";
 
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 
 type Props = {
     open: boolean;
@@ -19,7 +20,7 @@ export const DeleteSprintModal = ({
     onConfirm,
     onClose,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     return (
         <ConfirmDialog

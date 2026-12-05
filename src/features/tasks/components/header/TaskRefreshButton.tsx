@@ -6,6 +6,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { toast } from "../../../../components/ui/feedback/toastStore";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing } from "../../../../theme/tokens";
 import {
     getPrResyncRequest,
@@ -31,7 +32,7 @@ type Props = {
  * the PR column has answered, not just the rows, which come back first.
  */
 export const TaskRefreshButton = ({ onRefresh }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const [busy, setBusy] = useState(false);
     const alive = useRef(true);
     useEffect(() => {

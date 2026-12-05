@@ -9,7 +9,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChannelListV3 } from "../features/channel/components/ChannelListV3";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { channelService } from "../services/channel/channelService";
 import { syncStatus } from "../services/syncStatus";
 import { ChannelKind, type Channel } from "../types/channel";

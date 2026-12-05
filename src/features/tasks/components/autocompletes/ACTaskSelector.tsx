@@ -18,6 +18,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../types/admin";
 import { ProjectProps, TaskStatusProps, TaskTableProps } from "../../../../types/tasks";
 import { loadProjectTasksFromApi } from "../../services/loadProjectTasksFromApi";
@@ -136,7 +137,7 @@ export const ACTaskSelector = ({
     // A phone's option is ~270px wide: the title wraps under the id and status instead of
     // being cut to a few letters beside them.
     const isMobile = useIsMobile();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const pickerT = t.tasks.dependencies.picker;
 
     const projects = usePM.teamProjects;

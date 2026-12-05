@@ -5,6 +5,7 @@ import { List, ListItem } from "@mui/joy";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { SectionHeader } from "../../../../components/ui/nav/SectionHeader";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { SearchTeamTasksResponse } from "../../../../types/tasks";
 import { groupRecentTasks, RecentTaskGroup } from "../../utils/groupRecentTasks";
 import { Toggler } from "./common";
@@ -21,7 +22,7 @@ type RecentsListItemProps = {
 
 export const RecentsListItem = memo(function RecentsListItem(props: RecentsListItemProps) {
     const { recentTasks, usePM, useTM } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     // Group by projectId (NOT name: same-named projects must not merge).
     const groupedTasks = useMemo(() => groupRecentTasks(recentTasks), [recentTasks]);

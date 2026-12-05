@@ -24,6 +24,7 @@ import { TeamManagementState } from "../../../../hooks/common/useTeamManagement"
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { emitRequestError } from "../../../../services/requestErrorNotifier";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
@@ -74,7 +75,7 @@ export const TaskHeader = ({
     const { accessToken } = useAuth();
     // Re-render when the member rebinds the shortcut printed below (MIP-2413).
     useShortcutsVersion();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     // "Customize task fields" entry for the owner AND editors, as the API allows (MIP-2336). The
     // role comes from the task-field-rules cache (fetched per project by taskHome) — the item

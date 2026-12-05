@@ -4,6 +4,7 @@ import { Box, LinearProgress } from "@mui/joy";
 import { ResolvedUserName } from "../../../components/ui/avatars/AvatarContext";
 import { AvatarGroup } from "../../../components/ui/avatars/BaseAvatar";
 import { fmt, useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { g, type } from "../../../theme/tokens";
 import { TagListProps } from "../../../types/tasks";
 import { calendarDaysUntil, formatMonthDay } from "../../../utils/calendarDate";
@@ -59,7 +60,7 @@ type Props = {
 // is a plain button, the board card is a @hello-pangea/dnd <Draggable> with
 // its own selected / dragging chrome, and each keeps its own click behaviour.
 export const MilestoneCardBody = ({ milestone, sprintName, topRight, statusMark }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
 
     const tags = asTags(milestone.tags);
     const total = milestone.tasksTotal ?? 0;

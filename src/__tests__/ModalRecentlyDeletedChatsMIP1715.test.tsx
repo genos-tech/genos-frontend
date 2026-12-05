@@ -9,7 +9,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModalRecentlyDeletedChats } from "../features/chat/components/modals/ModalRecentlyDeletedChats";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import { channelService, ChannelServiceError } from "../services/channel/channelService";
 
 const copy = en.common.recentlyDeleted;

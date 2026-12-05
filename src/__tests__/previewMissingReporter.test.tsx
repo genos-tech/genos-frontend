@@ -34,7 +34,7 @@ import {
 import { milestoneToTaskProps } from "../features/tasks/utils/milestoneTaskProps";
 import { useSendUpdatedTask } from "../hooks/tasks/useSendUpdatedTask";
 import { useTaskEditState } from "../hooks/tasks/useTaskEditState";
-import { getMessages } from "../i18n";
+import { getFullMessages as getMessages } from "../i18n/locales/en/full";
 import { UserProps } from "../types/admin";
 import { TaskProps } from "../types/tasks";
 

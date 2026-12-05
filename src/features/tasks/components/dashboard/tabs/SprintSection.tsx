@@ -9,6 +9,7 @@ import {
 } from "../../../../../components/ui/dashboard";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import type { TaskHomeContentProps } from "../taskHomeTypes";
 import type { TaskHomeData } from "../useTaskHomeData";
@@ -42,7 +43,7 @@ export const SprintSection = ({
     useTM,
     onShowAllMilestones,
 }: SprintSectionProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const openMilestone = (milestoneId: number) => {
         useTM.setCurrentPreviewKind("milestone");

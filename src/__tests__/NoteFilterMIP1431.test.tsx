@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NoteSearchBar } from "../features/notes/common/components/NoteSearchBar";
 import { filterNotesByTitle, queryWords } from "../features/notes/common/utils/filterNotes";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 afterEach(cleanup);
 

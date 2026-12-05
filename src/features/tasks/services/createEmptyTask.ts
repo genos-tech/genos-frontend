@@ -1,4 +1,5 @@
 import { fmt, getMessages } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { LimitReachedError, parseLimitReached } from "../../../services/limitErrors";
 import { UserProps } from "../../../types/admin";
 
@@ -24,7 +25,7 @@ type createEmptyTaskProps = {
  */
 export const createEmptyTask = async (props: createEmptyTaskProps): Promise<number> => {
     const { myself, projectId, accessToken, signal } = props;
-    const errMsgs = getMessages().tasks.errors;
+    const errMsgs = withTasks(getMessages()).tasks.errors;
 
     if (!accessToken) {
         throw new Error(errMsgs.createTaskFailed);

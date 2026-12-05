@@ -12,7 +12,7 @@ import { joinTeam } from "../features/admin/services/joinTeam";
 import { loadMyTeams } from "../features/admin/services/loadMyTeams";
 import { signIn } from "../features/admin/services/signin";
 import { acceptInvite, previewInvite } from "../features/admin/services/teamInvite";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const navigate = vi.fn();
 vi.mock("react-router-dom", () => ({ useNavigate: () => navigate }));

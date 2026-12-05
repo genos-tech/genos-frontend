@@ -14,7 +14,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GenosReportBody } from "../features/inbox/components/GenosReportBody";
 import { resetAnswerStore } from "../features/inbox/inboxAnswerStore";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 const api = vi.hoisted(() => ({ put: vi.fn(), delete: vi.fn() }));
 

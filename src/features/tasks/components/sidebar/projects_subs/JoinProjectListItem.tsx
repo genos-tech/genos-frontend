@@ -6,6 +6,7 @@ import { NavItem } from "../../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../../components/ui/nav/navStyles";
 import type { ProjectManagementState } from "../../../../../hooks/common/useProjectManagement";
 import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { useSyncFailure } from "../../../../../services/syncStatus";
 import { g } from "../../../../../theme/tokens";
 import { ProjectIdentityRow } from "../../ProjectIdentityRow";
@@ -26,7 +27,7 @@ type JoinProjectListItemProps = {
 };
 export const JoinProjectListItem = (props: JoinProjectListItemProps) => {
     const { usePM, setOpenJoinProject } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     const unjoined = useMemo(
         () => usePM.teamProjects.filter((project) => project.isJoined === false),

@@ -4,6 +4,7 @@ import { requestOpenSettings } from "../../../../../components/layout/settingsEv
 import { DashboardCard, useNumberFormat } from "../../../../../components/ui/dashboard";
 import { useTranslation } from "../../../../../i18n";
 import { fmt } from "../../../../../i18n/interpolate";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import { AppStripRow } from "../../../agentActivity/agentSessions";
 import { formatAgentWhen } from "./agentActivityLinks";
@@ -38,7 +39,7 @@ const Metric = ({
  * from the viewer's own sessions, so a teammate's app never appears here.
  */
 export const AgentAppStrip = ({ rows }: { rows: AppStripRow[] }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     const nf = useNumberFormat();
     const a = t.tasks.dashboard.agentActivity;
     if (rows.length === 0) return null;

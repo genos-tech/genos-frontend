@@ -31,6 +31,8 @@ import { paneDivider } from "../../components/ui/paneDivider";
 import { useIsDemoUser } from "../../hooks/common/useIsDemoUser";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { useTranslation } from "../../i18n";
+import { withGenos } from "../../i18n/sections/genos";
+import { withSettings } from "../../i18n/sections/settings";
 import type { MentionGroup } from "../../services/mentionGroupsApi";
 import { purplePalette } from "../../theme/purplePalette";
 import type { UserProps } from "../../types/admin";
@@ -82,7 +84,7 @@ export const GenosHome = ({
     editorHost,
 }: GenosHomeProps) => {
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings, withGenos);
     const isDark = mode === "dark";
     // Theme-reactive tokens (CSS variables) — the accent wash, card
     // borders, and hero gradient all follow the active color theme.

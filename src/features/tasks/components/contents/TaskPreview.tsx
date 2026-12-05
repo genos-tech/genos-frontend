@@ -43,6 +43,7 @@ import { useTaskEditState } from "../../../../hooks/tasks/useTaskEditState";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTaskSaveTriggers } from "../../../../hooks/tasks/useTaskSaveTriggers";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { useNotificationsContext } from "../../../../services/notifications/notificationsContextState";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
@@ -195,7 +196,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     const [taskClosed, setTaskClosed] = useState(false);
     // Mirror the actual task: `null` means unassigned. Don't silently
@@ -1377,7 +1378,7 @@ const MilestonePreviewInner = ({
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const styles = isDark ? TaskHeaderStyles.dark : TaskHeaderStyles.light;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     // "Check thread" — a milestone created from a DM/GM/MDM thread
     // carries the thread linkage on its backing task; open that thread
     // in the UrlLinkModal (same behavior as the task header's button).

@@ -3,6 +3,7 @@ import { Box, Sheet, Stack, Typography } from "@mui/joy";
 
 import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { g } from "../../../theme/tokens";
 import type { Overview } from "./memoryApi";
 import { formatDay } from "./memoryWords";
@@ -19,7 +20,7 @@ interface Props {
  * only says which state it is in.
  */
 export const MemoryStoredSection = ({ overview }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const m = t.settings.genosMemory.control.stored;
     const { ledger, summaries, importance } = overview.stored;
     const day = (value: string | null) => formatDay(value, locale);

@@ -10,6 +10,7 @@ import { InboxHomeProps } from "./types/inboxTypes";
 
 import { LayoutStyles } from "../../components/ui/styles/commonStyle";
 import { useTranslation } from "../../i18n";
+import { withInbox } from "../../i18n/sections/inbox";
 import { InboxItemProps } from "../../types/common";
 import { useUnreadOnly } from "./unreadFilter";
 
@@ -23,7 +24,7 @@ type SectionProps = InboxHomeProps & {
 const ActivitiesSection = (props: SectionProps) => {
     const { itemId } = useParams<{ itemId?: string }>();
     const { items, useCM, myself, setMyself, socket, useTEM, useUISM } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
 
     // If there's an itemId in the URL, we could scroll to it or highlight it
     // For now, we just render the section normally
@@ -56,7 +57,7 @@ const ActivitiesSection = (props: SectionProps) => {
 const RequestsSection = (props: SectionProps) => {
     const { itemId } = useParams<{ itemId?: string }>();
     const { items, useCM, myself, setMyself, socket, useTEM, useUISM } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withInbox);
 
     return (
         <InboxSection

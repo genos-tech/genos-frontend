@@ -5,6 +5,7 @@ import { ResolvedUserName } from "../../../components/ui/avatars/AvatarContext";
 import { formatRelativeTime } from "../../../components/ui/dashboard/relativeTime";
 import { ViaChip } from "../../../components/ui/misc/ViaChip";
 import { fmt, useTranslation } from "../../../i18n";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { g, type } from "../../../theme/tokens";
 import { parseCalendarDate } from "../../../utils/calendarDate";
 import { AssigneeAvatar, DueText, MilestoneFlag } from "../../tasks/components/card/parts";
@@ -65,7 +66,7 @@ export const CardHeader = ({
     sentAt: string;
     viaApp?: ViaApp;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Row sx={{ columnGap: 1 }}>
             <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
@@ -133,7 +134,7 @@ export const Excerpt = ({ text }: { text: string }) =>
     ) : null;
 
 export const Person = ({ person }: { person: CardPerson | null }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
             <AssigneeAvatar name={person?.userName} size="xs" userId={person?.userId} />
@@ -160,7 +161,7 @@ export const Person = ({ person }: { person: CardPerson | null }) => {
 
 /** The due date, red only while the work can still be late. */
 export const Due = ({ dueDate, done }: { dueDate: string | null; done: boolean }) => {
-    const { locale, t } = useTranslation();
+    const { locale, t } = useTranslation(withTasks);
     if (!dueDate) return null;
     const day = parseCalendarDate(dueDate);
     if (day == null) return null;
@@ -185,7 +186,7 @@ export const CardFooter = ({
     createdAt: string | null;
     updatedAt: string | null;
 }) => {
-    const { locale, t } = useTranslation();
+    const { locale, t } = useTranslation(withTasks);
     const updated = updatedAt ? Date.parse(updatedAt) : NaN;
     // The rows are saved more than once while being made; a minute is not an update.
     const changed = createdAt != null && updated - Date.parse(createdAt) > 60_000;

@@ -17,6 +17,7 @@ import { MoreMenu } from "../../../components/ui/MoreMenu";
 import { PlainButton } from "../../../components/ui/PlainButton";
 import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSettings } from "../../../i18n/sections/settings";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
 import {
@@ -53,7 +54,7 @@ type Page =
  * the server answers a page in a fixed number of queries.
  */
 export const SkillHub = ({ onOpen, onCopy, onReport }: Props) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withSettings);
     const h = t.settings.genosSkills.hub;
     const { accessToken } = useAuth();
     const [text, setText] = useState("");
@@ -314,7 +315,7 @@ type RowProps = {
 };
 
 const HubRow = ({ skill, when, onOpen, onCopy, onInstall, onReport, onStar }: RowProps) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const l = t.settings.genosSkills.list;
     const h = t.settings.genosSkills.hub;
     const name = skill.title || t.settings.genosSkills.untitled;
@@ -462,7 +463,7 @@ export const StarButton = ({
     skill: Pick<SkillRow, "starred" | "starCount" | "title">;
     onStar: () => void;
 }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSettings);
     const h = t.settings.genosSkills.hub;
     return (
         <Button

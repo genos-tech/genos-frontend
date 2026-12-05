@@ -14,7 +14,7 @@ import { JoinTeam } from "../features/admin/components/joinTeamFrom";
 import { SignInForm } from "../features/admin/components/SignInForm";
 import { signIn } from "../features/admin/services/signin";
 import { acceptInvite, previewInvite } from "../features/admin/services/teamInvite";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 
 vi.mock("socket.io-client", () => ({
     io: () => ({ on: vi.fn(), off: vi.fn(), emit: vi.fn(), disconnect: vi.fn() }),

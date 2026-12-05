@@ -30,7 +30,7 @@ import { ConversationsSection } from "../features/genos/memory/ConversationsSect
 import { useGenosSessions } from "../features/genos/useGenosSessions";
 import { SpotlightContent } from "../features/spotlight/SpotlightContent";
 import { useSpotlight } from "../features/spotlight/useSpotlight";
-import { en } from "../i18n/locales/en";
+import { enFull as en } from "../i18n/locales/en/full";
 import type { AgentSessionSummary } from "../services/agentApi";
 
 vi.mock("../services/searchApi", () => ({

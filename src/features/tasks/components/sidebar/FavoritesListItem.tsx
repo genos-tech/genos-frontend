@@ -7,6 +7,7 @@ import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { SectionHeader } from "../../../../components/ui/nav/SectionHeader";
 import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { projectAvatarSrcMap } from "../../utils/projectAvatar";
 import { parseServerTime } from "../../utils/relativeAge";
@@ -55,7 +56,7 @@ export const FavoritesListItem = memo(function FavoritesListItem({
     useTM,
     useSM,
 }: FavoritesListItemProps) {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
 
     const { teamProjects } = usePM;
     const { milestoneFavorites, projectMilestones } = useSM;

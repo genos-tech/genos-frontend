@@ -12,6 +12,7 @@ import { InlineTitleEdit } from "../../../../components/ui/fields/InlineTitleEdi
 import { MenuRow, MenuSurface } from "../../../../components/ui/MoreMenu";
 import { invisibleHitAreaSx, tallHitAreaSx } from "../../../../components/ui/touchTargets";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import {
     AssigneeAvatar,
@@ -59,7 +60,7 @@ export const TaskNodeView = ({
     data: TaskNodeData;
     withHandles?: boolean;
 }) => {
-    const { t, locale } = useTranslation();
+    const { t, locale } = useTranslation(withTasks);
     // Popups (status menu, date editor) must stack ABOVE the enclosing diagram
     // dialog, whose z varies by host surface (diagramZIndex.ts). The default
     // context (9999) keeps the historical 10000 for page-hosted diagrams.
