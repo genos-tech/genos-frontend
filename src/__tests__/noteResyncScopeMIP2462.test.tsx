@@ -172,7 +172,9 @@ const type = async (view: ReturnType<typeof render>, index: number, doc: string,
     await act(async () => {
         editorOf(doc).document = body(text);
         fireEvent.keyDown(boxes[index], { key: "a" });
-        world.onChange.get(editorOf(doc))?.();
+        (world.onChange.get(editorOf(doc)) as (...args: unknown[]) => void)?.(editorOf(doc), {
+            getChanges: () => [],
+        });
     });
 };
 

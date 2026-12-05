@@ -14,6 +14,7 @@ import {
     type SanitizeReport,
 } from "../../components/editors/safeBlocks";
 import { safeInitialContent } from "../../components/editors/safeInitialContent";
+import { seedingEditors } from "../../components/editors/sub/remoteChange";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
 import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
 import { getMessages } from "../../i18n";
@@ -208,6 +209,7 @@ export function useCollaborativeBlockNote({
                 // the note opened with its title and no body (MIP-1601). Such blocks degrade to
                 // plain text instead, and a failure that is left is logged, never silent.
                 const report: SanitizeReport = { degraded: 0, skipped: 0 };
+                seedingEditors.add(editor);
                 try {
                     const safe = sanitizeBlocksForEditor(body, editor, report);
                     logSanitizeReport("seeding the note body", report);
@@ -227,6 +229,8 @@ export function useCollaborativeBlockNote({
                     } catch {
                         // The editor is gone (unmounted); nothing is left to seed.
                     }
+                } finally {
+                    seedingEditors.delete(editor);
                 }
             }, 0);
         },

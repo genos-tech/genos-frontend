@@ -41,6 +41,7 @@ export const sendUpdatedMyNote = async (
                     removedUserIds: res.data.removed_user_ids ?? [],
                 });
             }
+            return res?.data;
         } else {
             console.error("Unauthorized. Auth toke is not found.");
             if (setErrorMessage) {

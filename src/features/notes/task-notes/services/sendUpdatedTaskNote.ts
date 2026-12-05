@@ -41,6 +41,7 @@ export const sendUpdatedTaskNote = async (
                     taskId: updatedNote.taskId,
                 });
             }
+            return res?.data;
         } else {
             console.error("Unauthorized. Auth toke is not found.");
             if (setErrorMessage) {

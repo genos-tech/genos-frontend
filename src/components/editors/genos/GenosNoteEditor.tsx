@@ -63,6 +63,7 @@ import { CommentsSidebarToggle } from "../sub/CommentsSidebarToggle";
 import { CustomDragHandleMenu } from "../sub/CustomDragHandleMenu";
 import { NoteLinkContext, useNoteLinkApi } from "../sub/NoteLinkContext";
 import { ReadOnlyBlockLinkButton } from "../sub/ReadOnlyBlockLinkButton";
+import { isFromElsewhere, seedingEditors } from "../sub/remoteChange";
 import { useCommentMentionEmitter } from "../sub/useCommentMentionEmitter";
 import { useNoteDeepLink, type DeepLinkEditor } from "../sub/useNoteDeepLink";
 import { WrapToggleButtons } from "../sub/WrapToggleButtons";
@@ -367,6 +368,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
         lastSeenResyncRef.current = { noteId: note.noteId, signal: resyncSignal };
         if (seen.noteId !== note.noteId || seen.signal === resyncSignal) return;
         if (!editor) return;
+        // The replace below is the restore's own, already stored: not this person's edit.
+        userInteractedRef.current = false;
         const next = restoredBodyRef.current;
         // BlockNote requires at least one block; if the restored body is
         // empty, substitute a single empty paragraph so the editor
@@ -430,7 +433,16 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     return (
         <NoteLinkContext.Provider value={noteLink}>
             <FileSizeRejectionSnackbar rejection={rejection} onDismiss={dismissRejection} />
-            <Box ref={editorBoxRef} className={bnBoxClassName} sx={{ position: "relative" }}>
+            <Box
+                ref={editorBoxRef}
+                className={bnBoxClassName}
+                sx={{ position: "relative" }}
+                // A checkbox, a drag handle, a toolbar or the GIF picker changes the body
+                // with no key pressed (MIP-2819).
+                onPointerDownCapture={() => {
+                    userInteractedRef.current = true;
+                }}
+            >
                 {/* Anchored bottom-right because the Comments toggle already
                 lives at top-right of this editor. */}
                 <FileUploadStatusBadge count={editorUploadCount} placement="bottom-right" />
@@ -556,7 +568,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                     slashMenu={false}
                     theme={mode === "dark" ? "dark" : "light"}
                     data-changing-font-demo
-                    onChange={() => {
+                    onChange={(_editor, { getChanges }) => {
                         // Heavy work (serialize + parent re-render) is
                         // debounced off the keystroke path; the cheap
                         // edited/saved flags stay synchronous (no-ops after
@@ -567,7 +579,14 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                         // has actually typed / pasted / dropped since
                         // opening the note. See `userInteractedRef`
                         // above for the rationale.
-                        if (userInteractedRef.current && setNoteBodyEdited) {
+                        // What arrives from the shared document (an agent's write, another
+                        // person, the first sync) is not this person's edit (MIP-2819).
+                        if (
+                            userInteractedRef.current &&
+                            setNoteBodyEdited &&
+                            !isFromElsewhere(getChanges()) &&
+                            !seedingEditors.has(_editor)
+                        ) {
                             setNoteBodyEdited(true);
                             if (setNoteBodySaved) {
                                 setNoteBodySaved(false);

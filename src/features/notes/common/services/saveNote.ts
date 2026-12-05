@@ -35,6 +35,10 @@ const cacheThrough = async (noteType: 1 | 2 | 3, note: EditableNote): Promise<vo
     }
 };
 
+/** A rename of a note whose text was not changed here: the body is left out of the request, so
+ *  an older copy in this browser cannot replace a newer one (MIP-2819). */
+export type SaveNoteOptions = { titleOnly?: boolean };
+
 // Single source of truth for "persist note edits": pushes the new note to the
 // backend and writes it through to IndexedDB. Replaces the per-noteType save
 // dispatch that used to be copy-pasted across `useNoteEditor`,
@@ -43,24 +47,28 @@ const cacheThrough = async (noteType: 1 | 2 | 3, note: EditableNote): Promise<vo
 // `socket` is threaded through so the senders can emit the `note_mention`
 // event when the PUT response reports a mention delta. Passing `null` is
 // supported (no socket → no notification, save still succeeds).
+//
+// Resolves with the note as it is now stored.
 export const saveNote = async (
     note: EditableNote,
     myself: UserProps,
     accessToken: string | null,
-    socket: Socket | null
-): Promise<void> => {
-    if (note.noteType === 1) {
-        await sendUpdatedMyNote(myself, note as MyNoteProps, accessToken, socket);
-        await cacheThrough(1, note);
-        return;
+    socket: Socket | null,
+    { titleOnly = false }: SaveNoteOptions = {}
+): Promise<EditableNote> => {
+    const sent = titleOnly ? { ...note, body: undefined } : note;
+    let answer: { body?: EditableNote["body"] } | undefined;
+    if (sent.noteType === 1) {
+        answer = await sendUpdatedMyNote(myself, sent as MyNoteProps, accessToken, socket);
+    } else if (sent.noteType === 2) {
+        answer = await sendUpdatedTaskNote(myself, sent as TaskNoteProps, accessToken, socket);
+    } else {
+        answer = await sendUpdatedChatNote(myself, sent as ChatNoteProps, accessToken, socket);
     }
-    if (note.noteType === 2) {
-        await sendUpdatedTaskNote(myself, note as TaskNoteProps, accessToken, socket);
-        await cacheThrough(2, note);
-        return;
-    }
-    if (note.noteType === 3) {
-        await sendUpdatedChatNote(myself, note as ChatNoteProps, accessToken, socket);
-        await cacheThrough(3, note);
-    }
+    // After a rename the server's body is the one to keep, not this browser's copy.
+    const stored = (
+        titleOnly ? { ...note, body: answer?.body ?? note.body } : note
+    ) as EditableNote;
+    await cacheThrough(stored.noteType as 1 | 2 | 3, stored);
+    return stored;
 };

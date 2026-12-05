@@ -55,6 +55,7 @@ const inFlight = new Map<string, Promise<void>>();
 
 type Payload = {
     note: EditableNote;
+    titleOnly?: boolean;
     myself: UserProps;
     accessToken: string;
     socket: Socket | null;
@@ -87,20 +88,24 @@ export const inNoteTurn = async <R>(noteKey: string, write: () => Promise<R>): P
 
 /**
  * `build` runs when this save's turn comes, so it carries the text as it is by then; `null` means
- * there is nothing to send. Resolves to whether something was stored.
+ * there is nothing to send. Resolves with the note as stored, or `null` when nothing was sent.
  */
 export const sendNoteSave = <T extends EditableNote>(
     session: NoteSaveSession<T>,
     build: () => Payload | null
-): Promise<boolean> =>
+): Promise<EditableNote | null> =>
     inNoteTurn(session.noteKey, async () => {
         const payload = build();
-        if (!payload) return false;
-        const ended = trackNoteBodySave(session.noteKey, payload.note.body as PartialBlock[]);
+        if (!payload) return null;
+        const { note, myself, accessToken, socket, titleOnly } = payload;
+        // A rename carries no words, so it says nothing about the ones kept in this browser.
+        const ended = titleOnly
+            ? undefined
+            : trackNoteBodySave(session.noteKey, note.body as PartialBlock[]);
         try {
-            await saveNote(payload.note, payload.myself, payload.accessToken, payload.socket);
+            // `??`: a stub of `saveNote` may resolve with nothing.
+            return (await saveNote(note, myself, accessToken, socket, { titleOnly })) ?? note;
         } finally {
-            ended();
+            ended?.();
         }
-        return true;
     });
