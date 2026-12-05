@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BriefingToday, normaliseBriefing } from "../features/today/briefingToday";
 import type { TodayCopy } from "../features/today/briefingWords";
 import { TodayBriefing } from "../features/today/TodayBriefing";
-import { progressOf, summaryParts, summarySentence } from "../features/today/todaySummary";
+import { progressOf, summaryParts, summarySentence } from "../features/today/todaySummaryRules";
 import { TodayTaskRow } from "../features/today/TodayTaskRow";
 import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
