@@ -20,6 +20,7 @@ import { fmt, useTranslation } from "../../i18n";
 import { requestAppNavigate } from "../../services/appNavigate";
 import { focusRing, g } from "../../theme/tokens";
 import { formatAgentWhen } from "../tasks/components/dashboard/agentActivity/agentActivityLinks";
+import type { QuickStatus } from "../tasks/quickStatus/useQuickStatusChange";
 import { projectAvatarSrcMap } from "../tasks/utils/projectAvatar";
 import {
     BriefingMention,
@@ -42,6 +43,7 @@ import { BriefingTodayView } from "./useBriefingToday";
 type Props = {
     /** Page only: "Mark done" / "Move to tomorrow" on the member's own rows (MIP-1992). */
     onAction?: (task: BriefingTask, action: TodayAction) => void;
+    onStatus?: (task: BriefingTask, next: QuickStatus, statusName: string) => void;
     view: BriefingTodayView;
     /** Page only: one more block under the day's summary (the "Your agents today" card, MIP-2004). */
     extra?: ReactNode;
@@ -196,7 +198,7 @@ const total = (d: BriefingToday): number =>
     d.blocked.length +
     d.delegatedTotal;
 
-export const TodayBriefing = ({ view, onAction, extra }: Props) => {
+export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
     const { t, locale } = useTranslation();
     const a = t.tasks.dashboard.today;
     const open = (href: string) => requestAppNavigate(href);
@@ -264,6 +266,11 @@ export const TodayBriefing = ({ view, onAction, extra }: Props) => {
                 task={withProjectName(task, projects)}
                 onAction={actions && onAction ? (act) => onAction(task, act) : undefined}
                 onOpen={open}
+                onStatus={
+                    actions && onStatus
+                        ? (next, statusName) => onStatus(task, next, statusName)
+                        : undefined
+                }
             />
         );
         const groupLabel = (text: string, count: number, color: string) => (

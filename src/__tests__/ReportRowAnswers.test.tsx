@@ -93,7 +93,11 @@ describe("which rows get buttons", () => {
                 ])
             )
         );
-        expect(container.querySelectorAll("button[aria-label]").length).toBe(0);
+        // The status buttons (MIP-2757) are not answers.
+        expect(screen.queryByRole("button", { name: /On it|Not important/ })).toBeNull();
+        expect(container.querySelectorAll("button[aria-label]:not([aria-haspopup])").length).toBe(
+            0
+        );
         // A good row, but the card was given no member or team.
         rerender(
             <CssVarsProvider>

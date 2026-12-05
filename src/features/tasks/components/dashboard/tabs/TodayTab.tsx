@@ -5,6 +5,7 @@ import { TodayAgentsCard } from "../../../../today/TodayAgentsCard";
 import { TodayBriefing } from "../../../../today/TodayBriefing";
 import { useAgentsToday } from "../../../../today/useAgentsToday";
 import { useQuickActionView, useTodayQuickActions } from "../../../../today/useTodayQuickActions";
+import { isClosingStatus, useChangeStatus } from "../../../quickStatus/useQuickStatusChange";
 import type { TaskHomeData } from "../useTaskHomeData";
 
 type TodayTabProps = Pick<TaskHomeData, "todayView"> & {
@@ -21,9 +22,33 @@ export const TodayTab = ({ todayView, useTM, myself }: TodayTabProps) => {
         localDate: todayView.data?.window.localDate,
         data: todayView.data,
     });
+    const changeStatus = useChangeStatus();
     // "Your agents today" (MIP-2004): one request, and no card at all without agent activity.
     const agents = useAgentsToday(accessToken, myself.teamId);
     return (
-        <TodayBriefing extra={<TodayAgentsCard data={agents} />} view={view} onAction={onAction} />
+        <TodayBriefing
+            extra={<TodayAgentsCard data={agents} />}
+            view={view}
+            onAction={onAction}
+            onStatus={(task, next, statusName) => {
+                if (task.projectId == null) return;
+                // A closing status takes the row off Today with Undo, like "Mark done".
+                if (isClosingStatus(next.category)) {
+                    onAction(task, "done", { next, statusName });
+                    return;
+                }
+                changeStatus({
+                    taskId: task.taskId,
+                    projectId: task.projectId,
+                    next,
+                    loaded: {
+                        category: task.status ?? "",
+                        customStatusId: task.customStatusId ?? null,
+                    },
+                    label: `${task.displayId} ${task.title}`,
+                    statusName,
+                });
+            }}
+        />
     );
 };

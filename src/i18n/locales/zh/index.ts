@@ -6170,6 +6170,12 @@ export const zh: DeepPartial<Messages> = {
         },
     },
     tasks: {
+        quickStatus: {
+            changeAria: "更改 {task} 的状态",
+            changedToast: "{task}：状态已设为 {status}",
+            failed: "无法更改 {task} 的状态",
+            gone: "此任务已不存在",
+        },
         list: {
             empty: "暂无任务",
             searchPlaceholder: "搜索任务…",
@@ -7899,6 +7905,7 @@ export const zh: DeepPartial<Messages> = {
                     group: "{task} 的快捷操作",
                     done: "标记为完成",
                     tomorrow: "移到明天",
+                    status: "更改状态",
                     doneToast: "{task} 已标记为完成",
                     tomorrowToast: "{task} 已移到 {date}",
                     failed: "无法更新 {task}。未做任何更改。",

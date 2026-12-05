@@ -8,6 +8,7 @@ import { TaskTableProps } from "../../types/tasks";
 import { parseCalendarDate } from "../../utils/calendarDate";
 import { patchTaskFields } from "../tasks/diagram/services/patchTaskFields";
 import { STATUS_CLOSED } from "../tasks/meta/taskStatuses";
+import { bodyOf, QuickStatus } from "../tasks/quickStatus/useQuickStatusChange";
 import { afterTaskDeleted } from "../tasks/services/deleteTaskCommit";
 import { statuses } from "../tasks/utils/taskMeta";
 import type { BriefingTask, BriefingToday } from "./briefingToday";
@@ -52,12 +53,15 @@ export const DONE_STATUS = STATUS_CLOSED;
 
 const doneCode = statuses.find((s) => s.status === DONE_STATUS)?.code ?? 0;
 
-const putDone = async (taskId: number, token: string | null) => {
-    const res = await patchTaskFields(
-        taskId,
-        { status: DONE_STATUS, status_code: doneCode },
-        token
-    );
+/** "Done", or the closing status picked from the list (MIP-2757): one of the project's own,
+ *  or Rejected. */
+export type ClosingPick = { next: QuickStatus; statusName: string };
+
+const doneBody = (pick?: ClosingPick) =>
+    pick ? bodyOf(pick.next) : { status: DONE_STATUS, status_code: doneCode };
+
+const putDone = async (taskId: number, token: string | null, pick?: ClosingPick) => {
+    const res = await patchTaskFields(taskId, doneBody(pick), token);
     if (!res.ok) throw new Error(res.error ?? "task update failed");
 };
 
@@ -126,7 +130,7 @@ export const useTodayQuickActions = ({ useTM, localDate, data }: Deps) => {
     const latest = useRef({ useTM, accessToken, t, locale, localDate, data });
     latest.current = { useTM, accessToken, t, locale, localDate, data };
 
-    return useCallback((task: BriefingTask, action: TodayAction) => {
+    return useCallback((task: BriefingTask, action: TodayAction, pick?: ClosingPick) => {
         const { t, locale, localDate } = latest.current;
         if (task.isMilestone || task.projectId == null) return;
         const copy = t.tasks.dashboard.today.actions;
@@ -146,7 +150,12 @@ export const useTodayQuickActions = ({ useTM, localDate, data }: Deps) => {
             key,
             message:
                 action === "done"
-                    ? fmt(copy.doneToast, { task: label })
+                    ? pick
+                        ? fmt(t.tasks.quickStatus.changedToast, {
+                              task: label,
+                              status: pick.statusName,
+                          })
+                        : fmt(copy.doneToast, { task: label })
                     : fmt(copy.tomorrowToast, { task: label, date: dayWords(due, locale) }),
             errorMessage: fmt(copy.failed, { task: label }),
             keepOnNavigate: true,
@@ -163,12 +172,16 @@ export const useTodayQuickActions = ({ useTM, localDate, data }: Deps) => {
             commit: async () => {
                 // Read now, not at the click: the token can be refreshed in the window.
                 const { useTM, accessToken } = latest.current;
-                if (action === "done") await putDone(id, accessToken);
+                if (action === "done") await putDone(id, accessToken, pick);
                 else await putDue(id, due as string, accessToken);
                 // The row the table reads, the cache it reloads from, every open view.
                 const isIt = (row: TaskTableProps) => String(row.id) === String(id);
                 const source = useTM.allTasks.find(isIt);
-                const patch = action === "done" ? { status: DONE_STATUS } : { dueDate: due ?? "" };
+                const closed = pick?.next.category ?? DONE_STATUS;
+                const patch =
+                    action === "done"
+                        ? { status: closed, customStatusId: pick?.next.customStatusId }
+                        : { dueDate: due ?? "" };
                 useTM.setAllTasks((prev) =>
                     prev.map((row) => (isIt(row) ? { ...row, ...patch } : row))
                 );
@@ -179,8 +192,7 @@ export const useTodayQuickActions = ({ useTM, localDate, data }: Deps) => {
                         ...(action === "done"
                             ? {
                                   status:
-                                      statuses.find((s) => s.status === DONE_STATUS) ??
-                                      preview.status,
+                                      statuses.find((s) => s.status === closed) ?? preview.status,
                               }
                             : { dueDate: due ?? "" }),
                     });
@@ -192,7 +204,7 @@ export const useTodayQuickActions = ({ useTM, localDate, data }: Deps) => {
                 putOnExit(
                     accessToken,
                     action === "done"
-                        ? { task_id: id, status: DONE_STATUS, status_code: doneCode }
+                        ? { task_id: id, ...doneBody(pick) }
                         : { task_id: id, due_date: due }
                 );
             },

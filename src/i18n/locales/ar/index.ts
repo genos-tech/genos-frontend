@@ -3352,6 +3352,12 @@ export const ar: DeepPartial<Messages> = {
         },
     },
     tasks: {
+        quickStatus: {
+            changeAria: "تغيير حالة {task}",
+            changedToast: "{task}: تم ضبط الحالة على {status}",
+            failed: "تعذّر تغيير حالة {task}",
+            gone: "هذه المهمة لم تعد موجودة",
+        },
         list: {
             empty: "لا توجد مهام بعد",
             searchPlaceholder: "ابحث في المهام…",
@@ -4466,6 +4472,7 @@ export const ar: DeepPartial<Messages> = {
                     group: "إجراءات سريعة لـ {task}",
                     done: "تمييز كمكتملة",
                     tomorrow: "النقل إلى الغد",
+                    status: "تغيير الحالة",
                     doneToast: "تم تمييز {task} كمكتملة",
                     tomorrowToast: "تم نقل {task} إلى {date}",
                     failed: "تعذّر تحديث {task}. لم يتغير شيء.",

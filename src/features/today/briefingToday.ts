@@ -18,6 +18,8 @@ export type BriefingTask = {
     displayId: string;
     title: string;
     status?: string;
+    /** The project's own status (MIP-2757); sent by a newer API. */
+    customStatusId?: number | null;
     priority?: string;
     dueDate?: string;
     daysUntilDue?: number;
