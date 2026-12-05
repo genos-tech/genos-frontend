@@ -1967,6 +1967,7 @@ export const fr: DeepPartial<Messages> = {
         },
         feedback: {
             loading: "Chargement…",
+            imageUploadFailed: "Impossible d’importer l’image. Réessayez.",
             loadFailedBody: "Vérifiez votre connexion, puis réessayez.",
             demoSetup: {
                 preparing: "Préparation de votre espace de travail d’exemple…",

@@ -25,7 +25,9 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
 import { BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
 import { FileSizeRejectionSnackbar } from "../../../../components/ui/feedback/FileSizeRejectionSnackbar";
+import { ImageUploading } from "../../../../components/ui/feedback/ImageUploading";
 import { useFileSizeGuard } from "../../../../components/ui/feedback/useFileSizeGuard";
+import { useImageUpload } from "../../../../components/ui/feedback/useImageUpload";
 import { SearchField } from "../../../../components/ui/fields/SearchField";
 import { MemberRoleControl } from "../../../../components/ui/memberRoles/MemberRoleControl";
 import { useMemberRemoval } from "../../../../components/ui/memberRoles/useMemberRemoval";
@@ -279,7 +281,7 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
     // mostly a safety net against accidentally selecting a 4K RAW.
     const { rejection, dismissRejection, filterFiles } = useFileSizeGuard();
 
-    const handleSelectedFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const uploadSelectedFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
         if (myself.teamId) {
             const selectedFiles = event.target.files;
             if (!selectedFiles || selectedFiles.length !== 1) return;
@@ -330,6 +332,7 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
             }
         }
     };
+    const imageUpload = useImageUpload(uploadSelectedFile);
 
     return (
         <>
@@ -380,16 +383,18 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
                                     alignSelf: { xs: "center", md: "auto" },
                                 }}
                             >
-                                <BaseAvatar
-                                    size="display"
-                                    src={buildAvatarSrc(teamProfile.teamImgPath)}
-                                    sx={{
-                                        fontSize: "50px",
-                                        border: `3px solid ${g.border.default}`,
-                                    }}
-                                >
-                                    <AssignmentIcon sx={{ fontSize: 100 }} />
-                                </BaseAvatar>
+                                <ImageUploading active={imageUpload.uploading}>
+                                    <BaseAvatar
+                                        size="display"
+                                        src={buildAvatarSrc(teamProfile.teamImgPath)}
+                                        sx={{
+                                            fontSize: "50px",
+                                            border: `3px solid ${g.border.default}`,
+                                        }}
+                                    >
+                                        <AssignmentIcon sx={{ fontSize: 100 }} />
+                                    </BaseAvatar>
+                                </ImageUploading>
 
                                 {canManage && (
                                     <Box
@@ -405,13 +410,14 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
                                             multiple={false}
                                             style={{ display: "none" }}
                                             type="file"
-                                            onChange={handleSelectedFiles}
+                                            onChange={imageUpload.onFileChange}
                                         />
                                         <AppTooltip
                                             size="sm"
                                             title={t.admin.teamProfile.editTeamImage}
                                         >
                                             <IconButton
+                                                loading={imageUpload.uploading}
                                                 variant="soft"
                                                 sx={{
                                                     background: g.accent.subtle,

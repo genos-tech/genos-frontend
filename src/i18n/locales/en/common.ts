@@ -7,6 +7,7 @@ export const common = {
     },
     feedback: {
         loading: "Loading…",
+        imageUploadFailed: "Couldn't upload the image. Try again.",
         loadFailedBody: "Check your connection, then try again.",
         demoSetup: {
             preparing: "Setting up your sample workspace…",

@@ -302,7 +302,9 @@ export function MessageComposerV3({
                     }
                     onClick={() => void composer.send()}
                 >
-                    {attachments.isUploading ? "Uploading…" : "Send"}
+                    {attachments.isUploading
+                        ? t.common.ui.fileUpload.uploadingDefault
+                        : t.common.actions.send}
                 </button>
             </div>
         </>
