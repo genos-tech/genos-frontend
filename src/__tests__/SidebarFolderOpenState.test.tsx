@@ -282,9 +282,9 @@ const mountGroup = (selectedTaskId = -1) =>
     render(
         <CssVarsProvider>
             <RecentProjectGroup
+                filteredMilestoneTaskIds={new Set()}
                 group={GROUP as never}
                 selectedTaskId={selectedTaskId}
-                filteredMilestoneTaskIds={new Set()}
                 onOpenTask={vi.fn()}
             />
         </CssVarsProvider>
@@ -305,15 +305,15 @@ describe("Recents' project groups", () => {
         const first = render(
             <CssVarsProvider>
                 <RecentProjectGroup
+                    filteredMilestoneTaskIds={new Set()}
                     group={GROUP as never}
                     selectedTaskId={-1}
-                    filteredMilestoneTaskIds={new Set()}
                     onOpenTask={vi.fn()}
                 />
                 <RecentProjectGroup
+                    filteredMilestoneTaskIds={new Set()}
                     group={other as never}
                     selectedTaskId={-1}
-                    filteredMilestoneTaskIds={new Set()}
                     onOpenTask={vi.fn()}
                 />
             </CssVarsProvider>
@@ -324,15 +324,15 @@ describe("Recents' project groups", () => {
         render(
             <CssVarsProvider>
                 <RecentProjectGroup
+                    filteredMilestoneTaskIds={new Set()}
                     group={GROUP as never}
                     selectedTaskId={-1}
-                    filteredMilestoneTaskIds={new Set()}
                     onOpenTask={vi.fn()}
                 />
                 <RecentProjectGroup
+                    filteredMilestoneTaskIds={new Set()}
                     group={other as never}
                     selectedTaskId={-1}
-                    filteredMilestoneTaskIds={new Set()}
                     onOpenTask={vi.fn()}
                 />
             </CssVarsProvider>

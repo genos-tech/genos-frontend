@@ -65,21 +65,28 @@ export type SidebarBoardViewTM = SliceOf<TaskManagementState, typeof BOARD_VIEW_
 // --------------------------------------------------------------------- Recents
 
 const RECENTS_TM = {
-    values: ["currentPreviewTaskId", "setIsTaskPreviewVisible", "tableMilestoneFilterId"],
-    latest: ["setCurrentPreviewTaskId"],
+    values: [
+        "currentPreviewTaskId",
+        "setIsTaskPreviewVisible",
+        "tableMilestoneFilterId",
+        "setTableMilestoneFilter",
+        "setCurrentPreviewKind",
+    ],
+    latest: ["setCurrentPreviewTaskId", "closeTaskPreview", "setCurrentPreviewMilestoneId"],
 } as const satisfies SliceSpec<TaskManagementState>;
 export type SidebarRecentsTM = SliceOf<TaskManagementState, typeof RECENTS_TM>;
 
 const RECENTS_PM = {
-    values: ["setCurrentProject", "currentProject"],
-    latest: [],
+    values: ["setCurrentProject", "currentProject", "teamProjects"],
+    latest: ["openProject"],
 } as const satisfies SliceSpec<ProjectManagementState>;
 export type SidebarRecentsPM = SliceOf<ProjectManagementState, typeof RECENTS_PM>;
 
-// Only to match a recent milestone row to the task filter (MIP-2860).
+// A recent milestone row (MIP-2860): which milestone it is, and loading them when
+// its project's are not in memory yet.
 const RECENTS_SM = {
     values: ["projectMilestones"],
-    latest: [],
+    latest: ["loadMilestonesForProject"],
 } as const satisfies SliceSpec<SprintMilestoneManagementState>;
 export type SidebarRecentsSM = SliceOf<SprintMilestoneManagementState, typeof RECENTS_SM>;
 
