@@ -178,6 +178,12 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         reminderByItemId,
         setItemReminder,
         cancelItemReminder,
+        hasOlder,
+        olderItemCount,
+        loadedFrom,
+        loadOlder,
+        ensureLoadedFrom,
+        ensureAll,
     } = useTG;
 
     // Delete is an Undo toast, not a question (MIP-1300): the to-do leaves at once
@@ -264,7 +270,9 @@ export const ToDoPane = (props: ToDoPaneProps) => {
             .filter((g) => g.items.length > 0 || openDays.has(g.localDate));
     }, [tagFilteredGroups, useCM.showOnlyInCompleteTodos, showCompletedToday]);
 
-    const totalItems = useMemo(() => groups.reduce((a, g) => a + g.items.length, 0), [groups]);
+    // Older days not loaded yet still count: they are all finished (MIP-2842).
+    const loadedItems = useMemo(() => groups.reduce((a, g) => a + g.items.length, 0), [groups]);
+    const totalItems = loadedItems + (olderItemCount ?? 0);
     const completedItems = totalItems - incompleteCount;
     const completedTodayCount = useMemo(() => countCompletedToday(groups), [groups]);
 
@@ -335,6 +343,24 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         }
         return displayGroups.findIndex((g) => g.localDate === focusTarget.localDate);
     }, [displayGroups, focusTarget]);
+
+    // Only the All list shows older days. Its end asks for more as it is reached; a list with
+    // nothing in it (a tag whose matches are all older) has no end to reach.
+    const showsAll = !showCompletedToday && !useCM.showOnlyInCompleteTodos;
+    const listIsEmpty = displayGroups.length === 0;
+    useEffect(() => {
+        if (showsAll && listIsEmpty && hasOlder) void loadOlder();
+    }, [showsAll, listIsEmpty, hasOlder, loadedFrom, loadOlder]);
+
+    // A link to a day that was left out, or to a to-do that has moved to one.
+    const focusItemMissing =
+        focusTarget?.itemId != null &&
+        !groups.some((g) => g.items.some((i) => i.itemId === focusTarget.itemId));
+    useEffect(() => {
+        if (!focusTarget || !hasOlder || !loadedFrom) return;
+        if (focusTarget.localDate < loadedFrom) void ensureLoadedFrom(focusTarget.localDate);
+        else if (focusItemMissing) void ensureAll();
+    }, [focusTarget, focusItemMissing, hasOlder, loadedFrom, ensureLoadedFrom, ensureAll]);
 
     // Once per target: a day group added or removed above it must not pull a reader back
     // (MIP-2543). The key says whether the item's own group was found, so the tab flip below
@@ -730,10 +756,14 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                 // In the page the list ends above the tab bar, under
                                 // the floating "Open Genos" button; in a modal it is
                                 // the modal that sits above the button (MIP-1404).
+                                increaseViewportBy={{ top: 0, bottom: 800 }}
                                 totalCount={displayGroups.length}
                                 components={
                                     hostedInModal ? NO_COMPONENTS : FAB_CLEARANCE_COMPONENTS
                                 }
+                                endReached={() => {
+                                    if (showsAll && hasOlder) void loadOlder();
+                                }}
                                 initialTopMostItemIndex={
                                     focusGroupIndex >= 0 ? focusGroupIndex : 0
                                 }
