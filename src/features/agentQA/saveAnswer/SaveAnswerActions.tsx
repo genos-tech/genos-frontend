@@ -37,6 +37,7 @@ import { Box, Button, IconButton, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
+import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingFallback";
 import { useOptionalAccessToken } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
 import type { SpotlightResult } from "../../spotlight/types";
@@ -247,7 +248,17 @@ export const SaveAnswerButtons = memo((props: SaveProps) => {
             {noteButton}
             {taskButton}
             {draft && (
-                <Suspense fallback={null}>
+                <Suspense
+                    fallback={
+                        <ModalLoadingFallback
+                            // The task dialog's own height, so it is replaced without a jump.
+                            height={376}
+                            size="md"
+                            zIndex={SAVE_TASK_DIALOG_LAYER}
+                            onClose={closeDialog}
+                        />
+                    }
+                >
                     <ModalCreateTaskFromTodo
                         layer={SAVE_TASK_DIALOG_LAYER}
                         myself={draft.identity}

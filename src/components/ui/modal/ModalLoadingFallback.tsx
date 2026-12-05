@@ -2,13 +2,20 @@ import { useEffect, useState } from "react";
 import { Box } from "@mui/joy";
 
 import { useTranslation } from "../../../i18n";
+import { beginPending } from "../../../services/pending/pendingStore";
 import { Spinner } from "../feedback/Skeleton";
 import { LOADING_INDICATOR_DELAY_MS } from "../misc/LoadingIndicator";
 import { ModalFrame, type ModalFrameProps } from "./ModalFrame";
 
 type ModalLoadingFallbackProps = Pick<
     ModalFrameProps,
-    "onClose" | "size" | "zIndex" | "hostZIndex" | "fullScreenOnMobile" | "height"
+    | "onClose"
+    | "size"
+    | "zIndex"
+    | "hostZIndex"
+    | "fullScreenOnMobile"
+    | "clearBottomBar"
+    | "height"
 >;
 
 /**
@@ -19,6 +26,9 @@ type ModalLoadingFallbackProps = Pick<
 export const ModalLoadingFallback = (props: ModalLoadingFallbackProps) => {
     const { t } = useTranslation();
     const [shown, setShown] = useState(false);
+
+    // The top bar too, for as long as this stands in.
+    useEffect(() => beginPending(), []);
 
     useEffect(() => {
         const timer = setTimeout(() => setShown(true), LOADING_INDICATOR_DELAY_MS);

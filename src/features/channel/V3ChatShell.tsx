@@ -20,6 +20,7 @@ import type { ImportableAttachment } from "./components/MessageAttachments";
 import { MessagesPaneV3 } from "./components/MessagesPaneV3";
 import { ThreadPanelV3 } from "./components/ThreadPanelV3";
 
+import { ModalLoadingFallback } from "../../components/ui/modal/ModalLoadingFallback";
 import { paneDivider } from "../../components/ui/paneDivider";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
 import type { NoteManagementState } from "../../hooks/notes/useNoteManagement";
@@ -147,7 +148,9 @@ export function V3ChatShell({ myself, useNM }: V3ChatShellProps = {}) {
     // on top of the composer.
     const importDialog =
         canImport && importing ? (
-            <Suspense fallback={null}>
+            <Suspense
+                fallback={<ModalLoadingFallback size="md" onClose={() => setImporting(null)} />}
+            >
                 <ModalImportMarkdown
                     key={importing.file.url}
                     context={{ kind: "my" }}
