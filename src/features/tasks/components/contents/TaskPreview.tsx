@@ -94,6 +94,7 @@ import {
 import { uploadTaskAttachments } from "../../services/uploadTaskAttachments";
 import { Milestone } from "../../sprint-milestone/types";
 import { useProjectStatusScope } from "../../state/projectStatusScopeStore";
+import { canStillBeStarted } from "../../utils/canStillBeStarted";
 import { customFieldValuesEqual } from "../../utils/customFields";
 import { shouldFallBackToTable } from "../../utils/mainPanelVisibility";
 import { milestoneAssigneePatch, milestoneFirstAssignee } from "../../utils/milestoneAssignee";
@@ -118,6 +119,7 @@ import { ModalConvertTaskMilestone } from "../modals/ModalConvertTaskMilestone";
 import { PreviewTaskIdChip } from "../PreviewTaskIdChip";
 import { QuickStatusButtons } from "../statuses/QuickStatusButtons";
 import { TaskBodyBlock } from "./base/TaskBodyBlock";
+import { TaskBodyNudge } from "./base/TaskBodyNudge";
 import { TaskCustomBarBlock } from "./base/TaskCustomBarBlock";
 import { TaskMainBlock } from "./base/TaskMainBlock";
 import { TaskPaneLoading } from "./base/TaskPaneLoading";
@@ -221,6 +223,21 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     taskEditStateRef.current = taskEditState;
 
     const previewTaskKind = getTaskKind(useTM.currentPreviewTask, useTM.allTasks);
+
+    // For the "add details" line under the title (MIP-2784).
+    const [editorThin, setEditorThin] = useState<{ taskId: number; thin: boolean } | null>(null);
+    const shownTaskId = taskEditState.tmpCurrentTaskContent?.id;
+    const handleThinChange = useCallback(
+        (thin: boolean) => {
+            if (shownTaskId == null) return;
+            setEditorThin((prev) =>
+                prev?.taskId === shownTaskId && prev.thin === thin
+                    ? prev
+                    : { taskId: shownTaskId, thin }
+            );
+        },
+        [shownTaskId]
+    );
 
     // Tab index is initialized once per opened task based on the first
     // comments+notes loads (attachments arrive synchronously with the
@@ -1116,27 +1133,45 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                         />
                     }
                     header={
-                        <TaskTitleBlock
-                            hostZIndex={hostZIndex}
-                            isMilestone={previewTaskKind === "milestone"}
-                            isPreviewMode={true}
-                            isSubTask={previewTaskKind === "subtask"}
-                            myself={myself}
-                            setTaskClosed={setTaskClosed}
-                            setTaskContent={taskEditState.setTmpCurrentTaskContent}
-                            setTaskStatusUpdated={taskEditState.setTaskStatusUpdated}
-                            setTaskTitle={taskEditState.setTaskTitle}
-                            setTaskUpdated={taskEditState.setTaskUpdated}
-                            taskContent={taskEditState.tmpCurrentTaskContent}
-                            taskTitle={taskEditState.taskTitle}
-                            useCM={useCM}
-                            useNM={useNM}
-                            usePM={usePM}
-                            useSM={useSM}
-                            useTM={useTM}
-                            useUISM={useUISM}
-                            onDeleteTask={handleDeleteTask}
-                        />
+                        <>
+                            <TaskTitleBlock
+                                hostZIndex={hostZIndex}
+                                isMilestone={previewTaskKind === "milestone"}
+                                isPreviewMode={true}
+                                isSubTask={previewTaskKind === "subtask"}
+                                myself={myself}
+                                setTaskClosed={setTaskClosed}
+                                setTaskContent={taskEditState.setTmpCurrentTaskContent}
+                                setTaskStatusUpdated={taskEditState.setTaskStatusUpdated}
+                                setTaskTitle={taskEditState.setTaskTitle}
+                                setTaskUpdated={taskEditState.setTaskUpdated}
+                                taskContent={taskEditState.tmpCurrentTaskContent}
+                                taskTitle={taskEditState.taskTitle}
+                                useCM={useCM}
+                                useNM={useNM}
+                                usePM={usePM}
+                                useSM={useSM}
+                                useTM={useTM}
+                                useUISM={useUISM}
+                                onDeleteTask={handleDeleteTask}
+                            />
+                            {previewTaskKind !== "milestone" && (
+                                <TaskBodyNudge
+                                    editorThin={
+                                        editorThin?.taskId === shownTaskId
+                                            ? (editorThin?.thin ?? null)
+                                            : null
+                                    }
+                                    eligible={canStillBeStarted(
+                                        taskEditState.tmpCurrentTaskContent,
+                                        myself.userId
+                                    )}
+                                    storedBody={taskEditState.body}
+                                    taskId={taskEditState.tmpCurrentTaskContent.id as number}
+                                    userId={myself.userId}
+                                />
+                            )}
+                        </>
                     }
                     mainContent={
                         <>
@@ -1218,6 +1253,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                                     body={taskEditState.body}
                                     flushRef={bodyFlushRef}
                                     myself={myself}
+                                    onThinChange={handleThinChange}
                                     setBody={handleEditorBodySync}
                                     setMyself={setMyself}
                                     setTaskBodyEdited={taskEditState.setTaskBodyEdited}

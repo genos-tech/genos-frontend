@@ -3834,6 +3834,10 @@ export const ar: DeepPartial<FullMessages> = {
             },
         },
         preview: {
+            bodyNudge: {
+                text: "أضف بعض التفاصيل ليتمكن شخص ما من البدء: ماذا، ولماذا، ومتى يُعدّ منجزًا.",
+                dismiss: "إغلاق",
+            },
             taskDetails: "تفاصيل المهمة",
             description: "الوصف",
             milestoneDetails: "تفاصيل المعلم",
