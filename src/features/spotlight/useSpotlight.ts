@@ -45,7 +45,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios, { CanceledError } from "axios";
 
 import { useSpotlightPreferences } from "../../hooks/common/spotlightPreferencesState";
-import { useTranslation } from "../../i18n";
+import { getMessages } from "../../i18n";
 import {
     fetchAgentSessionDetail,
     fetchAgentSessions,
@@ -261,7 +261,6 @@ export const useSpotlight = ({
     notificationManager,
     isPageActive = false,
 }: UseSpotlightArgs): UseSpotlightReturn => {
-    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const [query, setQuery] = useState("");
     // A passage of text the member selected somewhere in the app and pointed "Ask Genos" at
@@ -381,7 +380,9 @@ export const useSpotlight = ({
         accessToken,
         teamId,
         onRunComplete: handleRunComplete,
-        noTeamError: t.spotlight.errors.noTeam,
+        // `getMessages`, not `useTranslation`: App calls this hook above its `I18nProvider`, where
+        // the translation hook only has English (MIP-2841).
+        noTeamError: getMessages().spotlight.errors.noTeam,
         resumeVisibleSession: true,
     });
     const { ask, turns, sessionId, reset: resetConversation } = qa;
@@ -644,7 +645,7 @@ export const useSpotlight = ({
             return;
         }
         if (!teamId) {
-            setError(t.spotlight.errors.noTeam);
+            setError(getMessages().spotlight.errors.noTeam);
             return;
         }
 
@@ -743,7 +744,7 @@ export const useSpotlight = ({
                 // Keyword results already on screen beat an error
                 // banner — keep them and log; surface the error only
                 // when the user would otherwise stare at nothing.
-                if (!keywordLanded) setError(t.spotlight.errors.searchFailed);
+                if (!keywordLanded) setError(getMessages().spotlight.errors.searchFailed);
             } finally {
                 if (!controller.signal.aborted) setIsLoading(false);
             }
@@ -753,7 +754,7 @@ export const useSpotlight = ({
             window.clearTimeout(timer);
             controller.abort();
         };
-    }, [query, isOpen, isPageActive, teamId, accessToken, t, filterServices, filterProjectIds]);
+    }, [query, isOpen, isPageActive, teamId, accessToken, filterServices, filterProjectIds]);
 
     // Chip toggle for the overlay's filter row. Selection order is
     // preserved (pure helper); the search effect above re-fires with
@@ -995,7 +996,7 @@ export const useSpotlight = ({
                     // failure (404 outside retention, network) rather
                     // than throwing.
                     if (!detail) {
-                        setResumeError(t.spotlight.history.loadFailed);
+                        setResumeError(getMessages().spotlight.history.loadFailed);
                         return;
                     }
                     // The restored session replaces whatever was live: `reset`
@@ -1018,13 +1019,13 @@ export const useSpotlight = ({
                 })
                 .catch(() => {
                     if (seq !== resumeSeqRef.current) return;
-                    setResumeError(t.spotlight.history.loadFailed);
+                    setResumeError(getMessages().spotlight.history.loadFailed);
                 })
                 .finally(() => {
                     if (seq === resumeSeqRef.current) setResumeIsLoading(false);
                 });
         },
-        [accessToken, teamId, t, resetConversation]
+        [accessToken, teamId, resetConversation]
     );
 
     // ---- View a collected past answer (entity_type "spotlight_answer")
