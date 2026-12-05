@@ -423,7 +423,8 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 setTaskUpdated(sendAgain);
                 if (!sendAgain) {
                     setTaskStatusUpdated(false);
-                    setTaskBodyEdited(false);
+                    // A refused save that carried no body says nothing about what was typed.
+                    if (sendContent) setTaskBodyEdited(false);
                 }
                 setStartIntervalUpdatingTask(false);
                 return;
@@ -552,10 +553,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             const stillShown =
                 !taskSwitched && Number(shownTaskIdRef.current) === Number(baseTaskContent.id);
             // A save without the body says nothing about it: the flags and baselines stay.
-            if (!sendContent) {
-                if (failed?.retry) onBodyNotStored?.();
-                return;
-            }
+            if (!sendContent) return;
             if (failed) {
                 // Not saved: the body stays marked as edited, so the autosave sends it again.
                 if (failed.retry) onBodyNotStored?.();
