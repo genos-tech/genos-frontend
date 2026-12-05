@@ -5,7 +5,7 @@
  * were requested with `team_id=` (HTTP 400) and the sidebar answered "Couldn't load your notes".
  * Now, with no team: no request is sent, no failure is reported, and the getters answer `false`
  * ("not loaded"), so a change refresh never records a "nothing new" token for a read that did not
- * happen. When a team appears, the four lists the boot load asks for are loaded once.
+ * happen. When a reader asks, the lists are loaded once for the current team.
  */
 
 import { act, renderHook } from "@testing-library/react";
@@ -149,50 +149,90 @@ describe("with a team, nothing changes", () => {
         expect(syncStatus.getSnapshot().failed).toContain("notes:favorites");
     });
 
-    it("mounting with a team loads nothing by itself (the boot load is the caller's)", async () => {
+    it("mounting with a team loads nothing by itself (a reader asks)", async () => {
         renderHook(() => useNoteManagement(user("team-1"), "token"));
         await settle();
         for (const loader of BOOT_FOUR) expect(calls(loader)).toBe(0);
     });
 });
 
-describe("when a team appears", () => {
-    it("the four boot lists are loaded, once", async () => {
-        let current = user("");
+// The four lists load when a reader asks (`ensureNoteLists`, MIP-2725), not at boot.
+describe("ensureNoteLists", () => {
+    const SHARED = [loadSharedNotesMeta, loadTeamNoteFolders, loadTeamNotesMeta];
+    const mount = (teamId: string) => {
+        let current = user(teamId);
         const hook = renderHook(() => useNoteManagement(current, "token"));
-        await settle();
-        for (const loader of BOOT_FOUR) expect(calls(loader)).toBe(0);
+        const setTeam = (next: string) => {
+            current = user(next);
+            hook.rerender();
+        };
+        const ensure = async (options?: { withShared?: boolean }) => {
+            await act(async () => hook.result.current.ensureNoteLists(options));
+            await settle();
+        };
+        return { hook, setTeam, ensure };
+    };
+    const each = (loaders: unknown[], times: number) => {
+        for (const loader of loaders) expect(calls(loader)).toBe(times);
+    };
 
-        current = user("team-1");
-        hook.rerender();
-        await settle();
-        for (const loader of BOOT_FOUR) expect(calls(loader)).toBe(1);
+    it("without a team it asks for nothing, and does once there is one", async () => {
+        const { hook, setTeam, ensure } = mount("");
+        await ensure();
+        each([...BOOT_FOUR, ...SHARED], 0);
+        expect(hook.result.current.noteListsWanted()).toBe(false);
 
-        hook.rerender();
-        await settle();
-        for (const loader of BOOT_FOUR) expect(calls(loader)).toBe(1);
+        setTeam("team-1");
+        await ensure();
+        each([...BOOT_FOUR, ...SHARED], 1);
+        expect(hook.result.current.noteListsWanted()).toBe(true);
     });
 
-    it("a switch from one team to another is not an arrival (the loading flag covers it)", async () => {
-        let current = user("team-1");
-        const hook = renderHook(() => useNoteManagement(current, "token"));
+    it("loads once, however many readers ask", async () => {
+        const { hook, ensure } = mount("team-1");
+        await act(async () => {
+            hook.result.current.ensureNoteLists();
+            hook.result.current.ensureNoteLists();
+        });
         await settle();
-        current = user("team-2");
-        hook.rerender();
-        await settle();
-        for (const loader of BOOT_FOUR) expect(calls(loader)).toBe(0);
+        await ensure();
+        each([...BOOT_FOUR, ...SHARED], 1);
     });
 
-    it("losing the team and getting one again loads again", async () => {
-        let current = user("team-1");
-        const hook = renderHook(() => useNoteManagement(current, "token"));
-        await settle();
-        current = user("");
-        hook.rerender();
-        await settle();
-        current = user("team-2");
-        hook.rerender();
-        await settle();
-        for (const loader of BOOT_FOUR) expect(calls(loader)).toBe(1);
+    it("leaves the shared and team lists to the notes sidebar when told to", async () => {
+        const { ensure } = mount("team-1");
+        await ensure({ withShared: false });
+        each(BOOT_FOUR, 1);
+        each(SHARED, 0);
+        await ensure();
+        each(BOOT_FOUR, 1);
+        each(SHARED, 1);
+    });
+
+    it("asks again after a failed load", async () => {
+        vi.mocked(loadTaskNoteMeta).mockResolvedValueOnce(undefined as never);
+        const { ensure } = mount("team-1");
+        await ensure();
+        await ensure();
+        expect(calls(loadTaskNoteMeta)).toBe(2);
+        await ensure();
+        expect(calls(loadTaskNoteMeta)).toBe(2);
+    });
+
+    it("loads again after the lists were emptied, even back on the same team", async () => {
+        const { hook, ensure } = mount("team-1");
+        await ensure();
+        await act(async () => hook.result.current.initializeNoteStates());
+        await ensure();
+        each([...BOOT_FOUR, ...SHARED], 2);
+    });
+
+    it("loads for the team that is current when asked", async () => {
+        const { setTeam, ensure } = mount("team-1");
+        await ensure();
+        setTeam("team-2");
+        await ensure();
+        each(BOOT_FOUR, 2);
+        expect(vi.mocked(loadTaskNoteMeta).mock.calls[1][0].teamId).toBe("team-2");
     });
 });

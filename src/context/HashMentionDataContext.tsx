@@ -68,6 +68,11 @@ export type HashMentionData = {
      * mounted editor — collapse to at most one round of fetches.
      */
     refresh: () => void;
+    /**
+     * Load the note lists if nothing has yet (MIP-2725: they are not loaded at boot).
+     * For a reader of `notes` that is not the `#` menu. Cheap to call again.
+     */
+    ensureNotes: () => void;
 };
 
 const EMPTY: HashMentionData = {
@@ -79,6 +84,7 @@ const EMPTY: HashMentionData = {
     todoGroups: [],
     myself: null,
     refresh: () => {},
+    ensureNotes: () => {},
 };
 
 const HashMentionDataContext = createContext<HashMentionData | null>(null);

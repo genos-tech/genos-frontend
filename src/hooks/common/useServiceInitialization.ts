@@ -2,7 +2,6 @@ import { useEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 
 import type { UserProps } from "../../types/admin";
-import { coalesceInFlight } from "../../utils/coalesceInFlight";
 import { useChatManagement } from "../chats/useChatManagement";
 import { useInboxManagement } from "../inbox/useInboxManagement";
 import { useNoteManagement } from "../notes/useNoteManagement";
@@ -128,20 +127,17 @@ export const useServiceInitialization = ({
             // itself, which runs on every `myself` change and on a 60 s
             // interval. Calling `funcSetTeamMembers()` here would only
             // populate the (now-removed) orphan instance's local state.
-
-            // Load note metadata
-            // One run with `useNoteManagement`'s load on a team's arrival, which fires at the same
-            // boot moment (MIP-2718).
-            void coalesceInFlight(`boot-note-lists:${myself.teamId}`, () =>
-                Promise.all([
-                    useNM.getMyNoteMeta(),
-                    useNM.getMyNoteFolders(),
-                    useNM.getTaskNoteMeta(),
-                    useNM.getChatNoteMeta(),
-                ])
-            );
         }
     }, [isLoading]);
+
+    // The note lists load when a surface that shows them is on screen, not at boot
+    // (MIP-2725). On the notes page the sidebar loads the shared and team lists itself.
+    const noteListsNeeded =
+        activeService === "notes" || useNM.isTaskNoteVisible || useCM.isChatNoteVisibleInChat;
+    useEffect(() => {
+        if (isLoading !== false || !noteListsNeeded) return;
+        useNM.ensureNoteLists({ withShared: activeService !== "notes" });
+    }, [isLoading, noteListsNeeded, activeService, myself.teamId]);
 
     return {
         useNM,

@@ -64,6 +64,7 @@ const makeNM = () =>
         ],
         taskNoteMeta: [],
         chatNoteMeta: [],
+        ensureNoteLists: vi.fn(),
         getMyNoteFolders: vi.fn(),
         getTeamNoteFolders: vi.fn(),
         handleCreateNewMyNote: vi.fn().mockResolvedValue(true),

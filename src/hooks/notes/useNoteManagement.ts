@@ -245,6 +245,10 @@ export interface NoteManagementState {
     myNoteFolders: MyNoteFolderProps[];
     myNoteFolderForest: MyNoteFolderForest;
     getMyNoteFolders: () => Promise<void>;
+    /** Load the note lists once per team, when something is about to read them (MIP-2725). */
+    ensureNoteLists: (options?: { withShared?: boolean }) => void;
+    /** The lists were asked for, so the change refresh keeps them current. */
+    noteListsWanted: () => boolean;
     createMyNoteFolder: (name: string, parentFolderId: number | null) => Promise<void>;
     renameMyNoteFolder: (folderId: number, name: string) => Promise<void>;
     // Returns false when the move was rejected (e.g. into own descendant).
@@ -2188,31 +2192,6 @@ export const useNoteManagement = (
         }
     };
 
-    // The boot load of the four lists above ran before a team existed and asked for nothing
-    // (`noTeamYet`); load them when the member picks one (MIP-1651). The sidebar's own lists
-    // (favorites, recents, shared, team notes) key on the team themselves. Only the arrival of a
-    // team counts: a switch between teams is already reloaded by the loading flag.
-    const hadTeamRef = useRef(Boolean(myself.teamId));
-    useEffect(() => {
-        const hasTeam = Boolean(myself.teamId);
-        const arrived = hasTeam && !hadTeamRef.current;
-        hadTeamRef.current = hasTeam;
-        if (!arrived) return;
-        // Shared with `useServiceInitialization`'s boot load of the same four lists (MIP-2718):
-        // when both fire in the same moment, the API answers once.
-        void coalesceInFlight(`boot-note-lists:${myself.teamId}`, () =>
-            Promise.all([
-                getMyNoteMeta(),
-                getMyNoteFolders(),
-                getTaskNoteMeta(),
-                getChatNoteMeta(),
-            ])
-        );
-        // The functions are re-made every render and read the `myself` of that render, which is the
-        // one that has the team; the effect is keyed on the team alone on purpose.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [myself.teamId]);
-
     // Record that the current user just opened a note. Optimistically
     // promote any locally-known matching meta row to the top of its
     // array with a fresh `tsOpenedAt` so the sidebar / home cards
@@ -2379,7 +2358,63 @@ export const useNoteManagement = (
     ]);
 
     // Initialize note states
+    // The note lists are not loaded at boot (MIP-2725): whatever is about to read them
+    // calls `ensureNoteLists`. Four of them (my notes and folders, task notes, chat notes)
+    // and, unless the notes sidebar loads those itself, the shared and team ones. Until
+    // then the change refresh leaves them alone (`noteListsWanted`).
+    const noteListsWantedRef = useRef(false);
+    const noteListsTeamRef = useRef<string | null>(null);
+    const sharedListsTeamRef = useRef<string | null>(null);
+    const teamIdRef = useRef(myself.teamId);
+    teamIdRef.current = myself.teamId;
+    const noteListLoadersRef = useRef({ main: async () => false, shared: async () => false });
+    noteListLoadersRef.current = {
+        main: async () => {
+            const [my, , task, chat] = await Promise.all([
+                getMyNoteMeta(),
+                getMyNoteFolders(),
+                getTaskNoteMeta(),
+                getChatNoteMeta(),
+            ]);
+            return my && task && chat;
+        },
+        shared: async () => {
+            const loaded = await Promise.all([
+                getSharedNoteMeta(),
+                getTeamNoteFolders(),
+                getTeamNoteMeta(),
+            ]);
+            return loaded.every(Boolean);
+        },
+    };
+    const ensureNoteLists = useCallback((options?: { withShared?: boolean }) => {
+        const teamId = teamIdRef.current;
+        if (!teamId) return;
+        noteListsWantedRef.current = true;
+        const load = (
+            key: string,
+            loadedTeam: { current: string | null },
+            run: () => Promise<boolean>
+        ) => {
+            if (loadedTeam.current === teamId) return;
+            // A failed load leaves the team unmarked, so the next trigger asks again.
+            void coalesceInFlight(`${key}:${teamId}`, async () => {
+                if (await run()) loadedTeam.current = teamId;
+            });
+        };
+        load("note-lists", noteListsTeamRef, () => noteListLoadersRef.current.main());
+        if (options?.withShared !== false) {
+            load("note-lists-shared", sharedListsTeamRef, () =>
+                noteListLoadersRef.current.shared()
+            );
+        }
+    }, []);
+    const noteListsWanted = useCallback(() => noteListsWantedRef.current, []);
+
     const initializeNoteStates = () => {
+        // The lists below are emptied, so the next reader loads them again.
+        noteListsTeamRef.current = null;
+        sharedListsTeamRef.current = null;
         // Reset all note states to initial values
         setCurrentChatNote(null);
         setChatNoteMeta([]);
@@ -2815,6 +2850,8 @@ export const useNoteManagement = (
         myNoteFolders,
         myNoteFolderForest,
         getMyNoteFolders,
+        ensureNoteLists,
+        noteListsWanted,
         createMyNoteFolder: createMyNoteFolderAction,
         renameMyNoteFolder,
         moveMyNoteFolder,
