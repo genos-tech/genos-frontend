@@ -7046,6 +7046,10 @@ export const fr: DeepPartial<FullMessages> = {
             },
         },
         preview: {
+            bodyNudge: {
+                text: "Ajoutez quelques détails pour que quelqu’un puisse commencer : quoi, pourquoi et quand c’est terminé.",
+                dismiss: "Ignorer",
+            },
             taskDetails: "Détails de la tâche",
             description: "Description",
             milestoneDetails: "Détails du jalon",

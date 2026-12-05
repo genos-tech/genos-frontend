@@ -6919,6 +6919,10 @@ export const ja: DeepPartial<FullMessages> = {
             },
         },
         preview: {
+            bodyNudge: {
+                text: "着手できるように、何を・なぜ・完了条件を書き足しましょう。",
+                dismiss: "閉じる",
+            },
             taskDetails: "タスクの詳細",
             description: "説明",
             milestoneDetails: "マイルストーンの詳細",

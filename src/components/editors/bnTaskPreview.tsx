@@ -23,6 +23,7 @@ import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { isNoteCommentingArchived, useArchiveState } from "../../features/archive/archiveState";
+import { isThinTaskBody } from "../../features/tasks/utils/taskBodyWords";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
 import { useAnchorClickIntercept } from "../../hooks/common/useAnchorClickIntercept";
@@ -104,6 +105,8 @@ type BnTaskPreviewProps = {
     flushRef?: RefObject<(() => void) | null>;
     /** The create form: nothing is saved yet, so there is nothing to wait for (MIP-2838). */
     isNewTask?: boolean;
+    /** Told, once the body has loaded and after each pause in typing, whether it is still thin. */
+    onThinChange?: (thin: boolean) => void;
 };
 export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     const {
@@ -122,6 +125,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         onEditorReady,
         flushRef,
         isNewTask = false,
+        onThinChange,
     } = props;
 
     const { mode } = useColorScheme();
@@ -291,6 +295,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     // immediately after flushing.
     const syncBodyToParent = useDebouncedCallback((isFlush?: boolean) => {
         const doc: any[] = editor.document;
+        if (bodyLoaded) onThinChange?.(isThinTaskBody(doc));
         const commit = () => {
             // `numEditorLines`/height derive from `body` (see above), so
             // committing the doc to the parent also drives the height.
@@ -302,6 +307,11 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
             startTransition(commit);
         }
     }, EDITOR_BODY_SYNC_DEBOUNCE_MS);
+
+    // A body that arrives and is not touched fires no change.
+    useEffect(() => {
+        if (bodyLoaded) onThinChange?.(isThinTaskBody(editor.document));
+    }, [bodyLoaded, editor, onThinChange]);
 
     const flushBodySync = syncBodyToParent.flush;
     useEffect(() => {
