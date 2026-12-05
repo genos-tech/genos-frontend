@@ -97,6 +97,8 @@ export const sendUpdatedSpecificTask = async (
         // function swallows those failures, and a caller that cannot tell would count the words
         // in the body as saved (MIP-2443). `retry` is false when sending it again cannot help.
         onNotSaved?: (retry: boolean, error?: unknown) => void;
+        // False: the description is not part of this save (MIP-2806).
+        sendContent?: boolean;
         // The PUT stored the task in `projectId` (MIP-2524): the working copy's
         // `storedProjectId` is now that.
         onStoredProject?: (projectId: number) => void;
@@ -146,7 +148,11 @@ export const sendUpdatedSpecificTask = async (
                     : {}),
                 // A task that never had a description comes back with `body: null`: reading
                 // `.length` of it threw and the whole save was lost (MIP-2572).
-                content: updatedTask.body?.length ? updatedTask.body : null,
+                // Null is "leave the stored description" (MIP-2806).
+                content:
+                    options?.sendContent !== false && updatedTask.body?.length
+                        ? updatedTask.body
+                        : null,
                 due_date: updatedTask.dueDate !== "" ? updatedTask.dueDate : null,
                 // Three states, and the server treats them differently:
                 //   - a date string  -> set it;
@@ -262,6 +268,11 @@ export const sendUpdatedSpecificTask = async (
                 // behaviour, but they must never leak into IDB.
                 const cacheableTask = {
                     ...updatedTask,
+                    // The body was not sent: the cache takes the stored one, not this copy's,
+                    // which may be older (MIP-2806).
+                    ...(options?.sendContent === false && Array.isArray(res.data?.task?.content)
+                        ? { body: res.data.task.content }
+                        : {}),
                     customStatusPick: undefined,
                     storedProjectId: updatedTask.project.projectId,
                     attachments: (updatedTask.attachments ?? []).filter(
