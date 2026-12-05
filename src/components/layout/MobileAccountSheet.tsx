@@ -164,12 +164,14 @@ export const MobileAccountSheet = (props: MobileAccountSheetProps) => {
     );
 
     const handleSwitchTeam = (team: Team) => {
-        switchTeam({
+        void switchTeam({
             accessToken,
             myself,
             setMyself,
             teamId: team.teamId,
             teamName: team.teamName,
+            onRefused: () =>
+                setMyTeams((prev) => prev.filter((entry) => entry.teamId !== team.teamId)),
         });
         setTeamsOpen(false);
         onClose();

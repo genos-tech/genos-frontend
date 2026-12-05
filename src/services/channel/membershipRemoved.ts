@@ -1,3 +1,4 @@
+import { leaveDepartedTeam } from "../../features/admin/services/departedTeam";
 import { resetTaskCards } from "../../features/chat/taskCards/taskCardStore";
 import { channelService } from "./channelService";
 
@@ -16,8 +17,7 @@ export type MembershipRemovedNotice = {
  * so nothing more is delivered. What is left is the app's own state:
  *
  *  - removed from the team they are working in: the whole workspace is gone, so forget the
- *    saved team and load the app again, which picks another team (or the onboarding when
- *    there is none). Anything less would leave a screen of data they can no longer fetch.
+ *    saved team and its cache and load the team picker. Anything less would leave a screen of data they can no longer fetch.
  *  - anything else: the chat list is refreshed from the server (`refreshChannels` evicts what
  *    the server no longer lists; `listChannels` alone only returns it), and
  *    `genos:membership-removed` is dispatched for screens that keep their own lists. The
@@ -26,8 +26,7 @@ export type MembershipRemovedNotice = {
 export const handleMembershipRemoved = (notice: MembershipRemovedNotice): void => {
     if (!notice || typeof notice !== "object") return;
     if (notice.scope === "team" && notice.teamId === localStorage.getItem("teamId")) {
-        localStorage.removeItem("teamId");
-        window.location.assign("/workspace");
+        leaveDepartedTeam();
         return;
     }
     // `refreshChannels`, not `listChannels`: `listChannels` only RETURNS the list. The refresh

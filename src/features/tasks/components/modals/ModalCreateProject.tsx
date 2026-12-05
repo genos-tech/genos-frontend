@@ -176,7 +176,11 @@ export const ModalCreateProject: React.FC<Props> = ({
                                 setErrorMessage
                             );
 
-                            if (meJoinTeamRes && createProjectData.project_id) {
+                            if (
+                                meJoinTeamRes &&
+                                !meJoinTeamRes.refused &&
+                                createProjectData.project_id
+                            ) {
                                 // Add the selected initial members. Each is a
                                 // separate POST /project/join/ (the endpoint
                                 // takes one attendee_id); the Django

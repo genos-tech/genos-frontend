@@ -83,6 +83,8 @@ vi.mock("../db/workers/channels", () => ({
 vi.mock("../features/admin/services/findTeam", () => ({
     findTeam: vi.fn(async () => ({ exist: false })),
 }));
+// An empty team list is confirmed with the server: keep that off the network.
+vi.mock("../features/admin/services/joinTeam", () => ({ joinTeam: vi.fn(async () => ({})) }));
 vi.mock("../features/admin/services/loadMyTeams", () => ({
     loadMyTeams: vi.fn(async () => []),
 }));
