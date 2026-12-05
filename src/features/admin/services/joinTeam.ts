@@ -7,16 +7,19 @@ export const joinTeam = async (
     accessToken: string | null,
     teamId: string,
     attendeeId: string,
-    setErrorMessage?: (value: string) => void
+    setErrorMessage?: (value: string) => void,
+    /** For a background check: a refusal raises no error toast. */
+    quiet?: boolean
 ) => {
     const m = getMessages().admin.auth.errors;
     try {
         const api = authApi(accessToken);
         if (api) {
-            const res = await api.post("/team/join/", {
-                team_id: teamId,
-                attendee_id: attendeeId,
-            });
+            const res = await api.post(
+                "/team/join/",
+                { team_id: teamId, attendee_id: attendeeId },
+                { suppressErrorToast: quiet }
+            );
             return res.data;
         } else {
             console.error("Unauthorized. Authentication token was not found.");
@@ -36,8 +39,9 @@ export const joinTeam = async (
                 if (setErrorMessage) {
                     setErrorMessage(m.unauthorized);
                 }
-            } else if (error.response?.status === 403) {
-                // Not a member any more: the caller must not enter the team.
+            } else if (error.response?.status === 403 && !error.response.data?.has_access) {
+                // Nothing of theirs is left in the team: the caller must not enter it. A guest
+                // is refused too (they are not a member), with `has_access`.
                 setErrorMessage?.(getMessages().app.snackbar.permissionDenied);
                 return { refused: true };
             } else {

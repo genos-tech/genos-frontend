@@ -128,13 +128,14 @@ export const useTeamManagement = (
         // A list that does not name the stored team suggests the person left or was removed
         // (a guest's host team IS listed). The list is cached for a while on the server, so it
         // can lag behind a join: `/team/join/`, which is not cached and writes nothing for a
-        // member, has the last word. The storage check skips an answer about a team this
+        // member, has the last word (it refuses a guest too, but says they have access). The storage check skips an answer about a team this
         // browser has since moved off.
         if (
             myself.userId &&
             Array.isArray(teams) &&
             !teams.some((tm) => tm.teamId === myself.teamId) &&
-            (await joinTeam(accessToken, myself.teamId, myself.userId))?.refused &&
+            (await joinTeam(accessToken, myself.teamId, myself.userId, undefined, true))
+                ?.refused &&
             localStorage.getItem("teamId") === myself.teamId
         ) {
             leaveDepartedTeam();

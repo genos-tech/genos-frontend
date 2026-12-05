@@ -65,7 +65,9 @@ describe("boot", () => {
         h.joinTeam.mockResolvedValue({ teamId: "t1" });
         const { result } = boot();
         await waitFor(() => expect(result.current.currentTeam.teamId).toBe("t1"));
-        await waitFor(() => expect(h.joinTeam).toHaveBeenCalledWith("token", "t1", "u1"));
+        await waitFor(() =>
+            expect(h.joinTeam).toHaveBeenCalledWith("token", "t1", "u1", undefined, true)
+        );
         expect(assign).not.toHaveBeenCalled();
     });
 
