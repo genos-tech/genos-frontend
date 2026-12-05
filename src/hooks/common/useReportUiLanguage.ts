@@ -4,6 +4,7 @@ import { useAuth } from "../../context/authState";
 import { useTranslation } from "../../i18n";
 import { isLocale, LOCALE_STORAGE_KEY } from "../../i18n/localeSource";
 import { authApi } from "../../services/api";
+import { useTokenSession } from "./useTokenSession";
 
 const PREF_URL = "/user/preferences/language/";
 /** The language this device took from the account, as opposed to one picked on it. */
@@ -39,10 +40,11 @@ export const shouldReportLanguage = ({
  */
 export const useReportUiLanguage = (): void => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const { locale, setLocale } = useTranslation();
 
     useEffect(() => {
-        const api = authApi(accessToken);
+        const api = sessionKey ? authApi(getToken()) : null;
         if (!api || !locale) return;
 
         const chosen = window.localStorage.getItem(LOCALE_STORAGE_KEY);
@@ -63,7 +65,7 @@ export const useReportUiLanguage = (): void => {
                     return;
                 }
                 if (!shouldReportLanguage({ active: locale, stored })) return;
-                await api.patch(PREF_URL, { language: locale });
+                await authApi(getToken())?.patch(PREF_URL, { language: locale });
             } catch {
                 /* see the docstring — a failure just leaves English in use */
             }
@@ -71,5 +73,5 @@ export const useReportUiLanguage = (): void => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken, locale, setLocale]);
+    }, [sessionKey, getToken, locale, setLocale]);
 };

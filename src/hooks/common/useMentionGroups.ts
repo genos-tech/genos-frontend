@@ -11,6 +11,7 @@ import {
     updateMentionGroup,
 } from "../../services/mentionGroupsApi";
 import { UserProps } from "../../types/admin";
+import { useTokenSession } from "./useTokenSession";
 import { runUndoable, useUndoHidden } from "./useUndoableAction";
 
 const mentionGroupKey = (groupId: number) => `mention-group:${groupId}`;
@@ -57,19 +58,20 @@ export const useMentionGroups = (
     );
     const tokenRef = useRef(accessToken);
     tokenRef.current = accessToken;
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const [loading, setLoading] = useState(false);
     const teamId = myself?.teamId ?? "";
 
     const refresh = useCallback(async () => {
-        if (!teamId || !accessToken) {
+        if (!teamId || !sessionKey) {
             setMentionGroups([]);
             return;
         }
         setLoading(true);
-        const groups = await listMentionGroups(accessToken, teamId);
+        const groups = await listMentionGroups(getToken() ?? "", teamId);
         setMentionGroups(groups);
         setLoading(false);
-    }, [teamId, accessToken]);
+    }, [teamId, sessionKey, getToken]);
 
     useEffect(() => {
         void refresh();

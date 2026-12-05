@@ -9,6 +9,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
+import { accessTokenSessionKey } from "../accessTokenExpiry";
 import {
     runtimeConfigService,
     type RuntimeConfig,
@@ -42,14 +43,19 @@ export function useRuntimeFlag(flagName: RuntimeFlagName): boolean {
 /**
  * Mount once near the app root after auth is settled. Pushes the
  * latest credentials onto the service and starts the 60s poll loop.
- * Stops on unmount or auth change.
+ * Stops on unmount, sign-out or user change; a token renewal keeps the loop.
  */
 export function useRuntimeConfigBootstrap(
     accessToken: string | null,
     userId: string | null
 ): void {
+    const sessionKey = accessTokenSessionKey(accessToken);
+    // Its own effect, declared first: a renewed token reaches the service (which reads it when it
+    // sends) without restarting the poll, which would fetch at once (MIP-2780).
     useEffect(() => {
         runtimeConfigService.setAccessToken(accessToken);
+    }, [accessToken]);
+    useEffect(() => {
         runtimeConfigService.setUserId(userId);
         // Wait for BOTH credentials. `accessToken` and `userId` settle a beat
         // apart on boot (token from the refresh call, userId from localStorage
@@ -57,7 +63,7 @@ export function useRuntimeConfigBootstrap(
         // userId and then the effect cleanup `stop()` cleared the in-flight
         // guard, so the userId-settle re-run fired a second, redundant poll.
         // The config is per-user, so there's nothing useful to fetch without it.
-        if (!accessToken || !userId) {
+        if (!sessionKey || !userId) {
             // Not ready — leave the service idle. Any previous timer is cleaned
             // up by the cleanup of the prior effect.
             return undefined;
@@ -66,5 +72,5 @@ export function useRuntimeConfigBootstrap(
         return () => {
             runtimeConfigService.stop();
         };
-    }, [accessToken, userId]);
+    }, [sessionKey, userId]);
 }

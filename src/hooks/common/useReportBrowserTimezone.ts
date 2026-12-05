@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useAuth } from "../../context/authState";
 import { authApi } from "../../services/api";
 import { detectBrowserTimezone } from "../../utils/userTimezone";
+import { useTokenSession } from "./useTokenSession";
 
 const PREF_URL = "/user/preferences/timezone/";
 
@@ -53,9 +54,10 @@ export const shouldReportTimezone = ({
  */
 export const useReportBrowserTimezone = (): void => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
 
     useEffect(() => {
-        const api = authApi(accessToken);
+        const api = sessionKey ? authApi(getToken()) : null;
         if (!api) return;
         const browser = detectBrowserTimezone();
         if (browser === null) return;
@@ -66,7 +68,7 @@ export const useReportBrowserTimezone = (): void => {
                 const res = await api.get<{ timezone: string }>(PREF_URL);
                 if (cancelled) return;
                 if (!shouldReportTimezone({ browser, stored: res.data.timezone ?? "" })) return;
-                await api.patch(PREF_URL, { timezone: browser });
+                await authApi(getToken())?.patch(PREF_URL, { timezone: browser });
             } catch {
                 /* see the docstring — a failure just leaves server time in use */
             }
@@ -74,5 +76,5 @@ export const useReportBrowserTimezone = (): void => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [sessionKey, getToken]);
 };

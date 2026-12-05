@@ -12,11 +12,13 @@ import {
     writeCache,
     writePending,
 } from "./uiSettingsState";
+import { useTokenSession } from "./useTokenSession";
 
 const REFETCH_AFTER_MS = 30_000;
 
 export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
 
     // Seed from the localStorage cache so a synced pref is available on
     // first paint even before the server GET returns.
@@ -38,7 +40,7 @@ export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
 
     const send = useCallback(
         (key: string, value: unknown) => {
-            const api = authApi(accessToken);
+            const api = authApi(getToken());
             if (!api) return;
             writePending({ ...readPending(), [key]: value });
             const settle = () => {
@@ -63,10 +65,10 @@ export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
             );
             writes.current = next;
         },
-        [accessToken]
+        [getToken]
     );
 
-    // Load the account's blob once per token, and again when the window gets
+    // Load the account's blob once per session, and again when the window gets
     // focus (another device may have changed it). Server value wins over the
     // cache; on failure we keep the cache and still flip `loaded` so
     // consumers stop waiting and use their local values.
@@ -74,7 +76,7 @@ export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
         let cancelled = false;
         let fetchedAt = 0;
         setLoaded(false);
-        const api = authApi(accessToken);
+        const api = sessionKey ? authApi(getToken()) : null;
         if (!api) {
             // Signed out: no account blob to load. Consumers fall back to
             // their localStorage values; leave `loaded` false so they don't
@@ -85,7 +87,10 @@ export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
             fetchedAt = Date.now();
             setDuringFetch.current = {};
             try {
-                const res = await api.get<{ ui_settings: UiSettingsMap }>(UI_SETTINGS_URL);
+                const res = await authApi(getToken())?.get<{ ui_settings: UiSettingsMap }>(
+                    UI_SETTINGS_URL
+                );
+                if (!res) return;
                 if (cancelled) return;
                 const server =
                     res.data?.ui_settings && typeof res.data.ui_settings === "object"
@@ -114,7 +119,7 @@ export const UiSettingsProvider = ({ children }: { children: ReactNode }) => {
             cancelled = true;
             window.removeEventListener("focus", onFocus);
         };
-    }, [accessToken, send]);
+    }, [sessionKey, getToken, send]);
 
     const get = useCallback(
         <T,>(key: string, fallback: T): T => {

@@ -13,6 +13,7 @@ import { TeamManagementState } from "../../../../hooks/common/useTeamManagement"
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { accessTokenSessionKey } from "../../../../services/accessTokenExpiry";
 import { UserProps } from "../../../../types/admin";
 import { SearchTeamTasksResponse, TagListProps } from "../../../../types/tasks";
 import { useOnTaskMetadataSaved } from "../../hooks/useOnTaskMetadataSaved";
@@ -92,6 +93,7 @@ const TaskSidebarBody = memo(function TaskSidebarBody(props: TaskSidebarBodyProp
     // server caps it at 20 per project and checks access on every read, so
     // there is no client-side slice: it would keep only the first project or two.
     const [recentTasks, setRecentTasks] = useState<SearchTeamTasksResponse[]>([]);
+    const sessionKey = accessTokenSessionKey(accessToken);
     const updateRecentTasks = () => {
         (async () => {
             const loadedTasks = await loadRecentTasks(myself, accessToken);
@@ -101,12 +103,12 @@ const TaskSidebarBody = memo(function TaskSidebarBody(props: TaskSidebarBodyProp
         })();
     };
 
-    // Keyed on team and token only: the reload reads the latest closure through a ref.
+    // Keyed on team and session only (not the token, which renews): the reload reads the latest closure through a ref.
     const updateRecentTasksRef = useRef(updateRecentTasks);
     updateRecentTasksRef.current = updateRecentTasks;
     useEffect(() => {
         updateRecentTasksRef.current();
-    }, [myself?.teamId, accessToken]);
+    }, [myself?.teamId, sessionKey]);
 
     // An open is recorded by the task preview wherever it is shown (this sidebar
     // is not mounted for a modal or on mobile), then announced here.

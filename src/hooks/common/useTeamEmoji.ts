@@ -9,6 +9,7 @@ import {
 } from "../../services/teamEmojiApi";
 import { setTeamEmojiList } from "../../services/teamEmojiStore";
 import { UserProps } from "../../types/admin";
+import { useTokenSession } from "./useTokenSession";
 import { runUndoable, useUndoHidden } from "./useUndoableAction";
 
 const emojiKey = (emojiId: number) => `team-emoji:${emojiId}`;
@@ -49,6 +50,7 @@ export const useTeamEmoji = (myself: UserProps, accessToken: string | null): Tea
     );
     const tokenRef = useRef(accessToken);
     tokenRef.current = accessToken;
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(false);
     // Which team `rawEmoji` belongs to, so a failed refresh never keeps another team's catalog.
@@ -56,7 +58,7 @@ export const useTeamEmoji = (myself: UserProps, accessToken: string | null): Tea
     const teamId = myself?.teamId ?? "";
 
     const refresh = useCallback(async () => {
-        if (!teamId || !accessToken) {
+        if (!teamId || !sessionKey) {
             listTeamRef.current = null;
             setTeamEmoji([]);
             setTeamEmojiList([]);
@@ -64,7 +66,7 @@ export const useTeamEmoji = (myself: UserProps, accessToken: string | null): Tea
             return;
         }
         setLoading(true);
-        const emoji = await listTeamEmoji(accessToken, teamId);
+        const emoji = await listTeamEmoji(getToken() ?? "", teamId);
         if (emoji) {
             listTeamRef.current = teamId;
             setTeamEmoji(emoji);
@@ -78,7 +80,7 @@ export const useTeamEmoji = (myself: UserProps, accessToken: string | null): Tea
         }
         setError(emoji === null);
         setLoading(false);
-    }, [teamId, accessToken]);
+    }, [teamId, sessionKey, getToken]);
 
     useEffect(() => {
         void refresh();

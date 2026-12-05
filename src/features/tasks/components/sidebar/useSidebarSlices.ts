@@ -27,10 +27,9 @@ import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
  *   - `useProjectManagement`: `setCurrentProject`, `setOpenCreateProject` are
  *     `useState` setters; `openProject` is a plain function that closes over
  *     the project list.
- *   - `useSprintMilestoneManagement`: the folder functions are `useCallback`s on
- *     `[accessToken]`. They stay `values`: `MilestonesListItem` lists
- *     `loadFoldersForProject` as an effect dependency, and it must re-run when
- *     the token changes, as it did before.
+ *   - `useSprintMilestoneManagement`: the folder functions are `useCallback`s.
+ *     They stay `values`: `MilestonesListItem` lists `loadFoldersForProject` as an
+ *     effect dependency (it is stable across token renewals, MIP-2780).
  */
 
 // ------------------------------------------------------------------ TaskSidebar

@@ -37,6 +37,7 @@ import { SkeletonRows } from "../../../../components/ui/feedback/Skeleton";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { TaskFilterMenuStyles } from "../../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { useUndoableAction, useUndoHidden } from "../../../../hooks/common/useUndoableAction";
 import { fmt, useTranslation } from "../../../../i18n";
 import {
@@ -103,6 +104,7 @@ export const SavedFiltersMenu = ({
     isCurrentSelection,
 }: SavedFiltersMenuProps) => {
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const styles = isDark ? TaskFilterMenuStyles.dark : TaskFilterMenuStyles.light;
@@ -156,7 +158,7 @@ export const SavedFiltersMenu = ({
     const fetchTokenRef = useRef(0);
 
     const refresh = useCallback(async () => {
-        if (!teamId || !projectId) {
+        if (!teamId || !projectId || !sessionKey) {
             // No project: nothing to read, and an answer still in flight for the one that was
             // open must not land here.
             fetchTokenRef.current += 1;
@@ -168,7 +170,7 @@ export const SavedFiltersMenu = ({
         }
         const token = ++fetchTokenRef.current;
         setIsLoading(true);
-        const rows = await loadProjectSavedFilters(teamId, projectId, accessToken);
+        const rows = await loadProjectSavedFilters(teamId, projectId, getToken());
         if (token !== fetchTokenRef.current) return;
         setLoadFailed(rows === null);
         // A failed refresh keeps the rows on screen, unless they are another project's.
@@ -179,7 +181,7 @@ export const SavedFiltersMenu = ({
             setSaved([]);
         }
         setIsLoading(false);
-    }, [teamId, projectId, accessToken]);
+    }, [teamId, projectId, sessionKey, getToken]);
 
     // Load on mount, and whenever the fetch inputs change.
     useEffect(() => {

@@ -10,6 +10,7 @@ import {
     WEB_SEARCH_PREF_URL,
 } from "./spotlightPreferencesState";
 import { onPreferenceSynced, pushPreference } from "./syncedPreferences";
+import { useTokenSession } from "./useTokenSession";
 
 export const SpotlightPreferencesProvider = ({ children }: { children: ReactNode }) => {
     const { accessToken } = useAuth();
@@ -35,13 +36,14 @@ export const SpotlightPreferencesProvider = ({ children }: { children: ReactNode
         setAiAnswersState(v);
     }, []);
 
-    // webSearch — server-backed (per-account). Load once per token; fall
+    // webSearch — server-backed (per-account). Load once per session; fall
     // back to OFF on any failure so the UI renders something sensible
     // rather than hanging. Mirrors `useAutoCloseOnPrMergePreference`.
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const [webSearch, setWebSearchState] = useState<boolean>(DEFAULT_WEB_SEARCH);
     useEffect(() => {
         let cancelled = false;
-        const api = authApi(accessToken);
+        const api = sessionKey ? authApi(getToken()) : null;
         if (!api) {
             setWebSearchState(DEFAULT_WEB_SEARCH);
             return;
@@ -60,11 +62,11 @@ export const SpotlightPreferencesProvider = ({ children }: { children: ReactNode
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [sessionKey, getToken]);
 
     const setWebSearch = useCallback(
         async (v: boolean) => {
-            const api = authApi(accessToken);
+            const api = authApi(getToken());
             // Optimistic flip so the Switch responds instantly; roll back
             // if the PATCH fails.
             const previous = webSearch;
@@ -76,7 +78,7 @@ export const SpotlightPreferencesProvider = ({ children }: { children: ReactNode
                 setWebSearchState(previous);
             }
         },
-        [accessToken, webSearch]
+        [getToken, webSearch]
     );
 
     return (

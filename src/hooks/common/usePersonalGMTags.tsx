@@ -1,20 +1,26 @@
 import { useEffect } from "react";
 
 import { useAuth } from "../../context/authState";
+import { accessTokenSessionKey } from "../../services/accessTokenExpiry";
 import { _refetch, _setAccessToken, _setState, EMPTY_STATE } from "./personalGMTagsState";
 
 // ---- public surface --------------------------------------------------
 
 /**
  * Null-rendering singleton mounted once in `App`. Owns the token →
- * store wiring: refetches on token change and on window focus.
+ * store wiring: refetches on a new session and on window focus.
  */
 export const PersonalGMTagsBootstrap = () => {
     const { accessToken } = useAuth();
 
+    const sessionKey = accessTokenSessionKey(accessToken);
+    // First, so the load below sends the latest token.
     useEffect(() => {
         _setAccessToken(accessToken ?? null);
-        // CRITICAL: clear synchronously on every token change before the
+    }, [accessToken]);
+
+    useEffect(() => {
+        // CRITICAL: clear synchronously on every account change before the
         // refetch resolves. The store is a module-level singleton (unlike
         // the Provider it mirrors, whose state dies on unmount), so a
         // direct account swap A→B that never passes through null (team
@@ -29,7 +35,7 @@ export const PersonalGMTagsBootstrap = () => {
         const onFocus = () => void _refetch();
         window.addEventListener("focus", onFocus);
         return () => window.removeEventListener("focus", onFocus);
-    }, [accessToken]);
+    }, [sessionKey]);
 
     return null;
 };
