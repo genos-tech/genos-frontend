@@ -5685,6 +5685,8 @@ export const hi: DeepPartial<Messages> = {
             resetTypeTooltip: "टाइप रीसेट करें",
             downloadTooltip: "डाउनलोड करें",
             titlePlaceholder: "नोट का शीर्षक",
+            offlineChip: "ऑफ़लाइन, फिर से कनेक्ट हो रहा है…",
+            offlineTooltip: "आपके बदलाव इस डिवाइस पर सहेजे गए हैं और कनेक्शन लौटने पर सिंक होंगे।",
             savedChip: "सेव हो गया",
         },
         confirm: {

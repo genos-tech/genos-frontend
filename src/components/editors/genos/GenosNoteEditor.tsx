@@ -68,6 +68,7 @@ import { useNoteDeepLink, type DeepLinkEditor } from "../sub/useNoteDeepLink";
 import { WrapToggleButtons } from "../sub/WrapToggleButtons";
 import { GenosSuggestionMenus } from "./GenosSuggestionMenus";
 import { GenosDocumentToolbar } from "./GenosToolbars";
+import { OfflineChip } from "./OfflineChip";
 import { replaceInTurn } from "./replaceInTurn";
 import { useGenosCollabEditor } from "./useGenosEditor";
 
@@ -264,7 +265,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
 
     const documentName = `${note.documentPrefix}:${note.noteId}`;
 
-    const { editor, provider, threadStore, collabScope } = useGenosCollabEditor({
+    const { editor, provider, threadStore, collabScope, connectionStatus } = useGenosCollabEditor({
         documentName,
         ctx: {
             teamMemberProfiles: useTEM.teamMemberProfiles,
@@ -499,6 +500,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                         adjacent across every layout. Never shrunk: it is the
                         title that gives way. */}
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
+                        <OfflineChip status={connectionStatus} />
                         {noteBodySaved && (
                             <Chip
                                 color="neutral"

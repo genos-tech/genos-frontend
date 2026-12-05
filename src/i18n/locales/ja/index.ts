@@ -3520,6 +3520,8 @@ export const ja: DeepPartial<Messages> = {
             resetTypeTooltip: "種類をリセット",
             downloadTooltip: "ダウンロード",
             titlePlaceholder: "ノートのタイトル",
+            offlineChip: "オフライン、再接続中…",
+            offlineTooltip: "変更はこの端末に保存され、接続が戻ると同期されます。",
             savedChip: "保存済み",
         },
         confirm: {

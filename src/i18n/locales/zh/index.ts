@@ -3376,6 +3376,8 @@ export const zh: DeepPartial<Messages> = {
             resetTypeTooltip: "重置类型",
             downloadTooltip: "下载",
             titlePlaceholder: "笔记标题",
+            offlineChip: "已离线，正在重新连接…",
+            offlineTooltip: "您的更改已保存在此设备上，连接恢复后会同步。",
             savedChip: "已保存",
         },
         confirm: {

@@ -5534,6 +5534,8 @@ export const ar: DeepPartial<Messages> = {
             resetTypeTooltip: "إعادة تعيين النوع",
             downloadTooltip: "تنزيل",
             titlePlaceholder: "عنوان الملاحظة",
+            offlineChip: "غير متصل، جارٍ إعادة الاتصال…",
+            offlineTooltip: "تُحفظ تغييراتك على هذا الجهاز وستتم مزامنتها عند عودة الاتصال.",
             savedChip: "تم الحفظ",
         },
         confirm: {

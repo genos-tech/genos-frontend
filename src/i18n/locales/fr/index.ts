@@ -3565,6 +3565,9 @@ export const fr: DeepPartial<Messages> = {
             resetTypeTooltip: "Réinitialiser le type",
             downloadTooltip: "Télécharger",
             titlePlaceholder: "Titre de la note",
+            offlineChip: "Hors ligne, reconnexion…",
+            offlineTooltip:
+                "Vos modifications sont enregistrées sur cet appareil et seront synchronisées au retour de la connexion.",
             savedChip: "Enregistré",
         },
         confirm: {
