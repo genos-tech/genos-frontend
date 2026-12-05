@@ -50,7 +50,6 @@ export const TaskBodyBlock = (props: TaskBodyBlockProps) => {
                     body={body || []}
                     flushRef={flushRef}
                     myself={myself}
-                    onThinChange={onThinChange}
                     projectId={projectId}
                     setBody={setBody}
                     setMyself={setMyself}
@@ -61,6 +60,7 @@ export const TaskBodyBlock = (props: TaskBodyBlockProps) => {
                     useCM={useCM}
                     useTEM={useTEM}
                     useUISM={useUISM}
+                    onThinChange={onThinChange}
                 />
             </Box>
         </Stack>

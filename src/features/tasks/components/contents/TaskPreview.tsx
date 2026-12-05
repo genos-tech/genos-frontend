@@ -1157,6 +1157,9 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                             />
                             {previewTaskKind !== "milestone" && (
                                 <TaskBodyNudge
+                                    storedBody={taskEditState.body}
+                                    taskId={taskEditState.tmpCurrentTaskContent.id as number}
+                                    userId={myself.userId}
                                     editorThin={
                                         editorThin?.taskId === shownTaskId
                                             ? (editorThin?.thin ?? null)
@@ -1166,9 +1169,6 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                                         taskEditState.tmpCurrentTaskContent,
                                         myself.userId
                                     )}
-                                    storedBody={taskEditState.body}
-                                    taskId={taskEditState.tmpCurrentTaskContent.id as number}
-                                    userId={myself.userId}
                                 />
                             )}
                         </>
@@ -1253,7 +1253,6 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                                     body={taskEditState.body}
                                     flushRef={bodyFlushRef}
                                     myself={myself}
-                                    onThinChange={handleThinChange}
                                     setBody={handleEditorBodySync}
                                     setMyself={setMyself}
                                     setTaskBodyEdited={taskEditState.setTaskBodyEdited}
@@ -1267,6 +1266,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                                     projectId={
                                         taskEditState.tmpCurrentTaskContent.project?.projectId
                                     }
+                                    onThinChange={handleThinChange}
                                 />
                             </Box>
 

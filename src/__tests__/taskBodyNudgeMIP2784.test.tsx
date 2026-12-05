@@ -60,10 +60,10 @@ describe("TaskBodyNudge", () => {
     const nudge = (over: Partial<Parameters<typeof TaskBodyNudge>[0]> = {}) => (
         <TaskBodyNudge
             editorThin={null}
-            eligible
             storedBody={[]}
             taskId={1}
             userId="u"
+            eligible
             {...over}
         />
     );

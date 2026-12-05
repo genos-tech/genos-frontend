@@ -68,9 +68,9 @@ export const TaskBodyNudge = (props: TaskBodyNudgeProps) => {
                 aria-label={copy.dismiss}
                 color="neutral"
                 size="sm"
+                sx={{ minWidth: 28, minHeight: 28, flexShrink: 0 }}
                 title={copy.dismiss}
                 variant="plain"
-                sx={{ minWidth: 28, minHeight: 28, flexShrink: 0 }}
                 onClick={() => {
                     dismissBodyNudge(userId, taskId);
                     setOpened({ taskId, placed: false });
