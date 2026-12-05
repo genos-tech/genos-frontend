@@ -21,6 +21,7 @@ import { SignUpForm } from "./features/admin/components/SignUpForm";
 import { VerifyEmailHandler } from "./features/admin/components/VerifyEmailHandler";
 import { RootGate } from "./features/admin/RootGate";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
+import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
 import { startLongTaskObserver } from "./services/perfObserver";
 import { startLabellingExternalLinks } from "./utils/labelExternalLinks";
@@ -42,6 +43,9 @@ import { PRERENDER_ATTR } from "./lp/seo/injectHead";
 // an acceptable price here because app sessions vastly outnumber
 // marketing hits — but the real fix for /home is a separate Vite entry
 // so it stops downloading the app shell at all. See the PR for that.
+// Before anything makes an axios instance (MIP-2720).
+installBootstrapAdapter();
+
 const GenosBlogArticlePage = lazy(() => import("./lp/BlogArticlePage"));
 const GenosBlogPage = lazy(() => import("./lp/BlogPage"));
 const GenosDocsPage = lazy(() => import("./lp/DocsPage"));
