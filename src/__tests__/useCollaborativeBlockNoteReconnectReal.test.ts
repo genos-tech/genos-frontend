@@ -145,12 +145,15 @@ describe("useCollaborativeBlockNote with the real provider", () => {
         unmount();
     });
 
-    it("any other refusal is final: the offline copy at once, and no second socket", async () => {
+    it("any other refusal is final: the saved copy at once, and no second socket", async () => {
         answers = ["permission-denied"];
         const { result, unmount } = mount();
 
-        await vi.waitFor(() => expect(editor.replaceBlocks).toHaveBeenCalledTimes(1));
+        // Shown read-only, never written into the Y.Doc (MIP-2827).
+        await vi.waitFor(() => expect(result.current.offlineStopped).toBe("refused"));
         expect(result.current.connectionStatus).toBe("disconnected");
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(editor.replaceBlocks).not.toHaveBeenCalled();
 
         // Longer than the first backoff would have taken.
         await new Promise((resolve) => setTimeout(resolve, 1500));
