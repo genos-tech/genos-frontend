@@ -4709,6 +4709,59 @@ export const es: DeepPartial<FullMessages> = {
                     refusedToday: "Rechazadas hoy",
                     failedToday: "Fallidas hoy",
                 },
+                record: {
+                    title: "Cambiado por una persona poco después",
+                    subtitle:
+                        "Solo tus propias apps, últimos {days} días. Un cambio posterior de una persona puede ser información nueva, no una corrección.",
+                    help: "Se cuenta cuando una persona cambió un cambio de la app en 2 días (un cierre reabierto cuenta sin límite de tiempo). Un cambio posterior de una persona puede ser información nueva, no una corrección.",
+                    helpLabel: "Qué se cuenta",
+                    loading: "Cargando cambios hechos por personas",
+                    summary:
+                        "{changed} de {changes} cambios fueron cambiados por una persona poco después",
+                    ofTotal: "de {total}",
+                    measures: {
+                        closes_reopened: "Reabierta tras cerrar una tarea",
+                        status_changed_back: "Estado revertido en 2 días",
+                        due_date_changed_back: "Fecha límite revertida en 2 días",
+                        bodies_restored: "Texto restaurado",
+                        bodies_edited: "Texto editado en 2 días",
+                    },
+                    refused: "Llamadas rechazadas",
+                    noComment: "Sesiones sin comentario final",
+                    show: "Mostrar los {count} cambios",
+                    showOne: "Mostrar el cambio",
+                    hide: "Ocultar los {count} cambios",
+                    hideOne: "Ocultar el cambio",
+                    listLabel: "Cambios de {app} que una persona cambió poco después",
+                    showMore: "Mostrar {count} más",
+                    showFewer: "Mostrar menos",
+                    newestOnly: "Se listan los {count} más recientes.",
+                    seeBoth: "Ver ambos cambios",
+                    tooFew: "Solo {count} cambios en {days} días. Muy pocos para decir algo: se mostrará cuando una app tenga 10 cambios.",
+                    tooFewOne:
+                        "Solo 1 cambio en {days} días. Muy pocos para decir algo: se mostrará cuando una app tenga 10 cambios.",
+                    nothing:
+                        "Ninguno de sus {count} cambios fue cambiado por una persona en 2 días, y no se reabrió ninguna tarea que cerró.",
+                    items: {
+                        closes_reopened:
+                            "Reabierta por {person} {gap} después de que {app} la cerrara",
+                        status_changed_back:
+                            "Estado revertido a {value} por {person} {gap} después de que {app} lo pusiera en {agentValue}",
+                        due_date_changed_back:
+                            "Fecha límite revertida a {value} por {person} {gap} después de que {app} la cambiara",
+                        bodies_restored:
+                            "Texto restaurado por {person} {gap} después de que {app} lo reescribiera",
+                        bodies_edited:
+                            "Texto editado por {person} {gap} después de que {app} lo reescribiera",
+                    },
+                    gap: {
+                        lessThanHour: "menos de una hora",
+                        hours: "{count, plural, one {# hora} other {# horas}}",
+                        days: "{count, plural, one {# día} other {# días}}",
+                    },
+                    aPerson: "una persona",
+                    noValue: "ninguna",
+                },
                 sessions: {
                     title: "Tus sesiones",
                     subtitle: "Una línea por ejecución de una app. Solo tú ves las tuyas.",
@@ -5324,6 +5377,18 @@ export const es: DeepPartial<FullMessages> = {
                 viaApp: "vía {app}",
                 appHint: "Hecho desde una app de IA conectada ({app}), no escrito en Genos",
                 appHintNamed: "Hecho desde tu app conectada «{name}» ({app}), no escrito en Genos",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "Antes de este cambio había leído:",
+                    earlierOne: "y {count} elemento más antes en la sesión",
+                    earlierMany: "y {count} elementos más antes en la sesión",
+                    onlyYou: "Solo tú ves lo que leen tus apps.",
+                    onThisTask: "En esta tarea:",
+                    threadIn: "Hilo en {name}",
+                    thread: "Hilo",
+                    chat: "Chat",
+                    untitled: "Nota sin título",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {

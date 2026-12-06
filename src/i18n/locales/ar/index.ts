@@ -4633,6 +4633,55 @@ export const ar: DeepPartial<FullMessages> = {
                     refusedToday: "المرفوضة اليوم",
                     failedToday: "الفاشلة اليوم",
                 },
+                record: {
+                    title: "تغيّره شخص بعد وقت قصير",
+                    subtitle:
+                        "تطبيقاتك أنت فقط، آخر {days} يومًا. قد يكون تغيير شخص لاحقًا معلومة جديدة لا تصحيحًا.",
+                    help: "المحتسَب: غيّر شخص تغييرًا أجراه التطبيق خلال يومين (وإعادة فتح مهمة أُغلقت تُحتسب في أي وقت). قد يكون تغيير شخص لاحقًا معلومة جديدة لا تصحيحًا.",
+                    helpLabel: "ما الذي يُحتسب",
+                    loading: "جارٍ تحميل التغييرات التي أجراها أشخاص",
+                    summary: "{changed} من أصل {changes} تغييرًا غيّره شخص بعد وقت قصير",
+                    ofTotal: "/ {total}",
+                    measures: {
+                        closes_reopened: "أُعيد فتحها بعد إغلاقها",
+                        status_changed_back: "أُعيدت الحالة خلال يومين",
+                        due_date_changed_back: "أُعيد تاريخ الاستحقاق خلال يومين",
+                        bodies_restored: "استُعيد النص",
+                        bodies_edited: "عُدّل النص خلال يومين",
+                    },
+                    refused: "طلبات مرفوضة",
+                    noComment: "جلسات بلا تعليق ختامي",
+                    show: "عرض التغييرات ({count})",
+                    showOne: "عرض التغيير",
+                    hide: "إخفاء التغييرات ({count})",
+                    hideOne: "إخفاء التغيير",
+                    listLabel: "تغييرات {app} التي غيّرها شخص بعد وقت قصير",
+                    showMore: "عرض {count} أخرى",
+                    showFewer: "عرض أقل",
+                    newestOnly: "عُرض أحدث {count}.",
+                    seeBoth: "عرض التغييرين",
+                    tooFew: "{count} تغييرًا فقط في {days} يومًا. عدد قليل جدًا للحكم: سيظهر هذا عندما يبلغ تغييرات التطبيق 10.",
+                    tooFewOne:
+                        "تغيير واحد فقط في {days} يومًا. عدد قليل جدًا للحكم: سيظهر هذا عندما يبلغ تغييرات التطبيق 10.",
+                    nothing:
+                        "لم يغيّر شخص أيًّا من تغييراته الـ{count} خلال يومين، ولم تُعد فتح أي مهمة أغلقها.",
+                    items: {
+                        closes_reopened: "أعاد {person} فتحها بعد {gap} من إغلاق {app} لها",
+                        status_changed_back:
+                            "أعاد {person} الحالة إلى {value} بعد {gap} من تعيين {app} لها إلى {agentValue}",
+                        due_date_changed_back:
+                            "أعاد {person} تاريخ الاستحقاق إلى {value} بعد {gap} من تغيير {app} له",
+                        bodies_restored: "استعاد {person} النص بعد {gap} من إعادة كتابة {app} له",
+                        bodies_edited: "عدّل {person} النص بعد {gap} من إعادة كتابة {app} له",
+                    },
+                    gap: {
+                        lessThanHour: "أقل من ساعة",
+                        hours: "{count} ساعة",
+                        days: "{count} يوم",
+                    },
+                    aPerson: "شخص",
+                    noValue: "لا شيء",
+                },
                 sessions: {
                     title: "جلساتك",
                     subtitle: "سطر واحد لكل تشغيل للتطبيق. أنت وحدك ترى جلساتك.",
@@ -5235,6 +5284,18 @@ export const ar: DeepPartial<FullMessages> = {
                 viaApp: "عبر {app}",
                 appHint: "تم عبر تطبيق ذكاء اصطناعي متصل ({app})، وليس كتابةً في Genos",
                 appHintNamed: "تم عبر تطبيقك المتصل «{name}» ({app})، وليس كتابةً في Genos",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "قبل هذا التغيير كان قد قرأ:",
+                    earlierOne: "و{count} عنصر آخر سابق في الجلسة",
+                    earlierMany: "و{count} عناصر أخرى سابقة في الجلسة",
+                    onlyYou: "أنت وحدك ترى ما تقرؤه تطبيقاتك.",
+                    onThisTask: "في هذه المهمة:",
+                    threadIn: "موضوع في {name}",
+                    thread: "موضوع",
+                    chat: "محادثة",
+                    untitled: "ملاحظة بلا عنوان",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {

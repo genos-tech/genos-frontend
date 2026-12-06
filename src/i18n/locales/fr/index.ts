@@ -7781,6 +7781,18 @@ export const fr: DeepPartial<FullMessages> = {
                 appHint: "Fait depuis une app IA connectée ({app}), pas saisi dans Genos",
                 appHintNamed:
                     "Fait depuis votre app connectée « {name} » ({app}), pas saisi dans Genos",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "Avant ce changement, l’app avait lu :",
+                    earlierOne: "et {count} autre élément plus tôt dans la session",
+                    earlierMany: "et {count} autres éléments plus tôt dans la session",
+                    onlyYou: "Vous seul voyez ce que vos apps lisent.",
+                    onThisTask: "Sur cette tâche :",
+                    threadIn: "Fil dans {name}",
+                    thread: "Fil",
+                    chat: "Chat",
+                    untitled: "Note sans titre",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {
@@ -8534,6 +8546,58 @@ export const fr: DeepPartial<FullMessages> = {
                     changesToday: "Modifications aujourd'hui",
                     refusedToday: "Refusés aujourd'hui",
                     failedToday: "Échoués aujourd'hui",
+                },
+                record: {
+                    title: "Modifié par une personne peu après",
+                    subtitle:
+                        "Vos propres applis uniquement, {days} derniers jours. Une modification ultérieure par une personne peut être une information nouvelle, pas une correction.",
+                    help: "Compté : une personne a modifié un changement de l'appli dans les 2 jours (une clôture rouverte compte sans limite de durée). Une modification ultérieure par une personne peut être une information nouvelle, pas une correction.",
+                    helpLabel: "Ce qui est compté",
+                    loading: "Chargement des modifications par des personnes",
+                    summary:
+                        "{changed} changements sur {changes} ont été modifiés par une personne peu après",
+                    ofTotal: "sur {total}",
+                    measures: {
+                        closes_reopened: "Rouverte après sa clôture",
+                        status_changed_back: "Statut rétabli en 2 jours",
+                        due_date_changed_back: "Échéance rétablie en 2 jours",
+                        bodies_restored: "Texte restauré",
+                        bodies_edited: "Texte modifié en 2 jours",
+                    },
+                    refused: "Appels refusés",
+                    noComment: "Sessions sans commentaire de fin",
+                    show: "Afficher les {count} changements",
+                    showOne: "Afficher le changement",
+                    hide: "Masquer les {count} changements",
+                    hideOne: "Masquer le changement",
+                    listLabel: "Changements de {app} modifiés par une personne peu après",
+                    showMore: "Afficher {count} de plus",
+                    showFewer: "Afficher moins",
+                    newestOnly: "Les {count} plus récents sont listés.",
+                    seeBoth: "Voir les deux changements",
+                    tooFew: "Seulement {count} changements en {days} jours. Trop peu pour conclure : ceci s'affiche dès qu'une appli compte 10 changements.",
+                    tooFewOne:
+                        "Seulement 1 changement en {days} jours. Trop peu pour conclure : ceci s'affiche dès qu'une appli compte 10 changements.",
+                    nothing:
+                        "Aucun de ses {count} changements n'a été modifié par une personne en 2 jours, et aucune tâche qu'elle a clôturée n'a été rouverte.",
+                    items: {
+                        closes_reopened: "Rouverte par {person} {gap} après sa clôture par {app}",
+                        status_changed_back:
+                            "Statut rétabli sur {value} par {person} {gap} après que {app} l'a mis sur {agentValue}",
+                        due_date_changed_back:
+                            "Échéance rétablie sur {value} par {person} {gap} après la modification par {app}",
+                        bodies_restored:
+                            "Texte restauré par {person} {gap} après sa réécriture par {app}",
+                        bodies_edited:
+                            "Texte modifié par {person} {gap} après sa réécriture par {app}",
+                    },
+                    gap: {
+                        lessThanHour: "moins d'une heure",
+                        hours: "{count, plural, one {# heure} other {# heures}}",
+                        days: "{count, plural, one {# jour} other {# jours}}",
+                    },
+                    aPerson: "une personne",
+                    noValue: "aucune",
                 },
                 sessions: {
                     title: "Vos sessions",

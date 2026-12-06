@@ -59,6 +59,18 @@ export const tasksCore = {
             viaApp: "via {app}",
             appHint: "Made through {app}, a connected AI app, not typed in Genos",
             appHintNamed: "Made through {app} (your connected app “{name}”), not typed in Genos",
+            // The card opened from the AI app mark on a history row (MIP-2833).
+            card: {
+                before: "Before this change it had read:",
+                earlierOne: "and {count} more item earlier in the session",
+                earlierMany: "and {count} more items earlier in the session",
+                onlyYou: "Only you see what your apps read.",
+                onThisTask: "On this task:",
+                threadIn: "Thread in {name}",
+                thread: "Chat thread",
+                chat: "Chat",
+                untitled: "Untitled note",
+            },
         },
     },
     modals: {

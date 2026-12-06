@@ -63,6 +63,7 @@ import { useAttachmentClientIds } from "../../../hooks/useAttachmentClientIds";
 import { useAttachmentPreviews } from "../../../hooks/useAttachmentPreviews";
 import { deleteTaskAttachment } from "../../../services/deleteTaskAttachment";
 import { taskCommentKey } from "../../../services/deleteTaskComment";
+import { parseActivityRows } from "../../../utils/activityDeepLink";
 import { TaskActivityFeed } from "./sub/TaskActivityFeed";
 import { TaskCommentEditorBlock } from "./sub/TaskCommentEditorBlock";
 import { TaskCommentList } from "./sub/TaskCommentList";
@@ -220,6 +221,17 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
         const parsed = Number(parts[commentIdx + 1]);
         return Number.isFinite(parsed) ? parsed : undefined;
     }, [location.pathname, currentTaskId, modalFocus]);
+
+    // A link with `?activity=<id>,<id>` (the Agent Activity tab's "See both changes", MIP-2834)
+    // opens this task on its Activity tab, the last one.
+    const activityLink = parseActivityRows(location.search).join(",");
+    useEffect(() => {
+        if (!activityLink || modalFocus) return;
+        if (!location.pathname.includes(`/task/${currentTaskId}`)) return;
+        setTabIndex(3);
+        // Only when the link changes: a later tab click must not be undone.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activityLink, currentTaskId]);
 
     // If this is called from chat thread panel, return the current path
     const commentLinkBuilder = useCallback(

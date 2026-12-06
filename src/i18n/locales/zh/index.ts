@@ -7336,6 +7336,18 @@ export const zh: DeepPartial<FullMessages> = {
                 viaApp: "通过 {app}",
                 appHint: "通过已连接的 AI 应用（{app}）完成，并非在 Genos 中直接输入",
                 appHintNamed: "通过你已连接的应用“{name}”（{app}）完成，并非在 Genos 中直接输入",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "此更改之前，它已读取：",
+                    earlierOne: "以及会话早些时候的另外 {count} 项",
+                    earlierMany: "以及会话早些时候的另外 {count} 项",
+                    onlyYou: "只有你能看到你的应用读取的内容。",
+                    onThisTask: "此任务上的内容：",
+                    threadIn: "{name} 中的话题",
+                    thread: "话题",
+                    chat: "聊天",
+                    untitled: "无标题笔记",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {
@@ -8069,6 +8081,54 @@ export const zh: DeepPartial<FullMessages> = {
                     changesToday: "今日变更",
                     refusedToday: "今日拒绝",
                     failedToday: "今日失败",
+                },
+                record: {
+                    title: "稍后被人更改的内容",
+                    subtitle:
+                        "仅限你自己的应用,最近{days}天。人在之后做的更改可能是新信息,而不是纠正。",
+                    help: "统计范围:人在2天内更改了应用的更改(重新打开已关闭的任务不限时间)。人在之后做的更改可能是新信息,而不是纠正。",
+                    helpLabel: "统计内容",
+                    loading: "正在加载人为更改",
+                    summary: "{changes}项更改中有{changed}项稍后被人更改",
+                    ofTotal: "/ {total}",
+                    measures: {
+                        closes_reopened: "关闭后被重新打开",
+                        status_changed_back: "2天内状态被改回",
+                        due_date_changed_back: "2天内截止日期被改回",
+                        bodies_restored: "正文被恢复",
+                        bodies_edited: "2天内正文被编辑",
+                    },
+                    refused: "被拒绝的调用",
+                    noComment: "没有完成评论的会话",
+                    show: "显示这{count}项更改",
+                    showOne: "显示这项更改",
+                    hide: "隐藏这{count}项更改",
+                    hideOne: "隐藏这项更改",
+                    listLabel: "{app}的更改中稍后被人更改的内容",
+                    showMore: "再显示{count}项",
+                    showFewer: "显示更少",
+                    newestOnly: "已列出最新的{count}项。",
+                    seeBoth: "查看两次更改",
+                    tooFew: "{days}天内只有{count}项更改。数据太少,暂时无法判断:应用达到10项更改后才会显示。",
+                    tooFewOne:
+                        "{days}天内只有1项更改。数据太少,暂时无法判断:应用达到10项更改后才会显示。",
+                    nothing:
+                        "其{count}项更改中,没有一项在2天内被人更改,也没有它关闭的任务被重新打开。",
+                    items: {
+                        closes_reopened: "{app}关闭后{gap},{person}重新打开了它",
+                        status_changed_back:
+                            "{app}设为{agentValue}后{gap},{person}把状态改回{value}",
+                        due_date_changed_back: "{app}更改后{gap},{person}把截止日期改回{value}",
+                        bodies_restored: "{app}改写后{gap},{person}恢复了正文",
+                        bodies_edited: "{app}改写后{gap},{person}编辑了正文",
+                    },
+                    gap: {
+                        lessThanHour: "不到一小时",
+                        hours: "{count}小时",
+                        days: "{count}天",
+                    },
+                    aPerson: "有人",
+                    noValue: "无",
                 },
                 sessions: {
                     title: "你的会话",

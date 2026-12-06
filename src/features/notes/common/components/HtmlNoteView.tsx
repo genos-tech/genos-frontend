@@ -344,7 +344,9 @@ export const HtmlNoteView = ({
                         border: "1px solid",
                         borderColor: revealed && ready ? g.border.subtle : "transparent",
                         borderRadius: { xs: 0, md: g.radius.md },
-                        borderInline: { xs: "none", md: "1px solid" },
+                        // Width only: the `borderInline` shorthand would reset the left and right
+                        // COLOUR to the text colour and leave the hairline on top and bottom only.
+                        borderInlineWidth: { xs: 0, md: "1px" },
                         overflow: "hidden",
                         // A page with no background of its own is written for white. In the
                         // dark theme the app's surface stays behind the frame, loading or loaded.
