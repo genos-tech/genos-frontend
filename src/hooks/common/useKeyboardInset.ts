@@ -21,6 +21,15 @@ import { useEffect } from "react";
 
 const VAR_NAME = "--keyboard-inset";
 
+/**
+ * The attribute set on `<html>` while the keyboard is up (MIP-2870). The bottom tab bar hides on
+ * it (`App.css`): the bar is chrome for navigating, not for typing, and with the keyboard up it
+ * ate 60 of ~430 visible px. Not set for the 50-100px a collapsing browser toolbar reports, only
+ * for a real keyboard, which is never shorter than this.
+ */
+export const KEYBOARD_OPEN_ATTR = "data-keyboard-open";
+export const KEYBOARD_OPEN_MIN_PX = 120;
+
 export const useKeyboardInset = (): void => {
     useEffect(() => {
         const vv = typeof window !== "undefined" ? window.visualViewport : undefined;
@@ -37,6 +46,8 @@ export const useKeyboardInset = (): void => {
             // stray pixels are not a keyboard.
             const inset = covered > 1 ? Math.round(covered) : 0;
             root.style.setProperty(VAR_NAME, `${inset}px`);
+            if (inset >= KEYBOARD_OPEN_MIN_PX) root.setAttribute(KEYBOARD_OPEN_ATTR, "");
+            else root.removeAttribute(KEYBOARD_OPEN_ATTR);
         };
 
         apply();
@@ -48,6 +59,7 @@ export const useKeyboardInset = (): void => {
             vv.removeEventListener("resize", apply);
             vv.removeEventListener("scroll", apply);
             root.style.removeProperty(VAR_NAME);
+            root.removeAttribute(KEYBOARD_OPEN_ATTR);
         };
     }, []);
 };
