@@ -3,6 +3,9 @@
  * theme preference; the install banner is one slim line, is remembered for 30 days and stays
  * away from open chats and notes.
  */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -112,5 +115,21 @@ describe("F1: install banner", () => {
         renderAt("/workspace/genos");
         fireEvent.click(screen.getByRole("button", { name: en.common.actions.close }));
         expect(Number(localStorage.getItem("pwa:installBannerDismissed"))).toBeGreaterThan(1000);
+    });
+});
+
+describe("F1: room for the Genos button at the end of scroll areas", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const read = (rel: string) => readFileSync(join(here, "..", rel), "utf8");
+
+    it("the chat message list ends with the clearance footer", () => {
+        expect(read("features/chat/components/shared/MessageListRenderer.tsx")).toContain(
+            "components={FAB_CLEARANCE_COMPONENTS}"
+        );
+    });
+
+    it("note and task body editors keep the clearance below the text on a phone", () => {
+        const css = read("App.css");
+        expect(css.match(/calc\(20px \+ var\(--fab-clearance, 0px\)\)/g)?.length).toBe(2);
     });
 });

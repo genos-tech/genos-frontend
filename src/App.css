@@ -1117,7 +1117,8 @@ div[data-floating-ui-focusable] {
        so reading width isn't crushed at 390px. */
     .bn-task-body-box-light .bn-editor,
     .bn-task-body-box-dark .bn-editor {
-        padding-block: 32px 20px;
+        /* The bottom keeps room for the floating Genos button (0 where it is not shown). */
+        padding-block: 32px calc(20px + var(--fab-clearance, 0px));
         padding-inline: 44px 22px;
         height: var(--task-body-editor-height, 300px);
     }
@@ -1130,7 +1131,8 @@ div[data-floating-ui-focusable] {
 
     .bn-note-body-box-light .bn-editor,
     .bn-note-body-box-dark .bn-editor {
-        padding-block: max(0px, calc(var(--note-body-top) - var(--note-header-h))) 20px;
+        padding-block: max(0px, calc(var(--note-body-top) - var(--note-header-h)))
+            calc(20px + var(--fab-clearance, 0px));
         padding-inline: var(--note-body-start) 22px;
         height: calc(85dvh - var(--note-header-h));
     }
