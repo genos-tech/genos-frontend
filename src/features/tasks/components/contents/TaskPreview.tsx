@@ -2903,6 +2903,7 @@ const MilestonePreviewInner = ({
                             myself={myself}
                             projectTags={projectTags}
                             reporter={reporter}
+                            savesByDiff={true}
                             setAssignee={setAssignee}
                             setIsOpenProjectList={setIsOpenProjectList}
                             setIsOpenTagList={setIsOpenTagList}
@@ -2923,7 +2924,6 @@ const MilestonePreviewInner = ({
                                 setTaskUpdated(true);
                             }}
                             onDeleteTask={handleDeleteMilestone}
-                            savesByDiff
                         />
                     </Box>
 
