@@ -71,7 +71,6 @@ export const SyncedGroupsStrip = ({
             ))}
             {unlinking && (
                 <UnlinkGroupDialog
-                    open
                     accessToken={accessToken}
                     alsoByHand={held.filter((m) => m.alsoByHand).length}
                     brought={held.length}
@@ -79,6 +78,7 @@ export const SyncedGroupsStrip = ({
                     linkId={unlinking.linkId}
                     placeName={placeName}
                     zIndex={zIndex}
+                    open
                     onClose={() => setUnlinking(null)}
                     onDone={onChanged}
                 />
