@@ -25,6 +25,7 @@ import { cssOf } from "./utils/cssOf";
 import { BottomTabBar } from "../components/layout/BottomTabBar";
 import { ServiceSwitcherOverlay } from "../components/layout/ServiceSwitcherOverlay";
 import {
+    ENABLE_DENIED_KEY,
     PERMISSION_BANNER_HEIGHT,
     PERMISSION_BANNER_HEIGHT_CSS,
     PermissionBanner,
@@ -56,6 +57,7 @@ const walk = (dir: string, out: string[] = []): string[] => {
 afterEach(() => {
     cleanup();
     sessionStorage.clear();
+    localStorage.clear();
     document.documentElement.style.removeProperty(BANNER_VAR);
 });
 
@@ -119,6 +121,55 @@ describe("the notification banner is in the layout", () => {
         expect(requestPermission).toHaveBeenCalledTimes(1);
         expect(screen.queryByTestId("permission-banner")).toBeNull();
         expect(bannerVar()).toBe("");
+    });
+
+    // MIP-2924: an iPhone Home Screen app can report "default" at every open while Enable is
+    // answered "denied" at once, with no prompt. The bar must not come back at every open.
+    it("does not come back at the next open after Enable was answered denied", async () => {
+        const requestPermission = vi.fn(async () => "denied" as const);
+        const first = mountBanner({ requestPermission });
+        await act(async () => {
+            fireEvent.click(screen.getByRole("button", { name: "Enable" }));
+        });
+        expect(screen.queryByTestId("permission-banner")).toBeNull();
+        first.unmount();
+
+        // The next open: a new session, and the browser says "default" again.
+        sessionStorage.clear();
+        mountBanner({ requestPermission });
+        expect(screen.queryByTestId("permission-banner")).toBeNull();
+        expect(bannerVar()).toBe("");
+    });
+
+    it("still comes back at the next open when Enable was answered granted or left open", async () => {
+        const requestPermission = vi.fn(async () => "default" as const);
+        const first = mountBanner({ requestPermission });
+        await act(async () => {
+            fireEvent.click(screen.getByRole("button", { name: "Enable" }));
+        });
+        first.unmount();
+
+        sessionStorage.clear();
+        mountBanner();
+        expect(screen.getByTestId("permission-banner")).toBeTruthy();
+    });
+
+    it("forgets the denied answer once the browser reports a real one", () => {
+        localStorage.setItem(ENABLE_DENIED_KEY, "1");
+        const settled = mountBanner({ permission: "granted" });
+        expect(localStorage.getItem(ENABLE_DENIED_KEY)).toBeNull();
+        settled.unmount();
+
+        mountBanner();
+        expect(screen.getByTestId("permission-banner")).toBeTruthy();
+    });
+
+    it("Enable calls the browser inside the tap, with nothing awaited before it", () => {
+        // iOS and Chrome only prompt from a user gesture; an await before the call would lose it.
+        const requestPermission = vi.fn(() => new Promise<"granted">(() => {}));
+        mountBanner({ requestPermission });
+        fireEvent.click(screen.getByRole("button", { name: "Enable" }));
+        expect(requestPermission).toHaveBeenCalledTimes(1);
     });
 
     it("is one line, and the explanation is dropped on a phone", () => {

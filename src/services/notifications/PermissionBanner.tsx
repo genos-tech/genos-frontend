@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import NotificationsActiveRounded from "@mui/icons-material/NotificationsActiveRounded";
 import { Box, Button, IconButton, Typography } from "@mui/joy";
@@ -23,6 +23,33 @@ const isDismissedThisSession = (): boolean => {
 const markDismissed = () => {
     if (typeof sessionStorage === "undefined") return;
     sessionStorage.setItem(SESSION_DISMISSED_KEY, "1");
+};
+
+/**
+ * Set when Enable came back "denied" although the browser still reports "default" on the next
+ * open. An iPhone Home Screen app can be in that state: `Notification.permission` reads
+ * "default", yet `requestPermission()` answers "denied" at once with no prompt, so the bar came
+ * back at every open and Enable did nothing (MIP-2924). Kept across opens, unlike the dismissal;
+ * cleared as soon as the browser reports a real answer, so a phone that was put right shows the
+ * bar again only if it can actually ask. Settings > Notifications still offers Allow.
+ */
+export const ENABLE_DENIED_KEY = "notif:enableAnsweredDenied";
+
+const readStored = (key: string): boolean => {
+    try {
+        return localStorage.getItem(key) === "1";
+    } catch {
+        return false;
+    }
+};
+
+const writeStored = (key: string, on: boolean) => {
+    try {
+        if (on) localStorage.setItem(key, "1");
+        else localStorage.removeItem(key);
+    } catch {
+        // Storage blocked (private mode): the bar simply behaves as before.
+    }
 };
 
 /** Height of the bar in px. Fixed, so the shell can reserve exactly this much
@@ -51,6 +78,7 @@ const BANNER_HEIGHT_VAR = "--app-banner-h";
  *   - permission is still "default" (i.e. the user has not allowed or denied)
  *   - the user has not flipped off the master toggle
  *   - the banner has not been dismissed this session
+ *   - Enable has not already been answered "denied" while the browser still says "default"
  */
 export const PermissionBanner = ({
     permission,
@@ -58,9 +86,17 @@ export const PermissionBanner = ({
     requestPermission,
 }: PermissionBannerProps) => {
     const [dismissed, setDismissed] = useState<boolean>(isDismissedThisSession());
+    const [enableDenied] = useState<boolean>(() => readStored(ENABLE_DENIED_KEY));
     const { t } = useTranslation();
 
-    const visible = !dismissed && permission === "default" && masterEnabled;
+    const visible = !dismissed && !enableDenied && permission === "default" && masterEnabled;
+
+    // A real answer from the browser ends the "Enable did nothing" state.
+    useEffect(() => {
+        if (permission === "granted" || permission === "denied") {
+            if (readStored(ENABLE_DENIED_KEY)) writeStored(ENABLE_DENIED_KEY, false);
+        }
+    }, [permission]);
 
     // Reserve the bar's height while it is on screen, give it back when it is not
     // (dismissed, permission decided, or the component goes away).
@@ -76,9 +112,10 @@ export const PermissionBanner = ({
     if (!visible) return null;
 
     const handleEnable = async () => {
-        await requestPermission();
+        const answer = await requestPermission();
         // No matter the result, hide the banner: re-prompting from the
         // settings panel is the path forward if the user denied.
+        if (answer === "denied") writeStored(ENABLE_DENIED_KEY, true);
         markDismissed();
         setDismissed(true);
     };
