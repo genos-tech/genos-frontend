@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import WebRoundedIcon from "@mui/icons-material/WebRounded";
-import { Box, Typography } from "@mui/joy";
+import { Box, Typography, useColorScheme } from "@mui/joy";
 
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
@@ -69,6 +69,14 @@ const newNonce = (): string =>
  * the path is opened in the app only when it is one of the shapes in `isHtmlNotePageLink`. Nothing
  * is added to the sandbox, and a page a person or an AI app saved is never listened to.
  *
+ * THE THEME (MIP-2751): the frame's `color-scheme` is the app's theme, so the page's
+ * `prefers-color-scheme` follows the app, not the system setting, and changes with it while open.
+ * Nothing is sent to the page. (The app's root has the same `color-scheme` and the frame would
+ * inherit it; it is said on the frame so the page does not depend on that.) When the page does not
+ * share that scheme (written for white, in the dark theme) the browser paints it on opaque white;
+ * when both are dark the frame is see-through, so the surface around the note shows behind a page
+ * with no background of its own.
+ *
  * THE URL: a signed token good for ONE frame load (and ten minutes at most), asked for with the
  * signed-in session (the note's own ACL decides). Single use is what keeps the page's own script,
  * which can read its URL, from handing it to a server of its own to learn the nonce below. So every
@@ -95,6 +103,8 @@ export const HtmlNoteView = ({
     fillHeight = false,
 }: HtmlNoteViewProps) => {
     const { t } = useTranslation();
+    const { mode, systemMode } = useColorScheme();
+    const theme = (mode === "system" ? systemMode : mode) ?? "light";
     const [phase, setPhase] = useState<Phase>("loading");
     const [page, setPage] = useState<{
         url: string;
@@ -334,9 +344,10 @@ export const HtmlNoteView = ({
                         borderColor: revealed && ready ? g.border.subtle : "transparent",
                         borderRadius: g.radius.md,
                         overflow: "hidden",
-                        // A page with no background of its own is written for white; until it is
-                        // shown, the app's surface is behind the loader.
-                        backgroundColor: revealed && ready ? "white" : g.surface.default,
+                        // A page with no background of its own is written for white. In the
+                        // dark theme the app's surface stays behind the frame, loading or loaded.
+                        backgroundColor: "white",
+                        '[data-joy-color-scheme="dark"] &': { backgroundColor: "transparent" },
                     }}
                 >
                     {loading && (
@@ -371,6 +382,7 @@ export const HtmlNoteView = ({
                                 width: "100%",
                                 height: "100%",
                                 border: 0,
+                                colorScheme: theme,
                                 visibility: revealed ? "visible" : "hidden",
                             }}
                             onLoad={handleFrameLoad}
