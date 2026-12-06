@@ -51,6 +51,7 @@ const GenosBlogPage = lazy(() => import("./lp/BlogPage"));
 const GenosDocsPage = lazy(() => import("./lp/DocsPage"));
 const GenosDemoPage = lazy(() => import("./lp/DemoPage"));
 const GenosMigratePage = lazy(() => import("./lp/MigratePage"));
+const GenosIntegrationsPage = lazy(() => import("./lp/IntegrationsPage"));
 const GenosDevelopersPage = lazy(() => import("./lp/DevelopersPage"));
 const GenosFeaturesPage = lazy(() => import("./lp/FeaturesPage"));
 const GenosLandingPage = lazy(() => import("./lp/LandingPage"));
@@ -178,6 +179,7 @@ const tree = (
 
             {/* Moving into Genos (MIP-1260): what imports today and what does not. Public, like /docs. */}
             <Route element={publicPage(GenosMigratePage)} path="/migrate" />
+            <Route element={publicPage(GenosIntegrationsPage)} path="/integrations" />
             <Route element={publicPage(GenosSecurityPage)} path="/security" />
             {/* Accessibility statement and supported browsers (MIP-1265). */}
             <Route element={publicPage(GenosAccessibilityPage)} path="/accessibility" />

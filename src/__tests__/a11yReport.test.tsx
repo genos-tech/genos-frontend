@@ -31,6 +31,7 @@ import DemoPage from "../lp/DemoPage";
 import DevelopersPage from "../lp/DevelopersPage";
 import DocsPage from "../lp/DocsPage";
 import FeaturesPage from "../lp/FeaturesPage";
+import IntegrationsPage from "../lp/IntegrationsPage";
 import LandingPage from "../lp/LandingPage";
 import LegalPage from "../lp/LegalPage";
 import MigratePage from "../lp/MigratePage";
@@ -65,6 +66,7 @@ const PAGES: [string, ReactElement][] = [
     ["/contact", <ContactPage key="p" />],
     ["/support", <SupportPage key="p" />],
     ["/migrate", <MigratePage key="p" />],
+    ["/integrations", <IntegrationsPage key="p" />],
     ["/docs", <DocsPage key="p" />],
     ["/docs/quick-start", <QuickStartPage key="p" />],
     ["/security", <SecurityPage key="p" />],
