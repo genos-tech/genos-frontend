@@ -212,7 +212,7 @@ describe("serve-spa", () => {
         expect(attr(root, 'link[rel="canonical"]', "href")).toBe(`${SITE_ORIGIN}/`);
     });
 
-    it("keeps the SPA: app and unknown routes get the plain index.html with 200", async () => {
+    it("keeps the SPA: app routes get the plain index.html with 200, unknown ones with 404 (MIP-1748)", async () => {
         for (const p of [
             "/workspace/chat/1",
             "/signin",
@@ -220,7 +220,7 @@ describe("serve-spa", () => {
             "/blog/no-such-article",
         ]) {
             const res = await get(p);
-            expect(res.status).toBe(200);
+            expect(res.status).toBe(p === "/workspace/chat/1" || p === "/signin" ? 200 : 404);
             const text = await res.text();
             expect(text).toBe(template);
             expect(text).not.toContain(PRERENDER_ATTR);
@@ -252,7 +252,7 @@ describe("serve-spa", () => {
 
     it("refuses path traversal and bad escapes", async () => {
         const res = await get("/%2e%2e/%2e%2e/etc/passwd");
-        expect(res.status).toBe(200); // the SPA shell, never a file outside dist
+        expect(res.status).toBe(404); // the SPA shell (not a known route), never a file outside dist
         expect(await res.text()).toBe(template);
         expect((await get("/%E0%A4%A")).status).toBe(400);
     });
