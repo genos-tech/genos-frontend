@@ -29,6 +29,7 @@ import {
     SUBPROCESSORS_META,
     SUPPORT_META,
     TERMS_META,
+    USE_CASES_META,
 } from "./pageMeta";
 import { LP_ROUTES, routeFor } from "./routes";
 
@@ -107,6 +108,7 @@ const TOGGLE_META: Record<string, Record<SeoLang, Meta>> = {
     "/support": SUPPORT_META,
     "/migrate": MIGRATE_META,
     "/integrations": INTEGRATIONS_META,
+    "/use-cases": USE_CASES_META,
     "/docs": DOCS_META,
     "/docs/quick-start": QUICK_START_META,
     "/security": SECURITY_META,

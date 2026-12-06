@@ -136,6 +136,20 @@ export const MIGRATE_META: Record<SeoLang, Meta> = {
     },
 };
 
+/** Four weekly routines with demo screenshots (MIP-1255). Draft wording: Ken reads it in his batch. */
+export const USE_CASES_META: Record<SeoLang, Meta> = {
+    ja: {
+        title: "Genosで過ごす1週間 | Genos",
+        description:
+            "研究室、プロダクトチーム、代理店、学生。仕事の種類ごとに、Genosを使った1週間の流れをデモワークスペースの画面で紹介します。",
+    },
+    en: {
+        title: "A week in Genos | Genos",
+        description:
+            "A research lab, a product team, an agency and a student: one weekly routine for each, shown with screenshots of the Genos demo workspace.",
+    },
+};
+
 /** English-only reference. */
 export const DEVELOPERS_META: Meta = {
     title: "Developers | Genos",
