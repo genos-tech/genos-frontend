@@ -2096,10 +2096,12 @@ export const tasks = {
                 failed: "failed",
                 items: "{changed} of {touched} items changed",
                 noComment: "Changed items, no completion comment",
-                showChanges: "Show these changes",
-                showAll: "Show all changes",
-                filtered:
-                    "{count, plural, one {# change from this session} other {# changes from this session}} on this page",
+                showChanges: "See changes",
+                changesCount: "{count, plural, one {# change} other {# changes}}",
+                changesLoading: "Loading this session's changes…",
+                changesError:
+                    "This session's changes could not load. The rest of the tab is not affected.",
+                changesEmpty: "No changes from this session are listed.",
                 showMore: "Show more sessions",
                 problemsToggle: "Refused or failed ({count})",
                 problemsNote:

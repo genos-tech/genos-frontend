@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { Box, Button, Typography } from "@mui/joy";
 
@@ -8,18 +8,19 @@ import { fmt } from "../../../../../i18n/interpolate";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../../theme/tokens";
 import { refusedOrFailed } from "../../../agentActivity/agentSessions";
-import type { AgentWorkSession } from "../../../services/loadAgentWork";
+import type { AgentWorkPeriod, AgentWorkSession } from "../../../services/loadAgentWork";
 import { formatAgentWhen } from "./agentActivityLinks";
 import { AgentChip } from "./agentActivityParts";
+import { AgentSessionChangesDialog } from "./AgentSessionChangesDialog";
 
 const FIRST_PAGE = 8;
 
 type Props = {
     sessions: AgentWorkSession[];
     total: number;
-    /** The session whose changes the list below is narrowed to, if any. */
-    activeRunId: string | null;
-    onPick: (runId: string | null) => void;
+    /** The team and period of the tab: the session's changes dialog loads with them. */
+    teamId: string;
+    days: AgentWorkPeriod;
 };
 
 /** "no completion comment" warning: text plus an icon, never colour alone. */
@@ -51,12 +52,10 @@ const NoCommentFlag = () => {
 
 const SessionRow = ({
     session,
-    active,
-    onPick,
+    onSeeChanges,
 }: {
     session: AgentWorkSession;
-    active: boolean;
-    onPick: (runId: string | null) => void;
+    onSeeChanges: (session: AgentWorkSession, trigger: HTMLElement) => void;
 }) => {
     const { t, locale } = useTranslation(withTasks);
     const nf = useNumberFormat();
@@ -72,7 +71,6 @@ const SessionRow = ({
     return (
         <Box
             component="li"
-            data-active={active || undefined}
             data-testid="agent-session-row"
             sx={{
                 display: "grid",
@@ -153,15 +151,15 @@ const SessionRow = ({
                     })}
                 </Typography>
                 <Button
-                    aria-pressed={active}
                     color="neutral"
-                    disabled={session.changed === 0 && !active}
+                    data-testid="agent-session-see-changes"
+                    disabled={session.changed === 0}
                     size="sm"
                     sx={{ "&:focus-visible": focusRing }}
-                    variant={active ? "solid" : "soft"}
-                    onClick={() => onPick(active ? null : session.run_id)}
+                    variant="soft"
+                    onClick={(e) => onSeeChanges(session, e.currentTarget)}
                 >
-                    {active ? a.sessions.showAll : a.sessions.showChanges}
+                    {a.sessions.showChanges}
                 </Button>
             </Box>
         </Box>
@@ -171,15 +169,18 @@ const SessionRow = ({
 /**
  * The Sessions view (MIP-2003): the viewer's own agent runs, newest first, each with what the
  * run opened, searched, changed, decided and was refused, and a warning when it changed items
- * without leaving a completion comment. "Show changes" narrows the change list below to that
- * run. The refused and failed calls are one click away, on demand. Counts only, never a line
+ * without leaving a completion comment. "See changes" opens a dialog with all of that run's
+ * changes (MIP-2952), so the click changes what is on screen where it was made. The refused and failed calls are one click away, on demand. Counts only, never a line
  * per read.
  */
-export const AgentSessionsView = ({ sessions, total, activeRunId, onPick }: Props) => {
+export const AgentSessionsView = ({ sessions, total, teamId, days }: Props) => {
     const { t } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
     const [shown, setShown] = useState(FIRST_PAGE);
     const [showProblems, setShowProblems] = useState(false);
+    // The open dialog's session, and the button to give focus back to when it closes.
+    const [open, setOpen] = useState<AgentWorkSession | null>(null);
+    const trigger = useRef<HTMLElement | null>(null);
     const problems = sessions.filter((s) => refusedOrFailed(s) > 0);
     const list = showProblems ? problems : sessions;
     const visible = list.slice(0, shown);
@@ -221,12 +222,25 @@ export const AgentSessionsView = ({ sessions, total, activeRunId, onPick }: Prop
                 {visible.map((s) => (
                     <SessionRow
                         key={s.run_id}
-                        active={s.run_id === activeRunId}
                         session={s}
-                        onPick={onPick}
+                        onSeeChanges={(session, el) => {
+                            trigger.current = el;
+                            setOpen(session);
+                        }}
                     />
                 ))}
             </Box>
+            {open && (
+                <AgentSessionChangesDialog
+                    days={days}
+                    session={open}
+                    teamId={teamId}
+                    onClose={() => {
+                        setOpen(null);
+                        trigger.current?.focus();
+                    }}
+                />
+            )}
             {list.length > shown && (
                 <Button
                     color="neutral"

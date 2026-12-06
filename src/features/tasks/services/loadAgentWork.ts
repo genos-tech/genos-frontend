@@ -56,6 +56,8 @@ export type AgentWorkQuery = {
     agent: AgentKind | null;
     userId: string | null;
     kind: AgentWorkKind | null;
+    /** One of the viewer's own sessions (MIP-2952): the list is then that session's changes. */
+    runId?: string | null;
 };
 
 /**
@@ -185,6 +187,8 @@ export type AgentWorkResult =
     | { status: "error" };
 
 export const AGENT_WORK_PAGE_LIMIT = 50;
+/** The page size of a session's changes: the api's largest, so a session loads in few requests. */
+export const AGENT_SESSION_PAGE_LIMIT = 200;
 
 /** The query string for the request (snake_case, the API's names). */
 export const agentWorkParams = (
@@ -199,6 +203,7 @@ export const agentWorkParams = (
     if (query.agent) params.set("agent", query.agent);
     if (query.userId) params.set("user_id", query.userId);
     if (query.kind) params.set("kind", query.kind);
+    if (query.runId) params.set("run_id", query.runId);
     params.set("limit", String(limit));
     if (cursor) params.set("cursor", cursor);
     return params;
@@ -257,13 +262,13 @@ const normalise = (raw: Partial<AgentWorkPage> | null): AgentWorkPage => {
 export const loadAgentWork = async (
     accessToken: string | null,
     query: AgentWorkQuery,
-    options: { cursor?: string | null; signal?: AbortSignal } = {}
+    options: { cursor?: string | null; signal?: AbortSignal; limit?: number } = {}
 ): Promise<AgentWorkResult> => {
     const api = authApi(accessToken);
     if (!api || !query.teamId) return { status: "error" };
     try {
         const res = await api.get<Partial<AgentWorkPage>>("/agent/work/", {
-            params: agentWorkParams(query, options.cursor ?? null),
+            params: agentWorkParams(query, options.cursor ?? null, options.limit),
             signal: options.signal,
             suppressErrorToast: true,
         });

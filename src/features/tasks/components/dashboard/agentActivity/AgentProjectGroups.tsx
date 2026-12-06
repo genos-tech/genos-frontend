@@ -85,14 +85,17 @@ export const AgentProjectGroups = ({
     );
 };
 
-const AgentRow = ({
+/** One change row. Also used by the session dialog (`onOpen` closes it before the item opens). */
+export const AgentRow = ({
     item,
     projectId,
     locale,
+    onOpen,
 }: {
     item: AgentWorkItem;
     projectId: number | null;
     locale: string;
+    onOpen?: () => void;
 }) => {
     const { t } = useTranslation(withTasks);
     const a = t.tasks.dashboard.agentActivity;
@@ -159,7 +162,10 @@ const AgentRow = ({
                             level="body-sm"
                             sx={{ fontWeight: 600, textAlign: "left" }}
                             type="button"
-                            onClick={() => navigate(path)}
+                            onClick={() => {
+                                onOpen?.();
+                                navigate(path);
+                            }}
                         >
                             {title}
                         </Link>

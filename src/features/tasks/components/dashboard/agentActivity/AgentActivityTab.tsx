@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Box, Button, Stack, Typography } from "@mui/joy";
+import { useMemo, useRef, type ReactNode } from "react";
+import { Box, Stack, Typography } from "@mui/joy";
 import { useLocation, useSearchParams } from "react-router-dom";
 
 import { requestOpenSettings } from "../../../../../components/layout/settingsEvents";
@@ -18,7 +18,7 @@ import {
     parseAgentFilters,
     writeAgentFilters,
 } from "../../../agentActivity/agentActivityFilters";
-import { buildAppStrip, groupsForSession } from "../../../agentActivity/agentSessions";
+import { buildAppStrip } from "../../../agentActivity/agentSessions";
 import { useAgentTrackRecord } from "../../../hooks/useAgentTrackRecord";
 import { useAgentWork } from "../../../hooks/useAgentWork";
 import { AgentWorkUserAgentRow } from "../../../services/loadAgentWork";
@@ -83,10 +83,6 @@ export const AgentActivityTab = ({ projects, projectRecords, projectAvatars, tea
         setSearch((prev) => writeAgentFilters(prev, next), { replace: true });
     };
     const clearFilters = () => applyFilters(DEFAULT_AGENT_FILTERS);
-    // One click on a session narrows the change list to that run (MIP-2003). Local state: a run
-    // id is not something to share in a link.
-    const [sessionRunId, setSessionRunId] = useState<string | null>(null);
-
     const page = view.page;
     const filtered = hasActiveAgentFilters(filters);
     // The api filters `by_user_agent` by person and agent, so the list is accumulated from the
@@ -184,8 +180,6 @@ export const AgentActivityTab = ({ projects, projectRecords, projectAvatars, tea
         }
 
         const sessions = page.sessions.items;
-        const activeSession = sessions.find((s) => s.run_id === sessionRunId) ?? null;
-        const groups = activeSession ? groupsForSession(page.groups, activeSession) : page.groups;
         const stripRows = buildAppStrip(page.connections, sessions);
         body = (
             <Stack spacing={2.5} sx={{ minWidth: 0 }}>
@@ -193,10 +187,10 @@ export const AgentActivityTab = ({ projects, projectRecords, projectAvatars, tea
                 {stripRows.length > 0 && <AgentAppStrip rows={stripRows} />}
                 {(sessions.length > 0 || !nothingInWindow) && (
                     <AgentSessionsView
-                        activeRunId={activeSession?.run_id ?? null}
+                        days={filters.days}
                         sessions={sessions}
+                        teamId={teamId}
                         total={page.sessions.total}
-                        onPick={setSessionRunId}
                     />
                 )}
                 {!nothingInWindow && (
@@ -206,33 +200,9 @@ export const AgentActivityTab = ({ projects, projectRecords, projectAvatars, tea
                         {page.by_user_agent.length > 0 && (
                             <AgentWhoTable rows={page.by_user_agent} />
                         )}
-                        {activeSession && (
-                            <Stack
-                                alignItems="center"
-                                data-testid="agent-session-filter-banner"
-                                direction="row"
-                                spacing={1}
-                                sx={{ flexWrap: "wrap" }}
-                                useFlexGap
-                            >
-                                <Typography level="body-sm" sx={{ color: g.text.secondary }}>
-                                    {fmt(a.sessions.filtered, {
-                                        count: groups.reduce((n, grp) => n + grp.items.length, 0),
-                                    })}
-                                </Typography>
-                                <Button
-                                    color="neutral"
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={() => setSessionRunId(null)}
-                                >
-                                    {a.sessions.showAll}
-                                </Button>
-                            </Stack>
-                        )}
                         {page.groups.length > 0 && (
                             <AgentProjectGroups
-                                groups={groups}
+                                groups={page.groups}
                                 hasMore={view.hasMore}
                                 loadingMore={view.loadingMore}
                                 loadMoreFailed={view.loadMoreFailed}
