@@ -410,6 +410,8 @@ export function LpShell({
                                 </li>
                                 <li>
                                     <Link to="/integrations">{t.links.integrations}</Link>
+                                </li>
+                                <li>
                                     <Link to="/compare">{t.links.compare}</Link>
                                 </li>
                             </ul>
