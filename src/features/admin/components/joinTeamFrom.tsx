@@ -29,6 +29,7 @@ import { SkeletonRows, Spinner } from "../../../components/ui/feedback/Skeleton"
 import { LoadingDots } from "../../../components/ui/misc/LoadingIndicator";
 import { JoinTeamFormStyles } from "../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../context/authState";
+import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { useTeamSetupFields } from "../../../hooks/common/useTeamSetupFields";
 import { wsJoinTeamHook } from "../../../hooks/common/useWebSocket";
 import { useTranslation } from "../../../i18n";
@@ -278,6 +279,9 @@ export const JoinTeam = () => {
     // into the team. `inviteConsumedRef` guards against a double-accept if
     // the effect re-runs (re-render / StrictMode) before the async clear.
     const inviteConsumedRef = useRef(false);
+    // Read inside the redeem effect, which must still run only when the token changes.
+    const navigateRef = useLatestRef(navigate);
+    const mismatchShortRef = useLatestRef(t.admin.acceptInvite.mismatchShort);
     // Only leaving the page abandons the redeem. A token renewal mid-accept must not:
     // the server has already added the person, and nothing else would finish (MIP-2795).
     const mountedRef = useRef(true);
@@ -329,26 +333,27 @@ export const JoinTeam = () => {
                     localStorage.setItem("teamId", r.team_id);
                     localStorage.setItem("teamName", r.team_name ?? "");
                     leaving = true;
-                    navigate("/workspace");
+                    navigateRef.current("/workspace");
                 } else if (r.error === "email_mismatch") {
-                    setMoveToTeamErrorMessage(t.admin.acceptInvite.mismatchShort);
+                    setMoveToTeamErrorMessage(mismatchShortRef.current);
                 }
                 // else: silently fall through to the normal team picker.
             } finally {
                 if (!leaving) setRedeemingInvite(false);
             }
         })();
-    }, [accessToken]);
+    }, [accessToken, navigateRef, mismatchShortRef]);
 
     // One socket at a time: a renewed token replaces it and closes the old one.
+    const socketFactoryRef = useLatestRef(socket);
     useEffect(() => {
         if (!accessToken) return undefined;
-        const instance = socket(accessToken);
+        const instance = socketFactoryRef.current(accessToken);
         setSocketInstance(instance);
         return () => {
             instance?.disconnect();
         };
-    }, [accessToken]);
+    }, [accessToken, socketFactoryRef]);
 
     wsJoinTeamHook({
         socket: socketInstance,
