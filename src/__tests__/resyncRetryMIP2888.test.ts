@@ -74,6 +74,7 @@ describe("retryResync", () => {
         const run = vi.fn().mockResolvedValue(1);
         retryResync(new ChannelServiceError("VALIDATION_FAILED", "no"), run, vi.fn());
         retryResync(new Error("boom"), run, vi.fn());
+        retryResync(new ChannelServiceError("TIMEOUT", "no ack"), run, vi.fn());
         retryResync(unavailable(), run, vi.fn())();
 
         await vi.advanceTimersByTimeAsync(LONG);
