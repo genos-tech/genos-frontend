@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { TaskEditStateManagement } from "../../types/taskEditState";
 
@@ -19,6 +19,11 @@ export const useTaskSaveTriggers = (
     taskEditState: TaskEditStateManagement,
     sendUpdatedTask: (taskSwitched: boolean, metadataSave?: boolean) => Promise<void>
 ) => {
+    // The attachment effect below must keep running only when `taskUpdated` or the
+    // attachment list change, so it reads the setter through a ref, not the deps.
+    const setTaskUpdatedRef = useRef(taskEditState.setTaskUpdated);
+    setTaskUpdatedRef.current = taskEditState.setTaskUpdated;
+
     useEffect(() => {
         // Save updated task (title, assignee, status, ..., but not task body).
         // `metadataSave = true`: this is the metadata-save path (the body
@@ -54,7 +59,7 @@ export const useTaskSaveTriggers = (
             (a) => a.attachment_id < 0
         );
         if (hasPending) {
-            taskEditState.setTaskUpdated(true);
+            setTaskUpdatedRef.current(true);
         }
     }, [taskEditState.taskUpdated, taskEditState.tmpCurrentTaskContent?.attachments]);
 };

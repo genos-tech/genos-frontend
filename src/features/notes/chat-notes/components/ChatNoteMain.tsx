@@ -166,22 +166,26 @@ export const ChatNoteMain = (props: ChatNoteMainProps) => {
     );
 
     // Reset note body saved status when the selected tab index changes
+    // `setNoteBodySaved` is a useState setter (stable), so listing it adds no re-run.
+    const { setNoteBodySaved } = chatNoteEditor;
     useEffect(() => {
-        chatNoteEditor.setNoteBodySaved(false);
-    }, [useNM.selectedTabIndex]);
+        setNoteBodySaved(false);
+    }, [useNM.selectedTabIndex, setNoteBodySaved]);
 
     // In chat-page mode, mirror the chat panel's note into the legacy
     // `useNM.currentChatNote` so child components (`ChatNoteHeader`,
     // search) that still read it work without modification. Notes-home
     // mode is driven by `tabsApi.activeTab` via the effect in
     // `useNoteManagement`.
+    // `setCurrentChatNote` is a useState setter (stable), so listing it adds no re-run.
+    const { setCurrentChatNote } = useNM;
+    const chatPanelNote = useNM.chatPanelApi.note;
     useEffect(() => {
         if (!isInChatPage) return;
-        const next = useNM.chatPanelApi.note;
-        if (next) {
-            useNM.setCurrentChatNote(next);
+        if (chatPanelNote) {
+            setCurrentChatNote(chatPanelNote);
         }
-    }, [isInChatPage, useNM.chatPanelApi.note]);
+    }, [isInChatPage, chatPanelNote, setCurrentChatNote]);
 
     // Find the current chat.
     // PUNCH LIST (v3 chatId migration): `AllChatProps.chatId` is `string`
