@@ -2054,9 +2054,11 @@ export const zh: DeepPartial<FullMessages> = {
             kindFolder: "团队文件夹",
             hiddenPlace: "1 个隐藏位置",
             keepEveryoneBodyAny: "由 {group} 带入的人将作为普通成员保留。",
-            removePeopleBodyAny: "仅通过 {group} 获得访问权限的人将失去访问权限。同时被手动添加的人会保留。",
+            removePeopleBodyAny:
+                "仅通过 {group} 获得访问权限的人将失去访问权限。同时被手动添加的人会保留。",
             deleteTitle: "删除 {group}？",
-            deleteDescription: "它已关联到 {count} 个位置。旧消息中对 {group} 的提及将保留为文本。",
+            deleteDescription:
+                "它已关联到 {count} 个位置。旧消息中对 {group} 的提及将保留为文本。",
             deleteKeepBody: "人们保留 {group} 给予的访问权限，成为普通成员。",
             deleteRemove: "移除由它带入的人",
             deleteRemoveBody: "同时被手动添加的人会保留其访问权限。",
@@ -2071,7 +2073,8 @@ export const zh: DeepPartial<FullMessages> = {
             keepEveryoneBody: "由 {group} 带入的 {count} 人将作为普通成员保留。",
             removePeople: "移除由 {group} 带入的人",
             removePeopleBody: "{count} 人将失去访问权限。",
-            removePeopleBodyByHand: "{count} 人将失去访问权限。同时被手动添加的 {byHand} 人会保留。",
+            removePeopleBodyByHand:
+                "{count} 人将失去访问权限。同时被手动添加的 {byHand} 人会保留。",
             unlinkFailed: "无法取消 {group} 的关联，未做任何更改。",
             searchPlaceholder: "搜索成员或 @群组",
             groupsHeading: "群组",

@@ -30,7 +30,7 @@ import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../i18n";
 import { setMentionGroupRole } from "../../services/mentionGroupLinksApi";
-import { groupLinksOn, MentionGroup } from "../../services/mentionGroupsApi";
+import { groupLinksOn, isGroupAdmin, MentionGroup } from "../../services/mentionGroupsApi";
 import { UserProps } from "../../types/admin";
 import { AppTooltip } from "../ui/AppTooltip";
 import { AvatarWithStatus } from "../ui/avatars/avatarWithStatus";
@@ -40,7 +40,7 @@ import { SearchField } from "../ui/fields/SearchField";
 import { RadioCardText } from "../ui/groupLinks/RadioCardText";
 import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
 import { plainButtonSx } from "../ui/plainButtonStyles";
-import { isGroupAdmin, MentionGroupLinksSection } from "./MentionGroupLinksSection";
+import { MentionGroupLinksSection } from "./MentionGroupLinksSection";
 
 type Props = {
     groupId: number;

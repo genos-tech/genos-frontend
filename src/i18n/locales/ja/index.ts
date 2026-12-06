@@ -2143,8 +2143,10 @@ export const ja: DeepPartial<FullMessages> = {
             membersPolicyTitle: "メンバーを変更できる人",
             policyAnyone: "チームの誰でも",
             policyManagers: "オーナーとマネージャー",
-            policyLocked: "ロック中：{group} は非公開の場所にリンクされています。リンクを解除すると選び直せます。",
-            policyOnlyManagers: "このグループのメンバーを変更できるのは、オーナーとマネージャーだけです。",
+            policyLocked:
+                "ロック中：{group} は非公開の場所にリンクされています。リンクを解除すると選び直せます。",
+            policyOnlyManagers:
+                "このグループのメンバーを変更できるのは、オーナーとマネージャーだけです。",
             policyFailed: "設定を保存できませんでした。もう一度お試しください。",
             linkedToHeading: "リンク先",
             kindProject: "プロジェクト",
@@ -2153,9 +2155,11 @@ export const ja: DeepPartial<FullMessages> = {
             kindFolder: "チームフォルダ",
             hiddenPlace: "非表示の場所 1件",
             keepEveryoneBodyAny: "{group} 経由で参加した人は、通常のメンバーとして残ります。",
-            removePeopleBodyAny: "{group} 経由でのみアクセスしていた人はアクセスを失います。手動でも追加された人は残ります。",
+            removePeopleBodyAny:
+                "{group} 経由でのみアクセスしていた人はアクセスを失います。手動でも追加された人は残ります。",
             deleteTitle: "{group} を削除しますか？",
-            deleteDescription: "{count}か所にリンクされています。過去のメッセージ内の {group} のメンションはテキストとして残ります。",
+            deleteDescription:
+                "{count}か所にリンクされています。過去のメッセージ内の {group} のメンションはテキストとして残ります。",
             deleteKeepBody: "{group} が与えたアクセスは、通常のメンバーとして残ります。",
             deleteRemove: "このグループ経由で参加した人を削除",
             deleteRemoveBody: "手動でも追加された人はそのまま残ります。",
@@ -2170,7 +2174,8 @@ export const ja: DeepPartial<FullMessages> = {
             keepEveryoneBody: "{group} 経由で参加した{count}人は、通常のメンバーとして残ります。",
             removePeople: "{group} 経由で参加した人を削除",
             removePeopleBody: "{count}人がアクセスを失います。",
-            removePeopleBodyByHand: "{count}人がアクセスを失います。手動でも追加された{byHand}人は残ります。",
+            removePeopleBodyByHand:
+                "{count}人がアクセスを失います。手動でも追加された{byHand}人は残ります。",
             unlinkFailed: "{group} のリンクを解除できませんでした。変更はありません。",
             searchPlaceholder: "メンバーや @グループを検索",
             groupsHeading: "グループ",

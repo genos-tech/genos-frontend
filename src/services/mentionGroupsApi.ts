@@ -163,3 +163,7 @@ export const removeMentionGroupMember = async (
         return handle(e, "removeMember");
     }
 };
+
+/** May this person change the group's own settings (roles, who can change members, links)? */
+export const isGroupAdmin = (g: Pick<MentionGroup, "myRole">): boolean =>
+    g.myRole === "owner" || g.myRole === "admin";
