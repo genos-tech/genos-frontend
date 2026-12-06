@@ -2893,7 +2893,6 @@ const MilestonePreviewInner = ({
                         }}
                     >
                         <TaskMainBlock
-                            savesByDiff
                             assignee={assignee}
                             hostZIndex={hostZIndex}
                             isMilestone={true}
@@ -2924,6 +2923,7 @@ const MilestonePreviewInner = ({
                                 setTaskUpdated(true);
                             }}
                             onDeleteTask={handleDeleteMilestone}
+                            savesByDiff
                         />
                     </Box>
 

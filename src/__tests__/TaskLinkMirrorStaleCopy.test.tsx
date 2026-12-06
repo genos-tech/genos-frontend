@@ -170,11 +170,6 @@ vi.mock("../features/tasks/components/contents/base/TaskDependenciesBlock", () =
 const PROJECT = { projectId: 7, projectName: "Proj" };
 const ME = { userId: "u1", teamId: "t1", userName: "Me", userEmail: "me@x.io" };
 
-// Every test uses its own family of ids: the request caches live at module
-// level and would answer a second test's first open without a request.
-// Within a family: the first task is a subtask, the second a subtask of
-// another parent, the third has no parent.
-const family = (n: number) => [n * 10 + 1, n * 10 + 2, n * 10 + 3] as const;
 const role = (id: number) => id % 10;
 const parentOf = (id: number): number | null =>
     role(id) === 1 ? id + 4 : role(id) === 2 ? id + 4 : null;
@@ -201,67 +196,6 @@ const makeTask = (id: number, over: Partial<TaskProps> = {}): TaskProps =>
         updatedAt: "2026-11-01 10:00:00",
         ...over,
     }) as unknown as TaskProps;
-
-const KEYS = [
-    "comments",
-    "activity",
-    "notes",
-    "dependencies",
-    "children",
-    "deliveries",
-    "parent",
-] as const;
-type Key = (typeof KEYS)[number];
-
-const ROUTE: Record<Key, RegExp> = {
-    comments: /^\/task\/comment\//,
-    activity: /^\/task\/activity\//,
-    notes: /^\/note\/task\//,
-    dependencies: /^\/task\/dependency\/list\//,
-    children: /^\/task\/childTasks\//,
-    deliveries: /^\/task\/deliveries\//,
-    parent: /^\/task\/getTask\//,
-};
-
-// What each endpoint answers, per task, so a test can tell WHOSE data landed:
-// every role gets different sizes (and titles).
-const SIZE: Record<number, Record<Exclude<Key, "children" | "parent">, number>> = {
-    1: { comments: 3, activity: 2, notes: 1, dependencies: 1, deliveries: 1 },
-    2: { comments: 1, activity: 4, notes: 2, dependencies: 2, deliveries: 3 },
-    3: { comments: 2, activity: 1, notes: 3, dependencies: 3, deliveries: 2 },
-};
-const rows = (n: number, make: (i: number) => unknown) =>
-    Array.from({ length: n }, (_, i) => make(i));
-
-/** `taskId` is the id in the request: the task itself, or the parent's id for `parent`. */
-const payload = (key: Key, taskId: number): unknown => {
-    switch (key) {
-        case "children":
-            return rows(role(taskId), (i) =>
-                makeTask(taskId * 100 + i, { title: `child ${taskId}.${i}` })
-            );
-        case "parent":
-            return [makeTask(taskId, { title: `parent ${taskId}`, parentTaskId: null })];
-        case "dependencies":
-            return { blocking: rows(SIZE[role(taskId)][key], (i) => ({ id: i })), blockedBy: [] };
-        default:
-            return rows(SIZE[role(taskId)][key], (i) => ({ id: i, commentId: i, taskId }));
-    }
-};
-
-const taskIdOfUrl = (url: string): number => {
-    const q = new URLSearchParams(url.split("?")[1] ?? "");
-    return Number(q.get("current_task_id") ?? q.get("task_id"));
-};
-const keyOf = (url: string): Key | undefined => KEYS.find((k) => ROUTE[k].test(url));
-
-/** The request that `key` made for task `forTask` (the parent request names the parent's id). */
-const pendingFor = (key: Key, forTask: number) =>
-    network.pending.find(
-        (p) =>
-            ROUTE[key].test(p.url) &&
-            taskIdOfUrl(p.url) === (key === "parent" ? parentOf(forTask) : forTask)
-    );
 
 // ------------------------------------------------------------------ host --
 
