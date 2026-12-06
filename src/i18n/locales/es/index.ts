@@ -3931,6 +3931,24 @@ export const es: DeepPartial<FullMessages> = {
             },
             confirmDeleteMilestone: "¿Eliminar este hito?",
             loadingTask: "Cargando tarea…",
+            linkUnavailable: {
+                notMember: {
+                    title: "No estás en este proyecto",
+                    body: "Únete al proyecto para abrir esta tarea.",
+                    join: "Unirse al proyecto",
+                },
+                noAccess: {
+                    title: "No tienes acceso a esta tarea",
+                    body: "Esta tarea está en un proyecto privado. Pide a un miembro que te añada.",
+                },
+                notFound: {
+                    title: "No se encontró esta tarea",
+                    body: "Puede que se haya eliminado o que no puedas verla.",
+                },
+                loadFailed: {
+                    title: "No se pudo abrir esta tarea",
+                },
+            },
             taskProgress: "Progreso de la tarea",
             taskProgressOther: "Otros",
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The milestone panel's Start / Complete buttons, the "N total" line and the due-date "TBD" button.

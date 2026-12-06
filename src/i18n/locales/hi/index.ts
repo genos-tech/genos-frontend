@@ -3889,6 +3889,24 @@ export const hi: DeepPartial<FullMessages> = {
             milestoneDetails: "माइलस्टोन का विवरण",
             loadingMilestone: "माइलस्टोन लोड हो रहा है…",
             loadingTask: "कार्य लोड हो रहा है...",
+            linkUnavailable: {
+                notMember: {
+                    title: "आप इस प्रोजेक्ट में नहीं हैं",
+                    body: "इस टास्क को खोलने के लिए प्रोजेक्ट से जुड़ें।",
+                    join: "प्रोजेक्ट से जुड़ें",
+                },
+                noAccess: {
+                    title: "आपके पास इस टास्क का एक्सेस नहीं है",
+                    body: "यह टास्क एक निजी प्रोजेक्ट में है। किसी सदस्य से आपको जोड़ने के लिए कहें।",
+                },
+                notFound: {
+                    title: "यह टास्क नहीं मिला",
+                    body: "हो सकता है इसे हटा दिया गया हो, या आप इसे देख न सकते हों।",
+                },
+                loadFailed: {
+                    title: "यह टास्क नहीं खुल सका",
+                },
+            },
             closeTooltip: "बंद करें",
             tasksInThisMilestone: "इस माइलस्टोन के टास्क",
             taskProgress: "कार्य प्रगति",

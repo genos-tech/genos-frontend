@@ -550,6 +550,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                     useTM={useTM}
                                     useUISM={useUISM}
                                     holdSwitchWithLoader
+                                    onJoinProject={setOpenJoinProject}
                                 />
                             </Box>
                         </>

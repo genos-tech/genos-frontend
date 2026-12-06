@@ -26,6 +26,10 @@ import { popSpecificProjectTasks } from "../../features/tasks/services/popSpecif
 import { primeProjectScopeFromStore } from "../../features/tasks/services/primeProjectScope";
 import { ProjectTemplateDefaults } from "../../features/tasks/services/projectTemplateDefaults";
 import { revalidateCachedTask } from "../../features/tasks/services/revalidateCachedTask";
+import {
+    getTaskLoadFailure,
+    type TaskLoadFailureKind,
+} from "../../features/tasks/services/taskLoadFailure";
 import { withMirroredValues } from "../../features/tasks/services/taskSaveFields";
 import {
     applyTreePositionToDescendants,
@@ -189,6 +193,8 @@ export interface TaskManagementState {
      *  instead of showing a permanent loader. Cleared when the next load
      *  starts; only ever meaningful compared against `currentPreviewTaskId`. */
     previewLoadFailedTaskId: number | null;
+    /** Why and where that load failed (MIP-2957): the task link panel says it. */
+    previewLoadFailure: { projectId: number; kind: TaskLoadFailureKind } | null;
     setCurrentPreviewTaskId: (id: number) => void;
     currentPreviewTask: TaskProps | undefined;
     setCurrentPreviewTask: (
@@ -472,6 +478,10 @@ export const useTaskManagement = (
     const undoHidden = useUndoHidden();
     const [currentPreviewTaskId, _setCurrentPreviewTaskId] = useState<number>(-1);
     const [previewLoadFailedTaskId, setPreviewLoadFailedTaskId] = useState<number | null>(null);
+    const [previewLoadFailure, setPreviewLoadFailure] = useState<{
+        projectId: number;
+        kind: TaskLoadFailureKind;
+    } | null>(null);
     const [currentPreviewTask, setCurrentPreviewTask] = useState<TaskProps | undefined>(undefined);
     const [currentPreviewKind, setCurrentPreviewKind] = useState<"task" | "milestone">("task");
     const [currentPreviewMilestoneId, _setCurrentPreviewMilestoneId] = useState<number>(-1);
@@ -521,7 +531,10 @@ export const useTaskManagement = (
         // starts. A same-id re-click must NOT clear it: no load re-runs for an
         // unchanged id, and clearing would turn a failed load into a permanent
         // loader.
-        if (id !== currentPreviewTaskIdRef.current) setPreviewLoadFailedTaskId(null);
+        if (id !== currentPreviewTaskIdRef.current) {
+            setPreviewLoadFailedTaskId(null);
+            setPreviewLoadFailure(null);
+        }
         currentPreviewTaskIdRef.current = id;
         _setCurrentPreviewTaskId(id);
         if (id !== -1) {
@@ -813,12 +826,14 @@ export const useTaskManagement = (
         // A new attempt: forget the previous failure so a retry of the same id
         // (URL re-entry) shows the loader again instead of the stale task.
         setPreviewLoadFailedTaskId(null);
+        setPreviewLoadFailure(null);
         // Record "the selected task did not load". Only for the task that is
         // STILL selected — a stale load for a task the user already left says
         // nothing about the current selection.
         const markFailedIfSelected = () => {
             if (String(taskId) === String(currentPreviewTaskIdRef.current)) {
                 setPreviewLoadFailedTaskId(taskId);
+                setPreviewLoadFailure({ projectId, kind: getTaskLoadFailure(taskId) });
             }
         };
         try {
@@ -1298,6 +1313,7 @@ export const useTaskManagement = (
         // Current task state
         currentPreviewTaskId,
         previewLoadFailedTaskId,
+        previewLoadFailure,
         setCurrentPreviewTaskId,
         currentPreviewTask,
         setCurrentPreviewTask,

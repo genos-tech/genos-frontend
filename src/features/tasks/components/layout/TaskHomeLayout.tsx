@@ -242,6 +242,7 @@ export const TaskHomeLayout = ({
                             useTM={useTM}
                             useUISM={useUISM}
                             holdSwitchWithLoader
+                            onJoinProject={setOpenJoinProject}
                         />
                     )}
                 </Box>

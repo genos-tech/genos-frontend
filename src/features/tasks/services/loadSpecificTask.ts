@@ -2,9 +2,11 @@ import axios from "axios";
 
 import { cacheFullTask, getCachedFullTask } from "../../../db/services/task-full.service";
 import { authApi } from "../../../services/api";
+import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
 import { servedFromCache } from "./servedFromCache";
+import { clearTaskLoadFailure, recordTaskLoadFailure } from "./taskLoadFailure";
 import { inFlightTaskKey, inFlightTaskLoads } from "./taskLoadInFlight";
 import { storedFieldsOf } from "./taskSaveFields";
 
@@ -55,6 +57,9 @@ const fetchSpecificTask = async (
     accessToken: string | null,
     options?: { forceRefresh?: boolean; expectedMinUpdatedAt?: string | null }
 ): Promise<TaskProps[]> => {
+    // A note with no task (or a link with a broken id) asks for task `null`: nothing to load,
+    // and nothing to send (the server answers such a request with an error, MIP-2957).
+    if (!Number.isInteger(taskId) || taskId <= 0) return [];
     try {
         if (!options?.forceRefresh) {
             const cached = await getCachedFullTask(taskId);
@@ -72,6 +77,7 @@ const fetchSpecificTask = async (
                     !expected ||
                     (cached.updatedAt != null && String(cached.updatedAt) >= String(expected))
                 ) {
+                    clearTaskLoadFailure(taskId);
                     const answer = [scrubInFlightAttachments(cached)];
                     servedFromCache.add(answer);
                     return answer;
@@ -87,9 +93,12 @@ const fetchSpecificTask = async (
             // every attachment byte inside the JSON (and the IDB cache
             // entry). See useAttachmentPreviews.resolvePreview.
             const query: string = `team_id=${myself.teamId}&project_id=${projectId}&task_id=${taskId}&attachments=meta`;
-            const res = await api.get(`/task/getTask/?${query}`);
+            // 403/404 are answered by the pane itself (a panel that says why), so the generic
+            // toast is off for this request; the other failures keep theirs below.
+            const res = await api.get(`/task/getTask/?${query}`, { suppressErrorToast: true });
             const data = res.data;
             if (!Array.isArray(data)) return [];
+            clearTaskLoadFailure(taskId);
             const tasks = (data as TaskProps[]).map(withStoredProject);
             if (tasks[0]) await cacheFullTask(tasks[0]);
             return tasks;
@@ -99,7 +108,18 @@ const fetchSpecificTask = async (
     } catch (error: unknown) {
         if (axios.isAxiosError(error)) {
             console.error("API error:", error.response?.status, error.response?.data);
+            const status = error.response?.status;
+            if (status === 403 || status === 404) {
+                recordTaskLoadFailure(taskId, "refused");
+            } else {
+                recordTaskLoadFailure(taskId, "failed");
+                // What the interceptor would have toasted. No response = the offline banner's.
+                if (status != null && status !== 401) {
+                    emitRequestError(status >= 500 ? "serverError" : "requestFailed");
+                }
+            }
         } else {
+            recordTaskLoadFailure(taskId, "failed");
             console.error("Unexpected error:", error);
         }
     }

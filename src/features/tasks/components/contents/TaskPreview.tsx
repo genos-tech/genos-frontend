@@ -121,6 +121,7 @@ import { QuickStatusButtons } from "../statuses/QuickStatusButtons";
 import { TaskBodyBlock } from "./base/TaskBodyBlock";
 import { TaskBodyNudge } from "./base/TaskBodyNudge";
 import { TaskCustomBarBlock } from "./base/TaskCustomBarBlock";
+import { TaskLinkUnavailableHost } from "./base/TaskLinkUnavailableHost";
 import { TaskMainBlock } from "./base/TaskMainBlock";
 import { TaskPaneLoading } from "./base/TaskPaneLoading";
 import { TaskPreviewLayout } from "./base/TaskPreviewLayout";
@@ -175,6 +176,14 @@ type TaskPreviewProps = {
      *     the previously loaded task shows, as before — never a permanent
      *     spinner. Implies the guard; do not combine with `guardStaleTaskId`. */
     holdSwitchWithLoader?: boolean;
+    /** Opens the Join dialog (task-page hosts). The "not in this project" panel offers it. */
+    onJoinProject?: (value: {
+        flag: boolean;
+        projectId: number;
+        projectName: string;
+        isPrivate: boolean;
+        systemUserId: string;
+    }) => void;
 };
 
 const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => {
@@ -194,6 +203,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         hostZIndex,
         guardStaleTaskId,
         holdSwitchWithLoader,
+        onJoinProject,
     } = props;
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
@@ -1105,8 +1115,17 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         loadFailedTaskId: useTM.previewLoadFailedTaskId,
     });
 
+    const failedView = (
+        <TaskLinkUnavailableHost
+            teamProjects={usePM.teamProjects}
+            useTM={useTM}
+            onJoinProject={onJoinProject}
+        />
+    );
+
     return (
         <TaskPreviewSwitchGate
+            failedView={failedView}
             holdOutgoing={!!holdSwitchWithLoader}
             isDark={isDark}
             loadingLabel={t.tasks.preview.loadingTask}
