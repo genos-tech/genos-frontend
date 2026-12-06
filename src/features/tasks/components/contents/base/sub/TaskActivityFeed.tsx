@@ -1,4 +1,12 @@
-import { useId, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import {
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+    type ReactElement,
+    type ReactNode,
+} from "react";
 import AddCircleOutlineRoundedIcon from "@mui/icons-material/AddCircleOutlineRounded";
 import AssignmentIndRoundedIcon from "@mui/icons-material/AssignmentIndRounded";
 import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
@@ -46,6 +54,7 @@ import {
     TaskTableProps,
 } from "../../../../../../types/tasks";
 import { isPriorityName, isStatusName } from "../../../../meta/taskTone";
+import { parseActivityRows } from "../../../../utils/activityDeepLink";
 import {
     groupAgentSessions,
     statusReasonOf,
@@ -1023,12 +1032,17 @@ const formatSessionRange = (from: number | null, to: number | null, locale: Loca
 const AgentSessionBlock = ({
     entry,
     renderRow,
+    focusIds,
 }: {
     entry: Extract<ActivityEntry, { kind: "session" }>;
     renderRow: (row: TaskActivityProps) => ReactElement;
+    /** History rows a link named (MIP-2834): a session that holds one starts open. */
+    focusIds: ReadonlySet<number>;
 }) => {
     const { t, locale } = useTranslation(withTasks);
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(() =>
+        entry.rows.some((r) => focusIds.has(Number(r.activityId)))
+    );
     const panelId = useId();
     const { via, rows } = entry;
     const messages = t.tasks.activity;
@@ -1157,6 +1171,24 @@ export const TaskActivityFeed = ({
         [activities, myself.userId]
     );
 
+    // History rows a link named (`?activity=<id>,<id>`, MIP-2834): drawn with a ring, the first
+    // scrolled into view once.
+    const focusIds = useMemo(
+        () => new Set(parseActivityRows(window.location.search)),
+        // The rows load after the tab opens, so a change of the list re-reads the address.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [activities]
+    );
+    const scrolled = useRef(false);
+    const focusRef = (node: HTMLElement | null) => {
+        if (!node || scrolled.current) return;
+        scrolled.current = true;
+        node.scrollIntoView?.({ block: "center" });
+    };
+    useEffect(() => {
+        scrolled.current = false;
+    }, [taskId]);
+
     // Best-effort raw-task-id → display-id ("PRF-123") map for parent
     // references on rows recorded before the backend snapshotted the
     // display id into metadata. Same-project only (that's what's
@@ -1182,6 +1214,26 @@ export const TaskActivityFeed = ({
             taskId != null ? allTasks.find((t) => Number(t.id) === Number(taskId)) : undefined;
         return task?.projectId ?? null;
     }, [allTasks, taskId]);
+
+    const drawRow = (row: TaskActivityProps) => {
+        const el = renderRow(row);
+        if (!focusIds.has(Number(row.activityId))) return el;
+        return (
+            <Box
+                key={row.activityId}
+                ref={focusRef}
+                data-activity-focus=""
+                sx={{
+                    borderRadius: "8px",
+                    outline: `2px solid ${g.accent.border}`,
+                    outlineOffset: "-2px",
+                    background: g.accent.subtle,
+                }}
+            >
+                {el}
+            </Box>
+        );
+    };
 
     const renderRow = (row: TaskActivityProps) => {
         // PR-comment rows render in a custom layout (GitHub
@@ -1447,9 +1499,14 @@ export const TaskActivityFeed = ({
 
             {entries.map((entry) =>
                 entry.kind === "row" ? (
-                    renderRow(entry.row)
+                    drawRow(entry.row)
                 ) : (
-                    <AgentSessionBlock key={entry.key} entry={entry} renderRow={renderRow} />
+                    <AgentSessionBlock
+                        key={entry.key}
+                        entry={entry}
+                        focusIds={focusIds}
+                        renderRow={drawRow}
+                    />
                 )
             )}
         </Stack>

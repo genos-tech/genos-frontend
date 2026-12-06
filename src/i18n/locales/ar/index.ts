@@ -4633,6 +4633,55 @@ export const ar: DeepPartial<FullMessages> = {
                     refusedToday: "المرفوضة اليوم",
                     failedToday: "الفاشلة اليوم",
                 },
+                record: {
+                    title: "تغيّره شخص بعد وقت قصير",
+                    subtitle:
+                        "تطبيقاتك أنت فقط، آخر {days} يومًا. قد يكون تغيير شخص لاحقًا معلومة جديدة لا تصحيحًا.",
+                    help: "المحتسَب: غيّر شخص تغييرًا أجراه التطبيق خلال يومين (وإعادة فتح مهمة أُغلقت تُحتسب في أي وقت). قد يكون تغيير شخص لاحقًا معلومة جديدة لا تصحيحًا.",
+                    helpLabel: "ما الذي يُحتسب",
+                    loading: "جارٍ تحميل التغييرات التي أجراها أشخاص",
+                    summary: "{changed} من أصل {changes} تغييرًا غيّره شخص بعد وقت قصير",
+                    ofTotal: "/ {total}",
+                    measures: {
+                        closes_reopened: "أُعيد فتحها بعد إغلاقها",
+                        status_changed_back: "أُعيدت الحالة خلال يومين",
+                        due_date_changed_back: "أُعيد تاريخ الاستحقاق خلال يومين",
+                        bodies_restored: "استُعيد النص",
+                        bodies_edited: "عُدّل النص خلال يومين",
+                    },
+                    refused: "طلبات مرفوضة",
+                    noComment: "جلسات بلا تعليق ختامي",
+                    show: "عرض التغييرات ({count})",
+                    showOne: "عرض التغيير",
+                    hide: "إخفاء التغييرات ({count})",
+                    hideOne: "إخفاء التغيير",
+                    listLabel: "تغييرات {app} التي غيّرها شخص بعد وقت قصير",
+                    showMore: "عرض {count} أخرى",
+                    showFewer: "عرض أقل",
+                    newestOnly: "عُرض أحدث {count}.",
+                    seeBoth: "عرض التغييرين",
+                    tooFew: "{count} تغييرًا فقط في {days} يومًا. عدد قليل جدًا للحكم: سيظهر هذا عندما يبلغ تغييرات التطبيق 10.",
+                    tooFewOne:
+                        "تغيير واحد فقط في {days} يومًا. عدد قليل جدًا للحكم: سيظهر هذا عندما يبلغ تغييرات التطبيق 10.",
+                    nothing:
+                        "لم يغيّر شخص أيًّا من تغييراته الـ{count} خلال يومين، ولم تُعد فتح أي مهمة أغلقها.",
+                    items: {
+                        closes_reopened: "أعاد {person} فتحها بعد {gap} من إغلاق {app} لها",
+                        status_changed_back:
+                            "أعاد {person} الحالة إلى {value} بعد {gap} من تعيين {app} لها إلى {agentValue}",
+                        due_date_changed_back:
+                            "أعاد {person} تاريخ الاستحقاق إلى {value} بعد {gap} من تغيير {app} له",
+                        bodies_restored: "استعاد {person} النص بعد {gap} من إعادة كتابة {app} له",
+                        bodies_edited: "عدّل {person} النص بعد {gap} من إعادة كتابة {app} له",
+                    },
+                    gap: {
+                        lessThanHour: "أقل من ساعة",
+                        hours: "{count} ساعة",
+                        days: "{count} يوم",
+                    },
+                    aPerson: "شخص",
+                    noValue: "لا شيء",
+                },
                 sessions: {
                     title: "جلساتك",
                     subtitle: "سطر واحد لكل تشغيل للتطبيق. أنت وحدك ترى جلساتك.",

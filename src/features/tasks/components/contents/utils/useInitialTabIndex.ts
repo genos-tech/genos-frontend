@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { parseActivityRows } from "../../../utils/activityDeepLink";
+
 // One-shot tab-index init for the task / milestone preview.
 //
 // Comments and notes load on separate async effects; attachments arrive
@@ -45,7 +47,11 @@ export const useInitialTabIndex = (entityId: number | string | null | undefined)
         if (s.id == null) return;
         if (initializedForIdRef.current === s.id) return;
         if (!s.commentsLoaded || !s.notesLoaded) return;
-        setTabIndex(s.commentCount > 0 ? 0 : s.noteCount > 0 ? 1 : s.fileCount > 0 ? 2 : 0);
+        // A link that names history rows (`?activity=`, MIP-2834) opens the Activity tab (3).
+        const toActivity = parseActivityRows(window.location.search).length > 0;
+        setTabIndex(
+            toActivity ? 3 : s.commentCount > 0 ? 0 : s.noteCount > 0 ? 1 : s.fileCount > 0 ? 2 : 0
+        );
         initializedForIdRef.current = s.id;
     }, []);
 

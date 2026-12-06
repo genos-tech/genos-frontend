@@ -8395,6 +8395,56 @@ export const ja: DeepPartial<FullMessages> = {
                     refusedToday: "今日の拒否",
                     failedToday: "今日の失敗",
                 },
+                record: {
+                    title: "直後に人が変更した内容",
+                    subtitle:
+                        "あなた自身のアプリのみ、過去{days}日間。人による後からの変更は、修正ではなく新しい情報の場合があります。",
+                    help: "集計の対象: アプリの変更を2日以内に人が変更したもの(クローズの再オープンは期間を問いません)。人による後からの変更は、修正ではなく新しい情報の場合があります。",
+                    helpLabel: "集計の内容",
+                    loading: "人による変更を読み込み中",
+                    summary:
+                        "{changes}件の変更のうち{changed}件が、直後に人によって変更されました",
+                    ofTotal: "/ {total}",
+                    measures: {
+                        closes_reopened: "クローズ後に再オープン",
+                        status_changed_back: "2日以内にステータスを戻した",
+                        due_date_changed_back: "2日以内に期限を戻した",
+                        bodies_restored: "本文を復元",
+                        bodies_edited: "2日以内に本文を編集",
+                    },
+                    refused: "拒否された呼び出し",
+                    noComment: "完了コメントのないセッション",
+                    show: "{count}件の変更を表示",
+                    showOne: "1件の変更を表示",
+                    hide: "{count}件の変更を隠す",
+                    hideOne: "1件の変更を隠す",
+                    listLabel: "{app}の変更のうち、直後に人が変更したもの",
+                    showMore: "さらに{count}件を表示",
+                    showFewer: "表示を減らす",
+                    newestOnly: "新しい{count}件を表示しています。",
+                    seeBoth: "2つの変更を見る",
+                    tooFew: "{days}日間で{count}件の変更のみです。まだ判断できません。アプリの変更が10件になると表示されます。",
+                    tooFewOne:
+                        "{days}日間で1件の変更のみです。まだ判断できません。アプリの変更が10件になると表示されます。",
+                    nothing:
+                        "{count}件の変更のうち、2日以内に人が変更したものはなく、クローズしたタスクの再オープンもありません。",
+                    items: {
+                        closes_reopened: "{app}がクローズしてから{gap}後に、{person}が再オープン",
+                        status_changed_back:
+                            "{app}が{agentValue}にしてから{gap}後に、{person}がステータスを{value}に戻した",
+                        due_date_changed_back:
+                            "{app}が変更してから{gap}後に、{person}が期限を{value}に戻した",
+                        bodies_restored: "{app}が書き換えてから{gap}後に、{person}が本文を復元",
+                        bodies_edited: "{app}が書き換えてから{gap}後に、{person}が本文を編集",
+                    },
+                    gap: {
+                        lessThanHour: "1時間未満",
+                        hours: "{count}時間",
+                        days: "{count}日",
+                    },
+                    aPerson: "ユーザー",
+                    noValue: "なし",
+                },
                 sessions: {
                     title: "あなたのセッション",
                     subtitle: "アプリの1回の実行ごとに1行。自分の分だけが見えます。",
