@@ -57,7 +57,7 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
     useEffect(() => {
         if (!getToken()) return;
         let cancelled = false;
-        // Loading only when nothing is shown yet: a refreshed token refetches in the background.
+        // Loading only when nothing is shown yet: a retry refetches in the background.
         setState((prev) => (prev === "ready" ? prev : "loading"));
         void fetchCreditUsage(getToken()!).then((usage) => {
             if (cancelled) return;

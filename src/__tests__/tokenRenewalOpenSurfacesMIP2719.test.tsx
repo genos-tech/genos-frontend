@@ -1,10 +1,12 @@
 import { CssVarsProvider } from "@mui/joy/styles";
-import { render, renderHook } from "@testing-library/react";
+import { render, renderHook, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SchedulesSection } from "../components/layout/schedules/SchedulesSection";
 import { useTeamConnections } from "../features/admin/components/team/useTeamConnections";
+import { invalidateTaskCards } from "../features/chat/taskCards/taskCardStore";
+import { useLiveTaskCard } from "../features/chat/taskCards/useLiveTaskCard";
 import { SkillEditor } from "../features/genos/skills/SkillEditor";
 import { SkillsEntryCard } from "../features/genos/skills/SkillsEntryCard";
 import { useRunnableSkills } from "../features/genos/skills/useRunnableSkills";
@@ -30,6 +32,11 @@ const loads = vi.hoisted(() => ({
     fetchAgentSessions: pending(),
     loadAgentsToday: pending(),
     listSchedules: pending(),
+    fetchTaskCards: vi.fn(async () => []),
+}));
+vi.mock("../features/chat/taskCards/taskCardApi", async (load) => ({
+    ...(await load<object>()),
+    fetchTaskCards: loads.fetchTaskCards,
 }));
 vi.mock("../features/admin/services/teamConnections", async (load) => ({
     ...(await load<object>()),
@@ -125,5 +132,16 @@ describe("an open surface is not loaded again by a token renewal (MIP-2719)", ()
         const ui = () => page(<SchedulesSection teamId="t1" />);
         const view = render(ui());
         expectReloadOnlyForAnotherAccount(loads.listSchedules, () => view.rerender(ui()));
+    });
+
+    it("task cards are not read again, and a later change is read with the new token", async () => {
+        const view = renderHook(() => useLiveTaskCard(7, "s1", "a"));
+        await waitFor(() => expect(loads.fetchTaskCards).toHaveBeenCalledTimes(1));
+        auth.accessToken = jwt("a", 2);
+        view.rerender();
+        expect(loads.fetchTaskCards).toHaveBeenCalledTimes(1);
+        invalidateTaskCards([7]);
+        await waitFor(() => expect(loads.fetchTaskCards).toHaveBeenCalledTimes(2));
+        expect(loads.fetchTaskCards).toHaveBeenLastCalledWith(auth.accessToken, [7]);
     });
 });

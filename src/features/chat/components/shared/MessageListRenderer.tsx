@@ -23,7 +23,7 @@ import { useReactionSeenClear } from "../../hooks/useReactionSeenClear";
 import { useScrollIndicator } from "../../hooks/useScrollIndicator";
 import { VisibleRange } from "../../hooks/useScrollManagement";
 import { handleAtTop } from "../../services/handleBubblePositionAction";
-import { prefetchTaskCards } from "../../taskCards/taskCardStore";
+import { prefetchTaskCards, updateTaskCardViewer } from "../../taskCards/taskCardStore";
 import { computeMessageItemMetas } from "../../utils/messageItemMetas";
 import { MessageBubble } from "../bubbles/MessageBubble";
 import { RuleMoveNoticeRow } from "../bubbles/RuleMoveNoticeRow";
@@ -336,6 +336,9 @@ export const MessageListRenderer = ({
     // Read the newest cards together, so most are complete when their rows mount.
     const { accessToken } = useAuth();
     const { getToken, sessionKey } = useTokenSession(accessToken);
+    useEffect(() => {
+        updateTaskCardViewer({ accessToken, userId: myself.userId });
+    }, [accessToken, myself.userId]);
     useEffect(() => {
         if (isThread || chat.chatType !== 3) return;
         const ids = (messages as MessageProps[])

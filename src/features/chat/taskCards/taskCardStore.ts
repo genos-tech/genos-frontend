@@ -135,6 +135,12 @@ const setViewer = (next: TaskCardViewer) => {
 };
 
 /**
+ * Hand the store a renewed token. It keeps the token for later batches (a task changed, a
+ * re-read), so it needs the latest one; this asks for nothing by itself.
+ */
+export const updateTaskCardViewer = (next: TaskCardViewer): void => setViewer(next);
+
+/**
  * Have the card of `taskId` read, unless what is held is fresh. `messageStamp` is the chat
  * message's `tsUpdated`: a later one than last seen means the message was rewritten.
  */
