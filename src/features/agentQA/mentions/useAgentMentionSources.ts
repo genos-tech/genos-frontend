@@ -27,6 +27,7 @@ import type { MentionGroup } from "../../../services/mentionGroupsApi";
 import type { UserProps } from "../../../types/admin";
 import type { AllChatProps, TodoGroupProps } from "../../../types/chat";
 import { chatTypeCodeToSlug, entityRefToHref } from "../../../utils/entityHref";
+import { completedTodoMentionCutoff } from "../../chat/utils/todoMentionWindow";
 import { lookupTaskByDisplayId } from "../../tasks/services/lookupTaskByDisplayId";
 import { mentionKey, type AgentMentionCandidate, type AgentMentionRef } from "./types";
 
@@ -121,18 +122,12 @@ export interface UseAgentMentionSourcesArgs {
     groupsOverride?: MentionGroup[];
 }
 
-// Completed todos older than this stop being offered — a done chore
-// from months ago is noise, but "did I finish X?" about something
-// recent is a real question. Open todos are always offered.
-const COMPLETED_TODO_WINDOW_DAYS = 14;
-
 export const todoCandidateItems = (
     todoGroups: TodoGroupProps[],
     now: Date = new Date()
 ): Array<{ itemId: number; title: string }> => {
-    const cutoffDate = new Date(now.getTime() - COMPLETED_TODO_WINDOW_DAYS * 24 * 60 * 60 * 1000);
     // localDate is YYYY-MM-DD, so string comparison is date comparison.
-    const cutoff = cutoffDate.toISOString().slice(0, 10);
+    const cutoff = completedTodoMentionCutoff(now);
     const out: Array<{ itemId: number; title: string }> = [];
     for (const g of todoGroups) {
         for (const item of g.items ?? []) {

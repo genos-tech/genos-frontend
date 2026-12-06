@@ -15,6 +15,8 @@ import { ModalScheduledTodos } from "./components/todo/ModalScheduledTodos";
 import { TodoMentionsProvider } from "./components/todo/titleMentions";
 import { TodoGroupCard } from "./components/todo/TodoGroupCard";
 import { TodoHostLayerProvider } from "./components/todo/TodoHostLayer";
+import { TODO_MODAL_COMPONENTS, TODO_PAGE_COMPONENTS } from "./components/todo/todoListComponents";
+import { TodoLoadMore } from "./components/todo/TodoLoadMore";
 import { TodoTagFilterBar } from "./components/todo/TodoTagFilterBar";
 import {
     countCompletedToday,
@@ -31,7 +33,6 @@ import {
     writeTagFilter,
 } from "./utils/todoTagFilter";
 
-import { FAB_CLEARANCE_COMPONENTS } from "../../components/layout/fabClearanceComponents";
 import { AppTooltip } from "../../components/ui/AppTooltip";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { modalChromeEndPadding } from "../../components/ui/modal/modalChrome";
@@ -75,9 +76,6 @@ type ToDoPaneProps = {
 // "Start today" into "Start tomorrow" under the finger, so a second tap meant for
 // today would otherwise create tomorrow's list too.
 const START_SETTLE_MS = 1000;
-
-// Virtuoso reads `components.*` unguarded, so "none" is an empty object, not undefined.
-const NO_COMPONENTS = {};
 
 export const ToDoPane = (props: ToDoPaneProps) => {
     const {
@@ -181,10 +179,9 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         cancelItemReminder,
         hasOlder,
         olderItemCount,
-        loadedFrom,
-        loadOlder,
-        ensureLoadedFrom,
-        ensureAll,
+        loadMore,
+        revealTodo,
+        isLoading,
     } = useTG;
 
     // Delete is an Undo toast, not a question (MIP-1300): the to-do leaves at once
@@ -263,15 +260,25 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     );
 
     const displayGroups = useMemo(() => {
-        if (showCompletedToday) return selectCompletedToday(tagFilteredGroups);
+        // Neither of these two views shows or counts what is held back.
+        if (showCompletedToday) {
+            return selectCompletedToday(tagFilteredGroups).map((g) => ({
+                ...g,
+                heldBack: undefined,
+            }));
+        }
         if (!useCM.showOnlyInCompleteTodos) return tagFilteredGroups;
         const openDays = new Set([getLocalCurrentDate(), getLocalTomorrowDate()]);
         return tagFilteredGroups
-            .map((g) => ({ ...g, items: g.items.filter((i) => !i.isCompleted) }))
+            .map((g) => ({
+                ...g,
+                heldBack: undefined,
+                items: g.items.filter((i) => !i.isCompleted),
+            }))
             .filter((g) => g.items.length > 0 || openDays.has(g.localDate));
     }, [tagFilteredGroups, useCM.showOnlyInCompleteTodos, showCompletedToday]);
 
-    // Older days not loaded yet still count: they are all finished (MIP-2842).
+    // Completed to-dos not loaded yet still count (MIP-2918).
     const loadedItems = useMemo(() => groups.reduce((a, g) => a + g.items.length, 0), [groups]);
     const totalItems = loadedItems + (olderItemCount ?? 0);
     const completedItems = totalItems - incompleteCount;
@@ -346,30 +353,26 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         return displayGroups.findIndex((g) => g.localDate === focusTarget.localDate);
     }, [displayGroups, focusTarget]);
 
-    // Only the All list shows older days. Older days still open are already in it, below a gap
-    // of finished days: more is read as the list is shown down to that gap, so the days come in
-    // under the reader instead of above them. With no older ones that is the end of the list.
+    // Only the All list has older to-dos to show.
     const showsAll = !showCompletedToday && !useCM.showOnlyInCompleteTodos;
-    const daysAboveGap = useMemo(
-        () => displayGroups.filter((g) => !loadedFrom || g.localDate >= loadedFrom).length,
-        [displayGroups, loadedFrom]
+    const listContext = useMemo(
+        () => ({ hasOlder: showsAll && !!hasOlder, loadMore }),
+        [showsAll, hasOlder, loadMore]
     );
-    const [shownTo, setShownTo] = useState(-1);
-    const wantsOlder = showsAll && hasOlder && shownTo >= daysAboveGap - 1;
-    // `shownTo` is a dependency so that scrolling tries a read that failed again.
-    useEffect(() => {
-        if (wantsOlder) void loadOlder();
-    }, [wantsOlder, shownTo, loadedFrom, loadOlder]);
 
-    // A link to a day that was left out, or to a to-do that has moved to one.
-    const focusItemMissing =
-        focusTarget?.itemId != null &&
-        !groups.some((g) => g.items.some((i) => i.itemId === focusTarget.itemId));
+    // A link or search result may point at a to-do that is not loaded. Once per target.
+    const revealedRef = useRef<string | null>(null);
     useEffect(() => {
-        if (!focusTarget || !hasOlder || !loadedFrom) return;
-        if (focusTarget.localDate < loadedFrom) void ensureLoadedFrom(focusTarget.localDate);
-        else if (focusItemMissing) void ensureAll();
-    }, [focusTarget, focusItemMissing, hasOlder, loadedFrom, ensureLoadedFrom, ensureAll]);
+        if (!focusTarget) {
+            revealedRef.current = null;
+            return;
+        }
+        if (isLoading) return;
+        const key = `${focusTarget.localDate}:${focusTarget.itemId}`;
+        if (revealedRef.current === key) return;
+        revealedRef.current = key;
+        void revealTodo?.(focusTarget.localDate, focusTarget.itemId);
+    }, [focusTarget, isLoading, revealTodo]);
 
     // Once per target: a day group added or removed above it must not pull a reader back
     // (MIP-2543). The key says whether the item's own group was found, so the tab flip below
@@ -766,11 +769,10 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                 // In the page the list ends above the tab bar, under
                                 // the floating "Open Genos" button; in a modal it is
                                 // the modal that sits above the button (MIP-1404).
-                                increaseViewportBy={{ top: 0, bottom: 800 }}
-                                rangeChanged={({ endIndex }) => setShownTo(endIndex)}
+                                context={listContext}
                                 totalCount={displayGroups.length}
                                 components={
-                                    hostedInModal ? NO_COMPONENTS : FAB_CLEARANCE_COMPONENTS
+                                    hostedInModal ? TODO_MODAL_COMPONENTS : TODO_PAGE_COMPONENTS
                                 }
                                 initialTopMostItemIndex={
                                     focusGroupIndex >= 0 ? focusGroupIndex : 0
@@ -822,6 +824,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                 showCompletedToday={showCompletedToday}
                                 showIncompleteOnly={useCM.showOnlyInCompleteTodos}
                                 onAddTodayClick={handleCreateTodayGroup}
+                                onLoadMore={listContext.hasOlder ? loadMore : undefined}
                             />
                         )}
                     </Box>
@@ -855,15 +858,17 @@ interface TodoEmptyProps {
     showIncompleteOnly: boolean;
     showCompletedToday: boolean;
     onAddTodayClick: () => void;
+    onLoadMore?: () => Promise<void>;
 }
 
 const TodoEmpty = ({
     showIncompleteOnly,
     showCompletedToday,
     onAddTodayClick,
+    onLoadMore,
 }: TodoEmptyProps) => {
     const { t } = useTranslation();
-    return (
+    const empty = (
         <EmptyState
             data-empty="todo"
             icon={<CheckCircleOutlineRoundedIcon />}
@@ -892,5 +897,12 @@ const TodoEmpty = ({
             }
             fill
         />
+    );
+    if (!onLoadMore) return empty;
+    return (
+        <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+            <Box sx={{ flex: 1, minHeight: 0 }}>{empty}</Box>
+            <TodoLoadMore loadMore={onLoadMore} />
+        </Box>
     );
 };

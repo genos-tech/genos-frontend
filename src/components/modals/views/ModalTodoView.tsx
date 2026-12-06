@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Typography } from "@mui/joy";
 import { Socket } from "socket.io-client";
 
-import { loadTodoGroups } from "../../../features/chat/components/todo/services/loadTodoGroups";
 import { ToDoPane } from "../../../features/chat/ToDoPane";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
@@ -40,18 +39,7 @@ type ModalTodoViewProps = {
 // a local state, never the host page's global
 // `useCM.showOnlyInCompleteTodos`.
 export const ModalTodoView = (props: ModalTodoViewProps) => {
-    const {
-        target,
-        accessToken,
-        myself,
-        setMyself,
-        socket,
-        useTEM,
-        useUISM,
-        useCM,
-        useTG,
-        hostZIndex,
-    } = props;
+    const { target, myself, setMyself, socket, useTEM, useUISM, useCM, useTG, hostZIndex } = props;
     const { t } = useTranslation();
 
     // No day in the target = the whole list, not one linked day or item.
@@ -72,12 +60,11 @@ export const ModalTodoView = (props: ModalTodoViewProps) => {
             ? targetGroup?.items.find((i) => i.itemId === target.itemId)
             : undefined;
 
-    // Resolution: the loaded list (recent and still-open days, MIP-2842, or a possibly
-    // stale IDB fast-path) may not contain the linked day. When the target is missing and
-    // the hook isn't mid-load, load back to that day, then fetch exactly that day and
-    // merge it in; a to-do that has moved to another day is looked for in everything.
-    // Still missing = the link points at something this user can't see (deleted, or
-    // another user's todo — the endpoint is owner-scoped) → notFound.
+    // Resolution: the loaded list (open to-dos and recent completed ones, MIP-2918, or a
+    // possibly stale IDB fast-path) may not hold the target. When it is missing and the hook
+    // isn't mid-load, have the hook load it into the list, so later re-reads keep it. Still
+    // missing = the link points at something this user can't see (deleted, or another
+    // user's todo: the endpoint is owner-scoped) → notFound.
     const resolved = wholeList
         ? true
         : target.itemId != null
@@ -98,7 +85,7 @@ export const ModalTodoView = (props: ModalTodoViewProps) => {
 
     useEffect(() => {
         // Unreachable for the whole list (`resolved` is always true there);
-        // narrows `localDate` for the fetch below.
+        // narrows `localDate` for the lookup below.
         const localDate = target.localDate;
         if (resolved) {
             // A later re-read may drop the day again: then it is looked up again.
@@ -109,26 +96,9 @@ export const ModalTodoView = (props: ModalTodoViewProps) => {
         if (useTG.isLoading || localDate === undefined) return;
         if (lookingUpRef.current === targetKey) return;
         lookingUpRef.current = targetKey;
-        const stale = () => lookingUpRef.current !== targetKey;
-        (async () => {
-            // Into the list itself, so later re-reads keep it.
-            await useTG.ensureLoadedFrom(localDate);
-            if (stale()) return;
-            // A day older than the list looks back is still looked up on its own.
-            const fetched = await loadTodoGroups(myself, accessToken, localDate, localDate);
-            if (stale()) return;
-            const group = fetched?.find((g) => g.localDate === localDate);
-            if (group) {
-                useTG.setGroups((prev) => {
-                    const rest = prev.filter((g) => g.groupId !== group.groupId);
-                    return [...rest, group].sort((a, b) => b.localDate.localeCompare(a.localDate));
-                });
-            }
-            const found =
-                group !== undefined &&
-                (target.itemId == null || group.items.some((i) => i.itemId === target.itemId));
-            if (!found && target.itemId != null) await useTG.ensureAll();
-            if (!stale()) setLookedUp(targetKey);
+        void (async () => {
+            await useTG.revealTodo(localDate, target.itemId);
+            if (lookingUpRef.current === targetKey) setLookedUp(targetKey);
         })();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [resolved, useTG.isLoading, targetKey]);

@@ -24,6 +24,8 @@ import { useTodoTitleField } from "./useTodoTitleField";
 interface TodoCategorySectionProps {
     title: string;
     categoryId: number | null; // null = uncategorized
+    /** Completed to-dos of this tag and day that are not loaded. */
+    heldBackCount?: number;
     items: TodoItemProps[];
     categories: TodoCategoryProps[];
     // The owning group's day bucket — needed by rows to build their
@@ -56,6 +58,7 @@ export const TodoCategorySection = (props: TodoCategorySectionProps) => {
     const {
         title,
         categoryId,
+        heldBackCount = 0,
         items,
         categories,
         localDate,
@@ -124,7 +127,7 @@ export const TodoCategorySection = (props: TodoCategorySectionProps) => {
         return { topLevelItems: top, subitemsByParent: byParent };
     }, [items]);
 
-    const completed = items.filter((i) => i.isCompleted).length;
+    const completed = items.filter((i) => i.isCompleted).length + heldBackCount;
 
     // A real tag shows as its coloured chip; the untagged "General" section
     // has no colour to show and stays plain text.
@@ -183,7 +186,7 @@ export const TodoCategorySection = (props: TodoCategorySectionProps) => {
                     level="body-xs"
                     sx={{ color: isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)" }}
                 >
-                    {completed}/{items.length}
+                    {completed}/{items.length + heldBackCount}
                 </Typography>
             </Clickable>
 

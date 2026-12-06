@@ -2729,6 +2729,7 @@ export const hi: DeepPartial<FullMessages> = {
             tagFilterLabel: "टैग से फ़िल्टर करें",
             tagFilterNone: "कोई टैग नहीं",
             tagFilterClear: "साफ़ करें",
+            loadMore: "और लोड करें",
             todaySuffix: "(आज)",
             startTomorrow: "कल शुरू करें",
             createTomorrowTooltip: "कल की कार्य सूची बनाएं",

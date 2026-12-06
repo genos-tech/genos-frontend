@@ -9,9 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModalTodoView } from "../components/modals/views/ModalTodoView";
 
-const loadTodoGroups = vi.hoisted(() => vi.fn(async () => []));
-vi.mock("../features/chat/components/todo/services/loadTodoGroups", () => ({ loadTodoGroups }));
-
 const pane = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));
 vi.mock("../features/chat/ToDoPane", () => ({
     ToDoPane: (props: Record<string, unknown>) => {
@@ -28,8 +25,7 @@ const makeProps = (over: Record<string, unknown> = {}) => {
         refresh: vi.fn(async () => {}),
         setGroups: vi.fn(),
         hasOlder: false,
-        ensureLoadedFrom: vi.fn(async () => {}),
-        ensureAll: vi.fn(async () => {}),
+        revealTodo: vi.fn(async () => false),
     };
     return {
         hostSetter,
@@ -52,7 +48,6 @@ const makeProps = (over: Record<string, unknown> = {}) => {
 
 beforeEach(() => {
     pane.props = null;
-    loadTodoGroups.mockClear();
 });
 afterEach(cleanup);
 
@@ -79,7 +74,7 @@ describe("ModalTodoView — whole list", () => {
     it("fetches no day and never shows 'unavailable' for an empty list", async () => {
         const bag = makeProps();
         await mount(bag);
-        expect(loadTodoGroups).not.toHaveBeenCalled();
+        expect(bag.useTG.revealTodo).not.toHaveBeenCalled();
         expect(screen.queryByText(/unavailable|not available|can.t be opened/i)).toBeNull();
     });
 
@@ -115,7 +110,8 @@ describe("ModalTodoView — a day target is unchanged", () => {
     it("still looks the day up when it is not loaded", async () => {
         const bag = makeProps({ target: { kind: "todo", localDate: "2026-11-05" } });
         await mount(bag);
-        expect(loadTodoGroups).toHaveBeenCalledTimes(1);
+        expect(bag.useTG.revealTodo).toHaveBeenCalledTimes(1);
+        expect(bag.useTG.revealTodo).toHaveBeenCalledWith("2026-11-05", undefined);
         expect(screen.queryByTestId("todo-pane")).toBeNull();
     });
 });

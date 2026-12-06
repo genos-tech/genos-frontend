@@ -151,8 +151,10 @@ export const TodoGroupCard = (props: TodoGroupCardProps) => {
         return result;
     }, [groupItems, categories, tagFilter, t.chat.todoPane.general]);
 
-    const completedCount = group.items.filter((i) => i.isCompleted).length;
-    const totalCount = group.items.length;
+    // To-dos not loaded still count; they are all completed.
+    const heldBack = group.heldBack?.items ?? 0;
+    const completedCount = group.items.filter((i) => i.isCompleted).length + heldBack;
+    const totalCount = group.items.length + heldBack;
 
     return (
         <Box sx={{ py: 0.5, px: "5%" }}>
@@ -259,6 +261,7 @@ export const TodoGroupCard = (props: TodoGroupCardProps) => {
                         key={`${group.groupId}-${s.categoryId ?? "none"}`}
                         categories={categories}
                         categoryId={s.categoryId}
+                        heldBackCount={group.heldBack?.byCategory[String(s.categoryId ?? "none")]}
                         highlightItemId={highlightItemId}
                         items={s.items}
                         localDate={group.localDate}

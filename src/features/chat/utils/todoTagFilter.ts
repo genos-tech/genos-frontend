@@ -64,10 +64,19 @@ export const filterGroupsByTags = (
     if (selected.size === 0) return groups;
     return groups.map((group) => {
         const byId = new Map(group.items.map((i) => [i.itemId, i] as const));
-        return {
+        const filtered = {
             ...group,
             items: group.items.filter((item) => selected.has(keyOf(item, byId))),
         };
+        if (!group.heldBack) return filtered;
+        // Only the held-back to-dos of the picked tags count.
+        const byCategory = Object.fromEntries(
+            Object.entries(group.heldBack.byCategory).filter(([key]) =>
+                selected.has(key === NO_TAG ? NO_TAG : Number(key))
+            )
+        );
+        const items = Object.values(byCategory).reduce((sum, n) => sum + n, 0);
+        return { ...filtered, heldBack: { items, byCategory } };
     });
 };
 

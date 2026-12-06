@@ -563,6 +563,9 @@ export type TodoGroupProps = {
     items: TodoItemProps[];
     tsCreatedAt: string;
     tsUpdatedAt: string;
+    /** Completed to-dos of this day that are not loaded, waiting for "Load more" (MIP-2918).
+     *  `byCategory` is keyed by category id, or "none". */
+    heldBack?: { items: number; byCategory: Record<string, number> };
 };
 
 // A recurring rule that auto-creates a todo item into today's group.
