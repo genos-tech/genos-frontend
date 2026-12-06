@@ -38,6 +38,30 @@ export const ar: DeepPartial<FullMessages> = {
                 undo: "تراجع",
             },
         },
+        groupLinks: {
+            searchPlaceholder: "ابحث عن أشخاص أو @مجموعات",
+            groupsHeading: "المجموعات",
+            peopleHeading: "الأشخاص",
+            choiceLabel: "كيفية إضافة المجموعة",
+            keepInSync: "إبقاء المزامنة",
+            keepInSyncBody:
+                "من ينضم إلى {group} لاحقًا يدخل أيضًا. ومن يغادر {group} يفقد الوصول الذي جاءه منها فقط.",
+            addNow: "إضافة هؤلاء الأشخاص ({count}) الآن",
+            addNowBody: "مرة واحدة. التغييرات اللاحقة في {group} لا تغيّر هذا الـ{place}.",
+            onlyOnce:
+                "يستطيع مديرو الـ{place} فقط إبقاء مجموعة متزامنة؛ هنا تتم الإضافة مرة واحدة.",
+            privateLock:
+                "هذا الـ{place} خاص، لذا لن يستطيع تغيير أعضائه أثناء الربط سوى مالكي {group} ومديريها.",
+            ownersNote: "الأشخاص الذين يضيفهم مالكو {group} ومديروها سيحصلون على الوصول أيضًا.",
+            roleLabel: "دور الأشخاص المضافين",
+            alreadyIn: "{count} منهم موجودون بالفعل",
+            linkButton: "ربط {group}",
+            placeProject: "مشروع",
+            placeChat: "محادثة",
+            linkFailed: "تعذّر ربط {group}. لم يتغيّر شيء.",
+            groupRowLabel: "{group}، {count} أشخاص",
+            nothingToAdd: "كل أفراد {group} موجودون هنا بالفعل.",
+        },
         addMembers: {
             openButton: "إضافة أعضاء",
             headingProject: "إضافة أعضاء إلى {projectName}",

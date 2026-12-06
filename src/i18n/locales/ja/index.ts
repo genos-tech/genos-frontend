@@ -2132,6 +2132,31 @@ export const ja: DeepPartial<FullMessages> = {
             gone: "「{name}」はもう復元できません。",
             restoreError: "グループを復元できませんでした。もう一度お試しください。",
         },
+        groupLinks: {
+            searchPlaceholder: "メンバーや @グループを検索",
+            groupsHeading: "グループ",
+            peopleHeading: "メンバー",
+            choiceLabel: "グループの追加方法",
+            keepInSync: "同期を保つ",
+            keepInSyncBody:
+                "{group} に後から加わった人も参加します。{group} を抜けた人は、このグループ経由のアクセスを失います。",
+            addNow: "この{count}人を今すぐ追加",
+            addNowBody:
+                "1回だけ追加します。後から {group} が変わっても、この{place}は変わりません。",
+            onlyOnce: "同期を保てるのは{place}の管理者のみです。ここでは1回だけ追加されます。",
+            privateLock:
+                "この{place}は非公開のため、リンク中は {group} のオーナーとマネージャーだけがメンバーを変更できます。",
+            ownersNote:
+                "{group} のオーナーとマネージャーが追加した人にも、アクセスが付与されます。",
+            roleLabel: "追加する人のロール",
+            alreadyIn: "{count}人はすでに参加済み",
+            linkButton: "{group} をリンク",
+            placeProject: "プロジェクト",
+            placeChat: "チャット",
+            linkFailed: "{group} をリンクできませんでした。変更はありません。",
+            groupRowLabel: "{group}、{count}人",
+            nothingToAdd: "{group} の全員がすでに参加しています。",
+        },
         addMembers: {
             openButton: "メンバーを追加",
             headingProject: "{projectName} にメンバーを追加",

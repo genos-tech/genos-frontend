@@ -2161,6 +2161,32 @@ export const fr: DeepPartial<FullMessages> = {
             gone: "« {name} » ne peut plus être restauré.",
             restoreError: "Impossible de restaurer le groupe. Veuillez réessayer.",
         },
+        groupLinks: {
+            searchPlaceholder: "Rechercher des personnes ou des @groupes",
+            groupsHeading: "Groupes",
+            peopleHeading: "Personnes",
+            choiceLabel: "Comment ajouter le groupe",
+            keepInSync: "Garder synchronisé",
+            keepInSyncBody:
+                "Les personnes qui rejoignent {group} plus tard entrent aussi. Celles qui le quittent perdent l’accès qui ne venait que de lui.",
+            addNow: "Ajouter ces {count} personnes maintenant",
+            addNowBody:
+                "Une seule fois. Les changements ultérieurs de {group} ne modifient pas ce {place}.",
+            onlyOnce:
+                "Seuls les responsables du {place} peuvent garder un groupe synchronisé ; ici, l’ajout se fait une seule fois.",
+            privateLock:
+                "Ce {place} est privé : tant qu’il est lié, seuls les propriétaires et gestionnaires de {group} pourront modifier ses membres.",
+            ownersNote:
+                "Les personnes ajoutées par les propriétaires et gestionnaires de {group} auront aussi accès.",
+            roleLabel: "Rôle des personnes ajoutées",
+            alreadyIn: "{count} déjà dedans",
+            linkButton: "Lier {group}",
+            placeProject: "projet",
+            placeChat: "chat",
+            linkFailed: "Impossible de lier {group}. Rien n’a été modifié.",
+            groupRowLabel: "{group}, {count} personnes",
+            nothingToAdd: "Toutes les personnes de {group} sont déjà là.",
+        },
         addMembers: {
             openButton: "Ajouter des membres",
             headingProject: "Ajouter des membres à {projectName}",

@@ -1487,6 +1487,19 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                     projectName: projectProfile?.projectName ?? pmChat.chatName,
                 })}
                 onAdd={handleAddMembers}
+                groupTarget={
+                    projectProfile?.projectId != null
+                        ? {
+                              teamId: myself.teamId,
+                              targetType: "project",
+                              targetId: String(projectProfile.projectId),
+                              isPrivate: !!projectProfile.isPrivate,
+                              canLink: canManage,
+                              roles: ["viewer", "editor"],
+                          }
+                        : undefined
+                }
+                onLinked={() => void loadProjectProfileData()}
             />
         </>
     );
