@@ -118,6 +118,7 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
         default: "ミュートしているものはなし",
     },
     mentionGroups: { default: "チームの @グループ(名前、説明、メンバー)" },
+    "mentionGroups.membersPolicy": { name: "メンバーを変更できる人", default: "チームの誰でも" },
     customEmoji: {
         default: "チームの絵文字(誰でも追加でき、削除できるのはアップロードした本人)",
     },

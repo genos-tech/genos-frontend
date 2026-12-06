@@ -1,7 +1,7 @@
 ---
 id: settings
 title: 設定: すべてのオプションと、その場所
-settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, mentionGroups, customEmoji, shortcuts, security, account, integrations, developer]
+settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
 ---
 
 ## 設定を開く
@@ -55,7 +55,7 @@ AI の設定です(このタブは以前、スポットライトという名前�
 
 ## メンショングループとカスタム絵文字
 
-- **メンショングループ:** @design のような名前で、チャット、タスクのコメント、タスクの説明でメンションされると、グループの全メンバーに通知します。
+- **メンショングループ:** @design のような名前で、チャット、タスクのコメント、タスクの説明でメンションされると、グループの全メンバーに通知します。チームでグループのリンクが有効な場合、グループにはオーナーとマネージャー、「メンバーを変更できる人」の設定(チームの誰でも、またはオーナーとマネージャー。非公開の場所にリンクされている間は「オーナーとマネージャー」に固定されます)、そしてグループが同期しているプロジェクト、チャット、ノート、フォルダの「リンク先」一覧(それぞれにリンク解除ボタン付き)があります。
 - **カスタム絵文字:** チーム独自の絵文字です。名前には a-z、0-9、\_、+、- が使え、50 文字までです。ファイルは .png、.jpg、.gif、.webp、.svg で、512 KB までです。チームの誰でも追加できます。削除できるのは、アップロードした本人だけです。
 
 ## ショートカット
