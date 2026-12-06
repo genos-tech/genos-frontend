@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Box, Radio, RadioGroup, Typography } from "@mui/joy";
+import { Radio, RadioGroup } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
 import { removeGroupLink } from "../../../services/mentionGroupLinksApi";
 import { g } from "../../../theme/tokens";
 import { ConfirmDialog } from "../modal/ConfirmDialog";
+import { RadioCardText } from "./RadioCardText";
 
 type Props = {
     open: boolean;
@@ -59,14 +60,14 @@ export const UnlinkGroupDialog = ({
     const lose = Math.max(brought - alsoByHand, 0);
     return (
         <ConfirmDialog
+            cancelLabel={t.common.actions.cancel}
+            confirmLabel={s.unlink}
+            description={fmt(s.unlinkDescription, { group })}
+            error={error}
             open={open}
             title={fmt(s.unlinkTitle, { group, place: placeName })}
-            description={fmt(s.unlinkDescription, { group })}
-            confirmLabel={s.unlink}
-            cancelLabel={t.common.actions.cancel}
-            destructive
-            error={error}
             zIndex={zIndex}
+            destructive
             onClose={onClose}
             onConfirm={async () => {
                 const res = await removeGroupLink(accessToken, {
@@ -83,42 +84,36 @@ export const UnlinkGroupDialog = ({
         >
             <RadioGroup
                 aria-label={s.unlinkChoiceLabel}
+                sx={{ gap: 1, mt: 1 }}
                 value={keep}
                 onChange={(e) => setKeep(e.target.value as "keep" | "remove")}
-                sx={{ gap: 1, mt: 1 }}
             >
                 <Radio
+                    slotProps={{ root: { sx: card(keep === "keep") } }}
                     value="keep"
                     label={
-                        <Box>
-                            <Typography level="title-sm" sx={{ color: g.text.primary }}>
-                                {s.keepEveryone}
-                            </Typography>
-                            <Typography level="body-xs" sx={{ color: g.text.secondary }}>
-                                {fmt(s.keepEveryoneBody, { group, count: brought })}
-                            </Typography>
-                        </Box>
+                        <RadioCardText
+                            body={fmt(s.keepEveryoneBody, { group, count: brought })}
+                            title={s.keepEveryone}
+                        />
                     }
-                    slotProps={{ root: { sx: card(keep === "keep") } }}
                 />
                 <Radio
+                    slotProps={{ root: { sx: card(keep === "remove") } }}
                     value="remove"
                     label={
-                        <Box>
-                            <Typography level="title-sm" sx={{ color: g.text.primary }}>
-                                {fmt(s.removePeople, { group })}
-                            </Typography>
-                            <Typography level="body-xs" sx={{ color: g.text.secondary }}>
-                                {alsoByHand > 0
+                        <RadioCardText
+                            title={fmt(s.removePeople, { group })}
+                            body={
+                                alsoByHand > 0
                                     ? fmt(s.removePeopleBodyByHand, {
                                           count: lose,
                                           byHand: alsoByHand,
                                       })
-                                    : fmt(s.removePeopleBody, { count: lose })}
-                            </Typography>
-                        </Box>
+                                    : fmt(s.removePeopleBody, { count: lose })
+                            }
+                        />
                     }
-                    slotProps={{ root: { sx: card(keep === "remove") } }}
                 />
             </RadioGroup>
         </ConfirmDialog>
