@@ -468,6 +468,7 @@ export const zh: DeepPartial<FullMessages> = {
         },
         userProfile: {
             myProfile: "我的资料",
+            dmOpenFailed: "无法打开私信。请重试。",
             othersProfile: "{userName} 的资料",
             profileFallback: "资料",
             editProfileImage: "编辑头像",

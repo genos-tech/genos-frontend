@@ -503,6 +503,7 @@ export const admin = {
     },
     userProfile: {
         myProfile: "My Profile",
+        dmOpenFailed: "Couldn't open the direct message. Please try again.",
         othersProfile: "{userName}'s Profile",
         profileFallback: "Profile",
         editProfileImage: "Edit Profile Image",

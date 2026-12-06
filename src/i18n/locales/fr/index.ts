@@ -516,6 +516,7 @@ export const fr: DeepPartial<FullMessages> = {
         },
         userProfile: {
             myProfile: "Mon profil",
+            dmOpenFailed: "Impossible d'ouvrir le message direct. Veuillez réessayer.",
             othersProfile: "Profil de {userName}",
             profileFallback: "Profil",
             editProfileImage: "Modifier l'image de profil",

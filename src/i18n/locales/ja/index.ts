@@ -502,6 +502,7 @@ export const ja: DeepPartial<FullMessages> = {
         },
         userProfile: {
             myProfile: "マイプロフィール",
+            dmOpenFailed: "ダイレクトメッセージを開けませんでした。もう一度お試しください。",
             othersProfile: "{userName} のプロフィール",
             profileFallback: "プロフィール",
             editProfileImage: "プロフィール画像を編集",

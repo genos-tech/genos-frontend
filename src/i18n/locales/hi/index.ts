@@ -7649,6 +7649,7 @@ export const hi: DeepPartial<FullMessages> = {
         },
         userProfile: {
             myProfile: "मेरी प्रोफाइल",
+            dmOpenFailed: "डायरेक्ट मैसेज नहीं खुल सका। कृपया फिर से कोशिश करें।",
             othersProfile: "{userName} की प्रोफाइल",
             profileFallback: "प्रोफाइल",
             editProfileImage: "प्रोफाइल इमेज एडिट करें",
