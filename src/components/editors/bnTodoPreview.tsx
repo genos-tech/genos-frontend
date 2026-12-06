@@ -31,7 +31,7 @@ type BnTodoPreviewProps = {
     myself: UserProps;
     setMyself: (value: UserProps) => void;
     socket: Socket | null;
-    body: any[];
+    body: PartialBlock[];
     setBody: (text: PartialBlock[]) => void;
     customClassName?: string;
     useUISM: UIStateManagementState;
