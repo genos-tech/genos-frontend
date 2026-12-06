@@ -579,12 +579,21 @@ export const SpotlightContent = ({
         [mention]
     );
 
-    // -1 = nothing highlighted; resets immediately when local input changes
-    // (not after the debounce) so the highlight clears as the user types.
-    const [selectedIndex, setSelectedIndex] = useState(-1);
+    // The highlight follows the RESULT, not its position: the fuller search replaces the keyword
+    // rows, and Enter must open the row the person was on (MIP-2901). Resets immediately when local
+    // input changes (not after the debounce) so the highlight clears as the user types.
+    const [selectedKey, setSelectedKey] = useState<string | null>(null);
     useEffect(() => {
-        setSelectedIndex(-1);
+        setSelectedKey(null);
     }, [localInput]);
+    // -1 = nothing highlighted.
+    const selectedIndex = selectedKey === null ? -1 : (resultIndexOf.get(selectedKey) ?? -1);
+    // Its result is gone: forget it, so it does not light up again if it comes back.
+    if (selectedKey !== null && selectedIndex === -1) setSelectedKey(null);
+    const selectIndex = (index: number) => {
+        const next = results[index];
+        setSelectedKey(next ? `${next.entity_type}:${next.entity_id}` : null);
+    };
 
     // Stable activation handler shared by every result row. Without this
     // each row would receive a fresh inline arrow on every keystroke and
@@ -599,7 +608,7 @@ export const SpotlightContent = ({
     // with a browser open-in-new-tab.
     const handleRowSelect = useCallback(
         (selected: SpotlightResult, opts?: { viaModifier?: boolean }) => {
-            setSelectedIndex(-1);
+            setSelectedKey(null);
             if (opts?.viaModifier) {
                 onSelect(selected);
                 return;
@@ -930,12 +939,12 @@ export const SpotlightContent = ({
                             if (e.key === "ArrowDown" && !isMultiline) {
                                 if (results.length === 0) return;
                                 e.preventDefault();
-                                setSelectedIndex((prev) => Math.min(prev + 1, results.length - 1));
+                                selectIndex(Math.min(selectedIndex + 1, results.length - 1));
                                 return;
                             }
                             if (e.key === "ArrowUp" && !isMultiline) {
                                 e.preventDefault();
-                                setSelectedIndex((prev) => Math.max(prev - 1, -1));
+                                selectIndex(Math.max(selectedIndex - 1, -1));
                                 return;
                             }
                             if (e.key === "Enter") {

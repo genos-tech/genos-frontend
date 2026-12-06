@@ -96,8 +96,8 @@ Remove the symlink before committing (`rm node_modules`).
 
 ## Deployment (Railway)
 
-Configured by genos-platform `.railway/railway.ts` (and `railway.toml` until
-Railway stops reading it on 2026-12-01):
+Configured on the Railway service (declared in genos-platform
+`.railway/railway.ts`):
 
 - **Build:** Nixpacks: the install in `nixpacks.toml`, then `npm run build`
 - **Start:** `exec node scripts/serve-spa.mjs dist` (static server of the built SPA)
