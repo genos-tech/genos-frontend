@@ -357,6 +357,7 @@ export const HtmlNoteView = ({
                         whether it does; the shadow is faint and lets touches through. */}
                     {frameActive && revealed && (
                         <Box
+                            className="html-note-edge"
                             data-html-note-edge=""
                             sx={{
                                 display: { xs: "block", md: "none" },
@@ -364,7 +365,6 @@ export const HtmlNoteView = ({
                                 inset: 0,
                                 pointerEvents: "none",
                                 zIndex: 1,
-                                boxShadow: "inset -12px 0 10px -10px rgba(var(--g-ink-rgb), 0.22)",
                             }}
                             aria-hidden
                         />

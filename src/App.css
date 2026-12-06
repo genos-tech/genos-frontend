@@ -1417,3 +1417,10 @@ body
         font-size: max(16px, 1em) !important;
     }
 }
+
+/* MIP-2927: the swipe cue on the right edge of an HTML note on a phone. Dark ink in both themes:
+   the page behind it is painted white unless it brings a dark look of its own, and a dark page
+   hides a faint dark shadow anyway. */
+.html-note-edge {
+    box-shadow: inset -12px 0 10px -10px color-mix(in srgb, black 22%, transparent);
+}

@@ -20,7 +20,8 @@ describe("the HTML note on a phone (MIP-2927)", () => {
     it("draws a swipe cue on the right edge only on a phone, letting touches through", () => {
         expect(htmlView).toContain("data-html-note-edge");
         expect(htmlView).toMatch(/display: \{ xs: "block", md: "none" \}/);
-        expect(htmlView).toContain('boxShadow: "inset -12px 0 10px -10px');
+        const css = readFileSync(resolve(__dirname, "../App.css"), "utf8");
+        expect(css).toMatch(/\.html-note-edge \{\s*box-shadow: inset -12px/);
         expect(htmlView).toContain('pointerEvents: "none"');
     });
 });
