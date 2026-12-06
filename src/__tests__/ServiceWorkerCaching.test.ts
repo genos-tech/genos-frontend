@@ -100,7 +100,7 @@ const makeAnsweringClient = (handled: boolean, url = `${ORIGIN}/workspace`): Fak
     return client;
 };
 
-function loadWorker(fetchImpl: ReturnType<typeof vi.fn>) {
+function loadWorker(fetchImpl: ReturnType<typeof vi.fn>, userAgent?: string) {
     const listeners = new Map<string, Handler>();
     const self = {
         addEventListener: (type: string, fn: Handler) => listeners.set(type, fn),
@@ -117,7 +117,7 @@ function loadWorker(fetchImpl: ReturnType<typeof vi.fn>) {
                 subscribe: vi.fn(async () => ({ endpoint: "https://push.test/renewed" })),
             },
         },
-        navigator: { setAppBadge: vi.fn(async () => undefined) },
+        navigator: { setAppBadge: vi.fn(async () => undefined), userAgent },
     };
     const src = readFileSync(SW_PATH, "utf-8");
 
@@ -791,6 +791,53 @@ describe("sw.js — telling the page about the push channel", () => {
             type: "push-received",
             tag: "chats:c1",
             url: "",
+        });
+    });
+
+    // WebKit counts a push that shows no card as silent even with the page on
+    // screen, and drops the subscription after three (MIP-2924): an iPhone
+    // with the app open when reminders fired lost its notifications.
+    describe("on WebKit (Safari, iPhone browsers, the iPhone Home Screen app)", () => {
+        const IPHONE_APP =
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
+        const MAC_SAFARI =
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15";
+        const IOS_CHROME =
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1";
+
+        it.each([
+            ["the iPhone Home Screen app", IPHONE_APP],
+            ["Safari on a Mac", MAC_SAFARI],
+            ["Chrome on an iPhone", IOS_CHROME],
+        ])(
+            "%s shows the card even when a visible tab would announce the reminder",
+            async (_name, ua) => {
+                const { listeners, self } = loadWorker(vi.fn(), ua);
+                const visible = makeAnsweringClient(true);
+                self.clients.matchAll.mockResolvedValue([visible]);
+
+                await push(listeners, { title: "Reminder", tag: "todo_reminder:12" });
+
+                expect(self.registration.showNotification).toHaveBeenCalledTimes(1);
+                // Told without a port, so the page knows a card exists and
+                // does not raise its own notice as well.
+                expect(visible.postMessage).toHaveBeenCalledWith({
+                    type: "push-received",
+                    tag: "todo_reminder:12",
+                    url: "",
+                });
+            }
+        );
+
+        it("Chrome on Android still leaves the card to the visible tab", async () => {
+            const androidChrome =
+                "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+            const { listeners, self } = loadWorker(vi.fn(), androidChrome);
+            self.clients.matchAll.mockResolvedValue([makeAnsweringClient(true)]);
+
+            await push(listeners, { title: "Reminder", tag: "todo_reminder:12" });
+
+            expect(self.registration.showNotification).not.toHaveBeenCalled();
         });
     });
 

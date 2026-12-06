@@ -211,6 +211,20 @@ const isPageAnnouncedTag = (tag) =>
         (prefix) => tag.startsWith(prefix) && tag.length > prefix.length
     );
 
+// WebKit (Safari, every browser on an iPhone, and the app added to an iPhone's
+// Home Screen) gives a push NO exemption for a visible page: a push that ends
+// without `showNotification` counts as silent, whatever is on screen, and after
+// three silent pushes WebKit removes the push subscription
+// (`maxSilentPushCount` in WebKit's webpushd). Chrome allows the quiet push
+// while a tab is focused; WebKit does not. So on WebKit the worker never offers
+// a tab the choice, and every push shows its card (MIP-2924). A WebKit user
+// agent says AppleWebKit and, unlike Chrome, Edge and Samsung Internet, no
+// "Chrome/" (Chrome on iOS says "CriOS/", and it is WebKit too).
+const pushMustAlwaysShowCard = () => {
+    const ua = (self.navigator && self.navigator.userAgent) || "";
+    return /AppleWebKit/.test(ua) && !/Chrome\//.test(ua);
+};
+
 // How long to wait for a tab to say it will announce a push itself. Short,
 // because the card is the fallback and a late card is worse than a prompt one;
 // long enough for a main thread busy with a render.
@@ -272,6 +286,8 @@ const askVisibleClientsToAnnounce = async (clientsList, message) => {
  * Declining to show a card is only allowed because a visible client exists;
  * that is the carve-out in `userVisibleOnly`, and it is why the decision is
  * keyed on `visibilityState` and not on, say, whether a tab is merely open.
+ * WebKit has no such carve-out, so there the card is always shown
+ * (`pushMustAlwaysShowCard`).
  */
 const deliverPush = async (data, title, options) => {
     let clientsList = [];
@@ -299,7 +315,7 @@ const deliverPush = async (data, title, options) => {
 
     let asked = [];
     let handled = false;
-    if (isPageAnnouncedTag(message.tag)) {
+    if (isPageAnnouncedTag(message.tag) && !pushMustAlwaysShowCard()) {
         const outcome = await askVisibleClientsToAnnounce(clientsList, message);
         asked = outcome.asked;
         handled = outcome.handled;
