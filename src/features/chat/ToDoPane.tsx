@@ -346,13 +346,20 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         return displayGroups.findIndex((g) => g.localDate === focusTarget.localDate);
     }, [displayGroups, focusTarget]);
 
-    // Only the All list shows older days. Its end asks for more as it is reached; a list with
-    // nothing in it (a tag whose matches are all older) has no end to reach.
+    // Only the All list shows older days. Older days still open are already in it, below a gap
+    // of finished days: more is read as the list is shown down to that gap, so the days come in
+    // under the reader instead of above them. With no older ones that is the end of the list.
     const showsAll = !showCompletedToday && !useCM.showOnlyInCompleteTodos;
-    const listIsEmpty = displayGroups.length === 0;
+    const daysAboveGap = useMemo(
+        () => displayGroups.filter((g) => !loadedFrom || g.localDate >= loadedFrom).length,
+        [displayGroups, loadedFrom]
+    );
+    const [shownTo, setShownTo] = useState(-1);
+    const wantsOlder = showsAll && hasOlder && shownTo >= daysAboveGap - 1;
+    // `shownTo` is a dependency so that scrolling tries a read that failed again.
     useEffect(() => {
-        if (showsAll && listIsEmpty && hasOlder) void loadOlder();
-    }, [showsAll, listIsEmpty, hasOlder, loadedFrom, loadOlder]);
+        if (wantsOlder) void loadOlder();
+    }, [wantsOlder, shownTo, loadedFrom, loadOlder]);
 
     // A link to a day that was left out, or to a to-do that has moved to one.
     const focusItemMissing =
@@ -764,9 +771,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                 components={
                                     hostedInModal ? NO_COMPONENTS : FAB_CLEARANCE_COMPONENTS
                                 }
-                                endReached={() => {
-                                    if (showsAll && hasOlder) void loadOlder();
-                                }}
+                                rangeChanged={({ endIndex }) => setShownTo(endIndex)}
                                 initialTopMostItemIndex={
                                     focusGroupIndex >= 0 ? focusGroupIndex : 0
                                 }
