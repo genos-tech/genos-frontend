@@ -161,6 +161,11 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
     recordOpen.current = useNM.recordNoteOpen;
     const recorded = useRef<string | null>(null);
 
+    // The two failure messages, read when a load ends. A language switch must not reload the
+    // note, so they are not effect dependencies: the latest wording is read through a ref.
+    const failureText = useRef(t.common.modalView);
+    failureText.current = t.common.modalView;
+
     const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
@@ -186,7 +191,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
                     return;
                 }
                 if (!fetched || fetched.error) {
-                    setErrorMessage(t.common.modalView.noteUnavailable);
+                    setErrorMessage(failureText.current.noteUnavailable);
                     setIsLoading(false);
                     return;
                 }
@@ -200,7 +205,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
             } catch (e) {
                 if (!cancelled) {
                     console.error("ModalNoteView load failed:", e);
-                    setErrorMessage(t.common.modalView.noteLoadFailed);
+                    setErrorMessage(failureText.current.noteLoadFailed);
                     setIsLoading(false);
                 }
             }
