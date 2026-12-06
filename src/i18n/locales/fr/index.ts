@@ -7057,6 +7057,24 @@ export const fr: DeepPartial<FullMessages> = {
             milestoneDetails: "Détails du jalon",
             loadingMilestone: "Chargement du jalon…",
             loadingTask: "Chargement de la tâche…",
+            linkUnavailable: {
+                notMember: {
+                    title: "Vous n'êtes pas dans ce projet",
+                    body: "Rejoignez le projet pour ouvrir cette tâche.",
+                    join: "Rejoindre le projet",
+                },
+                noAccess: {
+                    title: "Vous n'avez pas accès à cette tâche",
+                    body: "Cette tâche est dans un projet privé. Demandez à un membre de vous ajouter.",
+                },
+                notFound: {
+                    title: "Tâche introuvable",
+                    body: "Elle a peut-être été supprimée, ou vous ne pouvez pas la voir.",
+                },
+                loadFailed: {
+                    title: "Impossible d'ouvrir cette tâche",
+                },
+            },
             closeTooltip: "Fermer",
             tasksInThisMilestone: "Tâches dans ce jalon",
             taskProgress: "Progression de la tâche",

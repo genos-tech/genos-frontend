@@ -3862,6 +3862,24 @@ export const ar: DeepPartial<FullMessages> = {
             },
             confirmDeleteMilestone: "حذف هذا المعلم؟",
             loadingTask: "جارٍ تحميل المهمة...",
+            linkUnavailable: {
+                notMember: {
+                    title: "لست في هذا المشروع",
+                    body: "انضم إلى المشروع لفتح هذه المهمة.",
+                    join: "الانضمام إلى المشروع",
+                },
+                noAccess: {
+                    title: "ليس لديك صلاحية الوصول إلى هذه المهمة",
+                    body: "هذه المهمة في مشروع خاص. اطلب من أحد الأعضاء إضافتك.",
+                },
+                notFound: {
+                    title: "لم يتم العثور على هذه المهمة",
+                    body: "ربما تم حذفها، أو ربما لا يمكنك رؤيتها.",
+                },
+                loadFailed: {
+                    title: "تعذّر فتح هذه المهمة",
+                },
+            },
             taskProgress: "تقدم المهمة",
             taskProgressOther: "أخرى",
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The milestone panel's Start / Complete buttons, the "N total" line and the due-date "TBD" button.
