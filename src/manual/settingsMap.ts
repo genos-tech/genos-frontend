@@ -259,7 +259,15 @@ export const SETTINGS_MAP = {
         serverSwitch: null,
         labelPath: "settings.tabs.mentionGroups",
         default: "Team @groups (name, description, members)",
-        items: {},
+        items: {
+            membersPolicy: {
+                name: "Who can change members",
+                who: "owner",
+                plan: "all",
+                serverSwitch: "MENTION_GROUP_LINKS_ENABLED",
+                default: "Anyone on the team",
+            },
+        },
     },
     customEmoji: {
         who: "anyMember",

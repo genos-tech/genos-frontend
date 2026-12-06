@@ -1,7 +1,7 @@
 ---
 id: settings
 title: Settings: every option, and where to find it
-settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, mentionGroups, customEmoji, shortcuts, security, account, integrations, developer]
+settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
 ---
 
 ## Opening Settings
@@ -55,7 +55,7 @@ The main switch, Pause notifications, browser permission, notification groups, E
 
 ## Mention groups and Custom emoji
 
-- **Mention groups:** a name such as @design that notifies every member of the group when it is mentioned in chat, task comments or task descriptions.
+- **Mention groups:** a name such as @design that notifies every member of the group when it is mentioned in chat, task comments or task descriptions. When your team has group links turned on, a group also has owners and managers, a **Who can change members** setting (Anyone on the team, or Owners and managers; it is locked to Owners and managers while the group is linked to a private place) and a **Linked to** list of the projects, chats, notes and folders it keeps in sync, each with an Unlink button.
 - **Custom emoji:** your team's own emoji. Names use a-z, 0-9, \_, + and -, up to 50 characters. Files must be .png, .jpg, .gif, .webp or .svg, up to 512 KB. Anyone on the team can add one. Only the person who uploaded an emoji can delete it.
 
 ## Shortcuts
