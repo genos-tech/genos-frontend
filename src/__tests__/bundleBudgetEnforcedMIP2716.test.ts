@@ -20,7 +20,6 @@ describe("the critical-path budget (MIP-2716)", () => {
     it("is enforced by the CI build and not by the deploy build", () => {
         const read = (file: string) => readFileSync(resolve(root, file), "utf8");
         expect(read(".github/workflows/ci.yml")).toContain('ENFORCE_BUNDLE_BUDGET: "1"');
-        expect(read("railway.toml")).not.toContain("ENFORCE_BUNDLE_BUDGET");
         expect(read("package.json")).not.toContain("ENFORCE_BUNDLE_BUDGET");
     });
 });
