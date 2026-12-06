@@ -13,6 +13,7 @@ import {
 } from "../../features/chat/components/todo/services/loadTodoGroups";
 import { useTodoGroups } from "../../hooks/useTodoGroups";
 import { UserProps } from "../../types/admin";
+import { TodoGroupProps } from "../../types/chat";
 
 vi.mock("../../features/chat/components/todo/services/loadTodoGroups", () => ({
     loadTodoGroups: vi.fn(),
@@ -39,14 +40,15 @@ vi.mock("../../db/services/todo.service", () => ({
 const myself = { userId: "u1", teamId: "t1" } as UserProps;
 const load = vi.mocked(loadTodoGroups);
 const item = (itemId: number) => ({ itemId, title: `t${itemId}`, isCompleted: true });
-const group = (groupId: number, localDate: string) => ({
-    groupId,
-    localDate,
-    isCompleted: true,
-    items: [item(groupId * 10)],
-    tsCreatedAt: "",
-    tsUpdatedAt: "",
-});
+const group = (groupId: number, localDate: string) =>
+    ({
+        groupId,
+        localDate,
+        isCompleted: true,
+        items: [item(groupId * 10)],
+        tsCreatedAt: "",
+        tsUpdatedAt: "",
+    }) as unknown as TodoGroupProps;
 
 /** One old completed day: sent once `doneSince` reaches it or it is asked for whole. */
 const OLD = "2026-01-10";

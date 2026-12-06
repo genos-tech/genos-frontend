@@ -15,11 +15,8 @@ import { ModalScheduledTodos } from "./components/todo/ModalScheduledTodos";
 import { TodoMentionsProvider } from "./components/todo/titleMentions";
 import { TodoGroupCard } from "./components/todo/TodoGroupCard";
 import { TodoHostLayerProvider } from "./components/todo/TodoHostLayer";
-import {
-    TODO_MODAL_COMPONENTS,
-    TODO_PAGE_COMPONENTS,
-    TodoLoadMore,
-} from "./components/todo/TodoLoadMore";
+import { TODO_MODAL_COMPONENTS, TODO_PAGE_COMPONENTS } from "./components/todo/todoListComponents";
+import { TodoLoadMore } from "./components/todo/TodoLoadMore";
 import { TodoTagFilterBar } from "./components/todo/TodoTagFilterBar";
 import {
     countCompletedToday,
