@@ -99,7 +99,7 @@ describe("HtmlNoteView frame", () => {
             resolve(__dirname, "../features/notes/common/components/HtmlNoteView.tsx"),
             "utf8"
         );
-        expect(src).toMatch(/FRAME_INSET = \{ xs: "12px", md: "16px" \}/);
+        expect(src).toMatch(/FRAME_INSET = \{ xs: 0, md: "16px" \}/);
         expect(src).toMatch(/marginX: FRAME_INSET/);
         // the host adds no side padding: only the title and label row keep the text inset
         expect(src).not.toMatch(/paddingX: \{ xs: "12px", md: "var\(--note-body-start/);

@@ -107,6 +107,7 @@ import { closeModalPages, pushModalPage, subscribeModalHistory } from "../../uti
 import { AppTooltip } from "../ui/AppTooltip";
 import { EmojiGlyph } from "../ui/emoji/EmojiGlyph";
 import { EmojiPicker } from "../ui/emoji/EmojiPicker";
+import { cueMask } from "../ui/feedback/cueMask";
 import { ModalFrame } from "../ui/modal/ModalFrame";
 import {
     NAV_HOVER_MEDIA,
@@ -116,6 +117,7 @@ import {
     navRowSx,
 } from "../ui/nav/navStyles";
 import { SettingRow } from "../ui/settings/SettingRow";
+import { TOUCH_TARGET } from "../ui/touchTargets";
 import { AccountSettingsSection } from "./AccountSettingsSection";
 import { OPEN_PLAN_EVENT } from "./connectAppPanelHelpers";
 import { ConnectedAppsSection } from "./ConnectedAppsSection";
@@ -192,6 +194,16 @@ const SIDEBAR_TAB_SX = {
         },
     },
 } as const;
+
+/** A phone tab is a 44px-high target (the desktop rail rows keep their own height). */
+const PHONE_TAB_SX = { minHeight: TOUCH_TARGET } as const;
+
+/** Fade the edge of the sideways tab strip that still has tabs beyond it (phone only). */
+const stripFadeSx = ({ start, end }: { start: boolean; end: boolean }) => {
+    if (!start && !end) return {};
+    const mask = cueMask({ start, end, rtl: false });
+    return { WebkitMaskImage: mask, maskImage: mask };
+};
 
 const SIDEBAR_TAB_ICON_SX = { fontSize: NAV_ICON_SIZE, flexShrink: 0 } as const;
 
@@ -1852,6 +1864,14 @@ export const SettingsModal = ({
     // the Selects the panels are built from, so every settings row
     // overflowed and `overflowX: hidden` clipped it.
     const isMobile = useIsMobile();
+    // The phone tab strip scrolls sideways: a fade on the side that has more tabs says so.
+    const [stripFade, setStripFade] = useState({ start: false, end: false });
+    const updateStripFade = (el: HTMLElement | null) => {
+        if (!el) return;
+        const start = el.scrollLeft > 4;
+        const end = Math.ceil(el.scrollLeft + el.clientWidth) < el.scrollWidth - 4;
+        setStripFade((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+    };
     // Tab selection is local component state — open the modal,
     // navigate around, close — there's no need to persist this across
     // sessions. Default to "general" because it holds the broadest
@@ -1989,6 +2009,7 @@ export const SettingsModal = ({
                     }}
                 >
                     <TabList
+                        ref={updateStripFade}
                         sx={{
                             // Desktop: a fixed-width rail beside the panel.
                             // Mobile: a full-width strip the tabs scroll
@@ -2003,6 +2024,7 @@ export const SettingsModal = ({
                             gap: 0.25,
                             overflowX: { xs: "auto", md: "visible" },
                             overflowY: { xs: "hidden", md: "visible" },
+                            ...(isMobile && stripFadeSx(stripFade)),
                             scrollbarWidth: "none",
                             "&::-webkit-scrollbar": { display: "none" },
                             // Keeping the tabs at their natural width is
@@ -2010,9 +2032,14 @@ export const SettingsModal = ({
                             // Joy's own `flex: 'initial'` on the Tab root.
                             // See the note in `SIDEBAR_TAB_SX`.
                         }}
+                        onScroll={(e) => updateStripFade(e.currentTarget)}
                     >
                         {SETTINGS_TABS.filter((def) => def.enabled).map(({ key, Icon, label }) => (
-                            <Tab key={key} sx={SIDEBAR_TAB_SX} value={key}>
+                            <Tab
+                                key={key}
+                                sx={isMobile ? [SIDEBAR_TAB_SX, PHONE_TAB_SX] : SIDEBAR_TAB_SX}
+                                value={key}
+                            >
                                 <Icon sx={SIDEBAR_TAB_ICON_SX} />
                                 {label(t)}
                             </Tab>

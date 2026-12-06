@@ -30,8 +30,10 @@ describe("task header in a modal host", () => {
 
     it("draws no second Close of its own while hosted", () => {
         expect(header).toMatch(
-            /\{!isModalHosted && \(\s*<AppTooltip title=\{t\.tasks\.titleBlock\.closeTooltip\}>/
+            /\{!isModalHosted && [^\n]*\(\s*<AppTooltip title=\{t\.tasks\.titleBlock\.closeTooltip\}>/
         );
+        // The phone's labelled discard (MIP-2870) is hidden too while hosted.
+        expect(header).toMatch(/\{!isModalHosted && isMobileTitle && isPreviewMode === false/);
     });
 
     it("the milestone header does the same (it had the same two Close buttons)", () => {

@@ -62,7 +62,7 @@ export const PROBE = `(() => {
       const actions = li.querySelector('.NavItem-actions');
       const btns = [...actions.querySelectorAll(':scope > button')];
       const more = btns[btns.length - 1];
-      const pin = btns[btns.length - 2];
+      const pin = btns.find((b) => /pin chat/i.test(b.getAttribute('aria-label') ?? '')) ?? null;
       const avatar = li.querySelector('.NavItem-body [role="button"]');
       const rr = li.getBoundingClientRect();
       const mid = li.querySelector('.NavItem-label, [class*="label"]') ?? rowBtn;
@@ -80,7 +80,7 @@ export const PROBE = `(() => {
         rowGeoCentre: id(document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2)),
         rowCentre: id(rowCentre), rowCentreXY: [Math.round(mr.left + Math.min(mr.width / 2, 60)), Math.round(rr.top + rr.height / 2)],
         counts, stray,
-        pin: probe(pin, 'pin'), more: probe(more, 'more'), avatar: avatar ? probe(avatar, 'avatar') : null,
+        pin: pin ? probe(pin, 'pin') : null, more: probe(more, 'more'), avatar: avatar ? probe(avatar, 'avatar') : null,
       };
     }),
     search: (() => {
