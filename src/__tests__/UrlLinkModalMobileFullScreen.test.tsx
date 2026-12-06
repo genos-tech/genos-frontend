@@ -89,7 +89,10 @@ describe("UrlLinkModal on mobile", () => {
     it.each([
         ["task", TASK],
         ["milestone", MILESTONE],
-    ])("shows a %s preview full screen on a phone", (_name, target) => {
+        ["chat", CHAT],
+        ["to-do", TODO],
+        ["note", NOTE],
+    ])("shows a %s preview full screen on a phone (MIP-2944)", (_name, target) => {
         isMobileViewport = true;
         const dialog = dialogFor(target);
 
@@ -124,21 +127,5 @@ describe("UrlLinkModal on mobile", () => {
         expect(css).toContain("width:min(1200px, 92vw)");
         expect(css).toContain("border-radius:var(--g-radius-lg)");
         expect(css).not.toContain("padding-bottom:max(");
-    });
-
-    it.each([
-        ["chat", CHAT],
-        ["to-do", TODO],
-        ["note", NOTE],
-    ])("keeps the %s view a card on a phone", (_name, target) => {
-        isMobileViewport = true;
-        const dialog = dialogFor(target);
-
-        expect(dialog.classList.contains("MuiModalDialog-layoutCenter")).toBe(true);
-        const css = declaredCss(dialog);
-        expect(css).toContain(
-            "height:min(900px, 88vh, calc(100dvh - 24px - 2 * var(--app-top-inset)))"
-        );
-        expect(css).toContain("border-radius:var(--g-radius-lg)");
     });
 });

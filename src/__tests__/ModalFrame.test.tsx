@@ -204,9 +204,9 @@ describe("ModalFrame", () => {
                 // Joy's own base rule for the same property.
                 .filter((v) => !v.includes("--Card-padding"));
 
-        it("keeps the fixed widths and the 24px phone inset", () => {
-            mount({ size: "md" });
-            expect(seq("width")).toEqual(["calc(100vw - 24px)", "480px"]);
+        it("keeps the fixed widths and the 24px phone inset of a small dialog", () => {
+            mount({ size: "sm" });
+            expect(seq("width")).toEqual(["calc(100vw - 24px)", "400px"]);
             // Centred, so the room is the same above and below: 16px each, and the status bar of an
             // installed phone app (`--app-top-inset`, MIP-1665) twice.
             expect(seq("max-height")).toEqual(["calc(100dvh - 32px - 2 * var(--app-top-inset))"]);
@@ -214,17 +214,17 @@ describe("ModalFrame", () => {
 
         it("xl is the Settings ladder: 550, 700, 920", () => {
             mount({ size: "xl" });
-            expect(seq("width")).toEqual(["calc(100vw - 24px)", "550px", "700px", "920px"]);
+            expect(seq("width")).toEqual(["100vw", "700px", "920px"]);
         });
 
         it("wide is 550, then 806 from md up (the dependencies dialog)", () => {
             mount({ size: "wide" });
-            expect(seq("width")).toEqual(["calc(100vw - 24px)", "550px", "806px"]);
+            expect(seq("width")).toEqual(["100vw", "806px"]);
         });
 
         it("profile is 1000px from md up", () => {
             mount({ size: "profile" });
-            expect(seq("width")).toEqual(["calc(100vw - 24px)", "1000px"]);
+            expect(seq("width")).toEqual(["100vw", "1000px"]);
         });
 
         it("fullScreenOnMobile fills the screen below md with square corners", () => {
@@ -238,15 +238,36 @@ describe("ModalFrame", () => {
             expect(seq("border-radius").slice(-2)).toEqual(["0px", "var(--g-radius-lg)"]);
         });
 
-        it("is an inset card on a phone by default", () => {
-            mount({ size: "profile" });
-            expect(seq("height")).toEqual([]);
-            expect(seq("border-radius").slice(-1)).toEqual(["var(--g-radius-lg)"]);
-            expect(seq("border-radius")).not.toContain("0px");
+        it("is a full-height sheet on a phone by default, from md up the card again (MIP-2944)", () => {
+            mount({ size: "md" });
+            expect(seq("width")).toEqual(["100vw", "480px"]);
+            expect(seq("height")).toEqual(["100dvh", "auto"]);
+            expect(seq("border-radius").slice(-2)).toEqual(["0px", "var(--g-radius-lg)"]);
+            // The home indicator and the keyboard are cleared at the bottom.
+            expect(css()).toContain("env(safe-area-inset-bottom, 0px)");
+            expect(css()).toContain("var(--keyboard-inset, 0px)");
+        });
+
+        it("a small dialog, a canvas, a lightbox and a question stay cards on a phone", () => {
+            for (const props of [
+                { size: "sm" as const },
+                { size: "canvas" as const },
+                { size: "fit" as const },
+                { size: "lg" as const, fullScreenOnMobile: false },
+            ]) {
+                const view = mount(props);
+                expect(seq("border-radius")).not.toContain("0px");
+                expect(seq("height")).not.toContain("100dvh");
+                view.unmount();
+            }
+            // A question that needs an answer too.
+            mount({ size: "lg", role: "alertdialog" });
+            const question = cssOf(screen.getByRole("alertdialog"));
+            expect(question).not.toContain("100dvh;");
         });
 
         it("clearBottomBar leaves room for the mobile tab bar, nothing else does", () => {
-            mount({ clearBottomBar: true });
+            mount({ clearBottomBar: true, fullScreenOnMobile: false });
             expect(seq("max-height")).toEqual([
                 "calc(100dvh - max(var(--mobile-bottom-inset, 60px) + 24px, 2 * var(--app-top-inset) + 24px))",
                 "calc(100dvh - 32px - 2 * var(--app-top-inset))",
