@@ -26,6 +26,7 @@ import dayjs from "dayjs";
 import { useOptionalAvatarContext } from "../../../components/ui/avatars/AvatarContext";
 import { BaseAvatar } from "../../../components/ui/avatars/BaseAvatar";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { compareText } from "../../../i18n/collate";
 import { g } from "../../../theme/tokens";
@@ -312,6 +313,7 @@ export const CalendarEventModal = ({
         }
     }, [open, initial, teamOptions]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     // An INSTANCE carries no `recurrence` of its own — only the master
     // does — so showing the current rule means fetching the master. Its
     // account/calendar are the instance's, which the caller forwards.
@@ -319,7 +321,7 @@ export const CalendarEventModal = ({
         if (!open || !masterId) return;
         let cancelled = false;
         void (async () => {
-            const master = await getEvent(accessToken, masterId, {
+            const master = await getEvent(getToken()!, masterId, {
                 accountId: initial?.account_id,
                 calendarId: initial?.calendar_id,
             });
@@ -329,7 +331,7 @@ export const CalendarEventModal = ({
         return () => {
             cancelled = true;
         };
-    }, [open, masterId, accessToken, initial?.account_id, initial?.calendar_id]);
+    }, [open, masterId, getToken, sessionKey, initial?.account_id, initial?.calendar_id]);
 
     // Auto-revert the delete confirm state after a short window so a
     // stray "Delete" click doesn't sit primed indefinitely.

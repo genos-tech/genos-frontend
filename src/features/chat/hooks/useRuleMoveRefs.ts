@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useAuth } from "../../../context/authState";
 import { useHashMentionData } from "../../../context/HashMentionDataContext";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import type { RuleMoveNotice } from "../../../types/chat";
 import type { TaskProps } from "../../../types/tasks";
 import { loadSpecificTask } from "../../tasks/services/loadSpecificTask";
@@ -30,16 +31,17 @@ export const useRuleMoveRefs = (notice: RuleMoveNotice): RuleMoveRefs => {
     const [task, setTask] = useState<RuleMoveRefs["task"]>(null);
     const { projectId, taskId } = notice;
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         setTask(null);
-        if (!myself || !accessToken) return;
+        if (!myself || !getToken()) return;
         let cancelled = false;
         const key = `${myself.userId}:${myself.teamId}:${projectId}:${taskId}`;
         let hit = cache.get(key);
         if (!hit || Date.now() - hit.at >= TTL_MS) {
             hit = {
                 at: Date.now(),
-                load: loadSpecificTask(myself, projectId, taskId, accessToken, {
+                load: loadSpecificTask(myself, projectId, taskId, getToken(), {
                     forceRefresh: true,
                 }).then((rows) => rows[0] ?? null),
             };
@@ -53,7 +55,7 @@ export const useRuleMoveRefs = (notice: RuleMoveNotice): RuleMoveRefs => {
         return () => {
             cancelled = true;
         };
-    }, [myself, accessToken, projectId, taskId]);
+    }, [myself, getToken, sessionKey, projectId, taskId]);
 
     const project = projects.find((p) => Number(p.projectId) === projectId && p.isJoined === true);
     return { projectName: project?.projectName ?? null, task };

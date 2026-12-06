@@ -8,6 +8,7 @@ import { useColorScheme } from "@mui/joy/styles";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonLines } from "../../../components/ui/feedback/Skeleton";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { purplePalette } from "../../../theme/purplePalette";
 import { redirectToOAuthConnect } from "../services/oauth";
@@ -92,18 +93,19 @@ export const LinkedPrCard = ({ url, accessToken, hideOnNotConnected }: Props) =>
     // Bumped by Retry: the effect below runs again for the same PR.
     const [attempt, setAttempt] = useState(0);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
         setResult(null);
         (async () => {
-            const r = await getCachedOrFetchPrStatus(accessToken, url);
+            const r = await getCachedOrFetchPrStatus(getToken()!, url);
             if (cancelled) return;
             setResult(r);
         })();
         return () => {
             cancelled = true;
         };
-    }, [accessToken, url, attempt]);
+    }, [getToken, sessionKey, url, attempt]);
 
     if (result === null) {
         return (

@@ -14,6 +14,7 @@ import {
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../hooks/notes/useNoteManagement";
 import { TaskManagementState } from "../../../hooks/tasks/useTaskManagement";
@@ -122,6 +123,7 @@ export const ModalChatView = (props: ModalChatViewProps) => {
     const targetThreadId = target.kind === "chatThread" ? target.threadId : undefined;
     const targetMessageId = target.messageId;
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     // Load chat (and thread, when applicable) whenever the target changes.
     // A `cancelled` flag protects against the user flicking through a
     // sequence of links faster than the network can respond — late
@@ -264,7 +266,8 @@ export const ModalChatView = (props: ModalChatViewProps) => {
         target.chatType,
         targetThreadId,
         targetMessageId,
-        accessToken,
+        getToken,
+        sessionKey,
     ]);
 
     if (errorMessage) {

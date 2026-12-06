@@ -3,6 +3,7 @@ import SmartToyRoundedIcon from "@mui/icons-material/SmartToyRounded";
 import { Box, Chip, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import { AgentUseRow, listTeamAgentUse } from "../../services/developerApi";
@@ -41,16 +42,17 @@ export const AgentUseSection = ({ teamId }: Props) => {
     // `null` = not the owner (or the load failed): hidden.
     const [rows, setRows] = useState<AgentUseRow[] | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let live = true;
         setRows(null);
-        void listTeamAgentUse(accessToken, teamId).then((r) => {
+        void listTeamAgentUse(getToken(), teamId).then((r) => {
             if (live) setRows(r);
         });
         return () => {
             live = false;
         };
-    }, [accessToken, teamId]);
+    }, [getToken, sessionKey, teamId]);
 
     const weeks = useMemo(() => groupByWeek(rows ?? []), [rows]);
 

@@ -6,6 +6,7 @@ import { Socket } from "socket.io-client";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { g } from "../../../../theme/tokens";
@@ -68,11 +69,12 @@ export const ThreadCommentsView = ({
     // socket-flag flips that the rest of the app already uses.
     const [resyncNonce, setResyncNonce] = useState(0);
     useEffect(() => onCommentsResync(() => setResyncNonce((n) => n + 1)), []);
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!threadTaskId || threadTaskId <= 0) return;
         let cancelled = false;
         (async () => {
-            const loaded = await loadTaskComments(myself, threadTaskId, accessToken);
+            const loaded = await loadTaskComments(myself, threadTaskId, getToken());
             if (cancelled) return;
             useTM.setTaskComments(loaded?.length ? loaded : []);
         })();
@@ -80,7 +82,7 @@ export const ThreadCommentsView = ({
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [threadTaskId, useTM.isTaskCommentUpdated, accessToken, resyncNonce]);
+    }, [threadTaskId, useTM.isTaskCommentUpdated, getToken, sessionKey, resyncNonce]);
 
     // The editor needs a `task` shape. Prefer the fully-hydrated
     // `currentPreviewTask` (set by message-bubble click), otherwise

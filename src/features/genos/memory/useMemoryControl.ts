@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import {
     fetchOverview,
     fetchTop,
@@ -70,8 +71,9 @@ export const useMemoryControl = ({ accessToken, teamId, refreshKey }: UseMemoryC
         setStale(true);
     }, []);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!accessToken || !teamId) {
+        if (!getToken() || !teamId) {
             loadedTeam.current = null;
             setOverview(null);
             setStatus("error");
@@ -88,7 +90,7 @@ export const useMemoryControl = ({ accessToken, teamId, refreshKey }: UseMemoryC
             setTop({ status: "idle" });
             setStale(false);
         }
-        void fetchOverview(accessToken, teamId).then((res) => {
+        void fetchOverview(getToken(), teamId).then((res) => {
             if (generation.current !== mine) return;
             if (!res.ok) {
                 loadedTeam.current = null;
@@ -103,7 +105,7 @@ export const useMemoryControl = ({ accessToken, teamId, refreshKey }: UseMemoryC
         return () => {
             generation.current += 1;
         };
-    }, [accessToken, teamId, refreshKey, reloadKey, markStale]);
+    }, [getToken, sessionKey, teamId, refreshKey, reloadKey, markStale]);
 
     const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 

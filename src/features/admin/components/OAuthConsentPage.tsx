@@ -7,6 +7,7 @@ import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { useRecentAuthPrompt } from "../../../components/ui/modal/RecentAuthDialog";
 import { SignInFormStyles } from "../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import {
     ConsentContext,
@@ -78,14 +79,15 @@ export const OAuthConsentPage = () => {
         navigate("/signin", { replace: true });
     }, [signedIn, search, navigate]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!signedIn || !accessToken) return;
+        if (!signedIn || !getToken()) return;
         if (!params) {
             setPhase({ kind: "invalid" });
             return;
         }
         let cancelled = false;
-        void getConsentContext(accessToken, params).then((res) => {
+        void getConsentContext(getToken(), params).then((res) => {
             if (cancelled) return;
             if (res.ok) {
                 const { context } = res;
@@ -115,7 +117,7 @@ export const OAuthConsentPage = () => {
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [signedIn, accessToken, params]);
+    }, [signedIn, getToken, sessionKey, params]);
 
     const leave = (url: string) => {
         takeReturn();

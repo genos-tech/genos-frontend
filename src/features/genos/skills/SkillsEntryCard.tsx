@@ -3,6 +3,7 @@ import AutoStoriesOutlinedIcon from "@mui/icons-material/AutoStoriesOutlined";
 import { Button, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { fetchSkills, type SkillList } from "./skillsApi";
@@ -26,16 +27,17 @@ export const SkillsEntryCard = ({ teamId, onOpen }: Props) => {
     const { accessToken } = useAuth();
     const [list, setList] = useState<SkillList | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!accessToken || !teamId) return;
+        if (!getToken() || !teamId) return;
         let live = true;
-        void fetchSkills(accessToken, teamId, "mine").then((res) => {
+        void fetchSkills(getToken(), teamId, "mine").then((res) => {
             if (live && res.ok) setList(res.data);
         });
         return () => {
             live = false;
         };
-    }, [accessToken, teamId]);
+    }, [getToken, sessionKey, teamId]);
 
     if (!list) return null;
     return (

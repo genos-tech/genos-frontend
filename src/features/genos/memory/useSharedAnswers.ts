@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import {
     fetchSharedAnswers,
     withdrawSharedAnswer,
@@ -35,8 +36,9 @@ export const useSharedAnswers = ({ accessToken, teamId, refreshKey }: UseSharedA
     // Bumped by `reload` to refetch without the page's key changing.
     const [reloadKey, setReloadKey] = useState(0);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!accessToken || !teamId) {
+        if (!getToken() || !teamId) {
             setAnswers([]);
             setHasMore(false);
             setStatus("ready");
@@ -44,7 +46,7 @@ export const useSharedAnswers = ({ accessToken, teamId, refreshKey }: UseSharedA
         }
         let cancelled = false;
         setStatus("loading");
-        void fetchSharedAnswers({ accessToken, teamId }).then((res) => {
+        void fetchSharedAnswers({ accessToken: getToken()!, teamId }).then((res) => {
             if (cancelled) return;
             if (!res) {
                 setStatus("error");
@@ -58,7 +60,7 @@ export const useSharedAnswers = ({ accessToken, teamId, refreshKey }: UseSharedA
         return () => {
             cancelled = true;
         };
-    }, [accessToken, teamId, refreshKey, reloadKey]);
+    }, [getToken, sessionKey, teamId, refreshKey, reloadKey]);
 
     const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 

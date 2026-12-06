@@ -3,6 +3,7 @@ import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import { Box, Chip, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import { listTeamSecurityEvents, SecurityEvent } from "../../services/developerApi";
@@ -102,12 +103,13 @@ export const SecurityLogSection = ({ teamId }: Props) => {
     const [busy, setBusy] = useState(false);
     const [moreFailed, setMoreFailed] = useState(false);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let live = true;
         setEvents(null);
         setNextBefore(null);
         setMoreFailed(false);
-        void listTeamSecurityEvents(accessToken, teamId).then((page) => {
+        void listTeamSecurityEvents(getToken(), teamId).then((page) => {
             if (!live) return;
             setEvents(page ? page.events : null);
             setNextBefore(page ? page.nextBefore : null);
@@ -115,7 +117,7 @@ export const SecurityLogSection = ({ teamId }: Props) => {
         return () => {
             live = false;
         };
-    }, [accessToken, teamId]);
+    }, [getToken, sessionKey, teamId]);
 
     const loadMore = useCallback(async () => {
         if (nextBefore === null) return;

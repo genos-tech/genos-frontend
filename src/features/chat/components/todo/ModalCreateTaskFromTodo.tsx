@@ -17,6 +17,7 @@ import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { useSprintMilestoneManagement } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { useTranslation, type Messages } from "../../../../i18n";
 import { LimitReachedError } from "../../../../services/limitErrors";
@@ -166,12 +167,13 @@ export const ModalCreateTaskFromTodo = (props: ModalCreateTaskFromTodoProps) => 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!open || !accessToken) return;
+        if (!open || !getToken()) return;
         let cancelled = false;
         setLoadingProjects(true);
         void (async () => {
-            const loaded = await loadTeamProjects(myself, accessToken);
+            const loaded = await loadTeamProjects(myself, getToken());
             if (cancelled) return;
             const list: ProjectProps[] = Array.isArray(loaded) ? loaded : [];
             setProjects(list);
@@ -188,7 +190,7 @@ export const ModalCreateTaskFromTodo = (props: ModalCreateTaskFromTodoProps) => 
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, accessToken]);
+    }, [open, getToken, sessionKey]);
 
     // Selecting a project invalidates any milestone chosen under the
     // previous one — milestones belong to a project, so keeping the old

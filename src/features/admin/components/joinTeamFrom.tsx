@@ -340,10 +340,14 @@ export const JoinTeam = () => {
         })();
     }, [accessToken]);
 
+    // One socket at a time: a renewed token replaces it and closes the old one.
     useEffect(() => {
-        if (accessToken) {
-            setSocketInstance(socket(accessToken));
-        }
+        if (!accessToken) return undefined;
+        const instance = socket(accessToken);
+        setSocketInstance(instance);
+        return () => {
+            instance?.disconnect();
+        };
     }, [accessToken]);
 
     wsJoinTeamHook({

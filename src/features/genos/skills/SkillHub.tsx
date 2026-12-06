@@ -16,6 +16,7 @@ import { toast } from "../../../components/ui/feedback/toastStore";
 import { MoreMenu } from "../../../components/ui/MoreMenu";
 import { PlainButton } from "../../../components/ui/PlainButton";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
@@ -70,15 +71,16 @@ export const SkillHub = ({ onOpen, onCopy, onReport }: Props) => {
         return () => window.clearTimeout(timer);
     }, [text]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let live = true;
-        void fetchHubTags(accessToken).then((res) => {
+        void fetchHubTags(getToken()).then((res) => {
             if (live && res.ok) setTags(res.data.slice(0, 12));
         });
         return () => {
             live = false;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     // Only the newest request may set the page: a slow answer for a search already replaced must
     // not be drawn under the new one.
@@ -86,7 +88,7 @@ export const SkillHub = ({ onOpen, onCopy, onReport }: Props) => {
     const load = useCallback(async () => {
         const mine = ++latest.current;
         setPage({ status: "loading" });
-        const res = await fetchHub(accessToken, { q: query, tag, sort, limit: PAGE });
+        const res = await fetchHub(getToken(), { q: query, tag, sort, limit: PAGE });
         if (mine !== latest.current) return;
         setPage(
             res.ok
@@ -98,12 +100,12 @@ export const SkillHub = ({ onOpen, onCopy, onReport }: Props) => {
                   }
                 : { status: "failed" }
         );
-    }, [accessToken, query, tag, sort]);
+    }, [getToken, query, tag, sort]);
 
     useEffect(() => {
         // The directory is a fetch whose answer sets the state; the first render has nothing to draw.
         void load();
-    }, [load]);
+    }, [load, sessionKey]);
 
     const showMore = async () => {
         if (page.status !== "ready" || page.more === "loading") return;

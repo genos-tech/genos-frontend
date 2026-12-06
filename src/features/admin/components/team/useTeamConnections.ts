@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Socket } from "socket.io-client";
 
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { relayCrossTeamRequest } from "../../services/crossTeamNotice";
 import {
     fetchTeamConnections,
@@ -62,9 +63,10 @@ export const useTeamConnections = (
     // Which team `rows` belong to.
     const rowsTeamRef = useRef<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
         if (!teamId) return;
-        const fetched = await fetchTeamConnections(accessToken, teamId);
+        const fetched = await fetchTeamConnections(getToken(), teamId);
         // A failed refetch keeps the rows already shown (a dropped connection
         // must not turn live connections into "none") unless they are another
         // team's: then there is nothing of this team's to keep.
@@ -76,7 +78,7 @@ export const useTeamConnections = (
         }
         setLoadFailed(fetched === null);
         setLoading(false);
-    }, [accessToken, teamId]);
+    }, [getToken, teamId]);
 
     const reload = useCallback(() => {
         setLoading(true);
@@ -85,7 +87,7 @@ export const useTeamConnections = (
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const run = useCallback(
         async <T>(action: () => Promise<T>): Promise<T> => {

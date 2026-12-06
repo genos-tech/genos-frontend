@@ -119,6 +119,7 @@ const CalendarTab = ({
     const sources = useCalendarSources(accessToken, googleConnected && calendarAuthorized);
     const { selectedSources } = sources;
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
         if (!googleConnected || !calendarAuthorized) {
             setLoading(false);
@@ -130,7 +131,7 @@ const CalendarTab = ({
         const inThirtyDays = new Date(now);
         inThirtyDays.setDate(now.getDate() + 30);
         const res = await listEventsAggregate(
-            accessToken,
+            getToken()!,
             {
                 from: now.toISOString(),
                 to: inThirtyDays.toISOString(),
@@ -155,11 +156,11 @@ const CalendarTab = ({
         // prompt (connect, grant scope, etc.).
         if (!res || typeof res === "string") return;
         setEvents(res.items || []);
-    }, [accessToken, googleConnected, calendarAuthorized, selectedSources]);
+    }, [getToken, googleConnected, calendarAuthorized, selectedSources]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const openCreate = () => {
         const now = new Date();
@@ -578,6 +579,7 @@ export const GithubTab = ({
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!githubConnected) {
             setLoading(false);
@@ -587,7 +589,7 @@ export const GithubTab = ({
         const run = async () => {
             setLoading(true);
             setError(null);
-            const res = await listMyPulls(accessToken, { state: "open" }, setError);
+            const res = await listMyPulls(getToken()!, { state: "open" }, setError);
             if (cancelled) return;
             setLoading(false);
             if (res === "github_not_connected" || res === null) return;
@@ -597,7 +599,7 @@ export const GithubTab = ({
         return () => {
             cancelled = true;
         };
-    }, [accessToken, githubConnected]);
+    }, [getToken, sessionKey, githubConnected]);
 
     if (!githubConnected) {
         return (
@@ -740,14 +742,14 @@ export const IntegrationsHome = () => {
         tierIntegrations === null || tierIntegrations.has(name);
 
     const reload = useCallback(async () => {
-        if (!accessToken) return;
-        const res = await listConnections(accessToken);
+        if (!getToken()) return;
+        const res = await listConnections(getToken()!);
         if (res) setData(res);
-    }, [accessToken]);
+    }, [getToken]);
 
     useEffect(() => {
         void reload();
-    }, [reload]);
+    }, [reload, sessionKey]);
 
     // "Any connected Google account", not "the first one". With two
     // accounts the first could be a sign-in-only row with no calendar

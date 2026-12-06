@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useOptionalAccessToken } from "../../../context/authState";
 import { useHashMentionData } from "../../../context/HashMentionDataContext";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { mentionKey, type AgentMentionCandidate } from "../../agentQA/mentions/types";
 import {
     fetchRunnableSkills,
@@ -57,13 +58,14 @@ export const useRunnableSkillList = (
     const [rows, setRows] = useState<RunnableSkill[] | undefined>(undefined);
     const [hubEnabled, setHubEnabled] = useState(false);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         setRows(undefined);
         setHubEnabled(false);
-        if (!enabled || !accessToken || !teamId) return;
+        if (!enabled || !getToken() || !teamId) return;
         let live = true;
         const load = () => {
-            void fetchRunnableSkills(accessToken, String(teamId)).then((res) => {
+            void fetchRunnableSkills(getToken(), String(teamId)).then((res) => {
                 if (!live) return;
                 setRows(res.ok ? res.data : undefined);
                 setHubEnabled(res.ok && res.hubEnabled === true);
@@ -78,7 +80,7 @@ export const useRunnableSkillList = (
             window.removeEventListener("focus", load);
             window.removeEventListener(SKILL_INSTALLS_CHANGED_EVENT, load);
         };
-    }, [enabled, accessToken, teamId]);
+    }, [enabled, getToken, sessionKey, teamId]);
 
     return enabled ? { rows, hubEnabled } : { rows: undefined, hubEnabled: false };
 };

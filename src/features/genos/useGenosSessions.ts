@@ -32,6 +32,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import {
     fetchAgentSessions,
     setAgentSessionPin,
@@ -105,8 +106,9 @@ export const useGenosSessions = ({
         return () => window.clearTimeout(timer);
     }, [search, committedSearch]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!accessToken || !teamId) {
+        if (!getToken() || !teamId) {
             setSessions([]);
             setLoadFailed(false);
             loadedForRef.current = null;
@@ -117,7 +119,7 @@ export const useGenosSessions = ({
         // Only the very first load shows a spinner; refreshes swap the
         // list in place so a completing turn doesn't flash the sidebar.
         setIsLoading((prev) => prev || sessions.length === 0);
-        fetchAgentSessions({ accessToken, search: committedSearch, teamId })
+        fetchAgentSessions({ accessToken: getToken()!, search: committedSearch, teamId })
             .then((next) => {
                 if (cancelled) return;
                 if (next === null) {
@@ -141,7 +143,7 @@ export const useGenosSessions = ({
         // `sessions.length` is deliberately NOT a dep — it only shapes
         // the spinner decision for the fetch the other deps triggered.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [accessToken, teamId, refreshKey, committedSearch, pinRefreshKey, reloadKey]);
+    }, [getToken, sessionKey, teamId, refreshKey, committedSearch, pinRefreshKey, reloadKey]);
 
     const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 

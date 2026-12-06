@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../context/authState";
 import { AgentModels, fetchAgentModels } from "../../services/agentApi";
 import { authApi } from "../../services/api";
+import { useTokenSession } from "./useTokenSession";
 
 // Server-synced LLM provider/model preference for the Spotlight agent.
 // Modelled after `useAutoCloseOnPrMergePreference`:
@@ -30,29 +31,30 @@ export const useLlmModelPreference = (): UseLlmModelPreference => {
     const [data, setData] = useState<AgentModels | null>(null);
     const [loading, setLoading] = useState(true);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const load = useCallback(async () => {
-        if (!accessToken) {
+        if (!getToken()) {
             setData(null);
             setLoading(false);
             return;
         }
-        const res = await fetchAgentModels(accessToken);
+        const res = await fetchAgentModels(getToken()!);
         setData(res);
         setLoading(false);
-    }, [accessToken]);
+    }, [getToken]);
 
     useEffect(() => {
         let cancelled = false;
         setLoading(true);
         (async () => {
-            if (!accessToken) {
+            if (!getToken()) {
                 if (!cancelled) {
                     setData(null);
                     setLoading(false);
                 }
                 return;
             }
-            const res = await fetchAgentModels(accessToken);
+            const res = await fetchAgentModels(getToken()!);
             if (!cancelled) {
                 setData(res);
                 setLoading(false);
@@ -61,7 +63,7 @@ export const useLlmModelPreference = (): UseLlmModelPreference => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const setChoice = useCallback(
         async (provider: string, model: string) => {

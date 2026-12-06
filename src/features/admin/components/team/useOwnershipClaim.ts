@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Socket } from "socket.io-client";
 
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import {
     finalizeOwnershipClaim,
     getOwnershipClaim,
@@ -45,13 +46,14 @@ export const useOwnershipClaim = (
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
-        setStatus(await getOwnershipClaim(accessToken, teamId));
-    }, [accessToken, teamId]);
+        setStatus(await getOwnershipClaim(getToken(), teamId));
+    }, [getToken, teamId]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const run = useCallback(
         async (action: () => Promise<boolean>) => {

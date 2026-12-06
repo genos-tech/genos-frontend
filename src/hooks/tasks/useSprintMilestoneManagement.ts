@@ -831,9 +831,9 @@ export const useSprintMilestoneManagement = (
                     ...prev.filter((f) => f.milestoneId !== milestoneId),
                 ];
             });
-            void markMilestoneOpened(milestoneId, accessToken);
+            void markMilestoneOpened(milestoneId, getToken());
         },
-        [accessToken]
+        [getToken]
     );
 
     return {

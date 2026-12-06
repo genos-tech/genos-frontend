@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import {
     agentGroupKey,
     AgentWorkGroup,
@@ -83,6 +84,7 @@ export const useAgentWork = (query: AgentWorkQuery, enabled: boolean): AgentWork
         query.kind ?? "",
     ].join("|");
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!enabled) return undefined;
         generation.current += 1;
@@ -93,7 +95,7 @@ export const useAgentWork = (query: AgentWorkQuery, enabled: boolean): AgentWork
         setLoadingMore(false);
         (async () => {
             try {
-                const result = await loadAgentWork(accessToken, query, {
+                const result = await loadAgentWork(getToken(), query, {
                     signal: controller.signal,
                 });
                 if (controller.signal.aborted) return;
@@ -110,7 +112,7 @@ export const useAgentWork = (query: AgentWorkQuery, enabled: boolean): AgentWork
         return () => controller.abort();
         // `query` is represented by `queryKey`; the object itself is rebuilt each render.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [enabled, accessToken, queryKey, reloadToken]);
+    }, [enabled, getToken, sessionKey, queryKey, reloadToken]);
 
     const loadMore = useCallback(() => {
         if (!page?.next_cursor || loadingMore) return;
