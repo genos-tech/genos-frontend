@@ -88,6 +88,7 @@ import {
     withAskGenosToken,
 } from "./askGenosAbout";
 import { idHitPassesFilter, spotlightResultForTask, withIdHit } from "./displayIdHit";
+import { searchBusyDelayMs } from "./searchBusy";
 import {
     effectiveFilterServices,
     entityTypesForFilter,
@@ -741,11 +742,26 @@ export const useSpotlight = ({
                 });
         };
 
+        // A busy search is asked once more (MIP-2905); what is on screen
+        // stays meanwhile. A newer search aborts this one, retry included.
+        const searchHybrid = async () => {
+            const hybrid = { ...request, use_vector: true };
+            try {
+                return await searchSpotlight(hybrid);
+            } catch (err) {
+                const delay = searchBusyDelayMs(err);
+                if (delay === null || controller.signal.aborted) throw err;
+                await new Promise((resolve) => window.setTimeout(resolve, delay));
+                if (controller.signal.aborted) throw new CanceledError();
+                return searchSpotlight(hybrid);
+            }
+        };
+
         const sendHybrid = async () => {
             if (hybridSent || controller.signal.aborted) return;
             hybridSent = true;
             try {
-                const data = await searchSpotlight({ ...request, use_vector: true });
+                const data = await searchHybrid();
                 // Drop the response if a newer request has already
                 // started (defensive — abort *should* fire first, but
                 // the timing window exists).
