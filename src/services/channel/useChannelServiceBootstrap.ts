@@ -30,6 +30,7 @@ import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSoc
 import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
 import { channelService } from "./channelService";
+import { retryResync } from "./resyncRetry";
 import { registerSocketRouter, V3_NAMESPACE } from "./socketRouter";
 
 const ws_url = import.meta.env.VITE_WS_BASE_URL;
@@ -150,6 +151,11 @@ export function useChannelServiceBootstrap(
         // fire the resync. socket.io-client emits `connect` for both,
         // so this gate is necessary.
         let hasConnectedBefore = false;
+        // A resync the server could not serve is asked again while this connection lasts; a
+        // later reconnect starts its own (MIP-2888).
+        let cancelResyncRetry: (() => void) | undefined;
+        const stopResyncRetry = () => cancelResyncRetry?.();
+        next.on("disconnect", stopResyncRetry);
         const onConnect = () => {
             if (!hasConnectedBefore) {
                 hasConnectedBefore = true;
@@ -188,12 +194,18 @@ export function useChannelServiceBootstrap(
             // per-message `_bumpUnread` is optimistic, and letting the exact
             // server count win removes any transient over-count instead of
             // waiting for the next refresh to self-heal it.
+            stopResyncRetry();
             void channelService
                 .triggerResync()
-                .catch(() => {
-                    // Resync failure is non-fatal — the next channel select
-                    // will trigger `syncChannel` which fetches the same
-                    // window via REST.
+                .catch((error: unknown) => {
+                    // Non-fatal: asked again later, and the next channel
+                    // select syncs the same window via REST anyway.
+                    cancelResyncRetry = retryResync(
+                        error,
+                        () => channelService.triggerResync(),
+                        // The server's unread counts land after the replayed rows.
+                        () => void channelService.refreshChannels()
+                    );
                 })
                 .finally(() => {
                     void channelService.refreshChannels();
@@ -211,6 +223,8 @@ export function useChannelServiceBootstrap(
 
         return () => {
             next.off("connect", onConnect);
+            next.off("disconnect", stopResyncRetry);
+            stopResyncRetry();
             unsubscribeRouter();
             next.disconnect();
             channelService.setSocket(null);
