@@ -14,10 +14,11 @@ type Props = {
     groupName: string;
     /** The place's name, or its kind ("1 hidden project") when the viewer cannot see it. */
     placeName: string;
-    /** People the group brought in that nothing else holds: they leave on "remove". */
-    brought: number;
+    /** People the group brought in, when the caller knows (a member list does; a group's own
+     *  settings page does not, and the copy then speaks of "the people"). */
+    brought?: number;
     /** Of the people the group brought in, how many were also added by hand (they stay). */
-    alsoByHand: number;
+    alsoByHand?: number;
     zIndex?: number;
     onClose: () => void;
     /** After the link is gone, so the caller re-reads its lists. */
@@ -57,7 +58,8 @@ export const UnlinkGroupDialog = ({
         }
     }, [open]);
     const group = `@${groupName}`;
-    const lose = Math.max(brought - alsoByHand, 0);
+    const known = brought !== undefined;
+    const lose = Math.max((brought ?? 0) - (alsoByHand ?? 0), 0);
     return (
         <ConfirmDialog
             cancelLabel={t.common.actions.cancel}
@@ -93,8 +95,12 @@ export const UnlinkGroupDialog = ({
                     value="keep"
                     label={
                         <RadioCardText
-                            body={fmt(s.keepEveryoneBody, { group, count: brought })}
                             title={s.keepEveryone}
+                            body={
+                                known
+                                    ? fmt(s.keepEveryoneBody, { group, count: brought ?? 0 })
+                                    : fmt(s.keepEveryoneBodyAny, { group })
+                            }
                         />
                     }
                 />
@@ -105,12 +111,14 @@ export const UnlinkGroupDialog = ({
                         <RadioCardText
                             title={fmt(s.removePeople, { group })}
                             body={
-                                alsoByHand > 0
-                                    ? fmt(s.removePeopleBodyByHand, {
-                                          count: lose,
-                                          byHand: alsoByHand,
-                                      })
-                                    : fmt(s.removePeopleBody, { count: lose })
+                                !known
+                                    ? fmt(s.removePeopleBodyAny, { group })
+                                    : (alsoByHand ?? 0) > 0
+                                      ? fmt(s.removePeopleBodyByHand, {
+                                            count: lose,
+                                            byHand: alsoByHand ?? 0,
+                                        })
+                                      : fmt(s.removePeopleBody, { count: lose })
                             }
                         />
                     }

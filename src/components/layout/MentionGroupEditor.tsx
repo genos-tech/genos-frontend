@@ -6,31 +6,41 @@ import PersonAddAltRoundedIcon from "@mui/icons-material/PersonAddAltRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import {
     Box,
+    Chip,
     Divider,
     IconButton,
     Input,
     List,
     ListItem,
     ListItemButton,
+    Option,
+    Radio,
+    RadioGroup,
+    Select,
     Stack,
     Typography,
 } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
 
+import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../i18n";
-import { MentionGroup } from "../../services/mentionGroupsApi";
+import { setMentionGroupRole } from "../../services/mentionGroupLinksApi";
+import { groupLinksOn, isGroupAdmin, MentionGroup } from "../../services/mentionGroupsApi";
 import { UserProps } from "../../types/admin";
 import { AppTooltip } from "../ui/AppTooltip";
 import { AvatarWithStatus } from "../ui/avatars/avatarWithStatus";
 import { EmptyState } from "../ui/feedback/EmptyState";
 import { InlineTitleEdit } from "../ui/fields/InlineTitleEdit";
 import { SearchField } from "../ui/fields/SearchField";
+import { RadioCardText } from "../ui/groupLinks/RadioCardText";
+import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
 import { plainButtonSx } from "../ui/plainButtonStyles";
+import { MentionGroupLinksSection } from "./MentionGroupLinksSection";
 
 type Props = {
     groupId: number;
@@ -65,8 +75,12 @@ export const MentionGroupEditor = ({
     const { t } = useTranslation();
     const isDark = mode === "dark";
 
-    const { mentionGroups, updateGroup, deleteGroup, addMembers, removeMember } =
+    const { mentionGroups, updateGroup, deleteGroup, addMembers, removeMember, refresh } =
         useMentionGroupsContext();
+    const { accessToken } = useAuth();
+    const [roleError, setRoleError] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleteKeep, setDeleteKeep] = useState<"keep" | "remove">("keep");
 
     const [editingDescription, setEditingDescription] = useState<string | null>(null);
     const [memberPickerQuery, setMemberPickerQuery] = useState("");
@@ -115,6 +129,30 @@ export const MentionGroupEditor = ({
         );
     }
 
+    // Roles, the lock and the links exist only for a team the server turned group links on for.
+    // Without the fields everything below is the editor as it always was.
+    const linksOn = groupLinksOn(group);
+    const admin = linksOn && isGroupAdmin(group);
+    const manager = linksOn && group.myRole === "manager";
+    const managersOnly = linksOn && group.effectivePolicy === "managers";
+    // Add / remove members and rename: open to everyone unless the group is owners-and-managers.
+    const canChangeMembers = !managersOnly || admin || manager;
+    const canEditGroup = !managersOnly || admin;
+    const roleOf = (userId: string): "owner" | "manager" | null =>
+        group.roles?.find((r) => r.userId === userId)?.role ?? null;
+    const sRoles = t.common.groupLinks;
+
+    const handleRole = async (userId: string, next: "owner" | "manager" | null) => {
+        setRoleError(false);
+        const res = await setMentionGroupRole(accessToken ?? "", {
+            group_id: group.groupId,
+            user_id: userId,
+            role: next,
+        });
+        if (!res.ok) setRoleError(true);
+        await refresh();
+    };
+
     const handleDescriptionSave = async () => {
         if (editingDescription == null) return;
         if (editingDescription === group.description) {
@@ -127,31 +165,71 @@ export const MentionGroupEditor = ({
 
     // Delete is an Undo toast, not a question (MIP-1300): the group leaves at once
     // and the DELETE is sent when the window ends.
-    const handleDelete = () => {
-        deleteGroup(group.groupId, {
-            message: fmt(t.settings.mentionGroups.deleted, { name: group.groupName }),
-            errorMessage: fmt(t.settings.mentionGroups.deleteFailed, { name: group.groupName }),
-        });
+    // A group linked to places asks first what happens to the people it brought in (MIP-2940).
+    const runDelete = (keepPeople: boolean) => {
+        deleteGroup(
+            group.groupId,
+            {
+                message: fmt(t.settings.mentionGroups.deleted, { name: group.groupName }),
+                errorMessage: fmt(t.settings.mentionGroups.deleteFailed, {
+                    name: group.groupName,
+                }),
+            },
+            keepPeople
+        );
         onDeleted?.();
+    };
+    const handleDelete = () => {
+        if (linksOn && (group.linkCount ?? 0) > 0 && admin) {
+            setDeleteKeep("keep");
+            setConfirmDelete(true);
+            return;
+        }
+        runDelete(true);
     };
 
     return (
         <Stack spacing={1.5}>
             {/* Name + delete */}
             <Stack alignItems="center" direction="row" spacing={1}>
-                <InlineTitleEdit
-                    ariaLabel={t.settings.mentionGroups.namePlaceholder}
-                    level="title-lg"
-                    renderValue={(name) => <>@{name}</>}
-                    sx={{ flex: 1 }}
-                    value={group.groupName}
-                    onCommit={(next) => void updateGroup(group.groupId, { groupName: next })}
-                />
-                <AppTooltip size="sm" title={t.settings.mentionGroups.deleteGroup}>
-                    <IconButton color="danger" size="sm" variant="plain" onClick={handleDelete}>
-                        <DeleteOutlineRoundedIcon />
-                    </IconButton>
-                </AppTooltip>
+                {canEditGroup ? (
+                    <InlineTitleEdit
+                        ariaLabel={t.settings.mentionGroups.namePlaceholder}
+                        level="title-lg"
+                        renderValue={(name) => <>@{name}</>}
+                        sx={{ flex: 1 }}
+                        value={group.groupName}
+                        onCommit={(next) => void updateGroup(group.groupId, { groupName: next })}
+                    />
+                ) : (
+                    <Typography level="title-lg" sx={{ flex: 1 }}>
+                        @{group.groupName}
+                    </Typography>
+                )}
+                {linksOn && group.myRole && (
+                    <Chip size="sm" variant="soft">
+                        {fmt(sRoles.youAre, {
+                            role:
+                                group.myRole === "owner"
+                                    ? sRoles.roleOwner
+                                    : group.myRole === "manager"
+                                      ? sRoles.roleManager
+                                      : sRoles.roleAdmin,
+                        })}
+                    </Chip>
+                )}
+                {canEditGroup && (
+                    <AppTooltip size="sm" title={t.settings.mentionGroups.deleteGroup}>
+                        <IconButton
+                            color="danger"
+                            size="sm"
+                            variant="plain"
+                            onClick={handleDelete}
+                        >
+                            <DeleteOutlineRoundedIcon />
+                        </IconButton>
+                    </AppTooltip>
+                )}
             </Stack>
 
             {/* Description */}
@@ -182,13 +260,25 @@ export const MentionGroupEditor = ({
                             fontStyle: group.description ? "normal" : "italic",
                         },
                     ]}
-                    onClick={() => setEditingDescription(group.description || "")}
+                    onClick={() => canEditGroup && setEditingDescription(group.description || "")}
                 >
                     {group.description || t.settings.mentionGroups.addDescription}
                 </Typography>
             )}
 
             <Divider />
+
+            {linksOn && (
+                <>
+                    <MentionGroupLinksSection group={group} zIndex={undefined} />
+                    {admin && !group.roles?.some((r) => r.role === "owner") && (
+                        <Typography level="body-xs" sx={{ color: "text.secondary" }}>
+                            {sRoles.noOwner}
+                        </Typography>
+                    )}
+                    <Divider />
+                </>
+            )}
 
             {/* Members */}
             <Stack alignItems="center" direction="row" spacing={1}>
@@ -227,81 +317,195 @@ export const MentionGroupEditor = ({
                                     {row.user?.userName || row.userId}
                                 </Typography>
                             </Box>
-                            <AppTooltip size="sm" title={t.settings.mentionGroups.removeMember}>
-                                <IconButton
-                                    color="neutral"
+                            {linksOn &&
+                                (admin ? (
+                                    <Select
+                                        aria-label={sRoles.roleLabel}
+                                        size="sm"
+                                        sx={{ mr: 0.5, minWidth: 110 }}
+                                        value={roleOf(row.userId) ?? "member"}
+                                        onChange={(_, next) =>
+                                            next &&
+                                            void handleRole(
+                                                row.userId,
+                                                next === "member"
+                                                    ? null
+                                                    : (next as "owner" | "manager")
+                                            )
+                                        }
+                                    >
+                                        <Option value="member">{sRoles.roleMember}</Option>
+                                        <Option value="manager">{sRoles.roleManager}</Option>
+                                        <Option value="owner">{sRoles.roleOwner}</Option>
+                                    </Select>
+                                ) : (
+                                    roleOf(row.userId) && (
+                                        <Chip
+                                            size="sm"
+                                            sx={{ mr: 0.5 }}
+                                            variant="soft"
+                                            color={
+                                                roleOf(row.userId) === "owner"
+                                                    ? "primary"
+                                                    : "success"
+                                            }
+                                        >
+                                            {roleOf(row.userId) === "owner"
+                                                ? sRoles.roleOwner
+                                                : sRoles.roleManager}
+                                        </Chip>
+                                    )
+                                ))}
+                            {(canChangeMembers || row.userId === myself.userId) && (
+                                <AppTooltip
                                     size="sm"
-                                    variant="plain"
-                                    onClick={() => void removeMember(group.groupId, row.userId)}
+                                    title={t.settings.mentionGroups.removeMember}
                                 >
-                                    <CloseRoundedIcon />
-                                </IconButton>
-                            </AppTooltip>
+                                    <IconButton
+                                        color="neutral"
+                                        size="sm"
+                                        variant="plain"
+                                        onClick={() =>
+                                            void removeMember(group.groupId, row.userId)
+                                        }
+                                    >
+                                        <CloseRoundedIcon />
+                                    </IconButton>
+                                </AppTooltip>
+                            )}
                         </ListItem>
                     ))}
                 </List>
             )}
 
+            {roleError && (
+                <Typography level="body-xs" role="alert" sx={{ color: "danger.600" }}>
+                    {sRoles.roleChangeFailed}
+                </Typography>
+            )}
+
             <Divider />
 
-            {/* Add member picker */}
-            <Stack alignItems="center" direction="row" spacing={1}>
-                <PersonAddAltRoundedIcon sx={{ fontSize: 18, opacity: 0.7 }} />
-                <Typography level="title-md">{t.settings.mentionGroups.addMembers}</Typography>
-            </Stack>
-            <SearchField
-                placeholder={t.settings.mentionGroups.searchMembersPlaceholder}
-                value={memberPickerQuery}
-                onChange={setMemberPickerQuery}
-            />
-            <List
-                sx={{
-                    "--ListItem-paddingY": "6px",
-                    maxHeight: 240,
-                    overflowY: "auto",
-                    border: "1px solid",
-                    borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
-                    borderRadius: "md",
-                }}
-            >
-                {candidateMembers.length === 0 && (
-                    <ListItem>
-                        <Typography level="body-sm" sx={{ opacity: 0.7 }}>
-                            {memberPickerQuery
-                                ? t.settings.mentionGroups.noMatchingMembers
-                                : t.settings.mentionGroups.everyoneAlreadyMember}
+            {canChangeMembers ? (
+                <>
+                    {/* Add member picker */}
+                    <Stack alignItems="center" direction="row" spacing={1}>
+                        <PersonAddAltRoundedIcon sx={{ fontSize: 18, opacity: 0.7 }} />
+                        <Typography level="title-md">
+                            {t.settings.mentionGroups.addMembers}
                         </Typography>
-                    </ListItem>
-                )}
-                {candidateMembers.map((u) => (
-                    <ListItem key={u.userId} sx={{ p: 0 }}>
-                        <ListItemButton
-                            sx={{ px: 1.5, py: 0.75 }}
-                            onClick={() => void addMembers(group.groupId, [u.userId])}
-                        >
-                            <Box sx={{ mr: 1.25, display: "inline-flex" }}>
-                                <AvatarWithStatus
-                                    avatarSize={32}
-                                    avatarUser={u}
-                                    isYou={u.userId === myself.userId}
-                                    myself={myself}
-                                    setMyself={setMyself}
-                                    showPulseDot={true}
-                                    socket={socket}
-                                    useCM={useCM}
-                                    useUISM={useUISM}
-                                />
-                            </Box>
-                            <Box sx={{ flex: 1, minWidth: 0 }}>
-                                <Typography level="body-md" sx={{ fontWeight: 500 }} noWrap>
-                                    {u.userName}
+                    </Stack>
+                    <SearchField
+                        placeholder={t.settings.mentionGroups.searchMembersPlaceholder}
+                        value={memberPickerQuery}
+                        onChange={setMemberPickerQuery}
+                    />
+                    <List
+                        sx={{
+                            "--ListItem-paddingY": "6px",
+                            maxHeight: 240,
+                            overflowY: "auto",
+                            border: "1px solid",
+                            borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
+                            borderRadius: "md",
+                        }}
+                    >
+                        {candidateMembers.length === 0 && (
+                            <ListItem>
+                                <Typography level="body-sm" sx={{ opacity: 0.7 }}>
+                                    {memberPickerQuery
+                                        ? t.settings.mentionGroups.noMatchingMembers
+                                        : t.settings.mentionGroups.everyoneAlreadyMember}
                                 </Typography>
-                            </Box>
-                            <CheckRoundedIcon sx={{ fontSize: 18, color: "primary.500" }} />
-                        </ListItemButton>
-                    </ListItem>
-                ))}
-            </List>
+                            </ListItem>
+                        )}
+                        {candidateMembers.map((u) => (
+                            <ListItem key={u.userId} sx={{ p: 0 }}>
+                                <ListItemButton
+                                    sx={{ px: 1.5, py: 0.75 }}
+                                    onClick={() => void addMembers(group.groupId, [u.userId])}
+                                >
+                                    <Box sx={{ mr: 1.25, display: "inline-flex" }}>
+                                        <AvatarWithStatus
+                                            avatarSize={32}
+                                            avatarUser={u}
+                                            isYou={u.userId === myself.userId}
+                                            myself={myself}
+                                            setMyself={setMyself}
+                                            showPulseDot={true}
+                                            socket={socket}
+                                            useCM={useCM}
+                                            useUISM={useUISM}
+                                        />
+                                    </Box>
+                                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                                        <Typography
+                                            level="body-md"
+                                            sx={{ fontWeight: 500 }}
+                                            noWrap
+                                        >
+                                            {u.userName}
+                                        </Typography>
+                                    </Box>
+                                    <CheckRoundedIcon
+                                        sx={{ fontSize: 18, color: "primary.500" }}
+                                    />
+                                </ListItemButton>
+                            </ListItem>
+                        ))}
+                    </List>
+                </>
+            ) : (
+                <Typography level="body-xs" sx={{ color: "text.secondary" }}>
+                    {sRoles.policyOnlyManagers}
+                </Typography>
+            )}
+            {confirmDelete && (
+                <ConfirmDialog
+                    cancelLabel={t.common.actions.cancel}
+                    confirmLabel={t.common.actions.delete}
+                    title={fmt(sRoles.deleteTitle, { group: `@${group.groupName}` })}
+                    description={fmt(sRoles.deleteDescription, {
+                        group: `@${group.groupName}`,
+                        count: group.linkCount ?? 0,
+                    })}
+                    destructive
+                    open
+                    onClose={() => setConfirmDelete(false)}
+                    onConfirm={() => {
+                        setConfirmDelete(false);
+                        runDelete(deleteKeep === "keep");
+                    }}
+                >
+                    <RadioGroup
+                        aria-label={sRoles.unlinkChoiceLabel}
+                        sx={{ gap: 1, mt: 1 }}
+                        value={deleteKeep}
+                        onChange={(e) => setDeleteKeep(e.target.value as "keep" | "remove")}
+                    >
+                        <Radio
+                            value="keep"
+                            label={
+                                <RadioCardText
+                                    title={sRoles.keepEveryone}
+                                    body={fmt(sRoles.deleteKeepBody, {
+                                        group: `@${group.groupName}`,
+                                    })}
+                                />
+                            }
+                        />
+                        <Radio
+                            value="remove"
+                            label={
+                                <RadioCardText
+                                    body={sRoles.deleteRemoveBody}
+                                    title={sRoles.deleteRemove}
+                                />
+                            }
+                        />
+                    </RadioGroup>
+                </ConfirmDialog>
+            )}
         </Stack>
     );
 };

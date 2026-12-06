@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import {
     Box,
     Button,
@@ -265,6 +266,12 @@ export const MentionGroupsPanel = ({
                                     >
                                         {g.memberCount}
                                     </Chip>
+                                    {g.locked === true && (
+                                        <LockOutlinedIcon
+                                            aria-label={t.common.groupLinks.policyOnlyManagers}
+                                            sx={{ fontSize: 14, flexShrink: 0 }}
+                                        />
+                                    )}
                                 </ListItemButton>
                             </ListItem>
                         ))}

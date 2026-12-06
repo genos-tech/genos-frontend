@@ -38,6 +38,38 @@ export const es: DeepPartial<FullMessages> = {
             },
         },
         groupLinks: {
+            youAre: "Tú: {role}",
+            roleOwner: "Propietario",
+            roleManager: "Gestor",
+            roleAdmin: "Administrador del equipo",
+            roleMember: "Miembro",
+            roleChangeFailed: "No se pudo cambiar ese rol. Inténtalo de nuevo.",
+            noOwner: "Sin propietario: los administradores del equipo gestionan este grupo.",
+            membersPolicyTitle: "Quién puede cambiar los miembros",
+            policyAnyone: "Cualquiera del equipo",
+            policyManagers: "Propietarios y gestores",
+            policyLocked:
+                "Bloqueado: {group} está vinculado a un lugar privado. Desvincúlalo para elegir de nuevo.",
+            policyOnlyManagers:
+                "Solo los propietarios y gestores pueden cambiar los miembros de este grupo.",
+            policyFailed: "No se pudo guardar ese ajuste. Inténtalo de nuevo.",
+            linkedToHeading: "Vinculado a",
+            kindProject: "Proyecto",
+            kindChat: "Chat de grupo",
+            kindNote: "Mi nota",
+            kindFolder: "Carpeta del equipo",
+            hiddenPlace: "1 lugar oculto",
+            keepEveryoneBodyAny:
+                "Las personas que {group} trajo se quedan como miembros normales.",
+            removePeopleBodyAny:
+                "Quienes tenían acceso solo por {group} lo pierden. Quienes también se añadieron a mano se quedan.",
+            deleteTitle: "¿Eliminar {group}?",
+            deleteDescription:
+                "Está vinculado a {count} lugares. Las menciones de {group} en mensajes antiguos quedan como texto.",
+            deleteKeepBody:
+                "Las personas conservan el acceso que les dio {group}, como miembros normales.",
+            deleteRemove: "Quitar a las personas que trajo",
+            deleteRemoveBody: "Quienes también se añadieron a mano conservan el suyo.",
             via: "vía {groups}",
             alsoByHand: "también añadido a mano",
             syncedWith: "Sincronizado con {group} · {count} personas",
@@ -46,10 +78,12 @@ export const es: DeepPartial<FullMessages> = {
             unlinkDescription: "Los nuevos miembros de {group} ya no entrarán.",
             unlinkChoiceLabel: "Qué pasa con las personas",
             keepEveryone: "Mantener a todos",
-            keepEveryoneBody: "Las {count} personas que {group} trajo se quedan como miembros normales.",
+            keepEveryoneBody:
+                "Las {count} personas que {group} trajo se quedan como miembros normales.",
             removePeople: "Quitar a las personas que trajo {group}",
             removePeopleBody: "{count} personas pierden el acceso.",
-            removePeopleBodyByHand: "{count} personas pierden el acceso. Las {byHand} que también se añadieron a mano se quedan.",
+            removePeopleBodyByHand:
+                "{count} personas pierden el acceso. Las {byHand} que también se añadieron a mano se quedan.",
             unlinkFailed: "No se pudo desvincular {group}. No se cambió nada.",
             searchPlaceholder: "Buscar personas o @grupos",
             groupsHeading: "Grupos",

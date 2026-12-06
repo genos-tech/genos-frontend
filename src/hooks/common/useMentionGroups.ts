@@ -27,11 +27,11 @@ export interface MentionGroupsApi {
     createGroup: (name: string, description?: string) => Promise<MentionGroup | null>;
     updateGroup: (
         groupId: number,
-        patch: { groupName?: string; description?: string }
+        patch: { groupName?: string; description?: string; membersPolicy?: "anyone" | "managers" }
     ) => Promise<MentionGroup | null>;
     /** Delete with an Undo window (MIP-1300): the group leaves `mentionGroups` at
      *  once, the DELETE is sent when the window ends, Undo sends nothing. */
-    deleteGroup: (groupId: number, labels: MentionGroupDeleteLabels) => void;
+    deleteGroup: (groupId: number, labels: MentionGroupDeleteLabels, keepPeople?: boolean) => void;
     addMembers: (groupId: number, userIds: string[]) => Promise<boolean>;
     removeMember: (groupId: number, userId: string) => Promise<boolean>;
 }
@@ -95,12 +95,20 @@ export const useMentionGroups = (
     );
 
     const updateGroup = useCallback(
-        async (groupId: number, patch: { groupName?: string; description?: string }) => {
+        async (
+            groupId: number,
+            patch: {
+                groupName?: string;
+                description?: string;
+                membersPolicy?: "anyone" | "managers";
+            }
+        ) => {
             if (!accessToken) return null;
             const updated = await updateMentionGroup(accessToken, {
                 group_id: groupId,
                 group_name: patch.groupName?.trim().toLowerCase(),
                 description: patch.description,
+                members_policy: patch.membersPolicy,
             });
             if (updated) await refresh();
             return updated;
@@ -109,19 +117,20 @@ export const useMentionGroups = (
     );
 
     const deleteGroup = useCallback(
-        (groupId: number, labels: MentionGroupDeleteLabels) => {
+        (groupId: number, labels: MentionGroupDeleteLabels, keepPeople = true) => {
             runUndoable({
                 key: mentionGroupKey(groupId),
                 message: labels.message,
                 errorMessage: labels.errorMessage,
                 commit: async () => {
                     const token = tokenRef.current;
-                    if (!token || !(await deleteMentionGroup(token, groupId))) {
+                    if (!token || !(await deleteMentionGroup(token, groupId, keepPeople))) {
                         throw new Error("mention group delete failed");
                     }
                 },
                 onExit: () => {
-                    if (tokenRef.current) deleteMentionGroupOnExit(tokenRef.current, groupId);
+                    if (tokenRef.current)
+                        deleteMentionGroupOnExit(tokenRef.current, groupId, keepPeople);
                 },
                 onCommitted: () => void refresh(),
             });
