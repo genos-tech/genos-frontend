@@ -6,14 +6,10 @@ import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { fmt, useTranslation } from "../../i18n";
 import { GroupLink, listGroupLinks } from "../../services/mentionGroupLinksApi";
-import { MentionGroup } from "../../services/mentionGroupsApi";
+import { isGroupAdmin, MentionGroup } from "../../services/mentionGroupsApi";
 import { g } from "../../theme/tokens";
 import { UnlinkGroupDialog } from "../ui/groupLinks/UnlinkGroupDialog";
 import { SettingRow } from "../ui/settings/SettingRow";
-
-/** May this person change the group's own settings (roles, who can change members, links)? */
-export const isGroupAdmin = (group: MentionGroup): boolean =>
-    group.myRole === "owner" || group.myRole === "admin";
 
 /**
  * "Who can change members" and "Linked to" for one group (MIP-2940). The caller renders it only
@@ -81,12 +77,12 @@ export const MentionGroupLinksSection = ({
                     aria-label={s.membersPolicyTitle}
                     disabled={locked || !admin}
                     size="sm"
+                    slotProps={{ listbox: { sx: { zIndex: zIndex ?? undefined } } }}
+                    sx={{ alignSelf: "flex-start", minWidth: 180 }}
+                    value={policy}
                     startDecorator={
                         locked ? <LockOutlinedIcon sx={{ fontSize: 14 }} /> : undefined
                     }
-                    sx={{ alignSelf: "flex-start", minWidth: 180 }}
-                    value={policy}
-                    slotProps={{ listbox: { sx: { zIndex: zIndex ?? undefined } } }}
                     onChange={async (_, next) => {
                         if (!next || next === policy) return;
                         setPolicyError(false);
@@ -138,8 +134,8 @@ export const MentionGroupLinksSection = ({
                                         </Chip>
                                         <Typography
                                             level="body-sm"
-                                            noWrap
                                             sx={{ flex: 1, minWidth: 0, color: g.text.primary }}
+                                            noWrap
                                         >
                                             {link.placeName}
                                         </Typography>
@@ -159,12 +155,12 @@ export const MentionGroupLinksSection = ({
             )}
             {unlinking && (
                 <UnlinkGroupDialog
-                    open
                     accessToken={accessToken ?? ""}
                     groupName={group.groupName}
                     linkId={unlinking.linkId}
                     placeName={unlinking.hidden ? s.hiddenPlace : (unlinking.placeName ?? "")}
                     zIndex={zIndex}
+                    open
                     onClose={() => setUnlinking(null)}
                     onDone={() => {
                         void load();

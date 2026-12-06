@@ -82,10 +82,10 @@ describe("SyncedGroupsStrip", () => {
                 <SyncedGroupsStrip
                     accessToken="tok"
                     byUser={byUser}
-                    canUnlink
                     links={[link]}
                     placeName="Design review"
                     zIndex={2000}
+                    canUnlink
                     onChanged={vi.fn()}
                     {...over}
                 />

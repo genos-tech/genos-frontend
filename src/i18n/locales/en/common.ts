@@ -216,9 +216,11 @@ export const common = {
         kindFolder: "Team folder",
         hiddenPlace: "1 hidden place",
         keepEveryoneBodyAny: "The people {group} brought in stay as ordinary members.",
-        removePeopleBodyAny: "People who got access only through {group} lose it. People also added by hand stay.",
+        removePeopleBodyAny:
+            "People who got access only through {group} lose it. People also added by hand stay.",
         deleteTitle: "Delete {group}?",
-        deleteDescription: "It is linked to {count} places. Mentions of {group} in old messages stay as text.",
+        deleteDescription:
+            "It is linked to {count} places. Mentions of {group} in old messages stay as text.",
         deleteKeepBody: "People keep the access {group} gave them, as ordinary members.",
         deleteRemove: "Remove the people it brought in",
         deleteRemoveBody: "People also added by hand keep theirs.",
@@ -233,7 +235,8 @@ export const common = {
         keepEveryoneBody: "The {count} people {group} brought in stay as ordinary members.",
         removePeople: "Remove the people {group} brought in",
         removePeopleBody: "{count} people lose access.",
-        removePeopleBodyByHand: "{count} people lose access. {byHand} who were also added by hand stay.",
+        removePeopleBodyByHand:
+            "{count} people lose access. {byHand} who were also added by hand stay.",
         unlinkFailed: "Couldn't unlink {group}. Nothing was changed.",
         searchPlaceholder: "Search people or @groups",
         groupsHeading: "Groups",

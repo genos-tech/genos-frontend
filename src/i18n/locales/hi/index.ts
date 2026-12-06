@@ -220,10 +220,13 @@ export const hi: DeepPartial<FullMessages> = {
             kindFolder: "टीम फ़ोल्डर",
             hiddenPlace: "1 छिपी जगह",
             keepEveryoneBodyAny: "{group} से आए लोग सामान्य सदस्य के रूप में बने रहेंगे।",
-            removePeopleBodyAny: "जिन्हें केवल {group} से पहुँच मिली थी, उनकी पहुँच हट जाएगी। हाथ से भी जोड़े गए लोग रहेंगे।",
+            removePeopleBodyAny:
+                "जिन्हें केवल {group} से पहुँच मिली थी, उनकी पहुँच हट जाएगी। हाथ से भी जोड़े गए लोग रहेंगे।",
             deleteTitle: "{group} हटाएँ?",
-            deleteDescription: "यह {count} जगहों से जुड़ा है। पुराने संदेशों में {group} का उल्लेख सादे पाठ के रूप में रहेगा।",
-            deleteKeepBody: "{group} से मिली पहुँच लोगों के पास सामान्य सदस्य के रूप में बनी रहेगी।",
+            deleteDescription:
+                "यह {count} जगहों से जुड़ा है। पुराने संदेशों में {group} का उल्लेख सादे पाठ के रूप में रहेगा।",
+            deleteKeepBody:
+                "{group} से मिली पहुँच लोगों के पास सामान्य सदस्य के रूप में बनी रहेगी।",
             deleteRemove: "इससे आए लोगों को हटाएँ",
             deleteRemoveBody: "हाथ से भी जोड़े गए लोगों की पहुँच बनी रहेगी।",
             via: "{groups} के माध्यम से",
@@ -237,7 +240,8 @@ export const hi: DeepPartial<FullMessages> = {
             keepEveryoneBody: "{group} से आए {count} लोग सामान्य सदस्य के रूप में बने रहेंगे।",
             removePeople: "{group} से आए लोगों को हटाएँ",
             removePeopleBody: "{count} लोगों की पहुँच हट जाएगी।",
-            removePeopleBodyByHand: "{count} लोगों की पहुँच हट जाएगी। जिन {byHand} को हाथ से भी जोड़ा गया था, वे रहेंगे।",
+            removePeopleBodyByHand:
+                "{count} लोगों की पहुँच हट जाएगी। जिन {byHand} को हाथ से भी जोड़ा गया था, वे रहेंगे।",
             unlinkFailed: "{group} का लिंक नहीं हटाया जा सका। कुछ नहीं बदला।",
             searchPlaceholder: "लोग या @समूह खोजें",
             groupsHeading: "समूह",

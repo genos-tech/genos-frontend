@@ -59,9 +59,11 @@ export const ar: DeepPartial<FullMessages> = {
             kindFolder: "مجلد الفريق",
             hiddenPlace: "مكان مخفي واحد",
             keepEveryoneBodyAny: "الأشخاص الذين أدخلتهم {group} يبقون أعضاء عاديين.",
-            removePeopleBodyAny: "من كان وصوله عبر {group} فقط يفقده. ومن أُضيف يدويًا أيضًا يبقى.",
+            removePeopleBodyAny:
+                "من كان وصوله عبر {group} فقط يفقده. ومن أُضيف يدويًا أيضًا يبقى.",
             deleteTitle: "حذف {group}؟",
-            deleteDescription: "مرتبطة بـ {count} أماكن. تبقى الإشارات إلى {group} في الرسائل القديمة نصًا.",
+            deleteDescription:
+                "مرتبطة بـ {count} أماكن. تبقى الإشارات إلى {group} في الرسائل القديمة نصًا.",
             deleteKeepBody: "يحتفظ الأشخاص بالوصول الذي منحته {group} كأعضاء عاديين.",
             deleteRemove: "إزالة الأشخاص الذين أدخلتهم",
             deleteRemoveBody: "من أُضيف يدويًا أيضًا يحتفظ بوصوله.",
@@ -76,7 +78,8 @@ export const ar: DeepPartial<FullMessages> = {
             keepEveryoneBody: "الأشخاص الذين أدخلتهم {group} ({count}) يبقون أعضاء عاديين.",
             removePeople: "إزالة الأشخاص الذين أدخلتهم {group}",
             removePeopleBody: "{count} أشخاص يفقدون الوصول.",
-            removePeopleBodyByHand: "{count} أشخاص يفقدون الوصول. يبقى {byHand} ممن أُضيفوا أيضًا يدويًا.",
+            removePeopleBodyByHand:
+                "{count} أشخاص يفقدون الوصول. يبقى {byHand} ممن أُضيفوا أيضًا يدويًا.",
             unlinkFailed: "تعذّر إلغاء ربط {group}. لم يتغيّر شيء.",
             searchPlaceholder: "ابحث عن أشخاص أو @مجموعات",
             groupsHeading: "المجموعات",

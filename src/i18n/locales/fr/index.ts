@@ -2172,8 +2172,10 @@ export const fr: DeepPartial<FullMessages> = {
             membersPolicyTitle: "Qui peut modifier les membres",
             policyAnyone: "Toute l’équipe",
             policyManagers: "Propriétaires et gestionnaires",
-            policyLocked: "Verrouillé : {group} est lié à un lieu privé. Déliez-le pour choisir à nouveau.",
-            policyOnlyManagers: "Seuls les propriétaires et gestionnaires peuvent modifier les membres de ce groupe.",
+            policyLocked:
+                "Verrouillé : {group} est lié à un lieu privé. Déliez-le pour choisir à nouveau.",
+            policyOnlyManagers:
+                "Seuls les propriétaires et gestionnaires peuvent modifier les membres de ce groupe.",
             policyFailed: "Impossible d’enregistrer ce réglage. Réessayez.",
             linkedToHeading: "Lié à",
             kindProject: "Projet",
@@ -2181,11 +2183,15 @@ export const fr: DeepPartial<FullMessages> = {
             kindNote: "Ma note",
             kindFolder: "Dossier d’équipe",
             hiddenPlace: "1 lieu masqué",
-            keepEveryoneBodyAny: "Les personnes amenées par {group} restent comme membres ordinaires.",
-            removePeopleBodyAny: "Les personnes qui n’avaient accès que par {group} le perdent. Celles aussi ajoutées à la main restent.",
+            keepEveryoneBodyAny:
+                "Les personnes amenées par {group} restent comme membres ordinaires.",
+            removePeopleBodyAny:
+                "Les personnes qui n’avaient accès que par {group} le perdent. Celles aussi ajoutées à la main restent.",
             deleteTitle: "Supprimer {group} ?",
-            deleteDescription: "Il est lié à {count} lieux. Les mentions de {group} dans les anciens messages restent en texte.",
-            deleteKeepBody: "Les personnes gardent l’accès donné par {group}, comme membres ordinaires.",
+            deleteDescription:
+                "Il est lié à {count} lieux. Les mentions de {group} dans les anciens messages restent en texte.",
+            deleteKeepBody:
+                "Les personnes gardent l’accès donné par {group}, comme membres ordinaires.",
             deleteRemove: "Retirer les personnes qu’il a amenées",
             deleteRemoveBody: "Les personnes aussi ajoutées à la main gardent le leur.",
             via: "via {groups}",
@@ -2196,10 +2202,12 @@ export const fr: DeepPartial<FullMessages> = {
             unlinkDescription: "Les nouveaux membres de {group} n’entreront plus.",
             unlinkChoiceLabel: "Ce qui arrive aux personnes",
             keepEveryone: "Garder tout le monde",
-            keepEveryoneBody: "Les {count} personnes amenées par {group} restent comme membres ordinaires.",
+            keepEveryoneBody:
+                "Les {count} personnes amenées par {group} restent comme membres ordinaires.",
             removePeople: "Retirer les personnes amenées par {group}",
             removePeopleBody: "{count} personnes perdent l’accès.",
-            removePeopleBodyByHand: "{count} personnes perdent l’accès. Les {byHand} aussi ajoutées à la main restent.",
+            removePeopleBodyByHand:
+                "{count} personnes perdent l’accès. Les {byHand} aussi ajoutées à la main restent.",
             unlinkFailed: "Impossible de délier {group}. Rien n’a été modifié.",
             searchPlaceholder: "Rechercher des personnes ou des @groupes",
             groupsHeading: "Groupes",
