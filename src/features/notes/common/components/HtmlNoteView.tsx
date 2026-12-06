@@ -389,10 +389,10 @@ export const HtmlNoteView = ({
                         // banner); 180px leaves room for the header, tab strip, title and label.
                         height: fillHeight ? "auto" : "calc(var(--app-vh) - 180px)",
                         // A phone, in a pane that scrolls: from the frame's top to the bottom of
-                        // the visible screen (`dvh` follows the browser's toolbars).
+                        // the visible screen (`--app-vh` is `100dvh` less the status-bar strip and the banner, added back because the top is measured from the screen's edge).
                         ...(measureTop && frameTop !== null
                             ? {
-                                  height: `calc(100dvh - ${frameTop}px - 16px - env(safe-area-inset-bottom, 0px))`,
+                                  height: `calc(var(--app-vh) + var(--app-top-inset) + var(--app-banner-h, 0px) - ${frameTop}px - 16px - env(safe-area-inset-bottom, 0px))`,
                                   minHeight: 240,
                               }
                             : {}),

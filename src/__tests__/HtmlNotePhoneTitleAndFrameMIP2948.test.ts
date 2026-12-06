@@ -24,7 +24,8 @@ describe("the HTML note title and frame on a phone (MIP-2948)", () => {
 
     it("sizes the frame to the visible screen where the pane is not pinned", () => {
         expect(htmlView).toContain("const measureTop = isPhone && !fillHeight;");
-        expect(htmlView).toContain("100dvh - ${frameTop}px");
+        expect(htmlView).toContain("var(--app-vh) + var(--app-top-inset)");
+        expect(htmlView).toContain("- ${frameTop}px");
         expect(htmlView).toContain("env(safe-area-inset-bottom, 0px)");
         expect(htmlView).toContain('overscrollBehavior: "contain"');
     });
