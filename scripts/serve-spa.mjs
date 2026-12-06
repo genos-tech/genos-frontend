@@ -9,12 +9,14 @@
 // link preview that does not run JavaScript sees the page's own title,
 // description, canonical, hreflang and share card.
 //
-// What is kept from `serve -s`: unknown paths get index.html with 200 (the SPA
-// router decides), headers come from dist/serve.json (security headers, CSP,
+// What is kept from `serve -s`: headers come from dist/serve.json (security headers, CSP,
 // Cache-Control), gzip for text, ETag + 304. A file with a `.br` copy beside it
 // (scripts/precompress.mjs) goes out as brotli to a browser that accepts it, and
 // a page names the reader's language catalog in a `modulepreload` (MIP-2726). What changes: a missing file under
-// /assets/ is a 404 (serve returned HTML there), and /_seo/* is never served.
+// /assets/ is a 404 (serve returned HTML there), /_seo/* is never served, and a path that is not a
+// known route answers 404 (MIP-1748, a soft 404 otherwise) with the same index.html body, so
+// the client's not-found page still renders. Known = a page in the SEO manifest (every public
+// page, blog post and manual topic) or an app route in APP_ROUTES below.
 // Node built-ins only. If the manifest is missing every route gets index.html,
 // which is exactly the old behaviour.
 //
@@ -50,6 +52,35 @@ const TYPES = {
     ".ttf": "font/ttf",
     ".wasm": "application/wasm",
 };
+/**
+ * Routes of the app itself (src/main.tsx, outside the public pages). `/workspace` is a prefix
+ * (the app owns everything under it); the rest are exact. A test compares this list with the
+ * router, so a route added there without being added here fails CI.
+ */
+export const APP_ROUTES = [
+    "/signup",
+    "/signin",
+    "/reset-password",
+    "/oauth/success",
+    "/oauth/consent",
+    "/verify-email",
+    "/accept-invite",
+    "/jointeam",
+];
+export const APP_PREFIXES = ["/workspace"];
+
+/** Whether the app can show something for this route key. `manifestPages` empty = no manifest: everything is known. */
+export const isKnownRoute = (pathname, manifestPages) => {
+    const key = routeKey(pathname);
+    if (key === null) return false;
+    return (
+        manifestPages.size === 0 ||
+        pickPage(manifestPages, pathname, "") !== null ||
+        APP_ROUTES.includes(key) ||
+        APP_PREFIXES.some((p) => key === p || key.startsWith(`${p}/`))
+    );
+};
+
 const COMPRESSIBLE = /^(text\/|application\/(json|xml|manifest\+json|rss\+xml)|image\/svg)/;
 
 /** Header rules from serve.json. Only the two patterns the build writes are understood; anything else fails loudly. */
@@ -250,7 +281,17 @@ export const createSpaServer = (distDir) => {
         const page = pickPage(pages, url.pathname, url.search) ?? indexHtml;
         const body = hinted(page, preferredLocale(url.search, req.headers["accept-language"]));
         const vary = { Vary: "Accept-Encoding, Accept-Language" };
-        return send(req, res, 200, body, TYPES[".html"], vary, etagOf(body));
+        const known = isKnownRoute(url.pathname, pages);
+        // No ETag on a 404: a conditional request must not turn it into a 304.
+        return send(
+            req,
+            res,
+            known ? 200 : 404,
+            body,
+            TYPES[".html"],
+            vary,
+            known ? etagOf(body) : undefined
+        );
     });
 };
 
