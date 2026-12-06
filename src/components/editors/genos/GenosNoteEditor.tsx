@@ -105,7 +105,7 @@ export type GenosNoteEditorProps = {
     setMyself: (value: UserProps) => void;
     socket: Socket | null;
     note: GenosNoteConfig;
-    body: any[];
+    body: PartialBlock[];
     setBody: (text: PartialBlock[]) => void;
     setNoteBodyEdited?: (value: boolean) => void;
     setNoteBodySaved?: (value: boolean) => void;

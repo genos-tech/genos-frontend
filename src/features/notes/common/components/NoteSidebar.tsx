@@ -762,7 +762,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     );
 
     // Render functions for each note type
-    const renderMyNoteTree = (node: any) => (
+    const renderMyNoteTree = (node: MyNoteMetaTreeNode) => (
         <NoteTreeRenderer
             key={node.noteId}
             createChildNoteList={renderChildCreator}
@@ -929,7 +929,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     // Shared notes render as personal notes (same hierarchy), but pass
     // noteType={4} so the sidebar highlight and currentNoteType track
     // the "Shared Notes" bucket.
-    const renderSharedNoteTreeItem = (node: any) => (
+    const renderSharedNoteTreeItem = (node: SharedNoteMetaTreeNode) => (
         <NoteTreeRenderer
             key={node.noteId}
             createChildNoteList={renderChildCreator}
@@ -977,7 +977,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         [t, canEditTeamNote, buildExportMenuItem, buildDeleteMenuItem]
     );
 
-    const renderTeamNoteTreeItem = (node: any) => (
+    const renderTeamNoteTreeItem = (node: MyNoteMetaTreeNode) => (
         <NoteTreeRenderer
             key={node.noteId}
             createChildNoteList={renderChildCreator}
