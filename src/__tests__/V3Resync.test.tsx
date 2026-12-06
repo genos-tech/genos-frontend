@@ -6,8 +6,8 @@
  *     hard-deletes, and advances per-channel checkpoints.
  *   - `force_full_reload` evicts the channel's stored rows BEFORE the
  *     replay is applied.
- *   - `triggerResync` reads the earliest checkpoint across channels +
- *     emits with that as `since`, then applies the returned batch.
+ *   - `triggerResync` asks about the loaded chats only (at most 200), with the
+ *     earliest of their checkpoints as `since`, then applies the batch.
  *   - Concurrent `triggerResync` calls share one in-flight promise.
  */
 
@@ -120,6 +120,15 @@ function stubCheckpoints(): {
     };
     (channelService as unknown as { _checkpointRepo: typeof stub })._checkpointRepo = stub;
     return stub;
+}
+
+async function seedCheckpoints(
+    cp: ReturnType<typeof stubCheckpoints>,
+    id: string,
+    serverTime: string
+) {
+    await cp.setCheckpoint(`v3:msgs:${id}`, serverTime);
+    await cp.setCheckpoint(`v3:thrd:${id}`, serverTime);
 }
 
 async function resetService() {
@@ -340,7 +349,8 @@ describe("triggerResync", () => {
         );
     });
 
-    it("falls back to no since when ANY channel has no checkpoint", async () => {
+    // MIP-2910: one never-opened chat used to drop `since` for all of them.
+    it("keeps since and leaves out a chat that was never loaded", async () => {
         const cp = stubCheckpoints();
         channelService.handleChannelCreated(fakeChannel("c-1"));
         channelService.handleChannelCreated(fakeChannel("c-2"));
@@ -349,14 +359,78 @@ describe("triggerResync", () => {
         await cp.setCheckpoint("v3:thrd:c-1", "2026-05-29T08:30:00Z");
 
         const spy = vi.spyOn(channelService, "resync").mockResolvedValue({ channels: [] });
+        const sync = vi.spyOn(channelService, "syncChannel").mockResolvedValue();
 
         await channelService.triggerResync();
-        expect(spy).toHaveBeenCalledWith(expect.arrayContaining(["c-1", "c-2"]), undefined);
+        expect(spy).toHaveBeenCalledWith(["c-1"], "2026-05-29T08:00:00Z");
+        expect(sync).not.toHaveBeenCalled();
+    });
+
+    it("treats a chat with one stream's checkpoint cleared as not loaded", async () => {
+        const cp = stubCheckpoints();
+        channelService.handleChannelCreated(fakeChannel("c-1"));
+        channelService.handleChannelCreated(fakeChannel("c-2"));
+        await seedCheckpoints(cp, "c-1", "2026-05-29T08:00:00Z");
+        await cp.setCheckpoint("v3:msgs:c-2", "2026-05-29T07:00:00Z");
+        await cp.setCheckpoint("v3:thrd:c-2", "");
+
+        const spy = vi.spyOn(channelService, "resync").mockResolvedValue({ channels: [] });
+        await channelService.triggerResync();
+        expect(spy).toHaveBeenCalledWith(["c-1"], "2026-05-29T08:00:00Z");
+    });
+
+    it("emits nothing when no chat has been loaded", async () => {
+        stubCheckpoints();
+        channelService.handleChannelCreated(fakeChannel("c-1"));
+        const spy = vi.spyOn(channelService, "resync").mockResolvedValue({ channels: [] });
+        await expect(channelService.triggerResync()).resolves.toBe(0);
+        expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("loads again a chat whose first load failed", async () => {
+        const cp = stubCheckpoints();
+        channelService.handleChannelCreated(fakeChannel("c-1"));
+        channelService.handleChannelCreated(fakeChannel("c-failed"));
+        await seedCheckpoints(cp, "c-1", "2026-05-29T08:00:00Z");
+        // No REST client in this test, so the load rejects as it would offline.
+        vi.spyOn(channelService, "fetchMessagesDelta").mockRejectedValue(new Error("offline"));
+        vi.spyOn(channelService, "fetchThreadsDelta").mockRejectedValue(new Error("offline"));
+        vi.spyOn(channelService, "fetchChannelMembers").mockResolvedValue([]);
+        await expect(channelService.syncChannel("c-failed")).rejects.toThrow("offline");
+
+        vi.spyOn(channelService, "resync").mockResolvedValue({ channels: [] });
+        const sync = vi.spyOn(channelService, "syncChannel").mockResolvedValue();
+        await channelService.triggerResync();
+        expect(sync.mock.calls).toEqual([["c-failed"]]);
+    });
+
+    it("sends only the 200 most recently active chats", async () => {
+        const cp = stubCheckpoints();
+        const at = (n: number) => new Date(Date.UTC(2026, 0, 1, 0, n)).toISOString();
+        for (let n = 0; n < 205; n++) {
+            channelService.handleChannelCreated(fakeChannel(`c-${n}`, { tsUpdated: at(n) }));
+            await seedCheckpoints(cp, `c-${n}`, "2026-05-29T08:00:00Z");
+        }
+        // The oldest checkpoint belongs to a chat that is not sent, so it
+        // must not widen the window; a recent message makes c-0 recent.
+        await seedCheckpoints(cp, "c-1", "2026-05-01T00:00:00Z");
+        channelService.handleMessageCreated(fakeMessage("m-new", "c-0", { tsSent: at(500) }));
+
+        const spy = vi.spyOn(channelService, "resync").mockResolvedValue({ channels: [] });
+        await channelService.triggerResync();
+
+        const [ids, since] = spy.mock.calls[0];
+        expect(ids).toHaveLength(200);
+        expect(ids[0]).toBe("c-0");
+        expect(ids).toContain("c-204");
+        expect(ids).not.toContain("c-1");
+        expect(since).toBe("2026-05-29T08:00:00Z");
     });
 
     it("applies the returned batch to the store", async () => {
-        stubCheckpoints();
+        const cp = stubCheckpoints();
         channelService.handleChannelCreated(fakeChannel("c-1"));
+        await seedCheckpoints(cp, "c-1", "2026-05-29T08:00:00Z");
         vi.spyOn(channelService, "resync").mockResolvedValue({
             channels: [
                 {
@@ -371,8 +445,9 @@ describe("triggerResync", () => {
     });
 
     it("concurrent calls share one in-flight promise", async () => {
-        stubCheckpoints();
+        const cp = stubCheckpoints();
         channelService.handleChannelCreated(fakeChannel("c-1"));
+        await seedCheckpoints(cp, "c-1", "2026-05-29T08:00:00Z");
         let resolveResync: ((v: ResyncBatchShape) => void) | null = null;
         const spy = vi.spyOn(channelService, "resync").mockImplementation(
             () =>
