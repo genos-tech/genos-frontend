@@ -72,7 +72,7 @@ export const FlowList = ({ flow, text, selection, onSelect, card }: FlowListProp
         (n) => n.kind === "status" || flow.edges.some((e) => e.source === n.id)
     );
     const order = (n: StatusFlowNode) =>
-        n.kind === "newTask" ? 0 : n.kind === "anyStatus" ? 2 : 1;
+        n.kind === "incoming" ? -1 : n.kind === "newTask" ? 0 : n.kind === "anyStatus" ? 2 : 1;
     const sorted = [...sources].sort((a, b) => order(a) - order(b));
 
     const move = (edge: StatusFlowEdge) => {
@@ -166,6 +166,8 @@ export const FlowList = ({ flow, text, selection, onSelect, card }: FlowListProp
                 const out = flow.edges.filter((e) => e.source === node.id);
                 const stays = flow.selfRules.filter((r) => r.nodeId === node.id);
                 const touched = out.length > 0 || stays.length > 0 || !node.isolated;
+                const firstArriving =
+                    node.kind === "incoming" && sorted.find((n) => n.kind === "incoming") === node;
                 return (
                     <Box
                         key={node.id}
@@ -178,6 +180,21 @@ export const FlowList = ({ flow, text, selection, onSelect, card }: FlowListProp
                             },
                         }}
                     >
+                        {firstArriving && (
+                            <Box
+                                component="h2"
+                                sx={{
+                                    ...type("body-xs"),
+                                    m: 0,
+                                    px: 1,
+                                    pb: 0.5,
+                                    color: g.text.tertiary,
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {words.arrivesList}
+                            </Box>
+                        )}
                         <Box
                             component="h3"
                             sx={{

@@ -76,15 +76,28 @@ const Item = ({
     const from = text.nameOf(edge.source);
     const to = text.nameOf(edge.target);
     const nameOfRule = (id: number) => rules.find((r) => r.ruleId === id)?.name ?? "";
+    // A rule of another project is changed in that project, so it has no button here.
     const editable =
         item.kind === "rule"
             ? canManage && planAllows && !isHidden(item.rule)
-            : canManage && item.action.actionId != null;
-    const Icon = rule
-        ? rule.needsFix
-            ? ErrorOutlineRoundedIcon
-            : BoltRoundedIcon
-        : TouchAppRoundedIcon;
+            : item.kind === "action"
+              ? canManage && item.action.actionId != null
+              : false;
+    const Icon =
+        item.kind === "action"
+            ? TouchAppRoundedIcon
+            : rule?.needsFix
+              ? ErrorOutlineRoundedIcon
+              : BoltRoundedIcon;
+    const arrivesFrom = item.kind === "incoming" ? item.rule.source.name : "";
+    const triggerWord = (type: string) =>
+        type === "created"
+            ? words.trigCreated
+            : type === "status_changed"
+              ? words.trigStatus
+              : type === "tag_added"
+                ? words.trigTag
+                : words.trigAssignee;
     return (
         <Box
             component="li"
@@ -106,14 +119,32 @@ const Item = ({
                     color: g.text.secondary,
                 }}
             >
-                <Icon sx={{ fontSize: 14, color: arrowColor(item.kind, rule?.needsFix) }} />
-                {rule ? words.kindRule : words.kindAction}
+                <Icon
+                    sx={{
+                        fontSize: 14,
+                        color: arrowColor(
+                            item.kind === "action" ? "action" : "rule",
+                            rule?.needsFix
+                        ),
+                    }}
+                />
+                {item.kind === "action" ? words.kindAction : words.kindRule}
             </Box>
             <Box sx={{ ...type("title-sm"), color: g.text.primary, overflowWrap: "anywhere" }}>
                 <bdi>{text.itemTitle(item)}</bdi>
             </Box>
             <Box sx={quietSx}>{fmt(t.tasks.quickActions.pair, { before: from, after: to })}</Box>
-            {item.kind === "rule" ? (
+            {item.kind === "incoming" ? (
+                <>
+                    <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>
+                        {fmt(words.incomingBody, {
+                            project: arrivesFrom,
+                            trigger: triggerWord(item.rule.triggerType),
+                        })}
+                    </Box>
+                    {item.off && <Box sx={quietSx}>{words.off}</Box>}
+                </>
+            ) : item.kind === "rule" ? (
                 <>
                     <RuleSummary rule={item.rule} />
                     {item.anyOfCategory && (
@@ -168,11 +199,11 @@ const Item = ({
                         mt: 0.5,
                         "@media (pointer: coarse)": { minHeight: 44 },
                     }}
-                    onClick={() =>
-                        item.kind === "rule"
-                            ? onEditRule(item.rule)
-                            : onEditAction(item.action.actionId as number)
-                    }
+                    onClick={() => {
+                        if (item.kind === "rule") onEditRule(item.rule);
+                        else if (item.kind === "action")
+                            onEditAction(item.action.actionId as number);
+                    }}
                 >
                     {item.kind === "rule" ? words.editRule : words.editAction}
                 </Button>
@@ -183,7 +214,7 @@ const Item = ({
 
 export const FlowCard = (props: FlowCardProps) => {
     const { flow, layout, text, selection, onSelect, inline } = props;
-    const { t } = useTranslation(withTasks);
+    const { t, locale } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const root = useRef<HTMLDivElement>(null);
     // The focus comes to the card, and goes back to what opened it when the card closes.
@@ -333,7 +364,16 @@ export const FlowCard = (props: FlowCardProps) => {
             </Box>
             {node ? (
                 <Box sx={{ pb: 1 }}>
-                    {group(words.outOf, outOf)}
+                    {node.kind === "incoming" && node.projectId == null && (
+                        <Box sx={{ ...quietSx, pt: 1 }}>
+                            {fmt(words.includes, {
+                                projects: new Intl.ListFormat(locale).format(
+                                    node.others.map((o) => o.name)
+                                ),
+                            })}
+                        </Box>
+                    )}
+                    {group(node.kind === "incoming" ? words.arrivesInto : words.outOf, outOf)}
                     {group(words.into, into)}
                     {stays.length > 0 && (
                         <Box sx={{ pt: 1 }}>
@@ -359,9 +399,9 @@ export const FlowCard = (props: FlowCardProps) => {
                                 <Item
                                     {...props}
                                     key={`${edge.id}-${
-                                        item.kind === "rule"
-                                            ? item.rule.ruleId
-                                            : item.action.actionId
+                                        item.kind === "action"
+                                            ? item.action.actionId
+                                            : item.rule.ruleId
                                     }`}
                                     edge={edge}
                                     item={item}

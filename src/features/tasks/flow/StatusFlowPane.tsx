@@ -3,7 +3,7 @@
  * and the moves the project's quick actions and rules make, as a diagram nothing can be
  * changed from. It reads what the dialog already loaded for the other tabs.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Button, Switch, ToggleButtonGroup } from "@mui/joy";
 
 import { ErrorState } from "../../../components/ui/feedback/ErrorState";
@@ -20,7 +20,8 @@ import { withTasks } from "../../../i18n/sections/tasks";
 import { g, type } from "../../../theme/tokens";
 import type { ProjectStatusDef } from "../../../types/tasks";
 import { LookupsContext, type Lookups } from "../automation/lookups";
-import type { AutomationRule, RuleList, RuleTarget } from "../automation/types";
+import { loadIncomingRules } from "../automation/service";
+import type { AutomationRule, IncomingRule, RuleList, RuleTarget } from "../automation/types";
 import { buildStatusFlow, edgeWarned } from "./buildStatusFlow";
 import { FlowCard } from "./FlowCard";
 import { FlowList } from "./FlowList";
@@ -63,6 +64,8 @@ const Line = ({ color, dashed }: { color: string; dashed?: boolean }) => (
 
 const FlowView = ({
     data,
+    incoming,
+    incomingFailed,
     actions,
     full,
     onFullScreen,
@@ -71,13 +74,16 @@ const FlowView = ({
     choice: FlowChoice;
     onChoice: (change: Partial<FlowChoice>) => void;
     data: RuleList;
+    /** Rules of other projects that move items here; empty until loaded, or where not allowed. */
+    incoming: readonly IncomingRule[];
+    incomingFailed: boolean;
     actions: ReturnType<typeof useProjectStatusActions>;
     /** Over the whole screen: the canvas takes the height. */
     full?: boolean;
     onFullScreen?: () => void;
 }) => {
     const { rows, onOpenTab, choice, onChoice } = props;
-    const { t } = useTranslation(withTasks);
+    const { t, locale } = useTranslation(withTasks);
     const words = t.tasks.statusFlow;
     const { target, showOff, view } = choice;
     const [selection, setSelection] = useState<FlowSelection>(null);
@@ -90,11 +96,12 @@ const FlowView = ({
             buildStatusFlow({
                 statuses: rows,
                 rules: data.rules,
+                incoming,
                 actions: actions.actions,
                 target,
                 showOff,
             }),
-        [rows, data.rules, actions.actions, target, showOff]
+        [rows, data.rules, incoming, actions.actions, target, showOff]
     );
     const text = useFlowText(flow, target);
     // Every label is part of what the layout reads, so it follows the language too.
@@ -123,7 +130,9 @@ const FlowView = ({
                 (r.movesTask || !!r.setStatus) &&
                 !r.enabled &&
                 !r.disabledReason
-        ) || actions.actions.some((a) => !a.enabled);
+        ) ||
+        actions.actions.some((a) => !a.enabled) ||
+        incoming.some((r) => (r.appliesTo ?? "task") === target && !r.enabled);
     const withoutMove = flow.rulesWithoutMove.length;
 
     const link = (tab: "automation" | "quickActions", label: string) => (
@@ -327,6 +336,22 @@ const FlowView = ({
                     </Box>
                 </Box>
                 <Box sx={quietSx}>{words.ownMoves}</Box>
+                {incomingFailed && (
+                    <Box data-testid="flow-incoming-failed" sx={quietSx}>
+                        {words.incomingFailed}
+                    </Box>
+                )}
+                {flow.incomingWithoutStatus.length > 0 && (
+                    <Box data-testid="flow-incoming-no-status" sx={quietSx}>
+                        {fmt(words.incomingNoStatus, {
+                            names: new Intl.ListFormat(locale).format(
+                                flow.incomingWithoutStatus.map(
+                                    (r) => `${r.source.name}: ${r.name}`
+                                )
+                            ),
+                        })}
+                    </Box>
+                )}
                 {withoutMove > 0 && (
                     <Box
                         sx={{
@@ -353,6 +378,29 @@ export const StatusFlowPane = (props: StatusFlowPaneProps) => {
     const actions = useProjectStatusActions(projectId, accessToken);
     const [fullScreen, setFullScreen] = useState(false);
     const [choice, setChoice] = useState(FIRST_CHOICE);
+    // Rules of other projects are read once the dialog's own rules are in, so only for the people
+    // who see those (the server also answers only owners and editors). A failed read hides the
+    // arriving boxes and leaves one quiet line, never an error over the diagram.
+    const rulesLoaded = rules !== undefined && rules !== null && rules !== "failed";
+    const [arriving, setArriving] = useState<{
+        rules: IncomingRule[];
+        failed: boolean;
+    }>({ rules: [], failed: false });
+    useEffect(() => {
+        if (!rulesLoaded) return;
+        let current = true;
+        void loadIncomingRules(projectId, accessToken).then((res) => {
+            if (!current) return;
+            setArriving(
+                res.ok
+                    ? { rules: res.data.rules ?? [], failed: false }
+                    : { rules: [], failed: true }
+            );
+        });
+        return () => {
+            current = false;
+        };
+    }, [rulesLoaded, projectId, accessToken]);
     const onChoice = (change: Partial<FlowChoice>) =>
         setChoice((previous) => ({ ...previous, ...change }));
 
@@ -399,6 +447,8 @@ export const StatusFlowPane = (props: StatusFlowPaneProps) => {
                 actions={actions}
                 choice={choice}
                 data={data}
+                incoming={arriving.rules}
+                incomingFailed={arriving.failed}
                 onChoice={onChoice}
                 onFullScreen={() => setFullScreen(true)}
             />
@@ -419,6 +469,8 @@ export const StatusFlowPane = (props: StatusFlowPaneProps) => {
                         actions={actions}
                         choice={choice}
                         data={data}
+                        incoming={arriving.rules}
+                        incomingFailed={arriving.failed}
                         lookups={{ ...props.lookups, popupZ: layer + 20 }}
                         full
                         onChoice={onChoice}

@@ -4,11 +4,13 @@
  */
 import { describe, expect, it } from "vitest";
 
-import type { AutomationRule } from "../features/tasks/automation/types";
+import type { AutomationRule, IncomingRule } from "../features/tasks/automation/types";
 import {
     ANY_STATUS_ID,
     buildStatusFlow,
     edgeFaded,
+    incomingNodeId,
+    MORE_INCOMING_ID,
     NEW_TASK_ID,
     statusNodeId,
     type FlowRuleItem,
@@ -500,5 +502,160 @@ describe("layoutStatusFlow", () => {
         const layout = layoutStatusFlow(flowOf(), { direction: "across", labelOf });
         expect(layout.edges).toEqual([]);
         expect(layout.waiting).not.toBeNull();
+    });
+});
+
+let nextIncoming = 1000;
+const incoming = (projectId: number, extra: Partial<IncomingRule> = {}): IncomingRule => {
+    nextIncoming += 1;
+    return {
+        ruleId: nextIncoming,
+        name: `From ${projectId} #${nextIncoming}`,
+        enabled: true,
+        disabledReason: "",
+        appliesTo: "task",
+        triggerType: "status_changed",
+        source: { projectId, name: `Project ${projectId}` },
+        setStatus: "WIP",
+        setCustomStatusId: QA,
+        ...extra,
+    };
+};
+
+describe("buildStatusFlow: rules arriving from other projects (MIP-2703)", () => {
+    it("draws nothing for an empty answer, and nothing when it was never loaded", () => {
+        expect(
+            flowOf([], DEFAULT_ACTIONS, { incoming: [] }).nodes.some((n) => n.column === "arrives")
+        ).toBe(false);
+        const plain = flowOf([], DEFAULT_ACTIONS);
+        const empty = flowOf([], DEFAULT_ACTIONS, { incoming: [] });
+        expect(empty.nodes).toEqual(plain.nodes);
+        expect(empty.edges).toEqual(plain.edges);
+        expect(empty.incomingWithoutStatus).toEqual([]);
+    });
+
+    it("puts one box per source project in the arrives column, with a rule arrow to the status", () => {
+        const flow = flowOf([], [], {
+            incoming: [
+                incoming(11),
+                incoming(12, { setCustomStatusId: null, setStatus: "Closed" }),
+            ],
+        });
+        const boxes = flow.nodes.filter((n) => n.column === "arrives");
+        expect(boxes.map((n) => n.id)).toEqual([incomingNodeId(11), incomingNodeId(12)]);
+        expect(boxes[0]).toMatchObject({ kind: "incoming", projectId: 11, name: "Project 11" });
+        // A named status wins; a category alone goes to that category's default status.
+        expect(arrows(flow)).toEqual([
+            `rule ${incomingNodeId(11)}>${s(QA)}`,
+            `rule ${incomingNodeId(12)}>${s(CLOSED)}`,
+        ]);
+        expect(flow.edges.every((e) => e.items.every((i) => i.kind === "incoming"))).toBe(true);
+    });
+
+    it("shares one arrow between rules of one source into one status, in the order sent", () => {
+        const a = incoming(11, { name: "A" });
+        const b = incoming(11, { name: "B" });
+        const flow = flowOf([], [], { incoming: [a, b] });
+        expect(flow.edges).toHaveLength(1);
+        expect(flow.edges[0].items.map((i) => (i.kind === "incoming" ? i.rule.name : ""))).toEqual(
+            ["A", "B"]
+        );
+    });
+
+    it("counts a rule that arrives twice once", () => {
+        const a = incoming(11);
+        const flow = flowOf([], [], { incoming: [a, { ...a }] });
+        expect(flow.edges[0].items).toHaveLength(1);
+    });
+
+    it("draws a rule that sets no status to no box, and lists it", () => {
+        const quiet = incoming(11, { setStatus: null, setCustomStatusId: null });
+        const flow = flowOf([], [], { incoming: [quiet] });
+        expect(flow.nodes.some((n) => n.column === "arrives")).toBe(false);
+        expect(flow.edges).toEqual([]);
+        expect(flow.incomingWithoutStatus).toEqual([quiet]);
+    });
+
+    it("shows turned-off rules only with Show turned off, faded", () => {
+        const off = incoming(11, { enabled: false });
+        expect(flowOf([], [], { incoming: [off] }).edges).toEqual([]);
+        const flow = flowOf([], [], { incoming: [off], showOff: true });
+        expect(flow.edges).toHaveLength(1);
+        expect(flow.edges[0].items[0]).toMatchObject({ kind: "incoming", off: true });
+        expect(edgeFaded(flow.edges[0])).toBe(true);
+    });
+
+    it("keeps tasks and milestones apart, by what the rule applies to", () => {
+        const task = incoming(11);
+        const milestone = incoming(12, { appliesTo: "milestone" });
+        const tasks = flowOf([], [], { incoming: [task, milestone] });
+        expect(tasks.nodes.filter((n) => n.column === "arrives").map((n) => n.id)).toEqual([
+            incomingNodeId(11),
+        ]);
+        const milestones = flowOf([], [], { incoming: [task, milestone], target: "milestone" });
+        expect(milestones.nodes.filter((n) => n.column === "arrives").map((n) => n.id)).toEqual([
+            incomingNodeId(12),
+        ]);
+    });
+
+    it("gathers sources beyond six into one box that names them", () => {
+        const sources = [21, 22, 23, 24, 25, 26, 27, 28];
+        const flow = flowOf([], [], { incoming: sources.map((id) => incoming(id)) });
+        const boxes = flow.nodes.filter((n) => n.column === "arrives");
+        expect(boxes).toHaveLength(7);
+        const more = boxes.find((n) => n.id === MORE_INCOMING_ID);
+        expect(more).toMatchObject({ kind: "incoming", projectId: null });
+        expect(more?.kind === "incoming" && more.others.map((o) => o.projectId)).toEqual([27, 28]);
+        // Their rules still reach the status, on one arrow.
+        expect(flow.edges.find((e) => e.source === MORE_INCOMING_ID)?.items).toHaveLength(2);
+    });
+
+    it("adds no warnings, and leaves the project's own arrows alone", () => {
+        const own = rule({ name: "Own", setCustomStatusId: QA });
+        const flow = flowOf([own], [], { incoming: [incoming(11)] });
+        expect(ruleItem(flow, own.ruleId).warnings).toEqual([]);
+        expect(flow.edges.filter((e) => e.source === s(WIP))).toHaveLength(1);
+    });
+
+    it("lays the arrives column to the left on a desktop and first on a phone, without a box on a box", () => {
+        const flow = flowOf([], DEFAULT_ACTIONS, {
+            incoming: [
+                incoming(11),
+                incoming(12, { setStatus: "Closed", setCustomStatusId: null }),
+            ],
+        });
+        const labelOf = () => ({ text: "x", width: 40 });
+        const across = layoutStatusFlow(flow, { direction: "across", labelOf });
+        const at = (id: string) => across.nodes.find((n) => n.id === id)!;
+        expect(at(incomingNodeId(11)).x).toBeLessThan(at(s(OPEN)).x);
+        const down = layoutStatusFlow(flow, { direction: "down", labelOf });
+        const top = (id: string) => down.nodes.find((n) => n.id === id)!.y;
+        expect(top(incomingNodeId(11))).toBeLessThan(top(s(OPEN)));
+        for (const layout of [across, down]) {
+            const boxes: Box[] = layout.nodes;
+            boxes.forEach((a, i) =>
+                boxes.slice(i + 1).forEach((b) => {
+                    const apart =
+                        a.x + a.width <= b.x ||
+                        b.x + b.width <= a.x ||
+                        a.y + a.height <= b.y ||
+                        b.y + b.height <= a.y;
+                    expect(apart).toBe(true);
+                })
+            );
+        }
+    });
+
+    it("does not move the existing columns when nothing arrives", () => {
+        const flow = flowOf([], DEFAULT_ACTIONS, { incoming: [] });
+        const plain = layoutStatusFlow(flowOf([], DEFAULT_ACTIONS), {
+            direction: "across",
+            labelOf: () => ({ text: "x", width: 40 }),
+        });
+        const withEmpty = layoutStatusFlow(flow, {
+            direction: "across",
+            labelOf: () => ({ text: "x", width: 40 }),
+        });
+        expect(withEmpty.nodes).toEqual(plain.nodes);
     });
 });

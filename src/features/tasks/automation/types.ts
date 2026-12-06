@@ -74,6 +74,23 @@ export type RuleDefinition = {
 
 export type RuleList = { rules: AutomationRule[]; planAllows: boolean };
 
+/**
+ * A rule of ANOTHER project that moves items into this one (genos-api MIP-2702). Only what the
+ * Flow diagram needs: no conditions or trigger values, which hold the source project's ids. The
+ * server lists only sources the reader owns or edits.
+ */
+export type IncomingRule = {
+    ruleId: number;
+    name: string;
+    enabled: boolean;
+    disabledReason: string;
+    appliesTo: RuleTarget;
+    triggerType: TriggerType;
+    source: { projectId: number; name: string };
+    setStatus: string | null;
+    setCustomStatusId: number | null;
+};
+
 export type DryRunItem = {
     /** A milestone rule's row; `taskId` is then the milestone's own task. */
     milestoneId?: number;

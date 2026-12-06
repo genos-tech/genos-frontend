@@ -34,10 +34,21 @@ export const useFlowText = (flow: StatusFlow, target: RuleTarget) => {
                 return words.anyStatus;
             case "external":
                 return node.gone ? words.deletedProject : (node.name ?? words.anotherProject);
+            case "incoming":
+                return node.projectId != null
+                    ? fmt(words.arrivesFrom, { project: node.name ?? "" })
+                    : fmt(words.arrivesFromMany, { n: node.others.length });
             default:
                 return "";
         }
     };
+
+    /** The project a box of arriving rules is named after (the small line above it says
+     *  "Arrives from"). */
+    const arrivesWho = (node: StatusFlowNode & { kind: "incoming" }): string =>
+        node.projectId != null
+            ? (node.name ?? "")
+            : fmt(words.otherProjects, { n: node.others.length });
 
     const byId = new Map(flow.nodes.map((n) => [n.id, n]));
     const nameOf = (id: string) => nodeName(byId.get(id));
@@ -98,5 +109,5 @@ export const useFlowText = (flow: StatusFlow, target: RuleTarget) => {
             .join(". ");
     };
 
-    return { nodeName, nameOf, itemTitle, labelParts, labelOf, arrowName };
+    return { nodeName, arrivesWho, nameOf, itemTitle, labelParts, labelOf, arrowName };
 };

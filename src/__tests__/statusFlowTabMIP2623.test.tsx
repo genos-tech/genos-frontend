@@ -78,8 +78,10 @@ vi.mock("../features/tasks/services/projectStatusActions", () => ({
     reorderProjectStatusActions: vi.fn(),
 }));
 const loadRules = vi.fn();
+const loadIncomingRules = vi.fn();
 vi.mock("../features/tasks/automation/service", () => ({
     loadRules: (...args: unknown[]) => loadRules(...args),
+    loadIncomingRules: (...args: unknown[]) => loadIncomingRules(...args),
     createRule: vi.fn(),
     updateRule: vi.fn(),
     deleteRule: vi.fn(),
@@ -182,6 +184,8 @@ beforeEach(() => {
     setProjectStatuses(7, { statuses: ROWS, canManage: true });
     setProjectStatusActions(7, { actions: [ACTION], canManage: true, canAct: true });
     loadRules.mockResolvedValue({ ok: true, data: { rules: RULES, planAllows: true } });
+    loadIncomingRules.mockReset();
+    loadIncomingRules.mockResolvedValue({ ok: true, data: { rules: [] } });
 });
 afterEach(cleanup);
 
@@ -322,6 +326,64 @@ describe("the Flow tab", () => {
         const line = screen.getByTestId("flow-self-rule");
         expect(within(line).getByText("Stays in QA")).toBeTruthy();
         expect(within(line).getByText(words.needsFix)).toBeTruthy();
+    });
+
+    it("draws nothing new when no other project's rule arrives", async () => {
+        open();
+        await screen.findByRole("button", { name: actionArrow });
+        expect(loadIncomingRules).toHaveBeenCalledWith(7, "t");
+        expect(screen.queryByText(/Arrives from/)).toBeNull();
+        expect(screen.queryByTestId("flow-incoming-failed")).toBeNull();
+    });
+
+    it("draws the box and arrow of a rule that arrives, and its card has no Edit button", async () => {
+        loadIncomingRules.mockResolvedValue({
+            ok: true,
+            data: {
+                rules: [
+                    {
+                        ruleId: 900,
+                        name: "Send to QA",
+                        enabled: true,
+                        disabledReason: "",
+                        appliesTo: "task",
+                        triggerType: "tag_added",
+                        source: { projectId: 21, name: "Design" },
+                        setStatus: "WIP",
+                        setCustomStatusId: 4,
+                    },
+                ],
+            },
+        });
+        open();
+        expect(
+            await screen.findByRole("button", { name: "box Arrives from Design" })
+        ).toBeTruthy();
+        fireEvent.click(
+            screen.getByRole("button", {
+                name: "Automation rule Send to QA: Arrives from Design to QA",
+            })
+        );
+        const card = screen.getByTestId("flow-card");
+        expect(
+            within(card).getByText("A rule in Design moves the item here when a tag is added.")
+        ).toBeTruthy();
+        expect(within(card).queryByRole("button", { name: words.editRule })).toBeNull();
+    });
+
+    it("keeps the diagram and shows one quiet line when the arriving rules cannot be read", async () => {
+        loadIncomingRules.mockResolvedValue({ ok: false, code: "", field: "" });
+        open();
+        expect(await screen.findByTestId("flow-incoming-failed")).toBeTruthy();
+        expect(screen.getByRole("button", { name: actionArrow })).toBeTruthy();
+        expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("does not look for arriving rules where the dialog has no rules to show", async () => {
+        loadRules.mockResolvedValue({ ok: false });
+        open();
+        await screen.findByText(words.loadFailed);
+        expect(loadIncomingRules).not.toHaveBeenCalled();
     });
 
     it("has every string in all 7 locales", () => {

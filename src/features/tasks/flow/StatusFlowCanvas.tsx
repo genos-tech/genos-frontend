@@ -103,6 +103,8 @@ const BoxNode = memo(({ data }: NodeProps<Node<BoxData>>) => {
     const pressed = selection?.kind === "node" && selection.id === node.id;
     const off = node.kind === "status" && node.row.isArchived;
     const pseudo = node.kind === "newTask" || node.kind === "anyStatus";
+    // Boxes of another project: dashed, like where a rule moves an item to.
+    const outside = node.kind === "external" || node.kind === "incoming";
     const color = node.kind === "status" ? rowColorCss(node.row) : g.border.strong;
     const dim = lit ? !lit.nodes.has(node.id) : false;
     return (
@@ -132,8 +134,7 @@ const BoxNode = memo(({ data }: NodeProps<Node<BoxData>>) => {
                     fontWeight: 600,
                     lineHeight: 1.2,
                     color: pseudo ? g.text.secondary : g.text.primary,
-                    background:
-                        pseudo || node.kind === "external" ? g.bg.default : g.surface.raised,
+                    background: pseudo || outside ? g.bg.default : g.surface.raised,
                     border:
                         node.kind === "status"
                             ? `1.5px solid ${color}`
@@ -169,21 +170,38 @@ const BoxNode = memo(({ data }: NodeProps<Node<BoxData>>) => {
                         )}
                     </>
                 ) : (
-                    <Box
-                        component="bdi"
-                        title={name}
-                        sx={{
-                            maxWidth: "100%",
-                            // Room for descenders: the overflow is hidden.
-                            lineHeight: 1.4,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                            ...(pseudo && { fontWeight: 400, fontStyle: "italic" }),
-                        }}
-                    >
-                        {name}
-                    </Box>
+                    <>
+                        {node.kind === "incoming" && (
+                            <Box
+                                component="span"
+                                sx={{
+                                    ...type("body-xs"),
+                                    lineHeight: 1.2,
+                                    color: g.text.tertiary,
+                                    fontWeight: 400,
+                                }}
+                            >
+                                {t.tasks.statusFlow.arrivesFromLabel}
+                            </Box>
+                        )}
+                        <Box
+                            component="bdi"
+                            title={name}
+                            sx={{
+                                maxWidth: "100%",
+                                // Room for descenders: the overflow is hidden.
+                                lineHeight: node.kind === "incoming" ? 1.25 : 1.4,
+                                // The small line above it must not squeeze it in the 48px box.
+                                flexShrink: 0,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                                ...(pseudo && { fontWeight: 400, fontStyle: "italic" }),
+                            }}
+                        >
+                            {node.kind === "incoming" ? text.arrivesWho(node) : name}
+                        </Box>
+                    </>
                 )}
                 {node.kind === "external" && (
                     <Box

@@ -854,6 +854,22 @@ export const tasks = {
         stays: "Rules that keep it here",
         untouched: "No quick action or rule starts or ends here.",
         statusDetails: "{name}: show its arrows",
+        arrives: "From other projects",
+        arrivesFrom: "Arrives from {project}",
+        arrivesFromLabel: "Arrives from",
+        otherProjects: "{n} other projects",
+        arrivesFromMany: "Arrives from {n} other projects",
+        arrivesList: "Arrives from other projects",
+        arrivesInto: "Moves items into",
+        incomingBody: "A rule in {project} moves the item here when {trigger}.",
+        trigCreated: "an item is created",
+        trigStatus: "an item's status changes",
+        trigTag: "a tag is added",
+        trigAssignee: "the assignee changes",
+        incomingNoStatus:
+            "Rules from other projects that move items here and keep their status: {names}.",
+        incomingFailed: "Couldn't load moves from other projects.",
+        includes: "Includes: {projects}",
     },
     // The rule builder in the same dialog (MIP-2499).
     automation: {
