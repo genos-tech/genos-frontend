@@ -5,9 +5,10 @@ import { ListItem } from "@mui/joy";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { useTranslation } from "../../../../i18n";
 import { NoteSidebarRowNM } from "../../common/components/noteSidebarSlices";
+import { BaseNoteTreeNode } from "../../common/types/noteTypes";
 
 interface ChildNoteCreatorProps {
-    node: any;
+    node: BaseNoteTreeNode;
     useNM: NoteSidebarRowNM;
 }
 
