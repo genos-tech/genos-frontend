@@ -21,6 +21,7 @@ import {
 } from "../../../../components/ui/nav/navStyles";
 import { anchoredTallHitAreaSx } from "../../../../components/ui/touchTargets";
 import { useOptionalAccessToken } from "../../../../context/authState";
+import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
 import { forceDeleteAllMyMessages } from "../../../../services/forceDelete";
@@ -60,6 +61,7 @@ export const ChatListItemActions: React.FC<ChatListItemActionsProps> = ({
     isToDoVisible,
 }) => {
     const { t } = useTranslation();
+    const isMobile = useIsMobile();
     const accessToken = useOptionalAccessToken();
     const [openForceDelete, setOpenForceDelete] = useState(false);
     // "Delete all my messages" (MIP-1584): a DM or a multi-person DM only. Each person deletes
@@ -121,23 +123,26 @@ export const ChatListItemActions: React.FC<ChatListItemActionsProps> = ({
                     </AppTooltip>
                 ))}
 
-            {/* Pin Button */}
-            <AppTooltip
-                size="sm"
-                title={chat.isPinned ? t.chat.listItem.unpinChat : t.chat.listItem.pinChat}
-            >
-                <IconButton
-                    // A pinned chat keeps its pin showing (state, not just an action).
-                    className={chat.isPinned ? NAV_KEEP_CLASS : undefined}
-                    color={chat.isPinned ? "danger" : "neutral"}
+            {/* Pin Button. On a phone the pin is a row of the "..." menu instead (MIP-2867):
+                two 32px buttons left the preview about 14 characters at 360px. */}
+            {!isMobile && (
+                <AppTooltip
                     size="sm"
-                    sx={{ borderRadius: g.radius.sm, ...TOUCH_ACTION_SX }}
-                    variant="plain"
-                    onClick={onPinClick}
+                    title={chat.isPinned ? t.chat.listItem.unpinChat : t.chat.listItem.pinChat}
                 >
-                    <PushPinIcon sx={{ fontSize: isPinned ? 18 : 16 }} />
-                </IconButton>
-            </AppTooltip>
+                    <IconButton
+                        // A pinned chat keeps its pin showing (state, not just an action).
+                        className={chat.isPinned ? NAV_KEEP_CLASS : undefined}
+                        color={chat.isPinned ? "danger" : "neutral"}
+                        size="sm"
+                        sx={{ borderRadius: g.radius.sm, ...TOUCH_ACTION_SX }}
+                        variant="plain"
+                        onClick={onPinClick}
+                    >
+                        <PushPinIcon sx={{ fontSize: isPinned ? 18 : 16 }} />
+                    </IconButton>
+                </AppTooltip>
+            )}
 
             {/* More Options Menu */}
             <Dropdown>
@@ -160,6 +165,14 @@ export const ChatListItemActions: React.FC<ChatListItemActionsProps> = ({
                     <MoreHorizRoundedIcon sx={{ fontSize: 18 }} />
                 </MenuButton>
                 <MenuSurface placement="bottom-end" zIndex={10010}>
+                    {isMobile && (
+                        <MenuRow
+                            icon={<PushPinIcon />}
+                            onClick={(e) => onPinClick(e as unknown as React.MouseEvent)}
+                        >
+                            {chat.isPinned ? t.chat.listItem.unpinChat : t.chat.listItem.pinChat}
+                        </MenuRow>
+                    )}
                     {/* Split View Option — opening leads (moreMenuOrder.ts). Members and
                         Tags below never both show, so their relative order is moot. */}
                     <MenuRow
@@ -250,6 +263,7 @@ const ROW_SHORT_TIME_MAX_PX = 279;
 const ROW_NO_TIME_MAX_PX = 219;
 
 export const ChatListItemMeta: React.FC<{ chat: AllChatProps }> = ({ chat }) => {
+    const isMobile = useIsMobile();
     // PUNCH LIST (v3 chatId migration): `lastReadMessageId` is `string`
     // post-flip; `messageId` is still `number`. Round-trip via
     // `Number(... || "0")` — UUID-shaped cursors NaN-compare to false
@@ -297,6 +311,10 @@ export const ChatListItemMeta: React.FC<{ chat: AllChatProps }> = ({ chat }) => 
                         {shortTime}
                     </Box>
                 </Typography>
+            )}
+            {isMobile && chat.isPinned && (
+                // The pin button is a menu row on a phone: a small mark keeps the pinned state.
+                <PushPinIcon color="error" sx={{ fontSize: 14 }} aria-hidden />
             )}
             {hasUnread && <CircleIcon color="primary" sx={{ fontSize: 10 }} />}
         </Stack>
