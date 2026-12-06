@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { PartialBlock } from "@blocknote/core";
+import axios from "axios";
 import { Socket } from "socket.io-client";
 
 import { reloadStoredTask } from "../../features/tasks/services/reloadStoredTask";
@@ -89,6 +90,9 @@ export interface UseSendUpdatedTaskParams {
     onStoredTaskRestored?: (task: TaskProps) => void;
 }
 
+/** The wait before each of the two quiet tries after a metadata save got no answer. */
+const RETRY_DELAYS_MS = [2000, 6000];
+
 /**
  * Custom hook that provides a function to send updated task data to the backend
  * @param params - Object containing all necessary state and setter functions
@@ -130,6 +134,22 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
         shownTaskIdRef.current = tmpCurrentTaskContent?.id;
     }, [tmpCurrentTaskContent?.id]);
 
+    // A metadata save the server never answered (no connection, a 5xx) is sent again by itself,
+    // twice at most and quietly (MIP-2922). The save reads the copy as it is when the timer
+    // fires, so what is sent is the person's current values, and the stored record keeps it to
+    // the fields not stored yet: nothing else goes out.
+    const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const retryAttemptsRef = useRef(0);
+    const retryFiringRef = useRef(false);
+    const sendRef = useRef<((switched: boolean, metadata?: boolean) => Promise<void>) | null>(
+        null
+    );
+    const clearRetry = () => {
+        if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+    };
+    useEffect(() => clearRetry, []);
+
     // Files a save is uploading right now (`<task id>:<attachment id>`). A second save made
     // meanwhile (leaving the preview, MIP-2443) must not upload them again.
     const uploadingRef = useRef(new Set<string>());
@@ -139,6 +159,14 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
         // TaskPreview; body autosaves / switch-persist / close saves leave it
         // false (see `sendUpdatedSpecificTask`).
         async (taskSwitched: boolean, metadataSave: boolean = false) => {
+            // A save the person started (an edit, a switch) ends a wait for a retry: it sends the
+            // same fields with their newest values.
+            const isRetry = retryFiringRef.current;
+            retryFiringRef.current = false;
+            if (!isRetry && (metadataSave || taskSwitched)) {
+                clearRetry();
+                retryAttemptsRef.current = 0;
+            }
             flushBody?.();
             const startedAt = Date.now();
             const baseTaskContent: TaskProps = {
@@ -221,6 +249,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             let uploadAttachments: Awaited<ReturnType<typeof sendUpdatedSpecificTask>>;
             // Set when the PUT stored nothing: whether it is worth sending again.
             let notSaved: { retry: boolean } | null = null;
+            let notSavedError: unknown;
             // Set when the task had been moved elsewhere and the server kept it there
             // (MIP-2524): the project to reload the working copy from.
             let staleProjectId: number | null = null;
@@ -276,8 +305,9 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                         onStaleProject: (projectId) => {
                             staleProjectId = projectId;
                         },
-                        onNotSaved: (retry) => {
+                        onNotSaved: (retry, error) => {
                             notSaved = { retry };
+                            notSavedError = error;
                         },
                     }
                 );
@@ -474,6 +504,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             if (!failed) {
                 emitTaskTouched(Number(baseTaskContent.id), "update");
                 dropSentPick();
+                if (metadataSave) retryAttemptsRef.current = 0;
             }
 
             const persistedAttachments: AttachmentFileProps[] =
@@ -537,16 +568,27 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 // closure on `tmpCurrentTaskContent`.
                 // A title written over another one (a copy reloaded meanwhile) has no
                 // record, so typing the old title back is still sent (MIP-2917).
+                // Only into this task's own copies: the answer can come after another task was
+                // opened (MIP-2922).
                 const written = (prev: TaskProps): TaskProps =>
-                    mergeAttachments(
-                        withMirroredValues(prev, {
-                            ...prev,
-                            title: baseTaskContent.title,
-                            body: baseTaskContent.body,
-                        })
-                    );
+                    Number(prev.id) !== Number(baseTaskContent.id)
+                        ? prev
+                        : mergeAttachments(
+                              withMirroredValues(prev, {
+                                  ...prev,
+                                  title: baseTaskContent.title,
+                                  body: baseTaskContent.body,
+                              })
+                          );
                 setTmpCurrentTaskContent((prev) => written(prev));
-                setCurrentPreviewTask((prev) => (prev ? written(prev) : baseTaskContent));
+                setCurrentPreviewTask((prev) =>
+                    prev
+                        ? written(prev)
+                        : shownTaskIdRef.current === undefined ||
+                            Number(shownTaskIdRef.current) === Number(baseTaskContent.id)
+                          ? baseTaskContent
+                          : prev
+                );
             }
 
             // After the writeback above, so it cannot lay the old copy over the reloaded one.
@@ -576,6 +618,29 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             setTaskUpdated(false);
             setTaskStatusUpdated(false);
             setStartIntervalUpdatingTask(false);
+
+            // A metadata save of the open task that got no answer: send it again, quietly.
+            if (
+                failed &&
+                metadataSave &&
+                !taskSwitched &&
+                axios.isAxiosError(notSavedError) &&
+                (notSavedError.response?.status === undefined ||
+                    notSavedError.response.status >= 500) &&
+                retryAttemptsRef.current < RETRY_DELAYS_MS.length
+            ) {
+                const taskId = Number(baseTaskContent.id);
+                const delay = RETRY_DELAYS_MS[retryAttemptsRef.current];
+                retryAttemptsRef.current += 1;
+                clearRetry();
+                retryTimerRef.current = setTimeout(() => {
+                    retryTimerRef.current = null;
+                    // The person opened another task: this one is sent at its own switch.
+                    if (Number(shownTaskIdRef.current) !== taskId) return;
+                    retryFiringRef.current = true;
+                    void sendRef.current?.(false, true);
+                }, delay);
+            }
 
             // The two body flags describe the task on screen. A save that finishes after the
             // person moved on must not clear them for the next task.
@@ -639,6 +704,10 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             taskEditState,
         ]
     );
+
+    useEffect(() => {
+        sendRef.current = sendUpdatedTask;
+    }, [sendUpdatedTask]);
 
     return sendUpdatedTask;
 };
