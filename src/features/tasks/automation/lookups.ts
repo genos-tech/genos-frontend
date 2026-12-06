@@ -5,6 +5,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useProjectCustomFields } from "../../../hooks/tasks/useProjectCustomFields";
 import { useProjectStatuses } from "../../../hooks/tasks/useProjectStatuses";
 import type { UserProps } from "../../../types/admin";
@@ -64,19 +65,20 @@ export const useRuleLookups = (
         rows: [],
     });
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!enabled) return;
         let live = true;
-        void loadProjectMilestones(projectId, accessToken).then((res) => {
+        void loadProjectMilestones(projectId, getToken()).then((res) => {
             if (live && res) setMilestones({ of: projectId, rows: res.milestones ?? [] });
         });
-        void loadProjectSprints(projectId, accessToken).then((res) => {
+        void loadProjectSprints(projectId, getToken()).then((res) => {
             if (live && res) setSprints({ of: projectId, rows: res.sprints ?? [] });
         });
         return () => {
             live = false;
         };
-    }, [enabled, projectId, accessToken]);
+    }, [enabled, projectId, getToken, sessionKey]);
 
     return {
         ...data,

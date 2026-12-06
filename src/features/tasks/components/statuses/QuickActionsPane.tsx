@@ -22,6 +22,7 @@ import { SkeletonRows, Spinner } from "../../../../components/ui/feedback/Skelet
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import {
     refreshProjectStatusActions,
     setProjectStatusActions,
@@ -371,9 +372,10 @@ export const QuickActionsPane = ({
     // A teammate may have changed the list since it was first read, and a set-up gives the
     // computed defaults their rows.
     const hasRows = rows.length > 0;
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        void refreshProjectStatusActions(projectId, accessToken, { afterChange: true });
-    }, [projectId, accessToken, hasRows]);
+        void refreshProjectStatusActions(projectId, getToken(), { afterChange: true });
+    }, [projectId, getToken, sessionKey, hasRows]);
     // Set up, but the list in hand is still the computed one: its rows are not read yet.
     const awaitingRows = hasRows && actions.some((a) => a.actionId == null);
     const unreadable = entry.failed && (awaitingRows || actions.length === 0);

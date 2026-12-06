@@ -10,6 +10,7 @@ import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { g, type } from "../../../theme/tokens";
 import { parseServerTime } from "../utils/relativeAge";
@@ -40,13 +41,14 @@ export const RuleRuns = ({ rule }: { rule: AutomationRule }) => {
     const { projectId } = useLookups();
     const [runs, setRuns] = useState<RuleRun[] | "failed" | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const load = useCallback(() => {
         setRuns(null);
-        void loadRuleRuns(projectId, rule.ruleId, accessToken).then((res) =>
+        void loadRuleRuns(projectId, rule.ruleId, getToken()).then((res) =>
             setRuns(res.ok ? res.data.runs : "failed")
         );
-    }, [projectId, rule.ruleId, accessToken]);
-    useEffect(load, [load]);
+    }, [projectId, rule.ruleId, getToken]);
+    useEffect(load, [load, sessionKey]);
 
     const stateWord = {
         applied: words.stApplied,

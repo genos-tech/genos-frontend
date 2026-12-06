@@ -8,6 +8,7 @@ import { SchedulesUpgradePrompt } from "../../../../../components/layout/schedul
 import { toast } from "../../../../../components/ui/feedback/toastStore";
 import { ModalFrame } from "../../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../../context/authState";
+import { useTokenSession } from "../../../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withSettings } from "../../../../../i18n/sections/settings";
 import { withTasks } from "../../../../../i18n/sections/tasks";
@@ -60,13 +61,14 @@ export const DashboardScheduleDialog = ({ open, teamId, editing, onClose, onSave
     const [failed, setFailed] = useState(false);
     const [reload, setReload] = useState(0);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!open) return undefined;
         let live = true;
         setList(null);
         setFailed(false);
         setRefusedByPlan(false);
-        void listSchedules(accessToken, teamId).then((res) => {
+        void listSchedules(getToken(), teamId).then((res) => {
             if (!live) return;
             if (res === null) setFailed(true);
             else
@@ -77,7 +79,7 @@ export const DashboardScheduleDialog = ({ open, teamId, editing, onClose, onSave
         return () => {
             live = false;
         };
-    }, [open, accessToken, teamId, reload]);
+    }, [open, getToken, sessionKey, teamId, reload]);
 
     const job = list?.jobs.find((j) => j.job === DASHBOARD_JOB);
     // The plan said no up front, or refused the save (the plan changed since the list was read).

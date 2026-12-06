@@ -23,6 +23,7 @@ import {
 } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import {
@@ -130,11 +131,12 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
     // pickers below read so differently.
     const wantsChat = hookEvents.some((e) => CHANNEL_SCOPED_EVENTS.includes(e));
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
         const [k, w, tk] = await Promise.all([
-            listApiKeys(accessToken),
-            teamId ? listWebhooks(accessToken, teamId) : Promise.resolve([]),
-            teamId ? listTeamApiKeys(accessToken, teamId) : Promise.resolve(null),
+            listApiKeys(getToken()),
+            teamId ? listWebhooks(getToken(), teamId) : Promise.resolve([]),
+            teamId ? listTeamApiKeys(getToken(), teamId) : Promise.resolve(null),
         ]);
         setKeys(k ?? []);
         setTeamKeys(tk);
@@ -152,13 +154,13 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
             // outlives logout as a last-signed-in marker), so it comes
             // from localStorage the same way every other caller reads it.
             const userId = localStorage.getItem("userId") ?? "";
-            setScopeOptions(await listScopeOptions(accessToken, teamId, userId));
+            setScopeOptions(await listScopeOptions(getToken(), teamId, userId));
         }
-    }, [accessToken, teamId]);
+    }, [getToken, teamId]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const onCreateKey = async () => {
         if (!keyName.trim()) return;

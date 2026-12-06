@@ -17,6 +17,7 @@ import { useTheme } from "@mui/joy/styles";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useOptionalAccessToken } from "../../../../context/authState";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { resolveHtmlNoteLimit, type HtmlNoteLimit } from "../../../../services/htmlNoteLimits";
@@ -271,16 +272,17 @@ export const ModalImportMarkdown = ({
 
     // Whether `.html` is offered, and what the plan allows: asked afresh each time the dialog opens,
     // so an upgrade made in another tab shows at once. Off or failed reads as "not offered".
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!open) return;
         let live = true;
-        void resolveHtmlNoteLimit(accessToken, { fresh: true }).then((limit) => {
+        void resolveHtmlNoteLimit(getToken(), { fresh: true }).then((limit) => {
             if (live) setHtmlLimit(limit);
         });
         return () => {
             live = false;
         };
-    }, [open, accessToken]);
+    }, [open, getToken, sessionKey]);
 
     useEffect(() => {
         // Folder mode needs it for its plan; the single-file import needs
@@ -288,13 +290,13 @@ export const ModalImportMarkdown = ({
         // 413.
         if (!open && mode !== "folder") return;
         let live = true;
-        void resolveUploadLimitBytes(accessToken).then((bytes) => {
+        void resolveUploadLimitBytes(getToken()).then((bytes) => {
             if (live) setUploadLimitBytes(bytes);
         });
         return () => {
             live = false;
         };
-    }, [open, mode, accessToken]);
+    }, [open, mode, getToken, sessionKey]);
 
     // The destination picker reads the note lists, which load on demand (MIP-2725).
     const { ensureNoteLists } = useNM;

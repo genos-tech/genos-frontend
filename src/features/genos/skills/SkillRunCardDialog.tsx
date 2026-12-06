@@ -4,6 +4,7 @@ import { Alert, Box, Typography } from "@mui/joy";
 
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { g, type } from "../../../theme/tokens";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
@@ -42,13 +43,14 @@ export const SkillRunCardDialog = ({ request, onResolve }: Props) => {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         setCard(null);
         setLoadError(null);
         setError(null);
         if (!request) return;
         let cancelled = false;
-        void fetchRunCard(accessToken, request.skillId, request.teamId, request.versionNo).then(
+        void fetchRunCard(getToken(), request.skillId, request.teamId, request.versionNo).then(
             (res) => {
                 if (cancelled) return;
                 if (res.ok) setCard(res.data);
@@ -63,7 +65,7 @@ export const SkillRunCardDialog = ({ request, onResolve }: Props) => {
         };
         // `r.loadFailed` is a string of the active locale; the card is fetched per request.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [request?.skillId, request?.versionNo, request?.teamId, accessToken]);
+    }, [request?.skillId, request?.versionNo, request?.teamId, getToken, sessionKey]);
 
     const run = async () => {
         if (!request || !card) return false;

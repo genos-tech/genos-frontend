@@ -20,6 +20,7 @@ import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { useSignOut } from "../../hooks/common/useSignOut";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../i18n";
 import { g } from "../../theme/tokens";
@@ -139,12 +140,13 @@ export const MobileAccountSheet = (props: MobileAccountSheetProps) => {
 
     // Load the team list lazily — only once the sheet is actually opened,
     // so the tab bar's presence doesn't cost a request on every session.
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!open || !accessToken) return;
+        if (!open || !getToken()) return;
         let cancelled = false;
         (async () => {
             try {
-                const loaded: TeamProfileProps[] = await loadMyTeams(accessToken, myself.userId);
+                const loaded: TeamProfileProps[] = await loadMyTeams(getToken(), myself.userId);
                 if (!cancelled) setMyTeams(loaded ?? []);
             } catch {
                 // Non-fatal: the team row just shows the current team only.
@@ -153,7 +155,7 @@ export const MobileAccountSheet = (props: MobileAccountSheetProps) => {
         return () => {
             cancelled = true;
         };
-    }, [open, accessToken, myself.userId]);
+    }, [open, getToken, sessionKey, myself.userId]);
 
     // Host-team shells arrive here too (a chat or folder another
     // organization shared with us). They aren't teams you can switch into.

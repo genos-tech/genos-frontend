@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuth } from "../../context/authState";
 import { authApi } from "../../services/api";
+import { useTokenSession } from "./useTokenSession";
 
 const PREF_URL = "/user/preferences/content-length/";
 
@@ -49,9 +50,10 @@ export const useContentLengthPreference = () => {
     // Bumped by every save, so a slow earlier answer cannot overwrite a later choice.
     const saveSeqRef = useRef(0);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
-        const api = authApi(accessToken);
+        const api = authApi(getToken());
         if (!api) {
             confirmedRef.current = null;
             setValueState(null);
@@ -79,7 +81,7 @@ export const useContentLengthPreference = () => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken, reloadKey]);
+    }, [getToken, sessionKey, reloadKey]);
 
     const setValue = useCallback(
         async (next: ContentLength): Promise<boolean> => {

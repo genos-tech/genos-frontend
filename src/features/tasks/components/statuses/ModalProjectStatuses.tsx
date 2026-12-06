@@ -22,6 +22,7 @@ import {
 } from "../../../../components/ui/modal/ModalFrame";
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import {
     refreshProjectStatusActions,
     useProjectStatusActions,
@@ -405,8 +406,9 @@ export const ModalProjectStatuses = ({
         : {};
 
     // A teammate may have changed the list since it was first read.
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (open) void refreshProjectStatuses(projectId, accessToken);
+        if (open) void refreshProjectStatuses(projectId, getToken());
         else {
             setTab("statuses");
             setError(null);
@@ -415,7 +417,7 @@ export const ModalProjectStatuses = ({
             setDeleting(null);
             setEditAction(null);
         }
-    }, [open, projectId, accessToken]);
+    }, [open, projectId, getToken, sessionKey]);
 
     const errorText = (code: string, inUse = 0) =>
         code === "status_in_use"

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fetchAgentQuiet, type AgentQuiet } from "../../services/mcpConnections";
 
 /**
@@ -9,15 +10,16 @@ import { fetchAgentQuiet, type AgentQuiet } from "../../services/mcpConnections"
  */
 export const useAgentQuiet = (accessToken: string | null, enabled: boolean): AgentQuiet | null => {
     const [state, setState] = useState<AgentQuiet | null>(null);
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!enabled || !accessToken) return;
+        if (!enabled || !getToken()) return;
         let cancelled = false;
-        void fetchAgentQuiet(accessToken).then((res) => {
+        void fetchAgentQuiet(getToken()).then((res) => {
             if (!cancelled) setState(res);
         });
         return () => {
             cancelled = true;
         };
-    }, [accessToken, enabled]);
+    }, [getToken, sessionKey, enabled]);
     return enabled ? state : null;
 };

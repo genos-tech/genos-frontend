@@ -5,6 +5,7 @@ import { Box, Chip, IconButton, Stack, Typography } from "@mui/joy";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../../i18n";
 import {
     listTeamInvites,
@@ -33,13 +34,14 @@ export const PendingInvitesSection = ({
     const [rows, setRows] = useState<TeamInviteRow[] | null>(null);
     const [pending, setPending] = useState<TeamInviteRow | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
-        setRows(await listTeamInvites(accessToken, teamId));
-    }, [accessToken, teamId]);
+        setRows(await listTeamInvites(getToken(), teamId));
+    }, [getToken, teamId]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh, refreshKey]);
+    }, [refresh, refreshKey, sessionKey]);
 
     if (!rows || rows.length === 0) return null;
 

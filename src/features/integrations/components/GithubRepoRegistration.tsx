@@ -3,6 +3,7 @@ import AddLinkRoundedIcon from "@mui/icons-material/AddLinkRounded";
 import { Alert, Box, Button, Card, FormControl, Input, Sheet, Stack, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import {
     listUnregisteredRepos,
@@ -33,14 +34,15 @@ export const GithubRepoRegistration = ({ accessToken }: { accessToken: string })
     );
     const [unknown, setUnknown] = useState<UnregisteredRepo[]>([]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
-        const res = await listUnregisteredRepos(accessToken);
+        const res = await listUnregisteredRepos(getToken()!);
         setUnknown(res?.repos ?? []);
-    }, [accessToken]);
+    }, [getToken]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const register = async (owner: string, repo: string) => {
         const full = `${owner}/${repo}`;

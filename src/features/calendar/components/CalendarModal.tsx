@@ -13,6 +13,7 @@ import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../context/authState";
 import { useCalendarViewPreference } from "../../../hooks/common/useCalendarViewPreference";
 import { useIsMobile } from "../../../hooks/common/useIsMobile";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { CalendarEventModal } from "../../integrations/components/CalendarEventModal";
 import { ReconnectGoogleCalendarButton } from "../../integrations/components/ReconnectGoogleCalendarButton";
@@ -232,9 +233,10 @@ export const CalendarModal = ({ open, onClose }: CalendarModalProps) => {
         [events, view, range.start, range.end]
     );
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!open) return;
-        if (!accessToken) {
+        if (!getToken()) {
             setNeedsConnect(true);
             setNeedsScope(false);
             return;
@@ -244,7 +246,7 @@ export const CalendarModal = ({ open, onClose }: CalendarModalProps) => {
         setNeedsScope(false);
         setConnectionsFailed(false);
         void (async () => {
-            const res: ConnectionsResponse | null = await listConnections(accessToken);
+            const res: ConnectionsResponse | null = await listConnections(getToken()!);
             if (cancelled) return;
             if (res === null) {
                 setConnectionsFailed(true);
@@ -267,7 +269,7 @@ export const CalendarModal = ({ open, onClose }: CalendarModalProps) => {
         return () => {
             cancelled = true;
         };
-    }, [open, accessToken, probeAttempt]);
+    }, [open, getToken, sessionKey, probeAttempt]);
 
     // The latest read: an answer that arrives after a newer one was asked for (the agent changed an
     // event while a window was still loading, or the person paged on) is not shown or cached.
@@ -328,7 +330,7 @@ export const CalendarModal = ({ open, onClose }: CalendarModalProps) => {
     );
 
     useEffect(() => {
-        if (!open || !accessToken || needsConnect || needsScope) return;
+        if (!open || !getToken() || needsConnect || needsScope) return;
         // Wait for the calendar list before the first fetch: firing with
         // an empty selection would ask the server for nothing and cache
         // an empty result against this window.
@@ -342,7 +344,7 @@ export const CalendarModal = ({ open, onClose }: CalendarModalProps) => {
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, accessToken, needsConnect, needsScope, cacheKey, sources.loaded]);
+    }, [open, getToken, sessionKey, needsConnect, needsScope, cacheKey, sources.loaded]);
 
     useEffect(() => {
         if (!open) {

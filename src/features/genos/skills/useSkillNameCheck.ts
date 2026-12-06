@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fetchNameCheck, type NameCheck } from "./skillsApi";
 
 /** How long the name must sit still before the server is asked (one question, not one per key). */
@@ -37,11 +38,12 @@ export const useSkillNameCheck = (query: Query | null): NameCheck | null => {
         visibility: "private" as const,
     };
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!key || !accessToken) return;
+        if (!key || !getToken()) return;
         let live = true;
         const timer = window.setTimeout(() => {
-            void fetchNameCheck(accessToken, {
+            void fetchNameCheck(getToken(), {
                 teamId,
                 skillId,
                 slug: slug.trim().toLowerCase(),
@@ -54,7 +56,7 @@ export const useSkillNameCheck = (query: Query | null): NameCheck | null => {
             live = false;
             window.clearTimeout(timer);
         };
-    }, [accessToken, key, teamId, skillId, slug, visibility]);
+    }, [getToken, sessionKey, key, teamId, skillId, slug, visibility]);
 
     return key && answer?.key === key ? answer.check : null;
 };

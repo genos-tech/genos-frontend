@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { Box, Button, Divider, Sheet, Stack, Typography } from "@mui/joy";
 
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation, type Locale } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { authApi } from "../../../services/api";
@@ -48,8 +49,9 @@ export const SettingsGenosUsesSection = ({ accessToken, onOpenLanguageSettings }
     // value arrives, and the fallback if that request fails.
     const [zone, setZone] = useState<string | null>(() => detectBrowserTimezone());
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        const api = authApi(accessToken);
+        const api = authApi(getToken());
         if (!api) return;
         let cancelled = false;
         void (async () => {
@@ -65,7 +67,7 @@ export const SettingsGenosUsesSection = ({ accessToken, onOpenLanguageSettings }
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg", minWidth: 0 }} variant="outlined">

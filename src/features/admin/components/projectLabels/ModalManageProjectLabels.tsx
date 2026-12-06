@@ -21,6 +21,7 @@ import { SkeletonRows } from "../../../../components/ui/feedback/Skeleton";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { ProjectLabelProps } from "../../../../types/tasks";
@@ -94,9 +95,10 @@ export const ModalManageProjectLabels = ({
     });
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refreshCatalog = useCallback(async () => {
         setLoading(true);
-        const labels = await loadTeamProjectLabels(teamId, accessToken);
+        const labels = await loadTeamProjectLabels(teamId, getToken());
         if (labels) {
             catalogTeamRef.current = teamId;
             setCatalog(labels);
@@ -106,7 +108,7 @@ export const ModalManageProjectLabels = ({
         }
         setLoadFailed(labels === null);
         setLoading(false);
-    }, [teamId, accessToken]);
+    }, [teamId, getToken]);
 
     // Load on open only, and reset the transient row state so a reopen
     // never lands mid-edit or mid-delete-confirm.
@@ -124,7 +126,7 @@ export const ModalManageProjectLabels = ({
         // on every assignment write below, which would re-seed the set
         // mid-interaction and re-fetch the catalog for no reason.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, refreshCatalog]);
+    }, [open, refreshCatalog, sessionKey]);
 
     /**
      * Persist a whole label set for this project. The API takes the full

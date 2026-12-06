@@ -94,6 +94,7 @@ import {
     SidebarItemKey,
     useSidebarVisibility,
 } from "../../hooks/common/useSidebarVisibility";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, Locale, useTranslation } from "../../i18n";
 import { withSettings, type SettingsMessages } from "../../i18n/sections/settings";
 import type { SettingsTabKey } from "../../manual/settingsMap";
@@ -1436,15 +1437,16 @@ const AutoSyncCalendarSection = () => {
     const [backfillMessage, setBackfillMessage] = useState<string | null>(null);
     const [backfillError, setBackfillError] = useState<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
-        if (!accessToken) {
+        if (!getToken()) {
             setGoogleConnected(false);
             setCalendarAuthorized(false);
             return;
         }
         (async () => {
-            const res = await listConnections(accessToken);
+            const res = await listConnections(getToken()!);
             if (cancelled) return;
             // Singular is correct here: this probe is about the account
             // task auto-sync writes to, which is the server's DEFAULT
@@ -1459,20 +1461,20 @@ const AutoSyncCalendarSection = () => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     // Live health probe: only the connection probe above can't tell a
     // dead refresh token from a healthy one (both keep the DB scope), so
     // make one lightweight Calendar call when the account looks ready. A
     // `google_reauth_required` return flips on the reconnect prompt.
     useEffect(() => {
-        if (!accessToken || googleConnected !== true || calendarAuthorized !== true) {
+        if (!getToken() || googleConnected !== true || calendarAuthorized !== true) {
             setNeedsReconnect(false);
             return;
         }
         let cancelled = false;
         (async () => {
-            const res = await listCalendars(accessToken);
+            const res = await listCalendars(getToken()!);
             if (cancelled) return;
             if (res === "google_reauth_required") {
                 setNeedsReconnect(true);
@@ -1501,7 +1503,7 @@ const AutoSyncCalendarSection = () => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken, googleConnected, calendarAuthorized]);
+    }, [getToken, sessionKey, googleConnected, calendarAuthorized]);
 
     const handleBackfill = async () => {
         setBackfillError(null);
@@ -1800,10 +1802,11 @@ const IntegrationsSection = () => {
     // The repo-access panel is only meaningful once GitHub is connected —
     // before that the Connections rows above are the whole story, and an
     // empty "Repository access" card would just be noise.
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!accessToken) return;
+        if (!getToken()) return;
         let cancelled = false;
-        void listConnections(accessToken).then((res) => {
+        void listConnections(getToken()!).then((res) => {
             if (cancelled) return;
             // The GitHub App's authorization counts as a connection too (MIP-2090).
             setGithubConnected(isGithubConnected(res));
@@ -1812,7 +1815,7 @@ const IntegrationsSection = () => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     if (!accessToken) return null;
     return (

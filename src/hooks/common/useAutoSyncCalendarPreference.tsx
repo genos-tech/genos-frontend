@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../context/authState";
 import { authApi } from "../../services/api";
+import { useTokenSession } from "./useTokenSession";
 
 // Server-side preference. Mirrors `useAutoCloseOnPrMergePreference`
 // since the signal that runs the actual sync also lives server-side
@@ -52,9 +53,10 @@ export const useAutoSyncCalendarPreference = (): UseAutoSyncCalendarPreference =
     const [state, setState] = useState<State>({ enabled: false, loading: true });
     const [backfillRunning, setBackfillRunning] = useState(false);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
-        const api = authApi(accessToken);
+        const api = authApi(getToken());
         if (!api) {
             setState({ enabled: false, loading: false });
             return;
@@ -79,7 +81,7 @@ export const useAutoSyncCalendarPreference = (): UseAutoSyncCalendarPreference =
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const setEnabled = useCallback(
         async (value: boolean) => {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../context/authState";
 import { authApi } from "../../services/api";
+import { useTokenSession } from "./useTokenSession";
 
 const PREF_URL = "/user/preferences/share-answers/";
 
@@ -31,9 +32,10 @@ export const useShareAnswersPreference = () => {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
-        const api = authApi(accessToken);
+        const api = authApi(getToken());
         if (!api) {
             setEnabledState(null);
             setLoading(false);
@@ -55,7 +57,7 @@ export const useShareAnswersPreference = () => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const setEnabled = useCallback(
         async (value: boolean): Promise<boolean> => {

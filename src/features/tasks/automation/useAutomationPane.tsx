@@ -14,6 +14,7 @@ import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { focusRing, g, type } from "../../../theme/tokens";
 import { definitionOf, draftOf, emptyDraft, missingParts, RuleDraft } from "./draft";
@@ -130,11 +131,12 @@ export const useAutomationPane = ({
     const rules = list && list !== "failed" ? list.rules : [];
     const ruleOf = (id: number | null) => rules.find((r) => r.ruleId === id);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const load = useCallback(async () => {
-        const res = await loadRules(projectId, accessToken);
+        const res = await loadRules(projectId, getToken());
         if (res.ok) setList(res.data);
         else setList((previous) => (previous && previous !== "failed" ? previous : "failed"));
-    }, [projectId, accessToken]);
+    }, [projectId, getToken]);
 
     // Read once the dialog is up (the tab's badge needs it), and again each time it opens.
     useEffect(() => {
@@ -146,7 +148,7 @@ export const useAutomationPane = ({
             return;
         }
         void load();
-    }, [enabled, load]);
+    }, [enabled, load, sessionKey]);
 
     /** Give the focus somewhere to be once the view or the row has changed. */
     const focusLater = (slot: string, fallback = "new-rule") =>
