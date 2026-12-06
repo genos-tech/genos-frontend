@@ -1129,6 +1129,22 @@ div[data-floating-ui-focusable] {
         --note-body-start: 44px;
     }
 
+    /* MIP-2928: a phone cannot hover for the block handle, so its gutter is halved (44 -> 22px,
+       the same as the right side) and the title row, which starts where the text starts, follows.
+       The handle is only drawn while something is selected (PhoneSelectionSideMenu): just the
+       drag handle, in the gutter, so the add-block button is left out. */
+    .bn-note-body-box-light,
+    .bn-note-body-box-dark {
+        --note-body-start: 22px;
+    }
+
+    .bn-note-side-menu-phone .bn-side-menu {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        height: auto;
+        align-items: center;
+    }
+
     .bn-note-body-box-light .bn-editor,
     .bn-note-body-box-dark .bn-editor {
         padding-block: max(0px, calc(var(--note-body-top) - var(--note-header-h)))

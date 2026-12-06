@@ -70,6 +70,7 @@ import { WrapToggleButtons } from "../sub/WrapToggleButtons";
 import { GenosSuggestionMenus } from "./GenosSuggestionMenus";
 import { GenosDocumentToolbar } from "./GenosToolbars";
 import { OfflineChip } from "./OfflineChip";
+import { PhoneSelectionSideMenu } from "./PhoneSelectionSideMenu";
 import { replaceInTurn } from "./replaceInTurn";
 import { useGenosCollabEditor } from "./useGenosEditor";
 
@@ -658,10 +659,12 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                                 {isEditable && (
                                     <SideMenuController
                                         sideMenu={(props) => (
-                                            <SideMenu
-                                                {...props}
-                                                dragHandleMenu={CustomDragHandleMenu}
-                                            />
+                                            <PhoneSelectionSideMenu editor={editor}>
+                                                <SideMenu
+                                                    {...props}
+                                                    dragHandleMenu={CustomDragHandleMenu}
+                                                />
+                                            </PhoneSelectionSideMenu>
                                         )}
                                     />
                                 )}
