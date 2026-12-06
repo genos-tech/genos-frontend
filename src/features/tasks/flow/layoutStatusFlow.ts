@@ -66,7 +66,8 @@ type Item = {
     dv: number;
 };
 
-const COLUMNS: FlowColumn[] = ["notStarted", "inProgress", "finished", "elsewhere"];
+const COLUMNS: FlowColumn[] = ["arrives", "notStarted", "inProgress", "finished", "elsewhere"];
+const STATUS_COLUMNS: FlowColumn[] = ["notStarted", "inProgress", "finished"];
 
 /** The boxes of one column in order: New task first, the statuses, Waiting, Any status last. */
 const ordered = (nodes: StatusFlowNode[]): StatusFlowNode[] => {
@@ -86,34 +87,40 @@ const placeAcross = (flow: StatusFlow): Item[] => {
     const items: Item[] = [];
     const place = (node: StatusFlowNode, level: number, v: number) =>
         items.push({ node, level, u: level * (width + gap), v, du: width, dv: height });
-    COLUMNS.slice(0, 3).forEach((column, level) => {
+    // Where rules of other projects arrive from gets a column of its own, only when there is one.
+    const shift = flow.nodes.some((n) => n.column === "arrives") ? 1 : 0;
+    STATUS_COLUMNS.forEach((column, at) => {
         let v = 0;
         let before: StatusFlowNode | undefined;
         for (const node of ordered(flow.nodes.filter((n) => n.column === column))) {
             // The Waiting frame has its own title.
             if (node.waiting && before && !before.waiting) v += 24;
-            place(node, level, v);
+            place(node, at + shift, v);
             v += step;
             before = node;
         }
     });
-    // A destination sits level with where its arrows come from.
-    const sourceV = (id: string) => {
+    // A box outside the statuses sits level with the boxes its arrows touch.
+    const alignedV = (id: string, ends: "source" | "target") => {
         const from = flow.edges
-            .filter((e) => e.target === id)
-            .map((e) => items.find((i) => i.node.id === e.source)?.v ?? 0);
+            .filter((e) => e[ends === "source" ? "target" : "source"] === id)
+            .map((e) => items.find((i) => i.node.id === e[ends])?.v ?? 0);
         return from.length ? from.reduce((a, b) => a + b, 0) / from.length : 0;
     };
-    let free = 0;
-    flow.nodes
-        .filter((n) => n.column === "elsewhere")
-        .map((n) => [n, sourceV(n.id)] as const)
-        .sort(([, a], [, b]) => a - b)
-        .forEach(([node, wanted]) => {
-            const v = Math.max(free, Math.round(wanted));
-            place(node, 3, v);
-            free = v + step;
-        });
+    const placeOutside = (column: FlowColumn, level: number, ends: "source" | "target") => {
+        let free = 0;
+        flow.nodes
+            .filter((n) => n.column === column)
+            .map((n) => [n, alignedV(n.id, ends)] as const)
+            .sort(([, a], [, b]) => a - b)
+            .forEach(([node, wanted]) => {
+                const v = Math.max(free, Math.round(wanted));
+                place(node, level, v);
+                free = v + step;
+            });
+    };
+    placeOutside("arrives", 0, "target");
+    placeOutside("elsewhere", 3 + shift, "source");
     return items;
 };
 

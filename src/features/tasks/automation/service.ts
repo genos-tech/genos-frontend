@@ -1,7 +1,14 @@
 import axios from "axios";
 
 import { authApi } from "../../../services/api";
-import type { AutomationRule, DryRunResult, RuleDefinition, RuleList, RuleRun } from "./types";
+import type {
+    AutomationRule,
+    DryRunResult,
+    IncomingRule,
+    RuleDefinition,
+    RuleList,
+    RuleRun,
+} from "./types";
 
 // A refusal is shown beside what caused it, so the global error toast stays out of it.
 const QUIET = { suppressErrorToast: true } as const;
@@ -34,6 +41,12 @@ const call = async <T>(
 
 export const loadRules = (projectId: number, accessToken: string | null) =>
     call<RuleList>(accessToken, (api) => api.get(url(projectId), QUIET));
+
+/** The rules of other projects that move items into this one (the Flow tab). */
+export const loadIncomingRules = (projectId: number, accessToken: string | null) =>
+    call<{ rules: IncomingRule[] }>(accessToken, (api) =>
+        api.get(url(projectId, "incoming/"), QUIET)
+    );
 
 export const createRule = (
     projectId: number,

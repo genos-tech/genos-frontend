@@ -8,7 +8,7 @@
  * no rule.
  */
 import type { ProjectStatusAction, ProjectStatusDef } from "../../../types/tasks";
-import type { AutomationRule, RuleTarget } from "../automation/types";
+import type { AutomationRule, IncomingRule, RuleTarget } from "../automation/types";
 import {
     isFinishedStatus,
     STATUS_BLOCKED,
@@ -26,7 +26,10 @@ import {
 import { actionRow } from "../utils/quickActions";
 
 /** Where a box sits: the diagram's columns, left to right (top to bottom on a phone). */
-export type FlowColumn = "notStarted" | "inProgress" | "finished" | "elsewhere";
+export type FlowColumn = "arrives" | "notStarted" | "inProgress" | "finished" | "elsewhere";
+
+/** More source projects than this share one "N other projects" box. */
+export const MAX_INCOMING_BOXES = 6;
 
 export type StatusFlowNode = {
     id: string;
@@ -49,6 +52,15 @@ export type StatusFlowNode = {
           gone: boolean;
           /** The status the item gets there; null when the rule sets none. */
           status: { category: string; customStatusId: number | null } | null;
+      }
+    /** Where rules of other projects start: one box per source project (MIP-2703). */
+    | {
+          kind: "incoming";
+          /** Null in the box that gathers the sources beyond `MAX_INCOMING_BOXES`. */
+          projectId: number | null;
+          name: string | null;
+          /** The projects that box stands for, when it gathers several. */
+          others: { projectId: number; name: string }[];
       }
 );
 
@@ -80,12 +92,21 @@ export type FlowActionItem = {
     statusOff: boolean;
 };
 
-export type FlowItem = FlowRuleItem | FlowActionItem;
+/** A rule of another project that moves items here. Its order and warnings are the source
+ *  project's business, so it carries none. */
+export type FlowIncomingItem = {
+    kind: "incoming";
+    rule: IncomingRule;
+    off: boolean;
+};
+
+export type FlowItem = FlowRuleItem | FlowActionItem | FlowIncomingItem;
 
 export type StatusFlowEdge = {
     id: string;
     source: string;
     target: string;
+    /** The arrows of other projects' rules are rules too: dashed, in the rule colour. */
     kind: "rule" | "action";
     /** The rules or actions between the same two boxes, in the order they are tried. */
     items: FlowItem[];
@@ -98,12 +119,17 @@ export type StatusFlow = {
     rulesWithoutMove: AutomationRule[];
     /** Rules that set the status they start from: listed in that status's card, not drawn. */
     selfRules: { nodeId: string; item: FlowRuleItem }[];
+    /** Rules of other projects that move items here and set no status: the item keeps its
+     *  status, so there is no box to draw an arrow to. */
+    incomingWithoutStatus: IncomingRule[];
 };
 
 export type StatusFlowInput = {
     /** The project's statuses; empty in a project that never set them up. */
     statuses: readonly ProjectStatusDef[];
     rules: readonly AutomationRule[];
+    /** Rules of other projects that move items into this one; absent where not loaded. */
+    incoming?: readonly IncomingRule[];
     actions: readonly ProjectStatusAction[];
     target: RuleTarget;
     /** Also draw what a person turned off. */
@@ -111,6 +137,8 @@ export type StatusFlowInput = {
 };
 
 export const NEW_TASK_ID = "start:new";
+export const MORE_INCOMING_ID = "incoming:more";
+export const incomingNodeId = (projectId: number): string => `incoming:${projectId}`;
 export const ANY_STATUS_ID = "start:any";
 export const statusNodeId = (statusId: number): string => `status:${statusId}`;
 
@@ -243,6 +271,7 @@ type Source = { id: string; anyOfCategory: string | null };
 export const buildStatusFlow = ({
     statuses,
     rules,
+    incoming = [],
     actions,
     target,
     showOff,
@@ -257,10 +286,11 @@ export const buildStatusFlow = ({
     const selfRules: StatusFlow["selfRules"] = [];
 
     const draw = (source: string, to: string, item: FlowItem) => {
-        const id = `${item.kind}:${source}>${to}`;
+        const kind = item.kind === "action" ? "action" : "rule";
+        const id = `${kind}:${source}>${to}`;
         const edge = edges.get(id);
         if (edge) edge.items.push(item);
-        else edges.set(id, { id, source, target: to, kind: item.kind, items: [item] });
+        else edges.set(id, { id, source, target: to, kind, items: [item] });
     };
 
     // Quick actions are one list for tasks and milestones.
@@ -391,6 +421,47 @@ export const buildStatusFlow = ({
         draw(source.id, to, item);
     }
 
+    // Rules of other projects: one box per source project, an arrow to the status the item gets.
+    const incomingWithoutStatus: IncomingRule[] = [];
+    const arriving: { rule: IncomingRule; row: ProjectStatusDef }[] = [];
+    const seenRules = new Set<number>();
+    for (const rule of incoming) {
+        if ((rule.appliesTo ?? "task") !== target || seenRules.has(rule.ruleId)) continue;
+        seenRules.add(rule.ruleId);
+        if (!rule.enabled && !showOff) continue;
+        const row =
+            rule.setCustomStatusId != null
+                ? byId.get(rule.setCustomStatusId)
+                : rule.setStatus
+                  ? categoryRow(rows, rule.setStatus)
+                  : undefined;
+        if (row) arriving.push({ rule, row });
+        else if (rule.setCustomStatusId == null && !rule.setStatus)
+            incomingWithoutStatus.push(rule);
+    }
+    // The server sends them by source name; a box is made for the first few sources only.
+    const sources = new Map<number, { projectId: number; name: string }>();
+    for (const { rule } of arriving) sources.set(rule.source.projectId, rule.source);
+    const boxed = new Set([...sources.keys()].slice(0, MAX_INCOMING_BOXES));
+    const gathered = [...sources.values()].filter((s) => !boxed.has(s.projectId));
+    for (const { rule, row } of arriving) {
+        const own = boxed.has(rule.source.projectId);
+        const id = own ? incomingNodeId(rule.source.projectId) : MORE_INCOMING_ID;
+        if (!extra.has(id)) {
+            extra.set(id, {
+                id,
+                kind: "incoming",
+                column: "arrives",
+                waiting: false,
+                isolated: false,
+                projectId: own ? rule.source.projectId : null,
+                name: own ? rule.source.name : null,
+                others: own ? [] : gathered,
+            });
+        }
+        draw(id, statusNodeId(row.statusId), { kind: "incoming", rule, off: !rule.enabled });
+    }
+
     const touched = new Set<string>();
     const live = new Set<string>();
     for (const edge of edges.values()) {
@@ -424,6 +495,7 @@ export const buildStatusFlow = ({
         edges: [...edges.values()].filter((e) => present.has(e.source) && present.has(e.target)),
         rulesWithoutMove,
         selfRules,
+        incomingWithoutStatus,
     };
 };
 
