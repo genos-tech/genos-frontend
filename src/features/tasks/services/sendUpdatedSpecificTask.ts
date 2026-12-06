@@ -18,8 +18,10 @@ import { showMoveNotice } from "./moveNotice";
 import { emitTaskMetadataSaved, emitTasksBulkChanged } from "./taskEvents";
 import { forgetInFlightTask } from "./taskLoadInFlight";
 import {
+    beginFieldSave,
     changedSaveFields,
     copyIsBehindServer,
+    fieldsInFlight,
     storedFieldsAfterSave,
     storedFieldsOf,
     taskSaveFields,
@@ -147,7 +149,11 @@ export const sendUpdatedSpecificTask = async (
                 String(updatedTask.storedProjectId) !== String(updatedTask.project.projectId);
             const sentFields = moved
                 ? fields
-                : changedSaveFields(fields, updatedTask.storedFields);
+                : changedSaveFields(
+                      fields,
+                      updatedTask.storedFields,
+                      updatedTask.id != null ? fieldsInFlight(Number(updatedTask.id)) : undefined
+                  );
             const taskBody = {
                 task_id: updatedTask.id,
                 team: myself.teamId,
@@ -169,7 +175,16 @@ export const sendUpdatedSpecificTask = async (
                         ? updatedTask.body
                         : null,
             };
-            const res = await putTask(api, taskBody, setErrorMessage, updatedTask.collaborators);
+            const endFieldSave =
+                updatedTask.id != null
+                    ? beginFieldSave(Number(updatedTask.id), Object.keys(sentFields))
+                    : () => {};
+            let res: Awaited<ReturnType<typeof putTask>>;
+            try {
+                res = await putTask(api, taskBody, setErrorMessage, updatedTask.collaborators);
+            } finally {
+                endFieldSave();
+            }
             stored = true;
 
             // MIP-2524: the task is in another project now. This copy's project, milestone,
@@ -189,6 +204,12 @@ export const sendUpdatedSpecificTask = async (
             // time on it: every later open would show the old value.
             const behind =
                 staleProjectId == null && copyIsBehindServer(fields, sentFields, res?.data?.task);
+            // A save that did not send the start date (a table edit) caches the stored one, not
+            // this copy's, which may be an older cached value (MIP-2917).
+            const cachedStartDate: string | null | undefined =
+                !("start_date" in fields) && res?.data?.task && "start_date" in res.data.task
+                    ? (res.data.task.start_date ?? null)
+                    : updatedTask.startDate;
 
             // Set when this PUT MOVED the task between projects; the response
             // is the only place the SOURCE project id survives.
@@ -254,6 +275,7 @@ export const sendUpdatedSpecificTask = async (
                     ...(options?.sendContent === false && Array.isArray(res.data?.task?.content)
                         ? { body: res.data.task.content }
                         : {}),
+                    startDate: cachedStartDate,
                     customStatusPick: undefined,
                     storedProjectId: updatedTask.project.projectId,
                     attachments: (updatedTask.attachments ?? []).filter(
@@ -279,7 +301,7 @@ export const sendUpdatedSpecificTask = async (
 
             if (res && staleProjectId == null) {
                 options?.onStoredFields?.(
-                    storedFieldsAfterSave(updatedTask.storedFields, sentFields),
+                    storedFieldsAfterSave(updatedTask.storedFields, sentFields, res?.data?.task),
                     updatedTask.storedFields
                 );
             }
@@ -357,7 +379,7 @@ export const sendUpdatedSpecificTask = async (
                     // optimistic local update survives the next
                     // cache read (without this, the freshly-set
                     // value would disappear on re-render).
-                    startDate: updatedTask.startDate ?? null,
+                    startDate: cachedStartDate ?? null,
                     daysLeft: hasDueDate ? updatedTask.daysLeft || null : null,
                     status: updatedTask.status.status,
                     customStatusId: updatedTask.customStatusId,

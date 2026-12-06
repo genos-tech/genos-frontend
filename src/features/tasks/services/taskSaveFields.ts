@@ -77,10 +77,21 @@ const stable = (value: unknown): unknown => {
     return value;
 };
 
+const isEmpty = (value: unknown): boolean =>
+    value === undefined ||
+    value === null ||
+    value === "" ||
+    (Array.isArray(value) && value.length === 0) ||
+    (typeof value === "object" &&
+        !Array.isArray(value) &&
+        Object.keys(value as Record<string, unknown>).length === 0);
+
 // One field's value as a comparable string. "" and null say the same thing to the server (an
-// empty date, priority or status is not written), and a number and its digits are one id.
+// empty date, priority or status is not written), and a number and its digits are one id. An
+// empty list or map is empty too: the task read answers a stored null as [] or {}, the save's
+// answer as null.
 const fingerprintValue = (key: string, value: unknown): string => {
-    if (value === undefined || value === null || value === "") return "null";
+    if (isEmpty(value)) return "null";
     if (typeof value === "number") return JSON.stringify(String(value));
     if (key === "collaborators" && Array.isArray(value)) {
         return JSON.stringify(value.map((id) => String(id).toLowerCase()).sort());
@@ -106,14 +117,22 @@ export const storedFieldsOf = (task: TaskProps): Record<string, string> | undefi
 
 // The fields of `fields` that differ from what the copy was read with. Without a record of
 // that (a copy built in the app, an old cache row) every field goes, as before.
+//
+// `inFlight` are fields a save of this task that has not answered yet is carrying: they go
+// again with what the copy holds now. The record moves on only when that save answers, so a
+// change back to the recorded value made meanwhile would otherwise be left out, and the
+// server would keep the first pick.
 export const changedSaveFields = (
     fields: Record<string, unknown>,
-    stored: Record<string, string> | undefined
+    stored: Record<string, string> | undefined,
+    inFlight: ReadonlySet<string> = new Set()
 ): Record<string, unknown> => {
     if (!stored) return fields;
     const changed: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {
-        if (stored[key] !== fingerprintValue(key, value)) changed[key] = value;
+        if (stored[key] !== fingerprintValue(key, value) || inFlight.has(key)) {
+            changed[key] = value;
+        }
     }
     if (TREE_FIELDS.some((key) => key in changed)) {
         for (const key of TREE_FIELDS) if (key in fields) changed[key] = fields[key];
@@ -122,11 +141,43 @@ export const changedSaveFields = (
 };
 
 // The record of a copy after a save of `sent` stored: what it held, with the sent fields as
-// they are now on the server.
+// they are now on the server. The server's answer wins where it carries the field: it may have
+// stored something else than was sent (a cleaned custom-field map, a parent the milestone
+// bridge settled, a null it ignored). Fields the save did not send keep their record: the
+// copy still shows what it was read with, and a newer stored value must not make that look
+// like an edit.
 export const storedFieldsAfterSave = (
     stored: Record<string, string> | undefined,
-    sent: Record<string, unknown>
-): Record<string, string> => ({ ...(stored ?? {}), ...fingerprint(sent) });
+    sent: Record<string, unknown>,
+    serverTask?: Record<string, unknown> | null
+): Record<string, string> => {
+    const next = { ...(stored ?? {}) };
+    for (const [key, value] of Object.entries(sent)) {
+        next[key] =
+            serverTask && key in serverTask
+                ? fingerprintValue(key, serverTask[key])
+                : fingerprintValue(key, value);
+    }
+    return next;
+};
+
+// Saves of a task that have not answered yet, by task id: the fields each one carries.
+const unanswered = new Map<number, Set<string>[]>();
+
+// The fields that saves of `taskId` still on their way are carrying.
+export const fieldsInFlight = (taskId: number): Set<string> =>
+    new Set((unanswered.get(taskId) ?? []).flatMap((keys) => [...keys]));
+
+// Marks `keys` as being saved for `taskId`; the returned function ends that.
+export const beginFieldSave = (taskId: number, keys: string[]): (() => void) => {
+    const entry = new Set(keys);
+    unanswered.set(taskId, [...(unanswered.get(taskId) ?? []), entry]);
+    return () => {
+        const left = (unanswered.get(taskId) ?? []).filter((e) => e !== entry);
+        if (left.length) unanswered.set(taskId, left);
+        else unanswered.delete(taskId);
+    };
+};
 
 // Whether the server's answer to a save shows another value than this copy for a field the
 // save did not send: the copy was older than the stored task, so it must not be cached as the

@@ -264,6 +264,72 @@ describe("a save sends only the fields the person changed (MIP-2917)", () => {
     });
 });
 
+describe("review follow-ups (MIP-2917)", () => {
+    beforeEach(() => {
+        put.mockReset();
+        put.mockResolvedValue(answer());
+        cacheFullTask.mockClear();
+        invalidateCachedFullTask.mockClear();
+        emitTasksBulkChanged.mockClear();
+    });
+
+    it("a stored null answered as [] or {} by the task read is not an old copy", async () => {
+        // The task read answers null tags / links / custom fields as [] / {}; the save's answer
+        // as null.
+        put.mockResolvedValue(
+            answer({ tags: null, links: null, custom_field_values: null, collaborators: [] })
+        );
+        await save({
+            ...loaded({ tags: [], links: [], customFieldValues: {}, collaborators: [] }),
+            priority: { priority: "High" },
+        } as TaskProps);
+        expect(invalidateCachedFullTask).not.toHaveBeenCalled();
+        expect(cacheFullTask).toHaveBeenCalledTimes(1);
+        expect(emitTasksBulkChanged).not.toHaveBeenCalled();
+    });
+
+    it("a change back made while the first save is on its way is sent", async () => {
+        const copy = loaded();
+        let answerFirst: (v: unknown) => void = () => {};
+        put.mockImplementationOnce(() => new Promise((r) => (answerFirst = r)));
+        const first = sendUpdatedSpecificTask(
+            null,
+            myself,
+            { ...copy, status: { status: "Closed" } } as TaskProps,
+            true,
+            "tok",
+            undefined,
+            { sendContent: false }
+        );
+        await Promise.resolve();
+        // Back to WIP (the recorded value) before the first save answered.
+        await sendUpdatedSpecificTask(null, myself, copy, true, "tok", undefined, {
+            sendContent: false,
+        });
+        answerFirst(answer());
+        await first;
+        expect(put.mock.calls[0][1].status).toBe("Closed");
+        expect(put.mock.calls[1][1].status).toBe("WIP");
+    });
+
+    it("the record after a save takes what the server stored for a sent field", async () => {
+        put.mockResolvedValue(answer({ custom_field_values: { "5": "cleaned" } }));
+        const onStoredFields = vi.fn();
+        const copy = loaded();
+        const edited = {
+            ...copy,
+            customFieldValues: { "5": "dirty", "6": ["x"] },
+        } as unknown as TaskProps;
+        await save(edited, { onStoredFields });
+        const [stored] = onStoredFields.mock.calls[0];
+        // Typing back the value that was sent is a change from what is stored.
+        put.mockClear();
+        put.mockResolvedValue(answer());
+        const body = await save({ ...edited, storedFields: stored } as TaskProps);
+        expect(fieldsOf(body)).toEqual(["custom_field_values"]);
+    });
+});
+
 describe("a table or board edit sends only what the edit changed (MIP-2917)", () => {
     const row = {
         id: "42",
@@ -288,7 +354,7 @@ describe("a table or board edit sends only what the edit changed (MIP-2917)", ()
             loaded({
                 status: { status: "Closed" },
                 customFieldValues: { "5": "one", "6": ["y"] },
-            } as Partial<TaskProps>),
+            } as unknown as Partial<TaskProps>),
         ]);
     });
 

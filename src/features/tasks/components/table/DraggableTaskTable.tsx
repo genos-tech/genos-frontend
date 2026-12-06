@@ -1326,7 +1326,11 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                 accessToken,
                 teamMembers,
                 // The row before this edit: only what the edit changed is saved (MIP-2917).
-                currentDisplayingTasks.find((t) => t.id === updatedRow.id)
+                // Read from the ref (a memoised row's handler holds an older render), and from
+                // all tasks for a row shown only as an ancestor of a filtered match.
+                latestForRowUpdate.current.displaying.find(
+                    (t) => String(t.id) === String(updatedRow.id)
+                ) ?? useTM.allTasks.find((t) => String(t.id) === String(updatedRow.id))
             );
 
             // Update local state
