@@ -214,6 +214,17 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     const remindersRef = useRef<ReadonlyMap<number, TodoReminderProps>>(new Map());
     remindersRef.current = reminderByItemId;
 
+    // Reset during render, not in the effect below: a link's lookup runs in a child's effect,
+    // which comes first, and must already belong to this list.
+    const ownerRef = useRef("");
+    const owner = `${myself.userId}:${myself.teamId}:${sessionKey}`;
+    if (ownerRef.current !== owner) {
+        ownerRef.current = owner;
+        listRef.current += 1;
+        windowRef.current = null;
+        wholeDaysRef.current = new Set();
+    }
+
     // Load: IDB fast path, then authoritative fetch.
     //
     // Identity guard: since the App-root lift (the hook used to live in
@@ -224,9 +235,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         if (!sessionKey || !myself.userId || !myself.teamId) return;
         let cancelled = false;
         // Another person's or team's window says nothing about this one.
-        listRef.current += 1;
-        showWindow(null);
-        wholeDaysRef.current = new Set();
+        setWindowInfo(null);
         setMentionExtra([]);
         // Reminders ride alongside rather than inside the `Promise.all`
         // below: they only annotate rows that are perfectly usable without
@@ -936,6 +945,8 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
                 wholeDaysRef.current.delete(day);
                 wholeDaysRef.current.add(day);
                 const list = await readAndShow();
+                // Not kept after a failure: a day the server refuses would fail every re-read.
+                if (list === undefined) wholeDaysRef.current.delete(day);
                 return list !== undefined && has(list);
             };
             if (await readDay(localDate)) return true;

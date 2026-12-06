@@ -129,6 +129,26 @@ describe("useTodoGroups: older completed to-dos", () => {
         expect(loadTodoItemDay).not.toHaveBeenCalled();
     });
 
+    it("drops a day whose read fails, so later re-reads work", async () => {
+        const result = await mount();
+        load.mockResolvedValueOnce(undefined);
+        await act(async () => void (await result.current.revealTodo("2026-02-30")));
+        await reread();
+        expect(asked().at(-1)).not.toHaveProperty("wholeDays");
+    });
+
+    it("keeps a link looked up before the first read started", async () => {
+        let found: Promise<boolean> | undefined;
+        const view = renderHook(() => {
+            const todos = useTodoGroups(myself, "token");
+            const { revealTodo } = todos;
+            found ??= Promise.resolve().then(() => revealTodo(OLD, 20));
+            return todos;
+        });
+        await act(async () => expect(await found).toBe(true));
+        await waitFor(() => expect(view.result.current.groups).toHaveLength(2));
+    });
+
     it("looks up a to-do that has moved to another day", async () => {
         vi.mocked(loadTodoItemDay).mockResolvedValue(OLD);
         const result = await mount();
