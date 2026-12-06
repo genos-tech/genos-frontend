@@ -144,6 +144,8 @@ export const NoteHeaderActions = ({
     const myRoleId = getMyNoteRoleId(members, myself.userId);
     const isOwner = myRoleId === NOTE_ROLE_OWNER;
     const ownerMember = members.find((m) => m.roleId === NOTE_ROLE_OWNER);
+    // A Team Notes folder the user may only view: the server refuses a write on its notes (MIP-2881).
+    const isTeamViewer = isPersonalNoteBucket(noteType) && isTeamFolderViewer(useNM, activeNoteId);
     const otherMembers = members.filter((m) => String(m.userId) !== String(myself.userId));
 
     // Cap the inline avatar count so the strip stays compact next to
@@ -659,10 +661,7 @@ export const NoteHeaderActions = ({
                         label: t.notes.header.childNote,
                         icon: <AddIcon sx={{ fontSize: 18 }} />,
                         // Adding under a Team Notes note takes Editor on the folder (MIP-2881).
-                        visible: !(
-                            isPersonalNoteBucket(noteType) &&
-                            isTeamFolderViewer(useNM, activeNoteId)
-                        ),
+                        visible: !isTeamViewer,
                         onClick: onCreateChildNote,
                     },
                     {
@@ -748,6 +747,8 @@ export const NoteHeaderActions = ({
                         label: t.notes.header.deleteNote,
                         icon: <DeleteOutlineRoundedIcon sx={{ fontSize: 18 }} />,
                         danger: true,
+                        // Deleting takes Editor on the folder: the server answers a viewer 403 (MIP-2916).
+                        visible: !isTeamViewer,
                         onClick: onDeleteNote,
                     },
                     {
