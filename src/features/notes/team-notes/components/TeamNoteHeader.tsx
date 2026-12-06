@@ -9,7 +9,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { useTranslation } from "../../../../i18n";
-import { buildFolderCrumbChain } from "../../../../utils/note";
+import { buildFolderCrumbChain, folderIdOfNote } from "../../../../utils/note";
 import { ContextCrumb, NoteBreadcrumbs } from "../../common/components/NoteBreadcrumbs";
 
 interface TeamNoteHeaderProps {
@@ -37,7 +37,7 @@ export const TeamNoteHeader = ({ useNM }: TeamNoteHeaderProps) => {
     const folderId = useMemo(() => {
         const noteId = currentMyNote?.noteId;
         if (noteId == null) return null;
-        return teamNoteMeta.find((n) => n.noteId === noteId)?.folderId ?? null;
+        return folderIdOfNote(teamNoteMeta, noteId);
     }, [currentMyNote?.noteId, teamNoteMeta]);
 
     const folderCrumbs = useMemo<ContextCrumb[]>(

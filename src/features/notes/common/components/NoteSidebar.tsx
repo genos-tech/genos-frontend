@@ -60,6 +60,7 @@ import {
     TaskNoteMetaProps,
     TeamNoteFolderTreeNode,
 } from "../../../../types/notes";
+import { folderIdOfNote } from "../../../../utils/note";
 import { relayCrossTeamRequest } from "../../../admin/services/crossTeamNotice";
 import { offerExternalShare } from "../../../admin/services/teamConnections";
 import { formatTaskDisplayId } from "../../../tasks/utils/taskDisplayId";
@@ -1078,8 +1079,8 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     const openNoteIsInGuestFolder = useMemo(() => {
         const noteId = useNM.currentMyNote?.noteId;
         if (useNM.currentNoteType !== 8 || noteId == null) return false;
-        const row = useNM.teamNoteMeta.find((n) => n.noteId === noteId);
-        return row != null && isInGuestFolder(useNM.teamNoteFolders, row.folderId);
+        const folderId = folderIdOfNote(useNM.teamNoteMeta, noteId);
+        return folderId != null && isInGuestFolder(useNM.teamNoteFolders, folderId);
     }, [
         useNM.currentNoteType,
         useNM.currentMyNote?.noteId,

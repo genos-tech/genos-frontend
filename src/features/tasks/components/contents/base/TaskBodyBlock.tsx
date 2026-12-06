@@ -24,6 +24,7 @@ type TaskBodyBlockProps = {
     useUISM: UIStateManagementState;
     /** See `BnTaskPreview`. */
     flushRef?: RefObject<(() => void) | null>;
+    onThinChange?: (thin: boolean) => void;
 };
 export const TaskBodyBlock = (props: TaskBodyBlockProps) => {
     const {
@@ -40,6 +41,7 @@ export const TaskBodyBlock = (props: TaskBodyBlockProps) => {
         useCM,
         useUISM,
         flushRef,
+        onThinChange,
     } = props;
     return (
         <Stack direction={"column"} sx={{ width: "100%" }}>
@@ -58,6 +60,7 @@ export const TaskBodyBlock = (props: TaskBodyBlockProps) => {
                     useCM={useCM}
                     useTEM={useTEM}
                     useUISM={useUISM}
+                    onThinChange={onThinChange}
                 />
             </Box>
         </Stack>

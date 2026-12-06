@@ -34,6 +34,23 @@ export function buildMyNoteTree(items: MyNoteMetaProps[]): MyNoteMetaTreeNode[] 
     return roots;
 }
 
+/** The folder a note is filed in: its root's, since a sub-note carries none of its own
+ *  (MIP-2872). The seen set guards a corrupt parent loop. */
+export function folderIdOfNote(
+    rows: readonly { noteId: number; parentNoteId: number | null; folderId?: number | null }[],
+    noteId: number
+): number | null {
+    const byId = new Map(rows.map((row) => [row.noteId, row]));
+    const seen = new Set<number>();
+    let row = byId.get(noteId);
+    while (row && !seen.has(row.noteId)) {
+        seen.add(row.noteId);
+        if (row.folderId != null) return row.folderId;
+        row = row.parentNoteId != null ? byId.get(row.parentNoteId) : undefined;
+    }
+    return null;
+}
+
 // Merge the user's folder list with the note tree for the My Notes
 // sidebar. Orphan rules (self-healing against races with deletes):
 //   - folder whose parentFolderId isn't in the list → root folder
@@ -232,6 +249,23 @@ export function collectDescendantFolderIds(
 // Used by the task/chat re-anchor actions to optimistically patch every
 // descendant row the backend cascade will touch. Tolerates
 // cycle-corrupt input via the collected set.
+/**
+ * The parent a moved note keeps: its own when that parent is in the place the note moves to, none
+ * otherwise, as the server decides it (MIP-2882). `inTarget` says whether a note is in that place.
+ * Without this the sidebar kept nesting a moved note under its old parent until a reload, and the
+ * old parent could not be deleted ("has child notes", MIP-2887).
+ */
+export function parentAfterMove<T extends { noteId: number; parentNoteId: number | null }>(
+    items: T[],
+    noteId: number,
+    inTarget: (note: T) => boolean
+): number | null {
+    const parentId = items.find((n) => n.noteId === noteId)?.parentNoteId ?? null;
+    if (parentId == null) return null;
+    const parent = items.find((n) => n.noteId === parentId);
+    return parent && inTarget(parent) ? parentId : null;
+}
+
 export function collectNoteDescendantIds(
     items: { noteId: number; parentNoteId: number | null }[],
     rootId: number

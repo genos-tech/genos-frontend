@@ -52,6 +52,7 @@ import { requestHtmlNoteReload } from "../services/htmlNoteReload";
 import { isHtmlNote } from "../utils/htmlNote";
 import { getMyNoteRoleId, NOTE_ROLE_OWNER } from "../utils/noteRoles";
 import { isPersonalNoteBucket, toBackendNoteType } from "../utils/noteTypeAlias";
+import { isTeamFolderViewer } from "../utils/teamFolderRole";
 import { LazyModalImportMarkdown } from "./LazyModalImportMarkdown";
 import type { ImportMarkdownContext } from "./ModalImportMarkdown";
 import { ModalNoteHistory } from "./ModalNoteHistory";
@@ -657,6 +658,11 @@ export const NoteHeaderActions = ({
                         kind: "newChildNote",
                         label: t.notes.header.childNote,
                         icon: <AddIcon sx={{ fontSize: 18 }} />,
+                        // Adding under a Team Notes note takes Editor on the folder (MIP-2881).
+                        visible: !(
+                            isPersonalNoteBucket(noteType) &&
+                            isTeamFolderViewer(useNM, activeNoteId)
+                        ),
                         onClick: onCreateChildNote,
                     },
                     {

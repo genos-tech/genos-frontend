@@ -69,6 +69,8 @@ import { syncStatus } from "../syncStatus";
 // never says it is done.
 const CHANNEL_LIST_PAGE_SIZE = 200;
 const CHANNEL_LIST_MAX_PAGES = 50;
+// The realtime service refuses a `resync` naming more chats than this.
+const RESYNC_MAX_CHANNELS = 200;
 
 /**
  * v3 REST base URL.
@@ -2462,6 +2464,14 @@ export class ChannelService {
      * checkpoints, send a `resync` emit with the EARLIEST one as the
      * `since`, then apply the returned batch to the store + IDB.
      *
+     * Only chats this device has loaded are asked about (MIP-2910): one with
+     * no checkpoint has no window to replay and gets its history on its next
+     * open. One whose load failed, or is still running, is loaded again here,
+     * since it may be on screen. At most `RESYNC_MAX_CHANNELS` go in the
+     * emit: the chats loaded in this session (which includes any on screen)
+     * first, then the most recently active. The others keep their checkpoint
+     * for their next open.
+     *
      * Why a single global `since` (and not a per-channel sinces map):
      *   - The backend currently takes a single `?since=` and reuses it
      *     for every channel in the batch. Sending the earliest checkpoint
@@ -2496,35 +2506,66 @@ export class ChannelService {
         const channelIds = Array.from(this._channels.keys());
         if (channelIds.length === 0) return 0;
 
-        // Pick the EARLIEST checkpoint across all channels' messages
+        // Pick the EARLIEST checkpoint across the asked chats' messages
         // AND threads checkpoints. ISO 8601 strings sort temporally
         // when normalized to UTC `Z`, which our backend always emits.
-        // A missing checkpoint (channel never synced) collapses to
-        // "no since" so the server returns the full backlog for it.
+        // An empty or absent one means that stream was never loaded.
         const repo = this._checkpoints();
-        let earliest: string | null = null;
-        let anyMissing = false;
+        // Read before the checkpoints: a first load that finishes while they
+        // are being read must not slip between the two.
+        const running = new Map(this._inflightSyncByChannel);
+        const loaded: { id: string; since: string; used: boolean; activity: string }[] = [];
+        const unfinished: string[] = [];
         for (const id of channelIds) {
-            const cps = await Promise.all([
+            const [msgs, threads] = await Promise.all([
                 repo.getCheckpoint(this._checkpointKeyMessages(id)),
                 repo.getCheckpoint(this._checkpointKeyThreads(id)),
             ]);
-            for (const cp of cps) {
-                if (!cp) {
-                    anyMissing = true;
-                    continue;
-                }
-                if (earliest === null || cp < earliest) earliest = cp;
+            const channel = this._channels.get(id);
+            if (msgs && threads && channel) {
+                loaded.push({
+                    id,
+                    since: msgs < threads ? msgs : threads,
+                    used: this._syncedOkByChannel.has(id),
+                    activity: channel.latestMessage?.tsSent ?? channel.tsUpdated,
+                });
+            } else if (running.has(id) || this._syncFailedByChannel.has(id)) {
+                unfinished.push(id);
             }
         }
-        // If ANY channel has no checkpoint, omitting `since` falls back
-        // to "give me everything you have." That matches the semantics
-        // the server already expects.
-        const since = anyMissing ? undefined : (earliest ?? undefined);
+        // ISO timestamps, so plain string order is time order.
+        loaded.sort(
+            (a, b) =>
+                Number(b.used) - Number(a.used) ||
+                Number(b.activity > a.activity) - Number(b.activity < a.activity)
+        );
+        const asked = loaded.slice(0, RESYNC_MAX_CHANNELS);
 
-        const batch = await this.resync(channelIds, since);
-        if (!batch) return 0;
-        return this.applyResyncBatch(batch);
+        let applied = 0;
+        if (asked.length > 0) {
+            const since = asked.reduce(
+                (min, c) => (c.since < min ? c.since : min),
+                asked[0].since
+            );
+            const batch = await this.resync(
+                asked.map((c) => c.id),
+                since
+            );
+            if (batch) applied = await this.applyResyncBatch(batch);
+        }
+        // After the resync, so an unanswered one adds no load (it is retried).
+        // Not awaited: the unread counts the caller refreshes next need not wait.
+        // A load that was already running may have been answered before the
+        // rooms were joined again, so a new one follows it.
+        for (const id of unfinished) {
+            void Promise.resolve(running.get(id))
+                .catch(() => undefined)
+                .then(() => (this._channels.has(id) ? this.syncChannel(id) : undefined))
+                .catch(() => {
+                    /* recorded in `syncFailedByChannel`, as for any load */
+                });
+        }
+        return applied;
     }
 
     // ---- Pin / Flag (socket emit, optimistic store update) ----------------

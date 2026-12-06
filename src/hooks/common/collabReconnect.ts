@@ -50,9 +50,14 @@ export const SLOW_RETRY_DELAY_MS = 60_000;
  * So `probe` asks on a throwaway connection, and `onRecovered` rebuilds the editor.
  */
 export type SlowRetry = {
-    /** Try once, report through `done`, and return how to drop the attempt. */
-    probe: (done: (ok: boolean) => void) => () => void;
+    /**
+     * Try once, report through `done`, and return how to drop the attempt. `final` says the server
+     * answered with a refusal that asking again will not change (access was removed): the slow
+     * tries stop there, and `onRefused` runs (MIP-2837).
+     */
+    probe: (done: (ok: boolean, final?: boolean) => void) => () => void;
     onRecovered: () => void;
+    onRefused: () => void;
 };
 
 export type CollabReconnect = {
@@ -117,15 +122,17 @@ export function createCollabReconnect(
         dropProbe = undefined;
     };
 
-    const scheduleSlowTry = ({ probe, onRecovered }: SlowRetry) => {
+    const scheduleSlowTry = (retry: SlowRetry) => {
+        const { probe, onRecovered, onRefused } = retry;
         timer = setTimeout(() => {
             let answered = false;
-            const done = (ok: boolean) => {
+            const done = (ok: boolean, final = false) => {
                 if (answered || cancelled) return;
                 answered = true;
                 clearTimer();
                 if (ok) onRecovered();
-                else scheduleSlowTry({ probe, onRecovered });
+                else if (final) onRefused();
+                else scheduleSlowTry(retry);
             };
             timer = setTimeout(() => done(false), attemptTimeoutMs);
             dropProbe = probe(done);

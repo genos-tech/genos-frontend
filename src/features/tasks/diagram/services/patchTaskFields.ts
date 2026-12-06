@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { authApi } from "../../../../services/api";
+import { TaskProps } from "../../../../types/tasks";
 
 /**
  * Minimal PATCH-like helper for the diagram. The backend's
@@ -9,7 +10,8 @@ import { authApi } from "../../../../services/api";
  * `task_id`. Avoids forcing the diagram to assemble a full
  * `TaskProps` (it only has `TaskTableProps`-shaped data on hand).
  *
- * Used for: rename, set start/due date, re-parent (via parent_task_id).
+ * Used for: rename, set start/due date, re-parent (via parent_task_id), and every other
+ * write of a field or two.
  */
 export type TaskPatchPayload = {
     title?: string;
@@ -23,6 +25,8 @@ export type TaskPatchPayload = {
     // milestone is explicitly nullable on the backend; surface it so
     // re-parenting across a milestone boundary works.
     milestone?: number | null;
+    /** Replaces the stored list. */
+    links?: TaskProps["links"];
 };
 
 export const patchTaskFields = async (

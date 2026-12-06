@@ -6656,6 +6656,10 @@ export const zh: DeepPartial<FullMessages> = {
             },
         },
         preview: {
+            bodyNudge: {
+                text: "补充一些细节，方便他人开始：做什么、为什么、完成标准。",
+                dismiss: "关闭",
+            },
             taskDetails: "任务详情",
             description: "描述",
             milestoneDetails: "里程碑详情",

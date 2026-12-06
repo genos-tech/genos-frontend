@@ -522,6 +522,10 @@ export const tasks = {
 
     // Task preview screen.
     preview: {
+        bodyNudge: {
+            text: "Add a few details so someone can start: what, why, done when.",
+            dismiss: "Dismiss",
+        },
         taskDetails: "Task Details",
         description: "Description",
         milestoneDetails: "Milestone Details",

@@ -33,6 +33,11 @@ import { parsePrUrl } from "../../../../integrations/utils/parsePrUrl";
 import { joinOpenLanding, useTaskOpenLanding } from "../../../hooks/TaskOpenLandingContext";
 import { useTaskDeliveries } from "../../../hooks/useTaskDeliveries";
 import { loadSpecificTask } from "../../../services/loadSpecificTask";
+import {
+    differsFromStored,
+    saveMirroredTaskLinks,
+    TaskLink,
+} from "../../../services/saveMirroredTaskLinks";
 import { MilestoneFolderPicker } from "../../../sprint-milestone/components/MilestoneFolderPicker";
 import { SprintMilestonePicker } from "../../../sprint-milestone/components/SprintMilestonePicker";
 import { applyMilestonePick } from "../../../utils/applyMilestonePick";
@@ -169,6 +174,9 @@ type TaskMainBlockProps = {
     // the sprint is implicit because a task always inherits the sprint
     // from its parent milestone.
     isMilestone?: boolean;
+    // The host saves only what differs from its own record (the milestone preview), so a
+    // change it did not ask the person for may go through the working copy.
+    savesByDiff?: boolean;
     // When true, this block is rendering a sub-task (a child of a
     // regular, non-milestone task). The Sprint/Milestone row is hidden
     // entirely because a sub-task always inherits both from its parent
@@ -219,6 +227,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
         usePM,
         useSM,
         isMilestone,
+        savesByDiff,
         isSubTask,
         hostZIndex,
         onDeleteTask,
@@ -349,6 +358,52 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
         return () => window.removeEventListener("focus", onFocus);
     }, [fetchLinkedBranches]);
 
+    // Links the two mirrors below add by themselves. On a saved task they are written on
+    // their own: a full save would put this copy's status, assignee and so on over changes
+    // made elsewhere (MIP-2907). The milestone preview saves only what differs from its
+    // record (`savesByDiff`), and the create form saves nothing yet, so both keep writing
+    // through the working copy. Answers whether the links are dealt with.
+    const taskContentRef = useRef(taskContent);
+    taskContentRef.current = taskContent;
+    const linkSaveQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+    const addMirroredLinks = async (
+        taskId: number | undefined,
+        merge: (links: TaskLink[], stored?: TaskProps) => TaskLink[] | null
+    ): Promise<boolean> => {
+        const shown = () => {
+            const copy = taskContentRef.current;
+            return copy.id === taskId ? copy : null;
+        };
+        const before = shown();
+        if (!before || !merge(before.links ?? [])) return false;
+        const projectId = before.project?.projectId;
+        if (!isPreviewMode || savesByDiff || taskId == null || projectId == null) {
+            const links = merge(before.links ?? []);
+            if (!links) return false;
+            setTaskContent({ ...before, links });
+            setTaskUpdated?.(true);
+            return true;
+        }
+        // One at a time: each write replaces the stored list.
+        const save = linkSaveQueueRef.current.then(() =>
+            saveMirroredTaskLinks(myself, projectId, taskId, getToken(), (stored) =>
+                merge(stored.links ?? [], stored)
+            )
+        );
+        linkSaveQueueRef.current = save.catch(() => undefined);
+        const stored = await save;
+        if (!stored) return false;
+        const copy = shown();
+        // Not onto a copy that was already out of date: changing it would hand it to the rest
+        // of the app (the table row too) as an edit. A newer copy brings the link with it.
+        // Judged on the copy from before the write, so an edit made meanwhile keeps the link.
+        if (copy && !differsFromStored(before, stored)) {
+            const links = merge(copy.links ?? [], stored);
+            if (links) setTaskContent({ ...copy, links });
+        }
+        return true;
+    };
+
     // Mirror auto-linked PR URLs (PRs whose head branch matches this
     // task's display ID) into `taskContent.links`. Parallels the body-
     // mirror effect below, but the source is the `pulls-for-task`
@@ -396,57 +451,57 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
             const pulls = await tryLoadLinkedPulls(getToken(), taskContent.id, opts);
             if (token !== pullsFetchTokenRef.current) return;
             if (pulls === null || pulls.length === 0) return;
-            const existingLinks = taskContent.links ?? [];
-            const existingByUrl = new Map(existingLinks.map((l) => [l.url, l]));
-
-            // Split the response into entries to upgrade (already in
-            // links but flag-less) and entries to append (not in links
-            // at all). Skip anything we've already touched this mount
-            // so user deletions stay sticky across focus refetches.
-            const toUpgradeUrls = new Set<string>();
-            const toAppend: typeof pulls = [];
-            for (const p of pulls) {
-                if (appendedPrUrlsRef.current.has(p.html_url)) continue;
-                const existing = existingByUrl.get(p.html_url);
-                if (existing) {
-                    if (!existing.isAutoLinked) toUpgradeUrls.add(p.html_url);
-                } else {
-                    toAppend.push(p);
-                }
-            }
-            if (toUpgradeUrls.size === 0 && toAppend.length === 0) return;
-
             // The backend's `pulls-for-task` response already carries
             // `title` — prefer it over the synthetic `owner/repo#number`
             // fallback so the Link entry shows the actual PR subject.
             const titleFor = (p: (typeof pulls)[number]): string =>
                 p.title || `${p.owner}/${p.repo}#${p.number}`;
             const titleByUrl = new Map(pulls.map((p) => [p.html_url, titleFor(p)]));
-
-            const newLinks = toAppend.map((p) => ({
-                id: `link-pr-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-                url: p.html_url,
-                title: titleFor(p),
-                isGitHub: true,
-                isAutoLinked: true,
-            }));
-            for (const p of toAppend) appendedPrUrlsRef.current.add(p.html_url);
-            for (const u of toUpgradeUrls) appendedPrUrlsRef.current.add(u);
-
-            // Upgrade: also refresh the title from the live PR data —
-            // catches the case where the body-mirror inserted the entry
-            // earlier with the synthetic `owner/repo#number` placeholder.
-            const upgradedExisting = existingLinks.map((l) =>
-                toUpgradeUrls.has(l.url)
-                    ? { ...l, isAutoLinked: true, title: titleByUrl.get(l.url) || l.title }
-                    : l
+            // Skip anything we've already touched this mount so user
+            // deletions stay sticky across focus refetches.
+            const untouched = pulls.filter((p) => !appendedPrUrlsRef.current.has(p.html_url));
+            const newIds = new Map(
+                untouched.map((p) => [
+                    p.html_url,
+                    `link-pr-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                ])
             );
 
-            setTaskContent({
-                ...taskContent,
-                links: [...upgradedExisting, ...newLinks],
+            const done = await addMirroredLinks(taskContent.id, (links) => {
+                const existingByUrl = new Map(links.map((l) => [l.url, l]));
+                // Split the response into entries to upgrade (already in
+                // links but flag-less) and entries to append (not in links
+                // at all).
+                const toUpgradeUrls = new Set<string>();
+                const toAppend: typeof pulls = [];
+                for (const p of untouched) {
+                    const existing = existingByUrl.get(p.html_url);
+                    if (!existing) toAppend.push(p);
+                    else if (!existing.isAutoLinked) toUpgradeUrls.add(p.html_url);
+                }
+                if (toUpgradeUrls.size === 0 && toAppend.length === 0) return null;
+
+                // Upgrade: also refresh the title from the live PR data —
+                // catches the case where the body-mirror inserted the entry
+                // earlier with the synthetic `owner/repo#number` placeholder.
+                return [
+                    ...links.map((l) =>
+                        toUpgradeUrls.has(l.url)
+                            ? { ...l, isAutoLinked: true, title: titleByUrl.get(l.url) || l.title }
+                            : l
+                    ),
+                    ...toAppend.map((p) => ({
+                        id: newIds.get(p.html_url)!,
+                        url: p.html_url,
+                        title: titleFor(p),
+                        isGitHub: true,
+                        isAutoLinked: true,
+                    })),
+                ];
             });
-            setTaskUpdated?.(true);
+            if (done) {
+                for (const p of untouched) appendedPrUrlsRef.current.add(p.html_url);
+            }
         } finally {
             if (token === pullsFetchTokenRef.current && opts?.bypassCache) {
                 setPullsRefreshing(false);
@@ -520,11 +575,15 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                 title: titles[i],
                 isGitHub: true,
             }));
-            setTaskContent({
-                ...taskContent,
-                links: [...(taskContent.links ?? []), ...newLinks],
+            await addMirroredLinks(taskContent.id, (links, stored) => {
+                // An old copy's description may hold an address that is gone since.
+                const inBody = stored && new Set(extractPrUrlsFromBlocks(stored.body));
+                const have = new Set(links.map((l) => l.url));
+                const missing = newLinks.filter(
+                    (l) => !have.has(l.url) && (!inBody || inBody.has(l.url))
+                );
+                return missing.length > 0 ? [...links, ...missing] : null;
             });
-            setTaskUpdated?.(true);
         }, 1000);
         return () => {
             cancelled = true;

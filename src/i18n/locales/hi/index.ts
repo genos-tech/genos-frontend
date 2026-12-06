@@ -3879,6 +3879,10 @@ export const hi: DeepPartial<FullMessages> = {
             },
         },
         preview: {
+            bodyNudge: {
+                text: "कुछ विवरण जोड़ें ताकि कोई काम शुरू कर सके: क्या, क्यों और कब पूरा माना जाए।",
+                dismiss: "खारिज करें",
+            },
             taskDetails: "टास्क का विवरण",
             description: "विवरण",
             milestoneDetails: "माइलस्टोन का विवरण",
