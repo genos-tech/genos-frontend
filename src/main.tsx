@@ -67,10 +67,6 @@ const GenosSupportPage = lazy(() => import("./lp/SupportPage"));
 const GenosSecurityPage = lazy(() => import("./lp/SecurityPage"));
 const GenosAccessibilityPage = lazy(() => import("./lp/AccessibilityPage"));
 const GenosChangelogPage = lazy(() => import("./lp/ChangelogPage"));
-// Unlinked, English-only phone diagnostics for notifications (MIP-2924).
-const NotificationDiagnosticsPage = lazy(
-    () => import("./features/diagnostics/NotificationDiagnosticsPage")
-);
 
 // Initialize PostHog once, before React mounts, unless this first page is a public
 // marketing page: those store nothing and send nothing until a visitor enters the app
@@ -187,14 +183,6 @@ const tree = (
             <Route element={publicPage(GenosAccessibilityPage)} path="/accessibility" />
             {/* Changelog, public roadmap and RSS (MIP-1257). changelog.rss is a build asset. */}
             <Route element={publicPage(GenosChangelogPage)} path="/changelog" />
-            <Route
-                element={
-                    <Suspense fallback={null}>
-                        <NotificationDiagnosticsPage />
-                    </Suspense>
-                }
-                path="/diagnose/notifications"
-            />
 
             {/* The manual hub (MIP-1259, MIP-2331): search and every topic. Public, like /support. */}
             <Route element={publicPage(GenosDocsPage)} path="/docs" />
