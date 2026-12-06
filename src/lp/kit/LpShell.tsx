@@ -49,6 +49,7 @@ const SHELL = {
             teams: "業務チーム",
             projects: "プロジェクト・スタートアップ",
             students: "学生・ゼミ",
+            useCases: "使い方の例",
             blog: "ブログ",
             support: "サポート",
             docs: "ドキュメント",
@@ -99,6 +100,7 @@ const SHELL = {
             teams: "Business teams",
             projects: "Projects and startups",
             students: "Students",
+            useCases: "Use cases",
             blog: "Blog",
             support: "Support",
             docs: "Docs",
@@ -423,6 +425,9 @@ export function LpShell({
                                 </li>
                                 <li>
                                     <Link to="/for-students">{t.links.students}</Link>
+                                </li>
+                                <li>
+                                    <Link to="/use-cases">{t.links.useCases}</Link>
                                 </li>
                             </ul>
                         </div>

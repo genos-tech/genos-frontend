@@ -43,6 +43,7 @@ import SegmentLandingPage from "../lp/SegmentLandingPage";
 import SubprocessorsPage from "../lp/SubprocessorsPage";
 import SupportPage from "../lp/SupportPage";
 import TermsPage from "../lp/TermsPage";
+import UseCasesPage from "../lp/UseCasesPage";
 
 const ENABLED = process.env.A11Y_REPORT === "1";
 
@@ -67,6 +68,7 @@ const PAGES: [string, ReactElement][] = [
     ["/support", <SupportPage key="p" />],
     ["/migrate", <MigratePage key="p" />],
     ["/integrations", <IntegrationsPage key="p" />],
+    ["/use-cases", <UseCasesPage key="p" />],
     ["/docs", <DocsPage key="p" />],
     ["/docs/quick-start", <QuickStartPage key="p" />],
     ["/security", <SecurityPage key="p" />],
