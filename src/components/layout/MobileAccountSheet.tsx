@@ -17,6 +17,7 @@ import { UserProfile } from "../../features/admin/components/modals/ModalUserPro
 import { loadMyTeams, membershipTeams } from "../../features/admin/services/loadMyTeams";
 import { switchTeam } from "../../features/admin/services/switchTeam";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
+import { useThemePreference } from "../../hooks/common/themePreferenceContext";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { useSignOut } from "../../hooks/common/useSignOut";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
@@ -101,7 +102,8 @@ export const MobileAccountSheet = (props: MobileAccountSheetProps) => {
     const { open, onClose, myself, setMyself, socket, useCM, useTEM, useUISM } = props;
     const { onOpenHistory } = props;
     const { accessToken } = useAuth();
-    const { mode, setMode } = useColorScheme();
+    const { mode } = useColorScheme();
+    const { setPreference } = useThemePreference();
     const { t } = useTranslation();
     const signOut = useSignOut();
     const isMobile = useIsMobile();
@@ -255,7 +257,7 @@ export const MobileAccountSheet = (props: MobileAccountSheetProps) => {
                                     ? t.layout.mobileAccount.lightMode
                                     : t.layout.mobileAccount.darkMode
                             }
-                            onClick={() => setMode(isDark ? "light" : "dark")}
+                            onClick={() => setPreference(isDark ? "light" : "dark")}
                         />
                         <RowButton
                             icon={<SettingsRoundedIcon />}

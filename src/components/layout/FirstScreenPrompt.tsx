@@ -1,5 +1,10 @@
+import { useLocation } from "react-router-dom";
+
 import { useFirstRunPromptGate } from "../../hooks/common/useFirstRunPromptGate";
-import { useInstallBannerEligible } from "../../hooks/common/useInstallBannerEligible";
+import {
+    isInstallBannerQuietRoute,
+    useInstallBannerEligible,
+} from "../../hooks/common/useInstallBannerEligible";
 import type { WebNotificationPermission } from "../../hooks/common/useNotifications";
 import { PermissionBanner } from "../../services/notifications/PermissionBanner";
 import { InstallBanner } from "./InstallBanner";
@@ -27,8 +32,10 @@ export const FirstScreenPrompt = ({
 }: FirstScreenPromptProps) => {
     const open = useFirstRunPromptGate();
     const installEligible = useInstallBannerEligible();
+    const { pathname } = useLocation();
     if (!open) return null;
-    if (installEligible) return <InstallBanner />;
+    // Not over an open chat or note: it covers the text being read or typed.
+    if (installEligible) return isInstallBannerQuietRoute(pathname) ? null : <InstallBanner />;
     return (
         <PermissionBanner
             masterEnabled={masterEnabled}

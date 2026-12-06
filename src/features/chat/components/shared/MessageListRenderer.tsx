@@ -3,6 +3,7 @@ import { Box, Chip, Stack, useColorScheme } from "@mui/joy";
 import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { Socket } from "socket.io-client";
 
+import { FAB_CLEARANCE_COMPONENTS } from "../../../../components/layout/fabClearanceComponents";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../hooks/common/bubbleStylePreferenceState";
@@ -627,6 +628,7 @@ export const MessageListRenderer = ({
                 atTopStateChange={handleAtTop}
                 atTopThreshold={64}
                 className={`custom-scrollbar-${isDark ? "dark" : "light"}`}
+                components={FAB_CLEARANCE_COMPONENTS}
                 followOutput={followOutput}
                 increaseViewportBy={{ bottom: OVERSCAN_PX, top: OVERSCAN_PX }}
                 isScrolling={handleIsScrolling}

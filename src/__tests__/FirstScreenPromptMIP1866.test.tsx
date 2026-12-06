@@ -7,6 +7,7 @@
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FirstScreenPrompt } from "../components/layout/FirstScreenPrompt";
@@ -29,11 +30,13 @@ const renderPrompt = () =>
     render(
         <CssVarsProvider>
             <I18nProvider>
-                <FirstScreenPrompt
-                    permission="default"
-                    requestPermission={async () => "denied"}
-                    masterEnabled
-                />
+                <MemoryRouter initialEntries={["/workspace/genos"]}>
+                    <FirstScreenPrompt
+                        permission="default"
+                        requestPermission={async () => "denied"}
+                        masterEnabled
+                    />
+                </MemoryRouter>
             </I18nProvider>
         </CssVarsProvider>
     );
