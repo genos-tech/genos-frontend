@@ -43,9 +43,10 @@ type HtmlNoteViewProps = {
 type Phase = "loading" | "error" | "ready";
 
 /** The title and label row keep the note text margin; the frame itself only keeps a small margin
- *  (MIP-2315) so a page gets nearly the whole pane, which side panels need most. */
+ *  (MIP-2315) so a page gets nearly the whole pane, which side panels need most. On a phone it keeps
+ *  none (MIP-2927): the page runs edge to edge, with no side border or rounded corners. */
 const TEXT_INSET = { xs: "12px", md: "var(--note-body-start, 50px)" };
-const FRAME_INSET = { xs: "12px", md: "16px" };
+const FRAME_INSET = { xs: 0, md: "16px" };
 
 const newNonce = (): string =>
     typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -342,7 +343,8 @@ export const HtmlNoteView = ({
                         height: fillHeight ? "auto" : "calc(var(--app-vh) - 180px)",
                         border: "1px solid",
                         borderColor: revealed && ready ? g.border.subtle : "transparent",
-                        borderRadius: g.radius.md,
+                        borderRadius: { xs: 0, md: g.radius.md },
+                        borderInline: { xs: "none", md: "1px solid" },
                         overflow: "hidden",
                         // A page with no background of its own is written for white. In the
                         // dark theme the app's surface stays behind the frame, loading or loaded.
@@ -350,6 +352,23 @@ export const HtmlNoteView = ({
                         '[data-joy-color-scheme="dark"] &': { backgroundColor: "transparent" },
                     }}
                 >
+                    {/* Phone only: a soft shadow on the right edge says the page may run on past it
+                        (swipe sideways inside the page). The page is never read, so it cannot say
+                        whether it does; the shadow is faint and lets touches through. */}
+                    {frameActive && revealed && (
+                        <Box
+                            data-html-note-edge=""
+                            sx={{
+                                display: { xs: "block", md: "none" },
+                                position: "absolute",
+                                inset: 0,
+                                pointerEvents: "none",
+                                zIndex: 1,
+                                boxShadow: "inset -12px 0 10px -10px rgba(var(--g-ink-rgb), 0.22)",
+                            }}
+                            aria-hidden
+                        />
+                    )}
                     {loading && (
                         <Box
                             sx={{
