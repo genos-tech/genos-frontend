@@ -174,9 +174,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setIsRefreshing(false);
     };
 
+    // Like `forceSignOutRef`: the effect runs on a token change only, and reads the latest
+    // retry starter (it closes over `isRefreshing`) through a ref.
+    const startTokenRefreshRetryRef = useRef(startTokenRefreshRetry);
+    useEffect(() => {
+        startTokenRefreshRetryRef.current = startTokenRefreshRetry;
+    });
     useEffect(() => {
         if (accessToken === null) {
-            startTokenRefreshRetry();
+            startTokenRefreshRetryRef.current();
         } else if (accessToken) {
             clearRefreshTimer(); // Cancel any pending retries
         }

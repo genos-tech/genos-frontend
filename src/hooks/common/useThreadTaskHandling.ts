@@ -1,11 +1,15 @@
 import { useEffect } from "react";
 
+import { useLatestRef } from "./useLatestRef";
+
 interface UseThreadTaskHandlingProps {
     useCM: any;
     useTM: any;
 }
 
 export const useThreadTaskHandling = ({ useCM, useTM }: UseThreadTaskHandlingProps) => {
+    // Read when the selected thread changes; the effect must not run on their own changes.
+    const latest = useLatestRef({ isThreadVisible: useCM.isThreadVisible, useTM });
     // Handle thread chat task preview
     useEffect(() => {
         // If the thread chat is visible and has a task, make that task the preview's
@@ -20,8 +24,8 @@ export const useThreadTaskHandling = ({ useCM, useTM }: UseThreadTaskHandlingPro
         // used to pass `!== null`, so it was copied in as a task to show: a pane
         // that waited for task 0 and spun "Loading task..." for good.
         const taskId = Number(useCM.currentThreadChat?.taskId);
-        if (useCM.currentThreadChat && taskId > 0 && useCM.isThreadVisible === true) {
-            useTM.setCurrentPreviewTaskId(taskId);
+        if (useCM.currentThreadChat && taskId > 0 && latest.current.isThreadVisible === true) {
+            latest.current.useTM.setCurrentPreviewTaskId(taskId);
         }
-    }, [useCM.currentThreadChat]);
+    }, [useCM.currentThreadChat, latest]);
 };
