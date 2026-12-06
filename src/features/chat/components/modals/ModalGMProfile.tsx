@@ -39,6 +39,8 @@ import { ImageUploading } from "../../../../components/ui/feedback/ImageUploadin
 import { useFileSizeGuard } from "../../../../components/ui/feedback/useFileSizeGuard";
 import { useImageUpload } from "../../../../components/ui/feedback/useImageUpload";
 import { SearchField } from "../../../../components/ui/fields/SearchField";
+import { SyncedGroupsStrip } from "../../../../components/ui/groupLinks/SyncedGroupsStrip";
+import { ViaGroupLine } from "../../../../components/ui/groupLinks/ViaGroupLine";
 import { MemberRoleControl } from "../../../../components/ui/memberRoles/MemberRoleControl";
 import { useMemberRemoval } from "../../../../components/ui/memberRoles/useMemberRemoval";
 import { ExternalChip } from "../../../../components/ui/misc/ExternalChip";
@@ -50,6 +52,7 @@ import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonSt
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBusyAction } from "../../../../hooks/common/useBusyAction";
+import { usePlaceGroupLinks } from "../../../../hooks/common/usePlaceGroupLinks";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
@@ -178,6 +181,13 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
     // row to viewer, and the FK is what decides here too.
     const myRole = resolveMyRole(myself.userId, gmProfile?.ownerUserId, gmProfile?.gmMembers);
     const canManage = !!gmProfile && canManageMembers(myRole);
+    // Group links on this chat (MIP-2940): empty, and no request, while the team has them off.
+    const placeLinks = usePlaceGroupLinks(
+        gmChat?.chatId
+            ? { teamId: myself.teamId, targetType: "channel", targetId: gmChat.chatId }
+            : null,
+        openModalGMProfile
+    );
 
     // Removing someone else (MIP-1371): owner removes anyone, an editor only viewers. Over the
     // same socket rail Leave uses; the server broadcasts `channel.member_removed`, so this
@@ -1112,6 +1122,20 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                                 />
                                             </Stack>
                                         </FormControl>
+                                        <SyncedGroupsStrip
+                                            accessToken={accessToken ?? ""}
+                                            byUser={placeLinks.byUser}
+                                            canUnlink={canManage}
+                                            links={placeLinks.links}
+                                            placeName={liveChat.chatName}
+                                            zIndex={PROFILE_MODAL_Z_INDEX + 1}
+                                            onChanged={() => {
+                                                void placeLinks.reload();
+                                                void channelService.refreshChannelMembers(
+                                                    gmChat.chatId
+                                                );
+                                            }}
+                                        />
                                         <Box
                                             sx={{
                                                 maxHeight: "300px",
@@ -1140,17 +1164,26 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                                             setOpenUserProfile(true);
                                                         }}
                                                     >
-                                                        <AvatarWithStatus
-                                                            avatarUser={member}
-                                                            clickable={false}
-                                                            isYou={false}
-                                                            myself={myself}
-                                                            setMyself={setMyself}
-                                                            showNameAndEmail={true}
-                                                            socket={socket}
-                                                            useCM={useCM}
-                                                            useUISM={useUISM}
-                                                        />
+                                                        <Box sx={{ minWidth: 0 }}>
+                                                            <AvatarWithStatus
+                                                                avatarUser={member}
+                                                                clickable={false}
+                                                                isYou={false}
+                                                                myself={myself}
+                                                                setMyself={setMyself}
+                                                                showNameAndEmail={true}
+                                                                socket={socket}
+                                                                useCM={useCM}
+                                                                useUISM={useUISM}
+                                                            />
+                                                            <ViaGroupLine
+                                                                member={
+                                                                    placeLinks.byUser[
+                                                                        member.userId
+                                                                    ]
+                                                                }
+                                                            />
+                                                        </Box>
                                                         <Box
                                                             sx={{
                                                                 ml: "auto",
@@ -1434,6 +1467,10 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                     canLink: canManage,
                 }}
                 onAdd={handleAddMembers}
+                onLinked={() => {
+                    void placeLinks.reload();
+                    void channelService.refreshChannelMembers(gmChat.chatId);
+                }}
             />
         </>
     );
