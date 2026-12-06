@@ -127,6 +127,7 @@ import {
     collectDescendantFolderIds,
     collectFolderAncestorIds,
     collectNoteDescendantIds,
+    parentAfterMove,
 } from "../../utils/note";
 import { initCurrentChatNoteChain, updataChatNoteChain } from "./chatNote";
 import { initCurrentMyNoteChain, updataMyNoteChain } from "./myNote";
@@ -1662,20 +1663,39 @@ export const useNoteManagement = (
         // parent_note_id subtree — mirror that optimistically so the
         // sidebar re-groups the entire chain at once.
         const affected = collectNoteDescendantIds(taskNoteMeta, noteId);
+        // The moved note itself leaves a parent that is not on the target task; the notes under
+        // it keep theirs (they move along).
+        const rootParent = parentAfterMove(taskNoteMeta, noteId, (n) => n.taskId === taskId);
+        const withParent = <T extends { noteId: number; parentNoteId: number | null }>(
+            n: T,
+            parentNoteId: number | null
+        ): T => (n.noteId === noteId ? { ...n, parentNoteId } : n);
         setTaskNoteMeta((prev) =>
-            prev.map((n) => (affected.has(n.noteId) ? { ...n, projectId, taskId } : n))
+            prev.map((n) =>
+                affected.has(n.noteId) ? withParent({ ...n, projectId, taskId }, rootParent) : n
+            )
         );
         if (currentTaskNote && affected.has(currentTaskNote.noteId)) {
-            setCurrentTaskNote({ ...currentTaskNote, projectId, taskId });
+            setCurrentTaskNote(withParent({ ...currentTaskNote, projectId, taskId }, rootParent));
         }
         const cached = getCachedNote("task", noteId);
         if (cached) {
-            upsertNoteCache({ ...(cached as TaskNoteProps), projectId, taskId });
+            upsertNoteCache({
+                ...(cached as TaskNoteProps),
+                projectId,
+                taskId,
+                parentNoteId: rootParent,
+            });
         }
         try {
             const idbNote = await noteService.getTaskNote(noteId);
             if (idbNote) {
-                await noteService.saveTaskNote({ ...idbNote, projectId, taskId });
+                await noteService.saveTaskNote({
+                    ...idbNote,
+                    projectId,
+                    taskId,
+                    parentNoteId: rootParent,
+                });
             }
         } catch {
             // IDB failure is non-fatal.
@@ -1685,6 +1705,9 @@ export const useNoteManagement = (
             await getTaskNoteMeta();
             return;
         }
+        // The server's word on the moved note's parent, when it gives one.
+        const serverParent: number | null =
+            moved && "parentNoteId" in moved ? (moved.parentNoteId ?? null) : rootParent;
         // Merge the response's enriched hierarchy labels into every
         // affected row — they all anchor to the same target task now,
         // so one label set applies to the whole chain. Saves a full
@@ -1693,7 +1716,7 @@ export const useNoteManagement = (
             prev.map((n) =>
                 affected.has(n.noteId)
                     ? {
-                          ...n,
+                          ...withParent(n, serverParent),
                           projectId,
                           taskId,
                           projectName: moved.projectName,
@@ -1721,6 +1744,14 @@ export const useNoteManagement = (
     ) => {
         if (!accessToken) return;
         const affected = collectNoteDescendantIds(chatNoteMeta, noteId);
+        // The moved note leaves a parent that is not in the chat it lands in (outside any thread).
+        const rootParent = parentAfterMove(
+            chatNoteMeta,
+            noteId,
+            (n) => String(n.chatId) === String(channelId) && !n.isThread
+        );
+        const parentPatch = (id: number, parentNoteId: number | null) =>
+            id === noteId ? { parentNoteId } : {};
         // PUNCH LIST (v3 chatId migration): ChatNoteMetaProps declares
         // chatId:number / threadId:number, but post-flip chatId carries
         // the channel UUID string and a moved note's threadId is null
@@ -1739,6 +1770,7 @@ export const useNoteManagement = (
                           // Clear the stale label so groupChatNotes
                           // re-resolves the name from allChats.
                           chatName: undefined,
+                          ...parentPatch(n.noteId, rootParent),
                       }
                     : n
             )
@@ -1750,6 +1782,7 @@ export const useNoteManagement = (
                 chatId: channelId as unknown as number,
                 isThread: false,
                 threadId: null as unknown as number,
+                ...parentPatch(currentChatNote.noteId, rootParent),
             });
         }
         const cached = getCachedNote("chat", noteId);
@@ -1760,6 +1793,7 @@ export const useNoteManagement = (
                 chatId: channelId as unknown as number,
                 isThread: false,
                 threadId: null as unknown as number,
+                parentNoteId: rootParent,
             });
         }
         try {
@@ -1771,6 +1805,7 @@ export const useNoteManagement = (
                     chatId: channelId as unknown as number,
                     isThread: false,
                     threadId: null as unknown as number,
+                    parentNoteId: rootParent,
                 });
             }
         } catch {
@@ -1779,6 +1814,14 @@ export const useNoteManagement = (
         const moved = await moveChatNoteApi(myself, noteId, chatType, channelId, accessToken);
         if (!moved) {
             await getChatNoteMeta();
+            return;
+        }
+        // The server's word on the moved note's parent, when it gives one.
+        if ("parentNoteId" in moved && (moved.parentNoteId ?? null) !== rootParent) {
+            const serverParent: number | null = moved.parentNoteId ?? null;
+            setChatNoteMeta((prev) =>
+                prev.map((n) => (n.noteId === noteId ? { ...n, parentNoteId: serverParent } : n))
+            );
         }
     };
 
