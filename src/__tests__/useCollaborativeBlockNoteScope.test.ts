@@ -25,7 +25,10 @@ type FakeProvider = {
 
 vi.mock("@hocuspocus/provider", () => ({
     HocuspocusProvider: class {
-        configuration: { onAuthenticated: () => void };
+        configuration: {
+            onAuthenticated: () => void;
+            websocketProvider: { destroy: () => void };
+        };
         authorizedScope: string | undefined = undefined;
         constructor(configuration: { onAuthenticated: () => void }) {
             this.configuration = { ...configuration, websocketProvider: { destroy() {} } };
