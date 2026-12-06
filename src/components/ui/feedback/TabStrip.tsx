@@ -12,6 +12,7 @@ import { Box, Typography } from "@mui/joy";
 
 import { focusRing, g, type } from "../../../theme/tokens";
 import { touchTargetSx } from "../touchTargets";
+import { CUE_W, cueMask } from "./cueMask";
 
 /**
  * The one tab strip (MIP-1132). The thread tabs, the inbox tabs and three
@@ -121,19 +122,6 @@ const closeButtonSx = {
         ...focusRing,
     },
 } as const;
-
-const CUE_W = 24;
-const cueMask = ({ start, end, rtl }: { start: boolean; end: boolean; rtl: boolean }): string => {
-    const edge = (on: boolean, at: "from" | "to") =>
-        on
-            ? at === "from"
-                ? `transparent 0, black ${CUE_W}px`
-                : `black calc(100% - ${CUE_W}px), transparent 100%`
-            : at === "from"
-              ? "black 0"
-              : "black 100%";
-    return `linear-gradient(to ${rtl ? "left" : "right"}, ${edge(start, "from")}, ${edge(end, "to")})`;
-};
 
 export const TabStrip = ({
     tabs,

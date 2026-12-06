@@ -1417,3 +1417,35 @@ body
         font-size: max(16px, 1em) !important;
     }
 }
+
+/* ==========================================================================
+   Small icon buttons are a 44px-high tap target on a touch screen (MIP-2870)
+   --------------------------------------------------------------------------
+   The 20 / 24 / 32px Joy icon buttons (row actions, stars, filters, "more")
+   keep their size and look; an invisible `::after` centred on the button
+   reaches 44px up and down, so a thumb that lands a few px off still hits it.
+   TALL only: neighbours in a toolbar sit 4px apart, so a 44px-wide area would
+   cover them (`tallHitAreaSx` in `components/ui/touchTargets.ts`, same idea).
+   `contain: layout` makes the button the anchor of its own `::after` even when
+   a parent forces `position: static` on it (the NavItem row actions did, the
+   reason `anchoredTallHitAreaSx` exists); a browser without layout containment
+   (before Safari 15.4) just keeps today's plain button.
+   ========================================================================== */
+@media (pointer: coarse) {
+    @supports (contain: layout) {
+        .MuiIconButton-root {
+            position: relative;
+            contain: layout;
+        }
+
+        .MuiIconButton-root::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: max(100%, 44px);
+            transform: translateY(-50%);
+        }
+    }
+}
