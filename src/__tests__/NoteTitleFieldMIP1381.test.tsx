@@ -140,10 +140,11 @@ describe("the shell and the stylesheet agree on where the title starts", () => {
         expect(css).toMatch(
             /padding:\s*max\(0px, calc\(var\(--note-body-top\) - var\(--note-header-h\)\)\) 50px 20px\s*var\(--note-body-start\);/
         );
-        // Phone: smaller values, and the existing rule reads them instead of its own literals.
+        // Phone: smaller values, and the existing rule reads them instead of its own literals. The
+        // bottom keeps room for the floating Genos button (MIP-2866).
         expect(css).toMatch(/--note-body-top:\s*56px;\s*--note-body-start:\s*44px;/);
         expect(css).toMatch(
-            /padding-block:\s*max\(0px, calc\(var\(--note-body-top\) - var\(--note-header-h\)\)\) 20px;/
+            /padding-block:\s*max\(0px, calc\(var\(--note-body-top\) - var\(--note-header-h\)\)\)\s*calc\(20px \+ var\(--fab-clearance, 0px\)\);/
         );
         expect(css).toMatch(/padding-inline:\s*var\(--note-body-start\) 22px;/);
         expect(css).not.toMatch(
