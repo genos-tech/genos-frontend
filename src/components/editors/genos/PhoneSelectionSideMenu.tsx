@@ -11,7 +11,8 @@ type Props = {
 /**
  * The block handle of the note editor on a phone (MIP-2928). A touch screen cannot hover, and the
  * handle's gutter takes a fifth of the width, so there the gutter is halved and the handle is only
- * drawn while the editor holds a caret or a selection (BlockNote itself hides it while text is highlighted). Everywhere wider it is the plain
+ * drawn while the editor holds a caret or a selection (BlockNote itself hides it while text is highlighted),
+ * with both the add-block "+" and the drag handle, stacked in the narrow gutter. Everywhere wider it is the plain
  * hover handle: this renders its children untouched.
  */
 export const PhoneSelectionSideMenu = ({ editor, children }: Props) => {
@@ -25,7 +26,7 @@ export const PhoneSelectionSideMenu = ({ editor, children }: Props) => {
     }, editor);
     if (phone && !selected) return null;
     // The menu is drawn in a body-level popover, outside the note's own box: a wrapper with no box of
-    // its own is the handle the phone CSS uses to leave out the add-block button.
+    // its own is the handle the phone CSS uses to stack the add-block "+" above the drag handle.
     return (
         <div className="bn-note-side-menu-phone" style={{ display: "contents" }}>
             {children}

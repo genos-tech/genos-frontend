@@ -1138,8 +1138,11 @@ div[data-floating-ui-focusable] {
         --note-body-start: 22px;
     }
 
-    .bn-note-side-menu-phone .bn-button:first-child {
-        display: none;
+    .bn-note-side-menu-phone .bn-side-menu {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        height: auto;
+        align-items: center;
     }
 
     .bn-note-body-box-light .bn-editor,
