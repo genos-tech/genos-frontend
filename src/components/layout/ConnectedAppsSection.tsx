@@ -11,6 +11,7 @@ import {
     scopeChoiceOf,
 } from "../../features/admin/consent/connectionEdit";
 import { clientAddress } from "../../features/admin/consent/consentLogic";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import {
@@ -57,8 +58,9 @@ export const ConnectedAppsSection = () => {
     // The API's own origin (the app's is a different host), so it is derived, never typed in.
     const address = useMemo(() => mcpCoreUrl(v3ApiBaseURL()), []);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
-        const list = await listMcpConnections(accessToken);
+        const list = await listMcpConnections(getToken());
         if (list === null) {
             setLoadFailed(true);
             return;
@@ -66,11 +68,11 @@ export const ConnectedAppsSection = () => {
         setLoadFailed(false);
         setConnections(list.connections);
         setAvailableTeams(list.availableTeams);
-    }, [accessToken]);
+    }, [getToken]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const replace = (next: McpConnection) =>
         setConnections((cur) => (cur ?? []).map((c) => (c.id === next.id ? next : c)));

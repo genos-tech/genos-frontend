@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { UserProps } from "../../../types/admin";
 import { SearchTeamTasksResponse } from "../../../types/tasks";
 import { loadRecentTasks } from "../services/recentTasks";
@@ -51,17 +52,18 @@ export const useTaskSearchBar = ({ myself: person, accessToken, projectId }: Arg
     resultsRef.current = results;
 
     // The starting list, fetched on focus and dropped when the box closes.
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!active || !myself) return undefined;
         const ctl = new AbortController();
         setStartError(false);
         setStartList([]);
-        const recent = loadRecentTasks(myself as UserProps, accessToken ?? null).then((rows) =>
+        const recent = loadRecentTasks(myself as UserProps, getToken() ?? null).then((rows) =>
             (rows ?? []).slice(0, START_LIST_SIZE)
         );
         const inProject = searchTasks(
             myself,
-            accessToken ?? null,
+            getToken() ?? null,
             { projectId, statuses: OPEN_STATUSES, limit: START_LIST_SIZE * 2 },
             ctl.signal
         ).then((page) => page.results);
@@ -81,7 +83,7 @@ export const useTaskSearchBar = ({ myself: person, accessToken, projectId }: Arg
             ]);
         });
         return () => ctl.abort();
-    }, [active, projectId, accessToken, myself]);
+    }, [active, projectId, getToken, sessionKey, myself]);
 
     // Typing: debounce, cancel what is in flight, ask for page one.
     useEffect(() => {
@@ -100,7 +102,7 @@ export const useTaskSearchBar = ({ myself: person, accessToken, projectId }: Arg
         const ctl = new AbortController();
         setLoading(true);
         const timer = setTimeout(() => {
-            searchTasks(myself, accessToken ?? null, { q: trimmed, limit: PAGE_SIZE }, ctl.signal)
+            searchTasks(myself, getToken() ?? null, { q: trimmed, limit: PAGE_SIZE }, ctl.signal)
                 .then((page) => {
                     if (ctl.signal.aborted) return;
                     setResults(tag(page.results, "results"));
@@ -119,7 +121,7 @@ export const useTaskSearchBar = ({ myself: person, accessToken, projectId }: Arg
             clearTimeout(timer);
             ctl.abort();
         };
-    }, [active, trimmed, myself, accessToken]);
+    }, [active, trimmed, myself, getToken, sessionKey]);
 
     const loadMore = useCallback(() => {
         if (

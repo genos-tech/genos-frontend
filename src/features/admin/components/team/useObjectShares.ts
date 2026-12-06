@@ -25,6 +25,7 @@ import type { Socket } from "socket.io-client";
 
 import { rememberPeople } from "../../../../components/ui/avatars/userDirectory";
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { relayCrossTeamRequest } from "../../services/crossTeamNotice";
 import {
     addShareParticipants,
@@ -80,13 +81,14 @@ export const useObjectShares = (
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
         if (!objectId) {
             setShares([]);
             setLoading(false);
             return;
         }
-        const rows = await fetchObjectShares(accessToken, objectType, String(objectId));
+        const rows = await fetchObjectShares(getToken(), objectType, String(objectId));
         // The participants are the other team's people by definition, so
         // this payload is the only thing that can name them anywhere else
         // in the app — a task they own, a note they wrote, a message they
@@ -94,11 +96,11 @@ export const useObjectShares = (
         rememberPeople(rows.flatMap((row) => row.participants));
         setShares(rows);
         setLoading(false);
-    }, [accessToken, objectId, objectType]);
+    }, [getToken, objectId, objectType]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const run = useCallback(
         async <T>(action: () => Promise<T>): Promise<T> => {

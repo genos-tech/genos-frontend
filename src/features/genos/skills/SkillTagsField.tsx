@@ -15,6 +15,7 @@ import {
 
 import { MenuDivider, MenuRow, MenuSurface } from "../../../components/ui/MoreMenu";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
@@ -66,11 +67,12 @@ export const SkillTagsField = ({
     const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
     const [managing, setManaging] = useState(false);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const load = useCallback(async () => {
         // The catalog is the owner's: a reader gets 403/404 from it (MIP-2307). A disabled field has
         // no picker, and the chips come from the skill, so it never asks.
         if (disabled) return;
-        const res = await fetchSkillTags(accessToken, { skillId });
+        const res = await fetchSkillTags(getToken(), { skillId });
         if (!res.ok) {
             setState("failed");
             return;
@@ -78,12 +80,12 @@ export const SkillTagsField = ({
         setTags(res.data.tags);
         setEditable(res.data.editable);
         setState("ready");
-    }, [accessToken, skillId, disabled]);
+    }, [getToken, skillId, disabled]);
 
     useEffect(() => {
         // A fetch whose answer sets the state; the first render has nothing to draw.
         void load();
-    }, [load]);
+    }, [load, sessionKey]);
 
     const colorOf = (name: string) => tags.find((x) => x.name === name)?.color ?? "";
     const full = selected.length >= SKILL_LIMITS.tagsMax;

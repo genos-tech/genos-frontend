@@ -5,6 +5,7 @@ import { UserAvatar } from "../../../components/ui/avatars/UserAvatar";
 import { SkeletonLines } from "../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../context/authState";
 import { useHashMentionData } from "../../../context/HashMentionDataContext";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation, type Locale } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
 import { g } from "../../../theme/tokens";
@@ -108,8 +109,9 @@ export const TaskMentionHoverCard = ({ projectId, taskId, displayId, title }: Pr
     const { myself, tasks, projects } = useHashMentionData();
     const [result, setResult] = useState<TaskStatusResult | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!myself || !accessToken) {
+        if (!myself || !getToken()) {
             setResult({ kind: "error" });
             return;
         }
@@ -120,14 +122,14 @@ export const TaskMentionHoverCard = ({ projectId, taskId, displayId, title }: Pr
                 myself,
                 Number(projectId),
                 Number(taskId),
-                accessToken
+                getToken()
             );
             if (!cancelled) setResult(r);
         })();
         return () => {
             cancelled = true;
         };
-    }, [myself, accessToken, projectId, taskId]);
+    }, [myself, getToken, sessionKey, projectId, taskId]);
 
     // Instant view-model from the in-memory project task list, enriched (or
     // replaced) by the fetched full task once it lands.

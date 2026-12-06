@@ -3,6 +3,7 @@ import { Box, Button, Typography } from "@mui/joy";
 import { createPortal } from "react-dom";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { GifResult, searchGifs } from "../../../services/gifApi";
 import { g } from "../../../theme/tokens";
@@ -51,13 +52,14 @@ export const GifPicker = ({
     // One debounced fetch pipeline for open/trending, typed queries,
     // and re-opens. The `cancelled` guard keeps a slow earlier
     // response from clobbering a newer query's grid.
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!showGifPicker || !accessToken) return;
+        if (!showGifPicker || !getToken()) return;
         let cancelled = false;
         setLoading(true);
         const timer = setTimeout(
             () => {
-                void searchGifs(accessToken, { q: query.trim() || undefined }).then((page) => {
+                void searchGifs(getToken()!, { q: query.trim() || undefined }).then((page) => {
                     if (cancelled) return;
                     setResults(page.results);
                     setNext(page.next);
@@ -71,7 +73,7 @@ export const GifPicker = ({
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [showGifPicker, accessToken, query]);
+    }, [showGifPicker, getToken, sessionKey, query]);
 
     const loadMore = () => {
         if (!accessToken || !next) return;

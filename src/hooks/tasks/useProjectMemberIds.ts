@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 
 import { loadProjectMemberIds } from "../../features/tasks/services/loadProjectMemberIds";
+import { useTokenSession } from "../common/useTokenSession";
 
 // Last answer per project, so the second time a picker opens it can show the
 // people at once and refresh behind them. It is never trusted as current: a
@@ -74,16 +75,18 @@ export const useProjectMemberIds = (
     const keyRef = useRef(key);
     keyRef.current = key;
 
+    // Read when sending, so a renewed token does not give `refresh` a new identity (and a re-read).
+    const { getToken } = useTokenSession(accessToken);
     const refresh = useCallback(() => {
         if (projectId == null || key === null) return;
         setLoadingFor(key);
-        void fetchOnce(key, projectId, accessToken).then((ids) => {
+        void fetchOnce(key, projectId, getToken()).then((ids) => {
             setLoadingFor((current) => (current === key ? null : current));
             if (keyRef.current !== key) return;
             // A failed refresh keeps what was heard before.
             if (ids) setHeard({ forKey: key, ids });
         });
-    }, [projectId, accessToken, key]);
+    }, [projectId, getToken, key]);
 
     const ids =
         key === null ? null : heard.forKey === key ? heard.ids : (lastKnown.get(key) ?? null);

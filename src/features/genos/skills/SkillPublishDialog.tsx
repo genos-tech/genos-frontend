@@ -15,6 +15,7 @@ import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
@@ -58,6 +59,7 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
     const [problems, setProblems] = useState<string[]>([]);
 
     const skillId = skill?.id ?? null;
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!skillId) {
             setState({ status: "loading" });
@@ -68,14 +70,14 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
         }
         let live = true;
         // The checklist is a fetch whose answer sets the state; the first render has nothing to draw.
-        void fetchPublishCheck(accessToken, skillId).then((res) => {
+        void fetchPublishCheck(getToken(), skillId).then((res) => {
             if (!live) return;
             setState(res.ok ? { status: "ready", data: res.data } : { status: "failed" });
         });
         return () => {
             live = false;
         };
-    }, [accessToken, skillId]);
+    }, [getToken, sessionKey, skillId]);
 
     const ready = state.status === "ready" ? state.data : null;
     const needsHandle = ready !== null && ready.profile.handle === null;

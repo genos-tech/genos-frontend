@@ -6,6 +6,7 @@ import { visuallyHidden } from "../../../components/ui/a11y/visuallyHidden";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { g, type } from "../../../theme/tokens";
@@ -56,11 +57,12 @@ export const SkillUpdateDiffDialog = ({ skill, onClose, onUpdated }: Props) => {
     const [notice, setNotice] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const skillId = skill?.id ?? null;
+    const { getToken, sessionKey } = useTokenSession(accessToken);
 
     const load = useCallback(
         async (isCurrent: () => boolean) => {
             if (!skillId) return;
-            const res = await fetchUpdateDiff(accessToken, skillId);
+            const res = await fetchUpdateDiff(getToken(), skillId);
             if (!isCurrent()) return;
             if (res.ok) {
                 setDiff(res.data);
@@ -70,7 +72,7 @@ export const SkillUpdateDiffDialog = ({ skill, onClose, onUpdated }: Props) => {
                 setLoadError(r.loadFailed);
             }
         },
-        [accessToken, skillId, r.loadFailed]
+        [getToken, skillId, r.loadFailed]
     );
 
     useEffect(() => {
@@ -84,7 +86,7 @@ export const SkillUpdateDiffDialog = ({ skill, onClose, onUpdated }: Props) => {
         return () => {
             current = false;
         };
-    }, [skillId, load]);
+    }, [skillId, load, sessionKey]);
 
     const lines = useMemo(() => {
         if (!diff || diff.diff === "") return [];

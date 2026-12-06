@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../context/authState";
 import { authApi } from "../../services/api";
+import { useTokenSession } from "./useTokenSession";
 
 // Server-side preference. Unlike the localStorage-backed preferences in
 // this folder (theme, message-layout, bubble-style), `auto_close_on_pr_merge`
@@ -23,9 +24,10 @@ export const useAutoCloseOnPrMergePreference = () => {
     // Initial fetch. If the user isn't authenticated yet (e.g. opening
     // SettingsModal on a logged-out splash), we just leave the
     // preference at its default and stop loading.
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
-        const api = authApi(accessToken);
+        const api = authApi(getToken());
         if (!api) {
             setState({ enabled: false, loading: false });
             return;
@@ -47,7 +49,7 @@ export const useAutoCloseOnPrMergePreference = () => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const setEnabled = useCallback(
         async (value: boolean) => {

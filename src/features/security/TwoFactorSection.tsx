@@ -32,6 +32,7 @@ import {
 
 import { ModalFrame } from "../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../context/authState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { groupKey } from "./groupKey";
 import { QrCode } from "./QrCode";
@@ -78,9 +79,10 @@ export const TwoFactorSection = () => {
         if (next) setStatus(next);
     }, [accessToken]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
-        void getMfaStatus(accessToken).then((next) => {
+        void getMfaStatus(getToken()).then((next) => {
             if (cancelled) return;
             setLoadFailed(next === null);
             if (next) setStatus(next);
@@ -88,7 +90,7 @@ export const TwoFactorSection = () => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const wording = (refusal: MfaRefusal, retryAfterSeconds?: number): string => {
         switch (refusal) {

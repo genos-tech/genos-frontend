@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../context/authState";
 import { authApi } from "../../services/api";
+import { useTokenSession } from "./useTokenSession";
 
 const PREF_URL = "/user/preferences/member-events/";
 
@@ -28,9 +29,10 @@ export const useMemberEventsPreference = () => {
     // Bumped by `reload`: the GET runs again (the Retry of a failed load).
     const [attempt, setAttempt] = useState(0);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
-        const api = authApi(accessToken);
+        const api = authApi(getToken());
         if (!api) {
             setEnabledState(null);
             setLoading(false);
@@ -53,7 +55,7 @@ export const useMemberEventsPreference = () => {
         return () => {
             cancelled = true;
         };
-    }, [accessToken, attempt]);
+    }, [getToken, sessionKey, attempt]);
 
     const reload = useCallback(() => setAttempt((n) => n + 1), []);
 

@@ -18,6 +18,7 @@ import { DataState } from "../../../../../components/ui/feedback/DataState";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { SkeletonLines } from "../../../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../../../context/authState";
+import { useTokenSession } from "../../../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import type { FullMessages } from "../../../../../i18n/types";
@@ -328,13 +329,14 @@ const MilestoneCard = ({
 
     // Read the recent progress only once the card is opened; a change under the milestone
     // moves `version`, which re-reads it.
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         // A legacy milestone with no backing task has no feed to read.
         if (!open || taskId == null) return;
         let cancelled = false;
         setLoading(true);
         setFailed(false);
-        loadTaskProgress(accessToken, taskId, {
+        loadTaskProgress(getToken(), taskId, {
             minDepth: 1,
             limit: PROGRESS_LIMIT,
             version,
@@ -347,7 +349,7 @@ const MilestoneCard = ({
         return () => {
             cancelled = true;
         };
-    }, [open, taskId, version, accessToken, attempt]);
+    }, [open, taskId, version, getToken, sessionKey, attempt]);
 
     const total = summary.total;
 

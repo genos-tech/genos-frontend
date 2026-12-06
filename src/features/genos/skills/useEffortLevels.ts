@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fetchEffortLevels, type EffortLevelRow, type SkillEffort } from "./skillsApi";
 
 /**
@@ -14,16 +15,17 @@ export const useEffortLevels = (): Partial<Record<SkillEffort, EffortLevelRow>> 
     const { accessToken } = useAuth();
     const [rows, setRows] = useState<EffortLevelRow[] | undefined>(undefined);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!accessToken) return;
+        if (!getToken()) return;
         let live = true;
-        void fetchEffortLevels(accessToken).then((res) => {
+        void fetchEffortLevels(getToken()).then((res) => {
             if (live) setRows(res.ok && res.data.length > 0 ? res.data : undefined);
         });
         return () => {
             live = false;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     return useMemo(
         () => (rows ? Object.fromEntries(rows.map((row) => [row.level, row])) : undefined),

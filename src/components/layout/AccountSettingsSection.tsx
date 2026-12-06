@@ -45,6 +45,7 @@ import { forgetTeam } from "../../features/admin/services/departedTeam";
 import { leaveTeam } from "../../features/admin/services/leaveTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
 import { useSignOut } from "../../hooks/common/useSignOut";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import { Team, UserProps } from "../../types/admin";
@@ -88,6 +89,7 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
     const [teamsLoading, setTeamsLoading] = useState(true);
     const [leaveTarget, setLeaveTarget] = useState<Team | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
         void (async () => {
@@ -96,7 +98,7 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
                 return;
             }
             try {
-                const loaded: Team[] = (await loadMyTeams(accessToken, userId)) ?? [];
+                const loaded: Team[] = (await loadMyTeams(getToken(), userId)) ?? [];
                 // Guest shells are teams the user only reaches through a
                 // share or as a project guest — there is no membership to
                 // give up, and the server refuses a leave. Listing them
@@ -112,11 +114,11 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
         return () => {
             cancelled = true;
         };
-    }, [accessToken, userId]);
+    }, [getToken, sessionKey, userId]);
 
     useEffect(() => {
         let cancelled = false;
-        void getAccountDeletionStatus(accessToken).then((res) => {
+        void getAccountDeletionStatus(getToken()).then((res) => {
             if (cancelled) return;
             setStatus(res);
             setLoading(false);
@@ -124,7 +126,7 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
         return () => {
             cancelled = true;
         };
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     const handleExport = async () => {
         setExporting(true);

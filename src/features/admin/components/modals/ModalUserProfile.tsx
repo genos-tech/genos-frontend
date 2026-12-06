@@ -29,6 +29,7 @@ import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonSt
 import { useAuth } from "../../../../context/authState";
 import { UserRepository } from "../../../../db/repositories/user";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
@@ -110,6 +111,7 @@ export const UserProfile = (props: UserProfileProps) => {
     // overlay it — the server applies the location-share gating, so what
     // lands here is exactly what this viewer is allowed to see. (Own card
     // reads live `myself`, so there's nothing to re-fetch.)
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!openUserProfile || isYou === true) return;
         const targetUserId = user?.userId;
@@ -117,7 +119,7 @@ export const UserProfile = (props: UserProfileProps) => {
 
         let cancelled = false;
         (async () => {
-            const fresh = (await loadTeamMemberInfo(myself, targetUserId, accessToken)) as
+            const fresh = (await loadTeamMemberInfo(myself, targetUserId, getToken())) as
                 | UserProps
                 | undefined;
             // Guard against a stale response landing after the modal moved
@@ -139,7 +141,7 @@ export const UserProfile = (props: UserProfileProps) => {
         return () => {
             cancelled = true;
         };
-    }, [openUserProfile, isYou, user?.userId, myself.teamId, accessToken]);
+    }, [openUserProfile, isYou, user?.userId, myself.teamId, getToken, sessionKey]);
 
     // Someone from another team is in this roster because a share put you
     // on the same object, so their row is filed under YOUR team: reading

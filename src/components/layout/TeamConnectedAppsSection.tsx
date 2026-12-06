@@ -4,6 +4,7 @@ import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import { Box, Chip, IconButton, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import {
@@ -30,13 +31,14 @@ export const TeamConnectedAppsSection = ({ teamId }: { teamId: string }) => {
     const [rows, setRows] = useState<TeamMcpConnection[] | null>(null);
     const [pending, setPending] = useState<TeamMcpConnection | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
-        setRows(await listTeamMcpConnections(accessToken, teamId));
-    }, [accessToken, teamId]);
+        setRows(await listTeamMcpConnections(getToken(), teamId));
+    }, [getToken, teamId]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     if (rows == null) return null;
 

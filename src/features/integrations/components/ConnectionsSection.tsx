@@ -11,6 +11,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { DataState } from "../../../components/ui/feedback/DataState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
 import {
@@ -55,19 +56,20 @@ export const ConnectionsSection = ({ accessToken }: ConnectionsSectionProps) => 
     // coming back is a full OAuth round trip, so it asks first (MIP-1301).
     const [pendingDisconnect, setPendingDisconnect] = useState<Connection | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const reload = useCallback(async () => {
-        if (!accessToken) return;
+        if (!getToken()) return;
         setLoading(true);
         setLoadFailed(false);
-        const res = await listConnections(accessToken);
+        const res = await listConnections(getToken()!);
         setLoading(false);
         if (res) setData(res);
         else setLoadFailed(true);
-    }, [accessToken]);
+    }, [getToken]);
 
     useEffect(() => {
         void reload();
-    }, [reload]);
+    }, [reload, sessionKey]);
 
     // Google is multi-account (work + personal), so it's a LIST.
     // The previous shape — one Connection per provider — silently

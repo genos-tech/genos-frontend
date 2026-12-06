@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { BriefingToday, loadBriefingToday, markLooked, sinceForView } from "./briefingToday";
 
 export type BriefingTodayStatus = "loading" | "ready" | "unavailable" | "error";
@@ -40,6 +41,7 @@ export const useBriefingToday = (
         return markOnLeave ? () => markLooked(userId, teamId) : undefined;
     }, [enabled, markOnLeave, teamId, userId]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!enabled || !teamId || !userId) return undefined;
         const controller = new AbortController();
@@ -49,7 +51,7 @@ export const useBriefingToday = (
                 const since = reload === 0 ? sinceForView(userId, teamId) : sinceRef.current;
                 sinceRef.current = since;
                 const result = await loadBriefingToday(
-                    accessToken,
+                    getToken(),
                     teamId,
                     since,
                     controller.signal
@@ -66,7 +68,7 @@ export const useBriefingToday = (
             }
         })();
         return () => controller.abort();
-    }, [enabled, accessToken, viewKey, reload, teamId, userId]);
+    }, [enabled, getToken, sessionKey, viewKey, reload, teamId, userId]);
 
     const refresh = useCallback(() => setReload((n) => n + 1), []);
     return { status, data, since: data?.window.since ?? sinceRef.current, refresh };

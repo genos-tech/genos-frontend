@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { CustomDashboards, loadCustomDashboards } from "../services/loadCustomDashboards";
 
 export type CustomDashboardsStatus = "loading" | "ready" | "unavailable" | "error";
@@ -28,6 +29,7 @@ export const useCustomDashboards = (teamId: string, enabled: boolean): CustomDas
     // flashes. A different team, or Retry, starts from the skeleton.
     const shownTeam = useRef<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!enabled) return undefined;
         const controller = new AbortController();
@@ -36,7 +38,7 @@ export const useCustomDashboards = (teamId: string, enabled: boolean): CustomDas
             setStatus("loading");
             setData(null);
         }
-        loadCustomDashboards(accessToken, teamId, controller.signal).then((result) => {
+        loadCustomDashboards(getToken(), teamId, controller.signal).then((result) => {
             if (controller.signal.aborted) return;
             if (result.status === "ready") {
                 shownTeam.current = teamId;
@@ -47,7 +49,7 @@ export const useCustomDashboards = (teamId: string, enabled: boolean): CustomDas
             }
         });
         return () => controller.abort();
-    }, [enabled, accessToken, teamId, reloadToken]);
+    }, [enabled, getToken, sessionKey, teamId, reloadToken]);
 
     const refresh = useCallback(() => setReloadToken((n) => n + 1), []);
     const retry = useCallback(() => {
