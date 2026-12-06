@@ -10,6 +10,8 @@ name: CI
 # findings are separately remediated. Report-only is achieved by leaving the
 # check out of branch protection's required list — NOT by
 # `continue-on-error` (which would mask a red baseline).
+# `frontend-phone-layout` (MIP-2871) is report-only the same way: a real Chrome at 390 and 360 px wide
+# over the built app and a mock API; it goes red on a sideways scroll or a cut-off control.
 # `frontend-test-types` (MIP-1315) is report-only the same way: it type-checks
 # the TESTS, which `frontend-build` leaves out on purpose, and goes red when the
 # error count rises above scripts/test-typecheck-baseline.json.
@@ -330,6 +332,62 @@ jobs:
               with:
                   name: a11y-report
                   path: a11y-report.json
+                  if-no-files-found: warn
+
+    # Phone-width layout check (MIP-2871): the built app in a real Chrome at 390x844 and 360x740, with
+    # the API answered from the small fixtures in scripts/layout-mock.mjs (CI has no backend). It
+    # fails on a sideways page scroll, an element wider than the window outside a scroller of its own,
+    # a control cut off by the window edge, or a missing tab bar item / chat Send button, and prints
+    # counts and a selector for the first offenders, never page text. REPORT-ONLY, like the a11y job:
+    # it is not in branch protection's required list, so a red run is shown on the PR but blocks
+    # nothing. Screenshots of every screen are uploaded as an artifact. Chrome is the one on the
+    # runner image; puppeteer-core is installed here with --no-save at an exact version (it is not
+    # a dependency of the app, see scripts/layout-check.mjs).
+    frontend-phone-layout:
+        name: frontend-phone-layout (report-only)
+        needs: changes
+        if: needs.changes.outputs.code == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        env:
+            LAYOUT_API_ORIGIN: http://127.0.0.1:8890
+            LAYOUT_BASE: http://127.0.0.1:3100
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: package-lock.json
+            - run: npm ci --ignore-scripts
+            - run: npx patch-package
+            - run: npm i --no-save --no-package-lock --ignore-scripts puppeteer-core@24.40.0
+            - name: Build the app against the mock API origin
+              run: npx vite build
+              env:
+                  NODE_OPTIONS: --max-old-space-size=4096
+                  VITE_API_BASE_URL: http://127.0.0.1:8890/api/v2
+                  VITE_DJANGO_URL: http://127.0.0.1:8890
+                  VITE_MEDIA_ROOT_DJANGO: http://127.0.0.1:8890/media
+                  VITE_WS_BASE_URL: http://127.0.0.1:8889
+                  VITE_COLLAB_URL: ws://127.0.0.1:8891
+            - name: Serve the build
+              run: |
+                  nohup npx vite preview --port 3100 --host 127.0.0.1 > preview.log 2>&1 &
+                  for i in $(seq 1 30); do curl -sf -o /dev/null "$LAYOUT_BASE/signin" && exit 0; sleep 1; done
+                  cat preview.log
+                  exit 1
+            - name: Phone-width layout check (report only)
+              run: node scripts/layout-check.mjs
+              env:
+                  LAYOUT_MOCK: "1"
+                  LAYOUT_SHOTS: ${{ github.workspace }}/layout-shots
+            - name: Upload the screenshots
+              if: always()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: phone-layout-shots
+                  path: layout-shots
                   if-no-files-found: warn
 
     # Deliberately NOT gated on `changes`: prettier checks `.` — including
