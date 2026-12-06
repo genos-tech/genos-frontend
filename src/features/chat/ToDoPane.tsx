@@ -767,11 +767,11 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                 // the floating "Open Genos" button; in a modal it is
                                 // the modal that sits above the button (MIP-1404).
                                 increaseViewportBy={{ top: 0, bottom: 800 }}
+                                rangeChanged={({ endIndex }) => setShownTo(endIndex)}
                                 totalCount={displayGroups.length}
                                 components={
                                     hostedInModal ? NO_COMPONENTS : FAB_CLEARANCE_COMPONENTS
                                 }
-                                rangeChanged={({ endIndex }) => setShownTo(endIndex)}
                                 initialTopMostItemIndex={
                                     focusGroupIndex >= 0 ? focusGroupIndex : 0
                                 }
