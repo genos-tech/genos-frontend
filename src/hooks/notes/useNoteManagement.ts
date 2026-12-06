@@ -1065,7 +1065,10 @@ export const useNoteManagement = (
         // folder list. Without this the note lands in My Notes state
         // locally even though the server filed it in the team space,
         // and it only appears in the right section after a reload.
-        const isTeam = folderId != null && teamNoteFolders.some((f) => f.folderId === folderId);
+        // A sub-note carries no folder: it is in the space its parent is in (MIP-2872).
+        const isTeam =
+            (folderId != null && teamNoteFolders.some((f) => f.folderId === folderId)) ||
+            (parentNoteId != null && teamNoteMeta.some((n) => n.noteId === parentNoteId));
         const bucket: NoteBucket = isTeam ? "team" : "my";
 
         try {

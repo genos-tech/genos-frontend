@@ -34,6 +34,23 @@ export function buildMyNoteTree(items: MyNoteMetaProps[]): MyNoteMetaTreeNode[] 
     return roots;
 }
 
+/** The folder a note is filed in: its root's, since a sub-note carries none of its own
+ *  (MIP-2872). The seen set guards a corrupt parent loop. */
+export function folderIdOfNote(
+    rows: readonly { noteId: number; parentNoteId: number | null; folderId?: number | null }[],
+    noteId: number
+): number | null {
+    const byId = new Map(rows.map((row) => [row.noteId, row]));
+    const seen = new Set<number>();
+    let row = byId.get(noteId);
+    while (row && !seen.has(row.noteId)) {
+        seen.add(row.noteId);
+        if (row.folderId != null) return row.folderId;
+        row = row.parentNoteId != null ? byId.get(row.parentNoteId) : undefined;
+    }
+    return null;
+}
+
 // Merge the user's folder list with the note tree for the My Notes
 // sidebar. Orphan rules (self-healing against races with deletes):
 //   - folder whose parentFolderId isn't in the list → root folder
