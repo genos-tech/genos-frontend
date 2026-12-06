@@ -12,7 +12,22 @@ export interface MentionGroup {
     createdBy: string | null;
     tsCreatedAt: string | null;
     tsUpdatedAt: string | null;
+    /** Present ONLY while the server has group links on for the team (MIP-2940). A team
+     *  without the switch gets none of these, so `groupLinksOn` tells the two apart and
+     *  nothing new is drawn. `myRole` is `null` for a person with no role (key still present). */
+    myRole?: "owner" | "manager" | "admin" | null;
+    roles?: { userId: string; role: "owner" | "manager" }[];
+    membersPolicy?: "anyone" | "managers";
+    effectivePolicy?: "anyone" | "managers";
+    locked?: boolean;
+    lockReason?: string | null;
+    linkCount?: number;
 }
+
+/** True when the server sent the group-links fields for this group (the switch is on for the
+ *  team). The one test every new element hangs on. */
+export const groupLinksOn = (g: Pick<MentionGroup, "membersPolicy">): boolean =>
+    g.membersPolicy !== undefined;
 
 const handle = (e: unknown, label: string): null => {
     console.error(`[mentionGroupsApi] ${label} failed:`, e);
@@ -55,7 +70,12 @@ export const createMentionGroup = async (
 
 export const updateMentionGroup = async (
     accessToken: string,
-    payload: { group_id: number; group_name?: string; description?: string }
+    payload: {
+        group_id: number;
+        group_name?: string;
+        description?: string;
+        members_policy?: "anyone" | "managers";
+    }
 ): Promise<MentionGroup | null> => {
     const api = authApi(accessToken);
     if (!api) return null;

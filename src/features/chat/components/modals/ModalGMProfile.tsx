@@ -1426,6 +1426,13 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                 // picker's page-level default (10000) is BELOW us and would
                 // open behind the modal that launched it.
                 zIndex={PROFILE_MODAL_Z_INDEX + 1}
+                groupTarget={{
+                    teamId: myself.teamId,
+                    targetType: "channel",
+                    targetId: gmChat.chatId,
+                    isPrivate: !!gmProfile?.isPrivate,
+                    canLink: canManage,
+                }}
                 onAdd={handleAddMembers}
             />
         </>
