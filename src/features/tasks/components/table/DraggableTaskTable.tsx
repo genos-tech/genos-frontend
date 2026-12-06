@@ -43,6 +43,7 @@ import { statusSolid } from "../../meta/taskTone";
 import { createQuickTask } from "../../services/createQuickTask";
 import { emitTasksBulkChanged, emitTaskTouched } from "../../services/taskEvents";
 import { reportTaskNotSaved, TaskNotSavedError } from "../../services/taskNotSavedError";
+import { withMirroredValues } from "../../services/taskSaveFields";
 import { updateTaskFromTable } from "../../services/updateTaskFromTable";
 import { endMilestoneSwitch, getPendingMilestoneSwitch } from "../../state/milestoneSwitchStore";
 import { isWidening, useProjectStatusScope } from "../../state/projectStatusScopeStore";
@@ -1067,14 +1068,16 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
         // stale values back — `sendUpdatedSpecificTask` always sends
         // `parent_task_id` + `milestone` — silently reverting the drag.
         if (useTM.currentPreviewTask && String(useTM.currentPreviewTask.id) === draggedId) {
-            useTM.setCurrentPreviewTask({
-                ...useTM.currentPreviewTask,
-                parentTaskId: Number(target.id),
-                milestoneId: target.milestoneId ?? null,
-                // Not part of the PUT (the backend re-derives it), but the
-                // subtask badge / diagram anchor read it locally.
-                rootTaskId: Number(target.rootTaskId ?? target.id),
-            });
+            useTM.setCurrentPreviewTask(
+                withMirroredValues(useTM.currentPreviewTask, {
+                    ...useTM.currentPreviewTask,
+                    parentTaskId: Number(target.id),
+                    milestoneId: target.milestoneId ?? null,
+                    // Not part of the PUT (the backend re-derives it), but the
+                    // subtask badge / diagram anchor read it locally.
+                    rootTaskId: Number(target.rootTaskId ?? target.id),
+                })
+            );
         }
 
         // Auto-expand the new parent so the reparented row stays
@@ -1343,7 +1346,7 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
             const openPreview = latestForRowUpdate.current.preview;
             let editedPreview: TaskProps | undefined;
             if (openPreview && openPreview.id === Number(result.id)) {
-                editedPreview = {
+                editedPreview = withMirroredValues(openPreview, {
                     ...openPreview,
                     title: result.title || openPreview.title,
                     tags: result.tags || openPreview.tags,
@@ -1363,7 +1366,7 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                             (effortLevel) => effortLevel.level === result.effortLevel
                         ) || openPreview.effortLevel,
                     dueDate: result.dueDate || openPreview.dueDate,
-                };
+                });
                 useTM.setCurrentPreviewTask(editedPreview);
             }
 

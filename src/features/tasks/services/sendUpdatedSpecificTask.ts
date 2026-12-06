@@ -22,7 +22,7 @@ import {
     changedSaveFields,
     copyIsBehindServer,
     fieldsInFlight,
-    storedFieldsAfterSave,
+    recordAfterSave,
     storedFieldsOf,
     taskSaveFields,
 } from "./taskSaveFields";
@@ -115,14 +115,20 @@ export const sendUpdatedSpecificTask = async (
         // The task had been moved elsewhere since this copy was read: the server kept it there,
         // saved the rest, and this copy must be reloaded from `projectId` (MIP-2524).
         onStaleProject?: (projectId: number) => void;
-        // The PUT stored the task: `storedFields` is the record of what the copy now holds as
-        // the server does (MIP-2917), to put on the working copy that still carries
-        // `previous` (the record this save compared against), so its next save does not send
-        // these fields again.
+        // The PUT is over, stored or not answered (MIP-2917). `update` turns the record a copy
+        // holds NOW into the one it should hold, for every copy from the same read as
+        // `previous` (the record this save compared against). Not called for a refusal.
         onStoredFields?: (
-            storedFields: Record<string, string>,
+            update: (
+                record: Record<string, string> | undefined
+            ) => Record<string, string> | undefined,
             previous: Record<string, string> | undefined
         ) => void;
+        // Fields to send whatever the record says (MIP-2917): the ones the person edited.
+        alsoSend?: Iterable<string>;
+        // True when `alsoSend` is everything the person edited (a table cell): the fields
+        // other saves are carrying are then not added, as this copy may be from before them.
+        onlyEdited?: boolean;
     }
 ) => {
     const errMsgs = withTasks(getMessages()).tasks.errors;
@@ -152,7 +158,12 @@ export const sendUpdatedSpecificTask = async (
                 : changedSaveFields(
                       fields,
                       updatedTask.storedFields,
-                      updatedTask.id != null ? fieldsInFlight(Number(updatedTask.id)) : undefined
+                      new Set([
+                          ...(options?.alsoSend ?? []),
+                          ...(updatedTask.id != null && !options?.onlyEdited
+                              ? fieldsInFlight(Number(updatedTask.id))
+                              : []),
+                      ])
                   );
             const taskBody = {
                 task_id: updatedTask.id,
@@ -178,14 +189,47 @@ export const sendUpdatedSpecificTask = async (
             const endFieldSave =
                 updatedTask.id != null
                     ? beginFieldSave(Number(updatedTask.id), Object.keys(sentFields))
-                    : () => {};
+                    : () => new Set<string>();
+            // The record on `updatedTask` is the one this save compared against.
+            const previous = updatedTask.storedFields;
             let res: Awaited<ReturnType<typeof putTask>>;
+            let contested = new Set<string>();
             try {
                 res = await putTask(api, taskBody, setErrorMessage, updatedTask.collaborators);
+            } catch (error) {
+                // No refusal and no answer: the server may hold these values or not.
+                if (!(error instanceof TaskSaveRefusedError)) {
+                    options?.onStoredFields?.(
+                        (record) =>
+                            recordAfterSave(record, sentFields, {
+                                stored: false,
+                                contested: new Set(),
+                            }),
+                        previous
+                    );
+                }
+                throw error;
             } finally {
-                endFieldSave();
+                contested = endFieldSave();
             }
             stored = true;
+            // Right away, before anything is awaited: from here the save is no longer in
+            // flight, so a save made next has only the record to compare against.
+            if (res) {
+                // A task moved elsewhere (MIP-2524) had the rest saved, but its answer is
+                // not taken as the record: the sent fields are simply sent again.
+                const answered = !res.data?.staleProject;
+                const serverTask = res.data?.task;
+                options?.onStoredFields?.(
+                    (record) =>
+                        recordAfterSave(record, sentFields, {
+                            stored: answered,
+                            serverTask,
+                            contested,
+                        }),
+                    previous
+                );
+            }
 
             // MIP-2524: the task is in another project now. This copy's project, milestone,
             // tags and so on are old: nothing of it goes to the caches or the chat card.
@@ -289,6 +333,7 @@ export const sendUpdatedSpecificTask = async (
                 };
                 // The fields as stored now, for the next save from this cache row (MIP-2917).
                 cacheableTask.storedFields = storedFieldsOf(cacheableTask);
+                for (const key of contested) delete cacheableTask.storedFields?.[key];
                 await cacheFullTask(cacheableTask);
                 // A `getTask` still running from before this save holds the
                 // pre-save task: nobody arriving from now on may join it.
@@ -297,13 +342,6 @@ export const sendUpdatedSpecificTask = async (
                 if (movedFromProjectId != null) {
                     options?.onStoredProject?.(updatedTask.project.projectId);
                 }
-            }
-
-            if (res && staleProjectId == null) {
-                options?.onStoredFields?.(
-                    storedFieldsAfterSave(updatedTask.storedFields, sentFields, res?.data?.task),
-                    updatedTask.storedFields
-                );
             }
 
             if (res && staleProjectId == null) {

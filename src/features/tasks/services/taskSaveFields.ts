@@ -118,19 +118,19 @@ export const storedFieldsOf = (task: TaskProps): Record<string, string> | undefi
 // The fields of `fields` that differ from what the copy was read with. Without a record of
 // that (a copy built in the app, an old cache row) every field goes, as before.
 //
-// `inFlight` are fields a save of this task that has not answered yet is carrying: they go
-// again with what the copy holds now. The record moves on only when that save answers, so a
-// change back to the recorded value made meanwhile would otherwise be left out, and the
-// server would keep the first pick.
+// `alsoSend` are fields that go whatever the record says, with what the copy holds now: those
+// a save of this task that has not answered yet is carrying (a change back to the recorded
+// value made meanwhile would otherwise be left out, and the server would keep the first
+// pick), and those the caller knows the person edited.
 export const changedSaveFields = (
     fields: Record<string, unknown>,
     stored: Record<string, string> | undefined,
-    inFlight: ReadonlySet<string> = new Set()
+    alsoSend: ReadonlySet<string> = new Set()
 ): Record<string, unknown> => {
     if (!stored) return fields;
     const changed: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {
-        if (stored[key] !== fingerprintValue(key, value) || inFlight.has(key)) {
+        if (stored[key] !== fingerprintValue(key, value) || alsoSend.has(key)) {
             changed[key] = value;
         }
     }
@@ -161,22 +161,102 @@ export const storedFieldsAfterSave = (
     return next;
 };
 
-// Saves of a task that have not answered yet, by task id: the fields each one carries.
-const unanswered = new Map<number, Set<string>[]>();
+// Saves of a task that have not answered yet, by task id.
+type UnansweredSave = { keys: Set<string>; contested: Set<string> };
+const unanswered = new Map<number, UnansweredSave[]>();
 
 // The fields that saves of `taskId` still on their way are carrying.
 export const fieldsInFlight = (taskId: number): Set<string> =>
-    new Set((unanswered.get(taskId) ?? []).flatMap((keys) => [...keys]));
+    new Set((unanswered.get(taskId) ?? []).flatMap(({ keys }) => [...keys]));
 
-// Marks `keys` as being saved for `taskId`; the returned function ends that.
-export const beginFieldSave = (taskId: number, keys: string[]): (() => void) => {
-    const entry = new Set(keys);
+// Marks `keys` as being saved for `taskId`. The returned function ends that and answers the
+// "contested" keys: those another save of the task carried at the same time. The server may
+// have stored those two in either order, so neither answer says what it holds now.
+export const beginFieldSave = (taskId: number, keys: string[]): (() => Set<string>) => {
+    const entry: UnansweredSave = { keys: new Set(keys), contested: new Set() };
+    for (const other of unanswered.get(taskId) ?? []) {
+        for (const key of keys) {
+            if (!other.keys.has(key)) continue;
+            other.contested.add(key);
+            entry.contested.add(key);
+        }
+    }
     unanswered.set(taskId, [...(unanswered.get(taskId) ?? []), entry]);
     return () => {
         const left = (unanswered.get(taskId) ?? []).filter((e) => e !== entry);
         if (left.length) unanswered.set(taskId, left);
         else unanswered.delete(taskId);
+        return entry.contested;
     };
+};
+
+// A record changes as saves answer and values arrive from elsewhere in the app. This keeps
+// which read each of those records started from, so a copy reloaded from the server since
+// (a record of its own) is told apart. Null: a copy that had no record.
+type StoredFields = Record<string, string> | undefined;
+const readOfRecord = new WeakMap<Record<string, string>, Record<string, string> | null>();
+const readOf = (record: StoredFields): Record<string, string> | null => {
+    if (!record) return null;
+    const read = readOfRecord.get(record);
+    return read === undefined ? record : read;
+};
+export const sameRead = (a: StoredFields, b: StoredFields): boolean => readOf(a) === readOf(b);
+
+// `record` without `keys`: a field with no record is sent by the next save. Answers `record`
+// itself when it holds none of them.
+const withoutKeys = (record: StoredFields, keys: Iterable<string>): StoredFields => {
+    const held = [...keys].filter((key) => record && key in record);
+    if (!record || held.length === 0) return record;
+    const next = { ...record };
+    for (const key of held) delete next[key];
+    readOfRecord.set(next, readOf(record));
+    return next;
+};
+
+// What a copy's record becomes once a save of `sent` is over. It goes on top of whatever
+// record the copy holds by then: another save may have moved it on since this one began.
+//   - stored: the sent fields take the server's values, except the contested ones, which are
+//     dropped so they are sent again;
+//   - no usable answer (`serverTask` undefined and `stored` false): the server may or may not
+//     hold the sent values, so they are dropped too.
+export const recordAfterSave = (
+    record: StoredFields,
+    sent: Record<string, unknown>,
+    outcome: {
+        stored: boolean;
+        serverTask?: Record<string, unknown> | null;
+        contested: ReadonlySet<string>;
+    }
+): StoredFields => {
+    if (!outcome.stored) return withoutKeys(record, Object.keys(sent));
+    const next = storedFieldsAfterSave(record, sent, outcome.serverTask);
+    for (const key of outcome.contested) delete next[key];
+    // Unchanged (a description autosave): the same object, so nothing re-renders.
+    if (
+        record &&
+        Object.keys(next).length === Object.keys(record).length &&
+        Object.keys(next).every((key) => next[key] === record[key])
+    ) {
+        return record;
+    }
+    readOfRecord.set(next, readOf(record));
+    return next;
+};
+
+// For a copy that something else in the app writes values into (a table cell, a board drop, a
+// Today action): `after` with no record of the fields that write changed. The record is of
+// what was there BEFORE the write, so picking that old value again would look like no change
+// and not be sent.
+export const withMirroredValues = (before: TaskProps, after: TaskProps): TaskProps => {
+    try {
+        const was = fingerprint(taskSaveFields(before));
+        const is = fingerprint(taskSaveFields(after));
+        const changed = Object.keys({ ...was, ...is }).filter((key) => was[key] !== is[key]);
+        return { ...after, storedFields: withoutKeys(after.storedFields, changed) };
+    } catch {
+        // A partial copy that cannot be compared: with no record every field is sent.
+        return { ...after, storedFields: undefined };
+    }
 };
 
 // Whether the server's answer to a save shows another value than this copy for a field the

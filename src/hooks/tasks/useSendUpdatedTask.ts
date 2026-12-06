@@ -5,6 +5,11 @@ import { Socket } from "socket.io-client";
 import { reloadStoredTask } from "../../features/tasks/services/reloadStoredTask";
 import { sendUpdatedSpecificTask } from "../../features/tasks/services/sendUpdatedSpecificTask";
 import { emitTaskTouched } from "../../features/tasks/services/taskEvents";
+import {
+    fieldsInFlight,
+    sameRead,
+    withMirroredValues,
+} from "../../features/tasks/services/taskSaveFields";
 import { TaskSaveRefusedError } from "../../features/tasks/services/taskSaveRefusedError";
 import {
     trackTaskBodySave,
@@ -148,6 +153,9 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // An unsaved-body repair of this task goes first: it carries older text
             // (MIP-2455). Only AFTER the body is read above: by the time the repair is over
             // `bodyRef` may hold the next task's.
+            // Read now too: a save that answers during the wait below is no longer in flight
+            // by the time this one compares, and this copy's record is from before it.
+            const alsoSend = fieldsInFlight(Number(baseTaskContent.id));
             const repair = unsavedBodyRepairOf(Number(baseTaskContent.id));
             if (repair) await repair;
             const uploadKey = (id: number) => `${baseTaskContent.id}:${id}`;
@@ -224,30 +232,26 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 setTmpCurrentTaskContent((prev) => stamp(prev));
                 setCurrentPreviewTask((prev) => (prev ? stamp(prev) : prev));
             };
-            // The save stored its fields: the working copies that still compare against the
-            // record this save started from now compare against what was stored, so the next
-            // save does not send these fields again over a change made elsewhere since
-            // (MIP-2917). A copy reloaded meanwhile carries its own record and is left alone.
-            // Nothing is written when no field was sent (a description autosave): the preview
-            // task is App-root state, and an identical record would only re-render it.
+            // The PUT is over: every working copy from the same read as this save's takes its
+            // outcome on top of the record it holds now, so overlapping saves add up in
+            // whatever order they answer (MIP-2917). A copy reloaded meanwhile carries its own
+            // record and is left alone, and so is another task's (a switch save).
             const onStoredFields = (
-                storedFields: Record<string, string>,
-                previous: Record<string, string> | undefined
+                update: (record: TaskProps["storedFields"]) => TaskProps["storedFields"],
+                previous: TaskProps["storedFields"]
             ) => {
-                // A switch save is the outgoing task's: the copies on screen are the next one's.
-                if (taskSwitched) return;
-                if (
-                    previous &&
-                    Object.keys(storedFields).every((k) => storedFields[k] === previous[k])
-                ) {
-                    return;
-                }
-                const stamp = <T extends TaskProps | undefined>(prev: T): T =>
-                    prev &&
-                    Number(prev.id) === Number(baseTaskContent.id) &&
-                    prev.storedFields === previous
-                        ? { ...prev, storedFields }
-                        : prev;
+                const stamp = <T extends TaskProps | undefined>(prev: T): T => {
+                    if (
+                        !prev ||
+                        Number(prev.id) !== Number(baseTaskContent.id) ||
+                        !sameRead(prev.storedFields, previous)
+                    ) {
+                        return prev;
+                    }
+                    const storedFields = update(prev.storedFields);
+                    // The preview task is App-root state: an unchanged record is not written.
+                    return storedFields === prev.storedFields ? prev : { ...prev, storedFields };
+                };
                 setTmpCurrentTaskContent((prev) => stamp(prev));
                 setCurrentPreviewTask((prev) => stamp(prev));
             };
@@ -268,6 +272,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                         onCollaboratorsPruned: dropPrunedCollaborators,
                         onStoredProject,
                         onStoredFields,
+                        alsoSend,
                         onStaleProject: (projectId) => {
                             staleProjectId = projectId;
                         },
@@ -530,22 +535,18 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 // Use a functional updater so files the user added during
                 // the upload round-trip aren't clobbered by our stale
                 // closure on `tmpCurrentTaskContent`.
-                setTmpCurrentTaskContent((prev) =>
-                    mergeAttachments({
-                        ...prev,
-                        title: baseTaskContent.title,
-                        body: baseTaskContent.body,
-                    })
-                );
-                setCurrentPreviewTask((prev) =>
-                    prev
-                        ? mergeAttachments({
-                              ...prev,
-                              title: baseTaskContent.title,
-                              body: baseTaskContent.body,
-                          })
-                        : baseTaskContent
-                );
+                // A title written over another one (a copy reloaded meanwhile) has no
+                // record, so typing the old title back is still sent (MIP-2917).
+                const written = (prev: TaskProps): TaskProps =>
+                    mergeAttachments(
+                        withMirroredValues(prev, {
+                            ...prev,
+                            title: baseTaskContent.title,
+                            body: baseTaskContent.body,
+                        })
+                    );
+                setTmpCurrentTaskContent((prev) => written(prev));
+                setCurrentPreviewTask((prev) => (prev ? written(prev) : baseTaskContent));
             }
 
             // After the writeback above, so it cannot lay the old copy over the reloaded one.

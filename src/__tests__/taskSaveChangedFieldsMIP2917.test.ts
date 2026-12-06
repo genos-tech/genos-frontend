@@ -223,8 +223,9 @@ describe("a save sends only the fields the person changed (MIP-2917)", () => {
         const edited = { ...copy, priority: { priority: "High" } } as TaskProps;
         await save(edited, { onStoredFields });
         expect(onStoredFields).toHaveBeenCalledTimes(1);
-        const [stored, previous] = onStoredFields.mock.calls[0];
+        const [update, previous] = onStoredFields.mock.calls[0];
         expect(previous).toBe(copy.storedFields);
+        const stored = update(previous);
 
         // The working copy with the new record: another edit sends only its own field.
         put.mockClear();
@@ -321,7 +322,8 @@ describe("review follow-ups (MIP-2917)", () => {
             customFieldValues: { "5": "dirty", "6": ["x"] },
         } as unknown as TaskProps;
         await save(edited, { onStoredFields });
-        const [stored] = onStoredFields.mock.calls[0];
+        const [update, previous] = onStoredFields.mock.calls[0];
+        const stored = update(previous);
         // Typing back the value that was sent is a change from what is stored.
         put.mockClear();
         put.mockResolvedValue(answer());
@@ -391,6 +393,32 @@ describe("a table or board edit sends only what the edit changed (MIP-2917)", ()
         const body = await edit({ parentTaskId: "300", milestoneId: 8 });
         expect(fieldsOf(body)).toEqual(["milestone", "parent_task_id", "sprint"]);
         expect(body).toMatchObject({ parent_task_id: 300, milestone: 8 });
+    });
+
+    it("an edited cell goes even when the loaded copy already reads so", async () => {
+        // The loaded copy is from before the person's earlier pick was stored.
+        const body = await edit({ status: "Closed" });
+        expect(fieldsOf(body)).toEqual(["status"]);
+        expect(body.status).toBe("Closed");
+    });
+
+    it("a cell edit does not borrow the fields another save is carrying", async () => {
+        let answerFirst: (v: unknown) => void = () => {};
+        put.mockImplementationOnce(() => new Promise((r) => (answerFirst = r)));
+        const first = sendUpdatedSpecificTask(
+            null,
+            myself,
+            { ...loaded(), status: { status: "Closed" } } as TaskProps,
+            true,
+            "tok",
+            undefined,
+            { sendContent: false }
+        );
+        await Promise.resolve();
+        await updateTaskFromTable({ ...row, priority: "High" }, myself, null, "tok", [], row);
+        expect(fieldsOf(put.mock.calls[1][1])).toEqual(["priority"]);
+        answerFirst(answer());
+        await first;
     });
 
     it("without the previous row the row's values go, as before", async () => {

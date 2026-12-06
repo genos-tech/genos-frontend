@@ -188,6 +188,23 @@ export const updateTaskFromTable = async (
             );
         }
 
+        // The cells the person edited go even when the loaded copy already reads so: it may be
+        // from before an earlier pick of theirs was stored (MIP-2917).
+        const editedFields: string[] = [];
+        if (previousRow) {
+            if (edited("title")) editedFields.push("title");
+            if (edited("status")) editedFields.push("status");
+            if (edited("priority")) editedFields.push("priority");
+            if (edited("effortLevel")) editedFields.push("effort_level");
+            if (edited("dueDate")) editedFields.push("due_date");
+            if (edited("milestoneId") || edited("parentTaskId")) {
+                editedFields.push("milestone", "parent_task_id");
+            }
+            if (edited("tags")) editedFields.push("tags");
+            if (newAssignee) editedFields.push("assignee");
+            if (edited("customFieldValues")) editedFields.push("custom_field_values");
+        }
+
         // Send the updated task to the backend. It swallows every failure but a 400,
         // so `onNotSaved` is how a failed save is known here (MIP-2582).
         let notSaved: { error: unknown } | null = null;
@@ -208,6 +225,8 @@ export const updateTaskFromTable = async (
                 // Nor does it change the description, and a cached one may be older than an
                 // agent's write (MIP-2806).
                 sendContent: false,
+                alsoSend: editedFields,
+                onlyEdited: !!previousRow,
                 onNotSaved: (_retry, error) => (notSaved = { error }),
             }
         );
