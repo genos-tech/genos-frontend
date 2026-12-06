@@ -344,7 +344,11 @@ export const CustomFieldsBlock = (props: CustomFieldsBlockProps) => {
             {/* Section header — mirrors the muted metadata-key styling.
                 The gear opens the definition manager (owner/editor only;
                 the server enforces the same gate). */}
-            <ListItem sx={{ display: "flex", alignItems: "center", mt: 0.5 }}>
+            {/* `data-inline-row`: stays one row on a phone (TaskMainBlock stacks label rows only). */}
+            <ListItem
+                data-inline-row="true"
+                sx={{ display: "flex", alignItems: "center", mt: 0.5 }}
+            >
                 <Typography
                     level="body-sm"
                     sx={{

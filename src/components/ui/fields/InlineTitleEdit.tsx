@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import {
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type KeyboardEvent,
+    type ReactNode,
+    type Ref,
+} from "react";
 import { Box } from "@mui/joy";
 import type { SxProps } from "@mui/joy/styles/types";
 
@@ -65,6 +73,13 @@ export type InlineTitleEditProps = {
     sx?: SxProps;
     /** Extra style for the input only. */
     inputSx?: SxProps;
+    /**
+     * Show a long title on up to `maxLines` lines instead of one line cut with "…" (a phone, where the
+     * header is narrow). The field becomes an auto-growing textarea; Enter still commits, a pasted
+     * line break becomes a space. Only for `variant="field"`. Off: the single-line input, as before.
+     */
+    multiline?: boolean;
+    maxLines?: number;
 };
 
 export const InlineTitleEdit = ({
@@ -89,6 +104,8 @@ export const InlineTitleEdit = ({
     className,
     sx,
     inputSx,
+    multiline = false,
+    maxLines = 3,
 }: InlineTitleEditProps) => {
     const field = variant === "field";
     const [editingState, setEditingState] = useState(false);
@@ -101,12 +118,40 @@ export const InlineTitleEdit = ({
     const [draft, setDraft] = useState(value);
     // Set by Escape: the blur that follows must not commit.
     const cancelledRef = useRef(false);
-    const ownRef = useRef<HTMLInputElement | null>(null);
-    const setRefs = (node: HTMLInputElement | null) => {
+    const wrap = multiline && field;
+    const ownRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+    const setRefs = (node: HTMLInputElement | HTMLTextAreaElement | null) => {
         ownRef.current = node;
-        if (typeof inputRef === "function") inputRef(node);
-        else if (inputRef) (inputRef as { current: HTMLInputElement | null }).current = node;
+        if (typeof inputRef === "function") inputRef(node as HTMLInputElement | null);
+        else if (inputRef) (inputRef as { current: unknown }).current = node;
     };
+
+    // Multiline: grow with the text up to `maxLines`, then scroll inside the field. It is measured
+    // again when the field's width changes (a phone turned sideways).
+    useLayoutEffect(() => {
+        const node = ownRef.current;
+        if (!wrap || !node) return;
+        const fit = () => {
+            node.style.height = "auto";
+            const cs = getComputedStyle(node);
+            const fontSize = parseFloat(cs.fontSize) || 16;
+            const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.3;
+            const chrome = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) || 0;
+            const cap = lineHeight * maxLines + chrome;
+            node.style.height = `${Math.min(node.scrollHeight, cap)}px`;
+            node.style.overflowY = node.scrollHeight > cap ? "auto" : "hidden";
+        };
+        fit();
+        if (typeof ResizeObserver === "undefined") return;
+        let width = node.clientWidth;
+        const observer = new ResizeObserver(() => {
+            if (node.clientWidth === width) return;
+            width = node.clientWidth;
+            fit();
+        });
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [wrap, draft, maxLines]);
 
     // The text the edit started from: what Escape and a refused title go back to. It is
     // NOT always `value`: a host that mirrors the draft live (a note's pending title)
@@ -171,7 +216,7 @@ export const InlineTitleEdit = ({
         finish(ownRef.current?.value ?? draft);
     };
 
-    const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const onKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         if (isImeComposing(event)) return;
         if (event.key === "Enter") {
             event.preventDefault();
@@ -209,12 +254,13 @@ export const InlineTitleEdit = ({
                     ref={setRefs}
                     aria-label={ariaLabel}
                     autoFocus={autoFocus}
-                    component="input"
+                    component={wrap ? "textarea" : "input"}
                     data-testid={testId}
                     dir="auto"
                     maxLength={maxLength}
                     placeholder={placeholder}
-                    type="text"
+                    rows={wrap ? 1 : undefined}
+                    type={wrap ? undefined : "text"}
                     value={draft}
                     sx={[
                         {
@@ -230,6 +276,12 @@ export const InlineTitleEdit = ({
                             borderRadius: g.radius.xs,
                             outline: "none",
                             textOverflow: "ellipsis",
+                            ...(wrap && {
+                                display: "block",
+                                resize: "none",
+                                overflowWrap: "anywhere",
+                                textOverflow: "clip",
+                            }),
                             "&::placeholder": { color: g.text.tertiary, opacity: 1 },
                             "&:hover": field ? { background: g.hover } : undefined,
                             "&:focus": {
@@ -241,9 +293,13 @@ export const InlineTitleEdit = ({
                     ]}
                     onBlur={onBlur}
                     onKeyDown={onKeyDown}
-                    onChange={(event: { target: HTMLInputElement }) => {
-                        setDraft(event.target.value);
-                        onDraftChange?.(event.target.value);
+                    onChange={(event: { target: HTMLInputElement | HTMLTextAreaElement }) => {
+                        // A textarea keeps pasted line breaks: a title is one line of text.
+                        const next = wrap
+                            ? event.target.value.replace(/\s*\n+\s*/g, " ")
+                            : event.target.value;
+                        setDraft(next);
+                        onDraftChange?.(next);
                     }}
                     onFocus={() => {
                         cancelledRef.current = false;

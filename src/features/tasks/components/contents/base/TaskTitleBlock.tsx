@@ -30,6 +30,7 @@ import { headerTouchTargetsSx } from "../../../../../components/ui/touchTargets"
 import { useAuth } from "../../../../../context/authState";
 import { ChatManagementState } from "../../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../../hooks/common/UrlLinkModalContext";
+import { useIsMobile } from "../../../../../hooks/common/useIsMobile";
 import { ProjectManagementState } from "../../../../../hooks/common/useProjectManagement";
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../../../hooks/notes/useNoteManagement";
@@ -207,6 +208,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
     // Opens the React Flow task-graph modal anchored on this task.
     const [openTaskDiagram, setOpenTaskDiagram] = useState(false);
     const titleInputRef = useRef<HTMLInputElement | null>(null);
+    const isMobileTitle = useIsMobile();
 
     // Teardown actually invoked by the X (close) button. Extracted from
     // the inline onClick so the discard-confirm modal can call it after
@@ -869,6 +871,8 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                     ariaLabel={t.tasks.titleBlock.titlePlaceholder}
                     inputRef={titleInputRef}
                     level="h3"
+                    // A phone: the whole title on up to three lines, not one line with "…" (MIP-2868).
+                    multiline={isMobileTitle}
                     placeholder={t.tasks.titleBlock.titlePlaceholder}
                     value={taskTitle}
                     variant="field"

@@ -10,12 +10,20 @@ type TaskDueDateInputProps = {
     setTaskContent: (value: TaskProps) => void;
     setTaskUpdated?: (value: boolean) => void;
 };
+// A phone: the date shrinks (`minWidth: 0`) and the TBD button keeps its whole word, so the button is
+// never pushed past the card edge (MIP-2868). On a wide pane nothing changes.
 export const TaskDueDateInput = (props: TaskDueDateInputProps) => {
     const { taskContent, setTaskContent, setTaskUpdated } = props;
     const { mode } = useColorScheme();
     const { t } = useTranslation(withTasks);
     return (
-        <Stack alignItems="center" direction="row" justifyContent="center" spacing={1.5}>
+        <Stack
+            alignItems="center"
+            direction="row"
+            justifyContent="center"
+            spacing={1.5}
+            sx={{ minWidth: 0, maxWidth: "100%" }}
+        >
             <Input
                 color="neutral"
                 size="sm"
@@ -28,6 +36,7 @@ export const TaskDueDateInput = (props: TaskDueDateInputProps) => {
                     },
                 }}
                 sx={{
+                    minWidth: 0,
                     "& input::-webkit-calendar-picker-indicator": {
                         filter: mode === "dark" ? "invert()" : "none",
                         cursor: "pointer",
@@ -47,6 +56,7 @@ export const TaskDueDateInput = (props: TaskDueDateInputProps) => {
                 color="neutral"
                 component="a"
                 size="sm"
+                sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
                 variant="outlined"
                 onClick={() => {
                     setTaskContent({
