@@ -664,17 +664,19 @@ export const ModalAddMembers: React.FC<Props> = ({
             )}
 
             {/* Selected Count */}
-            <Typography
-                level="body-xs"
-                sx={{
-                    mb: 2,
-                    color: selectedMembers.length >= 1 ? g.accent.text : g.text.tertiary,
-                }}
-            >
-                {fmt(t.chat.modals.addMembers.membersSelected, {
-                    count: selectedMembers.length,
-                })}
-            </Typography>
+            {(selectedMembers.length > 0 || selectedGroups.length === 0) && (
+                <Typography
+                    level="body-xs"
+                    sx={{
+                        mb: 2,
+                        color: selectedMembers.length >= 1 ? g.accent.text : g.text.tertiary,
+                    }}
+                >
+                    {fmt(t.chat.modals.addMembers.membersSelected, {
+                        count: selectedMembers.length,
+                    })}
+                </Typography>
+            )}
 
             {/* Error Alert */}
             {errorMessage && (

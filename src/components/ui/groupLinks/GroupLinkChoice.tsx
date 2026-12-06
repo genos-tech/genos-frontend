@@ -4,6 +4,7 @@ import { Box, Option, Radio, RadioGroup, Select, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
+import { RadioCardText } from "./RadioCardText";
 
 export type GroupLinkMode = "sync" | "once";
 
@@ -73,14 +74,10 @@ export const GroupLinkChoice = ({
                         slotProps={{ root: { sx: card(effective === "sync") } }}
                         value="sync"
                         label={
-                            <Box>
-                                <Typography level="title-sm" sx={{ color: g.text.primary }}>
-                                    {s.keepInSync}
-                                </Typography>
-                                <Typography level="body-xs" sx={{ color: g.text.secondary }}>
-                                    {fmt(s.keepInSyncBody, { group: groupLabel })}
-                                </Typography>
-                            </Box>
+                            <RadioCardText
+                                body={fmt(s.keepInSyncBody, { group: groupLabel })}
+                                title={s.keepInSync}
+                            />
                         }
                     />
                 )}
@@ -88,14 +85,10 @@ export const GroupLinkChoice = ({
                     slotProps={{ root: { sx: card(effective === "once") } }}
                     value="once"
                     label={
-                        <Box>
-                            <Typography level="title-sm" sx={{ color: g.text.primary }}>
-                                {fmt(s.addNow, { count })}
-                            </Typography>
-                            <Typography level="body-xs" sx={{ color: g.text.secondary }}>
-                                {fmt(s.addNowBody, { group: groupLabel, place: placeWord })}
-                            </Typography>
-                        </Box>
+                        <RadioCardText
+                            body={fmt(s.addNowBody, { group: groupLabel, place: placeWord })}
+                            title={fmt(s.addNow, { count })}
+                        />
                     }
                 />
             </RadioGroup>
