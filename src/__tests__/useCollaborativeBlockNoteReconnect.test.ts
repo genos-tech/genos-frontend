@@ -511,6 +511,8 @@ describe("reconnecting after the collab server could not check access", () => {
         await wait(500);
         unmount();
         expect(provider.destroy).toHaveBeenCalledTimes(1);
+        // Its socket too, or it stays open until the server's idle timeout (MIP-2897).
+        expect(provider.configuration.websocketProvider.destroy).toHaveBeenCalledTimes(1);
 
         await wait(120_000);
         expect(provider.connect).not.toHaveBeenCalled();
@@ -525,6 +527,8 @@ describe("reconnecting after the collab server could not check access", () => {
         rerender({ documentName: "task-body:2" });
         const second = providers.at(-1)!;
         expect(second).not.toBe(first);
+        expect(first.configuration.websocketProvider.destroy).toHaveBeenCalledTimes(1);
+        expect(second.configuration.websocketProvider.destroy).not.toHaveBeenCalled();
         // Its server answers, so it is not shown from the saved copy (MIP-2855).
         act(() => (second.configuration as unknown as { onConnect: () => void }).onConnect());
 

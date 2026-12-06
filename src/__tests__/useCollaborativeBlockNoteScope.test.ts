@@ -25,10 +25,13 @@ type FakeProvider = {
 
 vi.mock("@hocuspocus/provider", () => ({
     HocuspocusProvider: class {
-        configuration: { onAuthenticated: () => void };
+        configuration: {
+            onAuthenticated: () => void;
+            websocketProvider: { destroy: () => void };
+        };
         authorizedScope: string | undefined = undefined;
         constructor(configuration: { onAuthenticated: () => void }) {
-            this.configuration = configuration;
+            this.configuration = { ...configuration, websocketProvider: { destroy() {} } };
             providers.push(this as unknown as FakeProvider);
         }
         // What the real provider does on the server's Authenticated message.

@@ -18,6 +18,7 @@ import { promptStyleReset } from "../../components/editors/sub/promptStyleReset"
 import { seedingEditors } from "../../components/editors/sub/remoteChange";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
 import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
+import { destroyCollabProvider } from "../../features/notes/common/services/destroyCollabProvider";
 import { getMessages } from "../../i18n";
 import { isDueForRefresh } from "../../services/accessTokenExpiry";
 import { UserProps } from "../../types/admin";
@@ -373,9 +374,7 @@ export function useCollaborativeBlockNote({
             // Later, not here: `done` runs inside one of the provider's own callbacks.
             return () => {
                 setTimeout(() => {
-                    probeProvider.destroy();
-                    // Its own socket too: `destroy()` leaves that one's check interval running.
-                    probeProvider.configuration.websocketProvider.destroy();
+                    destroyCollabProvider(probeProvider);
                     probeDoc.destroy();
                 }, 0);
             };
@@ -615,7 +614,7 @@ export function useCollaborativeBlockNote({
         return () => {
             // First, so no reconnect fires at a provider that is going away.
             reconnect?.cancel();
-            provider?.destroy();
+            if (provider) destroyCollabProvider(provider);
         };
     }, [provider, reconnect]);
 
