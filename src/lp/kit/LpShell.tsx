@@ -44,6 +44,7 @@ const SHELL = {
             demo: "デモの見方",
             plans: "料金",
             developers: "MCP・開発者",
+            compare: "Slack・Notion・Jira と並べて",
             research: "研究・研究室",
             teams: "業務チーム",
             projects: "プロジェクト・スタートアップ",
@@ -93,6 +94,7 @@ const SHELL = {
             demo: "Demo guide",
             plans: "Pricing",
             developers: "MCP & developers",
+            compare: "Next to Slack, Notion, Jira",
             research: "Research and labs",
             teams: "Business teams",
             projects: "Projects and startups",
@@ -401,6 +403,9 @@ export function LpShell({
                                 </li>
                                 <li>
                                     <Link to="/developers">{t.links.developers}</Link>
+                                </li>
+                                <li>
+                                    <Link to="/compare">{t.links.compare}</Link>
                                 </li>
                             </ul>
                         </div>

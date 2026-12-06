@@ -108,6 +108,20 @@ export const ACCESSIBILITY_META: Record<SeoLang, Meta> = {
     },
 };
 
+/** Genos next to Slack, Notion and Jira (MIP-1254): alongside them through Claude, never "alternative". TODO(copy): MIP-1254 */
+export const COMPARE_META: Record<SeoLang, Meta> = {
+    ja: {
+        title: "Slack・Notion・Jira と並べて使う Genos | Genos",
+        description:
+            "今のツールはそのままに。Claude と各ツールのコネクタで、Slack・Notion・Jira の決定を Genos に書き残す方法と、それぞれの得意なこと。",
+    },
+    en: {
+        title: "Genos next to Slack, Notion and Jira | Genos",
+        description:
+            "Keep your tools. How Genos works alongside Slack, Notion and Jira through Claude and their own connectors, and what each tool is built for.",
+    },
+};
+
 /** Moving into Genos (MIP-1260): says what can be imported and what cannot, nothing more. */
 export const MIGRATE_META: Record<SeoLang, Meta> = {
     ja: {
