@@ -25,6 +25,7 @@ import { SignInForm } from "../features/admin/components/SignInForm";
 import AccessibilityPage from "../lp/AccessibilityPage";
 import BlogPage from "../lp/BlogPage";
 import ChangelogPage from "../lp/ChangelogPage";
+import ComparePage from "../lp/ComparePage";
 import ContactPage from "../lp/ContactPage";
 import CookiesPage from "../lp/CookiesPage";
 import DemoPage from "../lp/DemoPage";
@@ -69,6 +70,7 @@ const PAGES: [string, ReactElement][] = [
     ["/migrate", <MigratePage key="p" />],
     ["/integrations", <IntegrationsPage key="p" />],
     ["/use-cases", <UseCasesPage key="p" />],
+    ["/compare", <ComparePage key="p" />],
     ["/docs", <DocsPage key="p" />],
     ["/docs/quick-start", <QuickStartPage key="p" />],
     ["/security", <SecurityPage key="p" />],
