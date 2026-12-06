@@ -2133,6 +2133,11 @@ export const ja: DeepPartial<FullMessages> = {
             restoreError: "グループを復元できませんでした。もう一度お試しください。",
         },
         groupLinks: {
+            placeNote: "ノート",
+            placeFolder: "フォルダ",
+            addGroupHeading: "メンショングループを追加",
+            addGroupPlaceholder: "@グループを選択",
+            addNowButton: "{count}人を追加",
             youAre: "あなた：{role}",
             roleOwner: "オーナー",
             roleManager: "マネージャー",

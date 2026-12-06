@@ -200,6 +200,11 @@ export const hi: DeepPartial<FullMessages> = {
             restoreError: "ग्रुप रिस्टोर नहीं हो सका। कृपया फिर कोशिश करें।",
         },
         groupLinks: {
+            placeNote: "नोट",
+            placeFolder: "फ़ोल्डर",
+            addGroupHeading: "मेंशन ग्रुप जोड़ें",
+            addGroupPlaceholder: "@ग्रुप चुनें",
+            addNowButton: "{count} लोगों को जोड़ें",
             youAre: "आप: {role}",
             roleOwner: "स्वामी",
             roleManager: "प्रबंधक",

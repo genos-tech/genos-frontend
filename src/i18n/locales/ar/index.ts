@@ -39,6 +39,11 @@ export const ar: DeepPartial<FullMessages> = {
             },
         },
         groupLinks: {
+            placeNote: "الملاحظة",
+            placeFolder: "المجلد",
+            addGroupHeading: "إضافة مجموعة إشارات",
+            addGroupPlaceholder: "اختر @مجموعة",
+            addNowButton: "إضافة {count} أشخاص",
             youAre: "أنت: {role}",
             roleOwner: "مالك",
             roleManager: "مدير",

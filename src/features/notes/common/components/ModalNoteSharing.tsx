@@ -21,6 +21,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { SearchField } from "../../../../components/ui/fields/SearchField";
+import { GroupLinkAdd } from "../../../../components/ui/groupLinks/GroupLinkAdd";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -379,6 +380,28 @@ export const ModalNoteSharing = ({
                             </Stack>
                         )}
                     </Box>
+
+                    {noteType === 1 && (
+                        <GroupLinkAdd
+                            place="note"
+                            popupZIndex={hostZIndex ? hostZIndex + 3 : undefined}
+                            privatePlace={false}
+                            targetId={String(noteId)}
+                            targetType="personal_note"
+                            canLink
+                            onLinked={() => void useNM.loadNoteMembers(noteType, noteId)}
+                            onAddOnce={async (ids, role) => {
+                                const roleId = role === "editor" ? ROLE_EDITOR : ROLE_VIEWER;
+                                const fresh = ids.filter((id) => !memberByUserId.has(String(id)));
+                                try {
+                                    for (const id of fresh) await handleGrant(id, roleId);
+                                    return true;
+                                } catch {
+                                    return false;
+                                }
+                            }}
+                        />
+                    )}
                 </>
             )}
         </ModalFrame>
