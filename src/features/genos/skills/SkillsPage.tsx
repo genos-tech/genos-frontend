@@ -126,7 +126,7 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
                       : { status: "failed" }
             );
         },
-        [getToken, sessionKey, teamId]
+        [getToken, teamId]
     );
 
     // After an accepted update the marker is gone, so focus goes to that row's open button
@@ -145,7 +145,7 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
         if (view.kind !== "list") return;
         // The list is a fetch whose answer sets the state; the first render has nothing to draw.
         void load(listTab);
-    }, [load, listTab, view.kind]);
+    }, [load, listTab, view.kind, sessionKey]);
 
     const create = async (fromTemplate: boolean) => {
         if (creating) return;

@@ -55,7 +55,7 @@ export const MySecurityActivity = () => {
             );
             setNextBefore(page.nextBefore);
         },
-        [getToken, sessionKey]
+        [getToken]
     );
 
     useEffect(() => {
@@ -66,7 +66,7 @@ export const MySecurityActivity = () => {
         return () => {
             generationRef.current += 1;
         };
-    }, [load]);
+    }, [load, sessionKey]);
 
     return (
         <Box>

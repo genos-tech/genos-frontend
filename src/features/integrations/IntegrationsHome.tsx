@@ -156,11 +156,11 @@ const CalendarTab = ({
         // prompt (connect, grant scope, etc.).
         if (!res || typeof res === "string") return;
         setEvents(res.items || []);
-    }, [getToken, sessionKey, googleConnected, calendarAuthorized, selectedSources]);
+    }, [getToken, googleConnected, calendarAuthorized, selectedSources]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const openCreate = () => {
         const now = new Date();
@@ -745,11 +745,11 @@ export const IntegrationsHome = () => {
         if (!getToken()) return;
         const res = await listConnections(getToken()!);
         if (res) setData(res);
-    }, [getToken, sessionKey]);
+    }, [getToken]);
 
     useEffect(() => {
         void reload();
-    }, [reload]);
+    }, [reload, sessionKey]);
 
     // "Any connected Google account", not "the first one". With two
     // accounts the first could be a sign-in-only row with no calendar

@@ -155,7 +155,7 @@ export const SchedulesSection = ({
         setPlanBlocked(false); // the list is the truth: its `planAllowed` decides from here
         // AI cannot run on this deployment (MIP-1309): draw the jobs without their AI controls.
         setData(list.aiAvailable === false ? { ...list, jobs: list.jobs.map(withoutAi) } : list);
-    }, [getToken, sessionKey, teamId]);
+    }, [getToken, teamId]);
 
     useEffect(() => {
         setData(null);
@@ -170,7 +170,7 @@ export const SchedulesSection = ({
             // Invalidate whatever is still in flight for this team.
             requests.current++;
         };
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     useRunningPoll(!!data?.schedules.some((sch) => sch.running), refresh);
 

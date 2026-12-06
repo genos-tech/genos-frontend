@@ -49,11 +49,11 @@ export const useOwnershipClaim = (
     const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
         setStatus(await getOwnershipClaim(getToken(), teamId));
-    }, [getToken, sessionKey, teamId]);
+    }, [getToken, teamId]);
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const run = useCallback(
         async (action: () => Promise<boolean>) => {

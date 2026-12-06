@@ -84,11 +84,11 @@ export const GithubRepoAccessSection = ({
             return;
         }
         setData(res);
-    }, [getToken, sessionKey]);
+    }, [getToken]);
 
     useEffect(() => {
         void load();
-    }, [load]);
+    }, [load, sessionKey]);
 
     const ownerIcon = (owner: GithubRepoOwner) =>
         owner.type === "Organization" ? (

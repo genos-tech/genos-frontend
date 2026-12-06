@@ -100,12 +100,12 @@ export const SkillHub = ({ onOpen, onCopy, onReport }: Props) => {
                   }
                 : { status: "failed" }
         );
-    }, [getToken, sessionKey, query, tag, sort]);
+    }, [getToken, query, tag, sort]);
 
     useEffect(() => {
         // The directory is a fetch whose answer sets the state; the first render has nothing to draw.
         void load();
-    }, [load]);
+    }, [load, sessionKey]);
 
     const showMore = async () => {
         if (page.status !== "ready" || page.more === "loading") return;

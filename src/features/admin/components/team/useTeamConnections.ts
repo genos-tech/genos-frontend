@@ -78,7 +78,7 @@ export const useTeamConnections = (
         }
         setLoadFailed(fetched === null);
         setLoading(false);
-    }, [getToken, sessionKey, teamId]);
+    }, [getToken, teamId]);
 
     const reload = useCallback(() => {
         setLoading(true);
@@ -87,7 +87,7 @@ export const useTeamConnections = (
 
     useEffect(() => {
         void refresh();
-    }, [refresh]);
+    }, [refresh, sessionKey]);
 
     const run = useCallback(
         async <T>(action: () => Promise<T>): Promise<T> => {

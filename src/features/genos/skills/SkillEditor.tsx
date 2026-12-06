@@ -140,12 +140,12 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
         setDraft(draftFrom(res.data));
         setSlugFollows(followsTitle(res.data, defaultTitle));
         setLoadState("ready");
-    }, [getToken, sessionKey, skillId, defaultTitle]);
+    }, [getToken, skillId, defaultTitle]);
 
     useEffect(() => {
         // Loading is a fetch whose answer sets the state; the first render has nothing to draw.
         void load();
-    }, [load]);
+    }, [load, sessionKey]);
 
     const published =
         (skill?.visibility ?? "private") !== "private" || (skill?.publishedVersionNo ?? 0) > 0;
@@ -153,14 +153,14 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
         const res = await fetchSkillVersions(getToken(), skillId);
         setVersionsFailed(!res.ok);
         setVersions(res.ok ? res.data : []);
-    }, [getToken, sessionKey, skillId]);
+    }, [getToken, skillId]);
     const loaded = skill !== null;
     useEffect(() => {
         // Only a skill that has readers has versions worth listing. A save keeps a draft and
         // cuts no version, so a changed skill row is no reason to read the list again: publishing
         // and sharing do it themselves.
         if (loaded && published) void loadVersions();
-    }, [loaded, published, loadVersions]);
+    }, [loaded, published, loadVersions, sessionKey]);
 
     if (loadState === "loading") {
         return <SkeletonRows count={4} label={m.list.loading} />;

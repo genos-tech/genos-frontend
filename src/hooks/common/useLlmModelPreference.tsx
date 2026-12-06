@@ -41,7 +41,7 @@ export const useLlmModelPreference = (): UseLlmModelPreference => {
         const res = await fetchAgentModels(getToken()!);
         setData(res);
         setLoading(false);
-    }, [getToken, sessionKey]);
+    }, [getToken]);
 
     useEffect(() => {
         let cancelled = false;
