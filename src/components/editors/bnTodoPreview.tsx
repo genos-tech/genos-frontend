@@ -32,7 +32,7 @@ type BnTodoPreviewProps = {
     setMyself: (value: UserProps) => void;
     socket: Socket | null;
     body: any[];
-    setBody: (text: PartialBlock[] | any[]) => void;
+    setBody: (text: PartialBlock[]) => void;
     customClassName?: string;
     useUISM: UIStateManagementState;
     setBodyEdited: (value: boolean) => void;
@@ -103,7 +103,7 @@ export const BnTodoPreview = (props: BnTodoPreviewProps) => {
                 theme={mode === "dark" ? "dark" : "light"}
                 data-changing-font-demo // custom font
                 onChange={() => {
-                    setBody(editor.document);
+                    setBody(editor.document as PartialBlock[]);
                     setBodyEdited(true);
                 }}
             >

@@ -28,7 +28,7 @@ export type MyNoteProps = {
     parentNoteId: number | null;
     folderId?: number | null;
     title: string;
-    body: PartialBlock[] | any[];
+    body: PartialBlock[];
     tsCreated: string;
     tsUpdated: string;
     // "html" for an HTML page (MIP-2215); absent or "blocknote" for an ordinary note.
@@ -204,7 +204,7 @@ export type TaskNoteProps = {
     projectId: number;
     taskId: number;
     title: string;
-    body: PartialBlock[] | any[];
+    body: PartialBlock[];
     tsCreated: string;
     tsUpdated: string;
     // "html" for an HTML page (MIP-2215); absent or "blocknote" for an ordinary note.
@@ -246,7 +246,7 @@ export type ChatNoteProps = {
     isThread: boolean;
     threadId: number;
     title: string;
-    body: PartialBlock[] | any[];
+    body: PartialBlock[];
     tsCreated: string;
     tsUpdated: string;
     // "html" for an HTML page (MIP-2215); absent or "blocknote" for an ordinary note.
@@ -304,5 +304,5 @@ export type NoteVersionMeta = {
 };
 
 export type NoteVersionDetail = NoteVersionMeta & {
-    body: PartialBlock[] | any[];
+    body: PartialBlock[];
 };

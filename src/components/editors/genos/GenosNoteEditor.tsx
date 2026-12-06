@@ -106,7 +106,7 @@ export type GenosNoteEditorProps = {
     socket: Socket | null;
     note: GenosNoteConfig;
     body: any[];
-    setBody: (text: PartialBlock[] | any[]) => void;
+    setBody: (text: PartialBlock[]) => void;
     setNoteBodyEdited?: (value: boolean) => void;
     setNoteBodySaved?: (value: boolean) => void;
     /** When true, render an inline "Saved" chip pinned to the left of
@@ -421,7 +421,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     // the parent render for the urgent keystroke. The blur/flush path stays
     // synchronous — its callers read `body` immediately after flushing.
     const syncBodyToParent = useDebouncedCallback((isFlush?: boolean) => {
-        const doc = editor.document;
+        const doc = editor.document as PartialBlock[];
         if (isFlush) {
             setBody(doc);
         } else {

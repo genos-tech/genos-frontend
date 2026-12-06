@@ -34,7 +34,7 @@ type BnChatPreviewProps = {
     myself: UserProps;
     setMyself: (value: UserProps) => void;
     socket: Socket | null;
-    content: PartialBlock[] | any[];
+    content: PartialBlock[];
     isSent: boolean;
     customClassName?: string;
     useUISM: UIStateManagementState;

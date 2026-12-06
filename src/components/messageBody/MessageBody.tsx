@@ -38,7 +38,7 @@ import { canRenderLight } from "./lightBodySupport";
 import { LightMessageBody } from "./LightMessageBody";
 
 export type MessageBodyProps = {
-    content: PartialBlock[] | any[];
+    content: PartialBlock[];
     isSent: boolean;
     myself: UserProps;
     setMyself: (value: UserProps) => void;

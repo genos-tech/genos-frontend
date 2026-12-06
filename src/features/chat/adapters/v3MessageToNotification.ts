@@ -15,6 +15,8 @@
  * notification pipeline.
  */
 
+import type { PartialBlock } from "@blocknote/core";
+
 import { channelService } from "../../../services/channel/channelService";
 import type { UserProps } from "../../../types/admin";
 import { ChannelKind, type Message } from "../../../types/channel";
@@ -108,7 +110,7 @@ export function v3MessageToLegacyChatPayload(m: Message, myself: UserProps): New
         chatId: m.channelId as unknown as number,
         chatName: chatType === 1 ? dmPartner.userName : resolveChannelTitle(m.channelId),
         chatType,
-        content: Array.isArray(m.body) ? m.body : [],
+        content: (Array.isArray(m.body) ? m.body : []) as PartialBlock[],
         contentText: m.bodyText ?? "",
         displayId: m.displayId ?? null,
         dmPartnerUser: dmPartner,
@@ -151,7 +153,7 @@ export function v3MessageToLegacyThreadPayload(
         chatId: m.channelId as unknown as number,
         chatName: chatType === 1 ? dmPartner.userName : resolveChannelTitle(m.channelId),
         chatType,
-        content: Array.isArray(m.body) ? m.body : [],
+        content: (Array.isArray(m.body) ? m.body : []) as PartialBlock[],
         contentText: m.bodyText ?? "",
         dmPartnerUser: dmPartner,
         isEdited: false,
