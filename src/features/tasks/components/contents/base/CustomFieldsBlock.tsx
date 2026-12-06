@@ -345,7 +345,10 @@ export const CustomFieldsBlock = (props: CustomFieldsBlockProps) => {
                 The gear opens the definition manager (owner/editor only;
                 the server enforces the same gate). */}
             {/* `data-inline-row`: stays one row on a phone (TaskMainBlock stacks label rows only). */}
-            <ListItem data-inline-row sx={{ display: "flex", alignItems: "center", mt: 0.5 }}>
+            <ListItem
+                data-inline-row="true"
+                sx={{ display: "flex", alignItems: "center", mt: 0.5 }}
+            >
                 <Typography
                     level="body-sm"
                     sx={{
