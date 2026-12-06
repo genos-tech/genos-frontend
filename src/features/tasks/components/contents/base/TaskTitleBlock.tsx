@@ -767,7 +767,23 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
 
                     {/* In a modal the dialog's own ✕ closes; a second Close stacked
                         under it was the overlap (MIP-1169). */}
-                    {!isModalHosted && (
+                    {/* Phone, create form: the overlay's ✕ above only hides the form (the
+                        draft stays and nothing asks), while this one throws the draft away.
+                        Two ✕ 60px apart read as the same button (MIP-2870), so the discard is
+                        a labelled button there. */}
+                    {!isModalHosted && isMobileTitle && isPreviewMode === false && (
+                        <Button
+                            color="danger"
+                            size="sm"
+                            startDecorator={<CloseRoundedIcon sx={{ fontSize: 16 }} />}
+                            sx={{ minHeight: 32 }}
+                            variant="soft"
+                            onClick={handleCloseClick}
+                        >
+                            {t.tasks.createForm.discardConfirm}
+                        </Button>
+                    )}
+                    {!isModalHosted && !(isMobileTitle && isPreviewMode === false) && (
                         <AppTooltip title={t.tasks.titleBlock.closeTooltip}>
                             <IconButton
                                 color="danger"
