@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import { Alert, Box, Button, Checkbox, Chip, Typography } from "@mui/joy";
 import { Socket } from "socket.io-client";
@@ -7,11 +8,24 @@ import { Socket } from "socket.io-client";
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { SearchField } from "../../../../components/ui/fields/SearchField";
+import {
+    GroupLinkChoice,
+    GroupLinkMode,
+} from "../../../../components/ui/groupLinks/GroupLinkChoice";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useAuth } from "../../../../context/authState";
+import { useMentionGroupsContext } from "../../../../context/MentionGroupsContext";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
+import {
+    createGroupLink,
+    LinkPreview,
+    LinkTargetType,
+    previewGroupLink,
+} from "../../../../services/mentionGroupLinksApi";
+import { groupLinksOn, MentionGroup } from "../../../../services/mentionGroupsApi";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { AllChatProps } from "../../../../types/chat";
@@ -51,6 +65,22 @@ type Props = {
      *  at PROFILE_MODAL_Z_INDEX, so the default would render this picker
      *  behind the very modal that opened it. */
     zIndex?: number;
+    /** Where the people are being added, when it is a place a group can be linked to (a project
+     *  or a group chat). Together with a team that has group links on, it makes the picker offer
+     *  mention groups (MIP-2940). Left out, or with the switch off, the picker is exactly what it
+     *  always was. */
+    groupTarget?: {
+        teamId: string;
+        targetType: Extract<LinkTargetType, "project" | "channel">;
+        targetId: string;
+        isPrivate: boolean;
+        /** May this person keep a group in sync here (a place manager). */
+        canLink: boolean;
+        /** Roles a synced person can get; a project has viewer/editor, a chat none to choose. */
+        roles?: ("viewer" | "editor")[];
+    };
+    /** Called after at least one group was linked, so the host can re-read its member list. */
+    onLinked?: () => void;
 };
 
 export const ModalAddMembers: React.FC<Props> = ({
@@ -67,8 +97,21 @@ export const ModalAddMembers: React.FC<Props> = ({
     onAdd,
     heading,
     zIndex = 10000,
+    groupTarget,
+    onLinked,
 }) => {
     const { t } = useTranslation();
+    const { accessToken } = useAuth();
+    const { mentionGroups } = useMentionGroupsContext();
+    // Only groups that carry the new fields: a team without the switch never sees a group row.
+    const linkableGroups = useMemo(
+        () => (groupTarget ? mentionGroups.filter(groupLinksOn) : []),
+        [groupTarget, mentionGroups]
+    );
+    const [selectedGroups, setSelectedGroups] = useState<MentionGroup[]>([]);
+    const [groupMode, setGroupMode] = useState<GroupLinkMode>("sync");
+    const [groupRole, setGroupRole] = useState<"viewer" | "editor">("viewer");
+    const [previews, setPreviews] = useState<Record<number, LinkPreview | null>>({});
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedMembers, setSelectedMembers] = useState<UserProps[]>([]);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -115,9 +158,28 @@ export const ModalAddMembers: React.FC<Props> = ({
         if (!open) {
             setSearchQuery("");
             setSelectedMembers([]);
+            setSelectedGroups([]);
+            setGroupMode("sync");
+            setGroupRole("viewer");
+            setPreviews({});
             setErrorMessage(null);
         }
     }, [open]);
+
+    // The server counts who a group would really bring (live, non-guest, on the team) and who is
+    // already in; ask once per picked group.
+    useEffect(() => {
+        if (!open || !groupTarget || !accessToken) return;
+        selectedGroups.forEach((grp) => {
+            if (grp.groupId in previews) return;
+            setPreviews((prev) => ({ ...prev, [grp.groupId]: null }));
+            void previewGroupLink(accessToken, {
+                group_id: grp.groupId,
+                target_type: groupTarget.targetType,
+                target_id: groupTarget.targetId,
+            }).then((res) => setPreviews((prev) => ({ ...prev, [grp.groupId]: res })));
+        });
+    }, [open, groupTarget, accessToken, selectedGroups, previews]);
 
     // A multi-person DM holds ten people (MIP-2549): how many more this picker may take.
     // `null` is no limit (a group, a project). A DM becomes an MDM of the two plus the picks.
@@ -146,6 +208,36 @@ export const ModalAddMembers: React.FC<Props> = ({
         );
     });
 
+    // People of a group the picker can add by hand: on the team roster, not already in.
+    const localToAdd = (grp: MentionGroup): string[] => {
+        const roster = new Set(teamMembers.map((m) => m.userId));
+        return grp.memberUserIds.filter((id) => roster.has(id) && !existingMemberIds.has(id));
+    };
+    const toAddCount = (grp: MentionGroup): number => {
+        const p = previews[grp.groupId];
+        return p ? Math.max(p.eligible - p.alreadyIn, 0) : localToAdd(grp).length;
+    };
+    const filteredGroups = linkableGroups.filter((grp) => {
+        const query = searchQuery.toLowerCase().replace(/^@/, "");
+        return (
+            grp.groupName.toLowerCase().includes(query) ||
+            (grp.description ?? "").toLowerCase().includes(query)
+        );
+    });
+    const groupLabel = selectedGroups.map((grp) => `@${grp.groupName}`).join(", ");
+    const groupsCount = selectedGroups.reduce((sum, grp) => sum + toAddCount(grp), 0);
+    const groupsAlreadyIn = selectedGroups.reduce(
+        (sum, grp) => sum + (previews[grp.groupId]?.alreadyIn ?? 0),
+        0
+    );
+    const syncing = !!groupTarget && groupTarget.canLink && groupMode === "sync";
+    const handleToggleGroup = (grp: MentionGroup) =>
+        setSelectedGroups((prev) =>
+            prev.some((x) => x.groupId === grp.groupId)
+                ? prev.filter((x) => x.groupId !== grp.groupId)
+                : [...prev, grp]
+        );
+
     const handleToggleMember = (member: UserProps) => {
         setSelectedMembers((prev) => {
             const isSelected = prev.some((m) => m.userId === member.userId);
@@ -164,7 +256,7 @@ export const ModalAddMembers: React.FC<Props> = ({
     };
 
     const handleAddMembers = async () => {
-        if (selectedMembers.length === 0) {
+        if (selectedMembers.length === 0 && selectedGroups.length === 0) {
             setErrorMessage(t.chat.modals.addMembers.errorMinimumMembers);
             return;
         }
@@ -174,6 +266,44 @@ export const ModalAddMembers: React.FC<Props> = ({
 
         try {
             const memberIds = selectedMembers.map((m) => m.userId);
+            if (groupTarget && selectedGroups.length > 0) {
+                if (syncing) {
+                    // A link first: it is the part a person may be refused, and nothing has
+                    // changed yet if it is.
+                    for (const grp of selectedGroups) {
+                        const res = await createGroupLink(accessToken ?? "", {
+                            group_id: grp.groupId,
+                            target_type: groupTarget.targetType,
+                            target_id: groupTarget.targetId,
+                            role: groupTarget.targetType === "project" ? groupRole : undefined,
+                        });
+                        if (!res.ok) {
+                            setErrorMessage(
+                                res.error ||
+                                    fmt(t.common.groupLinks.linkFailed, {
+                                        group: `@${grp.groupName}`,
+                                    })
+                            );
+                            return;
+                        }
+                    }
+                    onLinked?.();
+                } else {
+                    const seen = new Set(memberIds);
+                    selectedGroups.forEach((grp) =>
+                        localToAdd(grp).forEach((id) => {
+                            if (!seen.has(id)) {
+                                seen.add(id);
+                                memberIds.push(id);
+                            }
+                        })
+                    );
+                }
+            }
+            if (memberIds.length === 0) {
+                setOpen(false);
+                return;
+            }
             if (onAdd) {
                 const ok = await onAdd(memberIds);
                 if (ok === true) {
@@ -212,11 +342,16 @@ export const ModalAddMembers: React.FC<Props> = ({
                         {t.chat.modals.addMembers.cancel}
                     </Button>
                     <Button
-                        disabled={selectedMembers.length === 0 || isLoading}
                         loading={isLoading}
+                        disabled={
+                            (selectedMembers.length === 0 && selectedGroups.length === 0) ||
+                            isLoading
+                        }
                         onClick={handleAddMembers}
                     >
-                        {t.chat.modals.addMembers.addMembers}
+                        {syncing && selectedMembers.length === 0 && selectedGroups.length > 0
+                            ? fmt(t.common.groupLinks.linkButton, { group: groupLabel })
+                            : t.chat.modals.addMembers.addMembers}
                     </Button>
                 </>
             }
@@ -293,7 +428,7 @@ export const ModalAddMembers: React.FC<Props> = ({
             )}
 
             {/* Selected Members Chips */}
-            {selectedMembers.length > 0 && (
+            {(selectedMembers.length > 0 || selectedGroups.length > 0) && (
                 <Box
                     sx={{
                         display: "flex",
@@ -306,6 +441,27 @@ export const ModalAddMembers: React.FC<Props> = ({
                         border: `1px solid ${g.accent.border}`,
                     }}
                 >
+                    {selectedGroups.map((grp) => (
+                        <Chip
+                            key={`g${grp.groupId}`}
+                            color="success"
+                            size="sm"
+                            sx={{ "--Chip-gap": "4px" }}
+                            variant="soft"
+                            endDecorator={
+                                <CloseRoundedIcon
+                                    sx={{ fontSize: 14, cursor: "pointer" }}
+                                    aria-label={fmt(t.common.groupLinks.groupRowLabel, {
+                                        group: `@${grp.groupName}`,
+                                        count: toAddCount(grp),
+                                    })}
+                                    onClick={() => handleToggleGroup(grp)}
+                                />
+                            }
+                        >
+                            {`@${grp.groupName} · ${toAddCount(grp)}`}
+                        </Chip>
+                    ))}
                     {selectedMembers.map((member) => (
                         <Chip
                             key={member.userId}
@@ -328,9 +484,13 @@ export const ModalAddMembers: React.FC<Props> = ({
 
             {/* Search Input */}
             <SearchField
-                placeholder={t.chat.modals.addMembers.searchPlaceholder}
                 sx={{ mb: 2 }}
                 value={searchQuery}
+                placeholder={
+                    linkableGroups.length > 0
+                        ? t.common.groupLinks.searchPlaceholder
+                        : t.chat.modals.addMembers.searchPlaceholder
+                }
                 onChange={setSearchQuery}
             />
 
@@ -345,7 +505,77 @@ export const ModalAddMembers: React.FC<Props> = ({
                     border: `1px solid ${g.border.subtle}`,
                 }}
             >
-                {filteredMembers.length === 0 ? (
+                {filteredGroups.map((grp) => {
+                    const isSelected = selectedGroups.some((x) => x.groupId === grp.groupId);
+                    return (
+                        <Clickable
+                            key={`g${grp.groupId}`}
+                            aria-checked={isSelected}
+                            role="checkbox"
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1.5,
+                                p: 1.5,
+                                cursor: "pointer",
+                                borderBottom: `1px solid ${g.border.subtle}`,
+                                backgroundColor: isSelected ? g.accent.subtle : "transparent",
+                                "&:hover": {
+                                    backgroundColor: isSelected ? g.accent.subtle : g.hover,
+                                },
+                            }}
+                            onActivate={() => handleToggleGroup(grp)}
+                        >
+                            <Checkbox
+                                checked={isSelected}
+                                color="primary"
+                                sx={{ pointerEvents: "none" }}
+                                variant="outlined"
+                            />
+                            <Box
+                                sx={{
+                                    width: 32,
+                                    height: 32,
+                                    flexShrink: 0,
+                                    borderRadius: "50%",
+                                    backgroundColor: g.success.subtle,
+                                    color: g.success.text,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                }}
+                            >
+                                <GroupsRoundedIcon sx={{ fontSize: 18 }} />
+                            </Box>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography
+                                    level="body-sm"
+                                    sx={{ fontWeight: 500, color: g.text.primary }}
+                                >
+                                    {`@${grp.groupName}`}
+                                </Typography>
+                                {grp.description && (
+                                    <Typography
+                                        level="body-xs"
+                                        sx={{
+                                            color: g.text.secondary,
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            whiteSpace: "nowrap",
+                                        }}
+                                    >
+                                        {grp.description}
+                                    </Typography>
+                                )}
+                            </Box>
+                            <Chip color="success" size="sm" variant="soft">
+                                {grp.memberCount}
+                            </Chip>
+                        </Clickable>
+                    );
+                })}
+                {filteredMembers.length === 0 &&
+                filteredGroups.length > 0 ? null : filteredMembers.length === 0 ? (
                     <Typography
                         level="body-sm"
                         sx={{ p: 3, textAlign: "center", color: g.text.tertiary }}
@@ -415,6 +645,23 @@ export const ModalAddMembers: React.FC<Props> = ({
                     })
                 )}
             </Box>
+
+            {groupTarget && selectedGroups.length > 0 && (
+                <GroupLinkChoice
+                    alreadyIn={groupsAlreadyIn}
+                    canLink={groupTarget.canLink}
+                    count={groupsCount}
+                    groupLabel={groupLabel}
+                    mode={groupMode}
+                    place={groupTarget.targetType === "project" ? "project" : "chat"}
+                    popupZIndex={zIndex + 1}
+                    privatePlace={groupTarget.isPrivate}
+                    role={groupRole}
+                    roles={groupTarget.roles}
+                    onModeChange={setGroupMode}
+                    onRoleChange={setGroupRole}
+                />
+            )}
 
             {/* Selected Count */}
             <Typography

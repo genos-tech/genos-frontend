@@ -37,6 +37,32 @@ export const es: DeepPartial<FullMessages> = {
                 undo: "Deshacer",
             },
         },
+        groupLinks: {
+            searchPlaceholder: "Buscar personas o @grupos",
+            groupsHeading: "Grupos",
+            peopleHeading: "Personas",
+            choiceLabel: "Cómo añadir el grupo",
+            keepInSync: "Mantener sincronizado",
+            keepInSyncBody:
+                "Quienes se unan a {group} más tarde también entran. Quienes salgan de {group} pierden el acceso que les llegó solo por él.",
+            addNow: "Añadir ahora a estas {count} personas",
+            addNowBody:
+                "Una sola vez. Los cambios posteriores en {group} no cambian este {place}.",
+            onlyOnce:
+                "Solo quienes gestionan el {place} pueden mantener un grupo sincronizado; aquí se añade una sola vez.",
+            privateLock:
+                "Este {place} es privado, así que, mientras esté vinculado, solo los propietarios y gestores de {group} podrán cambiar sus miembros.",
+            ownersNote:
+                "Las personas que añadan los propietarios y gestores de {group} también tendrán acceso.",
+            roleLabel: "Rol de las personas añadidas",
+            alreadyIn: "{count} ya están dentro",
+            linkButton: "Vincular {group}",
+            placeProject: "proyecto",
+            placeChat: "chat",
+            linkFailed: "No se pudo vincular {group}. No se cambió nada.",
+            groupRowLabel: "{group}, {count} personas",
+            nothingToAdd: "Todas las personas de {group} ya están aquí.",
+        },
         addMembers: {
             openButton: "Añadir miembros",
             headingProject: "Añadir miembros a {projectName}",

@@ -195,6 +195,30 @@ export const common = {
         gone: '"{name}" can no longer be restored.',
         restoreError: "Couldn't restore the group. Please try again.",
     },
+    groupLinks: {
+        searchPlaceholder: "Search people or @groups",
+        groupsHeading: "Groups",
+        peopleHeading: "People",
+        choiceLabel: "How to add the group",
+        keepInSync: "Keep in sync",
+        keepInSyncBody:
+            "People who join {group} later get in too. People who leave {group} lose access that came only from it.",
+        addNow: "Add these {count} people now",
+        addNowBody: "One time. Later changes to {group} don't change this {place}.",
+        onlyOnce:
+            "Only the {place}'s managers can keep a group in sync; here the people are added one time.",
+        privateLock:
+            "This {place} is private, so only {group}'s owners and managers will be able to change its members while it is linked.",
+        ownersNote: "People that {group}'s owners and managers add will also get access.",
+        roleLabel: "Role for people added",
+        alreadyIn: "{count} of them are already in",
+        linkButton: "Link {group}",
+        placeProject: "project",
+        placeChat: "chat",
+        linkFailed: "Couldn't link {group}. Nothing was changed.",
+        groupRowLabel: "{group}, {count} people",
+        nothingToAdd: "Everyone in {group} is already here.",
+    },
     addMembers: {
         openButton: "Add members",
         headingProject: "Add members to {projectName}",

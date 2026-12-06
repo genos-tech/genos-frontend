@@ -199,6 +199,30 @@ export const hi: DeepPartial<FullMessages> = {
             gone: '"{name}" अब रिस्टोर नहीं हो सकता।',
             restoreError: "ग्रुप रिस्टोर नहीं हो सका। कृपया फिर कोशिश करें।",
         },
+        groupLinks: {
+            searchPlaceholder: "लोग या @समूह खोजें",
+            groupsHeading: "समूह",
+            peopleHeading: "लोग",
+            choiceLabel: "समूह कैसे जोड़ें",
+            keepInSync: "सिंक में रखें",
+            keepInSyncBody:
+                "बाद में {group} से जुड़ने वाले भी अंदर आ जाएँगे। जो {group} छोड़ेंगे, उनकी केवल उसी से मिली पहुँच हट जाएगी।",
+            addNow: "इन {count} लोगों को अभी जोड़ें",
+            addNowBody: "सिर्फ़ एक बार। बाद में {group} में बदलाव से यह {place} नहीं बदलेगा।",
+            onlyOnce:
+                "केवल {place} के प्रबंधक समूह को सिंक में रख सकते हैं; यहाँ लोग सिर्फ़ एक बार जोड़े जाएँगे।",
+            privateLock:
+                "यह {place} निजी है, इसलिए लिंक रहने तक केवल {group} के स्वामी और प्रबंधक ही इसके सदस्य बदल पाएँगे।",
+            ownersNote: "{group} के स्वामी और प्रबंधक जिन्हें जोड़ेंगे, उन्हें भी पहुँच मिलेगी।",
+            roleLabel: "जोड़े गए लोगों की भूमिका",
+            alreadyIn: "{count} पहले से अंदर हैं",
+            linkButton: "{group} को लिंक करें",
+            placeProject: "प्रोजेक्ट",
+            placeChat: "चैट",
+            linkFailed: "{group} को लिंक नहीं किया जा सका। कुछ नहीं बदला।",
+            groupRowLabel: "{group}, {count} लोग",
+            nothingToAdd: "{group} के सभी लोग पहले से यहाँ हैं।",
+        },
         addMembers: {
             openButton: "सदस्य जोड़ें",
             headingProject: "{projectName} में सदस्य जोड़ें",
