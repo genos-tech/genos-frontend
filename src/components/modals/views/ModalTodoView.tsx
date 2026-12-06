@@ -39,17 +39,7 @@ type ModalTodoViewProps = {
 // a local state, never the host page's global
 // `useCM.showOnlyInCompleteTodos`.
 export const ModalTodoView = (props: ModalTodoViewProps) => {
-    const {
-        target,
-        myself,
-        setMyself,
-        socket,
-        useTEM,
-        useUISM,
-        useCM,
-        useTG,
-        hostZIndex,
-    } = props;
+    const { target, myself, setMyself, socket, useTEM, useUISM, useCM, useTG, hostZIndex } = props;
     const { t } = useTranslation();
 
     // No day in the target = the whole list, not one linked day or item.
