@@ -50,7 +50,7 @@ type Row = {
     rowCentreXY: [number, number];
     stray: number;
     counts: Record<string, number>;
-    pin: Control;
+    pin: Control | null;
     more: Control;
     avatar: Control;
 };
@@ -162,8 +162,11 @@ describe.skipIf(!chrome)("chat list touch targets, laid out in a real browser", 
                 expect(row.rowCentre).toBe("row");
                 expect(row.stray).toBe(0);
 
-                // Pin and "...": exactly as wide as the button, 44 tall. The avatar: 44 x 44.
-                for (const key of ["pin", "more"] as const) {
+                // On a phone the pin is a row of the "..." menu (MIP-2870), not a button.
+                expect(row.pin, "no pin button on a phone").toBeNull();
+
+                // "...": exactly as wide as the button, 44 tall. The avatar: 44 x 44.
+                for (const key of ["more"] as const) {
                     const c = row[key];
                     expect(c.centreOwned, `${key} centre`).toBe(true);
                     expect(c.hit, `${key} hit`).not.toBeNull();
@@ -183,9 +186,7 @@ describe.skipIf(!chrome)("chat list touch targets, laid out in a real browser", 
                 expect(row.avatar.missRight, "avatar 20px right of its region").toBe(false);
                 expect(inside(row.avatar.hit!, row.row), "avatar stays in the row").toBe(true);
 
-                // The three targets never cover each other.
-                expect(overlap(row.pin.hit!, row.more.hit!), "pin / more").toBe(false);
-                expect(overlap(row.avatar.hit!, row.pin.hit!), "avatar / pin").toBe(false);
+                // The two targets never cover each other.
                 expect(overlap(row.avatar.hit!, row.more.hit!), "avatar / more").toBe(false);
             }
 
@@ -217,9 +218,6 @@ describe.skipIf(!chrome)("chat list touch targets, laid out in a real browser", 
         const mid = (b: Box) => [b.x + b.w / 2, b.y + b.h / 2] as const;
         const taps: Record<string, string[]> = {
             "row centre": await tapTarget(...row.rowCentreXY),
-            "pin centre": await tapTarget(...mid(row.pin.rect)),
-            // 4px ABOVE the 32px pin: only the 44px region reaches it.
-            "pin, 4px above its box": await tapTarget(mid(row.pin.rect)[0], row.pin.rect.y - 4),
             "... centre": await tapTarget(...mid(row.more.rect)),
             "... 4px below its box": await tapTarget(
                 mid(row.more.rect)[0],
@@ -230,10 +228,10 @@ describe.skipIf(!chrome)("chat list touch targets, laid out in a real browser", 
                 row.avatar.rect.x - 4,
                 mid(row.avatar.rect)[1]
             ),
-            // 20px left of the pin's region: not a button.
-            "20px left of the pin region": await tapTarget(
-                row.pin.hit!.x - 20,
-                mid(row.pin.rect)[1]
+            // 20px left of the "..." region: not a button.
+            "20px left of the ... region": await tapTarget(
+                row.more.hit!.x - 20,
+                mid(row.more.rect)[1]
             ),
         };
         if (out) {
@@ -241,13 +239,11 @@ describe.skipIf(!chrome)("chat list touch targets, laid out in a real browser", 
             writeFileSync(join(out, "probe-taps.json"), JSON.stringify(taps, null, 1));
         }
         expect(taps["row centre"]).toEqual(["row"]);
-        expect(taps["pin centre"]).toEqual(["action:Pin Chat"]);
-        expect(taps["pin, 4px above its box"]).toEqual(["action:Pin Chat"]);
         expect(taps["... centre"]).toEqual(["action:More options"]);
         expect(taps["... 4px below its box"]).toEqual(["action:More options"]);
         expect(taps["avatar centre"]).toEqual(["avatar"]);
         expect(taps["avatar, 4px left of its box"]).toEqual(["avatar"]);
-        expect(taps["20px left of the pin region"]).toEqual(["row"]);
+        expect(taps["20px left of the ... region"]).toEqual(["row"]);
     }, 240_000);
 
     it("what a tap OPENS is not squeezed by the containment: the '...' menu and the avatar's profile", async () => {
@@ -319,13 +315,13 @@ describe.skipIf(!chrome)("chat list touch targets, laid out in a real browser", 
         expect(r.pointerCoarse).toBe(false);
         for (const row of r.rows) {
             expect(row.rowCentre).toBe("row");
-            for (const c of [row.pin, row.more, row.avatar]) {
+            for (const c of [row.pin!, row.more, row.avatar]) {
                 expect(c.pseudo).toBe("none");
                 expect(c.contain).toBe("none");
             }
         }
         // A pinned chat keeps its pin showing: its box is the button's 32 x 32.
-        const pinned = r.rows[1].pin;
+        const pinned = r.rows[1].pin!;
         expect(near(pinned.hit!.w, 32) && near(pinned.hit!.h, 32)).toBe(true);
     }, 180_000);
 });
