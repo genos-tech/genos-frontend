@@ -49,7 +49,7 @@ const HowToStep = ({ step, icon, text }: { step: number; icon: ReactNode; text: 
  * Only renders when:
  *   - the viewport is mobile (desktop keeps the browser's omnibox affordance)
  *   - not already running as an installed app
- *   - not permanently dismissed
+ *   - not dismissed in the last 30 days
  *   - there is a way forward: a captured `beforeinstallprompt` (Chromium
  *     shows an Install button) or iOS (no prompt API — shows Share →
  *     Add to Home Screen instructions, which is also what enables push there)
@@ -90,6 +90,8 @@ export const InstallBanner = () => {
 
     return (
         <>
+            {/* One slim line: icon, title, action, close (Ken, 2026-12-06). The longer
+                explanation moved out: the iOS "How?" dialog carries it. */}
             <Sheet
                 // The floating Genos button rises above this banner (and a composer
                 // above it) rather than cover its close button.
@@ -99,15 +101,11 @@ export const InstallBanner = () => {
                     position: "fixed",
                     left: 8,
                     right: 8,
-                    // Clear the MobileSpotlightFab, which occupies the
-                    // bottom-right from tab-bar+16 to tab-bar+54 at
-                    // zIndex 1250 — docking the banner at +8 put the FAB
-                    // on top of the banner's close button, making it
-                    // untappable. 66 = the FAB's top edge + a 12px gap.
-                    bottom: "calc(var(--BottomTabBar-height, 60px) + 66px)",
+                    bottom: "calc(var(--BottomTabBar-height, 60px) + 8px)",
                     zIndex: 1199,
-                    px: 2,
-                    py: 1,
+                    pl: 1.5,
+                    pr: 0.5,
+                    py: 0,
                     // The banner floats over page content, so it is an opaque
                     // raised surface (a translucent tint would let the page
                     // show through).
@@ -117,31 +115,22 @@ export const InstallBanner = () => {
                     boxShadow: g.shadow.md,
                 }}
             >
-                <Stack alignItems="center" direction="row" spacing={1.5}>
-                    <Box
-                        sx={{
-                            width: 36,
-                            height: 36,
-                            borderRadius: "50%",
-                            display: "grid",
-                            placeItems: "center",
-                            bgcolor: g.accent.subtle,
-                            color: g.accent.text,
-                            flexShrink: 0,
-                        }}
+                <Stack alignItems="center" direction="row" spacing={1}>
+                    <InstallMobileRounded sx={{ color: g.accent.text, flexShrink: 0 }} />
+                    <Typography
+                        level="title-sm"
+                        sx={{ minWidth: 0, flex: 1, wordBreak: "keep-all" }}
+                        noWrap
                     >
-                        <InstallMobileRounded />
-                    </Box>
-                    <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Typography level="title-sm">{t.services.pwaInstall.title}</Typography>
-                        <Typography level="body-xs">
-                            {showIOSHowTo
-                                ? t.services.pwaInstall.iosBody
-                                : t.services.pwaInstall.body}
-                        </Typography>
-                    </Box>
+                        {t.services.pwaInstall.title}
+                    </Typography>
                     {canPrompt && (
-                        <Button loading={installing} size="sm" onClick={handleInstall}>
+                        <Button
+                            loading={installing}
+                            size="sm"
+                            sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
+                            onClick={handleInstall}
+                        >
                             {t.services.pwaInstall.install}
                         </Button>
                     )}
@@ -149,11 +138,23 @@ export const InstallBanner = () => {
                         opening the two-step instructions instead — a banner
                         titled "Install" with nothing to tap reads as broken. */}
                     {showIOSHowTo && (
-                        <Button size="sm" onClick={() => setHowOpen(true)}>
+                        <Button
+                            size="sm"
+                            sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
+                            onClick={() => setHowOpen(true)}
+                        >
                             {t.services.pwaInstall.how}
                         </Button>
                     )}
-                    <IconButton color="neutral" size="sm" variant="plain" onClick={handleDismiss}>
+                    {/* 44 px hit area, same look as before. */}
+                    <IconButton
+                        aria-label={t.common.actions.close}
+                        color="neutral"
+                        size="sm"
+                        sx={{ minWidth: 44, minHeight: 44, flexShrink: 0 }}
+                        variant="plain"
+                        onClick={handleDismiss}
+                    >
                         <CloseRounded />
                     </IconButton>
                 </Stack>

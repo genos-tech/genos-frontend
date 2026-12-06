@@ -4,12 +4,16 @@ import LightModeIcon from "@mui/icons-material/LightMode";
 import IconButton, { IconButtonProps } from "@mui/joy/IconButton";
 import { useColorScheme } from "@mui/joy/styles";
 
+import { useThemePreference } from "../../hooks/common/themePreferenceContext";
 import { useTranslation } from "../../i18n";
 import { AppTooltip } from "../ui/AppTooltip";
 
 export const ColorSchemeToggle = (props: IconButtonProps) => {
     const { onClick, sx, ...other } = props;
-    const { mode, setMode } = useColorScheme();
+    const { mode } = useColorScheme();
+    // Through the stored preference (same as Settings > General > Theme), so the
+    // choice survives a reload and follows the account.
+    const { setPreference } = useThemePreference();
     const { t } = useTranslation();
     const [mounted, setMounted] = React.useState(false);
     React.useEffect(() => {
@@ -39,9 +43,9 @@ export const ColorSchemeToggle = (props: IconButtonProps) => {
                 ]}
                 onClick={(event) => {
                     if (mode === "light") {
-                        setMode("dark");
+                        setPreference("dark");
                     } else {
-                        setMode("light");
+                        setPreference("light");
                     }
                     onClick?.(event);
                 }}
