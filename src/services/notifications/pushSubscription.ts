@@ -81,21 +81,6 @@ export const registerServiceWorkerOnBoot = (): void => {
 };
 
 /**
- * Diagnostics only (the /diagnose/notifications page): subscribe with the app's own VAPID key
- * and the same options as `ensurePushSubscription`, but send nothing to the server. Throws the
- * browser's own error so the page can print its exact name and message.
- */
-export const subscribeWithAppKeyForDiagnostics = async (): Promise<PushSubscription> => {
-    if (!VAPID_PUBLIC_KEY) throw new Error("VITE_VAPID_PUBLIC_KEY is not set in this build");
-    await registerServiceWorker();
-    const ready = await navigator.serviceWorker.ready;
-    return ready.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-    });
-};
-
-/**
  * Ensure the browser is subscribed and the subscription is stored
  * server-side. Returns true when an active subscription exists — the caller
  * uses this to let the service worker own OS notifications. Idempotent:
