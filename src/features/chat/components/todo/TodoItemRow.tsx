@@ -361,6 +361,8 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
                 <Checkbox
                     checked={item.isCompleted}
                     size="sm"
+                    // A 44 px hit area on a phone (a 16 px target + 14 px each side); the box looks the same.
+                    sx={{ "& .MuiCheckbox-action": { inset: { xs: "-14px", sm: 0 } } }}
                     onChange={(e) => onToggleComplete(item.itemId, e.target.checked)}
                 />
                 {titleField.layer}
