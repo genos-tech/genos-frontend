@@ -7,6 +7,7 @@ import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { useTranslation } from "../../../../i18n";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
+import { useSubNoteNoDragProps } from "../dnd/sidebarNoteDnd";
 import { BaseNoteTreeNode } from "../types/noteTypes";
 import { isHtmlNote } from "../utils/htmlNote";
 import { isNoteOpen } from "../utils/openNote";
@@ -44,6 +45,7 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
     rowMenuItems,
 }: NoteTreeRendererProps<T>) {
     const { t } = useTranslation();
+    const noDragProps = useSubNoteNoDragProps();
     const { isUnread, markRead } = useNoteUnread();
     const hasUnread = isUnread(noteType, node.noteId);
     // The HTML chip (MIP-2316) sits before the unread dot; the title truncates before both.
@@ -172,7 +174,17 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
                     CSS-grid trick: loses the slide animation but unmounts
                     deep subtrees entirely, which dominates at heavy scale. */}
                 {open && hasChildren && (
-                    <List component="div" role="list" sx={navNestedListSx}>
+                    <List
+                        {...noDragProps}
+                        component="div"
+                        role="list"
+                        // The library styles the attribute above as grabbable. With no drag to take
+                        // the press, it would select the sidebar's text instead.
+                        sx={[
+                            navNestedListSx,
+                            noDragProps ? { cursor: "auto !important", userSelect: "none" } : {},
+                        ]}
+                    >
                         {node.children.map((child) => (
                             <NoteTreeRenderer
                                 key={child.noteId}
