@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { Box } from "@mui/joy";
 
 import { TabStrip, type TabItem } from "../../../../components/ui/feedback/TabStrip";
+import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { useTranslation } from "../../../../i18n";
 import { ariaKeyShortcuts, shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { useNoteTabShortcuts } from "../hooks/useNoteTabShortcuts";
@@ -49,6 +50,10 @@ export const NoteTabStrip = ({ tabs, selectedIndex, onSelect, onCloseTab }: Note
     const rootRef = useRef<HTMLDivElement>(null);
     useNoteTabShortcuts({ rootRef, tabs, selectedIndex, onSelect, onCloseTab });
     useShortcutsVersion();
+    // A phone with one open note shows no strip (MIP-2929): it would only repeat the title and
+    // take 44px. Two or more tabs bring it back. The strip keeps its hooks and shortcut handler
+    // mounted so closing and switching by key keep working.
+    const hideStrip = useIsMobile() && tabs.length <= 1;
     // The chord that switches, as a second line of each tab's native hint.
     const switchHint = tabs.length > 1 ? shortcutText("notes.switchTab") : undefined;
     const items = useMemo<TabItem[]>(
@@ -68,7 +73,7 @@ export const NoteTabStrip = ({ tabs, selectedIndex, onSelect, onCloseTab }: Note
 
     return (
         // Only a handle on the strip's place in the page; it draws no box.
-        <Box ref={rootRef} sx={{ display: "contents" }}>
+        <Box ref={rootRef} sx={{ display: hideStrip ? "none" : "contents" }}>
             <TabStrip
                 ariaLabel={t.notes.tabs.ariaLabel}
                 closeLabel={t.notes.tabs.closeTab}
