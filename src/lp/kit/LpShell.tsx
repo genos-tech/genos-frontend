@@ -44,6 +44,7 @@ const SHELL = {
             demo: "デモの見方",
             plans: "料金",
             developers: "MCP・開発者",
+            integrations: "連携",
             research: "研究・研究室",
             teams: "業務チーム",
             projects: "プロジェクト・スタートアップ",
@@ -93,6 +94,7 @@ const SHELL = {
             demo: "Demo guide",
             plans: "Pricing",
             developers: "MCP & developers",
+            integrations: "Integrations",
             research: "Research and labs",
             teams: "Business teams",
             projects: "Projects and startups",
@@ -401,6 +403,9 @@ export function LpShell({
                                 </li>
                                 <li>
                                     <Link to="/developers">{t.links.developers}</Link>
+                                </li>
+                                <li>
+                                    <Link to="/integrations">{t.links.integrations}</Link>
                                 </li>
                             </ul>
                         </div>
