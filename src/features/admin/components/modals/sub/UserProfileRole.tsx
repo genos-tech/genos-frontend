@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Autocomplete, Button, Chip, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../../../../context/authState";
+import { useLatestRef } from "../../../../../hooks/common/useLatestRef";
 import { useTranslation } from "../../../../../i18n";
 import { UserProps } from "../../../../../types/admin";
 import { updateUserProfile } from "../../../services/updateUserProfile";
@@ -21,17 +22,18 @@ export const UserProfileRole = (props: UserProfileRoleProps) => {
     const [roleValue, setRoleValue] = useState<string>(
         myself.userId !== user?.userId ? t.admin.role.notSet : t.admin.role.setYourRole
     );
+    // Read when the effect runs; it must still run only when `user` or `isRoleUpdated` change.
+    const latest = useLatestRef({ openRoleEditor, myselfId: myself.userId, role: t.admin.role });
     useEffect(() => {
-        if (isRoleUpdated === false && openRoleEditor === false) {
+        const { openRoleEditor: editing, myselfId, role } = latest.current;
+        if (isRoleUpdated === false && editing === false) {
             if (user && user.role && user.role !== "" && user.role !== "undefined") {
                 setRoleValue(user.role);
             } else {
-                setRoleValue(
-                    myself.userId !== user?.userId ? t.admin.role.notSet : t.admin.role.setYourRole
-                );
+                setRoleValue(myselfId !== user?.userId ? role.notSet : role.setYourRole);
             }
         }
-    }, [user, isRoleUpdated]);
+    }, [user, isRoleUpdated, latest]);
 
     const [open, setOpen] = useState(true);
 

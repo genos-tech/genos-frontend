@@ -30,6 +30,7 @@ import { useAuth } from "../../../../context/authState";
 import { UserRepository } from "../../../../db/repositories/user";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBusyAction } from "../../../../hooks/common/useBusyAction";
+import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
@@ -103,7 +104,7 @@ export const UserProfile = (props: UserProfileProps) => {
         } else {
             setProfileUser(user);
         }
-    }, [user, myself]);
+    }, [user, myself, isYou]);
 
     // The roster row that opened this modal can be minutes-to-hours stale:
     // it's whatever `popTeamUsersWorker` last cached, so a colleague who
@@ -114,6 +115,10 @@ export const UserProfile = (props: UserProfileProps) => {
     // lands here is exactly what this viewer is allowed to see. (Own card
     // reads live `myself`, so there's nothing to re-fetch.)
     const { getToken, sessionKey } = useTokenSession(accessToken);
+    // Read when the fetch starts / lands; they must not restart it (a new `myself` or
+    // `user` object arrives on every roster refresh).
+    const myselfRef = useLatestRef(myself);
+    const userRef = useLatestRef(user);
     useEffect(() => {
         if (!openUserProfile || isYou === true) return;
         const targetUserId = user?.userId;
@@ -121,14 +126,16 @@ export const UserProfile = (props: UserProfileProps) => {
 
         let cancelled = false;
         (async () => {
-            const fresh = (await loadTeamMemberInfo(myself, targetUserId, getToken())) as
-                | UserProps
-                | undefined;
+            const fresh = (await loadTeamMemberInfo(
+                myselfRef.current,
+                targetUserId,
+                getToken()
+            )) as UserProps | undefined;
             // Guard against a stale response landing after the modal moved
             // on to a different user.
             if (cancelled || !fresh || String(fresh.userId) !== String(targetUserId)) return;
             setProfileUser((prev) => {
-                const base = prev ?? user;
+                const base = prev ?? userRef.current;
                 return {
                     ...base,
                     ...fresh,
@@ -143,7 +150,16 @@ export const UserProfile = (props: UserProfileProps) => {
         return () => {
             cancelled = true;
         };
-    }, [openUserProfile, isYou, user?.userId, myself.teamId, getToken, sessionKey]);
+    }, [
+        openUserProfile,
+        isYou,
+        user?.userId,
+        myself.teamId,
+        getToken,
+        sessionKey,
+        myselfRef,
+        userRef,
+    ]);
 
     // Someone from another team is in this roster because a share put you
     // on the same object, so their row is filed under YOUR team: reading
