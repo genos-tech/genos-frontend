@@ -1,5 +1,5 @@
-# Railway builds this service with Nixpacks (railway.toml, and genos-platform
-# .railway/railway.ts). Nixpacks' own install phase is a plain `npm ci`, which
+# Railway builds this service with Nixpacks (the builder stored on the service,
+# declared in genos-platform .railway/railway.ts). Nixpacks' own install phase is a plain `npm ci`, which
 # runs every dependency's install script, i.e. code from the registry on the
 # build machine (MIP-2269). Only patch-package is needed, so install without
 # scripts and run it by hand, as CI and Dockerfile.cloudrun do. README: "Install
