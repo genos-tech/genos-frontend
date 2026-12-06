@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { onPreferenceSynced, pushPreference } from "../../../hooks/common/syncedPreferences";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import {
     CalendarListResponse,
     CalendarSource,
@@ -120,8 +121,9 @@ export const useCalendarSources = (
         []
     );
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!enabled || !accessToken) {
+        if (!enabled || !getToken()) {
             setFailed(false);
             return;
         }
@@ -129,7 +131,7 @@ export const useCalendarSources = (
         setLoading(true);
         setError(null);
         void (async () => {
-            const res = await listCalendars(accessToken, setError);
+            const res = await listCalendars(getToken()!, setError);
             if (cancelled) return;
             setLoading(false);
             setLoaded(true);
@@ -196,7 +198,7 @@ export const useCalendarSources = (
         return () => {
             cancelled = true;
         };
-    }, [accessToken, enabled, reloadToken]);
+    }, [getToken, sessionKey, enabled, reloadToken]);
 
     const persist = useCallback((next: Set<string>) => {
         writeStoredSelection([...next]);

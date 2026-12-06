@@ -7,6 +7,7 @@ import { UserAvatar } from "../../../../components/ui/avatars/UserAvatar";
 import { DataState } from "../../../../components/ui/feedback/DataState";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../../context/authState";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g as tokens } from "../../../../theme/tokens";
@@ -151,6 +152,7 @@ export const TaskVelocitySection = ({
     // identity every render.
     const idsKey = useMemo(() => [...loadIds].sort((a, b) => a - b).join(","), [loadIds]);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (loadIds.length === 0) {
             setSeries({ points: [], granularity });
@@ -162,27 +164,25 @@ export const TaskVelocitySection = ({
         let cancelled = false;
         setLoading(true);
         setFailed(false);
-        void loadTaskVelocity(loadIds, start, end, granularity, teamId, accessToken).then(
-            (res) => {
-                if (cancelled) return;
-                if (res === null) {
-                    // Drop the old series too: it is for other inputs (another
-                    // member, window or granularity) and would be a wrong chart.
-                    setSeries(null);
-                    setFailed(true);
-                } else {
-                    setSeries({ points: res, granularity });
-                }
-                setLoading(false);
+        void loadTaskVelocity(loadIds, start, end, granularity, teamId, getToken()).then((res) => {
+            if (cancelled) return;
+            if (res === null) {
+                // Drop the old series too: it is for other inputs (another
+                // member, window or granularity) and would be a wrong chart.
+                setSeries(null);
+                setFailed(true);
+            } else {
+                setSeries({ points: res, granularity });
             }
-        );
+            setLoading(false);
+        });
         return () => {
             cancelled = true;
         };
         // `idsKey` stands in for `loadIds` (stable across identity-only
         // changes); start/end already fold in granularity + window.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [idsKey, start, end, granularity, teamId, accessToken, retryKey]);
+    }, [idsKey, start, end, granularity, teamId, getToken, sessionKey, retryKey]);
 
     const totals = useMemo(() => {
         const acc = { created: 0, started: 0, closed: 0, updated: 0 };

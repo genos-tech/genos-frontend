@@ -3,6 +3,7 @@ import { Box, Button, Stack, Typography } from "@mui/joy";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import {
@@ -52,12 +53,13 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
     const [moreBusy, setMoreBusy] = useState(false);
     const [moreFailed, setMoreFailed] = useState(false);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!accessToken) return;
+        if (!getToken()) return;
         let cancelled = false;
         // Loading only when nothing is shown yet: a refreshed token refetches in the background.
         setState((prev) => (prev === "ready" ? prev : "loading"));
-        void fetchCreditUsage(accessToken).then((usage) => {
+        void fetchCreditUsage(getToken()!).then((usage) => {
             if (cancelled) return;
             if (usage) {
                 setData(usage);
@@ -72,7 +74,7 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
         return () => {
             cancelled = true;
         };
-    }, [accessToken, reload]);
+    }, [getToken, sessionKey, reload]);
 
     const byJob = useMemo(() => {
         const rows = new Map((data?.by_job ?? []).map((r) => [asJob(r.job), r]));

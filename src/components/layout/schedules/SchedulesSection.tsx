@@ -21,6 +21,7 @@ import { localizeJob } from "../../../features/schedules/scheduleParams";
 import { rowTargets } from "../../../features/schedules/scheduleRowParams";
 import { describeRule } from "../../../features/schedules/scheduleRule";
 import { useRunningPoll } from "../../../features/schedules/useRunningPoll";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import {
@@ -140,9 +141,10 @@ export const SchedulesSection = ({
         };
     }, []);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
         const mine = ++latest.current;
-        const list = await listSchedules(accessToken, teamId);
+        const list = await listSchedules(getToken(), teamId);
         if (mine !== latest.current) return;
         setLoading(false);
         if (list === null) {
@@ -153,7 +155,7 @@ export const SchedulesSection = ({
         setPlanBlocked(false); // the list is the truth: its `planAllowed` decides from here
         // AI cannot run on this deployment (MIP-1309): draw the jobs without their AI controls.
         setData(list.aiAvailable === false ? { ...list, jobs: list.jobs.map(withoutAi) } : list);
-    }, [accessToken, teamId]);
+    }, [getToken, sessionKey, teamId]);
 
     useEffect(() => {
         setData(null);

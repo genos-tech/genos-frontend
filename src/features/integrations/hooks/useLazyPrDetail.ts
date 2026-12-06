@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { getCachedOrFetchPrStatus, type PrStatusResult } from "../services/prStatusCache";
 import type { PrDetailResponse } from "../services/prTypes";
 
@@ -21,17 +22,18 @@ export const useLazyPrDetail = (
     const [asked, setAsked] = useState(false);
     const [result, setResult] = useState<PrStatusResult | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!asked || !accessToken || !url) return;
+        if (!asked || !getToken() || !url) return;
         let cancelled = false;
         void (async () => {
-            const r = await getCachedOrFetchPrStatus(accessToken, url);
+            const r = await getCachedOrFetchPrStatus(getToken()!, url);
             if (!cancelled) setResult(r);
         })();
         return () => {
             cancelled = true;
         };
-    }, [asked, accessToken, url]);
+    }, [asked, getToken, sessionKey, url]);
 
     return {
         detail: result?.kind === "ok" ? (result.payload as PrDetailResponse) : null,

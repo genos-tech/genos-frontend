@@ -35,6 +35,7 @@ import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { MenuRow, MenuSurface, MoreMenu } from "../../../components/ui/MoreMenu";
 import { PlainButton } from "../../../components/ui/PlainButton";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
@@ -107,13 +108,14 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
     // Only the newest request may set the list: a slow answer for the tab left behind must not
     // be drawn under the tab now open.
     const latest = useRef(0);
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const load = useCallback(
         async (which: SkillTab, quiet = false) => {
             const mine = ++latest.current;
             // A quiet refresh keeps the rows on screen (no skeleton), so a focused control inside
             // a row is not unmounted under a keyboard user.
             if (!quiet) setList({ status: "loading" });
-            const res = await fetchSkills(accessToken, teamId, which);
+            const res = await fetchSkills(getToken(), teamId, which);
             if (mine !== latest.current) return;
             if (res.ok) setPublicEnabled(res.data.publicEnabled);
             setList((prev) =>
@@ -124,7 +126,7 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
                       : { status: "failed" }
             );
         },
-        [accessToken, teamId]
+        [getToken, sessionKey, teamId]
     );
 
     // After an accepted update the marker is gone, so focus goes to that row's open button

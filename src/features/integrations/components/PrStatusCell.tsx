@@ -128,17 +128,18 @@ const SinglePrBadge = ({
     const [asked, setAsked] = useState(false);
     const needsDetail = asked || !finished;
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
-        if (!accessToken || !needsDetail) return;
+        if (!getToken() || !needsDetail) return;
         let cancelled = false;
         (async () => {
-            const r = await getCachedOrFetchPrStatus(accessToken, pull.html_url);
+            const r = await getCachedOrFetchPrStatus(getToken()!, pull.html_url);
             if (!cancelled) setDetail(r);
         })();
         return () => {
             cancelled = true;
         };
-    }, [accessToken, pull.html_url, needsDetail]);
+    }, [getToken, sessionKey, pull.html_url, needsDetail]);
     const ask = () => setAsked(true);
 
     // Re-sync (MIP-1409). A click re-asks for any PR whose detail is showing or due; a poll

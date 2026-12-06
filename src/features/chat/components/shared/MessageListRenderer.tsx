@@ -8,6 +8,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../hooks/common/bubbleStylePreferenceState";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
@@ -334,14 +335,15 @@ export const MessageListRenderer = ({
     // for why this must not happen inside `itemContent`.
     // Read the newest cards together, so most are complete when their rows mount.
     const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (isThread || chat.chatType !== 3) return;
         const ids = (messages as MessageProps[])
             .slice(-PREFETCHED_TASK_CARDS)
             .map((m) => m.taskId)
             .filter((id): id is number => isRealTaskId(id));
-        prefetchTaskCards(ids, { accessToken, userId: myself.userId });
-    }, [accessToken, chat.chatType, isThread, messages, myself.userId]);
+        prefetchTaskCards(ids, { accessToken: getToken(), userId: myself.userId });
+    }, [getToken, sessionKey, chat.chatType, isThread, messages, myself.userId]);
 
     const itemMetas = useMemo(
         () => computeMessageItemMetas(messages, isThread, chat.chatType),

@@ -47,6 +47,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios, { CanceledError } from "axios";
 
 import { useSpotlightPreferences } from "../../hooks/common/spotlightPreferencesState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { getMessages } from "../../i18n";
 import {
     fetchAgentSessionDetail,
@@ -622,17 +623,18 @@ export const useSpotlight = ({
     // a query it does not belong to (the next keystroke hides it at once).
     const [idHit, setIdHit] = useState<{ id: string; result: SpotlightResult } | null>(null);
     const queriedId = isOpen || isPageActive ? displayIdOnlyQuery(query) : null;
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!queriedId || !teamId) return;
         let cancelled = false;
-        void lookupTaskByDisplayId({ teamId }, queriedId, accessToken).then((row) => {
+        void lookupTaskByDisplayId({ teamId }, queriedId, getToken()).then((row) => {
             if (cancelled) return;
             setIdHit(row ? { id: queriedId, result: spotlightResultForTask(row) } : null);
         });
         return () => {
             cancelled = true;
         };
-    }, [queriedId, teamId, accessToken]);
+    }, [queriedId, teamId, getToken, sessionKey]);
     const visibleResults = useMemo(() => {
         const hit = idHit && idHit.id === queriedId ? idHit.result : null;
         if (!hit) return results;
@@ -717,7 +719,7 @@ export const useSpotlight = ({
             // rows that then visibly swap out — a flash of results
             // from projects the user just excluded.
             ...(projectIds ? { project_ids: projectIds } : {}),
-            accessToken,
+            accessToken: getToken(),
             signal: controller.signal,
         };
 
@@ -803,7 +805,16 @@ export const useSpotlight = ({
             clearTimers();
             controller.abort();
         };
-    }, [searchText, isOpen, isPageActive, teamId, accessToken, filterServices, filterProjectIds]);
+    }, [
+        searchText,
+        isOpen,
+        isPageActive,
+        teamId,
+        getToken,
+        sessionKey,
+        filterServices,
+        filterProjectIds,
+    ]);
 
     const searchNow = useCallback((text: string) => {
         setQuery(text);

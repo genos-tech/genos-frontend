@@ -18,6 +18,7 @@ import { TaskNoteMain } from "../../../features/notes/task-notes/components/Task
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../hooks/notes/useNoteManagement";
 import { noteToTab, type NoteTab } from "../../../hooks/notes/useNoteTabs";
@@ -160,6 +161,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
     recordOpen.current = useNM.recordNoteOpen;
     const recorded = useRef<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         let cancelled = false;
         setIsLoading(true);
@@ -173,7 +175,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
                     myself,
                     backendNoteType,
                     target.noteId,
-                    accessToken
+                    getToken()
                 );
                 if (cancelled) return;
                 if (fetched?.error === "forbidden") {
@@ -207,7 +209,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
         return () => {
             cancelled = true;
         };
-    }, [target.kind, target.noteId, accessToken, myself, backendNoteType]);
+    }, [target.kind, target.noteId, getToken, sessionKey, myself, backendNoteType]);
 
     // Shared-URL, no role: same request-access panel the full-page note
     // editors show, so the modal path (link clicked in a task preview /

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { AgentsToday, loadAgentsToday } from "./agentsToday";
 
 /**
@@ -13,13 +14,14 @@ export const useAgentsToday = (
 ): AgentsToday | null => {
     const [data, setData] = useState<AgentsToday | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
         if (!teamId) return undefined;
         const controller = new AbortController();
         setData(null);
         (async () => {
             try {
-                const result = await loadAgentsToday(accessToken, teamId, controller.signal);
+                const result = await loadAgentsToday(getToken(), teamId, controller.signal);
                 if (controller.signal.aborted) return;
                 setData(result.status === "ok" ? result.data : null);
             } catch (error) {
@@ -27,7 +29,7 @@ export const useAgentsToday = (
             }
         })();
         return () => controller.abort();
-    }, [accessToken, teamId]);
+    }, [getToken, sessionKey, teamId]);
 
     return data;
 };

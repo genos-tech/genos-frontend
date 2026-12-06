@@ -13,6 +13,7 @@ import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
@@ -127,9 +128,10 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
     const [bodyEdited, setBodyEdited] = useState(false);
     const bodyRef = useRef<SkillBodyEditorHandle>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const load = useCallback(async () => {
         setLoadState("loading");
-        const res = await fetchSkill(accessToken, skillId);
+        const res = await fetchSkill(getToken(), skillId);
         if (!res.ok) {
             setLoadState("failed");
             return;
@@ -138,7 +140,7 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
         setDraft(draftFrom(res.data));
         setSlugFollows(followsTitle(res.data, defaultTitle));
         setLoadState("ready");
-    }, [accessToken, skillId, defaultTitle]);
+    }, [getToken, sessionKey, skillId, defaultTitle]);
 
     useEffect(() => {
         // Loading is a fetch whose answer sets the state; the first render has nothing to draw.
@@ -148,10 +150,10 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
     const published =
         (skill?.visibility ?? "private") !== "private" || (skill?.publishedVersionNo ?? 0) > 0;
     const loadVersions = useCallback(async () => {
-        const res = await fetchSkillVersions(accessToken, skillId);
+        const res = await fetchSkillVersions(getToken(), skillId);
         setVersionsFailed(!res.ok);
         setVersions(res.ok ? res.data : []);
-    }, [accessToken, skillId]);
+    }, [getToken, sessionKey, skillId]);
     const loaded = skill !== null;
     useEffect(() => {
         // Only a skill that has readers has versions worth listing. A save keeps a draft and

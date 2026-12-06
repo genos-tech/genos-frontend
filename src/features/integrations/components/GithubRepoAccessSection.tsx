@@ -13,6 +13,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { Clickable } from "../../../components/ui/Clickable";
 import { DataState } from "../../../components/ui/feedback/DataState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
+import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import {
     GithubAccessibleReposResponse,
@@ -64,11 +65,12 @@ export const GithubRepoAccessSection = ({
     const [loadFailed, setLoadFailed] = useState(false);
     const [expandedOwner, setExpandedOwner] = useState<string | null>(null);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     const load = useCallback(async () => {
         setLoading(true);
         setError(null);
         setLoadFailed(false);
-        const res = await listAccessibleRepos(accessToken);
+        const res = await listAccessibleRepos(getToken()!);
         setLoading(false);
         if (res === null) {
             // A refresh the user asked for that failed: say so instead of
@@ -82,7 +84,7 @@ export const GithubRepoAccessSection = ({
             return;
         }
         setData(res);
-    }, [accessToken]);
+    }, [getToken, sessionKey]);
 
     useEffect(() => {
         void load();

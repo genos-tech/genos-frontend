@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Button, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
 import { listMySecurityEvents, SecurityEvent } from "../../services/developerApi";
@@ -34,6 +35,7 @@ export const MySecurityActivity = () => {
     // before that, including one from an inline Retry, must not write into the new list.
     const generationRef = useRef(0);
 
+    const { getToken, sessionKey } = useTokenSession(accessToken);
     // One path for the first page, a retry of it, and every older page.
     // `cursor` is null for the first page.
     const load = useCallback(
@@ -41,7 +43,7 @@ export const MySecurityActivity = () => {
             const generation = generationRef.current;
             setBusy(true);
             setFailed(false);
-            const page = await listMySecurityEvents(accessToken, cursor);
+            const page = await listMySecurityEvents(getToken(), cursor);
             if (generation !== generationRef.current) return;
             setBusy(false);
             if (!page) {
@@ -53,7 +55,7 @@ export const MySecurityActivity = () => {
             );
             setNextBefore(page.nextBefore);
         },
-        [accessToken]
+        [getToken, sessionKey]
     );
 
     useEffect(() => {
