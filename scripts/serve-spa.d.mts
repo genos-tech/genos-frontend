@@ -6,6 +6,16 @@ export function pickPage(
     pathname: string,
     search: string
 ): Buffer | null;
+export function jaPath(key: string): string;
+export function resolveJaPath(
+    pages: Map<string, Buffer>,
+    pathname: string
+): { page: Buffer | null } | { to: string } | null;
+export function langParamRedirect(
+    pages: Map<string, Buffer>,
+    pathname: string,
+    search: string
+): string | null;
 export function createSpaServer(distDir: string): Server;
 export function preferredLocale(search: string, acceptLanguage: string | undefined): string;
 export const APP_ROUTES: string[];

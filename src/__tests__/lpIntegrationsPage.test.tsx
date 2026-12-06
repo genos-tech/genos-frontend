@@ -31,7 +31,7 @@ describe("integrations route", () => {
         expect(routeFor("/integrations")?.langs).toBe("toggle");
         const sitemap = buildSitemapXml([]);
         expect(sitemap).toContain("/integrations</loc>");
-        expect(sitemap).toContain("/integrations?lang=ja</loc>");
+        expect(sitemap).toContain("/ja/integrations</loc>");
         for (const lang of ["en", "ja"] as const) {
             const spec = headSpecFor("/integrations", lang);
             expect(spec?.title).toBe(INTEGRATIONS_META[lang].title);

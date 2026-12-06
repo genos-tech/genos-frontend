@@ -21,8 +21,8 @@ export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 /**
  * How a page relates to the ja/en toggle:
  *  - `toggle`: the whole page switches language, so it has two versions
- *    (`/path` for English, `/path?lang=ja` for Japanese) that point at each
- *    other with hreflang.
+ *    (`/path` for English, `/ja/path` for Japanese; `?lang=ja` redirects to the latter) that
+ *    point at each other with hreflang.
  *  - `en-only`: written in English only (developer reference). A blog article is one URL in one
  *    language too; a Japanese post has its own slug (`HeadSpec.article`).
  *  - `bilingual`: one URL that carries both languages at once (the legal

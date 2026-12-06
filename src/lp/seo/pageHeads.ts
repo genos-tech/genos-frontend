@@ -188,7 +188,7 @@ export const headSpecFor = (
 export interface PageHead {
     /** Request path the file answers, e.g. `/plans`. */
     path: string;
-    /** `ja` for the `?lang=ja` version of a toggle route, else `en`. */
+    /** `ja` for the `/ja/...` version of a toggle route, else `en`. */
     lang: SeoLang;
     title: string;
     htmlLang: SeoLang | undefined;
@@ -196,7 +196,7 @@ export interface PageHead {
 }
 
 /**
- * One entry per distinct served head: every fixed route (and its `?lang=ja`
+ * One entry per distinct served head: every fixed route (and its `/ja/...`
  * twin where the page toggles), every blog article and every manual topic.
  */
 export const allPageHeads = (
