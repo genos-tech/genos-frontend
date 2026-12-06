@@ -68,7 +68,7 @@ vi.mock("@hocuspocus/provider", async () => {
                 this.awareness = new RealAwareness(configuration.document);
                 this.configuration = {
                     ...configuration,
-                    websocketProvider: { disconnect: vi.fn() },
+                    websocketProvider: { disconnect: vi.fn(), destroy: vi.fn() },
                 };
                 providers.push(this);
             }

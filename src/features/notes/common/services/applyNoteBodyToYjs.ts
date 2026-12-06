@@ -50,6 +50,7 @@ import {
     sanitizeBlocksForEditor,
     type SanitizeReport,
 } from "../../../../components/editors/safeBlocks";
+import { destroyCollabProvider } from "./destroyCollabProvider";
 
 const COLLAB_URL = import.meta.env.VITE_COLLAB_URL;
 
@@ -177,7 +178,7 @@ export const applyNoteBodyToYjs = async ({
         return "failed";
     } finally {
         try {
-            (provider as HocuspocusProvider | null)?.destroy();
+            if (provider) destroyCollabProvider(provider);
         } catch {
             // best-effort teardown
         }
