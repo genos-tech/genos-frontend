@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Publishes how much of the viewport the on-screen keyboard is covering,
@@ -30,14 +30,77 @@ const VAR_NAME = "--keyboard-inset";
 export const KEYBOARD_OPEN_ATTR = "data-keyboard-open";
 export const KEYBOARD_OPEN_MIN_PX = 120;
 
-export const useKeyboardInset = (): void => {
-    useEffect(() => {
-        const vv = typeof window !== "undefined" ? window.visualViewport : undefined;
-        if (!vv) return;
+const NON_TYPING_INPUT_TYPES = new Set([
+    "button",
+    "checkbox",
+    "color",
+    "date",
+    "datetime-local",
+    "file",
+    "hidden",
+    "image",
+    "month",
+    "radio",
+    "range",
+    "reset",
+    "submit",
+    "time",
+    "week",
+]);
 
+/**
+ * True when focusing `el` raises the on-screen keyboard: a textarea, a typing `<input>`, or a
+ * contenteditable (the note editor, the chat composer). Checkbox/radio/button/range/file and the
+ * date/time pickers do not. A `<select>` is deliberately NOT here: iOS and Android open a picker
+ * sheet for it, not the keyboard, and the tab bar is still useful (and the sheet covers it anyway).
+ */
+export const isTypingTarget = (el: Element | null): boolean => {
+    if (!el || !(el instanceof HTMLElement)) return false;
+    if (el instanceof HTMLTextAreaElement) return !el.readOnly && !el.disabled;
+    if (el instanceof HTMLInputElement) {
+        return !NON_TYPING_INPUT_TYPES.has(el.type) && !el.readOnly && !el.disabled;
+    }
+    return el.isContentEditable || el.getAttribute("contenteditable") === "true";
+};
+
+/** A phone-width touch device: the only place the bottom tab bar exists. */
+const isPhoneTouch = (): boolean =>
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(hover: none) and (pointer: coarse) and (max-width: 899.98px)").matches;
+
+/**
+ * `routeKey` (the pathname) clears the focus signal on navigation, so the bar can never stay
+ * hidden on a screen the user moved to.
+ */
+export const useKeyboardInset = (routeKey?: string): void => {
+    const clearFocusSignal = useRef<() => void>(() => {});
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const vv = window.visualViewport ?? undefined;
         const root = document.documentElement;
 
+        // Two independent signals, the attribute is their OR:
+        //  - focus: an editable element has focus (the only signal iOS gives reliably: the
+        //    keyboard overlays the page and visualViewport can lag or barely move, notably in
+        //    a Home Screen web app);
+        //  - viewport: visualViewport is 120px+ shorter than the layout viewport (Android).
+        let focusSignal = false;
+        let viewportSignal = false;
+        let raf = 0;
+
+        const sync = () => {
+            if (focusSignal || viewportSignal) root.setAttribute(KEYBOARD_OPEN_ATTR, "");
+            else root.removeAttribute(KEYBOARD_OPEN_ATTR);
+        };
+        const resetFocus = () => {
+            focusSignal = false;
+            sync();
+        };
+        clearFocusSignal.current = resetFocus;
+
         const apply = () => {
+            if (!vv) return;
             // `offsetTop` matters when the page is pinch-zoomed or iOS has
             // scrolled the visual viewport: without it, a shifted viewport
             // reads as a keyboard that isn't there.
@@ -46,20 +109,57 @@ export const useKeyboardInset = (): void => {
             // stray pixels are not a keyboard.
             const inset = covered > 1 ? Math.round(covered) : 0;
             root.style.setProperty(VAR_NAME, `${inset}px`);
-            if (inset >= KEYBOARD_OPEN_MIN_PX) root.setAttribute(KEYBOARD_OPEN_ATTR, "");
-            else root.removeAttribute(KEYBOARD_OPEN_ATTR);
+            const open = inset >= KEYBOARD_OPEN_MIN_PX;
+            // The viewport grew back to full height after the keyboard was up (iOS "Done" can
+            // leave focus in the field): the keyboard is gone whatever focus says.
+            if (viewportSignal && inset === 0) focusSignal = false;
+            viewportSignal = open;
+            sync();
+        };
+
+        const onFocusIn = (e: FocusEvent) => {
+            if (!isTypingTarget(e.target as Element | null) || !isPhoneTouch()) return;
+            cancelAnimationFrame(raf);
+            focusSignal = true;
+            sync();
+        };
+        // Focus moving field to field fires focusout then focusin: decide on the next frame, by
+        // where focus actually is, so the bar does not flicker back in between.
+        const onFocusOut = () => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+                if (!isTypingTarget(document.activeElement)) resetFocus();
+            });
+        };
+        const onVisibility = () => {
+            if (document.visibilityState === "hidden") resetFocus();
         };
 
         apply();
-        vv.addEventListener("resize", apply);
+        vv?.addEventListener("resize", apply);
         // The visual viewport also *scrolls* under the layout viewport on
         // iOS while the keyboard animates in.
-        vv.addEventListener("scroll", apply);
+        vv?.addEventListener("scroll", apply);
+        document.addEventListener("focusin", onFocusIn);
+        document.addEventListener("focusout", onFocusOut);
+        document.addEventListener("visibilitychange", onVisibility);
+        window.addEventListener("pagehide", resetFocus);
         return () => {
-            vv.removeEventListener("resize", apply);
-            vv.removeEventListener("scroll", apply);
+            cancelAnimationFrame(raf);
+            vv?.removeEventListener("resize", apply);
+            vv?.removeEventListener("scroll", apply);
+            document.removeEventListener("focusin", onFocusIn);
+            document.removeEventListener("focusout", onFocusOut);
+            document.removeEventListener("visibilitychange", onVisibility);
+            window.removeEventListener("pagehide", resetFocus);
+            clearFocusSignal.current = () => {};
             root.style.removeProperty(VAR_NAME);
             root.removeAttribute(KEYBOARD_OPEN_ATTR);
         };
     }, []);
+
+    useEffect(() => {
+        // A field on the new screen may already hold focus (autofocus): then the keyboard is up.
+        if (!isTypingTarget(document.activeElement)) clearFocusSignal.current();
+    }, [routeKey]);
 };

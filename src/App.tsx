@@ -331,7 +331,7 @@ const AppBody = () => {
     // Publishes the on-screen keyboard's height as `--keyboard-inset`, so
     // mobile surfaces can keep their composer above it. iOS never resizes
     // the viewport for the keyboard, so nothing in CSS can infer this.
-    useKeyboardInset();
+    useKeyboardInset(location.pathname);
 
     // Tell the server which timezone this user is in. Server-side date
     // math ("due today", and later "send the digest at 8am local") has no
