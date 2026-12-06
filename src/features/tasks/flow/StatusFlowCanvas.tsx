@@ -176,6 +176,7 @@ const BoxNode = memo(({ data }: NodeProps<Node<BoxData>>) => {
                                 component="span"
                                 sx={{
                                     ...type("body-xs"),
+                                    lineHeight: 1.2,
                                     color: g.text.tertiary,
                                     fontWeight: 400,
                                 }}
@@ -189,7 +190,9 @@ const BoxNode = memo(({ data }: NodeProps<Node<BoxData>>) => {
                             sx={{
                                 maxWidth: "100%",
                                 // Room for descenders: the overflow is hidden.
-                                lineHeight: 1.4,
+                                lineHeight: node.kind === "incoming" ? 1.25 : 1.4,
+                                // The small line above it must not squeeze it in the 48px box.
+                                flexShrink: 0,
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
                                 whiteSpace: "nowrap",
