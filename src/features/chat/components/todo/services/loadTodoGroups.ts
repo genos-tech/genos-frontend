@@ -4,19 +4,20 @@ import { authApi } from "../../../../../services/api";
 import { UserProps } from "../../../../../types/admin";
 import { TodoGroupProps } from "../../../../../types/chat";
 
-/** What a bounded answer says about itself (MIP-2842). */
+/** What a bounded answer says about itself (MIP-2918). */
 export type TodoWindowInfo = {
-    /** Every group from this day on is in the answer. */
-    fullSince: string;
-    /** The oldest day the server looks back to. */
-    from: string;
-    /** The groups (and their items) older than `fullSince` that were left out: all finished. */
-    older: { groups: number; items: number };
+    /** Every day from this one on is whole. */
+    doneSince: string;
+    /** `doneSince` for the next "Load more"; `null` when nothing older is left. */
+    nextDoneSince: string | null;
+    /** The completed to-dos (and their days) that were left out. */
+    older: { items: number; groups: number };
 };
 
-/** Ask for recent and still-open groups only. `onWindow` is not called when the server answers
- *  with the whole list. */
-export type TodoWindowRequest = ({ recentDays: number } | { fullSince: string }) & {
+/** Ask for every open to-do and only recent completed ones. `wholeDays` are older days wanted
+ *  whole. `onWindow` is not called when the server answers with the whole list. */
+export type TodoWindowRequest = ({ doneDays: number } | { doneSince: string }) & {
+    wholeDays?: string[];
     onWindow: (info: TodoWindowInfo) => void;
 };
 
@@ -38,10 +39,13 @@ export const loadTodoGroups = async (
         if (to) params.push(`to=${to}`);
         if (window) {
             params.push(
-                "recentDays" in window
-                    ? `recent_days=${window.recentDays}`
-                    : `full_since=${window.fullSince}`
+                "doneDays" in window
+                    ? `done_days=${window.doneDays}`
+                    : `done_since=${window.doneSince}`
             );
+            if (window.wholeDays?.length) {
+                params.push(`whole_days=${window.wholeDays.join(",")}`);
+            }
         }
         const res = await api.get(`/todo/groups/?${params.join("&")}`);
         if (window && !Array.isArray(res.data)) {
@@ -56,5 +60,22 @@ export const loadTodoGroups = async (
         } else {
             console.error("Unexpected error:", error);
         }
+    }
+};
+
+/** The day a to-do is on now, for a link whose day no longer holds it. */
+export const loadTodoItemDay = async (
+    accessToken: string | null,
+    itemId: number
+): Promise<string | undefined> => {
+    try {
+        const res = await authApi(accessToken)?.get(`/todo/items/${itemId}/`);
+        return (res?.data as { localDate?: string } | undefined)?.localDate;
+    } catch (error: unknown) {
+        // Deleted, or not this person's: the link has nowhere to go.
+        console.error(
+            "To-do lookup failed:",
+            axios.isAxiosError(error) ? error.response?.status : error
+        );
     }
 };

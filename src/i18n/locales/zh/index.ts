@@ -1205,6 +1205,7 @@ export const zh: DeepPartial<FullMessages> = {
             tagFilterLabel: "按标签筛选",
             tagFilterNone: "无标签",
             tagFilterClear: "清除",
+            loadMore: "加载更多",
             todaySuffix: "（今天）",
             startTomorrow: "从明天开始",
             createTomorrowTooltip: "创建明天的待办事项列表",

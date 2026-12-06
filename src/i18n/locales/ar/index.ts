@@ -2706,6 +2706,7 @@ export const ar: DeepPartial<FullMessages> = {
             tagFilterLabel: "التصفية حسب العلامة",
             tagFilterNone: "بلا علامة",
             tagFilterClear: "مسح",
+            loadMore: "تحميل المزيد",
             todaySuffix: "(اليوم)",
             startTomorrow: "ابدأ غدًا",
             createTomorrowTooltip: "أنشئ قائمة مهام الغد",

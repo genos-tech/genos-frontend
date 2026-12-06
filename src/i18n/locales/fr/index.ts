@@ -1287,6 +1287,7 @@ export const fr: DeepPartial<FullMessages> = {
             tagFilterLabel: "Filtrer par balise",
             tagFilterNone: "Aucune balise",
             tagFilterClear: "Effacer",
+            loadMore: "Charger plus",
             todaySuffix: "(Aujourd'hui)",
             startTomorrow: "Commencez demain",
             createTomorrowTooltip: "Créer la liste de tâches de demain",

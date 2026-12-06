@@ -1273,6 +1273,7 @@ export const ja: DeepPartial<FullMessages> = {
             tagFilterLabel: "タグで絞り込み",
             tagFilterNone: "タグなし",
             tagFilterClear: "クリア",
+            loadMore: "さらに読み込む",
             todaySuffix: "（今日）",
             startTomorrow: "明日の To-Do を作成",
             createTomorrowTooltip: "明日のやることリストを作成する",

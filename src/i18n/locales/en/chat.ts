@@ -35,6 +35,7 @@ export const chat = {
         tagFilterLabel: "Filter by tag",
         tagFilterNone: "No tag",
         tagFilterClear: "Clear",
+        loadMore: "Load more",
         todaySuffix: " (Today)",
         startTomorrow: "Start tomorrow",
         createTomorrowTooltip: "Create tomorrow's to-do list",

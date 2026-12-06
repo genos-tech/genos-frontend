@@ -5,6 +5,7 @@ import { TODO_CHANGED_EVENT } from "../features/agentQA/todoWriteTools";
 import { parseRecurrence } from "../features/calendar/utils/rrule";
 import {
     loadTodoGroups,
+    loadTodoItemDay,
     TodoWindowInfo,
 } from "../features/chat/components/todo/services/loadTodoGroups";
 import {
@@ -41,6 +42,7 @@ import {
 } from "../features/chat/components/todo/todoPushSync";
 import { TodoChangedDetail, V3_TODO_CHANGED_EVENT } from "../features/chat/services/handleV3Todo";
 import { reminderSweepDelayMs } from "../features/chat/utils/reminderSweep";
+import { completedTodoMentionCutoff } from "../features/chat/utils/todoMentionWindow";
 import { occursOn } from "../features/chat/utils/todoSchedule";
 import { requestInboxResync } from "../features/inbox/inboxResyncEvent";
 import { accessTokenSessionKey } from "../services/accessTokenExpiry";
@@ -64,7 +66,10 @@ const recomputeGroupCompletion = (group: TodoGroupProps): TodoGroupProps => {
     return {
         ...group,
         items,
-        isCompleted: items.length > 0 && items.every((i) => i.isCompleted),
+        // To-dos held back are all completed, so they never open a day.
+        isCompleted:
+            (items.length > 0 || (group.heldBack?.items ?? 0) > 0) &&
+            items.every((i) => i.isCompleted),
     };
 };
 
@@ -88,14 +93,15 @@ export type TodoDeleteLabels = { message: ReactNode; errorMessage: ReactNode };
 
 export type UseTodoGroupsState = ReturnType<typeof useTodoGroups>;
 
-/** What startup loads besides every group with an open item (MIP-2842). The server's bootstrap
- *  answer uses the same number. */
-export const TODO_RECENT_DAYS = 30;
-const TODO_OLDER_STEP_DAYS = 60;
+/** Completed to-dos of this many days, today included, are loaded at startup (MIP-2918). Open
+ *  ones are always loaded. */
+export const TODO_DONE_DAYS = 7;
+/** The server takes this many single days; the ones asked for last are kept. */
+const MAX_WHOLE_DAYS = 31;
 
-const daysBefore = (isoDate: string, days: number) => {
+const dayBefore = (isoDate: string) => {
     const date = parseCalendarDate(isoDate) as Date;
-    date.setDate(date.getDate() - days);
+    date.setDate(date.getDate() - 1);
     return localCalendarIso(date);
 };
 
@@ -118,10 +124,12 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         ReadonlyMap<number, TodoReminderProps>
     >(() => new Map());
 
-    // How far back the list is loaded (MIP-2842): startup brings recent and still-open groups,
-    // older ones are read when the person goes to them. `null` = the server sent everything.
+    // What is loaded (MIP-2918): every open to-do, and completed ones from `doneSince` on. Older
+    // completed ones come with "Load more", or a whole day at a time for a link. `null` = the
+    // server sent everything, or has not answered.
     const [windowInfo, setWindowInfo] = useState<TodoWindowInfo | null>(null);
     const windowRef = useRef<TodoWindowInfo | null>(null);
+    const wholeDaysRef = useRef<Set<string>>(new Set());
     const showWindow = useCallback((info: TodoWindowInfo | null) => {
         windowRef.current = info;
         setWindowInfo(info);
@@ -131,32 +139,39 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     // earlier one is never shown.
     const listRef = useRef(0);
 
-    // Every read of the list goes through here, so a re-read keeps the older days already
-    // loaded. `commit` says whether the answer may be shown.
+    // Every read of the list goes through here, so a re-read keeps what is already loaded.
+    // `commit` says whether the answer may be shown.
     const readGroups = useCallback(
-        async (token: string | null, fullSince?: string) => {
+        async (token: string | null, doneSince?: string) => {
             const list = listRef.current;
-            let since = fullSince ?? windowRef.current?.fullSince;
             for (;;) {
+                const shownSince = windowRef.current?.doneSince;
+                const since =
+                    shownSince && (!doneSince || shownSince < doneSince) ? shownSince : doneSince;
+                const wholeDays = [...wholeDaysRef.current]
+                    .filter((day) => !since || day < since)
+                    .slice(-MAX_WHOLE_DAYS);
                 let info: TodoWindowInfo | null = null;
                 const groups = await loadTodoGroups(myself, token, undefined, undefined, {
-                    ...(since ? { fullSince: since } : { recentDays: TODO_RECENT_DAYS }),
+                    ...(since ? { doneSince: since } : { doneDays: TODO_DONE_DAYS }),
+                    ...(wholeDays.length > 0 ? { wholeDays } : {}),
                     onWindow: (answer) => {
                         info = answer;
                     },
                 });
                 if (!groups) return;
                 const next = info as TodoWindowInfo | null;
+                const asked = new Set(wholeDays);
                 const reachesLess = () =>
                     next !== null &&
-                    windowRef.current !== null &&
-                    next.fullSince > windowRef.current.fullSince;
-                // Older days arrived while this was asked: ask again, as far back as those,
-                // rather than drop what changed or take days off the screen.
-                if (list === listRef.current && reachesLess()) {
-                    since = windowRef.current!.fullSince;
-                    continue;
-                }
+                    ((windowRef.current !== null &&
+                        next.doneSince > windowRef.current.doneSince) ||
+                        [...wholeDaysRef.current]
+                            .slice(-MAX_WHOLE_DAYS)
+                            .some((day) => day < next.doneSince && !asked.has(day)));
+                // More was asked for while this was in flight: ask again, for that too,
+                // rather than drop what changed or take rows off the screen.
+                if (list === listRef.current && reachesLess()) continue;
                 const commit = () => {
                     if (list !== listRef.current || reachesLess()) return false;
                     showWindow(next);
@@ -166,6 +181,20 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             }
         },
         [myself, showWindow]
+    );
+
+    // Completed to-dos the `#` picker offers that the list does not load. Not shown, not cached.
+    const [mentionExtra, setMentionExtra] = useState<TodoGroupProps[]>([]);
+    const loadMentionExtra = useCallback(
+        async (token: string | null) => {
+            const doneSince = windowRef.current?.doneSince;
+            const from = completedTodoMentionCutoff();
+            if (!doneSince || from >= doneSince) return;
+            const list = listRef.current;
+            const older = await loadTodoGroups(myself, token, from, dayBefore(doneSince));
+            if (older && list === listRef.current) setMentionExtra(older);
+        },
+        [myself]
     );
 
     // Ref so handlers always see the latest groups without re-binding.
@@ -197,6 +226,8 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         // Another person's or team's window says nothing about this one.
         listRef.current += 1;
         showWindow(null);
+        wholeDaysRef.current = new Set();
+        setMentionExtra([]);
         // Reminders ride alongside rather than inside the `Promise.all`
         // below: they only annotate rows that are perfectly usable without
         // them, so putting them in the batch would make the list the user
@@ -224,6 +255,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             const fresh = !cancelled && read?.commit() ? read.groups : undefined;
             if (fresh) {
                 setGroups(fresh);
+                void loadMentionExtra(accessTokenRef.current);
             }
             if (!cancelled && cats) {
                 setCategories(cats);
@@ -367,6 +399,12 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     // level), so the screen must drop them too: removing only the row left its
     // children on screen until the next reload (MIP-1304).
     const removeItemLocally = useCallback((itemId: number) => {
+        setMentionExtra((prev) =>
+            prev.map((g) => ({
+                ...g,
+                items: g.items.filter((i) => i.itemId !== itemId && i.parentItemId !== itemId),
+            }))
+        );
         setGroups((prev) =>
             prev.map((g) => {
                 if (!g.items.some((i) => i.itemId === itemId)) return g;
@@ -853,53 +891,73 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         if (!myself.userId || !myself.teamId) return;
         const read = await readGroups(accessToken);
         if (read?.commit()) setGroups(read.groups);
-    }, [accessToken, myself, readGroups]);
+        await loadMentionExtra(accessToken);
+    }, [accessToken, myself, readGroups, loadMentionExtra]);
 
-    // Older days (MIP-2842) ----------------------------------------------
+    // Older completed to-dos (MIP-2918) ----------------------------------
 
-    const readBackTo = useCallback(
-        async (fullSince: string) => {
-            const read = await readGroups(accessTokenRef.current, fullSince);
-            if (!read?.commit()) return false;
+    const readAndShow = useCallback(
+        async (doneSince?: string) => {
+            const read = await readGroups(accessTokenRef.current, doneSince);
+            if (!read?.commit()) return;
             setGroups(read.groups);
-            return true;
+            return read.groups;
         },
         [readGroups]
     );
 
-    const loadingOlderRef = useRef(false);
-    /** Read further back, until at least one more group shows or nothing is left. */
-    const loadOlder = useCallback(async () => {
-        if (loadingOlderRef.current) return;
-        loadingOlderRef.current = true;
+    const loadingMoreRef = useRef(false);
+    /** The next page of older completed to-dos ("Load more"). */
+    const loadMore = useCallback(async () => {
+        const next = windowRef.current?.nextDoneSince;
+        if (!next || loadingMoreRef.current) return;
+        loadingMoreRef.current = true;
         try {
-            const before = windowRef.current?.older.groups ?? 0;
-            while (before > 0 && windowRef.current?.older.groups === before) {
-                const { fullSince, from } = windowRef.current;
-                const next = daysBefore(fullSince, TODO_OLDER_STEP_DAYS);
-                if (!(await readBackTo(next > from ? next : from))) break;
-                if (next <= from) break;
-            }
+            await readAndShow(next);
         } finally {
-            loadingOlderRef.current = false;
+            loadingMoreRef.current = false;
         }
-    }, [readBackTo]);
+    }, [readAndShow]);
 
-    /** Have this day loaded, if it is one that was left out. */
-    const ensureLoadedFrom = useCallback(
-        async (localDate: string) => {
-            const shown = windowRef.current;
-            if (!shown || shown.older.groups === 0 || localDate >= shown.fullSince) return;
-            await readBackTo(localDate > shown.from ? localDate : shown.from);
+    /** Have a linked to-do (or, without `itemId`, a linked day) on screen. Its day is read
+     *  whole and stays so on later re-reads. A to-do that has moved is looked up by id.
+     *  False when it cannot be had: deleted, someone else's, or the server is out of reach. */
+    const revealTodo = useCallback(
+        async (localDate: string, itemId?: number): Promise<boolean> => {
+            const has = (list: TodoGroupProps[]) =>
+                list.some((g) =>
+                    itemId == null
+                        ? g.localDate === localDate && !g.heldBack?.items
+                        : g.items.some((i) => i.itemId === itemId)
+                );
+            if (has(groupsRef.current)) return true;
+            const readDay = async (day: string) => {
+                // Move to the end: the newest asked for are the ones kept.
+                wholeDaysRef.current.delete(day);
+                wholeDaysRef.current.add(day);
+                const list = await readAndShow();
+                return list !== undefined && has(list);
+            };
+            if (await readDay(localDate)) return true;
+            if (itemId == null) return false;
+            const day = await loadTodoItemDay(accessTokenRef.current, itemId);
+            return day !== undefined && day !== localDate && (await readDay(day));
         },
-        [readBackTo]
+        [readAndShow]
     );
 
-    /** Have everything loaded: for a to-do whose day is not known. */
-    const ensureAll = useCallback(async () => {
-        const shown = windowRef.current;
-        if (shown && shown.older.groups > 0) await readBackTo(shown.from);
-    }, [readBackTo]);
+    /** What the `#` picker offers from: the list, plus recent completed to-dos not loaded. */
+    const mentionGroups = useMemo(() => {
+        if (mentionExtra.length === 0) return groups;
+        const loaded = new Set(groups.flatMap((g) => (g.items ?? []).map((i) => i.itemId)));
+        return [
+            ...groups,
+            ...mentionExtra.map((g) => ({
+                ...g,
+                items: g.items.filter((i) => !loaded.has(i.itemId)),
+            })),
+        ];
+    }, [groups, mentionExtra]);
 
     // External invalidator: anything that mutates todos outside the
     // hook (currently the agent's to-do write tools, from Spotlight and
@@ -989,12 +1047,11 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         todayGroup,
         incompleteCount,
         isLoading,
-        hasOlder: (windowInfo?.older.groups ?? 0) > 0,
+        hasOlder: !!windowInfo?.nextDoneSince,
         olderItemCount: windowInfo?.older.items ?? 0,
-        loadedFrom: windowInfo?.fullSince,
-        loadOlder,
-        ensureLoadedFrom,
-        ensureAll,
+        loadMore,
+        revealTodo,
+        mentionGroups,
         addItem,
         patchItem,
         moveItem,

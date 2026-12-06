@@ -52,7 +52,7 @@ describe("no UTC date taken as a calendar day", () => {
         "features/tasks/sprint-milestone/components/SprintConfigDialog.tsx",
         "features/calendar/utils/eventWhen.ts",
         "features/admin/services/accountLifecycle.ts",
-        "features/agentQA/mentions/useAgentMentionSources.ts",
+        "features/chat/utils/todoMentionWindow.ts",
         "utils/dateUtils.ts",
     ]);
     const walk = (dir: string): string[] =>

@@ -429,7 +429,7 @@ const AppBody = () => {
         tasks: useTM.allTasks,
         taskNoteMeta: useNM.taskNoteMeta,
         teamNoteMeta: useNM.teamNoteMeta,
-        todoGroups: useTG.groups,
+        todoGroups: useTG.mentionGroups,
     });
 
     // Team roster for the Spotlight ask-input's `@` mention menu. The
