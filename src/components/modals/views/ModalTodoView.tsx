@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Typography } from "@mui/joy";
 import { Socket } from "socket.io-client";
 
@@ -72,23 +72,22 @@ export const ModalTodoView = (props: ModalTodoViewProps) => {
             ? targetGroup?.items.find((i) => i.itemId === target.itemId)
             : undefined;
 
-    // Resolution: the default group window (server-side ~1 year lookback,
-    // possibly stale IDB fast-path) may not contain the linked day. When
-    // the target is missing and the hook isn't mid-load, fetch exactly
-    // that day and merge it in; if the fetch comes back empty the link
-    // points at something this user can't see (deleted, or another
-    // user's todo — the endpoint is owner-scoped) → notFound.
-    const [notFound, setNotFound] = useState(false);
-    const [isResolving, setIsResolving] = useState(false);
+    // Resolution: the loaded list (recent and still-open days, MIP-2842, or a possibly
+    // stale IDB fast-path) may not contain the linked day. When the target is missing and
+    // the hook isn't mid-load, load back to that day, then fetch exactly that day and
+    // merge it in; a to-do that has moved to another day is looked for in everything.
+    // Still missing = the link points at something this user can't see (deleted, or
+    // another user's todo — the endpoint is owner-scoped) → notFound.
     const resolved = wholeList
         ? true
         : target.itemId != null
           ? targetItem !== undefined
           : targetGroup !== undefined;
-
-    useEffect(() => {
-        setNotFound(false);
-    }, [target.localDate, target.itemId]);
+    const targetKey = `${target.localDate}:${target.itemId}`;
+    const [lookedUp, setLookedUp] = useState<string | null>(null);
+    const notFound = !resolved && lookedUp === targetKey;
+    // One lookup per target; a ref, so a re-render in the middle does not cancel it.
+    const lookingUpRef = useRef<string | null>(null);
 
     // Refresh once per target so a stale IDB-cached completion state
     // doesn't pick the wrong tab below.
@@ -98,41 +97,41 @@ export const ModalTodoView = (props: ModalTodoViewProps) => {
     }, [target.localDate, target.itemId]);
 
     useEffect(() => {
-        if (resolved || notFound || useTG.isLoading || isResolving) return;
         // Unreachable for the whole list (`resolved` is always true there);
         // narrows `localDate` for the fetch below.
         const localDate = target.localDate;
-        if (localDate === undefined) return;
-        let cancelled = false;
-        setIsResolving(true);
+        if (resolved) {
+            // A later re-read may drop the day again: then it is looked up again.
+            lookingUpRef.current = null;
+            setLookedUp(null);
+            return;
+        }
+        if (useTG.isLoading || localDate === undefined) return;
+        if (lookingUpRef.current === targetKey) return;
+        lookingUpRef.current = targetKey;
+        const stale = () => lookingUpRef.current !== targetKey;
         (async () => {
+            // Into the list itself, so later re-reads keep it.
+            await useTG.ensureLoadedFrom(localDate);
+            if (stale()) return;
+            // A day older than the list looks back is still looked up on its own.
             const fetched = await loadTodoGroups(myself, accessToken, localDate, localDate);
-            if (cancelled) return;
+            if (stale()) return;
             const group = fetched?.find((g) => g.localDate === localDate);
             if (group) {
                 useTG.setGroups((prev) => {
                     const rest = prev.filter((g) => g.groupId !== group.groupId);
                     return [...rest, group].sort((a, b) => b.localDate.localeCompare(a.localDate));
                 });
-                // If the fetched day still lacks the item, the next
-                // effect run sees resolved=false with fresh groups and
-                // falls through to notFound below.
-                if (
-                    target.itemId != null &&
-                    !group.items.some((i) => i.itemId === target.itemId)
-                ) {
-                    setNotFound(true);
-                }
-            } else {
-                setNotFound(true);
             }
-            setIsResolving(false);
+            const found =
+                group !== undefined &&
+                (target.itemId == null || group.items.some((i) => i.itemId === target.itemId));
+            if (!found && target.itemId != null) await useTG.ensureAll();
+            if (!stale()) setLookedUp(targetKey);
         })();
-        return () => {
-            cancelled = true;
-        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [resolved, notFound, useTG.isLoading, isResolving, target.localDate, target.itemId]);
+    }, [resolved, useTG.isLoading, targetKey]);
 
     // Modal-local All/Incomplete tab. null = not decided yet (don't
     // render the pane until then, so the wrong tab never flashes).

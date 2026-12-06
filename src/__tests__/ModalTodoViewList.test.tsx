@@ -27,6 +27,9 @@ const makeProps = (over: Record<string, unknown> = {}) => {
         isLoading: false,
         refresh: vi.fn(async () => {}),
         setGroups: vi.fn(),
+        hasOlder: false,
+        ensureLoadedFrom: vi.fn(async () => {}),
+        ensureAll: vi.fn(async () => {}),
     };
     return {
         hostSetter,
