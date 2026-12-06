@@ -17,6 +17,8 @@ type TaskPreviewSwitchGateProps = {
     holdOutgoing: boolean;
     isDark: boolean;
     loadingLabel: string;
+    /** What the "failed" state shows: the panel that says why the task did not open. */
+    failedView?: ReactNode;
     /** The task view. A function so it is only built when it will mount —
      *  it reads the working copy, which does not exist in "loading". */
     children: () => ReactNode;
@@ -45,6 +47,7 @@ export const TaskPreviewSwitchGate = ({
     holdOutgoing,
     isDark,
     loadingLabel,
+    failedView,
     children,
     onTaskViewRemoved,
 }: TaskPreviewSwitchGateProps) => {
@@ -75,6 +78,7 @@ export const TaskPreviewSwitchGate = ({
     return (
         <>
             {taskView}
+            {state === "failed" ? failedView : null}
             {state === "loading" || state === "switching" ? (
                 <TaskPaneLoading
                     isDark={isDark}

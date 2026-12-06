@@ -531,6 +531,24 @@ export const tasks = {
         milestoneDetails: "Milestone Details",
         loadingMilestone: "Loading milestone…",
         loadingTask: "Loading task…",
+        linkUnavailable: {
+            notMember: {
+                title: "You are not in this project",
+                body: "Join the project to open this task.",
+                join: "Join project",
+            },
+            noAccess: {
+                title: "You don't have access to this task",
+                body: "This task is in a private project. Ask a member to add you.",
+            },
+            notFound: {
+                title: "This task was not found",
+                body: "It may have been deleted, or you may not be able to see it.",
+            },
+            loadFailed: {
+                title: "Couldn't open this task",
+            },
+        },
         closeTooltip: "Close",
         tasksInThisMilestone: "Tasks in this milestone",
         taskProgress: "Task progress",

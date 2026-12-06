@@ -6930,6 +6930,24 @@ export const ja: DeepPartial<FullMessages> = {
             milestoneDetails: "マイルストーンの詳細",
             loadingMilestone: "マイルストーンを読み込み中…",
             loadingTask: "タスクを読み込み中…",
+            linkUnavailable: {
+                notMember: {
+                    title: "このプロジェクトに参加していません",
+                    body: "このタスクを開くには、プロジェクトに参加してください。",
+                    join: "プロジェクトに参加",
+                },
+                noAccess: {
+                    title: "このタスクにアクセスできません",
+                    body: "このタスクは非公開のプロジェクトにあります。メンバーに追加を依頼してください。",
+                },
+                notFound: {
+                    title: "タスクが見つかりません",
+                    body: "削除されたか、表示する権限がない可能性があります。",
+                },
+                loadFailed: {
+                    title: "このタスクを開けませんでした",
+                },
+            },
             closeTooltip: "閉じる",
             tasksInThisMilestone: "このマイルストーンのタスク",
             taskProgress: "タスクの進捗状況",

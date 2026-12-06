@@ -13,6 +13,8 @@
  *  - "switching" a task is loaded but it is NOT the requested one: the user
  *                just switched and the new one is still loading.
  *  - "loading"   nothing is loaded yet but a task is requested (first open).
+ *  - "failed"    (task page only) the requested task never loaded and nothing else is on
+ *                screen: say why (MIP-2957) instead of loading for ever.
  *  - "empty"     nothing requested: render nothing.
  *
  * `guard` is the host opting in to "a mismatch means still loading" (chat's
@@ -27,7 +29,7 @@
  * (its guard exists precisely to NOT show a different task after a failed
  * cross-project load).
  */
-export type TaskPreviewPaneState = "content" | "switching" | "loading" | "empty";
+export type TaskPreviewPaneState = "content" | "switching" | "loading" | "failed" | "empty";
 
 export type TaskPreviewPaneInput = {
     /** `tmpCurrentTaskContent?.id` — the loaded/working-copy task. */
@@ -61,6 +63,14 @@ export const getTaskPreviewPaneState = ({
             String(loadFailedTaskId) === String(requestedId));
 
     if (hasWorkingCopy && matches) return "content";
+    if (
+        !hasWorkingCopy &&
+        releaseOnLoadFailure &&
+        hasRequest(requestedId) &&
+        loadFailedTaskId != null &&
+        String(loadFailedTaskId) === String(requestedId)
+    )
+        return "failed";
     if (!hasRequest(requestedId)) return "empty";
     return hasWorkingCopy ? "switching" : "loading";
 };

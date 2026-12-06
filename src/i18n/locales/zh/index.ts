@@ -6667,6 +6667,24 @@ export const zh: DeepPartial<FullMessages> = {
             milestoneDetails: "里程碑详情",
             loadingMilestone: "正在加载里程碑…",
             loadingTask: "正在加载任务…",
+            linkUnavailable: {
+                notMember: {
+                    title: "你不在此项目中",
+                    body: "加入该项目即可打开此任务。",
+                    join: "加入项目",
+                },
+                noAccess: {
+                    title: "你无权访问此任务",
+                    body: "此任务位于私有项目中。请让项目成员邀请你加入。",
+                },
+                notFound: {
+                    title: "未找到此任务",
+                    body: "它可能已被删除,或者你无权查看。",
+                },
+                loadFailed: {
+                    title: "无法打开此任务",
+                },
+            },
             closeTooltip: "关闭",
             tasksInThisMilestone: "此里程碑下的任务",
             taskProgress: "任务进度",
