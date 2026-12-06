@@ -156,10 +156,10 @@ describe("a fixed full-screen surface starts below the status bar", () => {
         render(
             <CssVarsProvider>
                 <ModalFrame
+                    size="sm"
                     title="Heading"
                     clearBottomBar
                     open
-                    size="sm"
                     onClose={() => undefined}
                 >
                     body
