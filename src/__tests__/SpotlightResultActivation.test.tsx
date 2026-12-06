@@ -58,42 +58,44 @@ const onSearchNow = vi.fn();
 
 // `query` is a token that appears in no fixture title: HighlightedText
 // splits a matched title across spans, which would break name matching.
+const overlay = (results: SpotlightResult[], aiAnswers = true) => (
+    <CssVarsProvider>
+        <SpotlightOverlay
+            aiAnswersEnabled={aiAnswers}
+            ask={{ ...EMPTY_ASK_STATE }}
+            backToHistoryList={vi.fn()}
+            closeHistory={vi.fn()}
+            error={null}
+            filterServices={[]}
+            historyDetail={null}
+            historyIsLoading={false}
+            historyMode="closed"
+            historySessions={[]}
+            isLoading={false}
+            isOpen={true}
+            openHistory={vi.fn()}
+            query="zebra"
+            results={results}
+            turns={[]}
+            viewHistorySession={vi.fn()}
+            onApprove={vi.fn()}
+            onAsk={vi.fn()}
+            onCancel={vi.fn()}
+            onClose={vi.fn()}
+            onNewConversation={vi.fn()}
+            onOpenSettings={vi.fn()}
+            onPreview={onPreview}
+            onQueryChange={vi.fn()}
+            onReject={vi.fn()}
+            onSearchNow={onSearchNow}
+            onSelect={onSelect}
+            onToggleFilterService={vi.fn()}
+        />
+    </CssVarsProvider>
+);
+
 const renderResults = (results: SpotlightResult[], aiAnswers = true) =>
-    render(
-        <CssVarsProvider>
-            <SpotlightOverlay
-                aiAnswersEnabled={aiAnswers}
-                ask={{ ...EMPTY_ASK_STATE }}
-                backToHistoryList={vi.fn()}
-                closeHistory={vi.fn()}
-                error={null}
-                filterServices={[]}
-                historyDetail={null}
-                historyIsLoading={false}
-                historyMode="closed"
-                historySessions={[]}
-                isLoading={false}
-                isOpen={true}
-                openHistory={vi.fn()}
-                query="zebra"
-                results={results}
-                turns={[]}
-                viewHistorySession={vi.fn()}
-                onApprove={vi.fn()}
-                onAsk={vi.fn()}
-                onCancel={vi.fn()}
-                onClose={vi.fn()}
-                onNewConversation={vi.fn()}
-                onOpenSettings={vi.fn()}
-                onPreview={onPreview}
-                onQueryChange={vi.fn()}
-                onReject={vi.fn()}
-                onSearchNow={onSearchNow}
-                onSelect={onSelect}
-                onToggleFilterService={vi.fn()}
-            />
-        </CssVarsProvider>
-    );
+    render(overlay(results, aiAnswers));
 
 const row = (title: string) => screen.getByRole("button", { name: new RegExp(title) });
 
@@ -165,5 +167,41 @@ describe("Spotlight result activation", () => {
         fireEvent.keyDown(input, { key: "ArrowDown" });
         fireEvent.keyDown(input, { key: "Enter" });
         expect(onSearchNow).not.toHaveBeenCalled();
+    });
+
+    // The fuller search replaces the keyword rows while the person is on one (MIP-2901).
+    it("keeps the highlight on the same result when newer results reorder it", () => {
+        const { rerender } = renderResults([TASK, NOTE]);
+        const input = screen.getByRole("textbox");
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+
+        rerender(overlay([NOTE, result({ entity_id: "task:2", title: "Another" }), TASK]));
+        fireEvent.keyDown(input, { key: "Enter" });
+
+        expect(onPreview).toHaveBeenCalledWith(TASK);
+    });
+
+    it("moves on from the highlighted result's new place", () => {
+        const { rerender } = renderResults([TASK, NOTE]);
+        const input = screen.getByRole("textbox");
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+
+        rerender(overlay([NOTE, TASK]));
+        fireEvent.keyDown(input, { key: "ArrowUp" });
+        fireEvent.keyDown(input, { key: "Enter" });
+
+        expect(onPreview).toHaveBeenCalledWith(NOTE);
+    });
+
+    it("drops the highlight when its result is gone, also if it comes back", () => {
+        const { rerender } = renderResults([TASK, NOTE]);
+        const input = screen.getByRole("textbox");
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+
+        rerender(overlay([NOTE]));
+        rerender(overlay([NOTE, TASK]));
+        fireEvent.keyDown(input, { key: "Enter" });
+
+        expect(onPreview).not.toHaveBeenCalled();
     });
 });
