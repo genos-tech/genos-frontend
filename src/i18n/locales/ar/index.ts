@@ -7011,6 +7011,7 @@ export const ar: DeepPartial<FullMessages> = {
         },
         userProfile: {
             myProfile: "ملفي الشخصي",
+            dmOpenFailed: "تعذّر فتح الرسالة المباشرة. يُرجى المحاولة مرة أخرى.",
             othersProfile: "ملف {userName}",
             profileFallback: "الملف الشخصي",
             editProfileImage: "تعديل صورة الملف الشخصي",

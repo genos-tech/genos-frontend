@@ -34,6 +34,7 @@ import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
+import { emitRequestError } from "../../../../services/requestErrorNotifier";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ChannelKind, type Channel } from "../../../../types/channel";
@@ -281,6 +282,7 @@ export const UserProfile = (props: UserProfileProps) => {
                     });
                 } catch (e) {
                     console.error("[ModalUserProfile] DM create failed:", e);
+                    emitRequestError("serverMessage", t.admin.userProfile.dmOpenFailed);
                     return;
                 }
             }
