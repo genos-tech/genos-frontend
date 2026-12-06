@@ -279,7 +279,7 @@ export type MessageProps = {
     chatId: number;
     systemUserId?: string;
     messageId: number;
-    content: PartialBlock[] | any[];
+    content: PartialBlock[];
     contentText: string;
     sender: UserProps;
     tsSent: string;
@@ -328,7 +328,7 @@ export type ThreadMessageProps = {
     chatId: number;
     threadId: number;
     messageId: number;
-    content: PartialBlock[] | any[];
+    content: PartialBlock[];
     contentText: string;
     sender: UserProps;
     taskId: number | null;
@@ -366,7 +366,7 @@ export type NewMessageProps = {
     chatName: string;
     dmPartnerUser: UserProps;
     isThread: boolean;
-    content: PartialBlock[] | any[];
+    content: PartialBlock[];
     contentText: string;
     sender: UserProps;
     receiver: UserProps;
@@ -414,7 +414,7 @@ export type NewThreadMessageProps = {
     chatName: string;
     dmPartnerUser: UserProps;
     isThread: boolean;
-    content: PartialBlock[] | any[];
+    content: PartialBlock[];
     contentText: string;
     sender: UserProps;
     receiver: UserProps;

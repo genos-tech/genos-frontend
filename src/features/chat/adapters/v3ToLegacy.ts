@@ -18,6 +18,8 @@
  * for now.
  */
 
+import type { PartialBlock } from "@blocknote/core";
+
 import type { UserProps } from "../../../types/admin";
 import {
     ChannelKind,
@@ -110,9 +112,9 @@ function closedTaskField(m: Pick<Message, "metadata" | "sender">): { closedTaskI
  * empty array, a single block from a legacy import) still renders instead of
  * crashing the whole MessageBubble: BlockNote rejects empty initial content.
  */
-const EMPTY_PARAGRAPH = { type: "paragraph", content: [] };
-function normalizeBodyForLegacy(body: unknown): unknown[] {
-    const arr = Array.isArray(body) ? body : [];
+const EMPTY_PARAGRAPH: PartialBlock = { type: "paragraph", content: [] };
+function normalizeBodyForLegacy(body: unknown): PartialBlock[] {
+    const arr = (Array.isArray(body) ? body : []) as PartialBlock[];
     if (arr.length >= 2) return arr;
     if (arr.length === 1) return [...arr, EMPTY_PARAGRAPH];
     // Empty array: two blank blocks, so the renderer still has one left.

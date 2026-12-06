@@ -91,7 +91,7 @@ type BnTaskPreviewProps = {
     /** The task's project: an archived project closes the body's comments (MIP-1693). */
     projectId?: number | null;
     body: any[];
-    setBody: (text: PartialBlock[] | any[]) => void;
+    setBody: (text: PartialBlock[]) => void;
     setTaskBodyEdited?: (value: boolean) => void;
     setTaskBodySaved?: (value: boolean) => void;
     useCM: ChatManagementState;

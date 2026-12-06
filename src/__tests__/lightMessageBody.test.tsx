@@ -16,6 +16,7 @@ import {
     createCodeBlockSpec,
     defaultBlockSpecs,
     defaultInlineContentSpecs,
+    type PartialBlock,
 } from "@blocknote/core";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useCreateBlockNote } from "@blocknote/react";
@@ -74,7 +75,7 @@ const ctx = {
     useUISM: {} as never,
 };
 
-const BnReference = ({ content }: { content: any[] }) => {
+const BnReference = ({ content }: { content: PartialBlock[] }) => {
     const { audio: _audio, video: _video, ...remainingBlockSpecs } = defaultBlockSpecs;
     const schema = BlockNoteSchema.create({
         inlineContentSpecs: { ...defaultInlineContentSpecs },
@@ -119,7 +120,7 @@ function normalize(root: Element | null): string {
 
 const bodyOf = (container: HTMLElement) => normalize(container.querySelector(".bn-block-group"));
 
-const cases: Array<{ name: string; content: any[] }> = [
+const cases: Array<{ name: string; content: PartialBlock[] }> = [
     {
         name: "plain paragraph",
         content: [
