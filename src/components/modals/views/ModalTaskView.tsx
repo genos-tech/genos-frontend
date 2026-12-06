@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
@@ -87,6 +87,11 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
 
     const { getToken, sessionKey } = useTokenSession(accessToken);
 
+    // The two failure messages, read when a load ends. A language switch must not reload the
+    // task, so they are not effect dependencies: the latest wording is read through a ref.
+    const failureText = useRef(t.common.modalView);
+    failureText.current = t.common.modalView;
+
     useEffect(() => {
         let cancelled = false;
         setIsLoading(true);
@@ -104,7 +109,7 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
                 if (cancelled) return;
                 const loaded = Array.isArray(result) ? result[0] : undefined;
                 if (!loaded) {
-                    setErrorMessage(t.common.modalView.taskUnavailable);
+                    setErrorMessage(failureText.current.taskUnavailable);
                     setIsLoading(false);
                     return;
                 }
@@ -122,7 +127,7 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
             } catch (e) {
                 if (!cancelled) {
                     console.error("ModalTaskView load failed:", e);
-                    setErrorMessage(t.common.modalView.taskLoadFailed);
+                    setErrorMessage(failureText.current.taskLoadFailed);
                     setIsLoading(false);
                 }
             }
