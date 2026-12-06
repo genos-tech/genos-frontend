@@ -48,11 +48,11 @@ const mount = (onAddOnce = vi.fn(async () => true), onLinked = vi.fn()) => {
         <CssVarsProvider>
             <I18nProvider>
                 <GroupLinkAdd
-                    canLink
                     place="note"
                     privatePlace={false}
                     targetId="9"
                     targetType="personal_note"
+                    canLink
                     onAddOnce={onAddOnce}
                     onLinked={onLinked}
                 />
@@ -74,11 +74,11 @@ describe("GroupLinkAdd", () => {
             <CssVarsProvider>
                 <I18nProvider>
                     <GroupLinkAdd
-                        canLink
                         place="note"
                         privatePlace={false}
                         targetId="9"
                         targetType="personal_note"
+                        canLink
                         onAddOnce={vi.fn()}
                         onLinked={vi.fn()}
                     />

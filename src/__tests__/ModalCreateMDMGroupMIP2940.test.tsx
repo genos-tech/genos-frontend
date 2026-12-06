@@ -36,7 +36,6 @@ const mount = () =>
         <CssVarsProvider>
             <I18nProvider>
                 <ModalCreateMDM
-                    open
                     myself={{ userId: "me", teamId: "t1" } as never}
                     setMyself={vi.fn()}
                     setOpen={vi.fn()}
@@ -44,6 +43,7 @@ const mount = () =>
                     useCM={{} as never}
                     useTEM={{ teamMembers: people } as never}
                     useUISM={{} as never}
+                    open
                 />
             </I18nProvider>
         </CssVarsProvider>
