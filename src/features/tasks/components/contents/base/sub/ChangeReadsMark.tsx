@@ -324,7 +324,7 @@ export const ChangeReadsMark = ({ source, taskId, activityId, at, ownRow }: Prop
             spacing={1}
             tabIndex={-1}
             sx={{
-                width: "min(calc(100vw - 32px), 320px)",
+                width: "min(calc(100vw - 24px), 320px)",
                 p: "10px",
                 bgcolor: g.surface.raised,
                 border: `1px solid ${g.border.default}`,
@@ -391,6 +391,7 @@ export const ChangeReadsMark = ({ source, taskId, activityId, at, ownRow }: Prop
             size="sm"
             surface="none"
             title={cardNode}
+            viewportPadding={12}
             disableHoverListener
         >
             <Box component="span" sx={{ display: "inline-flex", lineHeight: 0 }}>
