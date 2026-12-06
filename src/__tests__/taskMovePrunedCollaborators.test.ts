@@ -243,9 +243,13 @@ describe("collaborators after a project move", () => {
 
         // The next save: no 400, and what was edited before is still there.
         await edit(hook, (prev) => ({ ...prev, priority: { priority: "High" } as never }), 2);
-        expect(putBody(1).collaborators).toEqual(["u-bob", "u-asg", "u-rep", "u-own"]);
+        // The server answered the list it kept, which the working copy now holds: it is not
+        // sent again (MIP-2917).
+        expect("collaborators" in putBody(1)).toBe(false);
         expect(putBody(1).priority).toBe("High");
-        expect(putBody(1).status).toBe("WIP");
+        // The status was stored by the move: the next save sends only what changed since
+        // (MIP-2917), and the working copy keeps it.
+        expect("status" in putBody(1)).toBe(false);
         expect(hook.result.current.state.tmpCurrentTaskContent.status.status).toBe("WIP");
     });
 
@@ -275,7 +279,7 @@ describe("collaborators after a project move", () => {
 
         await edit(hook, (prev) => ({ ...prev, priority: { priority: "High" } as never }), 2);
         expect(putBody(1).collaborators).not.toContain("u-ann");
-        expect(putBody(1).status).toBe("WIP");
+        expect("status" in putBody(1)).toBe(false);
     });
 
     it("does not read a list it does not understand as nobody left", async () => {

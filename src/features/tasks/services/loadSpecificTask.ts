@@ -6,6 +6,7 @@ import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
 import { servedFromCache } from "./servedFromCache";
 import { inFlightTaskKey, inFlightTaskLoads } from "./taskLoadInFlight";
+import { storedFieldsOf } from "./taskSaveFields";
 
 // Defensive scrub for stale cache entries: strip any negative-id
 // "in-flight" attachment that leaked into IDB before the
@@ -19,10 +20,12 @@ const scrubInFlightAttachments = (task: TaskProps): TaskProps => ({
 });
 
 // The server's project of a copy that does not say it yet (a fresh answer, or a cache row from
-// before the field): its `project` is the stored one then (MIP-2524).
+// before the field): its `project` is the stored one then (MIP-2524). The same for the
+// fields a save compares against (MIP-2917).
 const withStoredProject = (task: TaskProps): TaskProps => ({
     ...task,
     storedProjectId: task.storedProjectId ?? task.project?.projectId,
+    storedFields: task.storedFields ?? storedFieldsOf(task),
 });
 
 // Concurrent callers for the same task share ONE load (the IndexedDB read, the

@@ -17,6 +17,15 @@ import { isRetryableSaveError } from "./isRetryableSaveError";
 import { showMoveNotice } from "./moveNotice";
 import { emitTaskMetadataSaved, emitTasksBulkChanged } from "./taskEvents";
 import { forgetInFlightTask } from "./taskLoadInFlight";
+import {
+    beginFieldSave,
+    changedSaveFields,
+    copyIsBehindServer,
+    fieldsInFlight,
+    recordAfterSave,
+    storedFieldsOf,
+    taskSaveFields,
+} from "./taskSaveFields";
 import { TaskSaveRefusedError } from "./taskSaveRefusedError";
 import { uploadTaskAttachments } from "./uploadTaskAttachments";
 
@@ -106,6 +115,20 @@ export const sendUpdatedSpecificTask = async (
         // The task had been moved elsewhere since this copy was read: the server kept it there,
         // saved the rest, and this copy must be reloaded from `projectId` (MIP-2524).
         onStaleProject?: (projectId: number) => void;
+        // The PUT is over, stored or not answered (MIP-2917). `update` turns the record a copy
+        // holds NOW into the one it should hold, for every copy from the same read as
+        // `previous` (the record this save compared against). Not called for a refusal.
+        onStoredFields?: (
+            update: (
+                record: Record<string, string> | undefined
+            ) => Record<string, string> | undefined,
+            previous: Record<string, string> | undefined
+        ) => void;
+        // Fields to send whatever the record says (MIP-2917): the ones the person edited.
+        alsoSend?: Iterable<string>;
+        // True when `alsoSend` is everything the person edited (a table cell): the fields
+        // other saves are carrying are then not added, as this copy may be from before them.
+        onlyEdited?: boolean;
     }
 ) => {
     const errMsgs = withTasks(getMessages()).tasks.errors;
@@ -122,6 +145,26 @@ export const sendUpdatedSpecificTask = async (
         const api = authApi(accessToken);
 
         if (api) {
+            // Only what the person changed since this copy was read: a copy older than a change
+            // made elsewhere (another tab, an agent, a table edit) put that change back with
+            // every save, the status included (MIP-2917). A project move sends everything,
+            // as before: the server settles a move's milestone, tags and people itself.
+            const fields = taskSaveFields(updatedTask, options?.sendStartDate !== false);
+            const moved =
+                updatedTask.storedProjectId != null &&
+                String(updatedTask.storedProjectId) !== String(updatedTask.project.projectId);
+            const sentFields = moved
+                ? fields
+                : changedSaveFields(
+                      fields,
+                      updatedTask.storedFields,
+                      new Set([
+                          ...(options?.alsoSend ?? []),
+                          ...(updatedTask.id != null && !options?.onlyEdited
+                              ? fieldsInFlight(Number(updatedTask.id))
+                              : []),
+                      ])
+                  );
             const taskBody = {
                 task_id: updatedTask.id,
                 team: myself.teamId,
@@ -129,19 +172,7 @@ export const sendUpdatedSpecificTask = async (
                 // What `project` was when this copy was read: equal to it means the person did
                 // not move the task, so a different stored project is not undone (MIP-2524).
                 base_project: updatedTask.storedProjectId,
-                thread_id: updatedTask.threadId,
-                parent_task_id: updatedTask.parentTaskId,
-                // Nullable per `TaskProps.assignee: UserProps | null`.
-                assignee: updatedTask.assignee?.userId ?? null,
-                // A task whose reporter was hard-deleted comes back from the server with
-                // `reporter: null` (SET_NULL) although it is typed non-null. Send null: the PUT
-                // drops a null, so the stored reporter is left alone.
-                reporter: updatedTask.reporter?.userId ?? null,
-                title: updatedTask.title,
-                priority: updatedTask.priority !== null ? updatedTask.priority.priority : null,
-                effort_level:
-                    updatedTask.effortLevel !== null ? updatedTask.effortLevel.level : null,
-                status: updatedTask.status.status !== null ? updatedTask.status.status : null,
+                ...sentFields,
                 // Only a status the person just picked: re-sending the stored id could
                 // write back a label the server has since cleared (MIP-2493).
                 ...(updatedTask.customStatusPick != null
@@ -154,59 +185,51 @@ export const sendUpdatedSpecificTask = async (
                     options?.sendContent !== false && updatedTask.body?.length
                         ? updatedTask.body
                         : null,
-                due_date: updatedTask.dueDate !== "" ? updatedTask.dueDate : null,
-                // Three states, and the server treats them differently:
-                //   - a date string  -> set it;
-                //   - `null`         -> the user CLEARED it, and the PUT
-                //                       clears the stored date (MIP-912);
-                //   - `undefined`    -> this object does not carry the
-                //                       field (a pre-field IndexedDB entry,
-                //                       a partial task): OMIT the key so
-                //                       the stored date is left alone.
-                // This used to be `startDate ?? null`, which sent null for
-                // both of the last two. That was harmless only while the
-                // backend dropped every null; now that a null clears the
-                // date, collapsing "cleared" and "not loaded" would wipe a
-                // real date on any save from an object that never had it.
-                ...(options?.sendStartDate !== false && updatedTask.startDate !== undefined
-                    ? { start_date: updatedTask.startDate }
-                    : {}),
-                links: updatedTask.links,
-                tags: updatedTask.tags,
-                // Always send `milestone` (even when null) so the
-                // backend can distinguish "key absent" (no change)
-                // from "explicit clear". The PUT handler's milestone
-                // bridge runs after `serializer.save()` and uses the
-                // key's presence to decide whether to update
-                // `parent_task_id` / `root_task_id` and cascade
-                // `milestone_id` to descendant sub-tasks.
-                //
-                // `sprint` keeps its conditional spread because the
-                // backend's None-strip still owns sprint clearing
-                // semantics (no bridge needed there).
-                milestone: updatedTask.milestoneId ?? null,
-                ...(updatedTask.sprintId != null ? { sprint: updatedTask.sprintId } : {}),
-                // Include the custom-field value map ONLY when the
-                // working copy actually carries one. `undefined` means
-                // "never loaded" (a pre-deploy IDB cache entry, a
-                // caller that built a partial TaskProps) — sending {}
-                // in that state would CLEAR the server-side values.
-                // The backend treats an absent key as "no change" and
-                // a dict as a wholesale replace (mirroring tags).
-                ...(updatedTask.customFieldValues != null
-                    ? { custom_field_values: updatedTask.customFieldValues }
-                    : {}),
-                // Collaborators (user-id array). Same omit-when-undefined
-                // guard as custom fields: `undefined` means a partial
-                // TaskProps that never loaded the field, so we OMIT the
-                // key (absent = no change) rather than send `[]` (which
-                // the backend reads as an explicit clear).
-                ...(updatedTask.collaborators != null
-                    ? { collaborators: updatedTask.collaborators.map((c) => c.userId) }
-                    : {}),
             };
-            const res = await putTask(api, taskBody, setErrorMessage, updatedTask.collaborators);
+            const endFieldSave =
+                updatedTask.id != null
+                    ? beginFieldSave(Number(updatedTask.id), Object.keys(sentFields))
+                    : () => new Set<string>();
+            // The record on `updatedTask` is the one this save compared against.
+            const previous = updatedTask.storedFields;
+            let res: Awaited<ReturnType<typeof putTask>>;
+            let contested = new Set<string>();
+            try {
+                res = await putTask(api, taskBody, setErrorMessage, updatedTask.collaborators);
+            } catch (error) {
+                // No refusal and no answer: the server may hold these values or not.
+                if (!(error instanceof TaskSaveRefusedError)) {
+                    options?.onStoredFields?.(
+                        (record) =>
+                            recordAfterSave(record, sentFields, {
+                                stored: false,
+                                contested: new Set(),
+                            }),
+                        previous
+                    );
+                }
+                throw error;
+            } finally {
+                contested = endFieldSave();
+            }
             stored = true;
+            // Right away, before anything is awaited: from here the save is no longer in
+            // flight, so a save made next has only the record to compare against.
+            if (res) {
+                // A task moved elsewhere (MIP-2524) had the rest saved, but its answer is
+                // not taken as the record: the sent fields are simply sent again.
+                const answered = !res.data?.staleProject;
+                const serverTask = res.data?.task;
+                options?.onStoredFields?.(
+                    (record) =>
+                        recordAfterSave(record, sentFields, {
+                            stored: answered,
+                            serverTask,
+                            contested,
+                        }),
+                    previous
+                );
+            }
 
             // MIP-2524: the task is in another project now. This copy's project, milestone,
             // tags and so on are old: nothing of it goes to the caches or the chat card.
@@ -218,6 +241,19 @@ export const sendUpdatedSpecificTask = async (
             // working copy's `updatedAt` is from BEFORE the save, so it is
             // only the fallback for an answer that carries no readable time.
             const savedAt = toServerTimestamp(res?.data?.task?.ts_updated_at);
+
+            // The answer holds another value than this copy for a field the save did not send:
+            // the copy is older than the stored task (MIP-2917). The change made elsewhere is
+            // kept, and this copy must not go to the caches as the task, with this save's
+            // time on it: every later open would show the old value.
+            const behind =
+                staleProjectId == null && copyIsBehindServer(fields, sentFields, res?.data?.task);
+            // A save that did not send the start date (a table edit) caches the stored one, not
+            // this copy's, which may be an older cached value (MIP-2917).
+            const cachedStartDate: string | null | undefined =
+                !("start_date" in fields) && res?.data?.task && "start_date" in res.data.task
+                    ? (res.data.task.start_date ?? null)
+                    : updatedTask.startDate;
 
             // Set when this PUT MOVED the task between projects; the response
             // is the only place the SOURCE project id survives.
@@ -249,6 +285,15 @@ export const sendUpdatedSpecificTask = async (
                     await invalidateCachedFullTask(updatedTask.id);
                     forgetInFlightTask(updatedTask.id);
                 }
+            } else if (res && behind) {
+                if (updatedTask.id != null) {
+                    await invalidateCachedFullTask(updatedTask.id);
+                    forgetInFlightTask(updatedTask.id);
+                }
+                if (prunedCollaborators) options?.onCollaboratorsPruned?.(prunedCollaborators);
+                if (movedFromProjectId != null) {
+                    options?.onStoredProject?.(updatedTask.project.projectId);
+                }
             } else if (res) {
                 // Mirror the freshly-PUT task into the full-task IDB
                 // cache so the next `loadSpecificTask` reflects the
@@ -274,6 +319,7 @@ export const sendUpdatedSpecificTask = async (
                     ...(options?.sendContent === false && Array.isArray(res.data?.task?.content)
                         ? { body: res.data.task.content }
                         : {}),
+                    startDate: cachedStartDate,
                     customStatusPick: undefined,
                     storedProjectId: updatedTask.project.projectId,
                     attachments: (updatedTask.attachments ?? []).filter(
@@ -285,6 +331,9 @@ export const sendUpdatedSpecificTask = async (
                     ...(savedAt ? { updatedAt: savedAt } : {}),
                     ...(prunedCollaborators ? { collaborators: prunedCollaborators } : {}),
                 };
+                // The fields as stored now, for the next save from this cache row (MIP-2917).
+                cacheableTask.storedFields = storedFieldsOf(cacheableTask);
+                for (const key of contested) delete cacheableTask.storedFields?.[key];
                 await cacheFullTask(cacheableTask);
                 // A `getTask` still running from before this save holds the
                 // pre-save task: nobody arriving from now on may join it.
@@ -337,7 +386,11 @@ export const sendUpdatedSpecificTask = async (
                 emitTaskMetadataSaved();
             }
 
-            if (res && updatedTask && staleProjectId == null) {
+            // A copy older than the stored task leaves the list row alone: the list is pulled
+            // again instead, so it shows the stored values rather than this copy's (MIP-2917).
+            if (res && behind) emitTasksBulkChanged(updatedTask.project.projectId);
+
+            if (res && updatedTask && staleProjectId == null && !behind) {
                 // When the user clears the due date (TBD), the
                 // local `daysLeft` is whatever the previous due
                 // date computed to (e.g. -1 for a row that was
@@ -364,7 +417,7 @@ export const sendUpdatedSpecificTask = async (
                     // optimistic local update survives the next
                     // cache read (without this, the freshly-set
                     // value would disappear on re-render).
-                    startDate: updatedTask.startDate ?? null,
+                    startDate: cachedStartDate ?? null,
                     daysLeft: hasDueDate ? updatedTask.daysLeft || null : null,
                     status: updatedTask.status.status,
                     customStatusId: updatedTask.customStatusId,

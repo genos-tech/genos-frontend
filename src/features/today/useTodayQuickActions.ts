@@ -11,6 +11,7 @@ import { patchTaskFields } from "../tasks/diagram/services/patchTaskFields";
 import { STATUS_CLOSED } from "../tasks/meta/taskStatuses";
 import { bodyOf, QuickStatus } from "../tasks/quickStatus/useQuickStatusChange";
 import { afterTaskDeleted } from "../tasks/services/deleteTaskCommit";
+import { withMirroredValues } from "../tasks/services/taskSaveFields";
 import { statuses } from "../tasks/utils/taskMeta";
 import type { BriefingTask, BriefingToday } from "./briefingToday";
 import { applyTodayAction, nextWorkingDay, TodayAction } from "./todayActions";
@@ -188,15 +189,18 @@ export const useTodayQuickActions = ({ useTM, localDate, data }: Deps) => {
                 );
                 const preview = useTM.currentPreviewTask;
                 if (preview && preview.id === id) {
-                    useTM.setCurrentPreviewTask({
-                        ...preview,
-                        ...(action === "done"
-                            ? {
-                                  status:
-                                      statuses.find((s) => s.status === closed) ?? preview.status,
-                              }
-                            : { dueDate: due ?? "" }),
-                    });
+                    useTM.setCurrentPreviewTask(
+                        withMirroredValues(preview, {
+                            ...preview,
+                            ...(action === "done"
+                                ? {
+                                      status:
+                                          statuses.find((s) => s.status === closed) ??
+                                          preview.status,
+                                  }
+                                : { dueDate: due ?? "" }),
+                        })
+                    );
                 }
                 afterTaskDeleted(id, source ? { ...source, ...patch } : null);
             },

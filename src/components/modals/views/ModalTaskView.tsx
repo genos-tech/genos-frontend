@@ -199,8 +199,12 @@ export const ModalTaskView = (props: ModalTaskViewProps) => {
         currentPreviewKind: "task",
         currentPreviewMilestoneId: -1,
         setCurrentPreviewTask: (next) => {
-            const resolved = typeof next === "function" ? next(modalTask ?? undefined) : next;
-            if (resolved) setModalTask(resolved);
+            // On the copy as it is NOW: a save's answer updates it after later picks, and
+            // working from this render's copy would undo them (MIP-2917).
+            setModalTask((prev) => {
+                const resolved = typeof next === "function" ? next(prev ?? undefined) : next;
+                return resolved || prev;
+            });
         },
         setIsTaskPreviewVisible: (visible: boolean) => {
             if (!visible) onClose();

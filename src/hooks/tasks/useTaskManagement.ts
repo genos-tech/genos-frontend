@@ -26,6 +26,7 @@ import { popSpecificProjectTasks } from "../../features/tasks/services/popSpecif
 import { primeProjectScopeFromStore } from "../../features/tasks/services/primeProjectScope";
 import { ProjectTemplateDefaults } from "../../features/tasks/services/projectTemplateDefaults";
 import { revalidateCachedTask } from "../../features/tasks/services/revalidateCachedTask";
+import { withMirroredValues } from "../../features/tasks/services/taskSaveFields";
 import {
     applyTreePositionToDescendants,
     resolveRootTaskId,
@@ -1066,7 +1067,7 @@ export const useTaskManagement = (
                         prev &&
                         String(prev.id) === String(taskId) &&
                         prev.status?.status !== freshStatusLabel
-                            ? { ...prev, status: fresh.status }
+                            ? withMirroredValues(prev, { ...prev, status: fresh.status })
                             : prev
                     );
                 })

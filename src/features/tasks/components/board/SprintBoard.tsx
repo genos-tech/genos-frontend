@@ -25,6 +25,7 @@ import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import { createQuickTask } from "../../services/createQuickTask";
 import { emitTasksBulkChanged, emitTaskTouched } from "../../services/taskEvents";
 import { reportTaskNotSaved } from "../../services/taskNotSavedError";
+import { withMirroredValues } from "../../services/taskSaveFields";
 import { updateTaskFromTable } from "../../services/updateTaskFromTable";
 import { isWidening, useProjectStatusScope } from "../../state/projectStatusScopeStore";
 import { FilterProps } from "../../types/TaskTableTypes";
@@ -253,13 +254,19 @@ export const SprintBoard = (props: SprintBoardProps) => {
             const preview = useTM.currentPreviewTask;
             if (!preview || String(preview.id) !== taskId) return;
             const statusObj = statuses.find((s) => s.status === newStatus) ?? preview.status;
-            useTM.setCurrentPreviewTask({
-                ...preview,
-                customStatusId:
-                    statusId ??
-                    keptCustomStatusId(preview.status?.status, newStatus, preview.customStatusId),
-                status: statusObj,
-            });
+            useTM.setCurrentPreviewTask(
+                withMirroredValues(preview, {
+                    ...preview,
+                    customStatusId:
+                        statusId ??
+                        keptCustomStatusId(
+                            preview.status?.status,
+                            newStatus,
+                            preview.customStatusId
+                        ),
+                    status: statusObj,
+                })
+            );
         },
         [useTM]
     );
@@ -401,7 +408,9 @@ export const SprintBoard = (props: SprintBoardProps) => {
                 myself,
                 socket || null,
                 accessToken,
-                teamMembers
+                teamMembers,
+                // The card before the move: only its status is saved (MIP-2917).
+                movedTask
             );
 
             useTM.setAllTasks((prev) =>
