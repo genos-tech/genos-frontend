@@ -653,6 +653,19 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                     p: 0,
                     "--ListItem-paddingY": "8px",
                     "--ListItem-paddingX": "0px",
+                    // A phone: the label sits above its field and the field gets the whole width,
+                    // so a name or a project is not cut to "Sam T…" beside a 96 px label
+                    // (MIP-2868). From `md` up the label stays on the left, as before.
+                    // Same cut-off as `useIsMobile` (below `md`); written as a media query because a
+                    // responsive `sx` value with `md: undefined` would keep the phone value on desktop.
+                    "@media (max-width: 899.95px)": {
+                        "& li:not([data-inline-row])": {
+                            flexDirection: "column",
+                            alignItems: "stretch",
+                            gap: 0.5,
+                        },
+                        "& li:not([data-inline-row]) > *": { flex: "none" },
+                    },
                 }}
             >
                 {/* Assignee and Reporter Row — the two owner fields share

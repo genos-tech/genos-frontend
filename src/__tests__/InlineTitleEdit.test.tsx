@@ -326,4 +326,27 @@ describe("InlineTitleEdit (field variant)", () => {
         fireEvent.blur(el);
         expect(onCommit).toHaveBeenCalledWith("Real change");
     });
+
+    describe("multiline (a phone: the whole title on up to three lines, MIP-2868)", () => {
+        it("is a textarea only when asked; the default stays a one-line input", () => {
+            const { unmount } = render(<Host variant="field" />);
+            expect(screen.getByRole("textbox", { name: "Task title" }).tagName).toBe("INPUT");
+            unmount();
+            render(<Host variant="field" multiline />);
+            expect(screen.getByRole("textbox", { name: "Task title" }).tagName).toBe("TEXTAREA");
+        });
+
+        it("Enter still commits once and a pasted line break becomes a space", () => {
+            const onCommit = vi.fn();
+            render(<Host variant="field" multiline onCommit={onCommit} />);
+            const el = screen.getByRole("textbox", { name: "Task title" }) as HTMLTextAreaElement;
+            el.focus();
+            fireEvent.change(el, { target: { value: "First line\nsecond line" } });
+            expect(el.value).toBe("First line second line");
+            fireEvent.keyDown(el, { key: "Enter" });
+            fireEvent.blur(el);
+            expect(onCommit).toHaveBeenCalledTimes(1);
+            expect(onCommit).toHaveBeenCalledWith("First line second line");
+        });
+    });
 });
