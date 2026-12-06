@@ -50,6 +50,7 @@ import { Bubble, type BubbleLayout } from "../../components/ui/bubble";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { SkeletonLines, SkeletonRows, Spinner } from "../../components/ui/feedback/Skeleton";
+import { chipHitAreaSx } from "../../components/ui/touchTargets";
 import { useBubbleStylePreference } from "../../hooks/common/bubbleStylePreferenceState";
 import { fmt, useTranslation, type Locale, type Messages } from "../../i18n";
 import type {
@@ -1255,6 +1256,7 @@ export const SpotlightContent = ({
                                     }}
                                     sx={{
                                         "--Chip-minHeight": "26px",
+                                        ...chipHitAreaSx(26),
                                         fontWeight: 600,
                                         ...(scopeDisabled ? { opacity: 0.45 } : {}),
                                     }}

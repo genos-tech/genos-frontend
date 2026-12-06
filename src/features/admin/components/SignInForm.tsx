@@ -22,6 +22,7 @@ import { useNavigate } from "react-router-dom";
 
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { SignInFormStyles } from "../../../components/ui/styles/commonStyle";
+import { tallHitAreaSx, TOUCH_TARGET } from "../../../components/ui/touchTargets";
 import {
     AUTH_LOCAL_STORAGE_KEYS,
     clearUserScopedLocalStorage,
@@ -347,6 +348,7 @@ export const SignInForm = () => {
                                     level="title-sm"
                                     type="button"
                                     sx={{
+                                        ...tallHitAreaSx(),
                                         color: styles.linkColor,
                                         fontWeight: 600,
                                         transition: "all 0.2s ease",
@@ -574,6 +576,25 @@ export const SignInForm = () => {
                                                 "& .MuiCheckbox-checkbox": {
                                                     borderRadius: "6px",
                                                 },
+                                                // A finger: the box and its label are a 44px-high target
+                                                // (invisible, nothing moves).
+                                                "@media (pointer: coarse)": {
+                                                    "& .MuiCheckbox-action": {
+                                                        inset: "-13px -6px",
+                                                    },
+                                                    "& .MuiCheckbox-label": {
+                                                        position: "relative",
+                                                    },
+                                                    "& .MuiCheckbox-label::after": {
+                                                        content: '""',
+                                                        position: "absolute",
+                                                        top: "50%",
+                                                        left: 0,
+                                                        width: "100%",
+                                                        height: TOUCH_TARGET,
+                                                        transform: "translateY(-50%)",
+                                                    },
+                                                },
                                             }}
                                             onChange={(event) => {
                                                 if (event.target.checked) {
@@ -586,6 +607,7 @@ export const SignInForm = () => {
                                             level="body-sm"
                                             type="button"
                                             sx={{
+                                                ...tallHitAreaSx(),
                                                 color: styles.linkColor,
                                                 fontWeight: 500,
                                                 transition: "all 0.2s ease",
