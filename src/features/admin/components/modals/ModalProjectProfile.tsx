@@ -35,6 +35,8 @@ import { ImageUploading } from "../../../../components/ui/feedback/ImageUploadin
 import { useFileSizeGuard } from "../../../../components/ui/feedback/useFileSizeGuard";
 import { useImageUpload } from "../../../../components/ui/feedback/useImageUpload";
 import { SearchField } from "../../../../components/ui/fields/SearchField";
+import { SyncedGroupsStrip } from "../../../../components/ui/groupLinks/SyncedGroupsStrip";
+import { ViaGroupLine } from "../../../../components/ui/groupLinks/ViaGroupLine";
 import { MemberRoleControl } from "../../../../components/ui/memberRoles/MemberRoleControl";
 import { useMemberRemoval } from "../../../../components/ui/memberRoles/useMemberRemoval";
 import { ModalLeaveConfirm } from "../../../../components/ui/misc/ModalLeaveConfirm";
@@ -44,6 +46,7 @@ import { PrivacySwitches } from "../../../../components/ui/PrivacySwitches";
 import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
+import { usePlaceGroupLinks } from "../../../../hooks/common/usePlaceGroupLinks";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
@@ -159,6 +162,17 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         projectProfile?.projectMembers
     );
     const canManage = !!projectProfile && canManageMembers(myRole);
+    // Group links on this project (MIP-2940): empty, and no request, while the team has them off.
+    const placeLinks = usePlaceGroupLinks(
+        projectProfile?.projectId != null
+            ? {
+                  teamId: myself.teamId,
+                  targetType: "project",
+                  targetId: String(projectProfile.projectId),
+              }
+            : null,
+        openModalProjectProfile
+    );
 
     // Offering the project to another organization is a TEAM-level act, not
     // a project-level one: the host team consents to the share, so a project
@@ -1025,6 +1039,20 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                 />
                                             </Stack>
                                         </FormControl>
+                                        <SyncedGroupsStrip
+                                            accessToken={accessToken ?? ""}
+                                            byUser={placeLinks.byUser}
+                                            canUnlink={canManage}
+                                            links={placeLinks.links}
+                                            placeName={
+                                                projectProfile?.projectName ?? pmChat.chatName
+                                            }
+                                            zIndex={PROFILE_MODAL_Z_INDEX + 1}
+                                            onChanged={() => {
+                                                void placeLinks.reload();
+                                                void loadProjectProfileData();
+                                            }}
+                                        />
                                         <Box
                                             sx={{
                                                 maxHeight: "300px",
@@ -1053,17 +1081,26 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                             setOpenUserProfile(true);
                                                         }}
                                                     >
-                                                        <AvatarWithStatus
-                                                            avatarUser={member}
-                                                            clickable={false}
-                                                            useCM={useCM}
-                                                            isYou={false}
-                                                            myself={myself}
-                                                            setMyself={setMyself}
-                                                            showNameAndEmail={true}
-                                                            socket={socket}
-                                                            useUISM={useUISM}
-                                                        />
+                                                        <Box sx={{ minWidth: 0 }}>
+                                                            <AvatarWithStatus
+                                                                avatarUser={member}
+                                                                clickable={false}
+                                                                useCM={useCM}
+                                                                isYou={false}
+                                                                myself={myself}
+                                                                setMyself={setMyself}
+                                                                showNameAndEmail={true}
+                                                                socket={socket}
+                                                                useUISM={useUISM}
+                                                            />
+                                                            <ViaGroupLine
+                                                                member={
+                                                                    placeLinks.byUser[
+                                                                        member.userId
+                                                                    ]
+                                                                }
+                                                            />
+                                                        </Box>
                                                         <Box
                                                             sx={{
                                                                 ml: "auto",
@@ -1499,7 +1536,10 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                           }
                         : undefined
                 }
-                onLinked={() => void loadProjectProfileData()}
+                onLinked={() => {
+                    void placeLinks.reload();
+                    void loadProjectProfileData();
+                }}
             />
         </>
     );
