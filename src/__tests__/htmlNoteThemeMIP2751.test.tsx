@@ -54,3 +54,25 @@ describe("HTML note frame follows the app theme", () => {
         expect(open.getAttribute("sandbox")).toBe("allow-scripts");
     });
 });
+
+describe("HTML note frame border (MIP-2751)", () => {
+    // The wrapper's own rules, whatever media query they sit in.
+    const rulesOf = (el: Element): string => {
+        const classes = [...el.classList];
+        return [...document.querySelectorAll("style")]
+            .flatMap((s) => [...(s.sheet?.cssRules ?? [])].map((r) => r.cssText))
+            .filter((text) => classes.some((c) => text.includes(`.${c}`)))
+            .join("\n");
+    };
+
+    it("never resets the side colours with a `border-inline` shorthand", async () => {
+        render(view());
+        const css = rulesOf((await frame()).parentElement as Element);
+        // The width of the sides may change with the screen, but only through `-width`: the
+        // shorthand sets the colour too (to the text colour), so left and right stopped following
+        // the theme while top and bottom did.
+        expect(css).toContain("border-inline-width");
+        expect(css).not.toMatch(/border-inline\s*:/);
+        expect(css).not.toMatch(/border-(left|right)\s*:/);
+    });
+});
