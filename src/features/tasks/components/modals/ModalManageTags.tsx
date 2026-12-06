@@ -11,6 +11,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
@@ -61,6 +62,8 @@ export const ModalManageTags: React.FC<Props> = ({
             setErrorMessage(null);
         }
     }, [open]);
+
+    const tagAction = useBusyAction();
 
     const startEdit = (tag: TagListProps) => {
         setEditingTag(tag.tagName);
@@ -211,7 +214,8 @@ export const ModalManageTags: React.FC<Props> = ({
     };
 
     // The name + color editor of one tag row, shared by "edit" and "new".
-    const editFields = (onSave: () => void) => (
+    // One tag request at a time (MIP-2919): the check or the "Yes" spins until the answer is in.
+    const editFields = (onSave: () => Promise<void>) => (
         <>
             <Input
                 size="sm"
@@ -220,7 +224,7 @@ export const ModalManageTags: React.FC<Props> = ({
                 onChange={(e) => setEditName(e.target.value)}
                 onKeyDown={(e) => {
                     if (e.key === "Enter" && editName.trim()) {
-                        onSave();
+                        void tagAction.run(onSave);
                     } else if (e.key === "Escape") {
                         // The dialog's own Escape must not also close it.
                         e.stopPropagation();
@@ -245,9 +249,10 @@ export const ModalManageTags: React.FC<Props> = ({
                     aria-label={t.tasks.modals.manageTags.saveTooltip}
                     color="primary"
                     disabled={!editName.trim()}
+                    loading={tagAction.busy}
                     size="sm"
                     variant="plain"
-                    onClick={() => onSave()}
+                    onClick={() => void tagAction.run(onSave)}
                 >
                     <CheckRoundedIcon sx={{ fontSize: 18 }} />
                 </IconButton>
@@ -343,9 +348,12 @@ export const ModalManageTags: React.FC<Props> = ({
                                         </Typography>
                                         <Button
                                             color="danger"
+                                            loading={tagAction.busy}
                                             size="sm"
                                             variant="soft"
-                                            onClick={() => deleteTag(tag.tagName)}
+                                            onClick={() =>
+                                                void tagAction.run(() => deleteTag(tag.tagName))
+                                            }
                                         >
                                             {t.tasks.modals.manageTags.yes}
                                         </Button>

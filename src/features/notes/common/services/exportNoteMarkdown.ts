@@ -1,3 +1,4 @@
+import { beginPending } from "../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../types/admin";
 import { loadSpecificNote } from "./loadSpecificNote";
 import { downloadMarkdown, noteBlocksToMarkdown } from "./noteMarkdown";
@@ -33,6 +34,8 @@ export const exportNoteMarkdown = async ({
     fallbackTitle = "",
     fallbackBody,
 }: ExportNoteArgs): Promise<void> => {
+    // A menu item has no control to spin: the top bar shows the wait while the note is fetched.
+    const endPending = beginPending();
     try {
         const fresh = await loadSpecificNote(myself, noteType, noteId, accessToken);
         const body = fresh && !fresh.error ? fresh.body : fallbackBody;
@@ -40,5 +43,7 @@ export const exportNoteMarkdown = async ({
         downloadMarkdown(fresh?.title || fallbackTitle, md);
     } catch (err) {
         console.error("Markdown export failed:", err);
+    } finally {
+        endPending();
     }
 };

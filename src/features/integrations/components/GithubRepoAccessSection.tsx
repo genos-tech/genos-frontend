@@ -13,6 +13,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { Clickable } from "../../../components/ui/Clickable";
 import { DataState } from "../../../components/ui/feedback/DataState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import {
@@ -63,6 +64,7 @@ export const GithubRepoAccessSection = ({
     // The repo list request FAILED (MIP-1276); "GitHub isn't connected" is an
     // answer, not a failure, and an empty `owners` list is a real empty state.
     const [loadFailed, setLoadFailed] = useState(false);
+    const reauthorize = useBusyAction();
     const [expandedOwner, setExpandedOwner] = useState<string | null>(null);
 
     const { getToken, sessionKey } = useTokenSession(accessToken);
@@ -268,14 +270,19 @@ export const GithubRepoAccessSection = ({
                         )}
                         {!appMode && (
                             <Button
+                                loading={reauthorize.busy}
                                 size="sm"
                                 variant="soft"
                                 onClick={() => {
-                                    void redirectToOAuthConnect(
-                                        "github",
-                                        accessToken,
-                                        undefined,
-                                        setError
+                                    void reauthorize.run(
+                                        () =>
+                                            redirectToOAuthConnect(
+                                                "github",
+                                                accessToken,
+                                                undefined,
+                                                setError
+                                            ),
+                                        (ok) => ok
                                     );
                                 }}
                             >

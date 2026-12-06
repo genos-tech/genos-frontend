@@ -38,6 +38,7 @@ import { useAuth } from "../../../context/authState";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
+import { trackPending } from "../../../services/pending/pendingStore";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
@@ -182,7 +183,8 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
     };
 
     const copy = async (skill: SkillRow) => {
-        const res = await copySkill(accessToken, skill.id, teamId);
+        // Copy and Hide are menu items (the menu closes on click): the top bar shows the wait.
+        const res = await trackPending(copySkill(accessToken, skill.id, teamId));
         if (res.ok) {
             toast.success(m.list.copied);
             setTab("mine");
@@ -196,7 +198,7 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
 
     const toggleHidden = async (skill: SkillRow) => {
         const hide = !skill.hiddenByTeam;
-        const res = await setSkillHidden(accessToken, skill.id, hide);
+        const res = await trackPending(setSkillHidden(accessToken, skill.id, hide));
         if (res.ok) {
             toast.success(hide ? m.team.hiddenToast : m.team.shownToast);
         } else {

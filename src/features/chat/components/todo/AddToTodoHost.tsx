@@ -5,6 +5,7 @@ import { appendTodoFromMessage } from "./services/appendTodoFromMessage";
 import { toast } from "../../../../components/ui/feedback/toastStore";
 import { UseTodoGroupsState } from "../../../../hooks/useTodoGroups";
 import { useTranslation } from "../../../../i18n";
+import { trackPending } from "../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../types/admin";
 import { AllChatProps } from "../../../../types/chat";
 import { getFirstLine } from "../../utils/common";
@@ -36,14 +37,17 @@ export const AddToTodoHost = ({
         if (!request) return;
         // Clear first: a second request for the same message must not be swallowed.
         setTodoFromMessageBubble(null);
-        void (async () => {
-            const created = await createFrom(request, accessToken, myself, allChats);
-            if (!created) return;
-            // `appendTodoFromMessage` bypassed the hook's optimistic mutator, so re-pull
-            // the groups for an authoritative view.
-            await useTG.refresh();
-            toast.success(t.chat.feedback.todoAddedFromMessage, { duration: ADDED_TOAST_MS });
-        })();
+        // The menu item that asked has already closed: the top bar shows the wait (MIP-2919).
+        void trackPending(
+            (async () => {
+                const created = await createFrom(request, accessToken, myself, allChats);
+                if (!created) return;
+                // `appendTodoFromMessage` bypassed the hook's optimistic mutator, so re-pull
+                // the groups for an authoritative view.
+                await useTG.refresh();
+                toast.success(t.chat.feedback.todoAddedFromMessage, { duration: ADDED_TOAST_MS });
+            })()
+        );
         // Only a new request should run this, not a new `useTG` or `allChats` identity.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [request]);

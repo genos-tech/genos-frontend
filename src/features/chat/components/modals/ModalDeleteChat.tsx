@@ -3,6 +3,7 @@ import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import { Box, Button, Radio, RadioGroup, Typography } from "@mui/joy";
 
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 
@@ -41,6 +42,7 @@ export const ModalDeleteChat = ({
     const { t } = useTranslation();
     const copy = t.common.deleteChat;
     const [mode, setMode] = useState<DeleteChatMode>("soft");
+    const archiveAction = useBusyAction();
 
     // Every opening starts on the safe choice, not on whatever was picked last time.
     useEffect(() => {
@@ -107,10 +109,11 @@ export const ModalDeleteChat = ({
                         {t.common.archive.archiveInsteadHint}
                     </Typography>
                     <Button
+                        loading={archiveAction.busy}
                         size="sm"
                         sx={{ borderRadius: g.radius.sm }}
                         variant="outlined"
-                        onClick={() => void onArchive()}
+                        onClick={() => void archiveAction.run(onArchive)}
                     >
                         {t.common.archive.archiveInstead}
                     </Button>

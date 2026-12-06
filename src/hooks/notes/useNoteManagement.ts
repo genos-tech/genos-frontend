@@ -92,6 +92,7 @@ import { onTaskTouched } from "../../features/tasks/services/taskEvents";
 import { fmt, getMessages } from "../../i18n";
 import type { ToolResultNoteFolderRef } from "../../services/agentApi";
 import { forceDeleteNote } from "../../services/forceDelete";
+import { trackPending } from "../../services/pending/pendingStore";
 import { syncStatus, type NoteListScope } from "../../services/syncStatus";
 import { UserProps } from "../../types/admin";
 import {
@@ -196,6 +197,12 @@ export type NoteOpenFailure = {
 
 /** How long after a failed note-list load the one retry goes out. */
 export const NOTE_LIST_RETRY_MS = 5000;
+
+/** The same function, with the top bar up while its promise is unsettled (MIP-2765 / MIP-2919). */
+const showPending =
+    <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+    (...args: A): Promise<R> =>
+        trackPending(fn(...args));
 
 export interface NoteManagementState {
     // New tab strip API (synchronous; replaces the legacy
@@ -3040,11 +3047,12 @@ export const useNoteManagement = (
         isNodeExpanded,
         toggleNodeExpanded,
 
-        // Note creation functions
-        handleCreateNewChatNote,
+        // Note creation functions. The three a person triggers show the top bar while the
+        // server makes the note (MIP-2919): the new tab only opens once it answers.
+        handleCreateNewChatNote: showPending(handleCreateNewChatNote),
         handleCreateNewChatNoteIfNotExist,
-        handleCreateNewTaskNote,
-        handleCreateNewMyNote,
+        handleCreateNewTaskNote: showPending(handleCreateNewTaskNote),
+        handleCreateNewMyNote: showPending(handleCreateNewMyNote),
 
         // Note loading function
         loadNote,

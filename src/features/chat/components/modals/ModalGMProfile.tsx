@@ -49,6 +49,7 @@ import { PrivacySwitches } from "../../../../components/ui/PrivacySwitches";
 import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
@@ -163,6 +164,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
     const isGMOwner = !!gmProfile && myself.userId === gmProfile.ownerUserId;
     // Archive state (MIP-1693): the owner archives or restores the group; others see the notice only.
     const gmArchived = useIsChatArchived(gmChat);
+    const archiveAction = useBusyAction();
     const canShowLeave = !!gmProfile && !isGMOwner;
     // The owner cannot leave, so deleting is how an owner retires a group (MIP-1705). The server
     // refuses anyone else; the button is only offered to the owner.
@@ -1267,10 +1269,11 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
 
                                     {gmArchived && (
                                         <ArchivedBanner
+                                            busy={archiveAction.busy}
                                             kind="chat"
                                             onRestore={
                                                 isGMOwner
-                                                    ? () => void handleArchiveGM()
+                                                    ? () => void archiveAction.run(handleArchiveGM)
                                                     : undefined
                                             }
                                         />
@@ -1285,6 +1288,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                             }}
                                         >
                                             <Button
+                                                loading={archiveAction.busy}
                                                 sx={{ borderRadius: g.radius.sm }}
                                                 variant="outlined"
                                                 startDecorator={
@@ -1294,7 +1298,9 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                                         <ArchiveOutlinedIcon fontSize="small" />
                                                     )
                                                 }
-                                                onClick={() => void handleArchiveGM()}
+                                                onClick={() =>
+                                                    void archiveAction.run(handleArchiveGM)
+                                                }
                                             >
                                                 {gmArchived
                                                     ? t.common.archive.unarchiveMenuChat

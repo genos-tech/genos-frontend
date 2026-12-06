@@ -34,6 +34,7 @@ import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMiles
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../i18n";
 import { withTasks } from "../../i18n/sections/tasks";
+import { beginPending } from "../../services/pending/pendingStore";
 import { emitRequestError } from "../../services/requestErrorNotifier";
 import { UserProps } from "../../types/admin";
 import { archiveProject, unarchiveProject } from "../archive/archiveApi";
@@ -210,6 +211,8 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
         const current = usePM.currentProject;
         if (!current || archiveBusy) return;
         setArchiveBusy(true);
+        // The menu item has no control to spin (it closes on click): the top bar shows the wait.
+        const endPending = beginPending();
         try {
             if (archived) {
                 await unarchiveProject(accessToken, myself.teamId, archivedRecord ?? current);
@@ -226,6 +229,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 archived ? t.common.archive.unarchiveFailed : t.common.archive.archiveFailed
             );
         } finally {
+            endPending();
             setArchiveBusy(false);
         }
     };

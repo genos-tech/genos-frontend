@@ -8,6 +8,7 @@ import { useColorScheme } from "@mui/joy/styles";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonLines } from "../../../components/ui/feedback/Skeleton";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { purplePalette } from "../../../theme/purplePalette";
@@ -92,6 +93,7 @@ export const LinkedPrCard = ({ url, accessToken, hideOnNotConnected }: Props) =>
     const [result, setResult] = useState<PrStatusResult | null>(null);
     // Bumped by Retry: the effect below runs again for the same PR.
     const [attempt, setAttempt] = useState(0);
+    const connectAction = useBusyAction();
 
     const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
@@ -127,14 +129,19 @@ export const LinkedPrCard = ({ url, accessToken, hideOnNotConnected }: Props) =>
                         {t.integrations.pullRequest.linkedCard.connectPrompt}
                     </Alert>
                     <Button
+                        loading={connectAction.busy}
                         size="sm"
                         startDecorator={<LinkRoundedIcon />}
                         sx={{ alignSelf: "flex-start" }}
                         onClick={() => {
-                            void redirectToOAuthConnect(
-                                "github",
-                                accessToken,
-                                window.location.pathname
+                            void connectAction.run(
+                                () =>
+                                    redirectToOAuthConnect(
+                                        "github",
+                                        accessToken,
+                                        window.location.pathname
+                                    ),
+                                (ok) => ok
                             );
                         }}
                     >

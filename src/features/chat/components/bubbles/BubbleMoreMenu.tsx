@@ -30,6 +30,7 @@ import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
 import { forceDeleteMessage } from "../../../../services/forceDelete";
+import { trackPending } from "../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../types/admin";
 import { ChatProps, FlaggedMessageProps, MessageProps } from "../../../../types/chat";
 import { useIsChatArchived } from "../../../archive/archiveState";
@@ -320,11 +321,14 @@ export const BubbleMoreMenu = (props: BubbleMoreMenuProps) => {
             label: isPinnedForEveryone
                 ? t.chat.pinnedMessages.unpinForEveryone
                 : t.chat.pinnedMessages.pinForEveryone,
+            // The menu closes on click: the top bar shows the wait (MIP-2919).
             onClick: () =>
-                void changeMessagePin(
-                    chat.chatId,
-                    message.messageIdWithChatId!,
-                    !isPinnedForEveryone
+                void trackPending(
+                    changeMessagePin(
+                        chat.chatId,
+                        message.messageIdWithChatId!,
+                        !isPinnedForEveryone
+                    )
                 ),
             // A reply also sent to the chat is still a thread reply, which cannot be pinned.
             visible:

@@ -42,6 +42,7 @@ import { NoteManagementState } from "../../../../../hooks/notes/useNoteManagemen
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
+import { trackPending } from "../../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../types/chat";
 import { TaskNoteProps } from "../../../../../types/notes";
@@ -304,7 +305,8 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
             return;
         }
         if (taskContent.id) {
-            await deleteTaskAttachment(taskContent.id, attachmentId, accessToken);
+            // The delete icon has no spinner of its own: the top bar shows the wait (MIP-2919).
+            await trackPending(deleteTaskAttachment(taskContent.id, attachmentId, accessToken));
         }
         onAttachmentDeleted(attachmentId);
     };
