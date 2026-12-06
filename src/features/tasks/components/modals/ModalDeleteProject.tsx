@@ -6,6 +6,7 @@ import axios from "axios";
 
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../../context/authState";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useTranslation } from "../../../../i18n";
 import { authApi } from "../../../../services/api";
@@ -42,6 +43,7 @@ export const ModalDeleteProject: React.FC<Props> = ({
 }) => {
     const { accessToken } = useAuth();
     const { t } = useTranslation();
+    const archiveAction = useBusyAction();
 
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -201,10 +203,11 @@ export const ModalDeleteProject: React.FC<Props> = ({
                         {t.common.archive.archiveInsteadHint}
                     </Typography>
                     <Button
+                        loading={archiveAction.busy}
                         size="sm"
                         sx={{ borderRadius: g.radius.sm }}
                         variant="outlined"
-                        onClick={() => void archiveInstead()}
+                        onClick={() => void archiveAction.run(archiveInstead)}
                     >
                         {t.common.archive.archiveInstead}
                     </Button>

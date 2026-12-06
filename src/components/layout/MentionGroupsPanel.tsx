@@ -19,6 +19,7 @@ import { Socket } from "socket.io-client";
 
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
+import { useBusyAction } from "../../hooks/common/useBusyAction";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../i18n";
@@ -67,6 +68,7 @@ export const MentionGroupsPanel = ({
         [mentionGroups, selectedGroupId]
     );
 
+    const createAction = useBusyAction();
     const handleCreate = async () => {
         const trimmed = newName.trim();
         if (!trimmed) return;
@@ -131,7 +133,7 @@ export const MentionGroupsPanel = ({
                                     autoFocus
                                     onChange={(e) => setNewName(e.target.value)}
                                     onKeyDown={(e) => {
-                                        if (e.key === "Enter") void handleCreate();
+                                        if (e.key === "Enter") void createAction.run(handleCreate);
                                         if (e.key === "Escape") setCreating(false);
                                     }}
                                 />
@@ -152,9 +154,10 @@ export const MentionGroupsPanel = ({
                                     </Button>
                                     <Button
                                         disabled={!newName.trim()}
+                                        loading={createAction.busy}
                                         size="sm"
                                         variant="solid"
-                                        onClick={() => void handleCreate()}
+                                        onClick={() => void createAction.run(handleCreate)}
                                     >
                                         {t.common.actions.create}
                                     </Button>

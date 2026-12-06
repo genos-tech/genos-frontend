@@ -102,8 +102,15 @@ export const ConnectionsSection = ({ accessToken }: ConnectionsSectionProps) => 
         return ok;
     };
 
-    const startConnect = (provider: "google" | "github") => {
-        void redirectToOAuthConnect(provider, accessToken, undefined, setError);
+    // The Connect / Grant / Add button that was clicked spins until the browser leaves for the
+    // consent page; it stays spinning on success and comes back only if the start failed
+    // (MIP-2919). `key` tells the buttons apart: several can sit on the page at once.
+    const [connectingKey, setConnectingKey] = useState<string | null>(null);
+    const startConnect = async (provider: "google" | "github", key: string) => {
+        if (connectingKey !== null) return;
+        setConnectingKey(key);
+        const ok = await redirectToOAuthConnect(provider, accessToken, undefined, setError);
+        if (!ok) setConnectingKey(null);
     };
 
     /** What a GitHub row adds when the App is on (MIP-2090): a line of state under the account
@@ -131,6 +138,7 @@ export const ConnectionsSection = ({ accessToken }: ConnectionsSectionProps) => 
         extras?: GithubRowExtras;
     }) => {
         const isPrimary = connection?.is_primary === true;
+        const rowKey = `${provider}:${connection?.id ?? "none"}`;
         return (
             <Card sx={{ p: 2 }} variant="outlined">
                 <Stack
@@ -167,8 +175,9 @@ export const ConnectionsSection = ({ accessToken }: ConnectionsSectionProps) => 
                                 <Button
                                     color="primary"
                                     disabled={extras.action.disabled}
+                                    loading={connectingKey === `${rowKey}:action`}
                                     variant={connection ? "soft" : "solid"}
-                                    onClick={() => startConnect(provider)}
+                                    onClick={() => void startConnect(provider, `${rowKey}:action`)}
                                 >
                                     {extras.action.label}
                                 </Button>
@@ -184,8 +193,9 @@ export const ConnectionsSection = ({ accessToken }: ConnectionsSectionProps) => 
                     {connection && provider === "google" && !hasCalendarScope(connection) && (
                         <Button
                             color="primary"
+                            loading={connectingKey === `${rowKey}:grant`}
                             variant="solid"
-                            onClick={() => startConnect(provider)}
+                            onClick={() => void startConnect(provider, `${rowKey}:grant`)}
                         >
                             {t.integrations.connections.grantCalendarAccess}
                         </Button>
@@ -212,7 +222,10 @@ export const ConnectionsSection = ({ accessToken }: ConnectionsSectionProps) => 
                         </AppTooltip>
                     ) : (
                         !extras?.action && (
-                            <Button onClick={() => startConnect(provider)}>
+                            <Button
+                                loading={connectingKey === `${rowKey}:connect`}
+                                onClick={() => void startConnect(provider, `${rowKey}:connect`)}
+                            >
                                 {t.integrations.connections.connect}
                             </Button>
                         )
@@ -449,10 +462,11 @@ export const ConnectionsSection = ({ accessToken }: ConnectionsSectionProps) => 
                         DIFFERENT account than the one they're signed
                         into. */}
                         <Button
+                            loading={connectingKey === "google:add"}
                             startDecorator={<AddRoundedIcon />}
                             sx={{ alignSelf: "flex-start" }}
                             variant="outlined"
-                            onClick={() => startConnect("google")}
+                            onClick={() => void startConnect("google", "google:add")}
                         >
                             {t.integrations.connections.addGoogleAccount}
                         </Button>

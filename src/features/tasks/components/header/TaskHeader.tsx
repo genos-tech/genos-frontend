@@ -25,6 +25,7 @@ import { UIStateManagementState } from "../../../../hooks/common/useUIStateManag
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { beginPending } from "../../../../services/pending/pendingStore";
 import { emitRequestError } from "../../../../services/requestErrorNotifier";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
@@ -111,6 +112,8 @@ export const TaskHeader = ({
         const current = usePM.currentProject;
         if (!current || archiveBusy) return;
         setArchiveBusy(true);
+        // The menu item has no control to spin (it closes on click): the top bar shows the wait.
+        const endPending = beginPending();
         try {
             if (archived) {
                 await unarchiveProject(accessToken, myself.teamId, archivedRecord ?? current);
@@ -127,6 +130,7 @@ export const TaskHeader = ({
                 archived ? t.common.archive.unarchiveFailed : t.common.archive.archiveFailed
             );
         } finally {
+            endPending();
             setArchiveBusy(false);
         }
     };

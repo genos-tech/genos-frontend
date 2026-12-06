@@ -8,6 +8,7 @@ import { Socket } from "socket.io-client";
 
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
@@ -193,8 +194,11 @@ export const ModalJoinProject: React.FC<Props> = ({
         }
     }
 
+    // One click, one request: the button spins and is disabled until the answer is in
+    // (MIP-2919), so a double click cannot send the join or the request twice.
+    const joinAction = useBusyAction();
     const handleJoinProject = () => {
-        joinProject();
+        void joinAction.run(joinProject);
     };
 
     return (
@@ -213,6 +217,7 @@ export const ModalJoinProject: React.FC<Props> = ({
                         {t.tasks.modals.joinProject.cancelButton}
                     </Button>
                     <Button
+                        loading={joinAction.busy}
                         endDecorator={
                             openJoinProject.isPrivate ? (
                                 <SendIcon sx={{ fontSize: 16 }} />

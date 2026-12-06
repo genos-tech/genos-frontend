@@ -29,6 +29,7 @@ import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonSt
 import { useAuth } from "../../../../context/authState";
 import { UserRepository } from "../../../../db/repositories/user";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
@@ -248,8 +249,9 @@ export const UserProfile = (props: UserProfileProps) => {
                   : t.admin.userProfile.profileFallback
               : t.admin.userProfile.myProfile;
 
+    const openDmAction = useBusyAction();
     const openDm = () => {
-        (async () => {
+        void openDmAction.run(async () => {
             if (!profileUser) return;
             // v3 DM open. Scan v3 snapshot for an
             // existing DM with this partner; if
@@ -300,7 +302,7 @@ export const UserProfile = (props: UserProfileProps) => {
             useCM.setIsMainChatVisible(true);
             setOpenUserProfile(false);
             navigate("/workspace/chat");
-        })();
+        });
     };
 
     return (
@@ -325,6 +327,7 @@ export const UserProfile = (props: UserProfileProps) => {
                     >
                         <Button
                             color="neutral"
+                            loading={openDmAction.busy}
                             size="sm"
                             variant="outlined"
                             startDecorator={

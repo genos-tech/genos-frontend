@@ -55,6 +55,7 @@ import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { SkeletonRows } from "../../components/ui/feedback/Skeleton";
 import { ConfirmDialog } from "../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../context/authState";
+import { useBusyAction } from "../../hooks/common/useBusyAction";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { fetchAgentFeatures } from "../../services/agentApi";
@@ -103,6 +104,8 @@ const CalendarTab = ({
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    // The Connect button spins from the click until the browser leaves for the consent page.
+    const connectAction = useBusyAction();
     // Set when a live calendar call returns `google_reauth_required`:
     // the account row still looks connected + scoped (so the prop-based
     // gates below pass), but its refresh token is dead. Drives the
@@ -225,10 +228,15 @@ const CalendarTab = ({
             <Stack spacing={2}>
                 <Alert color="primary">{t.integrations.calendar.connectPrompt}</Alert>
                 <Button
+                    loading={connectAction.busy}
                     startDecorator={<LinkRoundedIcon />}
                     sx={{ alignSelf: "flex-start" }}
                     onClick={() => {
-                        void redirectToOAuthConnect("google", accessToken, undefined, setError);
+                        void connectAction.run(
+                            () =>
+                                redirectToOAuthConnect("google", accessToken, undefined, setError),
+                            (ok) => ok
+                        );
                     }}
                 >
                     {t.integrations.calendar.connectButton}
@@ -246,10 +254,15 @@ const CalendarTab = ({
             <Stack spacing={2}>
                 <Alert color="warning">{t.integrations.calendar.grantPrompt}</Alert>
                 <Button
+                    loading={connectAction.busy}
                     startDecorator={<LinkRoundedIcon />}
                     sx={{ alignSelf: "flex-start" }}
                     onClick={() => {
-                        void redirectToOAuthConnect("google", accessToken, undefined, setError);
+                        void connectAction.run(
+                            () =>
+                                redirectToOAuthConnect("google", accessToken, undefined, setError),
+                            (ok) => ok
+                        );
                     }}
                 >
                     {t.integrations.calendar.grantButton}
@@ -578,6 +591,8 @@ export const GithubTab = ({
     const [pulls, setPulls] = useState<GithubPullSummary[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    // The Connect button spins from the click until the browser leaves for the consent page.
+    const connectAction = useBusyAction();
 
     const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
@@ -606,10 +621,15 @@ export const GithubTab = ({
             <Stack spacing={2}>
                 <Alert color="primary">{t.integrations.github.connectPrompt}</Alert>
                 <Button
+                    loading={connectAction.busy}
                     startDecorator={<LinkRoundedIcon />}
                     sx={{ alignSelf: "flex-start" }}
                     onClick={() => {
-                        void redirectToOAuthConnect("github", accessToken, undefined, setError);
+                        void connectAction.run(
+                            () =>
+                                redirectToOAuthConnect("github", accessToken, undefined, setError),
+                            (ok) => ok
+                        );
                     }}
                 >
                     {t.integrations.github.connectButton}
