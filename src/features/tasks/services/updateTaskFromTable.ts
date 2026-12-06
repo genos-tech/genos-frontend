@@ -9,6 +9,33 @@ import { sendUpdatedSpecificTask } from "./sendUpdatedSpecificTask";
 import { reportTaskNotSaved, TaskNotSavedError } from "./taskNotSavedError";
 import { TaskSaveRefusedError } from "./taskSaveRefusedError";
 
+const sameValue = (a: unknown, b: unknown): boolean =>
+    JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+type CustomFieldMap = TaskProps["customFieldValues"];
+
+// The loaded map with the fields the row edit changed laid on top (a field the edit emptied
+// is taken off). Unchanged: the loaded map as it is.
+const editedCustomFields = (
+    before: CustomFieldMap,
+    after: CustomFieldMap,
+    loaded: CustomFieldMap
+): CustomFieldMap => {
+    const was = before ?? {};
+    const now = after ?? {};
+    const keys = new Set([...Object.keys(was), ...Object.keys(now)]);
+    const changed = [...keys].filter(
+        (k) => !sameValue((was as Record<string, unknown>)[k], (now as Record<string, unknown>)[k])
+    );
+    if (changed.length === 0) return loaded;
+    const merged: Record<string, unknown> = { ...(loaded ?? {}) };
+    for (const k of changed) {
+        if (k in now) merged[k] = (now as Record<string, unknown>)[k];
+        else delete merged[k];
+    }
+    return merged as CustomFieldMap;
+};
+
 /**
  * Updates a task from table edits
  * @param updatedRow - The updated row data from the table
@@ -16,6 +43,9 @@ import { TaskSaveRefusedError } from "./taskSaveRefusedError";
  * @param socket - Socket.io connection
  * @param accessToken - Authentication token
  * @param teamMembers - List of team members for assignee lookup
+ * @param previousRow - The row as the table showed it before this edit. With it, only what the
+ *   edit changed is taken from the row; every other field stays as the loaded task has it, so
+ *   a row older than a change made elsewhere does not put that change back (MIP-2917).
  * @returns Promise<TaskTableProps> - The updated task table data
  * @throws TaskNotSavedError whenever nothing was stored (`TaskSaveRefusedError`
  *   for an HTTP 400). The person has already been told; the caller must put its
@@ -26,7 +56,8 @@ export const updateTaskFromTable = async (
     myself: UserProps,
     socket: Socket | null,
     accessToken: string | null,
-    teamMembers: UserProps[]
+    teamMembers: UserProps[],
+    previousRow?: TaskTableProps
 ): Promise<TaskTableProps> => {
     try {
         // Load the full task data. The row's own `updatedAt` is the freshness
@@ -41,6 +72,11 @@ export const updateTaskFromTable = async (
             accessToken,
             { expectedMinUpdatedAt: updatedRow.updatedAt ?? null }
         );
+
+        // Whether this edit changed `key` on the row. Without the previous row every field
+        // counts as changed, as before.
+        const edited = (key: keyof TaskTableProps): boolean =>
+            !previousRow || !sameValue(previousRow[key], updatedRow[key]);
 
         let fullTask: TaskProps;
         if (_fullTask && _fullTask.length === 1) {
@@ -108,7 +144,7 @@ export const updateTaskFromTable = async (
 
         // Handle assignee update if it changed
         let newAssignee: UserProps | undefined;
-        if (updatedRow.assigneeId) {
+        if (updatedRow.assigneeId && edited("assigneeId")) {
             newAssignee = teamMembers.find((member) => member.userId === updatedRow.assigneeId);
             if (newAssignee) {
                 updatedTask.assignee = newAssignee;
@@ -122,6 +158,35 @@ export const updateTaskFromTable = async (
             ? dayjs(updatedRow.dueDate).format("YYYY-MM-DD")
             : updatedRow.dueDate;
         updatedTask.dueDate = dueDateStr || updatedTask.dueDate;
+
+        // What the edit did not touch is the loaded task's, not the row's (MIP-2917). The
+        // save then sends only the edited field: `sendUpdatedSpecificTask` leaves out what
+        // equals the loaded copy.
+        if (previousRow) {
+            if (!edited("title")) updatedTask.title = fullTask.title;
+            if (!edited("status") && updatedRow.customStatusPick == null) {
+                updatedTask.status = fullTask.status;
+                updatedTask.customStatusId = fullTask.customStatusId;
+            }
+            if (!edited("priority")) updatedTask.priority = fullTask.priority;
+            if (!edited("effortLevel")) updatedTask.effortLevel = fullTask.effortLevel;
+            if (!edited("dueDate")) updatedTask.dueDate = fullTask.dueDate;
+            if (!edited("milestoneId") && !edited("parentTaskId")) {
+                updatedTask.milestoneId = fullTask.milestoneId;
+                updatedTask.parentTaskId = fullTask.parentTaskId;
+            }
+            if (!edited("tags")) {
+                updatedTask.tags = fullTask.tags;
+                updatedTask.concatTags = fullTask.concatTags;
+            }
+            // A custom-field cell changes one field: only the fields it changed go on top of
+            // the loaded map, so another field set elsewhere is kept.
+            updatedTask.customFieldValues = editedCustomFields(
+                previousRow.customFieldValues,
+                updatedRow.customFieldValues,
+                fullTask.customFieldValues
+            );
+        }
 
         // Send the updated task to the backend. It swallows every failure but a 400,
         // so `onNotSaved` is how a failed save is known here (MIP-2582).

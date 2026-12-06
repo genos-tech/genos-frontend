@@ -224,6 +224,33 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 setTmpCurrentTaskContent((prev) => stamp(prev));
                 setCurrentPreviewTask((prev) => (prev ? stamp(prev) : prev));
             };
+            // The save stored its fields: the working copies that still compare against the
+            // record this save started from now compare against what was stored, so the next
+            // save does not send these fields again over a change made elsewhere since
+            // (MIP-2917). A copy reloaded meanwhile carries its own record and is left alone.
+            // Nothing is written when no field was sent (a description autosave): the preview
+            // task is App-root state, and an identical record would only re-render it.
+            const onStoredFields = (
+                storedFields: Record<string, string>,
+                previous: Record<string, string> | undefined
+            ) => {
+                // A switch save is the outgoing task's: the copies on screen are the next one's.
+                if (taskSwitched) return;
+                if (
+                    previous &&
+                    Object.keys(storedFields).every((k) => storedFields[k] === previous[k])
+                ) {
+                    return;
+                }
+                const stamp = <T extends TaskProps | undefined>(prev: T): T =>
+                    prev &&
+                    Number(prev.id) === Number(baseTaskContent.id) &&
+                    prev.storedFields === previous
+                        ? { ...prev, storedFields }
+                        : prev;
+                setTmpCurrentTaskContent((prev) => stamp(prev));
+                setCurrentPreviewTask((prev) => stamp(prev));
+            };
             sentNegativeIds.forEach((id) => uploadingRef.current.add(uploadKey(id)));
             const endBodySave = sendContent
                 ? trackTaskBodySave(Number(baseTaskContent.id), baseTaskContent.body ?? [])
@@ -240,6 +267,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                         sendContent,
                         onCollaboratorsPruned: dropPrunedCollaborators,
                         onStoredProject,
+                        onStoredFields,
                         onStaleProject: (projectId) => {
                             staleProjectId = projectId;
                         },

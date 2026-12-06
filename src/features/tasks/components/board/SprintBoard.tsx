@@ -401,7 +401,9 @@ export const SprintBoard = (props: SprintBoardProps) => {
                 myself,
                 socket || null,
                 accessToken,
-                teamMembers
+                teamMembers,
+                // The card before the move: only its status is saved (MIP-2917).
+                movedTask
             );
 
             useTM.setAllTasks((prev) =>

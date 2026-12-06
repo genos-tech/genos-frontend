@@ -269,6 +269,11 @@ export type TaskProps = {
     // set by `loadSpecificTask` and the save. The project picker changes `project` and keeps this,
     // so a save can tell "the person moved it" from "this copy is older than a move".
     storedProjectId?: number;
+    // What this copy's fields were when it was read from the server or last saved, one string
+    // per field (`storedFieldsOf`): a save sends only the fields that differ, so a copy older
+    // than a change made elsewhere does not put the old value back (MIP-2917). Set by
+    // `loadSpecificTask` and the save; a copy without it sends every field.
+    storedFields?: Record<string, string>;
     title: string;
     body: PartialBlock[];
     // `null` means "Unassigned" — backend `TaskMaster.assignee` is a

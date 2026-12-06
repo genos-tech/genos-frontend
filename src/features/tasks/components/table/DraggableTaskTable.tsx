@@ -1087,7 +1087,14 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
         });
 
         try {
-            await updateTaskFromTable(updated, myself, socket || null, accessToken, teamMembers);
+            await updateTaskFromTable(
+                updated,
+                myself,
+                socket || null,
+                accessToken,
+                teamMembers,
+                dragged
+            );
         } catch (error) {
             console.error("Error reparenting task:", error);
             // Nothing was stored (the person has been told), so the optimistic
@@ -1317,7 +1324,9 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                 myself,
                 socket || null,
                 accessToken,
-                teamMembers
+                teamMembers,
+                // The row before this edit: only what the edit changed is saved (MIP-2917).
+                currentDisplayingTasks.find((t) => t.id === updatedRow.id)
             );
 
             // Update local state
