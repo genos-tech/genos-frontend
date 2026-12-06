@@ -107,12 +107,11 @@ export const UrlLinkModal = (props: UrlLinkModalProps) => {
     const { t } = useTranslation();
     const { target, onClose, onOpenFullPage, zIndex, useTG, ...rest } = props;
     const effectiveZIndex = zIndex ?? 10020;
-    // A task / milestone preview on a phone takes the whole screen. As a
-    // centred card (88vh x 92vw, 20px corners) it left a strip of backdrop above
-    // and below it and 20px at each side, on a screen that has none to spare.
-    // The other views (chat, notes, to-do) keep the card.
+    // Every preview on a phone takes the whole screen, with the safe-area padding (MIP-2944):
+    // as a centred card (88vh x 92vw, 20px corners) it left a strip of backdrop above and below
+    // it and 20px at each side, on a screen that has none to spare.
     const isMobile = useIsMobile();
-    const fullScreen = isMobile && (target?.kind === "task" || target?.kind === "milestone");
+    const fullScreen = isMobile && target !== null;
     const covered = useCoveredOverlay(target !== null, effectiveZIndex);
     // No blur where it cannot be seen (behind a full-screen preview) or where a layer above already
     // blurs everything (MIP-2556).

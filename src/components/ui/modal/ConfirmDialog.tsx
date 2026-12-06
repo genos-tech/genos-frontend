@@ -157,6 +157,8 @@ export const ConfirmDialog = ({
             closable={false}
             description={description}
             dismissible={!busy}
+            // A question stays a small centred card on a phone (MIP-2944).
+            fullScreenOnMobile={false}
             hostZIndex={hostZIndex}
             icon={icon}
             open={open}

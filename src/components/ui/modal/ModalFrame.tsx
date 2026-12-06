@@ -90,6 +90,22 @@ const WIDTH: Record<ModalFrameSize, number | Record<string, number | string>> = 
     fit: { xs: "fit-content" },
 };
 
+/** Sizes that stay a centred card on a phone: small dialogs, the task graph, the lightbox. */
+const CARD_ON_PHONE: ReadonlySet<ModalFrameSize> = new Set(["sm", "canvas", "fit"]);
+
+/** The sheet's width from `md` up: the size's own ladder without its phone steps. */
+const sheetWidth = (width: number | Record<string, number | string>) => {
+    if (typeof width === "number") return { xs: "100vw", md: width };
+    const fromMd = Object.fromEntries(
+        Object.entries(width).filter(([step]) => step !== "xs" && step !== "sm")
+    );
+    return { xs: "100vw", ...fromMd };
+};
+
+/** The sheet keeps clear of the home indicator, and of the keyboard when it is up (iOS does
+ *  not resize the layout viewport; `useKeyboardInset` publishes `--keyboard-inset`). */
+const SHEET_BOTTOM = "max(env(safe-area-inset-bottom, 0px), var(--keyboard-inset, 0px))";
+
 /** Where page-level dialogs have always sat. */
 export const MODAL_FRAME_DEFAULT_Z_INDEX = 10010;
 /** Joy's own modal layer, below which its default popup rule is already right. */
@@ -132,7 +148,14 @@ export type ModalFrameProps = {
      * calendar). Default: the body scrolls.
      */
     fillBody?: boolean;
-    /** On a phone the frame fills the screen with square corners, not an inset card. */
+    /**
+     * On a phone (below `md`) the frame is a full-height sheet: the whole screen, square
+     * corners, a header that stays put with the one close button, content padded off the
+     * status bar, the home indicator and the keyboard (MIP-2944). Default: on for every size
+     * but `sm` (confirmations and small forms stay a centred card), `canvas` and `fit`, and
+     * never for an `alertdialog`. `fullScreenOnMobile` is the same switch forced on, kept for
+     * the callers that already say so; `false` keeps the centred card on a phone.
+     */
     fullScreenOnMobile?: boolean;
     /** Keep the frame clear of the mobile bottom tab bar (a dialog that paints over it).
      *  Not combinable with `fullScreenOnMobile`, which is the whole screen. */
@@ -178,7 +201,7 @@ export const ModalFrame = ({
     headerAccessory,
     flush = false,
     fillBody = false,
-    fullScreenOnMobile = false,
+    fullScreenOnMobile,
     clearBottomBar = false,
     zIndex,
     hostZIndex,
@@ -208,11 +231,12 @@ export const ModalFrame = ({
           }
         : { xs: inner, sm: inner };
     const fixed = (max: string) => `min(${height}px, ${max})`;
-    const sizing = fullScreenOnMobile
+    const sheet = fullScreenOnMobile ?? (role !== "alertdialog" && !CARD_ON_PHONE.has(size));
+    const sizing = sheet
         ? {
               // Below `md` the card IS the screen; from `md` up it is the
               // centered card again.
-              width: { xs: "100vw", md: typeof width === "number" ? width : width.md },
+              width: sheetWidth(width),
               maxWidth: { xs: "100vw", md: inset },
               height: { xs: "100dvh", md: height != null ? fixed(inner) : "auto" },
               maxHeight: { xs: "100dvh", md: inner },
@@ -301,6 +325,15 @@ export const ModalFrame = ({
                 sx={{
                     p: 0,
                     gap: 0,
+                    ...(sheet && {
+                        // A sheet's content stays off the home indicator, the keyboard and, in
+                        // landscape, the notch.
+                        paddingBottom: { xs: SHEET_BOTTOM, md: 0 },
+                        paddingInline: {
+                            xs: "env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px)",
+                            md: 0,
+                        },
+                    }),
                     ...sizing,
                     ...(size === "canvas" && { height: "90vh" }),
                     display: "flex",
@@ -308,8 +341,10 @@ export const ModalFrame = ({
                     overflow: "hidden",
                     // Flat: solid surface, one thin line, no gradient, no glow.
                     background: g.surface.raised,
-                    border: `1px solid ${g.border.default}`,
-                    borderRadius: fullScreenOnMobile ? { xs: 0, md: g.radius.lg } : g.radius.lg,
+                    border: sheet
+                        ? { xs: "none", md: `1px solid ${g.border.default}` }
+                        : `1px solid ${g.border.default}`,
+                    borderRadius: sheet ? { xs: 0, md: g.radius.lg } : g.radius.lg,
                     boxShadow: g.shadow.lg,
                     color: g.text.primary,
                     fontFamily: g.font.body,
@@ -326,9 +361,7 @@ export const ModalFrame = ({
                         px: 2.5,
                         // A card that IS the screen reaches under the status bar: its header starts
                         // below it (MIP-1665).
-                        pt: fullScreenOnMobile
-                            ? { xs: "calc(20px + var(--app-top-inset))", md: 2.5 }
-                            : 2.5,
+                        pt: sheet ? { xs: "calc(20px + var(--app-top-inset))", md: 2.5 } : 2.5,
                         pb: headerDivider ? 1.5 : 1,
                         flexShrink: 0,
                         ...(headerDivider && { borderBottom: `1px solid ${g.border.subtle}` }),

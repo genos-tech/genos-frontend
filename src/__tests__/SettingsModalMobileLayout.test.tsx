@@ -142,10 +142,12 @@ describe("SettingsModal frame (MIP-1126 batch 1)", () => {
         expect(getComputedStyle(screen.getByRole("presentation")).zIndex).toBe("1300");
     });
 
-    it("clears the mobile bottom bar and brings no gradient, glow or own radius", () => {
+    it("is a phone sheet and brings no gradient, glow or own radius", () => {
         renderModal();
         const css = cssOf(screen.getByRole("dialog"));
-        expect(css).toContain("--mobile-bottom-inset");
+        // A full-height sheet on a phone (MIP-2944): it covers the tab bar and keeps clear of the
+        // home indicator and the keyboard itself.
+        expect(css).toContain("env(safe-area-inset-bottom, 0px)");
         expect(css).not.toMatch(/gradient/i);
         expect(css.match(/box-shadow:[^;]*/g)).toEqual(["box-shadow: var(--g-shadow-lg)"]);
         expect(css).not.toContain("--Card-radius: var(--joy-radius-xl");
@@ -157,10 +159,8 @@ describe("SettingsModal frame (MIP-1126 batch 1)", () => {
         const css = cssOf(dialog);
         // `height`, not only `max-height`: a short tab must not shrink the card.
         expect(css).toMatch(/[{;]\s*height: min\(760px, calc\(100dvh/);
-        // On a phone it stops above the bottom tab bar.
-        expect(css).toMatch(
-            /[{;]\s*height: min\(760px, calc\(100dvh - max\(var\(--mobile-bottom-inset/
-        );
+        // On a phone it is the whole screen.
+        expect(css).toMatch(/[{;]\s*height: 100dvh/);
         const before = dialog.className;
         for (const tab of screen.getAllByRole("tab").slice(0, 3)) fireEvent.click(tab);
         expect(screen.getByRole("dialog").className).toBe(before);

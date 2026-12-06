@@ -152,10 +152,16 @@ describe("a fixed full-screen surface starts below the status bar", () => {
         );
     });
 
-    it("the same for a dialog that clears the tab bar", () => {
+    it("the same for a small card that clears the tab bar", () => {
         render(
             <CssVarsProvider>
-                <ModalFrame title="Heading" clearBottomBar open onClose={() => undefined}>
+                <ModalFrame
+                    size="sm"
+                    title="Heading"
+                    clearBottomBar
+                    open
+                    onClose={() => undefined}
+                >
                     body
                 </ModalFrame>
             </CssVarsProvider>
