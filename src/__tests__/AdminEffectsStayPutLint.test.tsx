@@ -132,9 +132,9 @@ describe("UserProfile: the fresh-row fetch is not restarted by new objects", () 
     });
 });
 
-describe("UserProfileRole: the placeholder is not recomputed by a new `t`", () => {
     const messages = (notSet: string): Messages => ({
-        ...en,
+    const messages = (notSet: string): Messages => ({
+        admin: { ...en.admin, role: { ...en.admin.role, notSet: notSet as never } },
         admin: { ...en.admin, role: { ...en.admin.role, notSet } },
     });
     const otherUser = makeUser({ userId: "other" });
