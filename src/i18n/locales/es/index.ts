@@ -5324,6 +5324,18 @@ export const es: DeepPartial<FullMessages> = {
                 viaApp: "vía {app}",
                 appHint: "Hecho desde una app de IA conectada ({app}), no escrito en Genos",
                 appHintNamed: "Hecho desde tu app conectada «{name}» ({app}), no escrito en Genos",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "Antes de este cambio había leído:",
+                    earlierOne: "y {count} elemento más antes en la sesión",
+                    earlierMany: "y {count} elementos más antes en la sesión",
+                    onlyYou: "Solo tú ves lo que leen tus apps.",
+                    onThisTask: "En esta tarea:",
+                    threadIn: "Hilo en {name}",
+                    thread: "Hilo",
+                    chat: "Chat",
+                    untitled: "Nota sin título",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {

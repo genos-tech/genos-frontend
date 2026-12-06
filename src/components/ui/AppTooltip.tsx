@@ -71,6 +71,11 @@ export type AppTooltipProps = {
      * meaningful with `surface="none"`, where nothing else can know it.
      */
     arrowColor?: string;
+    /**
+     * Keep the popup this many px inside the viewport edges (shifts it along
+     * the edge when the anchor is near one). Default: Popper's own 0.
+     */
+    viewportPadding?: number;
 };
 
 const LIGHT = purplePalette.light;
@@ -107,6 +112,7 @@ export const AppTooltip = ({
     maxWidth,
     surface = "chip",
     arrowColor,
+    viewportPadding,
 }: AppTooltipProps) => {
     // Hover state is only tracked when the caller opted into
     // suppression; otherwise Joy manages its own and this stays unused.
@@ -148,6 +154,20 @@ export const AppTooltip = ({
         ...(arrowColor ? { "--Tooltip-arrowColor": arrowColor } : {}),
     };
 
+    const slotProps = {
+        root: {
+            sx: surfaceSx,
+            ...(viewportPadding !== undefined
+                ? {
+                      modifiers: [
+                          { name: "preventOverflow", options: { padding: viewportPadding } },
+                          { name: "flip", options: { padding: viewportPadding } },
+                      ],
+                  }
+                : {}),
+        } as never,
+    };
+
     return (
         <Tooltip
             arrow={showArrow}
@@ -163,7 +183,7 @@ export const AppTooltip = ({
             // radius (the boxed pin in the chat row, MIP-1127); a child WITH an
             // `sx` silently dropped them. Slot props reach only the popper.
             // (Joy types `slotProps.root` as the whole PopperProps, `open` included.)
-            slotProps={{ root: { sx: surfaceSx } as never }}
+            slotProps={slotProps}
             title={title}
             variant={painted ? "outlined" : "plain"}
             onClose={() => setHoverOpen(false)}

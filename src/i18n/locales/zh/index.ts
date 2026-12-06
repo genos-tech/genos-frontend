@@ -7336,6 +7336,18 @@ export const zh: DeepPartial<FullMessages> = {
                 viaApp: "通过 {app}",
                 appHint: "通过已连接的 AI 应用（{app}）完成，并非在 Genos 中直接输入",
                 appHintNamed: "通过你已连接的应用“{name}”（{app}）完成，并非在 Genos 中直接输入",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "此更改之前，它已读取：",
+                    earlierOne: "以及会话早些时候的另外 {count} 项",
+                    earlierMany: "以及会话早些时候的另外 {count} 项",
+                    onlyYou: "只有你能看到你的应用读取的内容。",
+                    onThisTask: "此任务上的内容：",
+                    threadIn: "{name} 中的话题",
+                    thread: "话题",
+                    chat: "聊天",
+                    untitled: "无标题笔记",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {
