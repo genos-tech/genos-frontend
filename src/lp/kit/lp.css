@@ -3360,3 +3360,23 @@ a.lp-row:hover .lp-row__arrow {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* ---------- /compare (MIP-1254) ---------- */
+
+.lp-compare__facts {
+    margin: 0;
+    display: grid;
+    gap: 4px;
+}
+
+.lp-compare__facts dt {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--lp-text-secondary);
+}
+
+.lp-compare__facts dd {
+    margin: 0;
+    line-height: 1.6;
+}

@@ -18,6 +18,7 @@ import AccessibilityPage from "../lp/AccessibilityPage";
 import BlogArticlePage from "../lp/BlogArticlePage";
 import BlogPage from "../lp/BlogPage";
 import ChangelogPage from "../lp/ChangelogPage";
+import ComparePage from "../lp/ComparePage";
 import ContactPage from "../lp/ContactPage";
 import DemoPage from "../lp/DemoPage";
 import DevelopersPage from "../lp/DevelopersPage";
@@ -65,6 +66,7 @@ const PUBLIC_PAGES: PublicPage[] = [
     { name: "contact", entry: "/contact", path: "/contact", element: <ContactPage /> },
     { name: "support", entry: "/support", path: "/support", element: <SupportPage /> },
     { name: "migrate", entry: "/migrate", path: "/migrate", element: <MigratePage /> },
+    { name: "compare", entry: "/compare", path: "/compare", element: <ComparePage /> },
     { name: "security", entry: "/security", path: "/security", element: <SecurityPage /> },
     {
         name: "accessibility",
