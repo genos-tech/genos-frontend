@@ -685,7 +685,9 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     useEffect(() => {
         // Save task before the opening task preview is closed.
         if (taskClosed)
-            if (taskEditState.taskBodyEdited) {
+            if (hasUnsavedBody()) {
+                // `taskBodyEdited` alone stays set after typing that was undone, and a save of an
+                // unchanged body would write this copy's other fields (MIP-2907).
                 const execute = async () => {
                     await sendUpdatedTask(false);
                     if (useTM.setIsTaskPreviewVisible) {
@@ -2901,6 +2903,7 @@ const MilestonePreviewInner = ({
                             myself={myself}
                             projectTags={projectTags}
                             reporter={reporter}
+                            savesByDiff={true}
                             setAssignee={setAssignee}
                             setIsOpenProjectList={setIsOpenProjectList}
                             setIsOpenTagList={setIsOpenTagList}
