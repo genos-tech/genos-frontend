@@ -876,6 +876,13 @@ input[type="checkbox"] {
 
 .bn-formatting-toolbar {
     margin-inline: auto;
+    /* The bar is one row of 14 buttons, ~537px wide. Never let it grow past the
+       screen: on a phone the colour, link and comment buttons were cut off and
+       out of reach (MIP-2869). BlockNote already sets `overflow-x: auto` on it, so
+       with a width cap it scrolls sideways; wider screens never reach the cap. */
+    max-width: calc(100vw - 16px);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
 }
 
 /* Our custom icon buttons (Emoji, GIF, attach, wrap/unwrap toggles)
