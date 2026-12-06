@@ -65,18 +65,19 @@ export function derivePreviewMediaKind(content: any): PreviewMediaKind | null {
     return null;
 }
 
-export function getFirstLine(first_line: any): string {
+export function getFirstLine(first_line: unknown): string {
     if (!first_line || typeof first_line !== "object") return "";
-    const blockType: string | undefined = first_line.type;
+    const block = first_line as { type?: string; props?: { name?: string }; content?: unknown };
+    const blockType = block.type;
 
     if (blockType === "image") {
-        const name = first_line?.props?.name;
+        const name = block.props?.name;
         const label = getMessages().chat.sidebar.previewImage;
         return name ? `${label}: ${name}` : label;
     }
 
     if (blockType === "file") {
-        const name = first_line?.props?.name;
+        const name = block.props?.name;
         const label = getMessages().chat.sidebar.previewFile;
         return name ? `${label}: ${name}` : label;
     }
@@ -95,9 +96,14 @@ export function getFirstLine(first_line: any): string {
     // array we still extract something useful; otherwise the loop is
     // a no-op and we return "".
     const parts: string[] = [];
-    for (const c of (first_line.content as unknown[]) ?? []) {
+    for (const c of (block.content as unknown[]) ?? []) {
         if (!c || typeof c !== "object") continue;
-        const inline = c as { type?: string; text?: unknown; props?: any; content?: any };
+        const inline = c as {
+            type?: string;
+            text?: unknown;
+            props?: { userName?: string; groupName?: string; name?: string };
+            content?: unknown;
+        };
         if (inline.type === "text") {
             const text = String(inline.text ?? "").trim();
             if (text) parts.push(text);
