@@ -401,10 +401,29 @@ describe("triggerResync", () => {
         vi.spyOn(channelService, "resync").mockResolvedValue({ channels: [] });
         const sync = vi.spyOn(channelService, "syncChannel").mockResolvedValue();
         await channelService.triggerResync();
-        expect(sync.mock.calls).toEqual([["c-failed"]]);
+        await vi.waitFor(() => expect(sync.mock.calls).toEqual([["c-failed"]]));
     });
 
-    it("sends only the 200 most recently active chats", async () => {
+    it("loads a chat again after a first load that was still running", async () => {
+        stubCheckpoints();
+        channelService.handleChannelCreated(fakeChannel("c-slow"));
+        let fail: (e: Error) => void = () => {};
+        const messages = vi
+            .spyOn(channelService, "fetchMessagesDelta")
+            .mockImplementation(() => new Promise((_, reject) => (fail = reject)));
+        vi.spyOn(channelService, "fetchThreadsDelta").mockReturnValue(new Promise(() => {}));
+        vi.spyOn(channelService, "fetchChannelMembers").mockResolvedValue([]);
+        const first = channelService.syncChannel("c-slow").catch(() => undefined);
+        await vi.waitFor(() => expect(messages).toHaveBeenCalledTimes(1));
+
+        await channelService.triggerResync();
+        expect(messages).toHaveBeenCalledTimes(1);
+        fail(new Error("offline"));
+        await first;
+        await vi.waitFor(() => expect(messages).toHaveBeenCalledTimes(2));
+    });
+
+    it("sends at most 200 chats: those loaded this session, then the most recent", async () => {
         const cp = stubCheckpoints();
         const at = (n: number) => new Date(Date.UTC(2026, 0, 1, 0, n)).toISOString();
         for (let n = 0; n < 205; n++) {
@@ -415,13 +434,17 @@ describe("triggerResync", () => {
         // must not widen the window; a recent message makes c-0 recent.
         await seedCheckpoints(cp, "c-1", "2026-05-01T00:00:00Z");
         channelService.handleMessageCreated(fakeMessage("m-new", "c-0", { tsSent: at(500) }));
+        // c-2 is quiet but was loaded in this session, so it may be on screen.
+        (channelService as unknown as { _syncedOkByChannel: Set<string> })._syncedOkByChannel.add(
+            "c-2"
+        );
 
         const spy = vi.spyOn(channelService, "resync").mockResolvedValue({ channels: [] });
         await channelService.triggerResync();
 
         const [ids, since] = spy.mock.calls[0];
         expect(ids).toHaveLength(200);
-        expect(ids[0]).toBe("c-0");
+        expect(ids.slice(0, 2)).toEqual(["c-2", "c-0"]);
         expect(ids).toContain("c-204");
         expect(ids).not.toContain("c-1");
         expect(since).toBe("2026-05-29T08:00:00Z");

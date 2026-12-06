@@ -2466,9 +2466,11 @@ export class ChannelService {
      *
      * Only chats this device has loaded are asked about (MIP-2910): one with
      * no checkpoint has no window to replay and gets its history on its next
-     * open. A chat whose load failed is loaded again here, since it may be on
-     * screen. At most `RESYNC_MAX_CHANNELS` go in the emit, most recently
-     * active first; the others keep their checkpoint for their next open.
+     * open. One whose load failed, or is still running, is loaded again here,
+     * since it may be on screen. At most `RESYNC_MAX_CHANNELS` go in the
+     * emit: the chats loaded in this session (which includes any on screen)
+     * first, then the most recently active. The others keep their checkpoint
+     * for their next open.
      *
      * Why a single global `since` (and not a per-channel sinces map):
      *   - The backend currently takes a single `?since=` and reuses it
@@ -2509,7 +2511,10 @@ export class ChannelService {
         // when normalized to UTC `Z`, which our backend always emits.
         // An empty or absent one means that stream was never loaded.
         const repo = this._checkpoints();
-        const loaded: { id: string; since: string; activity: string }[] = [];
+        // Read before the checkpoints: a first load that finishes while they
+        // are being read must not slip between the two.
+        const running = new Map(this._inflightSyncByChannel);
+        const loaded: { id: string; since: string; used: boolean; activity: string }[] = [];
         const unfinished: string[] = [];
         for (const id of channelIds) {
             const [msgs, threads] = await Promise.all([
@@ -2521,13 +2526,16 @@ export class ChannelService {
                 loaded.push({
                     id,
                     since: msgs < threads ? msgs : threads,
+                    used: this._syncedOkByChannel.has(id),
                     activity: channel.latestMessage?.tsSent ?? channel.tsUpdated,
                 });
-            } else if (this._syncFailedByChannel.has(id)) {
+            } else if (running.has(id) || this._syncFailedByChannel.has(id)) {
                 unfinished.push(id);
             }
         }
-        loaded.sort((a, b) => b.activity.localeCompare(a.activity));
+        loaded.sort(
+            (a, b) => Number(b.used) - Number(a.used) || b.activity.localeCompare(a.activity)
+        );
         const asked = loaded.slice(0, RESYNC_MAX_CHANNELS);
 
         let applied = 0;
@@ -2544,10 +2552,15 @@ export class ChannelService {
         }
         // After the resync, so an unanswered one adds no load (it is retried).
         // Not awaited: the unread counts the caller refreshes next need not wait.
+        // A load that was already running may have been answered before the
+        // rooms were joined again, so a new one follows it.
         for (const id of unfinished) {
-            void this.syncChannel(id).catch(() => {
-                /* recorded in `syncFailedByChannel`, as for any load */
-            });
+            void Promise.resolve(running.get(id))
+                .catch(() => undefined)
+                .then(() => (this._channels.has(id) ? this.syncChannel(id) : undefined))
+                .catch(() => {
+                    /* recorded in `syncFailedByChannel`, as for any load */
+                });
         }
         return applied;
     }
