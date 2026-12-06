@@ -29,6 +29,7 @@ import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
 import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSocketTokenRebind";
 import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
+import { retryRefusedConnect, stopConnectRetry } from "../connectRetry";
 import { channelService } from "./channelService";
 import { registerSocketRouter, V3_NAMESPACE } from "./socketRouter";
 
@@ -208,11 +209,13 @@ export function useChannelServiceBootstrap(
                 });
         };
         next.on("connect", onConnect);
+        retryRefusedConnect(next);
 
         return () => {
             next.off("connect", onConnect);
             unsubscribeRouter();
             next.disconnect();
+            stopConnectRetry(next);
             channelService.setSocket(null);
             setSocket(null);
         };

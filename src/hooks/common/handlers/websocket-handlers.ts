@@ -24,6 +24,8 @@ import { dispatchSelfEcho } from "../selfEchoEvent";
 import { TeamManagementState } from "../useTeamManagement";
 import { handleActivityMessage } from "./activity-handlers";
 
+type SocketWithCleanup = Socket & { _connectOff?: () => void };
+
 export const setupWebSocketHandlers = (
     socket: Socket,
     myself: UserProps,
@@ -36,17 +38,24 @@ export const setupWebSocketHandlers = (
     useTEM: TeamManagementState,
     notificationManager?: NotificationManager
 ) => {
-    socket.on("connect_error", (err) => {
+    // Detached by reference: the socket carries a retry on these two events too (MIP-2883).
+    const onConnectError = (err: Error) => {
         console.error("WS connection error", err.message);
-    });
+    };
+    socket.on("connect_error", onConnectError);
 
     // A comment announced while this socket was down is never replayed, so when
     // it connects AGAIN the open task asks for its comments once more (MIP-1349).
     // `socket.connected` covers a setup that runs after the first connect.
     if (socket.connected) noteSocketConnected(socket);
-    socket.on("connect", () => {
+    const onConnect = () => {
         if (noteSocketConnected(socket)) emitCommentsResync();
-    });
+    };
+    socket.on("connect", onConnect);
+    (socket as SocketWithCleanup)._connectOff = () => {
+        socket.off("connect", onConnect);
+        socket.off("connect_error", onConnectError);
+    };
 
     socket.on("auth_error", (data) => {
         console.error("Authentication Error:", data.message);
@@ -305,9 +314,8 @@ export const setupWebSocketHandlers = (
 
 export const cleanupWebSocketHandlers = (socket: Socket) => {
     socket.off("message");
-    socket.off("connect");
     socket.off("disconnect");
-    socket.off("connect_error");
+    (socket as SocketWithCleanup)._connectOff?.();
     socket.off("auth_error");
     // Detach the v3 notification window listeners we attached in
     // setupWebSocketHandlers, if any.

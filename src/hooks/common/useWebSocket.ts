@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { installCommentsWakeResync } from "../../features/tasks/services/commentsResync";
+import { retryRefusedConnect, stopConnectRetry } from "../../services/connectRetry";
 import { isSnoozedNow } from "../../services/notifications/snooze";
 import { PAUSE_CHANGED_EVENT, readSnoozeMirror } from "../../services/notifications/snoozeMirror";
 import { UserProps } from "../../types/admin";
@@ -163,8 +164,10 @@ export const useWebSocket = (
 
         const _socket = createSocket(token);
         noteSocketToken(_socket, token);
+        retryRefusedConnect(_socket);
         setSocketInstance((prev) => {
             if (prev) {
+                stopConnectRetry(prev);
                 prev.disconnect();
             }
             return _socket;
