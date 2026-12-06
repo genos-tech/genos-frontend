@@ -2533,8 +2533,11 @@ export class ChannelService {
                 unfinished.push(id);
             }
         }
+        // ISO timestamps, so plain string order is time order.
         loaded.sort(
-            (a, b) => Number(b.used) - Number(a.used) || b.activity.localeCompare(a.activity)
+            (a, b) =>
+                Number(b.used) - Number(a.used) ||
+                Number(b.activity > a.activity) - Number(b.activity < a.activity)
         );
         const asked = loaded.slice(0, RESYNC_MAX_CHANNELS);
 
