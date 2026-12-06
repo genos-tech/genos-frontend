@@ -7562,6 +7562,18 @@ export const ja: DeepPartial<FullMessages> = {
                     "接続された AI アプリ（{app}）から行われた操作です。Genos 上で入力されたものではありません",
                 appHintNamed:
                     "あなたの接続アプリ「{name}」（{app}）から行われた操作です。Genos 上で入力されたものではありません",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "この変更の前に読んでいたもの:",
+                    earlierOne: "ほかに、セッションの前半で {count} 件を読んでいました",
+                    earlierMany: "ほかに、セッションの前半で {count} 件を読んでいました",
+                    onlyYou: "あなたのアプリが読んだ内容は、あなただけに表示されます。",
+                    onThisTask: "このタスクにあるもの:",
+                    threadIn: "{name} のスレッド",
+                    thread: "スレッド",
+                    chat: "チャット",
+                    untitled: "無題のノート",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {

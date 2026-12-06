@@ -5235,6 +5235,18 @@ export const ar: DeepPartial<FullMessages> = {
                 viaApp: "عبر {app}",
                 appHint: "تم عبر تطبيق ذكاء اصطناعي متصل ({app})، وليس كتابةً في Genos",
                 appHintNamed: "تم عبر تطبيقك المتصل «{name}» ({app})، وليس كتابةً في Genos",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "قبل هذا التغيير كان قد قرأ:",
+                    earlierOne: "و{count} عنصر آخر سابق في الجلسة",
+                    earlierMany: "و{count} عناصر أخرى سابقة في الجلسة",
+                    onlyYou: "أنت وحدك ترى ما تقرؤه تطبيقاتك.",
+                    onThisTask: "في هذه المهمة:",
+                    threadIn: "موضوع في {name}",
+                    thread: "موضوع",
+                    chat: "محادثة",
+                    untitled: "ملاحظة بلا عنوان",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {

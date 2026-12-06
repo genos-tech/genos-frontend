@@ -59,6 +59,7 @@ import { PriorityIcon } from "../../../meta/PriorityIcon";
 import { StatusLabel } from "../../../meta/StatusLabel";
 import { ActivityStatusChip } from "../../../statuses/ActivityStatusChip";
 import { EffortLabel } from "../../../table/cellEditors";
+import { ChangeReadsMark } from "./ChangeReadsMark";
 import { RestoreBodyControl } from "./RestoreBodyControl";
 
 type ActivityMessages = FullMessages["tasks"]["activity"];
@@ -1379,7 +1380,23 @@ export const TaskActivityFeed = ({
                                     label={created?.status ?? newFmt.label}
                                 />
                             ))}
-                        {via && <ViaChip source={via} />}
+                        {via &&
+                            (via.app && taskId != null ? (
+                                // The official app's mark opens the "why did my agent do this?" card
+                                // (MIP-2833); the request goes out only when it is opened.
+                                <ChangeReadsMark
+                                    activityId={row.activityId}
+                                    at={row.tsCreatedAt}
+                                    source={via}
+                                    taskId={taskId}
+                                    ownRow={
+                                        actorId != null &&
+                                        String(myself.userId) === String(actorId)
+                                    }
+                                />
+                            ) : (
+                                <ViaChip source={via} />
+                            ))}
                         <Box sx={{ flexGrow: 1 }} />
                         <Typography
                             level="body-xs"

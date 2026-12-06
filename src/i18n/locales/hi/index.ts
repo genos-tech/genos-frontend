@@ -4596,6 +4596,18 @@ export const hi: DeepPartial<FullMessages> = {
                 appHint: "कनेक्टेड AI ऐप ({app}) से किया गया, Genos में टाइप नहीं किया गया",
                 appHintNamed:
                     "आपके कनेक्टेड ऐप “{name}” ({app}) से किया गया, Genos में टाइप नहीं किया गया",
+                // The card opened from the AI app mark on a history row (MIP-2833).
+                card: {
+                    before: "इस बदलाव से पहले इसने ये पढ़ा था:",
+                    earlierOne: "और सत्र में पहले का {count} आइटम",
+                    earlierMany: "और सत्र में पहले के {count} आइटम",
+                    onlyYou: "आपके ऐप्स ने क्या पढ़ा, यह सिर्फ़ आपको दिखता है।",
+                    onThisTask: "इस टास्क पर:",
+                    threadIn: "{name} में थ्रेड",
+                    thread: "थ्रेड",
+                    chat: "चैट",
+                    untitled: "बिना शीर्षक का नोट",
+                },
             },
             // One agent session's consecutive rows collapsed into one block (MIP-2005).
             session: {
