@@ -30,7 +30,7 @@ describe("migrate copy", () => {
     });
 
     it.each(["en", "ja"] as const)("%s links only to real anchors and routes", (lang) => {
-        const anchors = ["start", "notes", "tasks", "gaps"];
+        const anchors = ["start", "notes", "tasks", "slack", "gaps"];
         const text = everyString(MIGRATE_COPY[lang]).join("\n");
         for (const m of text.matchAll(/\]\(#([a-z-]+)\)/g)) {
             expect(anchors).toContain(m[1]);
@@ -57,6 +57,25 @@ describe("migrate copy", () => {
     });
 });
 
+describe("migrate copy: Slack (MIP-2960)", () => {
+    it("says the same as the app: owner-only import, no DMs, files as links, no 'no import'", () => {
+        const en = MIGRATE_COPY.en;
+        expect(en.slackBody).toContain("Import from Slack…");
+        expect(en.slackBody).toContain("team owner");
+        expect(en.slackBody).toContain("50 MB, 50 channels and 20,000 messages");
+        const gap = en.gaps.find((g) => g.tool === "Slack")?.body ?? "";
+        expect(gap).toContain("Direct messages");
+        expect(gap).toContain("link back to Slack");
+        for (const lang of ["en", "ja"] as const) {
+            const all = everyString(MIGRATE_COPY[lang]).join("\n");
+            expect(all).not.toMatch(
+                /No import of channels|チャンネル、メッセージ、スレッド、ファイルは取り込めません/
+            );
+        }
+        expect(MIGRATE_COPY.ja.slackBody).toContain("Slack からインポート…");
+    });
+});
+
 describe("MigratePage", () => {
     it("renders the sections and hides the TODO(copy) markers", () => {
         const { container, queryByText } = render(
@@ -64,7 +83,7 @@ describe("MigratePage", () => {
                 <MigratePage />
             </MemoryRouter>
         );
-        for (const id of ["start", "notes", "tasks", "gaps"]) {
+        for (const id of ["start", "notes", "tasks", "slack", "gaps"]) {
             expect(container.querySelector(`section#${id}`), id).not.toBeNull();
         }
         expect(container.textContent).not.toContain("TODO(copy)");

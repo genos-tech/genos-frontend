@@ -105,6 +105,13 @@ function MigrateBody({ lang }: { lang: Lang }) {
                         </p>
                     </section>
 
+                    <section id="slack">
+                        <h2>{c.slackHeading}</h2>
+                        <p>
+                            <Inline text={c.slackBody} />
+                        </p>
+                    </section>
+
                     <section id="gaps">
                         <h2>{c.gapsHeading}</h2>
                         <p>{c.gapsIntro}</p>
