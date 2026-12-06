@@ -1465,3 +1465,19 @@ body
         }
     }
 }
+
+/* ==========================================================================
+   The tab bar steps aside while the keyboard is up (MIP-2870)
+   --------------------------------------------------------------------------
+   `useKeyboardInset` sets `data-keyboard-open` on <html> when the keyboard covers 120px or
+   more. The bar hides and its footprint is 0, so a screen that reserved it for the bar hands
+   the room back (otherwise a 60px gap would stay under the composer). Where the keyboard
+   covers the page without resizing it (iOS), `--mobile-bottom-inset` is already the keyboard.
+   ========================================================================== */
+:root[data-keyboard-open] {
+    --BottomTabBar-height: 0px;
+}
+
+:root[data-keyboard-open] .bottom-tab-bar {
+    display: none !important;
+}

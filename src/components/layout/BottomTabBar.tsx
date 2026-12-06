@@ -111,6 +111,7 @@ export const BottomTabBar = (props: BottomTabBarProps) => {
     return (
         <Box
             aria-label={t.sidebar.navLabel}
+            className="bottom-tab-bar"
             component="nav"
             sx={{
                 position: "fixed",

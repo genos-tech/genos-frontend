@@ -12,7 +12,7 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { useKeyboardInset } from "../hooks/common/useKeyboardInset";
+import { KEYBOARD_OPEN_ATTR, useKeyboardInset } from "../hooks/common/useKeyboardInset";
 
 type Listener = () => void;
 
@@ -53,6 +53,7 @@ beforeEach(() => {
 
 afterEach(() => {
     document.documentElement.style.removeProperty("--keyboard-inset");
+    document.documentElement.removeAttribute(KEYBOARD_OPEN_ATTR);
 });
 
 describe("useKeyboardInset", () => {
@@ -93,11 +94,23 @@ describe("useKeyboardInset", () => {
         expect(readInset()).toBe("0px");
     });
 
+    it("marks <html> keyboard-open for a real keyboard, not for a collapsing toolbar", () => {
+        const root = document.documentElement;
+        renderHook(() => useKeyboardInset());
+        vv.coverBy(80);
+        expect(root.hasAttribute(KEYBOARD_OPEN_ATTR)).toBe(false);
+        vv.coverBy(320);
+        expect(root.hasAttribute(KEYBOARD_OPEN_ATTR)).toBe(true);
+        vv.coverBy(0);
+        expect(root.hasAttribute(KEYBOARD_OPEN_ATTR)).toBe(false);
+    });
+
     it("cleans the variable up on unmount", () => {
         const { unmount } = renderHook(() => useKeyboardInset());
         vv.coverBy(320);
         unmount();
         expect(readInset()).toBe("");
+        expect(document.documentElement.hasAttribute(KEYBOARD_OPEN_ATTR)).toBe(false);
     });
 
     it("does nothing when visualViewport is unavailable", () => {
