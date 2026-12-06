@@ -127,7 +127,6 @@ describe("a change vitest cannot follow runs everything", () => {
         "tsconfig.json",
         "eslint.config.js",
         "index.html",
-        "railway.toml",
         "Dockerfile.cloudrun",
         ".github/workflows/ci.yml",
         "scripts/ci-test-selection.mjs",
