@@ -2018,6 +2018,55 @@ export const tasks = {
                 refusedToday: "Refused today",
                 failedToday: "Failed today",
             },
+            record: {
+                title: "Changed by a person soon after",
+                subtitle:
+                    "Your own apps only, last {days} days. A later change by a person can be new information, not a correction.",
+                help: "Counted: a person changed an app's change within 2 days (a reopened close counts at any time). A person's later change can be new information, not a correction.",
+                helpLabel: "What this counts",
+                loading: "Loading changes by a person",
+                summary: "{changed} of {changes} changes were changed by a person soon after",
+                ofTotal: "of {total}",
+                measures: {
+                    closes_reopened: "Reopened after it closed a task",
+                    status_changed_back: "Status set back within 2 days",
+                    due_date_changed_back: "Due date set back within 2 days",
+                    bodies_restored: "Body restored",
+                    bodies_edited: "Body edited within 2 days",
+                },
+                refused: "Refused calls",
+                noComment: "Sessions with no completion comment",
+                show: "Show the {count} changes",
+                showOne: "Show the change",
+                hide: "Hide the {count} changes",
+                hideOne: "Hide the change",
+                listLabel: "Changes by {app} that a person changed soon after",
+                showMore: "Show {count} more",
+                showFewer: "Show fewer",
+                newestOnly: "The newest {count} are listed.",
+                seeBoth: "See both changes",
+                tooFew: "Only {count} changes in {days} days. Too few to say anything yet: this shows once an app has 10 changes.",
+                tooFewOne:
+                    "Only 1 change in {days} days. Too few to say anything yet: this shows once an app has 10 changes.",
+                nothing:
+                    "None of its {count} changes was changed by a person within 2 days, and no task it closed was reopened.",
+                items: {
+                    closes_reopened: "Reopened by {person} {gap} after {app} closed it",
+                    status_changed_back:
+                        "Status set back to {value} by {person} {gap} after {app} set {agentValue}",
+                    due_date_changed_back:
+                        "Due date set back to {value} by {person} {gap} after {app} changed it",
+                    bodies_restored: "Body restored by {person} {gap} after {app} rewrote it",
+                    bodies_edited: "Body edited by {person} {gap} after {app} rewrote it",
+                },
+                gap: {
+                    lessThanHour: "less than an hour",
+                    hours: "{count, plural, one {# hour} other {# hours}}",
+                    days: "{count, plural, one {# day} other {# days}}",
+                },
+                aPerson: "a person",
+                noValue: "none",
+            },
             sessions: {
                 title: "Your sessions",
                 subtitle: "One line per run of an app. Only you see your own.",

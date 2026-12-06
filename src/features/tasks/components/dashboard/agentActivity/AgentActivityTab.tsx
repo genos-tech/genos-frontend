@@ -19,6 +19,7 @@ import {
     writeAgentFilters,
 } from "../../../agentActivity/agentActivityFilters";
 import { buildAppStrip, groupsForSession } from "../../../agentActivity/agentSessions";
+import { useAgentTrackRecord } from "../../../hooks/useAgentTrackRecord";
 import { useAgentWork } from "../../../hooks/useAgentWork";
 import { AgentWorkUserAgentRow } from "../../../services/loadAgentWork";
 import type { ProjectIdentity } from "../../ProjectIdentityRow";
@@ -30,6 +31,7 @@ import { AgentFilterBar } from "./AgentFilterBar";
 import { AgentProjectGroups } from "./AgentProjectGroups";
 import { AgentSessionsView } from "./AgentSessionsView";
 import { AgentSummaryRow } from "./AgentSummaryRow";
+import { AgentTrackRecord } from "./AgentTrackRecord";
 import { AgentWhoTable } from "./AgentWhoTable";
 
 const TASKS_PATH = "/workspace/tasks";
@@ -73,6 +75,9 @@ export const AgentActivityTab = ({ projects, projectRecords, projectAvatars, tea
 
     const filters = useMemo(() => parseAgentFilters(search), [search]);
     const view = useAgentWork(agentFiltersToQuery(filters, teamId), onTasks);
+    // "Changed by a person soon after" (MIP-2834): its own request, so a failure there hides only
+    // that block. It follows the same filters (the kind filter is not part of it).
+    const trackRecord = useAgentTrackRecord(agentFiltersToQuery(filters, teamId), onTasks);
 
     const applyFilters = (next: AgentFilters) => {
         setSearch((prev) => writeAgentFilters(prev, next), { replace: true });
@@ -197,6 +202,7 @@ export const AgentActivityTab = ({ projects, projectRecords, projectAvatars, tea
                 {!nothingInWindow && (
                     <>
                         <AgentSummaryRow totals={page.totals} />
+                        <AgentTrackRecord days={filters.days} view={trackRecord} />
                         {page.by_user_agent.length > 0 && (
                             <AgentWhoTable rows={page.by_user_agent} />
                         )}
