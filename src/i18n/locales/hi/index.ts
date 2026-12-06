@@ -5420,9 +5420,12 @@ export const hi: DeepPartial<FullMessages> = {
                     failed: "विफल",
                     items: "{touched} में से {changed} आइटम बदले",
                     noComment: "आइटम बदले, पर समापन टिप्पणी नहीं",
-                    showChanges: "ये बदलाव दिखाएँ",
-                    showAll: "सभी बदलाव दिखाएँ",
-                    filtered: "इस सत्र के {count} बदलाव (इस पृष्ठ पर)",
+                    showChanges: "बदलाव देखें",
+                    changesCount: "{count} बदलाव",
+                    changesLoading: "इस सत्र के बदलाव लोड हो रहे हैं…",
+                    changesError:
+                        "इस सत्र के बदलाव लोड नहीं हो सके। टैब का बाकी हिस्सा प्रभावित नहीं है।",
+                    changesEmpty: "इस सत्र का कोई बदलाव सूची में नहीं है।",
                     showMore: "और सत्र दिखाएँ",
                     problemsToggle: "अस्वीकृत या विफल ({count})",
                     problemsNote:

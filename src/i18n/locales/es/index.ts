@@ -4775,9 +4775,12 @@ export const es: DeepPartial<FullMessages> = {
                     failed: "fallidas",
                     items: "{changed} de {touched} elementos cambiados",
                     noComment: "Cambió elementos sin comentario de cierre",
-                    showChanges: "Ver estos cambios",
-                    showAll: "Ver todos los cambios",
-                    filtered: "{count} cambios de esta sesión en esta página",
+                    showChanges: "Ver cambios",
+                    changesCount: "{count} cambios",
+                    changesLoading: "Cargando los cambios de esta sesión…",
+                    changesError:
+                        "No se pudieron cargar los cambios de esta sesión. El resto de la pestaña no se ve afectado.",
+                    changesEmpty: "No hay cambios de esta sesión en la lista.",
                     showMore: "Ver más sesiones",
                     problemsToggle: "Con rechazos o fallos ({count})",
                     problemsNote:

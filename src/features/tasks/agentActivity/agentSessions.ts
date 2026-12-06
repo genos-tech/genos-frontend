@@ -1,45 +1,11 @@
-import { agentKindOf, familyKind } from "../components/dashboard/agentActivity/agentActivityLinks";
-import {
-    AgentKind,
-    AgentWorkConnection,
-    AgentWorkGroup,
-    AgentWorkItem,
-    AgentWorkSession,
-} from "../services/loadAgentWork";
+import { familyKind } from "../components/dashboard/agentActivity/agentActivityLinks";
+import { AgentKind, AgentWorkConnection, AgentWorkSession } from "../services/loadAgentWork";
 
 /**
  * Pure helpers of the Sessions view and the app strip (MIP-2003). The sessions block of
  * `GET /api/v2/agent/work/` holds counts only (genos-api `services/agent_sessions`), so
  * everything here is arithmetic on those counts; no text is read or shown.
  */
-
-/** A change row belongs to a session when it is the same app and falls inside the run's time
- *  span (plus a minute of slack: a write is logged just before its activity row). The run's item
- *  list is cut to ten and a note's id is spelled differently in the two sources, so ids are not
- *  compared. */
-const SLACK_MS = 60_000;
-
-export const sessionMatchesItem = (session: AgentWorkSession, item: AgentWorkItem): boolean => {
-    if (agentKindOf(item.agent) !== session.agent) return false;
-    const at = Date.parse(item.at);
-    const from = Date.parse(session.started_at ?? "");
-    const to = Date.parse(session.ended_at ?? "");
-    if (Number.isNaN(at) || Number.isNaN(from) || Number.isNaN(to)) return false;
-    return at >= from - SLACK_MS && at <= to + SLACK_MS;
-};
-
-/** The change groups narrowed to one session's rows. A group left empty drops out and a group's
- *  count is the number of rows it shows. */
-export const groupsForSession = (
-    groups: AgentWorkGroup[],
-    session: AgentWorkSession
-): AgentWorkGroup[] =>
-    groups
-        .map((group) => {
-            const items = group.items.filter((item) => sessionMatchesItem(session, item));
-            return { ...group, counts: { ...group.counts, total: items.length }, items };
-        })
-        .filter((group) => group.items.length > 0);
 
 export const refusedOrFailed = (session: AgentWorkSession): number =>
     session.refused + session.failed;

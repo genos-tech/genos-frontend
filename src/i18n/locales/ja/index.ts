@@ -8470,9 +8470,12 @@ export const ja: DeepPartial<FullMessages> = {
                     failed: "失敗",
                     items: "{touched} 件中 {changed} 件を変更",
                     noComment: "項目を変更したが完了コメントなし",
-                    showChanges: "この変更を表示",
-                    showAll: "すべての変更を表示",
-                    filtered: "このセッションの変更 {count} 件（このページ内）",
+                    showChanges: "変更を見る",
+                    changesCount: "{count} 件の変更",
+                    changesLoading: "このセッションの変更を読み込み中…",
+                    changesError:
+                        "このセッションの変更を読み込めませんでした。タブのほかの部分には影響しません。",
+                    changesEmpty: "このセッションの変更は一覧にありません。",
                     showMore: "さらにセッションを表示",
                     problemsToggle: "拒否・失敗あり（{count}）",
                     problemsNote:

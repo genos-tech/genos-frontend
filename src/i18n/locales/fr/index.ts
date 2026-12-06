@@ -8612,9 +8612,12 @@ export const fr: DeepPartial<FullMessages> = {
                     failed: "échoués",
                     items: "{changed} éléments modifiés sur {touched}",
                     noComment: "A modifié des éléments sans commentaire de fin",
-                    showChanges: "Voir ces modifications",
-                    showAll: "Voir toutes les modifications",
-                    filtered: "{count} modifications de cette session sur cette page",
+                    showChanges: "Voir les modifications",
+                    changesCount: "{count} modifications",
+                    changesLoading: "Chargement des modifications de cette session…",
+                    changesError:
+                        "Impossible de charger les modifications de cette session. Le reste de l'onglet n'est pas affecté.",
+                    changesEmpty: "Aucune modification de cette session n'est listée.",
                     showMore: "Afficher plus de sessions",
                     problemsToggle: "Refus ou échecs ({count})",
                     problemsNote:
