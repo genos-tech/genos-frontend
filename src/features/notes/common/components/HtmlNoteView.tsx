@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import WebRoundedIcon from "@mui/icons-material/WebRounded";
 import { Box, Typography, useColorScheme } from "@mui/joy";
 
+import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
+import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { fmt, useTranslation } from "../../../../i18n";
 import { openAppUrl } from "../../../../services/notifications/openAppUrl";
 import { g } from "../../../../theme/tokens";
@@ -117,8 +119,33 @@ export const HtmlNoteView = ({
     // Bumped by every reload: refetch the page and remount the frame.
     const [nonce, setNonce] = useState(0);
     const [frameKey, setFrameKey] = useState(() => newNonce());
+    // Phone, but in a host that does not pin the pane (the task page's note overlay): the frame
+    // is sized from where it starts to the bottom of the screen (MIP-2948), so the pane never
+    // scrolls and the frame's own bottom is always on screen.
+    const isPhone = useIsMobile();
+    const measureTop = isPhone && !fillHeight;
+    const phoneTitle = isPhone || fillHeight;
+    const frameBoxRef = useRef<HTMLDivElement | null>(null);
+    const [frameTop, setFrameTop] = useState<number | null>(null);
     // The frame whose page may be seen. Keyed by frame, so every new frame starts covered.
     const [revealedKey, setRevealedKey] = useState<string | null>(null);
+
+    useLayoutEffect(() => {
+        const box = frameBoxRef.current;
+        if (!measureTop || !box) {
+            setFrameTop(null);
+            return;
+        }
+        const update = () => {
+            // Where the frame starts with every scroller above it at the top.
+            let scrolled = 0;
+            for (let e = box.parentElement; e; e = e.parentElement) scrolled += e.scrollTop;
+            setFrameTop(Math.max(0, Math.round(box.getBoundingClientRect().top + scrolled)));
+        };
+        update();
+        window.addEventListener("resize", update);
+        return () => window.removeEventListener("resize", update);
+    }, [measureTop, phase, navigated, isActive, title]);
 
     const reload = useCallback(() => {
         setNavigated(false);
@@ -291,18 +318,37 @@ export const HtmlNoteView = ({
                 ...(fillHeight ? { flex: 1, minHeight: 0 } : {}),
             }}
         >
-            <Typography
-                level={fillHeight ? "h3" : "h2"}
-                sx={{
-                    visibility: ready ? "visible" : "hidden",
-                    color: g.text.primary,
-                    overflowWrap: "anywhere",
-                    marginTop: { xs: "8px", md: "12px" },
-                    paddingX: TEXT_INSET,
-                }}
+            {/* Phone (MIP-2948): one line with an ellipsis, so a long title cannot take the
+                page's height; the full title is the tooltip (a long press on touch). The tab
+                strip and the frame's accessible name keep the whole title. */}
+            <AppTooltip
+                disableHoverListener={!phoneTitle}
+                maxWidth={320}
+                placement="bottom-start"
+                title={title}
             >
-                {title}
-            </Typography>
+                <Typography
+                    data-html-note-title=""
+                    level={fillHeight || isPhone ? "h3" : "h2"}
+                    sx={{
+                        visibility: ready ? "visible" : "hidden",
+                        color: g.text.primary,
+                        overflowWrap: "anywhere",
+                        marginTop: { xs: "8px", md: "12px" },
+                        paddingX: TEXT_INSET,
+                        ...(phoneTitle
+                            ? {
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  flexShrink: 0,
+                              }
+                            : {}),
+                    }}
+                >
+                    {title}
+                </Typography>
+            </AppTooltip>
             <Box
                 sx={{
                     visibility: ready ? "visible" : "hidden",
@@ -333,6 +379,7 @@ export const HtmlNoteView = ({
                 />
             ) : (
                 <Box
+                    ref={frameBoxRef}
                     sx={{
                         position: "relative",
                         marginX: FRAME_INSET,
@@ -341,6 +388,16 @@ export const HtmlNoteView = ({
                         // `--app-vh` is the shell's height (the viewport less the notification
                         // banner); 180px leaves room for the header, tab strip, title and label.
                         height: fillHeight ? "auto" : "calc(var(--app-vh) - 180px)",
+                        // A phone, in a pane that scrolls: from the frame's top to the bottom of
+                        // the visible screen (`dvh` follows the browser's toolbars).
+                        ...(measureTop && frameTop !== null
+                            ? {
+                                  height: `calc(100dvh - ${frameTop}px - 16px - env(safe-area-inset-bottom, 0px))`,
+                                  minHeight: 240,
+                              }
+                            : {}),
+                        // The page scrolls inside the frame; a swipe that reaches its end stays there.
+                        overscrollBehavior: "contain",
                         border: "1px solid",
                         borderColor: revealed && ready ? g.border.subtle : "transparent",
                         borderRadius: { xs: 0, md: g.radius.md },
