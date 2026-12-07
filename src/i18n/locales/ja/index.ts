@@ -3831,7 +3831,7 @@ export const ja: DeepPartial<FullMessages> = {
             ownerLabel: "オーナー：{name}",
             ownerLabelWithMore: "オーナー：{name} ・ 他 {count} 名",
             membersLabel: "メンバー",
-            ownerProjectTooltip: "所属プロジェクト",
+            edited: "編集: {time}",
             focusNote: "このノートに集中（ほかのペインを隠す）",
             exitFocusNote: "ほかのペインを再び表示",
         },

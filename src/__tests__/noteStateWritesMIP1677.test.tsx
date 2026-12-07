@@ -246,6 +246,16 @@ describe("a note's versions", () => {
         expect(nm().currentNoteVersions).toHaveLength(2);
     });
 
+    it("a save of another note does not touch the list", async () => {
+        const nm = await mountPane();
+        lists.versions = [version(1)];
+        await rendersDuring(() => nm().loadNoteVersionsFor(1, 7));
+        // The save of note 9 lands after the member moved on to note 7.
+        expect(await rendersDuring(async () => nm().bumpNoteVersionsHead(1, 9))).toBe(0);
+        expect(nm().currentNoteVersions).toHaveLength(1);
+        expect(nm().currentNoteVersionsKey).toBe("1:7");
+    });
+
     it("another note's empty history clears the previous note's list", async () => {
         const nm = await mountPane();
         lists.versions = [version(1)];

@@ -3888,7 +3888,7 @@ export const fr: DeepPartial<FullMessages> = {
             ownerLabel: "Propriétaire : {name}",
             ownerLabelWithMore: "Propriétaire : {name} · {count} de plus",
             membersLabel: "Membres",
-            ownerProjectTooltip: "Projet propriétaire",
+            edited: "Modifié {time}",
             focusNote: "Se concentrer sur cette note (masquer les autres volets)",
             exitFocusNote: "Réafficher les autres volets",
         },

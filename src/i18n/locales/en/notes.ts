@@ -322,7 +322,7 @@ export const notes = {
         ownerLabel: "Owner: {name}",
         ownerLabelWithMore: "Owner: {name} · {count} more",
         membersLabel: "Members",
-        ownerProjectTooltip: "Owner project",
+        edited: "Edited {time}",
         focusNote: "Focus on this note (hide the other panes)",
         exitFocusNote: "Show the other panes again",
     },

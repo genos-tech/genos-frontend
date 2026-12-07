@@ -31,6 +31,8 @@ export type MyNoteProps = {
     body: PartialBlock[];
     tsCreated: string;
     tsUpdated: string;
+    // When the title or body last changed; read it through `noteEditedAt`.
+    tsEdited?: string;
     // "html" for an HTML page (MIP-2215); absent or "blocknote" for an ordinary note.
     bodyFormat?: NoteBodyFormat;
     error?: string;
@@ -207,6 +209,8 @@ export type TaskNoteProps = {
     body: PartialBlock[];
     tsCreated: string;
     tsUpdated: string;
+    // When the title or body last changed; read it through `noteEditedAt`.
+    tsEdited?: string;
     // "html" for an HTML page (MIP-2215); absent or "blocknote" for an ordinary note.
     bodyFormat?: NoteBodyFormat;
     error?: string;
@@ -249,6 +253,8 @@ export type ChatNoteProps = {
     body: PartialBlock[];
     tsCreated: string;
     tsUpdated: string;
+    // When the title or body last changed; read it through `noteEditedAt`.
+    tsEdited?: string;
     // "html" for an HTML page (MIP-2215); absent or "blocknote" for an ordinary note.
     bodyFormat?: NoteBodyFormat;
     error?: string;
