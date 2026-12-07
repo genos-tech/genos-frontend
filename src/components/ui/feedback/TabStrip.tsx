@@ -305,6 +305,8 @@ export const TabStrip = ({
                     const button = (
                         <Box
                             aria-controls={tab.panelId}
+                            // The tooltip must not become the tab's name while it is open.
+                            aria-labelledby={undefined}
                             aria-selected={selected}
                             component="button"
                             data-tab-id={tab.id}
@@ -313,8 +315,6 @@ export const TabStrip = ({
                             tabIndex={tab.id === stopId ? 0 : -1}
                             title={appHints ? undefined : hint}
                             type="button"
-                            // The tooltip must not become the tab's name while it is open.
-                            aria-labelledby={undefined}
                             aria-keyshortcuts={
                                 tab.closable && onClose
                                     ? selected && closeShortcut
