@@ -9,6 +9,7 @@ import { UserProps } from "../../types/admin";
 import { getLocalCurrentTimestamp } from "../../utils/dateUtils";
 import { resolveDisplayZone } from "../../utils/userTimezone";
 import { PRESENCE_CHANGED_EVENT } from "./presenceEvents";
+import { useLatestRef } from "./useLatestRef";
 import { noteSocketToken, useSocketTokenRebind } from "./useSocketTokenRebind";
 
 const ws_url = import.meta.env.VITE_WS_BASE_URL;
@@ -274,7 +275,11 @@ type wsJoinTeamHookProps = {
 export const wsJoinTeamHook = (props: wsJoinTeamHookProps) => {
     const { socket, accessToken } = props;
 
+    // Listens again for a new token only; the socket is the one in place at that moment.
+    const latest = useLatestRef({ socket });
+
     useEffect(() => {
+        const { socket } = latest.current;
         if (socket === null) {
             return;
         }
@@ -287,5 +292,5 @@ export const wsJoinTeamHook = (props: wsJoinTeamHookProps) => {
         return () => {
             socket.off("auth_error");
         };
-    }, [accessToken]);
+    }, [accessToken, latest]);
 };

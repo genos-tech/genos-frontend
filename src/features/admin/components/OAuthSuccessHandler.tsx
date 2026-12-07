@@ -87,23 +87,25 @@ export const OAuthSuccessHandler = () => {
     const [provider, setProvider] = useState(peekRememberedOAuthProvider);
     const oauth = t.admin.auth.oauth;
 
-    const failureMessage = (reason: string, primary: string | null): string => {
-        const reasonKey = reason as keyof typeof oauth.failureReasons;
-        const base = Object.prototype.hasOwnProperty.call(oauth.failureReasons, reasonKey)
-            ? oauth.failureReasons[reasonKey]
-            : oauth.failureReasons.fallback;
-        if (!REMEDY_IS_ANOTHER_METHOD.has(reason)) return base;
-
-        const methodKey = primary as keyof typeof oauth.methods;
-        const method =
-            primary && Object.prototype.hasOwnProperty.call(oauth.methods, methodKey)
-                ? oauth.methods[methodKey]
-                : oauth.methods.fallback;
-        return `${base} ${fmt(oauth.useAnotherMethod, { method })}`;
-    };
-
     useEffect(() => {
         let cancelled = false;
+        // The copy of the language this run was started for (`t` is a dependency).
+        const copy = t.admin.auth.oauth;
+
+        const failureMessage = (reason: string, primary: string | null): string => {
+            const reasonKey = reason as keyof typeof copy.failureReasons;
+            const base = Object.prototype.hasOwnProperty.call(copy.failureReasons, reasonKey)
+                ? copy.failureReasons[reasonKey]
+                : copy.failureReasons.fallback;
+            if (!REMEDY_IS_ANOTHER_METHOD.has(reason)) return base;
+
+            const methodKey = primary as keyof typeof copy.methods;
+            const method =
+                primary && Object.prototype.hasOwnProperty.call(copy.methods, methodKey)
+                    ? copy.methods[methodKey]
+                    : copy.methods.fallback;
+            return `${base} ${fmt(copy.useAnotherMethod, { method })}`;
+        };
 
         const query = new URLSearchParams(window.location.search);
         const failureFromQuery = query.get("error");
@@ -155,13 +157,13 @@ export const OAuthSuccessHandler = () => {
                     return;
                 }
                 if (refreshed.kind !== "ok") {
-                    setError(oauth.profileFailed);
+                    setError(copy.profileFailed);
                     return;
                 }
                 const access = refreshed.access;
                 const api = authApi(access);
                 if (!api) {
-                    setError(oauth.apiClientFailed);
+                    setError(copy.apiClientFailed);
                     return;
                 }
                 const res = await api.get<MeResponse>("/user/me/");
@@ -207,7 +209,7 @@ export const OAuthSuccessHandler = () => {
                 navigate(takeReturn() ?? next, { replace: true });
             } catch (err) {
                 console.error("OAuth post-login user fetch failed:", err);
-                if (!cancelled) setError(oauth.profileFailed);
+                if (!cancelled) setError(copy.profileFailed);
             }
         };
 
