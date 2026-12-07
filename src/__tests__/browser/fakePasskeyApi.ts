@@ -249,7 +249,12 @@ export class FakePasskeyApi {
             const refused = this.recentRefusal(body);
             if (refused) return refused;
             this.passkeys = this.passkeys.filter((p) => p.id !== removed[1]);
-            return [204, null];
+            const accepted = {
+                rpId: RP_ID,
+                userId: this.userHandle,
+                allAcceptedCredentialIds: this.passkeys.map((p) => p.credentialId),
+            };
+            return [200, { accepted }];
         }
         return [404, { detail: "Not found." }];
     }

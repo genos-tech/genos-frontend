@@ -188,6 +188,30 @@ export const renamePasskey = async (
     }
 };
 
+/** What `PublicKeyCredential.signalAllAcceptedCredentials` takes (all ids base64url). */
+interface AcceptedCredentials {
+    rpId: string;
+    userId: string;
+    allAcceptedCredentialIds: string[];
+}
+
+/**
+ * Tells the password manager which passkeys the account still has, so it stops offering a removed
+ * one. Best effort: not every browser has the call, and no failure matters to the removal.
+ */
+const signalAcceptedPasskeys = async (accepted: AcceptedCredentials | undefined) => {
+    // A missing list must never become an empty one: that would drop every passkey.
+    if (!Array.isArray(accepted?.allAcceptedCredentialIds)) return;
+    try {
+        const credentials = window.PublicKeyCredential as unknown as
+            | { signalAllAcceptedCredentials?: (a: AcceptedCredentials) => Promise<void> }
+            | undefined;
+        await credentials?.signalAllAcceptedCredentials?.(accepted);
+    } catch {
+        // Refused or unsupported: the removed passkey is still refused at sign-in.
+    }
+};
+
 export const removePasskey = async (
     accessToken: string | null,
     id: string,
@@ -196,10 +220,12 @@ export const removePasskey = async (
     const api = authApi(accessToken);
     if (!api) return { ok: false, code: "unknown" };
     try {
-        await api.delete(`/user/passkeys/${id}/`, {
-            ...NO_TOAST,
-            data: { recent_auth_token: recentAuthToken },
-        });
+        const res = await api.delete<{ accepted?: AcceptedCredentials } | undefined>(
+            `/user/passkeys/${id}/`,
+            { ...NO_TOAST, data: { recent_auth_token: recentAuthToken } }
+        );
+        // Not awaited: the screen does not wait for the password manager.
+        void signalAcceptedPasskeys(res?.data?.accepted);
         return { ok: true, data: true };
     } catch (error) {
         return refusal(error);
