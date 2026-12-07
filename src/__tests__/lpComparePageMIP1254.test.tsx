@@ -32,7 +32,7 @@ describe("/compare route and head", () => {
         expect(LP_ROUTES).toContainEqual({ path: "/compare", langs: "toggle" });
         const xml = buildSitemapXml([]);
         expect(xml).toContain("/compare</loc>");
-        expect(xml).toContain("/compare?lang=ja</loc>");
+        expect(xml).toContain("/ja/compare</loc>");
     });
 
     it.each(["en", "ja"] as const)("%s has its own title and description", (lang) => {
