@@ -4,6 +4,7 @@ import { toast } from "../../../components/ui/feedback/toastStore";
 import { useTranslation } from "../../../i18n";
 import { trackPending } from "../../../services/pending/pendingStore";
 import { TeamProfileProps } from "../../../types/admin";
+import { TeamProfileDialog } from "../components/modals/teamProfileDialog";
 import { loadMyTeams } from "../services/loadMyTeams";
 
 /**
@@ -30,8 +31,9 @@ export const useTeamProfileFetch = (
         if (accessToken === null) return;
         const attempt = ++attemptRef.current;
         setLoading(true);
-        const teams: TeamProfileProps[] | undefined = await trackPending(
-            loadMyTeams(accessToken, userId)
+        // The dialog's code comes with its data, so one loading frame covers both.
+        const [teams]: [TeamProfileProps[] | undefined, void] = await trackPending(
+            Promise.all([loadMyTeams(accessToken, userId), TeamProfileDialog.preload()])
         );
         if (attempt !== attemptRef.current) return;
         setLoading(false);

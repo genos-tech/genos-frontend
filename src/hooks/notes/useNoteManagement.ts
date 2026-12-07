@@ -37,6 +37,7 @@ import { loadNoteRoles } from "../../features/notes/common/services/loadNoteRole
 import { loadNoteVersions } from "../../features/notes/common/services/loadNoteVersions";
 import { loadSharedNotesMeta } from "../../features/notes/common/services/loadSharedNotesMeta";
 import { loadSpecificNote } from "../../features/notes/common/services/loadSpecificNote";
+import { noteEditedKey } from "../../features/notes/common/services/noteEditedAt";
 import {
     putNoteBody,
     uploadNoteAsset,
@@ -325,6 +326,8 @@ export interface NoteManagementState {
 
     // Note version history
     currentNoteVersions: NoteVersionMeta[];
+    /** Which note that list is (`noteEditedKey`), or null. */
+    currentNoteVersionsKey?: string | null;
     /** The latest version-list request failed (so `currentNoteVersions` may be empty or stale). */
     currentNoteVersionsFailed?: boolean;
     setCurrentNoteVersions: (versions: NoteVersionMeta[]) => void;
@@ -588,6 +591,13 @@ export const useNoteManagement = (
     const [currentNoteVersionsFailed, setCurrentNoteVersionsFailed] = useState(false);
     // Which note `currentNoteVersions` belongs to, so a failed refresh never keeps another note's list.
     const versionsOfRef = useRef<string | null>(null);
+    const [currentNoteVersionsKey, setCurrentNoteVersionsKey] = useState<string | null>(null);
+    // The state copy is for readers of the newest row, so a note with no rows needs none: it
+    // would only be a re-render that shows nothing.
+    const setVersionsOf = (key: string | null, hasRows: boolean) => {
+        versionsOfRef.current = key;
+        setCurrentNoteVersionsKey(hasRows ? key : null);
+    };
 
     // Monotonic per-note counters that force `useNoteEditorCore` to re-seed
     // local `title`/`body` from `currentNote` even when the note identity
@@ -2059,19 +2069,24 @@ export const useNoteManagement = (
             return;
         }
         const versions = await loadNoteVersions(myself, noteType, noteId, accessToken);
-        const key = `${noteType}:${noteId}`;
+        const key = noteEditedKey(noteType, noteId);
         setCurrentNoteVersionsFailed(versions === null);
         if (versions) {
-            versionsOfRef.current = key;
+            setVersionsOf(key, versions.length > 0);
             setCurrentNoteVersions((prev) => keepIfEqual(prev, versions));
         } else if (versionsOfRef.current !== key) {
             // Nothing of this note's to keep; a failure for the same note keeps its list.
+            setVersionsOf(null, false);
             setCurrentNoteVersions((prev) => (prev.length > 0 ? [] : prev));
         }
     };
 
     // Optimistic head bump after a local save (rules: `bumpVersionsHead`).
-    const bumpNoteVersionsHead = (_noteType: number, _noteId: number) => {
+    const bumpNoteVersionsHead = (noteType: number, noteId: number) => {
+        // A save that lands after the member moved on must not stamp the next note's list.
+        const key = noteEditedKey(noteType, noteId);
+        if (versionsOfRef.current !== null && versionsOfRef.current !== key) return;
+        setVersionsOf(key, true);
         setCurrentNoteVersions((prev) => bumpVersionsHead(prev, myself));
     };
 
@@ -2992,6 +3007,7 @@ export const useNoteManagement = (
 
         // Note version history
         currentNoteVersions,
+        currentNoteVersionsKey,
         currentNoteVersionsFailed,
         setCurrentNoteVersions,
         loadNoteVersionsFor,

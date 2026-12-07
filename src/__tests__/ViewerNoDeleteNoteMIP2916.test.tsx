@@ -46,7 +46,6 @@ const openMenu = (noteId: number, roleId: number, noteType = 8) => {
                     isInTaskPage={false}
                     myself={{ userId: "u1", userName: "Me" } as never}
                     noteType={noteType}
-                    pmChat={undefined}
                     setMyself={vi.fn()}
                     socket={null}
                     useCM={{} as never}

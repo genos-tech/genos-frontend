@@ -28,7 +28,7 @@ import { useTeamProfileFetch } from "../hooks/useTeamProfileFetch";
 import { loadMyTeams, membershipTeams } from "../services/loadMyTeams";
 import { switchTeam } from "../services/switchTeam";
 import { cachedTeamList, rememberTeamList } from "../services/teamListCache";
-import { ModalTeamProfile } from "./modals/ModalTeamProfile";
+import { TeamProfileDialog } from "./modals/teamProfileDialog";
 
 type TeamDropdownProps = {
     useTEM: TeamManagementState;
@@ -116,7 +116,7 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
                 />
             )}
             {teamProfile && (
-                <ModalTeamProfile
+                <TeamProfileDialog.Component
                     myself={myself}
                     openModalTeamProfile={openModalTeamProfile}
                     setAvatarUserId={setAvatarUserId}

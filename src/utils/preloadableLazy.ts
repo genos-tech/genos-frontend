@@ -1,0 +1,91 @@
+import {
+    Component,
+    createElement,
+    lazy,
+    Suspense,
+    useState,
+    type ComponentType,
+    type ReactNode,
+} from "react";
+
+export type Preloadable<P> = {
+    /** The component: drawn at once when its code is here, else behind `Fallback`. */
+    Component: ComponentType<P>;
+    /** Fetches the code ahead of the first draw. Never rejects: a failure is met at the draw. */
+    preload: () => Promise<void>;
+};
+
+/** A chunk can be gone (the app was redeployed under an open tab): that must stay local. */
+class LoadBoundary extends Component<
+    { arrived: () => boolean; failed: ReactNode; children?: ReactNode },
+    { error: unknown }
+> {
+    state: { error: unknown } = { error: null };
+
+    static getDerivedStateFromError(error: unknown) {
+        return { error };
+    }
+
+    render() {
+        if (this.state.error === null) return this.props.children;
+        // The code is here, so this is a fault in the dialog: not this boundary's to hide.
+        if (this.props.arrived()) throw this.state.error;
+        return this.props.failed;
+    }
+}
+
+/**
+ * A dialog that is fetched apart from the entry chunk and that opens as it did before once
+ * `preload` has run.
+ *
+ * `lazy()` alone is not enough for that: it suspends on its first draw even when the module
+ * has arrived, and React then holds the content back for a moment after the fallback.
+ */
+export const preloadableLazy = <P extends object>(
+    load: () => Promise<ComponentType<P>>,
+    Fallback: ComponentType<P>,
+    Failed: ComponentType<P>
+): Preloadable<P> => {
+    let loaded: ComponentType<P> | undefined;
+    const fetch = () =>
+        load().then((component) => {
+            loaded = component;
+            return { default: component };
+        });
+    const Lazy = lazy(fetch) as unknown as ComponentType<P>;
+
+    const Component = (props: P) => {
+        // Fixed for the life of this mount: changing the type later would remount the dialog
+        // and drop what the person had typed in it.
+        const [Impl] = useState<ComponentType<P>>(() => loaded ?? Lazy);
+        return createElement(
+            LoadBoundary,
+            { arrived: () => loaded !== undefined, failed: createElement(Failed, props) },
+            createElement(
+                Suspense,
+                { fallback: createElement(Fallback, props) },
+                createElement(Impl, props)
+            )
+        );
+    };
+
+    return {
+        Component,
+        preload: () =>
+            fetch().then(
+                () => undefined,
+                () => undefined
+            ),
+    };
+};
+
+/** Fetches code a person is likely to ask for, once the first screen is over. */
+export const preloadWhenIdle = (preload: () => unknown, delayMs = 5000): (() => void) => {
+    const timer = window.setTimeout(() => {
+        const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number })
+            .requestIdleCallback;
+        if (idle) idle(() => void preload());
+        else void preload();
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+};

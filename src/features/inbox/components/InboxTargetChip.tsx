@@ -32,8 +32,8 @@ import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingF
 import { PROFILE_MODAL_Z_INDEX } from "../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../context/authState";
 import { ModalProjectProfile } from "../../../features/admin/components/modals/ModalProjectProfile";
-import { ModalTeamProfile } from "../../../features/admin/components/modals/ModalTeamProfile";
 import { UserProfile } from "../../../features/admin/components/modals/ModalUserProfile";
+import { TeamProfileDialog } from "../../../features/admin/components/modals/teamProfileDialog";
 import { ModalGMProfile } from "../../../features/chat/components/modals/ModalGMProfile";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
@@ -157,7 +157,7 @@ export const InboxTargetChip = (props: InboxTargetChipProps) => {
             )}
 
             {target.kind === "team" && teamProfile && (
-                <ModalTeamProfile
+                <TeamProfileDialog.Component
                     myself={myself}
                     openModalTeamProfile={openTeam}
                     setAvatarUserId={setAvatarUserId}

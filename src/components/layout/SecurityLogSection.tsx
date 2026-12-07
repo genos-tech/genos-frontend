@@ -53,8 +53,9 @@ export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
                         {actionLabel}
                         {e.targetLabel && (
                             <Typography component="span" level="body-sm" sx={{ opacity: 0.8 }}>
-                                {" "}
-                                — {e.targetLabel}
+                                {/* Isolated: after an Arabic label that ends in "API", a
+                                    left-to-right name would join it and swap places. */}{" "}
+                                — <bdi>{e.targetLabel}</bdi>
                             </Typography>
                         )}
                     </Typography>

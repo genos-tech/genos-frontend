@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
 import { useTheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
@@ -9,8 +10,9 @@ import { UIStateManagementState } from "../../hooks/common/useUIStateManagement"
 import { useTranslation } from "../../i18n";
 import { g } from "../../theme/tokens";
 import { UserProps } from "../../types/admin";
+import { preloadWhenIdle } from "../../utils/preloadableLazy";
 import { ModalFrame } from "../ui/modal/ModalFrame";
-import { MentionGroupEditor } from "./MentionGroupEditor";
+import { MentionGroupEditorBody } from "./mentionGroupEditorBody";
 
 type Props = {
     useTEM: TeamManagementState | undefined;
@@ -39,6 +41,7 @@ export const MentionGroupModal = ({
     const { openGroupId, closeGroupModal } = useMentionGroupModal();
     const open = openGroupId != null;
     const theme = useTheme();
+    useEffect(() => preloadWhenIdle(MentionGroupEditorBody.preload), []);
     return (
         <ModalFrame
             icon={<GroupRoundedIcon sx={{ color: g.success.text }} />}
@@ -50,7 +53,7 @@ export const MentionGroupModal = ({
             onClose={closeGroupModal}
         >
             {open && (
-                <MentionGroupEditor
+                <MentionGroupEditorBody.Component
                     groupId={openGroupId!}
                     myself={myself}
                     setMyself={setMyself}

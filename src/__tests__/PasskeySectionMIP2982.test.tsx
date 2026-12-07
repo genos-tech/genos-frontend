@@ -452,3 +452,90 @@ describe("formatPasskeyWhen", () => {
         expect(formatPasskeyWhen("nonsense", "en", now)).toBe("");
     });
 });
+
+// MIP-3018: a password reset pauses a recently added passkey until its owner confirms it with the
+// new password.
+describe("a passkey paused by a password reset", () => {
+    const PAUSED = { ...LAPTOP, suspended_reason: "reset_review" };
+    const USABLE = { ...PAUSED, suspended: false, suspended_reason: null };
+
+    const serverAsksForThePassword = () =>
+        post.mockImplementation((url: string, body: { recent_auth_token?: string }) => {
+            if (url === "/user/confirm-password/") {
+                return Promise.resolve({ data: { recent_auth_token: "ra", expires_in: 600 } });
+            }
+            if (url === "/user/passkeys/p2/confirm/") {
+                return body.recent_auth_token
+                    ? Promise.resolve({ data: USABLE })
+                    : Promise.reject(refused(403, "recent_auth_required"));
+            }
+            // "Use a passkey" would be offered if this were asked for.
+            return Promise.resolve(options);
+        });
+
+    const confirmButton = () => screen.findByRole("button", { name: "Confirm" });
+
+    it("says why and offers Confirm, which a copied passkey does not", async () => {
+        get.mockResolvedValue({
+            data: [PAUSED, { ...LAPTOP, id: "p4", suspended_reason: "counter" }],
+        });
+        render();
+        await addButton();
+        const [reset, copied] = rows();
+        expect(within(reset).getByText(/Paused after your password reset/)).toBeInTheDocument();
+        expect(within(reset).getByRole("button", { name: "Confirm" })).toHaveAccessibleDescription(
+            "Mac · Chrome"
+        );
+        expect(within(copied).getByText(/looked copied/)).toBeInTheDocument();
+        expect(within(copied).queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
+    });
+
+    it("asks for the password only, then shows it as usable", async () => {
+        get.mockResolvedValueOnce({ data: [PAUSED] }).mockResolvedValue({ data: [USABLE] });
+        serverAsksForThePassword();
+        render();
+        await userEvent.click(await confirmButton());
+
+        const dialog = await screen.findByRole("dialog", { name: "Confirm it's you" });
+        expect(within(dialog).getByText(/enter your new password/)).toBeInTheDocument();
+        expect(
+            within(dialog).queryByRole("button", { name: "Use a passkey" })
+        ).not.toBeInTheDocument();
+        expect(post).not.toHaveBeenCalledWith(
+            "/user/passkeys/reauth/options/",
+            expect.anything(),
+            expect.anything()
+        );
+        await userEvent.type(within(dialog).getByLabelText("Your password"), "new pw");
+        await userEvent.click(within(dialog).getByRole("button", { name: "Continue" }));
+
+        await waitFor(() => expect(toasts).toHaveBeenCalledWith("Passkey confirmed"));
+        await waitFor(() => expect(screen.queryByText(/Paused/)).not.toBeInTheDocument());
+        expect(post).toHaveBeenCalledWith(
+            "/user/passkeys/p2/confirm/",
+            { recent_auth_token: "ra" },
+            expect.anything()
+        );
+    });
+
+    it("stays paused when the question is cancelled", async () => {
+        get.mockResolvedValue({ data: [PAUSED] });
+        serverAsksForThePassword();
+        render();
+        await userEvent.click(await confirmButton());
+        const dialog = await screen.findByRole("dialog", { name: "Confirm it's you" });
+        await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        expect(screen.getByText(/Paused after your password reset/)).toBeInTheDocument();
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(toasts).not.toHaveBeenCalled();
+    });
+
+    it("says something went wrong when the server will not", async () => {
+        get.mockResolvedValue({ data: [PAUSED] });
+        post.mockRejectedValue(refused(409, "passkey_not_confirmable"));
+        render();
+        await userEvent.click(await confirmButton());
+        expect(await screen.findByRole("alert")).toBeInTheDocument();
+        expect(toasts).not.toHaveBeenCalled();
+    });
+});
