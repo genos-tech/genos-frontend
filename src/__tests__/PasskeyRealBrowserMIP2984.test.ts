@@ -277,10 +277,11 @@ describe.skipIf(!chrome)("passkeys with a virtual authenticator, in a real brows
             { status: 200 },
         ]);
 
+        // The page told the password manager, so the authenticator dropped the passkey.
+        await vi.waitFor(async () => expect(await credentials()).toEqual([]), { timeout: 20_000 });
+
         // A password manager that did not hear of the removal still offers the passkey.
-        if ((await credentials()).length === 0) {
-            await page.send("WebAuthn.addCredential", { authenticatorId, credential: held });
-        }
+        await page.send("WebAuthn.addCredential", { authenticatorId, credential: held });
         await go("/signin");
         await click(button("Sign in with a passkey"));
         await until(`document.body.innerText.includes(${JSON.stringify(FAILED)})`);
