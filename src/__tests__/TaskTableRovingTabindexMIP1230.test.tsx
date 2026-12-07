@@ -23,7 +23,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AvatarContextProvider } from "../components/ui/avatars/AvatarContext";
 import { PlainButton } from "../components/ui/PlainButton";
 import { DraggableTaskRow } from "../features/tasks/components/table/DraggableTaskRow";
-import { defaultColumns } from "../features/tasks/components/table/DraggableTaskTable";
+import { defaultColumns } from "../features/tasks/components/table/tableColumns";
 import { TaskTableRows } from "../features/tasks/components/table/TaskTableRows";
 import {
     GRID_COL_ATTR,

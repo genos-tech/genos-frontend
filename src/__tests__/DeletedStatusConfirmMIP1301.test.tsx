@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AvatarContextProvider } from "../components/ui/avatars/AvatarContext";
 import { ACTaskStatus } from "../features/tasks/components/autocompletes/ACTaskStatus";
 import { DraggableTaskRow } from "../features/tasks/components/table/DraggableTaskRow";
-import { defaultColumns } from "../features/tasks/components/table/DraggableTaskTable";
+import { defaultColumns } from "../features/tasks/components/table/tableColumns";
 import { TaskNodeView } from "../features/tasks/diagram/components/TaskNodeCard";
 import type { TaskNodeData } from "../features/tasks/diagram/types";
 import { isDeletingStatus } from "../features/tasks/utils/deletedStatus";

@@ -78,9 +78,7 @@ describe("every other palette agrees with it", () => {
 
     it("the board's columns and the table's status options too (heavy modules: loaded lazily)", async () => {
         const { COLUMNS } = await import("../features/tasks/components/board/sprintBoardHelpers");
-        const { statusOptions } = await import(
-            "../features/tasks/components/table/DraggableTaskTable"
-        );
+        const { statusOptions } = await import("../features/tasks/components/table/statusOptions");
         for (const c of COLUMNS) {
             expect(c.color, `board column ${c.status}`).toBe(
                 statusSolid(c.status as (typeof STATUS_NAMES)[number]).color
@@ -178,6 +176,8 @@ describe("the migrated files do not re-declare the old status hexes", () => {
         "features/tasks/components/board/sprintBoardHelpers.ts",
         "features/tasks/components/table/DraggableTaskTable.tsx",
         "features/tasks/components/table/DraggableTaskRow.tsx",
+        "features/tasks/components/table/statusOptions.tsx",
+        "features/tasks/components/table/tableCellStyles.ts",
         "features/tasks/sprint-milestone/utils/sortMilestones.ts",
         "features/tasks/sprint-milestone/components/SprintManagerDialog.tsx",
         "features/tasks/utils/TaskMessageTemplate.ts",

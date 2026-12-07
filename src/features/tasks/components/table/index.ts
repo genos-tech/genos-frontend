@@ -7,5 +7,6 @@ export { DraggableTaskTable } from "./DraggableTaskTable";
 export { TaskFilterMenu } from "./TaskFilterMenu";
 
 // Column definitions and utilities
-export type { ColumnDef } from "./DraggableTaskTable";
-export { columns, defaultColumns, statusOptions } from "./DraggableTaskTable";
+export type { ColumnDef } from "./tableColumns";
+export { columns, defaultColumns } from "./tableColumns";
+export { statusOptions } from "./statusOptions";
