@@ -53,6 +53,8 @@ export const sameChatRender = (a: AllChatProps, b: AllChatProps): boolean =>
     // timestamp are what actually drive them.
     a.latestMessage?.messageId === b.latestMessage?.messageId &&
     a.latestMessage?.tsSent === b.latestMessage?.tsSent &&
+    // An edit below the first line leaves the preview text alone (MIP-3037).
+    a.latestMessage?.tsUpdated === b.latestMessage?.tsUpdated &&
     // The connected-app mark in the preview line (MIP-1570).
     a.latestMessage?.viaApp === b.latestMessage?.viaApp &&
     a.dmPartnerUser?.userId === b.dmPartnerUser?.userId &&

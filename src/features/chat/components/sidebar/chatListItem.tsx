@@ -114,7 +114,9 @@ export const ChatListItem = memo((props: ChatListItemProps) => {
                 lines={2}
                 selected={selected}
                 unread={Boolean(hasUnread)}
-                sx={{ mx: 1, containerType: "inline-size", containerName: CHAT_ROW }}
+                // A little air above and below: with a two-line preview the row is three
+                // lines and fills its height (MIP-3037).
+                sx={{ mx: 1, py: 0.5, containerType: "inline-size", containerName: CHAT_ROW }}
                 icon={
                     // The avatar opens a profile and is 32px: a 44 x 44 tap on a touch screen,
                     // by an invisible area (MIP-1455). `display: contents` keeps the row's
@@ -136,7 +138,8 @@ export const ChatListItem = memo((props: ChatListItemProps) => {
                 label={
                     <ChatListItemTitle chat={chat} isYou={isYou} myself={myself} useTEM={useTEM} />
                 }
-                secondary={<ChatListItemMessage chat={chat} />}
+                secondary={<ChatListItemMessage chat={chat} myUserId={myself.userId} />}
+                secondaryLines={2}
                 trailing={<ChatListItemMeta chat={chat} />}
                 // No empty column at rest: the time shows, and gives way to the pin and
                 // "..." on hover (a pinned chat's pin stays beside the time).
