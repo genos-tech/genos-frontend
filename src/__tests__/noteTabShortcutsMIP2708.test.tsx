@@ -3,7 +3,7 @@
  * between tabs without wrapping, only while the strip is on screen.
  */
 import { useState } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NoteTabStrip } from "../features/notes/common/components/NoteTabStrip";
@@ -43,6 +43,8 @@ const MAC = { ctrlKey: true, metaKey: true };
 const OTHER = { ctrlKey: true, altKey: true };
 
 afterEach(() => {
+    // Unmount first: an open tooltip lives in the body, which is emptied below.
+    cleanup();
     vi.restoreAllMocks();
     onClose.mockReset();
     onSelect.mockReset();
@@ -203,7 +205,7 @@ describe("on the tab strip", () => {
         expect(onClose).toHaveBeenCalledWith(0, 1);
     });
 
-    it("shows the chord on the selected tab's x and announces it", () => {
+    it("shows the chord on the selected tab's x and announces it", async () => {
         mac();
         render(<Harness />);
         expect(document.querySelector('[data-tab-close="2-2"]')).toHaveAttribute(
@@ -218,9 +220,12 @@ describe("on the tab strip", () => {
             "aria-keyshortcuts",
             "Delete Control+Meta+W"
         );
-        expect(screen.getByRole("tab", { name: "One" })).toHaveAttribute(
-            "title",
-            "One\nCtrl+⌘+← / →"
-        );
+        // The tab's own hint is the app's tooltip (MIP-3009), and never its name.
+        const one = screen.getByRole("tab", { name: "One" });
+        expect(one).not.toHaveAttribute("title");
+        fireEvent.mouseOver(one);
+        const tip = await screen.findByRole("tooltip");
+        expect(tip.textContent).toBe("One\nCtrl+⌘+← / →");
+        expect(screen.getByRole("tab", { name: "One" })).toBe(one);
     });
 });
