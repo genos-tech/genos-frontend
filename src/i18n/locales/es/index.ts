@@ -38,6 +38,11 @@ export const es: DeepPartial<FullMessages> = {
             },
         },
         groupLinks: {
+            placeNote: "nota",
+            placeFolder: "carpeta",
+            addGroupHeading: "Añadir un grupo de menciones",
+            addGroupPlaceholder: "Elige un @grupo",
+            addNowButton: "Añadir {count} personas",
             youAre: "Tú: {role}",
             roleOwner: "Propietario",
             roleManager: "Gestor",

@@ -20,6 +20,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { UserAvatar } from "../../../../components/ui/avatars/UserAvatar";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { SkeletonRows } from "../../../../components/ui/feedback/Skeleton";
+import { GroupLinkAdd } from "../../../../components/ui/groupLinks/GroupLinkAdd";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { PersonPicker } from "../../../../components/ui/PersonPicker";
 import { useAuth } from "../../../../context/authState";
@@ -260,6 +261,9 @@ export const ModalTeamFolderMembers = (props: Props) => {
     // the grant itself is a snapshot and outlives its source.
     const groupLabel = (m: TeamNoteFolderMemberProps): string | null => {
         if (!m.viaGroupType || !m.viaGroupId) return null;
+        // A synced mention-group link keeps its link id here, not a group id: no name to show, and the
+        // raw kind would read "via group_link". Settings > Mention groups lists what is linked.
+        if (m.viaGroupType === "group_link") return null;
         const opt = groupOptions.find((o) => o.type === m.viaGroupType && o.id === m.viaGroupId);
         return opt?.label ?? m.viaGroupType;
     };
@@ -373,6 +377,35 @@ export const ModalTeamFolderMembers = (props: Props) => {
                             </Option>
                         ))}
                     </Select>
+
+                    <GroupLinkAdd
+                        place="folder"
+                        popupZIndex={hostZIndex ? hostZIndex + 3 : undefined}
+                        privatePlace={false}
+                        targetId={String(folder.folderId)}
+                        targetType="team_folder"
+                        canLink
+                        onAddOnce={async (ids, role) => {
+                            const fresh = ids.filter((id) => !existingIds.has(String(id)));
+                            await grantTeamFolderMembers(
+                                myself,
+                                folder.folderId,
+                                {
+                                    userIds: fresh,
+                                    groups: [],
+                                    roleId: role === "editor" ? ROLE_EDITOR : ROLE_VIEWER,
+                                },
+                                accessToken
+                            );
+                            await reload();
+                            onChanged();
+                            return true;
+                        }}
+                        onLinked={() => {
+                            void reload();
+                            onChanged();
+                        }}
+                    />
 
                     <Typography level="title-sm" sx={{ mt: 1.5 }}>
                         {t.notes.teamNotes.addPeople}

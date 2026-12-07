@@ -17,7 +17,7 @@ type Props = {
     alreadyIn: number;
     mode: GroupLinkMode;
     onModeChange: (mode: GroupLinkMode) => void;
-    place: "project" | "chat";
+    place: "project" | "chat" | "note" | "folder";
     /** The place is private: the group's member list gets locked while linked. */
     privatePlace: boolean;
     /** Whether the person may keep a group in sync here (a place manager). When not, only the
@@ -59,7 +59,12 @@ export const GroupLinkChoice = ({
 }: Props) => {
     const { t } = useTranslation();
     const s = t.common.groupLinks;
-    const placeWord = place === "project" ? s.placeProject : s.placeChat;
+    const placeWord = {
+        project: s.placeProject,
+        chat: s.placeChat,
+        note: s.placeNote,
+        folder: s.placeFolder,
+    }[place];
     const effective: GroupLinkMode = canLink ? mode : "once";
     return (
         <Box sx={{ mb: 2, display: "flex", flexDirection: "column", gap: 1 }}>

@@ -2162,6 +2162,11 @@ export const fr: DeepPartial<FullMessages> = {
             restoreError: "Impossible de restaurer le groupe. Veuillez réessayer.",
         },
         groupLinks: {
+            placeNote: "note",
+            placeFolder: "dossier",
+            addGroupHeading: "Ajouter un groupe de mentions",
+            addGroupPlaceholder: "Choisir un @groupe",
+            addNowButton: "Ajouter {count} personnes",
             youAre: "Vous : {role}",
             roleOwner: "Propriétaire",
             roleManager: "Gestionnaire",
