@@ -40,6 +40,7 @@ const LISTED_ACTIONS = [
     "passkey.removed",
     "passkey.renamed",
     "passkey.suspended",
+    "passkey.resumed",
     "passkey.reauth",
     "api_key.created",
     "api_key.revoked",
