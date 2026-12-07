@@ -4,10 +4,12 @@ import { Box, Button, Chip, Option, Select, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
+import { useGroupRefusal } from "../../hooks/common/useGroupRefusal";
 import { fmt, useTranslation } from "../../i18n";
 import { GroupLink, listGroupLinks } from "../../services/mentionGroupLinksApi";
 import { isGroupAdmin, MentionGroup } from "../../services/mentionGroupsApi";
 import { g } from "../../theme/tokens";
+import { SuspendedLinkLine } from "../ui/groupLinks/SuspendedLinkLine";
 import { UnlinkGroupDialog } from "../ui/groupLinks/UnlinkGroupDialog";
 import { SettingRow } from "../ui/settings/SettingRow";
 
@@ -18,9 +20,12 @@ import { SettingRow } from "../ui/settings/SettingRow";
 export const MentionGroupLinksSection = ({
     group,
     zIndex,
+    nameOf,
 }: {
     group: MentionGroup;
     zIndex?: number;
+    /** A person's name by user id, for "who can change members now". */
+    nameOf?: (userId: string) => string | undefined;
 }) => {
     const { t } = useTranslation();
     const s = t.common.groupLinks;
@@ -30,6 +35,7 @@ export const MentionGroupLinksSection = ({
     const [links, setLinks] = useState<GroupLink[]>([]);
     const [unlinking, setUnlinking] = useState<GroupLink | null>(null);
     const [policyError, setPolicyError] = useState(false);
+    const refusal = useGroupRefusal();
 
     const load = useCallback(async () => {
         if (!accessToken || !admin) {
@@ -54,6 +60,50 @@ export const MentionGroupLinksSection = ({
     const locked = group.locked === true;
     const policy = group.effectivePolicy ?? group.membersPolicy ?? "anyone";
     const label = `@${group.groupName}`;
+    const placeWord = (type: GroupLink["targetType"]) =>
+        type === "project"
+            ? s.placeProject
+            : type === "channel"
+              ? s.placeChat
+              : type === "personal_note"
+                ? s.placeNote
+                : s.placeFolder;
+    // The lock, named: the place comes from the server for the viewer only (never a place they
+    // cannot see). A group owner also has the links, which say whether it is the privacy of the
+    // place or the edit access of the link that locks it.
+    const lockPlace = group.lockPlace;
+    const linksKnown = admin && links.length > 0 && links.every((l) => !l.hidden);
+    const lockedByWrite = linksKnown && !links.some((l) => l.isPrivate);
+    const namedLock = lockPlace
+        ? fmt(linksKnown ? (lockedByWrite ? s.lockWriteNamed : s.lockPrivateNamed) : s.lockNamed, {
+              group: label,
+              kind: placeWord(lockPlace.targetType),
+              place: lockPlace.name,
+          })
+        : fmt(s.lockUnnamed, { group: label });
+    // Without a code (an older server) the English-era sentence is the fallback; it carries its
+    // own "Unlink it to choose again".
+    const lockText = !locked
+        ? ""
+        : !group.lockReasonCode
+          ? fmt(s.policyLocked, { group: label })
+          : admin
+            ? `${namedLock} ${s.lockUnlinkHint}`
+            : namedLock;
+    const names = (ids: string[]) => ids.map((id) => nameOf?.(id)).filter((n): n is string => !!n);
+    const who = group.whoCanChangeMembers;
+    const whoLines: string[] = [];
+    if (who) {
+        if (who.anyoneCanChange) {
+            whoLines.push(s.whoAnyone);
+        } else {
+            const owners = names(who.owners);
+            const managers = names(who.managers);
+            if (owners.length) whoLines.push(fmt(s.whoOwners, { names: owners.join(", ") }));
+            if (managers.length) whoLines.push(fmt(s.whoManagers, { names: managers.join(", ") }));
+            if (!owners.length && !managers.length) whoLines.push(s.whoTeamAdmins);
+        }
+    }
 
     return (
         <Stack spacing={1.5}>
@@ -66,11 +116,7 @@ export const MentionGroupLinksSection = ({
                         {s.membersPolicyTitle}
                     </Typography>
                     <Typography level="body-xs" sx={{ color: g.text.secondary }}>
-                        {locked
-                            ? fmt(s.policyLocked, { group: label })
-                            : policy === "managers"
-                              ? s.policyOnlyManagers
-                              : ""}
+                        {locked ? lockText : policy === "managers" ? s.policyOnlyManagers : ""}
                     </Typography>
                 </Box>
                 <Select
@@ -94,7 +140,17 @@ export const MentionGroupLinksSection = ({
                     <Option value="anyone">{s.policyAnyone}</Option>
                     <Option value="managers">{s.policyManagers}</Option>
                 </Select>
-                {policyError && (
+                {whoLines.length > 0 && (
+                    <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                        {s.whoCanChange}: {whoLines.join(" · ")}
+                    </Typography>
+                )}
+                {whoLines.length > 0 && locked && who?.editorsActAsOwners === false && (
+                    <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                        {s.whoEditorsNot}
+                    </Typography>
+                )}
+                {policyError && !refusal.message && (
                     <Typography level="body-xs" role="alert" sx={{ color: g.danger.text }}>
                         {s.policyFailed}
                     </Typography>
@@ -108,46 +164,69 @@ export const MentionGroupLinksSection = ({
                     </Typography>
                     <Stack spacing={0.75}>
                         {links.map((link) => (
-                            <Box
-                                key={link.linkId}
-                                sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 1,
-                                    px: 1.25,
-                                    py: 0.75,
-                                    borderRadius: g.radius.md,
-                                    border: `1px solid ${g.border.subtle}`,
-                                }}
-                            >
-                                {link.hidden ? (
-                                    <Typography
-                                        level="body-sm"
-                                        sx={{ flex: 1, minWidth: 0, color: g.text.secondary }}
-                                    >
-                                        {s.hiddenPlace}
-                                    </Typography>
-                                ) : (
-                                    <>
-                                        <Chip size="sm" variant="soft">
-                                            {kind(link.targetType)}
-                                        </Chip>
+                            <Box key={link.linkId}>
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 1,
+                                        px: 1.25,
+                                        py: 0.75,
+                                        borderRadius: g.radius.md,
+                                        border: `1px solid ${g.border.subtle}`,
+                                    }}
+                                >
+                                    {link.hidden ? (
                                         <Typography
                                             level="body-sm"
-                                            sx={{ flex: 1, minWidth: 0, color: g.text.primary }}
-                                            noWrap
+                                            sx={{ flex: 1, minWidth: 0, color: g.text.secondary }}
                                         >
-                                            {link.placeName}
+                                            {s.hiddenPlace}
                                         </Typography>
-                                    </>
-                                )}
-                                <Button
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={() => setUnlinking(link)}
-                                >
-                                    {s.unlink}
-                                </Button>
+                                    ) : (
+                                        <>
+                                            <Chip size="sm" variant="soft">
+                                                {kind(link.targetType)}
+                                            </Chip>
+                                            {link.isPrivate && (
+                                                <Chip size="sm" variant="outlined">
+                                                    {s.privateTag}
+                                                </Chip>
+                                            )}
+                                            <Typography
+                                                level="body-sm"
+                                                sx={{
+                                                    flex: 1,
+                                                    minWidth: 0,
+                                                    color: g.text.primary,
+                                                }}
+                                                noWrap
+                                            >
+                                                {link.placeName}
+                                            </Typography>
+                                        </>
+                                    )}
+                                    {link.suspended && (
+                                        <Chip color="warning" size="sm" variant="soft">
+                                            {s.suspendedTag}
+                                        </Chip>
+                                    )}
+                                    <Button
+                                        size="sm"
+                                        variant="plain"
+                                        onClick={() => setUnlinking(link)}
+                                    >
+                                        {s.unlink}
+                                    </Button>
+                                </Box>
+                                <Box sx={{ mt: link.suspended ? 0.5 : 0 }}>
+                                    <SuspendedLinkLine
+                                        accessToken={accessToken ?? ""}
+                                        groupLabel={label}
+                                        link={link}
+                                        onDone={() => void load()}
+                                    />
+                                </Box>
                             </Box>
                         ))}
                     </Stack>
@@ -156,10 +235,16 @@ export const MentionGroupLinksSection = ({
             {unlinking && (
                 <UnlinkGroupDialog
                     accessToken={accessToken ?? ""}
+                    alsoByHand={unlinking.alsoByHandCount}
                     groupName={group.groupName}
                     linkId={unlinking.linkId}
                     placeName={unlinking.hidden ? s.hiddenPlace : (unlinking.placeName ?? "")}
                     zIndex={zIndex}
+                    brought={
+                        unlinking.broughtCount === undefined
+                            ? undefined
+                            : unlinking.broughtCount + (unlinking.alsoByHandCount ?? 0)
+                    }
                     open
                     onClose={() => setUnlinking(null)}
                     onDone={() => {

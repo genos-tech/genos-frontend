@@ -1,4 +1,10 @@
 import { authApi } from "./api";
+import {
+    emitGroupRefusal,
+    GroupRefusalCode,
+    refusalCodeOf,
+    WhoCanChangeMembers,
+} from "./mentionGroupsApi";
 
 // The group-link endpoints (genos-api, MIP-2939). While the switch is off for the team every one
 // answers 404, which these helpers report as `null` / `false` like any other failure; the UI never
@@ -22,6 +28,16 @@ export interface GroupLink {
     placeName?: string;
     /** A place the viewer cannot see: no name or id comes with it. */
     hidden?: boolean;
+    /** The place is private (the "private" tag). Only on a group's own list. */
+    isPrivate?: boolean;
+    /** People only this link holds: they lose access on an unlink that removes people. */
+    broughtCount?: number;
+    /** People this link holds who are also there by hand: they stay either way. */
+    alsoByHandCount?: number;
+    /** The link's creator left the team or can no longer manage the place: the group adds nobody
+     *  new through it. Sent only to people who can act on it. */
+    suspended?: boolean;
+    suspendedReason?: "creator_left_team" | "creator_lost_rights" | null;
 }
 
 export interface PlaceLinkMember {
@@ -34,10 +50,14 @@ export interface LinkPreview {
     eligible: number;
     alreadyIn: number;
     sample: string[];
+    /** Who could change the group's members once linked (the place's privacy counted). */
+    whoCanChangeMembers?: WhoCanChangeMembers;
 }
 
 /** A refusal carries the server's own sentence, which the dialog shows. */
-export type LinkResult<T> = { ok: true; data: T } | { ok: false; error: string };
+export type LinkResult<T> =
+    | { ok: true; data: T }
+    | { ok: false; error: string; code?: GroupRefusalCode | null };
 
 const errorOf = (e: unknown): string => {
     const data = (e as { response?: { data?: { error?: unknown } } })?.response?.data;
@@ -73,7 +93,7 @@ export const createGroupLink = async (
         const res = await api.post(`/mention-group/links/`, payload, QUIET);
         return { ok: true, data: res.data };
     } catch (e) {
-        return { ok: false, error: errorOf(e) };
+        return { ok: false, error: errorOf(e), code: refusalCodeOf(e) };
     }
 };
 
@@ -87,7 +107,22 @@ export const removeGroupLink = async (
         const res = await api.delete(`/mention-group/links/`, { data: payload, ...QUIET });
         return { ok: true, data: res.data };
     } catch (e) {
-        return { ok: false, error: errorOf(e) };
+        return { ok: false, error: errorOf(e), code: refusalCodeOf(e) };
+    }
+};
+
+/** A manager of the place takes over a suspended link; the group is caught up. */
+export const reconfirmGroupLink = async (
+    accessToken: string,
+    payload: { link_id: number }
+): Promise<LinkResult<{ link: GroupLink }>> => {
+    const api = authApi(accessToken);
+    if (!api) return { ok: false, error: "" };
+    try {
+        const res = await api.post(`/mention-group/links/reconfirm/`, payload, QUIET);
+        return { ok: true, data: res.data };
+    } catch (e) {
+        return { ok: false, error: errorOf(e), code: refusalCodeOf(e) };
     }
 };
 
@@ -132,6 +167,8 @@ export const setMentionGroupRole = async (
         const res = await api.post(`/mention-group/roles/`, payload, QUIET);
         return { ok: true, data: res.data };
     } catch (e) {
-        return { ok: false, error: errorOf(e) };
+        const code = refusalCodeOf(e);
+        if (code) emitGroupRefusal(code);
+        return { ok: false, error: errorOf(e), code };
     }
 };

@@ -21,8 +21,56 @@ export interface MentionGroup {
     effectivePolicy?: "anyone" | "managers";
     locked?: boolean;
     lockReason?: string | null;
+    /** The lock's reason as a code the app translates (MIP-2962); `lockReason` stays as a fallback. */
+    lockReasonCode?: "locked_private_place" | null;
+    /** The first locking place the viewer can see; `null` when they see none. On the list only
+     *  with `?include=lockPlace`, always on a single group's answer. */
+    lockPlace?: { targetType: LinkTargetTypeName; name: string } | null;
     linkCount?: number;
+    /** False while the group is locked: a team Editor with no group role then changes nothing. */
+    editorsActAsOwners?: boolean;
+    whoCanChangeMembers?: WhoCanChangeMembers;
 }
+
+export type LinkTargetTypeName = "project" | "channel" | "personal_note" | "team_folder";
+
+/** Who may add or remove the members of a group, by user id (MIP-2975). The app names them from
+ *  the team's profiles. */
+export interface WhoCanChangeMembers {
+    owners: string[];
+    managers: string[];
+    membersPolicy: "anyone" | "managers";
+    anyoneCanChange: boolean;
+    editorsActAsOwners: boolean;
+}
+
+/** Why the server refused a change to a group (MIP-2962): the rule that applied. */
+export type GroupRefusalCode = "members_policy_managers" | "locked" | "not_owner";
+
+const REFUSAL_CODES: readonly string[] = ["members_policy_managers", "locked", "not_owner"];
+
+/** The refusal rule on a 403/409 answer, or null for any other failure. */
+export const refusalCodeOf = (e: unknown): GroupRefusalCode | null => {
+    const code = (e as { response?: { data?: { error_code?: unknown } } })?.response?.data
+        ?.error_code;
+    return typeof code === "string" && REFUSAL_CODES.includes(code)
+        ? (code as GroupRefusalCode)
+        : null;
+};
+
+type RefusalListener = (code: GroupRefusalCode) => void;
+const refusalListeners = new Set<RefusalListener>();
+/** Tell every listener which rule refused a change. */
+export const emitGroupRefusal = (code: GroupRefusalCode): void =>
+    refusalListeners.forEach((fn) => fn(code));
+
+/** The editor listens here so a refused change says which rule applied, in the app's language. */
+export const onGroupRefusal = (fn: RefusalListener): (() => void) => {
+    refusalListeners.add(fn);
+    return () => {
+        refusalListeners.delete(fn);
+    };
+};
 
 /** True when the server sent the group-links fields for this group (the switch is on for the
  *  team). The one test every new element hangs on. */
@@ -31,6 +79,8 @@ export const groupLinksOn = (g: Pick<MentionGroup, "membersPolicy">): boolean =>
 
 const handle = (e: unknown, label: string): null => {
     console.error(`[mentionGroupsApi] ${label} failed:`, e);
+    const code = refusalCodeOf(e);
+    if (code) emitGroupRefusal(code);
     return null;
 };
 
@@ -41,7 +91,10 @@ export const listMentionGroups = async (
     const api = authApi(accessToken);
     if (!api) return [];
     try {
-        const res = await api.get(`/mention-group/?team_id=${encodeURIComponent(teamId)}`);
+        // `include=lockPlace` names the place that locks a group (a few queries per locked group).
+        const res = await api.get(
+            `/mention-group/?team_id=${encodeURIComponent(teamId)}&include=lockPlace`
+        );
         return (res.data?.mentionGroups ?? []) as MentionGroup[];
     } catch (e) {
         handle(e, "list");

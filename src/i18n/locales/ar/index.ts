@@ -108,6 +108,34 @@ export const ar: DeepPartial<FullMessages> = {
             linkFailed: "تعذّر ربط {group}. لم يتغيّر شيء.",
             groupRowLabel: "{group}، {count} أشخاص",
             nothingToAdd: "كل أفراد {group} موجودون هنا بالفعل.",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "مقفل: {group} مرتبط بـ{kind} الخاص «{place}»، لذا لا يغيّر أعضاءه إلا المالكون والمديرون.",
+            lockWriteNamed:
+                "مقفل: {group} مرتبط بـ{kind} «{place}» بصلاحية التحرير، لذا لا يغيّر أعضاءه إلا المالكون والمديرون.",
+            lockNamed:
+                "مقفل: {group} مرتبط بـ{kind} «{place}»، لذا لا يغيّر أعضاءه إلا المالكون والمديرون.",
+            lockUnnamed:
+                "مقفل: {group} مرتبط بمكان لا يمكنك رؤيته، لذا لا يغيّر أعضاءه إلا المالكون والمديرون.",
+            lockUnlinkHint: "ألغِ الربط لتختار من جديد.",
+            privateTag: "خاص",
+            suspendedTag: "معلّق",
+            suspendedLeft: "الشخص الذي أنشأ الربط غادر الفريق.",
+            suspendedLost: "الشخص الذي أنشأ الربط لم يعد قادرًا على إدارة المكان.",
+            suspendedNote:
+                "لن يضيف {group} أحدًا جديدًا عبر هذا الربط حتى يعيد أحد مديري المكان تأكيده. يبقى من هم داخله بالفعل.",
+            reconfirm: "إعادة التأكيد",
+            reconfirmFailed: "تعذّرت إعادة تأكيد الربط. يستطيع ذلك مديرو المكان فقط.",
+            whoCanChange: "من يمكنه تغيير الأعضاء الآن",
+            whoAnyone: "أي شخص في الفريق",
+            whoOwners: "المالكون: {names}",
+            whoManagers: "المديرون: {names}",
+            whoTeamAdmins: "مسؤولو الفريق",
+            whoEditorsNot:
+                "لا يستطيع محررو الفريق تغيير مجموعة مقفلة ما لم يكونوا مالكها أو مديرها.",
+            refusalLocked:
+                "هذه المجموعة مقفلة: فهي مرتبطة بمكان خاص أو تمنح صلاحية التحرير، لذا لا يغيّر أعضاءها إلا مالكوها ومديروها.",
+            refusalNotOwner: "لا يستطيع ذلك إلا مالكو المجموعة.",
         },
         addMembers: {
             openButton: "إضافة أعضاء",
