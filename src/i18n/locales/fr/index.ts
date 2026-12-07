@@ -4363,6 +4363,40 @@ export const fr: DeepPartial<FullMessages> = {
     },
     security: {
         tab: "Sécurité",
+        // TODO(copy): MIP-2982 draft wording for a native reader.
+        passkeys: {
+            title: "Clés d'accès",
+            description:
+                "Connectez-vous avec Face ID, Touch ID, une empreinte ou le code de votre appareil au lieu d'un mot de passe. Une clé d'accès reste sur votre appareil et ne peut pas être hameçonnée.",
+            add: "Ajouter une clé d'accès",
+            synced: "Synchronisée",
+            syncedHelp:
+                "Disponible sur vos autres appareils via votre gestionnaire de mots de passe",
+            addedOn: "Ajoutée le {date}",
+            lastUsed: "Dernière utilisation : {when}",
+            neverUsed: "Jamais utilisée",
+            paused: "En pause : cette clé d'accès semble avoir été copiée. Retirez-la puis ajoutez-la de nouveau.",
+            actionsFor: "Actions pour {name}",
+            rename: "Renommer",
+            remove: "Retirer",
+            renameTitle: "Renommer la clé d'accès",
+            nameLabel: "Nom",
+            removeTitle: "Retirer cette clé d'accès ?",
+            removeBody:
+                "Vous ne pourrez plus vous connecter avec elle. Les sessions déjà ouvertes sur cet appareil restent connectées jusqu'à ce que vous vous déconnectiez partout. Supprimez-la aussi des mots de passe enregistrés sur l'appareil.",
+            added: "Clé d'accès ajoutée",
+            removed: "Clé d'accès retirée",
+            limitReached:
+                "Vous avez 20 clés d'accès, le maximum autorisé. Retirez-en une d'abord.",
+            unsupported:
+                "Ce navigateur ne peut pas créer de clés d'accès. Essayez Safari, Chrome ou Edge.",
+            confirmDescription:
+                "Pour votre sécurité, saisissez votre mot de passe avant d'ajouter ou de retirer une clé d'accès. Il ne vous sera pas redemandé pendant quelques minutes.",
+            signInAgain:
+                "Pour votre sécurité, déconnectez-vous puis reconnectez-vous, et réessayez dans les minutes qui suivent.",
+            alreadyHere: "Cet appareil a déjà une clé d'accès pour votre compte.",
+            invalidName: "Utilisez de 1 à 64 caractères pour le nom.",
+        },
         twoFactor: {
             title: "Validation en deux étapes",
             description:

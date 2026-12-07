@@ -41,7 +41,7 @@ import { ModalFrame } from "./ModalFrame";
  *     ...
  *     return <>{page}{dialog}</>;
  */
-export const useRecentAuthPrompt = () => {
+export const useRecentAuthPrompt = (options: { description?: string } = {}) => {
     const { accessToken } = useAuth();
     const { t } = useTranslation();
     const m = t.common.recentAuth;
@@ -189,7 +189,7 @@ export const useRecentAuthPrompt = () => {
             cancelLabel={m.cancel}
             confirmDisabled={!password}
             confirmLabel={m.confirm}
-            description={m.description}
+            description={options.description ?? m.description}
             error={error}
             open={open}
             title={m.title}

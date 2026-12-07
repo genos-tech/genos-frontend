@@ -750,6 +750,39 @@ export const es: DeepPartial<FullMessages> = {
     },
     security: {
         tab: "Seguridad",
+        // TODO(copy): MIP-2982 draft wording for a native reader.
+        passkeys: {
+            title: "Llaves de acceso",
+            description:
+                "Inicia sesión con Face ID, Touch ID, una huella o el PIN de tu dispositivo en lugar de una contraseña. Una llave de acceso se queda en tu dispositivo y no se puede robar con phishing.",
+            add: "Añadir una llave de acceso",
+            synced: "Sincronizada",
+            syncedHelp:
+                "Disponible en tus otros dispositivos a través de tu gestor de contraseñas",
+            addedOn: "Añadida el {date}",
+            lastUsed: "Último uso: {when}",
+            neverUsed: "Nunca usada",
+            paused: "En pausa: parece que esta llave de acceso se copió. Quítala y vuelve a añadirla.",
+            actionsFor: "Acciones para {name}",
+            rename: "Cambiar nombre",
+            remove: "Quitar",
+            renameTitle: "Cambiar el nombre de la llave de acceso",
+            nameLabel: "Nombre",
+            removeTitle: "¿Quitar esta llave de acceso?",
+            removeBody:
+                "Ya no podrás iniciar sesión con ella. Las sesiones abiertas en ese dispositivo siguen activas hasta que cierres sesión en todas partes. Elimínala también de las contraseñas guardadas del dispositivo.",
+            added: "Llave de acceso añadida",
+            removed: "Llave de acceso quitada",
+            limitReached: "Tienes 20 llaves de acceso, el máximo permitido. Quita una primero.",
+            unsupported:
+                "Este navegador no puede crear llaves de acceso. Prueba Safari, Chrome o Edge.",
+            confirmDescription:
+                "Por tu seguridad, escribe tu contraseña antes de añadir o quitar una llave de acceso. No se te volverá a pedir durante unos minutos.",
+            signInAgain:
+                "Por tu seguridad, cierra sesión, vuelve a iniciarla e inténtalo en los minutos siguientes.",
+            alreadyHere: "Este dispositivo ya tiene una llave de acceso para tu cuenta.",
+            invalidName: "Usa de 1 a 64 caracteres para el nombre.",
+        },
         twoFactor: {
             title: "Verificación en dos pasos",
             description:
