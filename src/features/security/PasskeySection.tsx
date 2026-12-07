@@ -26,6 +26,7 @@ import {
     Passkey,
     PasskeyList,
     PasskeyRefusal,
+    PasskeyResult,
     removePasskey,
     renamePasskey,
     startPasskeyRegistration,
@@ -41,6 +42,7 @@ import { MoreMenu } from "../../components/ui/MoreMenu";
 import { useAuth } from "../../context/authState";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
+import type { RecentAuthAsk } from "../../services/recentAuth";
 import { g } from "../../theme/tokens";
 import { formatPasskeyWhen } from "./passkeyWhen";
 
@@ -52,6 +54,13 @@ const deviceIcon = (label: string) => {
     if (/\b(iPhone|iPad|Android)\b/.test(label)) return <SmartphoneRoundedIcon />;
     if (/\b(Mac|Windows|Linux|Chromebook)\b/.test(label)) return <LaptopRoundedIcon />;
     return <KeyRoundedIcon />;
+};
+
+/** What "Confirm it's you" has to ask for before the call can run again, if anything. */
+const confirmationFor = (r: PasskeyResult<unknown>): RecentAuthAsk | false => {
+    if (r.ok) return false;
+    if (r.code === "recent_auth") return true;
+    return r.code === "recent_passkey" && "passkey";
 };
 
 /**
@@ -132,11 +141,11 @@ export const PasskeySection = () => {
         try {
             const started = await guard(
                 (token) => startPasskeyRegistration(getToken(), token),
-                (r) => !r.ok && r.code === "recent_auth"
+                confirmationFor
             );
             if (!started.ok) {
-                // Still `recent_auth` here means the person closed "Confirm it's you".
-                if (started.code !== "recent_auth") setError(wording(started.code));
+                // Still asking here means the person closed "Confirm it's you".
+                if (!confirmationFor(started)) setError(wording(started.code));
                 return;
             }
             const made = await createPasskeyOnDevice(started.data.options);
@@ -194,9 +203,9 @@ export const PasskeySection = () => {
         try {
             const res = await guard(
                 (token) => removePasskey(getToken(), passkey.id, token),
-                (r) => !r.ok && r.code === "recent_auth"
+                confirmationFor
             );
-            if (!res.ok && res.code === "recent_auth") return;
+            if (confirmationFor(res)) return;
             // `gone`: removed somewhere else already, which is what was asked for.
             if (!res.ok && res.code !== "gone") {
                 setError(wording(res.code));

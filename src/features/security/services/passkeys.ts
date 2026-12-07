@@ -30,7 +30,9 @@ export interface Passkey {
 export type PasskeyRefusal =
     /** Ask for the password ("Confirm it's you") and try again. */
     | "recent_auth"
-    /** An account with no password: the sign-in is not recent enough. */
+    /** An account with no password: confirm with one of its passkeys and try again. */
+    | "recent_passkey"
+    /** An account with no password and no passkey: the sign-in is not recent enough. */
     | "recent_signin"
     | "limit"
     | "invalid_label"
@@ -45,7 +47,7 @@ export type PasskeyResult<T> = { ok: true; data: T } | { ok: false; code: Passke
 const BY_CODE: Record<string, PasskeyRefusal> = {
     [RECENT_AUTH_REQUIRED]: "recent_auth",
     recent_signin_required: "recent_signin",
-    recent_passkey_required: "recent_signin",
+    recent_passkey_required: "recent_passkey",
     passkey_limit_reached: "limit",
     invalid_label: "invalid_label",
     passkey_challenge_invalid: "expired",
