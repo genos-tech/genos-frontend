@@ -41,6 +41,7 @@ export const usePasskeySignIn = ({ active, claim, release, onSignedIn, onError }
     const [round, setRound] = useState(0);
     const challenge = useRef<PasskeyChallenge | null>(null);
     const sheet = useRef<(() => void) | null>(null);
+    const gone = useRef(false);
     const latest = useRef({ claim, release, onSignedIn, onError });
     latest.current = { claim, release, onSignedIn, onError };
 
@@ -110,8 +111,14 @@ export const usePasskeySignIn = ({ active, claim, release, onSignedIn, onError }
         };
     }, [active, busy, round, verify]);
 
-    // Leaving the page with the browser's sheet open closes it.
-    useEffect(() => () => sheet.current?.(), []);
+    // Leaving the page closes the browser's sheet, and opens none afterwards.
+    useEffect(() => {
+        gone.current = false;
+        return () => {
+            gone.current = true;
+            sheet.current?.();
+        };
+    }, []);
 
     const signIn = useCallback(async () => {
         if (!latest.current.claim()) return;
@@ -122,6 +129,7 @@ export const usePasskeySignIn = ({ active, claim, release, onSignedIn, onError }
         // sheet straight from the click.
         if (!isFreshChallenge(current)) {
             const res = await passkeySignInChallenge();
+            if (gone.current) return;
             if (res.status !== "ok") {
                 if (res.status === "off") setOffered(false);
                 else latest.current.onError(passkeySignInRefusal(res.error).code);

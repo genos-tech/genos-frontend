@@ -66,6 +66,7 @@ export const SignInCodeStep = ({ token, methods, styles, palette, onSignedIn, on
     const [passkeyBusy, setPasskeyBusy] = useState(false);
     const challenge = useRef<PasskeyChallenge | null>(null);
     const sheet = useRef<(() => void) | null>(null);
+    const gone = useRef(false);
 
     // Fetched ahead, so the browser's sheet can open straight from the click.
     useEffect(() => {
@@ -81,8 +82,14 @@ export const SignInCodeStep = ({ token, methods, styles, palette, onSignedIn, on
         };
     }, [token, passkeyOffered]);
 
-    // Back to the password with the browser's sheet open closes it.
-    useEffect(() => () => sheet.current?.(), []);
+    // Back to the password closes the browser's sheet, and opens none afterwards.
+    useEffect(() => {
+        gone.current = false;
+        return () => {
+            gone.current = true;
+            sheet.current?.();
+        };
+    }, []);
 
     const ready = recovery
         ? code.replace(/[\s-]/g, "").length === 12
@@ -143,6 +150,7 @@ export const SignInCodeStep = ({ token, methods, styles, palette, onSignedIn, on
         let current = challenge.current;
         if (!isFreshChallenge(current)) {
             const res = await passkeySecondStepChallenge(token);
+            if (gone.current) return;
             if (res.status !== "ok") {
                 setPasskeyBusy(false);
                 if (res.status === "off") return setPasskeyOffered(false);

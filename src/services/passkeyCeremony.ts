@@ -83,21 +83,29 @@ export const startPasskeyRequest = (
     { autofill = false }: { autofill?: boolean } = {}
 ): { result: Promise<PasskeyDeviceResult>; cancel: () => void } => {
     const mine = ++started;
-    const result = startAuthentication({
-        optionsJSON: options,
-        useBrowserAutofill: autofill,
-    }).then(
-        (credential): PasskeyDeviceResult => ({ status: "ok", credential }),
-        (error: unknown): PasskeyDeviceResult => {
-            const name = (error as { name?: string })?.name;
-            return name === "NotAllowedError" || name === "AbortError"
-                ? { status: "cancelled" }
-                : { status: "error" };
-        }
-    );
+    let ended = false;
+    const ask = () => startAuthentication({ optionsJSON: options, useBrowserAutofill: autofill });
+    const result = ask()
+        .catch((error: unknown) => {
+            // The library starts an autofill request a moment late, which can end a sheet opened
+            // in between. Nobody asked for that: open it again.
+            const aborted = (error as { name?: string })?.name === "AbortError";
+            if (aborted && !autofill && !ended && mine === started) return ask();
+            throw error;
+        })
+        .then(
+            (credential): PasskeyDeviceResult => ({ status: "ok", credential }),
+            (error: unknown): PasskeyDeviceResult => {
+                const name = (error as { name?: string })?.name;
+                return name === "NotAllowedError" || name === "AbortError"
+                    ? { status: "cancelled" }
+                    : { status: "error" };
+            }
+        );
     return {
         result,
         cancel: () => {
+            ended = true;
             if (mine === started) WebAuthnAbortService.cancelCeremony();
         },
     };

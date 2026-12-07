@@ -267,6 +267,20 @@ describe("the sign-in page", () => {
     });
 });
 
+describe("two requests close together", () => {
+    it("opens the button's sheet again when a late autofill request ended it", async () => {
+        let opened = 0;
+        sheet = async () => {
+            if (++opened === 1) throw named("AbortError");
+            return CREDENTIAL;
+        };
+        render(<App />);
+        fireEvent.click(await findPasskeyButton());
+        await waitFor(() => expect(where()).toBe("/jointeam"));
+        expect(opened).toBe(2);
+    });
+});
+
 const codeStep = (methods?: string[]) => {
     const onSignedIn = vi.fn().mockResolvedValue(true);
     const onBack = vi.fn();
@@ -338,6 +352,31 @@ describe("the second step", () => {
         routes[MFA_OPTIONS] = httpError(404);
         codeStep(["totp", "passkey"]);
         await waitFor(() => expect(instead()).toBeNull());
+    });
+
+    it("opens no sheet once the person has gone back", async () => {
+        let answer: (value: unknown) => void = () => {};
+        routes[MFA_OPTIONS] = () => new Promise((resolve) => (answer = resolve));
+        post.mockImplementation(async (path: string) => {
+            const value = (routes[path] as () => unknown)();
+            return { data: await value };
+        });
+        const view = render(
+            <CssVarsProvider>
+                <SignInCodeStep
+                    methods={["totp", "passkey"]}
+                    palette={purplePalette.light}
+                    styles={SignInFormStyles.light}
+                    token="pending"
+                    onBack={vi.fn()}
+                    onSignedIn={vi.fn()}
+                />
+            </CssVarsProvider>
+        );
+        fireEvent.click(instead()!);
+        view.unmount();
+        await act(async () => answer({ challenge_id: "late", publicKey: { challenge: "x" } }));
+        expect(web.start).not.toHaveBeenCalled();
     });
 
     it("offers nothing in a browser without passkeys", () => {

@@ -5,6 +5,7 @@ import { Button, Divider, FormControl, FormLabel, Input } from "@mui/joy";
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
 import {
+    CHALLENGE_FRESH_MS,
     isFreshChallenge,
     passkeysSupported,
     startPasskeyRequest,
@@ -57,8 +58,28 @@ export const useRecentAuthPrompt = () => {
     // Which opening of the dialog an answer belongs to.
     const asked = useRef(0);
 
-    // Leaving the page with the browser's sheet open closes it.
-    useEffect(() => () => sheet.current?.(), []);
+    // Leaving the page closes the browser's sheet, and opens none afterwards.
+    useEffect(
+        () => () => {
+            asked.current += 1;
+            sheet.current?.();
+        },
+        []
+    );
+
+    // A dialog left open keeps its challenge fresh, so the sheet opens straight from the click.
+    useEffect(() => {
+        if (!passkeyOffered) return;
+        const opening = asked.current;
+        const timer = window.setInterval(() => {
+            void passkeyReauthChallenge(accessToken).then((res) => {
+                if (opening === asked.current && res.status === "ok") {
+                    challenge.current = res.challenge;
+                }
+            });
+        }, CHALLENGE_FRESH_MS - 30_000);
+        return () => window.clearInterval(timer);
+    }, [passkeyOffered, accessToken]);
 
     const finish = useCallback((token: string | null) => {
         asked.current += 1;
@@ -107,8 +128,10 @@ export const useRecentAuthPrompt = () => {
             setError(message);
         };
         let current = challenge.current;
+        const opening = asked.current;
         if (!isFreshChallenge(current)) {
             const res = await passkeyReauthChallenge(accessToken);
+            if (opening !== asked.current) return setBusy(false);
             if (res.status !== "ok") return fail(t.admin.auth.signIn.passkeyFailed);
             current = challenge.current = res.challenge;
         }
