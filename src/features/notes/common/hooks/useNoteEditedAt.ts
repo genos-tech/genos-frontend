@@ -1,5 +1,5 @@
 import type { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
-import { noteEditedAt, noteEditedKey, useNoteEditsRevision } from "../services/noteEditedAt";
+import { noteEditedAt, noteEditedKey, useSavedEdits } from "../services/noteEditedAt";
 
 /**
  * The time a header shows for its note. The version list is the freshest server answer for the
@@ -11,7 +11,7 @@ export const useNoteEditedAt = (
     noteType: number,
     note: { noteId: number; tsEdited?: string; tsUpdated?: string } | null | undefined
 ): string | undefined => {
-    useNoteEditsRevision();
+    useSavedEdits(noteType, note ? [note.noteId] : []);
     if (!note) return undefined;
     const head =
         useNM.currentNoteVersionsKey === noteEditedKey(noteType, note.noteId)

@@ -10,14 +10,12 @@ import { useSyncExternalStore } from "react";
 
 const savedAt = new Map<string, string>();
 const listeners = new Set<() => void>();
-let revision = 0;
 
 /** `noteType` is the backend's: 1 personal, 2 task, 3 chat. */
 export const noteEditedKey = (noteType: number, noteId: number): string => `${noteType}:${noteId}`;
 
 export const recordNoteEdited = (noteType: number, noteId: number, at: string): void => {
     savedAt.set(noteEditedKey(noteType, noteId), at);
-    revision += 1;
     listeners.forEach((listener) => listener());
 };
 
@@ -28,8 +26,14 @@ const subscribe = (listener: () => void) => {
     };
 };
 
-/** Re-renders the caller after each save. */
-export const useNoteEditsRevision = (): number => useSyncExternalStore(subscribe, () => revision);
+/**
+ * Re-renders the caller when one of THESE notes is saved, and not on any other note's autosave.
+ * The value changes with those saves, for a memo that reads them.
+ */
+export const useSavedEdits = (noteType: number, noteIds: number[]): string =>
+    useSyncExternalStore(subscribe, () =>
+        noteIds.map((id) => savedAt.get(noteEditedKey(noteType, id)) ?? "").join("|")
+    );
 
 const newest = (stamps: (string | null | undefined)[]): string | undefined => {
     let best: string | undefined;

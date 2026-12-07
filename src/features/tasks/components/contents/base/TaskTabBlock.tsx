@@ -61,7 +61,7 @@ import { isImportableTextFile } from "../../../../notes/common/services/importab
 import {
     noteEditedAt,
     sortByLastEdit,
-    useNoteEditsRevision,
+    useSavedEdits,
 } from "../../../../notes/common/services/noteEditedAt";
 import { isHtmlNote } from "../../../../notes/common/utils/htmlNote";
 import { ModalCommentFocusContext } from "../../../context/modalCommentFocus";
@@ -173,7 +173,10 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
     // the first. A milestone is shown through its backing task, so one test covers both.
     const itemId = taskContent.id ?? null;
     // The Notes tab lists the most recently edited note first; a save re-orders it at once.
-    const noteEdits = useNoteEditsRevision();
+    const noteEdits = useSavedEdits(
+        2,
+        taskNotes.map((note) => note.noteId)
+    );
     const notesByEdit = useMemo(
         () => sortByLastEdit(2, taskNotes),
         // `noteEdits` is read inside the sort, through the saved times.
