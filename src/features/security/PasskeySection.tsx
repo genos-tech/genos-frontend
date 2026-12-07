@@ -129,6 +129,8 @@ export const PasskeySection = () => {
         });
         return () => {
             cancelled = true;
+            // Another session must not inherit this account's answer.
+            setCanReset(false);
         };
     }, [getToken, sessionKey, hasPasskeys]);
 
