@@ -2,6 +2,7 @@ import axios from "axios";
 
 import { authApi } from "../../../services/api";
 import { UserProps } from "../../../types/admin";
+import { rememberProjectTags } from "./projectTagsMemory";
 
 export const loadProjectTags = async (
     myself: UserProps,
@@ -13,6 +14,7 @@ export const loadProjectTags = async (
         if (api && projectId) {
             const query: string = `team_id=${myself.teamId}&project_id=${projectId}`;
             const res = await api.get(`/project/tag/?${query}`);
+            if (Array.isArray(res.data)) rememberProjectTags(myself.teamId, projectId, res.data);
             return res.data;
         } else {
             console.error("Unauthorized. Auth toke is not found.");
