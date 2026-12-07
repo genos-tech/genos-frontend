@@ -4823,12 +4823,12 @@ export const fr: DeepPartial<FullMessages> = {
                     "alert.export": "Alerte : données exportées",
                     "alert.forbidden_burst": "Alerte : nombreuses requêtes refusées",
                     "session.refresh_reused": "Session terminée : jeton de connexion réutilisé",
-                    "recent_auth.failed": "Échec de la confirmation du mot de passe",
+                    "recent_auth.failed": "Échec de la confirmation d'identité",
                     "invite.revoked": "Invitation révoquée",
                     "sample_data.removed": "Données d'exemple supprimées",
                     "mcp.used": "App d'IA utilisée",
                     "mcp.rejected": "App d'IA rejetée",
-                    "mcp.destructive": "App d'IA : suppression ou accès demandés",
+                    "mcp.destructive": "Suppression ou changement d'accès demandé",
                     "project.archived": "Projet archivé",
                     "project.restored": "Projet désarchivé",
                     "channel.archived": "Discussion de groupe archivée",
@@ -4836,7 +4836,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "credential.suspended": "Clé API ou app d'IA mise en pause",
                     "credential.resumed": "Clé API ou app d'IA réactivée",
                     "alert.recent_auth_guessing":
-                        "Alerte : confirmations de mot de passe erronées à répétition",
+                        "Alerte : échecs répétés de la confirmation d'identité",
                     "alert.write_volume":
                         "Alerte : une seule clé ou app a modifié de nombreux éléments",
                     "alert.read_volume": "Alerte : volume de lecture inhabituel",
@@ -4846,7 +4846,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "operator.mcp_connection_revoked": "App d'IA déconnectée par le support",
                     "operator.team_connections_revoked":
                         "Apps d'IA de l'équipe déconnectées par le support",
-                    "operator.test_team_reset": "Équipe de test vidée par le support",
+                    "operator.test_team_reset": "Équipe de test réinitialisée par le support",
                 },
             },
             docsLink: "Lire la documentation API →",
