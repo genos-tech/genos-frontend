@@ -108,7 +108,7 @@ describe("ModalAddMembers with mention groups (MIP-2940)", () => {
         mount();
         fireEvent.click(screen.getByText("@design"));
         expect(await screen.findByText("Keep in sync")).toBeTruthy();
-        expect(screen.getByText(/private, so only @design's owners and managers/)).toBeTruthy();
+        expect(screen.getByText(/This project is private\./)).toBeTruthy();
         // the server's preview gives N: 3 eligible minus 1 already in
         await waitFor(() => expect(screen.getByText("Add these 2 people now")).toBeTruthy());
     });
@@ -154,5 +154,88 @@ describe("ModalAddMembers with mention groups (MIP-2940)", () => {
         fireEvent.click(screen.getByText("@design"));
         await screen.findByText(/Add these/);
         expect(screen.queryByText("Keep in sync")).toBeNull();
+    });
+
+    describe("warning about who decides access (MIP-2976)", () => {
+        const managed: MentionGroup = {
+            ...withLinks,
+            membersPolicy: "managers",
+            effectivePolicy: "managers",
+            roles: [
+                { userId: "u1", role: "owner" },
+                { userId: "u2", role: "manager" },
+            ],
+        };
+        const openPlace = {
+            teamId: "t1",
+            targetType: "project" as const,
+            targetId: "7",
+            isPrivate: false,
+            canLink: true,
+            roles: ["viewer" as const, "editor" as const],
+        };
+
+        it("shows the warning with who can change the group, only with the link option on", async () => {
+            state.groups = [managed];
+            mount({ groupTarget: openPlace });
+            expect(screen.queryByText("Check who will decide access here")).toBeNull();
+            fireEvent.click(screen.getByText("@design"));
+            expect(await screen.findByText("Check who will decide access here")).toBeTruthy();
+            expect(
+                screen.getByText(/\(owners and managers\) will also decide who gets access/)
+            ).toBeTruthy();
+            expect(screen.getByText("Right now: Person u1, Person u2.")).toBeTruthy();
+            fireEvent.click(screen.getByLabelText(/Add these/));
+            expect(screen.queryByText("Check who will decide access here")).toBeNull();
+        });
+
+        it("uses the stronger text for a private place", async () => {
+            state.groups = [managed];
+            mount();
+            fireEvent.click(screen.getByText("@design"));
+            expect(
+                await screen.findByText(/This project is private\..*cannot control that/)
+            ).toBeTruthy();
+        });
+
+        it("says anyone on the team when the group is open to everyone and the place is public", async () => {
+            state.groups = [withLinks];
+            mount({ groupTarget: openPlace });
+            fireEvent.click(screen.getByText("@design"));
+            expect(
+                await screen.findByText(/Anyone on your team can change @design's members/)
+            ).toBeTruthy();
+            expect(screen.queryByText(/Right now/)).toBeNull();
+        });
+
+        it("says so when the group has no owner", async () => {
+            state.groups = [{ ...managed, roles: [] }];
+            mount({ groupTarget: openPlace });
+            fireEvent.click(screen.getByText("@design"));
+            expect(await screen.findByText(/has no owner, so team admins manage it/)).toBeTruthy();
+        });
+
+        it("'Add the people once instead' switches the choice and removes the warning", async () => {
+            state.groups = [managed];
+            const onAdd = vi.fn(async () => true);
+            mount({ onAdd });
+            fireEvent.click(screen.getByText("@design"));
+            fireEvent.click(
+                await screen.findByRole("button", { name: "Add the people once instead" })
+            );
+            expect(screen.queryByText("Check who will decide access here")).toBeNull();
+            expect((screen.getByLabelText(/Add these/) as HTMLInputElement).checked).toBe(true);
+            fireEvent.click(screen.getByRole("button", { name: "Add Members" }));
+            await waitFor(() => expect(onAdd).toHaveBeenCalled());
+            expect(linksApi.createGroupLink).not.toHaveBeenCalled();
+        });
+
+        it("shows no warning to someone who can only add the people once", async () => {
+            state.groups = [managed];
+            mount({ groupTarget: { ...openPlace, canLink: false } });
+            fireEvent.click(screen.getByText("@design"));
+            await screen.findByText(/Add these/);
+            expect(screen.queryByText("Check who will decide access here")).toBeNull();
+        });
     });
 });

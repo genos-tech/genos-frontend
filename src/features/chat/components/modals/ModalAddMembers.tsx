@@ -652,7 +652,9 @@ export const ModalAddMembers: React.FC<Props> = ({
                     canLink={groupTarget.canLink}
                     count={groupsCount}
                     groupLabel={groupLabel}
+                    groups={selectedGroups}
                     mode={groupMode}
+                    nameOf={(id) => teamMembers.find((m) => m.userId === id)?.userName}
                     place={groupTarget.targetType === "project" ? "project" : "chat"}
                     popupZIndex={zIndex + 1}
                     privatePlace={groupTarget.isPrivate}
