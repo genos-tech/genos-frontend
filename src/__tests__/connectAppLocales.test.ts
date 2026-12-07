@@ -49,6 +49,18 @@ describe("Connect an AI app has every string in every locale", () => {
         expect(own?.connectPointerLink?.length).toBeGreaterThan(5);
     });
 
+    it.each(NAMES)("%s says what a key does not give (MIP-2978)", (name) => {
+        const own = OTHERS[name].settings;
+        for (const text of [
+            own?.connectedApps?.connectAi?.keyNote,
+            own?.developer?.keys?.keyVsPlugin,
+        ]) {
+            expect(text).toContain("/genos:");
+            expect(text).toContain("17");
+        }
+        expect(own?.connectedApps?.connectAi?.keyNote).toContain("claude mcp remove genos");
+    });
+
     it.each(NAMES)("%s never bakes the address or the command into the catalog", (name) => {
         const text = JSON.stringify(OTHERS[name].settings?.connectedApps?.connect);
         expect(text).not.toMatch(/api\/public|https?:\/\/|claude mcp add/);

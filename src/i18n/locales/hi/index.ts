@@ -941,6 +941,10 @@ export const hi: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "दोनों प्लगइन कमांड कॉपी करें",
                 claudeCodeAloneLabel:
                     "प्लगइन नहीं चाहिए? इसके बजाय यह एक कमांड टर्मिनल में चलाएँ, फिर /mcp चलाएँ। यह स्किल के बिना Genos को कनेक्ट करती है।",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "API कुंजी से कनेक्ट कर रहे हैं? कुंजी से Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन 17 /genos: स्किल नहीं। कुंजियाँ स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट के लिए हैं। दोनों को कनेक्ट न करें: कुंजी वाला कनेक्शन claude mcp remove genos से हटाएँ।",
+                keyNoteLink: "कुंजी या साइन-इन: मैनुअल",
                 claudeDesktopSteps: [
                     "Claude में Customize खोलें, फिर Connectors। डायरेक्टरी से Genos जोड़ें; अगर वह अभी सूचीबद्ध नहीं है, तो Add custom connector चुनें और नीचे का पता चिपकाएँ।",
                     "Claude के कहने पर Genos में साइन इन करें, टीम चुनें और यह भी कि Claude क्या कर सकता है, फिर अनुमति दें दबाएँ। बस इतना ही। उससे पहले Genos आपका पासवर्ड दोबारा माँग सकता है।",
@@ -973,6 +977,9 @@ export const hi: DeepPartial<FullMessages> = {
                 title: "API कुंजियाँ",
                 connectPointer: "Claude या ChatGPT कनेक्ट करने के लिए कुंजी की ज़रूरत नहीं:",
                 connectPointerLink: "इसके बजाय ऐप कनेक्ट करें।",
+                keyVsPlugin:
+                    "कुंजी स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट को जोड़ती है। इससे Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन 17 /genos: स्किल नहीं: Claude Code में वे पाने के लिए इसके बजाय प्लगइन से साइन इन करें। दोनों को कनेक्ट न करें।",
+                keyVsPluginLink: "कुंजी या साइन-इन: कौन सा चुनें",
                 blurb: "अपनी स्क्रिप्ट और टूल से Genos API को कॉल करने के लिए एक कुंजी का उपयोग करें। कुंजी आपकी तरह कार्य करती है, इसलिए यह केवल वही देख सकती है जो आप देख सकते हैं।",
                 namePlaceholder: "यह कुंजी किस लिए है? जैसे CI बॉट",
                 scopeRead: "पढ़ना",

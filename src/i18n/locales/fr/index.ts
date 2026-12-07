@@ -4564,6 +4564,10 @@ export const fr: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "Copier les deux commandes du plugin",
                 claudeCodeAloneLabel:
                     "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp. Elle connecte Genos sans les compétences.",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "Vous connectez avec une clé d'API ? Une clé donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les 17 compétences /genos:. Les clés servent aux scripts, à la CI et aux agents sans navigateur. Ne connectez pas les deux : retirez la connexion par clé avec claude mcp remove genos.",
+                keyNoteLink: "Clé ou connexion : le manuel",
                 claudeDesktopSteps: [
                     "Dans Claude, ouvrez Customize puis Connectors. Ajoutez Genos depuis l'annuaire ; s'il n'y figure pas encore, choisissez Add custom connector et collez l'adresse ci-dessous.",
                     "Connectez-vous à Genos quand Claude le demande, choisissez l'équipe et ce que Claude peut faire, puis appuyez sur Autoriser. C'est tout. Genos peut d'abord redemander votre mot de passe.",
@@ -4597,6 +4601,9 @@ export const fr: DeepPartial<FullMessages> = {
                 title: "Clés API",
                 connectPointer: "Aucune clé n'est nécessaire pour connecter Claude ou ChatGPT :",
                 connectPointerLink: "connectez plutôt une app.",
+                keyVsPlugin:
+                    "Une clé connecte des scripts, la CI et des agents sans navigateur. Elle donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les 17 compétences /genos: : pour les avoir dans Claude Code, connectez-vous plutôt avec le plugin. Ne connectez pas les deux.",
+                keyVsPluginLink: "Clé ou connexion : laquelle choisir",
                 blurb: "Utilisez une touche pour appeler le Genos API à partir de vos propres scripts et outils. Une clé agit comme vous, elle ne peut donc voir que ce que vous pouvez voir.",
                 namePlaceholder: "A quoi sert cette clé ? par ex. Bot CI",
                 scopeRead: "Lire",

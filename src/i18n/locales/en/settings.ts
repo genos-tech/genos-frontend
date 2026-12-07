@@ -407,6 +407,10 @@ export const settings = {
             // One line above the key form: Claude and ChatGPT connect with a sign-in, not a key. Links to the Connected apps panel.
             connectPointer: "No key needed to connect Claude or ChatGPT:",
             connectPointerLink: "connect an app instead.",
+            // MIP-2978: what a key gives and does not give, next to the key form.
+            keyVsPlugin:
+                "A key connects scripts, CI and agents with no browser. It gives all Genos tools and the 3 commands the Genos server offers, but not the 17 /genos: skills: to get those in Claude Code, sign in with the plugin instead. Never connect both.",
+            keyVsPluginLink: "Key or sign-in: which to use",
             blurb: "Use a key to call the Genos API from your own scripts and tools. A key acts as you, so it can only see what you can see.",
             namePlaceholder: "What is this key for? e.g. CI bot",
             scopeRead: "Read",

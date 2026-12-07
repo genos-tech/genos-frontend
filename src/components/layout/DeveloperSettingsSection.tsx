@@ -301,6 +301,12 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                         {d.keys.connectPointerLink}
                     </Link>
                 </Typography>
+                <Typography level="body-sm" sx={{ opacity: 0.75 }}>
+                    {d.keys.keyVsPlugin}{" "}
+                    <Link href="/docs/connecting" rel="noopener noreferrer" target="_blank">
+                        {d.keys.keyVsPluginLink}
+                    </Link>
+                </Typography>
 
                 {freshKey && (
                     <Alert
