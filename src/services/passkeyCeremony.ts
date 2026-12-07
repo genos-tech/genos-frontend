@@ -3,15 +3,18 @@
 // passkey (its own sheet: Face ID, Touch ID, a phone by QR code, a security key), and the server
 // verifies. Creating a passkey is Settings' side, in `features/security/services/passkeys.ts`.
 
-import {
-    browserSupportsWebAuthn,
-    browserSupportsWebAuthnAutofill,
-    startAuthentication,
-    WebAuthnAbortService,
-    type AuthenticationResponseJSON,
-    type PublicKeyCredentialRequestOptionsJSON,
+import type {
+    AuthenticationResponseJSON,
+    PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/browser";
 import type { AxiosInstance } from "axios";
+
+// The library is not part of the first download. It is fetched with the first challenge, so it
+// is already here by the time a click has to open the browser's sheet.
+type Library = typeof import("@simplewebauthn/browser");
+let library: Library | null = null;
+const loadLibrary = async (): Promise<Library> =>
+    (library ??= await import("@simplewebauthn/browser"));
 
 export type PasskeyCredential = AuthenticationResponseJSON;
 
@@ -41,10 +44,13 @@ export const requestPasskeyChallenge = async (
     body: Record<string, unknown> = {}
 ): Promise<PasskeyChallengeResult> => {
     try {
-        const res = await api.post<{
-            challenge_id?: string;
-            publicKey?: PublicKeyCredentialRequestOptionsJSON;
-        }>(path, body, { suppressErrorToast: true });
+        const [res] = await Promise.all([
+            api.post<{
+                challenge_id?: string;
+                publicKey?: PublicKeyCredentialRequestOptionsJSON;
+            }>(path, body, { suppressErrorToast: true }),
+            loadLibrary(),
+        ]);
         const { challenge_id: challengeId, publicKey: options } = res.data ?? {};
         if (!challengeId || !options) return { status: "error", error: null };
         return { status: "ok", challenge: { challengeId, options, fetchedAt: Date.now() } };
@@ -54,12 +60,14 @@ export const requestPasskeyChallenge = async (
     }
 };
 
-export const passkeysSupported = (): boolean => browserSupportsWebAuthn();
+/** The library's `browserSupportsWebAuthn`, which screens need before it has loaded. */
+export const passkeysSupported = (): boolean =>
+    typeof globalThis.PublicKeyCredential === "function";
 
 /** `PublicKeyCredential.isConditionalMediationAvailable()`: passkeys in the autofill list. */
 export const passkeyAutofillSupported = async (): Promise<boolean> => {
     try {
-        return await browserSupportsWebAuthnAutofill();
+        return await (await loadLibrary()).browserSupportsWebAuthnAutofill();
     } catch {
         return false;
     }
@@ -84,7 +92,11 @@ export const startPasskeyRequest = (
 ): { result: Promise<PasskeyDeviceResult>; cancel: () => void } => {
     const mine = ++started;
     let ended = false;
-    const ask = () => startAuthentication({ optionsJSON: options, useBrowserAutofill: autofill });
+    const open = ({ startAuthentication }: Library) =>
+        startAuthentication({ optionsJSON: options, useBrowserAutofill: autofill });
+    // No await when the library is here, which it is for options from `requestPasskeyChallenge`:
+    // some browsers only open their sheet straight from the click.
+    const ask = () => (library ? open(library) : loadLibrary().then(open));
     const result = ask()
         .catch((error: unknown) => {
             // The library starts an autofill request a moment late, which can end a sheet opened
@@ -106,7 +118,7 @@ export const startPasskeyRequest = (
         result,
         cancel: () => {
             ended = true;
-            if (mine === started) WebAuthnAbortService.cancelCeremony();
+            if (mine === started) library?.WebAuthnAbortService.cancelCeremony();
         },
     };
 };

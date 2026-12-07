@@ -28,13 +28,11 @@ import { purplePalette } from "../theme/purplePalette";
 import { rememberReturn } from "../utils/pendingReturn";
 
 const web = vi.hoisted(() => ({
-    supported: vi.fn(),
     autofill: vi.fn(),
     start: vi.fn(),
     cancel: vi.fn(),
 }));
 vi.mock("@simplewebauthn/browser", () => ({
-    browserSupportsWebAuthn: web.supported,
     browserSupportsWebAuthnAutofill: web.autofill,
     startAuthentication: web.start,
     WebAuthnAbortService: { cancelCeremony: web.cancel },
@@ -103,7 +101,8 @@ beforeEach(() => {
         if (value instanceof Error) throw value;
         return { data: value };
     });
-    web.supported.mockReturnValue(true);
+    // jsdom has none: this is how a page knows the browser has passkeys.
+    vi.stubGlobal("PublicKeyCredential", function PublicKeyCredential() {});
     web.autofill.mockResolvedValue(true);
     sheet = async () => CREDENTIAL;
     web.start.mockImplementation(({ useBrowserAutofill }: { useBrowserAutofill: boolean }) =>
@@ -113,6 +112,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
 });
 
 const Where = () => {
@@ -164,7 +164,7 @@ describe("the sign-in page", () => {
     });
 
     it("asks nothing and shows nothing in a browser without passkeys", async () => {
-        web.supported.mockReturnValue(false);
+        vi.stubGlobal("PublicKeyCredential", undefined);
         render(<App />);
         await act(async () => {});
         expect(passkeyButton()).toBeNull();
@@ -239,6 +239,16 @@ describe("the sign-in page", () => {
         await waitFor(() => expect(where()).toBe("/oauth/consent?client_id=abc"));
         expect(calls(OPTIONS)).toHaveLength(1);
         expect(signIn).not.toHaveBeenCalled();
+    });
+
+    it("opens the sheet in the click itself", async () => {
+        web.autofill.mockResolvedValue(false);
+        render(<App />);
+        const button = await findPasskeyButton();
+        fireEvent.click(button);
+        // Not after an await: some browsers only open their sheet straight from the click.
+        expect(web.start).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(where()).toBe("/jointeam"));
     });
 
     it("says nothing when the sheet is closed", async () => {
@@ -380,7 +390,7 @@ describe("the second step", () => {
     });
 
     it("offers nothing in a browser without passkeys", () => {
-        web.supported.mockReturnValue(false);
+        vi.stubGlobal("PublicKeyCredential", undefined);
         codeStep(["totp", "passkey"]);
         expect(instead()).toBeNull();
     });
