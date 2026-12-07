@@ -8,6 +8,7 @@ import {
     useRef,
     useState,
 } from "react";
+import { PartialBlock } from "@blocknote/core";
 
 import { buildTaskListGroups } from "../../features/tasks/meta/taskStatuses";
 import {
@@ -71,7 +72,7 @@ import { useUndoHidden } from "../common/useUndoableAction";
 export type TaskDraft = {
     taskContent: TaskProps;
     taskTitle: string;
-    body: any[];
+    body: PartialBlock[];
     assignee: UserProps | null;
     reporter: UserProps;
     // A built-in TaskTemplateId or a namespaced `custom:{id}` value.
