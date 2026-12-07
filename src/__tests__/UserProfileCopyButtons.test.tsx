@@ -5,7 +5,6 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import { UserProfile } from "../features/admin/components/modals/ModalUserProfile";
-import { channelService } from "../services/channel/channelService";
 import type { UserProps } from "../types/admin";
 
 vi.mock("../context/authState", () => ({
