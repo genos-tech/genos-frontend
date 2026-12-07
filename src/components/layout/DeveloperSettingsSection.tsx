@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
@@ -47,6 +46,7 @@ import {
     WebhookEndpoint,
 } from "../../services/developerApi";
 import { AppTooltip } from "../ui/AppTooltip";
+import { CopyIconButton } from "../ui/CopyIconButton";
 import { EmptyState } from "../ui/feedback/EmptyState";
 import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
 import { useRecentAuthPrompt } from "../ui/modal/RecentAuthDialog";
@@ -249,10 +249,6 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
         }
     };
 
-    const copy = (value: string) => {
-        void navigator.clipboard?.writeText(value);
-    };
-
     // Keys made before every key had to expire still carry `null`, and
     // they really do never expire — saying so is the nudge to replace
     // them, so it is not hidden as a blank.
@@ -319,15 +315,11 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                                     value={freshKey}
                                     readOnly
                                 />
-                                <AppTooltip title={d.oneShot.copy}>
-                                    <IconButton
-                                        size="sm"
-                                        variant="soft"
-                                        onClick={() => copy(freshKey)}
-                                    >
-                                        <ContentCopyRoundedIcon sx={{ fontSize: 16 }} />
-                                    </IconButton>
-                                </AppTooltip>
+                                <CopyIconButton
+                                    thing={d.oneShot.thingKey}
+                                    value={freshKey}
+                                    variant="soft"
+                                />
                             </Stack>
                             <Button
                                 color="neutral"
@@ -603,15 +595,11 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                                     value={freshSecret}
                                     readOnly
                                 />
-                                <AppTooltip title={d.oneShot.copy}>
-                                    <IconButton
-                                        size="sm"
-                                        variant="soft"
-                                        onClick={() => copy(freshSecret)}
-                                    >
-                                        <ContentCopyRoundedIcon sx={{ fontSize: 16 }} />
-                                    </IconButton>
-                                </AppTooltip>
+                                <CopyIconButton
+                                    thing={d.oneShot.thingSecret}
+                                    value={freshSecret}
+                                    variant="soft"
+                                />
                             </Stack>
                             <Button
                                 color="neutral"
@@ -773,6 +761,7 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                                     {d.webhooks.disabled}
                                 </Chip>
                             )}
+                            <CopyIconButton thing={d.oneShot.thingUrl} value={h.url} />
                             <AppTooltip title={d.webhooks.delete}>
                                 <IconButton
                                     aria-label={fmt(d.webhooks.deleteNamed, { name: h.url })}

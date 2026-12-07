@@ -199,6 +199,8 @@ export const es: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "Haz clic para copiar",
                 copied: "¡Copiado!",
+                copyLabel: "Copiar {thing}",
+                copyFailed: "No se pudo copiar. Selecciona el texto y cópialo a mano.",
             },
         },
         initialLoad: {
@@ -2642,6 +2644,9 @@ export const es: DeepPartial<FullMessages> = {
                     "Úselo para verificar el encabezado X-Genos-Signature. Esta es la única vez que se mostrará.",
                 copy: "Copiar",
                 dismiss: "lo he guardado",
+                thingKey: "clave de API",
+                thingSecret: "secreto de firma",
+                thingUrl: "URL del webhook",
             },
         },
         sidebar: {

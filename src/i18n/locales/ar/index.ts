@@ -193,6 +193,8 @@ export const ar: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "انقر للنسخ",
                 copied: "منسوخ!",
+                copyLabel: "نسخ {thing}",
+                copyFailed: "تعذّر النسخ. حدّد النص وانسخه يدويًا.",
             },
         },
         initialLoad: {
@@ -2584,6 +2586,9 @@ export const ar: DeepPartial<FullMessages> = {
                     "استخدمه للتحقق من رأس التوقيع X-Genos. هذه هي المرة الوحيدة التي سيتم عرضها.",
                 copy: "نسخ",
                 dismiss: "لقد حفظته",
+                thingKey: "مفتاح API",
+                thingSecret: "سر التوقيع",
+                thingUrl: "عنوان Webhook",
             },
         },
         sidebar: {

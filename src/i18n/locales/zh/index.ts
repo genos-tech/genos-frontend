@@ -2244,6 +2244,8 @@ export const zh: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "点击复制",
                 copied: "已复制！",
+                copyLabel: "复制{thing}",
+                copyFailed: "无法复制。请选中文本后手动复制。",
             },
         },
         initialLoad: {
@@ -4494,6 +4496,9 @@ export const zh: DeepPartial<FullMessages> = {
                 secretBody: "使用它来验证 X-Genos-Signature 标头。这是它唯一一次被展示。",
                 copy: "复制",
                 dismiss: "我已经保存了",
+                thingKey: "API 密钥",
+                thingSecret: "签名密钥",
+                thingUrl: "Webhook URL",
             },
         },
         account: {

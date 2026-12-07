@@ -2354,6 +2354,8 @@ export const ja: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "クリックしてコピー",
                 copied: "コピーしました！",
+                copyLabel: "{thing}をコピー",
+                copyFailed: "コピーできませんでした。テキストを選択して手動でコピーしてください。",
             },
         },
         initialLoad: {
@@ -4677,6 +4679,9 @@ export const ja: DeepPartial<FullMessages> = {
                     "これを使用して、X-Genos-Signature ヘッダーを検証します。上映されるのは今回だけです。",
                 copy: "コピー",
                 dismiss: "保存しました",
+                thingKey: "API キー",
+                thingSecret: "署名シークレット",
+                thingUrl: "Webhook URL",
             },
         },
         account: {
