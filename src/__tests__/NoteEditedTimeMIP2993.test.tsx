@@ -196,9 +196,6 @@ describe("the task's Notes tab", () => {
                         editTargetComment={undefined}
                         isInEdit={false}
                         isLoadingTaskActivities={false}
-                        taskActivitiesFailed={false}
-                        onAttachmentDeleted={vi.fn()}
-                        onRetryTaskActivities={vi.fn()}
                         myself={{ userId: "u1", teamId: "t1" } as never}
                         setEditTargetComment={vi.fn()}
                         setIsInEdit={vi.fn()}
@@ -211,6 +208,7 @@ describe("the task's Notes tab", () => {
                         socket={null}
                         tabIndex={1}
                         taskActivities={[]}
+                        taskActivitiesFailed={false}
                         taskCommentLines={0}
                         taskComments={[]}
                         taskContent={content as never}
@@ -222,6 +220,8 @@ describe("the task's Notes tab", () => {
                         useTEM={{ teamMembers: [] } as never}
                         useTM={{ allTasks: [] } as never}
                         useUISM={{} as never}
+                        onAttachmentDeleted={vi.fn()}
+                        onRetryTaskActivities={vi.fn()}
                     />
                 </MemoryRouter>
             </CssVarsProvider>
