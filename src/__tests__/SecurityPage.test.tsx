@@ -38,8 +38,70 @@ describe("SecurityPage copy", () => {
 
     it("never states facts that only the operator can confirm", () => {
         const all = JSON.stringify(SECURITY_COPY);
-        expect(all).not.toMatch(/backup/i);
         expect(all).not.toMatch(/retention|retain for/i);
+        // Not yet answered by Ken (MIP-1861): no time promise, no rotation, no off-Railway copy, no promotion code.
+        expect(all).not.toMatch(/within \d+ ?(hours?|days?)|\b72\b|72 ?時間/i);
+        expect(all).not.toMatch(
+            /(secret|key|credential)s? rotation|rotate (our|the) (secret|key)|ローテーション|promotion code|プロモーションコード/i
+        );
+        expect(all).not.toMatch(/off-?site|outside Railway|Railway の外/i);
+        expect(all).not.toMatch(/bank-level|military-grade|銀行レベル|軍事/i);
+        expect(all).not.toMatch(/use only Genos|only Genos|Genos だけ/i);
+    });
+});
+
+/**
+ * MIP-1861: the sentences Ken confirmed (notes 464 and 613). Each is pinned to the section it belongs in, in both
+ * languages, and the ones that could be misread are pinned to what they may and may not say.
+ */
+describe("SecurityPage confirmed facts (MIP-1861)", () => {
+    const section = (lang: "en" | "ja", id: string) =>
+        SECURITY_COPY[lang].sections.find((s) => s.id === id)?.body.join("\n") ?? "";
+
+    it("states backups only for the uploads volume, daily and weekly, with no period", () => {
+        for (const lang of ["en", "ja"] as const) {
+            for (const s of SECURITY_COPY[lang].sections) {
+                const text = s.body.join("\n");
+                if (/backup|バックアップ/i.test(text)) expect(s.id).toBe("where");
+            }
+        }
+        expect(section("en", "where")).toMatch(/volume that Railway backs up daily and weekly/);
+        expect(section("ja", "where")).toMatch(/毎日および毎週バックアップ/);
+        // The database is not claimed here: nothing in config proves its schedule.
+        expect(section("en", "where")).not.toMatch(/database.*backup|backup.*database/i);
+    });
+
+    it("says the web API and jobs are in Singapore, but AI requests use Google's global endpoint", () => {
+        expect(section("en", "where")).toMatch(/web API and its scheduled jobs run in Singapore/);
+        expect(section("en", "ai")).toMatch(/global endpoint/);
+        expect(section("en", "ai")).toMatch(/not tied to Singapore/);
+        expect(section("ja", "ai")).toMatch(/グローバルエンドポイント/);
+        // It never claims the database or all data is in Singapore.
+        expect(JSON.stringify(SECURITY_COPY)).not.toMatch(
+            /all (of )?your data (is|stays) in Singapore|すべてのデータ.{0,10}シンガポール/
+        );
+    });
+
+    it("says analytics run on the US cloud and only after consent", () => {
+        expect(section("en", "where")).toMatch(/If you accept analytics.*United States/);
+        expect(section("ja", "where")).toMatch(/同意.*米国/);
+    });
+
+    it("attributes the no-training statement to Google and says Genos itself trains nothing", () => {
+        for (const lang of ["en", "ja"] as const) {
+            const ai = section(lang, "ai");
+            expect(ai).toMatch(/Google/);
+            expect(ai).toMatch(lang === "en" ? /Genos itself does not train/ : /Genos 自体は/);
+        }
+        expect(section("en", "ai")).toMatch(
+            /Google states that it won't use customer data to train/
+        );
+        // No other section may talk about training.
+        for (const s of SECURITY_COPY.en.sections) {
+            if (s.id !== "ai") expect(s.body.join(" ")).not.toMatch(/\btrain/i);
+        }
+        // No vendor retention period is promised: Google's page states none.
+        expect(section("en", "ai")).not.toMatch(/30 days|up to \d+ days/);
     });
 });
 
