@@ -55,6 +55,9 @@ import { openConnectAppPanel } from "./connectAppPanelHelpers";
 import { SecurityLogSection } from "./SecurityLogSection";
 import { TeamConnectedAppsSection } from "./TeamConnectedAppsSection";
 
+// Same as the server's email warning window (api_key_expiry_notice.WARN_DAYS).
+const EXPIRY_WARN_DAYS = 14;
+
 /** What a revoke / delete is waiting on a yes for (MIP-1301). One dialog serves all three. */
 type PendingRemoval =
     | { kind: "key"; id: string; name: string }
@@ -252,10 +255,16 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
     // Keys made before every key had to expire still carry `null`, and
     // they really do never expire — saying so is the nudge to replace
     // them, so it is not hidden as a blank.
-    const expiryLabel = (k: ApiKey) =>
-        k.expiresAt
-            ? fmt(d.keys.expiresOn, { date: new Date(k.expiresAt).toLocaleDateString(locale) })
-            : d.keys.neverExpires;
+    // The last two weeks say how many days are left (MIP-795), matching the email the owner gets
+    // at the same point; before that, the date.
+    const expiryLabel = (k: ApiKey) => {
+        if (!k.expiresAt) return d.keys.neverExpires;
+        const msLeft = new Date(k.expiresAt).getTime() - Date.now();
+        if (msLeft > 0 && msLeft <= EXPIRY_WARN_DAYS * 86_400_000) {
+            return fmt(d.keys.expiresSoon, { count: Math.max(1, Math.ceil(msLeft / 86_400_000)) });
+        }
+        return fmt(d.keys.expiresOn, { date: new Date(k.expiresAt).toLocaleDateString(locale) });
+    };
 
     // The wording of the open confirm: a key says "revoke", a webhook "delete".
     const removalCopy =

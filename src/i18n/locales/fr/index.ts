@@ -4656,6 +4656,7 @@ export const fr: DeepPartial<FullMessages> = {
                 expiryLabel: "Expire après",
                 expiryDays: "{count, plural, one {# jour} other {# jours}}",
                 expiresOn: "Expire le {date}",
+                expiresSoon: "Expire dans {count, plural, one {# jour} other {# jours}}",
                 neverExpires: "N'expire jamais — remplacez-la par une nouvelle clé",
                 allowDestructive:
                     "Autoriser aussi les actions irréversibles ou qui modifient les accès (supprimer des événements d'agenda, des jalons, des sprints, des notes et des dossiers de notes ; ajouter des personnes à des projets ou approuver leurs demandes d'adhésion ; partager des notes)",
