@@ -164,7 +164,7 @@ describe("SecurityLogSection", () => {
             nextBefore: null,
         });
         render(<SecurityLogSection teamId="t1" />);
-        expect(await screen.findByText(/^Someone ·/)).toBeInTheDocument();
+        expect(await screen.findByTestId("security-event")).toHaveTextContent(/Someone · /);
     });
 
     // MIP-2612: the wrapping itself needs a real browser; this pins that the address stays
@@ -173,5 +173,17 @@ describe("SecurityLogSection", () => {
         listTeamSecurityEvents.mockResolvedValue({ events: [EVENT], nextBefore: null });
         render(<SecurityLogSection teamId="t1" />);
         expect(await screen.findByText("203.0.113.7")).toHaveAttribute("dir", "ltr");
+    });
+
+    // MIP-3007: jsdom has no bidi layout, so this pins the isolation; the order itself
+    // was checked in a browser.
+    it("isolates who and when, so an Arabic row cannot mix the two", async () => {
+        listTeamSecurityEvents.mockResolvedValue({ events: [EVENT], nextBefore: null });
+        render(<SecurityLogSection teamId="t1" />);
+        const actor = await screen.findByText("owner@example.com");
+        expect(actor.tagName).toBe("BDI");
+        const when = new Date(EVENT.createdAt).toLocaleString("en");
+        expect(screen.getByText(when).tagName).toBe("BDI");
+        expect(actor.parentElement).toHaveTextContent(`owner@example.com · ${when} · 203.0.113.7`);
     });
 });
