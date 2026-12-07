@@ -27,9 +27,11 @@ import {
     TagAutocomplete,
 } from "./cellEditors";
 import { depthRowLeftBorder } from "./depthTone";
-import { getTableCellStyles } from "./DraggableTaskRow";
-import { ColumnDef, LEADING_GUTTER_WIDTH, statusOptions } from "./DraggableTaskTable";
+import { LEADING_GUTTER_WIDTH } from "./DraggableTaskTable";
 import { effortSelectNode, prioritySelectNode, statusSelectNode } from "./selectNodes";
+import { statusOptions } from "./statusOptions";
+import { getTableCellStyles } from "./tableCellStyles";
+import { ColumnDef } from "./tableColumns";
 
 export type { QuickAddDraft };
 

@@ -2,8 +2,8 @@ import { CssVarsProvider } from "@mui/joy/styles";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { defaultColumns } from "../features/tasks/components/table/DraggableTaskTable";
 import { QuickAddTaskRow } from "../features/tasks/components/table/QuickAddTaskRow";
+import { defaultColumns } from "../features/tasks/components/table/tableColumns";
 import { QuickAddRequiredFieldsPreferenceProvider } from "../hooks/common/useQuickAddRequiredFieldsPreference";
 import { UserProps } from "../types/admin";
 import { TaskTableProps } from "../types/tasks";

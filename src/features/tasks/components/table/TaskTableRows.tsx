@@ -10,8 +10,8 @@ import { ProjectCustomFieldDef, TagListProps, TaskTableProps } from "../../../..
 import type { TaskGraphScope } from "../../diagram/types";
 import { TaskFieldRules } from "../../utils/taskFieldRules";
 import { DraggableTaskRow } from "./DraggableTaskRow";
-import { ColumnDef } from "./DraggableTaskTable";
 import { QuickAddDraft, QuickAddTaskRow } from "./QuickAddTaskRow";
+import { ColumnDef } from "./tableColumns";
 import { taskTableRowsPropsAreEqual } from "./taskTableRowsHelpers";
 import { useGridNav } from "./useGridNav";
 

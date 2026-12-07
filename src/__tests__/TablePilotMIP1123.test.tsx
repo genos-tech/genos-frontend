@@ -45,7 +45,8 @@ describe("row chrome (rules behind the measured 32 / 36 / 44px)", () => {
     });
 
     it("the cells add no vertical padding (the height is the row's)", () => {
-        expect(row).toMatch(/padding:\s*"0 8px"/);
+        const cells = source("features/tasks/components/table/tableCellStyles.ts");
+        expect(cells).toMatch(/padding:\s*"0 8px"/);
     });
 
     it("nothing inside a row is taller than the Compact row (32px)", () => {
@@ -69,8 +70,8 @@ describe("row chrome (rules behind the measured 32 / 36 / 44px)", () => {
     });
 
     it("the ID fits on one line and the weight chip centers its digit", () => {
-        const table = source("features/tasks/components/table/DraggableTaskTable.tsx");
-        expect(table).toMatch(/field: "id"[\s\S]{0,200}width: 124/);
+        const columns = source("features/tasks/components/table/tableColumns.ts");
+        expect(columns).toMatch(/field: "id"[\s\S]{0,200}width: 124/);
         expect(row).toMatch(/whiteSpace: "nowrap",\s*"&:hover": \{ backgroundColor: g\.hover/);
         expect(row).toMatch(/minWidth: 30,[\s\S]{0,160}justifyContent: "center"/);
     });
