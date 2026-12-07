@@ -315,6 +315,9 @@ export type MessageProps = {
     viaApp?: ViaApp;
     // Set on the line a project rule leaves in the old project's chat (MIP-2500).
     ruleMove?: RuleMoveNotice;
+    // The chat list shows this message's stored preview text, not its body: a task or
+    // milestone card (a title over field rows) or a line the app words itself (MIP-3037).
+    storedPreviewOnly?: boolean;
 };
 
 export type ThreadMessageProps = {

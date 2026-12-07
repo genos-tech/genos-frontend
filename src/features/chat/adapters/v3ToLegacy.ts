@@ -105,6 +105,17 @@ function closedTaskField(m: Pick<Message, "metadata" | "sender">): { closedTaskI
         : {};
 }
 
+/** A card or a system line: see `MessageProps.storedPreviewOnly`. */
+function storedPreviewField(m: Pick<Message, "metadata" | "taskId" | "isThreadReply">): {
+    storedPreviewOnly?: true;
+} {
+    const meta = (m.metadata ?? {}) as Record<string, unknown>;
+    // A reply in a task's thread that was also sent to the chat carries the task id too, but
+    // it is somebody's own words.
+    const card = !m.isThreadReply && (m.taskId != null || meta.taskId != null);
+    return card || meta.systemNotice != null ? { storedPreviewOnly: true } : {};
+}
+
 /**
  * Normalize a v3 Message body for the legacy renderer. A stored body ends with
  * a blank paragraph, which `BnChatPreview` drops (only when blank, since
@@ -298,6 +309,7 @@ function v3MessageToLegacyPreview(m: Message): MessageProps {
         ...viaAppField(m),
         // The list row words a rule's move itself (MIP-2535).
         ...ruleMoveField(m),
+        ...storedPreviewField(m),
     };
 }
 

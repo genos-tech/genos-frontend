@@ -45,6 +45,8 @@ export type NavItemProps = {
     icon?: ReactNode;
     /** Second line under the label (needs `lines={2}`). */
     secondary?: ReactNode;
+    /** How many lines `secondary` may run to before it is cut off; the row grows to fit. */
+    secondaryLines?: 1 | 2;
     /** Trailing count, quiet and tabular. */
     count?: ReactNode;
     /** Trailing content that is always visible (a timestamp, an unread dot). */
@@ -130,6 +132,7 @@ export const NavItem = ({
     children,
     icon,
     secondary,
+    secondaryLines = 1,
     count,
     trailing,
     actions,
@@ -313,7 +316,20 @@ export const NavItem = ({
                                     minWidth: 0,
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
-                                    whiteSpace: "nowrap",
+                                    ...(secondaryLines === 1
+                                        ? { whiteSpace: "nowrap" }
+                                        : {
+                                              display: "-webkit-box",
+                                              WebkitBoxOrient: "vertical",
+                                              WebkitLineClamp: secondaryLines,
+                                              // A long URL must not widen the row.
+                                              overflowWrap: "anywhere",
+                                              // Each line cuts off at the end of ITS language
+                                              // (English in an Arabic UI lost its first
+                                              // letters), and stays on the UI's side.
+                                              unicodeBidi: "plaintext",
+                                              textAlign: "-webkit-match-parent" as "match-parent",
+                                          }),
                                     fontWeight: 400,
                                     color: g.text.tertiary,
                                 }}

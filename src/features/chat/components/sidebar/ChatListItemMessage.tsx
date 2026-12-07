@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment, useMemo } from "react";
 import { Box } from "@mui/joy";
 
 import { EmojiText } from "../../../../components/ui/emoji/EmojiText";
@@ -6,14 +6,18 @@ import { ViaAppIcon } from "../../../../components/ui/misc/ViaAppIcon";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { AllChatProps } from "../../../../types/chat";
-import { derivePreviewMediaKind, MEDIA_LABEL_KEYS } from "../../utils/common";
+import { derivePreviewMediaKind, getFirstLine, MEDIA_LABEL_KEYS } from "../../utils/common";
+import { messagePreview } from "../../utils/messagePreview";
 import { ruleMovePreviewText } from "../../utils/ruleMovePreview";
+import { ChatPreviewLine } from "./ChatPreviewLine";
 
 interface ChatListItemMessageProps {
     chat: AllChatProps;
+    /** To tint a mention of the reader, as the message itself does. */
+    myUserId?: string;
 }
 
-export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat }) => {
+export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, myUserId }) => {
     const { t } = useTranslation();
 
     // PUNCH LIST (v3 chatId migration): `lastReadMessageId` is `string`
@@ -24,27 +28,51 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat }
         chat.latestMessage && Number(chat.lastReadMessageId || "0") < chat.latestMessage.messageId;
 
     // A rule's "moved a task" line is stored in English; word it for the viewer.
-    const ruleMove = chat.latestMessage?.ruleMove;
+    const latest = chat.latestMessage;
+    const ruleMove = latest?.ruleMove;
     const text = ruleMove
         ? ruleMovePreviewText(ruleMove, t.chat.ruleMoveNotice)
         : chat.latestMessageText;
 
+    // The first two lines of the body itself (MIP-3037). A task card and a system line keep
+    // their stored text (`storedPreviewOnly`).
+    const fromBody = !(
+        ruleMove ||
+        latest?.storedPreviewOnly ||
+        latest?.taskExist ||
+        latest?.taskId != null
+    );
+    const preview = useMemo(
+        () => messagePreview(fromBody ? latest?.content : undefined),
+        [fromBody, latest?.content]
+    );
+    // A message that opens with a picture or a file is named on the first line, and its words
+    // go under it. The stored text names it only when it is that block's own label: a sender
+    // that stored the words themselves would show them twice.
+    const { media } = preview;
+    const under = media ? preview.lines[0] : undefined;
+    const label = under && text !== getFirstLine(media) ? "" : text;
+
     // A media-only message (GIF, image, table) stores no preview text,
     // so the row used to render blank. Label it from the body we
     // already have on `latestMessage`.
-    const mediaKind = text ? null : derivePreviewMediaKind(chat.latestMessage?.content);
+    const mediaKind =
+        label || (!media && preview.lines.length) ? null : derivePreviewMediaKind(latest?.content);
 
-    if (!text && !mediaKind) {
+    // Nothing to name what it opens with (a diagram): its words are the preview.
+    const lines = !media || (!label && !mediaKind) ? preview.lines : [];
+    const second = lines.length ? undefined : under;
+
+    if (!lines.length && !second && !label && !mediaKind) {
         return null;
     }
 
-    // The row's second line (NavItem `secondary`): one line, ellipsized by the
-    // row. Unread previews read as text, the rest stay quiet.
+    // The row's `secondary`: two lines at most, cut off by the row. Unread previews read as
+    // text, the rest stay quiet.
     return (
         <Box
             component="span"
             sx={{
-                fontStyle: mediaKind ? "italic" : "normal",
                 fontWeight: hasUnread ? 500 : 400,
                 color: hasUnread ? g.text.primary : "inherit",
             }}
@@ -62,12 +90,33 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat }
                     <ViaAppIcon app={chat.latestMessage.viaApp} size={14} />
                 </Box>
             )}
-            {mediaKind ? (
-                t.chat.sidebar[MEDIA_LABEL_KEYS[mediaKind]]
+            {lines.length > 0 ? (
+                lines.map((line, i) => (
+                    <Fragment key={i}>
+                        {i > 0 && <br />}
+                        <ChatPreviewLine line={line} myUserId={myUserId} />
+                    </Fragment>
+                ))
             ) : (
-                <bdi className="g-bidi-island">
-                    <EmojiText text={text} />
-                </bdi>
+                <>
+                    {mediaKind ? (
+                        <Box component="span" sx={{ fontStyle: "italic" }}>
+                            {t.chat.sidebar[MEDIA_LABEL_KEYS[mediaKind]]}
+                        </Box>
+                    ) : (
+                        label && (
+                            <bdi>
+                                <EmojiText text={label} />
+                            </bdi>
+                        )
+                    )}
+                    {second && (
+                        <>
+                            {(mediaKind || label) && <br />}
+                            <ChatPreviewLine line={second} myUserId={myUserId} />
+                        </>
+                    )}
+                </>
             )}
         </Box>
     );
