@@ -261,6 +261,9 @@ export const ModalTeamFolderMembers = (props: Props) => {
     // the grant itself is a snapshot and outlives its source.
     const groupLabel = (m: TeamNoteFolderMemberProps): string | null => {
         if (!m.viaGroupType || !m.viaGroupId) return null;
+        // A synced mention-group link keeps its link id here, not a group id: no name to show, and the
+        // raw kind would read "via group_link". Settings > Mention groups lists what is linked.
+        if (m.viaGroupType === "group_link") return null;
         const opt = groupOptions.find((o) => o.type === m.viaGroupType && o.id === m.viaGroupId);
         return opt?.label ?? m.viaGroupType;
     };
