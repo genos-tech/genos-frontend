@@ -124,7 +124,9 @@ export const HtmlNoteView = ({
     // scrolls and the frame's own bottom is always on screen.
     const isPhone = useIsMobile();
     const measureTop = isPhone && !fillHeight;
-    const phoneTitle = isPhone || fillHeight;
+    // The title is cut off with an ellipsis, so its tooltip has something to add. Measured when a
+    // pointer arrives (a mouse, or the finger of a long press): the pane's width changes under it.
+    const [titleClipped, setTitleClipped] = useState(false);
     const frameBoxRef = useRef<HTMLDivElement | null>(null);
     const [frameTop, setFrameTop] = useState<number | null>(null);
     // The frame whose page may be seen. Keyed by frame, so every new frame starts covered.
@@ -318,32 +320,27 @@ export const HtmlNoteView = ({
                 ...(fillHeight ? { flex: 1, minHeight: 0 } : {}),
             }}
         >
-            {/* Phone (MIP-2948): one line with an ellipsis, so a long title cannot take the
-                page's height; the full title is the tooltip (a long press on touch). The tab
-                strip and the frame's accessible name keep the whole title. */}
-            <AppTooltip
-                disableHoverListener={!phoneTitle}
-                maxWidth={320}
-                placement="bottom-start"
-                title={title}
-            >
+            {/* One line with an ellipsis everywhere (MIP-2948, MIP-3009), so a long title cannot
+                take the page's height; the whole title is the tooltip (hover, or a long press).
+                The inset is a margin, not padding, so the width measured is the text's own. */}
+            <AppTooltip maxWidth={320} placement="bottom-start" title={titleClipped ? title : ""}>
                 <Typography
                     data-html-note-title=""
                     level={fillHeight || isPhone ? "h3" : "h2"}
                     sx={{
                         visibility: ready ? "visible" : "hidden",
                         color: g.text.primary,
-                        overflowWrap: "anywhere",
                         marginTop: { xs: "8px", md: "12px" },
-                        paddingX: TEXT_INSET,
-                        ...(phoneTitle
-                            ? {
-                                  whiteSpace: "nowrap",
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  flexShrink: 0,
-                              }
-                            : {}),
+                        marginX: TEXT_INSET,
+                        minWidth: 0,
+                        flexShrink: 0,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                    }}
+                    onPointerEnter={(event) => {
+                        const el = event.currentTarget;
+                        setTitleClipped(el.scrollWidth > el.clientWidth);
                     }}
                 >
                     {title}

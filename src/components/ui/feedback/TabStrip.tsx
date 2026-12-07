@@ -11,6 +11,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Box, Typography } from "@mui/joy";
 
 import { focusRing, g, type } from "../../../theme/tokens";
+import { AppTooltip } from "../AppTooltip";
 import { touchTargetSx } from "../touchTargets";
 import { CUE_W, cueMask } from "./cueMask";
 
@@ -79,6 +80,8 @@ type TabStripProps = {
     maxLabelWidth?: number;
     /** Draw the baseline under the whole strip. Default true. */
     baseline?: boolean;
+    /** Show each tab's `title` and `hint` in the app's tooltip, not the browser's. */
+    appHints?: boolean;
     /** The app shortcut that closes the SELECTED tab: shown on its x, and announced. */
     closeShortcut?: { text: string; aria: string };
 };
@@ -133,6 +136,7 @@ export const TabStrip = ({
     size = "md",
     maxLabelWidth,
     baseline = true,
+    appHints = false,
     closeShortcut,
 }: TabStripProps) => {
     const listRef = useRef<HTMLDivElement>(null);
@@ -297,6 +301,102 @@ export const TabStrip = ({
             >
                 {tabs.map((tab) => {
                     const selected = tab.id === value;
+                    const hint = tab.hint ? `${tab.title ?? ""}\n${tab.hint}` : tab.title;
+                    const button = (
+                        <Box
+                            aria-controls={tab.panelId}
+                            aria-selected={selected}
+                            component="button"
+                            data-tab-id={tab.id}
+                            disabled={tab.disabled}
+                            role="tab"
+                            tabIndex={tab.id === stopId ? 0 : -1}
+                            type="button"
+                            aria-keyshortcuts={
+                                tab.closable && onClose
+                                    ? selected && closeShortcut
+                                        ? `Delete ${closeShortcut.aria}`
+                                        : "Delete"
+                                    : undefined
+                            }
+                            sx={{
+                                all: "unset",
+                                boxSizing: "border-box",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 0.75,
+                                height,
+                                px: 1.25,
+                                // A tab is a 44px tap on a touch screen (MIP-1455): the strip
+                                // is that tall there, with a mouse it keeps its 28 / 32.
+                                ...touchTargetSx("&"),
+                                cursor: tab.disabled ? "default" : "pointer",
+                                color: selected ? g.text.primary : g.text.secondary,
+                                opacity: tab.disabled ? 0.5 : 1,
+                                ...type("body-sm"),
+                                fontWeight: selected ? 600 : 500,
+                                transition: `color ${g.motion.fast} ${g.ease}`,
+                                "&:focus-visible": { ...focusRing, borderRadius: g.radius.sm },
+                                "&:hover": tab.disabled ? undefined : { color: g.text.primary },
+                            }}
+                            title={appHints ? undefined : hint}
+                            // The tooltip must not become the tab's name while it is open.
+                            aria-labelledby={undefined}
+                            onClick={() => !tab.disabled && onChange(tab.id)}
+                        >
+                            {tab.icon && (
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        "--Icon-color": "currentColor",
+                                        "& svg": { fontSize: 16 },
+                                    }}
+                                    aria-hidden
+                                >
+                                    {tab.icon}
+                                </Box>
+                            )}
+                            <Box
+                                component="span"
+                                sx={{
+                                    minWidth: 0,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                    ...(maxLabelWidth ? { maxWidth: maxLabelWidth } : null),
+                                }}
+                            >
+                                {tab.label}
+                            </Box>
+                            {tab.badge && (
+                                <Box
+                                    component="span"
+                                    sx={{ display: "inline-flex", flexShrink: 0 }}
+                                >
+                                    {tab.badge}
+                                </Box>
+                            )}
+                            {tab.count !== undefined && tab.count > 0 && (
+                                <Typography
+                                    component="span"
+                                    sx={{
+                                        ...type("caption"),
+                                        minWidth: 18,
+                                        height: 18,
+                                        px: 0.75,
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        borderRadius: g.radius.full,
+                                        background: tab.attention ? g.accent.solid : g.active,
+                                        color: tab.attention ? g.accent.fg : g.text.secondary,
+                                    }}
+                                >
+                                    {tab.count > 99 ? "99+" : tab.count}
+                                </Typography>
+                            )}
+                        </Box>
+                    );
                     return (
                         <Box
                             key={tab.id}
@@ -320,99 +420,19 @@ export const TabStrip = ({
                                 },
                             }}
                         >
-                            <Box
-                                aria-controls={tab.panelId}
-                                aria-selected={selected}
-                                component="button"
-                                data-tab-id={tab.id}
-                                disabled={tab.disabled}
-                                role="tab"
-                                tabIndex={tab.id === stopId ? 0 : -1}
-                                title={tab.hint ? `${tab.title ?? ""}\n${tab.hint}` : tab.title}
-                                type="button"
-                                aria-keyshortcuts={
-                                    tab.closable && onClose
-                                        ? selected && closeShortcut
-                                            ? `Delete ${closeShortcut.aria}`
-                                            : "Delete"
-                                        : undefined
-                                }
-                                sx={{
-                                    all: "unset",
-                                    boxSizing: "border-box",
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 0.75,
-                                    height,
-                                    px: 1.25,
-                                    // A tab is a 44px tap on a touch screen (MIP-1455): the strip
-                                    // is that tall there, with a mouse it keeps its 28 / 32.
-                                    ...touchTargetSx("&"),
-                                    cursor: tab.disabled ? "default" : "pointer",
-                                    color: selected ? g.text.primary : g.text.secondary,
-                                    opacity: tab.disabled ? 0.5 : 1,
-                                    ...type("body-sm"),
-                                    fontWeight: selected ? 600 : 500,
-                                    transition: `color ${g.motion.fast} ${g.ease}`,
-                                    "&:focus-visible": { ...focusRing, borderRadius: g.radius.sm },
-                                    "&:hover": tab.disabled
-                                        ? undefined
-                                        : { color: g.text.primary },
-                                }}
-                                onClick={() => !tab.disabled && onChange(tab.id)}
-                            >
-                                {tab.icon && (
-                                    <Box
-                                        sx={{
-                                            display: "flex",
-                                            "--Icon-color": "currentColor",
-                                            "& svg": { fontSize: 16 },
-                                        }}
-                                        aria-hidden
-                                    >
-                                        {tab.icon}
-                                    </Box>
-                                )}
-                                <Box
-                                    component="span"
-                                    sx={{
-                                        minWidth: 0,
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                        whiteSpace: "nowrap",
-                                        ...(maxLabelWidth ? { maxWidth: maxLabelWidth } : null),
-                                    }}
+                            {appHints && hint ? (
+                                <AppTooltip
+                                    maxWidth={320}
+                                    placement="bottom-start"
+                                    // An element, not a string: Joy would use a string as the
+                                    // tab's `aria-label`, hint and all.
+                                    title={<Box sx={{ whiteSpace: "pre-line" }}>{hint}</Box>}
                                 >
-                                    {tab.label}
-                                </Box>
-                                {tab.badge && (
-                                    <Box
-                                        component="span"
-                                        sx={{ display: "inline-flex", flexShrink: 0 }}
-                                    >
-                                        {tab.badge}
-                                    </Box>
-                                )}
-                                {tab.count !== undefined && tab.count > 0 && (
-                                    <Typography
-                                        component="span"
-                                        sx={{
-                                            ...type("caption"),
-                                            minWidth: 18,
-                                            height: 18,
-                                            px: 0.75,
-                                            display: "inline-flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            borderRadius: g.radius.full,
-                                            background: tab.attention ? g.accent.solid : g.active,
-                                            color: tab.attention ? g.accent.fg : g.text.secondary,
-                                        }}
-                                    >
-                                        {tab.count > 99 ? "99+" : tab.count}
-                                    </Typography>
-                                )}
-                            </Box>
+                                    {button}
+                                </AppTooltip>
+                            ) : (
+                                button
+                            )}
                             {tab.closable && onClose && (
                                 <Box
                                     component="span"
