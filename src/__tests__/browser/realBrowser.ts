@@ -285,11 +285,16 @@ export const launchChrome = async (chrome: string): Promise<Browser> => {
             return page;
         },
         async close() {
-            // Chrome's helper processes can still be writing to the profile when the parent is
-            // killed: wait for the exit, and never let a failed clean-up of a temp dir fail a test.
+            // Ask Chrome to quit: killing the parent outright leaves its helper processes writing
+            // to the profile, and removing it then spends 16s in `rmSync`'s retries. The kill is
+            // for a Chrome that does not answer.
             const exited = new Promise<void>((resolve) => proc.once("exit", () => resolve()));
-            proc.kill("SIGKILL");
+            const control = new WebSocket(wsUrl);
+            control.addEventListener("open", () =>
+                control.send(JSON.stringify({ id: 1, method: "Browser.close" }))
+            );
             await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+            proc.kill("SIGKILL");
             try {
                 rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
             } catch {
