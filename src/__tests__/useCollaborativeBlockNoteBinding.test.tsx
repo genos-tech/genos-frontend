@@ -498,4 +498,37 @@ describe("undo after the body has loaded (MIP-3036)", () => {
 
         expect(editor.prosemirrorState.doc.textContent).toBe(STORED);
     });
+
+    it("keeps the redo when the page hands an emptied body back as the stored one", async () => {
+        // An empty stored body is never seeded, so the first body the page sends up after
+        // typing used to be written in once the document was empty again.
+        const options = {
+            documentName: "task-body:1",
+            user: { name: "Editor", color: "#112233" },
+            userId: "u-editor",
+            myself: { userId: "u-editor" } as never,
+            accessToken: "access-token",
+            schema: createHeadlessNoteSchema() as never,
+            dictionary: en as never,
+        };
+        const hook = renderHook(
+            ({ initialBody }) => useCollaborativeBlockNote({ ...options, initialBody }),
+            { initialProps: { initialBody: [] as never[] } }
+        );
+        const provider = providers.at(-1) as {
+            configuration: { onSynced: (e: { state: boolean }) => void };
+        };
+        const editor = realEditor();
+        act(() => provider.configuration.onSynced({ state: true }));
+        const view = editor.prosemirrorView!;
+        view.dispatch(view.state.tr.insertText("typed", 3));
+        editor.undo();
+
+        hook.rerender({ initialBody: editor.document as never[] });
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        editor.redo();
+
+        expect(created).toHaveLength(1);
+        expect(editor.prosemirrorState.doc.textContent).toBe("typed");
+    });
 });

@@ -109,6 +109,57 @@ describe("undo in a collaborative body that opened read-only (MIP-3036)", () => 
         expect(text()).toBe("");
     });
 
+    it("brings back the first words of a body with nothing stored", async () => {
+        const doc = new Y.Doc();
+        render(<Body doc={doc} editable={true} />);
+        shown!.setTextCursorPosition(shown!.document[0], "end");
+        act(() => type("first words"));
+        await nextStep();
+
+        // The undo empties the shared document; the editor still shows a blank line. Then
+        // something that changes no text happens, as a cursor move does in the browser.
+        act(() => press("z"));
+        act(() => shown!.prosemirrorView!.dispatch(shown!.prosemirrorState.tr));
+        act(() => press("z", true));
+
+        expect(text()).toBe("first words");
+    });
+
+    it("in a body that already has text, never undoes what someone else wrote", async () => {
+        // The stored body arrives from the collab server, not from this editor.
+        const theirs = new Y.Doc();
+        const group = new Y.XmlElement("blockGroup");
+        const container = new Y.XmlElement("blockContainer");
+        const paragraph = new Y.XmlElement("paragraph");
+        const words = new Y.XmlText("stored ");
+        theirs.getXmlFragment("document-store").insert(0, [group]);
+        group.insert(0, [container]);
+        container.setAttribute("id", "stored-block");
+        container.insert(0, [paragraph]);
+        paragraph.insert(0, [words]);
+
+        const doc = new Y.Doc();
+        Y.applyUpdate(doc, Y.encodeStateAsUpdate(theirs), "remote");
+        const { rerender } = render(<Body doc={doc} editable={false} />);
+        await nextStep();
+        rerender(<Body doc={doc} editable={true} />);
+        shown!.setTextCursorPosition(shown!.document[0], "end");
+        act(() => type("mine "));
+        await nextStep();
+
+        // A teammate keeps typing in the same line.
+        Y.applyUpdate(theirs, Y.encodeStateAsUpdate(doc));
+        words.insert(words.length, "teammate");
+        act(() =>
+            Y.applyUpdate(doc, Y.encodeStateAsUpdate(theirs, Y.encodeStateVector(doc)), "remote")
+        );
+        expect(text()).toBe("stored mine teammate");
+
+        act(() => press("z"));
+        act(() => press("z"));
+        expect(text()).toBe("stored teammate");
+    });
+
     it("does not record anything once its Y.Doc is destroyed and the editor goes away", () => {
         const doc = new Y.Doc();
         const { unmount } = render(<Body doc={doc} editable={true} />);

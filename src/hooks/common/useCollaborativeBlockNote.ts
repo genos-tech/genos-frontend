@@ -4,6 +4,7 @@ import { CommentsExtension, DefaultThreadStoreAuth } from "@blocknote/core/comme
 import { blocksToYXmlFragment, withCollaboration, YjsThreadStore } from "@blocknote/core/yjs";
 import { useCreateBlockNote } from "@blocknote/react";
 import { HocuspocusProvider } from "@hocuspocus/provider";
+import type { EditorState } from "prosemirror-state";
 import { yUndoPluginKey } from "y-prosemirror";
 import * as Y from "yjs";
 
@@ -95,6 +96,12 @@ export type OfflineStopped = "unsynced" | "refused" | null;
  * editor stayed empty. A normal answer takes well under a second.
  */
 export const FIRST_ANSWER_TIMEOUT_MS = 10_000;
+
+/** The editor's Yjs undo history (what Cmd+Z walks); none outside a collaborative editor. */
+function undoManagerOf(editor: { prosemirrorState?: EditorState } | null | undefined) {
+    const state = editor?.prosemirrorState;
+    return state ? yUndoPluginKey.getState(state)?.undoManager : undefined;
+}
 
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
@@ -265,6 +272,14 @@ export function useCollaborativeBlockNote({
             }
 
             seededRef.current = true;
+            // Typed here and taken back: the document is empty because this person made it so,
+            // and a "stored body" arriving now is the page handing the editor's own back (an
+            // empty stored body is never seeded). Writing it dropped the redo (MIP-3036).
+            const history = undoManagerOf(editor);
+            if (history && history.undoStack.length + history.redoStack.length > 0) {
+                markLoaded(fragment);
+                return;
+            }
             // Someone who may only read: the server would refuse the write, and the copy would
             // stay on this device, to show beside the body an editor writes later (MIP-2890).
             if (scopeRef.current === "readonly") {
@@ -284,8 +299,7 @@ export function useCollaborativeBlockNote({
                 }
                 // Loading the body is not this person's edit, and both writes above are
                 // recorded as one: Cmd+Z right after opening emptied the body (MIP-3036).
-                const state = editor.prosemirrorState;
-                if (state) yUndoPluginKey.getState(state)?.undoManager.clear();
+                undoManagerOf(editor)?.clear();
             };
             setTimeout(() => {
                 if (!editor) return;
