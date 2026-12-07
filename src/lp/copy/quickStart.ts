@@ -486,6 +486,14 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                     a: "The connection needs the Core plan or above. On Free, the approval page says so. An app you connected earlier shows as Paused and works again once you are on Core. [Compare plans](/plans)",
                 },
                 {
+                    q: "I want to connect with an API key instead of signing in",
+                    a: "A key is for scripts and agents that cannot sign in. Make one in **Settings → Developer → API keys**. Then run the `claude mcp add` command from the guide, with the header `Authorization: ApiKey <your key>`. [API keys, step by step](/docs/api-keys)",
+                },
+                {
+                    q: "I connected with an API key and see only three Genos commands",
+                    a: "That is expected. A key connection brings the Genos tools and the three commands Genos itself offers: `catch_me_up`, `plan_my_day` and `make_html_note`. The `/genos:` skills come with the plugin, which signs in with your account instead of a key. To get them, remove the key connection with `claude mcp remove genos`, then follow the Claude Code steps above. That way Genos is not connected twice.",
+                },
+                {
                     q: "I want to disconnect",
                     a: "In Genos, open **Settings → Developer → Connected apps** and press **Revoke**. The app stops working on its next request. To remove the plugin: `/plugin uninstall genos@genos`.",
                 },
@@ -877,6 +885,14 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                 {
                     q: "プランが足りない",
                     a: "接続には Core プラン以上が必要です。無料プランでは、承認ページにそう表示されます。以前に接続したアプリは「一時停止中」と表示され、Core 以上にすると再び動きます。[プランを比べる](/plans)",
+                },
+                {
+                    q: "サインインではなく API キーで接続したい",
+                    a: "API キーは、サインインできないスクリプトやエージェント向けです。**設定 → Developer → APIキー** でキーを作ります。次に、ガイドにある `claude mcp add` のコマンドを、ヘッダー `Authorization: ApiKey <あなたのキー>` を付けて実行します。[API キーの手順](/docs/api-keys)",
+                },
+                {
+                    q: "API キーで接続したら、Genos のコマンドが3つしか表示されない",
+                    a: "それで正常です。キーで接続すると、Genos のツールと、Genos 自身が用意する3つのコマンド `catch_me_up`、`plan_my_day`、`make_html_note` が使えます。`/genos:` のスキルはプラグインに含まれていて、プラグインはキーではなくあなたのアカウントでサインインします。スキルを使うには、`claude mcp remove genos` でキーの接続を外してから、上の Claude Code の手順に従います。こうすると Genos が二重に接続されません。",
                 },
                 {
                     q: "接続をやめたい",
