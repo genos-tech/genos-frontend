@@ -65,23 +65,11 @@ describe.skipIf(!chrome)("Delete permanently dialog, laid out in a real browser"
             `${origin}/src/__tests__/browser/forceDelete.html?${opts.query ?? ""}`,
             { width: opts.width, height: opts.width > 600 ? 900 : 844, touch: opts.touch }
         );
-        for (let attempt = 1; ; attempt++) {
-            try {
-                await page.eval(`new Promise((resolve, reject) => {
-                    const t0 = Date.now();
-                    const tick = () => {
-                        if (document.querySelector('[role="alertdialog"]')) resolve(true);
-                        else if (Date.now() - t0 > 120000) reject(new Error('harness did not render'));
-                        else setTimeout(tick, 100);
-                    };
-                    tick();
-                })`);
-                break;
-            } catch (e) {
-                if (attempt >= 4 || !/context|destroyed|navigat/i.test(String(e))) throw e;
-                await new Promise((r) => setTimeout(r, 1000));
-            }
-        }
+        await page.waitFor(
+            `document.querySelector('[role="alertdialog"]')`,
+            "harness did not render",
+            120_000
+        );
         await page.eval(
             "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))"
         );

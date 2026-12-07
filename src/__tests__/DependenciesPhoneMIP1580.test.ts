@@ -86,24 +86,11 @@ describe.skipIf(!chrome)("manage dependencies picker, laid out in a real browser
             `${origin}/src/__tests__/browser/dependenciesPhone.html?mode=${opts.mode}`,
             { width: opts.width, height: opts.width > 600 ? 800 : 844, touch: opts.touch }
         );
-        // Vite's dependency optimizer can reload a cold page once: retry when the context goes.
-        for (let attempt = 1; ; attempt++) {
-            try {
-                await page.eval(`new Promise((resolve, reject) => {
-                    const t0 = Date.now();
-                    const tick = () => {
-                        if (document.querySelectorAll('.MuiAutocomplete-root').length >= 2) resolve(true);
-                        else if (Date.now() - t0 > 120000) reject(new Error('harness did not render'));
-                        else setTimeout(tick, 100);
-                    };
-                    tick();
-                })`);
-                break;
-            } catch (e) {
-                if (attempt >= 4 || !/context|destroyed|navigat/i.test(String(e))) throw e;
-                await new Promise((r) => setTimeout(r, 1000));
-            }
-        }
+        await page.waitFor(
+            `document.querySelectorAll('.MuiAutocomplete-root').length >= 2`,
+            "harness did not render",
+            120_000
+        );
         await page.eval(
             "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))"
         );
