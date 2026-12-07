@@ -49,6 +49,7 @@ export const AuthGuard = () => {
 
 export const GuestGuard = () => {
     const { accessToken } = useAuth();
+    const { pathname } = useLocation();
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -60,7 +61,11 @@ export const GuestGuard = () => {
     // Still signed in → restore last workspace page (or Genos home).
     // No team yet → /jointeam so they can pick/create one. Signed out
     // or expired session → show the guest route (signin/signup).
-    return localStorage.getItem("isSigningIn") === "yes" ? (
+    // A form that has just signed the person in may already have sent the browser on (back to
+    // the AI-app consent page, say) while the router still renders the old address. Redirecting
+    // from there would replace where it went.
+    return localStorage.getItem("isSigningIn") === "yes" &&
+        window.location.pathname === pathname ? (
         <Navigate to={resolveLoggedInLandingPath()} replace />
     ) : (
         <Outlet />
