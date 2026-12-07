@@ -286,7 +286,7 @@ export const SETTINGS_MAP = {
     security: {
         ...SELF,
         labelPath: "security.tab",
-        default: "Two-step verification (off)",
+        default: "Passkeys (none), two-step verification (off)",
         items: {},
     },
     account: {

@@ -4103,6 +4103,36 @@ export const zh: DeepPartial<FullMessages> = {
     },
     security: {
         tab: "安全",
+        // TODO(copy): MIP-2982 draft wording for a native reader.
+        passkeys: {
+            title: "通行密钥",
+            description:
+                "使用面容 ID、触控 ID、指纹或设备 PIN 登录，无需密码。通行密钥保存在您的设备上，无法被网络钓鱼窃取。",
+            add: "添加通行密钥",
+            synced: "已同步",
+            syncedHelp: "可通过密码管理器在您的其他设备上使用",
+            addedOn: "添加于 {date}",
+            lastUsed: "上次使用：{when}",
+            neverUsed: "从未使用",
+            paused: "已暂停：此通行密钥疑似被复制。请移除后重新添加。",
+            actionsFor: "{name} 的操作",
+            rename: "重命名",
+            remove: "移除",
+            renameTitle: "重命名通行密钥",
+            nameLabel: "名称",
+            removeTitle: "移除此通行密钥？",
+            removeBody:
+                "移除后将无法再用它登录。该设备上已打开的会话会保持登录，直到您在所有设备上退出登录。请同时从设备保存的密码中删除它。",
+            added: "已添加通行密钥",
+            removed: "已移除通行密钥",
+            limitReached: "您已有 20 个通行密钥，已达上限。请先移除一个。",
+            unsupported: "此浏览器无法创建通行密钥。请使用 Safari、Chrome 或 Edge。",
+            confirmDescription:
+                "为了您的安全，添加或移除通行密钥前请输入密码。几分钟内不会再次询问。",
+            signInAgain: "为了您的安全，请退出后重新登录，然后在几分钟内重试。",
+            alreadyHere: "此设备上已有您账户的通行密钥。",
+            invalidName: "名称请使用 1 到 64 个字符。",
+        },
         twoFactor: {
             title: "两步验证",
             description:

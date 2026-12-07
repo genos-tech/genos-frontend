@@ -67,6 +67,7 @@ import {
     listConnections,
 } from "../../features/integrations/services/connections";
 import { redirectToOAuthConnect } from "../../features/integrations/services/oauth";
+import { PasskeySection } from "../../features/security/PasskeySection";
 import { TwoFactorSection } from "../../features/security/TwoFactorSection";
 import { useAnalyticsPreferences } from "../../hooks/common/analyticsPreferenceState";
 import {
@@ -2217,6 +2218,7 @@ export const SettingsModal = ({
                         value="security"
                     >
                         <Stack spacing={2}>
+                            <PasskeySection />
                             <TwoFactorSection />
                         </Stack>
                     </TabPanel>
