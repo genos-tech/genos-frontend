@@ -14,7 +14,8 @@ export const BOOTSTRAP_TTL_MS = 10_000;
 /** A slower bootstrap is given up on: every covered request is waiting for it. */
 const BOOTSTRAP_TIMEOUT_MS = 5_000;
 /** Writes the app makes on its own that change nothing the bootstrap holds. */
-const HARMLESS_WRITES = /\/(user\/presence\/heartbeat|user\/signin\/refresh|client-perf)\/$/;
+const HARMLESS_WRITES =
+    /\/(user\/presence\/heartbeat|user\/signin\/refresh|user\/push-subscriptions|task\/recent\/open|client-perf)\/$/;
 
 /** The paths worth waiting for the bootstrap for; the server may answer fewer. */
 const COVERED_PATHS = new Set([
@@ -58,6 +59,7 @@ export const createBootstrapAdapter = (real: AxiosAdapter): AxiosAdapter => {
     let parts: Promise<Map<string, unknown>> | null = null;
     let startedAt = 0;
     let owner: unknown = null;
+    let written = false;
 
     const load = async (url: URL, token: unknown) => {
         const query: Record<string, string> = {};
@@ -80,12 +82,14 @@ export const createBootstrapAdapter = (real: AxiosAdapter): AxiosAdapter => {
         const url = toUrl(axios.getUri(config));
         const method = (config.method ?? "get").toLowerCase();
         if (method !== "get") {
-            // Any write may change a list read through another path: forget what is left.
-            if (!HARMLESS_WRITES.test(url.pathname)) void parts?.then((map) => map.clear());
+            // Any write may change a list read through another path, so a read asked for after
+            // it goes to its endpoint. A read already waiting was asked before the write and
+            // keeps its answer: sending it again would race the write just the same.
+            if (parts && !HARMLESS_WRITES.test(url.pathname)) written = true;
             return real(config);
         }
         const token = config.headers?.Authorization;
-        if (!token || !COVERED_PATHS.has(url.pathname)) return real(config);
+        if (written || !token || !COVERED_PATHS.has(url.pathname)) return real(config);
         if (!parts) {
             startedAt = Date.now();
             owner = token;
