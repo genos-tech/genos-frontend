@@ -4297,6 +4297,12 @@ export const ja: DeepPartial<FullMessages> = {
             lastUsed: "最終使用: {when}",
             neverUsed: "未使用",
             paused: "一時停止中: このパスキーはコピーされた可能性があります。削除してから、もう一度追加してください。",
+            pausedReset:
+                "一時停止中: パスワードを再設定する前の 7 日間に追加されたパスキーです。ご自身で追加した場合は確認し、そうでない場合は削除してください。",
+            confirmPaused: "確認",
+            confirmPausedDescription:
+                "このパスキーをもう一度使えるようにするには、新しいパスワードを入力してください。",
+            confirmed: "パスキーを確認しました",
             actionsFor: "{name} の操作",
             rename: "名前を変更",
             remove: "削除",
@@ -4701,6 +4707,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "passkey.removed": "パスキーの削除",
                     "passkey.renamed": "パスキーの名前変更",
                     "passkey.suspended": "パスキーの一時停止",
+                    "passkey.resumed": "パスキーの再有効化",
                     "passkey.reauth": "パスキーで本人確認",
                     "operator.internal_mark_changed": "サポートが社内アカウントの設定を変更",
                     "signin.succeeded": "サインイン",
