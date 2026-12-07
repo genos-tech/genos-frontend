@@ -4490,6 +4490,10 @@ export const ja: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "プラグインの 2 つのコマンドをコピー",
                 claudeCodeAloneLabel:
                     "プラグインなしの場合: 代わりにこの 1 行をターミナルで実行し、/mcp を実行します。スキルなしで Genos を接続します。",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "API キーで接続する場合は、Genos のすべてのツールと、Genos サーバーが用意する 3 つのコマンドが使えますが、17 個の /genos: スキルは付きません。キーはスクリプト、CI、ブラウザのないエージェント向けです。両方を接続しないでください。キーでの接続は claude mcp remove genos で外します。",
+                keyNoteLink: "キーかサインインか: マニュアル",
                 claudeDesktopSteps: [
                     "Claude で Customize、Connectors の順に開きます。ディレクトリから Genos を追加します。まだ掲載されていない場合は Add custom connector を選び、下のアドレスを貼り付けます。",
                     "Claude から求められたら Genos にサインインし、チームと Claude に許可する内容を選んで「許可」を押します。これで完了です。先にパスワードをもう一度求められることがあります。",
@@ -4522,6 +4526,9 @@ export const ja: DeepPartial<FullMessages> = {
                 title: "APIキー",
                 connectPointer: "Claude や ChatGPT の接続にキーは不要です。",
                 connectPointerLink: "代わりにアプリを接続する",
+                keyVsPlugin:
+                    "キーは、スクリプト、CI、ブラウザのないエージェントをつなぐためのものです。Genos のすべてのツールと、Genos サーバーが用意する 3 つのコマンドが使えますが、17 個の /genos: スキルは付きません。Claude Code でスキルを使うには、代わりにプラグインでサインインしてください。両方を接続しないでください。",
+                keyVsPluginLink: "キーかサインインか: どちらを使うか",
                 blurb: "キーを使用して、独自のスクリプトやツールから Genos API を呼び出します。キーはユーザーとして機能するため、ユーザーが表示できるものだけを見ることができます。",
                 namePlaceholder: "この鍵は何のためにあるのでしょうか？例えばCIボット",
                 scopeRead: "Read",

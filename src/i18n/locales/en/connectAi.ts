@@ -43,6 +43,10 @@ export const connectAi = {
     claudeCodeAloneLabel:
         "No plugin? Run this one command in your terminal instead, then run /mcp. It connects Genos without the skills.",
     // claude.ai and Claude Desktop.
+    // MIP-2978: the key path, said where a person decides how to connect.
+    keyNote:
+        "Connecting with an API key instead? A key gives all Genos tools and the 3 commands the Genos server offers, but not the 17 /genos: skills. Keys are for scripts, CI and agents with no browser. Never connect both: remove the key connection with claude mcp remove genos.",
+    keyNoteLink: "Key or sign-in: the manual",
     claudeDesktopSteps: [
         "In Claude, open Customize, then Connectors. Add Genos from the directory; if it is not listed yet, choose Add custom connector and paste the address below.",
         "Sign in to Genos when Claude asks, choose the team and what Claude may do, then press Allow. That is all. Genos may ask for your password again first.",

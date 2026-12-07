@@ -12,6 +12,10 @@ The address to paste is shown in that panel. It looks like `https://<your Genos 
 
 To end an app's access, open Settings → Developer → Connected apps and press Revoke. It stops working on its next request. "Connecting Genos to other tools: API, MCP, and realtime" has the steps for each app.
 
+## Key or sign-in?
+
+A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 commands the Genos server offers (`catch_me_up`, `plan_my_day`, `make_html_note`) and the Genos Hub skills, which you run by asking in words. It does not give the 17 `/genos:` skills, the role packs, or the `/genos:setup` rules and hooks. If you work in Claude Code, claude.ai or Claude Desktop, use sign-in instead (the section above), and keep keys for scripts, CI and agents with no browser. Never connect both: every Genos tool would appear twice. To switch, run `claude mcp remove genos` first. "Connecting Genos to other tools: API, MCP, and realtime" has a table of the two ways.
+
 ## Making a key
 
 1. Open Settings → Developer → API keys.

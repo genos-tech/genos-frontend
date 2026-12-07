@@ -2394,6 +2394,10 @@ export const ar: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "نسخ أمرَي الإضافة",
                 claudeCodeAloneLabel:
                     "بدون الإضافة؟ شغّل هذا الأمر الواحد في الطرفية بدلًا من ذلك، ثم شغّل /mcp. يربط Genos من دون المهارات.",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "هل تتصل بمفتاح API؟ يمنح المفتاح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 /genos:. المفاتيح مخصصة للسكربتات وCI والوكلاء بلا متصفح. لا تربط الطريقتين معًا: أزل الاتصال بالمفتاح بالأمر claude mcp remove genos.",
+                keyNoteLink: "مفتاح أم تسجيل دخول: الدليل",
                 claudeDesktopSteps: [
                     "في Claude افتح Customize ثم Connectors. أضف Genos من الدليل؛ وإن لم يكن مدرجًا بعد فاختر Add custom connector والصق العنوان أدناه.",
                     "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يُسمح لـ Claude بفعله، ثم اضغط «سماح». هذا كل شيء. قد يطلب Genos كلمة المرور مرة أخرى أولًا.",
@@ -2425,6 +2429,9 @@ export const ar: DeepPartial<FullMessages> = {
                 title: "مفاتيح API",
                 connectPointer: "لا حاجة إلى مفتاح لربط Claude أو ChatGPT:",
                 connectPointerLink: "اربط تطبيقًا بدلًا من ذلك.",
+                keyVsPlugin:
+                    "يربط المفتاح السكربتات وCI والوكلاء بلا متصفح. يمنح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 /genos:. للحصول عليها في Claude Code سجّل الدخول عبر الإضافة بدلًا من ذلك. لا تربط الطريقتين معًا.",
+                keyVsPluginLink: "مفتاح أم تسجيل دخول: أيهما تختار",
                 blurb: "استخدم مفتاحًا للاتصال بـ Genos API من البرامج النصية والأدوات الخاصة بك. يعمل المفتاح مثلك، لذلك يمكنه رؤية ما يمكنك رؤيته فقط.",
                 namePlaceholder: "ما الغرض من هذا المفتاح؟ مثال: روبوت CI",
                 scopeRead: "قراءة",

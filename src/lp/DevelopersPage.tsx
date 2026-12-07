@@ -148,6 +148,56 @@ const Params = ({ rows, title }: { rows: Row[]; title: string }) => {
     );
 };
 
+// Key or sign-in: the one table that says what each way of connecting gives (MIP-2978).
+const COMPARE_ROWS: [string, string, string][] = [
+    ["All Genos tools", "Yes (day-to-day tools at /mcp/core)", "Yes (the whole catalog at /mcp)"],
+    ["The 3 server commands: catch_me_up, plan_my_day, make_html_note", "Yes", "Yes"],
+    ["Genos Hub skills, run by asking in words", "Yes", "Yes"],
+    ["The 17 /genos: skills and the role packs", "Yes", "No"],
+    ["/genos:setup rules and hooks", "Yes", "No"],
+    [
+        "Made for",
+        "A person working in Claude Code, claude.ai or Claude Desktop",
+        "Scripts, CI and agents with no browser",
+    ],
+];
+
+const ConnectCompare = () => {
+    const labelId = useId();
+    return (
+        <div className="lp-compare" data-testid="connect-compare">
+            <div className="lp-label" id={labelId}>
+                Sign-in or API key
+            </div>
+            <div
+                aria-labelledby={labelId}
+                className="lp-compare__scroll"
+                role="group"
+                tabIndex={0}
+            >
+                <table aria-labelledby={labelId}>
+                    <thead>
+                        <tr>
+                            <th scope="col">What you get</th>
+                            <th scope="col">Sign-in (plugin)</th>
+                            <th scope="col">API key</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {COMPARE_ROWS.map(([what, signIn, key]) => (
+                            <tr key={what}>
+                                <th scope="row">{what}</th>
+                                <td>{signIn}</td>
+                                <td>{key}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+};
+
 // "a, b and c", each in <Code>.
 const codeList = (tools: McpTool[]) =>
     tools.map((t, i) => (
@@ -354,6 +404,13 @@ export default function DevelopersPage() {
                                     pull requests or restoring an earlier version. Each address you
                                     add is one connected app on your plan.
                                 </p>
+                                <p className="lp-small">
+                                    Connecting with an API key instead? It gives all Genos tools
+                                    and the 3 server commands, but not the <Code>/genos:</Code>{" "}
+                                    skills. See{" "}
+                                    <a href="#scripts-and-automation">Scripts and automation</a>{" "}
+                                    below.
+                                </p>
                                 <p>
                                     Type it exactly: no trailing slash and no query string. Unlike
                                     the API-key form below it carries no <Code>?team_id=</Code>:
@@ -416,6 +473,16 @@ export default function DevelopersPage() {
                                 <p>
                                     For a script, a CI job, or an MCP client that is given a key
                                     instead of signing in. A key acts as the person who made it.
+                                </p>
+                                <ConnectCompare />
+                                <p>
+                                    If you work in Claude Code, claude.ai or Claude Desktop, sign
+                                    in instead (the section above): it is the way to get the{" "}
+                                    <Code>/genos:</Code> skills. Keep keys for scripts, CI and
+                                    agents with no browser. Never connect both: every Genos tool
+                                    would appear twice. To switch, run{" "}
+                                    <Code>claude mcp remove genos</Code> first.{" "}
+                                    <a href="/docs/connecting">The manual has the steps.</a>
                                 </p>
 
                                 <Pre label="the whole setup">{`claude mcp add --transport http genos \\

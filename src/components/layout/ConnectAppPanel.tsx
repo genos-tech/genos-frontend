@@ -471,6 +471,16 @@ export const ConnectAppPanel = ({
                                             block
                                         />
                                     )}
+                                    <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                                        {ai.keyNote}{" "}
+                                        <Link
+                                            href="/docs/connecting"
+                                            rel="noopener noreferrer"
+                                            target="_blank"
+                                        >
+                                            {ai.keyNoteLink}
+                                        </Link>
+                                    </Typography>
                                     <Typography level="body-sm">
                                         <Link
                                             href={PLUGIN_REPO_URL}
