@@ -68,11 +68,25 @@ describe("bootstrap adapter (MIP-2720)", () => {
         expect((await api.get("/user/preferences/language/")).data).toEqual({ from: "endpoint" });
     });
 
-    it("keeps its answers through the app's own background writes", async () => {
-        const { api } = setup();
-        await api.get("/user/me/");
-        await api.post("/user/presence/heartbeat/", {});
-        expect((await api.get("/user/preferences/language/")).data).toEqual({ language: "ja" });
+    it.each(["/user/presence/heartbeat/", "/user/push-subscriptions/", "/task/recent/open/"])(
+        "keeps its answers through the app's own write to %s",
+        async (path) => {
+            const { api } = setup();
+            await api.get("/user/me/");
+            await api.post(path, {});
+            expect((await api.get("/user/preferences/language/")).data).toEqual({
+                language: "ja",
+            });
+        }
+    );
+
+    it("answers a read that was already waiting when a write went out", async () => {
+        const { api, sent } = setup();
+        const waiting = api.get("/user/me/");
+        const write = api.patch("/user/preferences/language/", { language: "fr" });
+        expect((await waiting).data).toEqual({ from: "bootstrap" });
+        await write;
+        expect(sent.filter((url) => url === "/api/v2/user/me/")).toEqual([]);
     });
 
     it("never answers another account's request", async () => {

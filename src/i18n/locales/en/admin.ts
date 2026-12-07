@@ -31,6 +31,8 @@ export const admin = {
                 resending: "Sending…",
                 resendSent: "Sent — check your inbox.",
             },
+            passkeyButton: "Sign in with a passkey",
+            passkeyFailed: "That passkey didn't work. Try again, or sign in with your password.",
         },
         signUp: {
             title: "Create Account",

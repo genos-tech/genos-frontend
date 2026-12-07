@@ -142,6 +142,9 @@ export const zh: DeepPartial<FullMessages> = {
                     resending: "正在发送…",
                     resendSent: "已发送 — 检查你的收件箱。",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "使用通行密钥登录",
+                passkeyFailed: "该通行密钥无法使用。请重试，或使用密码登录。",
             },
             signUp: {
                 title: "创建账号",
@@ -1928,6 +1931,10 @@ export const zh: DeepPartial<FullMessages> = {
             wrong: "密码不正确。",
             tooMany: "尝试次数过多，请等待一分钟后重试。",
             failed: "无法验证您的密码，请重试。",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "或使用通行密钥",
+            usePasskey: "使用通行密钥",
+            signInAgain: "为了您的安全，请退出后重新登录，然后在几分钟内重试。",
         },
         leaveConfirm: {
             leave: "离开",
@@ -4115,6 +4122,11 @@ export const zh: DeepPartial<FullMessages> = {
             lastUsed: "上次使用：{when}",
             neverUsed: "从未使用",
             paused: "已暂停：此通行密钥疑似被复制。请移除后重新添加。",
+            pausedReset:
+                "重置密码后已暂停：此通行密钥是在重置前 7 天内添加的。如果是你添加的，请确认；否则请移除。",
+            confirmPaused: "确认",
+            confirmPausedDescription: "要重新启用此通行密钥，请输入你的新密码。",
+            confirmed: "通行密钥已确认",
             actionsFor: "{name} 的操作",
             rename: "重命名",
             remove: "移除",
@@ -4209,6 +4221,8 @@ export const zh: DeepPartial<FullMessages> = {
             useApp: "使用验证器应用",
             back: "返回登录",
             expired: "此次登录已过期。请重新输入密码。",
+            // Draft translation (MIP-2983).
+            usePasskey: "改用通行密钥",
         },
     },
     settings: {
@@ -4510,6 +4524,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "passkey.removed": "已移除通行密钥",
                     "passkey.renamed": "已重命名通行密钥",
                     "passkey.suspended": "通行密钥已暂停",
+                    "passkey.resumed": "通行密钥已重新启用",
                     "passkey.reauth": "已使用通行密钥确认身份",
                     "operator.internal_mark_changed": "支持人员更改了内部账号标记",
                     "signin.succeeded": "已登录",

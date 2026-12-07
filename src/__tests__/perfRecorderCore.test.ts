@@ -48,6 +48,7 @@ describe("PerfRecorderCore: interactions", () => {
                 longest_ms: 300,
                 requests: 2,
                 window_ms: WINDOW_MS,
+                drawn_ms: null, // the pane reported nothing
             },
         ]);
     });

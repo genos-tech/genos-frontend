@@ -20,14 +20,17 @@ import {
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 
 import {
+    confirmPausedPasskey,
     createPasskeyOnDevice,
     finishPasskeyRegistration,
     listPasskeys,
     Passkey,
     PasskeyList,
     PasskeyRefusal,
+    PasskeyResult,
     removePasskey,
     renamePasskey,
+    RESET_REVIEW,
     startPasskeyRegistration,
 } from "./services/passkeys";
 
@@ -41,6 +44,7 @@ import { MoreMenu } from "../../components/ui/MoreMenu";
 import { useAuth } from "../../context/authState";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
+import type { RecentAuthAsk } from "../../services/recentAuth";
 import { g } from "../../theme/tokens";
 import { formatPasskeyWhen } from "./passkeyWhen";
 
@@ -54,8 +58,16 @@ const deviceIcon = (label: string) => {
     return <KeyRoundedIcon />;
 };
 
+/** What "Confirm it's you" has to ask for before the call can run again, if anything. */
+const confirmationFor = (r: PasskeyResult<unknown>): RecentAuthAsk | false => {
+    if (r.ok) return false;
+    if (r.code === "recent_auth") return true;
+    return r.code === "recent_passkey" && "passkey";
+};
+
 /**
- * Settings > Security: the person's passkeys (MIP-2982). List, add, rename and remove.
+ * Settings > Security: the person's passkeys (MIP-2982). List, add, rename and remove, and confirm
+ * one that a password reset paused (MIP-3018).
  *
  * The section draws nothing until the server has answered, and nothing at all when it says
  * passkeys are switched off. Adding and removing ask "Confirm it's you" when the server wants it.
@@ -82,6 +94,12 @@ export const PasskeySection = () => {
     const { guard, dialog: confirmItsYou } = useRecentAuthPrompt({
         description: m.confirmDescription,
     });
+    // A paused passkey comes back with the password only, never with another passkey.
+    const { guard: passwordGuard, dialog: confirmWithPassword } = useRecentAuthPrompt({
+        description: m.confirmPausedDescription,
+        passwordOnly: true,
+    });
+    const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
     const { getToken, sessionKey } = useTokenSession(accessToken);
     const refresh = useCallback(async () => {
@@ -132,11 +150,11 @@ export const PasskeySection = () => {
         try {
             const started = await guard(
                 (token) => startPasskeyRegistration(getToken(), token),
-                (r) => !r.ok && r.code === "recent_auth"
+                confirmationFor
             );
             if (!started.ok) {
-                // Still `recent_auth` here means the person closed "Confirm it's you".
-                if (started.code !== "recent_auth") setError(wording(started.code));
+                // Still asking here means the person closed "Confirm it's you".
+                if (!confirmationFor(started)) setError(wording(started.code));
                 return;
             }
             const made = await createPasskeyOnDevice(started.data.options);
@@ -194,9 +212,9 @@ export const PasskeySection = () => {
         try {
             const res = await guard(
                 (token) => removePasskey(getToken(), passkey.id, token),
-                (r) => !r.ok && r.code === "recent_auth"
+                confirmationFor
             );
-            if (!res.ok && res.code === "recent_auth") return;
+            if (confirmationFor(res)) return;
             // `gone`: removed somewhere else already, which is what was asked for.
             if (!res.ok && res.code !== "gone") {
                 setError(wording(res.code));
@@ -208,6 +226,28 @@ export const PasskeySection = () => {
             await refresh();
         } finally {
             setRemovingId(null);
+        }
+    };
+
+    const confirmPaused = async (passkey: Passkey) => {
+        setError(null);
+        setConfirmingId(passkey.id);
+        try {
+            const res = await passwordGuard(
+                (token) => confirmPausedPasskey(getToken(), passkey.id, token),
+                confirmationFor
+            );
+            if (confirmationFor(res)) return;
+            if (res.ok) {
+                toast.success(m.confirmed);
+                // The button goes with the paused line; keep the keyboard in the section.
+                addRef.current?.focus();
+            } else if (res.code !== "gone") {
+                setError(wording(res.code));
+            }
+            await refresh();
+        } finally {
+            setConfirmingId(null);
         }
     };
 
@@ -280,6 +320,7 @@ export const PasskeySection = () => {
                                             sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
                                         >
                                             <Typography
+                                                id={`${titleId}-${passkey.id}`}
                                                 level="title-sm"
                                                 sx={{ minWidth: 0, overflowWrap: "anywhere" }}
                                             >
@@ -318,9 +359,25 @@ export const PasskeySection = () => {
                                         </Typography>
                                         {passkey.suspended && (
                                             <Typography color="warning" level="body-xs">
-                                                {m.paused}
+                                                {passkey.suspendedReason === RESET_REVIEW
+                                                    ? m.pausedReset
+                                                    : m.paused}
                                             </Typography>
                                         )}
+                                        {passkey.suspended &&
+                                            passkey.suspendedReason === RESET_REVIEW && (
+                                                <Button
+                                                    aria-describedby={`${titleId}-${passkey.id}`}
+                                                    color="neutral"
+                                                    loading={confirmingId === passkey.id}
+                                                    size="sm"
+                                                    sx={{ mt: 0.75 }}
+                                                    variant="outlined"
+                                                    onClick={() => void confirmPaused(passkey)}
+                                                >
+                                                    {m.confirmPaused}
+                                                </Button>
+                                            )}
                                     </Box>
                                     {removingId === passkey.id ? (
                                         <Spinner size="sm" />
@@ -334,7 +391,7 @@ export const PasskeySection = () => {
                                                     kind: "rename",
                                                     label: m.rename,
                                                     icon: <EditRoundedIcon />,
-                                                    // A paused passkey can only be removed.
+                                                    // A paused passkey keeps its name.
                                                     visible: !passkey.suspended,
                                                     onClick: () => openRename(passkey),
                                                 },
@@ -441,6 +498,7 @@ export const PasskeySection = () => {
                 }}
             />
             {confirmItsYou}
+            {confirmWithPassword}
         </Box>
     );
 };

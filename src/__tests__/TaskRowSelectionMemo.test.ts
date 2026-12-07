@@ -23,10 +23,8 @@
 
 import { describe, expect, it } from "vitest";
 
-import {
-    draggableTaskRowPropsAreEqual,
-    type DraggableTaskRowProps,
-} from "../features/tasks/components/table/DraggableTaskRow";
+import { type DraggableTaskRowProps } from "../features/tasks/components/table/DraggableTaskRow";
+import { draggableTaskRowPropsAreEqual } from "../features/tasks/components/table/taskRowPropsAreEqual";
 import type { TaskManagementState } from "../hooks/tasks/useTaskManagement";
 import type { UserProps } from "../types/admin";
 import type { TaskTableProps } from "../types/tasks";

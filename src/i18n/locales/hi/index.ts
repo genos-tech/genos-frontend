@@ -82,6 +82,11 @@ export const hi: DeepPartial<FullMessages> = {
             wrong: "यह पासवर्ड गलत है।",
             tooMany: "बहुत अधिक प्रयास। एक मिनट रुककर फिर कोशिश करें।",
             failed: "आपका पासवर्ड जाँचा नहीं जा सका। कृपया फिर कोशिश करें।",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "या पासकी इस्तेमाल करें",
+            usePasskey: "पासकी इस्तेमाल करें",
+            signInAgain:
+                "आपकी सुरक्षा के लिए, साइन आउट करके दोबारा साइन इन करें, फिर कुछ ही मिनटों के भीतर कोशिश करें।",
         },
         leaveConfirm: {
             leave: "छुट्टी",
@@ -747,6 +752,12 @@ export const hi: DeepPartial<FullMessages> = {
             lastUsed: "आखिरी उपयोग: {when}",
             neverUsed: "कभी उपयोग नहीं हुई",
             paused: "रोकी गई: यह पासकी कॉपी की गई लगती है। इसे हटाएँ और दोबारा जोड़ें।",
+            pausedReset:
+                "पासवर्ड रीसेट के बाद रोकी गई: यह रीसेट से पहले के 7 दिनों में जोड़ी गई थी। अगर इसे आपने जोड़ा था, तो पुष्टि करें। नहीं तो इसे हटाएँ।",
+            confirmPaused: "पुष्टि करें",
+            confirmPausedDescription:
+                "इस पासकी को दोबारा चालू करने के लिए अपना नया पासवर्ड डालें।",
+            confirmed: "पासकी की पुष्टि हो गई",
             actionsFor: "{name} के लिए कार्रवाइयाँ",
             rename: "नाम बदलें",
             remove: "हटाएँ",
@@ -845,6 +856,8 @@ export const hi: DeepPartial<FullMessages> = {
             useApp: "ऑथेंटिकेटर ऐप इस्तेमाल करें",
             back: "साइन इन पर वापस जाएँ",
             expired: "यह साइन-इन समाप्त हो गया। अपना पासवर्ड फिर से डालें।",
+            // Draft translation (MIP-2983).
+            usePasskey: "इसकी जगह पासकी इस्तेमाल करें",
         },
     },
     settings: {
@@ -1150,6 +1163,7 @@ export const hi: DeepPartial<FullMessages> = {
                     "passkey.removed": "पासकी हटाई गई",
                     "passkey.renamed": "पासकी का नाम बदला गया",
                     "passkey.suspended": "पासकी रोकी गई",
+                    "passkey.resumed": "पासकी दोबारा चालू की गई",
                     "passkey.reauth": "पासकी से पहचान की पुष्टि की गई",
                     "operator.internal_mark_changed": "सपोर्ट ने आंतरिक खाते का चिह्न बदला",
                     "signin.succeeded": "साइन इन किया",
@@ -7567,6 +7581,10 @@ export const hi: DeepPartial<FullMessages> = {
                     resending: "भेजा जा रहा है...",
                     resendSent: "भेजा गया - अपना इनबॉक्स जांचें।",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "पासकी से साइन इन करें",
+                passkeyFailed:
+                    "यह पासकी काम नहीं आई। फिर से कोशिश करें, या अपने पासवर्ड से साइन इन करें।",
             },
             signUp: {
                 title: "अकाउंट बनाएँ",

@@ -526,6 +526,7 @@ export const settings = {
                 "passkey.removed": "Passkey removed",
                 "passkey.renamed": "Passkey renamed",
                 "passkey.suspended": "Passkey paused",
+                "passkey.resumed": "Passkey re-enabled",
                 "passkey.reauth": "Confirmed with a passkey",
                 "operator.internal_mark_changed": "Internal account mark changed by support",
                 "signin.failed": "Sign-in failed",

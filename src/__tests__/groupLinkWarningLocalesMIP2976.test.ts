@@ -19,17 +19,22 @@ const KEYS = [
     "warnAction",
 ] as const;
 
+type Catalog = {
+    common?: { groupLinks?: Partial<Record<(typeof KEYS)[number], string>> };
+};
+
 const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
 
 describe("group link warning wording (MIP-2976)", () => {
-    const locales = { en, ja, fr, es, zh, hi, ar } as Record<string, any>;
+    const locales: Record<string, Catalog> = { en, ja, fr, es, zh, hi, ar };
     for (const [name, loc] of Object.entries(locales)) {
         it(`${name} has every sentence with the same placeholders as English`, () => {
-            const s = loc.common.groupLinks;
+            const s = loc.common?.groupLinks ?? {};
             for (const k of KEYS) {
                 expect(typeof s[k], `${name}.${k}`).toBe("string");
-                expect(s[k].length).toBeGreaterThan(0);
-                expect(placeholders(s[k]), `${name}.${k}`).toBe(
+                const sentence = s[k] ?? "";
+                expect(sentence.length).toBeGreaterThan(0);
+                expect(placeholders(sentence), `${name}.${k}`).toBe(
                     placeholders(en.common.groupLinks[k])
                 );
             }

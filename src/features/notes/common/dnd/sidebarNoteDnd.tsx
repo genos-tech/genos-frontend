@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext } from "react";
+import { ReactNode } from "react";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { Box } from "@mui/joy";
 
@@ -9,6 +9,7 @@ import {
     noteDndType,
     parseDropResult,
 } from "./sidebarNoteDndHelpers";
+import { DragContextIdContext } from "./subNoteNoDrag";
 
 // ---------------------------------------------------------------------------
 // Sidebar note drag & drop — shared across the My/Task/Chat note sections.
@@ -32,17 +33,6 @@ export type SidebarNoteMove =
     | { kind: "my"; noteId: number; folderId: number | null }
     | { kind: "task"; noteId: number; projectId: number; taskId: number }
     | { kind: "chat"; noteId: number; chatType: number; channelId: string };
-
-// The drag library's id for the surrounding row's handle; null outside a draggable row.
-const DragContextIdContext = createContext<string | null>(null);
-
-// Spread on the box that holds a row's sub-notes. They are drawn inside the parent's handle, so a
-// drag starting there would move the parent. The library takes the CLOSEST element carrying its
-// context id as the handle; this box carries the id but no draggable id, so nothing is lifted.
-export const useSubNoteNoDragProps = () => {
-    const contextId = useContext(DragContextIdContext);
-    return contextId === null ? undefined : { "data-rfd-drag-handle-context-id": contextId };
-};
 
 // ---------------------------------------------------------------------------
 // Components

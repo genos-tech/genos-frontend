@@ -163,6 +163,10 @@ export const fr: DeepPartial<FullMessages> = {
                     resending: "Envoi…",
                     resendSent: "Envoyé : vérifiez votre boîte de réception.",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "Se connecter avec une clé d'accès",
+                passkeyFailed:
+                    "Cette clé d'accès n'a pas fonctionné. Réessayez ou connectez-vous avec votre mot de passe.",
             },
             signUp: {
                 title: "Créer un compte",
@@ -2041,6 +2045,11 @@ export const fr: DeepPartial<FullMessages> = {
             wrong: "Ce mot de passe est incorrect.",
             tooMany: "Trop de tentatives. Attendez une minute et réessayez.",
             failed: "Impossible de vérifier votre mot de passe. Veuillez réessayer.",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "ou utilisez une clé d'accès",
+            usePasskey: "Utiliser une clé d'accès",
+            signInAgain:
+                "Pour votre sécurité, déconnectez-vous puis reconnectez-vous, et réessayez dans les minutes qui suivent.",
         },
         leaveConfirm: {
             leave: "Congé",
@@ -4367,6 +4376,12 @@ export const fr: DeepPartial<FullMessages> = {
             lastUsed: "Dernière utilisation : {when}",
             neverUsed: "Jamais utilisée",
             paused: "En pause : cette clé d'accès semble avoir été copiée. Retirez-la puis ajoutez-la de nouveau.",
+            pausedReset:
+                "En pause après la réinitialisation de votre mot de passe : elle a été ajoutée dans les 7 jours précédents. Si c'est vous qui l'avez ajoutée, confirmez-la. Sinon, retirez-la.",
+            confirmPaused: "Confirmer",
+            confirmPausedDescription:
+                "Pour réactiver cette clé d'accès, saisissez votre nouveau mot de passe.",
+            confirmed: "Clé d'accès confirmée",
             actionsFor: "Actions pour {name}",
             rename: "Renommer",
             remove: "Retirer",
@@ -4470,6 +4485,8 @@ export const fr: DeepPartial<FullMessages> = {
             useApp: "Utiliser l'application d'authentification",
             back: "Retour à la connexion",
             expired: "Cette connexion a expiré. Saisissez à nouveau votre mot de passe.",
+            // Draft translation (MIP-2983).
+            usePasskey: "Utiliser plutôt une clé d'accès",
         },
     },
     settings: {
@@ -4779,6 +4796,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "passkey.removed": "Clé d'accès retirée",
                     "passkey.renamed": "Clé d'accès renommée",
                     "passkey.suspended": "Clé d'accès mise en pause",
+                    "passkey.resumed": "Clé d'accès réactivée",
                     "passkey.reauth": "Identité confirmée avec une clé d'accès",
                     "operator.internal_mark_changed":
                         "Le support a modifié le marquage « compte interne »",

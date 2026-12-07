@@ -377,6 +377,11 @@ export const es: DeepPartial<FullMessages> = {
             wrong: "Esa contraseña no es correcta.",
             tooMany: "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
             failed: "No se pudo comprobar tu contraseña. Inténtalo de nuevo.",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "o usa una llave de acceso",
+            usePasskey: "Usar una llave de acceso",
+            signInAgain:
+                "Por tu seguridad, cierra sesión, vuelve a iniciarla e inténtalo en los próximos minutos.",
         },
         leaveConfirm: {
             leave: "Dejar",
@@ -758,6 +763,12 @@ export const es: DeepPartial<FullMessages> = {
             lastUsed: "Último uso: {when}",
             neverUsed: "Nunca usada",
             paused: "En pausa: parece que esta llave de acceso se copió. Quítala y vuelve a añadirla.",
+            pausedReset:
+                "En pausa tras restablecer tu contraseña: se añadió en los 7 días anteriores. Si la añadiste tú, confírmala. Si no, quítala.",
+            confirmPaused: "Confirmar",
+            confirmPausedDescription:
+                "Para volver a activar esta llave de acceso, introduce tu nueva contraseña.",
+            confirmed: "Llave de acceso confirmada",
             actionsFor: "Acciones para {name}",
             rename: "Cambiar nombre",
             remove: "Quitar",
@@ -859,6 +870,8 @@ export const es: DeepPartial<FullMessages> = {
             useApp: "Usar la aplicación de autenticación",
             back: "Volver a iniciar sesión",
             expired: "Ese inicio de sesión caducó. Introduce tu contraseña de nuevo.",
+            // Draft translation (MIP-2983).
+            usePasskey: "Usar una llave de acceso",
         },
     },
     settings: {
@@ -2658,6 +2671,7 @@ export const es: DeepPartial<FullMessages> = {
                     "passkey.removed": "Llave de acceso quitada",
                     "passkey.renamed": "Llave de acceso renombrada",
                     "passkey.suspended": "Llave de acceso en pausa",
+                    "passkey.resumed": "Llave de acceso reactivada",
                     "passkey.reauth": "Identidad confirmada con una llave de acceso",
                     "operator.internal_mark_changed": "Soporte cambió la marca de cuenta interna",
                     "signin.succeeded": "Inicio de sesión",
@@ -7177,6 +7191,10 @@ export const es: DeepPartial<FullMessages> = {
                     resending: "Envío…",
                     resendSent: "Enviado: revisa tu bandeja de entrada.",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "Iniciar sesión con una llave de acceso",
+                passkeyFailed:
+                    "Esa llave de acceso no funcionó. Inténtalo de nuevo o inicia sesión con tu contraseña.",
             },
             signUp: {
                 title: "Crear cuenta",

@@ -2,6 +2,7 @@ import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
 import { loadSpecificTask } from "./loadSpecificTask";
 import { servedFromCache } from "./servedFromCache";
+import { inFlightTaskChecks, taskCheckKey } from "./taskLoadInFlight";
 
 const attachmentIds = (task: TaskProps): string =>
     (task.attachments ?? [])
@@ -26,9 +27,13 @@ export const revalidateCachedTask = async (
     if (!servedFromCache.has(loaded)) return null;
     const shown = loaded[0];
     if (shown?.id == null) return null;
-    const [fresh] = await loadSpecificTask(myself, projectId, shown.id, accessToken, {
-        forceRefresh: true,
-    });
+    const [fresh] = await inFlightTaskChecks.get(
+        taskCheckKey(shown.id, myself.teamId, projectId),
+        () =>
+            loadSpecificTask(myself, projectId, shown.id!, accessToken, {
+                forceRefresh: true,
+            })
+    );
     if (!fresh) return null;
     const unchanged =
         String(fresh.updatedAt) === String(shown.updatedAt) &&

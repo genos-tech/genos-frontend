@@ -54,7 +54,7 @@ export const NoteTabStrip = ({ tabs, selectedIndex, onSelect, onCloseTab }: Note
     // take 44px. Two or more tabs bring it back. The strip keeps its hooks and shortcut handler
     // mounted so closing and switching by key keep working.
     const hideStrip = useIsMobile() && tabs.length <= 1;
-    // The chord that switches, as a second line of each tab's native hint.
+    // The chord that switches, as a second line of each tab's hint.
     const switchHint = tabs.length > 1 ? shortcutText("notes.switchTab") : undefined;
     const items = useMemo<TabItem[]>(
         () =>
@@ -84,6 +84,7 @@ export const NoteTabStrip = ({ tabs, selectedIndex, onSelect, onCloseTab }: Note
                     text: shortcutText("notes.closeTab"),
                     aria: ariaKeyShortcuts("notes.closeTab"),
                 }}
+                appHints
                 onChange={(id) => {
                     const index = ids.indexOf(id);
                     if (index >= 0) onSelect(index);

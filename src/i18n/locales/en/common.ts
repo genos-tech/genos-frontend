@@ -77,6 +77,10 @@ export const common = {
         wrong: "That password is incorrect.",
         tooMany: "Too many attempts. Wait a minute and try again.",
         failed: "Couldn't check your password. Please try again.",
+        orUsePasskey: "or use a passkey",
+        usePasskey: "Use a passkey",
+        signInAgain:
+            "For your security, sign out and sign in again, then try within a few minutes.",
     },
     leaveConfirm: {
         leave: "Leave",

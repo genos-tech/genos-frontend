@@ -1,4 +1,5 @@
 import { invalidateCachedFullTask } from "../../../db/services/task-full.service";
+import { dropTaskView } from "../../../db/services/task-view.service";
 import { TaskTableProps } from "../../../types/tasks";
 import { patchTaskFields } from "../diagram/services/patchTaskFields";
 import { statuses } from "../utils/taskMeta";
@@ -86,6 +87,7 @@ export const afterTaskDeleted = (taskId: number, row: TaskTableProps | null): vo
     // `loadSpecificTask` returns the cached full task when there is one: the next
     // preview open must see the new status, not the old one.
     void invalidateCachedFullTask(taskId);
+    void dropTaskView(taskId);
     forgetInFlightTask(taskId);
     // The write added activity rows; Recents reloads on a metadata save.
     emitTaskTouched(taskId, "update");

@@ -27,6 +27,7 @@ import { popSpecificProjectTasks } from "../../features/tasks/services/popSpecif
 import { primeProjectScopeFromStore } from "../../features/tasks/services/primeProjectScope";
 import { ProjectTemplateDefaults } from "../../features/tasks/services/projectTemplateDefaults";
 import { revalidateCachedTask } from "../../features/tasks/services/revalidateCachedTask";
+import { taskCacheStateOf } from "../../features/tasks/services/servedFromCache";
 import {
     getTaskLoadFailure,
     type TaskLoadFailureKind,
@@ -51,6 +52,7 @@ import {
 import { type StatusScope } from "../../features/tasks/utils/projectStatusScope";
 import { ProjectTaskFieldRules } from "../../features/tasks/utils/taskFieldRules";
 import { CustomTaskTemplate } from "../../features/tasks/utils/taskTemplates";
+import { markTaskCache } from "../../services/perf/perfMarks";
 import { UserProps } from "../../types/admin";
 import {
     TaskCommentProps,
@@ -61,6 +63,7 @@ import {
     TaskTypesProps,
 } from "../../types/tasks";
 import { getLocalCurrentDate, getLocalCurrentTimestamp } from "../../utils/dateUtils";
+import { keepIfEqual } from "../../utils/keepIfEqual";
 import { useUndoHidden } from "../common/useUndoableAction";
 
 // Draft snapshot of an in-progress CreateTaskForm. Persisted to
@@ -856,6 +859,7 @@ export const useTaskManagement = (
                 String(loadedTask[0].id) === String(currentPreviewTaskIdRef.current)
             ) {
                 setCurrentPreviewTask(loadedTask[0]);
+                markTaskCache(taskId, taskCacheStateOf(loadedTask));
                 // Not awaited: the cached copy is on screen already (MIP-2752).
                 void revalidateCachedTask(myself, projectId, loadedTask, accessToken).then(
                     (fresh) => {
@@ -989,10 +993,16 @@ export const useTaskManagement = (
             loadTaskDependenciesInto(
                 taskId,
                 accessToken,
-                (result) => setTaskDependencies((prev) => ({ ...prev, [taskId]: result })),
-                land
+                (result) =>
+                    setTaskDependencies((prev) => {
+                        // Equal edges keep their identity: readers refresh on a change only.
+                        const kept = keepIfEqual(prev[taskId], result);
+                        return kept === prev[taskId] ? prev : { ...prev, [taskId]: kept };
+                    }),
+                land,
+                { teamId: myself?.teamId, userId: myself?.userId }
             ),
-        [accessToken]
+        [accessToken, myself?.teamId, myself?.userId]
     );
 
     const addTaskDependency = useCallback(

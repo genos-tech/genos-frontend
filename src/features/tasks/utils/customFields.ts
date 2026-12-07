@@ -6,7 +6,7 @@ import {
 } from "../../../types/tasks";
 // type-only: DraggableTaskTable imports helpers from this module, so a
 // value import here would create a runtime cycle. The type is erased.
-import type { ColumnDef } from "../components/table/DraggableTaskTable";
+import type { ColumnDef } from "../components/table/tableColumns";
 
 // Table-column field keys for custom fields are namespaced so they can
 // never collide with a built-in column ("status", "tags", …). The

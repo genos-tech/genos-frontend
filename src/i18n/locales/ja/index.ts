@@ -153,6 +153,9 @@ export const ja: DeepPartial<FullMessages> = {
                     resending: "送信中…",
                     resendSent: "送信済み — メール受信箱を確認してください。",
                 },
+                passkeyButton: "パスキーでサインイン",
+                passkeyFailed:
+                    "このパスキーは使えませんでした。もう一度お試しいただくか、パスワードでサインインしてください。",
             },
             signUp: {
                 title: "アカウントを作成",
@@ -2013,6 +2016,10 @@ export const ja: DeepPartial<FullMessages> = {
             wrong: "パスワードが正しくありません。",
             tooMany: "試行回数が多すぎます。1 分ほど待ってからもう一度お試しください。",
             failed: "パスワードを確認できませんでした。もう一度お試しください。",
+            orUsePasskey: "またはパスキーを使う",
+            usePasskey: "パスキーを使う",
+            signInAgain:
+                "セキュリティのため、いったんサインアウトしてからサインインし直し、数分以内にもう一度お試しください。",
         },
         leaveConfirm: {
             leave: "退出",
@@ -4290,6 +4297,12 @@ export const ja: DeepPartial<FullMessages> = {
             lastUsed: "最終使用: {when}",
             neverUsed: "未使用",
             paused: "一時停止中: このパスキーはコピーされた可能性があります。削除してから、もう一度追加してください。",
+            pausedReset:
+                "一時停止中: パスワードを再設定する前の 7 日間に追加されたパスキーです。ご自身で追加した場合は確認し、そうでない場合は削除してください。",
+            confirmPaused: "確認",
+            confirmPausedDescription:
+                "このパスキーをもう一度使えるようにするには、新しいパスワードを入力してください。",
+            confirmed: "パスキーを確認しました",
             actionsFor: "{name} の操作",
             rename: "名前を変更",
             remove: "削除",
@@ -4390,6 +4403,7 @@ export const ja: DeepPartial<FullMessages> = {
             useApp: "認証アプリを使う",
             back: "サインインに戻る",
             expired: "サインインの有効期限が切れました。もう一度パスワードを入力してください。",
+            usePasskey: "代わりにパスキーを使う",
         },
     },
     settings: {
@@ -4693,6 +4707,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "passkey.removed": "パスキーの削除",
                     "passkey.renamed": "パスキーの名前変更",
                     "passkey.suspended": "パスキーの一時停止",
+                    "passkey.resumed": "パスキーの再有効化",
                     "passkey.reauth": "パスキーで本人確認",
                     "operator.internal_mark_changed": "サポートが社内アカウントの設定を変更",
                     "signin.succeeded": "サインイン",

@@ -17,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskPreview } from "../features/tasks/components/contents/TaskPreview";
 import { loadTaskDependenciesInto } from "../features/tasks/services/loadTaskDependencies";
+import { rememberProjectTags } from "../features/tasks/services/projectTagsMemory";
 
 type Pending = { url: string; resolve: (data: unknown) => void; reject: (e: unknown) => void };
 const network = vi.hoisted(() => ({
@@ -147,6 +148,13 @@ vi.mock("../features/tasks/services/loadSpecificTask", () => ({
     loadSpecificTask: vi.fn(() => new Promise(() => undefined)),
 }));
 
+const optionReads = vi.hoisted(() => ({ members: vi.fn(), projects: vi.fn(), tags: vi.fn() }));
+vi.mock("../features/tasks/services/updateTaskAutoCompleteOptions", () => ({
+    updateTeamMembersOptions: optionReads.members,
+    updateProjectOptions: optionReads.projects,
+    updateTagOptions: optionReads.tags,
+}));
+
 // ------------------------------------------------------------------ data --
 
 const PROJECT = { projectId: 7, projectName: "Proj" };
@@ -208,9 +216,23 @@ const host: {
     deps: Record<number, unknown>;
     loads: number[];
     refreshes: number;
-} = { openMilestone: () => undefined, deps: {}, loads: [], refreshes: 0 };
+    reloadDeps: (taskId: number) => unknown;
+} = {
+    openMilestone: () => undefined,
+    deps: {},
+    loads: [],
+    refreshes: 0,
+    reloadDeps: () => undefined,
+};
 
-const Host = ({ milestones }: { milestones: ReturnType<typeof makeMilestone>[] }) => {
+/** `held`: the app already has the member, project and tag lists, as after any boot. */
+const Host = ({
+    milestones,
+    held = false,
+}: {
+    milestones: ReturnType<typeof makeMilestone>[];
+    held?: boolean;
+}) => {
     const [previewMilestoneId, setPreviewMilestoneId] = useState<number>(
         milestones[0].milestoneId
     );
@@ -241,6 +263,7 @@ const Host = ({ milestones }: { milestones: ReturnType<typeof makeMilestone>[] }
             );
         },
     });
+    host.reloadDeps = useTM.loadTaskDependenciesFor;
     const useSM = stubBag({
         projectMilestones,
         convertedMilestones: {},
@@ -258,7 +281,10 @@ const Host = ({ milestones }: { milestones: ReturnType<typeof makeMilestone>[] }
         },
         isMilestoneFavorited: () => false,
     });
-    const usePM = stubBag({ currentProject: PROJECT, teamProjects: [PROJECT] });
+    const usePM = stubBag({
+        currentProject: PROJECT,
+        teamProjects: held ? [PROJECT] : [],
+    });
     return (
         <TaskPreview
             myself={ME as never}
@@ -268,17 +294,17 @@ const Host = ({ milestones }: { milestones: ReturnType<typeof makeMilestone>[] }
             useNM={stubBag({ taskNoteMeta: undefined }) as never}
             usePM={usePM as never}
             useSM={useSM as never}
-            useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
+            useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: held ? [ME] : [] }) as never}
             useTM={useTM as never}
             useUISM={stubBag({}) as never}
         />
     );
 };
 
-const mount = (milestones: ReturnType<typeof makeMilestone>[]) =>
+const mount = (milestones: ReturnType<typeof makeMilestone>[], held = false) =>
     render(
         <CssVarsProvider>
-            <Host milestones={milestones} />
+            <Host held={held} milestones={milestones} />
         </CssVarsProvider>
     );
 
@@ -287,14 +313,14 @@ const settle = () =>
         for (let i = 0; i < 5; i += 1) await Promise.resolve();
     });
 
-const answerDeps = async (taskId: number) => {
+const answerDeps = async (taskId: number, blockedBy = [{ id: 1, taskId: 999 }]) => {
     const p = network.pending.find(
         (r) => /^\/task\/dependency\/list\//.test(r.url) && taskIdOf(r.url) === taskId
     );
     if (!p) throw new Error(`no pending dependency request for ${taskId}`);
     network.pending.splice(network.pending.indexOf(p), 1);
     await act(async () => {
-        p.resolve({ blocking: [], blockedBy: [{ id: 1, taskId: 999 }] });
+        p.resolve({ blocking: [], blockedBy });
     });
     await settle();
 };
@@ -318,17 +344,69 @@ describe("milestone preview loads its backing task's dependencies (MIP-1415)", (
         expect(host.deps[141510]).toEqual({ blocking: [], blockedBy: [{ id: 1, taskId: 999 }] });
     });
 
-    it("the edges landing re-pulls the milestone once and does not load again (no loop)", async () => {
+    it("re-pulls the milestone when the edges change, not when they first arrive", async () => {
         mount([makeMilestone(14152, 141520)]);
         await settle();
         const refreshesBefore = host.refreshes;
         await answerDeps(141520);
-        // `backingDepsKey` changed: one re-pull, which hands back a new milestone object
+        // The open has just pulled the milestone.
+        expect(host.refreshes).toBe(refreshesBefore);
+        await act(async () => {
+            void host.reloadDeps(141520);
+        });
+        await answerDeps(141520, [{ id: 2, taskId: 998 }]);
         await settle();
+        // One re-pull, which hands back a new milestone object with the same backing
+        // task id, so no further dependency load (no loop).
         expect(host.refreshes).toBe(refreshesBefore + 1);
-        // ...with the same backing task id, so no second dependency load
-        expect(host.loads).toEqual([141520]);
-        expect(depUrls()).toHaveLength(1);
+        expect(host.loads).toEqual([141520, 141520]);
+    });
+
+    it("pulls the milestone once and asks for no member or project list again", async () => {
+        mount([makeMilestone(14155, 141550)]);
+        await settle();
+        await answerDeps(141550);
+        expect(host.refreshes).toBe(1);
+        // One of each: the surrounding task preview's.
+        expect(optionReads.members).toHaveBeenCalledTimes(1);
+        expect(optionReads.projects).toHaveBeenCalledTimes(1);
+    });
+
+    it("asks for the lists again on a milestone opened later", async () => {
+        const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+        mount([makeMilestone(14156, 141560), makeMilestone(14157, 141570)]);
+        await settle();
+        now.mockReturnValue(1_060_000);
+        await act(async () => {
+            host.openMilestone(14157);
+        });
+        await settle();
+        expect(optionReads.members).toHaveBeenCalledTimes(2);
+        expect(optionReads.projects).toHaveBeenCalledTimes(2);
+        now.mockRestore();
+    });
+
+    // MIP-3000: a switch must not ask again for what is already here. The one member and
+    // project read is the surrounding task preview's, made once when it mounted.
+    it("with the lists held, switching milestones asks for none of them", async () => {
+        const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+        rememberProjectTags(ME.teamId, PROJECT.projectId, [{ tagName: "bug" } as never]);
+        mount([makeMilestone(14158, 141580), makeMilestone(14159, 141590)], true);
+        await settle();
+        for (const [index, id] of [14159, 14158, 14159].entries()) {
+            now.mockReturnValue(1_060_000 + index * 60_000);
+            const refreshes = host.refreshes;
+            await act(async () => {
+                host.openMilestone(id);
+            });
+            await settle();
+            // The milestone itself is read once per switch.
+            expect(host.refreshes).toBe(refreshes + 1);
+        }
+        expect(optionReads.members).toHaveBeenCalledTimes(1);
+        expect(optionReads.projects).toHaveBeenCalledTimes(1);
+        expect(optionReads.tags).not.toHaveBeenCalled();
+        now.mockRestore();
     });
 
     it("switching to another milestone loads that milestone's edges", async () => {

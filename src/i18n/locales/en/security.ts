@@ -14,6 +14,11 @@ export const security = {
         lastUsed: "Last used {when}",
         neverUsed: "Never used",
         paused: "Paused: this passkey looked copied. Remove it and add it again.",
+        pausedReset:
+            "Paused after your password reset: it was added in the 7 days before. Confirm it if you added it. If not, remove it.",
+        confirmPaused: "Confirm",
+        confirmPausedDescription: "To turn this passkey back on, enter your new password.",
+        confirmed: "Passkey confirmed",
         actionsFor: "Actions for {name}",
         rename: "Rename",
         remove: "Remove",
@@ -112,5 +117,6 @@ export const security = {
         useApp: "Use the authenticator app",
         back: "Back to sign in",
         expired: "That sign-in expired. Enter your password again.",
+        usePasskey: "Use a passkey instead",
     },
 };

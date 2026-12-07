@@ -6,7 +6,8 @@ import { CssVarsProvider } from "@mui/joy/styles";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AuthorAvatar, AuthorName, isGenosAuthor } from "../components/ui/avatars/GenosAuthor";
+import { AuthorAvatar, AuthorName } from "../components/ui/avatars/GenosAuthor";
+import { isGenosAuthor } from "../components/ui/avatars/isGenosAuthor";
 import { TaskCommentBubble } from "../features/tasks/components/contents/base/sub/TaskCommentBubble";
 import { ChatManagementState } from "../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../hooks/common/useTeamManagement";

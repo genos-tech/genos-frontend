@@ -177,7 +177,7 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                     ...(keyAllowDestructive ? { allowDestructive: true } : {}),
                     recentAuthToken,
                 }),
-            (r) => r.status === "recent_auth"
+            (r) => r.status === "recent_auth" && (r.ask ?? true)
         );
         setKeyBusy(false);
         if (res.status === "created") {
@@ -194,7 +194,7 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
         setResumeFailed(null);
         const res = await guard(
             (recentAuthToken) => resumeApiKey(accessToken, id, recentAuthToken),
-            (r) => r.status === "recent_auth"
+            (r) => r.status === "recent_auth" && (r.ask ?? true)
         );
         // `recent_auth` here means the password prompt was cancelled: nothing to say.
         if (res.status === "error") setResumeFailed(id);
@@ -221,7 +221,7 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                     channelIds: wantsChat ? hookChannelIds : [],
                     recentAuthToken,
                 }),
-            (r) => r.status === "recent_auth"
+            (r) => r.status === "recent_auth" && (r.ask ?? true)
         );
         setHookBusy(false);
         if (res.status === "recent_auth") {

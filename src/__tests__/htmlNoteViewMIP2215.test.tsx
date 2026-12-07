@@ -103,7 +103,7 @@ describe("HtmlNoteView frame", () => {
         expect(src).toMatch(/marginX: FRAME_INSET/);
         // the host adds no side padding: only the title and label row keep the text inset
         expect(src).not.toMatch(/paddingX: \{ xs: "12px", md: "var\(--note-body-start/);
-        expect(src.match(/paddingX: TEXT_INSET/g)).toHaveLength(2);
+        expect(src.match(/(padding|margin)X: TEXT_INSET/g)).toHaveLength(2);
         await settle();
         const host = frame()!.parentElement!.parentElement as HTMLElement;
         expect(getComputedStyle(host).paddingLeft).toMatch(/^(0|0px|)$/);

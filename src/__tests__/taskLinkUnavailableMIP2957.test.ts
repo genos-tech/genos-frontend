@@ -17,6 +17,7 @@ const getCachedFullTask = vi.fn();
 vi.mock("../db/services/task-full.service", () => ({
     getCachedFullTask: (...args: unknown[]) => getCachedFullTask(...args),
     cacheFullTask: vi.fn().mockResolvedValue(undefined),
+    invalidateCachedFullTask: vi.fn().mockResolvedValue(undefined),
 }));
 
 const apiGet = vi.fn();

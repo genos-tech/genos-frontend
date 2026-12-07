@@ -1,4 +1,5 @@
-import type { PerfNavigationKind } from "./classifyNavigation";
+import { taskIdOf, type PerfNavigationKind } from "./classifyNavigation";
+import type { PerfMark, TaskCacheState } from "./perfMarks";
 
 /**
  * Timing logic for the real-session recorder (MIP-957), with no browser APIs
@@ -21,6 +22,13 @@ import type { PerfNavigationKind } from "./classifyNavigation";
  *                 background traffic happened.
  *  - `blocked_ms` long-task time inside the window; `longest_ms` the worst one.
  *  - `requests`   API requests started inside the window.
+ *
+ * A `task_open` / `task_switch` onto a task (not a milestone) also carries
+ * what the pane reported (MIP-3000, see `perfMarks`):
+ *
+ *  - `drawn_ms`   click → the task on screen. null when it never got there
+ *                 before the sample was finalized or the next click.
+ *  - `cache`      `hit` | `partial` | `miss`; absent when no load reported.
  *
  * Plus an `idle_minute` sample for every full minute with no input, so the
  * once-a-minute refresh churn (MIP-960) is measured too.
@@ -59,6 +67,10 @@ export interface PerfSample {
     shell_ms?: number | null;
     /** `boot` only: 1 = warm cache, 0 = cold. */
     warm?: 0 | 1;
+    /** A task open or switch only. */
+    drawn_ms?: number | null;
+    /** A task open or switch only. */
+    cache?: TaskCacheState;
 }
 
 export const WINDOW_MS = 3000;
@@ -92,6 +104,8 @@ interface Open {
     finalizeAfterMs: number;
     /** `boot` only. */
     warm?: boolean;
+    /** The task a `task_open` / `task_switch` went to. */
+    taskId?: number | null;
 }
 
 const clampInt = (n: number): number => Math.max(0, Math.min(MAX_MS, Math.round(n)));
@@ -100,6 +114,7 @@ export class PerfRecorderCore {
     private longTasks: Span[] = [];
     private requests: RequestSpan[] = [];
     private paints: { t: number; d: number }[] = [];
+    private marks: PerfMark[] = [];
     private lastInputAt = -Infinity;
     private open: Open[] = [];
     private lastPath: string | null = null;
@@ -133,6 +148,11 @@ export class PerfRecorderCore {
 
     paint(t: number, duration: number): void {
         this.paints.push({ t, d: duration });
+    }
+
+    /** What the task pane reported, in the same clock as everything else. */
+    mark(mark: PerfMark): void {
+        this.marks.push(mark);
     }
 
     /** The browser's first contentful paint, in the same clock as `boot`'s `t0`. */
@@ -191,6 +211,7 @@ export class PerfRecorderCore {
             closedAt: null,
             windowMs: WINDOW_MS,
             finalizeAfterMs: FINALIZE_AFTER_MS,
+            taskId: kind === "task_open" || kind === "task_switch" ? taskIdOf(nextPath) : null,
         });
         this.idleDirty = true;
     }
@@ -226,6 +247,7 @@ export class PerfRecorderCore {
         this.longTasks = this.longTasks.filter((s) => s.end >= cutoff);
         this.requests = this.requests.filter((s) => s.end >= cutoff);
         this.paints = this.paints.filter((p) => p.t >= cutoff);
+        this.marks = this.marks.filter((m) => m.at >= cutoff);
     }
 
     private finalize(o: Open): PerfSample {
@@ -272,6 +294,26 @@ export class PerfRecorderCore {
             longest_ms: clampInt(longest),
             requests: reqs.length,
             window_ms: clampInt(windowEnd - o.t0),
+            ...this.taskPane(o),
+        };
+    }
+
+    /**
+     * The pane's own report for a task open or switch. Marks are taken up to
+     * the next click or the moment the sample is finalized, not only inside the
+     * request window: a slow task is drawn after it.
+     */
+    private taskPane(o: Open): Pick<PerfSample, "drawn_ms" | "cache"> {
+        if (o.taskId == null) return {};
+        const until = Math.min(o.t0 + o.finalizeAfterMs, o.closedAt ?? Infinity);
+        const mine = this.marks.filter(
+            (m) => m.taskId === o.taskId && m.at >= o.t0 && m.at < until
+        );
+        const drawn = mine.find((m) => m.type === "drawn");
+        const cache = mine.find((m) => m.type === "cache");
+        return {
+            drawn_ms: drawn ? clampInt(drawn.at - o.t0) : null,
+            ...(cache ? { cache: cache.state } : {}),
         };
     }
 
