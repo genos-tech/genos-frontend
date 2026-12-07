@@ -4741,6 +4741,11 @@ export const fr: DeepPartial<FullMessages> = {
                     "mfa.recovery_used": "Code de récupération utilisé",
                     "mfa.recovery_regenerated": "Codes de récupération remplacés",
                     "operator.mfa_reset": "Validation en deux étapes réinitialisée par le support",
+                    "passkey.added": "Clé d'accès ajoutée",
+                    "passkey.removed": "Clé d'accès retirée",
+                    "passkey.renamed": "Clé d'accès renommée",
+                    "passkey.suspended": "Clé d'accès mise en pause",
+                    "passkey.reauth": "Identité confirmée avec une clé d'accès",
                     "operator.internal_mark_changed":
                         "Le support a modifié le marquage « compte interne »",
                     "signin.succeeded": "Connexion réussie",
