@@ -4279,6 +4279,37 @@ export const ja: DeepPartial<FullMessages> = {
     },
     security: {
         tab: "セキュリティ",
+        passkeys: {
+            title: "パスキー",
+            description:
+                "パスワードの代わりに、Face ID、Touch ID、指紋、またはデバイスの PIN でサインインできます。パスキーはお使いのデバイスに保存され、フィッシングで盗まれることはありません。",
+            add: "パスキーを追加",
+            synced: "同期済み",
+            syncedHelp: "パスワードマネージャーを通じて、ほかのデバイスでも使えます",
+            addedOn: "追加日: {date}",
+            lastUsed: "最終使用: {when}",
+            neverUsed: "未使用",
+            paused: "一時停止中: このパスキーはコピーされた可能性があります。削除してから、もう一度追加してください。",
+            actionsFor: "{name} の操作",
+            rename: "名前を変更",
+            remove: "削除",
+            renameTitle: "パスキーの名前を変更",
+            nameLabel: "名前",
+            removeTitle: "このパスキーを削除しますか？",
+            removeBody:
+                "このパスキーではサインインできなくなります。そのデバイスで開いているセッションは、すべてのデバイスからサインアウトするまでサインインしたままです。デバイスに保存されたパスワードからも削除してください。",
+            added: "パスキーを追加しました",
+            removed: "パスキーを削除しました",
+            limitReached: "パスキーは上限の 20 個に達しています。先に 1 つ削除してください。",
+            unsupported:
+                "このブラウザーではパスキーを作成できません。Safari、Chrome、Edge をお使いください。",
+            confirmDescription:
+                "セキュリティのため、パスキーを追加または削除する前にパスワードを入力してください。数分間は再入力を求められません。",
+            signInAgain:
+                "セキュリティのため、いったんサインアウトしてからサインインし直し、数分以内にもう一度お試しください。",
+            alreadyHere: "このデバイスには、このアカウントのパスキーがすでにあります。",
+            invalidName: "名前は 1〜64 文字で入力してください。",
+        },
         twoFactor: {
             title: "2段階認証",
             description:

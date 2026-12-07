@@ -1,0 +1,446 @@
+import { useCallback, useEffect, useId, useState } from "react";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
+import LaptopRoundedIcon from "@mui/icons-material/LaptopRounded";
+import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
+import SmartphoneRoundedIcon from "@mui/icons-material/SmartphoneRounded";
+import {
+    Alert,
+    Box,
+    Button,
+    Chip,
+    Dropdown,
+    FormControl,
+    FormLabel,
+    IconButton,
+    Input,
+    Menu,
+    MenuButton,
+    MenuItem,
+    Sheet,
+    Stack,
+    Typography,
+} from "@mui/joy";
+import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
+
+import {
+    createPasskeyOnDevice,
+    finishPasskeyRegistration,
+    listPasskeys,
+    Passkey,
+    PasskeyList,
+    PasskeyRefusal,
+    removePasskey,
+    renamePasskey,
+    startPasskeyRegistration,
+} from "./services/passkeys";
+
+import { AppTooltip } from "../../components/ui/AppTooltip";
+import { toast } from "../../components/ui/feedback/toastStore";
+import { ConfirmDialog } from "../../components/ui/modal/ConfirmDialog";
+import { ModalFrame } from "../../components/ui/modal/ModalFrame";
+import { useRecentAuthPrompt } from "../../components/ui/modal/RecentAuthDialog";
+import { useAuth } from "../../context/authState";
+import { useTokenSession } from "../../hooks/common/useTokenSession";
+import { fmt, useTranslation } from "../../i18n";
+import { g } from "../../theme/tokens";
+import { formatPasskeyWhen } from "./passkeyWhen";
+
+const LABEL_MAX_LENGTH = 64;
+
+// The default name the server gives is "<device> · <browser>". A renamed passkey that no longer
+// says what it is gets the key.
+const deviceIcon = (label: string) => {
+    if (/\b(iPhone|iPad|Android)\b/.test(label)) return <SmartphoneRoundedIcon />;
+    if (/\b(Mac|Windows|Linux|Chromebook)\b/.test(label)) return <LaptopRoundedIcon />;
+    return <KeyRoundedIcon />;
+};
+
+/**
+ * Settings > Security: the person's passkeys (MIP-2982). List, add, rename and remove.
+ *
+ * The section draws nothing until the server has answered, and nothing at all when it says
+ * passkeys are switched off. Adding and removing ask "Confirm it's you" when the server wants it.
+ * A browser that cannot make passkeys still lists them, so they can be removed from there.
+ */
+export const PasskeySection = () => {
+    const { t, locale } = useTranslation();
+    const { accessToken } = useAuth();
+    const m = t.security.passkeys;
+    const errors = t.security.errors;
+    const titleId = useId();
+    const supported = browserSupportsWebAuthn();
+
+    const [list, setList] = useState<PasskeyList | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [adding, setAdding] = useState(false);
+    const [renaming, setRenaming] = useState<Passkey | null>(null);
+    const [name, setName] = useState("");
+    const [renameError, setRenameError] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [removing, setRemoving] = useState<Passkey | null>(null);
+    const [removingId, setRemovingId] = useState<string | null>(null);
+    const { guard, dialog: confirmItsYou } = useRecentAuthPrompt({
+        description: m.confirmDescription,
+    });
+
+    const { getToken, sessionKey } = useTokenSession(accessToken);
+    const refresh = useCallback(async () => {
+        setList(await listPasskeys(getToken()));
+    }, [getToken]);
+
+    useEffect(() => {
+        let cancelled = false;
+        void listPasskeys(getToken()).then((next) => {
+            if (!cancelled) setList(next);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [getToken, sessionKey]);
+
+    if (!list || list.status === "off") return null;
+
+    const wording = (code: PasskeyRefusal): string => {
+        switch (code) {
+            case "recent_signin":
+                return m.signInAgain;
+            case "limit":
+                return m.limitReached;
+            case "invalid_label":
+                return m.invalidName;
+            case "expired":
+                return errors.noSetup;
+            case "throttled":
+                return errors.throttled;
+            case "network":
+                return errors.network;
+            default:
+                return errors.generic;
+        }
+    };
+
+    const openRename = (passkey: Passkey) => {
+        setError(null);
+        setRenameError(null);
+        setName(passkey.label);
+        setRenaming(passkey);
+    };
+
+    const add = async () => {
+        setError(null);
+        setAdding(true);
+        try {
+            const started = await guard(
+                (token) => startPasskeyRegistration(getToken(), token),
+                (r) => !r.ok && r.code === "recent_auth"
+            );
+            if (!started.ok) {
+                // Still `recent_auth` here means the person closed "Confirm it's you".
+                if (started.code !== "recent_auth") setError(wording(started.code));
+                return;
+            }
+            const made = await createPasskeyOnDevice(started.data.options);
+            if (made.status === "cancelled") return;
+            if (made.status !== "ok") {
+                setError(made.status === "already_registered" ? m.alreadyHere : errors.generic);
+                return;
+            }
+            const saved = await finishPasskeyRegistration(
+                getToken(),
+                started.data.challengeId,
+                made.credential
+            );
+            if (!saved.ok) {
+                setError(wording(saved.code));
+                return;
+            }
+            setList((current) =>
+                current?.status === "ok"
+                    ? { status: "ok", passkeys: [saved.data, ...current.passkeys] }
+                    : current
+            );
+            toast.success(m.added);
+            openRename(saved.data);
+        } finally {
+            setAdding(false);
+        }
+    };
+
+    const saveName = async () => {
+        if (!renaming || saving) return;
+        const label = name.trim();
+        if (!label) return;
+        if (label === renaming.label) {
+            setRenaming(null);
+            return;
+        }
+        setSaving(true);
+        setRenameError(null);
+        const res = await renamePasskey(getToken(), renaming.id, label);
+        setSaving(false);
+        if (!res.ok && res.code !== "gone") {
+            setRenameError(wording(res.code));
+            return;
+        }
+        setRenaming(null);
+        await refresh();
+    };
+
+    const remove = async (passkey: Passkey) => {
+        // Close the question first: "Confirm it's you" may open next.
+        setRemoving(null);
+        setError(null);
+        setRemovingId(passkey.id);
+        try {
+            const res = await guard(
+                (token) => removePasskey(getToken(), passkey.id, token),
+                (r) => !r.ok && r.code === "recent_auth"
+            );
+            if (!res.ok && res.code === "recent_auth") return;
+            // `gone`: removed somewhere else already, which is what was asked for.
+            if (!res.ok && res.code !== "gone") {
+                setError(wording(res.code));
+                return;
+            }
+            toast.success(m.removed);
+            await refresh();
+        } finally {
+            setRemovingId(null);
+        }
+    };
+
+    const passkeys = list.status === "ok" ? list.passkeys : [];
+
+    return (
+        <Box aria-labelledby={titleId} component="section" data-testid="passkey-section">
+            <Typography id={titleId} level="title-sm">
+                {m.title}
+            </Typography>
+            <Typography level="body-xs" sx={{ mt: 0.5, mb: 1.5 }}>
+                {m.description}
+            </Typography>
+
+            {list.status === "error" ? (
+                <Alert
+                    color="danger"
+                    size="sm"
+                    endDecorator={
+                        <Button
+                            color="danger"
+                            size="sm"
+                            variant="soft"
+                            onClick={() => void refresh()}
+                        >
+                            {t.security.twoFactor.retry}
+                        </Button>
+                    }
+                >
+                    {t.security.twoFactor.loadFailed}
+                </Alert>
+            ) : (
+                <Stack spacing={1.5} sx={{ alignItems: "flex-start" }}>
+                    {passkeys.length > 0 && (
+                        <Sheet
+                            component="ul"
+                            variant="outlined"
+                            sx={{
+                                alignSelf: "stretch",
+                                borderRadius: g.radius.md,
+                                listStyle: "none",
+                                m: 0,
+                                p: 0,
+                            }}
+                        >
+                            {passkeys.map((passkey, index) => (
+                                <Box
+                                    key={passkey.id}
+                                    component="li"
+                                    data-testid="passkey-row"
+                                    sx={{
+                                        alignItems: "flex-start",
+                                        borderTop: index ? "1px solid" : "none",
+                                        borderColor: "divider",
+                                        display: "flex",
+                                        gap: 1.25,
+                                        px: 1.5,
+                                        py: 1.25,
+                                    }}
+                                >
+                                    <Box
+                                        sx={{ color: g.text.secondary, display: "flex", mt: 0.25 }}
+                                        aria-hidden
+                                    >
+                                        {deviceIcon(passkey.label)}
+                                    </Box>
+                                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                                        <Stack
+                                            direction="row"
+                                            sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
+                                        >
+                                            <Typography
+                                                level="title-sm"
+                                                sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+                                            >
+                                                <bdi>{passkey.label}</bdi>
+                                            </Typography>
+                                            {passkey.synced && (
+                                                <AppTooltip maxWidth={240} title={m.syncedHelp}>
+                                                    <Chip
+                                                        color="neutral"
+                                                        size="sm"
+                                                        tabIndex={0}
+                                                        variant="soft"
+                                                    >
+                                                        {m.synced}
+                                                    </Chip>
+                                                </AppTooltip>
+                                            )}
+                                        </Stack>
+                                        <Typography level="body-xs">
+                                            {fmt(m.addedOn, {
+                                                date: new Date(
+                                                    passkey.createdAt
+                                                ).toLocaleDateString(locale, {
+                                                    dateStyle: "medium",
+                                                }),
+                                            })}
+                                            {" · "}
+                                            {passkey.lastUsedAt
+                                                ? fmt(m.lastUsed, {
+                                                      when: formatPasskeyWhen(
+                                                          passkey.lastUsedAt,
+                                                          locale
+                                                      ),
+                                                  })
+                                                : m.neverUsed}
+                                        </Typography>
+                                        {passkey.suspended && (
+                                            <Typography color="warning" level="body-xs">
+                                                {m.paused}
+                                            </Typography>
+                                        )}
+                                    </Box>
+                                    <Dropdown>
+                                        <MenuButton
+                                            aria-label={fmt(m.actionsFor, { name: passkey.label })}
+                                            loading={removingId === passkey.id}
+                                            slots={{ root: IconButton }}
+                                            slotProps={{
+                                                root: {
+                                                    color: "neutral",
+                                                    size: "sm",
+                                                    variant: "plain",
+                                                },
+                                            }}
+                                        >
+                                            <MoreHorizRoundedIcon />
+                                        </MenuButton>
+                                        <Menu placement="bottom-end" size="sm">
+                                            {!passkey.suspended && (
+                                                <MenuItem onClick={() => openRename(passkey)}>
+                                                    {m.rename}
+                                                </MenuItem>
+                                            )}
+                                            <MenuItem
+                                                color="danger"
+                                                onClick={() => {
+                                                    setError(null);
+                                                    setRemoving(passkey);
+                                                }}
+                                            >
+                                                {m.remove}
+                                            </MenuItem>
+                                        </Menu>
+                                    </Dropdown>
+                                </Box>
+                            ))}
+                        </Sheet>
+                    )}
+                    {error && (
+                        <Alert color="danger" role="alert" size="sm">
+                            {error}
+                        </Alert>
+                    )}
+                    {supported ? (
+                        <Button
+                            loading={adding}
+                            size="sm"
+                            startDecorator={<AddRoundedIcon />}
+                            onClick={() => void add()}
+                        >
+                            {m.add}
+                        </Button>
+                    ) : (
+                        <Alert color="neutral" size="sm" variant="soft">
+                            {m.unsupported}
+                        </Alert>
+                    )}
+                </Stack>
+            )}
+
+            <ModalFrame
+                open={!!renaming}
+                size="sm"
+                title={m.renameTitle}
+                actions={
+                    <>
+                        <Button color="neutral" variant="plain" onClick={() => setRenaming(null)}>
+                            {t.common.actions.cancel}
+                        </Button>
+                        <Button
+                            disabled={!name.trim()}
+                            loading={saving}
+                            onClick={() => void saveName()}
+                        >
+                            {t.common.actions.save}
+                        </Button>
+                    </>
+                }
+                onClose={() => setRenaming(null)}
+            >
+                <Stack spacing={1.5}>
+                    <FormControl error={!!renameError}>
+                        <FormLabel>{m.nameLabel}</FormLabel>
+                        <Input
+                            autoComplete="off"
+                            slotProps={{ input: { maxLength: LABEL_MAX_LENGTH } }}
+                            value={name}
+                            autoFocus
+                            onChange={(e) => setName(e.target.value)}
+                            onFocus={(e) => e.target.select()}
+                            onKeyDown={(e) => {
+                                // Enter that ends an IME conversion (Japanese, Chinese) is
+                                // not "save".
+                                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                                    e.preventDefault();
+                                    void saveName();
+                                }
+                            }}
+                        />
+                    </FormControl>
+                    {renameError && (
+                        <Alert color="danger" role="alert" size="sm">
+                            {renameError}
+                        </Alert>
+                    )}
+                </Stack>
+            </ModalFrame>
+
+            <ConfirmDialog
+                cancelLabel={t.common.actions.cancel}
+                confirmLabel={m.remove}
+                description={m.removeBody}
+                entityName={removing?.label}
+                open={!!removing}
+                title={m.removeTitle}
+                destructive
+                onClose={() => setRemoving(null)}
+                onConfirm={() => {
+                    if (removing) void remove(removing);
+                }}
+            />
+            {confirmItsYou}
+        </Box>
+    );
+};
