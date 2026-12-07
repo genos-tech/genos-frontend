@@ -298,7 +298,7 @@ export const ModalFrame = ({
                 backgroundColor: "transparent",
             }}
             {...FENCE}
-            // Escape on an open Select / Autocomplete list or menu closes that, not the dialog
+            // Escape on an open Select / Autocomplete list closes the list, not the dialog
             // (MIP-1215). The list portals out of the dialog but is its child in the React
             // tree, so the same keydown also reaches this Modal. Whether the key belongs to a
             // list is read in the CAPTURE phase, before the list handles it and closes
@@ -314,9 +314,7 @@ export const ModalFrame = ({
                 escapeBelongsToPopup.current =
                     event.key === "Escape" &&
                     event.target instanceof Element &&
-                    event.target.closest(
-                        '[role="listbox"], [role="menu"], [aria-expanded="true"]'
-                    ) !== null;
+                    event.target.closest('[role="listbox"], [aria-expanded="true"]') !== null;
             }}
         >
             <ModalDialog

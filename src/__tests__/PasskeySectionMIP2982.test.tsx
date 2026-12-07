@@ -267,7 +267,7 @@ describe("renaming and removing", () => {
         const onClose = vi.fn();
         rtlRender(
             <CssVarsProvider>
-                <ModalFrame open title="Settings" onClose={onClose}>
+                <ModalFrame title="Settings" open onClose={onClose}>
                     <PasskeySection />
                 </ModalFrame>
             </CssVarsProvider>
@@ -324,6 +324,7 @@ describe("renaming and removing", () => {
             expect.objectContaining({ data: { recent_auth_token: undefined } })
         );
         expect(toasts).toHaveBeenCalledWith("Passkey removed");
+        expect(await addButton()).toHaveFocus();
     });
 
     it("asks for the password when the server wants it, then removes", async () => {

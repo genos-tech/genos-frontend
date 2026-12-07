@@ -1,22 +1,19 @@
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
 import LaptopRoundedIcon from "@mui/icons-material/LaptopRounded";
-import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
 import SmartphoneRoundedIcon from "@mui/icons-material/SmartphoneRounded";
 import {
     Alert,
     Box,
     Button,
     Chip,
-    Dropdown,
+    CircularProgress,
     FormControl,
     FormLabel,
-    IconButton,
     Input,
-    Menu,
-    MenuButton,
-    MenuItem,
     Sheet,
     Stack,
     Typography,
@@ -40,6 +37,7 @@ import { toast } from "../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../components/ui/modal/ConfirmDialog";
 import { ModalFrame } from "../../components/ui/modal/ModalFrame";
 import { useRecentAuthPrompt } from "../../components/ui/modal/RecentAuthDialog";
+import { MoreMenu } from "../../components/ui/MoreMenu";
 import { useAuth } from "../../context/authState";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
@@ -69,6 +67,7 @@ export const PasskeySection = () => {
     const m = t.security.passkeys;
     const errors = t.security.errors;
     const titleId = useId();
+    const addRef = useRef<HTMLButtonElement>(null);
     const supported = browserSupportsWebAuthn();
 
     const [list, setList] = useState<PasskeyList | null>(null);
@@ -204,6 +203,8 @@ export const PasskeySection = () => {
                 return;
             }
             toast.success(m.removed);
+            // The row's menu button goes with the row; keep the keyboard in the section.
+            addRef.current?.focus();
             await refresh();
         } finally {
             setRemovingId(null);
@@ -321,38 +322,36 @@ export const PasskeySection = () => {
                                             </Typography>
                                         )}
                                     </Box>
-                                    <Dropdown>
-                                        <MenuButton
-                                            aria-label={fmt(m.actionsFor, { name: passkey.label })}
-                                            loading={removingId === passkey.id}
-                                            slots={{ root: IconButton }}
-                                            slotProps={{
-                                                root: {
-                                                    color: "neutral",
-                                                    size: "sm",
-                                                    variant: "plain",
+                                    {removingId === passkey.id ? (
+                                        <CircularProgress size="sm" />
+                                    ) : (
+                                        <MoreMenu
+                                            ariaLabel={fmt(m.actionsFor, { name: passkey.label })}
+                                            placement="bottom-end"
+                                            items={[
+                                                {
+                                                    id: "rename",
+                                                    kind: "rename",
+                                                    label: m.rename,
+                                                    icon: <EditRoundedIcon />,
+                                                    // A paused passkey can only be removed.
+                                                    visible: !passkey.suspended,
+                                                    onClick: () => openRename(passkey),
                                                 },
-                                            }}
-                                        >
-                                            <MoreHorizRoundedIcon />
-                                        </MenuButton>
-                                        <Menu placement="bottom-end" size="sm">
-                                            {!passkey.suspended && (
-                                                <MenuItem onClick={() => openRename(passkey)}>
-                                                    {m.rename}
-                                                </MenuItem>
-                                            )}
-                                            <MenuItem
-                                                color="danger"
-                                                onClick={() => {
-                                                    setError(null);
-                                                    setRemoving(passkey);
-                                                }}
-                                            >
-                                                {m.remove}
-                                            </MenuItem>
-                                        </Menu>
-                                    </Dropdown>
+                                                {
+                                                    id: "remove",
+                                                    kind: "delete",
+                                                    label: m.remove,
+                                                    icon: <DeleteOutlineRoundedIcon />,
+                                                    danger: true,
+                                                    onClick: () => {
+                                                        setError(null);
+                                                        setRemoving(passkey);
+                                                    },
+                                                },
+                                            ]}
+                                        />
+                                    )}
                                 </Box>
                             ))}
                         </Sheet>
@@ -364,6 +363,7 @@ export const PasskeySection = () => {
                     )}
                     {supported ? (
                         <Button
+                            ref={addRef}
                             loading={adding}
                             size="sm"
                             startDecorator={<AddRoundedIcon />}
