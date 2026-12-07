@@ -16,10 +16,13 @@ export const DB_NAME = "genosData";
 // "todoId" to "groupId". The upgrade in ./schema.ts drops & recreates
 // the TODOS store when oldVersion < 8 — cached entries from the old
 // shape would otherwise be unreadable.
-export const DB_VERSION = 10;
+export const DB_VERSION = 11;
 
 // LRU cap for the full-task cache (TASK_FULL store).
 export const MAX_CACHED_FULL_TASKS = 500;
+
+// Cap for the task-view cache (TASK_VIEW store, v11): the least recently written go first.
+export const MAX_CACHED_TASK_VIEWS = 300;
 
 // Store names
 export const STORES = {
@@ -28,6 +31,7 @@ export const STORES = {
     ACTIVITY_MESSAGES: "activityMessages",
     TASK_META: "taskMeta",
     TASK_FULL: "taskFull",
+    TASK_VIEW: "taskView",
     PERSONAL_NOTES: "personalNotes",
     TASK_NOTES: "taskNotes",
     CHAT_NOTES: "chatNotes",
@@ -73,6 +77,7 @@ export const KEY_PATHS = {
     ACTIVITY_MESSAGES: "activityId",
     TASK_META: "id",
     TASK_FULL: "id",
+    TASK_VIEW: "id",
     PERSONAL_NOTES: "noteId",
     TASK_NOTES: "noteId",
     CHAT_NOTES: "noteId",
@@ -99,6 +104,7 @@ export const INDEX_NAMES = {
     TASK_META_ASSIGNEE: "TaskMetaAssigneeIndex",
     TASK_META_ASSIGNEE_PROJECT: "TaskMetaAssigneeProjectIndex",
     TASK_FULL_LRU: "TaskFullLRUIndex",
+    TASK_VIEW_LRU: "TaskViewLRUIndex",
     PERSONAL_NOTES_OWNER: "PersonalNotesOwnerIndex",
     TASK_NOTES_OWNER: "TaskNotesOwnerIndex",
     TASK_NOTES_TASK: "TaskNotesTaskIndex",
@@ -128,6 +134,7 @@ export const INDEX_KEY_PATHS = {
     TASK_META_ASSIGNEE: "assigneeId",
     TASK_META_ASSIGNEE_PROJECT: ["assigneeId", "projectId"],
     TASK_FULL_LRU: "accessedAt",
+    TASK_VIEW_LRU: "savedAt",
     PERSONAL_NOTES_OWNER: "ownerId",
     TASK_NOTES_OWNER: "ownerId",
     TASK_NOTES_TASK: "taskId",

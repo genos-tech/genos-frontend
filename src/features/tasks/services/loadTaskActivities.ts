@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import { taskViewWriter } from "../../../db/services/task-view.service";
 import { authApi } from "../../../services/api";
 import { createRequestCache } from "../../../services/requestCache";
 import { UserProps } from "../../../types/admin";
@@ -51,8 +52,12 @@ export const loadTaskActivities = async (
         if (options?.offset != null) params.set("offset", String(options.offset));
         const cacheKey = `activity:${taskId}:${myself.teamId}:${options?.limit ?? ""}:${options?.offset ?? ""}`;
         return await activityCache.get(cacheKey, async () => {
+            // Only the pane's own answer (no paging asked for) is kept.
+            const keep = taskViewWriter(myself, taskId, "activities");
             const res = await api.get(`/task/activity/?${params.toString()}`);
-            return Array.isArray(res.data) ? (res.data as TaskActivityProps[]) : [];
+            if (!Array.isArray(res.data)) return [];
+            if (options?.limit == null && options?.offset == null) void keep(res.data);
+            return res.data as TaskActivityProps[];
         });
     } catch (error) {
         if (axios.isAxiosError(error)) {

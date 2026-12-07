@@ -1,6 +1,7 @@
 import { openDB } from "idb";
 
 import { DB_NAME, initDB, STORES } from "../config";
+import { startNewTaskViewSession } from "./taskViewSession";
 import { isYjsDocumentOpen } from "./yjsPersistenceRegistry";
 
 // Stores that hold team-scoped data and must be wiped when the user switches teams.
@@ -12,6 +13,7 @@ const TEAM_SCOPED_STORES: readonly string[] = [
     STORES.ACTIVITY_MESSAGES,
     STORES.TASK_META,
     STORES.TASK_FULL,
+    STORES.TASK_VIEW,
     STORES.PERSONAL_NOTES,
     STORES.TASK_NOTES,
     STORES.CHAT_NOTES,
@@ -89,6 +91,7 @@ export class DatabaseUtils {
     // Clear every team-scoped store in a single transaction.
     // Used when the user switches teams so no stale data leaks across teams.
     static async clearTeamScopedStores(): Promise<boolean> {
+        startNewTaskViewSession();
         try {
             const db = await initDB();
             const presentStores = TEAM_SCOPED_STORES.filter((name) =>
@@ -116,6 +119,7 @@ export class DatabaseUtils {
     // still open (`blocked`) is counted as left, not as an error, since the
     // browser removes it once its owner lets go.
     static async wipeLocalCache(): Promise<{ ok: boolean; yjsDeleted: number; yjsLeft: number }> {
+        startNewTaskViewSession();
         let ok = true;
         try {
             const db = await initDB();

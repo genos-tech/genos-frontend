@@ -477,9 +477,9 @@ export const useNoteManagement = (
     // setters kept on the returned object are no-ops for the few callers that still hold them.
     const tabItems = useMemo<NoteTabItem[]>(
         () =>
-            tabsApi.tabs.map((t) => {
+            tabsApi.tabs.map((t): NoteTabItem & Record<string, unknown> => {
                 if (t.kind === "my") {
-                    return { noteType: 1, noteId: t.noteId, title: t.title } as any;
+                    return { noteType: 1, noteId: t.noteId, title: t.title };
                 }
                 if (t.kind === "task") {
                     return {
@@ -488,7 +488,7 @@ export const useNoteManagement = (
                         projectId: t.projectId,
                         taskId: t.taskId,
                         title: t.title,
-                    } as any;
+                    };
                 }
                 return {
                     noteType: 3,
@@ -498,7 +498,7 @@ export const useNoteManagement = (
                     isThread: t.isThread,
                     threadId: t.threadId,
                     title: t.title,
-                } as any;
+                };
             }),
         [tabsApi.tabs]
     );
@@ -974,7 +974,7 @@ export const useNoteManagement = (
                 // "Task #<id>" / "Project <id>" until the next meta refetch).
                 // `title` (the caller-supplied task title) is the last-
                 // resort fallback used by the in-task "New Note" button.
-                const newNoteAny = newNote as any;
+                const created = newNote as Partial<TaskNoteMetaProps>;
                 setTaskNoteMeta((prev) => [
                     {
                         noteType: taskNote.noteType,
@@ -982,26 +982,26 @@ export const useNoteManagement = (
                         parentNoteId: taskNote.parentNoteId,
                         projectId: taskNote.projectId,
                         taskId: taskNote.taskId,
-                        projectName: newNoteAny.projectName,
-                        taskTitle: newNoteAny.taskTitle ?? title,
+                        projectName: created.projectName,
+                        taskTitle: created.taskTitle ?? title,
                         // Carry the human-readable id so the sidebar's
                         // task-folder label renders "<code>-<n>"
                         // immediately. Falls back via
                         // `formatTaskDisplayId` to "#<taskId>" when the
                         // create response didn't populate it.
-                        displayId: newNoteAny.displayId,
+                        displayId: created.displayId,
                         title: taskNote.title,
                         tsUpdated: taskNote.tsUpdated,
-                        parentTaskId: newNoteAny.parentTaskId,
-                        parentTaskTitle: newNoteAny.parentTaskTitle,
-                        parentTaskDisplayId: newNoteAny.parentTaskDisplayId,
-                        parentTaskIsMilestone: newNoteAny.parentTaskIsMilestone,
+                        parentTaskId: created.parentTaskId,
+                        parentTaskTitle: created.parentTaskTitle,
+                        parentTaskDisplayId: created.parentTaskDisplayId,
+                        parentTaskIsMilestone: created.parentTaskIsMilestone,
                         // Every task above the note's own, root first (MIP-1667): the sidebar nests
                         // the new note's folder inside its parent's with it.
-                        ancestors: newNoteAny.ancestors,
-                        isMilestone: newNoteAny.isMilestone,
-                        milestoneId: newNoteAny.milestoneId,
-                        milestoneTitle: newNoteAny.milestoneTitle,
+                        ancestors: created.ancestors,
+                        isMilestone: created.isMilestone,
+                        milestoneId: created.milestoneId,
+                        milestoneTitle: created.milestoneTitle,
                     },
                     ...prev,
                 ]);
