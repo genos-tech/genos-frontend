@@ -1,17 +1,20 @@
 /**
- * MIP-3036: with undo working again in the collaborative bodies, one person's Cmd+Z must not
- * delete what someone else wrote.
+ * MIP-3036: with undo working again in the collaborative bodies, what does my Cmd+Z do when a
+ * teammate has since typed in the line my step touched?
  *
- * Upstream y-prosemirror keeps only paragraphs and text from an undo, so undoing a block you had
- * created removed its container, and with it whatever a teammate had since typed inside. The
- * filter is replaced in `patches/y-prosemirror+1.3.7.patch`.
+ * The rule pinned here: the stored text survives, the document stays valid and the same for both
+ * of us, my step is taken back, and Cmd+Shift+Z puts it back.
+ *
+ * The limit pinned here: what the teammate typed into a line my step created or rewrote goes with
+ * my undo (my redo returns it; their own undo cannot).
  *
  * Two real BlockNote editors on two real Y.Docs that pass each other their updates.
  */
 import { act } from "react";
 import { BlockNoteEditor } from "@blocknote/core";
 import { blocksToYXmlFragment, withCollaboration } from "@blocknote/core/yjs";
-import { afterEach, describe, expect, it } from "vitest";
+import { TextSelection } from "prosemirror-state";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { yUndoPluginKey } from "y-prosemirror";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
@@ -27,6 +30,18 @@ type Editor = any;
 
 const FRAGMENT = "document-store";
 const THEIRS = "THEIRS";
+const table = {
+    type: "table",
+    content: { type: "tableContent", rows: [{ cells: ["a1", "a2"] }, { cells: ["b1", "b2"] }] },
+};
+const STORED = [
+    { type: "paragraph", content: "one" },
+    { type: "bulletListItem", content: "two" },
+    { type: "heading", content: "three" },
+    { type: "paragraph", content: "four" },
+    table,
+];
+const STORED_WORDS = ["one", "two", "three", "four", "a1", "a2", "b1", "b2"];
 
 const peer = (doc: Y.Doc): Editor => {
     const editor: Editor = BlockNoteEditor.create(
@@ -43,7 +58,7 @@ const peer = (doc: Y.Doc): Editor => {
     return editor;
 };
 
-/** Me and a teammate on one document, with a stored line in it or nothing at all. */
+/** Me and a teammate on one document, with a stored body in it or nothing at all. */
 const open = async (stored: boolean) => {
     const mine = new Y.Doc();
     const theirs = new Y.Doc();
@@ -51,7 +66,7 @@ const open = async (stored: boolean) => {
         const server = new Y.Doc();
         blocksToYXmlFragment(
             createHeadlessNoteEditor(),
-            [{ id: "s1", type: "paragraph", content: "stored" }] as never,
+            STORED as never,
             server.getXmlFragment(FRAGMENT)
         );
         Y.applyUpdate(mine, Y.encodeStateAsUpdate(server), "remote");
@@ -63,7 +78,7 @@ const open = async (stored: boolean) => {
     theirs.on("update", (update: Uint8Array, origin: unknown) => {
         if (origin !== "remote") Y.applyUpdate(mine, update, "remote");
     });
-    const editors = { me: peer(mine), them: peer(theirs) };
+    const editors = { me: peer(mine), them: peer(theirs), yDoc: theirs };
     await new Promise((resolve) => setTimeout(resolve, 20));
     return editors;
 };
@@ -73,122 +88,189 @@ const step = (editor: Editor, action: () => void) => {
     yUndoPluginKey.getState(editor.prosemirrorState)!.undoManager.stopCapturing();
     act(action);
 };
+const textOf = (content: any): string =>
+    Array.isArray(content)
+        ? content.map((part: any) => part.text ?? "").join("")
+        : content?.rows
+          ? content.rows
+                .map((row: any) => row.cells.map((c: any) => textOf(c.content ?? c)).join("|"))
+                .join("/")
+          : "";
+/** Types, nesting, order and words; the teammate's words left out. */
+const outline = (blocks: any[]): string =>
+    blocks
+        .map(
+            (block) =>
+                `${block.type}:${textOf(block.content).replaceAll(THEIRS, "")}` +
+                (block.children.length ? `{${outline(block.children)}}` : "")
+        )
+        .join(", ");
 const json = (editor: Editor) => JSON.stringify(editor.document);
-// A block kept for the teammate loses its id with the undo and is given a new one.
-const withoutIds = (document: string) => document.replace(/"id":"[^"]*",/g, "");
-const undoThrice = (editor: Editor) => {
-    for (let i = 0; i < 3; i++) act(() => editor.undo());
-};
-const redoThrice = (editor: Editor) => {
-    for (let i = 0; i < 3; i++) act(() => editor.redo());
-};
-const typeAtEnd = (editor: Editor, index: number, words: string) => {
-    editor.setTextCursorPosition(editor.document[index], "end");
+/** Something that changes no text, as a cursor move does in the browser. */
+const settle = (...editors: Editor[]) =>
+    editors.forEach((e) => act(() => e.prosemirrorView.dispatch(e.prosemirrorState.tr)));
+
+const typeAtEnd = (editor: Editor, block: any, words: string) => {
+    editor.setTextCursorPosition(block, "end");
     editor.insertInlineContent(words);
 };
-const addAfter = (editor: Editor, index: number, block: object) =>
-    editor.insertBlocks([block], editor.document[index], "after");
-/** Adds a line under block `index` and indents it, so it nests inside that block. */
-const nestUnder = (editor: Editor, index: number) => {
-    addAfter(editor, index, { type: "paragraph", content: THEIRS });
-    editor.setTextCursorPosition(editor.document[index + 1], "end");
-    editor.nestBlock();
-};
-const typeInEmptyCell = (editor: Editor) => {
-    const view = editor.prosemirrorView;
+const typeInBlock = (index: number) => (them: Editor) =>
+    typeAtEnd(them, them.document[index], THEIRS);
+const positionOfText = (editor: Editor, words: string) => {
     let at = -1;
-    view.state.doc.descendants((node: any, pos: number) => {
-        if (node.type.name === "tableParagraph" && node.textContent === "") at = pos + 1;
+    editor.prosemirrorState.doc.descendants((node: any, pos: number) => {
+        if (node.isText && node.text === words) at = pos;
         return true;
     });
-    view.dispatch(view.state.tr.insertText(THEIRS, at));
+    return at;
 };
-const enterAtEnd = (editor: Editor) => {
-    editor.setTextCursorPosition(editor.document[0], "end");
-    const view = editor.prosemirrorView;
-    view.dispatch(view.state.tr.split(view.state.selection.from, 2));
+const retype = (index: number, type: string) => (me: Editor) =>
+    me.updateBlock(me.document[index], { type });
+const backspaceAtStart = (index: number) => (me: Editor) => {
+    me.setTextCursorPosition(me.document[index], "start");
+    const view = me.prosemirrorView;
+    const event = new KeyboardEvent("keydown", { key: "Backspace" });
+    view.someProp("handleKeyDown", (handle: any) => handle(view, event));
 };
-const table = {
-    type: "table",
-    content: { type: "tableContent", rows: [{ cells: ["a1", "a2"] }, { cells: ["", ""] }] },
+const pasteOverTwoLines = (me: Editor) => {
+    const view = me.prosemirrorView;
+    const selection = TextSelection.create(
+        view.state.doc,
+        positionOfText(me, "three") + 5,
+        positionOfText(me, "four")
+    );
+    view.dispatch(view.state.tr.setSelection(selection));
+    me.pasteHTML("<p>pasted</p><h1>heading</h1><p>more</p>");
 };
-const image = { type: "image", props: { url: "https://example.test/a.png" } };
+const addTableRow = (me: Editor) => {
+    const block = me.document[4];
+    me.updateBlock(block, {
+        content: { ...block.content, rows: [...block.content.rows, { cells: ["", ""] }] },
+    });
+};
+const typeInNewRow = (them: Editor) => {
+    const view = them.prosemirrorView;
+    const empty: number[] = [];
+    view.state.doc.descendants((node: any, pos: number) => {
+        if (node.type.name === "tableParagraph" && node.textContent === "") empty.push(pos + 1);
+        return true;
+    });
+    view.dispatch(view.state.tr.insertText(THEIRS, empty[empty.length - 1]));
+};
 
-type Case = [string, boolean, (me: Editor) => void, (them: Editor) => void];
+interface Case {
+    name: string;
+    stored?: boolean;
+    mine: (me: Editor) => void;
+    theirs: (them: Editor) => void;
+    /** Whether what the teammate typed is still there after my undo. */
+    theirsKept?: boolean;
+}
+
 const cases: Case[] = [
-    ["my first words", false, (me) => typeAtEnd(me, 0, "mine"), (t) => typeAtEnd(t, 0, THEIRS)],
-    [
-        "a line I added",
-        true,
-        (me) => addAfter(me, 0, { type: "paragraph", content: "mine" }),
-        (t) => typeAtEnd(t, 1, THEIRS),
-    ],
-    [
-        "a heading I added",
-        true,
-        (me) => addAfter(me, 0, { type: "heading", content: "mine" }),
-        (t) => typeAtEnd(t, 1, THEIRS),
-    ],
-    ["a line I made with Enter", true, enterAtEnd, (t) => typeAtEnd(t, 1, THEIRS)],
-    [
-        "a new line after my first words",
-        false,
-        (me) => typeAtEnd(me, 0, "mine"),
-        (t) => addAfter(t, 0, { type: "paragraph", content: THEIRS }),
-    ],
-    [
-        "a line nested under my bullet",
-        true,
-        (me) => addAfter(me, 0, { type: "bulletListItem", content: "mine" }),
-        (t) => nestUnder(t, 1),
-    ],
-    [
-        "a line nested under my first words",
-        false,
-        (me) => typeAtEnd(me, 0, "mine"),
-        (t) => nestUnder(t, 0),
-    ],
-    [
-        "a line nested under an image I added",
-        true,
-        (me) => addAfter(me, 0, image),
-        (t) => nestUnder(t, 1),
-    ],
-    [
-        "a block whose type they changed",
-        true,
-        (me) => addAfter(me, 0, { type: "paragraph", content: "mine" }),
-        (t) => {
-            t.updateBlock(t.document[1], { type: "heading" });
-            typeAtEnd(t, 1, THEIRS);
+    { name: "a line turned into a heading", mine: retype(0, "heading"), theirs: typeInBlock(0) },
+    {
+        name: "a line turned into a bullet",
+        mine: retype(0, "bulletListItem"),
+        theirs: typeInBlock(0),
+    },
+    {
+        name: "a heading turned into plain text",
+        mine: retype(2, "paragraph"),
+        theirs: typeInBlock(2),
+    },
+    {
+        name: "a bullet turned into plain text",
+        mine: retype(1, "paragraph"),
+        theirs: typeInBlock(1),
+    },
+    {
+        name: "Backspace at the start of a bullet",
+        mine: backspaceAtStart(1),
+        theirs: typeInBlock(1),
+    },
+    {
+        name: "a paste over two lines",
+        mine: pasteOverTwoLines,
+        theirs: (them) =>
+            typeAtEnd(
+                them,
+                them.document.find((b: any) => textOf(b.content) === "heading"),
+                THEIRS
+            ),
+    },
+    {
+        name: "an indented line",
+        mine: (me) => {
+            me.setTextCursorPosition(me.document[1], "end");
+            me.nestBlock();
         },
-    ],
-    ["a cell of a table I added", true, (me) => addAfter(me, 0, table), typeInEmptyCell],
+        theirs: (them) => typeAtEnd(them, them.document[0].children[0], THEIRS),
+    },
+    {
+        name: "a moved line",
+        mine: (me) => {
+            me.setTextCursorPosition(me.document[1], "end");
+            me.moveBlocksDown();
+        },
+        theirs: typeInBlock(2),
+    },
+    { name: "a new table row", mine: addTableRow, theirs: typeInNewRow },
+    {
+        name: "a line I added",
+        mine: (me) =>
+            me.insertBlocks([{ type: "paragraph", content: "mine" }], me.document[0], "after"),
+        theirs: typeInBlock(1),
+    },
+    {
+        name: "my first words in an empty body",
+        stored: false,
+        mine: (me) => typeAtEnd(me, me.document[0], "mine"),
+        theirs: typeInBlock(0),
+    },
 ];
 
+// jsdom has no ClipboardEvent, which a paste builds.
+beforeAll(() => {
+    vi.stubGlobal("ClipboardEvent", class extends Event {});
+});
+afterAll(() => {
+    vi.unstubAllGlobals();
+});
 afterEach(() => {
     document.body.innerHTML = "";
 });
 
-describe("undoing my own block keeps what a teammate wrote in it (MIP-3036)", () => {
-    it.each(cases)("%s", async (_name, stored, mineAction, theirAction) => {
-        const { me, them } = await open(stored);
-        step(me, () => mineAction(me));
-        step(them, () => theirAction(them));
-        const both = json(me);
-        expect(both).toContain(THEIRS);
+describe("my undo after a teammate typed where my step was (MIP-3036)", () => {
+    it.each(cases)("$name", async ({ stored = true, mine, theirs, theirsKept = false }) => {
+        const { me, them, yDoc } = await open(stored);
+        const original = outline(me.document);
+        step(me, () => mine(me));
+        const changed = outline(me.document);
+        expect(changed).not.toBe(original);
+        step(them, () => theirs(them));
+        expect(json(me)).toContain(THEIRS);
 
-        undoThrice(me);
-        // Something that changes no text, as a cursor move does in the browser.
-        act(() => me.prosemirrorView.dispatch(me.prosemirrorState.tr));
+        act(() => me.undo());
+        settle(me, them);
 
-        expect(json(them)).toContain(THEIRS);
+        me.prosemirrorState.doc.check();
+        them.prosemirrorState.doc.check();
+        // With nothing left in the shared document each editor shows its own blank line.
+        const same = (editor: Editor) => json(editor).replace(/"id":"[^"]*",/g, "");
+        expect(same(me)).toBe(same(them));
+        if (stored) expect(json(me)).toBe(json(them));
+        const shared = yDoc.getXmlFragment(FRAGMENT).toString();
+        if (stored) for (const words of STORED_WORDS) expect(shared).toContain(words);
+        expect(outline(me.document)).toBe(original);
+        expect(json(me).includes(THEIRS)).toBe(theirsKept);
+
+        act(() => me.redo());
+        settle(me, them);
+
         expect(json(me)).toBe(json(them));
-
-        redoThrice(me);
-
-        expect(json(me)).toBe(json(them));
-        expect(withoutIds(json(me))).toBe(withoutIds(both));
+        expect(outline(me.document)).toBe(changed);
+        expect(json(me)).toContain(THEIRS);
     });
 });
 
@@ -199,14 +281,12 @@ describe("undo and redo stay exact when I am alone (MIP-3036)", () => {
         children: [{ type: "bulletListItem", content: "child" }],
     };
     const actions: ((me: Editor) => void)[] = [
-        (me) => typeAtEnd(me, 0, " typed"),
-        (me) => addAfter(me, 0, { type: "paragraph", content: "second" }),
-        (me) => me.updateBlock(me.document[1], { type: "heading", props: { level: 2 } }),
-        (me) => addAfter(me, 1, nested),
+        (me) => typeAtEnd(me, me.document[0], " typed"),
+        retype(2, "paragraph"),
+        backspaceAtStart(1),
+        (me) => me.insertBlocks([nested], me.document[1], "after"),
         (me) => me.updateBlock(me.document[2], { type: "checkListItem" }),
-        enterAtEnd,
-        (me) => addAfter(me, 0, table),
-        (me) => addAfter(me, 0, image),
+        pasteOverTwoLines,
         (me) => me.removeBlocks([me.document[1]]),
     ];
 
@@ -216,6 +296,7 @@ describe("undo and redo stay exact when I am alone (MIP-3036)", () => {
         for (const action of actions) {
             step(me, () => action(me));
             states.push(json(me));
+            expect(states.at(-1)).not.toBe(states.at(-2));
         }
 
         for (let i = actions.length - 1; i >= 0; i--) {

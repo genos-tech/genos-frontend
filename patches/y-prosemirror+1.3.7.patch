@@ -1,5 +1,5 @@
 diff --git a/node_modules/y-prosemirror/dist/y-prosemirror.cjs b/node_modules/y-prosemirror/dist/y-prosemirror.cjs
-index de4d1e6..56686e8 100644
+index de4d1e6..9bcf435 100644
 --- a/node_modules/y-prosemirror/dist/y-prosemirror.cjs
 +++ b/node_modules/y-prosemirror/dist/y-prosemirror.cjs
 @@ -269,8 +269,15 @@ const ySyncPlugin = (yXmlFragment, {
@@ -88,65 +88,21 @@ index de4d1e6..56686e8 100644
    }
  };
  
-@@ -2109,11 +2122,52 @@ const defaultProtectedNodes = new Set(['paragraph']);
-  * @param {Set<string>} protectedNodes
-  * @returns {boolean}
+@@ -2102,7 +2115,12 @@ const undoCommand = (state, dispatch) => dispatch == null ? yUndoPluginKey.getSt
   */
--const defaultDeleteFilter = (item, protectedNodes) => !(item instanceof Y.Item) ||
--  !(item.content instanceof Y.ContentType) ||
--  !(item.content.type instanceof Y.Text ||
--  (item.content.type instanceof Y.XmlElement && protectedNodes.has(item.content.type.nodeName))) ||
--  item.content.type._length === 0;
-+// PATCH(genos): an undo never deletes a node that still has content. Upstream
-+// keeps only paragraphs and text, so undoing a block you had created also
-+// deleted what a teammate had since typed in it (the block's container is
-+// neither), and `protectedNodes` is no longer read (MIP-3036).
-+const defaultDeleteFilter = (item, protectedNodes) => {
-+  if (!(item instanceof Y.Item)) return true;
-+  // The attributes of a block of mine that stays for someone else's sake stay
-+  // with it (its id, a heading's level). Without them the next cursor move
-+  // writes defaults back as a new edit of mine, and my redo is gone.
-+  if (item.parentSub !== null) return !(item.left === null && staysForOthers(item));
-+  if (!(item.content instanceof Y.ContentType)) return true;
-+  const type = item.content.type;
-+  if (!(type instanceof Y.Text || type instanceof Y.XmlElement)) return true;
-+  return type._length === 0 && !holdsNestedBlocks(item);
-+};
-+
-+// The emptied content line of a block with nested blocks stays too: without it
-+// the block is not valid and the sync plugin deletes it, nested blocks included.
-+const holdsNestedBlocks = item => {
-+  const line = item.content.type;
-+  const block = item.parent;
-+  if (!(line instanceof Y.XmlElement) || line.nodeName === 'blockGroup') return false;
-+  if (!(block instanceof Y.XmlElement) || block.nodeName !== 'blockContainer') return false;
-+  const children = block.toArray();
-+  return children.some(c => c.nodeName === 'blockGroup') &&
-+    children.every(c => c === line || c.nodeName === 'blockGroup');
-+};
-+
-+// An attribute of an element I made, in a block that holds someone else's work.
-+const staysForOthers = attribute => {
-+  const element = attribute.parent;
-+  const me = attribute.id.client;
-+  if (!(element instanceof Y.XmlElement) || element._item?.id.client !== me) return false;
-+  const outer = element.parent;
-+  const inBlock = outer instanceof Y.XmlElement && outer.nodeName === 'blockContainer';
-+  return holdsOthersWork(inBlock ? outer : element, me);
-+};
-+
-+const holdsOthersWork = (type, me) => {
-+  for (let child = type._start; child !== null; child = child.right) {
-+    if (child.deleted) continue;
-+    if (child.id.client !== me) return true;
-+    if (child.content instanceof Y.ContentType && holdsOthersWork(child.content.type, me)) return true;
-+  }
-+  return false;
-+};
+ const redoCommand = (state, dispatch) => dispatch == null ? yUndoPluginKey.getState(state)?.undoManager?.canRedo() : redo(state);
+ 
+-const defaultProtectedNodes = new Set(['paragraph']);
++// PATCH(genos): no node name is protected from an undo (upstream: 'paragraph').
++// Every BlockNote paragraph sits in a blockContainer, so keeping one saved
++// nothing; but a line turned INTO a paragraph (Backspace on a bullet) that
++// someone else had since typed in was kept beside the restored one, a block
++// cannot hold two, and the sync plugin deleted the whole stored block (MIP-3036).
++const defaultProtectedNodes = new Set();
  
  /**
-  * @param {object} [options]
-@@ -2166,6 +2220,18 @@ const yUndoPlugin = ({ protectedNodes = defaultProtectedNodes, trackedOrigins =
+  * @param {import('yjs').Item} item
+@@ -2166,6 +2184,18 @@ const yUndoPlugin = ({ protectedNodes = defaultProtectedNodes, trackedOrigins =
    view: view => {
      const ystate = ySyncPluginKey.getState(view.state);
      const undoManager = yUndoPluginKey.getState(view.state).undoManager;
@@ -261,68 +217,24 @@ index dccfb76..5b05a45 100644
  }
  
 diff --git a/node_modules/y-prosemirror/src/plugins/undo-plugin.js b/node_modules/y-prosemirror/src/plugins/undo-plugin.js
-index 7c9448b..ab10b2f 100644
+index 7c9448b..25d6a1a 100644
 --- a/node_modules/y-prosemirror/src/plugins/undo-plugin.js
 +++ b/node_modules/y-prosemirror/src/plugins/undo-plugin.js
-@@ -47,11 +47,52 @@ export const defaultProtectedNodes = new Set(['paragraph'])
-  * @param {Set<string>} protectedNodes
-  * @returns {boolean}
+@@ -40,7 +40,12 @@ export const undoCommand = (state, dispatch) => dispatch == null ? yUndoPluginKe
   */
--export const defaultDeleteFilter = (item, protectedNodes) => !(item instanceof Item) ||
--  !(item.content instanceof ContentType) ||
--  !(item.content.type instanceof Text ||
--  (item.content.type instanceof XmlElement && protectedNodes.has(item.content.type.nodeName))) ||
--  item.content.type._length === 0
-+// PATCH(genos): an undo never deletes a node that still has content. Upstream
-+// keeps only paragraphs and text, so undoing a block you had created also
-+// deleted what a teammate had since typed in it (the block's container is
-+// neither), and `protectedNodes` is no longer read (MIP-3036).
-+export const defaultDeleteFilter = (item, protectedNodes) => {
-+  if (!(item instanceof Item)) return true
-+  // The attributes of a block of mine that stays for someone else's sake stay
-+  // with it (its id, a heading's level). Without them the next cursor move
-+  // writes defaults back as a new edit of mine, and my redo is gone.
-+  if (item.parentSub !== null) return !(item.left === null && staysForOthers(item))
-+  if (!(item.content instanceof ContentType)) return true
-+  const type = item.content.type
-+  if (!(type instanceof Text || type instanceof XmlElement)) return true
-+  return type._length === 0 && !holdsNestedBlocks(item)
-+}
-+
-+// The emptied content line of a block with nested blocks stays too: without it
-+// the block is not valid and the sync plugin deletes it, nested blocks included.
-+const holdsNestedBlocks = item => {
-+  const line = item.content.type
-+  const block = item.parent
-+  if (!(line instanceof XmlElement) || line.nodeName === 'blockGroup') return false
-+  if (!(block instanceof XmlElement) || block.nodeName !== 'blockContainer') return false
-+  const children = block.toArray()
-+  return children.some(c => c.nodeName === 'blockGroup') &&
-+    children.every(c => c === line || c.nodeName === 'blockGroup')
-+}
-+
-+// An attribute of an element I made, in a block that holds someone else's work.
-+const staysForOthers = attribute => {
-+  const element = attribute.parent
-+  const me = attribute.id.client
-+  if (!(element instanceof XmlElement) || element._item?.id.client !== me) return false
-+  const outer = element.parent
-+  const inBlock = outer instanceof XmlElement && outer.nodeName === 'blockContainer'
-+  return holdsOthersWork(inBlock ? outer : element, me)
-+}
-+
-+const holdsOthersWork = (type, me) => {
-+  for (let child = type._start; child !== null; child = child.right) {
-+    if (child.deleted) continue
-+    if (child.id.client !== me) return true
-+    if (child.content instanceof ContentType && holdsOthersWork(child.content.type, me)) return true
-+  }
-+  return false
-+}
+ export const redoCommand = (state, dispatch) => dispatch == null ? yUndoPluginKey.getState(state)?.undoManager?.canRedo() : redo(state)
+ 
+-export const defaultProtectedNodes = new Set(['paragraph'])
++// PATCH(genos): no node name is protected from an undo (upstream: 'paragraph').
++// Every BlockNote paragraph sits in a blockContainer, so keeping one saved
++// nothing; but a line turned INTO a paragraph (Backspace on a bullet) that
++// someone else had since typed in was kept beside the restored one, a block
++// cannot hold two, and the sync plugin deleted the whole stored block (MIP-3036).
++export const defaultProtectedNodes = new Set()
  
  /**
-  * @param {object} [options]
-@@ -104,6 +145,18 @@ export const yUndoPlugin = ({ protectedNodes = defaultProtectedNodes, trackedOri
+  * @param {import('yjs').Item} item
+@@ -104,6 +109,18 @@ export const yUndoPlugin = ({ protectedNodes = defaultProtectedNodes, trackedOri
    view: view => {
      const ystate = ySyncPluginKey.getState(view.state)
      const undoManager = yUndoPluginKey.getState(view.state).undoManager
