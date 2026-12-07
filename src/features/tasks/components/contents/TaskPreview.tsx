@@ -71,6 +71,7 @@ import { forgetCachedSubtree } from "../../services/forgetCachedSubtree";
 import { loadSpecificTask } from "../../services/loadSpecificTask";
 import { loadTaskActivities } from "../../services/loadTaskActivities";
 import { loadTaskComments } from "../../services/loadTaskComments";
+import { rememberedProjectTags } from "../../services/projectTagsMemory";
 import {
     emitTasksBulkChanged,
     emitTaskTouched,
@@ -1901,11 +1902,8 @@ const MilestonePreviewInner = ({
 
     // Project tags / autocomplete options follow the same loading
     // pattern as TaskPreview so the row dropdowns render correctly.
-    // The app already holds the open project's tags (the task sidebar loads them).
     const [projectTags, setProjectTags] = useState<TagListProps[]>(() =>
-        usePM.currentProject?.projectId === taskContentLike?.project?.projectId
-            ? (usePM.currentProject?.projectTags ?? [])
-            : []
+        rememberedProjectTags(myself.teamId, taskContentLike?.project?.projectId)
     );
     const [isOpenTeamMembersList, setIsOpenTeamMembersList] = useState(false);
     const [isOpenProjectList, setIsOpenProjectList] = useState(false);

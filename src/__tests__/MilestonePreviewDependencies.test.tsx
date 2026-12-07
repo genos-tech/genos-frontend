@@ -17,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskPreview } from "../features/tasks/components/contents/TaskPreview";
 import { loadTaskDependenciesInto } from "../features/tasks/services/loadTaskDependencies";
+import { rememberProjectTags } from "../features/tasks/services/projectTagsMemory";
 
 type Pending = { url: string; resolve: (data: unknown) => void; reject: (e: unknown) => void };
 const network = vi.hoisted(() => ({
@@ -281,7 +282,7 @@ const Host = ({
         isMilestoneFavorited: () => false,
     });
     const usePM = stubBag({
-        currentProject: held ? { ...PROJECT, projectTags: [{ tagName: "bug" }] } : PROJECT,
+        currentProject: PROJECT,
         teamProjects: held ? [PROJECT] : [],
     });
     return (
@@ -389,6 +390,7 @@ describe("milestone preview loads its backing task's dependencies (MIP-1415)", (
     // project read is the surrounding task preview's, made once when it mounted.
     it("with the lists held, switching milestones asks for none of them", async () => {
         const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+        rememberProjectTags(ME.teamId, PROJECT.projectId, [{ tagName: "bug" } as never]);
         mount([makeMilestone(14158, 141580), makeMilestone(14159, 141590)], true);
         await settle();
         for (const [index, id] of [14159, 14158, 14159].entries()) {
