@@ -6012,7 +6012,7 @@ export const es: DeepPartial<FullMessages> = {
             ownerLabel: "Propietario: {name}",
             ownerLabelWithMore: "Propietario: {name} · {count} más",
             membersLabel: "Miembros",
-            ownerProjectTooltip: "Proyecto propietario",
+            edited: "Editado {time}",
             focusNote: "Centrarse en esta nota (ocultar los demás paneles)",
             exitFocusNote: "Volver a mostrar los demás paneles",
             threadCrumb: "Hilo",

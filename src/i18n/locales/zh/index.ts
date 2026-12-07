@@ -3670,7 +3670,7 @@ export const zh: DeepPartial<FullMessages> = {
             ownerLabel: "所有者：{name}",
             ownerLabelWithMore: "所有者：{name} · 还有 {count} 人",
             membersLabel: "成员",
-            ownerProjectTooltip: "所属项目",
+            edited: "编辑于{time}",
             focusNote: "专注于此笔记（隐藏其他窗格）",
             exitFocusNote: "重新显示其他窗格",
         },

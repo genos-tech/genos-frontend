@@ -24,7 +24,6 @@ import type { Socket } from "socket.io-client";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
-import { ProjectAvatar } from "../../../../components/ui/avatars/ProjectAvatar";
 import { ForceDeleteDialog } from "../../../../components/ui/modal/ForceDeleteDialog";
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { NoteHeaderActionsStyles } from "../../../../components/ui/styles/commonStyle";
@@ -40,13 +39,13 @@ import { useNotificationsContext } from "../../../../services/notifications/noti
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
-import { AllChatProps } from "../../../../types/chat";
 import { TaskProps } from "../../../../types/tasks";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
 import { ModalSaveNoteAsTemplate } from "../../templates/ModalSaveNoteAsTemplate";
+import { useNoteEditedAt } from "../hooks/useNoteEditedAt";
 import { exportNoteMarkdown } from "../services/exportNoteMarkdown";
 import { requestHtmlNoteReload } from "../services/htmlNoteReload";
 import { isHtmlNote } from "../utils/htmlNote";
@@ -57,13 +56,13 @@ import { LazyModalImportMarkdown } from "./LazyModalImportMarkdown";
 import type { ImportMarkdownContext } from "./ModalImportMarkdown";
 import { ModalNoteHistory } from "./ModalNoteHistory";
 import { ModalNoteSharing } from "./ModalNoteSharing";
+import { NoteEditedTime } from "./NoteEditedTime";
 import { NoteFocusButton } from "./NoteFocusButton";
 
 interface NoteHeaderActionsProps {
     noteType: number;
     isInTaskPage: boolean;
     currentTask: TaskProps | undefined;
-    pmChat: AllChatProps | undefined;
     myself: UserProps;
     setMyself: (me: UserProps) => void;
     useTEM: TeamManagementState;
@@ -91,7 +90,6 @@ export const NoteHeaderActions = ({
     noteType,
     isInTaskPage,
     currentTask,
-    pmChat,
     myself,
     setMyself,
     socket,
@@ -132,6 +130,7 @@ export const NoteHeaderActions = ({
             : null;
     const activeNoteId = activeNote?.noteId ?? null;
     const activeNoteTitle = activeNote?.title ?? "";
+    const editedAt = useNoteEditedAt(useNM, toBackendNoteType(noteType), activeNote);
     // An HTML page (MIP-2215) is read-only and has no editor, history or markdown export.
     const isHtml = isHtmlNote(activeNote);
     // This header serves personal (incl. the shared/team aliases) AND task
@@ -320,6 +319,10 @@ export const NoteHeaderActions = ({
                 ...headerTouchTargetsSx,
             }}
         >
+            {/* Last edited: the first item of the group. Not on a phone, where it would
+                squeeze the title. */}
+            {!isMobile && <NoteEditedTime at={editedAt} sx={{ px: 0.5 }} />}
+
             {/* My Notes: New Note Button — desktop only. On mobile the
                 ⋮ menu already has New Note, and the labeled button
                 forced the action strip past the title onto a second
@@ -363,40 +366,9 @@ export const NoteHeaderActions = ({
                 </AppTooltip>
             )}
 
-            {/* Task Notes: Project Avatar + Task Info Chips.
-                On mobile drop the wide TaskInfoPill — Open Task is
-                still in the ⋮ menu. */}
-            {noteType === 2 && !isInTaskPage && currentTask && currentTask.id && pmChat && (
-                <Stack alignItems="center" direction="row" spacing={1}>
-                    {/* Project Avatar with container. Tooltip names it as
-                        the note's owning project; opening it (click) shows
-                        the project profile. Framed like the Ask-AI / member buttons. */}
-                    <AppTooltip title={t.notes.header.ownerProjectTooltip}>
-                        <Box
-                            sx={{
-                                border: `1px solid ${g.border.default}`,
-                                borderRadius: g.radius.md,
-                                display: "inline-flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                p: 0.5,
-                            }}
-                        >
-                            <ProjectAvatar
-                                avatarSize={28}
-                                myself={myself}
-                                pmChat={pmChat}
-                                setMyself={setMyself}
-                                socket={socket}
-                                useCM={useCM}
-                                useTEM={useTEM}
-                                useUISM={useUISM}
-                            />
-                        </Box>
-                    </AppTooltip>
-
-                    {!isMobile && <TaskInfoPill task={currentTask} onOpen={onOpenTask} />}
-                </Stack>
+            {/* Task Notes: the task's pill. On mobile Open Task is in the ⋮ menu. */}
+            {noteType === 2 && !isInTaskPage && !isMobile && currentTask && currentTask.id && (
+                <TaskInfoPill task={currentTask} onOpen={onOpenTask} />
             )}
 
             {/* Member avatar strip + Share button.

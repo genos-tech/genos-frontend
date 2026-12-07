@@ -5903,7 +5903,7 @@ export const ar: DeepPartial<FullMessages> = {
             ownerLabel: "المالك: {name}",
             ownerLabelWithMore: "المالك: {name} · {count} آخرون",
             membersLabel: "الأعضاء",
-            ownerProjectTooltip: "المشروع المالك",
+            edited: "عُدّلت {time}",
             focusNote: "التركيز على هذه الملاحظة (إخفاء الأجزاء الأخرى)",
             exitFocusNote: "إظهار الأجزاء الأخرى مجددًا",
             threadCrumb: "موضوع",

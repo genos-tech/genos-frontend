@@ -6147,7 +6147,7 @@ export const hi: DeepPartial<FullMessages> = {
             ownerLabel: "ओनर: {name}",
             ownerLabelWithMore: "ओनर: {name} · {count} और",
             membersLabel: "मेंबर",
-            ownerProjectTooltip: "स्वामी प्रोजेक्ट",
+            edited: "{time} संपादित",
             focusNote: "इस नोट पर फ़ोकस करें (बाकी पैन छिपाएँ)",
             exitFocusNote: "बाकी पैन फिर से दिखाएँ",
         },
