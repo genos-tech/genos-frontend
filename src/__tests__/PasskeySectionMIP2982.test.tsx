@@ -329,6 +329,28 @@ describe("renaming and removing", () => {
         expect(await addButton()).toHaveFocus();
     });
 
+    it.each([
+        ["an account with a password", true],
+        ["a Google or GitHub account", false],
+    ])("says what stays signed in for %s", async (_, eligible) => {
+        get.mockImplementation((url: string) =>
+            Promise.resolve({ data: url === "/user/mfa/" ? { eligible } : [PHONE] })
+        );
+        render();
+        await addButton();
+        await waitFor(() => expect(get).toHaveBeenCalledWith("/user/mfa/", expect.anything()));
+        await openMenu("Remove");
+        const ask = screen.getByRole("alertdialog", { name: "Remove this passkey?" });
+        expect(
+            within(ask).getByText(/Devices that are already signed in stay signed in\./)
+        ).toBeInTheDocument();
+        await waitFor(() =>
+            expect(within(ask).queryAllByText(/reset your password/)).toHaveLength(
+                eligible ? 1 : 0
+            )
+        );
+    });
+
     it("asks for the password when the server wants it, then removes", async () => {
         get.mockResolvedValueOnce({ data: [PHONE] }).mockResolvedValue({ data: [] });
         del.mockRejectedValueOnce(refused(403, "recent_auth_required")).mockResolvedValue({});

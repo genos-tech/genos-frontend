@@ -26,7 +26,9 @@ export const security = {
         nameLabel: "Name",
         removeTitle: "Remove this passkey?",
         removeBody:
-            "You can no longer sign in with it. Sessions already open on that device stay signed in until you sign out everywhere. Also delete it from the device's saved passwords.",
+            "You can no longer sign in with it. Also delete it from the device's saved passwords. Devices that are already signed in stay signed in.",
+        removeBodyPassword:
+            "You can no longer sign in with it. Also delete it from the device's saved passwords. Devices that are already signed in stay signed in. To sign every device out, reset your password.",
         added: "Passkey added",
         removed: "Passkey removed",
         limitReached: "You have 20 passkeys, the most allowed. Remove one first.",

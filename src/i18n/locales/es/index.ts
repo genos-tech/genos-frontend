@@ -776,7 +776,9 @@ export const es: DeepPartial<FullMessages> = {
             nameLabel: "Nombre",
             removeTitle: "¿Quitar esta llave de acceso?",
             removeBody:
-                "Ya no podrás iniciar sesión con ella. Las sesiones abiertas en ese dispositivo siguen activas hasta que cierres sesión en todas partes. Elimínala también de las contraseñas guardadas del dispositivo.",
+                "Ya no podrás iniciar sesión con ella. Elimínala también de las contraseñas guardadas del dispositivo. Los dispositivos que ya tienen la sesión iniciada la mantienen.",
+            removeBodyPassword:
+                "Ya no podrás iniciar sesión con ella. Elimínala también de las contraseñas guardadas del dispositivo. Los dispositivos que ya tienen la sesión iniciada la mantienen. Para cerrar la sesión en todos los dispositivos, restablece tu contraseña.",
             added: "Llave de acceso añadida",
             removed: "Llave de acceso quitada",
             limitReached: "Tienes 20 llaves de acceso, el máximo permitido. Quita una primero.",
