@@ -45,7 +45,6 @@ const renderActions = () =>
                     isInTaskPage={false}
                     myself={{ userId: "u1", userName: "Me" } as never}
                     noteType={1}
-                    pmChat={undefined}
                     setMyself={vi.fn()}
                     socket={null}
                     useCM={{} as never}

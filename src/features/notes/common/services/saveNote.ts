@@ -7,6 +7,7 @@ import { sendUpdatedChatNote } from "../../chat-notes/services/sendUpdatedChatNo
 import { sendUpdatedMyNote } from "../../my-notes/services/sendUpdatedMyNote";
 import { sendUpdatedTaskNote } from "../../task-notes/services/sendUpdatedTaskNote";
 import { addNote } from "./addNote";
+import { recordNoteEdited } from "./noteEditedAt";
 
 export type EditableNote = MyNoteProps | TaskNoteProps | ChatNoteProps;
 
@@ -57,7 +58,7 @@ export const saveNote = async (
     { titleOnly = false }: SaveNoteOptions = {}
 ): Promise<EditableNote> => {
     const sent = titleOnly ? { ...note, body: undefined } : note;
-    let answer: { body?: EditableNote["body"] } | undefined;
+    let answer: { body?: EditableNote["body"]; ts_updated_at?: string } | undefined;
     if (sent.noteType === 1) {
         answer = await sendUpdatedMyNote(myself, sent as MyNoteProps, accessToken, socket);
     } else if (sent.noteType === 2) {
@@ -66,9 +67,10 @@ export const saveNote = async (
         answer = await sendUpdatedChatNote(myself, sent as ChatNoteProps, accessToken, socket);
     }
     // After a rename the server's body is the one to keep, not this browser's copy.
-    const stored = (
-        titleOnly ? { ...note, body: answer?.body ?? note.body } : note
-    ) as EditableNote;
+    const kept = titleOnly ? { ...note, body: answer?.body ?? note.body } : note;
+    const editedAt = answer?.ts_updated_at;
+    const stored = (editedAt ? { ...kept, tsEdited: editedAt } : kept) as EditableNote;
+    if (editedAt) recordNoteEdited(stored.noteType, stored.noteId, editedAt);
     await cacheThrough(stored.noteType as 1 | 2 | 3, stored);
     return stored;
 };

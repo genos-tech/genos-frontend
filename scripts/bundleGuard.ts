@@ -34,6 +34,21 @@ const MUST_STAY_LAZY = [
     "vendor-dnd", // @hello-pangea/dnd
 ];
 
+// Dialogs a person has to ask for, each fetched on its own (MIP-3022). A static
+// import of one from anything on the entry's path puts it, and what only it uses,
+// back with no visible symptom.
+export const DIALOGS_OFF_PATH = [
+    "src/features/admin/components/modals/ModalTeamProfile.tsx",
+    "src/components/layout/HistoryModal.tsx",
+    "src/components/layout/MentionGroupEditor.tsx",
+    "src/features/integrations/components/CalendarEventModal.tsx",
+];
+
+export const dialogsOnPath = (moduleIds: string[]): string[] =>
+    DIALOGS_OFF_PATH.filter((dialog) =>
+        moduleIds.some((id) => id.replace(/\\/g, "/").endsWith(`/${dialog}`))
+    );
+
 // Ceiling for entry + transitive static imports + CSS, gzipped. Measured at
 // 733 kB when it became enforced (MIP-2716). Over it, first move what the first
 // screen does not need off the path; English strings go in a section
@@ -156,6 +171,25 @@ export const bundleGuard = (): Plugin => ({
                 `posthog-js is statically reachable from the entry:\n${posthogOnPath.join("\n")}\n\n` +
                 `Import posthog-js only via services/analytics.ts, which loads it with a ` +
                 `dynamic import() that main.tsx does not await.`;
+            if (skip()) {
+                this.warn(`[bundle-guard] SKIPPED — ${message}`);
+            } else {
+                this.error(`[bundle-guard] ${message}`);
+            }
+        }
+
+        // --- 1d. click-to-open dialogs stay off the critical path (MIP-3022) ---
+        const eagerDialogs = dialogsOnPath(
+            [entry[0], ...reachable].flatMap((file) =>
+                Object.keys(byFile.get(file)?.modules ?? {})
+            )
+        );
+        if (eagerDialogs.length) {
+            const message =
+                `dialog(s) that load when opened are statically reachable from the entry:\n` +
+                `${eagerDialogs.map((file) => `  - ${file}`).join("\n")}\n\n` +
+                `Open them through their preloadableLazy wrapper, and import only types ` +
+                `from the dialog's own module.`;
             if (skip()) {
                 this.warn(`[bundle-guard] SKIPPED — ${message}`);
             } else {

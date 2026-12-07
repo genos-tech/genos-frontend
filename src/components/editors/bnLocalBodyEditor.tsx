@@ -85,8 +85,8 @@ export const BnLocalBodyEditor = (props: BnLocalBodyEditorProps) => {
     });
 
     const insertGif = (gif: { url: string; title: string }) => {
-        (editor as any).insertBlocks(
-            [{ type: "image", props: { url: gif.url, name: gif.title } }],
+        editor.insertBlocks(
+            [{ type: "image", props: { url: gif.url, name: gif.title } }] as never,
             editor.getTextCursorPosition().block,
             "after"
         );
@@ -122,7 +122,7 @@ export const BnLocalBodyEditor = (props: BnLocalBodyEditorProps) => {
             />
             <BlockNoteView
                 className="bn-box"
-                editor={editor as any}
+                editor={editor as never}
                 emojiPicker={false}
                 formattingToolbar={false}
                 sideMenu={false}

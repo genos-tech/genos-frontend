@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Box, Sheet } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { VirtuosoHandle } from "react-virtuoso";
@@ -88,7 +88,7 @@ export const ThreadPane = (props: MessagesPaneProps) => {
     // task-comment flow instead.
     const [pendingFiles, setPendingFiles] = useState<File[]>([]);
     const clearPendingFiles = useCallback(() => setPendingFiles([]), []);
-    const handleDrop = useCallback(createFileDropHandler(setPendingFiles), []);
+    const handleDrop = useMemo(() => createFileDropHandler(setPendingFiles), []);
 
     // Two-tab state for PM threads tied to a task / milestone:
     // "activities" (the task's structured audit log — the same

@@ -26,11 +26,11 @@ import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
-import { CalendarEventModal } from "../../integrations/components/CalendarEventModal";
 import { getEvent, type CalendarEvent } from "../../integrations/services/calendar";
 import { eventToFormInitial } from "../../integrations/utils/eventFormInitial";
 import { emitCalendarChanged } from "../calendarChanges";
 import { onOpenCalendarEvent, type CalendarEventRef } from "../calendarEventLink";
+import { CalendarEventDialog } from "./calendarEventDialog";
 
 // Above everything a chip can be clicked in: Spotlight (13100), the link preview that opens over it
 // (13200) and the thread and note Ask dialogs inside that preview (its layer plus one), as well as
@@ -61,14 +61,18 @@ export const CalendarEventLinkHost = () => {
                 return;
             }
             let message: string | null = null;
-            const result = await getEvent(
-                accessToken,
-                target.eventId,
-                { accountId: target.accountId, calendarId: target.calendarId },
-                (m) => {
-                    message = m;
-                }
-            );
+            // The editor's code comes with the event, so one loading frame covers both.
+            const [result] = await Promise.all([
+                getEvent(
+                    accessToken,
+                    target.eventId,
+                    { accountId: target.accountId, calendarId: target.calendarId },
+                    (m) => {
+                        message = m;
+                    }
+                ),
+                CalendarEventDialog.preload(),
+            ]);
             if (mine !== attempt.current) return;
             if (result === "event_deleted_upstream") setView({ state: "deleted" });
             else if (result && typeof result !== "string")
@@ -97,7 +101,7 @@ export const CalendarEventLinkHost = () => {
 
     if (view.state === "event" && accessToken) {
         return (
-            <CalendarEventModal
+            <CalendarEventDialog.Component
                 accessToken={accessToken}
                 editingEventId={view.event.id}
                 zIndex={zIndex}

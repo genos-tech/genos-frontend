@@ -332,13 +332,11 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     const insertGif = (gif: { url: string; title: string }) => {
         // Standard image block: every read surface already renders and
         // animates it (same path as an uploaded GIF file).
-        // `as any`: these collab editors are strictly schema-typed (the
+        // `as never`: these collab editors are strictly schema-typed (the
         // chat editors' `editor` is loose), and the PartialBlock union
-        // rejects a fresh image-props literal under tsc -b. Same idiom
-        // as the `editor as any` these files already use for
-        // BlockNoteView.
-        (editor as any).insertBlocks(
-            [{ type: "image", props: { url: gif.url, name: gif.title } }],
+        // rejects a fresh image-props literal under tsc -b.
+        editor.insertBlocks(
+            [{ type: "image", props: { url: gif.url, name: gif.title } }] as never,
             editor.getTextCursorPosition().block,
             "after"
         );
@@ -400,7 +398,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
             logSanitizeReport("restoring the note body", report);
             // In turn: two editors of this note replacing side by side doubled it (MIP-2475).
             replaceInTurn(documentName, provider?.document, () =>
-                (editor as any).replaceBlocks(editor.document, safe)
+                editor.replaceBlocks(editor.document as never, safe as never)
             );
         } catch {
             // Best-effort: if the editor isn't ready yet, the next render
@@ -574,7 +572,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                     className="bn-box"
                     comments={false}
                     editable={isEditable}
-                    editor={editor as any}
+                    editor={editor as never}
                     emojiPicker={false}
                     // A custom "/" SuggestionMenuController is mounted below —
                     // the built-in menu must be off or BOTH render on "/",

@@ -22,7 +22,7 @@ import {
 import { useColorScheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
 
-import { replaceBlocksSafely } from "../../../../components/editors/safeBlocks";
+import { ReplaceableEditor, replaceBlocksSafely } from "../../../../components/editors/safeBlocks";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../../context/authState";
@@ -196,9 +196,9 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
     // manages its own state, so re-applying a template requires calling
     // `editor.replaceBlocks` directly. The editor instance is forwarded
     // here via `BnTaskPreview`'s `onEditorReady` callback.
-    const editorRef = useRef<any>(null);
-    const handleEditorReady = useCallback((editor: any) => {
-        editorRef.current = editor;
+    const editorRef = useRef<ReplaceableEditor | null>(null);
+    const handleEditorReady = useCallback((editor: unknown) => {
+        editorRef.current = editor as ReplaceableEditor;
     }, []);
 
     // Read the editor's CURRENT document straight from the instance at submit

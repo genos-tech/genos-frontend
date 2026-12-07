@@ -251,7 +251,6 @@ export const MyNoteMain = (props: MyNoteMainProps) => {
                         isInTaskPage={isInTaskPage}
                         myself={myself}
                         noteType={noteTypeFromBucket(activeBucket)}
-                        pmChat={undefined}
                         setMyself={setMyself}
                         socket={socket}
                         useCM={useCM}

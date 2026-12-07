@@ -29,16 +29,6 @@ const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1])
 
 const enSecurity = leaves(en.security, ["security"]);
 
-const ACTIONS = [
-    "mfa.enabled",
-    "mfa.disabled",
-    "mfa.failed",
-    "mfa.recovery_used",
-    "mfa.recovery_regenerated",
-    "operator.mfa_reset",
-    "operator.internal_mark_changed",
-] as const;
-
 describe("the security namespace has every string in every locale", () => {
     it("has a screen worth testing", () => {
         expect(enSecurity.length).toBeGreaterThan(60);
@@ -78,26 +68,15 @@ describe("the security namespace has every string in every locale", () => {
     });
 });
 
-describe("the security log and the OAuth refusal are labelled in every locale", () => {
-    it.each(NAMES)("%s labels the two-step actions", (name) => {
-        const actions = (
-            OTHERS[name].settings as { developer?: { securityLog?: { actions?: Tree } } }
-        ).developer?.securityLog?.actions;
-        for (const action of ACTIONS) {
-            expect(typeof actions?.[action], action).toBe("string");
-        }
-    });
-
+// The security log's own actions are in securityLogActions.test.tsx.
+describe("the OAuth refusal is labelled in every locale", () => {
     it.each(NAMES)("%s says what to do after an OAuth sign-in is refused for two-step", (name) => {
         const reasons = (OTHERS[name].admin as { auth?: { oauth?: { failureReasons?: Tree } } })
             .auth?.oauth?.failureReasons;
         expect(typeof reasons?.mfa_password_only).toBe("string");
     });
 
-    it("English has them too", () => {
-        for (const action of ACTIONS) {
-            expect(en.settings.developer.securityLog.actions).toHaveProperty([action]);
-        }
+    it("English has it too", () => {
         expect(en.admin.auth.oauth.failureReasons.mfa_password_only).toBeTruthy();
     });
 });

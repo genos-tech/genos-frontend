@@ -47,7 +47,9 @@ import { LazyModalImportMarkdown } from "../../common/components/LazyModalImport
 import type { ImportMarkdownContext } from "../../common/components/ModalImportMarkdown";
 import { ModalNoteHistory } from "../../common/components/ModalNoteHistory";
 import { ContextCrumb, NoteBreadcrumbs } from "../../common/components/NoteBreadcrumbs";
+import { NoteEditedTime } from "../../common/components/NoteEditedTime";
 import { NoteFocusButton } from "../../common/components/NoteFocusButton";
+import { useNoteEditedAt } from "../../common/hooks/useNoteEditedAt";
 import { loadSpecificNote } from "../../common/services/loadSpecificNote";
 import { downloadMarkdown, noteBlocksToMarkdown } from "../../common/services/noteMarkdown";
 import {
@@ -163,6 +165,7 @@ export const ChatNoteHeader = ({
     // notes (noteType=3).
     const noteAsk = useNoteAsk({ accessToken, teamId: myself.teamId });
     const activeChatNoteId = useNM.currentChatNote?.noteId ?? null;
+    const editedAt = useNoteEditedAt(useNM, 3, useNM.currentChatNote);
     const askButtonAvailable = activeChatNoteId != null;
     const openNoteAsk = () => {
         if (!askButtonAvailable || activeChatNoteId == null) return;
@@ -349,6 +352,9 @@ export const ChatNoteHeader = ({
                     "& > *": { flexShrink: 0 },
                 }}
             >
+                {/* Last edited: the first item of the group. */}
+                {!isMobile && <NoteEditedTime at={editedAt} sx={{ px: 0.5 }} />}
+
                 {/* Chat Avatars with styled containers — desktop only.
                     On mobile the single-row header can't spare the
                     avatar pill; Open Related Chat still reaches the

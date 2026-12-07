@@ -23,9 +23,14 @@ export interface Passkey {
     lastUsedAt: string | null;
     /** Backed up by a password manager, so it is on the person's other devices too. */
     synced: boolean;
-    /** Paused by the server; it cannot sign in and can only be removed. */
+    /** Paused by the server; it cannot sign in. */
     suspended: boolean;
+    /** Why. `RESET_REVIEW` can be confirmed by its owner; any other can only be removed. */
+    suspendedReason?: string | null;
 }
+
+/** Added shortly before a password reset: the owner confirms it with the new password. */
+export const RESET_REVIEW = "reset_review";
 
 export type PasskeyRefusal =
     /** Ask for the password ("Confirm it's you") and try again. */
@@ -72,6 +77,7 @@ interface PasskeyWire {
     last_used_at: string | null;
     synced: boolean;
     suspended: boolean;
+    suspended_reason?: string | null;
 }
 
 const fromWire = (row: PasskeyWire): Passkey => ({
@@ -81,6 +87,7 @@ const fromWire = (row: PasskeyWire): Passkey => ({
     lastUsedAt: row.last_used_at ?? null,
     synced: !!row.synced,
     suspended: !!row.suspended,
+    suspendedReason: row.suspended_reason ?? null,
 });
 
 /** `off`: this server has no passkeys (switched off), so there is nothing to show. */
@@ -194,6 +201,26 @@ export const removePasskey = async (
             data: { recent_auth_token: recentAuthToken },
         });
         return { ok: true, data: true };
+    } catch (error) {
+        return refusal(error);
+    }
+};
+
+/** Turns a passkey paused by a password reset back on. Takes the typed password only. */
+export const confirmPausedPasskey = async (
+    accessToken: string | null,
+    id: string,
+    recentAuthToken: string | undefined
+): Promise<PasskeyResult<Passkey>> => {
+    const api = authApi(accessToken);
+    if (!api) return { ok: false, code: "unknown" };
+    try {
+        const res = await api.post<PasskeyWire>(
+            `/user/passkeys/${id}/confirm/`,
+            { recent_auth_token: recentAuthToken },
+            NO_TOAST
+        );
+        return { ok: true, data: fromWire(res.data) };
     } catch (error) {
         return refusal(error);
     }

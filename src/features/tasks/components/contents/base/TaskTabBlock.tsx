@@ -56,7 +56,13 @@ import { downloadFile } from "../../../../../utils/downloadUtils";
 import { AttachmentActionsMenu } from "../../../../notes/common/components/AttachmentActionsMenu";
 import { HtmlNoteChipFor } from "../../../../notes/common/components/HtmlNoteChip";
 import { LazyModalImportMarkdown } from "../../../../notes/common/components/LazyModalImportMarkdown";
+import { NoteEditedTime } from "../../../../notes/common/components/NoteEditedTime";
 import { isImportableTextFile } from "../../../../notes/common/services/importableAttachment";
+import {
+    noteEditedAt,
+    sortByLastEdit,
+    useSavedEdits,
+} from "../../../../notes/common/services/noteEditedAt";
 import { isHtmlNote } from "../../../../notes/common/utils/htmlNote";
 import { ModalCommentFocusContext } from "../../../context/modalCommentFocus";
 import { useAttachmentClientIds } from "../../../hooks/useAttachmentClientIds";
@@ -166,6 +172,18 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
     // when it has something under it: for a task with no sub-tasks it would repeat
     // the first. A milestone is shown through its backing task, so one test covers both.
     const itemId = taskContent.id ?? null;
+    // The Notes tab lists the most recently edited note first; a save re-orders it at once.
+    const noteEdits = useSavedEdits(
+        2,
+        taskNotes.map((note) => note.noteId)
+    );
+    const notesByEdit = useMemo(
+        () => sortByLastEdit(2, taskNotes),
+        // `noteEdits` is read inside the sort, through the saved times.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [taskNotes, noteEdits]
+    );
+
     const hasChildren = useMemo(
         () =>
             itemId != null &&
@@ -684,9 +702,9 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                             }}
                         >
                             <List sx={{ gap: 0.5, px: 3 }}>
-                                {taskNotes.map((taskNote, index) => (
+                                {notesByEdit.map((taskNote) => (
                                     <ListItem
-                                        key={`listitem-${taskNote.noteType}-${taskNote.noteId}-${index}`}
+                                        key={`listitem-${taskNote.noteType}-${taskNote.noteId}`}
                                         sx={{ py: 0.5 }}
                                     >
                                         <ListItemButton
@@ -767,6 +785,10 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                     <HtmlNoteChipFor note={taskNote} />
                                                 </Box>
                                             )}
+                                            <NoteEditedTime
+                                                at={noteEditedAt(2, taskNote)}
+                                                sx={{ ml: "auto", pl: 1.5, flexShrink: 0 }}
+                                            />
                                         </ListItemButton>
                                     </ListItem>
                                 ))}
