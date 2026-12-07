@@ -6,7 +6,7 @@ import { ViaAppIcon } from "../../../../components/ui/misc/ViaAppIcon";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { AllChatProps } from "../../../../types/chat";
-import { derivePreviewMediaKind, MEDIA_LABEL_KEYS } from "../../utils/common";
+import { derivePreviewMediaKind, getFirstLine, MEDIA_LABEL_KEYS } from "../../utils/common";
 import { messagePreview } from "../../utils/messagePreview";
 import { ruleMovePreviewText } from "../../utils/ruleMovePreview";
 import { ChatPreviewLine } from "./ChatPreviewLine";
@@ -46,17 +46,24 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
         () => messagePreview(fromBody ? latest?.content : undefined),
         [fromBody, latest?.content]
     );
-    // A message that opens with a picture or a file keeps its label as the first line, and
-    // the words under it become the second.
-    const lines = preview.opensWithMedia ? [] : preview.lines;
-    const under = preview.opensWithMedia ? preview.lines[0] : undefined;
+    // A message that opens with a picture or a file is named on the first line, and its words
+    // go under it. The stored text names it only when it is that block's own label: a sender
+    // that stored the words themselves would show them twice.
+    const { media } = preview;
+    const under = media ? preview.lines[0] : undefined;
+    const label = under && text !== getFirstLine(media) ? "" : text;
 
     // A media-only message (GIF, image, table) stores no preview text,
     // so the row used to render blank. Label it from the body we
     // already have on `latestMessage`.
-    const mediaKind = lines.length || text ? null : derivePreviewMediaKind(latest?.content);
+    const mediaKind =
+        label || (!media && preview.lines.length) ? null : derivePreviewMediaKind(latest?.content);
 
-    if (!lines.length && !under && !text && !mediaKind) {
+    // Nothing to name what it opens with (a diagram): its words are the preview.
+    const lines = !media || (!label && !mediaKind) ? preview.lines : [];
+    const second = lines.length ? undefined : under;
+
+    if (!lines.length && !second && !label && !mediaKind) {
         return null;
     }
 
@@ -97,16 +104,16 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
                             {t.chat.sidebar[MEDIA_LABEL_KEYS[mediaKind]]}
                         </Box>
                     ) : (
-                        text && (
+                        label && (
                             <bdi>
-                                <EmojiText text={text} />
+                                <EmojiText text={label} />
                             </bdi>
                         )
                     )}
-                    {under && (
+                    {second && (
                         <>
-                            {(mediaKind || text) && <br />}
-                            <ChatPreviewLine line={under} myUserId={myUserId} />
+                            {(mediaKind || label) && <br />}
+                            <ChatPreviewLine line={second} myUserId={myUserId} />
                         </>
                     )}
                 </>

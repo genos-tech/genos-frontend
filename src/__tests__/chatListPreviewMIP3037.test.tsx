@@ -6,6 +6,7 @@ import { CssVarsProvider } from "@mui/joy/styles";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { NavItem } from "../components/ui/nav/NavItem";
 import { channelToLegacyChat } from "../features/chat/adapters/v3ToLegacy";
 import { sameChatRender } from "../features/chat/components/sidebar/chatListItemEquality";
 import { ChatListItemMessage } from "../features/chat/components/sidebar/ChatListItemMessage";
@@ -84,8 +85,19 @@ describe("the lines a preview is read from", () => {
 
     it("says when a message opens with a picture, and takes the words under it", () => {
         const preview = messagePreview([paragraph(), image, paragraph(text("the caption"))]);
-        expect(preview.opensWithMedia).toBe(true);
+        expect(preview.media).toBe(image);
         expect(preview.lines).toHaveLength(1);
+        expect(messagePreview([paragraph(text("words first")), image]).media).toBeUndefined();
+    });
+
+    it("keeps an untitled reference and inline math, as the message does", () => {
+        const body = [
+            paragraph({ type: "hashNote", props: { noteId: "3", title: "" } }, text(" area is "), {
+                type: "math",
+                content: "x^2",
+            }),
+        ];
+        expect(plain(body)).toEqual(["#note area is x^2"]);
     });
 
     it("has nothing to say about a body it cannot read", () => {
@@ -166,6 +178,27 @@ describe("the row's preview", () => {
         expect(row.querySelectorAll("br")).toHaveLength(1);
     });
 
+    it("does not show a caption twice when the stored text is the caption itself", () => {
+        const row = show(
+            chatWith({ content: [image, paragraph(text("look at this"))] }, "look at this")
+        );
+        expect(row.textContent).toBe("Imagelook at this");
+        expect(row.querySelectorAll("br")).toHaveLength(1);
+    });
+
+    it("shows both lines under an opening block that has no label (a diagram)", () => {
+        const row = show(
+            chatWith({
+                content: [
+                    { type: "diagram", props: {} },
+                    paragraph(text("how it flows")),
+                    paragraph(text("and why")),
+                ],
+            })
+        );
+        expect(row.textContent).toBe("how it flowsand why");
+    });
+
     it("falls back to the stored text when there is no body", () => {
         expect(show(chatWith({ content: [] }, "sent earlier")).textContent).toBe("sent earlier");
     });
@@ -201,6 +234,21 @@ const listed = (latestMessage: Message) =>
         currentUserId: "me",
     });
 
+describe("the two-line cut", () => {
+    // jsdom lays nothing out: what is pinned is the style that makes a real browser cut each
+    // line at the end of its own language (English in an Arabic UI lost its first letters).
+    it("is set per language on the row", () => {
+        const { container } = render(
+            <CssVarsProvider>
+                <NavItem lines={2} secondary="a preview" secondaryLines={2} />
+            </CssVarsProvider>
+        );
+        const style = getComputedStyle(container.querySelector(".NavItem-secondary")!);
+        expect(style.getPropertyValue("-webkit-line-clamp")).toBe("2");
+        expect(style.getPropertyValue("unicode-bidi")).toBe("plaintext");
+    });
+});
+
 describe("what the chat list is given", () => {
     it.each([
         ["a task card (its task)", { taskId: 7 }],
@@ -212,6 +260,11 @@ describe("what the chat list is given", () => {
 
     it("does not mark a person's own message", () => {
         expect(listed(message({})).latestMessage?.storedPreviewOnly).toBeUndefined();
+    });
+
+    it("does not mark a reply in a task thread that was also sent to the chat", () => {
+        const reply = message({ taskId: 7, isThreadReply: true });
+        expect(listed(reply).latestMessage?.storedPreviewOnly).toBeUndefined();
     });
 
     it("redraws a row whose latest message was edited below its first line", () => {

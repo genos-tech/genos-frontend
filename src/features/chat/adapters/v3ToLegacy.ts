@@ -106,13 +106,14 @@ function closedTaskField(m: Pick<Message, "metadata" | "sender">): { closedTaskI
 }
 
 /** A card or a system line: see `MessageProps.storedPreviewOnly`. */
-function storedPreviewField(m: Pick<Message, "metadata" | "taskId">): {
+function storedPreviewField(m: Pick<Message, "metadata" | "taskId" | "isThreadReply">): {
     storedPreviewOnly?: true;
 } {
     const meta = (m.metadata ?? {}) as Record<string, unknown>;
-    return m.taskId != null || meta.taskId != null || meta.systemNotice != null
-        ? { storedPreviewOnly: true }
-        : {};
+    // A reply in a task's thread that was also sent to the chat carries the task id too, but
+    // it is somebody's own words.
+    const card = !m.isThreadReply && (m.taskId != null || meta.taskId != null);
+    return card || meta.systemNotice != null ? { storedPreviewOnly: true } : {};
 }
 
 /**

@@ -324,6 +324,11 @@ export const NavItem = ({
                                               WebkitLineClamp: secondaryLines,
                                               // A long URL must not widen the row.
                                               overflowWrap: "anywhere",
+                                              // Each line cuts off at the end of ITS language
+                                              // (English in an Arabic UI lost its first
+                                              // letters), and stays on the UI's side.
+                                              unicodeBidi: "plaintext",
+                                              textAlign: "-webkit-match-parent" as "match-parent",
                                           }),
                                     fontWeight: 400,
                                     color: g.text.tertiary,

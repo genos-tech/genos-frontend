@@ -5,6 +5,7 @@
  * it drops `#` references altogether. The list already holds the whole body, so the preview is
  * read from that, keeping links, mentions and references as what they are.
  */
+import { getMessages } from "../../../i18n";
 import { hashTaskLabel } from "../../tasks/utils/taskDisplayId";
 
 export type PreviewPart =
@@ -20,8 +21,8 @@ export type PreviewLine = PreviewPart[];
 export type MessagePreview = {
     /** At most `max` lines that have something on them, in body order. */
     lines: PreviewLine[];
-    /** The message opens with a picture, file, table...: its first line is not in `lines`. */
-    opensWithMedia: boolean;
+    /** The picture, file, table... the message opens with: `lines` are the words after it. */
+    media?: unknown;
 };
 
 const MEDIA_BLOCKS = new Set(["image", "video", "audio", "file", "table", "diagram"]);
@@ -67,14 +68,22 @@ const toPart = (node: Node): PreviewPart | null => {
             });
             return label ? { kind: "ref", entity: "task", label } : null;
         }
-        case "hashNote":
-            return props.title ? { kind: "ref", entity: "note", label: props.title } : null;
-        case "hashChat":
-            return props.chatName ? { kind: "ref", entity: "chat", label: props.chatName } : null;
-        case "hashProject":
-            return props.projectName
-                ? { kind: "ref", entity: "project", label: props.projectName }
-                : null;
+        case "hashNote": {
+            const label = props.title || getMessages().common.editor.hashNoteFallback;
+            return { kind: "ref", entity: "note", label };
+        }
+        case "hashChat": {
+            const label = props.chatName || getMessages().common.editor.hashChatFallback;
+            return { kind: "ref", entity: "chat", label };
+        }
+        case "hashProject": {
+            const label = props.projectName || getMessages().common.editor.hashProjectFallback;
+            return { kind: "ref", entity: "project", label };
+        }
+        case "math": {
+            const text = typeof node.content === "string" ? node.content : linkText(node);
+            return text ? { kind: "text", text } : null;
+        }
         default:
             return null;
     }
@@ -105,7 +114,7 @@ const linesOfBlock = (content: unknown): PreviewLine[] => {
 
 export const messagePreview = (content: unknown, max = 2): MessagePreview => {
     const lines: PreviewLine[] = [];
-    let opensWithMedia = false;
+    let media: unknown;
 
     const walk = (blocks: unknown) => {
         if (!Array.isArray(blocks)) return;
@@ -113,7 +122,7 @@ export const messagePreview = (content: unknown, max = 2): MessagePreview => {
             if (lines.length >= max) return;
             if (!isNode(block)) continue;
             if (MEDIA_BLOCKS.has(block.type ?? "")) {
-                if (lines.length === 0) opensWithMedia = true;
+                if (lines.length === 0) media ??= block;
             } else {
                 lines.push(...linesOfBlock(block.content).slice(0, max - lines.length));
             }
@@ -122,5 +131,5 @@ export const messagePreview = (content: unknown, max = 2): MessagePreview => {
     };
     walk(content);
 
-    return { lines, opensWithMedia };
+    return { lines, media };
 };
