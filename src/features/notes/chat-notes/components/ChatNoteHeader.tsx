@@ -39,6 +39,7 @@ import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { useNotificationsContext } from "../../../../services/notifications/notificationsContextState";
 import { UserProps } from "../../../../types/admin";
+import { AllChatProps } from "../../../../types/chat";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { SpotlightResult } from "../../../spotlight/types";
 import { ModalDeleteChatNote } from "../../chat-notes/modals/ModalDeleteChatNote";
@@ -66,7 +67,7 @@ import { ACChatChildNotes } from "./autocompletes/ACChatChildNotes";
 const CHAT_NOTE_TYPE = 3;
 
 interface ChatNoteHeaderProps {
-    chat: any;
+    chat: AllChatProps | undefined;
     isInChatPage: boolean;
     isInTaskPage: boolean;
     myself: UserProps;
