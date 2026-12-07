@@ -27,6 +27,7 @@ import {
 
 import { visuallyHidden } from "../../../components/ui/a11y/visuallyHidden";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
+import { CopyIconButton } from "../../../components/ui/CopyIconButton";
 import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
@@ -625,6 +626,11 @@ const SkillListItem = ({
                         >
                             /{skill.slug}
                         </Typography>
+                        <CopyIconButton
+                            sx={{ minHeight: 22, minWidth: 22 }}
+                            thing={`/${skill.slug}`}
+                            value={`/${skill.slug}`}
+                        />
                         <Chip size="sm" variant="soft">
                             {skill.visibility === "team"
                                 ? l.team

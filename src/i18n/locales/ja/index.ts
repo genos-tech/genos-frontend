@@ -509,6 +509,7 @@ export const ja: DeepPartial<FullMessages> = {
             teamName: "チーム名",
             teamId: "チームID",
             userId: "ユーザーID",
+            emailAddress: "メールアドレス",
             role: "ロール",
             location: "所在地",
             localTime: "現地時刻",
@@ -1744,6 +1745,7 @@ export const ja: DeepPartial<FullMessages> = {
                 errorDeleteFromChat: "チャットからのメッセージ削除に失敗しました",
             },
             shareMeetLink: {
+                linkName: "Meet のリンク",
                 title: "Meet リンクを共有しますか?",
                 description: "リンクはすでにクリップボードにコピーされています。",
                 cancel: "キャンセル",
@@ -2133,6 +2135,11 @@ export const ja: DeepPartial<FullMessages> = {
             restoreError: "グループを復元できませんでした。もう一度お試しください。",
         },
         groupLinks: {
+            placeNote: "ノート",
+            placeFolder: "フォルダ",
+            addGroupHeading: "メンショングループを追加",
+            addGroupPlaceholder: "@グループを選択",
+            addNowButton: "{count}人を追加",
             youAre: "あなた：{role}",
             roleOwner: "オーナー",
             roleManager: "マネージャー",
@@ -2207,6 +2214,35 @@ export const ja: DeepPartial<FullMessages> = {
             linkFailed: "{group} をリンクできませんでした。変更はありません。",
             groupRowLabel: "{group}、{count}人",
             nothingToAdd: "{group} の全員がすでに参加しています。",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "ロック中：{group} はプライベートな{kind}「{place}」にリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            lockWriteNamed:
+                "ロック中：{group} は{kind}「{place}」に編集権限でリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            lockNamed:
+                "ロック中：{group} は{kind}「{place}」にリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            lockUnnamed:
+                "ロック中：{group} は表示できない場所にリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            lockUnlinkHint: "リンクを解除すると、もう一度選べます。",
+            privateTag: "プライベート",
+            suspendedTag: "停止中",
+            suspendedLeft: "リンクを作成した人がチームを離れました。",
+            suspendedLost: "リンクを作成した人は、この場所をもう管理できません。",
+            suspendedNote:
+                "この場所のマネージャーが再確認するまで、このリンクから {group} の新しいメンバーは追加されません。すでに参加している人はそのままです。",
+            reconfirm: "再確認",
+            reconfirmFailed:
+                "リンクを再確認できませんでした。再確認できるのは、この場所のマネージャーだけです。",
+            whoCanChange: "現在メンバーを変更できる人",
+            whoAnyone: "チームの誰でも",
+            whoOwners: "オーナー：{names}",
+            whoManagers: "マネージャー：{names}",
+            whoTeamAdmins: "チーム管理者",
+            whoEditorsNot:
+                "ロック中のグループは、オーナーまたはマネージャーでない限り、チームのエディターも変更できません。",
+            refusalLocked:
+                "このグループはロックされています。プライベートな場所、または編集権限でリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            refusalNotOwner: "それができるのは、グループのオーナーだけです。",
         },
         addMembers: {
             openButton: "メンバーを追加",
@@ -2356,6 +2392,8 @@ export const ja: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "クリックしてコピー",
                 copied: "コピーしました！",
+                copyLabel: "{thing}をコピー",
+                copyFailed: "コピーできませんでした。テキストを選択して手動でコピーしてください。",
             },
         },
         initialLoad: {
@@ -4488,6 +4526,10 @@ export const ja: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "プラグインの 2 つのコマンドをコピー",
                 claudeCodeAloneLabel:
                     "プラグインなしの場合: 代わりにこの 1 行をターミナルで実行し、/mcp を実行します。スキルなしで Genos を接続します。",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "API キーで接続する場合は、Genos のすべてのツールと、Genos サーバーが用意する 3 つのコマンドが使えますが、17 個の /genos: スキルは付きません。キーはスクリプト、CI、ブラウザのないエージェント向けです。両方を接続しないでください。キーでの接続は claude mcp remove genos で外します。",
+                keyNoteLink: "キーかサインインか: マニュアル",
                 claudeDesktopSteps: [
                     "Claude で Customize、Connectors の順に開きます。ディレクトリから Genos を追加します。まだ掲載されていない場合は Add custom connector を選び、下のアドレスを貼り付けます。",
                     "Claude から求められたら Genos にサインインし、チームと Claude に許可する内容を選んで「許可」を押します。これで完了です。先にパスワードをもう一度求められることがあります。",
@@ -4520,6 +4562,9 @@ export const ja: DeepPartial<FullMessages> = {
                 title: "APIキー",
                 connectPointer: "Claude や ChatGPT の接続にキーは不要です。",
                 connectPointerLink: "代わりにアプリを接続する",
+                keyVsPlugin:
+                    "キーは、スクリプト、CI、ブラウザのないエージェントをつなぐためのものです。Genos のすべてのツールと、Genos サーバーが用意する 3 つのコマンドが使えますが、17 個の /genos: スキルは付きません。Claude Code でスキルを使うには、代わりにプラグインでサインインしてください。両方を接続しないでください。",
+                keyVsPluginLink: "キーかサインインか: どちらを使うか",
                 blurb: "キーを使用して、独自のスクリプトやツールから Genos API を呼び出します。キーはユーザーとして機能するため、ユーザーが表示できるものだけを見ることができます。",
                 namePlaceholder: "この鍵は何のためにあるのでしょうか？例えばCIボット",
                 scopeRead: "Read",
@@ -4679,6 +4724,9 @@ export const ja: DeepPartial<FullMessages> = {
                     "これを使用して、X-Genos-Signature ヘッダーを検証します。上映されるのは今回だけです。",
                 copy: "コピー",
                 dismiss: "保存しました",
+                thingKey: "API キー",
+                thingSecret: "署名シークレット",
+                thingUrl: "Webhook URL",
             },
         },
         account: {

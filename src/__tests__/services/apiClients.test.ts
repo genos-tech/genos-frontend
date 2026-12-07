@@ -113,7 +113,9 @@ describe("mentionGroupsApi", () => {
 
             expect(authApi).toHaveBeenCalledWith("tok");
             // teamId is URL-encoded.
-            expect(get).toHaveBeenCalledWith("/mention-group/?team_id=team%20a%26b");
+            expect(get).toHaveBeenCalledWith(
+                "/mention-group/?team_id=team%20a%26b&include=lockPlace"
+            );
             expect(result).toBe(groups);
         });
 

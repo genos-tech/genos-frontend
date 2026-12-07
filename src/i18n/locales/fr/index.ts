@@ -523,6 +523,7 @@ export const fr: DeepPartial<FullMessages> = {
             teamName: "Nom de l'équipe",
             teamId: "ID de l'équipe",
             userId: "ID utilisateur",
+            emailAddress: "adresse e-mail",
             role: "Rôle",
             location: "Localisation",
             localTime: "Heure locale",
@@ -1764,6 +1765,7 @@ export const fr: DeepPartial<FullMessages> = {
                 errorDeleteFromChat: "Échec de la suppression du message de la conversation",
             },
             shareMeetLink: {
+                linkName: "lien Meet",
                 title: "Partager le lien Meet ?",
                 description: "Le lien est déjà copié dans votre presse-papiers.",
                 cancel: "Annuler",
@@ -2162,6 +2164,11 @@ export const fr: DeepPartial<FullMessages> = {
             restoreError: "Impossible de restaurer le groupe. Veuillez réessayer.",
         },
         groupLinks: {
+            placeNote: "note",
+            placeFolder: "dossier",
+            addGroupHeading: "Ajouter un groupe de mentions",
+            addGroupPlaceholder: "Choisir un @groupe",
+            addNowButton: "Ajouter {count} personnes",
             youAre: "Vous : {role}",
             roleOwner: "Propriétaire",
             roleManager: "Gestionnaire",
@@ -2242,6 +2249,35 @@ export const fr: DeepPartial<FullMessages> = {
             linkFailed: "Impossible de lier {group}. Rien n’a été modifié.",
             groupRowLabel: "{group}, {count} personnes",
             nothingToAdd: "Toutes les personnes de {group} sont déjà là.",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "Verrouillé : {group} est lié au {kind} privé « {place} », donc seuls les propriétaires et les gestionnaires changent ses membres.",
+            lockWriteNamed:
+                "Verrouillé : {group} est lié au {kind} « {place} » avec droit de modification, donc seuls les propriétaires et les gestionnaires changent ses membres.",
+            lockNamed:
+                "Verrouillé : {group} est lié au {kind} « {place} », donc seuls les propriétaires et les gestionnaires changent ses membres.",
+            lockUnnamed:
+                "Verrouillé : {group} est lié à un lieu que vous ne pouvez pas voir, donc seuls les propriétaires et les gestionnaires changent ses membres.",
+            lockUnlinkHint: "Dissociez-le pour choisir à nouveau.",
+            privateTag: "privé",
+            suspendedTag: "Suspendu",
+            suspendedLeft: "La personne qui l'a lié a quitté l'équipe.",
+            suspendedLost: "La personne qui l'a lié ne peut plus gérer ce lieu.",
+            suspendedNote:
+                "{group} n'ajoute personne de nouveau via ce lien tant qu'un gestionnaire du lieu ne l'a pas reconfirmé. Les personnes déjà présentes restent.",
+            reconfirm: "Reconfirmer",
+            reconfirmFailed:
+                "Impossible de reconfirmer le lien. Seul un gestionnaire du lieu le peut.",
+            whoCanChange: "Peuvent changer les membres maintenant",
+            whoAnyone: "Tout le monde dans l'équipe",
+            whoOwners: "Propriétaires : {names}",
+            whoManagers: "Gestionnaires : {names}",
+            whoTeamAdmins: "Administrateurs de l'équipe",
+            whoEditorsNot:
+                "Les éditeurs de l'équipe ne peuvent pas modifier un groupe verrouillé, sauf s'ils en sont propriétaire ou gestionnaire.",
+            refusalLocked:
+                "Ce groupe est verrouillé : il est lié à un lieu privé ou donne un droit de modification, donc seuls ses propriétaires et gestionnaires peuvent changer ses membres.",
+            refusalNotOwner: "Seuls les propriétaires du groupe peuvent le faire.",
         },
         addMembers: {
             openButton: "Ajouter des membres",
@@ -2393,6 +2429,8 @@ export const fr: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "Cliquez pour copier",
                 copied: "Copié!",
+                copyLabel: "Copier {thing}",
+                copyFailed: "Copie impossible. Sélectionnez le texte et copiez-le à la main.",
             },
         },
         initialLoad: {
@@ -4568,6 +4606,10 @@ export const fr: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "Copier les deux commandes du plugin",
                 claudeCodeAloneLabel:
                     "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp. Elle connecte Genos sans les compétences.",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "Vous connectez avec une clé d'API ? Une clé donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les 17 compétences /genos:. Les clés servent aux scripts, à la CI et aux agents sans navigateur. Ne connectez pas les deux : retirez la connexion par clé avec claude mcp remove genos.",
+                keyNoteLink: "Clé ou connexion : le manuel",
                 claudeDesktopSteps: [
                     "Dans Claude, ouvrez Customize puis Connectors. Ajoutez Genos depuis l'annuaire ; s'il n'y figure pas encore, choisissez Add custom connector et collez l'adresse ci-dessous.",
                     "Connectez-vous à Genos quand Claude le demande, choisissez l'équipe et ce que Claude peut faire, puis appuyez sur Autoriser. C'est tout. Genos peut d'abord redemander votre mot de passe.",
@@ -4601,6 +4643,9 @@ export const fr: DeepPartial<FullMessages> = {
                 title: "Clés API",
                 connectPointer: "Aucune clé n'est nécessaire pour connecter Claude ou ChatGPT :",
                 connectPointerLink: "connectez plutôt une app.",
+                keyVsPlugin:
+                    "Une clé connecte des scripts, la CI et des agents sans navigateur. Elle donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les 17 compétences /genos: : pour les avoir dans Claude Code, connectez-vous plutôt avec le plugin. Ne connectez pas les deux.",
+                keyVsPluginLink: "Clé ou connexion : laquelle choisir",
                 blurb: "Utilisez une touche pour appeler le Genos API à partir de vos propres scripts et outils. Une clé agit comme vous, elle ne peut donc voir que ce que vous pouvez voir.",
                 namePlaceholder: "A quoi sert cette clé ? par ex. Bot CI",
                 scopeRead: "Lire",
@@ -4765,6 +4810,9 @@ export const fr: DeepPartial<FullMessages> = {
                     "Utilisez-le pour vérifier l'en-tête X-Genos-Signature. C'est la seule fois où il sera affiché.",
                 copy: "Copier",
                 dismiss: "Je l'ai sauvegardé",
+                thingKey: "clé API",
+                thingSecret: "secret de signature",
+                thingUrl: "URL du webhook",
             },
         },
         account: {

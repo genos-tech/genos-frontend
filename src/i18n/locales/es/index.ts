@@ -38,6 +38,11 @@ export const es: DeepPartial<FullMessages> = {
             },
         },
         groupLinks: {
+            placeNote: "nota",
+            placeFolder: "carpeta",
+            addGroupHeading: "Añadir un grupo de menciones",
+            addGroupPlaceholder: "Elige un @grupo",
+            addNowButton: "Añadir {count} personas",
             youAre: "Tú: {role}",
             roleOwner: "Propietario",
             roleManager: "Gestor",
@@ -118,6 +123,34 @@ export const es: DeepPartial<FullMessages> = {
             linkFailed: "No se pudo vincular {group}. No se cambió nada.",
             groupRowLabel: "{group}, {count} personas",
             nothingToAdd: "Todas las personas de {group} ya están aquí.",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "Bloqueado: {group} está vinculado al {kind} privado «{place}», así que solo los propietarios y gestores cambian sus miembros.",
+            lockWriteNamed:
+                "Bloqueado: {group} está vinculado al {kind} «{place}» con permiso de edición, así que solo los propietarios y gestores cambian sus miembros.",
+            lockNamed:
+                "Bloqueado: {group} está vinculado al {kind} «{place}», así que solo los propietarios y gestores cambian sus miembros.",
+            lockUnnamed:
+                "Bloqueado: {group} está vinculado a un lugar que no puedes ver, así que solo los propietarios y gestores cambian sus miembros.",
+            lockUnlinkHint: "Desvincúlalo para elegir de nuevo.",
+            privateTag: "privado",
+            suspendedTag: "Suspendido",
+            suspendedLeft: "La persona que lo vinculó dejó el equipo.",
+            suspendedLost: "La persona que lo vinculó ya no puede gestionar el lugar.",
+            suspendedNote:
+                "{group} no añade a nadie nuevo mediante este vínculo hasta que un gestor del lugar lo reconfirme. Las personas que ya están dentro se quedan.",
+            reconfirm: "Reconfirmar",
+            reconfirmFailed: "No se pudo reconfirmar el vínculo. Solo puede un gestor del lugar.",
+            whoCanChange: "Pueden cambiar los miembros ahora",
+            whoAnyone: "Cualquiera del equipo",
+            whoOwners: "Propietarios: {names}",
+            whoManagers: "Gestores: {names}",
+            whoTeamAdmins: "Administradores del equipo",
+            whoEditorsNot:
+                "Los editores del equipo no pueden cambiar un grupo bloqueado salvo que sean su propietario o gestor.",
+            refusalLocked:
+                "Este grupo está bloqueado: está vinculado a un lugar privado o da permiso de edición, así que solo sus propietarios y gestores pueden cambiar sus miembros.",
+            refusalNotOwner: "Solo los propietarios del grupo pueden hacerlo.",
         },
         addMembers: {
             openButton: "Añadir miembros",
@@ -203,6 +236,8 @@ export const es: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "Haz clic para copiar",
                 copied: "¡Copiado!",
+                copyLabel: "Copiar {thing}",
+                copyFailed: "No se pudo copiar. Selecciona el texto y cópialo a mano.",
             },
         },
         initialLoad: {
@@ -2452,6 +2487,10 @@ export const es: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "Copiar los dos comandos del plugin",
                 claudeCodeAloneLabel:
                     "¿Sin plugin? Ejecuta en su lugar este comando en tu terminal y luego /mcp. Conecta Genos sin las habilidades.",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "¿Conectas con una clave de API? Una clave da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las 17 habilidades /genos:. Las claves son para scripts, CI y agentes sin navegador. No conectes las dos formas: quita la conexión con clave con claude mcp remove genos.",
+                keyNoteLink: "Clave o inicio de sesión: el manual",
                 claudeDesktopSteps: [
                     "En Claude, abre Customize y luego Connectors. Añade Genos desde el directorio; si aún no aparece, elige Add custom connector y pega la dirección de abajo.",
                     "Inicia sesión en Genos cuando Claude lo pida, elige el equipo y lo que Claude puede hacer, y pulsa Permitir. Eso es todo. Antes, Genos puede pedirte la contraseña otra vez.",
@@ -2484,6 +2523,9 @@ export const es: DeepPartial<FullMessages> = {
                 title: "Claves de API",
                 connectPointer: "No hace falta una clave para conectar Claude o ChatGPT:",
                 connectPointerLink: "conecta una app en su lugar.",
+                keyVsPlugin:
+                    "Una clave conecta scripts, CI y agentes sin navegador. Da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las 17 habilidades /genos:: para tenerlas en Claude Code, inicia sesión con el plugin. No conectes las dos formas.",
+                keyVsPluginLink: "Clave o inicio de sesión: cuál usar",
                 blurb: "Usa una clave para llamar a la API de Genos desde tus scripts y herramientas. La clave actúa como tú, así que solo puede acceder a lo que tú puedes ver.",
                 namePlaceholder: "¿Para qué sirve? Ej.: bot de CI",
                 scopeRead: "Leer",
@@ -2646,6 +2688,9 @@ export const es: DeepPartial<FullMessages> = {
                     "Úselo para verificar el encabezado X-Genos-Signature. Esta es la única vez que se mostrará.",
                 copy: "Copiar",
                 dismiss: "lo he guardado",
+                thingKey: "clave de API",
+                thingSecret: "secreto de firma",
+                thingUrl: "URL del webhook",
             },
         },
         sidebar: {
@@ -3381,6 +3426,7 @@ export const es: DeepPartial<FullMessages> = {
                 joinRequestSuffix: ".",
             },
             shareMeetLink: {
+                linkName: "enlace de Meet",
                 title: "¿Compartir enlace de reunión?",
                 description: "El enlace ya está copiado en su portapapeles.",
                 cancel: "Cancelar",
@@ -7346,6 +7392,7 @@ export const es: DeepPartial<FullMessages> = {
             teamName: "Nombre del equipo",
             teamId: "ID del equipo",
             userId: "ID de usuario",
+            emailAddress: "dirección de correo electrónico",
             role: "Rol",
             location: "Ubicación",
             localTime: "Hora local",

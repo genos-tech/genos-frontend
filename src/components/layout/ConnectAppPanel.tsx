@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import AddLinkRoundedIcon from "@mui/icons-material/AddLinkRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
@@ -21,6 +21,7 @@ import {
 
 import { useAuth } from "../../context/authState";
 import { formatRelativeAge } from "../../features/tasks/utils/relativeAge";
+import { useCopyText } from "../../hooks/common/useCopyText";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, getDocumentDirection, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
@@ -41,48 +42,6 @@ import {
     openPlanUsage,
     takePendingSetup,
 } from "./connectAppPanelHelpers";
-
-const COPIED_MS = 1500;
-
-/** Select a node's text, the fallback when the clipboard is unavailable or refuses. */
-const selectText = (node: HTMLElement | null) => {
-    if (!node) return;
-    try {
-        const selection = window.getSelection();
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-    } catch {
-        // Nothing more to do: the text is still on screen and selectable by hand.
-    }
-};
-
-/**
- * Copy `text`, or (clipboard missing, blocked in an iframe or a plain-http page, or
- * refused) select it in `ref` and say so, so the person can press the keys themselves.
- */
-const useCopy = (text: string) => {
-    const ref = useRef<HTMLElement | null>(null);
-    const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-    const timer = useRef<number | undefined>(undefined);
-    useEffect(() => () => window.clearTimeout(timer.current), []);
-
-    const copy = useCallback(async () => {
-        window.clearTimeout(timer.current);
-        try {
-            if (!navigator.clipboard?.writeText) throw new Error("no clipboard");
-            await navigator.clipboard.writeText(text);
-            setState("copied");
-            timer.current = window.setTimeout(() => setState("idle"), COPIED_MS);
-        } catch {
-            selectText(ref.current);
-            setState("failed");
-        }
-    }, [text]);
-
-    return { ref, state, copy };
-};
 
 const visuallyHidden = {
     position: "absolute",
@@ -124,7 +83,7 @@ const CopyBox = ({
 }) => {
     const { t } = useTranslation(withSettings, withTasks);
     const c = t.settings.connectedApps.connect;
-    const { ref, state, copy } = useCopy(text);
+    const { ref, state, copy } = useCopyText(text);
     const labelId = useId();
     return (
         <Stack spacing={0.75} sx={{ minWidth: 0, position: "relative" }}>
@@ -512,6 +471,16 @@ export const ConnectAppPanel = ({
                                             block
                                         />
                                     )}
+                                    <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                                        {ai.keyNote}{" "}
+                                        <Link
+                                            href="/docs/connecting"
+                                            rel="noopener noreferrer"
+                                            target="_blank"
+                                        >
+                                            {ai.keyNoteLink}
+                                        </Link>
+                                    </Typography>
                                     <Typography level="body-sm">
                                         <Link
                                             href={PLUGIN_REPO_URL}

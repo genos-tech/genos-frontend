@@ -200,6 +200,11 @@ export const hi: DeepPartial<FullMessages> = {
             restoreError: "ग्रुप रिस्टोर नहीं हो सका। कृपया फिर कोशिश करें।",
         },
         groupLinks: {
+            placeNote: "नोट",
+            placeFolder: "फ़ोल्डर",
+            addGroupHeading: "मेंशन ग्रुप जोड़ें",
+            addGroupPlaceholder: "@ग्रुप चुनें",
+            addNowButton: "{count} लोगों को जोड़ें",
             youAre: "आप: {role}",
             roleOwner: "स्वामी",
             roleManager: "प्रबंधक",
@@ -275,6 +280,35 @@ export const hi: DeepPartial<FullMessages> = {
             linkFailed: "{group} को लिंक नहीं किया जा सका। कुछ नहीं बदला।",
             groupRowLabel: "{group}, {count} लोग",
             nothingToAdd: "{group} के सभी लोग पहले से यहाँ हैं।",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "लॉक: {group} निजी {kind} “{place}” से जुड़ा है, इसलिए इसके सदस्य केवल स्वामी और प्रबंधक बदलते हैं।",
+            lockWriteNamed:
+                "लॉक: {group} संपादन अनुमति के साथ {kind} “{place}” से जुड़ा है, इसलिए इसके सदस्य केवल स्वामी और प्रबंधक बदलते हैं।",
+            lockNamed:
+                "लॉक: {group} {kind} “{place}” से जुड़ा है, इसलिए इसके सदस्य केवल स्वामी और प्रबंधक बदलते हैं।",
+            lockUnnamed:
+                "लॉक: {group} ऐसी जगह से जुड़ा है जो आप नहीं देख सकते, इसलिए इसके सदस्य केवल स्वामी और प्रबंधक बदलते हैं।",
+            lockUnlinkHint: "फिर से चुनने के लिए लिंक हटाएँ।",
+            privateTag: "निजी",
+            suspendedTag: "निलंबित",
+            suspendedLeft: "लिंक बनाने वाले व्यक्ति ने टीम छोड़ दी है।",
+            suspendedLost: "लिंक बनाने वाला व्यक्ति अब इस जगह को प्रबंधित नहीं कर सकता।",
+            suspendedNote:
+                "जब तक इस जगह का कोई प्रबंधक इसकी दोबारा पुष्टि नहीं करता, {group} इस लिंक से किसी नए व्यक्ति को नहीं जोड़ता। जो लोग पहले से अंदर हैं वे बने रहते हैं।",
+            reconfirm: "दोबारा पुष्टि करें",
+            reconfirmFailed:
+                "लिंक की दोबारा पुष्टि नहीं हो सकी। यह केवल इस जगह का प्रबंधक कर सकता है।",
+            whoCanChange: "अभी सदस्य बदल सकने वाले",
+            whoAnyone: "टीम में कोई भी",
+            whoOwners: "स्वामी: {names}",
+            whoManagers: "प्रबंधक: {names}",
+            whoTeamAdmins: "टीम प्रशासक",
+            whoEditorsNot:
+                "लॉक किए गए समूह को टीम के संपादक तब तक नहीं बदल सकते जब तक वे उसके स्वामी या प्रबंधक न हों।",
+            refusalLocked:
+                "यह समूह लॉक है: यह निजी जगह से जुड़ा है या संपादन अनुमति देता है, इसलिए इसके सदस्य केवल इसके स्वामी और प्रबंधक बदल सकते हैं।",
+            refusalNotOwner: "यह केवल समूह के स्वामी कर सकते हैं।",
         },
         addMembers: {
             openButton: "सदस्य जोड़ें",
@@ -424,6 +458,8 @@ export const hi: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "कॉपी करने के लिए क्लिक करें",
                 copied: "नकल की गई!",
+                copyLabel: "{thing} कॉपी करें",
+                copyFailed: "कॉपी नहीं हो सका। टेक्स्ट चुनकर हाथ से कॉपी करें।",
             },
         },
         initialLoad: {
@@ -946,6 +982,10 @@ export const hi: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "दोनों प्लगइन कमांड कॉपी करें",
                 claudeCodeAloneLabel:
                     "प्लगइन नहीं चाहिए? इसके बजाय यह एक कमांड टर्मिनल में चलाएँ, फिर /mcp चलाएँ। यह स्किल के बिना Genos को कनेक्ट करती है।",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "API कुंजी से कनेक्ट कर रहे हैं? कुंजी से Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन 17 /genos: स्किल नहीं। कुंजियाँ स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट के लिए हैं। दोनों को कनेक्ट न करें: कुंजी वाला कनेक्शन claude mcp remove genos से हटाएँ।",
+                keyNoteLink: "कुंजी या साइन-इन: मैनुअल",
                 claudeDesktopSteps: [
                     "Claude में Customize खोलें, फिर Connectors। डायरेक्टरी से Genos जोड़ें; अगर वह अभी सूचीबद्ध नहीं है, तो Add custom connector चुनें और नीचे का पता चिपकाएँ।",
                     "Claude के कहने पर Genos में साइन इन करें, टीम चुनें और यह भी कि Claude क्या कर सकता है, फिर अनुमति दें दबाएँ। बस इतना ही। उससे पहले Genos आपका पासवर्ड दोबारा माँग सकता है।",
@@ -978,6 +1018,9 @@ export const hi: DeepPartial<FullMessages> = {
                 title: "API कुंजियाँ",
                 connectPointer: "Claude या ChatGPT कनेक्ट करने के लिए कुंजी की ज़रूरत नहीं:",
                 connectPointerLink: "इसके बजाय ऐप कनेक्ट करें।",
+                keyVsPlugin:
+                    "कुंजी स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट को जोड़ती है। इससे Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन 17 /genos: स्किल नहीं: Claude Code में वे पाने के लिए इसके बजाय प्लगइन से साइन इन करें। दोनों को कनेक्ट न करें।",
+                keyVsPluginLink: "कुंजी या साइन-इन: कौन सा चुनें",
                 blurb: "अपनी स्क्रिप्ट और टूल से Genos API को कॉल करने के लिए एक कुंजी का उपयोग करें। कुंजी आपकी तरह कार्य करती है, इसलिए यह केवल वही देख सकती है जो आप देख सकते हैं।",
                 namePlaceholder: "यह कुंजी किस लिए है? जैसे CI बॉट",
                 scopeRead: "पढ़ना",
@@ -1139,6 +1182,9 @@ export const hi: DeepPartial<FullMessages> = {
                     "X-Genos-हस्ताक्षर हेडर को सत्यापित करने के लिए इसका उपयोग करें। यह एकमात्र समय है जब इसे दिखाया जाएगा।",
                 copy: "प्रतिलिपि",
                 dismiss: "मैंने इसे सहेज लिया है",
+                thingKey: "API कुंजी",
+                thingSecret: "हस्ताक्षर सीक्रेट",
+                thingUrl: "वेबहुक URL",
             },
         },
         account: {
@@ -3274,6 +3320,7 @@ export const hi: DeepPartial<FullMessages> = {
                 errorDeleteFromChat: "चैट से मेसेज नहीं हटाया जा सका",
             },
             shareMeetLink: {
+                linkName: "Meet लिंक",
                 title: "मीट लिंक साझा करें?",
                 description: "लिंक पहले से ही आपके क्लिपबोर्ड पर कॉपी किया गया है।",
                 cancel: "रद्द करना",
@@ -7834,6 +7881,7 @@ export const hi: DeepPartial<FullMessages> = {
             teamName: "टीम का नाम",
             teamId: "टीम ID",
             userId: "यूज़र ID",
+            emailAddress: "ईमेल पता",
             role: "भूमिका",
             location: "स्थान",
             localTime: "स्थानीय समय",

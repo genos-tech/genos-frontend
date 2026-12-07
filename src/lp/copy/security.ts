@@ -3,6 +3,12 @@ import type { Lang } from "../lpLang";
 /**
  * /security copy, Japanese and English (MIP-1248). Written, not translated.
  *
+ * MIP-1861: the facts Ken confirmed on 2026-11-29 (note 464) and 2026-12-06 (note 613) were added (where the web API and
+ * the AI requests are processed, analytics region, uploads-volume backups, the Google training statement, Genos trains
+ * nothing). Each sentence has its source in a comment next to it. Still NOT on the page because Ken has not answered:
+ * breach-notice time, database backups and any retention period, encryption at rest as Genos's own claim, TLS minimum,
+ * secret rotation, copies outside Railway, promotion codes.
+ *
  * Truth rules for this file. Every statement is checked against code or a document named in the PR body
  * (claim -> evidence table). Things only Ken can confirm (backup schedule and retention, whether each AI
  * vendor trains on our data, the database region, any certification) are NOT on this page. They are
@@ -59,7 +65,15 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                 body: [
                     // Evidence: genos-docs/operations/THIRD_PARTY_REVIEW.md §2.1 (Railway is the only production host);
                     // genos-api/.railway/railway.ts (cron services in asia-southeast1).
-                    "Genos runs on Railway. Our scheduled jobs run in Singapore.",
+                    // MIP-1861 (Ken, notes 464 and 613): the web API and the scheduled jobs declare replicas in asia-southeast1
+                    // (genos-platform .railway/railway.ts; genos-api .railway/railway.ts). The database's own region is NOT stated.
+                    "Genos runs on Railway. The Genos web API and its scheduled jobs run in Singapore (Railway's asia-southeast1 region).",
+                    // MIP-1861: backupSchedules DAILY and WEEKLY on backend-django-volume (genos-platform .railway/railway.ts, with the
+                    // plan guard that keeps them). No retention period is stated: Ken has not chosen one for this page.
+                    "Files you upload are stored on a volume that Railway backs up daily and weekly.",
+                    // MIP-1861: production VITE_POSTHOG_HOST=https://us.i.posthog.com (note 464); analytics start only after
+                    // "Accept" in the consent banner (src/services/analytics.ts, readConsent).
+                    "If you accept analytics in the consent banner, usage analytics are processed on PostHog's cloud in the United States.",
                     // Evidence (MIP-2284, read 2026-11-24): docs.railway.com/enterprise/security ("Railway has a SOC 2 Type II
                     // report and a SOC 3 report from an independent auditor"; "All data stored on Railway is encrypted at rest
                     // with AES-256 in every region"; "public endpoints require HTTPS with TLS 1.2 or 1.3") and /compliance.
@@ -150,6 +164,20 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                     // Evidence: origin/search_engine/llm/gemini_client.py and agent (tool results sent to the model);
                     // the search index (OpenSearch) holds the text of your workspace content for search.
                     "To answer a question, the AI model receives the question and the workspace content it looks up for that question. Workspace content is also indexed for search. The companies involved, and what each receives, are listed on the privacy page.",
+                    // MIP-1861: production LLM_PROVIDER=gemini, GEMINI_USE_VERTEX=true, EMBEDDING_PROVIDER=vertex, GEMINI_LOCATION=global
+                    // (note 464, read 2026-11-29). Region wording: Google's locations page ("you can't control or know which region your
+                    // ML processing requests are sent to", read 2026-11-29).
+                    "The model and the search index run on Google Vertex AI, through Google's global endpoint. Google does not let us choose the region for these requests, so AI processing is not tied to Singapore.",
+                    // Vendor wording as in genos-docs operations/SUBPROCESSORS.md (Vertex data governance page, read 2026-11-24).
+                    "Google states that it won't use customer data to train or fine-tune its AI models without the customer's prior permission or instruction (Google Cloud documentation, read November 24, 2026). This is Google's statement about its service. Google's terms can change.",
+                    // MIP-1861: Ken, Q-TRAIN, note 464: no job trains or fine-tunes a model on customer content.
+                    "Genos itself does not train or fine-tune any model on your content.",
+                ],
+                links: [
+                    {
+                        label: "Google Cloud: Vertex AI data governance",
+                        href: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/data-governance",
+                    },
                 ],
             },
             {
@@ -219,7 +247,9 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                 id: "where",
                 heading: "データの保存場所",
                 body: [
-                    "Genos は Railway 上で動作しています。定期実行されるジョブはシンガポールで動いています。",
+                    "Genos は Railway 上で動作しています。Genos の Web API と定期実行されるジョブは、シンガポール（Railway の asia-southeast1 リージョン）で動いています。",
+                    "アップロードしたファイルは、Railway が毎日および毎週バックアップするボリュームに保存されています。",
+                    "分析の利用に同意バナーで「同意」した場合、利用状況の分析データは米国にある PostHog のクラウドで処理されます。",
                     "Railway は、独立した監査人による SOC 2 Type II レポートと SOC 3 レポートを保有し、Railway に保存されるすべてのデータは保存時に AES-256 で暗号化され、公開エンドポイントは TLS 1.2 または 1.3 の HTTPS を必須としていると説明しています。これらは Railway のプラットフォームに関する Railway 自身の説明です。Genos 自体は認証を取得していません。",
                     "当社のためにデータを処理する企業と、それぞれが受け取るデータは、プライバシーポリシーのページに掲載しています。",
                 ],
@@ -292,6 +322,15 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                 heading: "AI と検索",
                 body: [
                     "AI モデルは、質問に答えるために、その質問で参照されたワークスペースの内容を受け取ります。ワークスペースの内容は検索のためにもインデックス化されます。関係する企業と、それぞれが受け取るデータは、プライバシーポリシーのページに掲載しています。",
+                    "モデルと検索インデックスは Google Vertex AI のグローバルエンドポイントで動いています。これらのリクエストの処理リージョンは当社では選べないため、AI の処理はシンガポールに限られません。",
+                    "Google は、お客様の事前の許可または指示なしに、お客様のデータで AI モデルの学習やファインチューニングを行わないと説明しています（Google Cloud のドキュメント、2026年11月24日に確認）。これは Google 自身のサービスに関する説明です。Google の規約は変更されることがあります。",
+                    "Genos 自体は、お客様のコンテンツでモデルの学習やファインチューニングを行っていません。",
+                ],
+                links: [
+                    {
+                        label: "Google Cloud：Vertex AI のデータガバナンス（英語）",
+                        href: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/data-governance",
+                    },
                 ],
             },
             {

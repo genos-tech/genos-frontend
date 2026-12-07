@@ -54,6 +54,23 @@ An AI app or an API key acts as the person who connected or created it, so it on
 
 Everything from here to the end of this page is the API-key way. It is for a script, another app, or an AI agent that cannot sign in to Genos.
 
+## Key or sign-in: which one to use
+
+Both ways reach the same Genos. They differ in what comes with them.
+
+|                                                                        | Sign-in (plugin)                                             | API key                                |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------- |
+| Genos tools                                                            | All, day-to-day tools at `/mcp/core`                         | All, the whole catalog at `/mcp`       |
+| The 3 server commands (`catch_me_up`, `plan_my_day`, `make_html_note`) | Yes                                                          | Yes                                    |
+| Genos Hub skills (ask in words, for example "run my triage skill")     | Yes                                                          | Yes                                    |
+| The 17 `/genos:` skills and the role packs                             | Yes                                                          | No                                     |
+| `/genos:setup` rules and hooks                                         | Yes                                                          | No                                     |
+| Made for                                                               | A person working in Claude Code, claude.ai or Claude Desktop | Scripts, CI and agents with no browser |
+
+If you work in Claude Code, claude.ai or Claude Desktop, use sign-in: it is the way to get the `/genos:` skills. Keep keys for scripts, CI and agents with no browser.
+
+Never connect both. With both, every Genos tool appears twice. If you connected with a key and now want the skills, run `claude mcp remove genos` first, then follow the Claude Code steps at the top of this page.
+
 ## Getting a key
 
 - Create keys in Settings → Developer → API keys. A key is shown once, when you create it. Copy it then, because you cannot read it again later. Revoke a key at any time, and it stops working on its next request.

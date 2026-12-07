@@ -24,6 +24,7 @@ import { Socket } from "socket.io-client";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
 import { BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
+import { CopyIconButton } from "../../../../components/ui/CopyIconButton";
 import { FileSizeRejectionSnackbar } from "../../../../components/ui/feedback/FileSizeRejectionSnackbar";
 import { ImageUploading } from "../../../../components/ui/feedback/ImageUploading";
 import { useFileSizeGuard } from "../../../../components/ui/feedback/useFileSizeGuard";
@@ -605,6 +606,8 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
                                         </FormLabel>
                                         <Box
                                             sx={{
+                                                alignItems: "center",
+                                                gap: 0.5,
                                                 display: "inline-flex",
                                                 px: 2,
                                                 py: 0.5,
@@ -617,6 +620,8 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
                                             <Typography
                                                 fontWeight={600}
                                                 sx={{
+                                                    flex: 1,
+                                                    minWidth: 0,
                                                     userSelect: "text",
                                                     color: g.text.secondary,
                                                     fontSize: "13px",
@@ -625,6 +630,11 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
                                             >
                                                 {teamProfile.teamId}
                                             </Typography>
+                                            <CopyIconButton
+                                                sx={{ flexShrink: 0, minHeight: 22, minWidth: 22 }}
+                                                thing={t.admin.teamProfile.teamId}
+                                                value={teamProfile.teamId}
+                                            />
                                         </Box>
                                     </FormControl>
 

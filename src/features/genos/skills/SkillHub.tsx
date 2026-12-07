@@ -9,6 +9,7 @@ import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import { Box, Button, Chip, Input, Option, Select, Typography } from "@mui/joy";
 
+import { CopyIconButton } from "../../../components/ui/CopyIconButton";
 import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { ErrorState } from "../../../components/ui/feedback/ErrorState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
@@ -403,6 +404,11 @@ const HubRow = ({ skill, when, onOpen, onCopy, onInstall, onReport, onStar }: Ro
                     >
                         /{skill.slug}
                     </Typography>
+                    <CopyIconButton
+                        sx={{ minHeight: 22, minWidth: 22 }}
+                        thing={`/${skill.slug}`}
+                        value={`/${skill.slug}`}
+                    />
                     {skill.isOfficial && (
                         <Chip color="primary" size="sm" variant="soft">
                             {h.official}

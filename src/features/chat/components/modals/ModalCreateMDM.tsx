@@ -1,17 +1,20 @@
 import React, { useEffect, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import { Alert, Box, Button, Checkbox, Chip, Typography } from "@mui/joy";
+import { Alert, Box, Button, Checkbox, Chip, Option, Select, Typography } from "@mui/joy";
 import { Socket } from "socket.io-client";
 
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { SearchField } from "../../../../components/ui/fields/SearchField";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useMentionGroupsContext } from "../../../../context/MentionGroupsContext";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
+import { groupLinksOn } from "../../../../services/mentionGroupsApi";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ownTeamOnly } from "../../../../utils/teamRoster";
@@ -97,6 +100,28 @@ export const ModalCreateMDM: React.FC<Props> = ({
     };
 
     const atCap = selectedMembers.length >= MDM_MAX_MEMBERS - 1;
+
+    // A mention group fills the selection one time with the people it holds today: a conversation
+    // is not linked to a group (MIP-2940). Offered only while the team has group links on.
+    const { mentionGroups } = useMentionGroupsContext();
+    const offeredGroups = mentionGroups.filter(groupLinksOn);
+    const handleAddGroup = (groupId: number) => {
+        const grp = offeredGroups.find((x) => x.groupId === groupId);
+        if (!grp) return;
+        const inGroup = new Set(grp.memberUserIds.map(String));
+        const fresh = teamMembers.filter(
+            (m) =>
+                inGroup.has(String(m.userId)) &&
+                !selectedMembers.some((s) => s.userId === m.userId)
+        );
+        const room = Math.max(MDM_MAX_MEMBERS - 1 - selectedMembers.length, 0);
+        setSelectedMembers((prev) => [...prev, ...fresh.slice(0, room)]);
+        setErrorMessage(
+            fresh.length > room
+                ? fmt(t.chat.modals.mdmMembers.limitReached, { max: MDM_MAX_MEMBERS })
+                : null
+        );
+    };
 
     const handleRemoveMember = (memberId: string) => {
         setSelectedMembers((prev) => prev.filter((m) => m.userId !== memberId));
@@ -197,6 +222,25 @@ export const ModalCreateMDM: React.FC<Props> = ({
                         </Chip>
                     ))}
                 </Box>
+            )}
+
+            {offeredGroups.length > 0 && (
+                <Select
+                    aria-label={t.common.groupLinks.addGroupHeading}
+                    placeholder={t.common.groupLinks.addGroupPlaceholder}
+                    size="sm"
+                    slotProps={{ listbox: { sx: { zIndex: 10001 } } }}
+                    startDecorator={<GroupRoundedIcon sx={{ fontSize: 16 }} />}
+                    sx={{ mb: 1.5 }}
+                    value={null}
+                    onChange={(_, v) => v != null && handleAddGroup(v as number)}
+                >
+                    {offeredGroups.map((grp) => (
+                        <Option key={grp.groupId} value={grp.groupId}>
+                            {`@${grp.groupName} · ${grp.memberCount}`}
+                        </Option>
+                    ))}
+                </Select>
             )}
 
             {/* Search Input */}

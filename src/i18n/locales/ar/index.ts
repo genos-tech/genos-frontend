@@ -39,6 +39,11 @@ export const ar: DeepPartial<FullMessages> = {
             },
         },
         groupLinks: {
+            placeNote: "الملاحظة",
+            placeFolder: "المجلد",
+            addGroupHeading: "إضافة مجموعة إشارات",
+            addGroupPlaceholder: "اختر @مجموعة",
+            addNowButton: "إضافة {count} أشخاص",
             youAre: "أنت: {role}",
             roleOwner: "مالك",
             roleManager: "مدير",
@@ -112,6 +117,34 @@ export const ar: DeepPartial<FullMessages> = {
             linkFailed: "تعذّر ربط {group}. لم يتغيّر شيء.",
             groupRowLabel: "{group}، {count} أشخاص",
             nothingToAdd: "كل أفراد {group} موجودون هنا بالفعل.",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "مقفل: {group} مرتبط بـ{kind} الخاص «{place}»، لذا لا يغيّر أعضاءه إلا المالكون والمديرون.",
+            lockWriteNamed:
+                "مقفل: {group} مرتبط بـ{kind} «{place}» بصلاحية التحرير، لذا لا يغيّر أعضاءه إلا المالكون والمديرون.",
+            lockNamed:
+                "مقفل: {group} مرتبط بـ{kind} «{place}»، لذا لا يغيّر أعضاءه إلا المالكون والمديرون.",
+            lockUnnamed:
+                "مقفل: {group} مرتبط بمكان لا يمكنك رؤيته، لذا لا يغيّر أعضاءه إلا المالكون والمديرون.",
+            lockUnlinkHint: "ألغِ الربط لتختار من جديد.",
+            privateTag: "خاص",
+            suspendedTag: "معلّق",
+            suspendedLeft: "الشخص الذي أنشأ الربط غادر الفريق.",
+            suspendedLost: "الشخص الذي أنشأ الربط لم يعد قادرًا على إدارة المكان.",
+            suspendedNote:
+                "لن يضيف {group} أحدًا جديدًا عبر هذا الربط حتى يعيد أحد مديري المكان تأكيده. يبقى من هم داخله بالفعل.",
+            reconfirm: "إعادة التأكيد",
+            reconfirmFailed: "تعذّرت إعادة تأكيد الربط. يستطيع ذلك مديرو المكان فقط.",
+            whoCanChange: "من يمكنه تغيير الأعضاء الآن",
+            whoAnyone: "أي شخص في الفريق",
+            whoOwners: "المالكون: {names}",
+            whoManagers: "المديرون: {names}",
+            whoTeamAdmins: "مسؤولو الفريق",
+            whoEditorsNot:
+                "لا يستطيع محررو الفريق تغيير مجموعة مقفلة ما لم يكونوا مالكها أو مديرها.",
+            refusalLocked:
+                "هذه المجموعة مقفلة: فهي مرتبطة بمكان خاص أو تمنح صلاحية التحرير، لذا لا يغيّر أعضاءها إلا مالكوها ومديروها.",
+            refusalNotOwner: "لا يستطيع ذلك إلا مالكو المجموعة.",
         },
         addMembers: {
             openButton: "إضافة أعضاء",
@@ -197,6 +230,8 @@ export const ar: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "انقر للنسخ",
                 copied: "منسوخ!",
+                copyLabel: "نسخ {thing}",
+                copyFailed: "تعذّر النسخ. حدّد النص وانسخه يدويًا.",
             },
         },
         initialLoad: {
@@ -2396,6 +2431,10 @@ export const ar: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "نسخ أمرَي الإضافة",
                 claudeCodeAloneLabel:
                     "بدون الإضافة؟ شغّل هذا الأمر الواحد في الطرفية بدلًا من ذلك، ثم شغّل /mcp. يربط Genos من دون المهارات.",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "هل تتصل بمفتاح API؟ يمنح المفتاح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 /genos:. المفاتيح مخصصة للسكربتات وCI والوكلاء بلا متصفح. لا تربط الطريقتين معًا: أزل الاتصال بالمفتاح بالأمر claude mcp remove genos.",
+                keyNoteLink: "مفتاح أم تسجيل دخول: الدليل",
                 claudeDesktopSteps: [
                     "في Claude افتح Customize ثم Connectors. أضف Genos من الدليل؛ وإن لم يكن مدرجًا بعد فاختر Add custom connector والصق العنوان أدناه.",
                     "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يُسمح لـ Claude بفعله، ثم اضغط «سماح». هذا كل شيء. قد يطلب Genos كلمة المرور مرة أخرى أولًا.",
@@ -2427,6 +2466,9 @@ export const ar: DeepPartial<FullMessages> = {
                 title: "مفاتيح API",
                 connectPointer: "لا حاجة إلى مفتاح لربط Claude أو ChatGPT:",
                 connectPointerLink: "اربط تطبيقًا بدلًا من ذلك.",
+                keyVsPlugin:
+                    "يربط المفتاح السكربتات وCI والوكلاء بلا متصفح. يمنح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 /genos:. للحصول عليها في Claude Code سجّل الدخول عبر الإضافة بدلًا من ذلك. لا تربط الطريقتين معًا.",
+                keyVsPluginLink: "مفتاح أم تسجيل دخول: أيهما تختار",
                 blurb: "استخدم مفتاحًا للاتصال بـ Genos API من البرامج النصية والأدوات الخاصة بك. يعمل المفتاح مثلك، لذلك يمكنه رؤية ما يمكنك رؤيته فقط.",
                 namePlaceholder: "ما الغرض من هذا المفتاح؟ مثال: روبوت CI",
                 scopeRead: "قراءة",
@@ -2588,6 +2630,9 @@ export const ar: DeepPartial<FullMessages> = {
                     "استخدمه للتحقق من رأس التوقيع X-Genos. هذه هي المرة الوحيدة التي سيتم عرضها.",
                 copy: "نسخ",
                 dismiss: "لقد حفظته",
+                thingKey: "مفتاح API",
+                thingSecret: "سر التوقيع",
+                thingUrl: "عنوان Webhook",
             },
         },
         sidebar: {
@@ -3313,6 +3358,7 @@ export const ar: DeepPartial<FullMessages> = {
                 joinRequestSuffix: ".",
             },
             shareMeetLink: {
+                linkName: "رابط Meet",
                 title: "مشاركة رابط اللقاء؟",
                 description: "تم نسخ الرابط بالفعل إلى الحافظة الخاصة بك.",
                 cancel: "إلغاء",
@@ -7189,6 +7235,7 @@ export const ar: DeepPartial<FullMessages> = {
             teamName: "اسم الفريق",
             teamId: "معرّف الفريق",
             userId: "معرّف المستخدم",
+            emailAddress: "عنوان البريد الإلكتروني",
             role: "الدور",
             location: "الموقع",
             localTime: "التوقيت المحلي",

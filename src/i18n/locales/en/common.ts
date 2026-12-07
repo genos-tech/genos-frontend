@@ -196,6 +196,11 @@ export const common = {
         restoreError: "Couldn't restore the group. Please try again.",
     },
     groupLinks: {
+        placeNote: "note",
+        placeFolder: "folder",
+        addGroupHeading: "Add a mention group",
+        addGroupPlaceholder: "Choose a @group",
+        addNowButton: "Add {count} people",
         youAre: "You: {role}",
         roleOwner: "Owner",
         roleManager: "Manager",
@@ -268,6 +273,33 @@ export const common = {
         linkFailed: "Couldn't link {group}. Nothing was changed.",
         groupRowLabel: "{group}, {count} people",
         nothingToAdd: "Everyone in {group} is already here.",
+        lockPrivateNamed:
+            "Locked: {group} is linked to the private {kind} “{place}”, so only owners and managers change its members.",
+        lockWriteNamed:
+            "Locked: {group} is linked to the {kind} “{place}” with edit access, so only owners and managers change its members.",
+        lockNamed:
+            "Locked: {group} is linked to the {kind} “{place}”, so only owners and managers change its members.",
+        lockUnnamed:
+            "Locked: {group} is linked to a place you cannot see, so only owners and managers change its members.",
+        lockUnlinkHint: "Unlink it to choose again.",
+        privateTag: "private",
+        suspendedTag: "Suspended",
+        suspendedLeft: "The person who linked it left the team.",
+        suspendedLost: "The person who linked it can no longer manage the place.",
+        suspendedNote:
+            "{group} adds nobody new through this link until a manager of the place re-confirms it. People already in stay.",
+        reconfirm: "Re-confirm",
+        reconfirmFailed: "Couldn't re-confirm the link. Only a manager of the place can.",
+        whoCanChange: "Can change members now",
+        whoAnyone: "Anyone on the team",
+        whoOwners: "Owners: {names}",
+        whoManagers: "Managers: {names}",
+        whoTeamAdmins: "Team admins",
+        whoEditorsNot:
+            "Team Editors cannot change a locked group unless they are its owner or manager.",
+        refusalLocked:
+            "This group is locked: it is linked to a private place or gives edit access, so only its owners and managers can change its members.",
+        refusalNotOwner: "Only the group's owners can do that.",
     },
     addMembers: {
         openButton: "Add members",
@@ -444,6 +476,8 @@ export const common = {
         copy: {
             clickToCopy: "Click to copy",
             copied: "Copied!",
+            copyLabel: "Copy {thing}",
+            copyFailed: "Could not copy. Select the text and copy it by hand.",
         },
     },
     initialLoad: {

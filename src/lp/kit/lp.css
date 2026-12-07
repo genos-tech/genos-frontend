@@ -2026,6 +2026,38 @@ a.lp-row:hover .lp-row__arrow {
     font-family: var(--lp-mono);
 }
 
+.lp-compare {
+    margin: 1.5em 0;
+}
+
+.lp-compare__scroll {
+    overflow-x: auto;
+    border-top: 1px solid var(--lp-border-subtle);
+}
+
+.lp-compare table {
+    width: 100%;
+    min-width: 36rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    border-collapse: collapse;
+}
+
+.lp-compare th,
+.lp-compare td {
+    padding: 10px 16px 10px 0;
+    border-bottom: 1px solid var(--lp-border-subtle);
+    text-align: left;
+    vertical-align: top;
+    color: var(--lp-text-secondary);
+}
+
+.lp-compare thead th,
+.lp-compare tbody th {
+    font-weight: 600;
+    color: var(--lp-text);
+}
+
 .lp-params {
     margin: 1.5em 0;
 }

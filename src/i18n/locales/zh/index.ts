@@ -475,6 +475,7 @@ export const zh: DeepPartial<FullMessages> = {
             teamName: "团队名称",
             teamId: "团队 ID",
             userId: "用户 ID",
+            emailAddress: "电子邮件地址",
             role: "角色",
             location: "所在地",
             localTime: "当地时间",
@@ -1661,6 +1662,7 @@ export const zh: DeepPartial<FullMessages> = {
                 errorDeleteFromChat: "从聊天中删除消息失败",
             },
             shareMeetLink: {
+                linkName: "Meet 链接",
                 title: "分享见面链接吗？",
                 description: "该链接已复制到你的剪贴板。",
                 cancel: "取消",
@@ -2034,6 +2036,11 @@ export const zh: DeepPartial<FullMessages> = {
             restoreError: "无法恢复群组。请再试一次。",
         },
         groupLinks: {
+            placeNote: "笔记",
+            placeFolder: "文件夹",
+            addGroupHeading: "添加提及群组",
+            addGroupPlaceholder: "选择 @群组",
+            addNowButton: "添加 {count} 人",
             youAre: "你：{role}",
             roleOwner: "所有者",
             roleManager: "管理员",
@@ -2106,6 +2113,33 @@ export const zh: DeepPartial<FullMessages> = {
             linkFailed: "无法关联 {group}，未做任何更改。",
             groupRowLabel: "{group}，{count} 人",
             nothingToAdd: "{group} 中的所有人都已在其中。",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "已锁定：{group} 已链接到私有{kind}“{place}”，因此只有所有者和管理员可以更改其成员。",
+            lockWriteNamed:
+                "已锁定：{group} 已以编辑权限链接到{kind}“{place}”，因此只有所有者和管理员可以更改其成员。",
+            lockNamed:
+                "已锁定：{group} 已链接到{kind}“{place}”，因此只有所有者和管理员可以更改其成员。",
+            lockUnnamed:
+                "已锁定：{group} 已链接到你无法查看的位置，因此只有所有者和管理员可以更改其成员。",
+            lockUnlinkHint: "取消链接后可重新选择。",
+            privateTag: "私有",
+            suspendedTag: "已暂停",
+            suspendedLeft: "创建该链接的人已离开团队。",
+            suspendedLost: "创建该链接的人已无法再管理该位置。",
+            suspendedNote:
+                "在该位置的管理员重新确认之前，{group} 不会通过此链接添加新成员。已在其中的人保持不变。",
+            reconfirm: "重新确认",
+            reconfirmFailed: "无法重新确认该链接。只有该位置的管理员可以。",
+            whoCanChange: "目前可更改成员的人",
+            whoAnyone: "团队中的任何人",
+            whoOwners: "所有者：{names}",
+            whoManagers: "管理员：{names}",
+            whoTeamAdmins: "团队管理员",
+            whoEditorsNot: "已锁定的群组，团队编辑者无法更改，除非他们是该群组的所有者或管理员。",
+            refusalLocked:
+                "此群组已锁定：它链接到私有位置或带有编辑权限，因此只有其所有者和管理员可以更改成员。",
+            refusalNotOwner: "只有群组的所有者可以这样做。",
         },
         addMembers: {
             openButton: "添加成员",
@@ -2248,6 +2282,8 @@ export const zh: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "点击复制",
                 copied: "已复制！",
+                copyLabel: "复制{thing}",
+                copyFailed: "无法复制。请选中文本后手动复制。",
             },
         },
         initialLoad: {
@@ -4308,6 +4344,10 @@ export const zh: DeepPartial<FullMessages> = {
                 claudeCodeCommandAria: "复制两条插件命令",
                 claudeCodeAloneLabel:
                     "不用插件？改为在终端运行这一条命令，然后运行 /mcp。它只连接 Genos，不带技能。",
+                // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
+                keyNote:
+                    "改用 API 密钥连接时，可使用 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 17 个 /genos: 技能。密钥适用于脚本、CI 和没有浏览器的智能体。请勿同时连接两种方式：用 claude mcp remove genos 移除密钥连接。",
+                keyNoteLink: "密钥还是登录：手册",
                 claudeDesktopSteps: [
                     "在 Claude 中依次打开 Customize、Connectors。从目录中添加 Genos；如果还没有上架，请选择 Add custom connector 并粘贴下面的地址。",
                     "Claude 提示时登录 Genos，选择团队以及 Claude 可以做什么，然后点击“允许”。这样就完成了。Genos 可能会先再次要求输入密码。",
@@ -4339,6 +4379,9 @@ export const zh: DeepPartial<FullMessages> = {
                 title: "API 密钥",
                 connectPointer: "连接 Claude 或 ChatGPT 不需要密钥：",
                 connectPointerLink: "改为连接应用。",
+                keyVsPlugin:
+                    "密钥用于连接脚本、CI 和没有浏览器的智能体。它提供 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 17 个 /genos: 技能：要在 Claude Code 中使用这些技能，请改用插件登录。请勿同时连接两种方式。",
+                keyVsPluginLink: "密钥还是登录：如何选择",
                 blurb: "使用按键从你自己的脚本和工具调用 Genos API。钥匙充当你的角色，因此它只能看到你能看到的内容。",
                 namePlaceholder: "这把钥匙有什么用？例如CI机器人",
                 scopeRead: "读",
@@ -4498,6 +4541,9 @@ export const zh: DeepPartial<FullMessages> = {
                 secretBody: "使用它来验证 X-Genos-Signature 标头。这是它唯一一次被展示。",
                 copy: "复制",
                 dismiss: "我已经保存了",
+                thingKey: "API 密钥",
+                thingSecret: "签名密钥",
+                thingUrl: "Webhook URL",
             },
         },
         account: {
