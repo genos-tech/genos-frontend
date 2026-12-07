@@ -1,8 +1,9 @@
 import { notesChannel } from "../../../../db/workers/channels";
+import type { NotesRequests } from "../../../../db/workers/contracts";
 
-// `note` is `any` here to keep the legacy caller surface (where partially
-// hydrated note objects are passed) compatible. The repository layer is the
-// authoritative place for type-narrowing.
-export const addNote = (noteType: number, note: any): Promise<null> => {
+export const addNote = (
+    noteType: number,
+    note: NotesRequests["addNote"]["req"]["note"]
+): Promise<null> => {
     return notesChannel.request("addNote", { note, noteType }).then(() => null);
 };

@@ -19,7 +19,7 @@ import { AvatarContextProvider } from "../components/ui/avatars/AvatarContext";
 import { TaskActivityFeed } from "../features/tasks/components/contents/base/sub/TaskActivityFeed";
 import { MilestoneCardBody } from "../features/tasks/components/MilestoneCardBody";
 import { DraggableTaskRow } from "../features/tasks/components/table/DraggableTaskRow";
-import { defaultColumns } from "../features/tasks/components/table/DraggableTaskTable";
+import { defaultColumns } from "../features/tasks/components/table/tableColumns";
 import { formatRelativeAge } from "../features/tasks/utils/relativeAge";
 import type { TaskManagementState } from "../hooks/tasks/useTaskManagement";
 import { I18nProvider, loadLocale } from "../i18n";

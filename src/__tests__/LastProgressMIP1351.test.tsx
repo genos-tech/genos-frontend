@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 
 import { AvatarContextProvider } from "../components/ui/avatars/AvatarContext";
 import { AssignedMilestoneCard } from "../features/tasks/components/dashboard/AssignedMilestoneCard";
-import { defaultColumns } from "../features/tasks/components/table/DraggableTaskTable";
+import { defaultColumns } from "../features/tasks/components/table/tableColumns";
 import { Milestone } from "../features/tasks/sprint-milestone/types";
 import { mergeProjectRows } from "../features/tasks/utils/mergeProjectRows";
 import { formatRelativeAge, parseServerTime } from "../features/tasks/utils/relativeAge";
