@@ -77,6 +77,19 @@ describe("useCollaborativeBlockNote collabScope", () => {
         expect(result.current.collabScope).toBe("read-write");
     });
 
+    it("keeps the one connection across rerenders and state updates", () => {
+        const before = providers.length;
+        const { result, rerender } = renderHook(() =>
+            useCollaborativeBlockNote({ ...options, documentName: "my-note:3" })
+        );
+        act(() => providers.at(-1)!.authenticate("read-write"));
+        rerender();
+        rerender();
+
+        expect(result.current.collabScope).toBe("read-write");
+        expect(providers.length - before).toBe(1);
+    });
+
     it("drops the previous document's scope when the provider is rebuilt", () => {
         const { result, rerender } = renderHook(
             ({ documentName }) => useCollaborativeBlockNote({ ...options, documentName }),

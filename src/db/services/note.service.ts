@@ -34,12 +34,12 @@ export class NoteService {
     }
 
     // Get all task notes
-    async getAllTaskNotes(): Promise<any[]> {
+    async getAllTaskNotes(): Promise<MyNoteProps[] | TaskNoteProps[] | ChatNoteProps[]> {
         return this.taskNoteRepo.getAllNotes();
     }
 
     // Get all chat notes
-    async getAllChatNotes(): Promise<any[]> {
+    async getAllChatNotes(): Promise<MyNoteProps[] | TaskNoteProps[] | ChatNoteProps[]> {
         return this.chatNoteRepo.getAllNotes();
     }
 
