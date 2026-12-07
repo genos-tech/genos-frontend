@@ -752,6 +752,12 @@ export const hi: DeepPartial<FullMessages> = {
             lastUsed: "आखिरी उपयोग: {when}",
             neverUsed: "कभी उपयोग नहीं हुई",
             paused: "रोकी गई: यह पासकी कॉपी की गई लगती है। इसे हटाएँ और दोबारा जोड़ें।",
+            pausedReset:
+                "पासवर्ड रीसेट के बाद रोकी गई: यह रीसेट से पहले के 7 दिनों में जोड़ी गई थी। अगर इसे आपने जोड़ा था, तो पुष्टि करें। नहीं तो इसे हटाएँ।",
+            confirmPaused: "पुष्टि करें",
+            confirmPausedDescription:
+                "इस पासकी को दोबारा चालू करने के लिए अपना नया पासवर्ड डालें।",
+            confirmed: "पासकी की पुष्टि हो गई",
             actionsFor: "{name} के लिए कार्रवाइयाँ",
             rename: "नाम बदलें",
             remove: "हटाएँ",
@@ -1158,6 +1164,7 @@ export const hi: DeepPartial<FullMessages> = {
                     "passkey.removed": "पासकी हटाई गई",
                     "passkey.renamed": "पासकी का नाम बदला गया",
                     "passkey.suspended": "पासकी रोकी गई",
+                    "passkey.resumed": "पासकी दोबारा चालू की गई",
                     "passkey.reauth": "पासकी से पहचान की पुष्टि की गई",
                     "operator.internal_mark_changed": "सपोर्ट ने आंतरिक खाते का चिह्न बदला",
                     "signin.succeeded": "साइन इन किया",

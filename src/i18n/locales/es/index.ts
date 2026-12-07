@@ -763,6 +763,12 @@ export const es: DeepPartial<FullMessages> = {
             lastUsed: "Último uso: {when}",
             neverUsed: "Nunca usada",
             paused: "En pausa: parece que esta llave de acceso se copió. Quítala y vuelve a añadirla.",
+            pausedReset:
+                "En pausa tras restablecer tu contraseña: se añadió en los 7 días anteriores. Si la añadiste tú, confírmala. Si no, quítala.",
+            confirmPaused: "Confirmar",
+            confirmPausedDescription:
+                "Para volver a activar esta llave de acceso, introduce tu nueva contraseña.",
+            confirmed: "Llave de acceso confirmada",
             actionsFor: "Acciones para {name}",
             rename: "Cambiar nombre",
             remove: "Quitar",
@@ -2666,6 +2672,7 @@ export const es: DeepPartial<FullMessages> = {
                     "passkey.removed": "Llave de acceso quitada",
                     "passkey.renamed": "Llave de acceso renombrada",
                     "passkey.suspended": "Llave de acceso en pausa",
+                    "passkey.resumed": "Llave de acceso reactivada",
                     "passkey.reauth": "Identidad confirmada con una llave de acceso",
                     "operator.internal_mark_changed": "Soporte cambió la marca de cuenta interna",
                     "signin.succeeded": "Inicio de sesión",
