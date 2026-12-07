@@ -29,7 +29,7 @@ const FRAGMENT = "document-store";
 const THEIRS = "THEIRS";
 
 const peer = (doc: Y.Doc): Editor => {
-    const editor = BlockNoteEditor.create(
+    const editor: Editor = BlockNoteEditor.create(
         withCollaboration({
             schema: createHeadlessNoteSchema(),
             collaboration: {

@@ -26,17 +26,18 @@ import * as Y from "yjs";
 let shown: BlockNoteEditor | null = null;
 
 const Body = ({ doc, editable }: { doc: Y.Doc; editable: boolean }) => {
+    const provider = { document: doc, awareness: new Awareness(doc) };
     const editor = useCreateBlockNote(
         withCollaboration({
             collaboration: {
-                provider: { document: doc, awareness: new Awareness(doc) },
+                provider,
                 fragment: doc.getXmlFragment("document-store"),
                 user: { name: "me", color: "#000000" },
             },
         }) as never
     ) as unknown as BlockNoteEditor;
     shown = editor;
-    return <BlockNoteView editor={editor} editable={editable} />;
+    return <BlockNoteView editable={editable} editor={editor} />;
 };
 
 const text = () => shown!.prosemirrorState.doc.textContent;
