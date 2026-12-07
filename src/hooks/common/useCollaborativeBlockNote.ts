@@ -4,6 +4,7 @@ import { CommentsExtension, DefaultThreadStoreAuth } from "@blocknote/core/comme
 import { blocksToYXmlFragment, withCollaboration, YjsThreadStore } from "@blocknote/core/yjs";
 import { useCreateBlockNote } from "@blocknote/react";
 import { HocuspocusProvider } from "@hocuspocus/provider";
+import { yUndoPluginKey } from "y-prosemirror";
 import * as Y from "yjs";
 
 import { genosTableOptions } from "../../components/editors/genosBlockSpecs";
@@ -281,6 +282,10 @@ export function useCollaborativeBlockNote({
                 } else {
                     editor.replaceBlocks(editor.document, blocks);
                 }
+                // Loading the body is not this person's edit, and both writes above are
+                // recorded as one: Cmd+Z right after opening emptied the body (MIP-3036).
+                const state = editor.prosemirrorState;
+                if (state) yUndoPluginKey.getState(state)?.undoManager.clear();
             };
             setTimeout(() => {
                 if (!editor) return;

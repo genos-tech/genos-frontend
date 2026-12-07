@@ -1,5 +1,5 @@
 diff --git a/node_modules/y-prosemirror/dist/y-prosemirror.cjs b/node_modules/y-prosemirror/dist/y-prosemirror.cjs
-index de4d1e6..5dddd5b 100644
+index de4d1e6..4772613 100644
 --- a/node_modules/y-prosemirror/dist/y-prosemirror.cjs
 +++ b/node_modules/y-prosemirror/dist/y-prosemirror.cjs
 @@ -321,35 +321,41 @@ const ySyncPlugin = (yXmlFragment, {
@@ -71,6 +71,25 @@ index de4d1e6..5dddd5b 100644
    }
  };
  
+@@ -2166,6 +2172,18 @@ const yUndoPlugin = ({ protectedNodes = defaultProtectedNodes, trackedOrigins =
+   view: view => {
+     const ystate = ySyncPluginKey.getState(view.state);
+     const undoManager = yUndoPluginKey.getState(view.state).undoManager;
++    // PATCH(genos): the undo manager is made with the editor STATE but destroyed
++    // with the editor VIEW (yjs/y-prosemirror#102, not fixed in 1.3.7). A view
++    // destroyed and made again on the same state (BlockNote remounts its view
++    // whenever the `editable` prop changes, so every body that opens read-only
++    // until it loads) got back a destroyed manager that no longer listens to the
++    // Y.Doc, and Cmd+Z did nothing (MIP-3036). Listen again, with the stacks it
++    // kept; not when the Y.Doc itself is gone.
++    if (!undoManager.trackedOrigins.has(undoManager) && !undoManager.doc.isDestroyed) {
++      undoManager.trackedOrigins.add(undoManager);
++      undoManager.doc.on('afterTransaction', undoManager.afterTransactionHandler);
++      undoManager.doc.on('destroy', undoManager.destroy);
++    }
+     undoManager.on('stack-item-added', ({ stackItem }) => {
+       const binding = ystate.binding;
+       if (binding) {
 diff --git a/node_modules/y-prosemirror/src/plugins/sync-plugin.js b/node_modules/y-prosemirror/src/plugins/sync-plugin.js
 index dccfb76..a2d9b93 100644
 --- a/node_modules/y-prosemirror/src/plugins/sync-plugin.js
@@ -149,3 +168,26 @@ index dccfb76..a2d9b93 100644
    }
  }
  
+diff --git a/node_modules/y-prosemirror/src/plugins/undo-plugin.js b/node_modules/y-prosemirror/src/plugins/undo-plugin.js
+index 7c9448b..de58bd4 100644
+--- a/node_modules/y-prosemirror/src/plugins/undo-plugin.js
++++ b/node_modules/y-prosemirror/src/plugins/undo-plugin.js
+@@ -104,6 +104,18 @@ export const yUndoPlugin = ({ protectedNodes = defaultProtectedNodes, trackedOri
+   view: view => {
+     const ystate = ySyncPluginKey.getState(view.state)
+     const undoManager = yUndoPluginKey.getState(view.state).undoManager
++    // PATCH(genos): the undo manager is made with the editor STATE but destroyed
++    // with the editor VIEW (yjs/y-prosemirror#102, not fixed in 1.3.7). A view
++    // destroyed and made again on the same state (BlockNote remounts its view
++    // whenever the `editable` prop changes, so every body that opens read-only
++    // until it loads) got back a destroyed manager that no longer listens to the
++    // Y.Doc, and Cmd+Z did nothing (MIP-3036). Listen again, with the stacks it
++    // kept; not when the Y.Doc itself is gone.
++    if (!undoManager.trackedOrigins.has(undoManager) && !undoManager.doc.isDestroyed) {
++      undoManager.trackedOrigins.add(undoManager)
++      undoManager.doc.on('afterTransaction', undoManager.afterTransactionHandler)
++      undoManager.doc.on('destroy', undoManager.destroy)
++    }
+     undoManager.on('stack-item-added', ({ stackItem }) => {
+       const binding = ystate.binding
+       if (binding) {
