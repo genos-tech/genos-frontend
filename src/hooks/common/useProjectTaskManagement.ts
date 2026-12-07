@@ -284,7 +284,9 @@ export const useProjectTaskManagement = ({
         }
     }, [useTM.isNewTaskCreated]);
 
-    // Auto-load task when preview ID changes
+    // Auto-load task when preview ID changes. Keyed on the project's id: the
+    // project object gets a new identity several times while a page starts (its
+    // tags, its privacy), and each one asked for the open task again.
     useEffect(() => {
         if (usePM.currentProject && useTM.currentPreviewTaskId !== -1) {
             useTM.loadTask(usePM.currentProject.projectId, useTM.currentPreviewTaskId);
@@ -298,7 +300,7 @@ export const useProjectTaskManagement = ({
                 useTM.setIsTaskPreviewVisible(true);
             }
         }
-    }, [useTM.currentPreviewTaskId, usePM.currentProject]);
+    }, [useTM.currentPreviewTaskId, usePM.currentProject?.projectId]);
 
     // Reset task state when team/project changes
     useEffect(() => {
