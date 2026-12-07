@@ -15,6 +15,7 @@ import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { TaskDependencyRef, TaskProps } from "../../../../../types/tasks";
+import { cachedTaskViewOf } from "../../../services/cachedTaskDraw";
 import { StatusChip } from "../../autocompletes/ACTaskSelector";
 import { TaskIdText } from "../../card";
 import { ModalManageDependencies } from "../../modals/ModalManageDependencies";
@@ -72,7 +73,8 @@ export const TaskDependenciesBlock = ({
     const urlLinkModal = useUrlLinkModal();
 
     const taskId = taskContent.id ?? null;
-    const deps = (taskId != null && useTM.taskDependencies[taskId]) || {
+    const deps = (taskId != null &&
+        (useTM.taskDependencies[taskId] ?? cachedTaskViewOf(taskId)?.dependencies)) || {
         blocking: [],
         blockedBy: [],
     };

@@ -285,16 +285,21 @@ export class PerfRecorderCore {
         const events = this.paints.filter((p) => p.t >= o.t0 - 100 && p.t <= o.t0 + 1000);
         const paint = events.length ? Math.max(...events.map((p) => p.d)) : null;
 
+        const pane = this.taskPane(o);
+        // For a task, content is the moment the pane drew it, from this device or the server;
+        // what refreshes behind it is in `settle_ms` (MIP-3000). Elsewhere it is still the end
+        // of the foreground work.
+        const contentEnd = contentEnds.length ? clampInt(Math.max(...contentEnds) - o.t0) : null;
         return {
             kind: o.kind,
             paint_ms: paint === null ? null : clampInt(paint),
             settle_ms: ends.length ? clampInt(Math.max(...ends) - o.t0) : null,
-            content_ms: contentEnds.length ? clampInt(Math.max(...contentEnds) - o.t0) : null,
+            content_ms: o.taskId == null ? contentEnd : (pane.drawn_ms ?? null),
             blocked_ms: clampInt(blocked),
             longest_ms: clampInt(longest),
             requests: reqs.length,
             window_ms: clampInt(windowEnd - o.t0),
-            ...this.taskPane(o),
+            ...pane,
         };
     }
 

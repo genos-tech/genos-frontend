@@ -33,6 +33,7 @@ import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import type { TaskGraphScope } from "../../diagram/types";
 import { useAppliedMilestoneScope } from "../../hooks/useAppliedMilestoneScope";
 import { useDeleteTask } from "../../hooks/useDeleteTask";
+import { readTaskAhead } from "../../services/cachedTaskDraw";
 import { createQuickTask } from "../../services/createQuickTask";
 import { emitTasksBulkChanged, emitTaskTouched } from "../../services/taskEvents";
 import { reportTaskNotSaved, TaskNotSavedError } from "../../services/taskNotSavedError";
@@ -1255,6 +1256,7 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
             } else if (task.id != null) {
                 setPendingTaskId(Number(task.id));
                 setPendingMilestoneId(null);
+                readTaskAhead(myself, Number(task.id));
             }
             setIsTaskPreviewVisibleRow(true);
 
@@ -1263,7 +1265,7 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
             // coalesce into a single load for the last row.
             scheduleSwitchPreview(task);
         },
-        [setIsTaskPreviewVisibleRow, scheduleSwitchPreview]
+        [myself, setIsTaskPreviewVisibleRow, scheduleSwitchPreview]
     );
 
     // Resolve "is this row the selected/previewed one" HERE rather than

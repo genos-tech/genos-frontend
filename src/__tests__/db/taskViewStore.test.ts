@@ -9,13 +9,9 @@ import { deleteDB } from "idb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DB_NAME, initDB, MAX_CACHED_TASK_VIEWS, STORES } from "../../db/config";
-import {
-    allowTaskView,
-    purgeTaskView,
-    readTaskView,
-    TASK_VIEW_MAX_AGE_MS,
-    taskViewWriter,
-} from "../../db/services/task-view.service";
+import { allowTaskView, purgeTaskView, taskViewWriter } from "../../db/services/task-view.service";
+// Importing the store is what plugs the writer in, as the task pane's code does in the app.
+import { readTaskView, TASK_VIEW_MAX_AGE_MS } from "../../db/services/task-view.store";
 import { DatabaseUtils } from "../../db/utils/database";
 import { loadTaskNotes } from "../../features/notes/task-notes/services/loadTaskNotes";
 import { ACTIVE_CHILD_STATUSES } from "../../features/tasks/services/childTaskStatuses";

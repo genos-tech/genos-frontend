@@ -20,6 +20,7 @@ import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { TaskProps } from "../../../../../types/tasks";
 import { joinOpenLanding, useTaskOpenLanding } from "../../../hooks/TaskOpenLandingContext";
+import { cachedTaskViewOf } from "../../../services/cachedTaskDraw";
 import {
     ACTIVE_CHILD_STATUSES,
     HIDDEN_CHILD_STATUSES,
@@ -70,6 +71,15 @@ type TaskSubTasksBlockProps = {
     // without this, clicking a sub-task in the modal did nothing.
     hostZIndex?: number;
 };
+/** The sub-task list kept on this device, in the shape the block holds it. */
+const cachedChildren = (taskId: number | undefined) => {
+    const answer = cachedTaskViewOf(taskId)?.childTasks;
+    if (!answer) return null;
+    if (!isScopedChildTasks(answer)) return { rows: answer, hidden: 0, all: true };
+    const hidden = HIDDEN_CHILD_STATUSES.reduce((n, s) => n + (answer.statusCounts?.[s] ?? 0), 0);
+    return { rows: answer.tasks, hidden, all: false };
+};
+
 export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
     const { t } = useTranslation(withTasks);
     const {
@@ -248,9 +258,10 @@ export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
 
     // Another task starts with its Closed sub-tasks hidden again.
     useEffect(() => {
+        const cached = cachedChildren(currentTaskContent.id);
         setShowHidden(false);
-        setHiddenCount(0);
-        setHiddenLoaded(false);
+        setHiddenCount(cached?.hidden ?? 0);
+        setHiddenLoaded(cached?.all ?? false);
     }, [currentTaskContent.id]);
 
     // Reset the quick-add UI when the user navigates between preview
@@ -270,6 +281,19 @@ export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
     const loadKey = loadsChildren
         ? `${currentTaskContent.id}:${currentTaskContent.project!.projectId}`
         : null;
+    // A task drawn from this device: its sub-tasks are in the first render of it (MIP-3000).
+    // Set while rendering, so React redoes this block before anything is on screen.
+    if (loadKey !== null && childrenOf !== loadKey) {
+        const cached = cachedChildren(currentTaskContent.id);
+        if (cached) {
+            childrenOfRef.current = loadKey;
+            setChildrenOf(loadKey);
+            setChildTasks(cached.rows);
+            setHiddenCount(cached.hidden);
+            setHiddenLoaded(cached.all);
+            setChildLoad({ key: loadKey, failed: false });
+        }
+    }
     const childAnswer = loadKey !== null && childLoad?.key === loadKey ? childLoad : null;
     const loadingChildren = loadKey !== null && childAnswer === null;
     const childrenFailed = childAnswer?.failed === true;

@@ -11,6 +11,7 @@ import {
 import { PartialBlock } from "@blocknote/core";
 
 import { buildTaskListGroups } from "../../features/tasks/meta/taskStatuses";
+import { cachedDraw } from "../../features/tasks/services/cachedDrawSlot";
 import {
     createTaskDependency,
     CreateTaskDependencyResult,
@@ -27,7 +28,7 @@ import { popSpecificProjectTasks } from "../../features/tasks/services/popSpecif
 import { primeProjectScopeFromStore } from "../../features/tasks/services/primeProjectScope";
 import { ProjectTemplateDefaults } from "../../features/tasks/services/projectTemplateDefaults";
 import { revalidateCachedTask } from "../../features/tasks/services/revalidateCachedTask";
-import { taskCacheStateOf } from "../../features/tasks/services/servedFromCache";
+import { servedFromCache, taskCacheStateOf } from "../../features/tasks/services/servedFromCache";
 import {
     getTaskLoadFailure,
     type TaskLoadFailureKind,
@@ -840,7 +841,22 @@ export const useTaskManagement = (
                 setPreviewLoadFailure({ projectId, kind: getTaskLoadFailure(taskId) });
             }
         };
+        const isSelected = () => String(taskId) === String(currentPreviewTaskIdRef.current);
+        // Only over the very copy that was shown: an edit or a newer load made since then
+        // must not be undone.
+        const replaceShown = (shown: TaskProps, next: TaskProps) =>
+            setCurrentPreviewTask((prev) => (prev === shown ? next : prev));
         try {
+            // A task opened before is drawn from this device first (MIP-3000).
+            const drawn =
+                String(currentPreviewTask?.id) === String(taskId)
+                    ? null
+                    : await cachedDraw.current?.(
+                          myself,
+                          taskId,
+                          allTasks.find((t) => String(t.id) === String(taskId))
+                      );
+            if (drawn && isSelected()) setCurrentPreviewTask(drawn);
             const loadedTask: TaskProps[] = await loadSpecificTask(
                 myself,
                 projectId,
@@ -854,25 +870,22 @@ export const useTaskManagement = (
             // resolves after a rapid switch (or a stale-closure loadUpdatedTask)
             // overwrites the final selection with the wrong task. The ref holds
             // the latest selected id, updated synchronously on every switch.
-            if (
-                loadedTask.length > 0 &&
-                String(loadedTask[0].id) === String(currentPreviewTaskIdRef.current)
-            ) {
-                setCurrentPreviewTask(loadedTask[0]);
+            if (loadedTask.length > 0 && String(loadedTask[0].id) === String(taskId)) {
+                if (!isSelected()) return;
+                const shown = drawn ?? loadedTask[0];
+                if (!drawn) setCurrentPreviewTask(shown);
+                // Not read from the device: this answer is the server's.
+                else if (!servedFromCache.has(loadedTask)) replaceShown(drawn, loadedTask[0]);
                 markTaskCache(taskId, taskCacheStateOf(loadedTask));
                 // Not awaited: the cached copy is on screen already (MIP-2752).
                 void revalidateCachedTask(myself, projectId, loadedTask, accessToken).then(
                     (fresh) => {
-                        // Only over the very copy that was shown: an edit or a newer load made
-                        // since then must not be undone.
-                        if (fresh) {
-                            setCurrentPreviewTask((prev) =>
-                                prev === loadedTask[0] ? fresh : prev
-                            );
-                        }
+                        if (fresh) replaceShown(shown, fresh);
+                        else if (getTaskLoadFailure(taskId) === "refused") markFailedIfSelected();
                     }
                 );
-            } else {
+            } else if (!drawn || getTaskLoadFailure(taskId) === "refused") {
+                // A drawn copy stays through a dropped connection or a server error.
                 markFailedIfSelected();
             }
         } catch (error) {
