@@ -63,23 +63,11 @@ describe.skipIf(!chrome)("Settings panels, laid out in a real browser", () => {
                 `${origin}/src/__tests__/browser/settingsOverflow.html`,
                 { width, height: 900, touch }
             );
-            for (let attempt = 1; ; attempt++) {
-                try {
-                    await page.eval(`new Promise((resolve, reject) => {
-                        const t0 = Date.now();
-                        const tick = () => {
-                            if (document.querySelector('[data-testid="pause-schedule-times"]')) resolve(true);
-                            else if (Date.now() - t0 > 120000) reject(new Error('harness did not render'));
-                            else setTimeout(tick, 100);
-                        };
-                        tick();
-                    })`);
-                    break;
-                } catch (e) {
-                    if (attempt >= 4 || !/context|destroyed|navigat/i.test(String(e))) throw e;
-                    await new Promise((r) => setTimeout(r, 1000));
-                }
-            }
+            await page.waitFor(
+                `document.querySelector('[data-testid="pause-schedule-times"]')`,
+                "harness did not render",
+                120_000
+            );
             await page.eval(
                 "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))"
             );

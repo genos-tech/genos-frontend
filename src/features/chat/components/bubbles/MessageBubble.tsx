@@ -14,6 +14,7 @@ import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../hooks/common/bubbleStylePreferenceState";
 import { useDoubleClickTodoPreference } from "../../../../hooks/common/doubleClickTodoPreferenceState";
+import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -354,8 +355,11 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         setReactions(message.reactions || []);
     }, [message]);
 
+    // Runs once per picked emoji; the rest is only read, as it stands at the pick.
+    const latest = useLatestRef({ reactions, myself, message, chat });
     useEffect(() => {
         if (selectedEmoji === null) return;
+        const { reactions, myself, message, chat } = latest.current;
         // v3 channelService.react / .unreact replaces the legacy
         // multi-emit reaction path. The legacy code fired up to THREE
         // `socket.emit("message_reaction", ...)` calls per click — one
@@ -415,7 +419,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                 });
         }
         setSelectedEmoji(null);
-    }, [selectedEmoji]);
+    }, [selectedEmoji, latest]);
 
     // Same chip-count rules as `BubbleUnderBar` — kept in sync because
     // this drives the bubble's `minWidth` calc (so an empty bubble

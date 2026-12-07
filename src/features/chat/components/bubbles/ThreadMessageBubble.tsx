@@ -13,6 +13,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../hooks/common/bubbleStylePreferenceState";
 import { useDoubleClickTodoPreference } from "../../../../hooks/common/doubleClickTodoPreferenceState";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
+import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import type { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -213,8 +214,11 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
         setReactions(message.reactions || []);
     }, [message]);
 
+    // Runs once per picked emoji; the rest is only read, as it stands at the pick.
+    const latest = useLatestRef({ reactions, myself, message, thread });
     useEffect(() => {
         if (selectedEmoji === null) return;
+        const { reactions, myself, message, thread } = latest.current;
         // v3 cutover. The legacy multi-emit `message_reaction` path
         // (one for the reply itself + a synthetic mirror at
         // messageId === 1 → the parent thread root, scoped per non-PM
@@ -262,7 +266,7 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
                 });
         }
         setSelectedEmoji(null);
-    }, [selectedEmoji]);
+    }, [selectedEmoji, latest]);
 
     // Thread bubble action buttons - consolidated into a single "More" menu.
     //

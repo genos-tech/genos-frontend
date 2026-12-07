@@ -19,6 +19,7 @@ import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { anchoredInvisibleHitAreaSx } from "../../../../components/ui/touchTargets";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
+import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../../i18n";
@@ -189,6 +190,8 @@ export const ChatSearch = (props: ChatSearchProps) => {
         setOpenSearchBox(false);
     };
 
+    // Loads when the box starts loading; who is asking is only read at that moment.
+    const latest = useLatestRef({ myself, accessToken });
     useEffect(() => {
         let active = true;
 
@@ -197,7 +200,10 @@ export const ChatSearch = (props: ChatSearchProps) => {
         }
 
         (async () => {
-            const loadedUsers: SearchListProps[] = await loadSearchList(myself, accessToken);
+            const loadedUsers: SearchListProps[] = await loadSearchList(
+                latest.current.myself,
+                latest.current.accessToken
+            );
 
             if (active) {
                 setOptions([...loadedUsers]);
@@ -207,7 +213,7 @@ export const ChatSearch = (props: ChatSearchProps) => {
         return () => {
             active = false;
         };
-    }, [loading]);
+    }, [loading, latest]);
 
     useEffect(() => {
         if (!open) {

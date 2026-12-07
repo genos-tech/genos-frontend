@@ -62,17 +62,8 @@ type Result = {
     search: Control;
 };
 
-const waitForRows = (page: Page) =>
-    page.eval(`new Promise((resolve, reject) => {
-        const t0 = Date.now();
-        const tick = () => {
-            if (document.querySelectorAll('[data-testid="chat-list"] .NavItem-actions').length === 4
-                && document.querySelector('.MuiAutocomplete-popupIndicator')) resolve(true);
-            else if (Date.now() - t0 > 60000) reject(new Error('harness did not render'));
-            else setTimeout(tick, 100);
-        };
-        tick();
-    })`);
+const RENDERED = `document.querySelectorAll('[data-testid="chat-list"] .NavItem-actions').length === 4
+    && document.querySelector('.MuiAutocomplete-popupIndicator')`;
 
 const FINGER = 44;
 // The probe reads a 1px grid, so a box can come out one pixel larger than the layout.
@@ -102,16 +93,7 @@ describe.skipIf(!chrome)("chat list touch targets, laid out in a real browser", 
             height: 844,
             touch: opts.touch,
         });
-        // Vite's dependency optimizer can reload a cold page once: retry when the context goes.
-        for (let attempt = 1; ; attempt++) {
-            try {
-                await waitForRows(page);
-                break;
-            } catch (e) {
-                if (attempt >= 4 || !/context|destroyed|navigat/i.test(String(e))) throw e;
-                await new Promise((r) => setTimeout(r, 1000));
-            }
-        }
+        await page.waitFor(RENDERED, "harness did not render");
         // Fonts and the avatars' first paint move nothing, but let the layout settle.
         await page.eval(
             "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))"
@@ -141,6 +123,13 @@ describe.skipIf(!chrome)("chat list touch targets, laid out in a real browser", 
         await bounded(browser?.close());
         await bounded(closeServer?.());
     }, 60_000);
+
+    // The profile dialog asks for the member's details. Answered with the app's index.html (Vite's
+    // single-page fallback), that call made the server re-bundle in the middle of the next taps.
+    it("answers an API call the harness cannot serve with a 404, not with the app", async () => {
+        const res = await fetch(`${origin}/team/getTeamMemberInfo/?user_id=u2`);
+        expect(res.status).toBe(404);
+    });
 
     for (const mode of ["light", "dark"] as const) {
         it(`at 390px with touch (${mode}): a tap reaches the row, and each control is its own 44px target`, async () => {

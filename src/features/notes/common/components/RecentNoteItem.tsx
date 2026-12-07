@@ -37,18 +37,18 @@ interface RecentNoteItemProps {
 }
 
 /**
- * Below this row width an HTML note's title cannot sit beside the chip and the time (at a 1024px
- * window the row is 199px and the title got 8px, MIP-3012): the chip moves to the second line and
- * the time is left to the title's tooltip. Other rows are the same at every width.
+ * Below this row width a title cannot sit beside the time (at a 1024px window the row is 199px,
+ * MIP-3012, MIP-3020): the time is left to the title's tooltip, and an HTML note's chip moves to
+ * the second line.
  */
 const NARROW_ROW_MAX = 279;
 const NARROW_ROW = `@container (max-width: ${NARROW_ROW_MAX}px)`;
 
 /**
- * An HTML note's title: the whole of it, and in a narrow row when it was opened, as a tooltip.
+ * The row's title: the whole of it, and in a narrow row when it was opened, as a tooltip.
  * Measured when a pointer arrives, because the sidebar's width changes under the row.
  */
-const HtmlRowTitle = ({ title, opened }: { title: string; opened: string }) => {
+const RowTitle = ({ title, opened }: { title: string; opened: string }) => {
     const [hint, setHint] = useState<{ title: boolean; opened: boolean }>({
         title: false,
         opened: false,
@@ -139,7 +139,7 @@ function RecentNoteItemComponent({
             // An HTML page wears the page icon in this slot (MIP-2215); the second line still says
             // where it lives, which is what the origin icon was for.
             icon={isHtml ? <NoteKindIcon note={note} /> : <NoteOriginIcon noteType={noteType} />}
-            label={isHtml ? <HtmlRowTitle opened={opened} title={title} /> : title}
+            label={<RowTitle opened={opened} title={title} />}
             lines={subLabel ? 2 : 1}
             selected={isSelected}
             unread={hasUnread}
@@ -169,18 +169,15 @@ function RecentNoteItemComponent({
                     subLabel
                 )
             }
-            // An empty trailing slot would still cost the title the row's gap.
-            sx={
-                isHtml
-                    ? {
-                          containerType: "inline-size",
-                          ...(chipMoves &&
-                              !hasUnread && {
-                                  [NARROW_ROW]: { "& .NavItem-trailing": { display: "none" } },
-                              }),
-                      }
-                    : undefined
-            }
+            sx={{
+                containerType: "inline-size",
+                // An empty trailing slot would still cost the title the row's gap. Narrow, it is
+                // empty unless it holds the unread dot or a chip with no second line to go to.
+                ...(!hasUnread &&
+                    (!isHtml || chipMoves) && {
+                        [NARROW_ROW]: { "& .NavItem-trailing": { display: "none" } },
+                    }),
+            }}
             trailing={
                 opened || hasUnread || isHtml ? (
                     <>
@@ -208,7 +205,7 @@ function RecentNoteItemComponent({
                                     whiteSpace: "nowrap",
                                     fontVariantNumeric: "tabular-nums",
                                     mr: hasUnread ? 0.75 : 0,
-                                    ...(isHtml && { [NARROW_ROW]: { display: "none" } }),
+                                    [NARROW_ROW]: { display: "none" },
                                 }}
                             >
                                 {opened}

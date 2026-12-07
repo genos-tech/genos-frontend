@@ -329,6 +329,28 @@ describe("renaming and removing", () => {
         expect(await addButton()).toHaveFocus();
     });
 
+    it.each([
+        ["an account with a password", true],
+        ["a Google or GitHub account", false],
+    ])("says what stays signed in for %s", async (_, eligible) => {
+        get.mockImplementation((url: string) =>
+            Promise.resolve({ data: url === "/user/mfa/" ? { eligible } : [PHONE] })
+        );
+        render();
+        await addButton();
+        await waitFor(() => expect(get).toHaveBeenCalledWith("/user/mfa/", expect.anything()));
+        await openMenu("Remove");
+        const ask = screen.getByRole("alertdialog", { name: "Remove this passkey?" });
+        expect(
+            within(ask).getByText(/Devices that are already signed in stay signed in\./)
+        ).toBeInTheDocument();
+        await waitFor(() =>
+            expect(within(ask).queryAllByText(/reset your password/)).toHaveLength(
+                eligible ? 1 : 0
+            )
+        );
+    });
+
     it("asks for the password when the server wants it, then removes", async () => {
         get.mockResolvedValueOnce({ data: [PHONE] }).mockResolvedValue({ data: [] });
         del.mockRejectedValueOnce(refused(403, "recent_auth_required")).mockResolvedValue({});
@@ -358,6 +380,91 @@ describe("renaming and removing", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong.");
         expect(rows()).toHaveLength(1);
         expect(toasts).not.toHaveBeenCalled();
+    });
+});
+
+describe("telling the password manager about a removal", () => {
+    const ACCEPTED = {
+        rpId: "genos.example",
+        userId: "aGFuZGxl",
+        allAcceptedCredentialIds: ["a2V5"],
+    };
+    const signal = vi.fn();
+
+    beforeEach(() => {
+        get.mockResolvedValueOnce({ data: [PHONE] }).mockResolvedValue({ data: [] });
+        signal.mockResolvedValue(undefined);
+        vi.stubGlobal("PublicKeyCredential", { signalAllAcceptedCredentials: signal });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const remove = async () => {
+        render();
+        await userEvent.click(
+            await screen.findByRole("button", { name: "Actions for iPhone · Safari" })
+        );
+        await userEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+        const dialog = await screen.findByRole("alertdialog");
+        await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
+    };
+    const done = () => waitFor(() => expect(toasts).toHaveBeenCalledWith("Passkey removed"));
+
+    it("passes on what the server answered", async () => {
+        del.mockResolvedValue({ data: { accepted: ACCEPTED } });
+        await remove();
+        await done();
+        expect(signal).toHaveBeenCalledTimes(1);
+        expect(signal).toHaveBeenCalledWith(ACCEPTED);
+    });
+
+    it("sends the empty list after the last passkey", async () => {
+        const none = { ...ACCEPTED, allAcceptedCredentialIds: [] };
+        del.mockResolvedValue({ data: { accepted: none } });
+        await remove();
+        await done();
+        expect(signal).toHaveBeenCalledWith(none);
+    });
+
+    it("says nothing to it when the server sends no list", async () => {
+        del.mockResolvedValue({ data: "" });
+        await remove();
+        await done();
+        expect(signal).not.toHaveBeenCalled();
+    });
+
+    it("says nothing to it when the removal failed", async () => {
+        del.mockRejectedValue(refused(500));
+        await remove();
+        expect(await screen.findByRole("alert")).toBeInTheDocument();
+        expect(signal).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["a browser without the call", {}],
+        ["a browser without passkeys", undefined],
+        [
+            "a call that throws",
+            {
+                signalAllAcceptedCredentials: () => {
+                    throw new TypeError("bad");
+                },
+            },
+        ],
+        [
+            "a call that rejects",
+            { signalAllAcceptedCredentials: () => Promise.reject(new Error("SecurityError")) },
+        ],
+        [
+            "a call that never answers",
+            { signalAllAcceptedCredentials: () => new Promise(() => {}) },
+        ],
+    ])("removes as usual in %s", async (_, credentials) => {
+        vi.stubGlobal("PublicKeyCredential", credentials);
+        del.mockResolvedValue({ data: { accepted: ACCEPTED } });
+        await remove();
+        await done();
+        await waitFor(() => expect(rows()).toHaveLength(0));
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 });
 

@@ -8,13 +8,15 @@ settings: [security, account, developer]
 
 A passkey lets you sign in with Face ID, Touch ID, a fingerprint or your device PIN instead of a password. It stays on your device and can't be phished. Settings > **Security** > **Passkeys** lists yours. If you don't see a **Passkeys** section there, passkeys are not available yet.
 
-- **Add one:** choose **Add a passkey**, confirm your password if Genos asks, and follow your browser. It can save the passkey on this device, in a password manager, on a security key, or on your phone by scanning a QR code. You can name it right away. A person can have up to 20.
-- **Rename or remove:** use the menu at the end of the passkey's row. Removing it stops it from signing in. Sessions already open on that device stay signed in until you sign out everywhere. Also delete it from the device's saved passwords.
+- **Sign in:** on the sign-in page choose **Sign in with a passkey**, or pick your passkey when your browser suggests it in the email field. No password or 6-digit code is asked. On a computer without your passkey, the browser can show a QR code to scan with your phone (keep Bluetooth on for both).
+- **As the second step:** if two-step verification is on and you type your password, choose **Use a passkey instead** of the 6-digit code.
+- **Add one:** choose **Add a passkey**, confirm it's you if Genos asks (your password, or a passkey you already have), and follow your browser. It can save the passkey on this device, in a password manager, on a security key, or on your phone by scanning a QR code. You can name it right away. A person can have up to 20.
+- **Rename or remove:** use the menu at the end of the passkey's row. Removing it stops it from signing in. A device that is already signed in stays signed in; if your account has a password, resetting it signs every device out. Also delete the passkey from the device's saved passwords.
 - **Synced** means your password manager makes it available on your other devices too.
 - A paused passkey that looked copied: remove it and add it again.
 - After you reset your password, a passkey added in the 7 days before is paused. If you added it, choose **Confirm** on its row and enter your new password. If not, remove it.
-- Genos emails you when a passkey is added or removed.
-- If you sign in with Google or GitHub, you have no password to confirm. If Genos asks, sign out, sign in again and add the passkey within a few minutes.
+- Genos emails you when a passkey is added, removed or paused.
+- If you sign in with Google or GitHub, you have no password to confirm. Genos asks for a passkey you already have. If you have none yet, sign out, sign in again and add the passkey within 5 minutes.
 - If your browser can't create passkeys, use Safari, Chrome or Edge.
 
 ## Two-step verification
@@ -32,13 +34,17 @@ To turn it on:
 4. Enter the 6-digit code the app shows. The code changes every 30 seconds.
 5. Save your 10 recovery codes (**Copy all** or **Download**), confirm with "I have saved these codes", and choose **Done**. They are shown only this once. Keep them apart from your password.
 
-When you sign in, enter the code from the app. If you don't have your phone, choose **Use a recovery code**. Each recovery code works once. Settings > **Security** shows how many are left. **Get new recovery codes** replaces the whole set, and the old codes stop working.
+When you sign in with your password, enter the code from the app, or use a passkey if you have one. If you don't have your phone, choose **Use a recovery code**. Each recovery code works once. Settings > **Security** shows how many are left. **Get new recovery codes** replaces the whole set, and the old codes stop working.
 
 **Turn off**, **Turn on** and **Get new recovery codes** all ask for your password.
 
-After 5 wrong codes in a row, the account is locked for 15 minutes. Each further wrong code makes the wait longer, up to 24 hours.
+After 5 wrong codes in a row (a passkey that fails at this step counts too), the account is locked for 15 minutes. Each further wrong code makes the wait longer, up to 24 hours.
 
 ## If you lose your phone
+
+If your phone held a passkey, sign in another way and remove that passkey in Settings > **Security**. A synced passkey is also available on a new phone that uses the same password manager.
+
+If you use two-step verification:
 
 1. Sign in with your password, then choose **Use a recovery code** and enter one of your codes.
 2. Open Settings > **Security**, choose **Turn off**, then **Turn on** again with your new phone.
@@ -48,7 +54,7 @@ If you have lost your recovery codes too, email genos.support@genosai.dev. Suppo
 
 ## Your password is asked again
 
-Before you add an API key or a webhook, connect an AI app, or give a connected app more access, Genos asks for your password ("Confirm it's you"). After that it does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password to enter, so they are not asked.
+Before you add an API key or a webhook, connect an AI app, or give a connected app more access, Genos asks you to confirm it's you with your password, or with a passkey if you have one. After that it does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password: where passkeys are available they use a passkey or sign in again, and otherwise they are not asked.
 
 Genos also emails the address you signed up with whenever an API key, a webhook or an AI-app connection is created on your account.
 
@@ -56,6 +62,7 @@ Genos also emails the address you signed up with whenever an API key, a webhook 
 
 - There is no way to change your password while signed in. Sign out, choose **Forgot password?** on the sign-in page, and use the link in the email. This works only for accounts that sign in with email and password.
 - Resetting your password signs you out everywhere. It also ends your connected AI apps and your API keys. Reconnect your apps and create new keys when you need them.
+- Resetting your password does not remove your passkeys. If you have any, the reset email says how many, so you can check them.
 - Your email address cannot be changed in the app.
 
 ## See what happened
