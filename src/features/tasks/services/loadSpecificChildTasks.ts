@@ -1,9 +1,11 @@
 import axios from "axios";
 
+import { taskViewWriter } from "../../../db/services/task-view.service";
 import { authApi } from "../../../services/api";
 import { createRequestCache } from "../../../services/requestCache";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
+import { ACTIVE_CHILD_STATUSES } from "./childTaskStatuses";
 import { onTasksBulkChanged, onTaskTouched } from "./taskEvents";
 
 // Child lists change rarely (subtask create / status / reparent), and
@@ -86,7 +88,13 @@ export async function loadSpecificChildTasks(
             return await childTasksCache.get(cacheKey, async () => {
                 let query: string = `team_id=${myself.teamId}&project_id=${projectId}&current_task_id=${currentTaskId}`;
                 if (scope) query += `&statuses=${encodeURIComponent(scope)}`;
+                // Only the pane's first answer is kept: the active statuses.
+                const keep =
+                    scope === ACTIVE_CHILD_STATUSES.join(",")
+                        ? taskViewWriter(myself, currentTaskId, "childTasks")
+                        : null;
                 const res = await api.get(`/task/childTasks/?${query}`);
+                if (res.data) void keep?.(res.data);
                 return res.data;
             });
         } else {

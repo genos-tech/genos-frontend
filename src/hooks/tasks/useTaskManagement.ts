@@ -999,9 +999,10 @@ export const useTaskManagement = (
                         const kept = keepIfEqual(prev[taskId], result);
                         return kept === prev[taskId] ? prev : { ...prev, [taskId]: kept };
                     }),
-                land
+                land,
+                { teamId: myself?.teamId, userId: myself?.userId }
             ),
-        [accessToken]
+        [accessToken, myself?.teamId, myself?.userId]
     );
 
     const addTaskDependency = useCallback(

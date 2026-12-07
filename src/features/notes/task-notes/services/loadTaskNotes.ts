@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import { taskViewWriter } from "../../../../db/services/task-view.service";
 import { authApi } from "../../../../services/api";
 import { createRequestCache } from "../../../../services/requestCache";
 import { UserProps } from "../../../../types/admin";
@@ -25,7 +26,9 @@ export const loadTaskNotes = async (
             const cacheKey = `notes:${taskId}:${myself.teamId}:${projectId}`;
             return await taskNotesCache.get(cacheKey, async () => {
                 const query: string = `team_id=${myself.teamId}&project_id=${projectId}&task_id=${taskId}`;
+                const keep = taskViewWriter(myself, taskId, "notes");
                 const res = await api.get(`/note/task/?${query}`);
+                if (Array.isArray(res.data)) void keep(res.data);
                 return res.data;
             });
         } else {

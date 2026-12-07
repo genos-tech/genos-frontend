@@ -70,6 +70,7 @@ const SEED: Array<[string, Record<string, unknown>]> = [
     [STORES.ACTIVITY_MESSAGES, { activityId: "a1" }],
     [STORES.TASK_META, { id: 1 }],
     [STORES.TASK_FULL, { id: 1 }],
+    [STORES.TASK_VIEW, { id: 1 }],
     [STORES.PERSONAL_NOTES, { noteId: 1 }],
     [STORES.TASK_NOTES, { noteId: 1 }],
     [STORES.CHAT_NOTES, { noteId: 1 }],
