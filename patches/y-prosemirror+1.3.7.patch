@@ -1,8 +1,25 @@
 diff --git a/node_modules/y-prosemirror/dist/y-prosemirror.cjs b/node_modules/y-prosemirror/dist/y-prosemirror.cjs
-index de4d1e6..5dddd5b 100644
+index de4d1e6..9bcf435 100644
 --- a/node_modules/y-prosemirror/dist/y-prosemirror.cjs
 +++ b/node_modules/y-prosemirror/dist/y-prosemirror.cjs
-@@ -321,35 +321,41 @@ const ySyncPlugin = (yXmlFragment, {
+@@ -269,8 +269,15 @@ const ySyncPlugin = (yXmlFragment, {
+       }
+       onFirstRender();
+       return {
+-        update: () => {
++        update: (_view, prevState) => {
+           const pluginState = plugin.getState(view.state);
++          // PATCH(genos): an undo can take everything out of the shared document
++          // while ProseMirror still shows one blank block. The next update that
++          // changed nothing (a cursor move) wrote that block back as a new edit,
++          // which dropped the redo (MIP-3036).
++          if (binding.type.length === 0 && prevState.doc.eq(view.state.doc)) {
++            return;
++          }
+           if (
+             pluginState.snapshot == null && pluginState.prevSnapshot == null
+           ) {
+@@ -321,35 +328,41 @@ const ySyncPlugin = (yXmlFragment, {
   * @param {ProsemirrorBinding} binding
   */
  const restoreRelativeSelection = (tr, relSel, binding) => {
@@ -71,11 +88,61 @@ index de4d1e6..5dddd5b 100644
    }
  };
  
+@@ -2102,7 +2115,12 @@ const undoCommand = (state, dispatch) => dispatch == null ? yUndoPluginKey.getSt
+  */
+ const redoCommand = (state, dispatch) => dispatch == null ? yUndoPluginKey.getState(state)?.undoManager?.canRedo() : redo(state);
+ 
+-const defaultProtectedNodes = new Set(['paragraph']);
++// PATCH(genos): no node name is protected from an undo (upstream: 'paragraph').
++// Every BlockNote paragraph sits in a blockContainer, so keeping one saved
++// nothing; but a line turned INTO a paragraph (Backspace on a bullet) that
++// someone else had since typed in was kept beside the restored one, a block
++// cannot hold two, and the sync plugin deleted the whole stored block (MIP-3036).
++const defaultProtectedNodes = new Set();
+ 
+ /**
+  * @param {import('yjs').Item} item
+@@ -2166,6 +2184,18 @@ const yUndoPlugin = ({ protectedNodes = defaultProtectedNodes, trackedOrigins =
+   view: view => {
+     const ystate = ySyncPluginKey.getState(view.state);
+     const undoManager = yUndoPluginKey.getState(view.state).undoManager;
++    // PATCH(genos): the undo manager is made with the editor STATE but destroyed
++    // with the editor VIEW (yjs/y-prosemirror#102, not fixed in 1.3.7). A view
++    // destroyed and made again on the same state (BlockNote remounts its view
++    // whenever the `editable` prop changes, so every body that opens read-only
++    // until it loads) got back a destroyed manager that no longer listens to the
++    // Y.Doc, and Cmd+Z did nothing (MIP-3036). Listen again, with the stacks it
++    // kept; not when the Y.Doc itself is gone.
++    if (!undoManager.trackedOrigins.has(undoManager) && !undoManager.doc.isDestroyed) {
++      undoManager.trackedOrigins.add(undoManager);
++      undoManager.doc.on('afterTransaction', undoManager.afterTransactionHandler);
++      undoManager.doc.on('destroy', undoManager.destroy);
++    }
+     undoManager.on('stack-item-added', ({ stackItem }) => {
+       const binding = ystate.binding;
+       if (binding) {
 diff --git a/node_modules/y-prosemirror/src/plugins/sync-plugin.js b/node_modules/y-prosemirror/src/plugins/sync-plugin.js
-index dccfb76..a2d9b93 100644
+index dccfb76..5b05a45 100644
 --- a/node_modules/y-prosemirror/src/plugins/sync-plugin.js
 +++ b/node_modules/y-prosemirror/src/plugins/sync-plugin.js
-@@ -247,35 +247,46 @@ export const ySyncPlugin = (yXmlFragment, {
+@@ -195,8 +195,15 @@ export const ySyncPlugin = (yXmlFragment, {
+       }
+       onFirstRender()
+       return {
+-        update: () => {
++        update: (_view, prevState) => {
+           const pluginState = plugin.getState(view.state)
++          // PATCH(genos): an undo can take everything out of the shared document
++          // while ProseMirror still shows one blank block. The next update that
++          // changed nothing (a cursor move) wrote that block back as a new edit,
++          // which dropped the redo (MIP-3036).
++          if (binding.type.length === 0 && prevState.doc.eq(view.state.doc)) {
++            return
++          }
+           if (
+             pluginState.snapshot == null && pluginState.prevSnapshot == null
+           ) {
+@@ -247,35 +254,46 @@ export const ySyncPlugin = (yXmlFragment, {
   * @param {ProsemirrorBinding} binding
   */
  const restoreRelativeSelection = (tr, relSel, binding) => {
@@ -149,3 +216,40 @@ index dccfb76..a2d9b93 100644
    }
  }
  
+diff --git a/node_modules/y-prosemirror/src/plugins/undo-plugin.js b/node_modules/y-prosemirror/src/plugins/undo-plugin.js
+index 7c9448b..25d6a1a 100644
+--- a/node_modules/y-prosemirror/src/plugins/undo-plugin.js
++++ b/node_modules/y-prosemirror/src/plugins/undo-plugin.js
+@@ -40,7 +40,12 @@ export const undoCommand = (state, dispatch) => dispatch == null ? yUndoPluginKe
+  */
+ export const redoCommand = (state, dispatch) => dispatch == null ? yUndoPluginKey.getState(state)?.undoManager?.canRedo() : redo(state)
+ 
+-export const defaultProtectedNodes = new Set(['paragraph'])
++// PATCH(genos): no node name is protected from an undo (upstream: 'paragraph').
++// Every BlockNote paragraph sits in a blockContainer, so keeping one saved
++// nothing; but a line turned INTO a paragraph (Backspace on a bullet) that
++// someone else had since typed in was kept beside the restored one, a block
++// cannot hold two, and the sync plugin deleted the whole stored block (MIP-3036).
++export const defaultProtectedNodes = new Set()
+ 
+ /**
+  * @param {import('yjs').Item} item
+@@ -104,6 +109,18 @@ export const yUndoPlugin = ({ protectedNodes = defaultProtectedNodes, trackedOri
+   view: view => {
+     const ystate = ySyncPluginKey.getState(view.state)
+     const undoManager = yUndoPluginKey.getState(view.state).undoManager
++    // PATCH(genos): the undo manager is made with the editor STATE but destroyed
++    // with the editor VIEW (yjs/y-prosemirror#102, not fixed in 1.3.7). A view
++    // destroyed and made again on the same state (BlockNote remounts its view
++    // whenever the `editable` prop changes, so every body that opens read-only
++    // until it loads) got back a destroyed manager that no longer listens to the
++    // Y.Doc, and Cmd+Z did nothing (MIP-3036). Listen again, with the stacks it
++    // kept; not when the Y.Doc itself is gone.
++    if (!undoManager.trackedOrigins.has(undoManager) && !undoManager.doc.isDestroyed) {
++      undoManager.trackedOrigins.add(undoManager)
++      undoManager.doc.on('afterTransaction', undoManager.afterTransactionHandler)
++      undoManager.doc.on('destroy', undoManager.destroy)
++    }
+     undoManager.on('stack-item-added', ({ stackItem }) => {
+       const binding = ystate.binding
+       if (binding) {

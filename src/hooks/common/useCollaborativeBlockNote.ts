@@ -4,6 +4,8 @@ import { CommentsExtension, DefaultThreadStoreAuth } from "@blocknote/core/comme
 import { blocksToYXmlFragment, withCollaboration, YjsThreadStore } from "@blocknote/core/yjs";
 import { useCreateBlockNote } from "@blocknote/react";
 import { HocuspocusProvider } from "@hocuspocus/provider";
+import type { EditorState } from "prosemirror-state";
+import { yUndoPluginKey } from "y-prosemirror";
 import * as Y from "yjs";
 
 import { genosTableOptions } from "../../components/editors/genosBlockSpecs";
@@ -94,6 +96,28 @@ export type OfflineStopped = "unsynced" | "refused" | null;
  * editor stayed empty. A normal answer takes well under a second.
  */
 export const FIRST_ANSWER_TIMEOUT_MS = 10_000;
+
+/** The editor's Yjs undo history (what Cmd+Z walks); none outside a collaborative editor. */
+function undoManagerOf(editor: { prosemirrorState?: EditorState } | null | undefined) {
+    const state = editor?.prosemirrorState;
+    return state ? yUndoPluginKey.getState(state)?.undoManager : undefined;
+}
+
+function hasUndoHistory(editor: Parameters<typeof undoManagerOf>[0]): boolean {
+    const history = undoManagerOf(editor);
+    return !!history && history.undoStack.length + history.redoStack.length > 0;
+}
+
+/** One empty line, as an editor with nothing in it reports its document. */
+function isBlankBody(body: PartialBlock[]): boolean {
+    const [only] = body;
+    return (
+        body.length === 1 &&
+        (only.type ?? "paragraph") === "paragraph" &&
+        !(only.content as string | unknown[] | undefined)?.length &&
+        !only.children?.length
+    );
+}
 
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
@@ -263,6 +287,14 @@ export function useCollaborativeBlockNote({
                 return;
             }
 
+            // Typed here and taken back: a blank "stored body" arriving now is the page handing
+            // the editor's own line back, and writing it dropped the redo (MIP-3036). Not counted
+            // as seeded: a stored body with text that arrives late must still be written in.
+            if (isBlankBody(body) && hasUndoHistory(editor)) {
+                markLoaded(fragment);
+                return;
+            }
+
             seededRef.current = true;
             // Someone who may only read: the server would refuse the write, and the copy would
             // stay on this device, to show beside the body an editor writes later (MIP-2890).
@@ -281,6 +313,9 @@ export function useCollaborativeBlockNote({
                 } else {
                     editor.replaceBlocks(editor.document, blocks);
                 }
+                // Loading the body is not this person's edit, and both writes above are
+                // recorded as one: Cmd+Z right after opening emptied the body (MIP-3036).
+                undoManagerOf(editor)?.clear();
             };
             setTimeout(() => {
                 if (!editor) return;

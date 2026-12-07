@@ -29,6 +29,7 @@ import { en } from "@blocknote/core/locales";
 import { blocksToYXmlFragment } from "@blocknote/core/yjs";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { yUndoPluginKey } from "y-prosemirror";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 
@@ -451,3 +452,117 @@ const elementsNamed = (node: Y.XmlFragment | Y.XmlElement, name: string): Y.XmlE
     node.toArray().forEach(visit);
     return found;
 };
+
+describe("undo after the body has loaded (MIP-3036)", () => {
+    const STORED = "the stored body";
+
+    /** Opens a never-opened document: the hook writes the REST copy into it. */
+    const openAndSeed = async (editable: boolean) => {
+        mountHook({ initialBody: [{ type: "paragraph", content: STORED }] });
+        const provider = providers.at(-1) as {
+            document: Y.Doc;
+            configuration: { onSynced: (e: { state: boolean }) => void };
+        };
+        const editor = realEditor();
+        editor.isEditable = editable;
+        act(() => provider.configuration.onSynced({ state: true }));
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        // The body is in: BlockNoteView remounts the view as it turns editable.
+        editor.unmount();
+        editor.isEditable = true;
+        editor.mount(document.body.appendChild(document.createElement("div")));
+        return { editor, ydoc: provider.document };
+    };
+    const undoSteps = (editor: BlockNoteEditor<BlockSchema, InlineContentSchema, StyleSchema>) =>
+        yUndoPluginKey.getState(editor.prosemirrorState)!.undoManager.undoStack.length;
+
+    it.each([
+        ["an editable editor (the create form)", true],
+        ["a read-only editor (a note or task being opened)", false],
+    ])("cannot undo the load itself, with %s", async (_name, editable) => {
+        const { editor, ydoc } = await openAndSeed(editable);
+
+        expect(undoSteps(editor)).toBe(0);
+        for (let i = 0; i < 3; i++) editor.undo();
+
+        expect(plainText(ydoc.getXmlFragment(FRAGMENT))).toContain(STORED);
+        expect(editor.prosemirrorState.doc.textContent).toBe(STORED);
+    });
+
+    it("undoes only what was typed after the load", async () => {
+        const { editor } = await openAndSeed(false);
+        const view = editor.prosemirrorView!;
+
+        view.dispatch(view.state.tr.insertText("typed ", 3));
+        for (let i = 0; i < 3; i++) editor.undo();
+
+        expect(editor.prosemirrorState.doc.textContent).toBe(STORED);
+    });
+
+    it("keeps the redo when the page hands an emptied body back as the stored one", async () => {
+        // An empty stored body is never seeded, so the first body the page sends up after
+        // typing used to be written in once the document was empty again.
+        const options = {
+            documentName: "task-body:1",
+            user: { name: "Editor", color: "#112233" },
+            userId: "u-editor",
+            myself: { userId: "u-editor" } as never,
+            accessToken: "access-token",
+            schema: createHeadlessNoteSchema() as never,
+            dictionary: en as never,
+        };
+        const hook = renderHook(
+            ({ initialBody }) => useCollaborativeBlockNote({ ...options, initialBody }),
+            { initialProps: { initialBody: [] as never[] } }
+        );
+        const provider = providers.at(-1) as {
+            configuration: { onSynced: (e: { state: boolean }) => void };
+        };
+        const editor = realEditor();
+        act(() => provider.configuration.onSynced({ state: true }));
+        const view = editor.prosemirrorView!;
+        view.dispatch(view.state.tr.insertText("typed", 3));
+        editor.undo();
+
+        hook.rerender({ initialBody: editor.document as never[] });
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        editor.redo();
+
+        expect(created).toHaveLength(1);
+        expect(editor.prosemirrorState.doc.textContent).toBe("typed");
+    });
+
+    it("still writes in a stored body that arrives after the person typed and took it back", async () => {
+        // The editor is editable from the sync, and the REST copy of a task made by an agent can
+        // come after it: skipping that write left the stored body out and a blank one to be saved.
+        const options = {
+            documentName: "task-body:1",
+            user: { name: "Editor", color: "#112233" },
+            userId: "u-editor",
+            myself: { userId: "u-editor" } as never,
+            accessToken: "access-token",
+            schema: createHeadlessNoteSchema() as never,
+            dictionary: en as never,
+        };
+        const hook = renderHook(
+            ({ initialBody }) => useCollaborativeBlockNote({ ...options, initialBody }),
+            { initialProps: { initialBody: [] as never[] } }
+        );
+        const provider = providers.at(-1) as {
+            configuration: { onSynced: (e: { state: boolean }) => void };
+        };
+        const editor = realEditor();
+        act(() => provider.configuration.onSynced({ state: true }));
+        const view = editor.prosemirrorView!;
+        view.dispatch(view.state.tr.insertText("typed", 3));
+        editor.undo();
+        // The page hands the blank line back first, then the stored body arrives.
+        hook.rerender({ initialBody: editor.document as never[] });
+        hook.rerender({ initialBody: [{ type: "paragraph", content: STORED }] as never[] });
+        await new Promise((resolve) => setTimeout(resolve, 40));
+
+        expect(editor.prosemirrorState.doc.textContent).toBe(STORED);
+        editor.undo();
+        expect(editor.prosemirrorState.doc.textContent).toBe(STORED);
+    });
+});
