@@ -53,5 +53,5 @@ export interface UseNoteTreeStateProps<T extends BaseNoteTreeNode> {
     currentChain: T[] | undefined;
     // Not read by the hook (MIP-2379).
     selectedTabIndex?: number;
-    currentNote: any;
+    currentNote: unknown;
 }
