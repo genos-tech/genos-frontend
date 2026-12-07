@@ -377,6 +377,11 @@ export const es: DeepPartial<FullMessages> = {
             wrong: "Esa contraseña no es correcta.",
             tooMany: "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
             failed: "No se pudo comprobar tu contraseña. Inténtalo de nuevo.",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "o usa una llave de acceso",
+            usePasskey: "Usar una llave de acceso",
+            signInAgain:
+                "Por tu seguridad, cierra sesión, vuelve a iniciarla e inténtalo en los próximos minutos.",
         },
         leaveConfirm: {
             leave: "Dejar",
@@ -826,6 +831,8 @@ export const es: DeepPartial<FullMessages> = {
             useApp: "Usar la aplicación de autenticación",
             back: "Volver a iniciar sesión",
             expired: "Ese inicio de sesión caducó. Introduce tu contraseña de nuevo.",
+            // Draft translation (MIP-2983).
+            usePasskey: "Usar una llave de acceso",
         },
     },
     settings: {
@@ -7139,6 +7146,10 @@ export const es: DeepPartial<FullMessages> = {
                     resending: "Envío…",
                     resendSent: "Enviado: revisa tu bandeja de entrada.",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "Iniciar sesión con una llave de acceso",
+                passkeyFailed:
+                    "Esa llave de acceso no funcionó. Inténtalo de nuevo o inicia sesión con tu contraseña.",
             },
             signUp: {
                 title: "Crear cuenta",

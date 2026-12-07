@@ -1,6 +1,7 @@
 import React, { useId, useRef, useState } from "react";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
 import LockRoundedIcon from "@mui/icons-material/LockRounded";
 import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import ScienceRoundedIcon from "@mui/icons-material/ScienceRounded";
@@ -46,6 +47,8 @@ import { takeReturn } from "../../../utils/pendingReturn";
 import { OAUTH_INTEGRATIONS_ENABLED } from "../../integrations/featureFlags";
 import { rememberOAuthProvider } from "../../integrations/oauthProvider";
 import { redirectToOAuthLogin } from "../../integrations/services/oauth";
+import type { PasskeySignInRefusal } from "../../security/services/passkeySignIn";
+import { usePasskeySignIn } from "../hooks/usePasskeySignIn";
 import { demoSignIn } from "../services/demoSignin";
 import { resendVerificationEmail } from "../services/emailVerification";
 import { requestPasswordReset } from "../services/passwordReset";
@@ -86,7 +89,7 @@ export const SignInForm = () => {
     const submittingRef = useRef(false);
     // Set when the password was right and the account has two-step verification on: the code
     // step shows instead of the form until it trades this token for a session (MIP-2239).
-    const [mfaToken, setMfaToken] = useState<string | null>(null);
+    const [mfa, setMfa] = useState<{ token: string; methods: string[] } | null>(null);
     const { setAccessToken } = useAuth();
     const { mode } = useColorScheme();
     const theme = useTheme();
@@ -146,7 +149,7 @@ export const SignInForm = () => {
 
         if (signInRes && "kind" in signInRes && signInRes.kind === "mfa") {
             setErrorMessage(null);
-            setMfaToken(signInRes.token);
+            setMfa({ token: signInRes.token, methods: signInRes.methods ?? [] });
             return false;
         }
 
@@ -203,6 +206,34 @@ export const SignInForm = () => {
         console.error("Failed to get userId from sign-in response:", signInRes);
         return false;
     };
+
+    const _passkeyError = (code: PasskeySignInRefusal | null) => {
+        if (code === null) {
+            setErrorMessage(null);
+            setUnverifiedEmail(null);
+        } else if (code === "throttled") {
+            setErrorMessage(t.security.errors.throttled);
+        } else if (code === "network") {
+            setErrorMessage(t.admin.auth.errors.network);
+        } else {
+            setErrorMessage(t.admin.auth.signIn.passkeyFailed);
+        }
+    };
+
+    // The button under the form, and passkeys in the email field's autofill (MIP-2983).
+    const passkey = usePasskeySignIn({
+        active: !mfa && !submitting && !demoLoading,
+        claim: () => {
+            if (submittingRef.current) return false;
+            submittingRef.current = true;
+            return true;
+        },
+        release: () => {
+            submittingRef.current = false;
+        },
+        onSignedIn: _finishSignIn,
+        onError: _passkeyError,
+    });
 
     const _resendVerification = async () => {
         if (!unverifiedEmail) return;
@@ -408,14 +439,15 @@ export const SignInForm = () => {
                         )}
                     </Stack>
 
-                    {mfaToken ? (
+                    {mfa ? (
                         <SignInCodeStep
+                            methods={mfa.methods}
                             palette={palette}
                             styles={styles}
-                            token={mfaToken}
+                            token={mfa.token}
                             onSignedIn={_finishSignIn}
                             onBack={(expired) => {
-                                setMfaToken(null);
+                                setMfa(null);
                                 setErrorMessage(expired ? t.security.signIn.expired : null);
                             }}
                         />
@@ -514,6 +546,8 @@ export const SignInForm = () => {
                                             {t.admin.auth.signIn.emailLabel}
                                         </FormLabel>
                                         <Input
+                                            // "webauthn" lets the browser offer passkeys here.
+                                            autoComplete="username webauthn"
                                             name="email"
                                             placeholder={t.admin.auth.signIn.emailPlaceholder}
                                             sx={inputStyle}
@@ -636,7 +670,7 @@ export const SignInForm = () => {
                                     <TurnstileCheck ref={signInCheck} />
 
                                     <Button
-                                        disabled={demoLoading}
+                                        disabled={demoLoading || passkey.busy}
                                         loading={submitting}
                                         loadingPosition="start"
                                         size="lg"
@@ -647,6 +681,24 @@ export const SignInForm = () => {
                                     >
                                         {t.admin.auth.signIn.submit}
                                     </Button>
+
+                                    {passkey.offered && (
+                                        <Button
+                                            color="neutral"
+                                            disabled={demoLoading || submitting}
+                                            loading={passkey.busy}
+                                            loadingPosition="start"
+                                            size="lg"
+                                            startDecorator={<KeyRoundedIcon />}
+                                            sx={{ mt: -1 }}
+                                            type="button"
+                                            variant="outlined"
+                                            fullWidth
+                                            onClick={() => void passkey.signIn()}
+                                        >
+                                            {t.admin.auth.signIn.passkeyButton}
+                                        </Button>
+                                    )}
                                 </Stack>
                             </form>
 
@@ -656,7 +708,7 @@ export const SignInForm = () => {
 
                             <Stack sx={{ gap: 0.75 }}>
                                 <Button
-                                    disabled={submitting}
+                                    disabled={submitting || passkey.busy}
                                     loading={demoLoading}
                                     loadingPosition="start"
                                     startDecorator={<ScienceRoundedIcon />}

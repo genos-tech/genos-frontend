@@ -82,6 +82,11 @@ export const hi: DeepPartial<FullMessages> = {
             wrong: "यह पासवर्ड गलत है।",
             tooMany: "बहुत अधिक प्रयास। एक मिनट रुककर फिर कोशिश करें।",
             failed: "आपका पासवर्ड जाँचा नहीं जा सका। कृपया फिर कोशिश करें।",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "या पासकी इस्तेमाल करें",
+            usePasskey: "पासकी इस्तेमाल करें",
+            signInAgain:
+                "आपकी सुरक्षा के लिए, साइन आउट करके दोबारा साइन इन करें, फिर कुछ ही मिनटों के भीतर कोशिश करें।",
         },
         leaveConfirm: {
             leave: "छुट्टी",
@@ -814,6 +819,8 @@ export const hi: DeepPartial<FullMessages> = {
             useApp: "ऑथेंटिकेटर ऐप इस्तेमाल करें",
             back: "साइन इन पर वापस जाएँ",
             expired: "यह साइन-इन समाप्त हो गया। अपना पासवर्ड फिर से डालें।",
+            // Draft translation (MIP-2983).
+            usePasskey: "इसकी जगह पासकी इस्तेमाल करें",
         },
     },
     settings: {
@@ -7531,6 +7538,10 @@ export const hi: DeepPartial<FullMessages> = {
                     resending: "भेजा जा रहा है...",
                     resendSent: "भेजा गया - अपना इनबॉक्स जांचें।",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "पासकी से साइन इन करें",
+                passkeyFailed:
+                    "यह पासकी काम नहीं आई। फिर से कोशिश करें, या अपने पासवर्ड से साइन इन करें।",
             },
             signUp: {
                 title: "अकाउंट बनाएँ",

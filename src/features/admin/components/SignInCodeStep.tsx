@@ -1,4 +1,5 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
 import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import {
     Alert,
@@ -14,13 +15,27 @@ import {
 
 import type { SignInFormStyles } from "../../../components/ui/styles/commonStyle";
 import { fmt, useTranslation } from "../../../i18n";
+import {
+    isFreshChallenge,
+    passkeysSupported,
+    startPasskeyRequest,
+    type PasskeyChallenge,
+} from "../../../services/passkeyCeremony";
 import type { purplePalette } from "../../../theme/purplePalette";
 import type { SignInResponse } from "../../../types/admin";
 import { lockMinutes, signInWithCode } from "../../security/services/mfa";
+import {
+    passkeySecondStepChallenge,
+    passkeySignInRefusal,
+    secondStepWithPasskey,
+    type PasskeySignInRefusal,
+} from "../../security/services/passkeySignIn";
 
 type Props = {
     /** The pending token from the password step. It is good for five minutes and for nothing else. */
     token: string;
+    /** From the sign-in answer; "passkey" adds "Use a passkey instead" (MIP-2983). */
+    methods?: string[];
     /** The session came back: finish signing in exactly as after a password. */
     /** Resolves true when the app is leaving this screen: the button then stays busy. */
     onSignedIn: (res: SignInResponse) => Promise<boolean> | boolean | void;
@@ -33,10 +48,10 @@ type Props = {
 
 /**
  * The second step of signing in with two-step verification (MIP-2239): a 6-digit code from the
- * authenticator app, or one of the recovery codes. Shown in place of the password form, inside
- * the same card, so the person stays on one screen.
+ * authenticator app, one of the recovery codes, or a passkey. Shown in place of the password
+ * form, inside the same card, so the person stays on one screen.
  */
-export const SignInCodeStep = ({ token, styles, palette, onSignedIn, onBack }: Props) => {
+export const SignInCodeStep = ({ token, methods, styles, palette, onSignedIn, onBack }: Props) => {
     const { t } = useTranslation();
     const m = t.security;
 
@@ -45,13 +60,37 @@ export const SignInCodeStep = ({ token, styles, palette, onSignedIn, onBack }: P
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const [passkeyOffered, setPasskeyOffered] = useState(
+        () => !!methods?.includes("passkey") && passkeysSupported()
+    );
+    const [passkeyBusy, setPasskeyBusy] = useState(false);
+    const challenge = useRef<PasskeyChallenge | null>(null);
+    const sheet = useRef<(() => void) | null>(null);
+
+    // Fetched ahead, so the browser's sheet can open straight from the click.
+    useEffect(() => {
+        if (!passkeyOffered) return;
+        let stopped = false;
+        void passkeySecondStepChallenge(token).then((res) => {
+            if (stopped) return;
+            if (res.status === "ok") challenge.current = res.challenge;
+            else if (res.status === "off") setPasskeyOffered(false);
+        });
+        return () => {
+            stopped = true;
+        };
+    }, [token, passkeyOffered]);
+
+    // Back to the password with the browser's sheet open closes it.
+    useEffect(() => () => sheet.current?.(), []);
+
     const ready = recovery
         ? code.replace(/[\s-]/g, "").length === 12
         : code.replace(/\s/g, "").length === 6;
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
-        if (!ready || busy) return;
+        if (!ready || busy || passkeyBusy) return;
         setBusy(true);
         setError(null);
         const res = await signInWithCode(token, code);
@@ -81,6 +120,60 @@ export const SignInCodeStep = ({ token, styles, palette, onSignedIn, onBack }: P
         } else {
             setError(m.errors.generic);
         }
+    };
+
+    const refusePasskey = (code: PasskeySignInRefusal, retryAfterSeconds?: number) => {
+        if (code === "token_invalid") {
+            onBack(true);
+        } else if (code === "locked") {
+            setError(fmt(m.errors.locked, { minutes: lockMinutes(retryAfterSeconds) }));
+        } else if (code === "throttled") {
+            setError(m.errors.throttled);
+        } else if (code === "network") {
+            setError(m.errors.network);
+        } else {
+            setError(t.admin.auth.signIn.passkeyFailed);
+        }
+    };
+
+    const verifyWithPasskey = async () => {
+        if (busy || passkeyBusy) return;
+        setPasskeyBusy(true);
+        setError(null);
+        let current = challenge.current;
+        if (!isFreshChallenge(current)) {
+            const res = await passkeySecondStepChallenge(token);
+            if (res.status !== "ok") {
+                setPasskeyBusy(false);
+                if (res.status === "off") return setPasskeyOffered(false);
+                const refused = passkeySignInRefusal(res.error);
+                return refusePasskey(refused.code, refused.retryAfterSeconds);
+            }
+            current = challenge.current = res.challenge;
+        }
+        const request = startPasskeyRequest(current.options);
+        sheet.current = request.cancel;
+        const device = await request.result;
+        sheet.current = null;
+        if (device.status !== "ok") {
+            // A closed sheet says nothing.
+            setPasskeyBusy(false);
+            if (device.status === "error") refusePasskey("not_accepted");
+            return;
+        }
+        challenge.current = null; // single use, whatever the answer
+        const res = await secondStepWithPasskey(token, current.challengeId, device.credential);
+        if (res.ok) {
+            let leaving = false;
+            try {
+                leaving = (await onSignedIn(res.data)) === true;
+            } finally {
+                if (!leaving) setPasskeyBusy(false);
+            }
+            return;
+        }
+        setPasskeyBusy(false);
+        refusePasskey(res.code, res.retryAfterSeconds);
     };
 
     return (
@@ -163,9 +256,33 @@ export const SignInCodeStep = ({ token, styles, palette, onSignedIn, onBack }: P
                     />
                 </FormControl>
 
-                <Button disabled={!ready} loading={busy} size="lg" type="submit" fullWidth>
+                <Button
+                    disabled={!ready || passkeyBusy}
+                    loading={busy}
+                    size="lg"
+                    type="submit"
+                    fullWidth
+                >
                     {m.signIn.submit}
                 </Button>
+
+                {passkeyOffered && (
+                    <Button
+                        color="neutral"
+                        disabled={busy}
+                        loading={passkeyBusy}
+                        loadingPosition="start"
+                        size="lg"
+                        startDecorator={<KeyRoundedIcon />}
+                        sx={{ mt: -1 }}
+                        type="button"
+                        variant="outlined"
+                        fullWidth
+                        onClick={() => void verifyWithPasskey()}
+                    >
+                        {m.signIn.usePasskey}
+                    </Button>
+                )}
 
                 <Box
                     sx={{

@@ -142,6 +142,9 @@ export const zh: DeepPartial<FullMessages> = {
                     resending: "正在发送…",
                     resendSent: "已发送 — 检查你的收件箱。",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "使用通行密钥登录",
+                passkeyFailed: "该通行密钥无法使用。请重试，或使用密码登录。",
             },
             signUp: {
                 title: "创建账号",
@@ -1928,6 +1931,10 @@ export const zh: DeepPartial<FullMessages> = {
             wrong: "密码不正确。",
             tooMany: "尝试次数过多，请等待一分钟后重试。",
             failed: "无法验证您的密码，请重试。",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "或使用通行密钥",
+            usePasskey: "使用通行密钥",
+            signInAgain: "为了您的安全，请退出后重新登录，然后在几分钟内重试。",
         },
         leaveConfirm: {
             leave: "离开",
@@ -4179,6 +4186,8 @@ export const zh: DeepPartial<FullMessages> = {
             useApp: "使用验证器应用",
             back: "返回登录",
             expired: "此次登录已过期。请重新输入密码。",
+            // Draft translation (MIP-2983).
+            usePasskey: "改用通行密钥",
         },
     },
     settings: {

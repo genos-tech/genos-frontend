@@ -9,9 +9,30 @@
 // and nothing here survives for a script that reads localStorage.
 
 import { authApi } from "./api";
+import {
+    requestPasskeyChallenge,
+    type PasskeyChallengeResult,
+    type PasskeyCredential,
+} from "./passkeyCeremony";
 
 /** The server's code on the 403 that means "ask for the password". */
 export const RECENT_AUTH_REQUIRED = "recent_auth_required";
+
+/**
+ * What a refusal asks for: `true` the password (or a passkey), `"passkey"` an account with no
+ * password that has a passkey, `"signin"` one with neither, which has to sign in again. The last
+ * two only come from a server with passkeys on (MIP-2983).
+ */
+export type RecentAuthAsk = true | "passkey" | "signin";
+
+const ASK_BY_CODE: Record<string, RecentAuthAsk> = {
+    [RECENT_AUTH_REQUIRED]: true,
+    recent_passkey_required: "passkey",
+    recent_signin_required: "signin",
+};
+
+export const recentAuthAsk = (status: number | undefined, code: unknown): RecentAuthAsk | null =>
+    status === 403 && typeof code === "string" ? (ASK_BY_CODE[code] ?? null) : null;
 
 export type ConfirmPasswordResult =
     | { status: "ok"; token: string }
@@ -37,11 +58,64 @@ export const forgetRecentAuth = (): void => {
     remembered = null;
 };
 
-/** True when `error` is the server's "enter your password" refusal. */
-export const isRecentAuthRefusal = (error: unknown): boolean => {
+/** What `error` asks for when it is a "confirm it's you" refusal, else null. */
+export const recentRefusal = (error: unknown): RecentAuthAsk | null => {
     const response = (error as { response?: { status?: number; data?: { code?: unknown } } })
         ?.response;
-    return response?.status === 403 && response.data?.code === RECENT_AUTH_REQUIRED;
+    return recentAuthAsk(response?.status, response?.data?.code);
+};
+
+/** True when `error` is the server's "confirm it's you" refusal. */
+export const isRecentAuthRefusal = (error: unknown): boolean => recentRefusal(error) !== null;
+
+interface ConfirmWire {
+    required?: boolean;
+    recent_auth_token?: string;
+    expires_in?: number;
+}
+
+const remember = (data: ConfirmWire): string | null => {
+    const token = data.recent_auth_token;
+    if (!token) return null;
+    const seconds = Number(data.expires_in);
+    remembered = {
+        token,
+        until: Date.now() + (Number.isFinite(seconds) ? seconds * 1000 : 0) - MARGIN_MS,
+    };
+    return token;
+};
+
+/** A challenge for "Use a passkey". `error` covers an account with no passkey (400). */
+export const passkeyReauthChallenge = async (
+    accessToken: string | null
+): Promise<PasskeyChallengeResult> => {
+    const api = authApi(accessToken);
+    if (!api) return { status: "error", error: null };
+    return requestPasskeyChallenge(api, "/user/passkeys/reauth/options/");
+};
+
+/** The passkey form of `confirmPassword`: the same short-lived token. */
+export const confirmPasskey = async (
+    accessToken: string | null,
+    challengeId: string,
+    credential: PasskeyCredential
+): Promise<{ status: "ok"; token: string } | { status: "wrong" | "throttled" | "error" }> => {
+    const api = authApi(accessToken);
+    if (!api) return { status: "error" };
+    try {
+        const res = await api.post<ConfirmWire>(
+            "/user/confirm-passkey/",
+            { challenge_id: challengeId, credential },
+            { suppressErrorToast: true }
+        );
+        const token = remember(res.data);
+        return token ? { status: "ok", token } : { status: "error" };
+    } catch (error: unknown) {
+        const status = (error as { response?: { status?: number } })?.response?.status;
+        if (status === 401) return { status: "wrong" };
+        if (status === 429) return { status: "throttled" };
+        return { status: "error" };
+    }
 };
 
 export const confirmPassword = async (
@@ -51,20 +125,14 @@ export const confirmPassword = async (
     const api = authApi(accessToken);
     if (!api) return { status: "error" };
     try {
-        const res = await api.post<{
-            required?: boolean;
-            recent_auth_token?: string;
-            expires_in?: number;
-        }>("/user/confirm-password/", { password }, { suppressErrorToast: true });
+        const res = await api.post<ConfirmWire>(
+            "/user/confirm-password/",
+            { password },
+            { suppressErrorToast: true }
+        );
         if (res.data.required === false) return { status: "not_required" };
-        const token = res.data.recent_auth_token;
-        if (!token) return { status: "error" };
-        const seconds = Number(res.data.expires_in);
-        remembered = {
-            token,
-            until: Date.now() + (Number.isFinite(seconds) ? seconds * 1000 : 0) - MARGIN_MS,
-        };
-        return { status: "ok", token };
+        const token = remember(res.data);
+        return token ? { status: "ok", token } : { status: "error" };
     } catch (error: unknown) {
         const status = (error as { response?: { status?: number } })?.response?.status;
         if (status === 403) return { status: "wrong" };

@@ -12,7 +12,7 @@
 import axios from "axios";
 
 import { authApi } from "./api";
-import { isRecentAuthRefusal } from "./recentAuth";
+import { recentRefusal, type RecentAuthAsk } from "./recentAuth";
 import { v3ApiBaseURL } from "./v3Api";
 
 export interface ApiKey {
@@ -118,10 +118,16 @@ export const listApiKeys = async (accessToken: string | null): Promise<ApiKey[] 
     }
 };
 
+// The password case stays a bare `recent_auth`; `ask` names the two that are not a password.
+const recentAuthResult = (ask: RecentAuthAsk) => ({
+    status: "recent_auth" as const,
+    ...(ask === true ? {} : { ask }),
+});
+
 export type CreateApiKeyResult =
     | { status: "created"; key: string; created: ApiKey }
     // The server wants the password typed again first (MIP-2240); see `useRecentAuthPrompt`.
-    | { status: "recent_auth" }
+    | { status: "recent_auth"; ask?: Exclude<RecentAuthAsk, true> }
     | { status: "error"; message?: string };
 
 /** Lifetimes the create form offers. Every key expires — the server
@@ -163,7 +169,8 @@ export const createApiKey = async (
         const { key, ...rest } = res.data;
         return { status: "created", key, created: rest };
     } catch (error: unknown) {
-        if (isRecentAuthRefusal(error)) return { status: "recent_auth" };
+        const ask = recentRefusal(error);
+        if (ask) return recentAuthResult(ask);
         const message = (error as { response?: { data?: { error?: string } } })?.response?.data
             ?.error;
         return { status: "error", message };
@@ -184,7 +191,7 @@ export const revokeApiKey = async (accessToken: string | null, id: string): Prom
 export type ResumeApiKeyResult =
     | { status: "resumed" }
     // The server wants the password typed again first (MIP-2697); see `useRecentAuthPrompt`.
-    | { status: "recent_auth" }
+    | { status: "recent_auth"; ask?: Exclude<RecentAuthAsk, true> }
     | { status: "error" };
 
 /** Re-enables a key Genos paused (MIP-2259). Only the key's owner can. */
@@ -203,7 +210,8 @@ export const resumeApiKey = async (
         );
         return { status: "resumed" };
     } catch (error: unknown) {
-        return { status: isRecentAuthRefusal(error) ? "recent_auth" : "error" };
+        const ask = recentRefusal(error);
+        return ask ? recentAuthResult(ask) : { status: "error" };
     }
 };
 
@@ -402,7 +410,7 @@ export type CreateWebhookResult =
     // `limit` 0 means the plan has none. The page words it in the person's language.
     | { status: "limit"; limit: number; used: number }
     // The server wants the password typed again first (MIP-2240); see `useRecentAuthPrompt`.
-    | { status: "recent_auth" }
+    | { status: "recent_auth"; ask?: Exclude<RecentAuthAsk, true> }
     | { status: "error" };
 
 export const createWebhook = async (
@@ -438,7 +446,8 @@ export const createWebhook = async (
         const { secret, ...rest } = res.data;
         return { status: "created", secret, created: toWebhook(rest) };
     } catch (error: unknown) {
-        if (isRecentAuthRefusal(error)) return { status: "recent_auth" };
+        const ask = recentRefusal(error);
+        if (ask) return recentAuthResult(ask);
         const response = (
             error as {
                 response?: {

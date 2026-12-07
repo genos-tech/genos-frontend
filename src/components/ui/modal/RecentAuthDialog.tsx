@@ -1,10 +1,24 @@
-import { ReactElement, useCallback, useRef, useState } from "react";
-import { FormControl, FormLabel, Input } from "@mui/joy";
+import { ReactElement, useCallback, useEffect, useRef, useState } from "react";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
+import { Button, Divider, FormControl, FormLabel, Input } from "@mui/joy";
 
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
-import { confirmPassword, getRecentAuthToken } from "../../../services/recentAuth";
+import {
+    isFreshChallenge,
+    passkeysSupported,
+    startPasskeyRequest,
+    type PasskeyChallenge,
+} from "../../../services/passkeyCeremony";
+import {
+    confirmPasskey,
+    confirmPassword,
+    getRecentAuthToken,
+    passkeyReauthChallenge,
+    type RecentAuthAsk,
+} from "../../../services/recentAuth";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ModalFrame } from "./ModalFrame";
 
 /**
  * "Enter your password again" before an API key, a webhook or an AI-app connection is made
@@ -16,6 +30,10 @@ import { ConfirmDialog } from "./ConfirmDialog";
  * the call runs once more with the new token. Cancelling returns the refused result, so the
  * caller does what it does for any refusal (nothing, for these three).
  *
+ * With passkeys on (MIP-2983) the dialog also takes a passkey. `isRefused` may then answer
+ * `"passkey"` (an account with no password: only the passkey) or `"signin"` (neither: the
+ * person is told to sign in again).
+ *
  *     const { guard, dialog } = useRecentAuthPrompt();
  *     const res = await guard((token) => createApiKey(accessToken, { ...input, recentAuthToken: token }),
  *                             (r) => r.status === "recent_auth");
@@ -26,14 +44,28 @@ export const useRecentAuthPrompt = () => {
     const { accessToken } = useAuth();
     const { t } = useTranslation();
     const m = t.common.recentAuth;
-    const [open, setOpen] = useState(false);
+    // Which dialog is up, if any.
+    const [kind, setKind] = useState<"password" | "passkey" | "signin" | null>(null);
+    const open = kind === "password";
     const [password, setPassword] = useState("");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const settle = useRef<((token: string | null) => void) | null>(null);
+    const [passkeyOffered, setPasskeyOffered] = useState(false);
+    const challenge = useRef<PasskeyChallenge | null>(null);
+    const sheet = useRef<(() => void) | null>(null);
+    // Which opening of the dialog an answer belongs to.
+    const asked = useRef(0);
+
+    // Leaving the page with the browser's sheet open closes it.
+    useEffect(() => () => sheet.current?.(), []);
 
     const finish = useCallback((token: string | null) => {
-        setOpen(false);
+        asked.current += 1;
+        sheet.current?.();
+        challenge.current = null;
+        setPasskeyOffered(false);
+        setKind(null);
         setPassword("");
         setError(null);
         const resolve = settle.current;
@@ -42,17 +74,61 @@ export const useRecentAuthPrompt = () => {
     }, []);
 
     const ask = useCallback(
-        () =>
+        (want: RecentAuthAsk) =>
             new Promise<string | null>((resolve) => {
                 // A second ask while one is open ends the first as cancelled.
                 settle.current?.(null);
                 settle.current = resolve;
                 setPassword("");
                 setError(null);
-                setOpen(true);
+                challenge.current = null;
+                setPasskeyOffered(false);
+                const attempt = ++asked.current;
+                const supported = passkeysSupported();
+                if (want === true) setKind("password");
+                else setKind(want === "passkey" && supported ? "passkey" : "signin");
+                if (want === "signin" || !supported) return;
+                // "Use a passkey" shows only when the account has one and the server takes it.
+                void passkeyReauthChallenge(accessToken).then((res) => {
+                    if (attempt !== asked.current || res.status !== "ok") return;
+                    challenge.current = res.challenge;
+                    setPasskeyOffered(true);
+                });
             }),
-        []
+        [accessToken]
     );
+
+    const verifyWithPasskey = async () => {
+        if (busy) return;
+        setBusy(true);
+        setError(null);
+        const fail = (message: string) => {
+            setBusy(false);
+            setError(message);
+        };
+        let current = challenge.current;
+        if (!isFreshChallenge(current)) {
+            const res = await passkeyReauthChallenge(accessToken);
+            if (res.status !== "ok") return fail(t.admin.auth.signIn.passkeyFailed);
+            current = challenge.current = res.challenge;
+        }
+        const request = startPasskeyRequest(current.options);
+        sheet.current = request.cancel;
+        const device = await request.result;
+        sheet.current = null;
+        // A closed sheet says nothing.
+        if (device.status === "cancelled") return setBusy(false);
+        if (device.status === "error") return fail(t.admin.auth.signIn.passkeyFailed);
+        challenge.current = null; // single use, whatever the answer
+        const res = await confirmPasskey(accessToken, current.challengeId, device.credential);
+        if (res.status !== "ok") {
+            return fail(
+                res.status === "throttled" ? m.tooMany : t.admin.auth.signIn.passkeyFailed
+            );
+        }
+        setBusy(false);
+        finish(res.token);
+    };
 
     const submit = async () => {
         if (busy || !password) return;
@@ -72,11 +148,12 @@ export const useRecentAuthPrompt = () => {
     const guard = useCallback(
         async <R,>(
             run: (token: string | undefined) => Promise<R>,
-            isRefused: (r: R) => boolean
+            isRefused: (r: R) => RecentAuthAsk | false | undefined
         ) => {
             const first = await run(getRecentAuthToken() ?? undefined);
-            if (!isRefused(first)) return first;
-            const token = await ask();
+            const want = isRefused(first);
+            if (!want) return first;
+            const token = await ask(want);
             if (token === null) return first;
             return run(token || undefined);
         },
@@ -114,8 +191,54 @@ export const useRecentAuthPrompt = () => {
                     }}
                 />
             </FormControl>
+            {passkeyOffered && (
+                <>
+                    <Divider sx={{ my: 1.5 }}>{m.orUsePasskey}</Divider>
+                    <Button
+                        color="neutral"
+                        disabled={busy}
+                        startDecorator={<KeyRoundedIcon />}
+                        type="button"
+                        variant="outlined"
+                        fullWidth
+                        onClick={() => void verifyWithPasskey()}
+                    >
+                        {m.usePasskey}
+                    </Button>
+                </>
+            )}
         </ConfirmDialog>
     );
 
-    return { guard, dialog };
+    const dialogs: ReactElement = (
+        <>
+            {dialog}
+            <ConfirmDialog
+                busy={busy}
+                cancelLabel={m.cancel}
+                confirmLabel={m.usePasskey}
+                error={error}
+                open={kind === "passkey"}
+                title={m.title}
+                onClose={() => finish(null)}
+                onConfirm={verifyWithPasskey}
+            />
+            <ModalFrame
+                closable={false}
+                description={m.signInAgain}
+                fullScreenOnMobile={false}
+                open={kind === "signin"}
+                size="sm"
+                title={m.title}
+                actions={
+                    <Button color="neutral" variant="outlined" onClick={() => finish(null)}>
+                        {t.common.actions.close}
+                    </Button>
+                }
+                onClose={() => finish(null)}
+            />
+        </>
+    );
+
+    return { guard, dialog: dialogs };
 };

@@ -81,5 +81,6 @@ export const security = {
         useApp: "Use the authenticator app",
         back: "Back to sign in",
         expired: "That sign-in expired. Enter your password again.",
+        usePasskey: "Use a passkey instead",
     },
 };
