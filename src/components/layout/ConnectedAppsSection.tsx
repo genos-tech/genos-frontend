@@ -97,7 +97,7 @@ export const ConnectedAppsSection = () => {
         setError(null);
         const res = await guard(
             (recentAuthToken) => resumeMcpConnection(accessToken, id, recentAuthToken),
-            (r) => !r.ok && r.recentAuth === true
+            (r) => !r.ok && r.recentAuth
         );
         setBusy(null);
         if (res.ok) {
@@ -123,7 +123,7 @@ export const ConnectedAppsSection = () => {
         const res = await guard(
             (recentAuthToken) =>
                 updateMcpConnection(accessToken, conn.id, { ...change, recentAuthToken }),
-            (r) => !r.ok && r.recentAuth === true
+            (r) => !r.ok && r.recentAuth
         );
         setBusy(null);
         if (!res.ok) {

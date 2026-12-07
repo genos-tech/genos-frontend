@@ -163,6 +163,10 @@ export const fr: DeepPartial<FullMessages> = {
                     resending: "Envoi…",
                     resendSent: "Envoyé : vérifiez votre boîte de réception.",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "Se connecter avec une clé d'accès",
+                passkeyFailed:
+                    "Cette clé d'accès n'a pas fonctionné. Réessayez ou connectez-vous avec votre mot de passe.",
             },
             signUp: {
                 title: "Créer un compte",
@@ -2041,6 +2045,11 @@ export const fr: DeepPartial<FullMessages> = {
             wrong: "Ce mot de passe est incorrect.",
             tooMany: "Trop de tentatives. Attendez une minute et réessayez.",
             failed: "Impossible de vérifier votre mot de passe. Veuillez réessayer.",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "ou utilisez une clé d'accès",
+            usePasskey: "Utiliser une clé d'accès",
+            signInAgain:
+                "Pour votre sécurité, déconnectez-vous puis reconnectez-vous, et réessayez dans les minutes qui suivent.",
         },
         leaveConfirm: {
             leave: "Congé",
@@ -4470,6 +4479,8 @@ export const fr: DeepPartial<FullMessages> = {
             useApp: "Utiliser l'application d'authentification",
             back: "Retour à la connexion",
             expired: "Cette connexion a expiré. Saisissez à nouveau votre mot de passe.",
+            // Draft translation (MIP-2983).
+            usePasskey: "Utiliser plutôt une clé d'accès",
         },
     },
     settings: {

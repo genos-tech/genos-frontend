@@ -372,6 +372,11 @@ export const ar: DeepPartial<FullMessages> = {
             wrong: "كلمة المرور غير صحيحة.",
             tooMany: "محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى.",
             failed: "تعذّر التحقق من كلمة المرور. حاول مرة أخرى.",
+            // Draft translation (MIP-2983).
+            orUsePasskey: "أو استخدم مفتاح مرور",
+            usePasskey: "استخدام مفتاح مرور",
+            signInAgain:
+                "حفاظًا على أمانك، سجّل الخروج ثم سجّل الدخول مرة أخرى، وبعدها حاول خلال بضع دقائق.",
         },
         leaveConfirm: {
             leave: "يترك",
@@ -837,6 +842,8 @@ export const ar: DeepPartial<FullMessages> = {
             useApp: "استخدام تطبيق المصادقة",
             back: "العودة إلى تسجيل الدخول",
             expired: "انتهت صلاحية عملية تسجيل الدخول هذه. أدخل كلمة المرور مرة أخرى.",
+            // Draft translation (MIP-2983).
+            usePasskey: "استخدام مفتاح مرور بدلاً من ذلك",
         },
     },
     settings: {
@@ -7032,6 +7039,10 @@ export const ar: DeepPartial<FullMessages> = {
                     resending: "إرسال…",
                     resendSent: "تم الإرسال - تحقق من صندوق الوارد الخاص بك.",
                 },
+                // Draft translation (MIP-2983).
+                passkeyButton: "تسجيل الدخول بمفتاح المرور",
+                passkeyFailed:
+                    "لم ينجح مفتاح المرور هذا. حاول مرة أخرى، أو سجّل الدخول بكلمة المرور.",
             },
             signUp: {
                 title: "إنشاء حساب",

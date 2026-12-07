@@ -24,7 +24,12 @@ export const signIn = async (
         });
         // Two-factor on: the server sends no session, only the pending token for the code step.
         if (res.data?.mfa_required === true && typeof res.data.mfa_token === "string") {
-            return { kind: "mfa", token: res.data.mfa_token };
+            const { methods } = res.data;
+            return {
+                kind: "mfa",
+                token: res.data.mfa_token,
+                ...(Array.isArray(methods) ? { methods } : {}),
+            };
         }
         return res.data as SignInResponse;
     } catch (error: unknown) {
