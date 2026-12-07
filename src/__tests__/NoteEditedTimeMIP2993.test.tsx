@@ -211,6 +211,9 @@ describe("the task's Notes tab", () => {
                         taskActivitiesFailed={false}
                         taskCommentLines={0}
                         taskComments={[]}
+                        taskContent={content as never}
+                        // The server sends them oldest-created first.
+                        taskNotes={[row(71, 6), row(72, 2), row(73, 4)] as never}
                         tmpCurrentTaskContent={content as never}
                         useCM={{ allChats: [] } as never}
                         useNM={useNM}
@@ -219,9 +222,6 @@ describe("the task's Notes tab", () => {
                         useUISM={{} as never}
                         onAttachmentDeleted={vi.fn()}
                         onRetryTaskActivities={vi.fn()}
-                        taskContent={content as never}
-                        // The server sends them oldest-created first.
-                        taskNotes={[row(71, 6), row(72, 2), row(73, 4)] as never}
                     />
                 </MemoryRouter>
             </CssVarsProvider>
