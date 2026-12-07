@@ -340,6 +340,10 @@ const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
                 land
             ),
     });
+    const useSM =
+        kind === "milestone"
+            ? stubBag({ projectMilestones: {}, convertedMilestones: {}, projectSprints: {} })
+            : undefined;
     return (
         <Profiler id="preview" onRender={onRender}>
             <TaskPreview
@@ -349,15 +353,7 @@ const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
                 useCM={stubBag({}) as never}
                 useNM={stubBag({ taskNoteMeta: undefined }) as never}
                 usePM={stubBag({ teamProjects: [] }) as never}
-                useSM={
-                    kind === "milestone"
-                        ? (stubBag({
-                              projectMilestones: {},
-                              convertedMilestones: {},
-                              projectSprints: {},
-                          }) as never)
-                        : undefined
-                }
+                useSM={useSM as never}
                 useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
                 useTM={useTM as never}
                 useUISM={stubBag({}) as never}

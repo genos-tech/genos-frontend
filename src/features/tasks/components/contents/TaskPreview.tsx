@@ -1091,11 +1091,11 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                 : (reroutedMilestoneId as number);
         return (
             <MilestonePreviewInner
-                listsAskedAt={listsAskedAt}
                 // One instance per milestone: the unsaved description, its flags and its save
                 // timer must never carry over to the next one (MIP-2443).
                 key={milestoneId}
                 hostZIndex={hostZIndex}
+                listsAskedAt={listsAskedAt}
                 milestoneId={milestoneId}
                 myself={myself}
                 setMyself={setMyself}
