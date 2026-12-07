@@ -1,5 +1,5 @@
-// MIP-3012: in a narrow sidebar an HTML note's Recents row gives its title the whole first line.
-// The chip moves to the second line and the time to the title's tooltip; other rows do not change.
+// MIP-3012, MIP-3020: in a narrow sidebar a Recents row gives its title the whole first line.
+// The time moves to the title's tooltip, and an HTML note's chip to the second line.
 // jsdom has no container queries, so the rules are read from the generated CSS; the widths
 // themselves were checked in a browser.
 import { List } from "@mui/joy";
@@ -22,9 +22,9 @@ const useNM = {
     toggleFavorite: vi.fn(),
 } as unknown as NoteManagementState;
 
-const renderRow = ({ html = true, location = "My Notes" as string | null } = {}) =>
+const renderRow = ({ html = true, location = "My Notes" as string | null, unread = false } = {}) =>
     render(
-        <NoteUnreadProvider value={{ isUnread: () => false, markRead: vi.fn(), unreadNotes: [] }}>
+        <NoteUnreadProvider value={{ isUnread: () => unread, markRead: vi.fn(), unreadNotes: [] }}>
             <CssVarsProvider>
                 <List>
                     <RecentNoteItem
@@ -65,7 +65,7 @@ const narrowCss = (el: Element) => {
 const slot = (name: string) => document.querySelector(`[data-chip-slot="${name}"]`)!;
 const time = () => screen.getByText(/\d{1,2}:\d{2}/);
 
-describe("an HTML note's Recents row when the sidebar is narrow", () => {
+describe("a Recents row when the sidebar is narrow", () => {
     it("moves the chip to the second line and drops the time and the empty slot", () => {
         renderRow();
         expect(narrowCss(slot("second-line"))).toContain("display:inline-flex");
@@ -84,11 +84,32 @@ describe("an HTML note's Recents row when the sidebar is narrow", () => {
         expect(narrowCss(time())).toContain("display:none");
     });
 
-    it("leaves any other note's row as it was", () => {
+    it("drops the time and the empty slot from any other note's row too", () => {
         renderRow({ html: false });
         expect(document.querySelector("[data-chip-slot]")).toBeNull();
-        expect(narrowCss(time())).toBe("");
-        expect(narrowCss(document.querySelector("li")!)).toBe("");
+        expect(narrowCss(time())).toContain("display:none");
+        expect(narrowCss(document.querySelector("li")!)).toContain(
+            ".NavItem-trailing display:none"
+        );
+    });
+
+    it("keeps the slot for the unread dot", () => {
+        renderRow({ html: false, unread: true });
+        expect(narrowCss(time())).toContain("display:none");
+        expect(narrowCss(document.querySelector("li")!)).not.toContain("NavItem-trailing");
+    });
+
+    it.each([
+        ["an HTML note", true],
+        ["any other note", false],
+    ])("tells when %s was opened in the tooltip of a narrow row", async (_, html) => {
+        renderRow({ html });
+        const opened = time().textContent!.replace(/\s+/g, " ");
+        const title = screen.getByText("Weekly support metrics");
+        Object.defineProperty(title.closest("li"), "clientWidth", { value: 199 });
+        fireEvent.pointerEnter(title);
+        fireEvent.mouseOver(title);
+        expect(await screen.findByRole("tooltip")).toHaveTextContent(opened);
     });
 
     it("gives the whole title as the app tooltip once it is cut off", async () => {
