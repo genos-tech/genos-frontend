@@ -138,7 +138,7 @@ describe("security log events", () => {
                         actorLabel: "Ken",
                         targetType: "api_key",
                         targetId: "1",
-                        targetLabel: "",
+                        targetLabel: "CI key",
                         apiKeyId: null,
                         ip: null,
                         userAgent: "",
@@ -148,6 +148,8 @@ describe("security log events", () => {
             </I18nProvider>
         );
         expect(await screen.findByText("サポートが API キーを取り消し")).toBeInTheDocument();
+        // Its own bidi island, so it keeps its place after a right-to-left label.
+        expect(screen.getByText("CI key").tagName).toBe("BDI");
         expect(screen.getByText("サポート")).toBeInTheDocument();
         expect(screen.queryByText("Operator: API key revoked")).not.toBeInTheDocument();
         expect(screen.queryByText("operator")).not.toBeInTheDocument();

@@ -4564,7 +4564,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "credential.suspended": "API 密钥或 AI 应用已暂停",
                     "credential.resumed": "API 密钥或 AI 应用已重新启用",
                     "alert.recent_auth_guessing": "告警：密码确认多次输错",
-                    "alert.write_volume": "告警：单个密钥或应用修改了大量内容",
+                    "alert.write_volume": "告警：单个密钥或应用大量修改",
                     "alert.read_volume": "告警：读取量异常",
                     "operator.user_deactivated": "支持人员已停用账户",
                     "operator.api_key_revoked": "支持人员已撤销 API 密钥",

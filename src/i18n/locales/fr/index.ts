@@ -4828,8 +4828,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "sample_data.removed": "Données d'exemple supprimées",
                     "mcp.used": "App d'IA utilisée",
                     "mcp.rejected": "App d'IA rejetée",
-                    "mcp.destructive":
-                        "Une app d'IA a demandé à supprimer ou à modifier des accès",
+                    "mcp.destructive": "App d'IA : suppression ou accès demandés",
                     "project.archived": "Projet archivé",
                     "project.restored": "Projet désarchivé",
                     "channel.archived": "Discussion de groupe archivée",

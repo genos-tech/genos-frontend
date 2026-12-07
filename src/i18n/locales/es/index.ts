@@ -2703,7 +2703,7 @@ export const es: DeepPartial<FullMessages> = {
                     "sample_data.removed": "Datos de muestra eliminados",
                     "mcp.used": "App de IA usada",
                     "mcp.rejected": "App de IA rechazada",
-                    "mcp.destructive": "Una app de IA pidió eliminar o cambiar accesos",
+                    "mcp.destructive": "App de IA: pidió borrar o cambiar accesos",
                     "project.archived": "Proyecto archivado",
                     "project.restored": "Proyecto desarchivado",
                     "channel.archived": "Chat grupal archivado",
