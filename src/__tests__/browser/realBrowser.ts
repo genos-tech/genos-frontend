@@ -57,6 +57,11 @@ export const startHarnessServer = async (): Promise<{ server: ViteDevServer; ori
         root: ROOT,
         configFile: false,
         logLevel: "error",
+        // No single-page fallback: a harness has no backend, so a component's API call is a 404.
+        // The default ("spa") answers it with the app's own index.html and pre-transforms the whole
+        // app behind it; the dependencies found there are re-bundled in the middle of the test, and
+        // a page loading just then gets two copies of React and renders nothing (MIP-2596).
+        appType: "mpa",
         plugins: [stubAuth(), react(), tailwindcss()],
         server: { port: 0, strictPort: false, host: "127.0.0.1", hmr: false },
         optimizeDeps: { entries: ["src/__tests__/browser/*.html"] },
@@ -69,10 +74,27 @@ export const startHarnessServer = async (): Promise<{ server: ViteDevServer; ori
 
 type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
 
+/** The fields read from the DevTools events that say why a page is not what a test expects. */
+type DevToolsEvent = {
+    requestId?: string;
+    request?: { url: string };
+    response?: { url: string; status: number };
+    errorText?: string;
+    type?: string;
+    args?: { value?: unknown; description?: string }[];
+    exceptionDetails?: { text: string; exception?: { description?: string } };
+};
+
+const MAX_PROBLEMS = 40;
+
 export class Page {
     private nextId = 1;
     private readonly pending = new Map<number, Pending>();
     private readonly listeners: ((method: string, params: unknown) => void)[] = [];
+    /** Failed requests, console errors and uncaught exceptions, for `report()`. */
+    private readonly problems: string[] = [];
+    /** Requests still waiting for an answer, by id. */
+    private readonly inFlight = new Map<string, string>();
 
     constructor(private readonly ws: WebSocket) {
         ws.addEventListener("message", (ev) => {
@@ -83,9 +105,66 @@ export class Page {
                 if (msg.error) p?.reject(new Error(`${msg.error.message}`));
                 else p?.resolve(msg.result);
             } else {
+                this.note(msg.method, msg.params);
                 this.listeners.forEach((l) => l(msg.method, msg.params));
             }
         });
+    }
+
+    private note(method: string, p: DevToolsEvent) {
+        const problem = (line: string) => {
+            if (this.problems.length < MAX_PROBLEMS) this.problems.push(line.slice(0, 500));
+        };
+        if (method === "Network.requestWillBeSent") {
+            this.inFlight.set(p.requestId!, p.request!.url);
+        } else if (method === "Network.responseReceived" && p.response!.status >= 400) {
+            problem(`HTTP ${p.response!.status} ${p.response!.url}`);
+        } else if (method === "Network.loadingFinished") {
+            this.inFlight.delete(p.requestId!);
+        } else if (method === "Network.loadingFailed") {
+            problem(`request failed (${p.errorText}) ${this.inFlight.get(p.requestId!) ?? ""}`);
+            this.inFlight.delete(p.requestId!);
+        } else if (method === "Runtime.consoleAPICalled" && p.type === "error") {
+            problem(`console.error ${p.args!.map((a) => a.description ?? a.value).join(" ")}`);
+        } else if (method === "Runtime.exceptionThrown") {
+            const d = p.exceptionDetails!;
+            problem(`uncaught ${d.exception?.description ?? d.text}`);
+        }
+    }
+
+    /** What the page looks like and what went wrong in it, as the text of a failure. */
+    async report(): Promise<string> {
+        const state = await this.eval<string>(
+            `JSON.stringify({ url: location.href, readyState: document.readyState,
+                visibility: document.visibilityState,
+                rootChars: document.getElementById("root")?.innerHTML.length ?? null })`
+        ).catch((e) => `unreadable: ${e}`);
+        const list = (lines: string[]) => lines.map((l) => `\n  ${l}`).join("") || " none";
+        return [
+            `page: ${state}`,
+            `problems:${list(this.problems)}`,
+            `unanswered requests:${list([...this.inFlight.values()].slice(0, 10))}`,
+        ].join("\n");
+    }
+
+    /**
+     * Poll until `condition` (an expression) is true in the page. A reload on the way (Vite's
+     * dependency optimizer) destroys the context, so a failed evaluation is only another "not yet".
+     * On timeout the error carries `report()`.
+     */
+    async waitFor(condition: string, what: string, timeoutMs = 60_000): Promise<void> {
+        const deadline = Date.now() + timeoutMs;
+        let evalError = "";
+        for (;;) {
+            try {
+                if (await this.eval<boolean>(`Boolean(${condition})`)) return;
+            } catch (e) {
+                evalError = `\nlast evaluation: ${e}`;
+            }
+            if (Date.now() > deadline) break;
+            await new Promise((r) => setTimeout(r, 100));
+        }
+        throw new Error(`${what} after ${timeoutMs / 1000}s\n${await this.report()}${evalError}`);
     }
 
     send<T = unknown>(method: string, params: object = {}): Promise<T> {
@@ -185,6 +264,7 @@ export const launchChrome = async (chrome: string): Promise<Browser> => {
             const page = new Page(ws);
             await page.send("Page.enable");
             await page.send("Runtime.enable");
+            await page.send("Network.enable");
             await page.send("Emulation.setDeviceMetricsOverride", {
                 width,
                 height,
@@ -205,11 +285,16 @@ export const launchChrome = async (chrome: string): Promise<Browser> => {
             return page;
         },
         async close() {
-            // Chrome's helper processes can still be writing to the profile when the parent is
-            // killed: wait for the exit, and never let a failed clean-up of a temp dir fail a test.
+            // Ask Chrome to quit: killing the parent outright leaves its helper processes writing
+            // to the profile, and removing it then spends 16s in `rmSync`'s retries. The kill is
+            // for a Chrome that does not answer.
             const exited = new Promise<void>((resolve) => proc.once("exit", () => resolve()));
-            proc.kill("SIGKILL");
+            const control = new WebSocket(wsUrl);
+            control.addEventListener("open", () =>
+                control.send(JSON.stringify({ id: 1, method: "Browser.close" }))
+            );
             await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+            proc.kill("SIGKILL");
             try {
                 rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
             } catch {

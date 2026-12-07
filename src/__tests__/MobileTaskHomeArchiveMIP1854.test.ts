@@ -90,23 +90,11 @@ describe.skipIf(!chrome)(
                 `${origin}/src/__tests__/browser/mobileTaskHomeArchive.html${query}`,
                 { width: 390, height: 844, touch: true }
             );
-            for (let attempt = 1; ; attempt++) {
-                try {
-                    await page.eval(`new Promise((resolve, reject) => {
-                    const t0 = Date.now();
-                    const tick = () => {
-                        if (document.querySelector('[data-testid="ArrowBackIosNewRoundedIcon"]') && document.body.textContent.includes('Draft the launch checklist')) resolve(true);
-                        else if (Date.now() - t0 > 120000) reject(new Error('harness did not render'));
-                        else setTimeout(tick, 100);
-                    };
-                    tick();
-                })`);
-                    break;
-                } catch (e) {
-                    if (attempt >= 4 || !/context|destroyed|navigat/i.test(String(e))) throw e;
-                    await new Promise((r) => setTimeout(r, 1000));
-                }
-            }
+            await page.waitFor(
+                `document.querySelector('[data-testid="ArrowBackIosNewRoundedIcon"]') && document.body.textContent.includes('Draft the launch checklist')`,
+                "harness did not render",
+                120_000
+            );
             await page.eval(SETTLE);
             return page;
         };
