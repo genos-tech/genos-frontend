@@ -196,9 +196,6 @@ describe("the task's Notes tab", () => {
                         editTargetComment={undefined}
                         isInEdit={false}
                         isLoadingTaskActivities={false}
-                        taskActivitiesFailed={false}
-                        onAttachmentDeleted={vi.fn()}
-                        onRetryTaskActivities={vi.fn()}
                         myself={{ userId: "u1", teamId: "t1" } as never}
                         setEditTargetComment={vi.fn()}
                         setIsInEdit={vi.fn()}
@@ -211,17 +208,20 @@ describe("the task's Notes tab", () => {
                         socket={null}
                         tabIndex={1}
                         taskActivities={[]}
+                        taskActivitiesFailed={false}
                         taskCommentLines={0}
                         taskComments={[]}
-                        taskContent={content as never}
-                        // The server sends them oldest-created first.
-                        taskNotes={[row(71, 6), row(72, 2), row(73, 4)] as never}
                         tmpCurrentTaskContent={content as never}
                         useCM={{ allChats: [] } as never}
                         useNM={useNM}
                         useTEM={{ teamMembers: [] } as never}
                         useTM={{ allTasks: [] } as never}
                         useUISM={{} as never}
+                        onAttachmentDeleted={vi.fn()}
+                        onRetryTaskActivities={vi.fn()}
+                        taskContent={content as never}
+                        // The server sends them oldest-created first.
+                        taskNotes={[row(71, 6), row(72, 2), row(73, 4)] as never}
                     />
                 </MemoryRouter>
             </CssVarsProvider>
