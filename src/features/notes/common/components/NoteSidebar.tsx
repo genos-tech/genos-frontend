@@ -902,7 +902,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         );
     };
 
-    const renderTaskNoteTreeItem = (node: any) => (
+    const renderTaskNoteTreeItem = (node: TaskNoteMetaTreeNode) => (
         <NoteTreeRenderer
             key={node.noteId}
             createChildNoteList={renderChildCreator}
@@ -914,7 +914,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         />
     );
 
-    const renderChatNoteTreeItem = (node: any) => (
+    const renderChatNoteTreeItem = (node: ChatNoteMetaTreeNode) => (
         <NoteTreeRenderer
             key={node.noteId}
             createChildNoteList={renderChildCreator}
