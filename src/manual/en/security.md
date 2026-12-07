@@ -11,7 +11,8 @@ A passkey lets you sign in with Face ID, Touch ID, a fingerprint or your device 
 - **Add one:** choose **Add a passkey**, confirm your password if Genos asks, and follow your browser. It can save the passkey on this device, in a password manager, on a security key, or on your phone by scanning a QR code. You can name it right away. A person can have up to 20.
 - **Rename or remove:** use the menu at the end of the passkey's row. Removing it stops it from signing in. Sessions already open on that device stay signed in until you sign out everywhere. Also delete it from the device's saved passwords.
 - **Synced** means your password manager makes it available on your other devices too.
-- A paused passkey looked copied. Remove it and add it again.
+- A paused passkey that looked copied: remove it and add it again.
+- After you reset your password, a passkey added in the 7 days before is paused. If you added it, choose **Confirm** on its row and enter your new password. If not, remove it.
 - Genos emails you when a passkey is added or removed.
 - If you sign in with Google or GitHub, you have no password to confirm. If Genos asks, sign out, sign in again and add the passkey within a few minutes.
 - If your browser can't create passkeys, use Safari, Chrome or Edge.

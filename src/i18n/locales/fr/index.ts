@@ -4376,6 +4376,12 @@ export const fr: DeepPartial<FullMessages> = {
             lastUsed: "Dernière utilisation : {when}",
             neverUsed: "Jamais utilisée",
             paused: "En pause : cette clé d'accès semble avoir été copiée. Retirez-la puis ajoutez-la de nouveau.",
+            pausedReset:
+                "En pause après la réinitialisation de votre mot de passe : elle a été ajoutée dans les 7 jours précédents. Si c'est vous qui l'avez ajoutée, confirmez-la. Sinon, retirez-la.",
+            confirmPaused: "Confirmer",
+            confirmPausedDescription:
+                "Pour réactiver cette clé d'accès, saisissez votre nouveau mot de passe.",
+            confirmed: "Clé d'accès confirmée",
             actionsFor: "Actions pour {name}",
             rename: "Renommer",
             remove: "Retirer",
@@ -4790,6 +4796,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "passkey.removed": "Clé d'accès retirée",
                     "passkey.renamed": "Clé d'accès renommée",
                     "passkey.suspended": "Clé d'accès mise en pause",
+                    "passkey.resumed": "Clé d'accès réactivée",
                     "passkey.reauth": "Identité confirmée avec une clé d'accès",
                     "operator.internal_mark_changed":
                         "Le support a modifié le marquage « compte interne »",

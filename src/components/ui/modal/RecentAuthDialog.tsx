@@ -31,7 +31,7 @@ import { ModalFrame } from "./ModalFrame";
  * the call runs once more with the new token. Cancelling returns the refused result, so the
  * caller does what it does for any refusal (nothing, for these three).
  *
- * With passkeys on (MIP-2983) the dialog also takes a passkey. `isRefused` may then answer
+ * With passkeys on (MIP-2983) the dialog also takes a passkey, unless `passwordOnly` (MIP-3018). `isRefused` may then answer
  * `"passkey"` (an account with no password: only the passkey) or `"signin"` (neither: the
  * person is told to sign in again).
  *
@@ -41,7 +41,10 @@ import { ModalFrame } from "./ModalFrame";
  *     ...
  *     return <>{page}{dialog}</>;
  */
-export const useRecentAuthPrompt = (options: { description?: string } = {}) => {
+export const useRecentAuthPrompt = (
+    options: { description?: string; passwordOnly?: boolean } = {}
+) => {
+    const { passwordOnly = false } = options;
     const { accessToken } = useAuth();
     const { t } = useTranslation();
     const m = t.common.recentAuth;
@@ -108,7 +111,7 @@ export const useRecentAuthPrompt = (options: { description?: string } = {}) => {
                 const supported = passkeysSupported();
                 if (want === true) setKind("password");
                 else setKind(want === "passkey" && supported ? "passkey" : "signin");
-                if (want === "signin" || !supported) return;
+                if (want === "signin" || !supported || passwordOnly) return;
                 // "Use a passkey" shows only when the account has one and the server takes it.
                 void passkeyReauthChallenge(accessToken).then((res) => {
                     if (attempt !== asked.current || res.status !== "ok") return;
@@ -116,7 +119,7 @@ export const useRecentAuthPrompt = (options: { description?: string } = {}) => {
                     setPasskeyOffered(true);
                 });
             }),
-        [accessToken]
+        [accessToken, passwordOnly]
     );
 
     const verifyWithPasskey = async () => {

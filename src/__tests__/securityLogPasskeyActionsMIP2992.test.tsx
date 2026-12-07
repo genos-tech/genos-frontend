@@ -22,6 +22,7 @@ const PASSKEY_ACTIONS = [
     "passkey.removed",
     "passkey.renamed",
     "passkey.suspended",
+    "passkey.resumed",
     "passkey.reauth",
 ];
 
