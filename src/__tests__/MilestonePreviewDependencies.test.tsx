@@ -361,6 +361,20 @@ describe("milestone preview loads its backing task's dependencies (MIP-1415)", (
         expect(optionReads.projects).toHaveBeenCalledTimes(1);
     });
 
+    it("asks for the lists again on a milestone opened later", async () => {
+        const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+        mount([makeMilestone(14156, 141560), makeMilestone(14157, 141570)]);
+        await settle();
+        now.mockReturnValue(1_060_000);
+        await act(async () => {
+            host.openMilestone(14157);
+        });
+        await settle();
+        expect(optionReads.members).toHaveBeenCalledTimes(2);
+        expect(optionReads.projects).toHaveBeenCalledTimes(2);
+        now.mockRestore();
+    });
+
     it("switching to another milestone loads that milestone's edges", async () => {
         mount([makeMilestone(14153, 141530), makeMilestone(14154, 141540)]);
         await settle();

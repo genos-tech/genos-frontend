@@ -830,7 +830,9 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
             cancelled = true;
             ticket?.cancel();
         };
-    }, [taskEditState.currentTaskId, useNM.taskNoteMeta, isMilestoneMode]);
+        // Keyed on the id it reads: back from a milestone to the same task, the
+        // working copy's id never changed and the notes stayed empty.
+    }, [useTM.currentPreviewTask?.id, useNM.taskNoteMeta, isMilestoneMode]);
 
     // Pull this task's dependency edges (blocking / blocked-by) on
     // open. TaskMainBlock reads from `useTM.taskDependencies` so no
@@ -999,6 +1001,10 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         }
     }, [landing, previewTaskId, hasPreviewTaskId, isMilestoneMode, taskEditState.currentTaskId]);
 
+    // When the two lists below were asked for: a milestone preview that takes
+    // over right away does not ask again.
+    const [listsAskedAt] = useState(() => Date.now());
+
     // Get team members
     const [isOpenTeamMembersList, setIsOpenTeamMembersList] = useState(false);
     useEffect(() => {
@@ -1085,6 +1091,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                 : (reroutedMilestoneId as number);
         return (
             <MilestonePreviewInner
+                listsAskedAt={listsAskedAt}
                 // One instance per milestone: the unsaved description, its flags and its save
                 // timer must never carry over to the next one (MIP-2443).
                 key={milestoneId}
@@ -1372,7 +1379,11 @@ export const TaskPreview = (props: TaskPreviewProps) => {
     );
 };
 
+/** How long the task preview's member and project lists count as just asked. */
+const LISTS_FRESH_MS = 10_000;
+
 type MilestonePreviewInnerProps = {
+    listsAskedAt: number;
     milestoneId: number;
     /** See TaskPreviewProps.hostZIndex. */
     hostZIndex?: number;
@@ -1415,6 +1426,7 @@ const milestoneCollaboratorsToUserProps = (
 };
 
 const MilestonePreviewInner = ({
+    listsAskedAt,
     milestoneId,
     hostZIndex,
     socket,
@@ -1894,11 +1906,12 @@ const MilestonePreviewInner = ({
     const [isOpenProjectList, setIsOpenProjectList] = useState(false);
     const [isOpenTagList, setIsOpenTagList] = useState(false);
     // The task preview around this one asked for members and projects when it
-    // mounted, so ask again only once the list here has been opened.
+    // mounted. If that was just now, ask again only once a list here is opened.
+    const justAskedRef = useRef(Date.now() - listsAskedAt < LISTS_FRESH_MS);
     const membersListUsedRef = useRef(false);
     const projectListUsedRef = useRef(false);
     useEffect(() => {
-        if (!isOpenTeamMembersList && !membersListUsedRef.current) return;
+        if (justAskedRef.current && !isOpenTeamMembersList && !membersListUsedRef.current) return;
         membersListUsedRef.current = true;
         updateTeamMembersOptions({
             myself,
@@ -1907,7 +1920,7 @@ const MilestonePreviewInner = ({
         });
     }, [isOpenTeamMembersList]);
     useEffect(() => {
-        if (!isOpenProjectList && !projectListUsedRef.current) return;
+        if (justAskedRef.current && !isOpenProjectList && !projectListUsedRef.current) return;
         projectListUsedRef.current = true;
         updateProjectOptions({
             myself,

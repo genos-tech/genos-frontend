@@ -268,9 +268,18 @@ const stubBag = <T extends object>(base: T): T =>
 
 const host: {
     open: (task: TaskProps) => void;
+    /** Over to a milestone, and back to a task id whose object is not loaded yet. */
+    toMilestone: () => void;
+    backTo: (taskId: number) => void;
     deps: Record<number, { blocking: unknown[] }>;
     commits: number;
-} = { open: () => undefined, deps: {}, commits: 0 };
+} = {
+    open: () => undefined,
+    toMilestone: () => undefined,
+    backTo: () => undefined,
+    deps: {},
+    commits: 0,
+};
 
 const onRender: ProfilerOnRenderCallback = () => {
     host.commits += 1;
@@ -289,6 +298,16 @@ const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
         Record<number, { blocking: unknown[] }>
     >({});
     host.deps = taskDependencies;
+    const [kind, setKind] = useState<"task" | "milestone">("task");
+    host.toMilestone = () => {
+        setKind("milestone");
+        setCurrentPreviewTask(undefined);
+        setCurrentPreviewTaskId(-1);
+    };
+    host.backTo = (taskId) => {
+        setKind("task");
+        setCurrentPreviewTaskId(taskId);
+    };
     host.open = (task) => {
         setCurrentPreviewTaskId(Number(task.id));
         setCurrentPreviewTask(task);
@@ -299,8 +318,8 @@ const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
         currentPreviewTaskId,
         setCurrentPreviewTask,
         setCurrentPreviewTaskId,
-        currentPreviewKind: "task",
-        currentPreviewMilestoneId: -1,
+        currentPreviewKind: kind,
+        currentPreviewMilestoneId: kind === "milestone" ? 5 : -1,
         previewLoadFailedTaskId: null,
         allTasks: [],
         taskComments,
@@ -329,7 +348,16 @@ const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
                 socket={null}
                 useCM={stubBag({}) as never}
                 useNM={stubBag({ taskNoteMeta: undefined }) as never}
-                usePM={stubBag({}) as never}
+                usePM={stubBag({ teamProjects: [] }) as never}
+                useSM={
+                    kind === "milestone"
+                        ? (stubBag({
+                              projectMilestones: {},
+                              convertedMilestones: {},
+                              projectSprints: {},
+                          }) as never)
+                        : undefined
+                }
                 useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
                 useTM={useTM as never}
                 useUISM={stubBag({}) as never}
@@ -483,6 +511,21 @@ describe("task open: the same requests", () => {
             "/task/dependency/list/?task_id=12",
             "/task/getTask/?team_id=t1&project_id=7&task_id=16&attachments=meta",
         ]);
+    });
+});
+
+describe("task open: back from a milestone", () => {
+    it("loads the task's notes again when the same task is reopened", async () => {
+        const [A] = family(31);
+        mount();
+        await open(makeTask(A));
+        await answerAll(A);
+        await act(async () => host.toMilestone());
+        await act(async () => host.backTo(A));
+        network.all.length = 0;
+        await open(makeTask(A));
+        await answer("notes", A);
+        expect(view().notes).toBe(SIZE[role(A)].notes);
     });
 });
 
