@@ -265,7 +265,7 @@ describe("`ancestors` survives the places that copy a note's fields by name", ()
     );
 
     it("a newly created note's row takes it from the create response", () => {
-        expect(hook).toMatch(/ancestors:\s*newNoteAny\.ancestors,/);
+        expect(hook).toMatch(/ancestors:\s*created\.ancestors,/);
     });
 
     it("every row of a moved note's chain takes it from the move response", () => {
