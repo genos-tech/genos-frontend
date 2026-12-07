@@ -4389,7 +4389,9 @@ export const fr: DeepPartial<FullMessages> = {
             nameLabel: "Nom",
             removeTitle: "Retirer cette clé d'accès ?",
             removeBody:
-                "Vous ne pourrez plus vous connecter avec elle. Les sessions déjà ouvertes sur cet appareil restent connectées jusqu'à ce que vous vous déconnectiez partout. Supprimez-la aussi des mots de passe enregistrés sur l'appareil.",
+                "Vous ne pourrez plus vous connecter avec elle. Supprimez-la aussi des mots de passe enregistrés sur l'appareil. Les appareils déjà connectés le restent.",
+            removeBodyPassword:
+                "Vous ne pourrez plus vous connecter avec elle. Supprimez-la aussi des mots de passe enregistrés sur l'appareil. Les appareils déjà connectés le restent. Pour déconnecter tous les appareils, réinitialisez votre mot de passe.",
             added: "Clé d'accès ajoutée",
             removed: "Clé d'accès retirée",
             limitReached:

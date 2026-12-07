@@ -19,6 +19,7 @@ import {
 } from "@mui/joy";
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 
+import { getMfaStatus } from "./services/mfa";
 import {
     confirmPausedPasskey,
     createPasskeyOnDevice,
@@ -115,6 +116,21 @@ export const PasskeySection = () => {
             cancelled = true;
         };
     }, [getToken, sessionKey]);
+
+    // Only an account that signs in with email and password can reset it, which is what the Remove
+    // question offers. The two-step status says so (`eligible`); no answer reads as "no".
+    const [canReset, setCanReset] = useState(false);
+    const hasPasskeys = list?.status === "ok" && list.passkeys.length > 0;
+    useEffect(() => {
+        if (!hasPasskeys) return;
+        let cancelled = false;
+        void getMfaStatus(getToken()).then((status) => {
+            if (!cancelled) setCanReset(!!status?.eligible);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [getToken, sessionKey, hasPasskeys]);
 
     if (!list || list.status === "off") return null;
 
@@ -487,7 +503,7 @@ export const PasskeySection = () => {
             <ConfirmDialog
                 cancelLabel={t.common.actions.cancel}
                 confirmLabel={m.remove}
-                description={m.removeBody}
+                description={canReset ? m.removeBodyPassword : m.removeBody}
                 entityName={removing?.label}
                 open={!!removing}
                 title={m.removeTitle}

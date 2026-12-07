@@ -152,6 +152,11 @@ export class FakePasskeyApi {
     private answer(method: string, path: string, body: Json): [number, Json | Json[] | null] {
         const notAccepted: [number, Json] = [401, { code: "passkey_not_accepted" }];
         switch (`${method} ${path}`) {
+            case "GET /user/mfa/":
+                return [
+                    200,
+                    { enabled: this.account.twoStep, eligible: this.account.hasPassword },
+                ];
             case "GET /user/passkeys/":
                 return [200, this.passkeys.map((p) => this.serialize(p))];
             case "POST /user/confirm-password/":
