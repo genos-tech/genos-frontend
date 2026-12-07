@@ -8,7 +8,8 @@ import { g, type } from "../../../../theme/tokens";
 import { STATUS_DELETED, STATUS_NAMES } from "../../meta/taskStatuses";
 import { pickableStatuses, resolveStatusRow, statusRowName } from "../../utils/projectStatus";
 import { StatusLabel } from "../meta/StatusLabel";
-import { ChipSelect, ChipSelectOption, statusSelectNode } from "../table/cellEditors";
+import { ChipSelect, ChipSelectOption } from "../table/cellEditors";
+import { statusSelectNode } from "../table/selectNodes";
 
 /**
  * The table's in-cell status editor. A project that never set up statuses gets the six

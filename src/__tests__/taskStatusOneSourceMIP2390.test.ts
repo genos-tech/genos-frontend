@@ -58,8 +58,7 @@ const ALLOWED: Record<string, string> = {
     // Not caught by the detector (each status sits in its own 8+ line block), listed so the next
     // person finds them: the board's fixed COLUMNS (sprintBoardHelpers.ts), bucket keys
     // (sprintBoardDisplay.ts, SprintBoard.tsx), the per-status icon table in
-    // DraggableTaskTable.tsx (open PR #1371 edits it: fold it in after it merges) and the preset
-    // filters in TaskTableTypes.ts.
+    // table/statusOptions.tsx and the preset filters in TaskTableTypes.ts.
 };
 
 const NAMES = ["Open", "WIP", "Blocked", "Pending", "Closed", "Rejected", "Deleted"];

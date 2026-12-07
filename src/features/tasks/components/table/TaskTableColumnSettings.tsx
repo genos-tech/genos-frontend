@@ -26,7 +26,7 @@ import { useTranslation } from "../../../../i18n";
 import { withSettings } from "../../../../i18n/sections/settings";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { isSortDirection, isSortField, SORT_FIELD_OPTIONS } from "../../utils/sortTask";
-import { ColumnDef, defaultColumns, FIXED_LEADING_FIELDS } from "./DraggableTaskTable";
+import { ColumnDef, defaultColumns, FIXED_LEADING_FIELDS } from "./tableColumns";
 
 type Props = {
     open: boolean;

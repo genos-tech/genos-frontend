@@ -13,13 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 import { cssOf } from "./utils/cssOf";
 
 import { StatusLabel } from "../features/tasks/components/meta/StatusLabel";
-import {
-    CellButton,
-    EffortLabel,
-    effortSelectNode,
-    prioritySelectNode,
-    statusSelectNode,
-} from "../features/tasks/components/table/cellEditors";
+import { CellButton, EffortLabel } from "../features/tasks/components/table/cellEditors";
 import {
     depthRowBackground,
     depthRowLeftBorder,
@@ -29,6 +23,11 @@ import {
     FilterChipButton,
     FilterDropdown,
 } from "../features/tasks/components/table/filterBarParts";
+import {
+    effortSelectNode,
+    prioritySelectNode,
+    statusSelectNode,
+} from "../features/tasks/components/table/selectNodes";
 import { PRIORITY_NAMES, STATUS_NAMES } from "../features/tasks/meta/taskTone";
 import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
@@ -46,7 +45,8 @@ describe("row chrome (rules behind the measured 32 / 36 / 44px)", () => {
     });
 
     it("the cells add no vertical padding (the height is the row's)", () => {
-        expect(row).toMatch(/padding:\s*"0 8px"/);
+        const cells = source("features/tasks/components/table/tableCellStyles.ts");
+        expect(cells).toMatch(/padding:\s*"0 8px"/);
     });
 
     it("nothing inside a row is taller than the Compact row (32px)", () => {
@@ -70,8 +70,8 @@ describe("row chrome (rules behind the measured 32 / 36 / 44px)", () => {
     });
 
     it("the ID fits on one line and the weight chip centers its digit", () => {
-        const table = source("features/tasks/components/table/DraggableTaskTable.tsx");
-        expect(table).toMatch(/field: "id"[\s\S]{0,200}width: 124/);
+        const columns = source("features/tasks/components/table/tableColumns.ts");
+        expect(columns).toMatch(/field: "id"[\s\S]{0,200}width: 124/);
         expect(row).toMatch(/whiteSpace: "nowrap",\s*"&:hover": \{ backgroundColor: g\.hover/);
         expect(row).toMatch(/minWidth: 30,[\s\S]{0,160}justifyContent: "center"/);
     });

@@ -3,6 +3,7 @@ import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import { Box, Chip, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { fmtNodes } from "../../features/tasks/automation/fmtNodes";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
@@ -58,9 +59,11 @@ export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
                         )}
                     </Typography>
                     <Typography level="body-xs" sx={DETAIL_LINE_SX}>
-                        {fmt(s.byWhen, {
-                            actor: e.actorLabel || s.unknownActor,
-                            when: new Date(e.createdAt).toLocaleString(locale),
+                        {/* Each value is its own bidi island: in Arabic a left-to-right
+                            email and the date would otherwise mix into each other. */}
+                        {fmtNodes(s.byWhen, {
+                            actor: <bdi>{e.actorLabel || s.unknownActor}</bdi>,
+                            when: <bdi>{new Date(e.createdAt).toLocaleString(locale)}</bdi>,
                         })}
                         {e.ip && (
                             <>

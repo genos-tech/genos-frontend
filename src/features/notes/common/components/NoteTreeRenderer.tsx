@@ -7,7 +7,7 @@ import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { useTranslation } from "../../../../i18n";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
-import { useSubNoteNoDragProps } from "../dnd/sidebarNoteDnd";
+import { useSubNoteNoDragProps } from "../dnd/subNoteNoDrag";
 import { BaseNoteTreeNode } from "../types/noteTypes";
 import { isHtmlNote } from "../utils/htmlNote";
 import { isNoteOpen } from "../utils/openNote";
