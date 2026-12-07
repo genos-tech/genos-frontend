@@ -10,7 +10,6 @@ import {
     Box,
     Button,
     Chip,
-    CircularProgress,
     FormControl,
     FormLabel,
     Input,
@@ -33,6 +32,7 @@ import {
 } from "./services/passkeys";
 
 import { AppTooltip } from "../../components/ui/AppTooltip";
+import { Spinner } from "../../components/ui/feedback/Skeleton";
 import { toast } from "../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../components/ui/modal/ConfirmDialog";
 import { ModalFrame } from "../../components/ui/modal/ModalFrame";
@@ -323,7 +323,7 @@ export const PasskeySection = () => {
                                         )}
                                     </Box>
                                     {removingId === passkey.id ? (
-                                        <CircularProgress size="sm" />
+                                        <Spinner size="sm" />
                                     ) : (
                                         <MoreMenu
                                             ariaLabel={fmt(m.actionsFor, { name: passkey.label })}
