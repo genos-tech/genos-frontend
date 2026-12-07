@@ -141,12 +141,12 @@ export const MIGRATE_META: Record<SeoLang, Meta> = {
     ja: {
         title: "Genosへの移行 | Genos",
         description:
-            "Markdown のノートの取り込み、タスクの作り方、今は取り込めないもの（Slack、Notion、Jira、Google ドキュメント）。",
+            "Markdown のノートと Slack のエクスポートの取り込み、タスクの作り方、今は取り込めないもの（Notion、Jira、Google ドキュメント）。",
     },
     en: {
         title: "Moving to Genos | Genos",
         description:
-            "Importing Markdown notes into Genos, creating tasks, and what has no import yet: Slack, Notion, Jira and Google Docs.",
+            "Importing Markdown notes and a Slack export into Genos, creating tasks, and what has no import yet: Notion, Jira and Google Docs.",
     },
 };
 
