@@ -126,6 +126,18 @@ describe("quick start copy", () => {
             /not been tested|動作確認できていません/
         );
     });
+
+    // MIP-2978: a key connection shows only the MCP server's own prompts (genos-api
+    // origin/views/public/mcp/prompts.py); the page names them exactly and links the key manual.
+    it.each(LANGS)("%s explains the API-key path and its three server commands", (lang) => {
+        const answers = QUICK_START_COPY[lang].trouble.items.map((i) => i.a).join("\n");
+        for (const name of ["catch_me_up", "plan_my_day", "make_html_note"]) {
+            expect(answers).toContain(`\`${name}\``);
+        }
+        expect(answers).toContain("Authorization: ApiKey");
+        expect(answers).toContain("claude mcp remove genos");
+        expect(answers).toContain("](/docs/api-keys)");
+    });
 });
 
 describe("QuickStartPage", () => {
