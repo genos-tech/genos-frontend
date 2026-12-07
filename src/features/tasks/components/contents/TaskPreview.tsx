@@ -1901,17 +1901,28 @@ const MilestonePreviewInner = ({
 
     // Project tags / autocomplete options follow the same loading
     // pattern as TaskPreview so the row dropdowns render correctly.
-    const [projectTags, setProjectTags] = useState<TagListProps[]>([]);
+    // The app already holds the open project's tags (the task sidebar loads them).
+    const [projectTags, setProjectTags] = useState<TagListProps[]>(() =>
+        usePM.currentProject?.projectId === taskContentLike?.project?.projectId
+            ? (usePM.currentProject?.projectTags ?? [])
+            : []
+    );
     const [isOpenTeamMembersList, setIsOpenTeamMembersList] = useState(false);
     const [isOpenProjectList, setIsOpenProjectList] = useState(false);
     const [isOpenTagList, setIsOpenTagList] = useState(false);
-    // The task preview around this one asked for members and projects when it
-    // mounted. If that was just now, ask again only once a list here is opened.
+    // This preview is mounted again for every milestone, so mounting must not ask for lists
+    // the app already holds, or that the task preview around it asked for just now. Opening
+    // a list always asks.
     const justAskedRef = useRef(Date.now() - listsAskedAt < LISTS_FRESH_MS);
+    const skipMembersRef = useRef(justAskedRef.current || useTEM.teamMembers.length > 0);
+    const skipProjectsRef = useRef(justAskedRef.current || usePM.teamProjects.length > 0);
+    const skipTagsRef = useRef(projectTags.length > 0);
     const membersListUsedRef = useRef(false);
     const projectListUsedRef = useRef(false);
+    const tagListUsedRef = useRef(false);
     useEffect(() => {
-        if (justAskedRef.current && !isOpenTeamMembersList && !membersListUsedRef.current) return;
+        if (skipMembersRef.current && !isOpenTeamMembersList && !membersListUsedRef.current)
+            return;
         membersListUsedRef.current = true;
         updateTeamMembersOptions({
             myself,
@@ -1920,7 +1931,7 @@ const MilestonePreviewInner = ({
         });
     }, [isOpenTeamMembersList]);
     useEffect(() => {
-        if (justAskedRef.current && !isOpenProjectList && !projectListUsedRef.current) return;
+        if (skipProjectsRef.current && !isOpenProjectList && !projectListUsedRef.current) return;
         projectListUsedRef.current = true;
         updateProjectOptions({
             myself,
@@ -1929,6 +1940,8 @@ const MilestonePreviewInner = ({
         });
     }, [isOpenProjectList]);
     useEffect(() => {
+        if (skipTagsRef.current && !isOpenTagList && !tagListUsedRef.current) return;
+        tagListUsedRef.current = true;
         if (taskContentLike?.project) {
             updateTagOptions({
                 myself,

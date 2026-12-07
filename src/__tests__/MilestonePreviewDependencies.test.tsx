@@ -147,11 +147,11 @@ vi.mock("../features/tasks/services/loadSpecificTask", () => ({
     loadSpecificTask: vi.fn(() => new Promise(() => undefined)),
 }));
 
-const optionReads = vi.hoisted(() => ({ members: vi.fn(), projects: vi.fn() }));
+const optionReads = vi.hoisted(() => ({ members: vi.fn(), projects: vi.fn(), tags: vi.fn() }));
 vi.mock("../features/tasks/services/updateTaskAutoCompleteOptions", () => ({
     updateTeamMembersOptions: optionReads.members,
     updateProjectOptions: optionReads.projects,
-    updateTagOptions: vi.fn(),
+    updateTagOptions: optionReads.tags,
 }));
 
 // ------------------------------------------------------------------ data --
@@ -224,7 +224,14 @@ const host: {
     reloadDeps: () => undefined,
 };
 
-const Host = ({ milestones }: { milestones: ReturnType<typeof makeMilestone>[] }) => {
+/** `held`: the app already has the member, project and tag lists, as after any boot. */
+const Host = ({
+    milestones,
+    held = false,
+}: {
+    milestones: ReturnType<typeof makeMilestone>[];
+    held?: boolean;
+}) => {
     const [previewMilestoneId, setPreviewMilestoneId] = useState<number>(
         milestones[0].milestoneId
     );
@@ -273,7 +280,10 @@ const Host = ({ milestones }: { milestones: ReturnType<typeof makeMilestone>[] }
         },
         isMilestoneFavorited: () => false,
     });
-    const usePM = stubBag({ currentProject: PROJECT, teamProjects: [PROJECT] });
+    const usePM = stubBag({
+        currentProject: held ? { ...PROJECT, projectTags: [{ tagName: "bug" }] } : PROJECT,
+        teamProjects: held ? [PROJECT] : [],
+    });
     return (
         <TaskPreview
             myself={ME as never}
@@ -283,17 +293,17 @@ const Host = ({ milestones }: { milestones: ReturnType<typeof makeMilestone>[] }
             useNM={stubBag({ taskNoteMeta: undefined }) as never}
             usePM={usePM as never}
             useSM={useSM as never}
-            useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
+            useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: held ? [ME] : [] }) as never}
             useTM={useTM as never}
             useUISM={stubBag({}) as never}
         />
     );
 };
 
-const mount = (milestones: ReturnType<typeof makeMilestone>[]) =>
+const mount = (milestones: ReturnType<typeof makeMilestone>[], held = false) =>
     render(
         <CssVarsProvider>
-            <Host milestones={milestones} />
+            <Host held={held} milestones={milestones} />
         </CssVarsProvider>
     );
 
@@ -372,6 +382,28 @@ describe("milestone preview loads its backing task's dependencies (MIP-1415)", (
         await settle();
         expect(optionReads.members).toHaveBeenCalledTimes(2);
         expect(optionReads.projects).toHaveBeenCalledTimes(2);
+        now.mockRestore();
+    });
+
+    // MIP-3000: a switch must not ask again for what is already here. The one member and
+    // project read is the surrounding task preview's, made once when it mounted.
+    it("with the lists held, switching milestones asks for none of them", async () => {
+        const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+        mount([makeMilestone(14158, 141580), makeMilestone(14159, 141590)], true);
+        await settle();
+        for (const [index, id] of [14159, 14158, 14159].entries()) {
+            now.mockReturnValue(1_060_000 + index * 60_000);
+            const refreshes = host.refreshes;
+            await act(async () => {
+                host.openMilestone(id);
+            });
+            await settle();
+            // The milestone itself is read once per switch.
+            expect(host.refreshes).toBe(refreshes + 1);
+        }
+        expect(optionReads.members).toHaveBeenCalledTimes(1);
+        expect(optionReads.projects).toHaveBeenCalledTimes(1);
+        expect(optionReads.tags).not.toHaveBeenCalled();
         now.mockRestore();
     });
 
