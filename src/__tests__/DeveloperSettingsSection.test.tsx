@@ -117,6 +117,44 @@ describe("DeveloperSettingsSection", () => {
         expect(screen.queryByDisplayValue("gnos_THE_ONLY_TIME")).not.toBeInTheDocument();
     });
 
+    it("copies the one-shot API key and shows 'Copied!' on the button", async () => {
+        const user = userEvent.setup();
+        const writeText = vi.spyOn(navigator.clipboard, "writeText");
+        createApiKey.mockResolvedValue({
+            status: "created",
+            key: "gnos_THE_ONLY_TIME",
+            created: KEY,
+        });
+        render(<DeveloperSettingsSection teamId="t1" />);
+        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.click(screen.getByRole("button", { name: /Create key/i }));
+        await screen.findByDisplayValue("gnos_THE_ONLY_TIME");
+
+        await user.click(screen.getByRole("button", { name: "Copy API key" }));
+        expect(writeText).toHaveBeenCalledWith("gnos_THE_ONLY_TIME");
+        expect(await screen.findByText("Copied!")).toBeInTheDocument();
+    });
+
+    it("puts a copy button on each webhook URL", async () => {
+        const user = userEvent.setup();
+        const writeText = vi.spyOn(navigator.clipboard, "writeText");
+        listWebhooks.mockResolvedValue([
+            {
+                id: "w1",
+                url: "https://x.example/h",
+                description: "",
+                events: ["task.created"],
+                isActive: true,
+                consecutiveFailures: 0,
+                disabledAt: null,
+                createdAt: "2026-08-02T00:00:00Z",
+            },
+        ]);
+        render(<DeveloperSettingsSection teamId="t1" />);
+        await user.click(await screen.findByRole("button", { name: "Copy webhook URL" }));
+        expect(writeText).toHaveBeenCalledWith("https://x.example/h");
+    });
+
     it("shows a new webhook secret once", async () => {
         const user = userEvent.setup();
         createWebhook.mockResolvedValue({

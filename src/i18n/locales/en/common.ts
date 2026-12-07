@@ -441,6 +441,8 @@ export const common = {
         copy: {
             clickToCopy: "Click to copy",
             copied: "Copied!",
+            copyLabel: "Copy {thing}",
+            copyFailed: "Could not copy. Select the text and copy it by hand.",
         },
     },
     initialLoad: {

@@ -419,6 +419,8 @@ export const hi: DeepPartial<FullMessages> = {
             copy: {
                 clickToCopy: "कॉपी करने के लिए क्लिक करें",
                 copied: "नकल की गई!",
+                copyLabel: "{thing} कॉपी करें",
+                copyFailed: "कॉपी नहीं हो सका। टेक्स्ट चुनकर हाथ से कॉपी करें।",
             },
         },
         initialLoad: {
@@ -1134,6 +1136,9 @@ export const hi: DeepPartial<FullMessages> = {
                     "X-Genos-हस्ताक्षर हेडर को सत्यापित करने के लिए इसका उपयोग करें। यह एकमात्र समय है जब इसे दिखाया जाएगा।",
                 copy: "प्रतिलिपि",
                 dismiss: "मैंने इसे सहेज लिया है",
+                thingKey: "API कुंजी",
+                thingSecret: "हस्ताक्षर सीक्रेट",
+                thingUrl: "वेबहुक URL",
             },
         },
         account: {

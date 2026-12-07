@@ -595,6 +595,9 @@ export const settings = {
                 "Use it to verify the X-Genos-Signature header. This is the only time it will be shown.",
             copy: "Copy",
             dismiss: "I've saved it",
+            thingKey: "API key",
+            thingSecret: "signing secret",
+            thingUrl: "webhook URL",
         },
     },
     // Settings → Account: GDPR export + erasure.
