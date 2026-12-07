@@ -2527,6 +2527,7 @@ export const es: DeepPartial<FullMessages> = {
                 expiryLabel: "Caduca tras",
                 expiryDays: "{count, plural, one {# día} other {# días}}",
                 expiresOn: "Caduca el {date}",
+                expiresSoon: "Caduca en {count, plural, one {# día} other {# días}}",
                 neverExpires: "No caduca nunca: sustitúyela por una clave nueva",
                 allowDestructive:
                     "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas)",

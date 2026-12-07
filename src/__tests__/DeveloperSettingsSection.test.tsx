@@ -400,15 +400,31 @@ describe("DeveloperSettingsSection", () => {
     });
 
     it("says when each key expires, and flags one that never does", async () => {
+        const later = new Date(Date.now() + 60 * 86_400_000).toISOString();
         listApiKeys.mockResolvedValue([
             { ...KEY, id: "k1", name: "Old key", expiresAt: null },
-            { ...KEY, id: "k2", name: "New key", expiresAt: "2027-01-15T00:00:00Z" },
+            { ...KEY, id: "k2", name: "New key", expiresAt: later },
         ]);
         render(<DeveloperSettingsSection teamId="t1" />);
 
         expect(await screen.findByText(/Never expires/i)).toBeInTheDocument();
-        const date = new Date("2027-01-15T00:00:00Z").toLocaleDateString("en");
+        const date = new Date(later).toLocaleDateString("en");
         expect(screen.getByText(`Expires ${date}`)).toBeInTheDocument();
+    });
+
+    it("counts the days left in the last two weeks before a key expires (MIP-795)", async () => {
+        const inDays = (n: number) => new Date(Date.now() + n * 86_400_000 - 60_000).toISOString();
+        listApiKeys.mockResolvedValue([
+            { ...KEY, id: "k1", name: "Soon", expiresAt: inDays(5) },
+            { ...KEY, id: "k2", name: "Tomorrow", expiresAt: inDays(1) },
+            { ...KEY, id: "k3", name: "Far", expiresAt: inDays(15) },
+        ]);
+        render(<DeveloperSettingsSection teamId="t1" />);
+
+        expect(await screen.findByText("Expires in 5 days")).toBeInTheDocument();
+        expect(screen.getByText("Expires in 1 day")).toBeInTheDocument();
+        expect(screen.getByText(/^Expires \d/)).toBeInTheDocument(); // the far key keeps its date
+        expect(screen.queryByText("Expires in 15 days")).not.toBeInTheDocument();
     });
 
     /**

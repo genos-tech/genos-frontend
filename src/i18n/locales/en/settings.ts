@@ -423,6 +423,7 @@ export const settings = {
             expiryLabel: "Expires after",
             expiryDays: "{count, plural, one {# day} other {# days}}",
             expiresOn: "Expires {date}",
+            expiresSoon: "Expires in {count, plural, one {# day} other {# days}}",
             // Only keys made before expiry became mandatory say this.
             neverExpires: "Never expires — replace it with a new key",
             // Write keys only, off by default. It covers what can't be undone

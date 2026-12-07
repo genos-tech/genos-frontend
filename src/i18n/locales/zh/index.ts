@@ -4383,6 +4383,7 @@ export const zh: DeepPartial<FullMessages> = {
                 expiryLabel: "有效期",
                 expiryDays: "{count, plural, one {# 天} other {# 天}}",
                 expiresOn: "到期时间 {date}",
+                expiresSoon: "{count} 天后到期",
                 neverExpires: "永不过期——请用新密钥替换它",
                 allowDestructive:
                     "同时允许无法撤销或会更改访问权限的操作（删除日历事件、里程碑、冲刺、笔记和笔记文件夹；将成员加入项目或批准其加入请求；分享笔记）",

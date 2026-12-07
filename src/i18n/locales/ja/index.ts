@@ -4568,6 +4568,7 @@ export const ja: DeepPartial<FullMessages> = {
                 expiryLabel: "有効期間",
                 expiryDays: "{count}日",
                 expiresOn: "{date} に期限切れ",
+                expiresSoon: "あと{count}日で期限切れ",
                 neverExpires: "無期限 — 新しいキーへの切り替えをおすすめします",
                 allowDestructive:
                     "取り消せない操作や、アクセス権を変更する操作（カレンダーの予定・マイルストーン・スプリント・ノート・ノートフォルダの削除、プロジェクトへのメンバー追加と参加リクエストの承認、ノートの共有）も許可する",
