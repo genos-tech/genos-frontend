@@ -7190,6 +7190,7 @@ export const ar: DeepPartial<FullMessages> = {
             teamName: "اسم الفريق",
             teamId: "معرّف الفريق",
             userId: "معرّف المستخدم",
+            emailAddress: "عنوان البريد الإلكتروني",
             role: "الدور",
             location: "الموقع",
             localTime: "التوقيت المحلي",

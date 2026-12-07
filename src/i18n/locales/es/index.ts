@@ -7347,6 +7347,7 @@ export const es: DeepPartial<FullMessages> = {
             teamName: "Nombre del equipo",
             teamId: "ID del equipo",
             userId: "ID de usuario",
+            emailAddress: "dirección de correo electrónico",
             role: "Rol",
             location: "Ubicación",
             localTime: "Hora local",

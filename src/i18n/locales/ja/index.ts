@@ -509,6 +509,7 @@ export const ja: DeepPartial<FullMessages> = {
             teamName: "チーム名",
             teamId: "チームID",
             userId: "ユーザーID",
+            emailAddress: "メールアドレス",
             role: "ロール",
             location: "所在地",
             localTime: "現地時刻",

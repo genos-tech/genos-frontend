@@ -18,6 +18,7 @@ import { Socket } from "socket.io-client";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useOptionalAvatarContext } from "../../../../components/ui/avatars/AvatarContext";
 import { BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
+import { CopyIconButton } from "../../../../components/ui/CopyIconButton";
 import { EmojiPicker } from "../../../../components/ui/emoji/EmojiPicker";
 import { FileSizeRejectionSnackbar } from "../../../../components/ui/feedback/FileSizeRejectionSnackbar";
 import { ImageUploading } from "../../../../components/ui/feedback/ImageUploading";
@@ -525,6 +526,13 @@ export const UserProfile = (props: UserProfileProps) => {
                                     >
                                         {profileUser?.userEmail}
                                     </Typography>
+                                    {profileUser?.userEmail && (
+                                        <CopyIconButton
+                                            sx={{ minHeight: 22, minWidth: 22 }}
+                                            thing={t.admin.userProfile.emailAddress}
+                                            value={profileUser.userEmail}
+                                        />
+                                    )}
                                 </Stack>
 
                                 {/* Where they are, what time it is
@@ -636,6 +644,9 @@ export const UserProfile = (props: UserProfileProps) => {
                                         </FormLabel>
                                         <Box
                                             sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: 0.5,
                                                 px: 1.5,
                                                 py: 0.5,
                                                 borderRadius: g.radius.sm,
@@ -650,6 +661,8 @@ export const UserProfile = (props: UserProfileProps) => {
                                             <Typography
                                                 fontWeight={600}
                                                 sx={{
+                                                    flex: 1,
+                                                    minWidth: 0,
                                                     userSelect: "text",
                                                     color: g.text.secondary,
                                                     fontSize: "11px",
@@ -661,6 +674,11 @@ export const UserProfile = (props: UserProfileProps) => {
                                             >
                                                 {shownTeamId}
                                             </Typography>
+                                            <CopyIconButton
+                                                sx={{ flexShrink: 0, minHeight: 22, minWidth: 22 }}
+                                                thing={t.admin.userProfile.teamId}
+                                                value={shownTeamId ?? ""}
+                                            />
                                         </Box>
                                     </FormControl>
                                     <FormControl
@@ -675,6 +693,9 @@ export const UserProfile = (props: UserProfileProps) => {
                                         </FormLabel>
                                         <Box
                                             sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: 0.5,
                                                 px: 1.5,
                                                 py: 0.5,
                                                 borderRadius: g.radius.sm,
@@ -689,6 +710,8 @@ export const UserProfile = (props: UserProfileProps) => {
                                             <Typography
                                                 fontWeight={600}
                                                 sx={{
+                                                    flex: 1,
+                                                    minWidth: 0,
                                                     userSelect: "text",
                                                     color: g.text.secondary,
                                                     fontSize: "11px",
@@ -700,6 +723,11 @@ export const UserProfile = (props: UserProfileProps) => {
                                             >
                                                 {profileUser?.userId}
                                             </Typography>
+                                            <CopyIconButton
+                                                sx={{ flexShrink: 0, minHeight: 22, minWidth: 22 }}
+                                                thing={t.admin.userProfile.userId}
+                                                value={profileUser?.userId ?? ""}
+                                            />
                                         </Box>
                                     </FormControl>
                                 </Stack>
