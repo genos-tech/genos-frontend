@@ -249,9 +249,17 @@ export const common = {
         addNowBody: "One time. Later changes to {group} don't change this {place}.",
         onlyOnce:
             "Only the {place}'s managers can keep a group in sync; here the people are added one time.",
-        privateLock:
-            "This {place} is private, so only {group}'s owners and managers will be able to change its members while it is linked.",
-        ownersNote: "People that {group}'s owners and managers add will also get access.",
+        warnTitle: "Check who will decide access here",
+        warnManagers:
+            "People who can change {group}'s members (owners and managers) will also decide who gets access to this {place}. If you do not want that, add the people once instead.",
+        warnPrivate:
+            "This {place} is private. People who can change {group}'s members (owners and managers) will also decide who can reach it, and you cannot control that. If you do not want that, add the people once instead.",
+        warnAnyone:
+            "Anyone on your team can change {group}'s members, so anyone on your team will also decide who gets access to this {place}. If you do not want that, add the people once instead.",
+        warnNames: "Right now: {names}.",
+        warnNamesMore: "{names} and {count} more",
+        warnNoOwner: "Right now {group} has no owner, so team admins manage it.",
+        warnAction: "Add the people once instead",
         roleLabel: "Role for people added",
         alreadyIn: "{count} of them are already in",
         linkButton: "Link {group}",

@@ -97,10 +97,19 @@ export const es: DeepPartial<FullMessages> = {
                 "Una sola vez. Los cambios posteriores en {group} no cambian este {place}.",
             onlyOnce:
                 "Solo quienes gestionan el {place} pueden mantener un grupo sincronizado; aquí se añade una sola vez.",
-            privateLock:
-                "Este {place} es privado, así que, mientras esté vinculado, solo los propietarios y gestores de {group} podrán cambiar sus miembros.",
-            ownersNote:
-                "Las personas que añadan los propietarios y gestores de {group} también tendrán acceso.",
+            // TODO(copy): MIP-2976 draft wording for a native reader.
+            warnTitle: "Comprueba quién decidirá el acceso aquí",
+            warnManagers:
+                "Las personas que pueden cambiar los miembros de {group} (propietarios y gestores) también decidirán quién tiene acceso a este {place}. Si no quieres eso, añade a las personas una sola vez.",
+            warnPrivate:
+                "Este {place} es privado. Las personas que pueden cambiar los miembros de {group} (propietarios y gestores) también decidirán quién puede acceder, y tú no puedes controlarlo. Si no quieres eso, añade a las personas una sola vez.",
+            warnAnyone:
+                "Cualquier persona de tu equipo puede cambiar los miembros de {group}, así que cualquiera de tu equipo también decidirá quién tiene acceso a este {place}. Si no quieres eso, añade a las personas una sola vez.",
+            warnNames: "Ahora mismo: {names}.",
+            warnNamesMore: "{names} y {count} más",
+            warnNoOwner:
+                "Ahora mismo {group} no tiene propietario, así que lo gestionan los administradores del equipo.",
+            warnAction: "Añadir a las personas una sola vez",
             roleLabel: "Rol de las personas añadidas",
             alreadyIn: "{count} ya están dentro",
             linkButton: "Vincular {group}",

@@ -2221,10 +2221,19 @@ export const fr: DeepPartial<FullMessages> = {
                 "Une seule fois. Les changements ultérieurs de {group} ne modifient pas ce {place}.",
             onlyOnce:
                 "Seuls les responsables du {place} peuvent garder un groupe synchronisé ; ici, l’ajout se fait une seule fois.",
-            privateLock:
-                "Ce {place} est privé : tant qu’il est lié, seuls les propriétaires et gestionnaires de {group} pourront modifier ses membres.",
-            ownersNote:
-                "Les personnes ajoutées par les propriétaires et gestionnaires de {group} auront aussi accès.",
+            // TODO(copy): MIP-2976 draft wording for a native reader.
+            warnTitle: "Vérifiez qui décidera des accès ici",
+            warnManagers:
+                "Les personnes qui peuvent modifier les membres de {group} (propriétaires et gestionnaires) décideront aussi qui a accès à ce {place}. Si vous ne le souhaitez pas, ajoutez plutôt les personnes une seule fois.",
+            warnPrivate:
+                "Ce {place} est privé. Les personnes qui peuvent modifier les membres de {group} (propriétaires et gestionnaires) décideront aussi qui peut y accéder, et vous ne pouvez pas le contrôler. Si vous ne le souhaitez pas, ajoutez plutôt les personnes une seule fois.",
+            warnAnyone:
+                "N’importe qui dans votre équipe peut modifier les membres de {group}, donc n’importe qui dans votre équipe décidera aussi qui a accès à ce {place}. Si vous ne le souhaitez pas, ajoutez plutôt les personnes une seule fois.",
+            warnNames: "Actuellement : {names}.",
+            warnNamesMore: "{names} et {count} autres",
+            warnNoOwner:
+                "{group} n’a actuellement aucun propriétaire ; les administrateurs de l’équipe le gèrent.",
+            warnAction: "Ajouter plutôt les personnes une seule fois",
             roleLabel: "Rôle des personnes ajoutées",
             alreadyIn: "{count} déjà dedans",
             linkButton: "Lier {group}",

@@ -2188,10 +2188,17 @@ export const ja: DeepPartial<FullMessages> = {
             addNowBody:
                 "1回だけ追加します。後から {group} が変わっても、この{place}は変わりません。",
             onlyOnce: "同期を保てるのは{place}の管理者のみです。ここでは1回だけ追加されます。",
-            privateLock:
-                "この{place}は非公開のため、リンク中は {group} のオーナーとマネージャーだけがメンバーを変更できます。",
-            ownersNote:
-                "{group} のオーナーとマネージャーが追加した人にも、アクセスが付与されます。",
+            warnTitle: "誰がここへのアクセスを決めるか確認してください",
+            warnManagers:
+                "{group} のメンバーを変更できる人（オーナーとマネージャー）が、この{place}にアクセスできる人も決めることになります。それを望まない場合は、代わりに1回だけ追加してください。",
+            warnPrivate:
+                "この{place}は非公開です。{group} のメンバーを変更できる人（オーナーとマネージャー）が、ここに入れる人も決めることになり、あなたはそれを管理できません。それを望まない場合は、代わりに1回だけ追加してください。",
+            warnAnyone:
+                "チームの誰でも {group} のメンバーを変更できるため、この{place}にアクセスできる人もチームの誰でも決められます。それを望まない場合は、代わりに1回だけ追加してください。",
+            warnNames: "現在：{names}",
+            warnNamesMore: "{names} ほか{count}人",
+            warnNoOwner: "現在 {group} にはオーナーがいないため、チーム管理者が管理しています。",
+            warnAction: "代わりに1回だけ追加する",
             roleLabel: "追加する人のロール",
             alreadyIn: "{count}人はすでに参加済み",
             linkButton: "{group} をリンク",

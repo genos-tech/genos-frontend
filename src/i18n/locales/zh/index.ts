@@ -2086,9 +2086,18 @@ export const zh: DeepPartial<FullMessages> = {
             addNow: "立即添加这 {count} 人",
             addNowBody: "仅一次。之后 {group} 的变化不会影响此{place}。",
             onlyOnce: "只有{place}的管理者才能保持同步；这里只会添加一次。",
-            privateLock:
-                "此{place}为私有，因此关联期间只有 {group} 的所有者和管理员可以更改其成员。",
-            ownersNote: "{group} 的所有者和管理员添加的人也将获得访问权限。",
+            // TODO(copy): MIP-2976 draft wording for a native reader.
+            warnTitle: "请确认谁将决定这里的访问权限",
+            warnManagers:
+                "可以更改 {group} 成员的人（所有者和管理员）也将决定谁能访问此{place}。如果你不希望这样，请改为只添加一次这些人。",
+            warnPrivate:
+                "此{place}为私有。可以更改 {group} 成员的人（所有者和管理员）也将决定谁能进入这里，而你无法控制。如果你不希望这样，请改为只添加一次这些人。",
+            warnAnyone:
+                "团队中的任何人都可以更改 {group} 的成员，因此团队中的任何人也将决定谁能访问此{place}。如果你不希望这样，请改为只添加一次这些人。",
+            warnNames: "目前：{names}。",
+            warnNamesMore: "{names} 等 {count} 人",
+            warnNoOwner: "{group} 目前没有所有者，由团队管理员管理。",
+            warnAction: "改为只添加一次",
             roleLabel: "所添加成员的角色",
             alreadyIn: "其中 {count} 人已在其中",
             linkButton: "关联 {group}",

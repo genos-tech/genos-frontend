@@ -1,8 +1,8 @@
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import { Box, Option, Radio, RadioGroup, Select, Typography } from "@mui/joy";
+import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
+import { Box, Button, Option, Radio, RadioGroup, Select, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
+import { MentionGroup } from "../../../services/mentionGroupsApi";
 import { g } from "../../../theme/tokens";
 import { RadioCardText } from "./RadioCardText";
 
@@ -28,7 +28,15 @@ type Props = {
     role?: "viewer" | "editor";
     onRoleChange?: (role: "viewer" | "editor") => void;
     popupZIndex?: number;
+    /** The groups picked: the warning names who can change their members (their roles and
+     *  members policy come with the group). */
+    groups?: MentionGroup[];
+    /** Name of a person by id, for the warning; people it cannot name are left out. */
+    nameOf?: (userId: string) => string | undefined;
 };
+
+/** Names shown in the warning before "and N more". */
+const WARN_NAMES = 3;
 
 const card = (selected: boolean) => ({
     p: 1.25,
@@ -56,11 +64,35 @@ export const GroupLinkChoice = ({
     role,
     onRoleChange,
     popupZIndex,
+    groups = [],
+    nameOf,
 }: Props) => {
     const { t } = useTranslation();
     const s = t.common.groupLinks;
     const placeWord = place === "project" ? s.placeProject : s.placeChat;
     const effective: GroupLinkMode = canLink ? mode : "once";
+    // Who can change the members of the picked groups. A private place forces the group's
+    // list to owners and managers once linked, so only a public place can stay open to all.
+    const anyone =
+        !privatePlace &&
+        groups.some((gr) => (gr.effectivePolicy ?? gr.membersPolicy) === "anyone");
+    const ownerIds = [...new Set(groups.flatMap((gr) => (gr.roles ?? []).map((r) => r.userId)))];
+    const owners = ownerIds.map((id) => nameOf?.(id)).filter((n): n is string => !!n);
+    const shown = owners.slice(0, WARN_NAMES).join(", ");
+    const namesLine =
+        ownerIds.length === 0
+            ? fmt(s.warnNoOwner, { group: groupLabel })
+            : owners.length === 0
+              ? ""
+              : fmt(s.warnNames, {
+                    names:
+                        owners.length > WARN_NAMES
+                            ? fmt(s.warnNamesMore, {
+                                  names: shown,
+                                  count: owners.length - WARN_NAMES,
+                              })
+                            : shown,
+                });
     return (
         <Box sx={{ mb: 2, display: "flex", flexDirection: "column", gap: 1 }}>
             <RadioGroup
@@ -97,7 +129,7 @@ export const GroupLinkChoice = ({
                     {fmt(s.onlyOnce, { place: placeWord })}
                 </Typography>
             )}
-            {effective === "sync" && privatePlace && (
+            {effective === "sync" && (
                 <Box
                     role="note"
                     sx={{
@@ -109,27 +141,37 @@ export const GroupLinkChoice = ({
                         color: g.warning.text,
                     }}
                 >
-                    <LockOutlinedIcon sx={{ fontSize: 16, mt: "2px" }} />
-                    <Typography level="body-xs" sx={{ color: "inherit" }}>
-                        {fmt(s.privateLock, { group: groupLabel, place: placeWord })}
-                    </Typography>
-                </Box>
-            )}
-            {effective === "sync" && (
-                <Box
-                    role="note"
-                    sx={{
-                        display: "flex",
-                        gap: 1,
-                        p: 1.25,
-                        borderRadius: g.radius.md,
-                        backgroundColor: g.bg.subtle,
-                    }}
-                >
-                    <InfoOutlinedIcon sx={{ fontSize: 16, mt: "2px", color: g.text.secondary }} />
-                    <Typography level="body-xs" sx={{ color: g.text.secondary }}>
-                        {fmt(s.ownersNote, { group: groupLabel })}
-                    </Typography>
+                    <WarningAmberRoundedIcon sx={{ fontSize: 18, mt: "1px" }} />
+                    <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, minWidth: 0 }}>
+                        <Typography level="title-sm" sx={{ color: "inherit" }}>
+                            {s.warnTitle}
+                        </Typography>
+                        <Typography level="body-xs" sx={{ color: "inherit" }}>
+                            {fmt(
+                                anyone
+                                    ? s.warnAnyone
+                                    : privatePlace
+                                      ? s.warnPrivate
+                                      : s.warnManagers,
+                                { group: groupLabel, place: placeWord }
+                            )}
+                        </Typography>
+                        {!anyone && (
+                            <Typography level="body-xs" sx={{ color: "inherit" }}>
+                                {namesLine}
+                            </Typography>
+                        )}
+                        <Box>
+                            <Button
+                                color="warning"
+                                size="sm"
+                                variant="outlined"
+                                onClick={() => onModeChange("once")}
+                            >
+                                {s.warnAction}
+                            </Button>
+                        </Box>
+                    </Box>
                 </Box>
             )}
             <Box
