@@ -17,17 +17,20 @@ export type Preloadable<P> = {
 
 /** A chunk can be gone (the app was redeployed under an open tab): that must stay local. */
 class LoadBoundary extends Component<
-    { failed: ReactNode; children?: ReactNode },
-    { hasFailed: boolean }
+    { arrived: () => boolean; failed: ReactNode; children?: ReactNode },
+    { error: unknown }
 > {
-    state = { hasFailed: false };
+    state: { error: unknown } = { error: null };
 
-    static getDerivedStateFromError() {
-        return { hasFailed: true };
+    static getDerivedStateFromError(error: unknown) {
+        return { error };
     }
 
     render() {
-        return this.state.hasFailed ? this.props.failed : this.props.children;
+        if (this.state.error === null) return this.props.children;
+        // The code is here, so this is a fault in the dialog: not this boundary's to hide.
+        if (this.props.arrived()) throw this.state.error;
+        return this.props.failed;
     }
 }
 
@@ -57,7 +60,7 @@ export const preloadableLazy = <P extends object>(
         const [Impl] = useState<ComponentType<P>>(() => loaded ?? Lazy);
         return createElement(
             LoadBoundary,
-            { failed: createElement(Failed, props) },
+            { arrived: () => loaded !== undefined, failed: createElement(Failed, props) },
             createElement(
                 Suspense,
                 { fallback: createElement(Fallback, props) },

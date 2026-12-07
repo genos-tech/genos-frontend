@@ -104,6 +104,18 @@ describe("preloadableLazy", () => {
         vi.restoreAllMocks();
     });
 
+    it("does not take a fault inside the dialog for a failed fetch", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        const Broken = (): never => {
+            throw new Error("a bug in the dialog");
+        };
+        const subject = preloadableLazy<Props>(async () => Broken, Fallback, Failed);
+        await subject.preload();
+        expect(() => render(<subject.Component label="x" />)).toThrow("a bug in the dialog");
+        expect(screen.queryByText("failed")).toBeNull();
+        vi.restoreAllMocks();
+    });
+
     it("a dialog that cannot load says so and closes", async () => {
         const error = vi.spyOn(toast, "error");
         const onClose = vi.fn();
