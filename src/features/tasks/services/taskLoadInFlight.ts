@@ -14,6 +14,19 @@ import { createRequestCache } from "../../../services/requestCache";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const inFlightTaskLoads = createRequestCache<any>({ ttlMs: 0 });
 
+/**
+ * The server checks of a cached task that are running right now. Two views (or
+ * two loads of one view) that show the same cached copy ask the server once.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const inFlightTaskChecks = createRequestCache<any>({ ttlMs: 0 });
+
+export const taskCheckKey = (
+    taskId: number | string,
+    teamId: string | null | undefined,
+    projectId: number
+): string => `${taskKeyPrefix(taskId)}${teamId}:${projectId}`;
+
 /** Same task + team + project + freshness bound = the same question. */
 export const inFlightTaskKey = (
     taskId: number,
@@ -36,4 +49,5 @@ const taskKeyPrefix = (taskId: number | string): string => `task:${taskId}:`;
  */
 export const forgetInFlightTask = (taskId: number | string): void => {
     inFlightTaskLoads.invalidate(taskKeyPrefix(taskId));
+    inFlightTaskChecks.invalidate(taskKeyPrefix(taskId));
 };

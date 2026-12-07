@@ -736,97 +736,6 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         setReporter,
     });
 
-    // Get Task Notes. Cancelled-flag guard ensures a slow response
-    // for an old taskId can't overwrite the fresh task's notes — the
-    // race is real when the user clicks cards faster than the request
-    // round-trip and the last-finished-wins ordering would otherwise
-    // land them on the wrong card's data.
-    const [taskNotes, setTaskNotes] = useState<TaskNoteProps[]>([]);
-    useEffect(() => {
-        let cancelled = false;
-        // The first answer of an open lands together with the other side
-        // loaders (see taskOpenLanding.ts); a refresh (`taskNoteMeta`) joins
-        // nothing and writes at once.
-        const ticket = useTM.currentPreviewTask?.project
-            ? landing.join(Number(useTM.currentPreviewTask.id), "notes")
-            : null;
-        (async () => {
-            if (ticket && useTM.currentPreviewTask?.project) {
-                const loadedTaskNotes: TaskNoteProps[] =
-                    (await loadTaskNotes(
-                        myself,
-                        Number(useTM.currentPreviewTask.project.projectId),
-                        Number(useTM.currentPreviewTask.id),
-                        accessToken
-                    )) ?? [];
-                ticket.land(() => {
-                    if (cancelled) return;
-                    const notes = loadedTaskNotes ?? [];
-                    setTaskNotes(notes);
-                    markNotesLoaded(notes.length);
-                });
-            } else {
-                if (cancelled) return;
-                setTaskNotes([]);
-                markNotesLoaded(0);
-            }
-        })();
-        return () => {
-            cancelled = true;
-            ticket?.cancel();
-        };
-    }, [taskEditState.currentTaskId, useNM.taskNoteMeta]);
-
-    // Pull this task's dependency edges (blocking / blocked-by) on
-    // open. TaskMainBlock reads from `useTM.taskDependencies` so no
-    // prop plumbing is needed — just trigger the fetch.
-    useEffect(() => {
-        const id = Number(useTM.currentPreviewTask?.id);
-        if (!Number.isFinite(id) || id <= 0) return;
-        // Lands together with the other side loaders (see taskOpenLanding.ts).
-        void useTM.loadTaskDependenciesFor(id, landing.join(id, "dependencies").land);
-    }, [taskEditState.currentTaskId]);
-
-    // Task comments are hoisted into `useTM` (shared with the chat
-    // thread's new "Comments" tab so both views read the same list).
-    // We keep the load effect here because TaskPreview is the path
-    // through which a regular task's comments get refreshed — when
-    // the chat thread is open standalone (no preview pane), the
-    // ThreadCommentsView component runs its own load.
-    //
-    // Refetches are keyed off `genos:task-touched` events scoped to
-    // the OPEN task (see taskEvents.ts) rather than the global
-    // `isTaskUpdated` / `isTaskCommentUpdated` flags. The flags flip
-    // for any task event in the team and on every mirror-loop cycle,
-    // which re-fired these effects for unrelated tasks — the
-    // `/task/activity/` + `/task/comment/` request storm.
-    const [commentRefreshNonce, setCommentRefreshNonce] = useState(0);
-    const [activityRefreshNonce, setActivityRefreshNonce] = useState(0);
-    useEffect(() => {
-        const openTaskId = Number(useTM.currentPreviewTask?.id);
-        if (!Number.isFinite(openTaskId) || openTaskId <= 0) return;
-        return onTaskTouched(({ taskId, kind }) => {
-            if (taskId !== openTaskId) return;
-            if (kind === "comment") {
-                // A comment also writes an activity row (comment_added),
-                // so the Activity feed refreshes alongside the list.
-                setCommentRefreshNonce((n) => n + 1);
-                setActivityRefreshNonce((n) => n + 1);
-            } else if (kind === "update") {
-                setActivityRefreshNonce((n) => n + 1);
-            }
-        });
-    }, [taskEditState.currentTaskId, useTM.currentPreviewTask?.id]);
-    // The connection came back (or the tab was left for a while): a comment
-    // announced meanwhile was missed, so ask again (MIP-1349).
-    useEffect(
-        () =>
-            onCommentsResync(() => {
-                setCommentRefreshNonce((n) => n + 1);
-                setActivityRefreshNonce((n) => n + 1);
-            }),
-        []
-    );
     // Does `MilestonePreviewInner` own the pane? Computed HERE, above the
     // effects, even though the early return that uses it is far below —
     // the loaders need to know, and it's a pure read of useTM/useSM.
@@ -881,6 +790,103 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         ((useTM.currentPreviewKind === "milestone" && useTM.currentPreviewMilestoneId !== -1) ||
             reroutedMilestoneId != null);
 
+    // Get Task Notes. Cancelled-flag guard ensures a slow response
+    // for an old taskId can't overwrite the fresh task's notes — the
+    // race is real when the user clicks cards faster than the request
+    // round-trip and the last-finished-wins ordering would otherwise
+    // land them on the wrong card's data.
+    const [taskNotes, setTaskNotes] = useState<TaskNoteProps[]>([]);
+    useEffect(() => {
+        // The milestone preview loads its backing task's notes itself.
+        if (isMilestoneMode) return;
+        let cancelled = false;
+        // The first answer of an open lands together with the other side
+        // loaders (see taskOpenLanding.ts); a refresh (`taskNoteMeta`) joins
+        // nothing and writes at once.
+        const ticket = useTM.currentPreviewTask?.project
+            ? landing.join(Number(useTM.currentPreviewTask.id), "notes")
+            : null;
+        (async () => {
+            if (ticket && useTM.currentPreviewTask?.project) {
+                const loadedTaskNotes: TaskNoteProps[] =
+                    (await loadTaskNotes(
+                        myself,
+                        Number(useTM.currentPreviewTask.project.projectId),
+                        Number(useTM.currentPreviewTask.id),
+                        accessToken
+                    )) ?? [];
+                ticket.land(() => {
+                    if (cancelled) return;
+                    const notes = loadedTaskNotes ?? [];
+                    setTaskNotes(notes);
+                    markNotesLoaded(notes.length);
+                });
+            } else {
+                if (cancelled) return;
+                setTaskNotes([]);
+                markNotesLoaded(0);
+            }
+        })();
+        return () => {
+            cancelled = true;
+            ticket?.cancel();
+        };
+        // Keyed on the id it reads: back from a milestone to the same task, the
+        // working copy's id never changed and the notes stayed empty.
+    }, [useTM.currentPreviewTask?.id, useNM.taskNoteMeta, isMilestoneMode]);
+
+    // Pull this task's dependency edges (blocking / blocked-by) on
+    // open. TaskMainBlock reads from `useTM.taskDependencies` so no
+    // prop plumbing is needed — just trigger the fetch.
+    useEffect(() => {
+        // The milestone preview loads its backing task's edges itself.
+        if (isMilestoneMode) return;
+        const id = Number(useTM.currentPreviewTask?.id);
+        if (!Number.isFinite(id) || id <= 0) return;
+        // Lands together with the other side loaders (see taskOpenLanding.ts).
+        void useTM.loadTaskDependenciesFor(id, landing.join(id, "dependencies").land);
+    }, [taskEditState.currentTaskId, isMilestoneMode]);
+
+    // Task comments are hoisted into `useTM` (shared with the chat
+    // thread's new "Comments" tab so both views read the same list).
+    // We keep the load effect here because TaskPreview is the path
+    // through which a regular task's comments get refreshed — when
+    // the chat thread is open standalone (no preview pane), the
+    // ThreadCommentsView component runs its own load.
+    //
+    // Refetches are keyed off `genos:task-touched` events scoped to
+    // the OPEN task (see taskEvents.ts) rather than the global
+    // `isTaskUpdated` / `isTaskCommentUpdated` flags. The flags flip
+    // for any task event in the team and on every mirror-loop cycle,
+    // which re-fired these effects for unrelated tasks — the
+    // `/task/activity/` + `/task/comment/` request storm.
+    const [commentRefreshNonce, setCommentRefreshNonce] = useState(0);
+    const [activityRefreshNonce, setActivityRefreshNonce] = useState(0);
+    useEffect(() => {
+        const openTaskId = Number(useTM.currentPreviewTask?.id);
+        if (!Number.isFinite(openTaskId) || openTaskId <= 0) return;
+        return onTaskTouched(({ taskId, kind }) => {
+            if (taskId !== openTaskId) return;
+            if (kind === "comment") {
+                // A comment also writes an activity row (comment_added),
+                // so the Activity feed refreshes alongside the list.
+                setCommentRefreshNonce((n) => n + 1);
+                setActivityRefreshNonce((n) => n + 1);
+            } else if (kind === "update") {
+                setActivityRefreshNonce((n) => n + 1);
+            }
+        });
+    }, [taskEditState.currentTaskId, useTM.currentPreviewTask?.id]);
+    // The connection came back (or the tab was left for a while): a comment
+    // announced meanwhile was missed, so ask again (MIP-1349).
+    useEffect(
+        () =>
+            onCommentsResync(() => {
+                setCommentRefreshNonce((n) => n + 1);
+                setActivityRefreshNonce((n) => n + 1);
+            }),
+        []
+    );
     const taskComments = useTM.taskComments;
     const setTaskComments = useTM.setTaskComments;
     const previewTaskId = Number(useTM.currentPreviewTask?.id);
@@ -996,6 +1002,10 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         }
     }, [landing, previewTaskId, hasPreviewTaskId, isMilestoneMode, taskEditState.currentTaskId]);
 
+    // When the two lists below were asked for: a milestone preview that takes
+    // over right away does not ask again.
+    const [listsAskedAt] = useState(() => Date.now());
+
     // Get team members
     const [isOpenTeamMembersList, setIsOpenTeamMembersList] = useState(false);
     useEffect(() => {
@@ -1093,6 +1103,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                 // timer must never carry over to the next one (MIP-2443).
                 key={milestoneId}
                 hostZIndex={hostZIndex}
+                listsAskedAt={listsAskedAt}
                 milestoneId={milestoneId}
                 myself={myself}
                 setMyself={setMyself}
@@ -1376,7 +1387,11 @@ export const TaskPreview = (props: TaskPreviewProps) => {
     );
 };
 
+/** How long the task preview's member and project lists count as just asked. */
+const LISTS_FRESH_MS = 10_000;
+
 type MilestonePreviewInnerProps = {
+    listsAskedAt: number;
     milestoneId: number;
     /** See TaskPreviewProps.hostZIndex. */
     hostZIndex?: number;
@@ -1419,6 +1434,7 @@ const milestoneCollaboratorsToUserProps = (
 };
 
 const MilestonePreviewInner = ({
+    listsAskedAt,
     milestoneId,
     hostZIndex,
     socket,
@@ -1539,9 +1555,9 @@ const MilestonePreviewInner = ({
     // open-landing batch is armed for the task preview only.
     //
     // Keyed on the backing task id (a number), not on the milestone object:
-    // the load below changes `backingDepsKey`, which re-pulls the milestone
-    // and hands this component a new `milestone` object with the SAME task id,
-    // so this does not run again. One extra GET per open, not a loop.
+    // a change in the edges re-pulls the milestone, which hands this component
+    // a new `milestone` object with the SAME task id, so this does not run
+    // again.
     const backingTaskId = milestone?.taskId ?? null;
     useEffect(() => {
         if (backingTaskId == null || !Number.isFinite(backingTaskId) || backingTaskId <= 0) {
@@ -1560,7 +1576,13 @@ const MilestonePreviewInner = ({
     // which gets a fresh identity when add/remove reloads it.
     const backingDepsKey =
         milestone?.taskId != null ? useTM.taskDependencies[milestone.taskId] : undefined;
+    // The first arrival of the edges is not a change: the open above has just
+    // pulled the milestone.
+    const seenDepsRef = useRef(backingDepsKey);
     useEffect(() => {
+        const seen = seenDepsRef.current;
+        seenDepsRef.current = backingDepsKey;
+        if (seen === undefined || seen === backingDepsKey) return;
         if (milestoneId !== -1) {
             useSM.refreshMilestone(milestoneId);
         }
@@ -1891,7 +1913,14 @@ const MilestonePreviewInner = ({
     const [isOpenTeamMembersList, setIsOpenTeamMembersList] = useState(false);
     const [isOpenProjectList, setIsOpenProjectList] = useState(false);
     const [isOpenTagList, setIsOpenTagList] = useState(false);
+    // The task preview around this one asked for members and projects when it
+    // mounted. If that was just now, ask again only once a list here is opened.
+    const justAskedRef = useRef(Date.now() - listsAskedAt < LISTS_FRESH_MS);
+    const membersListUsedRef = useRef(false);
+    const projectListUsedRef = useRef(false);
     useEffect(() => {
+        if (justAskedRef.current && !isOpenTeamMembersList && !membersListUsedRef.current) return;
+        membersListUsedRef.current = true;
         updateTeamMembersOptions({
             myself,
             accessToken,
@@ -1899,6 +1928,8 @@ const MilestonePreviewInner = ({
         });
     }, [isOpenTeamMembersList]);
     useEffect(() => {
+        if (justAskedRef.current && !isOpenProjectList && !projectListUsedRef.current) return;
+        projectListUsedRef.current = true;
         updateProjectOptions({
             myself,
             accessToken,

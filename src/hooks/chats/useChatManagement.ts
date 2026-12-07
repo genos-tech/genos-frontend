@@ -95,7 +95,8 @@ export interface ChatManagementState {
     setUnReadActivityMessageCounts: (value: number) => void;
     unReadChatAndActivityCounts: number;
     setUnReadChatAndActivityCounts: (value: number) => void;
-    funcSetAllChats: () => Promise<void>;
+    // `fromStore`: the channel list was just refreshed; paint it without asking again.
+    funcSetAllChats: (opts?: { fromStore?: boolean }) => Promise<void>;
     funcSetFlaggedMessages: () => Promise<void>;
     funcSetActivityMessages: () => Promise<void>;
     moveToSpecificChat: (
@@ -226,7 +227,7 @@ export const useChatManagement = (
         await channelService.fetchCompletedFlags();
     };
 
-    const funcSetAllChats = async () => {
+    const funcSetAllChats = async (opts?: { fromStore?: boolean }) => {
         // Source flipped from the legacy per-type IDB chain
         // (`popAllChats` → worker → 4× per-type stores) to the v3
         // unified channel store. The wire-shape conversion lives in
@@ -242,7 +243,7 @@ export const useChatManagement = (
         //     write. The v3 channelService is the single source of truth
         //     in the main thread, so the prior-state merge isn't
         //     necessary on this path.
-        const fresh = await loadV3Chats(myself.userId || null);
+        const fresh = await loadV3Chats(myself.userId || null, opts);
         setAllChats(fresh);
         setUnReadChatCounts(countUnreadChats(fresh));
     };
