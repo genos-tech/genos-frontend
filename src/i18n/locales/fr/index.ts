@@ -1765,6 +1765,7 @@ export const fr: DeepPartial<FullMessages> = {
                 errorDeleteFromChat: "Échec de la suppression du message de la conversation",
             },
             shareMeetLink: {
+                linkName: "lien Meet",
                 title: "Partager le lien Meet ?",
                 description: "Le lien est déjà copié dans votre presse-papiers.",
                 cancel: "Annuler",

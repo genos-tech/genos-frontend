@@ -3314,6 +3314,7 @@ export const ar: DeepPartial<FullMessages> = {
                 joinRequestSuffix: ".",
             },
             shareMeetLink: {
+                linkName: "رابط Meet",
                 title: "مشاركة رابط اللقاء؟",
                 description: "تم نسخ الرابط بالفعل إلى الحافظة الخاصة بك.",
                 cancel: "إلغاء",

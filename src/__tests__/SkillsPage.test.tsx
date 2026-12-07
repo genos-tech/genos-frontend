@@ -185,6 +185,14 @@ describe("the entry card", () => {
 });
 
 describe("the list", () => {
+    it("copies a skill's name to type, with the slash", async () => {
+        const user = userEvent.setup();
+        const writeText = vi.spyOn(navigator.clipboard, "writeText");
+        renderPage();
+        await user.click(await screen.findByRole("button", { name: "Copy /weekly-update" }));
+        expect(writeText).toHaveBeenCalledWith("/weekly-update");
+    });
+
     it("shows each skill with its name to type, visibility and tags", async () => {
         vi.mocked(api.fetchSkills).mockResolvedValue(
             list([

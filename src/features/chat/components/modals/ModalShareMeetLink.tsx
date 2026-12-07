@@ -1,6 +1,7 @@
 import VideoCameraFrontRoundedIcon from "@mui/icons-material/VideoCameraFrontRounded";
 import { Box, Button, Typography } from "@mui/joy";
 
+import { CopyIconButton } from "../../../../components/ui/CopyIconButton";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
@@ -41,14 +42,27 @@ export const ModalShareMeetLink = ({ open, link, onShare, onCancel }: Props) => 
                         background: g.bg.subtle,
                         p: 1.25,
                         wordBreak: "break-all",
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 0.5,
                     }}
                 >
                     <Typography
                         level="body-sm"
-                        sx={{ color: g.text.primary, fontFamily: g.font.mono }}
+                        sx={{
+                            color: g.text.primary,
+                            fontFamily: g.font.mono,
+                            flex: 1,
+                            minWidth: 0,
+                        }}
                     >
                         {link}
                     </Typography>
+                    <CopyIconButton
+                        sx={{ flexShrink: 0 }}
+                        thing={t.chat.modals.shareMeetLink.linkName}
+                        value={link}
+                    />
                 </Box>
             )}
         </ModalFrame>
