@@ -23,15 +23,13 @@ import {
     CellDateInput,
     CellTextInput,
     ChipSelect,
-    effortSelectNode,
     MemberAutocomplete,
-    prioritySelectNode,
-    statusSelectNode,
     TagAutocomplete,
 } from "./cellEditors";
 import { depthRowLeftBorder } from "./depthTone";
 import { getTableCellStyles } from "./DraggableTaskRow";
 import { ColumnDef, LEADING_GUTTER_WIDTH, statusOptions } from "./DraggableTaskTable";
+import { effortSelectNode, prioritySelectNode, statusSelectNode } from "./selectNodes";
 
 export type { QuickAddDraft };
 

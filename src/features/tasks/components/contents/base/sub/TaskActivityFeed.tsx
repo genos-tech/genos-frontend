@@ -33,10 +33,8 @@ import { Socket } from "socket.io-client";
 import { GitHubIcon } from "../../../../../../assets/GithubIcon";
 import { AvatarWithStatus } from "../../../../../../components/ui/avatars/avatarWithStatus";
 import { BaseAvatar } from "../../../../../../components/ui/avatars/BaseAvatar";
-import {
-    GenosAuthorAvatar,
-    isGenosAuthor,
-} from "../../../../../../components/ui/avatars/GenosAuthor";
+import { GenosAuthorAvatar } from "../../../../../../components/ui/avatars/GenosAuthor";
+import { isGenosAuthor } from "../../../../../../components/ui/avatars/isGenosAuthor";
 import { DataState } from "../../../../../../components/ui/feedback/DataState";
 import { ViaChip } from "../../../../../../components/ui/misc/ViaChip";
 import { ChatManagementState } from "../../../../../../hooks/chats/useChatManagement";
