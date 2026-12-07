@@ -2102,6 +2102,33 @@ export const zh: DeepPartial<FullMessages> = {
             linkFailed: "无法关联 {group}，未做任何更改。",
             groupRowLabel: "{group}，{count} 人",
             nothingToAdd: "{group} 中的所有人都已在其中。",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "已锁定：{group} 已链接到私有{kind}“{place}”，因此只有所有者和管理员可以更改其成员。",
+            lockWriteNamed:
+                "已锁定：{group} 已以编辑权限链接到{kind}“{place}”，因此只有所有者和管理员可以更改其成员。",
+            lockNamed:
+                "已锁定：{group} 已链接到{kind}“{place}”，因此只有所有者和管理员可以更改其成员。",
+            lockUnnamed:
+                "已锁定：{group} 已链接到你无法查看的位置，因此只有所有者和管理员可以更改其成员。",
+            lockUnlinkHint: "取消链接后可重新选择。",
+            privateTag: "私有",
+            suspendedTag: "已暂停",
+            suspendedLeft: "创建该链接的人已离开团队。",
+            suspendedLost: "创建该链接的人已无法再管理该位置。",
+            suspendedNote:
+                "在该位置的管理员重新确认之前，{group} 不会通过此链接添加新成员。已在其中的人保持不变。",
+            reconfirm: "重新确认",
+            reconfirmFailed: "无法重新确认该链接。只有该位置的管理员可以。",
+            whoCanChange: "目前可更改成员的人",
+            whoAnyone: "团队中的任何人",
+            whoOwners: "所有者：{names}",
+            whoManagers: "管理员：{names}",
+            whoTeamAdmins: "团队管理员",
+            whoEditorsNot: "已锁定的群组，团队编辑者无法更改，除非他们是该群组的所有者或管理员。",
+            refusalLocked:
+                "此群组已锁定：它链接到私有位置或带有编辑权限，因此只有其所有者和管理员可以更改成员。",
+            refusalNotOwner: "只有群组的所有者可以这样做。",
         },
         addMembers: {
             openButton: "添加成员",

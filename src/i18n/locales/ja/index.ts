@@ -2205,6 +2205,35 @@ export const ja: DeepPartial<FullMessages> = {
             linkFailed: "{group} をリンクできませんでした。変更はありません。",
             groupRowLabel: "{group}、{count}人",
             nothingToAdd: "{group} の全員がすでに参加しています。",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "ロック中：{group} はプライベートな{kind}「{place}」にリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            lockWriteNamed:
+                "ロック中：{group} は{kind}「{place}」に編集権限でリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            lockNamed:
+                "ロック中：{group} は{kind}「{place}」にリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            lockUnnamed:
+                "ロック中：{group} は表示できない場所にリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            lockUnlinkHint: "リンクを解除すると、もう一度選べます。",
+            privateTag: "プライベート",
+            suspendedTag: "停止中",
+            suspendedLeft: "リンクを作成した人がチームを離れました。",
+            suspendedLost: "リンクを作成した人は、この場所をもう管理できません。",
+            suspendedNote:
+                "この場所のマネージャーが再確認するまで、このリンクから {group} の新しいメンバーは追加されません。すでに参加している人はそのままです。",
+            reconfirm: "再確認",
+            reconfirmFailed:
+                "リンクを再確認できませんでした。再確認できるのは、この場所のマネージャーだけです。",
+            whoCanChange: "現在メンバーを変更できる人",
+            whoAnyone: "チームの誰でも",
+            whoOwners: "オーナー：{names}",
+            whoManagers: "マネージャー：{names}",
+            whoTeamAdmins: "チーム管理者",
+            whoEditorsNot:
+                "ロック中のグループは、オーナーまたはマネージャーでない限り、チームのエディターも変更できません。",
+            refusalLocked:
+                "このグループはロックされています。プライベートな場所、または編集権限でリンクされているため、メンバーを変更できるのはオーナーとマネージャーだけです。",
+            refusalNotOwner: "それができるのは、グループのオーナーだけです。",
         },
         addMembers: {
             openButton: "メンバーを追加",

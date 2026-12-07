@@ -26,6 +26,7 @@ import { Socket } from "socket.io-client";
 import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
+import { useGroupRefusal } from "../../hooks/common/useGroupRefusal";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../i18n";
@@ -79,6 +80,7 @@ export const MentionGroupEditor = ({
         useMentionGroupsContext();
     const { accessToken } = useAuth();
     const [roleError, setRoleError] = useState(false);
+    const refusal = useGroupRefusal();
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleteKeep, setDeleteKeep] = useState<"keep" | "remove">("keep");
 
@@ -149,7 +151,7 @@ export const MentionGroupEditor = ({
             user_id: userId,
             role: next,
         });
-        if (!res.ok) setRoleError(true);
+        if (!res.ok && !res.code) setRoleError(true);
         await refresh();
     };
 
@@ -232,6 +234,12 @@ export const MentionGroupEditor = ({
                 )}
             </Stack>
 
+            {refusal.message && (
+                <Typography level="body-xs" role="alert" sx={{ color: "danger.600" }}>
+                    {refusal.message}
+                </Typography>
+            )}
+
             {/* Description */}
             {editingDescription != null ? (
                 <Input
@@ -270,7 +278,14 @@ export const MentionGroupEditor = ({
 
             {linksOn && (
                 <>
-                    <MentionGroupLinksSection group={group} zIndex={undefined} />
+                    <MentionGroupLinksSection
+                        group={group}
+                        zIndex={undefined}
+                        nameOf={(id) =>
+                            (teamMemberProfiles[id] ?? teamMembers.find((u) => u.userId === id))
+                                ?.userName
+                        }
+                    />
                     {admin && !group.roles?.some((r) => r.role === "owner") && (
                         <Typography level="body-xs" sx={{ color: "text.secondary" }}>
                             {sRoles.noOwner}

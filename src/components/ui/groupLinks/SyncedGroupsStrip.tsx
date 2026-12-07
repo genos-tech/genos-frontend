@@ -1,10 +1,11 @@
 import { useState } from "react";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
-import { Box, Button, Typography } from "@mui/joy";
+import { Box, Button, Chip, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
 import type { GroupLink, PlaceLinkMember } from "../../../services/mentionGroupLinksApi";
 import { g } from "../../../theme/tokens";
+import { SuspendedLinkLine } from "./SuspendedLinkLine";
 import { UnlinkGroupDialog } from "./UnlinkGroupDialog";
 
 type Props = {
@@ -41,31 +42,47 @@ export const SyncedGroupsStrip = ({
             {links.map((link) => (
                 <Box
                     key={link.linkId}
-                    sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1,
-                        mb: 1,
-                        px: 1.5,
-                        py: 0.75,
-                        borderRadius: g.radius.md,
-                        backgroundColor: g.success.subtle,
-                    }}
+                    sx={{ mb: 1, display: "flex", flexDirection: "column", gap: 0.5 }}
                 >
-                    <SyncRoundedIcon sx={{ fontSize: 16, color: g.success.text }} />
-                    <Typography
-                        level="body-sm"
-                        sx={{ flex: 1, minWidth: 0, color: g.text.primary }}
+                    <Box
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            px: 1.5,
+                            py: 0.75,
+                            borderRadius: g.radius.md,
+                            backgroundColor: link.suspended ? g.warning.subtle : g.success.subtle,
+                        }}
                     >
-                        {fmt(t.common.groupLinks.syncedWith, {
-                            group: `@${link.groupName ?? ""}`,
-                            count: heldBy(link.groupId).length,
-                        })}
-                    </Typography>
+                        <SyncRoundedIcon sx={{ fontSize: 16, color: g.success.text }} />
+                        <Typography
+                            level="body-sm"
+                            sx={{ flex: 1, minWidth: 0, color: g.text.primary }}
+                        >
+                            {fmt(t.common.groupLinks.syncedWith, {
+                                group: `@${link.groupName ?? ""}`,
+                                count: heldBy(link.groupId).length,
+                            })}
+                        </Typography>
+                        {link.suspended && (
+                            <Chip color="warning" size="sm" variant="soft">
+                                {t.common.groupLinks.suspendedTag}
+                            </Chip>
+                        )}
+                        {canUnlink && (
+                            <Button size="sm" variant="plain" onClick={() => setUnlinking(link)}>
+                                {t.common.groupLinks.unlink}
+                            </Button>
+                        )}
+                    </Box>
                     {canUnlink && (
-                        <Button size="sm" variant="plain" onClick={() => setUnlinking(link)}>
-                            {t.common.groupLinks.unlink}
-                        </Button>
+                        <SuspendedLinkLine
+                            accessToken={accessToken}
+                            groupLabel={`@${link.groupName ?? ""}`}
+                            link={link}
+                            onDone={onChanged}
+                        />
                     )}
                 </Box>
             ))}

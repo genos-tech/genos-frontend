@@ -2238,6 +2238,35 @@ export const fr: DeepPartial<FullMessages> = {
             linkFailed: "Impossible de lier {group}. Rien n’a été modifié.",
             groupRowLabel: "{group}, {count} personnes",
             nothingToAdd: "Toutes les personnes de {group} sont déjà là.",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "Verrouillé : {group} est lié au {kind} privé « {place} », donc seuls les propriétaires et les gestionnaires changent ses membres.",
+            lockWriteNamed:
+                "Verrouillé : {group} est lié au {kind} « {place} » avec droit de modification, donc seuls les propriétaires et les gestionnaires changent ses membres.",
+            lockNamed:
+                "Verrouillé : {group} est lié au {kind} « {place} », donc seuls les propriétaires et les gestionnaires changent ses membres.",
+            lockUnnamed:
+                "Verrouillé : {group} est lié à un lieu que vous ne pouvez pas voir, donc seuls les propriétaires et les gestionnaires changent ses membres.",
+            lockUnlinkHint: "Dissociez-le pour choisir à nouveau.",
+            privateTag: "privé",
+            suspendedTag: "Suspendu",
+            suspendedLeft: "La personne qui l'a lié a quitté l'équipe.",
+            suspendedLost: "La personne qui l'a lié ne peut plus gérer ce lieu.",
+            suspendedNote:
+                "{group} n'ajoute personne de nouveau via ce lien tant qu'un gestionnaire du lieu ne l'a pas reconfirmé. Les personnes déjà présentes restent.",
+            reconfirm: "Reconfirmer",
+            reconfirmFailed:
+                "Impossible de reconfirmer le lien. Seul un gestionnaire du lieu le peut.",
+            whoCanChange: "Peuvent changer les membres maintenant",
+            whoAnyone: "Tout le monde dans l'équipe",
+            whoOwners: "Propriétaires : {names}",
+            whoManagers: "Gestionnaires : {names}",
+            whoTeamAdmins: "Administrateurs de l'équipe",
+            whoEditorsNot:
+                "Les éditeurs de l'équipe ne peuvent pas modifier un groupe verrouillé, sauf s'ils en sont propriétaire ou gestionnaire.",
+            refusalLocked:
+                "Ce groupe est verrouillé : il est lié à un lieu privé ou donne un droit de modification, donc seuls ses propriétaires et gestionnaires peuvent changer ses membres.",
+            refusalNotOwner: "Seuls les propriétaires du groupe peuvent le faire.",
         },
         addMembers: {
             openButton: "Ajouter des membres",

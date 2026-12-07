@@ -114,6 +114,34 @@ export const es: DeepPartial<FullMessages> = {
             linkFailed: "No se pudo vincular {group}. No se cambió nada.",
             groupRowLabel: "{group}, {count} personas",
             nothingToAdd: "Todas las personas de {group} ya están aquí.",
+            // MIP-2970 (draft wording, needs Ken's OK)
+            lockPrivateNamed:
+                "Bloqueado: {group} está vinculado al {kind} privado «{place}», así que solo los propietarios y gestores cambian sus miembros.",
+            lockWriteNamed:
+                "Bloqueado: {group} está vinculado al {kind} «{place}» con permiso de edición, así que solo los propietarios y gestores cambian sus miembros.",
+            lockNamed:
+                "Bloqueado: {group} está vinculado al {kind} «{place}», así que solo los propietarios y gestores cambian sus miembros.",
+            lockUnnamed:
+                "Bloqueado: {group} está vinculado a un lugar que no puedes ver, así que solo los propietarios y gestores cambian sus miembros.",
+            lockUnlinkHint: "Desvincúlalo para elegir de nuevo.",
+            privateTag: "privado",
+            suspendedTag: "Suspendido",
+            suspendedLeft: "La persona que lo vinculó dejó el equipo.",
+            suspendedLost: "La persona que lo vinculó ya no puede gestionar el lugar.",
+            suspendedNote:
+                "{group} no añade a nadie nuevo mediante este vínculo hasta que un gestor del lugar lo reconfirme. Las personas que ya están dentro se quedan.",
+            reconfirm: "Reconfirmar",
+            reconfirmFailed: "No se pudo reconfirmar el vínculo. Solo puede un gestor del lugar.",
+            whoCanChange: "Pueden cambiar los miembros ahora",
+            whoAnyone: "Cualquiera del equipo",
+            whoOwners: "Propietarios: {names}",
+            whoManagers: "Gestores: {names}",
+            whoTeamAdmins: "Administradores del equipo",
+            whoEditorsNot:
+                "Los editores del equipo no pueden cambiar un grupo bloqueado salvo que sean su propietario o gestor.",
+            refusalLocked:
+                "Este grupo está bloqueado: está vinculado a un lugar privado o da permiso de edición, así que solo sus propietarios y gestores pueden cambiar sus miembros.",
+            refusalNotOwner: "Solo los propietarios del grupo pueden hacerlo.",
         },
         addMembers: {
             openButton: "Añadir miembros",
