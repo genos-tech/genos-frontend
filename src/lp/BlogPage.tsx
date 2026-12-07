@@ -75,7 +75,7 @@ function BlogIndex({ lang }: { lang: Lang }) {
 /**
  * `/blog` — a grid of pictures, one per post (MIP-2416). Posts are generated snapshots of
  * genos-docs/marketing/blog; append via articles.json + `npm run blog:sync`. The Japanese view
- * (`?lang=ja` or the toggle) lists the Japanese posts first.
+ * (`/ja/blog` or the toggle) lists the Japanese posts first.
  */
 export default function BlogPage() {
     return <LpShell active="blog">{({ lang }) => <BlogIndex lang={lang} />}</LpShell>;

@@ -20,6 +20,12 @@
 // Node built-ins only. If the manifest is missing every route gets index.html,
 // which is exactly the old behaviour.
 //
+// Japanese has its own address, `/ja/<page>` (`/ja` for the home page; MIP-1749): the same page
+// with a Japanese head, so a link preview that drops `?lang=ja` still gets Japanese. `?lang=ja` on
+// a page that has a Japanese version answers 301 to the `/ja/...` address (other query parameters
+// kept), so shared links converge. `/ja/<page>` of a page with one language only (a blog post,
+// the legal pages) answers 301 to the page itself; `/ja/<anything else>` is a 404.
+//
 // Usage: node scripts/serve-spa.mjs [distDir]   (listens on $PORT, default 3000)
 
 import { createHash } from "node:crypto";
@@ -108,6 +114,39 @@ const loadManifest = (dist) => {
         map.set(`${e.lang}:${e.path}`, readFileSync(join(dist, e.file)));
     }
     return map;
+};
+
+/** The Japanese address of a page: `/plans` is `/ja/plans`, `/` is `/ja`. */
+export const jaPath = (key) => (key === "/" ? "/ja" : `/ja${key}`);
+
+/**
+ * What to do with an address under the language path, given the pages of the manifest:
+ * `{ page }` serve that Japanese file, `{ to }` redirect to a path, or null when the request is not
+ * a `/ja` address at all. A `/ja` address that is not a page answers `{ page: null }` (a 404).
+ */
+export const resolveJaPath = (pages, pathname) => {
+    const key = routeKey(pathname);
+    // No manifest: every route is index.html, as before.
+    if (pages.size === 0 || key === null || !(key === "/ja" || key.startsWith("/ja/")))
+        return null;
+    const rest = key === "/ja" ? "/" : key.slice(3);
+    // Only a page that has both languages has a /ja address.
+    if (pages.has(`en:${rest}`) && pages.has(`ja:${rest}`))
+        return { page: pages.get(`ja:${rest}`) };
+    // A one-language page answers at its own address: send the visitor there.
+    if (pages.has(`en:${rest}`) || pages.has(`ja:${rest}`)) return { to: rest };
+    return { page: null };
+};
+
+/** Where `?lang=ja` on this path should go, or null (no Japanese version, or not asked for). */
+export const langParamRedirect = (pages, pathname, search) => {
+    const key = routeKey(pathname);
+    const params = new URLSearchParams(search);
+    if (key === null || params.get("lang") !== "ja") return null;
+    if (!(pages.has(`en:${key}`) && pages.has(`ja:${key}`))) return null;
+    params.delete("lang");
+    const rest = params.toString();
+    return `${jaPath(key)}${rest ? `?${rest}` : ""}`;
 };
 
 /**
@@ -278,10 +317,25 @@ export const createSpaServer = (distDir) => {
         // A missing built asset is a 404, not the SPA shell.
         if (key.startsWith("/assets/")) return notFound(req, res);
 
-        const page = pickPage(pages, url.pathname, url.search) ?? indexHtml;
-        const body = hinted(page, preferredLocale(url.search, req.headers["accept-language"]));
         const vary = { Vary: "Accept-Encoding, Accept-Language" };
-        const known = isKnownRoute(url.pathname, pages);
+        const redirect = (to) =>
+            send(req, res, 301, Buffer.from(""), "text/plain; charset=utf-8", {
+                ...vary,
+                Location: to,
+            });
+
+        const ja = resolveJaPath(pages, url.pathname);
+        if (ja?.to) return redirect(`${ja.to}${url.search}`);
+        const toJa = ja ? null : langParamRedirect(pages, url.pathname, url.search);
+        if (toJa) return redirect(toJa);
+
+        const page = ja ? ja.page : pickPage(pages, url.pathname, url.search);
+        const shown = page ?? indexHtml;
+        const body = hinted(
+            shown,
+            preferredLocale(ja?.page ? "?lang=ja" : url.search, req.headers["accept-language"])
+        );
+        const known = ja ? ja.page !== null : isKnownRoute(url.pathname, pages);
         // No ETag on a 404: a conditional request must not turn it into a 304.
         return send(
             req,

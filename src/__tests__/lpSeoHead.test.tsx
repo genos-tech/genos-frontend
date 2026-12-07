@@ -48,10 +48,10 @@ describe("useDocumentMeta", () => {
         expect(content('meta[name="description"]')).toBe("about 料金 | Genos");
         expect(content('meta[property="og:title"]')).toBe("料金 | Genos");
         expect(content('meta[property="og:image"]')).toBe(`${SITE_ORIGIN}/genos-share.png`);
-        expect(content('meta[property="og:url"]')).toBe(`${SITE_ORIGIN}/plans?lang=ja`);
+        expect(content('meta[property="og:url"]')).toBe(`${SITE_ORIGIN}/ja/plans`);
         expect(content('meta[name="twitter:card"]')).toBe("summary_large_image");
         expect(content('meta[property="og:locale"]')).toBe("ja_JP");
-        expect(href('link[rel="canonical"]')).toBe(`${SITE_ORIGIN}/plans?lang=ja`);
+        expect(href('link[rel="canonical"]')).toBe(`${SITE_ORIGIN}/ja/plans`);
         expect(document.documentElement.lang).toBe("ja");
         // one og:title, not two: the static one was updated in place
         expect(document.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1);
@@ -92,7 +92,7 @@ describe("useDocumentMeta", () => {
             );
             expect(href('link[rel="canonical"]'), path).toBe(`${SITE_ORIGIN}/plans`);
             expect(href('link[rel="alternate"][hreflang="ja"]'), path).toBe(
-                `${SITE_ORIGIN}/plans?lang=ja`
+                `${SITE_ORIGIN}/ja/plans`
             );
             unmount();
         }

@@ -196,6 +196,11 @@ export const common = {
         restoreError: "Couldn't restore the group. Please try again.",
     },
     groupLinks: {
+        placeNote: "note",
+        placeFolder: "folder",
+        addGroupHeading: "Add a mention group",
+        addGroupPlaceholder: "Choose a @group",
+        addNowButton: "Add {count} people",
         youAre: "You: {role}",
         roleOwner: "Owner",
         roleManager: "Manager",

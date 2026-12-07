@@ -141,7 +141,9 @@ export class NoteService {
     }
 
     // Get all notes for a user
-    async getAllNotesForUser(userId: string): Promise<any[]> {
+    async getAllNotesForUser(
+        userId: string
+    ): Promise<(MyNoteProps | TaskNoteProps | ChatNoteProps)[]> {
         const personalNotes = await this.getPersonalNotesByUser(userId);
         const taskNotes = await this.getTaskNotesByUser(userId);
         const chatNotes = await this.getChatNotesByUser(userId);

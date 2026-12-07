@@ -224,14 +224,14 @@ describe("the root address (MIP-1747)", () => {
                 kind: "link",
                 rel: "alternate",
                 hreflang: "ja",
-                href: `${SITE_ORIGIN}/?lang=ja`,
+                href: `${SITE_ORIGIN}/ja`,
             });
         }
         const ja = buildHeadTags({ ...spec, path: "/home", lang: "ja" });
         expect(ja).toContainEqual({
             kind: "link",
             rel: "canonical",
-            href: `${SITE_ORIGIN}/?lang=ja`,
+            href: `${SITE_ORIGIN}/ja`,
         });
     });
 
@@ -239,7 +239,7 @@ describe("the root address (MIP-1747)", () => {
         const xml = buildSitemapXml(articles);
         const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
         expect(locs).toContain(`${SITE_ORIGIN}/`);
-        expect(locs).toContain(`${SITE_ORIGIN}/?lang=ja`);
+        expect(locs).toContain(`${SITE_ORIGIN}/ja`);
         expect(locs.some((l) => l.includes("/home"))).toBe(false);
     });
 

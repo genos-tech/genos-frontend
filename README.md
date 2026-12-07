@@ -104,7 +104,7 @@ Configured on the Railway service (declared in genos-platform
 - **Restart policy:** `ON_FAILURE`
 
 The build is memory-hungry; CI raises Node's heap (`NODE_OPTIONS=--max-old-space-size=4096`)
-and Railway's Nixpacks Node major should be 22 to match.
+and Railway's Nixpacks Node major should be 24 (`.nvmrc`) to match.
 
 ## CI
 

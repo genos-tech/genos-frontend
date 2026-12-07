@@ -21,7 +21,7 @@ import { listBlogArticlesFor } from "../lp/blog/blog";
 import { buildHeadTags } from "../lp/seo/head";
 import { PRERENDER_ATTR } from "../lp/seo/injectHead";
 import { buildSeoPages, headSpecFor } from "../lp/seo/pageHeads";
-import { LP_ROUTES, SITE_ORIGIN } from "../lp/seo/routes";
+import { LP_ROUTES, SITE_ORIGIN, splitJaPrefix } from "../lp/seo/routes";
 import { buildSitemapXml } from "../lp/seo/sitemap";
 
 const root = resolve(__dirname, "../..");
@@ -90,9 +90,12 @@ describe("every sitemap URL is served with its own head", () => {
     });
 
     for (const url of sitemapUrls) {
-        const u = new URL(url);
-        const lang = u.searchParams.get("lang") === "ja" ? "ja" : "en";
-        const target = u.pathname + u.search;
+        const requested = new URL(url);
+        const split = splitJaPrefix(requested.pathname);
+        // `/ja/plans` is the Japanese `/plans`; the head is looked up by the page's own path.
+        const u = { pathname: split.path, search: requested.search };
+        const lang = split.ja ? "ja" : "en";
+        const target = requested.pathname + requested.search;
 
         it(`${target}`, async () => {
             const res = await fetch(base + target);
@@ -169,7 +172,7 @@ describe("the blog's text is in the served HTML", () => {
     });
 
     it.each(["en", "ja"] as const)("links the same posts as the %s index", async (lang) => {
-        const doc = await page(lang === "ja" ? "/blog?lang=ja" : "/blog");
+        const doc = await page(lang === "ja" ? "/ja/blog" : "/blog");
         const links = [...doc.querySelectorAll("#root a")].map((a) => a.getAttribute("href"));
         expect(links).toEqual(listBlogArticlesFor(lang).map((a) => `/blog/${a.slug}`));
     });
@@ -262,5 +265,120 @@ describe("serve-spa", () => {
         expect(routeKey("/")).toBe("/");
         expect(routeKey("/%zz")).toBeNull();
         expect(pickPage(new Map(), "/plans", "?lang=ja")).toBeNull();
+    });
+});
+
+// Path-based Japanese addresses (MIP-1749): /ja/<page> is the Japanese page, ?lang=ja redirects to it.
+describe("/ja/<page> addresses", () => {
+    const get = (path: string) => fetch(base + path, { redirect: "manual" });
+    const toggling = LP_ROUTES.filter((r) => r.langs === "toggle").map((r) => r.path);
+    const onePage = LP_ROUTES.filter((r) => r.langs !== "toggle").map((r) => r.path);
+    const ja = (p: string) => (p === "/" ? "/ja" : `/ja${p}`);
+
+    it.each(toggling)(
+        "%s: Japanese head at its /ja address, hreflang pair, no redirect",
+        async (p) => {
+            const res = await get(ja(p));
+            expect(res.status).toBe(200);
+            const doc = parse(await res.text());
+            const spec = headSpecFor(p, "ja", articles)!;
+            const canonicalPath = LP_ROUTES.find((r) => r.path === p)?.canonicalPath ?? p;
+            const want = `${SITE_ORIGIN}${ja(canonicalPath)}`;
+            expect(doc.title).toBe(spec.title);
+            expect(doc.documentElement.lang).toBe("ja");
+            expect(attr(doc, 'link[rel="canonical"]', "href")).toBe(want);
+            expect(attr(doc, 'meta[property="og:url"]', "content")).toBe(want);
+            expect(attr(doc, 'meta[property="og:locale"]', "content")).toBe("ja_JP");
+            expect(attr(doc, 'link[rel="alternate"][hreflang="ja"]', "href")).toBe(want);
+            expect(attr(doc, 'link[rel="alternate"][hreflang="en"]', "href")).toBe(
+                `${SITE_ORIGIN}${canonicalPath}`
+            );
+            expect(attr(doc, 'link[rel="alternate"][hreflang="x-default"]', "href")).toBe(
+                `${SITE_ORIGIN}${canonicalPath}`
+            );
+        }
+    );
+
+    it.each(toggling)("%s: the old English URL still answers 200, no redirect", async (p) => {
+        const res = await get(p);
+        expect(res.status).toBe(200);
+        expect(parse(await res.text()).documentElement.lang).toBe("en");
+    });
+
+    it.each(toggling)(
+        "%s?lang=ja is a 301 to the /ja address, which does not redirect again",
+        async (p) => {
+            const res = await get(`${p}?lang=ja`);
+            expect(res.status).toBe(301);
+            expect(res.headers.get("location")).toBe(ja(p));
+            expect((await get(res.headers.get("location")!)).status).toBe(200);
+        }
+    );
+
+    it("keeps other query parameters, handles case and a trailing slash", async () => {
+        const res = await get("/Plans/?utm=x&lang=ja");
+        expect(res.status).toBe(301);
+        expect(res.headers.get("location")).toBe("/ja/plans?utm=x");
+        expect((await get("/JA/Plans/")).status).toBe(200);
+        const home = await get("/?lang=ja");
+        expect(home.headers.get("location")).toBe("/ja");
+        expect((await get("/ja/")).status).toBe(200);
+    });
+
+    it("does not redirect a page that has one language, with or without ?lang=ja", async () => {
+        for (const p of onePage) {
+            expect((await get(p)).status).toBe(200);
+            expect((await get(`${p}?lang=ja`)).status).toBe(200);
+        }
+    });
+
+    it("sends /ja/<one-language page> to the page itself", async () => {
+        for (const p of onePage) {
+            const res = await get(ja(p));
+            expect(res.status).toBe(301);
+            expect(res.headers.get("location")).toBe(p);
+        }
+        const post = articles.find((a) => a.language === "en")!;
+        const res = await get(`/ja/blog/${post.slug}?x=1`);
+        expect(res.status).toBe(301);
+        expect(res.headers.get("location")).toBe(`/blog/${post.slug}?x=1`);
+    });
+
+    it("answers 404 for /ja/<anything that is not a page>, with the shell and no head of its own", async () => {
+        for (const p of ["/ja/signin", "/ja/workspace", "/ja/nope", "/ja/blog/no-such-article"]) {
+            const res = await get(p);
+            expect(res.status).toBe(404);
+            expect(await res.text()).toBe(template);
+        }
+        // a path that only starts with the letters
+        expect((await get("/jam")).status).toBe(404);
+    });
+
+    it("every sitemap URL and every old public URL answers 200 or one 301 to a 200 (no loops)", async () => {
+        const urls = [
+            ...sitemapUrls.map((u) => new URL(u)).map((u) => u.pathname + u.search),
+            ...toggling.flatMap((p) => [p, `${p}?lang=ja`]),
+            ...onePage,
+            ...articles.map((a) => `/blog/${a.slug}`),
+        ];
+        for (const u of urls) {
+            let res = await get(u);
+            if (res.status === 301) res = await get(res.headers.get("location")!);
+            expect([u, res.status]).toEqual([u, 200]);
+        }
+    });
+
+    it("the router and the server agree: a toggle page has a /ja file only when it has both languages", () => {
+        const pages = buildSeoPages(template, articles, {}, blogBodies(root));
+        const both = new Set(
+            pages
+                .filter(
+                    (p) =>
+                        p.lang === "ja" && pages.some((q) => q.path === p.path && q.lang === "en")
+                )
+                .map((p) => p.path)
+        );
+        for (const p of toggling) expect(both.has(p)).toBe(true);
+        for (const p of onePage) expect(both.has(p)).toBe(false);
     });
 });

@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 
+import { afterEach } from "vitest";
+
 // Node 25+ also ships its OWN `localStorage` / `sessionStorage` globals, and vitest's jsdom
 // environment leaves them in place: a working store, but not jsdom's `Storage` (`instanceof
 // Storage` is false and its `setItem` is not `Storage.prototype.setItem`). Every test that spies
@@ -101,3 +103,11 @@ if (typeof globalThis !== "undefined" && typeof globalThis.IntersectionObserver 
     globalThis.IntersectionObserver =
         StubIntersectionObserver as unknown as typeof IntersectionObserver;
 }
+
+// A marketing page's language toggle rewrites the address to `/ja/<page>` (MIP-1749), and jsdom
+// keeps one location per test file: put it back so the next test does not open in Japanese.
+afterEach(() => {
+    if (typeof window !== "undefined" && /^\/ja(\/|$)/i.test(window.location.pathname)) {
+        window.history.replaceState(window.history.state, "", "/");
+    }
+});

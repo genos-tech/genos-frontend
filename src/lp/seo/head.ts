@@ -1,4 +1,4 @@
-import { routeFor, SHARE_IMAGE_PATH, SHARE_IMAGE_SIZE, SITE_ORIGIN } from "./routes";
+import { JA_PREFIX, routeFor, SHARE_IMAGE_PATH, SHARE_IMAGE_SIZE, SITE_ORIGIN } from "./routes";
 
 /** The two languages the marketing pages are written in (same as `Lang` in lpLang.ts). */
 export type SeoLang = "ja" | "en";
@@ -35,9 +35,17 @@ export type HeadTag =
 
 const OG_LOCALE: Record<SeoLang, string> = { ja: "ja_JP", en: "en_US" };
 
-/** `/path` for English, `/path?lang=ja` for Japanese: the shareable form the app already honours. */
+/**
+ * The address a page is served at: `/path` for English, `/ja/path` for Japanese (`/ja` for the
+ * home page). A path of its own, not `?lang=ja`, so a link preview that drops or ignores the
+ * query string still gets the Japanese page (MIP-1749). `?lang=ja` still works and redirects here.
+ */
+export const servedPath = (path: string, lang: SeoLang = "en"): string =>
+    lang === "ja" ? (path === "/" ? JA_PREFIX : `${JA_PREFIX}${path}`) : path;
+
+/** The full URL of a page in a language: what canonical, og:url, hreflang and the sitemap name. */
 export const pageUrl = (path: string, lang: SeoLang = "en"): string =>
-    `${SITE_ORIGIN}${path}${lang === "ja" ? "?lang=ja" : ""}`;
+    `${SITE_ORIGIN}${servedPath(path, lang)}`;
 
 /**
  * Every head tag a public page should carry, as data. `useDocumentMeta` applies

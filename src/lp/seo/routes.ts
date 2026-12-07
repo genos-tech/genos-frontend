@@ -21,8 +21,8 @@ export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 /**
  * How a page relates to the ja/en toggle:
  *  - `toggle`: the whole page switches language, so it has two versions
- *    (`/path` for English, `/path?lang=ja` for Japanese) that point at each
- *    other with hreflang.
+ *    (`/path` for English, `/ja/path` for Japanese; `?lang=ja` redirects to the latter) that
+ *    point at each other with hreflang.
  *  - `en-only`: written in English only (developer reference). A blog article is one URL in one
  *    language too; a Japanese post has its own slug (`HeadSpec.article`).
  *  - `bilingual`: one URL that carries both languages at once (the legal
@@ -78,8 +78,24 @@ const BLOG_ARTICLE = /^\/blog\/[^/]+$/;
 /** `/docs/<topic>`: one manual topic (MIP-2331). The topics come from the manual JSON. */
 const DOCS_TOPIC = /^\/docs\/[a-z0-9-]+$/;
 
+/** The path prefix of the Japanese version of a toggle page: `/ja/plans` is `/plans` in Japanese. */
+export const JA_PREFIX = "/ja";
+
+/**
+ * Splits a leading `/ja` off a request path: `/ja/plans` is `{ ja: true, path: "/plans" }`, `/ja`
+ * is `{ ja: true, path: "/" }`. Case-insensitive like the router; `/jam` and `/jaguar` are not
+ * prefixed. Whether the rest is a page is for the caller (`routeFor`) to say.
+ */
+export const splitJaPrefix = (path: string): { ja: boolean; path: string } => {
+    const m = /^\/ja(\/.*)?$/i.exec(path);
+    if (!m) return { ja: false, path };
+    const rest = (m[1] ?? "/").replace(/\/+$/, "");
+    return { ja: true, path: rest === "" ? "/" : rest };
+};
+
 /** The route a path belongs to; a blog article has no toggle, a manual topic toggles. */
-export const routeFor = (path: string): LpRoute | undefined => {
+export const routeFor = (requested: string): LpRoute | undefined => {
+    const path = splitJaPrefix(requested).path;
     const clean = path.length > 1 ? path.replace(/\/+$/, "") : path;
     // React Router matches case-insensitively, so `/Plans` is the plans page.
     const fixed = LP_ROUTES.find((r) => r.path === clean.toLowerCase());

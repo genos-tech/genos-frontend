@@ -137,7 +137,7 @@ export type TeamNoteFolderMemberProps = {
     userName: string;
     avatarUrl: string | null;
     roleId: number;
-    viaGroupType: "mention_group" | "project" | "gm" | null;
+    viaGroupType: "mention_group" | "project" | "gm" | "group_link" | null;
     viaGroupId: string | null;
     tsCreated: string;
 };

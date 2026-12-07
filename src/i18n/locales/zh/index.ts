@@ -2034,6 +2034,11 @@ export const zh: DeepPartial<FullMessages> = {
             restoreError: "无法恢复群组。请再试一次。",
         },
         groupLinks: {
+            placeNote: "笔记",
+            placeFolder: "文件夹",
+            addGroupHeading: "添加提及群组",
+            addGroupPlaceholder: "选择 @群组",
+            addNowButton: "添加 {count} 人",
             youAre: "你：{role}",
             roleOwner: "所有者",
             roleManager: "管理员",
