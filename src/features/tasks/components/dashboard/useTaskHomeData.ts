@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useColorScheme } from "@mui/joy/styles";
 
 import { useAuth } from "../../../../context/authState";
+import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { useSyncFailure, useTasksSyncFailure } from "../../../../services/syncStatus";
@@ -65,11 +66,14 @@ export const useTaskHomeData = (props: TaskHomeContentProps) => {
     // status; "urgency" reuses Up Next's deadline-first rule.
     const [topWeightSort, setTopWeightSort] = useState<TopWeightSortMode>("weight");
 
+    // On mount only: a rerender or another project does not fetch again from here.
+    const latest = useLatestRef({ useTM, projectId: usePM.currentProject?.projectId });
     useEffect(() => {
-        if (usePM.currentProject?.projectId) {
-            useTM.fetchProjectTasks(usePM.currentProject.projectId);
+        const { useTM, projectId } = latest.current;
+        if (projectId) {
+            useTM.fetchProjectTasks(projectId);
         }
-    }, []);
+    }, [latest]);
 
     // Pull project-scoped sprint data from the central hook. Falls back
     // to a synthetic 14-day window only when no sprint is selected, so
