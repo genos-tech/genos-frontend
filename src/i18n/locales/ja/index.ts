@@ -1745,7 +1745,7 @@ export const ja: DeepPartial<FullMessages> = {
                 errorDeleteFromChat: "チャットからのメッセージ削除に失敗しました",
             },
             shareMeetLink: {
-            linkName: "Meet のリンク",
+                linkName: "Meet のリンク",
                 title: "Meet リンクを共有しますか?",
                 description: "リンクはすでにクリップボードにコピーされています。",
                 cancel: "キャンセル",
