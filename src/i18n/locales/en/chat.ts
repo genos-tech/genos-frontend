@@ -539,6 +539,7 @@ export const chat = {
             errorDeleteFromChat: "Failed to delete message from chat",
         },
         shareMeetLink: {
+            linkName: "Meet link",
             title: "Share Meet Link?",
             description: "The link is already copied to your clipboard.",
             cancel: "Cancel",

@@ -1662,6 +1662,7 @@ export const zh: DeepPartial<FullMessages> = {
                 errorDeleteFromChat: "从聊天中删除消息失败",
             },
             shareMeetLink: {
+            linkName: "Meet 链接",
                 title: "分享见面链接吗？",
                 description: "该链接已复制到你的剪贴板。",
                 cancel: "取消",

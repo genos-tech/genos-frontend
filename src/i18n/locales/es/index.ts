@@ -3382,6 +3382,7 @@ export const es: DeepPartial<FullMessages> = {
                 joinRequestSuffix: ".",
             },
             shareMeetLink: {
+            linkName: "enlace de Meet",
                 title: "¿Compartir enlace de reunión?",
                 description: "El enlace ya está copiado en su portapapeles.",
                 cancel: "Cancelar",

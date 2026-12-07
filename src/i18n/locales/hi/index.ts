@@ -3274,6 +3274,7 @@ export const hi: DeepPartial<FullMessages> = {
                 errorDeleteFromChat: "चैट से मेसेज नहीं हटाया जा सका",
             },
             shareMeetLink: {
+            linkName: "Meet लिंक",
                 title: "मीट लिंक साझा करें?",
                 description: "लिंक पहले से ही आपके क्लिपबोर्ड पर कॉपी किया गया है।",
                 cancel: "रद्द करना",
