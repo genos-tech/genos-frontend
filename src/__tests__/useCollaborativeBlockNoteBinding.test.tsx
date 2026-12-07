@@ -531,4 +531,38 @@ describe("undo after the body has loaded (MIP-3036)", () => {
         expect(created).toHaveLength(1);
         expect(editor.prosemirrorState.doc.textContent).toBe("typed");
     });
+
+    it("still writes in a stored body that arrives after the person typed and took it back", async () => {
+        // The editor is editable from the sync, and the REST copy of a task made by an agent can
+        // come after it: skipping that write left the stored body out and a blank one to be saved.
+        const options = {
+            documentName: "task-body:1",
+            user: { name: "Editor", color: "#112233" },
+            userId: "u-editor",
+            myself: { userId: "u-editor" } as never,
+            accessToken: "access-token",
+            schema: createHeadlessNoteSchema() as never,
+            dictionary: en as never,
+        };
+        const hook = renderHook(
+            ({ initialBody }) => useCollaborativeBlockNote({ ...options, initialBody }),
+            { initialProps: { initialBody: [] as never[] } }
+        );
+        const provider = providers.at(-1) as {
+            configuration: { onSynced: (e: { state: boolean }) => void };
+        };
+        const editor = realEditor();
+        act(() => provider.configuration.onSynced({ state: true }));
+        const view = editor.prosemirrorView!;
+        view.dispatch(view.state.tr.insertText("typed", 3));
+        editor.undo();
+        // The page hands the blank line back first, then the stored body arrives.
+        hook.rerender({ initialBody: editor.document as never[] });
+        hook.rerender({ initialBody: [{ type: "paragraph", content: STORED }] as never[] });
+        await new Promise((resolve) => setTimeout(resolve, 40));
+
+        expect(editor.prosemirrorState.doc.textContent).toBe(STORED);
+        editor.undo();
+        expect(editor.prosemirrorState.doc.textContent).toBe(STORED);
+    });
 });

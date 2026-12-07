@@ -103,6 +103,22 @@ function undoManagerOf(editor: { prosemirrorState?: EditorState } | null | undef
     return state ? yUndoPluginKey.getState(state)?.undoManager : undefined;
 }
 
+function hasUndoHistory(editor: Parameters<typeof undoManagerOf>[0]): boolean {
+    const history = undoManagerOf(editor);
+    return !!history && history.undoStack.length + history.redoStack.length > 0;
+}
+
+/** One empty line, as an editor with nothing in it reports its document. */
+function isBlankBody(body: PartialBlock[]): boolean {
+    const [only] = body;
+    return (
+        body.length === 1 &&
+        (only.type ?? "paragraph") === "paragraph" &&
+        !(only.content as string | unknown[] | undefined)?.length &&
+        !only.children?.length
+    );
+}
+
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
     if (path.startsWith("http://") || path.startsWith("https://")) return path;
@@ -271,15 +287,15 @@ export function useCollaborativeBlockNote({
                 return;
             }
 
-            seededRef.current = true;
-            // Typed here and taken back: the document is empty because this person made it so,
-            // and a "stored body" arriving now is the page handing the editor's own back (an
-            // empty stored body is never seeded). Writing it dropped the redo (MIP-3036).
-            const history = undoManagerOf(editor);
-            if (history && history.undoStack.length + history.redoStack.length > 0) {
+            // Typed here and taken back: a blank "stored body" arriving now is the page handing
+            // the editor's own line back, and writing it dropped the redo (MIP-3036). Not counted
+            // as seeded: a stored body with text that arrives late must still be written in.
+            if (isBlankBody(body) && hasUndoHistory(editor)) {
                 markLoaded(fragment);
                 return;
             }
+
+            seededRef.current = true;
             // Someone who may only read: the server would refuse the write, and the copy would
             // stay on this device, to show beside the body an editor writes later (MIP-2890).
             if (scopeRef.current === "readonly") {

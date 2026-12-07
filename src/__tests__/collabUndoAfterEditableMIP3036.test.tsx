@@ -19,6 +19,7 @@ import { BlockNoteView } from "@blocknote/mantine";
 import { useCreateBlockNote } from "@blocknote/react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { yUndoPluginKey } from "y-prosemirror";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 
@@ -125,7 +126,7 @@ describe("undo in a collaborative body that opened read-only (MIP-3036)", () => 
         expect(text()).toBe("first words");
     });
 
-    it("in a body that already has text, never undoes what someone else wrote", async () => {
+    it("typing in a line that was already there takes back only my own words", async () => {
         // The stored body arrives from the collab server, not from this editor.
         const theirs = new Y.Doc();
         const group = new Y.XmlElement("blockGroup");
@@ -160,14 +161,18 @@ describe("undo in a collaborative body that opened read-only (MIP-3036)", () => 
         expect(text()).toBe("stored teammate");
     });
 
-    it("does not record anything once its Y.Doc is destroyed and the editor goes away", () => {
+    it("does not listen again to a Y.Doc that is gone", () => {
         const doc = new Y.Doc();
-        const { unmount } = render(<Body doc={doc} editable={true} />);
-        unmount();
-        doc.destroy();
+        render(<Body doc={doc} editable={true} />);
+        const { undoManager } = yUndoPluginKey.getState(shown!.prosemirrorState)!;
 
-        // A manager listening to a destroyed doc would keep it alive; there is none left.
-        expect(doc.isDestroyed).toBe(true);
-        expect(doc._observers.get("afterTransaction")?.size ?? 0).toBe(0);
+        // The view is made again after the old document was destroyed (a document swap).
+        doc.destroy();
+        act(() => {
+            shown!.unmount();
+            shown!.mount(document.body.appendChild(document.createElement("div")));
+        });
+
+        expect(undoManager.trackedOrigins.has(undoManager)).toBe(false);
     });
 });
