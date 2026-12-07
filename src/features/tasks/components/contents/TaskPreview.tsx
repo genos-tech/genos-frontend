@@ -68,6 +68,7 @@ import { useDeleteTask } from "../../hooks/useDeleteTask";
 import { useFollowConvertedMilestone } from "../../hooks/useFollowConvertedMilestone";
 import { useMarkTaskDrawn } from "../../hooks/useMarkTaskDrawn";
 import { useRecordTaskOpen } from "../../hooks/useRecordTaskOpen";
+import { cachedTaskViewOf } from "../../services/cachedTaskDraw";
 import { forgetCachedSubtree } from "../../services/forgetCachedSubtree";
 import { loadSpecificTask } from "../../services/loadSpecificTask";
 import { loadTaskActivities } from "../../services/loadTaskActivities";
@@ -600,6 +601,22 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         const prevId = prevTaskIdRef.current;
         const isSwitch = prevId != null && prevId !== nextId;
 
+        // A task drawn from this device brings its side blocks in the same commit (MIP-3000).
+        const cached =
+            prevId !== nextId && !isMilestoneMode ? cachedTaskViewOf(nextId) : undefined;
+        if (cached?.activities) {
+            setTaskActivities(cached.activities);
+            setTaskActivitiesFailed(false);
+        }
+        if (cached?.notes) {
+            setTaskNotes(cached.notes);
+            markNotesLoaded(cached.notes.length);
+        }
+        if (cached?.comments) {
+            useTM.setTaskComments(cached.comments);
+            markCommentsLoaded(cached.comments.length);
+        }
+
         if (isSwitch) {
             // Switching to a different task. Save the outgoing one
             // only if the body really changed since we loaded it.
@@ -672,7 +689,12 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         taskEditState.setCurrentTaskId(next.id);
         // Typing a title changes only the draft, so a reload that brings no new title must not
         // reset it (a cached task is re-read right after it opens, MIP-2752).
-        if (prevId !== nextId || next.title !== taskEditState.tmpCurrentTaskContent?.title) {
+        // Nor a title being typed now, when the server's copy has another one (MIP-3000).
+        const shownTitle = taskEditState.tmpCurrentTaskContent?.title;
+        if (
+            prevId !== nextId ||
+            (next.title !== shownTitle && taskEditState.taskTitle === shownTitle)
+        ) {
             taskEditState.setTaskTitle(next.title);
         }
         // A reload of the SAME task must not put the server's older body over words that are
@@ -684,6 +706,22 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         taskEditState.setUploadedFiles(next.attachments || []);
         prevTaskIdRef.current = nextId;
     }, [useTM.currentPreviewTask]);
+
+    // The server refused the task that is on screen from this device's copy (MIP-3000): let go
+    // of that copy, here and in the shared slot, so the pane says why and nothing of it is saved.
+    const [letGoOf, setLetGoOf] = useState<number | null>(null);
+    useEffect(() => {
+        const refusedId = useTM.previewLoadFailedTaskId;
+        if (useTM.previewLoadFailure?.kind !== "refused") return;
+        if (String(taskEditState.tmpCurrentTaskContent?.id) !== String(refusedId)) return;
+        setLetGoOf(refusedId);
+        prevTaskIdRef.current = null;
+        taskEditState.setTaskBodyEdited(false);
+        taskEditState.setCurrentTaskId(undefined);
+        taskEditState.setTmpCurrentTaskContent({} as TaskProps);
+        useTM.setCurrentPreviewTask(undefined);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [useTM.previewLoadFailure]);
 
     // Update task title/attachments when the visible task Id is changed
     useEffect(() => {
@@ -809,15 +847,17 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
             : null;
         (async () => {
             if (ticket && useTM.currentPreviewTask?.project) {
-                const loadedTaskNotes: TaskNoteProps[] =
-                    (await loadTaskNotes(
-                        myself,
-                        Number(useTM.currentPreviewTask.project.projectId),
-                        Number(useTM.currentPreviewTask.id),
-                        accessToken
-                    )) ?? [];
+                const noteTaskId = Number(useTM.currentPreviewTask.id);
+                const answer: TaskNoteProps[] | undefined = await loadTaskNotes(
+                    myself,
+                    Number(useTM.currentPreviewTask.project.projectId),
+                    noteTaskId,
+                    accessToken
+                );
+                const loadedTaskNotes = answer ?? [];
                 ticket.land(() => {
-                    if (cancelled) return;
+                    // A refresh that failed leaves the copy drawn from this device.
+                    if (cancelled || (!answer && cachedTaskViewOf(noteTaskId)?.notes)) return;
                     const notes = loadedTaskNotes ?? [];
                     setTaskNotes(notes);
                     markNotesLoaded(notes.length);
@@ -920,10 +960,14 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         let cancelled = false;
         const ticket = landing.join(previewTaskId, "comments");
         (async () => {
-            const loadedTaskComments: TaskCommentProps[] =
-                (await loadTaskComments(myself, previewTaskId, accessToken)) ?? [];
+            const answer: TaskCommentProps[] | undefined = await loadTaskComments(
+                myself,
+                previewTaskId,
+                accessToken
+            );
+            const loadedTaskComments = answer ?? [];
             ticket.land(() => {
-                if (cancelled) return;
+                if (cancelled || (!answer && cachedTaskViewOf(previewTaskId)?.comments)) return;
                 const comments = loadedTaskComments ?? [];
                 setTaskComments(comments);
                 markCommentsLoaded(comments.length);
@@ -975,6 +1019,10 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
             const rows = await loadTaskActivities(myself, previewTaskId, accessToken);
             ticket.land(() => {
                 if (cancelled) return;
+                if (rows === null && cachedTaskViewOf(previewTaskId)?.activities) {
+                    setIsLoadingTaskActivities(false);
+                    return;
+                }
                 // A failure empties the list: the rows on screen may belong to the
                 // task opened before this one, and the feed shows Retry for empty.
                 setTaskActivities(rows ?? []);
@@ -1131,7 +1179,10 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         workingCopyId: taskEditState.tmpCurrentTaskContent?.id,
         requestedId: useTM.currentPreviewTaskId,
         guard: !!guardStaleTaskId || !!holdSwitchWithLoader,
-        releaseOnLoadFailure: !!holdSwitchWithLoader,
+        // Also where a copy was just let go of above, so that host says why too.
+        releaseOnLoadFailure:
+            !!holdSwitchWithLoader ||
+            (!taskEditState.tmpCurrentTaskContent?.id && letGoOf === useTM.currentPreviewTaskId),
         loadFailedTaskId: useTM.previewLoadFailedTaskId,
     });
 

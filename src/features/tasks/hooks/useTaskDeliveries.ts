@@ -4,6 +4,7 @@ import { useAuth } from "../../../context/authState";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { UserProps } from "../../../types/admin";
 import { TaskDeliveryProps } from "../../../types/tasks";
+import { cachedTaskViewOf } from "../services/cachedTaskDraw";
 import { loadTaskDeliveries } from "../services/loadTaskDeliveries";
 import { passThroughTicket } from "../services/taskOpenLanding";
 import { joinOpenLanding, useTaskOpenLanding } from "./TaskOpenLandingContext";
@@ -31,7 +32,11 @@ export const useTaskDeliveries = (
 ): TaskDeliveryProps[] => {
     const { accessToken } = useAuth();
     const { getToken, sessionKey } = useTokenSession(accessToken);
-    const [deliveries, setDeliveries] = useState<TaskDeliveryProps[]>([]);
+    // The rows, and the task they were loaded for.
+    const [loaded, setLoaded] = useState<{ id: number | null; rows: TaskDeliveryProps[] }>({
+        id: null,
+        rows: [],
+    });
     const [focusNonce, setFocusNonce] = useState(0);
     const landing = useTaskOpenLanding();
     const handledFocusNonce = useRef(0);
@@ -47,7 +52,7 @@ export const useTaskDeliveries = (
 
     useEffect(() => {
         if (resolvedId == null) {
-            setDeliveries([]);
+            setLoaded({ id: null, rows: [] });
             return;
         }
         // Cancelled-flag guard: a stale load must not clobber the
@@ -63,7 +68,7 @@ export const useTaskDeliveries = (
                 forceRefresh: causedByFocus,
             });
             ticket.land(() => {
-                if (!cancelled) setDeliveries(rows);
+                if (!cancelled) setLoaded({ id: resolvedId, rows });
             });
         })();
         return () => {
@@ -75,5 +80,7 @@ export const useTaskDeliveries = (
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [resolvedId, myself.teamId, sessionKey, focusNonce]);
 
-    return deliveries;
+    // A task drawn from this device shows its kept rows until its load answers (MIP-3000).
+    const cached = loaded.id === resolvedId ? undefined : cachedTaskViewOf(resolvedId)?.deliveries;
+    return cached ?? loaded.rows;
 };

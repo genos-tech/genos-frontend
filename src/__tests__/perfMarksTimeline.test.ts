@@ -27,7 +27,8 @@ describe("drawn_ms and cache on a task switch (MIP-3000)", () => {
         expect(samples[0]).toMatchObject({
             kind: "task_switch",
             drawn_ms: 230,
-            content_ms: 1900,
+            content_ms: 230,
+            settle_ms: 1900,
             cache: "hit",
         });
     });
@@ -51,6 +52,7 @@ describe("drawn_ms and cache on a task switch (MIP-3000)", () => {
         core.tick(6100);
 
         expect(samples[0].drawn_ms).toBeNull();
+        expect(samples[0].content_ms).toBeNull();
         expect(samples[0]).not.toHaveProperty("cache");
     });
 

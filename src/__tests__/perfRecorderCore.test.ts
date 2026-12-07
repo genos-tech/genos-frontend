@@ -43,7 +43,7 @@ describe("PerfRecorderCore: interactions", () => {
                 kind: "task_switch",
                 paint_ms: 120,
                 settle_ms: 1600, // the response that ended at 2600, minus the click at 1000
-                content_ms: 1600, // nothing here is background traffic: the same
+                content_ms: null, // a task's content is when the pane drew it (MIP-3000)
                 blocked_ms: 500,
                 longest_ms: 300,
                 requests: 2,
@@ -127,7 +127,7 @@ describe("PerfRecorderCore: interactions", () => {
 
     it("clamps absurd values to the contract's 0..600000", () => {
         const { core, out } = make();
-        click(core, 1000, `${TASKS}/task/4`, `${TASKS}/task/5`);
+        click(core, 1000, "/workspace/chat/dm/a", "/workspace/chat/dm/b");
         core.paint(1000, 9e9);
         core.request(1100, 1100 + 9e9);
         core.tick(1000 + FINALIZE_AFTER_MS);
@@ -144,10 +144,12 @@ describe("PerfRecorderCore: interactions", () => {
     });
 });
 
+// A task's `content_ms` is the pane's own report (see perfMarksTimeline.test.ts); everywhere
+// else it is the end of the foreground work.
 describe("PerfRecorderCore: content_ms", () => {
     const sampleOf = (feed: (core: PerfRecorderCore) => void): PerfSample => {
         const { core, out } = make();
-        click(core, 1000, `${TASKS}/task/4`, `${TASKS}/task/5`);
+        click(core, 1000, "/workspace/chat/dm/a", "/workspace/chat/dm/b");
         feed(core);
         core.tick(1000 + FINALIZE_AFTER_MS);
         return out[0];

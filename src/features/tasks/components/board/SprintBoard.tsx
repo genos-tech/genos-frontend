@@ -22,6 +22,7 @@ import { useTasksSyncFailure } from "../../../../services/syncStatus";
 import { UserProps } from "../../../../types/admin";
 import { TagListProps, TaskTableProps } from "../../../../types/tasks";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
+import { readTaskAhead } from "../../services/cachedTaskDraw";
 import { createQuickTask } from "../../services/createQuickTask";
 import { emitTasksBulkChanged, emitTaskTouched } from "../../services/taskEvents";
 import { reportTaskNotSaved } from "../../services/taskNotSavedError";
@@ -512,6 +513,7 @@ export const SprintBoard = (props: SprintBoardProps) => {
             } else if (task.id) {
                 setPendingTaskId(parseInt(task.id));
                 setPendingMilestoneId(null);
+                readTaskAhead(myself, parseInt(task.id));
             }
             setIsTaskPreviewVisible(true);
 
@@ -520,7 +522,7 @@ export const SprintBoard = (props: SprintBoardProps) => {
             // coalesce into a single load for the last card.
             scheduleSwitchPreview(task);
         },
-        [setIsTaskPreviewVisible, scheduleSwitchPreview]
+        [myself, setIsTaskPreviewVisible, scheduleSwitchPreview]
     );
 
     // ---- Create a task from the Open column (MIP-901) --------------------

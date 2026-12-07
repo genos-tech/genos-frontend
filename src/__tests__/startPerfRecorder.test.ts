@@ -182,11 +182,11 @@ describe("startPerfRecorder", () => {
 
     it("reports content_ms without GitHub, presence or runtime-config traffic", () => {
         const rec = start();
-        rec.navigated(`${TASKS}/task/4`);
+        rec.navigated("/workspace/chat/dm/a");
         const t0 = now;
         press();
         advance(150);
-        rec.navigated(`${TASKS}/task/5`);
+        rec.navigated("/workspace/chat/dm/b");
         const entry = (path: string, initiatorType: string, start: number, end: number) => ({
             name: `${API}${path}`,
             initiatorType,
@@ -208,7 +208,7 @@ describe("startPerfRecorder", () => {
         document.dispatchEvent(new Event("visibilitychange"));
 
         expect(sentBodies()[0].samples[0]).toMatchObject({
-            kind: "task_switch",
+            kind: "chat_switch",
             settle_ms: 2800, // the heartbeat: what the old figure said
             content_ms: 700, // the task's own request
             requests: 4,
