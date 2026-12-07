@@ -57,6 +57,15 @@ describe("loadV3Chats pre-auth behaviour", () => {
         await expect(loadV3Chats("user-1")).resolves.toEqual(expect.any(Array));
     });
 
+    it("asks for nothing when the caller has just refreshed the list", async () => {
+        channelService.setAccessToken("token");
+        const listSpy = vi.spyOn(channelService, "listChannels");
+
+        await loadV3Chats("user-1", { fromStore: true });
+
+        expect(listSpy).not.toHaveBeenCalled();
+    });
+
     it("logs loudly when a real failure happens WITH a token", async () => {
         channelService.setAccessToken("tok-1");
         vi.spyOn(channelService, "listChannels").mockRejectedValue(new Error("network down"));
