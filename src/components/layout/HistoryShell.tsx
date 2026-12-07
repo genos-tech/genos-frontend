@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
@@ -14,7 +14,8 @@ import { ProjectManagementState } from "../../hooks/common/useProjectManagement"
 import { NoteManagementState } from "../../hooks/notes/useNoteManagement";
 import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
-import { HistoryModal } from "./HistoryModal";
+import { preloadWhenIdle } from "../../utils/preloadableLazy";
+import { HistoryDialog } from "./historyDialog";
 
 // Mounted inside `<HistoryProvider>` from App.tsx. Owns the
 // open-state-keyed modal render and the tracker effects. Lives in its
@@ -48,6 +49,12 @@ export const HistoryShell = ({ open, onClose, useCM, useTM, useSM, useNM, usePM 
     // History context, fired by transitions on the canonical preview
     // setters in each management hook.
     useHistoryTracker({ useCM, useTM, useSM, useNM, usePM });
+
+    // The dialog is fetched apart from the first screen. Once opened it stays mounted, so it
+    // keeps the tab the person was on.
+    useEffect(() => preloadWhenIdle(HistoryDialog.preload), []);
+    const [everOpened, setEverOpened] = useState(open);
+    if (open && !everOpened) setEverOpened(true);
 
     // Navigation callbacks — wired inside this component so they can
     // call into the existing management primitives directly rather than
@@ -161,8 +168,10 @@ export const HistoryShell = ({ open, onClose, useCM, useTM, useSM, useNM, usePM 
         [navigate, useNM, onClose]
     );
 
+    if (!everOpened) return null;
+
     return (
-        <HistoryModal
+        <HistoryDialog.Component
             open={open}
             useCM={useCM}
             usePM={usePM}
