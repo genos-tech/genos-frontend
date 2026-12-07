@@ -523,6 +523,7 @@ export const fr: DeepPartial<FullMessages> = {
             teamName: "Nom de l'équipe",
             teamId: "ID de l'équipe",
             userId: "ID utilisateur",
+            emailAddress: "adresse e-mail",
             role: "Rôle",
             location: "Localisation",
             localTime: "Heure locale",

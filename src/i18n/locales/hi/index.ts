@@ -7834,6 +7834,7 @@ export const hi: DeepPartial<FullMessages> = {
             teamName: "टीम का नाम",
             teamId: "टीम ID",
             userId: "यूज़र ID",
+            emailAddress: "ईमेल पता",
             role: "भूमिका",
             location: "स्थान",
             localTime: "स्थानीय समय",

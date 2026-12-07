@@ -475,6 +475,7 @@ export const zh: DeepPartial<FullMessages> = {
             teamName: "团队名称",
             teamId: "团队 ID",
             userId: "用户 ID",
+            emailAddress: "电子邮件地址",
             role: "角色",
             location: "所在地",
             localTime: "当地时间",

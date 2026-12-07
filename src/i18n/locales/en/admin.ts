@@ -510,6 +510,7 @@ export const admin = {
         teamName: "Team Name",
         teamId: "Team ID",
         userId: "User ID",
+        emailAddress: "Email address",
         role: "Role",
         location: "Location",
         localTime: "Local Time",
