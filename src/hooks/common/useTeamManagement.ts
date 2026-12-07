@@ -198,7 +198,6 @@ export const useTeamManagement = (
                 intervalRef.current = null;
             }
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [myself.userId, myself.teamId, hasToken]);
 
     return {
