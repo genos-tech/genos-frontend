@@ -316,8 +316,6 @@ export function useCollaborativeBlockNote({
         [isDocumentEmpty, markLoaded, showSavedCopyInstead]
     );
 
-    // `markLoaded` and the three `safeSet*` below never change identity (`useCallback` with no
-    // dependencies), so listing them cannot rebuild the connection.
     const { doc, provider, idbProvider, fragment, reconnect } = useMemo(() => {
         seededRef.current = false;
         syncedRef.current = false;
@@ -492,16 +490,7 @@ export function useCollaborativeBlockNote({
             fragment: frag,
             reconnect,
         };
-    }, [
-        documentName,
-        hasAccessToken,
-        seedDocument,
-        generation,
-        markLoaded,
-        safeSetCollabScope,
-        safeSetConnectionStatus,
-        safeSetOfflineStopped,
-    ]);
+    }, [documentName, hasAccessToken, seedDocument, generation]);
 
     // Hand a renewed token to the open connection. genos-collab re-checks access with the token the
     // connection opened with, and that one expires after 30 min: it keeps the connection on the new
