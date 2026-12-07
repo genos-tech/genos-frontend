@@ -7,7 +7,7 @@
 // request again from scratch on every call.
 
 import { authApi } from "./api";
-import { RECENT_AUTH_REQUIRED } from "./recentAuth";
+import { recentAuthAsk, type RecentAuthAsk } from "./recentAuth";
 
 /** The authorization parameters the app was handed, as the API wants them
  *  back. `resource` may repeat (RFC 8707), so it alone can be a list. */
@@ -59,9 +59,9 @@ export type ConsentDecisionResult =
     | { ok: true; redirectTo: string }
     | { ok: false; failure: ConsentError };
 
-/** The server's "enter your password again" refusal on allowing an app (MIP-2240). */
-export const needsRecentAuth = (result: ConsentDecisionResult): boolean =>
-    !result.ok && result.failure.status === 403 && result.failure.code === RECENT_AUTH_REQUIRED;
+/** The server's "confirm it's you" refusal on allowing an app (MIP-2240), or false. */
+export const needsRecentAuth = (result: ConsentDecisionResult): RecentAuthAsk | false =>
+    (!result.ok && recentAuthAsk(result.failure.status, result.failure.code)) || false;
 
 interface ErrorWire {
     code?: string;
@@ -200,7 +200,7 @@ export type McpWriteFailure = {
     gone: boolean;
     error: string | null;
     /** The server wants the password typed again first (MIP-2240). */
-    recentAuth?: boolean;
+    recentAuth?: RecentAuthAsk;
 };
 
 export type UpdateConnectionResult =
@@ -211,12 +211,11 @@ const writeFailure = (error: unknown): McpWriteFailure => {
     const res = (
         error as { response?: { status?: number; data?: { error?: string; code?: string } } }
     )?.response;
+    const ask = recentAuthAsk(res?.status, res?.data?.code);
     return {
         gone: res?.status === 404,
         error: typeof res?.data?.error === "string" ? res.data.error : null,
-        ...(res?.status === 403 && res.data?.code === RECENT_AUTH_REQUIRED
-            ? { recentAuth: true }
-            : {}),
+        ...(ask ? { recentAuth: ask } : {}),
     };
 };
 

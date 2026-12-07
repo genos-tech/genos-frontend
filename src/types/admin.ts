@@ -154,6 +154,8 @@ export type SignInUnverifiedResult = {
 export type SignInMfaResult = {
     kind: "mfa";
     token: string;
+    /** What the second step may offer: "totp", and "passkey" when one can work. */
+    methods?: string[];
 };
 
 export type MyTeamResponse = {
