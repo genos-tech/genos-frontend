@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 
-import { persistLocale, resolveInitialLocale } from "../i18n/localeSource";
+import { LOCALE_STORAGE_KEY, persistLocale, resolveInitialLocale } from "../i18n/localeSource";
+import { JA_PREFIX, routeFor, splitJaPrefix } from "./seo/routes";
 
 /**
  * The two languages the marketing pages are written in — a deliberate subset
@@ -40,7 +41,44 @@ const appLocale = (): string => {
  * Locales with no LP copy (`fr`, `zh`, …) narrow to English. That narrowing
  * is why `appHref` below is careful about when it emits a param.
  */
-const initialLang = (): Lang => (appLocale() === "ja" ? "ja" : "en");
+/**
+ * `/ja/<page>` is the Japanese address of a page (MIP-1749): the path decides the language,
+ * so a shared Japanese link opens in Japanese whatever this browser has stored. Only a public
+ * page counts (`/ja/signin` is not one).
+ */
+const pathIsJa = (): boolean => {
+    if (typeof window === "undefined") return false;
+    const { ja, path } = splitJaPrefix(window.location.pathname);
+    return ja && routeFor(path) !== undefined;
+};
+
+/** A visitor with no stored choice who opens a Japanese address keeps it for the next page, as `?lang=ja` did. */
+const adoptJaIfUnset = (): void => {
+    try {
+        if (!window.localStorage.getItem(LOCALE_STORAGE_KEY)) persistLocale("ja");
+    } catch {
+        // Storage unavailable: the page is Japanese for this load, which is all it needs.
+    }
+};
+
+const initialLang = (): Lang => {
+    if (pathIsJa()) {
+        adoptJaIfUnset();
+        return "ja";
+    }
+    return appLocale() === "ja" ? "ja" : "en";
+};
+
+/**
+ * The address of the page in `lang`: `/plans` in English, `/ja/plans` in Japanese. Only a page
+ * that toggles has two; any other keeps its path. Query string and hash are kept.
+ */
+export const pathInLang = (pathname: string, lang: Lang): string => {
+    const { path } = splitJaPrefix(pathname);
+    if (routeFor(path)?.langs !== "toggle") return pathname;
+    if (lang === "en") return path;
+    return path === "/" ? JA_PREFIX : `${JA_PREFIX}${path}`;
+};
 
 /**
  * Language state for a marketing page, plus the app links that carry it.
@@ -73,11 +111,26 @@ export const useLpLang = (): {
     appHref: (base: string) => string;
 } => {
     const [lang, setLangState] = useState<Lang>(initialLang);
-    const [touched, setTouched] = useState(false);
+    const [touched, setTouched] = useState(pathIsJa);
 
     const setLang = useCallback((next: Lang) => {
         setLangState(next);
         setTouched(true);
+        // Keep the address in step with the language, so the link a visitor copies after
+        // switching is the page they are looking at. The router is not told: it only needs
+        // the page, and both addresses are the same page.
+        try {
+            const to = pathInLang(window.location.pathname, next);
+            if (to !== window.location.pathname) {
+                window.history.replaceState(
+                    window.history.state,
+                    "",
+                    `${to}${window.location.search}${window.location.hash}`
+                );
+            }
+        } catch {
+            // A sandboxed frame may refuse; the toggle still works without the address change.
+        }
         try {
             // `Lang` is a subset of `Locale`, so this needs no validation.
             persistLocale(next);

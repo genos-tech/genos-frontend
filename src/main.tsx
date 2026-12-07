@@ -4,7 +4,7 @@ import "./index.css";
 
 import { ComponentType, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
+import { Route, BrowserRouter as Router } from "react-router-dom";
 
 import { AnalyticsRouteGate } from "./components/AnalyticsRouteGate";
 import { startAnalyticsOutsideMarketing } from "./components/analyticsRouteGateHelpers";
@@ -29,6 +29,7 @@ import { startLabellingExternalLinks } from "./utils/labelExternalLinks";
 import { App } from "./App";
 import { AuthLayout } from "./AuthLayout";
 import { applyDocumentLocale, bootI18n, resolveInitialLocale } from "./i18n";
+import { LangPathRoutes } from "./lp/LangPathRoutes";
 import type { SegmentKey } from "./lp/segments";
 import { PRERENDER_ATTR } from "./lp/seo/injectHead";
 
@@ -118,7 +119,7 @@ const publicSegmentPage = (segment: SegmentKey) => (
 const tree = (
     <Router>
         <AnalyticsRouteGate />
-        <Routes>
+        <LangPathRoutes>
             {/* Public company / marketing page. Fully isolated from the auth
                 stack: no AuthProvider, no guards, no redirects. */}
             <Route element={<RootGate>{publicPage(GenosLandingPage)}</RootGate>} path="/" />
@@ -263,7 +264,7 @@ const tree = (
                     state itself. */}
                 <Route element={<PageNotFound />} path="*" />
             </Route>
-        </Routes>
+        </LangPathRoutes>
     </Router>
 );
 
