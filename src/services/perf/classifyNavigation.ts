@@ -33,6 +33,12 @@ const taskRoute = (path: string): { project: string | null; item: string | null 
     return { project: m[1], item: m[2] ? `${m[2]}/${m[3]}` : null };
 };
 
+/** The task a `/workspace/tasks/...` path shows; null for a milestone or no item. */
+export const taskIdOf = (path: string): number | null => {
+    const m = /^task\/(\d+)$/.exec(taskRoute(path).item ?? "");
+    return m ? Number(m[1]) : null;
+};
+
 /** `/workspace/notes/my/1199` → "my/1199" (null for the bare notes page). */
 const noteItem = (path: string): string | null => {
     const rest = WORKSPACE.exec(path)?.[2] ?? "";

@@ -5,7 +5,7 @@ import { authApi } from "../../../services/api";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
-import { servedFromCache } from "./servedFromCache";
+import { refetchedOverStaleCopy, servedFromCache } from "./servedFromCache";
 import { clearTaskLoadFailure, recordTaskLoadFailure } from "./taskLoadFailure";
 import { inFlightTaskKey, inFlightTaskLoads } from "./taskLoadInFlight";
 import { storedFieldsOf } from "./taskSaveFields";
@@ -60,6 +60,7 @@ const fetchSpecificTask = async (
     // A note with no task (or a link with a broken id) asks for task `null`: nothing to load,
     // and nothing to send (the server answers such a request with an error, MIP-2957).
     if (!Number.isInteger(taskId) || taskId <= 0) return [];
+    let hadStaleCopy = false;
     try {
         if (!options?.forceRefresh) {
             const cached = await getCachedFullTask(taskId);
@@ -82,6 +83,7 @@ const fetchSpecificTask = async (
                     servedFromCache.add(answer);
                     return answer;
                 }
+                hadStaleCopy = true;
             }
         }
 
@@ -101,6 +103,7 @@ const fetchSpecificTask = async (
             clearTaskLoadFailure(taskId);
             const tasks = (data as TaskProps[]).map(withStoredProject);
             if (tasks[0]) await cacheFullTask(tasks[0]);
+            if (hadStaleCopy) refetchedOverStaleCopy.add(tasks);
             return tasks;
         } else {
             console.error("Unauthorized. Auth toke is not found.");

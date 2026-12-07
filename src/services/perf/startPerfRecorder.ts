@@ -1,5 +1,6 @@
 import { classifyNavigation } from "./classifyNavigation";
 import { isBackgroundRequest } from "./classifyRequest";
+import { listenToPerfMarks } from "./perfMarks";
 import { PerfRecorderCore, type PerfSample } from "./perfRecorderCore";
 
 /**
@@ -229,6 +230,8 @@ export const startPerfRecorder = (opts: PerfRecorderOptions): PerfRecorder => {
         { durationThreshold: 16 }
     );
 
+    const stopMarks = listenToPerfMarks((mark) => core.mark(mark));
+
     const onInput = safe((ev: Event) => core.input(ev.timeStamp || performance.now()));
     for (const name of INPUT_EVENTS) {
         window.addEventListener(name, onInput, { capture: true, passive: true });
@@ -255,6 +258,7 @@ export const startPerfRecorder = (opts: PerfRecorderOptions): PerfRecorder => {
         }),
         stop: () => {
             stopped = true;
+            stopMarks();
             if (timer !== null) window.clearTimeout(timer);
             for (const o of observers) o.disconnect();
             for (const name of INPUT_EVENTS) window.removeEventListener(name, onInput, true);
