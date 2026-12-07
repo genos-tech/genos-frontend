@@ -27,6 +27,7 @@ import { popSpecificProjectTasks } from "../../features/tasks/services/popSpecif
 import { primeProjectScopeFromStore } from "../../features/tasks/services/primeProjectScope";
 import { ProjectTemplateDefaults } from "../../features/tasks/services/projectTemplateDefaults";
 import { revalidateCachedTask } from "../../features/tasks/services/revalidateCachedTask";
+import { taskCacheStateOf } from "../../features/tasks/services/servedFromCache";
 import {
     getTaskLoadFailure,
     type TaskLoadFailureKind,
@@ -51,6 +52,7 @@ import {
 import { type StatusScope } from "../../features/tasks/utils/projectStatusScope";
 import { ProjectTaskFieldRules } from "../../features/tasks/utils/taskFieldRules";
 import { CustomTaskTemplate } from "../../features/tasks/utils/taskTemplates";
+import { markTaskCache } from "../../services/perf/perfMarks";
 import { UserProps } from "../../types/admin";
 import {
     TaskCommentProps,
@@ -856,6 +858,7 @@ export const useTaskManagement = (
                 String(loadedTask[0].id) === String(currentPreviewTaskIdRef.current)
             ) {
                 setCurrentPreviewTask(loadedTask[0]);
+                markTaskCache(taskId, taskCacheStateOf(loadedTask));
                 // Not awaited: the cached copy is on screen already (MIP-2752).
                 void revalidateCachedTask(myself, projectId, loadedTask, accessToken).then(
                     (fresh) => {

@@ -17,10 +17,20 @@
  *
  * The collab access check is not here either: genos-collab calls it, not the
  * browser, so it never appears in the browser's resource timings.
+ *
+ * The Recents bookkeeping is here (MIP-3000): recording that a task or a
+ * milestone was opened, and the sidebar's reload of the Recents list that
+ * follows, are never what the click waits for.
  */
 
 /** Exact routes under the API base, without the trailing slash. */
-const BACKGROUND_ROUTES = new Set(["/user/presence/heartbeat", "/runtime-config"]);
+const BACKGROUND_ROUTES = new Set([
+    "/user/presence/heartbeat",
+    "/runtime-config",
+    "/task/recent",
+    "/task/recent/open",
+    "/milestone/favorite/opened",
+]);
 
 /** Every route under these prefixes (after the API base). */
 const BACKGROUND_PREFIXES = ["/github/"];

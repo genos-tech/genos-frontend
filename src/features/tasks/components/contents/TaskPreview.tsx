@@ -66,6 +66,7 @@ import { TaskOpenLandingContext } from "../../hooks/TaskOpenLandingContext";
 import { useConvertTaskMilestone } from "../../hooks/useConvertTaskMilestone";
 import { useDeleteTask } from "../../hooks/useDeleteTask";
 import { useFollowConvertedMilestone } from "../../hooks/useFollowConvertedMilestone";
+import { useMarkTaskDrawn } from "../../hooks/useMarkTaskDrawn";
 import { useRecordTaskOpen } from "../../hooks/useRecordTaskOpen";
 import { forgetCachedSubtree } from "../../services/forgetCachedSubtree";
 import { loadSpecificTask } from "../../services/loadSpecificTask";
@@ -1036,6 +1037,13 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     const taskCommentLines = useTM.taskCommentLines;
     const setTaskCommentLines = useTM.setTaskCommentLines;
     const sheetRef = useRef<HTMLDivElement | null>(null);
+
+    // For the timing recorder: the clicked task is on screen (MIP-3000).
+    useMarkTaskDrawn(
+        isMilestoneMode ? null : useTM.currentPreviewTaskId,
+        taskEditState.tmpCurrentTaskContent?.id,
+        sheetRef
+    );
 
     // Scroll to top when the task preview is initially opened
     useEffect(() => {
