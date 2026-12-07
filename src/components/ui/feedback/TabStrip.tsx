@@ -311,7 +311,10 @@ export const TabStrip = ({
                             disabled={tab.disabled}
                             role="tab"
                             tabIndex={tab.id === stopId ? 0 : -1}
+                            title={appHints ? undefined : hint}
                             type="button"
+                            // The tooltip must not become the tab's name while it is open.
+                            aria-labelledby={undefined}
                             aria-keyshortcuts={
                                 tab.closable && onClose
                                     ? selected && closeShortcut
@@ -339,9 +342,6 @@ export const TabStrip = ({
                                 "&:focus-visible": { ...focusRing, borderRadius: g.radius.sm },
                                 "&:hover": tab.disabled ? undefined : { color: g.text.primary },
                             }}
-                            title={appHints ? undefined : hint}
-                            // The tooltip must not become the tab's name while it is open.
-                            aria-labelledby={undefined}
                             onClick={() => !tab.disabled && onChange(tab.id)}
                         >
                             {tab.icon && (
