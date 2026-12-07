@@ -61,11 +61,9 @@ import {
     CellTextInput,
     ChipSelect,
     EffortLabel,
-    effortSelectNode,
     EmptyCellHint,
     MemberAutocomplete,
     PillChip,
-    prioritySelectNode,
     TagAutocomplete,
 } from "./cellEditors";
 import {
@@ -75,6 +73,7 @@ import {
     selectedRowRing,
 } from "./depthTone";
 import { ColumnDef, LEADING_GUTTER_WIDTH, statusOptions } from "./DraggableTaskTable";
+import { effortSelectNode, prioritySelectNode } from "./selectNodes";
 import { GRID_COL_ATTR, GRID_ROW_ATTR, useGridNav } from "./useGridNav";
 
 // Style helpers

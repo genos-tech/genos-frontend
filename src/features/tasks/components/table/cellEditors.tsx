@@ -33,8 +33,6 @@ import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { EffortLabel } from "../meta/EffortLabel";
-import { PriorityIcon } from "../meta/PriorityIcon";
-import { StatusLabel } from "../meta/StatusLabel";
 import { ProjectTagChip } from "../ProjectTagChip";
 
 // ── shared surfaces ──────────────────────────────────────────────────────────
@@ -258,13 +256,6 @@ export const EmptyCellHint = ({ hint }: { hint: string }) => (
 
 // Re-exported: the label moved to `meta/` so the chat bundle can use it without the table editors.
 export { EffortLabel };
-
-/** The three option lists of the cell selects, as the quiet components. */
-export const statusSelectNode = (status: string) => <StatusLabel status={status} />;
-export const prioritySelectNode = (priority: string) => (
-    <PriorityIcon priority={priority} showLabel />
-);
-export const effortSelectNode = (level: string) => <EffortLabel level={level} />;
 
 // ── ChipSelect: a Select whose value and options are chips ────────────────────
 

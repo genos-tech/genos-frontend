@@ -13,13 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 import { cssOf } from "./utils/cssOf";
 
 import { StatusLabel } from "../features/tasks/components/meta/StatusLabel";
-import {
-    CellButton,
-    EffortLabel,
-    effortSelectNode,
-    prioritySelectNode,
-    statusSelectNode,
-} from "../features/tasks/components/table/cellEditors";
+import { CellButton, EffortLabel } from "../features/tasks/components/table/cellEditors";
 import {
     depthRowBackground,
     depthRowLeftBorder,
@@ -29,6 +23,11 @@ import {
     FilterChipButton,
     FilterDropdown,
 } from "../features/tasks/components/table/filterBarParts";
+import {
+    effortSelectNode,
+    prioritySelectNode,
+    statusSelectNode,
+} from "../features/tasks/components/table/selectNodes";
 import { PRIORITY_NAMES, STATUS_NAMES } from "../features/tasks/meta/taskTone";
 import { enFull as en } from "../i18n/locales/en/full";
 import { ja } from "../i18n/locales/ja";
