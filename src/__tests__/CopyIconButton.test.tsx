@@ -13,7 +13,7 @@ const setClipboard = (writeText: unknown) =>
 const renderButton = (onParentClick = vi.fn()) =>
     render(
         <CssVarsProvider>
-            <div onClick={onParentClick} role="presentation">
+            <div role="presentation" onClick={onParentClick}>
                 <CopyIconButton thing="Team ID" value="team-123" />
             </div>
         </CssVarsProvider>
