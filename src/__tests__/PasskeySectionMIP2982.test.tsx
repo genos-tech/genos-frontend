@@ -1,0 +1,370 @@
+// MIP-2982: Settings > Security, passkeys. The server enforces the rules (the recent
+// confirmation, the limit, the one-time challenge); these tests pin what the person sees and what
+// the screen sends. The HTTP layer is faked at `authApi`, the browser's sheet at
+// `startRegistration`, so the service's mapping of the server's codes is covered too.
+import { CssVarsProvider } from "@mui/joy/styles";
+import { render as rtlRender, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { AxiosError, AxiosHeaders } from "axios";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { __resetToasts } from "../components/ui/feedback/toastStore";
+import { ModalFrame } from "../components/ui/modal/ModalFrame";
+import { PasskeySection } from "../features/security/PasskeySection";
+import { formatPasskeyWhen } from "../features/security/passkeyWhen";
+import { forgetRecentAuth } from "../services/recentAuth";
+
+vi.mock("../context/authState", () => ({
+    useAuth: () => ({ accessToken: "tok" }),
+}));
+
+const get = vi.fn();
+const post = vi.fn();
+const patch = vi.fn();
+const del = vi.fn();
+vi.mock("../services/api", () => ({
+    authApi: () => ({ get, post, patch, delete: del }),
+    nonAuthApi: () => ({ get, post }),
+}));
+
+const startRegistration = vi.fn();
+let webAuthn = true;
+vi.mock("@simplewebauthn/browser", () => ({
+    startRegistration: (...a: unknown[]) => startRegistration(...a),
+    browserSupportsWebAuthn: () => webAuthn,
+}));
+
+const toasts = vi.fn();
+vi.mock("../components/ui/feedback/toastStore", async () => {
+    const actual = await vi.importActual<typeof import("../components/ui/feedback/toastStore")>(
+        "../components/ui/feedback/toastStore"
+    );
+    return { ...actual, toast: { ...actual.toast, success: (m: string) => toasts(m) } };
+});
+
+const refused = (status: number, code?: string) =>
+    new AxiosError("refused", undefined, undefined, undefined, {
+        status,
+        statusText: "",
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+        data: code ? { code } : {},
+    });
+
+const PHONE = {
+    id: "p1",
+    label: "iPhone · Safari",
+    created_at: "2026-12-01T01:00:00Z",
+    last_used_at: "2026-12-02T01:00:00Z",
+    synced: true,
+    suspended: false,
+};
+const LAPTOP = {
+    id: "p2",
+    label: "Mac · Chrome",
+    created_at: "2026-12-03T01:00:00Z",
+    last_used_at: null,
+    synced: false,
+    suspended: true,
+};
+const NEW = { ...PHONE, id: "p3", label: "Linux · Chrome", last_used_at: null, synced: false };
+
+const render = () =>
+    rtlRender(
+        <CssVarsProvider>
+            <PasskeySection />
+        </CssVarsProvider>
+    );
+
+const addButton = () => screen.findByRole("button", { name: "Add a passkey" });
+const rows = () => screen.queryAllByTestId("passkey-row");
+
+const options = { data: { challenge_id: "c1", publicKey: { challenge: "x" } } };
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    __resetToasts();
+    forgetRecentAuth();
+    webAuthn = true;
+    get.mockResolvedValue({ data: [] });
+});
+
+describe("what the section shows", () => {
+    it("is not there at all when the server has passkeys switched off", async () => {
+        get.mockRejectedValue(refused(404));
+        const { container } = render();
+        await waitFor(() => expect(get).toHaveBeenCalled());
+        await new Promise((r) => setTimeout(r, 0));
+        expect(container.querySelector("[data-testid='passkey-section']")).toBeNull();
+        expect(screen.queryByText("Passkeys")).not.toBeInTheDocument();
+    });
+
+    it("offers a retry when the list cannot be loaded", async () => {
+        get.mockRejectedValueOnce(refused(500)).mockResolvedValue({ data: [PHONE] });
+        render();
+        await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+        expect(await screen.findByText("iPhone · Safari")).toBeInTheDocument();
+    });
+
+    it("shows the description and the add button when there are none", async () => {
+        render();
+        expect(await addButton()).toBeInTheDocument();
+        expect(screen.getByText(/can't be phished/)).toBeInTheDocument();
+        expect(rows()).toHaveLength(0);
+        expect(get).toHaveBeenCalledWith("/user/passkeys/", expect.anything());
+    });
+
+    it("lists name, dates, the synced badge and the paused line", async () => {
+        get.mockResolvedValue({ data: [PHONE, LAPTOP] });
+        render();
+        await addButton();
+        const [phone, laptop] = rows();
+        expect(within(phone).getByText("Synced")).toBeInTheDocument();
+        expect(within(phone).getByText(/Added Dec 1, 2026 · Last used/)).toBeInTheDocument();
+        expect(within(phone).queryByText(/Paused/)).not.toBeInTheDocument();
+        expect(within(laptop).queryByText("Synced")).not.toBeInTheDocument();
+        expect(within(laptop).getByText(/Never used/)).toBeInTheDocument();
+        expect(
+            within(laptop).getByText(
+                "Paused: this passkey looked copied. Remove it and add it again."
+            )
+        ).toBeInTheDocument();
+    });
+
+    it("offers only Remove on a paused passkey", async () => {
+        get.mockResolvedValue({ data: [LAPTOP] });
+        render();
+        await userEvent.click(
+            await screen.findByRole("button", { name: "Actions for Mac · Chrome" })
+        );
+        expect(screen.getByRole("menuitem", { name: "Remove" })).toBeInTheDocument();
+        expect(screen.queryByRole("menuitem", { name: "Rename" })).not.toBeInTheDocument();
+    });
+
+    it("keeps the list but no add button in a browser that cannot make passkeys", async () => {
+        webAuthn = false;
+        get.mockResolvedValue({ data: [PHONE] });
+        render();
+        expect(
+            await screen.findByText(
+                "This browser can't create passkeys. Try Safari, Chrome or Edge."
+            )
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Add a passkey" })).not.toBeInTheDocument();
+        expect(rows()).toHaveLength(1);
+    });
+});
+
+describe("adding a passkey", () => {
+    it("asks for the password, opens the sheet, shows the row and offers to name it", async () => {
+        post.mockImplementation((url: string, body: { recent_auth_token?: string }) => {
+            if (url === "/user/confirm-password/") {
+                return Promise.resolve({ data: { recent_auth_token: "ra", expires_in: 600 } });
+            }
+            if (url === "/user/passkeys/register/options/") {
+                return body.recent_auth_token
+                    ? Promise.resolve(options)
+                    : Promise.reject(refused(403, "recent_auth_required"));
+            }
+            return Promise.resolve({ data: NEW });
+        });
+        startRegistration.mockResolvedValue({ id: "cred" });
+        render();
+        await userEvent.click(await addButton());
+
+        const confirm = await screen.findByRole("dialog", { name: "Confirm it's you" });
+        expect(within(confirm).getByText(/adding or removing a passkey/)).toBeInTheDocument();
+        await userEvent.type(within(confirm).getByLabelText("Your password"), "pw");
+        await userEvent.click(within(confirm).getByRole("button", { name: "Continue" }));
+
+        const rename = await screen.findByRole("dialog", { name: "Rename passkey" });
+        expect(within(rename).getByLabelText("Name")).toHaveValue("Linux · Chrome");
+        expect(startRegistration).toHaveBeenCalledWith({ optionsJSON: { challenge: "x" } });
+        expect(post).toHaveBeenCalledWith(
+            "/user/passkeys/register/verify/",
+            { challenge_id: "c1", credential: { id: "cred" } },
+            expect.anything()
+        );
+        expect(toasts).toHaveBeenCalledWith("Passkey added");
+        expect(rows()).toHaveLength(1);
+    });
+
+    it("does nothing more when the password question is cancelled", async () => {
+        post.mockRejectedValue(refused(403, "recent_auth_required"));
+        render();
+        await userEvent.click(await addButton());
+        const confirm = await screen.findByRole("dialog", { name: "Confirm it's you" });
+        await userEvent.click(within(confirm).getByRole("button", { name: "Cancel" }));
+        expect(startRegistration).not.toHaveBeenCalled();
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("says nothing when the browser's sheet is cancelled", async () => {
+        post.mockResolvedValue(options);
+        startRegistration.mockRejectedValue(
+            Object.assign(new Error("x"), { name: "NotAllowedError" })
+        );
+        render();
+        await userEvent.click(await addButton());
+        await waitFor(() => expect(startRegistration).toHaveBeenCalled());
+        await waitFor(async () => expect(await addButton()).toBeEnabled());
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(post).toHaveBeenCalledTimes(1);
+        expect(toasts).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["InvalidStateError", "This device already has a passkey for your account."],
+        ["UnknownError", "Something went wrong. Nothing was changed."],
+    ])("explains a %s from the browser", async (name, text) => {
+        post.mockResolvedValue(options);
+        startRegistration.mockRejectedValue(Object.assign(new Error("x"), { name }));
+        render();
+        await userEvent.click(await addButton());
+        expect(await screen.findByRole("alert")).toHaveTextContent(text);
+    });
+
+    it.each([
+        [409, "passkey_limit_reached", "You have 20 passkeys, the most allowed."],
+        [403, "recent_signin_required", "sign out and sign in again"],
+        [403, "recent_passkey_required", "sign out and sign in again"],
+        [503, "passkey_unavailable", "Something went wrong."],
+        [429, undefined, "Too many attempts."],
+    ])("maps the server's %s %s to a line", async (status, code, text) => {
+        post.mockRejectedValue(refused(status, code));
+        render();
+        await userEvent.click(await addButton());
+        expect(await screen.findByRole("alert")).toHaveTextContent(text);
+        expect(startRegistration).not.toHaveBeenCalled();
+    });
+
+    it("says so when the saved passkey is refused", async () => {
+        post.mockImplementation((url: string) =>
+            url.endsWith("options/")
+                ? Promise.resolve(options)
+                : Promise.reject(refused(400, "passkey_challenge_invalid"))
+        );
+        startRegistration.mockResolvedValue({ id: "cred" });
+        render();
+        await userEvent.click(await addButton());
+        expect(await screen.findByRole("alert")).toHaveTextContent("The setup expired.");
+        expect(rows()).toHaveLength(0);
+    });
+});
+
+describe("renaming and removing", () => {
+    const openMenu = async (item: "Rename" | "Remove") => {
+        await userEvent.click(
+            await screen.findByRole("button", { name: "Actions for iPhone · Safari" })
+        );
+        await userEvent.click(screen.getByRole("menuitem", { name: item }));
+    };
+
+    // Settings is a dialog: Escape on the row menu must close the menu, not Settings.
+    it("keeps the dialog behind open when Escape closes the row menu", async () => {
+        get.mockResolvedValue({ data: [PHONE] });
+        const onClose = vi.fn();
+        rtlRender(
+            <CssVarsProvider>
+                <ModalFrame title="Settings" open onClose={onClose}>
+                    <PasskeySection />
+                </ModalFrame>
+            </CssVarsProvider>
+        );
+        await userEvent.click(
+            await screen.findByRole("button", { name: "Actions for iPhone · Safari" })
+        );
+        expect(screen.getByRole("menu")).toBeInTheDocument();
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("saves a new name and reloads the list", async () => {
+        get.mockResolvedValueOnce({ data: [PHONE] }).mockResolvedValue({
+            data: [{ ...PHONE, label: "Work phone" }],
+        });
+        patch.mockResolvedValue({ data: { ...PHONE, label: "Work phone" } });
+        render();
+        await openMenu("Rename");
+        const field = screen.getByLabelText("Name");
+        await userEvent.clear(field);
+        await userEvent.type(field, "  Work phone {Enter}");
+        expect(await screen.findByText("Work phone")).toBeInTheDocument();
+        expect(patch).toHaveBeenCalledWith(
+            "/user/passkeys/p1/",
+            { label: "Work phone" },
+            expect.anything()
+        );
+    });
+
+    it("keeps the dialog open with the reason when the name is refused", async () => {
+        get.mockResolvedValue({ data: [PHONE] });
+        patch.mockRejectedValue(refused(400, "invalid_label"));
+        render();
+        await openMenu("Rename");
+        await userEvent.type(screen.getByLabelText("Name"), "x{Enter}");
+        const dialog = screen.getByRole("dialog", { name: "Rename passkey" });
+        expect(await within(dialog).findByRole("alert")).toHaveTextContent("1 to 64 characters");
+    });
+
+    it("asks first, then removes the row", async () => {
+        get.mockResolvedValueOnce({ data: [PHONE] }).mockResolvedValue({ data: [] });
+        del.mockResolvedValue({});
+        render();
+        await openMenu("Remove");
+        const ask = screen.getByRole("alertdialog", { name: "Remove this passkey?" });
+        expect(within(ask).getByText(/Also delete it from the device/)).toBeInTheDocument();
+        expect(del).not.toHaveBeenCalled();
+        await userEvent.click(within(ask).getByRole("button", { name: "Remove" }));
+        await waitFor(() => expect(rows()).toHaveLength(0));
+        expect(del).toHaveBeenCalledWith(
+            "/user/passkeys/p1/",
+            expect.objectContaining({ data: { recent_auth_token: undefined } })
+        );
+        expect(toasts).toHaveBeenCalledWith("Passkey removed");
+        expect(await addButton()).toHaveFocus();
+    });
+
+    it("asks for the password when the server wants it, then removes", async () => {
+        get.mockResolvedValueOnce({ data: [PHONE] }).mockResolvedValue({ data: [] });
+        del.mockRejectedValueOnce(refused(403, "recent_auth_required")).mockResolvedValue({});
+        post.mockResolvedValue({ data: { recent_auth_token: "ra", expires_in: 600 } });
+        render();
+        await openMenu("Remove");
+        await userEvent.click(
+            within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" })
+        );
+        const confirm = await screen.findByRole("dialog", { name: "Confirm it's you" });
+        await userEvent.type(within(confirm).getByLabelText("Your password"), "pw{Enter}");
+        await waitFor(() => expect(rows()).toHaveLength(0));
+        expect(del).toHaveBeenLastCalledWith(
+            "/user/passkeys/p1/",
+            expect.objectContaining({ data: { recent_auth_token: "ra" } })
+        );
+    });
+
+    it("keeps the row and says why when removing fails", async () => {
+        get.mockResolvedValue({ data: [PHONE] });
+        del.mockRejectedValue(refused(500));
+        render();
+        await openMenu("Remove");
+        await userEvent.click(
+            within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" })
+        );
+        expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong.");
+        expect(rows()).toHaveLength(1);
+        expect(toasts).not.toHaveBeenCalled();
+    });
+});
+
+describe("formatPasskeyWhen", () => {
+    const now = Date.parse("2026-12-07T12:00:00Z");
+    it("is relative inside a week and a date after", () => {
+        expect(formatPasskeyWhen("2026-12-07T10:00:00Z", "en", now)).toBe("2 hours ago");
+        expect(formatPasskeyWhen("2026-12-06T10:00:00Z", "en", now)).toBe("yesterday");
+        expect(formatPasskeyWhen("2026-11-03T10:00:00Z", "en", now)).toBe("Nov 3, 2026");
+        expect(formatPasskeyWhen("nonsense", "en", now)).toBe("");
+    });
+});

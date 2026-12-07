@@ -1,7 +1,38 @@
-// Two-step verification (MIP-2239): Settings > Security, and the code step of signing in.
+// Settings > Security: passkeys (MIP-2982) and two-step verification (MIP-2239), and the code
+// step of signing in.
 // Wording is a draft for Ken's review; `ja` is the other locale a native reader checks.
 export const security = {
     tab: "Security",
+    passkeys: {
+        title: "Passkeys",
+        description:
+            "Sign in with Face ID, Touch ID, a fingerprint or your device PIN instead of a password. A passkey stays on your device and can't be phished.",
+        add: "Add a passkey",
+        synced: "Synced",
+        syncedHelp: "Available on your other devices through your password manager",
+        addedOn: "Added {date}",
+        lastUsed: "Last used {when}",
+        neverUsed: "Never used",
+        paused: "Paused: this passkey looked copied. Remove it and add it again.",
+        actionsFor: "Actions for {name}",
+        rename: "Rename",
+        remove: "Remove",
+        renameTitle: "Rename passkey",
+        nameLabel: "Name",
+        removeTitle: "Remove this passkey?",
+        removeBody:
+            "You can no longer sign in with it. Sessions already open on that device stay signed in until you sign out everywhere. Also delete it from the device's saved passwords.",
+        added: "Passkey added",
+        removed: "Passkey removed",
+        limitReached: "You have 20 passkeys, the most allowed. Remove one first.",
+        unsupported: "This browser can't create passkeys. Try Safari, Chrome or Edge.",
+        confirmDescription:
+            "For your security, enter your password before adding or removing a passkey. You won't be asked again for a few minutes.",
+        signInAgain:
+            "For your security, sign out and sign in again, then try within a few minutes.",
+        alreadyHere: "This device already has a passkey for your account.",
+        invalidName: "Use 1 to 64 characters for the name.",
+    },
     twoFactor: {
         title: "Two-step verification",
         description:

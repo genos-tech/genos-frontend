@@ -106,6 +106,7 @@ describe("the new screens render no literal JSX English", () => {
     const FILES = [
         join(__dirname, "..", "features", "security", "TwoFactorSection.tsx"),
         join(__dirname, "..", "features", "security", "QrCode.tsx"),
+        join(__dirname, "..", "features", "security", "PasskeySection.tsx"),
         join(__dirname, "..", "features", "admin", "components", "SignInCodeStep.tsx"),
     ];
     const literals = (file: string): string[] => {

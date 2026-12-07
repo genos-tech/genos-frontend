@@ -51,6 +51,7 @@
         "@mui/icons-material": "^7.3.11",
         "@mui/joy": "^5.0.0-beta.52",
         "@mui/material": "^7.3.11",
+        "@simplewebauthn/browser": "14.0.0",
         "@tailwindcss/vite": "^4.3.5",
         "@types/react-router-dom": "^5.3.3",
         "@uiw/react-markdown-preview": "^5.2.1",

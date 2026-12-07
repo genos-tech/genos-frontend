@@ -7,27 +7,28 @@ The terms were chosen as follows: the one the app already uses most (a count ove
 file), unless that one is wrong in the language. Where a column differs from the plain count the
 reason is in the notes below the table.
 
-| Concept              | en        | ja             | zh       | es           | fr            | hi         | ar                                     |
-| -------------------- | --------- | -------------- | -------- | ------------ | ------------- | ---------- | -------------------------------------- |
-| Task                 | Task      | タスク         | 任务     | Tarea        | Tâche         | टास्क      | مهمة                                   |
-| Project              | Project   | プロジェクト   | 项目     | Proyecto     | Projet        | प्रोजेक्ट  | مشروع                                  |
-| Sprint               | Sprint    | スプリント     | 冲刺     | Sprint       | Sprint        | स्प्रिंट   | سبرنت                                  |
-| Milestone            | Milestone | マイルストーン | 里程碑   | Hito         | Jalon         | माइलस्टोन  | معلم (pl. معالم)                       |
-| Backlog (no sprint)  | Backlog   | バックログ     | 待办清单 | Backlog      | Backlog       | बैकलॉग     | الأعمال المتراكمة                      |
-| Status               | Status    | ステータス     | 状态     | Estado       | Statut        | स्थिति     | الحالة                                 |
-| Priority             | Priority  | 優先度         | 优先级   | Prioridad    | Priorité      | प्राथमिकता | الأولوية                               |
-| Effort (task)        | Effort    | Effort         | 工作量   | Esfuerzo     | Effort        | प्रयास     | الجهد                                  |
-| Inbox                | Inbox     | 受信箱         | 收件箱   | Bandeja      | Réception     | इनबॉक्स    | الوارد                                 |
-| Schedule (recurring) | Schedule  | スケジュール   | 定时任务 | Programación | Planification | शेड्यूल    | جدول زمني                              |
-| To-Do (feature)      | To-Do     | To-Do          | 待办事项 | Por hacer    | À faire       | टू-डू      | مهام اليوم (rail), قائمة المهام (pane) |
-| Note                 | Note      | ノート         | 笔记     | Nota         | Note          | नोट        | ملاحظة                                 |
-| Thread               | Thread    | スレッド       | 话题     | Hilo         | Fil           | थ्रेड      | موضوع                                  |
-| Tag                  | Tag       | タグ           | 标签     | Etiqueta     | Balise        | टैग        | علامة                                  |
-| Project label        | Label     | ラベル         | 标签     | Etiqueta     | Libellé       | लेबल       | تسمية                                  |
-| Comment              | Comment   | コメント       | 评论     | Comentario   | Commentaire   | टिप्पणी    | تعليق                                  |
-| Revoke (key, app)    | Revoke    | 取り消す       | 撤销     | Revocar      | Révoquer      | रद्द करें  | إبطال                                  |
-| Delete               | Delete    | 削除           | 删除     | Eliminar     | Supprimer     | हटाएँ      | حذف                                    |
-| API key              | API key   | API キー       | API 密钥 | Clave de API | Clé API       | API कुंजी  | مفتاح API                              |
+| Concept              | en        | ja             | zh       | es              | fr            | hi         | ar                                     |
+| -------------------- | --------- | -------------- | -------- | --------------- | ------------- | ---------- | -------------------------------------- |
+| Task                 | Task      | タスク         | 任务     | Tarea           | Tâche         | टास्क      | مهمة                                   |
+| Project              | Project   | プロジェクト   | 项目     | Proyecto        | Projet        | प्रोजेक्ट  | مشروع                                  |
+| Sprint               | Sprint    | スプリント     | 冲刺     | Sprint          | Sprint        | स्प्रिंट   | سبرنت                                  |
+| Milestone            | Milestone | マイルストーン | 里程碑   | Hito            | Jalon         | माइलस्टोन  | معلم (pl. معالم)                       |
+| Backlog (no sprint)  | Backlog   | バックログ     | 待办清单 | Backlog         | Backlog       | बैकलॉग     | الأعمال المتراكمة                      |
+| Status               | Status    | ステータス     | 状态     | Estado          | Statut        | स्थिति     | الحالة                                 |
+| Priority             | Priority  | 優先度         | 优先级   | Prioridad       | Priorité      | प्राथमिकता | الأولوية                               |
+| Effort (task)        | Effort    | Effort         | 工作量   | Esfuerzo        | Effort        | प्रयास     | الجهد                                  |
+| Inbox                | Inbox     | 受信箱         | 收件箱   | Bandeja         | Réception     | इनबॉक्स    | الوارد                                 |
+| Schedule (recurring) | Schedule  | スケジュール   | 定时任务 | Programación    | Planification | शेड्यूल    | جدول زمني                              |
+| To-Do (feature)      | To-Do     | To-Do          | 待办事项 | Por hacer       | À faire       | टू-डू      | مهام اليوم (rail), قائمة المهام (pane) |
+| Note                 | Note      | ノート         | 笔记     | Nota            | Note          | नोट        | ملاحظة                                 |
+| Thread               | Thread    | スレッド       | 话题     | Hilo            | Fil           | थ्रेड      | موضوع                                  |
+| Tag                  | Tag       | タグ           | 标签     | Etiqueta        | Balise        | टैग        | علامة                                  |
+| Project label        | Label     | ラベル         | 标签     | Etiqueta        | Libellé       | लेबल       | تسمية                                  |
+| Comment              | Comment   | コメント       | 评论     | Comentario      | Commentaire   | टिप्पणी    | تعليق                                  |
+| Revoke (key, app)    | Revoke    | 取り消す       | 撤销     | Revocar         | Révoquer      | रद्द करें  | إبطال                                  |
+| Delete               | Delete    | 削除           | 删除     | Eliminar        | Supprimer     | हटाएँ      | حذف                                    |
+| API key              | API key   | API キー       | API 密钥 | Clave de API    | Clé API       | API कुंजी  | مفتاح API                              |
+| Passkey              | Passkey   | パスキー       | 通行密钥 | Llave de acceso | Clé d'accès   | पासकी      | مفتاح المرور                           |
 
 Brand and code tokens stay in English in every locale: Genos, GitHub, Google, MCP, OAuth, API,
 webhook ids, tool ids (`create_task`), shortcuts.
