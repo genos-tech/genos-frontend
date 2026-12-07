@@ -17,9 +17,7 @@ describe("the HTML note title and frame on a phone (MIP-2948)", () => {
     it("keeps the title on one line with an ellipsis, and the whole title as the tooltip", () => {
         expect(htmlView).toContain('whiteSpace: "nowrap"');
         expect(htmlView).toContain('textOverflow: "ellipsis"');
-        expect(htmlView).toMatch(/<AppTooltip[\s\S]*?title=\{title\}/);
-        // Desktop keeps its own wrapping title and has no tooltip.
-        expect(htmlView).toContain("disableHoverListener={!phoneTitle}");
+        expect(htmlView).toMatch(/<AppTooltip[\s\S]*?title=\{titleClipped \? title : ""\}/);
     });
 
     it("sizes the frame to the visible screen where the pane is not pinned", () => {

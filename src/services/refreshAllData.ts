@@ -23,7 +23,9 @@ interface RefreshAllDataArgs {
     // accept them as args rather than importing the hooks here because
     // each hook owns its own React state that only that instance can
     // update.
-    onIDBRefreshed: () => Promise<void> | void;
+    // `channelsRefreshed` settles when the channel list asked for here is in
+    // the channel store: read the store then, instead of asking again.
+    onIDBRefreshed: (channelsRefreshed: Promise<void>) => Promise<void> | void;
 }
 
 // Channel requests can hang on a bad network; cap each one so a single
@@ -71,7 +73,7 @@ export const refreshAllData = async ({
     // when the user returns to this one. `refreshChannels` is best-effort
     // and swallows its own errors, so it doesn't need the `withTimeout`
     // wrapper the worker-channel calls use.
-    void channelService.refreshChannels();
+    const channelsRefreshed = channelService.refreshChannels();
     // Stamp the inbox sync clock so the focus resync does not repeat this one.
     markInboxSyncing();
     // `scopes[i]` names what `tasks[i]` loads, for `syncStatus` (MIP-1298); the
@@ -126,7 +128,7 @@ export const refreshAllData = async ({
         // caller owns this because only their hook instances can mutate
         // their state.
         try {
-            await onIDBRefreshed();
+            await onIDBRefreshed(channelsRefreshed);
         } catch (err) {
             console.error("[refreshAllData] onIDBRefreshed threw", err);
         }

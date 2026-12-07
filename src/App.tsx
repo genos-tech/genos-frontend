@@ -479,24 +479,30 @@ const AppBody = () => {
     // Push freshly-cached IDB data into React state after a background
     // network refresh writes it. Shared by the cache-first boot refresh and
     // the wake refresh — both refresh IDB, then call this to repaint.
-    const onIDBRefreshed = useCallback(async () => {
-        await Promise.allSettled([
-            useCM.funcSetAllChats(),
-            useCM.funcSetFlaggedMessages(),
-            useCM.funcSetActivityMessages(),
-            useTEM.funcSetTeamMembers(),
-            // The inbox was missing from this list, and it is the one store
-            // whose whole purpose is to show something that arrived while
-            // you weren't looking. `useInboxManagement` reads IDB once on
-            // mount, so a request that landed in this refresh sat in the
-            // database unrendered until the NEXT page load — which is
-            // exactly how a cross-team request took two reloads to appear.
-            useIM.funcSetInboxItems(),
-            usePM.currentProject?.projectId
-                ? usePM.refreshProjectTasks(usePM.currentProject.projectId)
-                : Promise.resolve(),
-        ]);
-    }, [useCM, useIM, useTEM, usePM]);
+    const onIDBRefreshed = useCallback(
+        async (channelsRefreshed: Promise<void>) => {
+            await Promise.allSettled([
+                // The refresh has just listed the channels: paint them from the store.
+                Promise.resolve(channelsRefreshed).then(() =>
+                    useCM.funcSetAllChats({ fromStore: true })
+                ),
+                useCM.funcSetFlaggedMessages(),
+                useCM.funcSetActivityMessages(),
+                useTEM.funcSetTeamMembers(),
+                // The inbox was missing from this list, and it is the one store
+                // whose whole purpose is to show something that arrived while
+                // you weren't looking. `useInboxManagement` reads IDB once on
+                // mount, so a request that landed in this refresh sat in the
+                // database unrendered until the NEXT page load — which is
+                // exactly how a cross-team request took two reloads to appear.
+                useIM.funcSetInboxItems(),
+                usePM.currentProject?.projectId
+                    ? usePM.refreshProjectTasks(usePM.currentProject.projectId, { joinBoot: true })
+                    : Promise.resolve(),
+            ]);
+        },
+        [useCM, useIM, useTEM, usePM]
+    );
     // Held in a ref so the once-per-team boot effect below doesn't re-run (and
     // re-fire the refresh) every time these manager objects get a new identity.
     const onIDBRefreshedRef = useRef(onIDBRefreshed);
@@ -523,7 +529,7 @@ const AppBody = () => {
             accessToken,
             currentProjectId: usePM.currentProject?.projectId ?? lastProjectId,
             myself,
-            onIDBRefreshed: () => onIDBRefreshedRef.current(),
+            onIDBRefreshed: (channels) => onIDBRefreshedRef.current(channels),
         }).finally(() => {
             if (!cancelled) setFirstRefreshDone(true);
         });

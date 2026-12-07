@@ -61,6 +61,7 @@ import {
     TaskTypesProps,
 } from "../../types/tasks";
 import { getLocalCurrentDate, getLocalCurrentTimestamp } from "../../utils/dateUtils";
+import { keepIfEqual } from "../../utils/keepIfEqual";
 import { useUndoHidden } from "../common/useUndoableAction";
 
 // Draft snapshot of an in-progress CreateTaskForm. Persisted to
@@ -989,7 +990,12 @@ export const useTaskManagement = (
             loadTaskDependenciesInto(
                 taskId,
                 accessToken,
-                (result) => setTaskDependencies((prev) => ({ ...prev, [taskId]: result })),
+                (result) =>
+                    setTaskDependencies((prev) => {
+                        // Equal edges keep their identity: readers refresh on a change only.
+                        const kept = keepIfEqual(prev[taskId], result);
+                        return kept === prev[taskId] ? prev : { ...prev, [taskId]: kept };
+                    }),
                 land
             ),
         [accessToken]

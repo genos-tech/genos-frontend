@@ -27,12 +27,17 @@ import { v3ChannelsToLegacyChats } from "../adapters/v3ToLegacy";
  *
  * `currentUserId` is needed for DM partner resolution. Pass `null`
  * pre-auth; the adapter returns empty `dmPartnerUser` rows.
+ * `fromStore` adapts what the channel store already holds, with no request
+ * (for a caller that has just run `channelService.refreshChannels`).
  *
  * Returns an empty array on failure (legacy chain swallowed errors
  * the same way). The caller's read-from-state path stays consistent
  * across failures.
  */
-export async function loadV3Chats(currentUserId: string | null): Promise<AllChatProps[]> {
+export async function loadV3Chats(
+    currentUserId: string | null,
+    opts?: { fromStore?: boolean }
+): Promise<AllChatProps[]> {
     // Pre-auth: return the snapshot without touching the network.
     //
     // Two of the three loaders in `useChatManagement` fire before the async
@@ -45,7 +50,7 @@ export async function loadV3Chats(currentUserId: string | null): Promise<AllChat
     // one log that actually matters below.
     //
     // The real load is the token-landing re-fire in `useChatManagement`.
-    if (channelService.hasAccessToken()) {
+    if (!opts?.fromStore && channelService.hasAccessToken()) {
         try {
             // `listChannels` is a pure REST GET — it doesn't auto-upsert.
             // `ingestChannels` lands the whole list in one pass (single
