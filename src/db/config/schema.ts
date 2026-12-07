@@ -67,6 +67,17 @@ export const STORE_CONFIGS: Record<string, StoreConfig> = {
             },
         ],
     },
+    [STORES.TASK_VIEW]: {
+        name: STORES.TASK_VIEW,
+        keyPath: KEY_PATHS.TASK_VIEW,
+        indexes: [
+            {
+                name: INDEX_NAMES.TASK_VIEW_LRU,
+                keyPath: INDEX_KEY_PATHS.TASK_VIEW_LRU,
+                unique: false,
+            },
+        ],
+    },
     [STORES.PERSONAL_NOTES]: {
         name: STORES.PERSONAL_NOTES,
         keyPath: KEY_PATHS.PERSONAL_NOTES,

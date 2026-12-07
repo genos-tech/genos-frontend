@@ -1,6 +1,11 @@
 import axios from "axios";
 
-import { cacheFullTask, getCachedFullTask } from "../../../db/services/task-full.service";
+import {
+    cacheFullTask,
+    getCachedFullTask,
+    invalidateCachedFullTask,
+} from "../../../db/services/task-full.service";
+import { allowTaskView, purgeTaskView } from "../../../db/services/task-view.service";
 import { authApi } from "../../../services/api";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { UserProps } from "../../../types/admin";
@@ -101,6 +106,7 @@ const fetchSpecificTask = async (
             const data = res.data;
             if (!Array.isArray(data)) return [];
             clearTaskLoadFailure(taskId);
+            allowTaskView(taskId);
             const tasks = (data as TaskProps[]).map(withStoredProject);
             if (tasks[0]) await cacheFullTask(tasks[0]);
             if (hadStaleCopy) refetchedOverStaleCopy.add(tasks);
@@ -114,6 +120,8 @@ const fetchSpecificTask = async (
             const status = error.response?.status;
             if (status === 403 || status === 404) {
                 recordTaskLoadFailure(taskId, "refused");
+                // No copy of a task the server refuses stays on the device.
+                await Promise.all([invalidateCachedFullTask(taskId), purgeTaskView(taskId)]);
             } else {
                 recordTaskLoadFailure(taskId, "failed");
                 // What the interceptor would have toasted. No response = the offline banner's.

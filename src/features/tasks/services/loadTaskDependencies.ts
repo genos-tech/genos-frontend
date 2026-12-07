@@ -1,11 +1,15 @@
 import axios from "axios";
 
+import { taskViewWriter } from "../../../db/services/task-view.service";
 import { authApi } from "../../../services/api";
+import { UserProps } from "../../../types/admin";
 import { TaskDependencies } from "../../../types/tasks";
 
 export const loadTaskDependencies = async (
     taskId: number,
-    accessToken: string | null
+    accessToken: string | null,
+    /** Whose answer it is: given, the answer is also kept for the next open. */
+    owner?: Pick<UserProps, "teamId" | "userId">
 ): Promise<TaskDependencies | undefined> => {
     try {
         const api = authApi(accessToken);
@@ -13,12 +17,17 @@ export const loadTaskDependencies = async (
             console.error("Unauthorized. Auth token is not found.");
             return undefined;
         }
+        const keep = taskViewWriter(owner, taskId, "dependencies");
         const res = await api.get(`/task/dependency/list/?task_id=${taskId}`);
         const data = res.data;
-        return {
+        const dependencies = {
             blocking: Array.isArray(data?.blocking) ? data.blocking : [],
             blockedBy: Array.isArray(data?.blockedBy) ? data.blockedBy : [],
         };
+        // Not kept when the answer is not the expected shape: it would read as "none".
+        if (Array.isArray(data?.blocking) && Array.isArray(data?.blockedBy))
+            void keep(dependencies);
+        return dependencies;
     } catch (error: unknown) {
         if (axios.isAxiosError(error)) {
             console.error("API error:", error.response?.status, error.response?.data);
@@ -40,9 +49,10 @@ export const loadTaskDependenciesInto = async (
     taskId: number,
     accessToken: string | null,
     store: (dependencies: TaskDependencies) => void,
-    land?: (write: () => void) => void
+    land?: (write: () => void) => void,
+    owner?: Pick<UserProps, "teamId" | "userId">
 ): Promise<void> => {
-    const result = await loadTaskDependencies(taskId, accessToken);
+    const result = await loadTaskDependencies(taskId, accessToken, owner);
     const write = () => {
         if (result) store(result);
     };

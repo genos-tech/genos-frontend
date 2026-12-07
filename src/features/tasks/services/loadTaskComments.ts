@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import { taskViewWriter } from "../../../db/services/task-view.service";
 import { authApi } from "../../../services/api";
 import { createRequestCache } from "../../../services/requestCache";
 import { UserProps } from "../../../types/admin";
@@ -31,7 +32,9 @@ export const loadTaskComments = async (
             const cacheKey = `comments:${taskId}:${myself.userId}`;
             return await commentsCache.get(cacheKey, async () => {
                 const query: string = `user_id=${myself.userId}&task_id=${taskId}`;
+                const keep = taskViewWriter(myself, taskId, "comments");
                 const res = await api.get(`/task/comment/?${query}`);
+                if (Array.isArray(res.data)) void keep(res.data);
                 return res.data;
             });
         } else {

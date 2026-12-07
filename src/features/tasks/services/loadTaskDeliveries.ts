@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import { taskViewWriter } from "../../../db/services/task-view.service";
 import { authApi } from "../../../services/api";
 import { createRequestCache } from "../../../services/requestCache";
 import { UserProps } from "../../../types/admin";
@@ -36,8 +37,11 @@ export const loadTaskDeliveries = async (
         return await deliveryCache.get(
             `deliveries:${taskId}:${myself.teamId}`,
             async () => {
+                const keep = taskViewWriter(myself, taskId, "deliveries");
                 const res = await api.get(`/task/deliveries/?${params.toString()}`);
-                return Array.isArray(res.data) ? (res.data as TaskDeliveryProps[]) : [];
+                if (!Array.isArray(res.data)) return [];
+                void keep(res.data);
+                return res.data as TaskDeliveryProps[];
             },
             { forceRefresh: options?.forceRefresh }
         );
