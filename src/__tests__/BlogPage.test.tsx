@@ -79,7 +79,7 @@ describe("LP blog", () => {
         const post = listBlogArticles().find((a) => a.language === "ja")!;
         renderBlog(`/blog/${post.slug}`);
         const back = document.querySelector(".lp-pagehead a.lp-link");
-        expect(back?.getAttribute("href")).toBe("/blog?lang=ja");
+        expect(back?.getAttribute("href")).toBe("/ja/blog");
     });
 
     it("takes no post from the platform drafts folder", () => {

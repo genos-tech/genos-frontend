@@ -41,8 +41,8 @@ export default function BlogArticlePage() {
         .filter((a) => a.slug !== article.slug && a.language === article.language)
         .slice(0, 3);
     const copy = BLOG_COPY[article.language];
-    // `?lang=ja` so the index opened from a Japanese post is the one that lists it.
-    const indexPath = article.language === "ja" ? "/blog?lang=ja" : "/blog";
+    // `/ja/blog` so the index opened from a Japanese post is the one that lists it.
+    const indexPath = article.language === "ja" ? "/ja/blog" : "/blog";
     // The demo opens in the post's language even before the header toggle has been used.
     const demoHref = (href: string) =>
         article.language === "ja" && !href.includes("lang=")

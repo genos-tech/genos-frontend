@@ -89,7 +89,7 @@ export const articleBody = (article: BlogBodyArticle, markdown: string): StaticB
             null,
             createElement(
                 "a",
-                { href: lang === "ja" ? "/blog?lang=ja" : "/blog" },
+                { href: lang === "ja" ? "/ja/blog" : "/blog" },
                 BLOG_COPY[lang].back
             )
         ),
