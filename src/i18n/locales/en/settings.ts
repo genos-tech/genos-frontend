@@ -515,11 +515,14 @@ export const settings = {
                 anonymous: "Signed out",
                 operator: "Support",
             },
-            // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
-            // fits both, for a row without it (MIP-3023).
+            // `member.removed` words by `metadata.via`, and for a removal by `metadata.scope`;
+            // `actions["member.removed"]` is the wording that fits both, for a row without them (MIP-3023).
             memberVariants: {
                 left: "Member left",
                 removed: "Member removed",
+                removedFromTeam: "Member removed from the team",
+                removedFromProject: "Member removed from a project",
+                removedFromChat: "Member removed from a group chat",
                 accountDeleted: "Member left (account deleted)",
             },
             // After an AI app's delete request: did it run, fail, or was it held back.

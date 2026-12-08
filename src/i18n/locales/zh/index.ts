@@ -4517,11 +4517,14 @@ export const zh: DeepPartial<FullMessages> = {
                     anonymous: "已登出",
                     operator: "支持人员",
                 },
-                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
-                // fits both, for a row without it (MIP-3023).
+                // `member.removed` words by `metadata.via`, and for a removal by `metadata.scope`;
+                // `actions["member.removed"]` is the wording that fits both, for a row without them (MIP-3023).
                 memberVariants: {
                     left: "成员已离开",
                     removed: "成员已被移除",
+                    removedFromTeam: "成员已被移出团队",
+                    removedFromProject: "成员已被移出项目",
+                    removedFromChat: "成员已被移出群聊",
                     accountDeleted: "成员已离开（账户已删除）",
                 },
                 // After an AI app's delete request: did it run, fail, or was it held back.

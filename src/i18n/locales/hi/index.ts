@@ -1156,11 +1156,14 @@ export const hi: DeepPartial<FullMessages> = {
                     anonymous: "साइन आउट",
                     operator: "सपोर्ट",
                 },
-                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
-                // fits both, for a row without it (MIP-3023).
+                // `member.removed` words by `metadata.via`, and for a removal by `metadata.scope`;
+                // `actions["member.removed"]` is the wording that fits both, for a row without them (MIP-3023).
                 memberVariants: {
                     left: "सदस्य ने टीम छोड़ी",
                     removed: "सदस्य को हटाया गया",
+                    removedFromTeam: "सदस्य को टीम से हटाया गया",
+                    removedFromProject: "सदस्य को प्रोजेक्ट से हटाया गया",
+                    removedFromChat: "सदस्य को ग्रुप चैट से हटाया गया",
                     accountDeleted: "सदस्य ने टीम छोड़ी (खाता हटाया गया)",
                 },
                 // After an AI app's delete request: did it run, fail, or was it held back.

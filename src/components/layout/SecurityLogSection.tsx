@@ -34,11 +34,28 @@ const lookup = <T,>(table: Record<string, T>, key: unknown): T | undefined =>
         ? table[key]
         : undefined;
 
-/** `metadata.via` of a `member.removed` row (genos-api) -> the wording that says what happened. */
+/** What `metadata.via` of a `member.removed` row says happened. `group_link` is a removal from a
+ *  project that a mention group's link caused; both removals are then worded by their scope. */
 const MEMBER_WORDING: Record<string, "left" | "removed" | "accountDeleted"> = {
     left: "left",
     removed: "removed",
+    group_link: "removed",
     account_deleted: "accountDeleted",
+};
+/** `metadata.scope` of a removal: what the person was removed from. */
+const REMOVED_FROM: Record<string, "removedFromTeam" | "removedFromProject" | "removedFromChat"> =
+    {
+        team: "removedFromTeam",
+        project: "removedFromProject",
+        chat: "removedFromChat",
+    };
+/** The wording of a `member.removed` row, from its metadata; `undefined` for a row that says
+ *  neither (an older one, or a kind this app does not know). A scope only means something for a
+ *  removal: someone who left, or whose account was deleted, left the team whatever it says. */
+const memberWordingOf = (metadata: SecurityEvent["metadata"] | undefined) => {
+    const via = lookup(MEMBER_WORDING, metadata?.via);
+    if (via !== "removed") return via;
+    return lookup(REMOVED_FROM, metadata?.scope) ?? via;
 };
 /** `metadata.outcome` of an `mcp.destructive` row (genos-api: done, failed or refused). */
 const OUTCOME_WORDING: Record<string, "done" | "failed" | "refused"> = {
@@ -70,8 +87,7 @@ export const SecurityEventRow = ({
     const isAlert = e.action.startsWith("alert.");
     // `member.removed` is one event for a leave and a removal; the row says which in `metadata.via`
     // (MIP-3023). A row without it (an older one) keeps the wording that fits both.
-    const memberWording =
-        e.action === "member.removed" ? lookup(MEMBER_WORDING, e.metadata?.via) : undefined;
+    const memberWording = e.action === "member.removed" ? memberWordingOf(e.metadata) : undefined;
     const actionLabel = memberWording
         ? s.memberVariants[memberWording]
         : ((s.actions as Record<string, string>)[e.action] ?? e.actionLabel);
