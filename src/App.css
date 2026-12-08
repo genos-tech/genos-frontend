@@ -465,6 +465,64 @@ input[type="checkbox"] {
     background-color: #474747 !important;
 }
 
+/* "Copy code" button on a code block (MIP-3039; built in `codeBlockCopyButton.ts`).
+ * Top right, mirroring the language picker on the left: hidden until the block is hovered
+ * or the button has focus, and always faintly there on a touch screen (no hover to wait for). */
+.bn-block-content[data-content-type="codeBlock"] > .genos-code-copy {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.bn-block-content[data-content-type="codeBlock"]:hover > .genos-code-copy,
+.bn-block-content[data-content-type="codeBlock"] > .genos-code-copy:focus-within,
+.bn-block-content[data-content-type="codeBlock"]
+    > .genos-code-copy:has([data-state="copied"], [data-state="failed"]) {
+    opacity: 1;
+}
+@media (hover: none) {
+    .bn-block-content[data-content-type="codeBlock"] > .genos-code-copy {
+        opacity: 0.6;
+    }
+}
+.genos-code-copy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--g-radius-xs, 4px);
+    background: transparent;
+    color: inherit; /* BlockNote paints a code block's text white in both themes */
+    opacity: 0.7;
+    cursor: pointer;
+}
+.genos-code-copy-button:hover,
+.genos-code-copy-button:focus-visible {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.genos-code-copy-button[data-state="copied"] {
+    color: var(--g-success-solid);
+    opacity: 1;
+}
+.genos-code-copy-button[data-state="failed"] {
+    color: var(--g-danger-solid);
+    opacity: 1;
+}
+.genos-code-copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
 /* Code and formulas read left to right in every language. On a right-to-left page
  * (Arabic) they are otherwise laid out mirrored: `E = mc^2` reads backwards, a matrix
  * swaps its columns and a Python `def` puts its colon first. The text around them

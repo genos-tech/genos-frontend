@@ -7,6 +7,7 @@ import {
 
 import { resolveCodeLanguage } from "../codeBlockLanguage";
 import { genosExtraBlockSpecs, genosExtraInlineContentSpecs } from "../genosBlockSpecs";
+import { createCodeCopyButton, getCodeCopyStrings } from "../sub/codeBlockCopyButton";
 
 /**
  * The highlighted code block, made safe against a language it has no id for (MIP-1601).
@@ -57,13 +58,37 @@ const createSafeCodeBlockSpec = (): ReturnType<typeof createCodeBlockSpec> => {
             }),
             render(this: unknown, block: { props?: Record<string, unknown> }, editor: unknown) {
                 const language = resolveCodeLanguage(block.props?.language);
-                return render.call(
+                const rendered = render.call(
                     this,
                     language === block.props?.language
                         ? block
                         : { ...block, props: { ...block.props, language } },
                     editor
+                ) as {
+                    dom: Node;
+                    contentDOM?: HTMLElement;
+                    destroy?: () => void;
+                };
+                // The "Copy code" button (MIP-3039), after the language picker and the code.
+                // It is part of the node view only: `toExternalHTML` never sees it.
+                if (!rendered.contentDOM) return rendered;
+                const copy = createCodeCopyButton(
+                    getCodeCopyStrings(editor as { dictionary?: unknown }),
+                    rendered.contentDOM
                 );
+                rendered.dom.appendChild(copy.dom);
+                const destroy = rendered.destroy;
+                return {
+                    ...rendered,
+                    // A change inside the button is the button's own (see `ownsMutation`); any
+                    // other change is BlockNote's to judge, as before.
+                    ignoreMutation: (mutation: { target: Node | null }) =>
+                        copy.ownsMutation(mutation),
+                    destroy: () => {
+                        destroy?.();
+                        copy.destroy();
+                    },
+                };
             },
         },
     } as ReturnType<typeof createCodeBlockSpec>;

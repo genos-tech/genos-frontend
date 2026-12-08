@@ -2335,6 +2335,7 @@ export const zh: DeepPartial<FullMessages> = {
             removeBlock: "移除块",
             resetType: "重置类型",
             // A link to ONE block or comment of a note (MIP-146).
+            copyCode: "复制代码",
             noteLink: {
                 copyBlockLink: "复制块链接",
                 copyCommentLink: "复制评论链接",
