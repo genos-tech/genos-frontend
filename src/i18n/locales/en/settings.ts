@@ -515,6 +515,19 @@ export const settings = {
                 anonymous: "Signed out",
                 operator: "Support",
             },
+            // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
+            // fits both, for a row without it (MIP-3023).
+            memberVariants: {
+                left: "Member left",
+                removed: "Member removed",
+                accountDeleted: "Member left (account deleted)",
+            },
+            // After an AI app's delete request: did it run, fail, or was it held back.
+            outcomes: {
+                done: "done",
+                failed: "failed",
+                refused: "refused",
+            },
             actions: {
                 "signin.succeeded": "Signed in",
                 "mfa.enabled": "Two-step verification turned on",
@@ -542,7 +555,7 @@ export const settings = {
                 "mcp.disconnected": "AI app disconnected",
                 "mcp.updated": "AI app access changed",
                 "member.added": "Member added",
-                "member.removed": "Member left",
+                "member.removed": "Member removed or left",
                 "channel.deleted": "Group chat deleted",
                 "data.force_deleted": "Data deleted permanently",
                 "role.changed": "Role changed",

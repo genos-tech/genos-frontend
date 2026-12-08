@@ -4789,6 +4789,19 @@ export const fr: DeepPartial<FullMessages> = {
                     anonymous: "Déconnecté",
                     operator: "Support",
                 },
+                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
+                // fits both, for a row without it (MIP-3023).
+                memberVariants: {
+                    left: "Membre parti",
+                    removed: "Membre retiré",
+                    accountDeleted: "Membre parti (compte supprimé)",
+                },
+                // After an AI app's delete request: did it run, fail, or was it held back.
+                outcomes: {
+                    done: "effectué",
+                    failed: "échoué",
+                    refused: "refusé",
+                },
                 actions: {
                     "mfa.enabled": "Validation en deux étapes activée",
                     "mfa.disabled": "Validation en deux étapes désactivée",
@@ -4817,7 +4830,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "mcp.disconnected": "App d'IA déconnectée",
                     "mcp.updated": "Accès de l'app d'IA modifié",
                     "member.added": "Membre ajouté",
-                    "member.removed": "Membre parti",
+                    "member.removed": "Membre retiré ou parti",
                     "channel.deleted": "Discussion de groupe supprimée",
                     "data.force_deleted": "Données supprimées définitivement",
                     "role.changed": "Rôle modifié",

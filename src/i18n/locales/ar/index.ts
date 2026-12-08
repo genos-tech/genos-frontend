@@ -2603,6 +2603,19 @@ export const ar: DeepPartial<FullMessages> = {
                     anonymous: "تم تسجيل الخروج",
                     operator: "الدعم",
                 },
+                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
+                // fits both, for a row without it (MIP-3023).
+                memberVariants: {
+                    left: "مغادرة عضو",
+                    removed: "إزالة عضو",
+                    accountDeleted: "مغادرة عضو (حُذف الحساب)",
+                },
+                // After an AI app's delete request: did it run, fail, or was it held back.
+                outcomes: {
+                    done: "تم",
+                    failed: "فشل",
+                    refused: "مرفوض",
+                },
                 actions: {
                     "mfa.enabled": "تم تفعيل التحقق بخطوتين",
                     "mfa.disabled": "تم تعطيل التحقق بخطوتين",
@@ -2630,7 +2643,7 @@ export const ar: DeepPartial<FullMessages> = {
                     "mcp.disconnected": "فصل تطبيق ذكاء اصطناعي",
                     "mcp.updated": "تغيير صلاحيات تطبيق ذكاء اصطناعي",
                     "member.added": "إضافة عضو",
-                    "member.removed": "مغادرة عضو",
+                    "member.removed": "إزالة عضو أو مغادرته",
                     "channel.deleted": "حذف دردشة جماعية",
                     "data.force_deleted": "حذف البيانات نهائيًا",
                     "role.changed": "تغيير الدور",
