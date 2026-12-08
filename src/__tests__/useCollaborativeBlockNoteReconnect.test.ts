@@ -678,6 +678,50 @@ describe("read-only until the text has loaded (MIP-2838)", () => {
     });
 });
 
+describe("the Loading view is for the wait only (MIP-3043)", () => {
+    it("is loading while the text is on its way, and not once it has synced", () => {
+        const { result } = mount();
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(result.current.bodyLoading).toBe(true);
+        reconnectSucceeds(providers.at(-1)!);
+        expect(result.current.bodyLoaded).toBe(true);
+        expect(result.current.bodyLoading).toBe(false);
+    });
+
+    it("starts over for another document", () => {
+        const { result, rerender } = mount();
+        reconnectSucceeds(providers.at(-1)!);
+        expect(result.current.bodyLoading).toBe(false);
+        rerender({ documentName: "task-body:2" });
+        expect(result.current.bodyLoading).toBe(true);
+    });
+
+    it("is not shown over a saved copy: that is readable text", async () => {
+        const { result } = mount();
+        await wait(FIRST_ANSWER_TIMEOUT_MS);
+        expect(editorOptions.current?.initialContent).toEqual(REST_COPY);
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(result.current.bodyLoading).toBe(false);
+    });
+
+    it("is not shown over a viewer's saved copy, though the connection is up", async () => {
+        const { result } = mount();
+        syncEmpty(providers.at(-1)!, "readonly");
+        await wait(0);
+        expect(showsSavedCopy()).toBe(true);
+        expect(result.current.connectionStatus).toBe("connected");
+        expect(result.current.bodyLoading).toBe(false);
+    });
+
+    it("is not shown when the connection is down and there is nothing to show", async () => {
+        const { result } = mount({ initialBody: [] });
+        act(() => providers.at(-1)!.configuration.onDisconnect({ event: { code: 1006 } }));
+        await wait(0);
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(result.current.bodyLoading).toBe(false);
+    });
+});
+
 describe("the server never answers: the saved copy, read-only (MIP-2855)", () => {
     /** Built from the saved copy, not bound to the live document (whose own placeholder differs). */
     const editorIsLive = () =>

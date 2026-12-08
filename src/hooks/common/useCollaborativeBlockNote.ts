@@ -811,5 +811,17 @@ export function useCollaborativeBlockNote({
          * includes the saved copy shown when the server never answered (MIP-2855).
          */
         bodyLoaded: !provider || (savedCopyDoc !== doc && loadedDoc === doc),
+        /**
+         * True only while the note's text is still on its way (MIP-3043): the editor is empty
+         * and read-only and a "Loading…" view belongs on it. False once it has loaded, and
+         * also while a saved copy is on screen: that is readable text, which a loader would hide.
+         * And once the connection is down with nothing to show: the wait is over, and a loader
+         * there would never end.
+         */
+        bodyLoading:
+            !!provider &&
+            savedCopyDoc !== doc &&
+            loadedDoc !== doc &&
+            connectionStatus !== "disconnected",
     };
 }

@@ -38,6 +38,7 @@ import { FileUploadStatusBadge } from "../ui/feedback/FileUploadProgress";
 import { useFileSizeGuard } from "../ui/feedback/useFileSizeGuard";
 import { useUploadCounter } from "../ui/feedback/useUploadCounter";
 import { GifPicker } from "../ui/gif/GifPicker";
+import { LoadingDots } from "../ui/misc/LoadingIndicator";
 import { useBlockNoteDictionary } from "./blockNoteI18n";
 import { insertEmojiValue } from "./customEmojiHelpers";
 import { GenosSuggestionMenus } from "./genos/GenosSuggestionMenus";
@@ -185,7 +186,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
 
     const documentName = `task-body:${taskId}`;
 
-    const { editor, threadStore, bodyLoaded } = useGenosCollabEditor({
+    const { editor, threadStore, bodyLoaded, bodyLoading } = useGenosCollabEditor({
         documentName,
         ctx: {
             teamMemberProfiles: useTEM.teamMemberProfiles,
@@ -492,6 +493,31 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                         />
                     )}
                 </BlockNoteView>
+
+                {/* The text is still on its way (MIP-3043): a "Loading…" view over the empty,
+                    read-only editor. The surface is the editor's own, so it is drawn at once and
+                    nothing blinks; the dots and caption fade in after a beat, so a body that
+                    arrives at once never shows them. Not on the create form (nothing to wait
+                    for), and not over a saved copy shown offline: that is readable text. */}
+                {!isNewTask && bodyLoading && (
+                    <Box
+                        data-testid="task-body-loading"
+                        sx={{
+                            position: "absolute",
+                            inset: 0,
+                            zIndex: 5,
+                            display: "flex",
+                            alignItems: "flex-start",
+                            justifyContent: "flex-start",
+                            // The editor's own padding, so the words land where the first line will.
+                            p: "30px 50px",
+                            bgcolor: "var(--editor-bg)",
+                            pointerEvents: "none",
+                        }}
+                    >
+                        <LoadingDots label={t.common.feedback.loading} />
+                    </Box>
+                )}
 
                 <ImageZoomModal
                     filenameStem="task-preview-image"

@@ -145,6 +145,23 @@ describe("useCollaborativeBlockNote with the real provider", () => {
         unmount();
     });
 
+    // MIP-3043: the "Loading…" view belongs on the empty editor while the text is on its way, and
+    // never on a saved copy, which is readable text.
+    it("bodyLoading: true until the server answers, false while a saved copy is shown", async () => {
+        answers = ["permission-denied"];
+        const { result, unmount } = mount();
+
+        // First render: no answer yet, nothing loaded, no saved copy.
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(result.current.bodyLoading).toBe(true);
+
+        // Refused: the saved copy is on screen, read-only. Not loaded, and not loading either.
+        await vi.waitFor(() => expect(result.current.offlineStopped).toBe("refused"));
+        expect(result.current.bodyLoaded).toBe(false);
+        expect(result.current.bodyLoading).toBe(false);
+        unmount();
+    });
+
     it("any other refusal is final: the saved copy at once, and no second socket", async () => {
         answers = ["permission-denied"];
         const { result, unmount } = mount();
