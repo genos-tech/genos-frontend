@@ -4517,6 +4517,19 @@ export const zh: DeepPartial<FullMessages> = {
                     anonymous: "已登出",
                     operator: "支持人员",
                 },
+                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
+                // fits both, for a row without it (MIP-3023).
+                memberVariants: {
+                    left: "成员已离开",
+                    removed: "成员已被移除",
+                    accountDeleted: "成员已离开（账户已删除）",
+                },
+                // After an AI app's delete request: did it run, fail, or was it held back.
+                outcomes: {
+                    done: "已完成",
+                    failed: "失败",
+                    refused: "已拒绝",
+                },
                 actions: {
                     "mfa.enabled": "已开启两步验证",
                     "mfa.disabled": "已关闭两步验证",
@@ -4544,7 +4557,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "mcp.disconnected": "AI 应用已断开",
                     "mcp.updated": "AI 应用的访问权限已更改",
                     "member.added": "成员已添加",
-                    "member.removed": "成员已离开",
+                    "member.removed": "成员已被移除或已离开",
                     "channel.deleted": "群聊已删除",
                     "data.force_deleted": "数据已永久删除",
                     "role.changed": "角色已更改",

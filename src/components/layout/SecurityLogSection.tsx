@@ -25,6 +25,26 @@ const DETAIL_LINE_SX = {
 } as const;
 const IP_SX = { display: "inline-block", maxWidth: "100%", fontFamily: "monospace" } as const;
 
+/** An own entry of `table` for a value read from a row's metadata, else nothing: a stray string
+ *  such as "constructor" must not find a member of `Object.prototype`. */
+const lookup = <T,>(table: Record<string, T>, key: unknown): T | undefined =>
+    typeof key === "string" && Object.prototype.hasOwnProperty.call(table, key)
+        ? table[key]
+        : undefined;
+
+/** `metadata.via` of a `member.removed` row (genos-api) -> the wording that says what happened. */
+const MEMBER_WORDING: Record<string, "left" | "removed" | "accountDeleted"> = {
+    left: "left",
+    removed: "removed",
+    account_deleted: "accountDeleted",
+};
+/** `metadata.outcome` of an `mcp.destructive` row (genos-api: done, failed or refused). */
+const OUTCOME_WORDING: Record<string, "done" | "failed" | "refused"> = {
+    done: "done",
+    failed: "failed",
+    refused: "refused",
+};
+
 /**
  * One row of a security log: what happened, to whom, by whom, when, from
  * where, and through which surface. Shared by the team log (Developer) and a
@@ -36,9 +56,22 @@ export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
 
     // The server's English label covers an action added after this
     // client was built.
-    const actionLabel = (s.actions as Record<string, string>)[e.action] ?? e.actionLabel;
     const sourceLabel = (s.sources as Record<string, string>)[e.source] ?? e.source;
     const isAlert = e.action.startsWith("alert.");
+    // `member.removed` is one event for a leave and a removal; the row says which in `metadata.via`
+    // (MIP-3023). A row without it (an older one) keeps the wording that fits both.
+    const memberWording =
+        e.action === "member.removed" ? lookup(MEMBER_WORDING, e.metadata?.via) : undefined;
+    const actionLabel = memberWording
+        ? s.memberVariants[memberWording]
+        : ((s.actions as Record<string, string>)[e.action] ?? e.actionLabel);
+    // An AI app's delete request keeps whether it ran, failed or was held back (`outcome`): a
+    // refused delete must not read like a done one.
+    const outcome =
+        e.action === "mcp.destructive" ? lookup(OUTCOME_WORDING, e.metadata?.outcome) : undefined;
+    // A support row is worded by its source, never by the label it was stored with (the
+    // operator's system user, MIP-3023).
+    const actor = e.source === "operator" ? s.sources.operator : e.actorLabel || s.unknownActor;
 
     return (
         <Sheet
@@ -58,12 +91,18 @@ export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
                                 — <bdi>{e.targetLabel}</bdi>
                             </Typography>
                         )}
+                        {outcome && (
+                            <Typography component="span" level="body-sm" sx={{ opacity: 0.8 }}>
+                                {" "}
+                                · <bdi>{s.outcomes[outcome]}</bdi>
+                            </Typography>
+                        )}
                     </Typography>
                     <Typography level="body-xs" sx={DETAIL_LINE_SX}>
                         {/* Each value is its own bidi island: in Arabic a left-to-right
                             email and the date would otherwise mix into each other. */}
                         {fmtNodes(s.byWhen, {
-                            actor: <bdi>{e.actorLabel || s.unknownActor}</bdi>,
+                            actor: <bdi>{actor}</bdi>,
                             when: <bdi>{new Date(e.createdAt).toLocaleString(locale)}</bdi>,
                         })}
                         {e.ip && (

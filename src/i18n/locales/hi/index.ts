@@ -1156,6 +1156,19 @@ export const hi: DeepPartial<FullMessages> = {
                     anonymous: "साइन आउट",
                     operator: "सपोर्ट",
                 },
+                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
+                // fits both, for a row without it (MIP-3023).
+                memberVariants: {
+                    left: "सदस्य ने टीम छोड़ी",
+                    removed: "सदस्य को हटाया गया",
+                    accountDeleted: "सदस्य ने टीम छोड़ी (खाता हटाया गया)",
+                },
+                // After an AI app's delete request: did it run, fail, or was it held back.
+                outcomes: {
+                    done: "पूरा हुआ",
+                    failed: "विफल",
+                    refused: "अस्वीकृत",
+                },
                 actions: {
                     "mfa.enabled": "दो-चरणीय सत्यापन चालू किया गया",
                     "mfa.disabled": "दो-चरणीय सत्यापन बंद किया गया",
@@ -1183,7 +1196,7 @@ export const hi: DeepPartial<FullMessages> = {
                     "mcp.disconnected": "AI ऐप डिस्कनेक्ट हुआ",
                     "mcp.updated": "AI ऐप का एक्सेस बदला",
                     "member.added": "सदस्य जोड़ा गया",
-                    "member.removed": "सदस्य ने टीम छोड़ी",
+                    "member.removed": "सदस्य को हटाया गया या उसने टीम छोड़ी",
                     "channel.deleted": "ग्रुप चैट हटाई गई",
                     "data.force_deleted": "डेटा हमेशा के लिए हटाया गया",
                     "role.changed": "रोल बदला गया",

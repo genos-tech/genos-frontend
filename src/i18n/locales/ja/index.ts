@@ -4700,6 +4700,19 @@ export const ja: DeepPartial<FullMessages> = {
                     anonymous: "未サインイン",
                     operator: "サポート",
                 },
+                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
+                // fits both, for a row without it (MIP-3023).
+                memberVariants: {
+                    left: "メンバーの退出",
+                    removed: "メンバーの削除",
+                    accountDeleted: "メンバーの退出（アカウント削除）",
+                },
+                // After an AI app's delete request: did it run, fail, or was it held back.
+                outcomes: {
+                    done: "実行済み",
+                    failed: "失敗",
+                    refused: "拒否",
+                },
                 actions: {
                     "mfa.enabled": "2段階認証をオンにしました",
                     "mfa.disabled": "2段階認証をオフにしました",
@@ -4727,7 +4740,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "mcp.disconnected": "AI アプリの接続解除",
                     "mcp.updated": "AI アプリのアクセス変更",
                     "member.added": "メンバーの追加",
-                    "member.removed": "メンバーの退出",
+                    "member.removed": "メンバーの削除または退出",
                     "channel.deleted": "グループメッセージの削除",
                     "data.force_deleted": "データの完全削除",
                     "role.changed": "ロールの変更",

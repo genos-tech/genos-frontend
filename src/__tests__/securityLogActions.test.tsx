@@ -151,7 +151,8 @@ describe("security log events", () => {
         expect(await screen.findByText("サポートが API キーを取り消し")).toBeInTheDocument();
         // Its own bidi island, so it keeps its place after a right-to-left label.
         expect(screen.getByText("CI key").tagName).toBe("BDI");
-        expect(screen.getByText("サポート")).toBeInTheDocument();
+        // The source chip, and the actor line: a support row is worded by its source (MIP-3023).
+        expect(screen.getAllByText("サポート")).toHaveLength(2);
         expect(screen.queryByText("Operator: API key revoked")).not.toBeInTheDocument();
         expect(screen.queryByText("operator")).not.toBeInTheDocument();
     });
