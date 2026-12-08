@@ -38,7 +38,7 @@ const NOT_A_FAMILY: unknown[] = [
     { kind: "oauth", app: "CHATGPT" },
     { kind: "oauth", app: 1 },
     { kind: "oauth", app: { name: "claude" } },
-    { kind: "api_key", app: "claude" },
+    { kind: "api_key" },
     { kind: "app", app: "claude" },
     { kind: "agent", app: "claude" },
     { app: "claude" },

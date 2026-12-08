@@ -200,7 +200,7 @@ describe("the toast for a comment / mention card (meta.via.app)", () => {
         it(`${label}: a spoof, a non-app via and no via keep the old avatar`, () => {
             const bad: unknown[] = [
                 ...SPOOFS.map((app) => ({ kind: "oauth", app })),
-                { kind: "api_key", app: "claude" },
+                { kind: "api_key" },
                 { kind: "app", app: "claude" },
                 { kind: "oauth" },
                 "claude",

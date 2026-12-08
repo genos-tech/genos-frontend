@@ -8,7 +8,8 @@
  *   - `oauth`   a connected app (MCP over OAuth)        -> "via MCP", or the app's
  *               own small mark when `app` is "claude" / "chatgpt" (MIP-1568)
  *   - `api_key` an API key (MCP or the public REST API;
- *               the row cannot tell which)              -> "via API key"
+ *               the row cannot tell which)              -> "via API key", or the
+ *               app's mark when `app` says an AI app we know used the key
  *   - `app`     the web app itself (also an Undo click) -> NO chip. This is every
  *               normal edit; marking it would mark everything.
  *   - `agent`   the in-app Genos AI                     -> no chip (not MCP)
@@ -38,7 +39,7 @@ export type ViaSource = {
     /**
      * Which official AI app made the change, when the server says so (a coarse family
      * the API derives from the registered client, for every viewer: `{ kind: "oauth",
-     * app: "claude" }`). Never the name. `null` for an API key, for any other app, for
+     * app: "claude" }`). Never the name. `null` for any other app or API-key caller, for
      * an older API and for any value this build does not know: the generic chip shows.
      */
     app: ViaApp | null;
@@ -89,9 +90,19 @@ export const viaSourceFromVia = (via: unknown, ownRow: boolean): ViaSource | nul
         };
     }
     if (v.kind === "api_key") {
-        return { kind: "apiKey", name: ownRow ? cleanName(v.key_name) : null, app: null };
+        return {
+            kind: "apiKey",
+            name: ownRow ? cleanName(v.key_name) : null,
+            app: parseViaApp(v.app),
+        };
     }
     return null;
+};
+
+/** Which tooltip sentence goes with an app's mark: a key's name is not a connected app's. */
+export const appHintKey = (source: ViaSource): "appHint" | "appHintNamed" | "apiKeyHintNamed" => {
+    if (!source.name) return "appHint";
+    return source.kind === "apiKey" ? "apiKeyHintNamed" : "appHintNamed";
 };
 
 type RowLike = Pick<TaskActivityProps, "metadata" | "actor">;

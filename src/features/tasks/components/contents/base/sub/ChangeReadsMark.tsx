@@ -30,7 +30,7 @@ import {
     type ChangeReadItem,
     type ChangeReads,
 } from "../../../../services/loadChangeReads";
-import type { ViaSource } from "../../../../utils/viaSource";
+import { appHintKey, type ViaSource } from "../../../../utils/viaSource";
 
 type Props = {
     /** The official-app mark the row earned (`source.app` is set). */
@@ -287,9 +287,7 @@ export const ChangeReadsMark = ({ source, taskId, activityId, at, ownRow }: Prop
 
     if (!app) return null;
     const appName = v.apps[app];
-    const hint = source.name
-        ? fmt(v.appHintNamed, { app: appName, name: source.name })
-        : fmt(v.appHint, { app: appName });
+    const hint = fmt(v[appHintKey(source)], { app: appName, name: source.name ?? "" });
     // The card says the plain sentence (as the mock); the tooltip keeps the name of the app.
     const cardHint = fmt(v.appHint, { app: appName });
     const title = fmt(v.viaApp, { app: appName });
