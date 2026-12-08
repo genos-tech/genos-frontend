@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import { Box, Chip, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
 import { fmtNodes } from "../../features/tasks/automation/fmtNodes";
+import { loadTeamProjects } from "../../features/tasks/services/loadTeamProjects";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
+import { channelService } from "../../services/channel/channelService";
 import { listTeamSecurityEvents, SecurityEvent } from "../../services/developerApi";
 import { LoadMoreList } from "../ui/misc/LoadMoreList";
 
@@ -50,7 +52,15 @@ const OUTCOME_WORDING: Record<string, "done" | "failed" | "refused"> = {
  * where, and through which surface. Shared by the team log (Developer) and a
  * person's own log (Account) so the two cannot describe an event differently.
  */
-export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
+export const SecurityEventRow = ({
+    event: e,
+    targetName,
+}: {
+    event: SecurityEvent;
+    /** What the row's target is called for this reader, when the row itself has no name for it
+     *  (an archived project or group chat: the log keeps ids, never names, MIP-3023). */
+    targetName?: string;
+}) => {
     const { t, locale } = useTranslation(withSettings);
     const s = t.settings.developer.securityLog;
 
@@ -84,11 +94,11 @@ export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
                 <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography level="title-sm" noWrap>
                         {actionLabel}
-                        {e.targetLabel && (
+                        {(e.targetLabel || targetName) && (
                             <Typography component="span" level="body-sm" sx={{ opacity: 0.8 }}>
                                 {/* Isolated: after an Arabic label that ends in "API", a
                                     left-to-right name would join it and swap places. */}{" "}
-                                — <bdi>{e.targetLabel}</bdi>
+                                — <bdi>{e.targetLabel || targetName}</bdi>
                             </Typography>
                         )}
                         {outcome && (
@@ -124,6 +134,80 @@ export const SecurityEventRow = ({ event: e }: { event: SecurityEvent }) => {
                 </Chip>
             </Stack>
         </Sheet>
+    );
+};
+
+const PROJECT_ROWS = new Set(["project.archived", "project.restored"]);
+const CHANNEL_ROWS = new Set(["channel.archived", "channel.restored"]);
+
+/** The project a row is about, from its target id; `null` for any other row. */
+const projectOf = (e: SecurityEvent): number | null => {
+    if (!PROJECT_ROWS.has(e.action) || e.targetLabel) return null;
+    const id = Number(e.targetId);
+    return e.targetId !== "" && Number.isInteger(id) ? id : null;
+};
+
+/**
+ * What an archive row's project or group chat is called, for THIS reader (MIP-3023).
+ *
+ * The log never stores a name: a project can be hidden and a chat private, and the owner who
+ * reads the log is not always a member of either. The row keeps the id; the name comes from what
+ * the reader can already see, so one they cannot see stays unnamed and nothing new is exposed.
+ *
+ *  - a project: the reader's own project list with the archived ones (`includeArchived`), asked
+ *    once, and only when a page of the log has such a row;
+ *  - a group chat: the chat store the app already keeps (it holds archived chats too), no request.
+ *
+ * Whatever is not found (deleted, hidden, a failed request) is simply not named.
+ */
+const useArchiveRowNames = (events: SecurityEvent[], teamId: string) => {
+    const { accessToken } = useAuth();
+    const { getToken, sessionKey } = useTokenSession(accessToken);
+    const [projectNames, setProjectNames] = useState<ReadonlyMap<number, string>>(new Map());
+
+    // The projects the rows so far are about, sorted so the key changes only with the SET: one request
+    // per change of it, never per render. One the list does not hold (deleted, or one the reader
+    // cannot see) stays unnamed; the answer is the whole list, so every name in it is kept.
+    const projectIds = useMemo(
+        () =>
+            [...new Set(events.map(projectOf).filter((id): id is number => id !== null))]
+                .sort((a, b) => a - b)
+                .join(","),
+        [events]
+    );
+    useEffect(() => {
+        const userId = localStorage.getItem("userId") ?? "";
+        if (!projectIds || !userId) return;
+        void loadTeamProjects({ teamId, userId }, getToken(), { includeArchived: true }).then(
+            (list) => {
+                if (!Array.isArray(list)) return;
+                setProjectNames((prev) => {
+                    const next = new Map(prev);
+                    for (const p of list) {
+                        if (typeof p?.projectId === "number" && p.projectName) {
+                            next.set(p.projectId, p.projectName);
+                        }
+                    }
+                    return next;
+                });
+            }
+        );
+    }, [projectIds, teamId, getToken, sessionKey]);
+
+    const channels = useSyncExternalStore(
+        channelService.subscribe,
+        () => channelService.getSnapshot().channels,
+        () => undefined
+    );
+
+    return useCallback(
+        (e: SecurityEvent): string | undefined => {
+            const project = projectOf(e);
+            if (project !== null) return projectNames.get(project);
+            if (CHANNEL_ROWS.has(e.action)) return channels?.get(e.targetId)?.title || undefined;
+            return undefined;
+        },
+        [projectNames, channels]
     );
 };
 
@@ -176,6 +260,8 @@ export const SecurityLogSection = ({ teamId }: Props) => {
         setNextBefore(page.nextBefore);
     }, [accessToken, teamId, nextBefore]);
 
+    const nameOf = useArchiveRowNames(events ?? [], teamId);
+
     if (events === null) return null;
 
     return (
@@ -199,7 +285,7 @@ export const SecurityLogSection = ({ teamId }: Props) => {
                 itemSx={{ mb: 1 }}
                 loading={busy}
                 loadMoreLabel={s.loadMore}
-                renderItem={(e) => <SecurityEventRow event={e} />}
+                renderItem={(e) => <SecurityEventRow event={e} targetName={nameOf(e)} />}
                 retryLabel={s.retry}
                 shownLabel={(n) => fmt(s.shown, { n })}
                 onLoadMore={loadMore}
