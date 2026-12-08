@@ -156,8 +156,16 @@ describe("adapter: meta.via -> viaApp", () => {
         }
     });
 
-    it("only a connected app counts: an api_key, in-app or unknown kind names no family", () => {
-        for (const kind of ["api_key", "app", "agent", "other", 7, undefined]) {
+    it("an API key an AI app used names its family", () => {
+        const row = v3ActivityToLegacy(
+            mentionWire({ via: { kind: "api_key", app: "claude" } }),
+            myself
+        );
+        expect(row.viaApp).toBe("claude");
+    });
+
+    it("an in-app or unknown kind names no family", () => {
+        for (const kind of ["app", "agent", "other", 7, undefined]) {
             const row = v3ActivityToLegacy(mentionWire({ via: { kind, app: "claude" } }), myself);
             expect("viaApp" in row).toBe(false);
         }

@@ -96,12 +96,13 @@ describe("viaSource: the app family", () => {
         }
     });
 
-    it("an API key never earns an app mark, even if the payload names a family", () => {
+    it("an API key earns a mark only when the server names a family it knows", () => {
         expect(viaSourceFromVia({ kind: "api_key", app: "claude" }, true)).toEqual({
             kind: "apiKey",
             name: null,
-            app: null,
+            app: "claude",
         });
+        expect(viaSourceFromVia({ kind: "api_key", app: "claude-evil" }, true)?.app).toBeNull();
         expect(viaSourceFromVia({ kind: "app", app: "claude" }, true)).toBeNull();
         expect(viaSourceFromVia({ kind: "agent", app: "claude" }, true)).toBeNull();
     });
@@ -190,10 +191,13 @@ describe("ViaChip with and without an app", () => {
         expect(container.querySelectorAll("[data-via]")).toHaveLength(2);
     });
 
-    it("an API key row keeps its chip even if a source were built with an app", () => {
-        render(wrap(<ViaChip source={{ kind: "apiKey", name: null, app: "claude" }} />));
-        expect(screen.getByText("via API key")).toBeInTheDocument();
-        expect(screen.queryByRole("img")).toBeNull();
+    it("an API key used by Claude shows the mark, and the owner's hint names the key", () => {
+        render(wrap(<ViaChip source={{ kind: "apiKey", name: "laptop", app: "claude" }} />));
+        expect(screen.queryByText("via API key")).toBeNull();
+        fireEvent.mouseOver(screen.getByRole("img", { name: "via Claude" }));
+        return screen
+            .findByText(/your API key “laptop”/)
+            .then((tip) => expect(tip).toBeInTheDocument());
     });
 
     it("the owner's tooltip names their own app; the mark itself never carries the name", () => {

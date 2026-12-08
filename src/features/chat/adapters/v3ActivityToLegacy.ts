@@ -108,8 +108,8 @@ function resolveChatName(a: V3ActivityWire): string {
 
 /**
  * The official AI app behind a notification card (MIP-1573), from `meta.via` as the API
- * reduced it for this viewer (`{ kind: "oauth", app?: "claude" | "chatgpt" }`, or absent).
- * Only an exact family string on a connected-app `via` counts; any other `via`, an unknown
+ * reduced it for this viewer (`{ kind: "oauth" | "api_key", app?: "claude" | "chatgpt" }`,
+ * or absent). Only an exact family string on one of those two counts; any other `via`, an unknown
  * `app`, a number or an object is `undefined` and the card shows what it always did. The
  * viewer is never treated as the owner, so no name can be read from here.
  */
@@ -119,9 +119,7 @@ function viaAppOf(meta: Record<string, unknown> | null | undefined): {
 } {
     const source = viaSourceFromVia(meta?.via, false);
     if (!source) return {};
-    return source.kind === "mcp" && source.app
-        ? { viaAi: true, viaApp: source.app }
-        : { viaAi: true };
+    return source.app ? { viaAi: true, viaApp: source.app } : { viaAi: true };
 }
 
 function aiAppActivity(
