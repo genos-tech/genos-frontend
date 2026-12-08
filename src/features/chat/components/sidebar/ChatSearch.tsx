@@ -31,6 +31,8 @@ import { personLabel } from "../../../../utils/personLabel";
 import { loadSearchList } from "../../services/loadChatSearchList";
 import { filterSearchOptions } from "./chatSearchFilter";
 
+const NO_OPTIONS: SearchListProps[] = [];
+
 type ChatSearchProps = {
     myself: UserProps;
     socket: Socket | null;
@@ -61,8 +63,11 @@ export const ChatSearch = (props: ChatSearchProps) => {
     const isDark = mode === "dark";
 
     const mediaUrl = useMemo(() => import.meta.env.VITE_MEDIA_ROOT_DJANGO, []);
-    const [options, setOptions] = useState<SearchListProps[]>([]);
-    const loading = openSearchBox && options.length === 0;
+    // `undefined` = not asked for yet (closed, or the answer is on its way). That, not an empty
+    // list, is what the spinner follows: an empty answer is an answer (MIP-3025).
+    const [loaded, setLoaded] = useState<SearchListProps[]>();
+    const options = loaded ?? NO_OPTIONS;
+    const loading = openSearchBox && loaded === undefined;
 
     const onChangeHandler = async (value: SearchListProps | null) => {
         if (value === null) return;
@@ -190,12 +195,13 @@ export const ChatSearch = (props: ChatSearchProps) => {
         setOpenSearchBox(false);
     };
 
-    // Loads when the box starts loading; who is asking is only read at that moment.
+    // One load per opening; who is asking is only read at that moment. Closing the box drops the
+    // list, so the next opening asks again and a person or group chat that is new since shows.
     const latest = useLatestRef({ myself, accessToken });
     useEffect(() => {
         let active = true;
 
-        if (!loading) {
+        if (!openSearchBox) {
             return undefined;
         }
 
@@ -206,20 +212,15 @@ export const ChatSearch = (props: ChatSearchProps) => {
             );
 
             if (active) {
-                setOptions([...loadedUsers]);
+                setLoaded([...loadedUsers]);
             }
         })();
 
         return () => {
             active = false;
+            setLoaded(undefined);
         };
-    }, [loading, latest]);
-
-    useEffect(() => {
-        if (!open) {
-            setOptions([]);
-        }
-    }, [openSearchBox]);
+    }, [openSearchBox, latest]);
 
     return (
         <Box
