@@ -77,6 +77,52 @@ describe("a member.removed row says what happened", () => {
         expect(title()?.textContent).toBe("Member removed or left — b***@example.com");
     });
 
+    it.each([
+        ["team", "Member removed from the team"],
+        ["project", "Member removed from a project"],
+        ["chat", "Member removed from a group chat"],
+    ])("a removal from the %s says so", async (scope, words) => {
+        await show(row({ metadata: { via: "removed", scope } }));
+        expect(title()?.textContent).toBe(`${words} — b***@example.com`);
+    });
+
+    it("a removal a mention group's link caused is a removal, worded by its scope", async () => {
+        await show(row({ metadata: { via: "group_link", scope: "project", project_id: 3 } }));
+        expect(title()?.textContent).toBe("Member removed from a project — b***@example.com");
+    });
+
+    it.each([
+        ["no scope", { via: "removed" }],
+        ["a scope it does not know", { via: "removed", scope: "galaxy" }],
+        ["a scope that is not a string", { via: "removed", scope: 3 }],
+        [
+            "a scope named like a member of Object.prototype",
+            { via: "removed", scope: "constructor" },
+        ],
+        ["a scope of __proto__", { via: "removed", scope: "__proto__" }],
+    ])("a removal with %s is just a removal", async (_, metadata) => {
+        await show(row({ metadata }));
+        expect(title()?.textContent).toBe("Member removed — b***@example.com");
+    });
+
+    it("a scope means nothing to someone who left, or whose account was deleted", async () => {
+        const left = await show(row({ metadata: { via: "left", scope: "project" } }));
+        expect(title()?.textContent).toBe("Member left — b***@example.com");
+        left.unmount();
+        await show(row({ metadata: { via: "account_deleted", scope: "chat" } }));
+        expect(title()?.textContent).toBe("Member left (account deleted) — b***@example.com");
+    });
+
+    it("a scope with no via is not enough to word a row", async () => {
+        await show(row({ metadata: { scope: "project" } }));
+        expect(title()?.textContent).toBe("Member removed or left — b***@example.com");
+    });
+
+    it("says the scope in the app language", async () => {
+        await show(row({ metadata: { via: "removed", scope: "project" } }), "ja");
+        expect(title()?.textContent).toContain("プロジェクトからメンバーを削除");
+    });
+
     it("reads the metadata of THIS row only, and only for member.removed", async () => {
         await show(
             row({ action: "member.added", actionLabel: "Member added", metadata: { via: "left" } })
@@ -209,12 +255,15 @@ describe("the new wording is in every language", () => {
             "accountDeleted",
             "left",
             "removed",
+            "removedFromChat",
+            "removedFromProject",
+            "removedFromTeam",
         ]);
         expect(Object.keys(english.outcomes ?? {}).sort()).toEqual(["done", "failed", "refused"]);
     });
 
     it.each(Object.entries({ ja, zh, es, fr, hi, ar }))(
-        "%s words each in its own language, and keeps the three member wordings apart",
+        "%s words each in its own language, and keeps the six member wordings apart",
         (_name, catalog) => {
             const own = logOf(catalog);
             for (const group of ["memberVariants", "outcomes"] as const) {
@@ -225,7 +274,7 @@ describe("the new wording is in every language", () => {
                 }
             }
             const members = Object.values(own.memberVariants ?? {});
-            expect(new Set(members).size).toBe(3);
+            expect(new Set(members).size).toBe(6);
             // The wording for a row with no `via` is not the same as any one of them.
             expect(members).not.toContain(own.actions?.["member.removed"]);
         }

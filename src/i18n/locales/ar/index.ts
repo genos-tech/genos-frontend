@@ -2603,11 +2603,14 @@ export const ar: DeepPartial<FullMessages> = {
                     anonymous: "تم تسجيل الخروج",
                     operator: "الدعم",
                 },
-                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
-                // fits both, for a row without it (MIP-3023).
+                // `member.removed` words by `metadata.via`, and for a removal by `metadata.scope`;
+                // `actions["member.removed"]` is the wording that fits both, for a row without them (MIP-3023).
                 memberVariants: {
                     left: "مغادرة عضو",
                     removed: "إزالة عضو",
+                    removedFromTeam: "إزالة عضو من الفريق",
+                    removedFromProject: "إزالة عضو من مشروع",
+                    removedFromChat: "إزالة عضو من دردشة جماعية",
                     accountDeleted: "مغادرة عضو (حُذف الحساب)",
                 },
                 // After an AI app's delete request: did it run, fail, or was it held back.

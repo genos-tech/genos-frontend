@@ -4700,11 +4700,14 @@ export const ja: DeepPartial<FullMessages> = {
                     anonymous: "未サインイン",
                     operator: "サポート",
                 },
-                // `member.removed` words by `metadata.via`; `actions["member.removed"]` is the wording that
-                // fits both, for a row without it (MIP-3023).
+                // `member.removed` words by `metadata.via`, and for a removal by `metadata.scope`;
+                // `actions["member.removed"]` is the wording that fits both, for a row without them (MIP-3023).
                 memberVariants: {
                     left: "メンバーの退出",
                     removed: "メンバーの削除",
+                    removedFromTeam: "チームからメンバーを削除",
+                    removedFromProject: "プロジェクトからメンバーを削除",
+                    removedFromChat: "グループメッセージからメンバーを削除",
                     accountDeleted: "メンバーの退出（アカウント削除）",
                 },
                 // After an AI app's delete request: did it run, fail, or was it held back.
