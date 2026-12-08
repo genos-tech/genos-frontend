@@ -538,6 +538,8 @@ export const common = {
         sendAriaLabel: "Send message",
         removeBlock: "Remove block",
         resetType: "Reset Type",
+        // The copy button on a code block (MIP-3039); "copied" and "could not copy" reuse `ui.copy`.
+        copyCode: "Copy code",
         // A link to ONE block or comment of a note (MIP-146).
         noteLink: {
             copyBlockLink: "Copy link to block",

@@ -2447,6 +2447,7 @@ export const ja: DeepPartial<FullMessages> = {
             removeBlock: "ブロックを削除",
             resetType: "種類をリセット",
             // A link to ONE block or comment of a note (MIP-146).
+            copyCode: "コードをコピー",
             noteLink: {
                 copyBlockLink: "ブロックへのリンクをコピー",
                 copyCommentLink: "コメントへのリンクをコピー",

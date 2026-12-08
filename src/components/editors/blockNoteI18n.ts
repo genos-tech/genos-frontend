@@ -29,6 +29,12 @@ export const useBlockNoteDictionary = (): Dictionary => {
         diagram:
             diagramDictionaries[locale as keyof typeof diagramDictionaries] ??
             diagramDictionaries.en,
+        // The "Copy code" button on a code block (MIP-3039); read by `getCodeCopyStrings`.
+        genosCodeBlock: {
+            copy: t.common.editor.copyCode,
+            copied: t.common.ui.copy.copied,
+            copyFailed: t.common.ui.copy.copyFailed,
+        },
     };
 
     return {

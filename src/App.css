@@ -465,6 +465,81 @@ input[type="checkbox"] {
     background-color: #474747 !important;
 }
 
+/* "Copy code" button on a code block (MIP-3039; built in `codeBlockCopyButton.ts`).
+ * Top right, mirroring the language picker on the left: hidden until the block is hovered
+ * or the button has focus, and always faintly there on a touch screen (no hover to wait for).
+ * The block is dark in both themes, so the button takes the block's own text colour. */
+.bn-block-content[data-content-type="codeBlock"] > .genos-code-copy {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.bn-block-content[data-content-type="codeBlock"]:hover > .genos-code-copy,
+.bn-block-content[data-content-type="codeBlock"] > .genos-code-copy:focus-within,
+.bn-block-content[data-content-type="codeBlock"]
+    > .genos-code-copy:has([data-state="copied"], [data-state="failed"]) {
+    opacity: 1;
+}
+.genos-code-copy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--g-radius-xs, 4px);
+    background: transparent;
+    color: inherit; /* BlockNote paints a code block's text white in both themes */
+    opacity: 0.7;
+    cursor: pointer;
+}
+.genos-code-copy-button:hover,
+.genos-code-copy-button:focus-visible {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+/* Copied / could not copy: a solid fill with its own ink. The status tokens are tuned for a
+ * light page, so as plain icon colour they would be 1.9:1 on this dark block. */
+.genos-code-copy-button[data-state="copied"] {
+    background: var(--g-success-solid);
+    color: var(--g-success-solid-fg);
+    opacity: 1;
+}
+.genos-code-copy-button[data-state="failed"] {
+    background: var(--g-danger-solid);
+    color: var(--g-danger-solid-fg);
+    opacity: 1;
+}
+.genos-code-copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+/* Touch: there is no hover to wait for, and a finger needs the app's 44px target (MIP-1319).
+ * Last, so it wins over the base sizes above at equal specificity. */
+@media (hover: none) {
+    .bn-block-content[data-content-type="codeBlock"] > .genos-code-copy {
+        opacity: 0.6;
+    }
+}
+@media (pointer: coarse) {
+    .bn-block-content[data-content-type="codeBlock"] > .genos-code-copy {
+        top: 2px;
+        right: 4px;
+    }
+    .genos-code-copy-button {
+        width: 44px;
+        height: 44px;
+    }
+}
+
 /* Code and formulas read left to right in every language. On a right-to-left page
  * (Arabic) they are otherwise laid out mirrored: `E = mc^2` reads backwards, a matrix
  * swaps its columns and a Python `def` puts its colon first. The text around them

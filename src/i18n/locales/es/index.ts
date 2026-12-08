@@ -279,6 +279,7 @@ export const es: DeepPartial<FullMessages> = {
             removeBlock: "Quitar bloque",
             resetType: "Restablecer tipo",
             // A link to ONE block or comment of a note (MIP-146).
+            copyCode: "Copiar código",
             noteLink: {
                 copyBlockLink: "Copiar enlace al bloque",
                 copyCommentLink: "Copiar enlace al comentario",

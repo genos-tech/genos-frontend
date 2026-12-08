@@ -272,6 +272,7 @@ export const ar: DeepPartial<FullMessages> = {
             removeBlock: "إزالة الكتلة",
             resetType: "إعادة تعيين النوع",
             // A link to ONE block or comment of a note (MIP-146).
+            copyCode: "نسخ الكود",
             noteLink: {
                 copyBlockLink: "نسخ رابط الكتلة",
                 copyCommentLink: "نسخ رابط التعليق",

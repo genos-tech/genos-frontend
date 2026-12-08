@@ -512,6 +512,7 @@ export const hi: DeepPartial<FullMessages> = {
             removeBlock: "ब्लॉक हटाएँ",
             resetType: "टाइप रीसेट करें",
             // A link to ONE block or comment of a note (MIP-146).
+            copyCode: "कोड कॉपी करें",
             noteLink: {
                 copyBlockLink: "ब्लॉक का लिंक कॉपी करें",
                 copyCommentLink: "टिप्पणी का लिंक कॉपी करें",
