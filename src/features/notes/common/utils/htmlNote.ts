@@ -31,9 +31,10 @@ export const isHtmlNote = (
  *  `html_note_pages.document`). */
 export const HTML_NOTE_LOADED_KEY = "genosHtmlNoteLoaded";
 
-/** What a server-drawn page (a dashboard, MIP-2417) posts when the member clicks one of its links:
- *  the app path, with the same nonce. The page route adds the script that posts it only to pages the
- *  server itself rendered, and the viewer listens only when the API says this revision is one. */
+/** What a page posts when the member clicks one of its links: the app path or the `http(s)` address,
+ *  with the same nonce. The page's first script posts it for a browser-made click only (MIP-2417 for a
+ *  page the server drew, MIP-3044 for every page), and the viewer listens only when the API says this
+ *  revision's links are caught. */
 export const HTML_NOTE_OPEN_KEY = "genosHtmlNoteOpen";
 
 /** A Cmd/Ctrl chord pressed while the page has the focus: the app gets no keydown then, so the
@@ -75,6 +76,45 @@ const PAGE_LINK =
 
 export const isHtmlNotePageLink = (value: unknown): value is string =>
     typeof value === "string" && PAGE_LINK.test(value);
+
+/** The longest address a clicked link may have. */
+export const HTML_NOTE_LINK_MAX = 2048;
+
+/**
+ * What to open for a link the member clicked in a page (MIP-3044), or null for one that is refused.
+ *
+ * The page is untrusted, so the message is checked again here whatever the page's script already did:
+ * - an app route, as the server writes it (`isHtmlNotePageLink`): the preview of that task, note or
+ *   milestone, returned as the path;
+ * - an absolute `http(s)` address: opened in a new tab, returned as the parsed address. A link to THIS
+ *   app's own origin is not external: it must be one of the app routes above, with no query and no
+ *   fragment, so a page cannot make the app go anywhere else of its own (settings, sign-out) by
+ *   writing the full address;
+ * - nothing else: no `javascript:`, `data:`, `blob:`, `file:`, `mailto:` or protocol-relative address,
+ *   no credentials in the address, no whitespace or control character anywhere, no overlong address.
+ */
+export const htmlNoteOpenTarget = (value: unknown, appOrigin?: string): string | null => {
+    if (typeof value !== "string") return null;
+    if (isHtmlNotePageLink(value)) return value;
+    // `http(s)://` and a host right after it: the parser would make a host out of `https:///x`.
+    if (value.length > HTML_NOTE_LINK_MAX || !/^https?:\/\/[^/\\?#]/i.test(value)) return null;
+    // eslint-disable-next-line no-control-regex -- control characters are exactly what is refused
+    if (/[\s\u0000-\u001f\u007f]/.test(value)) return null;
+    let url: URL;
+    try {
+        url = new URL(value);
+    } catch {
+        return null;
+    }
+    if (!url.hostname || url.username || url.password) return null;
+    const own = appOrigin ?? (typeof window === "undefined" ? undefined : window.location.origin);
+    if (own && url.origin === own) {
+        // Exactly as written: the parser would resolve `/1/../2` to a route the page never named.
+        const plain = value === `${url.origin}${url.pathname}`;
+        return plain && isHtmlNotePageLink(url.pathname) ? url.pathname : null;
+    }
+    return url.href;
+};
 
 /** The family name the read endpoints take for a note type number. */
 export const htmlNoteFamily = (noteType: number): "personal" | "task" | "chat" =>

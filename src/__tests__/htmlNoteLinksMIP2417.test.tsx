@@ -1,6 +1,7 @@
-// MIP-2417: links on a server-drawn page. The viewer opens a link only when the API said this
-// revision is the server's (`links`), the message comes from its own frame with the nonce, and the
-// path is one of the app's routes. A page a person or an AI app saved is never listened to.
+// MIP-2417, MIP-3044: links on a page. The viewer opens a link only when the API said this revision's
+// links are caught (`links`), the message comes from its own frame with the nonce, and the address is
+// one of the app's routes or an `http(s)` address (`htmlNoteOpenTarget`). Until MIP-3044 only a page
+// the server drew was listened to; a page a person or an AI app saved navigated its own frame.
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -63,7 +64,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("links on a server-drawn page", () => {
+describe("links on a page", () => {
     it("opens the clicked path in the app, and the sandbox is not loosened for it", async () => {
         const el = await show(true);
         expect(el.getAttribute("sandbox")).toBe("allow-scripts");
@@ -79,9 +80,10 @@ describe("links on a server-drawn page", () => {
         expect(appUrl.fn).toHaveBeenCalledWith(TASK);
     });
 
-    it("ignores every link of a page the server did not draw", async () => {
+    it("ignores every link when the API does not say the page's links are caught", async () => {
         const el = await show(false);
         click(el, TASK);
+        click(el, "https://example.com/a");
         expect(openModalByHref).not.toHaveBeenCalled();
         expect(appUrl.fn).not.toHaveBeenCalled();
     });
@@ -97,10 +99,32 @@ describe("links on a server-drawn page", () => {
         expect(openModalByHref).not.toHaveBeenCalled();
     });
 
-    it("opens nothing that is not one of the app's own routes", async () => {
+    it("opens a web address through the same door as a link in a note's text (MIP-3044)", async () => {
+        const el = await show(true);
+        click(el, "https://example.com/docs?a=1#top");
+        expect(openModalByHref).toHaveBeenCalledWith("https://example.com/docs?a=1#top");
+        expect(appUrl.fn).not.toHaveBeenCalled();
+    });
+
+    it("opens a web address in a new tab, with no opener, where no preview is mounted", async () => {
+        const open = vi.spyOn(window, "open").mockReturnValue(null);
+        try {
+            const el = await show(true, false);
+            click(el, "https://example.com/docs");
+            expect(open).toHaveBeenCalledWith(
+                "https://example.com/docs",
+                "_blank",
+                "noopener,noreferrer"
+            );
+            expect(appUrl.fn).not.toHaveBeenCalled();
+        } finally {
+            open.mockRestore();
+        }
+    });
+
+    it("opens nothing that is not one of the app's own routes or a web address", async () => {
         const el = await show(true);
         for (const bad of [
-            "https://evil.example/x",
             "//evil.example",
             "javascript:alert(1)",
             "/workspace/../signin",
@@ -110,11 +134,24 @@ describe("links on a server-drawn page", () => {
             "/workspace/settings",
             "/signin",
             `${TASK}\n`,
+            "data:text/html,<script>alert(1)</script>",
+            "https://user:pw@evil.example/",
+            "https://example.com/a b",
+            `${window.location.origin}/signin`,
+            `${window.location.origin}/workspace/settings`,
+            `${window.location.origin}${TASK}?next=//evil`,
             42,
         ]) {
             click(el, bad);
         }
         expect(openModalByHref).not.toHaveBeenCalled();
+        expect(appUrl.fn).not.toHaveBeenCalled();
+    });
+
+    it("takes the full address of an app route as that route, not as a web address", async () => {
+        const el = await show(true);
+        click(el, `${window.location.origin}${TASK}`);
+        expect(openModalByHref).toHaveBeenCalledWith(TASK);
     });
 
     it("accepts every route shape the server writes", () => {

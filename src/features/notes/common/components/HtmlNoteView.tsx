@@ -18,7 +18,7 @@ import {
     HTML_NOTE_OPEN_KEY,
     HTML_NOTE_SANDBOX,
     htmlNoteKeyInit,
-    isHtmlNotePageLink,
+    htmlNoteOpenTarget,
 } from "../utils/htmlNote";
 import { NoteLoadState } from "./NoteLoadState";
 
@@ -67,10 +67,13 @@ const newNonce = (): string =>
  * The app's CSP `frame-src` allows that route and nothing else. The page is untrusted: this component
  * never reads anything out of it.
  *
- * LINKS (MIP-2417): one exception, for a page the SERVER drew (a dashboard), which the API says with
- * `links`. A click on a link in such a page arrives as a message from this frame carrying the nonce;
- * the path is opened in the app only when it is one of the shapes in `isHtmlNotePageLink`. Nothing
- * is added to the sandbox, and a page a person or an AI app saved is never listened to.
+ * LINKS (MIP-2417, MIP-3044): the sandbox has no popups and no top navigation, so a click on a link
+ * would navigate the frame itself (and the self-navigation guard below would then replace it with its
+ * notice). The page's first script therefore catches a browser-made click on an `http(s)` or in-app
+ * link and posts the address instead, which the API says it does with `links`; the message arrives
+ * from this frame carrying the nonce, and `htmlNoteOpenTarget` checks the address again before
+ * anything opens: an app route as a preview, an `http(s)` address in a new tab, nothing else.
+ * Nothing is added to the sandbox. A message without the nonce is never listened to.
  *
  * THE THEME (MIP-2751): the frame's `color-scheme` is the app's theme, so the page's
  * `prefers-color-scheme` follows the app, not the system setting, and changes with it while open.
@@ -251,8 +254,8 @@ export const HtmlNoteView = ({
         return () => window.removeEventListener("message", onMessage);
     }, [frameActive, frameKey, frameNonce]);
 
-    // A link the member clicked in a server-drawn page: a preview of the task, milestone or note,
-    // or the project's page, exactly as a link in a note's text opens it.
+    // A link the member clicked in the page: a preview of the task, milestone or note, or the
+    // project's page, or a web address in a new tab, exactly as a link in a note's text opens it.
     useEffect(() => {
         if (!frameActive || !frameNonce || !pageLinks) return;
         const onOpen = (event: MessageEvent) => {
@@ -260,10 +263,11 @@ export const HtmlNoteView = ({
             if (!source || event.source !== source) return;
             const data = event.data as Record<string, unknown> | null;
             if (!data || typeof data !== "object" || data.nonce !== frameNonce) return;
-            const path = data[HTML_NOTE_OPEN_KEY];
-            if (!isHtmlNotePageLink(path)) return;
-            if (urlLinkModal) urlLinkModal.openModalByHref(path);
-            else openAppUrl(path);
+            const target = htmlNoteOpenTarget(data[HTML_NOTE_OPEN_KEY]);
+            if (!target) return;
+            if (urlLinkModal) urlLinkModal.openModalByHref(target);
+            else if (target.startsWith("/")) openAppUrl(target);
+            else window.open(target, "_blank", "noopener,noreferrer");
         };
         window.addEventListener("message", onOpen);
         return () => window.removeEventListener("message", onOpen);
