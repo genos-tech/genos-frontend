@@ -95,7 +95,8 @@ export const HTML_NOTE_LINK_MAX = 2048;
  */
 export const htmlNoteOpenTarget = (value: unknown, appOrigin?: string): string | null => {
     if (typeof value !== "string") return null;
-    if (isHtmlNotePageLink(value)) return value;
+    // `PAGE_LINK` itself, not the type guard: after a guard on a string the rest would be `never`.
+    if (PAGE_LINK.test(value)) return value;
     // `http(s)://` and a host right after it: the parser would make a host out of `https:///x`.
     if (value.length > HTML_NOTE_LINK_MAX || !/^https?:\/\/[^/\\?#]/i.test(value)) return null;
     // eslint-disable-next-line no-control-regex -- control characters are exactly what is refused
