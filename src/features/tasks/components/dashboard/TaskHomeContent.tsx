@@ -11,6 +11,7 @@ import { PageHeader } from "../../../../components/ui/page/PageHeader";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import { SprintConfigDialog } from "../../sprint-milestone/components/SprintConfigDialog";
 import { SprintManagerDialog } from "../../sprint-milestone/components/SprintManagerDialog";
+import { ProjectMilestoneGraphButton } from "../header/ProjectMilestoneGraphButton";
 import { AgentActivityTab } from "./agentActivity/AgentActivityTab";
 import { CustomDashboardsTab } from "./customDashboards/CustomDashboardsTab";
 import { MilestoneProgressTab } from "./milestoneProgress/MilestoneProgressTab";
@@ -191,6 +192,15 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                                                 <ViewKanbanRoundedIcon />
                                             </IconButton>
                                         </AppTooltip>
+                                        {/* The project's milestones and what blocks what (MIP-3035). */}
+                                        <ProjectMilestoneGraphButton
+                                            myself={myself}
+                                            projectId={usePM.currentProject.projectId}
+                                            projectName={usePM.currentProject.projectName}
+                                            usePM={usePM}
+                                            useSM={useSM}
+                                            useTM={useTM}
+                                        />
                                     </Stack>
                                 )}
                                 {(useTM.isTaskPreviewVisible === true ||

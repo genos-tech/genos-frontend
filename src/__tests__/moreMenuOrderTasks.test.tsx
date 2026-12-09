@@ -174,6 +174,7 @@ describe("project header menu", () => {
                         setMyself={vi.fn()}
                         socket={null}
                         useCM={{ allChats: [] } as never}
+                        useSM={{} as never}
                         useTEM={{ teamMembers: [] } as never}
                         useUISM={{} as never}
                         usePM={

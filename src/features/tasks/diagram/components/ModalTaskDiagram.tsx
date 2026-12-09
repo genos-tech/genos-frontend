@@ -21,7 +21,7 @@ import { UserProps } from "../../../../types/admin";
 import { formatMonthDay } from "../../../../utils/calendarDate";
 import { ToneLabel } from "../../components/meta/ToneLabel";
 import { DIAGRAM_DEFAULT_Z_INDEX, DiagramZIndexProvider } from "../diagramZIndex";
-import { ScheduleOverview, TaskGraphScope } from "../types";
+import { ScheduleOverview, TaskGraphKind, TaskGraphScope } from "../types";
 import { HEALTH_TONE } from "../utils/scheduleStatus";
 import { HEALTH_COLOR } from "./nodeTone";
 import { TaskFlowCanvas } from "./TaskFlowCanvas";
@@ -44,6 +44,9 @@ export type ModalTaskDiagramProps = {
     /** "tree" (default): the whole hierarchy the task sits in, from its milestone down.
      *  "task": only this task and its subtasks (MIP-1094). */
     scope?: TaskGraphScope;
+    /** `milestones`: every milestone of the project with the dependencies between them, and no
+     *  task to start from (`rootTaskId` is then ignored; pass `NO_ROOT_TASK_ID`) (MIP-3035). */
+    graphKind?: TaskGraphKind;
     /** Required so we can fetch project tasks in one call. */
     projectId: number;
     /** Header title — typically "<displayId> · <title>". */
@@ -82,6 +85,7 @@ export const ModalTaskDiagram = ({
     myself,
     rootTaskId,
     scope,
+    graphKind,
     projectId,
     rootLabel,
     useTM,
@@ -392,7 +396,6 @@ export const ModalTaskDiagram = ({
             icon={<AccountTreeRoundedIcon sx={{ color: g.accent.text }} />}
             open={open}
             size="canvas"
-            title={t.tasks.diagram.title}
             zIndex={effectiveZIndex}
             headerAccessory={
                 <Box
@@ -404,6 +407,9 @@ export const ModalTaskDiagram = ({
                 >
                     {accessoryItems}
                 </Box>
+            }
+            title={
+                graphKind === "milestones" ? t.tasks.diagram.milestoneTitle : t.tasks.diagram.title
             }
             fillBody
             flush
@@ -431,6 +437,7 @@ export const ModalTaskDiagram = ({
                 <Box sx={{ flex: 1, display: "flex", minHeight: 0 }}>
                     {open && (
                         <TaskFlowCanvas
+                            graphKind={graphKind}
                             hideClosed={hideClosed}
                             highlightAssigneeId={highlightAssigneeId}
                             myself={myself}

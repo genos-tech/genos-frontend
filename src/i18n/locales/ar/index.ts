@@ -3827,6 +3827,7 @@ export const ar: DeepPartial<FullMessages> = {
             subTaskProjectLocked:
                 "تنتمي المهمة الفرعية إلى مشروع مهمتها الأصلية. انقل المهمة الرئيسية لتنقلها معها.",
             openTaskGraph: "فتح الرسم البياني للمهمة",
+            openMilestoneGraph: "فتح الرسم البياني للمعالم",
             openTaskGraphWithShortcut: "فتح الرسم البياني للمهمة ({shortcut})",
         },
         buttons: {
@@ -5674,6 +5675,8 @@ export const ar: DeepPartial<FullMessages> = {
         },
         diagram: {
             title: "الرسم البياني للمهمة",
+            milestoneTitle: "الرسم البياني للمعالم",
+            milestoneLoading: "جارٍ تحميل الرسم البياني للمعالم…",
             editSchedule: "تعديل التواريخ",
             loading: "جارٍ تحميل الرسم البياني للمهمة...",
             untitled: "بدون عنوان",

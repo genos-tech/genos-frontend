@@ -6650,6 +6650,7 @@ export const zh: DeepPartial<FullMessages> = {
             addStartDate: "添加开始日期",
             subTaskProjectLocked: "子任务归属于其父任务的项目。请移动顶层任务，子任务会随之移动。",
             openTaskGraph: "打开任务图",
+            openMilestoneGraph: "打开里程碑图",
             openTaskGraphWithShortcut: "打开任务图（{shortcut}）",
         },
         buttons: {
@@ -8444,6 +8445,8 @@ export const zh: DeepPartial<FullMessages> = {
         },
         diagram: {
             title: "任务图",
+            milestoneTitle: "里程碑图",
+            milestoneLoading: "正在加载里程碑图…",
             editSchedule: "编辑日期",
             loading: "正在加载任务图…",
             untitled: "无题",

@@ -274,6 +274,7 @@ export const tasks = {
         // which is the only entry point reachable via Ctrl+Cmd+G /
         // Ctrl+Alt+G.
         openTaskGraph: "Open task graph",
+        openMilestoneGraph: "Open milestone graph",
         openTaskGraphWithShortcut: "Open task graph ({shortcut})",
     },
 
@@ -2165,6 +2166,8 @@ export const tasks = {
     // Task graph (React Flow diagram) — tooltips on nodes and modal chrome.
     diagram: {
         title: "Task graph",
+        milestoneTitle: "Milestone graph",
+        milestoneLoading: "Loading milestone graph…",
         editSchedule: "Edit schedule",
         loading: "Loading task graph…",
         untitled: "Untitled",

@@ -3871,6 +3871,7 @@ export const hi: DeepPartial<FullMessages> = {
             subTaskProjectLocked:
                 "सब-टास्क अपने पैरेंट टास्क के प्रोजेक्ट में रहता है। इसे साथ ले जाने के लिए टॉप-लेवल टास्क को मूव करें।",
             openTaskGraph: "कार्य ग्राफ़ खोलें",
+            openMilestoneGraph: "माइलस्टोन ग्राफ़ खोलें",
             openTaskGraphWithShortcut: "कार्य ग्राफ़ खोलें ({shortcut})",
         },
         buttons: {
@@ -5734,6 +5735,8 @@ export const hi: DeepPartial<FullMessages> = {
         },
         diagram: {
             title: "कार्य ग्राफ़",
+            milestoneTitle: "माइलस्टोन ग्राफ़",
+            milestoneLoading: "माइलस्टोन ग्राफ़ लोड हो रहा है...",
             editSchedule: "तारीखें संपादित करें",
             loading: "कार्य ग्राफ़ लोड हो रहा है...",
             untitled: "शीर्षकहीन",
