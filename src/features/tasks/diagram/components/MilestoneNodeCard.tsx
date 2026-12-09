@@ -117,7 +117,11 @@ export const MilestoneNodeView = ({
             >
                 <MilestoneFlag size={16} />
                 <TaskIdText task={task} />
-                <StatusLabel status={task.status} />
+                <StatusLabel
+                    customStatusId={task.customStatusId}
+                    projectId={task.projectId}
+                    status={task.status}
+                />
                 {/* Schedule health — visible per milestone so the user spots a
                     slipping milestone inside a multi-milestone tree without
                     opening each card. Skipped when there's no window or no

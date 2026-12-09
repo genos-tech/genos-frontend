@@ -2237,8 +2237,8 @@ export const tasks = {
             // backend hierarchy still parents them under the milestone.
             addTaskToMilestone: "Add task under this milestone",
             // ModalTaskDiagram chrome.
-            hideClosed: "Hide closed tasks",
-            showClosed: "Show closed tasks",
+            hideClosed: "Hide closed and rejected tasks",
+            showClosed: "Show closed and rejected tasks",
             close: "Close",
             // DiagramLegend collapse / expand chevron.
             collapse: "Collapse",

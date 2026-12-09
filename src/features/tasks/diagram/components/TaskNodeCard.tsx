@@ -11,6 +11,7 @@ import { Clickable } from "../../../../components/ui/Clickable";
 import { InlineTitleEdit } from "../../../../components/ui/fields/InlineTitleEdit";
 import { MenuRow, MenuSurface } from "../../../../components/ui/MoreMenu";
 import { invisibleHitAreaSx, tallHitAreaSx } from "../../../../components/ui/touchTargets";
+import { useProjectStatuses } from "../../../../hooks/tasks/useProjectStatuses";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
@@ -24,7 +25,9 @@ import {
 } from "../../components/card";
 import { PriorityIcon } from "../../components/meta/PriorityIcon";
 import { StatusLabel } from "../../components/meta/StatusLabel";
+import { STATUS_DELETED } from "../../meta/taskStatuses";
 import { isDeletingStatus } from "../../utils/deletedStatus";
+import { pickableStatuses, resolveStatusRow } from "../../utils/projectStatus";
 import { statuses } from "../../utils/taskMeta";
 import { useDiagramZIndex } from "../diagramZIndex";
 import { TaskNodeData } from "../types";
@@ -107,6 +110,23 @@ export const TaskNodeView = ({
     const [editing, setEditing] = useState(false);
     const [dateEditorOpen, setDateEditorOpen] = useState(false);
     const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+    // The project's own statuses (MIP-3035): a task reads as one of them ("Ready" is Open),
+    // and the picker offers them, as the table's does. A project with none keeps the six.
+    const { statuses: projectRows } = useProjectStatuses(task.projectId, task.customStatusId);
+    const currentRow = resolveStatusRow(projectRows, task.status, task.customStatusId);
+    const systemStatuses = statuses.filter((s) => s.status !== STATUS_DELETED);
+    const deletedStatus = statuses.find((s) => s.status === STATUS_DELETED);
+    const statusCodeOf = (category: string) => statuses.find((s) => s.status === category)?.code;
+    const pickSystemStatus = (s: (typeof statuses)[number]) => {
+        if (s.status === task.status || s.status == null) return;
+        // "Deleted" is an Undo toast, not a status write (MIP-1303): the canvas hides the
+        // card and sends the delete when the toast is gone.
+        if (isDeletingStatus(s.status, task.status)) {
+            void onDelete();
+            return;
+        }
+        void onChange({ status: s.status, statusCode: s.code });
+    };
 
     const schedule = getScheduleStatus(task.startDate, task.dueDate, task.status, locale);
     const scheduleLabel = useScheduleLabel(schedule, task.status);
@@ -164,7 +184,11 @@ export const TaskNodeView = ({
                     trigger so users can move a task Open → WIP → Closed
                     without opening the preview. */}
                 {isExternal ? (
-                    <StatusLabel status={task.status} />
+                    <StatusLabel
+                        customStatusId={task.customStatusId}
+                        projectId={task.projectId}
+                        status={task.status}
+                    />
                 ) : (
                     <Dropdown
                         open={statusMenuOpen}
@@ -203,31 +227,54 @@ export const TaskNodeView = ({
                                 component="span"
                                 sx={{ display: "inline-flex", ...invisibleHitAreaSx("&") }}
                             >
-                                <StatusLabel status={task.status} />
+                                <StatusLabel
+                                    customStatusId={task.customStatusId}
+                                    projectId={task.projectId}
+                                    status={task.status}
+                                />
                             </Box>
                         </MenuButton>
                         {/* Escape closes the menu and stops there (MenuSurface keeps
                             keys from reaching the graph dialog it is rendered in). */}
                         <MenuSurface placement="bottom-start" zIndex={popupZIndex}>
-                            {statuses.map((s) => (
+                            {projectRows.length > 0
+                                ? pickableStatuses(projectRows, currentRow?.statusId).map(
+                                      (row) => (
+                                          <MenuRow
+                                              key={`st-${row.statusId}`}
+                                              selected={row.statusId === currentRow?.statusId}
+                                              onClick={() => {
+                                                  if (row.statusId === currentRow?.statusId)
+                                                      return;
+                                                  void onChange({
+                                                      status: row.category,
+                                                      statusCode: statusCodeOf(row.category),
+                                                      customStatusId: row.statusId,
+                                                  });
+                                              }}
+                                          >
+                                              <StatusLabel row={row} status={row.category} />
+                                          </MenuRow>
+                                      )
+                                  )
+                                : systemStatuses.map((s) => (
+                                      <MenuRow
+                                          key={s.status}
+                                          selected={s.status === task.status}
+                                          onClick={() => pickSystemStatus(s)}
+                                      >
+                                          <StatusLabel status={s.status} />
+                                      </MenuRow>
+                                  ))}
+                            {deletedStatus && (
                                 <MenuRow
-                                    key={s.status}
-                                    selected={s.status === task.status}
-                                    onClick={() => {
-                                        if (s.status === task.status || s.status == null) return;
-                                        // "Deleted" is an Undo toast, not a status write
-                                        // (MIP-1303): the canvas hides the card and sends
-                                        // the delete when the toast is gone.
-                                        if (isDeletingStatus(s.status, task.status)) {
-                                            void onDelete();
-                                            return;
-                                        }
-                                        void onChange({ status: s.status, statusCode: s.code });
-                                    }}
+                                    key={deletedStatus.status}
+                                    selected={false}
+                                    onClick={() => pickSystemStatus(deletedStatus)}
                                 >
-                                    <StatusLabel status={s.status} />
+                                    <StatusLabel status={deletedStatus.status} />
                                 </MenuRow>
-                            ))}
+                            )}
                         </MenuSurface>
                     </Dropdown>
                 )}

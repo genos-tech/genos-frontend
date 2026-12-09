@@ -2,15 +2,16 @@ import { Edge, MarkerType, Node } from "@xyflow/react";
 
 import { TaskTableProps } from "../../../../types/tasks";
 import { parseCalendarDate } from "../../../../utils/calendarDate";
-import { isFinishedStatus } from "../../meta/taskStatuses";
+import { isFinishedStatus, isUncountedStatus } from "../../meta/taskStatuses";
 import { Sprint } from "../../sprint-milestone/types";
 import { isOpenBlockerStatus } from "../../utils/blockerStatus";
 import {
     effectiveStatusOf,
-    isUnderClosedAncestor,
     isUnderDeletedAncestor,
     selectAncestorVerdicts,
 } from "../../utils/closedByAncestor";
+import { keptCustomStatusId } from "../../utils/projectStatus";
+import type { TaskPatchPayload } from "../services/patchTaskFields";
 import {
     DependencyEdgeData,
     EditableFields,
@@ -102,8 +103,12 @@ export const computeOverview = (
     for (const t of liveTasks) {
         if (t.id == null) continue;
         const taskId = Number(t.id);
-        const isClosed = isFinishedStatus(t.status) || isUnderClosedAncestor(t, verdicts);
-        if (taskId !== rootTaskId) {
+        // What the row reads as: its own status, unless a Closed or Rejected ancestor says otherwise.
+        const reads = effectiveStatusOf(t, verdicts);
+        const isClosed = isFinishedStatus(reads);
+        // Rejected is not progress: in neither the total nor the done count (MIP-2494, as the
+        // server's milestone counts and the board have it).
+        if (taskId !== rootTaskId && !isUncountedStatus(reads)) {
             total += 1;
             if (isClosed) closed += 1;
         }
@@ -368,6 +373,35 @@ export const buildNodesAndEdges = (
     };
 };
 
+/** What a card's edit sends to the server (MIP-3035: a pick of one of the project's own statuses
+ *  carries `custom_status`). Only the fields the edit names. */
+export const taskPatchOf = (patch: EditableFields): TaskPatchPayload => ({
+    ...(patch.title !== undefined ? { title: patch.title } : {}),
+    ...(patch.startDate !== undefined ? { start_date: patch.startDate } : {}),
+    ...(patch.dueDate !== undefined ? { due_date: patch.dueDate } : {}),
+    ...(patch.status !== undefined ? { status: patch.status } : {}),
+    ...(patch.statusCode !== undefined ? { status_code: patch.statusCode } : {}),
+    ...(patch.customStatusId !== undefined ? { custom_status: patch.customStatusId } : {}),
+});
+
+/** The task row with a saved edit applied, for every cache that mirrors it. A pick of the
+ *  project's own status keeps its id; any other write of `status` drops it once the category
+ *  changes, as the server does. */
+export const applyTaskEdit = (prev: TaskTableProps, patch: EditableFields): TaskTableProps => ({
+    ...prev,
+    ...(patch.title !== undefined ? { title: patch.title } : {}),
+    ...(patch.startDate !== undefined ? { startDate: patch.startDate } : {}),
+    ...(patch.dueDate !== undefined ? { dueDate: patch.dueDate } : {}),
+    ...(patch.status !== undefined
+        ? {
+              status: patch.status,
+              customStatusId:
+                  patch.customStatusId ??
+                  keptCustomStatusId(prev.status, patch.status, prev.customStatusId),
+          }
+        : {}),
+});
+
 export const todayIsoLocal = (): string => {
     const d = new Date();
     const y = d.getFullYear();
@@ -422,11 +456,14 @@ export const computeDescendantCounts = (
             // milestone node's "closed / total" badge matches the header
             // overview, which also excludes them.
             if (isDeletedStatus(child.status)) continue;
-            total += 1;
             // A child under a Closed task is Closed too, whatever its own row says
-            // (MIP-1382), so the badge agrees with the header overview.
-            if (isFinishedStatus(child.status) || isUnderClosedAncestor(child, verdicts))
-                closed += 1;
+            // (MIP-1382), and a Rejected one is not counted at all (MIP-2494), so the badge
+            // agrees with the header overview.
+            const reads = effectiveStatusOf(child, verdicts);
+            if (!isUncountedStatus(reads)) {
+                total += 1;
+                if (isFinishedStatus(reads)) closed += 1;
+            }
             const sub = walk(Number(child.id));
             total += sub.total;
             closed += sub.closed;
