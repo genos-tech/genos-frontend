@@ -124,8 +124,21 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     // The already-loaded copy is republished synchronously so the panel
     // paints immediately (as it does on first open); the refetch behind
     // it just refreshes the task.
+    //
+    // The note's task is also SELECTED, as every other "open task" entry point
+    // does (`setCurrentPreviewTaskId`): the preview pane is a task OR a
+    // milestone, and the pane's own state is shared with the Tasks page. A
+    // milestone preview opened earlier leaves `currentPreviewKind` at
+    // "milestone" (or the id of a milestone's backing task), and the panel
+    // then drew THAT milestone instead of this task, again on every click,
+    // until the milestone preview was closed (MIP-3049). Selecting the task
+    // resets the kind and the milestone id; a note on a milestone's own
+    // backing row still opens as that milestone (`TaskPreview` routes it).
     const handleOpenTask = useCallback(() => {
         const note = useNM.currentTaskNote;
+        if (note) {
+            useTM.setCurrentPreviewTaskId(note.taskId);
+        }
         if (currentTask) {
             useTM.setCurrentPreviewTask(currentTask);
         }
