@@ -119,8 +119,16 @@ describe("a 44px target on a touch screen, by source", () => {
         expect(source("features/tasks/diagram/components/nodeParts.tsx")).toContain(
             '...invisibleHitAreaSx("&")'
         );
-        expect(source("features/tasks/diagram/components/TaskNodeCard.tsx")).toContain(
+        // The status picker is one component, shared by the task card and the milestone card of a
+        // milestone graph (MIP-3035); both cards use it.
+        expect(source("features/tasks/diagram/components/NodeStatusPicker.tsx")).toContain(
             'sx={{ display: "inline-flex", ...invisibleHitAreaSx("&") }}'
+        );
+        expect(source("features/tasks/diagram/components/TaskNodeCard.tsx")).toContain(
+            "<NodeStatusPicker"
+        );
+        expect(source("features/tasks/diagram/components/MilestoneNodeCard.tsx")).toContain(
+            "<NodeStatusPicker"
         );
     });
 

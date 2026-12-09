@@ -19,10 +19,12 @@ import {
     TaskTitle,
 } from "../../components/card";
 import { StatusLabel } from "../../components/meta/StatusLabel";
+import { useDiagramZIndex } from "../diagramZIndex";
 import { TaskNodeData } from "../types";
 import { NODE_WIDTH } from "../utils/layoutDiagram";
 import { computeHealth, getMilestoneWindow, getScheduleStatus } from "../utils/scheduleStatus";
 import { DurationText, HealthLabel, NodeBadge, NodeHandles, NodeIconButton } from "./nodeParts";
+import { NodeStatusPicker } from "./NodeStatusPicker";
 import {
     dueToneOf,
     HEALTH_COLOR,
@@ -63,9 +65,13 @@ export const MilestoneNodeView = ({
         closedDescendantCount,
         totalDescendantCount,
         sprint,
+        milestoneGraph,
+        onChange,
         onAddSubtask,
         onOpenPreview,
     } = data;
+    // The status menu stacks ABOVE the enclosing diagram dialog (diagramZIndex.ts).
+    const popupZIndex = useDiagramZIndex() + 1;
 
     const schedule = getScheduleStatus(task.startDate, task.dueDate, task.status, locale);
     const scheduleLabel = useScheduleLabel(schedule, task.status);
@@ -117,11 +123,17 @@ export const MilestoneNodeView = ({
             >
                 <MilestoneFlag size={16} />
                 <TaskIdText task={task} />
-                <StatusLabel
-                    customStatusId={task.customStatusId}
-                    projectId={task.projectId}
-                    status={task.status}
-                />
+                {/* In a milestone graph the status is picked here (MIP-3035); in a task graph the
+                    milestone is the tree's top and its status stays in its preview. */}
+                {milestoneGraph ? (
+                    <NodeStatusPicker popupZIndex={popupZIndex} task={task} onChange={onChange} />
+                ) : (
+                    <StatusLabel
+                        customStatusId={task.customStatusId}
+                        projectId={task.projectId}
+                        status={task.status}
+                    />
+                )}
                 {/* Schedule health — visible per milestone so the user spots a
                     slipping milestone inside a multi-milestone tree without
                     opening each card. Skipped when there's no window or no
@@ -274,13 +286,16 @@ export const MilestoneNodeView = ({
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
                 <NodeBadge>{t.tasks.titleBlock.milestoneBadge}</NodeBadge>
                 <Box sx={{ flex: 1 }} />
-                <AppTooltip title={t.tasks.diagram.tooltips.addTaskToMilestone}>
-                    <Box component="span" sx={{ display: "inline-flex" }}>
-                        <NodeIconButton size={24} onClick={() => void onAddSubtask()}>
-                            <AddRoundedIcon sx={{ fontSize: 16 }} />
-                        </NodeIconButton>
-                    </Box>
-                </AppTooltip>
+                {/* A milestone graph holds milestones only: a task added here would not appear. */}
+                {!milestoneGraph && (
+                    <AppTooltip title={t.tasks.diagram.tooltips.addTaskToMilestone}>
+                        <Box component="span" sx={{ display: "inline-flex" }}>
+                            <NodeIconButton size={24} onClick={() => void onAddSubtask()}>
+                                <AddRoundedIcon sx={{ fontSize: 16 }} />
+                            </NodeIconButton>
+                        </Box>
+                    </AppTooltip>
+                )}
             </Box>
         </TaskCardFrame>
     );

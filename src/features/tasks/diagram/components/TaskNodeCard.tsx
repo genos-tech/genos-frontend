@@ -3,15 +3,13 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import LaunchRoundedIcon from "@mui/icons-material/LaunchRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
-import { Box, Dropdown, MenuButton } from "@mui/joy";
+import { Box } from "@mui/joy";
 import { NodeProps } from "@xyflow/react";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { InlineTitleEdit } from "../../../../components/ui/fields/InlineTitleEdit";
-import { MenuRow, MenuSurface } from "../../../../components/ui/MoreMenu";
-import { invisibleHitAreaSx, tallHitAreaSx } from "../../../../components/ui/touchTargets";
-import { useProjectStatuses } from "../../../../hooks/tasks/useProjectStatuses";
+import { tallHitAreaSx } from "../../../../components/ui/touchTargets";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
@@ -25,10 +23,6 @@ import {
 } from "../../components/card";
 import { PriorityIcon } from "../../components/meta/PriorityIcon";
 import { StatusLabel } from "../../components/meta/StatusLabel";
-import { STATUS_DELETED } from "../../meta/taskStatuses";
-import { isDeletingStatus } from "../../utils/deletedStatus";
-import { pickableStatuses, resolveStatusRow } from "../../utils/projectStatus";
-import { statuses } from "../../utils/taskMeta";
 import { useDiagramZIndex } from "../diagramZIndex";
 import { TaskNodeData } from "../types";
 import { NODE_WIDTH } from "../utils/layoutDiagram";
@@ -41,6 +35,7 @@ import {
     NodeHandles,
     NodeIconButton,
 } from "./nodeParts";
+import { NodeStatusPicker } from "./NodeStatusPicker";
 import { dueToneOf, NODE_TITLE_MIN_HEIGHT, scheduleDateText, useScheduleLabel } from "./nodeTone";
 
 /**
@@ -109,24 +104,6 @@ export const TaskNodeView = ({
 
     const [editing, setEditing] = useState(false);
     const [dateEditorOpen, setDateEditorOpen] = useState(false);
-    const [statusMenuOpen, setStatusMenuOpen] = useState(false);
-    // The project's own statuses (MIP-3035): a task reads as one of them ("Ready" is Open),
-    // and the picker offers them, as the table's does. A project with none keeps the six.
-    const { statuses: projectRows } = useProjectStatuses(task.projectId, task.customStatusId);
-    const currentRow = resolveStatusRow(projectRows, task.status, task.customStatusId);
-    const systemStatuses = statuses.filter((s) => s.status !== STATUS_DELETED);
-    const deletedStatus = statuses.find((s) => s.status === STATUS_DELETED);
-    const statusCodeOf = (category: string) => statuses.find((s) => s.status === category)?.code;
-    const pickSystemStatus = (s: (typeof statuses)[number]) => {
-        if (s.status === task.status || s.status == null) return;
-        // "Deleted" is an Undo toast, not a status write (MIP-1303): the canvas hides the
-        // card and sends the delete when the toast is gone.
-        if (isDeletingStatus(s.status, task.status)) {
-            void onDelete();
-            return;
-        }
-        void onChange({ status: s.status, statusCode: s.code });
-    };
 
     const schedule = getScheduleStatus(task.startDate, task.dueDate, task.status, locale);
     const scheduleLabel = useScheduleLabel(schedule, task.status);
@@ -190,93 +167,12 @@ export const TaskNodeView = ({
                         status={task.status}
                     />
                 ) : (
-                    <Dropdown
-                        open={statusMenuOpen}
-                        onOpenChange={(_, open) => setStatusMenuOpen(open)}
-                    >
-                        <MenuButton
-                            slots={{ root: "button" }}
-                            slotProps={{
-                                root: {
-                                    // `nodrag nopan nowheel` stops React Flow
-                                    // grabbing the gesture before Joy's
-                                    // MenuButton can handle it. Stopping
-                                    // pointerdown/mousedown is belt-and-
-                                    // suspenders because RF listens to pointer
-                                    // events too.
-                                    className: "nodrag nopan nowheel",
-                                    onPointerDown: (e) => e.stopPropagation(),
-                                    onMouseDown: (e) => e.stopPropagation(),
-                                    style: {
-                                        background: "transparent",
-                                        border: "none",
-                                        padding: 0,
-                                        cursor: "pointer",
-                                        borderRadius: "5px",
-                                        display: "inline-flex",
-                                        alignItems: "center",
-                                        minWidth: 0,
-                                    },
-                                },
-                            }}
-                        >
-                            {/* The 19px label is a 44px-tall tap on a touch screen: the area is
-                                on this wrapper because the button above is a bare `button`
-                                slot, which drops `sx`. */}
-                            <Box
-                                component="span"
-                                sx={{ display: "inline-flex", ...invisibleHitAreaSx("&") }}
-                            >
-                                <StatusLabel
-                                    customStatusId={task.customStatusId}
-                                    projectId={task.projectId}
-                                    status={task.status}
-                                />
-                            </Box>
-                        </MenuButton>
-                        {/* Escape closes the menu and stops there (MenuSurface keeps
-                            keys from reaching the graph dialog it is rendered in). */}
-                        <MenuSurface placement="bottom-start" zIndex={popupZIndex}>
-                            {projectRows.length > 0
-                                ? pickableStatuses(projectRows, currentRow?.statusId).map(
-                                      (row) => (
-                                          <MenuRow
-                                              key={`st-${row.statusId}`}
-                                              selected={row.statusId === currentRow?.statusId}
-                                              onClick={() => {
-                                                  if (row.statusId === currentRow?.statusId)
-                                                      return;
-                                                  void onChange({
-                                                      status: row.category,
-                                                      statusCode: statusCodeOf(row.category),
-                                                      customStatusId: row.statusId,
-                                                  });
-                                              }}
-                                          >
-                                              <StatusLabel row={row} status={row.category} />
-                                          </MenuRow>
-                                      )
-                                  )
-                                : systemStatuses.map((s) => (
-                                      <MenuRow
-                                          key={s.status}
-                                          selected={s.status === task.status}
-                                          onClick={() => pickSystemStatus(s)}
-                                      >
-                                          <StatusLabel status={s.status} />
-                                      </MenuRow>
-                                  ))}
-                            {deletedStatus && (
-                                <MenuRow
-                                    key={deletedStatus.status}
-                                    selected={false}
-                                    onClick={() => pickSystemStatus(deletedStatus)}
-                                >
-                                    <StatusLabel status={deletedStatus.status} />
-                                </MenuRow>
-                            )}
-                        </MenuSurface>
-                    </Dropdown>
+                    <NodeStatusPicker
+                        popupZIndex={popupZIndex}
+                        task={task}
+                        onChange={onChange}
+                        onDelete={onDelete}
+                    />
                 )}
                 {openBlockerCount > 0 && !isExternal && (
                     <BlockerCount

@@ -22,6 +22,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
+import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
@@ -37,6 +38,7 @@ import { canCustomizeTaskFields, isOwnerOfProject } from "../../../archive/proje
 import { ModalCustomizeTaskFields } from "../modals/ModalCustomizeTaskFields";
 import { ModalImportTasksCsv } from "../modals/ModalImportTasksCsv";
 import { ModalProjectStatuses } from "../statuses/ModalProjectStatuses";
+import { ProjectMilestoneGraphButton } from "./ProjectMilestoneGraphButton";
 import { TaskRefreshButton } from "./TaskRefreshButton";
 import { TaskSearchBar } from "./TaskSearchBar";
 
@@ -47,6 +49,8 @@ interface TaskHeaderProps {
     useUISM: UIStateManagementState;
     useTEM: TeamManagementState;
     usePM: ProjectManagementState;
+    /** The milestone graph's data and edits (MIP-3035). */
+    useSM: SprintMilestoneManagementState;
     onCreateProject: () => void;
     onManageTags: () => void;
     onDeleteProject: () => void;
@@ -66,6 +70,7 @@ export const TaskHeader = ({
     useUISM,
     useTEM,
     usePM,
+    useSM,
     onCreateProject,
     onManageTags,
     onDeleteProject,
@@ -278,6 +283,19 @@ export const TaskHeader = ({
                         {currentProjectId && (
                             <TaskRefreshButton
                                 onRefresh={() => usePM.refreshProjectTasks(currentProjectId)}
+                            />
+                        )}
+
+                        {/* Every milestone of the project and the dependencies between them
+                            (MIP-3035). */}
+                        {usePM.currentProject && (
+                            <ProjectMilestoneGraphButton
+                                myself={myself}
+                                projectId={usePM.currentProject.projectId}
+                                projectName={usePM.currentProject.projectName}
+                                usePM={usePM}
+                                useSM={useSM}
+                                useTM={useTM}
                             />
                         )}
 

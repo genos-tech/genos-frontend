@@ -68,6 +68,9 @@ export type TaskNodeData = {
      * milestone are never dimmed.
      */
     isDimmed?: boolean;
+    /** The card sits in a milestone graph (MIP-3035): a milestone's status is picked on it, and
+     *  it has no "add a task" button (the graph holds milestones only). */
+    milestoneGraph?: boolean;
     /** Mirrors `task.isMilestone`, surfaced for fast lookups during render. */
     isMilestone: boolean;
     /**
@@ -138,9 +141,19 @@ export type DependencyEdgeData = {
  */
 export type TaskGraphScope = "tree" | "task";
 
+/** What a graph draws: one milestone's tasks (the default), or every milestone of a project
+ *  with the dependencies between them (MIP-3035). */
+export type TaskGraphKind = "tasks" | "milestones";
+
+/** A milestone's work, as the server counts it (Rejected and Deleted left out). */
+export type MilestoneProgress = { total: number; closed: number };
+
 // Shape returned by `loadTaskGraph`. The deps array is parallel to the
 // tasks array — `deps[i]` belongs to `tasks[i]`. (Caller hydrates from
 // these into nodes/edges.)
+/** The `rootTaskId` of a graph that has no root (a milestone graph): no task has this id. */
+export const NO_ROOT_TASK_ID = -1;
+
 export type TaskGraph = {
     /**
      * The task the tree is actually rooted at: the top of the parent
@@ -152,6 +165,12 @@ export type TaskGraph = {
      * milestone or parent.
      */
     rootTaskId: number;
+    /** `milestones`: the project's milestones, no root (`rootTaskId` is `NO_ROOT_TASK_ID`), the
+     *  progress of each from `milestoneProgress`. Absent or `tasks`: one milestone's tree. */
+    kind?: TaskGraphKind;
+    /** Per milestone-backing task id: the server's counts, drawn on its card instead of counts
+     *  over the tasks of a tree (a milestone graph holds no tasks). `kind: "milestones"` only. */
+    milestoneProgress?: ReadonlyMap<number, MilestoneProgress>;
     /** Every task in the descendant tree, including the root. */
     tasks: TaskTableProps[];
     /**

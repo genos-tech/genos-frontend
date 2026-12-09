@@ -37,6 +37,7 @@ const openMenu = (userId: string, taskFieldRules: Rules | null) => {
                     socket={null}
                     useCM={{ allChats: [] } as never}
                     usePM={{ currentProject: project, projects: [] } as never}
+                    useSM={{} as never}
                     useTEM={{ teamMembers: [] } as never}
                     useTM={{ taskFieldRules, isCreatingTask: { flag: false } } as never}
                     useUISM={{} as never}

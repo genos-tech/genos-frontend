@@ -105,7 +105,7 @@ const collectDescendantTree = (
  * filled with safe defaults — the ghost is read-only so they're
  * never edited.
  */
-const refToGhostTask = (ref: TaskDependencyRef): TaskTableProps => {
+export const refToGhostTask = (ref: TaskDependencyRef): TaskTableProps => {
     const statusLabel = ref.status?.status ?? null;
     return {
         id: String(ref.otherTaskId),
@@ -156,7 +156,7 @@ const refToGhostTask = (ref: TaskDependencyRef): TaskTableProps => {
  * path fails (no worker, a sync error) or finds nothing, the full request is
  * still made, so the diagram never shows less than it did.
  */
-const loadAllProjectTasks = async (
+export const loadAllProjectTasks = async (
     myself: UserProps,
     projectId: number,
     accessToken: string | null
@@ -172,6 +172,69 @@ const loadAllProjectTasks = async (
     }
     const response = await loadProjectTasksFromApi(myself, projectId, accessToken, null);
     return Array.isArray(response?.tasks) ? (response.tasks as TaskTableProps[]) : null;
+};
+
+/**
+ * The dependency edges between the drawn tasks, and a ghost card for every task on the far end of
+ * an edge that is not drawn. Each edge once: the blocker's `blocking` list and the blocked task's
+ * `blockedBy` list are the same row. Shared by the tree graph and the milestone graph (MIP-3035).
+ */
+export const assembleDependencies = (
+    ownerTaskIds: readonly number[],
+    drawnIds: ReadonlySet<number>,
+    depsByTask:
+        | Record<number, { blocking: TaskDependencyRef[]; blockedBy: TaskDependencyRef[] }>
+        | undefined
+): { dependencyEdges: TaskGraph["dependencyEdges"]; externalTasks: TaskTableProps[] } => {
+    const seen = new Set<number>();
+    const dependencyEdges: TaskGraph["dependencyEdges"] = [];
+    // Map keyed by the external task id so ghosts are deduped when
+    // multiple visible tasks reference the same outside endpoint.
+    const externalById = new Map<number, TaskTableProps>();
+
+    ownerTaskIds.forEach((ownerTaskId) => {
+        const res = depsByTask?.[ownerTaskId];
+        if (!res) return;
+
+        // Owner's "blocking" list: owner blocks otherTask.
+        for (const d of res.blocking) {
+            if (seen.has(d.dependencyId)) continue;
+            seen.add(d.dependencyId);
+            if (!drawnIds.has(d.otherTaskId)) {
+                if (!externalById.has(d.otherTaskId)) {
+                    externalById.set(d.otherTaskId, refToGhostTask(d));
+                }
+            }
+            dependencyEdges.push({
+                dependencyId: d.dependencyId,
+                blockerTaskId: ownerTaskId,
+                blockedTaskId: d.otherTaskId,
+                otherStatus: d.status,
+            });
+        }
+
+        // Owner's "blockedBy" list: otherTask blocks owner.
+        for (const d of res.blockedBy) {
+            if (seen.has(d.dependencyId)) continue;
+            seen.add(d.dependencyId);
+            if (!drawnIds.has(d.otherTaskId)) {
+                if (!externalById.has(d.otherTaskId)) {
+                    externalById.set(d.otherTaskId, refToGhostTask(d));
+                }
+            }
+            dependencyEdges.push({
+                dependencyId: d.dependencyId,
+                blockerTaskId: d.otherTaskId,
+                blockedTaskId: ownerTaskId,
+                otherStatus: d.status,
+                // The ref is the blocker here, so the server's reading of it (a blocker under a
+                // Closed parent reads Closed) is its status for the blocker count (MIP-1549).
+                blockerStatus: refEffectiveStatus(d),
+            });
+        }
+    });
+
+    return { dependencyEdges, externalTasks: Array.from(externalById.values()) };
 };
 
 /**
@@ -216,58 +279,16 @@ export const loadTaskGraph = async (
     const batch = await loadTaskDependenciesBatched(visibleTaskIds, accessToken);
     const depsByTask = batch?.byTask;
 
-    const seen = new Set<number>();
-    const dependencyEdges: TaskGraph["dependencyEdges"] = [];
-    // Map keyed by the external task id so ghosts are deduped when
-    // multiple visible tasks reference the same outside endpoint.
-    const externalById = new Map<number, TaskTableProps>();
-
-    visibleTaskIds.forEach((ownerTaskId) => {
-        const res = depsByTask?.[ownerTaskId];
-        if (!res) return;
-
-        // Owner's "blocking" list: owner blocks otherTask.
-        for (const d of res.blocking) {
-            if (seen.has(d.dependencyId)) continue;
-            seen.add(d.dependencyId);
-            if (!visibleIds.has(d.otherTaskId)) {
-                if (!externalById.has(d.otherTaskId)) {
-                    externalById.set(d.otherTaskId, refToGhostTask(d));
-                }
-            }
-            dependencyEdges.push({
-                dependencyId: d.dependencyId,
-                blockerTaskId: ownerTaskId,
-                blockedTaskId: d.otherTaskId,
-                otherStatus: d.status,
-            });
-        }
-
-        // Owner's "blockedBy" list: otherTask blocks owner.
-        for (const d of res.blockedBy) {
-            if (seen.has(d.dependencyId)) continue;
-            seen.add(d.dependencyId);
-            if (!visibleIds.has(d.otherTaskId)) {
-                if (!externalById.has(d.otherTaskId)) {
-                    externalById.set(d.otherTaskId, refToGhostTask(d));
-                }
-            }
-            dependencyEdges.push({
-                dependencyId: d.dependencyId,
-                blockerTaskId: d.otherTaskId,
-                blockedTaskId: ownerTaskId,
-                otherStatus: d.status,
-                // The ref is the blocker here, so the server's reading of it (a blocker under a
-                // Closed parent reads Closed) is its status for the blocker count (MIP-1549).
-                blockerStatus: refEffectiveStatus(d),
-            });
-        }
-    });
+    const { dependencyEdges, externalTasks } = assembleDependencies(
+        visibleTaskIds,
+        visibleIds,
+        depsByTask
+    );
 
     return {
         rootTaskId,
         tasks: visibleTasks,
-        externalTasks: Array.from(externalById.values()),
+        externalTasks,
         dependencyEdges,
         dependenciesIncomplete: !batch || batch.failedIds.length > 0,
     };

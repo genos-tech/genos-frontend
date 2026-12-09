@@ -151,6 +151,7 @@ export const TaskHomeLayout = ({
                         socket={socket}
                         useCM={useCM}
                         usePM={usePM}
+                        useSM={useSM}
                         useTEM={useTEM}
                         useTM={useTM}
                         useUISM={useUISM}

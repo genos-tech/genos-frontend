@@ -6913,6 +6913,7 @@ export const ja: DeepPartial<FullMessages> = {
             subTaskProjectLocked:
                 "サブタスクは親タスクのプロジェクトに属します。移動するには親のトップレベルタスクを移動してください。",
             openTaskGraph: "タスクグラフを開く",
+            openMilestoneGraph: "マイルストーングラフを開く",
             openTaskGraphWithShortcut: "タスク図を開く ({shortcut})",
         },
         buttons: {
@@ -8786,6 +8787,8 @@ export const ja: DeepPartial<FullMessages> = {
         },
         diagram: {
             title: "タスクグラフ",
+            milestoneTitle: "マイルストーングラフ",
+            milestoneLoading: "マイルストーングラフを読み込み中…",
             editSchedule: "日程を編集",
             loading: "タスクグラフを読み込み中…",
             untitled: "無題",

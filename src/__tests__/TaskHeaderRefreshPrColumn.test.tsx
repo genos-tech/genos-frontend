@@ -32,6 +32,7 @@ const mount = (currentProject: Record<string, unknown> | null) => {
                     socket={null}
                     useCM={{ allChats: [] } as never}
                     usePM={{ currentProject, projects: [], refreshProjectTasks } as never}
+                    useSM={{} as never}
                     useTEM={{ teamMembers: [] } as never}
                     useTM={{ isCreatingTask: { flag: false }, handleCreateTask: vi.fn() } as never}
                     useUISM={{} as never}

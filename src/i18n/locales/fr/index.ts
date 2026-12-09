@@ -7052,6 +7052,7 @@ export const fr: DeepPartial<FullMessages> = {
             subTaskProjectLocked:
                 "Une sous-tâche appartient au projet de sa tâche parente. Déplacez la tâche de premier niveau pour l'emmener avec elle.",
             openTaskGraph: "Ouvrir le graphique des tâches",
+            openMilestoneGraph: "Ouvrir le graphique des jalons",
             openTaskGraphWithShortcut: "Ouvrir le graphique des tâches ({shortcut})",
         },
         buttons: {
@@ -8942,6 +8943,8 @@ export const fr: DeepPartial<FullMessages> = {
         },
         diagram: {
             title: "Graphique des tâches",
+            milestoneTitle: "Graphique des jalons",
+            milestoneLoading: "Chargement du graphique des jalons…",
             editSchedule: "Modifier les dates",
             loading: "Chargement du graphique des tâches…",
             untitled: "Sans titre",

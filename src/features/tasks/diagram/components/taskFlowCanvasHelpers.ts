@@ -19,6 +19,7 @@ import {
     ScheduleOverview,
     StructureEdgeData,
     TaskGraph,
+    TaskGraphKind,
     TaskNodeData,
 } from "../types";
 import { computeAnchoredExternalIds, computeHiddenTaskIds } from "../utils/computeHiddenTaskIds";
@@ -193,7 +194,10 @@ export const buildNodesAndEdges = (
         const id = String(task.id);
         const taskId = Number(task.id);
         const isMilestone = task.isMilestone === true && !isExternal;
-        const counts = descendantCounts.get(taskId) ?? { total: 0, closed: 0 };
+        // A milestone graph holds no tasks to count: the card draws the server's own numbers (the
+        // ones the milestone list shows).
+        const counts = graph.milestoneProgress?.get(taskId) ??
+            descendantCounts.get(taskId) ?? { total: 0, closed: 0 };
         // Project name: ghosts ship their own (stashed on the synthesised
         // row by `refToGhostTask`); internal tasks fall back to the
         // diagram's project name since every internal row is from that
@@ -228,6 +232,7 @@ export const buildNodesAndEdges = (
                 task.assigneeId != null &&
                 String(task.assigneeId) !== String(highlightAssigneeId),
             isMilestone,
+            milestoneGraph: graph.kind === "milestones" ? true : undefined,
             isExternal,
             openBlockerCount: openBlockerCountByTask.get(taskId) ?? 0,
             closedDescendantCount: counts.closed,
@@ -382,6 +387,31 @@ export const taskPatchOf = (patch: EditableFields): TaskPatchPayload => ({
     ...(patch.status !== undefined ? { status: patch.status } : {}),
     ...(patch.statusCode !== undefined ? { status_code: patch.statusCode } : {}),
     ...(patch.customStatusId !== undefined ? { custom_status: patch.customStatusId } : {}),
+});
+
+/**
+ * The milestone whose own record takes this edit, or null when the task row does (MIP-3035). A
+ * milestone's status is the milestone record's, mirrored onto its backing task row, so in a
+ * milestone graph a status pick on a milestone card is written there; any other edit, and any
+ * edit in a task graph, is the task row's as it always was.
+ */
+export const milestoneStatusTarget = (
+    kind: TaskGraphKind,
+    row: Pick<TaskTableProps, "isMilestone" | "milestoneId"> | undefined,
+    patch: EditableFields
+): number | null => {
+    if (kind !== "milestones" || row?.isMilestone !== true || row.milestoneId == null) return null;
+    if (patch.status === undefined && patch.customStatusId === undefined) return null;
+    return Number(row.milestoneId);
+};
+
+/** The status fields of a milestone update: what the milestone preview's status picker sends. */
+export const milestoneStatusInput = (
+    patch: EditableFields
+): { status?: string; statusCode?: number | null; customStatusId?: number } => ({
+    ...(patch.status !== undefined ? { status: patch.status } : {}),
+    ...(patch.statusCode !== undefined ? { statusCode: patch.statusCode } : {}),
+    ...(patch.customStatusId !== undefined ? { customStatusId: patch.customStatusId } : {}),
 });
 
 /** The task row with a saved edit applied, for every cache that mirrors it. A pick of the

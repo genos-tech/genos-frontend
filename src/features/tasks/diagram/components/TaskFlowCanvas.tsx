@@ -61,6 +61,7 @@ import { taskMetaLabel } from "../../utils/taskMeta";
 import { DIAGRAM_LIFT, URL_LINK_MODAL_DEFAULT_Z, useDiagramZIndex } from "../diagramZIndex";
 import { createDiagramSubtask } from "../services/createDiagramSubtask";
 import { loadMilestoneBurndown } from "../services/loadMilestoneBurndown";
+import { loadMilestoneGraph } from "../services/loadMilestoneGraph";
 import { loadTaskGraph } from "../services/loadTaskGraph";
 import { patchTaskFields } from "../services/patchTaskFields";
 import {
@@ -71,6 +72,7 @@ import {
     ScheduleOverview,
     StructureEdgeData,
     TaskGraph,
+    TaskGraphKind,
     TaskGraphScope,
     TaskNodeData,
 } from "../types";
@@ -89,6 +91,8 @@ import {
     buildNodesAndEdges,
     buildOpenBlockerCountByTask,
     computeOverview,
+    milestoneStatusInput,
+    milestoneStatusTarget,
     taskPatchOf,
 } from "./taskFlowCanvasHelpers";
 import { TaskNodeCard } from "./TaskNodeCard";
@@ -104,6 +108,9 @@ type Props = {
     /** "tree" (default) draws the anchor's whole hierarchy from the milestone down;
      *  "task" draws only the anchor and its subtasks. */
     scope?: TaskGraphScope;
+    /** `milestones`: every milestone of the project, with the dependencies between them, and no
+     *  root (MIP-3035). Default `tasks`: one milestone's tree. */
+    graphKind?: TaskGraphKind;
     projectId: number;
     useTM: TaskManagementState;
     /** Needed for cross-project navigation when the user clicks a
@@ -171,6 +178,7 @@ const CanvasInner = ({
     myself,
     rootTaskId,
     scope = "tree",
+    graphKind = "tasks",
     projectId,
     useTM,
     usePM,
@@ -272,7 +280,10 @@ const CanvasInner = ({
 
     const refresh = useCallback(async () => {
         setError(null);
-        const graph = await loadTaskGraph(myself, projectId, rootTaskId, accessToken, scope);
+        const graph =
+            graphKind === "milestones"
+                ? await loadMilestoneGraph(myself, projectId, accessToken)
+                : await loadTaskGraph(myself, projectId, rootTaskId, accessToken, scope);
         if (!graph) {
             setError(t.tasks.diagram.errors.load);
             setLoading(false);
@@ -300,16 +311,18 @@ const CanvasInner = ({
             // task span). We don't await — the rest of the canvas
             // renders immediately and the sparkline appears once data
             // arrives.
-            const window = overview.health
-                ? overview.sprint
-                    ? {
-                          start: overview.sprint.startDate,
-                          end: overview.sprint.endDate,
-                      }
-                    : overview.spanStart && overview.spanEnd
-                      ? { start: overview.spanStart, end: overview.spanEnd }
-                      : null
-                : null;
+            // A milestone graph holds milestones, not the tasks a burndown counts.
+            const window =
+                overview.health && graph.kind !== "milestones"
+                    ? overview.sprint
+                        ? {
+                              start: overview.sprint.startDate,
+                              end: overview.sprint.endDate,
+                          }
+                        : overview.spanStart && overview.spanEnd
+                          ? { start: overview.spanStart, end: overview.spanEnd }
+                          : null
+                    : null;
             if (window) {
                 const taskIds = graph.tasks
                     .map((t) => (t.id == null ? null : Number(t.id)))
@@ -330,6 +343,7 @@ const CanvasInner = ({
         projectId,
         rootTaskId,
         scope,
+        graphKind,
         accessToken,
         onOverviewChange,
         publishOverview,
@@ -348,7 +362,23 @@ const CanvasInner = ({
             patch: EditableFields,
             failureText: string = t.tasks.diagram.errors.update
         ): Promise<boolean> => {
-            const res = await patchTaskFields(taskId, taskPatchOf(patch), accessToken);
+            // A milestone's status lives on the milestone's own record (the task row follows it),
+            // so in a milestone graph the pick goes where the milestone preview sends it
+            // (MIP-3035). Everything else a card edits is the task row's, as before.
+            const row = graphRef.current?.tasks.find((t) => Number(t.id) === taskId);
+            const milestoneId = milestoneStatusTarget(graphKind, row, patch);
+            let res: { ok: boolean; error?: string };
+            if (milestoneId != null) {
+                const updated = useSM
+                    ? await useSM.updateExistingMilestone(
+                          { milestoneId, ...milestoneStatusInput(patch) },
+                          projectId
+                      )
+                    : null;
+                res = { ok: updated != null };
+            } else {
+                res = await patchTaskFields(taskId, taskPatchOf(patch), accessToken);
+            }
             if (!res.ok) {
                 setError(res.error ?? failureText);
                 return false;
@@ -440,7 +470,7 @@ const CanvasInner = ({
             }
             return true;
         },
-        [accessToken, projectId, useTM, t.tasks.diagram.errors.update]
+        [accessToken, projectId, useTM, useSM, graphKind, t.tasks.diagram.errors.update]
     );
 
     const handleAddSubtask = useCallback(
@@ -1153,7 +1183,15 @@ const CanvasInner = ({
                         backdropFilter: "blur(2px)",
                     }}
                 >
-                    <Spinner caption={t.tasks.diagram.loading} size="lg" stacked />
+                    <Spinner
+                        size="lg"
+                        caption={
+                            graphKind === "milestones"
+                                ? t.tasks.diagram.milestoneLoading
+                                : t.tasks.diagram.loading
+                        }
+                        stacked
+                    />
                 </Stack>
             )}
             {error && (

@@ -34,6 +34,7 @@ const renderHeader = (onDeleteProject: () => void) =>
                     socket={null}
                     useCM={{ allChats: [] } as never}
                     usePM={{ currentProject: project, projects: [] } as never}
+                    useSM={{} as never}
                     useTEM={{ teamMembers: [] } as never}
                     useUISM={{} as never}
                     useTM={

@@ -3906,6 +3906,7 @@ export const es: DeepPartial<FullMessages> = {
             subTaskProjectLocked:
                 "Una subtarea pertenece al proyecto de su tarea principal. Mueve la tarea de nivel superior y la subtarea se moverá con ella.",
             openTaskGraph: "Abrir gráfico de tareas",
+            openMilestoneGraph: "Abrir gráfico de hitos",
             openTaskGraphWithShortcut: "Abrir gráfico de tareas ({shortcut})",
         },
         buttons: {
@@ -5785,6 +5786,8 @@ export const es: DeepPartial<FullMessages> = {
         },
         diagram: {
             title: "Gráfico de tareas",
+            milestoneTitle: "Gráfico de hitos",
+            milestoneLoading: "Cargando gráfico de hitos…",
             editSchedule: "Editar fechas",
             loading: "Cargando gráfico de tareas…",
             untitled: "Intitulado",
