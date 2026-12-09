@@ -7,7 +7,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import type { DueTone } from "../../components/card";
-import { isFinishedStatus } from "../../meta/taskStatuses";
+import { isFinishedStatus, STATUS_REJECTED } from "../../meta/taskStatuses";
 import type { ScheduleHealthTone, ScheduleStatus, ScheduleTone } from "../utils/scheduleStatus";
 
 /** A schedule tone as the family's due tone (so the node's date reads like the
@@ -15,6 +15,9 @@ import type { ScheduleHealthTone, ScheduleStatus, ScheduleTone } from "../utils/
  *  A closed task is "success" and is quiet too: its status already says so. */
 export const dueToneOf = (tone: ScheduleTone): DueTone =>
     tone === "red" ? "overdue" : tone === "amber" ? "soon" : "later";
+
+const isRejectedStatus = (status: string | null | undefined): boolean =>
+    (status ?? "").toLowerCase() === STATUS_REJECTED.toLowerCase();
 
 /** The relative-due words under a node's dates ("Overdue 3d", "Due tomorrow",
  *  "Closed"), or null when the task has no due date. */
@@ -26,6 +29,7 @@ export const useScheduleLabel = (
     const days = schedule.daysUntilDue;
     if (days == null) return null;
     const s = t.tasks.diagram.schedule;
+    if (isRejectedStatus(status)) return t.tasks.filters.rejected;
     if (isFinishedStatus(status)) return s.closed;
     if (days < 0) return fmt(s.overdueDays, { count: -days });
     if (days === 0) return s.dueToday;

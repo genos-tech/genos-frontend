@@ -12,6 +12,8 @@ export type EditableFields = {
     dueDate?: string | null;
     status?: string;
     statusCode?: number | null;
+    /** One of the project's own statuses, picked on the card (MIP-3035). */
+    customStatusId?: number;
 };
 
 // Data attached to a `task` or `milestone` React Flow node. The card

@@ -85,9 +85,11 @@ import { DiagramLegend } from "./DiagramLegend";
 import { MilestoneNodeCard } from "./MilestoneNodeCard";
 import { ParentChildEdge } from "./ParentChildEdge";
 import {
+    applyTaskEdit,
     buildNodesAndEdges,
     buildOpenBlockerCountByTask,
     computeOverview,
+    taskPatchOf,
 } from "./taskFlowCanvasHelpers";
 import { TaskNodeCard } from "./TaskNodeCard";
 
@@ -346,17 +348,7 @@ const CanvasInner = ({
             patch: EditableFields,
             failureText: string = t.tasks.diagram.errors.update
         ): Promise<boolean> => {
-            const res = await patchTaskFields(
-                taskId,
-                {
-                    ...(patch.title !== undefined ? { title: patch.title } : {}),
-                    ...(patch.startDate !== undefined ? { start_date: patch.startDate } : {}),
-                    ...(patch.dueDate !== undefined ? { due_date: patch.dueDate } : {}),
-                    ...(patch.status !== undefined ? { status: patch.status } : {}),
-                    ...(patch.statusCode !== undefined ? { status_code: patch.statusCode } : {}),
-                },
-                accessToken
-            );
+            const res = await patchTaskFields(taskId, taskPatchOf(patch), accessToken);
             if (!res.ok) {
                 setError(res.error ?? failureText);
                 return false;
@@ -366,13 +358,8 @@ const CanvasInner = ({
             // diagram only updated its own node state, so closing the
             // modal exposed stale data in the task table + preview
             // until a hard refresh re-fetched from backend.
-            const buildMergedTask = (prev: TaskTableProps): TaskTableProps => ({
-                ...prev,
-                ...(patch.title !== undefined ? { title: patch.title } : {}),
-                ...(patch.startDate !== undefined ? { startDate: patch.startDate } : {}),
-                ...(patch.dueDate !== undefined ? { dueDate: patch.dueDate } : {}),
-                ...(patch.status !== undefined ? { status: patch.status } : {}),
-            });
+            const buildMergedTask = (prev: TaskTableProps): TaskTableProps =>
+                applyTaskEdit(prev, patch);
 
             // 1. Reflect immediately in the visible card.
             setNodes((prev) =>
