@@ -297,3 +297,36 @@ export interface ChannelMessagePins {
     hiddenCount: number;
     limit: number;
 }
+
+/** How the viewer may be involved in a task: the roles `card-facets` reports (MIP-3053). The
+ *  order is the server's. */
+export const PM_ROLES = [
+    "assignee",
+    "reporter",
+    "collaborator",
+    "commenter",
+    "mentioned",
+] as const;
+export type PmRole = (typeof PM_ROLES)[number];
+
+/** One task's facts for the project chat's card filter, from
+ *  `GET /api/v3/channels/{id}/card-facets/`. They belong to the task, not to a message. */
+export type CardFacet = {
+    taskId: number;
+    isMilestone: boolean;
+    status: string;
+    customStatusId: number | null;
+    /** The status the task reads as under a closed parent or milestone. */
+    effectiveStatus: string;
+    priority: string | null;
+    effortLevel: string | null;
+    /** Tag NAMES. */
+    tags: string[];
+    milestoneId: number | null;
+    sprintId: number | null;
+    /** Everyone the task counts as assigned to (a milestone has several). */
+    assigneeIds: string[];
+    dueDate: string | null;
+    /** The viewer's roles in this task, in `PM_ROLES` order. */
+    mine: PmRole[];
+};

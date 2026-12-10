@@ -50,6 +50,16 @@ interface UseReadStatusManagementProps {
     // with existing callers.
     useCM: unknown;
     isThread?: boolean;
+    /**
+     * The chat's own messages, when `currentChat` is a FILTERED VIEW of them (the project chat's
+     * card filter, MIP-3053): positions are read in the view, but seeing its last message reads the
+     * whole chat, the cards the filter hides after it included. Someone who filtered to what they
+     * care about has not chosen to leave the rest unread, and would be left with a badge that never
+     * clears. Hidden cards BEFORE a seen one are read by the cursor's own order.
+     */
+    fullMessages?: readonly unknown[];
+    /** Changes when what a position in `currentChat` means does (the filter or its facts changed). */
+    viewKey?: string;
 }
 
 // Throttle windows (ms): how often to forward "last read" upstream during a
@@ -60,6 +70,8 @@ const THREAD_THROTTLE_MS = 1000;
 export const useReadStatusManagement = ({
     currentChat,
     isThread = false,
+    fullMessages,
+    viewKey,
 }: UseReadStatusManagementProps) => {
     // Throttle bookkeeping, kept in refs (never rendered): a state write here
     // re-rendered after every accepted tick — every 500 ms while scrolling —
@@ -83,9 +95,9 @@ export const useReadStatusManagement = ({
     // before the observer's first async "seen" callback for the new chat.
     const lastChatKeyRef = useRef<string | null>(null);
     const chatKey =
-        isThread && (currentChat as ThreadProps).threadId != null
+        (isThread && (currentChat as ThreadProps).threadId != null
             ? `${currentChat.chatId}:${(currentChat as ThreadProps).threadId}`
-            : String(currentChat.chatId);
+            : String(currentChat.chatId)) + (viewKey ? `|${viewKey}` : "");
     if (lastChatKeyRef.current !== chatKey) {
         lastChatKeyRef.current = chatKey;
         indexLastReadStatusUpdatedRef.current = -1;
@@ -101,13 +113,27 @@ export const useReadStatusManagement = ({
     //   - top-level: `messageIdWithChatId` (`v3MessageToLegacy`)
     //   - thread reply: `messageIdWithChatIdAndThreadId`
     //     (`v3ThreadMessageToLegacy`)
-    const messageUuidAt = (index: number): string | undefined => {
-        const message = currentChat.messages[index];
+    const messageUuidAt = (list: readonly unknown[], index: number): string | undefined => {
+        const message = list[index];
         if (!message) return undefined;
         return isThread
             ? (message as { messageIdWithChatIdAndThreadId?: string })
                   .messageIdWithChatIdAndThreadId
             : (message as { messageIdWithChatId?: string }).messageIdWithChatId;
+    };
+
+    // The newest message of the chat when the last one of a filtered view has been seen, else the
+    // list the position was read in.
+    const listForSeenIndex = (index: number): { list: readonly unknown[]; start: number } => {
+        const view = currentChat.messages as readonly unknown[];
+        // A view with nothing in it has nothing to have seen: it reads nothing of the chat.
+        if (fullMessages && fullMessages !== view && view.length === 0) {
+            return { list: view, start: -1 };
+        }
+        if (fullMessages && fullMessages !== view && index >= view.length - 1) {
+            return { list: fullMessages, start: fullMessages.length - 1 };
+        }
+        return { list: view, start: Math.min(index, view.length - 1) };
     };
 
     const updateReadStatus = (indexForLastReadMessageId: number) => {
@@ -119,9 +145,9 @@ export const useReadStatusManagement = ({
         // Walk back to the newest bubble that has a real UUID so the
         // cursor still advances instead of stalling until the next tick.
         let messageUuid: string | undefined;
-        const startIndex = Math.min(indexForLastReadMessageId, currentChat.messages.length - 1);
+        const { list, start: startIndex } = listForSeenIndex(indexForLastReadMessageId);
         for (let i = startIndex; i >= 0; i--) {
-            const candidate = messageUuidAt(i);
+            const candidate = messageUuidAt(list, i);
             if (candidate && isV3Uuid(candidate)) {
                 messageUuid = candidate;
                 break;

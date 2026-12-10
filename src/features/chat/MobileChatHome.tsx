@@ -240,6 +240,7 @@ export const MobileChatHome = (props: MobileChatHomeProps) => {
                         socket={socket}
                         useCM={useCM}
                         usePM={usePM}
+                        useSM={useSM}
                         useTEM={useTEM}
                         useTG={useTG}
                         useTM={useTM}

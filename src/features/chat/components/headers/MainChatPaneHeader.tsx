@@ -67,6 +67,8 @@ type MainChatPaneHeaderProps = {
     useTEM: TeamManagementState;
     useCM: ChatManagementState;
     useTM: TaskManagementState;
+    /** The project chat's card filter button (MIP-3053), shown beside "Create task". */
+    filterSlot?: React.ReactNode;
 };
 
 export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
@@ -419,6 +421,9 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
                         />
                     )}
 
+                    {/* The card filter, on the phone too (project chat only) */}
+                    {chat.chatType === 3 && props.filterSlot}
+
                     <Dropdown>
                         <MenuButton
                             aria-label={t.common.ui.moreMenu.ariaLabel}
@@ -618,6 +623,9 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
                         </IconButton>
                     </AppTooltip>
                 )}
+
+                {/* The card filter (project chat only: the pane passes it for no other chat) */}
+                {chat.chatType === 3 && props.filterSlot}
 
                 {/* Create Task Button */}
                 {chat.chatType === 3 && !isModalHosted && (
