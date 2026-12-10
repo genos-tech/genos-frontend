@@ -200,8 +200,8 @@ describe("Customize in the pane", () => {
                 {
                     projectId: 5,
                     projectTags: [
-                        { tagName: "bugfix", tagColor: "", tagTextColor: "" },
-                        { tagName: "ui", tagColor: "", tagTextColor: "" },
+                        { tagName: "bugfix", tagColor: "#8e23ff", tagTextColor: "" },
+                        { tagName: "ui", tagColor: "#00ffff", tagTextColor: "" },
                     ],
                 },
             ],
@@ -210,6 +210,13 @@ describe("Customize in the pane", () => {
         expect(within(dialog).getByText("Tags")).toBeTruthy();
         expect(within(dialog).getByRole("button", { name: "bugfix" })).toBeTruthy();
         expect(within(dialog).getByRole("button", { name: "ui" })).toBeTruthy();
+        // The color a person gave the tag reaches its chip (from the project list, not the chat).
+        const dot = (name: string) =>
+            within(dialog)
+                .getByRole("button", { name })
+                .parentElement?.querySelector(`span[title="${name}"]`)?.innerHTML ?? "";
+        expect(dot("bugfix")).toMatch(/#8e23ff|rgb\(142, 35, 255\)/i);
+        expect(dot("ui")).toMatch(/#00ffff|rgb\(0, 255, 255\)/i);
     });
 
     it("offers no Tags group for a project that has none", () => {

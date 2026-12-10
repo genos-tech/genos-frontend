@@ -1,8 +1,10 @@
 import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NoteModalHostZIndexProvider } from "../components/modals/noteModalHostZIndex";
+import { AvatarContextProvider } from "../components/ui/avatars/AvatarContext";
 import { PmFilterControl } from "../features/chat/components/pmFilter/PmFilterControl";
 import { PmFilterEmpty } from "../features/chat/components/pmFilter/PmFilterEmpty";
 import type { PmFilterChoices } from "../features/chat/components/pmFilter/PmFilterPanel";
@@ -14,13 +16,15 @@ import {
     PmFilterState,
     presetFilter,
 } from "../features/chat/utils/pmCardFilter";
+import type { UserProps } from "../types/admin";
 import type { ProjectStatusDef } from "../types/tasks";
 
 /** The project chat's filter controls, rendered for real: the menu, Customize, and the strip. */
 
-vi.mock("../i18n", async () => {
+vi.mock("../i18n", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../i18n")>();
     const { en } = await import("../i18n/locales/en");
-    return { useTranslation: () => ({ t: en }) };
+    return { ...actual, useTranslation: () => ({ t: en }) };
 });
 
 afterEach(cleanup);
@@ -64,23 +68,53 @@ const CHOICES: PmFilterChoices = {
         customStatus(7, "Ready"),
         { ...customStatus(8, "Old"), isArchived: true },
     ],
-    tags: ["bugfix", "ui"],
+    tags: [
+        { name: "bugfix", color: "#8e23ff" },
+        { name: "ui", color: "#00ffff" },
+    ],
     members: [
         { id: "u1", name: "Aiko" },
         { id: "u2", name: "Ben" },
     ],
     milestones: [{ id: 10, title: "Launch" }],
-    sprints: [{ id: 3, name: "Sprint 17" }],
+    sprints: [{ id: 3, name: "Sprint 17", startDate: "2026-12-01", endDate: "2026-12-14" }],
 };
 
 const renderControl = (h: PmCardFilterHandle, choices = CHOICES, ensureLoaded = vi.fn()) => {
     render(
-        <CssVarsProvider>
-            <PmFilterControl choices={choices} ensureLoaded={ensureLoaded} handle={h} />
-        </CssVarsProvider>
+        <AvatarContextProvider
+            value={{
+                myself: { userId: "me", userName: "Me" } as unknown as UserProps,
+                setMyself: () => {},
+                teamMemberProfiles: {},
+                setTeamMemberProfiles: () => {},
+                socket: null,
+                useCM: {} as never,
+                useUISM: {} as never,
+            }}
+        >
+            <CssVarsProvider>
+                <PmFilterControl choices={choices} ensureLoaded={ensureLoaded} handle={h} />
+            </CssVarsProvider>
+        </AvatarContextProvider>
     );
     return { ensureLoaded };
 };
+
+/** A choice chip: the button that can be pressed (Joy's own dropdown arrow in the people field
+ *  is also a button called "Open"). */
+const chipsNamed = (root: HTMLElement, name: string) =>
+    within(root)
+        .getAllByRole("button", { name })
+        .filter((b) => b.hasAttribute("aria-pressed"));
+const chip = (root: HTMLElement, name: string) => {
+    const found = chipsNamed(root, name);
+    expect(found, `a chip named ${name}`).toHaveLength(1);
+    return found[0];
+};
+const pressed = (root: HTMLElement, name: string) => chip(root, name).getAttribute("aria-pressed");
+const involvedOnly = (root: HTMLElement) =>
+    within(root).getByRole("radio", { name: "Only tasks I'm involved in" });
 
 const openMenu = () => fireEvent.click(screen.getByRole("button", { name: "Filter cards" }));
 const openPanel = () => {
@@ -128,16 +162,32 @@ describe("the filter menu", () => {
     });
 });
 
+describe("the filter button", () => {
+    it("has a tooltip that names it", async () => {
+        renderControl(handle());
+        const button = screen.getByRole("button", { name: "Filter cards" });
+        fireEvent.mouseOver(button);
+        fireEvent.focus(button);
+        const tip = await screen.findByRole("tooltip");
+        expect(tip.textContent).toBe("Filter cards");
+    });
+
+    it("keeps its tooltip while a filter is on", async () => {
+        renderControl(handle({ state: { kind: "preset", preset: "mine" }, narrowing: true }));
+        const button = screen.getByRole("button", { name: "Filter cards" });
+        fireEvent.mouseOver(button);
+        fireEvent.focus(button);
+        expect((await screen.findByRole("tooltip")).textContent).toBe("Filter cards");
+    });
+});
+
 describe("Customize", () => {
     it("opens with the current choice, and asks for the lists it offers to be loaded", () => {
         const h = handle({ state: { kind: "preset", preset: "mine" }, narrowing: true });
         const { ensureLoaded } = renderControl(h);
         const dialog = openPanel();
         expect(within(dialog).getByText("Customize the filter")).toBeTruthy();
-        expect(within(dialog).getByLabelText("Only tasks I'm involved in")).toHaveProperty(
-            "checked",
-            true
-        );
+        expect(involvedOnly(dialog).getAttribute("aria-checked")).toBe("true");
         expect(ensureLoaded).toHaveBeenCalled();
     });
 
@@ -155,10 +205,10 @@ describe("Customize", () => {
         ]) {
             expect(within(dialog).getByText(title), title).toBeTruthy();
         }
-        expect(within(dialog).getByRole("button", { name: "Ready" })).toBeTruthy();
+        expect(chip(dialog, "Ready")).toBeTruthy();
         expect(within(dialog).queryByRole("button", { name: "Old" })).toBeNull();
         // The built-in "Open" row is the category chip, once.
-        expect(within(dialog).getAllByRole("button", { name: "Open" })).toHaveLength(1);
+        expect(chipsNamed(dialog, "Open")).toHaveLength(1);
     });
 
     it("leaves out the groups the host has nothing for", () => {
@@ -174,12 +224,12 @@ describe("Customize", () => {
         const h = handle();
         renderControl(h);
         const dialog = openPanel();
-        const high = within(dialog).getByRole("button", { name: "High" });
+        const high = chip(dialog, "High");
         expect(high.getAttribute("aria-pressed")).toBe("false");
         fireEvent.click(high);
         expect(high.getAttribute("aria-pressed")).toBe("true");
-        fireEvent.click(within(dialog).getByRole("button", { name: "Ready" }));
-        fireEvent.click(within(dialog).getByRole("button", { name: "ui" }));
+        fireEvent.click(chip(dialog, "Ready"));
+        fireEvent.click(chip(dialog, "ui"));
         fireEvent.click(within(dialog).getByRole("button", { name: "Apply" }));
 
         expect(h.setState).toHaveBeenCalledWith({
@@ -198,7 +248,7 @@ describe("Customize", () => {
         const h = handle();
         renderControl(h);
         const dialog = openPanel();
-        fireEvent.click(within(dialog).getByLabelText("Only tasks I'm involved in"));
+        fireEvent.click(involvedOnly(dialog));
         fireEvent.click(within(dialog).getByRole("button", { name: "Apply" }));
         expect(h.setState).toHaveBeenCalledWith({ kind: "preset", preset: "mine" });
     });
@@ -208,7 +258,7 @@ describe("Customize", () => {
         renderControl(h);
         const dialog = openPanel();
         for (const name of ["Open", "WIP", "Blocked", "Pending"]) {
-            fireEvent.click(within(dialog).getByRole("button", { name }));
+            fireEvent.click(chip(dialog, name));
         }
         fireEvent.click(within(dialog).getByRole("button", { name: "Apply" }));
         expect(h.setState).toHaveBeenCalledWith({ kind: "preset", preset: "open" });
@@ -219,15 +269,15 @@ describe("Customize", () => {
         renderControl(h);
         const dialog = openPanel();
         expect(within(dialog).queryByText("I am involved when I am the")).toBeNull();
-        fireEvent.click(within(dialog).getByLabelText("Only tasks I'm involved in"));
+        fireEvent.click(involvedOnly(dialog));
         expect(within(dialog).getByText("I am involved when I am the")).toBeTruthy();
         for (const role of ["Assignee", "Reporter", "Collaborator", "Commenter", "Mentioned"]) {
-            fireEvent.click(within(dialog).getByLabelText(role));
+            fireEvent.click(chip(dialog, role));
         }
         expect(within(dialog).getByText("Pick at least one.")).toBeTruthy();
         const apply = within(dialog).getByRole("button", { name: "Apply" });
         expect(apply.hasAttribute("disabled")).toBe(true);
-        fireEvent.click(within(dialog).getByLabelText("Assignee"));
+        fireEvent.click(chip(dialog, "Assignee"));
         expect(apply.hasAttribute("disabled")).toBe(false);
         fireEvent.click(apply);
         expect(h.setState).toHaveBeenCalledWith({
@@ -245,13 +295,9 @@ describe("Customize", () => {
         expect(screen.queryByRole("dialog")).toBeNull();
 
         dialog = openPanel();
-        expect(
-            within(dialog).getByRole("button", { name: "WIP" }).getAttribute("aria-pressed")
-        ).toBe("true");
+        expect(pressed(dialog, "WIP")).toBe("true");
         fireEvent.click(within(dialog).getByRole("button", { name: "Reset" }));
-        expect(
-            within(dialog).getByRole("button", { name: "WIP" }).getAttribute("aria-pressed")
-        ).toBe("false");
+        expect(pressed(dialog, "WIP")).toBe("false");
         fireEvent.click(within(dialog).getByRole("button", { name: "Apply" }));
         expect(h.setState).toHaveBeenCalledWith({ kind: "preset", preset: "all" });
     });
@@ -279,15 +325,65 @@ describe("Customize", () => {
         expect(layer()).toBe(10022);
     });
 
+    it("draws a status, a priority and a tag as the rest of the app does", () => {
+        renderControl(handle());
+        const dialog = openPanel();
+        // The chip's button is an overlay; what it holds is drawn beside it, in the chip.
+        const holder = (name: string) => chip(dialog, name).parentElement as HTMLElement;
+        // A status: the shared icon-and-name label, the icon in the status's color.
+        expect(holder("Open").querySelector("svg")).toBeTruthy();
+        // A priority: its bars (three filled for Normal), as in the table.
+        expect(holder("Normal").querySelector('[data-testid="PriorityBars3"]')).toBeTruthy();
+        // A tag: the shared tag chip, titled with its name, with the color a person gave it.
+        const tag = holder("ui").querySelector('span[title="ui"]');
+        expect(tag).toBeTruthy();
+        expect(tag?.innerHTML ?? "").toMatch(/#00ffff|rgb\(0, 255, 255\)/i);
+    });
+
+    it("picks a person from the shared member field, and 'Unassigned', and applies them", async () => {
+        const user = userEvent.setup();
+        const h = handle();
+        renderControl(h);
+        const dialog = openPanel();
+        await user.click(within(dialog).getByRole("combobox", { name: "Assignee" }));
+        await user.click(await screen.findByRole("option", { name: /Unassigned/ }));
+        // The list closes after each pick: reopen it for the next person.
+        await user.click(within(dialog).getByRole("combobox", { name: "Assignee" }));
+        await user.click(await screen.findByRole("option", { name: /Aiko/ }));
+        await user.click(within(dialog).getByRole("button", { name: "Apply" }));
+        expect(h.setState).toHaveBeenCalledWith({
+            kind: "custom",
+            filter: { ...emptyCustomFilter(), memberKeys: ["__none__", "u1"] },
+        });
+    });
+
+    it("picks a milestone and a sprint from the same select the Task Stats page uses", async () => {
+        const user = userEvent.setup();
+        const h = handle();
+        renderControl(h);
+        const dialog = openPanel();
+        await user.click(within(dialog).getByRole("combobox", { name: "Milestone" }));
+        await user.click(await screen.findByRole("option", { name: "Launch" }));
+        await user.keyboard("{Escape}");
+        await user.click(within(dialog).getByRole("combobox", { name: "Sprint" }));
+        await user.click(
+            await screen.findByRole("option", { name: /Sprint 17 · 2026-12-01 → 2026-12-14/ })
+        );
+        await user.keyboard("{Escape}");
+        await user.click(within(dialog).getByRole("button", { name: "Apply" }));
+        expect(h.setState).toHaveBeenCalledWith({
+            kind: "custom",
+            filter: { ...emptyCustomFilter(), milestoneKeys: [10], sprintKeys: [3] },
+        });
+    });
+
     it("each opening starts from the current choice, not from an earlier draft", () => {
         renderControl(handle());
         let dialog = openPanel();
-        fireEvent.click(within(dialog).getByRole("button", { name: "High" }));
+        fireEvent.click(chip(dialog, "High"));
         fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
         dialog = openPanel();
-        expect(
-            within(dialog).getByRole("button", { name: "High" }).getAttribute("aria-pressed")
-        ).toBe("false");
+        expect(pressed(dialog, "High")).toBe("false");
     });
 });
 

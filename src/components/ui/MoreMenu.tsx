@@ -52,6 +52,8 @@ export type MoreMenuProps = {
     /** Default: 200. */
     menuMinWidth?: number;
     ariaLabel?: string;
+    /** A tooltip on the trigger, for a menu whose icon alone does not say what it is (a filter). */
+    tooltip?: string;
     /** Trigger icon font size. Default: 18. */
     iconFontSize?: number;
     /** The trigger's glyph, for a menu that is not "more" (a "+" that opens a create menu).
@@ -74,6 +76,7 @@ export const MoreMenu = ({
     triggerSx,
     menuMinWidth = 200,
     ariaLabel,
+    tooltip,
     iconFontSize = 18,
     TriggerIcon = MoreHorizRoundedIcon,
     onOpenChange,
@@ -97,32 +100,36 @@ export const MoreMenu = ({
         </MenuRow>
     );
 
+    const trigger = (
+        <MenuButton
+            slots={{ root: IconButton }}
+            slotProps={{
+                root: {
+                    "aria-label": resolvedAriaLabel,
+                    size: "sm",
+                    variant: "plain",
+                    color: "neutral",
+                    sx: {
+                        width: triggerSize,
+                        height: triggerSize,
+                        minWidth: triggerSize,
+                        minHeight: triggerSize,
+                        ...menuTriggerSx,
+                        ...(triggerSx ?? {}),
+                    },
+                },
+            }}
+            // The trigger usually sits inside a clickable row.
+            onClick={(event) => event.stopPropagation()}
+        >
+            <TriggerIcon sx={{ fontSize: iconFontSize }} />
+        </MenuButton>
+    );
+
     return (
         <Box sx={{ position: "relative" }}>
             <Dropdown onOpenChange={(_event, open) => onOpenChange?.(open)}>
-                <MenuButton
-                    slots={{ root: IconButton }}
-                    slotProps={{
-                        root: {
-                            "aria-label": resolvedAriaLabel,
-                            size: "sm",
-                            variant: "plain",
-                            color: "neutral",
-                            sx: {
-                                width: triggerSize,
-                                height: triggerSize,
-                                minWidth: triggerSize,
-                                minHeight: triggerSize,
-                                ...menuTriggerSx,
-                                ...(triggerSx ?? {}),
-                            },
-                        },
-                    }}
-                    // The trigger usually sits inside a clickable row.
-                    onClick={(event) => event.stopPropagation()}
-                >
-                    <TriggerIcon sx={{ fontSize: iconFontSize }} />
-                </MenuButton>
+                {tooltip ? <AppTooltip title={tooltip}>{trigger}</AppTooltip> : trigger}
                 <MenuSurface placement={placement} sx={{ minWidth: menuMinWidth }} zIndex={zIndex}>
                     {/* A flat list, never a Fragment per item: the Joy menu clones its first
                         and last child, and a Fragment can't take the attribute (MIP-2545). */}
