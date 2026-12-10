@@ -47,7 +47,7 @@ export const usePmFilterChoices = ({
         const milestones = selectVisibleMilestones(milestonesOf ?? NONE, sprintsOf ?? NONE);
         return {
             statuses: statusRows,
-            tags: (tags ?? NONE).map((t) => t.tagName),
+            tags: (tags ?? NONE).map((t) => ({ name: t.tagName, color: t.tagColor })),
             members: teamMembers.map((m) => ({ id: m.userId, name: m.userName })),
             // A list this chat has not got is not offered, rather than offered empty.
             milestones:
@@ -56,7 +56,12 @@ export const usePmFilterChoices = ({
                     : null,
             sprints:
                 useSM && sprints.length
-                    ? sprints.map((s) => ({ id: s.sprintId, name: s.name }))
+                    ? sprints.map((s) => ({
+                          id: s.sprintId,
+                          name: s.name,
+                          startDate: s.startDate,
+                          endDate: s.endDate,
+                      }))
                     : null,
         };
     }, [statusRows, tags, teamMembers, milestonesOf, sprintsOf, useSM]);

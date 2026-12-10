@@ -61,6 +61,7 @@ export const PmFilterMenu = ({ handle, onCustomize }: Props) => {
             items={items}
             menuMinWidth={230}
             placement="bottom-end"
+            tooltip={words.button}
             TriggerIcon={FilterListRoundedIcon}
             triggerSx={
                 on
