@@ -187,6 +187,11 @@ export type ActivityMessageProps = {
     // un-mentioned comment activity to the `comments` category, and the
     // activity feed chip labels the row as a comment.
     isComment?: boolean;
+    // True when a task-body SURFACE activity (chatType 5) says the task was CLOSED (the
+    // assignee's and the reporter's notice, MIP-3057), set from `meta.taskClosed`. Not a comment
+    // and not a mention: the feed chip reads "Closed", and the notification router words it
+    // "{who} closed a task", under the same `comments` category as the other task notices.
+    isTaskClosed?: boolean;
     // Parent-chat routing for CHAT-NOTE mentions (surface 8). The note's
     // own id rides in `chatId` for surface activities, so the chat the
     // note belongs to is carried separately here so a clicked chat-note

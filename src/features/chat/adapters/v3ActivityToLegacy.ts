@@ -259,6 +259,8 @@ export function v3ActivityToLegacy(a: V3ActivityWire, myself: UserProps): Activi
             // it to route un-mentioned comment activities to the `comments`
             // category, and the feed chip reads it to label the row.
             isComment: !!meta.isComment,
+            // "This task was closed" (MIP-3057): its own flag, so it is neither a comment nor a mention.
+            isTaskClosed: !!meta.taskClosed,
             ...viaAppOf(meta),
         } as ActivityMessageProps;
     }

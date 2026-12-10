@@ -281,6 +281,17 @@ export const ActivityTypeChips: React.FC<ActivityTypeChipsProps> = ({
                 />
             )}
 
+            {/* A task the viewer is the assignee or reporter of was closed (MIP-3057). Green,
+                like "done"; the "Reply" chip that shares it never shows on a task-body row. */}
+            {activity.isTaskClosed === true && (
+                <ModernChip
+                    colorScheme={CHIP_COLORS.reply}
+                    isDark={isDark}
+                    label={t.chat.activity.chipClosed}
+                    variant="filled"
+                />
+            )}
+
             <ModernChip
                 colorScheme={surfaceChipColor}
                 isDark={isDark}

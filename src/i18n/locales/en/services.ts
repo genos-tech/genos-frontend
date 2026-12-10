@@ -296,6 +296,8 @@ export const services = {
             // BlockNote inline comment left on a task body / note, fanned out
             // to that surface's owner + stakeholders (no @-mention needed).
             commentTitle: "{senderName} left a comment",
+            taskClosedTitle: "{senderName} closed a task",
+            taskClosedTitleNoActor: "A task was closed",
             activityProjectLabel: "Project • {projectName}",
             inboxFallback: "New inbox item",
             inboxTitleNewActivity: "New activity",

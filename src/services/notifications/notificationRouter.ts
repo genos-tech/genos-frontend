@@ -354,7 +354,10 @@ export const buildActivityIntent = (
         };
     }
 
-    if (!activity.senderId || activity.senderId === myself.userId) return null;
+    // A task closed by a merged pull request has no actor (MIP-3057): it still tells the person.
+    if ((!activity.senderId && !activity.isTaskClosed) || activity.senderId === myself.userId) {
+        return null;
+    }
 
     // Task comments are mirrored as PM thread replies (chatType 3 +
     // isThread) but are authored by a REAL user, not the project bot —
@@ -411,6 +414,10 @@ export const buildActivityIntent = (
         // mention category — this branch only catches recipients who got the
         // comment purely as a stakeholder.
         category = "comments";
+    } else if (activity.isTaskClosed) {
+        // The task's assignee or reporter, told it was closed (MIP-3057): gated with the other
+        // task notices (`comments`, the Task comments switch), not a new category.
+        category = "comments";
     }
     if (!category) return null;
 
@@ -434,9 +441,13 @@ export const buildActivityIntent = (
         ? senderIsBot
             ? fmt(routerMessages.mentionTitleByBot, { subjectLabel })
             : fmt(routerMessages.mentionTitle, { senderName, subjectLabel })
-        : category === "comments"
-          ? fmt(routerMessages.commentTitle, { senderName })
-          : fmt(routerMessages.taskCommentTitle, { senderName });
+        : activity.isTaskClosed
+          ? activity.senderId
+              ? fmt(routerMessages.taskClosedTitle, { senderName })
+              : routerMessages.taskClosedTitleNoActor
+          : category === "comments"
+            ? fmt(routerMessages.commentTitle, { senderName })
+            : fmt(routerMessages.taskCommentTitle, { senderName });
 
     // Project-scoped activity (mentions in a PM bubble, task comments) gets
     // the project avatar so the user can see at a glance which project the
