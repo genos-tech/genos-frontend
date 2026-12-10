@@ -51,7 +51,6 @@ import {
     taskTypes,
 } from "../../types/TaskTableTypes";
 import { selectAncestorVerdicts } from "../../utils/closedByAncestor";
-import { isExpiredDue } from "../../utils/dueWindow";
 import {
     selectMilestoneRowsForSelection,
     selectMilestonesWithMatchingChildren,
@@ -70,7 +69,6 @@ import {
     pruneStatusPicks,
     restoreStatusSelection,
     splitStatusSelection,
-    statusMatcher,
     statusScopeLabels,
     toggleCategory,
     toggleStatus,
@@ -88,6 +86,18 @@ import {
     StoredTaskFilters,
     writeStoredFilters,
 } from "../../utils/taskFilterStorage";
+import {
+    buildRowFilter,
+    MEMBER_ALL,
+    MEMBER_NONE,
+    MemberFilterKey,
+    MILESTONE_ALL,
+    MILESTONE_NONE,
+    MilestoneFilterKey,
+    SPRINT_ALL,
+    SPRINT_NONE,
+    SprintFilterKey,
+} from "../../utils/taskRowFilter";
 import { ProjectStatusName } from "../statuses/ProjectStatusName";
 import { splitFilterLabel } from "./filterBarHelpers";
 import {
@@ -111,26 +121,15 @@ const defaultStatusFilters: FilterProps[] = predefinedStatusFilters.filter((f) =
     taskTypes.ongoing.statuses.includes(f.label)
 );
 
-// Sentinels used by the milestone filter alongside numeric milestone
-// ids. Mirrors the `NO_MILESTONE` pattern in `SprintMilestonePicker`
-// so unattached tasks (`task.milestoneId == null`) can be filtered for
-// or against explicitly.
-type MilestoneFilterKey = "all" | "none" | number;
-const MILESTONE_ALL: MilestoneFilterKey = "all";
-const MILESTONE_NONE: MilestoneFilterKey = "none";
+// The milestone / sprint / member filter keys (`all`, `none`, an id) live in
+// `utils/taskRowFilter`, with the matching. Mirrors the `NO_MILESTONE` pattern in
+// `SprintMilestonePicker`.
 // Accent colour echoes the sidebar's `FlagRoundedIcon` and the
 // existing milestone-scope chip so the new filter visually belongs to
 // the same family.
 const MILESTONE_ACCENT_DARK = "#fb923c";
 const MILESTONE_ACCENT_LIGHT = "#c2410c";
 
-// Sprint filter sentinels — same `all` / `none` / numeric-id shape as the
-// milestone filter, one level up the hierarchy (a sprint contains
-// milestones). `none` means "not assigned to any sprint", which is a real
-// and common state, not an error.
-type SprintFilterKey = "all" | "none" | number;
-const SPRINT_ALL: SprintFilterKey = "all";
-const SPRINT_NONE: SprintFilterKey = "none";
 // Sky, echoing the `DirectionsRunRoundedIcon` sprint rows in the milestone
 // dropdown's past-sprint folders. Deliberately NOT the milestone orange:
 // the two filters sit side by side and mean different things, so the chips
@@ -138,11 +137,6 @@ const SPRINT_NONE: SprintFilterKey = "none";
 const SPRINT_ACCENT_DARK = "#38bdf8";
 const SPRINT_ACCENT_LIGHT = "#0369a1";
 
-// Member filter sentinels — mirror the milestone `all`/`none` pattern.
-// Distinct `__…__` strings so they can never collide with a real userId.
-type MemberFilterKey = string; // a userId, or one of the sentinels below
-const MEMBER_ALL = "__all__";
-const MEMBER_NONE = "__none__";
 const MEMBER_ACCENT_DARK = "#818cf8";
 const MEMBER_ACCENT_LIGHT = "#4f46e5";
 
@@ -1330,63 +1324,24 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
         const milestoneScopeActive = useTM.tableMilestoneFilterId != null;
         const todayStart = startOfTodayMs();
 
-        // --- Status predicate ---
-        // Two axes: status-string match + expired-due-date check. Mirrors
-        // the original branching (length===1 with "Expired" alone = all
-        // statuses but only expired due dates; length>1 with Expired in
-        // the mix = status in selection AND expired due date).
-        // Categories and the project's own statuses are a union (MIP-2495).
-        const matchesStatus = statusMatcher(statuses, statusRows);
-        const requireExpired = statuses.some((s) => s.label === "Expired");
-
-        // --- Tag predicate ---
-        let tagLabels: string[] | null = null;
-        if (tags.length > 0 && !(tags.length === 1 && tags[0].label === "All")) {
-            tagLabels = tags.map((t) => t.label);
-        }
-
-        // --- Priority predicate ---
-        let prioritySet: Set<string> | null = null;
-        if (!(priority.length === 1 && priority[0].label === "All")) {
-            prioritySet = new Set(priority.map((p) => p.label));
-        }
-
-        // --- Effort predicate ---
-        let effortSet: Set<string> | null = null;
-        if (!(effortLevel.length === 1 && effortLevel[0].label === "All")) {
-            effortSet = new Set(effortLevel.map((e) => e.label));
-        }
-
-        // --- Sprint (multi-select) predicate ---
-        // Reads `task.sprintId`, which the server maintains as a roll-up of
-        // the task's milestone (see the filter's own comment above), so
-        // "No sprint" is the same set as "no milestone" — the unscheduled
-        // backlog, which is usually the biggest bucket in the project.
-        const sprintFilterActive = !(sprintSel.length === 1 && sprintSel[0] === SPRINT_ALL);
-        const sprintAllowNone = sprintSel.includes(SPRINT_NONE);
-        const sprintIdSet = new Set<number>(
-            sprintSel.filter((k): k is number => typeof k === "number")
+        // --- The per-row predicates (status, expired, tags, priority, effort, sprint,
+        // milestone, member): `utils/taskRowFilter`, shared with the project chat's card filter.
+        // The loop below keeps the TABLE's own rules and their order, and asks it one dimension
+        // at a time; "All" narrows nothing, an empty priority selection matches nothing.
+        const rowFilter = buildRowFilter(
+            {
+                status: statuses,
+                tags,
+                priorities: priority,
+                effortLevels: effortLevel,
+                sprintKeys: sprintSel,
+                milestoneKeys: milestoneSel,
+                memberKeys: memberSel,
+            },
+            statusRows,
+            todayStart
         );
-
-        // --- Milestone (multi-select) predicate ---
-        const milestoneFilterActive = !(
-            milestoneSel.length === 1 && milestoneSel[0] === MILESTONE_ALL
-        );
-        const milestoneAllowNone = milestoneSel.includes(MILESTONE_NONE);
-        const milestoneIdSet = new Set<number>(
-            milestoneSel.filter((k): k is number => typeof k === "number")
-        );
-
-        // --- Member (multi-select) predicate ---
-        // A task matches a member if its assignee is in the selection (or it's
-        // unassigned and the "No assignee" sentinel is chosen). Matching drives
-        // the flat board list AND the table's root set; the table separately
-        // splices in the (dimmed) ancestor chain of any matching subtask.
-        const memberFilterActive = !(memberSel.length === 1 && memberSel[0] === MEMBER_ALL);
-        const memberAllowNone = memberSel.includes(MEMBER_NONE);
-        const memberIdSet = new Set<string>(
-            memberSel.filter((k) => k !== MEMBER_ALL && k !== MEMBER_NONE)
-        );
+        const { milestoneFilterActive, memberFilterActive, milestoneIdSet } = rowFilter;
 
         // --- Milestone scope (sidebar-driven) predicate ---
         let scopeBackingTaskId: string | null = null;
@@ -1486,60 +1441,26 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                     task.milestoneId != null &&
                     milestoneIdSet.has(task.milestoneId));
             if (!bypassStatus) {
-                if (
-                    matchesStatus !== null &&
-                    !matchesStatus(effectiveStatus ?? "", task.customStatusId)
-                ) {
+                if (!rowFilter.status(effectiveStatus ?? "", task.customStatusId)) {
                     continue;
                 }
-                if (requireExpired) {
-                    if (!task.dueDate) continue;
-                    // A calendar day: due today is not expired (MIP-1816).
-                    if (!isExpiredDue(task.dueDate, todayStart)) continue;
-                }
+                if (!rowFilter.expired(task.dueDate)) continue;
             }
 
             // Tags (substring search on concatTags)
-            if (tagLabels !== null) {
-                const concat = task.concatTags;
-                if (!concat) continue;
-                let match = false;
-                for (const label of tagLabels) {
-                    if (concat.includes(label)) {
-                        match = true;
-                        break;
-                    }
-                }
-                if (!match) continue;
-            }
+            if (!rowFilter.tags(task.concatTags)) continue;
 
             // Priority
-            if (prioritySet !== null && !prioritySet.has(task.priority ?? "")) {
-                continue;
-            }
+            if (!rowFilter.priority(task.priority)) continue;
 
             // Effort
-            if (effortSet !== null && !effortSet.has(task.effortLevel ?? "")) {
-                continue;
-            }
+            if (!rowFilter.effort(task.effortLevel)) continue;
 
             // Sprint multi-select
-            if (sprintFilterActive) {
-                if (task.sprintId == null) {
-                    if (!sprintAllowNone) continue;
-                } else if (!sprintIdSet.has(task.sprintId)) {
-                    continue;
-                }
-            }
+            if (!rowFilter.sprint(task.sprintId)) continue;
 
             // Milestone multi-select
-            if (milestoneFilterActive) {
-                if (task.milestoneId == null) {
-                    if (!milestoneAllowNone) continue;
-                } else if (!milestoneIdSet.has(task.milestoneId)) {
-                    continue;
-                }
-            }
+            if (!rowFilter.milestone(task.milestoneId)) continue;
 
             // Member multi-select (by assignee)
             if (memberFilterActive) {
@@ -1567,11 +1488,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                 } else {
                     assigneeIds = task.assigneeId != null ? [String(task.assigneeId)] : [];
                 }
-                if (assigneeIds.length === 0) {
-                    if (!memberAllowNone) continue;
-                } else if (!assigneeIds.some((id) => memberIdSet.has(id))) {
-                    continue;
-                }
+                if (!rowFilter.member(assigneeIds)) continue;
             }
 
             // Milestone scope (sidebar) — narrows to the backing task,
