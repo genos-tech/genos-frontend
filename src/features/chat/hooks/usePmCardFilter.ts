@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { channelService } from "../../../services/channel/channelService";
 import type { CardFacet } from "../../../types/channel";
@@ -69,6 +69,30 @@ const cardSignature = (messages: readonly MessageProps[]): string => {
 const countCards = (list: readonly MessageProps[]): number =>
     list.reduce((n, m) => n + (m.taskId != null ? 1 : 0), 0);
 
+/**
+ * The project a chat belongs to. The chat usually carries it (`chat.project`), but a chat opened
+ * from a URL on a cold load can have been built before its project was known, and then never has
+ * it: found in a real browser, where a saved filter then never came back after a reload. The
+ * channel itself always knows (`projectId`), so it is the second source.
+ */
+export const useChatProjectId = (
+    chat: ChatProps | ThreadProps | null | undefined
+): number | null => {
+    const channelId =
+        chat != null && chat.chatType === 3 && typeof chat.chatId === "string"
+            ? (chat.chatId as unknown as string)
+            : null;
+    const ofChannel = useSyncExternalStore(
+        channelService.subscribe,
+        () =>
+            channelId
+                ? (channelService.getSnapshot().channels.get(channelId)?.projectId ?? null)
+                : null,
+        () => null
+    );
+    return chat?.project?.projectId ?? ofChannel;
+};
+
 export type PmCardFilterHandle = {
     /** A project chat the filter applies to. When false nothing else here matters. */
     enabled: boolean;
@@ -101,15 +125,21 @@ export type PmCardFilterHandle = {
 
 type Args = {
     chat: ChatProps | ThreadProps | null | undefined;
+    /** `useChatProjectId(chat)`. */
+    projectId: number | null;
     statusRows: readonly ProjectStatusDef[];
 };
 
 const NO_MESSAGES: MessageProps[] = [];
 
-export const usePmCardFilter = ({ chat, statusRows }: Args): PmCardFilterHandle => {
+export const usePmCardFilter = ({
+    chat,
+    projectId: resolvedProjectId,
+    statusRows,
+}: Args): PmCardFilterHandle => {
     const isPm = chat != null && chat.chatType === 3 && typeof chat.chatId === "string";
     const channelId = isPm ? (chat.chatId as unknown as string) : null;
-    const projectId = isPm ? (chat.project?.projectId ?? null) : null;
+    const projectId = isPm ? resolvedProjectId : null;
     const enabled = channelId != null && projectId != null;
 
     // --- the choice, per project ------------------------------------------------------------

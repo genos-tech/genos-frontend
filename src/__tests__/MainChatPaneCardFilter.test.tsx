@@ -3,7 +3,7 @@
  * stubbed: what the list is handed, where it lands, and what reading it marks read.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { __resetPmCardFilterCache } from "../features/chat/hooks/usePmCardFilter";
@@ -19,11 +19,13 @@ vi.mock("../i18n", async () => {
 const fetchCardFacets = vi.fn<(id: string) => Promise<CardFacet[]>>();
 const markRead = vi.fn<(...a: unknown[]) => Promise<void>>();
 const cursors = vi.hoisted(() => ({ value: new Map<string, { lastReadMessageId: string }>() }));
+const channels = vi.hoisted(() => ({ value: new Map<string, { projectId: number | null }>() }));
 vi.mock("../services/channel/channelService", () => ({
     channelService: {
         fetchCardFacets: (id: string) => fetchCardFacets(id),
         markRead: (...a: unknown[]) => markRead(...a),
-        getSnapshot: () => ({ cursorsByChannel: cursors.value }),
+        subscribe: () => () => undefined,
+        getSnapshot: () => ({ cursorsByChannel: cursors.value, channels: channels.value }),
     },
 }));
 vi.mock("../hooks/tasks/useProjectStatuses", () => ({
@@ -111,11 +113,15 @@ const facet = (taskId: number, mine: CardFacet["mine"]): CardFacet => ({
     mine,
 });
 
-const pane = (chatType = 3, messages = CARDS) => {
+const pane = (
+    chatType = 3,
+    messages = CARDS,
+    over: { project?: unknown; teamProjects?: unknown[] } = {}
+) => {
     const chat = {
         chatType,
         chatId: "chan-1",
-        project: { projectId: 5, projectTags: [] },
+        project: "project" in over ? over.project : { projectId: 5, projectTags: [] },
         messages,
     } as unknown as ChatProps;
     const props = {
@@ -129,7 +135,7 @@ const pane = (chatType = 3, messages = CARDS) => {
         setTodoFromMessageBubble: vi.fn(),
         socket: null,
         useCM: { currentMainChat: chat },
-        usePM: {},
+        usePM: { teamProjects: over.teamProjects ?? [] },
         useTEM: { teamMembers: [] },
         useTM: {},
         useUISM: {},
@@ -145,6 +151,7 @@ beforeEach(() => {
     window.localStorage.clear();
     __resetPmCardFilterCache();
     cursors.value = new Map();
+    channels.value = new Map();
     list.props = null;
     fetchCardFacets.mockReset();
     markRead.mockReset();
@@ -166,6 +173,48 @@ describe("All tasks", () => {
         expect(screen.getByRole("button", { name: "Filter cards" })).toBeTruthy();
         expect(screen.queryByTestId("pm-filter-strip")).toBeNull();
         expect(fetchCardFacets).not.toHaveBeenCalled();
+    });
+});
+
+describe("a chat opened from a URL on a cold load", () => {
+    it("has the filter and applies a saved choice, though the chat was built without its project", async () => {
+        // Found in a real browser: the chat had no `project`, and the saved filter never came back.
+        channels.value = new Map([["chan-1", { projectId: 5 }]]);
+        writeStoredState(5, { kind: "preset", preset: "mine" });
+        pane(3, CARDS, { project: undefined });
+        expect(screen.getByRole("button", { name: "Filter cards" })).toBeTruthy();
+        await waitFor(() => expect(screen.getByText("Showing 2 of 4 cards")).toBeTruthy());
+    });
+});
+
+describe("Customize in the pane", () => {
+    const openCustomize = () => {
+        fireEvent.click(screen.getByRole("button", { name: "Filter cards" }));
+        fireEvent.click(screen.getByRole("menuitem", { name: /Customize/ }));
+        return screen.getByRole("dialog");
+    };
+
+    it("offers the project's tags from the project list, since the chat's own project has none", () => {
+        pane(3, CARDS, {
+            teamProjects: [
+                {
+                    projectId: 5,
+                    projectTags: [
+                        { tagName: "bugfix", tagColor: "", tagTextColor: "" },
+                        { tagName: "ui", tagColor: "", tagTextColor: "" },
+                    ],
+                },
+            ],
+        });
+        const dialog = openCustomize();
+        expect(within(dialog).getByText("Tags")).toBeTruthy();
+        expect(within(dialog).getByRole("button", { name: "bugfix" })).toBeTruthy();
+        expect(within(dialog).getByRole("button", { name: "ui" })).toBeTruthy();
+    });
+
+    it("offers no Tags group for a project that has none", () => {
+        pane(3, CARDS, { teamProjects: [{ projectId: 5, projectTags: [] }] });
+        expect(within(openCustomize()).queryByText("Tags")).toBeNull();
     });
 });
 

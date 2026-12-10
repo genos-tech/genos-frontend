@@ -114,7 +114,7 @@ export const PmFilterPanel = ({ state, choices, onApply, onClose }: Props) => {
             >
                 <ModalClose />
                 <DialogTitle id="pm-filter-panel-title">{words.title}</DialogTitle>
-                <DialogContent sx={{ gap: 2 }}>
+                <DialogContent sx={{ gap: 2, overflowX: "hidden" }}>
                     <Typography level="body-sm" sx={{ color: "text.tertiary" }}>
                         {words.hint}
                     </Typography>
@@ -288,7 +288,8 @@ export const PmFilterPanel = ({ state, choices, onApply, onClose }: Props) => {
                         </Group>
                     )}
                 </DialogContent>
-                <DialogActions sx={{ justifyContent: "space-between" }}>
+                {/* Joy lays actions out in reverse by default; Reset is on the left, Cancel and Apply on the right. */}
+                <DialogActions sx={{ flexDirection: "row", justifyContent: "space-between" }}>
                     <Button
                         color="neutral"
                         variant="plain"

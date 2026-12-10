@@ -19,7 +19,7 @@ import { PinnedMessagesFrame } from "./components/shared/PinnedMessagesFrame";
 import { RetentionBanner } from "./components/shared/RetentionBanner";
 import { useFirstUnreadIndex } from "./hooks/useFirstUnreadIndex";
 import { useMessageManagement } from "./hooks/useMessageManagement";
-import { usePmCardFilter } from "./hooks/usePmCardFilter";
+import { useChatProjectId, usePmCardFilter } from "./hooks/usePmCardFilter";
 import { usePmFilterChoices } from "./hooks/usePmFilterChoices";
 import { useReadStatusManagement } from "./hooks/useReadStatusManagement";
 import { useScrollManagement } from "./hooks/useScrollManagement";
@@ -95,12 +95,19 @@ export const MessagesPane = (props: MessagesPaneProps) => {
     // `viewChat`, the chat as filtered, so it agrees with the list on screen: with no filter in
     // force it IS the chat, untouched.
     const fullChat = useCM.currentMainChat as ChatProps | ThreadProps;
-    const projectStatuses = useProjectStatuses(fullChat?.project?.projectId ?? null).statuses;
-    const pmFilter = usePmCardFilter({ chat: fullChat, statusRows: projectStatuses });
+    const chatProjectId = useChatProjectId(fullChat);
+    const projectStatuses = useProjectStatuses(chatProjectId).statuses;
+    const pmFilter = usePmCardFilter({
+        chat: fullChat,
+        projectId: chatProjectId,
+        statusRows: projectStatuses,
+    });
     const { choices: pmFilterChoices, ensureLoaded: ensurePmFilterChoices } = usePmFilterChoices({
         chat: fullChat,
+        projectId: chatProjectId,
         statusRows: projectStatuses,
         useSM,
+        usePM,
         useTEM,
     });
     const viewChat = pmFilter.viewChat;

@@ -1,15 +1,25 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { __resetPmCardFilterCache, usePmCardFilter } from "../features/chat/hooks/usePmCardFilter";
+import {
+    __resetPmCardFilterCache,
+    useChatProjectId,
+    usePmCardFilter,
+} from "../features/chat/hooks/usePmCardFilter";
 import { CardFacet, readStoredState, writeStoredState } from "../features/chat/utils/pmCardFilter";
 import type { ChatProps, MessageProps } from "../types/chat";
 
 /** The project chat's card filter as a hook: what the pane gets, and when it asks for more. */
 
 const fetchCardFacets = vi.fn<(channelId: string) => Promise<CardFacet[]>>();
+// What the channel store knows: a channel's project, whatever the chat object carries.
+const channels = vi.hoisted(() => ({ value: new Map<string, { projectId: number | null }>() }));
 vi.mock("../services/channel/channelService", () => ({
-    channelService: { fetchCardFacets: (id: string) => fetchCardFacets(id) },
+    channelService: {
+        fetchCardFacets: (id: string) => fetchCardFacets(id),
+        subscribe: () => () => undefined,
+        getSnapshot: () => ({ channels: channels.value }),
+    },
 }));
 
 const facet = (taskId: number, over: Partial<CardFacet> = {}): CardFacet => ({
@@ -56,14 +66,16 @@ const FACTS = [
 ];
 
 const mount = (chat: ChatProps | null) =>
-    renderHook(({ c }) => usePmCardFilter({ chat: c, statusRows: [] }), {
-        initialProps: { c: chat },
-    });
+    renderHook(
+        ({ c }) => usePmCardFilter({ chat: c, projectId: useChatProjectId(c), statusRows: [] }),
+        { initialProps: { c: chat } }
+    );
 
 const ids = (messages: readonly MessageProps[]) => messages.map((m) => m.taskId);
 
 beforeEach(() => {
     window.localStorage.clear();
+    channels.value = new Map();
     __resetPmCardFilterCache();
     fetchCardFacets.mockReset();
     fetchCardFacets.mockResolvedValue(FACTS);
@@ -78,11 +90,29 @@ describe("when the filter does not apply", () => {
         expect(fetchCardFacets).not.toHaveBeenCalled();
     });
 
-    it("a project chat with no project is returned as it is", () => {
+    it("a project chat that has no project, and whose channel is not known either, is returned as it is", () => {
         const chat = chatOf(CARDS, { project: undefined });
         const { result } = mount(chat);
         expect(result.current.enabled).toBe(false);
         expect(result.current.viewChat).toBe(chat);
+    });
+
+    it("finds the project on the channel when the chat was built without it (a cold load from a URL)", async () => {
+        // Seen in a real browser: the chat opened from a URL had no `project`, so a saved filter
+        // never came back after a reload. The channel always knows.
+        channels.value = new Map([["chan-1", { projectId: 5 }]]);
+        writeStoredState(5, { kind: "preset", preset: "mine" });
+        const { result } = mount(chatOf(CARDS, { project: undefined }));
+        expect(result.current.enabled).toBe(true);
+        await waitFor(() => expect(result.current.filtering).toBe(true));
+        expect(ids(result.current.viewMessages)).toEqual([1, 3]);
+    });
+
+    it("the chat's own project wins over the channel's", () => {
+        channels.value = new Map([["chan-1", { projectId: 9 }]]);
+        writeStoredState(5, { kind: "preset", preset: "mine" });
+        const { result } = mount(chatOf(CARDS));
+        expect(result.current.narrowing).toBe(true); // project 5's choice, not project 9's
     });
 
     it("no chat at all does not break", () => {

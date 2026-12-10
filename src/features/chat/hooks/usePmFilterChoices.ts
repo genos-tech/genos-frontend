@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 
+import type { ProjectManagementState } from "../../../hooks/common/useProjectManagement";
 import type { TeamManagementState } from "../../../hooks/common/useTeamManagement";
 import type { SprintMilestoneManagementState } from "../../../hooks/tasks/useSprintMilestoneManagement";
 import type { ChatProps, ThreadProps } from "../../../types/chat";
@@ -12,6 +13,9 @@ import type { PmFilterChoices } from "../components/pmFilter/PmFilterPanel";
 
 type Args = {
     chat: ChatProps | ThreadProps | null | undefined;
+    /** `useChatProjectId(chat)`. */
+    projectId: number | null;
+    usePM: Pick<ProjectManagementState, "teamProjects">;
     statusRows: readonly ProjectStatusDef[];
     useTEM: TeamManagementState;
     /** Absent where the host has no sprint and milestone state (a modal, say): those two choices
@@ -22,9 +26,18 @@ type Args = {
 const NONE: never[] = [];
 
 /** What Customize lists, for the project of this chat, and a way to have it loaded. */
-export const usePmFilterChoices = ({ chat, statusRows, useTEM, useSM }: Args) => {
-    const projectId = chat?.project?.projectId ?? null;
-    const tags = chat?.project?.projectTags;
+export const usePmFilterChoices = ({
+    chat,
+    projectId,
+    statusRows,
+    useTEM,
+    useSM,
+    usePM,
+}: Args) => {
+    // A chat's own `project` carries no tags (the adapter leaves them empty): the project list does.
+    const tags =
+        usePM.teamProjects?.find((p) => p.projectId === projectId)?.projectTags ??
+        chat?.project?.projectTags;
     const milestonesOf = projectId != null ? useSM?.projectMilestones[projectId] : undefined;
     const sprintsOf = projectId != null ? useSM?.projectSprints[projectId] : undefined;
     const teamMembers = useTEM.teamMembers;
