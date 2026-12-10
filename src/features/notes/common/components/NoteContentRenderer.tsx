@@ -140,6 +140,7 @@ export const NoteContentRenderer = (props: NoteContentRendererProps) => {
                     socket={socket}
                     useCM={useCM}
                     useNM={useNM}
+                    usePM={usePM}
                     useTEM={useTEM}
                     useTM={useTM}
                     useUISM={useUISM}

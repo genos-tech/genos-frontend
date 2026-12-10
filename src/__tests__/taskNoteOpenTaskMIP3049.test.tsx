@@ -8,6 +8,11 @@
  * (`setCurrentPreviewTaskId`, which resets the kind and the milestone id), as every other
  * "open task" entry point does.
  *
+ * MIP-3051: the same click asked the server for the note's task in the OPEN project (the preview
+ * pane loads the selected task in it), so a note whose task sits in another project got a 400 and
+ * "That request couldn't be completed" on every click. The button now selects the note's project
+ * first, as Recents and the chat bubbles do.
+ *
  * The real `TaskNoteMain` runs; its children and the loader hook are stubs. What is pinned is what
  * the button does to the shared preview state. The state's own reset is `useTaskManagement`'s
  * (`setCurrentPreviewTaskId`); that it ends in the right preview is shown in a real browser.
@@ -66,6 +71,14 @@ const makeTM = () => {
         isCreatingTask: { flag: false },
     };
 };
+// The project manager: `open` is the open project's id, `listed` the team's project ids.
+const makePM = (open: number | null, listed: number[] = [7, 9]) => ({
+    currentProject: open == null ? null : { projectId: open, projectName: `P${open}` },
+    teamProjects: listed.map((projectId) => ({ projectId, projectName: `P${projectId}` })),
+    setCurrentProject: vi.fn((p: { projectId: number } | null) =>
+        calls.push(`setCurrentProject(${p?.projectId})`)
+    ),
+});
 const makeNM = (current: typeof note | null = note) => ({
     currentTaskNote: current,
     setIsTaskVisibleInNote: vi.fn((v: boolean) => calls.push(`setIsTaskVisibleInNote(${v})`)),
@@ -75,7 +88,11 @@ const makeNM = (current: typeof note | null = note) => ({
     isTaskNotePaneVisible: false,
 });
 
-const mount = (nm: ReturnType<typeof makeNM>, tm: ReturnType<typeof makeTM>) =>
+const mount = (
+    nm: ReturnType<typeof makeNM>,
+    tm: ReturnType<typeof makeTM>,
+    pm: ReturnType<typeof makePM> = makePM(7)
+) =>
     render(
         <CssVarsProvider>
             <TaskNoteMain
@@ -85,6 +102,7 @@ const mount = (nm: ReturnType<typeof makeNM>, tm: ReturnType<typeof makeTM>) =>
                 socket={null}
                 useCM={{} as never}
                 useNM={nm as never}
+                usePM={pm as never}
                 useTEM={{} as never}
                 useTM={tm as never}
                 useUISM={{} as never}
@@ -142,5 +160,58 @@ describe("the task note header's Open task button", () => {
         expect(tm.setCurrentPreviewTaskId).toHaveBeenCalledWith(42);
         expect(loader.setPreviewTask).toHaveBeenCalledWith(7, 42);
         expect(nm.setIsTaskVisibleInNote).toHaveBeenCalledWith(true);
+    });
+});
+
+describe("the task note header's Open task button, when the note's task is in another project (MIP-3051)", () => {
+    it("selects the note's project BEFORE the task, so the pane loads the task in its own project", () => {
+        const pm = makePM(9); // the Tasks page has project 9 open; the note's task is in project 7
+        mount(makeNM(), makeTM(), pm);
+        fireEvent.click(screen.getByTestId("open-task"));
+        expect(pm.setCurrentProject).toHaveBeenCalledTimes(1);
+        expect(pm.setCurrentProject.mock.calls[0]?.[0]).toMatchObject({ projectId: 7 });
+        expect(calls.indexOf("setCurrentProject(7)")).toBeGreaterThanOrEqual(0);
+        expect(calls.indexOf("setCurrentProject(7)")).toBeLessThan(
+            calls.indexOf("setCurrentPreviewTaskId(42)")
+        );
+    });
+
+    it("leaves the open project alone when it is already the note's project", () => {
+        const pm = makePM(7);
+        mount(makeNM(), makeTM(), pm);
+        fireEvent.click(screen.getByTestId("open-task"));
+        expect(pm.setCurrentProject).not.toHaveBeenCalled();
+    });
+
+    it("takes the project from the task the header loaded when the team's list does not hold it", () => {
+        loader.currentTask = {
+            id: 5,
+            project: { projectId: 7, projectName: "Shared", projectTags: [] },
+        } as never;
+        const pm = makePM(9, [9]); // project 7 is not in the list (e.g. shared from another team)
+        mount(makeNM(), makeTM(), pm);
+        fireEvent.click(screen.getByTestId("open-task"));
+        expect(pm.setCurrentProject.mock.calls[0]?.[0]).toMatchObject({
+            projectId: 7,
+            projectName: "Shared",
+        });
+    });
+
+    it("still opens the task when the note's project is known from neither (nothing to select)", () => {
+        const pm = makePM(9, [9]);
+        const tm = makeTM();
+        mount(makeNM(), tm, pm);
+        fireEvent.click(screen.getByTestId("open-task"));
+        expect(pm.setCurrentProject).not.toHaveBeenCalled();
+        expect(tm.setCurrentPreviewTaskId).toHaveBeenCalledWith(42);
+    });
+
+    it("selects the project on every click, not only the first, while it is not the open one", () => {
+        const pm = makePM(9);
+        mount(makeNM(), makeTM(), pm);
+        fireEvent.click(screen.getByTestId("open-task"));
+        fireEvent.click(screen.getByTestId("open-task"));
+        // The mock does not move `currentProject`, so the second click is still "another project".
+        expect(pm.setCurrentProject).toHaveBeenCalledTimes(2);
     });
 });
