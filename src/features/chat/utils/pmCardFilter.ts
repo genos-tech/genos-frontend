@@ -1,5 +1,6 @@
 import { CardFacet, PM_ROLES, PmRole } from "../../../types/channel";
 import type { ProjectStatusDef } from "../../../types/tasks";
+import { ACTIVE_STATUS_NAMES } from "../../tasks/meta/taskStatuses";
 import {
     FilterProps,
     predefinedEffortLevelFilters,
@@ -36,7 +37,7 @@ export type PmPreset = "all" | "mine" | "open" | "mineOpen";
 export const PM_PRESETS: readonly PmPreset[] = ["all", "mine", "open", "mineOpen"];
 
 /** The statuses "Open tasks" keeps: everything not finished. */
-export const OPEN_STATUS_LABELS = ["Open", "WIP", "Blocked", "Pending"] as const;
+export const OPEN_STATUS_LABELS = ACTIVE_STATUS_NAMES;
 
 /** What Customize edits. Empty means "no narrowing" for every list. */
 export type PmCustomFilter = {

@@ -2,6 +2,7 @@ import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { NoteModalHostZIndexProvider } from "../components/modals/noteModalHostZIndex";
 import { PmFilterControl } from "../features/chat/components/pmFilter/PmFilterControl";
 import { PmFilterEmpty } from "../features/chat/components/pmFilter/PmFilterEmpty";
 import type { PmFilterChoices } from "../features/chat/components/pmFilter/PmFilterPanel";
@@ -253,6 +254,29 @@ describe("Customize", () => {
         ).toBe("false");
         fireEvent.click(within(dialog).getByRole("button", { name: "Apply" }));
         expect(h.setState).toHaveBeenCalledWith({ kind: "preset", preset: "all" });
+    });
+
+    it("opens at the dialog layer, and above the dialog that hosts the chat when there is one", () => {
+        const layer = () =>
+            Number(
+                getComputedStyle(
+                    screen.getByRole("dialog").closest(".MuiModal-root") as HTMLElement
+                ).zIndex
+            );
+        renderControl(handle());
+        openPanel();
+        expect(layer()).toBe(10010);
+        cleanup();
+
+        render(
+            <NoteModalHostZIndexProvider value={10020}>
+                <CssVarsProvider>
+                    <PmFilterControl choices={CHOICES} handle={handle()} />
+                </CssVarsProvider>
+            </NoteModalHostZIndexProvider>
+        );
+        openPanel();
+        expect(layer()).toBe(10022);
     });
 
     it("each opening starts from the current choice, not from an earlier draft", () => {

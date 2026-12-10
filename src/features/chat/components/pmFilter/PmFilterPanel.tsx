@@ -4,13 +4,7 @@ import {
     Button,
     Checkbox,
     Chip,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     FormHelperText,
-    Modal,
-    ModalClose,
-    ModalDialog,
     Option,
     Radio,
     RadioGroup,
@@ -18,6 +12,8 @@ import {
     Typography,
 } from "@mui/joy";
 
+import { useNoteModalHostZIndex } from "../../../../components/modals/noteModalHostZIndex";
+import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useTranslation } from "../../../../i18n";
 import type { ProjectStatusDef } from "../../../../types/tasks";
 import {
@@ -91,6 +87,8 @@ const Group = ({ title, children }: { title: string; children: React.ReactNode }
 export const PmFilterPanel = ({ state, choices, onApply, onClose }: Props) => {
     const { t } = useTranslation();
     const words = t.chat.pmFilter.panel;
+    // The chat can be shown in a preview dialog: sit above whatever opened this.
+    const hostZIndex = useNoteModalHostZIndex();
     const [draft, setDraft] = useState<PmCustomFilter>(() => filterOfState(state));
     const patch = (change: Partial<PmCustomFilter>) => setDraft((d) => ({ ...d, ...change }));
 
@@ -107,189 +105,13 @@ export const PmFilterPanel = ({ state, choices, onApply, onClose }: Props) => {
         values.map((v) => (v === "none" ? "none" : Number(v)));
 
     return (
-        <Modal open onClose={onClose}>
-            <ModalDialog
-                aria-labelledby="pm-filter-panel-title"
-                sx={{ maxHeight: "90vh", maxWidth: 560, overflow: "auto", width: "92vw" }}
-            >
-                <ModalClose />
-                <DialogTitle id="pm-filter-panel-title">{words.title}</DialogTitle>
-                <DialogContent sx={{ gap: 2, overflowX: "hidden" }}>
-                    <Typography level="body-sm" sx={{ color: "text.tertiary" }}>
-                        {words.hint}
-                    </Typography>
-
-                    <Group title={words.show}>
-                        <RadioGroup
-                            value={draft.involvement}
-                            onChange={(e) =>
-                                patch({ involvement: e.target.value === "me" ? "me" : "anyone" })
-                            }
-                        >
-                            <Radio label={words.anyone} value="anyone" />
-                            <Radio label={words.me} value="me" />
-                        </RadioGroup>
-                        {draft.involvement === "me" && (
-                            <Box
-                                sx={{ display: "flex", flexDirection: "column", gap: 0.5, pl: 3 }}
-                            >
-                                <Typography level="body-xs">{words.roles}</Typography>
-                                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-                                    {PM_ROLES.map((role: PmRole) => (
-                                        <Checkbox
-                                            key={role}
-                                            checked={draft.roles.includes(role)}
-                                            label={words.role[role]}
-                                            size="sm"
-                                            onChange={() =>
-                                                patch({ roles: toggle(draft.roles, role) })
-                                            }
-                                        />
-                                    ))}
-                                </Box>
-                                {rolesMissing && (
-                                    <FormHelperText sx={{ color: "danger.plainColor" }}>
-                                        {words.rolesNeeded}
-                                    </FormHelperText>
-                                )}
-                            </Box>
-                        )}
-                    </Group>
-
-                    <Group title={words.status}>
-                        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
-                            {statusLabels.map((f) => (
-                                <ToggleChip
-                                    key={f.label}
-                                    selected={draft.status.includes(f.label)}
-                                    onClick={() =>
-                                        patch({ status: toggle(draft.status, f.label) })
-                                    }
-                                >
-                                    {nameOf(f)}
-                                </ToggleChip>
-                            ))}
-                        </Box>
-                        {customStatuses.length > 0 && (
-                            <>
-                                <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
-                                    {words.projectStatuses}
-                                </Typography>
-                                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
-                                    {customStatuses.map((s) => (
-                                        <ToggleChip
-                                            key={s.statusId}
-                                            selected={draft.statusIds.includes(s.statusId)}
-                                            onClick={() =>
-                                                patch({
-                                                    statusIds: toggle(draft.statusIds, s.statusId),
-                                                })
-                                            }
-                                        >
-                                            {s.name}
-                                        </ToggleChip>
-                                    ))}
-                                </Box>
-                            </>
-                        )}
-                    </Group>
-
-                    <Group title={words.priority}>
-                        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
-                            {priorityLabels.map((f) => (
-                                <ToggleChip
-                                    key={f.label}
-                                    selected={draft.priorities.includes(f.label)}
-                                    onClick={() =>
-                                        patch({ priorities: toggle(draft.priorities, f.label) })
-                                    }
-                                >
-                                    {nameOf(f)}
-                                </ToggleChip>
-                            ))}
-                        </Box>
-                    </Group>
-
-                    {choices.tags.length > 0 && (
-                        <Group title={words.tags}>
-                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
-                                {choices.tags.map((name) => (
-                                    <ToggleChip
-                                        key={name}
-                                        selected={draft.tags.includes(name)}
-                                        onClick={() => patch({ tags: toggle(draft.tags, name) })}
-                                    >
-                                        {name}
-                                    </ToggleChip>
-                                ))}
-                            </Box>
-                        </Group>
-                    )}
-
-                    <Group title={words.assignee}>
-                        <Select
-                            placeholder={words.anyOption}
-                            size="sm"
-                            slotProps={{ listbox: { sx: { maxHeight: 280 } } }}
-                            value={draft.memberKeys}
-                            multiple
-                            onChange={(_, values) => patch({ memberKeys: values })}
-                        >
-                            <Option value={MEMBER_NONE}>{words.noAssignee}</Option>
-                            {choices.members.map((m) => (
-                                <Option key={m.id} value={m.id}>
-                                    {m.name}
-                                </Option>
-                            ))}
-                        </Select>
-                    </Group>
-
-                    {choices.milestones && (
-                        <Group title={words.milestone}>
-                            <Select
-                                placeholder={words.anyOption}
-                                size="sm"
-                                slotProps={{ listbox: { sx: { maxHeight: 280 } } }}
-                                value={keysToValues(draft.milestoneKeys)}
-                                multiple
-                                onChange={(_, values) =>
-                                    patch({ milestoneKeys: valuesToKeys(values) })
-                                }
-                            >
-                                <Option value="none">{words.noMilestone}</Option>
-                                {choices.milestones.map((m) => (
-                                    <Option key={m.id} value={String(m.id)}>
-                                        {m.title}
-                                    </Option>
-                                ))}
-                            </Select>
-                        </Group>
-                    )}
-
-                    {choices.sprints && (
-                        <Group title={words.sprint}>
-                            <Select
-                                placeholder={words.anyOption}
-                                size="sm"
-                                slotProps={{ listbox: { sx: { maxHeight: 280 } } }}
-                                value={keysToValues(draft.sprintKeys)}
-                                multiple
-                                onChange={(_, values) =>
-                                    patch({ sprintKeys: valuesToKeys(values) })
-                                }
-                            >
-                                <Option value="none">{words.noSprint}</Option>
-                                {choices.sprints.map((s) => (
-                                    <Option key={s.id} value={String(s.id)}>
-                                        {s.name}
-                                    </Option>
-                                ))}
-                            </Select>
-                        </Group>
-                    )}
-                </DialogContent>
-                {/* Joy lays actions out in reverse by default; Reset is on the left, Cancel and Apply on the right. */}
-                <DialogActions sx={{ flexDirection: "row", justifyContent: "space-between" }}>
+        <ModalFrame
+            description={words.hint}
+            hostZIndex={hostZIndex}
+            size="lg"
+            title={words.title}
+            actions={
+                <>
                     <Button
                         color="neutral"
                         variant="plain"
@@ -297,22 +119,188 @@ export const PmFilterPanel = ({ state, choices, onApply, onClose }: Props) => {
                     >
                         {words.reset}
                     </Button>
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                        <Button color="neutral" variant="plain" onClick={onClose}>
-                            {words.cancel}
-                        </Button>
-                        <Button
-                            disabled={rolesMissing}
-                            onClick={() => {
-                                onApply(stateOfFilter(draft));
-                                onClose();
-                            }}
-                        >
-                            {words.apply}
-                        </Button>
+                    <Button color="neutral" variant="plain" onClick={onClose}>
+                        {words.cancel}
+                    </Button>
+                    <Button
+                        disabled={rolesMissing}
+                        onClick={() => {
+                            onApply(stateOfFilter(draft));
+                            onClose();
+                        }}
+                    >
+                        {words.apply}
+                    </Button>
+                </>
+            }
+            open
+            ownsListboxPopups
+            onClose={onClose}
+        >
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <Group title={words.show}>
+                    <RadioGroup
+                        value={draft.involvement}
+                        onChange={(e) =>
+                            patch({ involvement: e.target.value === "me" ? "me" : "anyone" })
+                        }
+                    >
+                        <Radio label={words.anyone} value="anyone" />
+                        <Radio label={words.me} value="me" />
+                    </RadioGroup>
+                    {draft.involvement === "me" && (
+                        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, pl: 3 }}>
+                            <Typography level="body-xs">{words.roles}</Typography>
+                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+                                {PM_ROLES.map((role: PmRole) => (
+                                    <Checkbox
+                                        key={role}
+                                        checked={draft.roles.includes(role)}
+                                        label={words.role[role]}
+                                        size="sm"
+                                        onChange={() =>
+                                            patch({ roles: toggle(draft.roles, role) })
+                                        }
+                                    />
+                                ))}
+                            </Box>
+                            {rolesMissing && (
+                                <FormHelperText sx={{ color: "danger.plainColor" }}>
+                                    {words.rolesNeeded}
+                                </FormHelperText>
+                            )}
+                        </Box>
+                    )}
+                </Group>
+
+                <Group title={words.status}>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+                        {statusLabels.map((f) => (
+                            <ToggleChip
+                                key={f.label}
+                                selected={draft.status.includes(f.label)}
+                                onClick={() => patch({ status: toggle(draft.status, f.label) })}
+                            >
+                                {nameOf(f)}
+                            </ToggleChip>
+                        ))}
                     </Box>
-                </DialogActions>
-            </ModalDialog>
-        </Modal>
+                    {customStatuses.length > 0 && (
+                        <>
+                            <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
+                                {words.projectStatuses}
+                            </Typography>
+                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+                                {customStatuses.map((s) => (
+                                    <ToggleChip
+                                        key={s.statusId}
+                                        selected={draft.statusIds.includes(s.statusId)}
+                                        onClick={() =>
+                                            patch({
+                                                statusIds: toggle(draft.statusIds, s.statusId),
+                                            })
+                                        }
+                                    >
+                                        {s.name}
+                                    </ToggleChip>
+                                ))}
+                            </Box>
+                        </>
+                    )}
+                </Group>
+
+                <Group title={words.priority}>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+                        {priorityLabels.map((f) => (
+                            <ToggleChip
+                                key={f.label}
+                                selected={draft.priorities.includes(f.label)}
+                                onClick={() =>
+                                    patch({ priorities: toggle(draft.priorities, f.label) })
+                                }
+                            >
+                                {nameOf(f)}
+                            </ToggleChip>
+                        ))}
+                    </Box>
+                </Group>
+
+                {choices.tags.length > 0 && (
+                    <Group title={words.tags}>
+                        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+                            {choices.tags.map((name) => (
+                                <ToggleChip
+                                    key={name}
+                                    selected={draft.tags.includes(name)}
+                                    onClick={() => patch({ tags: toggle(draft.tags, name) })}
+                                >
+                                    {name}
+                                </ToggleChip>
+                            ))}
+                        </Box>
+                    </Group>
+                )}
+
+                <Group title={words.assignee}>
+                    <Select
+                        placeholder={words.anyOption}
+                        size="sm"
+                        slotProps={{ listbox: { sx: { maxHeight: 280 } } }}
+                        value={draft.memberKeys}
+                        multiple
+                        onChange={(_, values) => patch({ memberKeys: values })}
+                    >
+                        <Option value={MEMBER_NONE}>{words.noAssignee}</Option>
+                        {choices.members.map((m) => (
+                            <Option key={m.id} value={m.id}>
+                                {m.name}
+                            </Option>
+                        ))}
+                    </Select>
+                </Group>
+
+                {choices.milestones && (
+                    <Group title={words.milestone}>
+                        <Select
+                            placeholder={words.anyOption}
+                            size="sm"
+                            slotProps={{ listbox: { sx: { maxHeight: 280 } } }}
+                            value={keysToValues(draft.milestoneKeys)}
+                            multiple
+                            onChange={(_, values) =>
+                                patch({ milestoneKeys: valuesToKeys(values) })
+                            }
+                        >
+                            <Option value="none">{words.noMilestone}</Option>
+                            {choices.milestones.map((m) => (
+                                <Option key={m.id} value={String(m.id)}>
+                                    {m.title}
+                                </Option>
+                            ))}
+                        </Select>
+                    </Group>
+                )}
+
+                {choices.sprints && (
+                    <Group title={words.sprint}>
+                        <Select
+                            placeholder={words.anyOption}
+                            size="sm"
+                            slotProps={{ listbox: { sx: { maxHeight: 280 } } }}
+                            value={keysToValues(draft.sprintKeys)}
+                            multiple
+                            onChange={(_, values) => patch({ sprintKeys: valuesToKeys(values) })}
+                        >
+                            <Option value="none">{words.noSprint}</Option>
+                            {choices.sprints.map((s) => (
+                                <Option key={s.id} value={String(s.id)}>
+                                    {s.name}
+                                </Option>
+                            ))}
+                        </Select>
+                    </Group>
+                )}
+            </Box>
+        </ModalFrame>
     );
 };
