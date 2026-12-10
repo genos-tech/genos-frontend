@@ -403,6 +403,7 @@ export const chat = {
         // BlockNote inline comment left on a task body / note — tags both a
         // mention-in-comment and the general participant fan-out row.
         chipComment: "Comment",
+        chipClosed: "Closed",
         chipTaskBody: "Task",
         chipPersonalNote: "Note",
         chipTaskNote: "Task note",
