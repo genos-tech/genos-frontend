@@ -42,6 +42,7 @@ import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import {
     isInMainTimeline,
     type Ack,
+    type CardFacet,
     type Channel,
     type ChannelKind,
     type ChannelMember,
@@ -117,6 +118,8 @@ export type DeletedChannel = {
 
 /** How far back a jump to an old pinned message pages, 500 messages at a time (MIP-2487). */
 const MAX_OLDER_PAGES = 10;
+/** How long the project chat's card filter waits for its facts before it shows every card. */
+const CARD_FACETS_TIMEOUT_MS = 8000;
 /** The rows a chat's first load holds (`MAX_MESSAGES_PER_DELTA` in genos-api). */
 const FIRST_LOAD_SIZE = 500;
 
@@ -1145,6 +1148,19 @@ export class ChannelService {
         this._notify();
         void this._persistMessage(msg);
         return msg;
+    }
+
+    // ---- The project chat's card filter (MIP-3053) --------------------------
+
+    /** The facts the card filter reads for each task card of a project chat. Unlike the other
+     *  reads this REJECTS on a failure: the filter fails open (shows every card) and says so,
+     *  and it cannot tell "no facts" from "could not ask". Bounded, so it never holds the chat. */
+    async fetchCardFacets(channelId: string): Promise<CardFacet[]> {
+        const res = await this.api().get<{ facets?: CardFacet[] }>(
+            `/api/v3/channels/${channelId}/card-facets/`,
+            { timeout: CARD_FACETS_TIMEOUT_MS }
+        );
+        return Array.isArray(res.data?.facets) ? res.data.facets : [];
     }
 
     // ---- Messages pinned for everyone (MIP-2487) ---------------------------

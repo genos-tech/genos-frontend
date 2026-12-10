@@ -9,6 +9,9 @@ import { VirtuosoHandle } from "react-virtuoso";
 import { Socket } from "socket.io-client";
 
 import { MainChatPaneHeader } from "./components/headers/MainChatPaneHeader";
+import { PmFilterControl } from "./components/pmFilter/PmFilterControl";
+import { PmFilterEmpty } from "./components/pmFilter/PmFilterEmpty";
+import { PmFilterStrip } from "./components/pmFilter/PmFilterStrip";
 import { ChatEditorSection } from "./components/shared/ChatEditorSection";
 import { ErrorSnackbar } from "./components/shared/ErrorSnackbar";
 import { MessageListRenderer } from "./components/shared/MessageListRenderer";
@@ -16,14 +19,19 @@ import { PinnedMessagesFrame } from "./components/shared/PinnedMessagesFrame";
 import { RetentionBanner } from "./components/shared/RetentionBanner";
 import { useFirstUnreadIndex } from "./hooks/useFirstUnreadIndex";
 import { useMessageManagement } from "./hooks/useMessageManagement";
+import { usePmCardFilter } from "./hooks/usePmCardFilter";
+import { usePmFilterChoices } from "./hooks/usePmFilterChoices";
 import { useReadStatusManagement } from "./hooks/useReadStatusManagement";
 import { useScrollManagement } from "./hooks/useScrollManagement";
 import { createFileDropHandler } from "./services/handleFileDrop";
+import { firstUnreadInView } from "./utils/pmCardFilter";
 
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
+import { useProjectStatuses } from "../../hooks/tasks/useProjectStatuses";
+import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { UseTodoGroupsState } from "../../hooks/useTodoGroups";
 import { UserProps } from "../../types/admin";
@@ -48,6 +56,8 @@ type MessagesPaneProps = {
     incompleteTodoCount: number;
     useUISM: UIStateManagementState;
     useTM: TaskManagementState;
+    // The project chat's card filter offers milestones and sprints when the host has them.
+    useSM?: SprintMilestoneManagementState;
     setTodoFromMessageBubble: (
         todoFromMessageBubble: MessageProps | ThreadMessageProps | TaskCommentProps
     ) => void;
@@ -68,6 +78,7 @@ export const MessagesPane = (props: MessagesPaneProps) => {
         useTG,
         useCM,
         useTM,
+        useSM,
         setTodoFromMessageBubble,
     } = props;
 
@@ -80,25 +91,48 @@ export const MessagesPane = (props: MessagesPaneProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const handleDrop = useCallback(createFileDropHandler(setPendingFiles), []);
 
+    // The project chat's card filter (MIP-3053). Everything below that works by POSITION is given
+    // `viewChat`, the chat as filtered, so it agrees with the list on screen: with no filter in
+    // force it IS the chat, untouched.
+    const fullChat = useCM.currentMainChat as ChatProps | ThreadProps;
+    const projectStatuses = useProjectStatuses(fullChat?.project?.projectId ?? null).statuses;
+    const pmFilter = usePmCardFilter({ chat: fullChat, statusRows: projectStatuses });
+    const { choices: pmFilterChoices, ensureLoaded: ensurePmFilterChoices } = usePmFilterChoices({
+        chat: fullChat,
+        statusRows: projectStatuses,
+        useSM,
+        useTEM,
+    });
+    const viewChat = pmFilter.viewChat;
+
     // Use shared hooks
     const messageManagement = useMessageManagement({
-        chat: useCM.currentMainChat as ChatProps | ThreadProps,
+        chat: viewChat,
     });
     const readStatusManagement = useReadStatusManagement({
-        currentChat: useCM.currentMainChat as ChatProps | ThreadProps,
+        currentChat: viewChat,
+        fullMessages: pmFilter.filtering ? pmFilter.fullMessages : undefined,
         isThread: false,
         myself,
         useCM,
+        viewKey: pmFilter.viewKey,
     });
     // Where to land when this chat opens: the first unread message, or `null`
     // (bottom) when nothing's unread / never read. Frozen per chat so it
     // doesn't recompute and re-scroll as the cursor advances while reading.
-    const firstUnreadIndex = useFirstUnreadIndex({
-        chat: useCM.currentMainChat as ChatProps | ThreadProps,
+    // Found in the FULL chat (the read cursor may sit on a card the filter hides), then placed in
+    // the view: the first card still shown at or after it.
+    const firstUnreadInFullChat = useFirstUnreadIndex({
+        chat: fullChat,
         isThread: false,
     });
+    const firstUnreadIndex = firstUnreadInView(
+        pmFilter.fullMessages,
+        pmFilter.viewMessages,
+        firstUnreadInFullChat
+    );
     const scrollManagement = useScrollManagement({
-        currentChat: useCM.currentMainChat as ChatProps | ThreadProps,
+        currentChat: viewChat,
         indexMap: messageManagement.indexMap,
         isThread: false,
         firstUnreadIndex,
@@ -165,8 +199,19 @@ export const MessagesPane = (props: MessagesPaneProps) => {
                             useTEM={useTEM}
                             useTM={useTM}
                             useUISM={useUISM}
+                            filterSlot={
+                                pmFilter.enabled ? (
+                                    <PmFilterControl
+                                        choices={pmFilterChoices}
+                                        ensureLoaded={ensurePmFilterChoices}
+                                        handle={pmFilter}
+                                    />
+                                ) : undefined
+                            }
                         />
                     )}
+
+                    {pmFilter.enabled && <PmFilterStrip handle={pmFilter} />}
 
                     {/* Tier retention: "history limited" strip. Renders
                         only when the server flagged hidden history for
@@ -201,35 +246,41 @@ export const MessagesPane = (props: MessagesPaneProps) => {
                         >
                             {(onMessageSeenIndex) => (
                                 <>
-                                    <MessageListRenderer
-                                        chat={useCM.currentMainChat as ChatProps | ThreadProps}
-                                        currentChatId={currentMainChatId}
-                                        firstUnreadIndex={firstUnreadIndex}
-                                        height={0}
-                                        indexMap={messageManagement.indexMap}
-                                        isThread={false}
-                                        messages={messageManagement.messages}
-                                        myself={myself}
-                                        setIsInEdit={messageManagement.setIsInEdit}
-                                        setMyself={setMyself}
-                                        setTodoFromMessageBubble={setTodoFromMessageBubble}
-                                        socket={socket}
-                                        useCM={useCM}
-                                        usePM={usePM}
-                                        useTEM={useTEM}
-                                        useTM={useTM}
-                                        useUISM={useUISM}
-                                        visibleRangeRef={scrollManagement.visibleRangeRef}
-                                        setEditTargetMessage={
-                                            messageManagement.setEditTargetMessage
-                                        }
-                                        virtuosoRef={
-                                            scrollManagement.virtuosoRef as React.RefObject<VirtuosoHandle>
-                                        }
-                                        fillContainer
-                                        onMessageSeenIndex={onMessageSeenIndex}
-                                        onRangeChanged={scrollManagement.handleRangeChanged}
-                                    />
+                                    {pmFilter.filtering &&
+                                    pmFilter.shown === 0 &&
+                                    pmFilter.total > 0 ? (
+                                        <PmFilterEmpty handle={pmFilter} />
+                                    ) : (
+                                        <MessageListRenderer
+                                            chat={viewChat}
+                                            currentChatId={currentMainChatId}
+                                            firstUnreadIndex={firstUnreadIndex}
+                                            height={0}
+                                            indexMap={messageManagement.indexMap}
+                                            isThread={false}
+                                            messages={messageManagement.messages}
+                                            myself={myself}
+                                            setIsInEdit={messageManagement.setIsInEdit}
+                                            setMyself={setMyself}
+                                            setTodoFromMessageBubble={setTodoFromMessageBubble}
+                                            socket={socket}
+                                            useCM={useCM}
+                                            usePM={usePM}
+                                            useTEM={useTEM}
+                                            useTM={useTM}
+                                            useUISM={useUISM}
+                                            visibleRangeRef={scrollManagement.visibleRangeRef}
+                                            setEditTargetMessage={
+                                                messageManagement.setEditTargetMessage
+                                            }
+                                            virtuosoRef={
+                                                scrollManagement.virtuosoRef as React.RefObject<VirtuosoHandle>
+                                            }
+                                            fillContainer
+                                            onMessageSeenIndex={onMessageSeenIndex}
+                                            onRangeChanged={scrollManagement.handleRangeChanged}
+                                        />
+                                    )}
 
                                     {useCM.currentMainChat?.chatType !== 3 && (
                                         <ChatEditorSection

@@ -444,6 +444,7 @@ export const ChatHome = (props: ChatHomeProps) => {
                                                 todoFromMessageBubble={todoFromMessageBubble}
                                                 useCM={useCM}
                                                 usePM={usePM}
+                                                useSM={useSM}
                                                 useTEM={useTEM}
                                                 useTG={useTG}
                                                 useTM={useTM}

@@ -6,6 +6,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
+import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { UseTodoGroupsState } from "../../../../hooks/useTodoGroups";
 import { UserProps } from "../../../../types/admin";
@@ -15,6 +16,7 @@ import { MessagesPane } from "../../MainChatPane";
 import { SelectChatEmptyState } from "./SelectChatPanel";
 
 interface MainChatPanelProps {
+    useSM?: SprintMilestoneManagementState;
     useCM: ChatManagementState;
     useTM: TaskManagementState;
     usePM: ProjectManagementState;
@@ -53,6 +55,7 @@ export const MainChatPanel = ({
     socket,
     setMyself,
     useUISM,
+    useSM,
 }: MainChatPanelProps) => {
     // PUNCH LIST (v3 chatId migration): `chatId` is `string` post-flip;
     // the legacy "no chat selected" sentinel was `-1`, now `""` (see
@@ -72,6 +75,7 @@ export const MainChatPanel = ({
                     socket={socket}
                     useCM={useCM}
                     usePM={usePM}
+                    useSM={useSM}
                     useTEM={useTEM}
                     useTG={useTG}
                     useTM={useTM}
