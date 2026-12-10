@@ -593,6 +593,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                     socket={socket}
                                     useCM={useCM}
                                     useNM={useNM}
+                                    usePM={usePM}
                                     useTEM={useTEM}
                                     useTM={useTM}
                                     useUISM={useUISM}

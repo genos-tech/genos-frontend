@@ -8,6 +8,7 @@ import { touchTargetSx } from "../../../../components/ui/touchTargets";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useIsMobile } from "../../../../hooks/common/useIsMobile";
+import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
@@ -23,6 +24,7 @@ import {
     exitTaskNoteFocus,
     isTaskNoteFocused,
 } from "../../common/utils/noteFocus";
+import { selectNoteProject } from "../../common/utils/selectNoteProject";
 import { ModalDeleteTaskNote } from "../modals/ModalDeleteTaskNote";
 import { ACTaskNotes } from "./autocompletes/ACTaskNotes";
 import { TaskNoteEditorPanel } from "./TaskNoteEditorPanel";
@@ -38,6 +40,8 @@ type TaskNoteMainProps = {
     isInTaskPage: boolean;
     setIsTaskTableVisible?: (value: boolean) => void;
     useNM: NoteManagementState;
+    /** The open project: the Open task button selects the note's project in it (MIP-3051). */
+    usePM: ProjectManagementState;
     useTM: TaskManagementState;
     /** Host modal's z-index when rendered inside the UrlLinkModal, so the
      *  header's ⋮ menu lifts above it. Undefined on page surfaces. */
@@ -57,6 +61,7 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
         isInTaskPage,
         setIsTaskTableVisible,
         useNM,
+        usePM,
         useTM,
         hostZIndex,
         onMobileBack,
@@ -134,9 +139,16 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     // until the milestone preview was closed (MIP-3049). Selecting the task
     // resets the kind and the milestone id; a note on a milestone's own
     // backing row still opens as that milestone (`TaskPreview` routes it).
+    //
+    // The project is selected first, as Recents and the chat bubbles do. The preview pane loads
+    // the selected task with the OPEN project (`useProjectTaskManagement`), so a note whose task
+    // sits in another project asked the server for the wrong project and task pair: a 400 and
+    // "That request couldn't be completed" on every click (MIP-3051). The task page's own note
+    // panel is already in the task's project, so nothing changes there.
     const handleOpenTask = useCallback(() => {
         const note = useNM.currentTaskNote;
         if (note) {
+            selectNoteProject(usePM, note.projectId, currentTask);
             useTM.setCurrentPreviewTaskId(note.taskId);
         }
         if (currentTask) {
@@ -146,7 +158,7 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
             void setPreviewTask(note.projectId, note.taskId);
         }
         useNM.setIsTaskVisibleInNote(true);
-    }, [useNM, useTM, currentTask, setPreviewTask]);
+    }, [useNM, usePM, useTM, currentTask, setPreviewTask]);
 
     const handleDeleteNote = useCallback(() => {
         setOpenDeleteNote(true);

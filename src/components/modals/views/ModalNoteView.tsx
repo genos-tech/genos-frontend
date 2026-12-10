@@ -415,6 +415,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
                     socket={socket}
                     useCM={useCM}
                     useNM={useNMOverride}
+                    usePM={usePM}
                     useTEM={useTEM}
                     useTM={useTM}
                     useUISM={useUISM}
