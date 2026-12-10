@@ -133,3 +133,66 @@ export const deleteTodoSchedule = async (
         return false;
     }
 };
+
+// Claiming a day (MIP-3052). A schedule's item for a day is created by whichever client gets here
+// first: two tabs, browsers or devices that opened the app together each saw "not done today" and
+// each created it. The server moves the schedule's cursor to `date` in one conditional update and
+// says whether THIS call moved it; only then does the caller create the item.
+export interface ClaimTodoScheduleDayResult {
+    // True for the one call that got the day.
+    claimed: boolean;
+    // The schedule as the server holds it now (a client that lost adopts its cursor).
+    schedule: TodoScheduleProps;
+}
+
+// Undefined when the request failed (offline, server error): nothing was claimed.
+export const claimTodoScheduleDay = async (
+    accessToken: string | null,
+    scheduleId: number,
+    date: string
+): Promise<ClaimTodoScheduleDayResult | undefined> => {
+    try {
+        const api = authApi(accessToken);
+        if (!api) return;
+        const res = await api.post(`/todo/schedules/${scheduleId}/claim/`, { date });
+        return res.data as ClaimTodoScheduleDayResult;
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            console.error(
+                "claimTodoScheduleDay API error:",
+                error.response?.status,
+                error.response?.data
+            );
+        } else {
+            console.error("claimTodoScheduleDay unexpected error:", error);
+        }
+    }
+};
+
+// The winner's way back when creating the item failed: the cursor returns to `previous`, only
+// while it is still `date`, so the next open creates the item. Resolves the schedule as it is now.
+export const releaseTodoScheduleDay = async (
+    accessToken: string | null,
+    scheduleId: number,
+    date: string,
+    previous: string | null
+): Promise<TodoScheduleProps | undefined> => {
+    try {
+        const api = authApi(accessToken);
+        if (!api) return;
+        const res = await api.delete(`/todo/schedules/${scheduleId}/claim/`, {
+            data: { date, previous },
+        });
+        return (res.data as { schedule: TodoScheduleProps }).schedule;
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            console.error(
+                "releaseTodoScheduleDay API error:",
+                error.response?.status,
+                error.response?.data
+            );
+        } else {
+            console.error("releaseTodoScheduleDay unexpected error:", error);
+        }
+    }
+};

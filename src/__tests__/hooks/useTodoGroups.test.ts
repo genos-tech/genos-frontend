@@ -30,8 +30,10 @@ import {
     loadTodoReminders,
 } from "../../features/chat/components/todo/services/todoReminders";
 import {
+    claimTodoScheduleDay,
     createTodoSchedule,
     loadTodoSchedules,
+    releaseTodoScheduleDay,
     updateTodoSchedule,
 } from "../../features/chat/components/todo/services/todoSchedules";
 import { __resetUndoables, flushUndoables } from "../../hooks/common/useUndoableAction";
@@ -66,6 +68,8 @@ vi.mock("../../features/chat/components/todo/services/todoSchedules", () => ({
     createTodoSchedule: vi.fn(),
     updateTodoSchedule: vi.fn(),
     deleteTodoSchedule: vi.fn(),
+    claimTodoScheduleDay: vi.fn(),
+    releaseTodoScheduleDay: vi.fn(),
 }));
 vi.mock("../../features/chat/components/todo/services/todoReminders", () => ({
     loadTodoReminders: vi.fn().mockResolvedValue([]),
@@ -91,6 +95,8 @@ const createTodoItemMock = createTodoItem as unknown as ReturnType<typeof vi.fn>
 const createTodoScheduleMock = createTodoSchedule as unknown as ReturnType<typeof vi.fn>;
 const loadTodoSchedulesMock = loadTodoSchedules as unknown as ReturnType<typeof vi.fn>;
 const updateTodoScheduleMock = updateTodoSchedule as unknown as ReturnType<typeof vi.fn>;
+const claimDayMock = claimTodoScheduleDay as unknown as ReturnType<typeof vi.fn>;
+const releaseDayMock = releaseTodoScheduleDay as unknown as ReturnType<typeof vi.fn>;
 const deleteTodoItemMock = deleteTodoItem as unknown as ReturnType<typeof vi.fn>;
 const loadTodoRemindersMock = loadTodoReminders as unknown as ReturnType<typeof vi.fn>;
 const cancelTodoReminderMock = cancelTodoReminder as unknown as ReturnType<typeof vi.fn>;
@@ -434,6 +440,12 @@ describe("useTodoGroups — scheduled-todo materialization is not duplicated", (
                 ...patch,
             })
         );
+        // The server's claim of the day (MIP-3052): this tab's own guard must stop the second
+        // pass before it asks, so the claim is asked for once.
+        claimDayMock.mockImplementation(async (_t: unknown, id: number, date: string) => ({
+            claimed: true,
+            schedule: mkSchedule({ scheduleId: id, lastMaterializedDate: date }),
+        }));
 
         // Hold createTodoItem pending so the load-effect's pass is suspended
         // mid-flight — exactly the window a second pass must not race through.
@@ -457,6 +469,7 @@ describe("useTodoGroups — scheduled-todo materialization is not duplicated", (
             await result.current.updateSchedule(1, { isActive: true });
         });
         expect(createTodoItemMock).toHaveBeenCalledTimes(1);
+        expect(claimDayMock).toHaveBeenCalledTimes(1);
 
         // Let A finish; still exactly one create.
         await act(async () => {
@@ -809,6 +822,10 @@ describe("useTodoGroups — delete with Undo (MIP-1300)", () => {
         loadTodoRemindersMock.mockResolvedValue([]);
         createTodoScheduleMock.mockResolvedValue(sched);
         updateTodoScheduleMock.mockResolvedValue({ ...sched, lastMaterializedDate: today });
+        claimDayMock.mockResolvedValue({
+            claimed: true,
+            schedule: { ...sched, lastMaterializedDate: today },
+        });
         createTodoItemMock.mockResolvedValue(undefined);
         const { result } = renderHook(() => useTodoGroups(myself, "token"));
         await flush();
@@ -909,5 +926,174 @@ describe("useTodoGroups — a person's edit clears the via chip (MIP-1488)", () 
             await result.current.patchItem(4, { title: "x" });
         });
         expect(viaOf(result, 4)).toEqual(VIA);
+    });
+});
+
+describe("useTodoGroups — a scheduled to-do's day is claimed on the server (MIP-3052)", () => {
+    // Regression: "I got the same to-do twice in a day". The cursor is the only record that a day
+    // was done, and a client read it, created the item, and only then wrote it. Two tabs, browsers
+    // or devices that opened the app together all read "not done today" and each created the item;
+    // the in-tab guard cannot see another tab. The client now claims the day first (one
+    // conditional update on the server) and creates the item only when it won.
+    const today = () => getLocalCurrentDate();
+    const mkSchedule = (over: Partial<TodoScheduleProps> = {}): TodoScheduleProps => ({
+        scheduleId: 1,
+        categoryId: null,
+        title: "Daily standup",
+        rrule: "RRULE:FREQ=DAILY",
+        startDate: "2020-01-01",
+        isActive: true,
+        lastMaterializedDate: null,
+        tsCreatedAt: "2020-01-01T00:00:00Z",
+        tsUpdatedAt: "2020-01-01T00:00:00Z",
+        ...over,
+    });
+    const created = (title = "Daily standup"): TodoItemProps => ({
+        ...mkItem(500, null),
+        groupId: 100,
+        title,
+    });
+    const won = (id = 1) => ({
+        claimed: true,
+        schedule: mkSchedule({ scheduleId: id, lastMaterializedDate: today() }),
+    });
+    const lost = (id = 1) => ({
+        claimed: false,
+        schedule: mkSchedule({ scheduleId: id, lastMaterializedDate: today() }),
+    });
+    const mount = async (schedules: TodoScheduleProps[]) => {
+        loadTodoGroupsMock.mockResolvedValue([]); // no group for today yet
+        loadTodoSchedulesMock.mockResolvedValue(schedules);
+        loadTodoRemindersMock.mockResolvedValue([]);
+        const hook = renderHook(() => useTodoGroups(myself, "token"));
+        await flush();
+        return hook;
+    };
+
+    afterEach(() => {
+        loadTodoSchedulesMock.mockResolvedValue([]);
+        claimDayMock.mockReset();
+        releaseDayMock.mockReset();
+    });
+
+    it("claims today first, then creates the item, when the claim is won", async () => {
+        claimDayMock.mockResolvedValue(won());
+        createTodoItemMock.mockResolvedValue(created());
+        await mount([mkSchedule()]);
+        expect(claimDayMock).toHaveBeenCalledWith("token", 1, today());
+        expect(createTodoItemMock).toHaveBeenCalledTimes(1);
+        // The claim comes first: an item made before the claim is the duplicate.
+        expect(claimDayMock.mock.invocationCallOrder[0]).toBeLessThan(
+            createTodoItemMock.mock.invocationCallOrder[0]
+        );
+        // The cursor is the claim's: no separate write follows the create.
+        expect(updateTodoScheduleMock).not.toHaveBeenCalled();
+    });
+
+    it("creates nothing when another client holds the day, and adopts its cursor", async () => {
+        claimDayMock.mockResolvedValue(lost());
+        const { result } = await mount([mkSchedule()]);
+        expect(claimDayMock).toHaveBeenCalledTimes(1);
+        expect(createTodoItemMock).not.toHaveBeenCalled();
+        expect(result.current.schedules[0].lastMaterializedDate).toBe(today());
+    });
+
+    it("two tabs that open together create ONE item, whichever is first to the server", async () => {
+        // The server's side of the claim, shared by both tabs: the first call moves the cursor.
+        let cursor: string | null = null;
+        claimDayMock.mockImplementation(async (_t: unknown, id: number, date: string) => {
+            const claimed = cursor === null || cursor < date;
+            if (claimed) cursor = date;
+            return {
+                claimed,
+                schedule: mkSchedule({ scheduleId: id, lastMaterializedDate: cursor }),
+            };
+        });
+        createTodoItemMock.mockImplementation(async () => created());
+        loadTodoGroupsMock.mockResolvedValue([]);
+        // Both tabs load the rule BEFORE either has claimed: the same stale cursor (null).
+        loadTodoSchedulesMock.mockResolvedValue([mkSchedule()]);
+        loadTodoRemindersMock.mockResolvedValue([]);
+        renderHook(() => useTodoGroups(myself, "token")); // tab A
+        renderHook(() => useTodoGroups(myself, "token")); // tab B
+        await flush();
+        await flush();
+        expect(claimDayMock).toHaveBeenCalledTimes(2);
+        expect(createTodoItemMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("creates nothing and tries again later when the claim request fails", async () => {
+        claimDayMock.mockResolvedValueOnce(undefined); // offline
+        createTodoItemMock.mockResolvedValue(created());
+        const { result } = await mount([mkSchedule()]);
+        expect(createTodoItemMock).not.toHaveBeenCalled();
+
+        // A later pass (the next open, the midnight timer) is not shut out by the failed one.
+        claimDayMock.mockResolvedValue(won());
+        updateTodoScheduleMock.mockResolvedValue(mkSchedule());
+        await act(async () => {
+            await result.current.updateSchedule(1, { isActive: true });
+        });
+        expect(claimDayMock).toHaveBeenCalledTimes(2);
+        expect(createTodoItemMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("hands the day back when the item could not be created, and a later pass creates it", async () => {
+        claimDayMock.mockResolvedValue(won());
+        releaseDayMock.mockResolvedValue(mkSchedule({ lastMaterializedDate: null }));
+        createTodoItemMock.mockResolvedValueOnce(undefined); // the create failed
+        const { result } = await mount([mkSchedule({ lastMaterializedDate: null })]);
+        expect(releaseDayMock).toHaveBeenCalledWith("token", 1, today(), null);
+
+        createTodoItemMock.mockResolvedValue(created());
+        updateTodoScheduleMock.mockResolvedValue(mkSchedule());
+        await act(async () => {
+            await result.current.updateSchedule(1, { isActive: true });
+        });
+        expect(createTodoItemMock).toHaveBeenCalledTimes(2);
+        expect(claimDayMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("hands the day back to the cursor it started from, not to nothing", async () => {
+        claimDayMock.mockResolvedValue(won());
+        releaseDayMock.mockResolvedValue(mkSchedule({ lastMaterializedDate: "2026-01-01" }));
+        createTodoItemMock.mockResolvedValue(undefined);
+        await mount([mkSchedule({ lastMaterializedDate: "2026-01-01" })]);
+        expect(releaseDayMock).toHaveBeenCalledWith("token", 1, today(), "2026-01-01");
+    });
+
+    it("does not hand the day back when the item WAS created", async () => {
+        claimDayMock.mockResolvedValue(won());
+        createTodoItemMock.mockResolvedValue(created());
+        await mount([mkSchedule()]);
+        expect(releaseDayMock).not.toHaveBeenCalled();
+    });
+
+    it("keeps the day without creating when the person already has a to-do by that title", async () => {
+        loadTodoGroupsMock.mockResolvedValue([
+            {
+                ...seedGroup(),
+                localDate: today(),
+                items: [{ ...mkItem(7, null), title: "Daily standup" }],
+            },
+        ]);
+        loadTodoSchedulesMock.mockResolvedValue([mkSchedule()]);
+        loadTodoRemindersMock.mockResolvedValue([]);
+        claimDayMock.mockResolvedValue(won());
+        renderHook(() => useTodoGroups(myself, "token"));
+        await flush();
+        // Claimed (so a delete then a reopen the same day does not bring it back), not created.
+        expect(claimDayMock).toHaveBeenCalledTimes(1);
+        expect(createTodoItemMock).not.toHaveBeenCalled();
+        expect(releaseDayMock).not.toHaveBeenCalled();
+    });
+
+    it("does not ask for a day the cursor says is done, or for a paused rule", async () => {
+        await mount([
+            mkSchedule({ scheduleId: 1, lastMaterializedDate: today() }),
+            mkSchedule({ scheduleId: 2, isActive: false }),
+        ]);
+        expect(claimDayMock).not.toHaveBeenCalled();
+        expect(createTodoItemMock).not.toHaveBeenCalled();
     });
 });
