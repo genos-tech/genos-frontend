@@ -28,10 +28,12 @@ import {
     setTodoReminder,
 } from "../features/chat/components/todo/services/todoReminders";
 import {
+    claimTodoScheduleDay,
     createTodoSchedule,
     CreateTodoScheduleInput,
     deleteTodoSchedule,
     loadTodoSchedules,
+    releaseTodoScheduleDay,
     updateTodoSchedule,
     UpdateTodoSchedulePatch,
 } from "../features/chat/components/todo/services/todoSchedules";
@@ -763,25 +765,32 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     // Schedules (recurring todos) --------------------------------------
 
     // Schedules this session has already claimed for materialization,
-    // keyed `${scheduleId}:${localDate}`. This is the ONLY guard that
-    // holds against two materialize passes running concurrently — the
-    // `lastMaterializedDate` cursor and the title-match set below are both
-    // only observable AFTER their awaited writes land, so two passes that
-    // start before either commits (e.g. the midnight timer firing while a
-    // token-refresh re-runs the load effect) would each create the item.
-    // The claim is taken SYNCHRONOUSLY, before any await, so the second
-    // pass sees it with no gap to race through. Keyed by date, so it
-    // self-expires across days without a midnight reset.
+    // keyed `${scheduleId}:${localDate}`. This guards two materialize passes
+    // of THIS tab running concurrently (e.g. the midnight timer firing while
+    // a token-refresh re-runs the load effect): the claim is taken
+    // SYNCHRONOUSLY, before any await, so the second pass sees it with no gap
+    // to race through. It cannot guard another tab, browser or device, whose
+    // memory this is not: that is the server's claim below. Keyed by date, so
+    // it self-expires across days without a midnight reset.
     const materializedClaimsRef = useRef<Set<string>>(new Set());
 
     // Create a todo item for every active schedule that is due today and
-    // hasn't fired yet. Idempotent on three levels: the synchronous
-    // in-session claim above (guards concurrent passes), the authoritative
-    // `lastMaterializedDate` cursor (skip if it already equals today), and
-    // a title-match guard against today's group (covers a prior run that
-    // created the item but failed to advance the cursor). The cursor is
-    // advanced even when the item was already present so a delete-then-
-    // reopen the same day doesn't resurrect it.
+    // hasn't fired yet. Idempotent on four levels:
+    //  1. the synchronous in-tab claim above (concurrent passes of this tab),
+    //  2. the `lastMaterializedDate` cursor as loaded (skip if it already
+    //     equals today),
+    //  3. the SERVER'S claim of the day (MIP-3052): one conditional update
+    //     that moves the cursor and says whether this call moved it. Two
+    //     tabs, browsers or devices that opened the app together both passed
+    //     (2) from the same stale cursor and each created the item, so the
+    //     same to-do appeared twice; only the client that wins the claim
+    //     creates it,
+    //  4. a title-match guard against today's group (a to-do the person
+    //     already has under that title is not added again).
+    // The cursor is advanced even when the item was already present so a
+    // delete-then-reopen the same day doesn't resurrect it. A winner whose
+    // create FAILED hands the day back, so the next open creates the item
+    // (it used to keep the cursor and lose the day).
     const materializeDueSchedules = useCallback(
         async (
             currentGroups: TodoGroupProps[] = groupsRef.current,
@@ -790,6 +799,10 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             const today = getLocalCurrentDate();
             const todayGroup = currentGroups.find((g) => g.localDate === today);
             const existingTitles = new Set((todayGroup?.items ?? []).map((i) => i.title));
+            const adopt = (schedule: TodoScheduleProps) =>
+                setSchedules((prev) =>
+                    prev.map((s) => (s.scheduleId === schedule.scheduleId ? schedule : s))
+                );
 
             for (const sched of currentSchedules) {
                 if (!sched.isActive) continue;
@@ -797,30 +810,47 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
                 const spec = parseRecurrence([sched.rrule]);
                 if (!occursOn(spec, sched.startDate, today)) continue;
 
-                // Claim this schedule for today BEFORE the awaits below. If
-                // a concurrent pass already claimed it, skip entirely — that
-                // pass owns both the create and the cursor advance.
+                // Take this tab's claim BEFORE the awaits below. If a
+                // concurrent pass already took it, skip entirely: that pass
+                // owns the server claim, the create and the release.
                 const claimKey = `${sched.scheduleId}:${today}`;
                 if (materializedClaimsRef.current.has(claimKey)) continue;
                 materializedClaimsRef.current.add(claimKey);
 
+                // Ask the server for the day. No answer (offline, a server
+                // error) means nothing was claimed: forget the tab's claim so
+                // a later pass (the next open, the midnight timer) tries again.
+                const claim = await claimTodoScheduleDay(accessToken, sched.scheduleId, today);
+                if (!claim) {
+                    materializedClaimsRef.current.delete(claimKey);
+                    continue;
+                }
+                adopt(claim.schedule);
+                // Another client has the day (or the rule was paused there):
+                // it creates the item, this one does nothing.
+                if (!claim.claimed) continue;
+
                 if (!existingTitles.has(sched.title)) {
-                    await addItem({
+                    const created = await addItem({
                         localDate: today,
                         title: sched.title,
                         categoryId: sched.categoryId,
                     });
+                    if (!created) {
+                        // The day is ours but the item was not made: hand the
+                        // day back (to the cursor this pass started from) so a
+                        // later pass can create it, here or on another device.
+                        materializedClaimsRef.current.delete(claimKey);
+                        const back = await releaseTodoScheduleDay(
+                            accessToken,
+                            sched.scheduleId,
+                            today,
+                            sched.lastMaterializedDate ?? null
+                        );
+                        if (back) adopt(back);
+                        continue;
+                    }
                     existingTitles.add(sched.title);
-                }
-                // Advance the cursor (and reflect it locally) whether or
-                // not we just created the item.
-                const updated = await updateTodoSchedule(accessToken, sched.scheduleId, {
-                    lastMaterializedDate: today,
-                });
-                if (updated) {
-                    setSchedules((prev) =>
-                        prev.map((s) => (s.scheduleId === sched.scheduleId ? updated : s))
-                    );
                 }
             }
         },

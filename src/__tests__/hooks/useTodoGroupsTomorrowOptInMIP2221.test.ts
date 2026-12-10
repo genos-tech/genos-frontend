@@ -35,6 +35,13 @@ vi.mock("../../features/chat/components/todo/services/todoSchedules", () => ({
     createTodoSchedule: vi.fn(),
     updateTodoSchedule: vi.fn().mockResolvedValue(undefined),
     deleteTodoSchedule: vi.fn(),
+    // The server's claim of the day (MIP-3052): won, so the materializer really creates today's
+    // item and the "nothing for tomorrow" checks below are not passing because nothing ran.
+    claimTodoScheduleDay: vi.fn(async (_t: unknown, scheduleId: number, date: string) => ({
+        claimed: true,
+        schedule: { scheduleId, lastMaterializedDate: date },
+    })),
+    releaseTodoScheduleDay: vi.fn(),
 }));
 vi.mock("../../features/chat/components/todo/services/todoReminders", () => ({
     loadTodoReminders: vi.fn().mockResolvedValue([]),
@@ -106,6 +113,8 @@ describe("tomorrow's to-do is opt-in (MIP-2221)", () => {
         await flush();
 
         const tomorrow = getLocalTomorrowDate();
+        // The schedule did fire, for today only.
+        expect(createdDates()).toContain(getLocalCurrentDate());
         expect(createdDates()).not.toContain(tomorrow);
         expect(result.current.groups.some((g) => g.localDate === tomorrow)).toBe(false);
     });
