@@ -41,6 +41,10 @@ type TaskPreviewSwitchGateProps = {
  *
  * Slot positions are fixed (task view first, loader second) so flipping
  * between states never remounts the task view.
+ *
+ * While it is hidden, the outgoing view is not rendered again (MIP-3032): the gate hands React
+ * the element it last showed, so the commits of a switch (the click, the requested id, the copy
+ * from the device, the URL) skip that whole subtree instead of rebuilding a task nobody sees.
  */
 export const TaskPreviewSwitchGate = ({
     state,
@@ -52,14 +56,25 @@ export const TaskPreviewSwitchGate = ({
     onTaskViewRemoved,
 }: TaskPreviewSwitchGateProps) => {
     const keepMounted = holdOutgoing && (state === "content" || state === "switching");
+    // The same element object again makes React skip the subtree (MIP-3032).
+    const shownRef = useRef<ReactNode>(null);
+    let view: ReactNode = null;
+    if (state === "content") {
+        view = children();
+        shownRef.current = view;
+    } else if (keepMounted) {
+        view = shownRef.current ?? children();
+    } else {
+        shownRef.current = null;
+    }
     const taskView =
         state === "content" || keepMounted ? (
             holdOutgoing ? (
                 // `contents` is layout-neutral: the task view stays a direct
                 // flex child of the host panel, exactly as without the wrapper.
-                <Box sx={{ display: state === "content" ? "contents" : "none" }}>{children()}</Box>
+                <Box sx={{ display: state === "content" ? "contents" : "none" }}>{view}</Box>
             ) : (
-                children()
+                view
             )
         ) : null;
 
