@@ -331,9 +331,12 @@ export const NotificationSettingsPanel = ({
                     // groups hide their lone member — the group toggle is it).
                     const subEntries = g.entries.filter((e) => !e.hideSubToggle);
                     // For a single-sub group, surface that entry's description
-                    // on the group row; for mentions, use the lead entry's
-                    // generic description.
-                    const headRowDesc = categoryDescription(g.entries[0].key, t);
+                    // on the group row. Mentions covers many places, so it has
+                    // its own description (MIP-3073).
+                    const headRowDesc =
+                        g.group === "mentions"
+                            ? settingsMessages.categoryDescriptions.mentions
+                            : categoryDescription(g.entries[0].key, t);
                     return (
                         <Box key={g.group}>
                             <SettingRow
