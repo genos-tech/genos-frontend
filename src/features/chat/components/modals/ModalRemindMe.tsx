@@ -67,7 +67,8 @@ export const ModalRemindMe = ({
     const { t, locale } = useTranslation();
     const m = t.chat.remindMe;
     // Inside the to-do modal this opens above it (MIP-1047).
-    const layer = useTodoDialogLayer(10010);
+    const todoLayer = useTodoDialogLayer(10010);
+    const layer = zIndex ?? todoLayer;
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -133,7 +134,7 @@ export const ModalRemindMe = ({
             open={open}
             size="sm"
             title={m.title}
-            zIndex={zIndex ?? layer}
+            zIndex={layer}
             description={
                 remindAt
                     ? fmt(m.currentlySetFor, {

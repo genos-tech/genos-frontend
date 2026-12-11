@@ -43,15 +43,15 @@ const renderHeader = () =>
                     isPreviewMode={true}
                     myself={{ userId: "u1", teamId: "t1" } as never}
                     setTaskTitle={vi.fn()}
-                    taskContent={
-                        { id: 42, title: "A task", status: { status: "Closed" } } as never
-                    }
                     taskTitle="A task"
                     useCM={{} as never}
                     useNM={{ taskNoteMeta: [] } as never}
                     usePM={{} as never}
                     useTM={{ isCreatingTask: { flag: false } } as never}
                     useUISM={{} as never}
+                    taskContent={
+                        { id: 42, title: "A task", status: { status: "Closed" } } as never
+                    }
                 />
             </CssVarsProvider>
         </MemoryRouter>
