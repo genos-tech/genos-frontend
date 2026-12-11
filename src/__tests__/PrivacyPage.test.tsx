@@ -275,11 +275,11 @@ describe("PrivacyPage", () => {
         const { container } = renderPage();
         const { ja, en } = splitText(container.textContent ?? "");
         expect(en).toContain(
-            "Requests between your browser or connected app and Genos pass through Cloudflare's network"
+            "Requests to the Genos website and API, from your browser, connected apps and integrations, pass through Cloudflare's network"
         );
-        expect(en).toContain("the content you send and receive");
+        expect(en).toContain("the content sent and received in those requests");
         expect(ja).toContain("Cloudflare のネットワークを経由するため");
-        expect(ja).toContain("送受信する内容");
+        expect(ja).toContain("これらの通信で送受信される内容");
     });
 
     it("does not make claims that are unverified or placeholders", () => {
