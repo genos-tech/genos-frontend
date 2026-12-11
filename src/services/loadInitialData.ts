@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { activityChannel, inboxChannel, tasksChannel, usersChannel } from "../db/workers/channels";
+import { pmChannelProject } from "../features/chat/adapters/v3ToLegacy";
 import { readV3CachedMessages } from "../features/chat/services/loadV3SpecificMessages";
 import { defaultChat } from "../features/chat/utils/defaults";
 import { taskTypes } from "../features/tasks/types/TaskTableTypes";
@@ -236,6 +237,7 @@ export const loadInitialData = (
                 TSLastMessage: lastMsg?.tsSent ?? channel.tsUpdated ?? "",
                 isPrivate: channel.isPrivate,
                 profileImagePath: channel.profileImageUrl || undefined,
+                project: pmChannelProject(channel),
             };
             setCurrentMainChat(currentMainChat);
             setIsInitialChatLoaded(true);

@@ -454,6 +454,31 @@ describe("loadInitialData", () => {
         expect(readV3Mock).not.toHaveBeenCalled();
     });
 
+    // A restored project chat is the open chat until another is picked: nothing rebuilds it,
+    // so it has to carry its project from the start (MIP-3056).
+    it.each([
+        ["with cached messages", [{ messageId: 5, contentText: "hi", tsSent: "2026-12-01" }]],
+        ["with nothing cached", []],
+    ])("restores a project chat with its project, %s", async (_name, cached) => {
+        const uuid = "33333333-3333-3333-3333-333333333333";
+        snapshotState.hydrated = true;
+        snapshotState.channels = new Map([
+            [uuid, { id: uuid, kind: 3, projectId: 42, title: "Roadmap", isPrivate: false }],
+        ]);
+        readV3Mock.mockReturnValue(cached as never);
+        localStorage.setItem("lastChatType", "3");
+        localStorage.setItem("lastPMChatId", uuid);
+        const { setCurrentMainChat } = render();
+
+        await waitFor(() => expect(setCurrentMainChat).toHaveBeenCalled());
+        expect(setCurrentMainChat).toHaveBeenCalledWith(
+            expect.objectContaining({
+                chatId: uuid,
+                project: { projectId: 42, projectName: "Roadmap", projectTags: [] },
+            })
+        );
+    });
+
     it("hydrates the last chat from the v3 snapshot when the UUID channel exists", async () => {
         const uuid = "22222222-2222-2222-2222-222222222222";
         snapshotState.hydrated = true;

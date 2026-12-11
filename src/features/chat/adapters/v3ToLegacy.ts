@@ -338,6 +338,21 @@ function emptyLatestMessage(channel: Channel): MessageProps {
 }
 
 /**
+ * The `project` of a PM channel's chat. We only have the `projectId` + project-derived `title`
+ * on the v3 Channel: the rest of `ProjectProps` (tags, system user, owner) lives on a separate
+ * `ProjectMaster` row that the FE hydrates lazily via `useProjectManagement`. Everything that
+ * builds a chat from a channel must set it (MIP-3056).
+ */
+export function pmChannelProject(channel: Channel): ProjectProps | undefined {
+    if (channel.kind !== ChannelKind.PM || channel.projectId == null) return undefined;
+    return {
+        projectId: channel.projectId,
+        projectName: channel.title || "",
+        projectTags: [],
+    } as unknown as ProjectProps;
+}
+
+/**
  * Convert one v3 Channel into a legacy AllChatProps row.
  *
  * `members` is the cached roster from `channelService.snapshot.
@@ -415,23 +430,7 @@ export function channelToLegacyChat(args: {
         hostTeamName: channel.hostTeamName ?? null,
         profileImagePath: channel.profileImageUrl || undefined,
         isPinned,
-        // PM channels carry `project` on the legacy shape. We only
-        // have the `projectId` + project-derived `title` on the v3
-        // Channel — the rest of `ProjectProps` (tags, system user,
-        // owner) lives on a separate `ProjectMaster` row that the FE
-        // hydrates lazily via `useProjectManagement`. Populate the
-        // minimal pair so call sites that only need the id (image
-        // upload in ModalProjectProfile, task-click → preview) work
-        // without an extra fetch. Other consumers that read full
-        // tag / role fields get an empty list rather than `undefined`.
-        project:
-            channel.kind === ChannelKind.PM && channel.projectId != null
-                ? ({
-                      projectId: channel.projectId,
-                      projectName: channel.title || "",
-                      projectTags: [],
-                  } as ProjectProps)
-                : undefined,
+        project: pmChannelProject(channel),
         // For MDM channels, map the v3 ChannelMember[] roster to the
         // legacy `MDMMemberProps[]` shape — populates `MDMAvatar`'s
         // overlapping member-avatar render in the sidebar / header.
@@ -1124,14 +1123,7 @@ export function v3FlagsToLegacy(args: {
                 isSystemUser: message.sender?.isSystemUser ?? false,
             },
             dmPartnerUser: dmPartner,
-            project:
-                channel.kind === ChannelKind.PM && channel.projectId != null
-                    ? ({
-                          projectId: channel.projectId,
-                          projectName: channel.title || "",
-                          projectTags: [],
-                      } as ProjectProps)
-                    : undefined,
+            project: pmChannelProject(channel),
             taskId,
             displayId,
             taskCommentId:
