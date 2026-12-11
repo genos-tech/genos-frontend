@@ -115,6 +115,23 @@ describe("ModalNoteView 403 → request-access (shared-URL entry point)", () => 
 describe("ModalNoteView other outcomes", () => {
     beforeEach(() => mockedLoad.mockReset());
 
+    it("asks for the note lists its header tree is drawn from", () => {
+        mockedLoad.mockResolvedValue(undefined as never);
+        const ensureNoteLists = vi.fn();
+        render(
+            <CssVarsProvider>
+                <ModalNoteView
+                    {...({
+                        ...baseProps,
+                        useNM: { ...baseProps.useNM, ensureNoteLists },
+                    } as unknown as React.ComponentProps<typeof ModalNoteView>)}
+                    target={{ kind: "myNote", noteId: 433 }}
+                />
+            </CssVarsProvider>
+        );
+        expect(ensureNoteLists).toHaveBeenCalled();
+    });
+
     it("shows the unavailable message when the note can't be loaded", async () => {
         mockedLoad.mockResolvedValue(undefined as never);
         renderView({ kind: "myNote", noteId: 433 });
