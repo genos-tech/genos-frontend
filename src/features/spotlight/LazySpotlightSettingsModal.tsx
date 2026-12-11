@@ -1,12 +1,15 @@
-import { lazy, Suspense, useEffect, useState, type ComponentProps } from "react";
+import { Suspense, useEffect, useState, type ComponentProps } from "react";
 
+import { DialogLoadFailed } from "../../components/ui/modal/DialogLoadFailed";
 import { ModalLoadingFallback } from "../../components/ui/modal/ModalLoadingFallback";
+import { lazyScreen } from "../../utils/preloadableLazy";
 import type { SpotlightSettingsModal as SpotlightSettingsModalComponent } from "./SpotlightSettingsModal";
 
 // Its sections come from the Settings modal, which is large (see `LazySettingsModal`): fetched when it
 // is first opened, then it stays mounted (MIP-2716).
-const SpotlightSettingsModalImpl = lazy(() =>
-    import("./SpotlightSettingsModal").then((m) => ({ default: m.SpotlightSettingsModal }))
+const SpotlightSettingsModalImpl = lazyScreen(
+    () => import("./SpotlightSettingsModal").then((m) => ({ default: m.SpotlightSettingsModal })),
+    DialogLoadFailed
 );
 
 export const LazySpotlightSettingsModal = (

@@ -2,13 +2,14 @@ import "@fontsource-variable/geist/index.css";
 import "@fontsource-variable/noto-sans-jp/index.css";
 import "./index.css";
 
-import { ComponentType, lazy, Suspense } from "react";
+import { ComponentType, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { Route, BrowserRouter as Router } from "react-router-dom";
 
 import { AnalyticsRouteGate } from "./components/AnalyticsRouteGate";
 import { startAnalyticsOutsideMarketing } from "./components/analyticsRouteGateHelpers";
 import { PageNotFound } from "./components/layout/pageNotFound";
+import { PublicPageLoadFailed } from "./components/ui/feedback/ScreenLoadFailed";
 import { AuthGuard, GuestGuard } from "./features/admin/authGuard";
 import { AcceptInviteHandler } from "./features/admin/components/AcceptInviteHandler";
 import { AuthShell } from "./features/admin/components/AuthShell";
@@ -25,6 +26,7 @@ import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
 import { startLongTaskObserver } from "./services/perfObserver";
 import { startLabellingExternalLinks } from "./utils/labelExternalLinks";
+import { lazyScreen } from "./utils/preloadableLazy";
 
 import { App } from "./App";
 import { AuthLayout } from "./AuthLayout";
@@ -47,30 +49,42 @@ import { PRERENDER_ATTR } from "./lp/seo/injectHead";
 // Before anything makes an axios instance (MIP-2720).
 installBootstrapAdapter();
 
-const GenosBlogArticlePage = lazy(() => import("./lp/BlogArticlePage"));
-const GenosBlogPage = lazy(() => import("./lp/BlogPage"));
-const GenosDocsPage = lazy(() => import("./lp/DocsPage"));
-const GenosDemoPage = lazy(() => import("./lp/DemoPage"));
-const GenosMigratePage = lazy(() => import("./lp/MigratePage"));
-const GenosIntegrationsPage = lazy(() => import("./lp/IntegrationsPage"));
-const GenosUseCasesPage = lazy(() => import("./lp/UseCasesPage"));
-const GenosComparePage = lazy(() => import("./lp/ComparePage"));
-const GenosDevelopersPage = lazy(() => import("./lp/DevelopersPage"));
-const GenosFeaturesPage = lazy(() => import("./lp/FeaturesPage"));
-const GenosLandingPage = lazy(() => import("./lp/LandingPage"));
-const GenosLegalPage = lazy(() => import("./lp/LegalPage"));
-const GenosPlansPage = lazy(() => import("./lp/PlansPage"));
-const GenosQuickStartPage = lazy(() => import("./lp/QuickStartPage"));
-const GenosPrivacyPage = lazy(() => import("./lp/PrivacyPage"));
-const GenosTermsPage = lazy(() => import("./lp/TermsPage"));
-const GenosSubprocessorsPage = lazy(() => import("./lp/SubprocessorsPage"));
-const GenosCookiesPage = lazy(() => import("./lp/CookiesPage"));
-const GenosSegmentPage = lazy(() => import("./lp/SegmentLandingPage"));
-const GenosContactPage = lazy(() => import("./lp/ContactPage"));
-const GenosSupportPage = lazy(() => import("./lp/SupportPage"));
-const GenosSecurityPage = lazy(() => import("./lp/SecurityPage"));
-const GenosAccessibilityPage = lazy(() => import("./lp/AccessibilityPage"));
-const GenosChangelogPage = lazy(() => import("./lp/ChangelogPage"));
+const GenosBlogArticlePage = lazyScreen(
+    () => import("./lp/BlogArticlePage"),
+    PublicPageLoadFailed
+);
+const GenosBlogPage = lazyScreen(() => import("./lp/BlogPage"), PublicPageLoadFailed);
+const GenosDocsPage = lazyScreen(() => import("./lp/DocsPage"), PublicPageLoadFailed);
+const GenosDemoPage = lazyScreen(() => import("./lp/DemoPage"), PublicPageLoadFailed);
+const GenosMigratePage = lazyScreen(() => import("./lp/MigratePage"), PublicPageLoadFailed);
+const GenosIntegrationsPage = lazyScreen(
+    () => import("./lp/IntegrationsPage"),
+    PublicPageLoadFailed
+);
+const GenosUseCasesPage = lazyScreen(() => import("./lp/UseCasesPage"), PublicPageLoadFailed);
+const GenosComparePage = lazyScreen(() => import("./lp/ComparePage"), PublicPageLoadFailed);
+const GenosDevelopersPage = lazyScreen(() => import("./lp/DevelopersPage"), PublicPageLoadFailed);
+const GenosFeaturesPage = lazyScreen(() => import("./lp/FeaturesPage"), PublicPageLoadFailed);
+const GenosLandingPage = lazyScreen(() => import("./lp/LandingPage"), PublicPageLoadFailed);
+const GenosLegalPage = lazyScreen(() => import("./lp/LegalPage"), PublicPageLoadFailed);
+const GenosPlansPage = lazyScreen(() => import("./lp/PlansPage"), PublicPageLoadFailed);
+const GenosQuickStartPage = lazyScreen(() => import("./lp/QuickStartPage"), PublicPageLoadFailed);
+const GenosPrivacyPage = lazyScreen(() => import("./lp/PrivacyPage"), PublicPageLoadFailed);
+const GenosTermsPage = lazyScreen(() => import("./lp/TermsPage"), PublicPageLoadFailed);
+const GenosSubprocessorsPage = lazyScreen(
+    () => import("./lp/SubprocessorsPage"),
+    PublicPageLoadFailed
+);
+const GenosCookiesPage = lazyScreen(() => import("./lp/CookiesPage"), PublicPageLoadFailed);
+const GenosSegmentPage = lazyScreen(() => import("./lp/SegmentLandingPage"), PublicPageLoadFailed);
+const GenosContactPage = lazyScreen(() => import("./lp/ContactPage"), PublicPageLoadFailed);
+const GenosSupportPage = lazyScreen(() => import("./lp/SupportPage"), PublicPageLoadFailed);
+const GenosSecurityPage = lazyScreen(() => import("./lp/SecurityPage"), PublicPageLoadFailed);
+const GenosAccessibilityPage = lazyScreen(
+    () => import("./lp/AccessibilityPage"),
+    PublicPageLoadFailed
+);
+const GenosChangelogPage = lazyScreen(() => import("./lp/ChangelogPage"), PublicPageLoadFailed);
 
 // Initialize PostHog once, before React mounts, unless this first page is a public
 // marketing page: those store nothing and send nothing until a visitor enters the app

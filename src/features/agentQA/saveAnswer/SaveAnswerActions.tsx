@@ -20,7 +20,6 @@
 // it pulls the project and milestone pickers, which the entry chunk must not carry.
 
 import {
-    lazy,
     memo,
     Suspense,
     useCallback,
@@ -37,9 +36,11 @@ import { Box, Button, IconButton, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
+import { DialogLoadFailed } from "../../../components/ui/modal/DialogLoadFailed";
 import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingFallback";
 import { useOptionalAccessToken } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
+import { lazyScreen } from "../../../utils/preloadableLazy";
 import type { SpotlightResult } from "../../spotlight/types";
 import { emitNoteChanged } from "../noteWriteTools";
 import { answerTitle, buildAnswerBody } from "./answerBlocks";
@@ -56,10 +57,12 @@ import {
 } from "./saveAnswerStore";
 import { createdTaskSource, savedNoteSource } from "./syntheticSource";
 
-const ModalCreateTaskFromTodo = lazy(() =>
-    import("../../chat/components/todo/ModalCreateTaskFromTodo").then((m) => ({
-        default: m.ModalCreateTaskFromTodo,
-    }))
+const ModalCreateTaskFromTodo = lazyScreen(
+    () =>
+        import("../../chat/components/todo/ModalCreateTaskFromTodo").then((m) => ({
+            default: m.ModalCreateTaskFromTodo,
+        })),
+    DialogLoadFailed
 );
 
 // Above the Spotlight overlay (13100); Joy's pickers are lifted with it.

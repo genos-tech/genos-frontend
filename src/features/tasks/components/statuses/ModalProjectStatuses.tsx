@@ -1,4 +1,4 @@
-import { KeyboardEvent, lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import { KeyboardEvent, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
@@ -13,6 +13,7 @@ import ViewWeekRoundedIcon from "@mui/icons-material/ViewWeekRounded";
 import { Alert, Box, Button, Chip, Input, Option, Select, Switch } from "@mui/joy";
 
 import { ErrorState } from "../../../../components/ui/feedback/ErrorState";
+import { PanelLoadFailed } from "../../../../components/ui/feedback/ScreenLoadFailed";
 import { SkeletonRows, Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { TabStrip } from "../../../../components/ui/feedback/TabStrip";
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
@@ -36,6 +37,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { ProjectStatusDef } from "../../../../types/tasks";
+import { lazyScreen } from "../../../../utils/preloadableLazy";
 import type { AutomationContextData } from "../../automation/lookups";
 import { useAutomationPane } from "../../automation/useAutomationPane";
 import {
@@ -62,7 +64,7 @@ import { StatusColorMenu } from "./StatusColorMenu";
 import { useCategoryName } from "./useCategoryName";
 
 // The diagram brings @xyflow/react: fetched when the tab is first opened.
-const StatusFlowPane = lazy(() => import("../../flow/StatusFlowPane"));
+const StatusFlowPane = lazyScreen(() => import("../../flow/StatusFlowPane"), PanelLoadFailed);
 
 type Props = {
     projectId: number;

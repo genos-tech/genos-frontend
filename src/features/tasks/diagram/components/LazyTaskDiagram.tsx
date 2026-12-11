@@ -1,5 +1,7 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 
+import { DialogLoadFailed } from "../../../../components/ui/modal/DialogLoadFailed";
+import { lazyScreen } from "../../../../utils/preloadableLazy";
 import type { ModalTaskDiagramProps } from "./ModalTaskDiagram";
 
 // Code-split boundary for the task diagram.
@@ -19,8 +21,9 @@ import type { ModalTaskDiagramProps } from "./ModalTaskDiagram";
 // initial state each time the diagram opens, not a saved preference") —
 // so unmounting between opens preserves the intended reset. It also means
 // the chunk is not fetched until a diagram is actually opened.
-const ModalTaskDiagram = lazy(() =>
-    import("./ModalTaskDiagram").then((m) => ({ default: m.ModalTaskDiagram }))
+const ModalTaskDiagram = lazyScreen(
+    () => import("./ModalTaskDiagram").then((m) => ({ default: m.ModalTaskDiagram })),
+    DialogLoadFailed
 );
 
 export const LazyTaskDiagram = (props: ModalTaskDiagramProps) => {

@@ -15,6 +15,7 @@ export const ar: DeepPartial<FullMessages> = {
             loading: "جارٍ التحميل…",
             imageUploadFailed: "تعذّر رفع الصورة. حاول مرة أخرى.",
             loadFailedBody: "تحقّق من اتصالك ثم حاول مرة أخرى.",
+            screenLoadFailed: "تعذّر تحميل هذه الصفحة",
             demoSetup: {
                 preparing: "جارٍ إعداد مساحة العمل التجريبية…",
                 failed: "تعذّر إعداد مساحة العمل التجريبية.",

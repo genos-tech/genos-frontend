@@ -1916,6 +1916,7 @@ export const zh: DeepPartial<FullMessages> = {
             loading: "加载中…",
             imageUploadFailed: "无法上传图片，请重试。",
             loadFailedBody: "请检查网络连接后重试。",
+            screenLoadFailed: "无法加载此页面",
             demoSetup: {
                 preparing: "正在准备你的示例工作区…",
                 failed: "无法准备示例工作区。",

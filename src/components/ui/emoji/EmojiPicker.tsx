@@ -1,7 +1,9 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useColorScheme } from "@mui/joy/styles";
 import { createPortal } from "react-dom";
 
+import { PanelLoadFailed } from "../../../components/ui/feedback/ScreenLoadFailed";
+import { lazyScreen } from "../../../utils/preloadableLazy";
 import { FAB_AVOID_ATTR } from "../../layout/spotlightFabPosition";
 import { EmojiPickerFallback } from "./EmojiPickerFallback";
 // The actual emoji-mart picker + its data table is code-split: lazy import
@@ -11,7 +13,7 @@ import { EmojiPickerFallback } from "./EmojiPickerFallback";
 // acceptable for a non-critical-path feature.
 import { EMOJI_PICKER_RADIUS } from "./emojiPickerRadius";
 
-const EmojiPickerInner = lazy(() => import("./EmojiPickerInner"));
+const EmojiPickerInner = lazyScreen(() => import("./EmojiPickerInner"), PanelLoadFailed);
 
 type EmojiPickerProps = {
     showEmojiPicker: boolean;

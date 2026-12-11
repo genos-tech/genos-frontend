@@ -2031,6 +2031,7 @@ export const fr: DeepPartial<FullMessages> = {
             loading: "Chargement…",
             imageUploadFailed: "Impossible d’importer l’image. Réessayez.",
             loadFailedBody: "Vérifiez votre connexion, puis réessayez.",
+            screenLoadFailed: "Impossible de charger cette page",
             demoSetup: {
                 preparing: "Préparation de votre espace de travail d’exemple…",
                 failed: "Impossible de préparer l’espace de travail d’exemple.",

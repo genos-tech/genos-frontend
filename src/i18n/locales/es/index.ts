@@ -14,6 +14,7 @@ export const es: DeepPartial<FullMessages> = {
             loading: "Cargando…",
             imageUploadFailed: "No se pudo subir la imagen. Inténtalo de nuevo.",
             loadFailedBody: "Comprueba tu conexión e inténtalo de nuevo.",
+            screenLoadFailed: "No se pudo cargar esta página",
             demoSetup: {
                 preparing: "Preparando tu espacio de trabajo de ejemplo…",
                 failed: "No se pudo preparar el espacio de trabajo de ejemplo.",

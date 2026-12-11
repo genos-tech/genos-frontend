@@ -4,6 +4,7 @@ import {
     lazy,
     Suspense,
     useState,
+    type ComponentProps,
     type ComponentType,
     type ReactNode,
 } from "react";
@@ -77,6 +78,32 @@ export const preloadableLazy = <P extends object>(
                 () => undefined
             ),
     };
+};
+
+/**
+ * `lazy()` for a screen: when its code cannot be fetched, `Failed` is drawn where the screen
+ * would have been and the rest of the app stays up. The caller keeps its own `Suspense`.
+ */
+// `any` is what `React.lazy` itself asks for: the props are read back from the component.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const lazyScreen = <T extends ComponentType<any>>(
+    load: () => Promise<{ default: T }>,
+    Failed: ComponentType<NoInfer<ComponentProps<T>>>
+): ComponentType<ComponentProps<T>> => {
+    let loaded = false;
+    const Lazy = lazy(() =>
+        load().then((module) => {
+            loaded = true;
+            return module;
+        })
+    ) as unknown as ComponentType<ComponentProps<T>>;
+
+    return (props: ComponentProps<T>) =>
+        createElement(
+            LoadBoundary,
+            { arrived: () => loaded, failed: createElement(Failed, props) },
+            createElement(Lazy, props)
+        );
 };
 
 /** Fetches code a person is likely to ask for, once the first screen is over. */

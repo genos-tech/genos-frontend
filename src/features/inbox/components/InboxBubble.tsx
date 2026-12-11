@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import StickyNote2RoundedIcon from "@mui/icons-material/StickyNote2Rounded";
@@ -20,6 +20,7 @@ import { g, type } from "../../../theme/tokens";
 import { UserProps } from "../../../types/admin";
 import { InboxItemProps } from "../../../types/common";
 import { extractYYYYMMDD } from "../../../utils/dateUtils";
+import { lazyScreen } from "../../../utils/preloadableLazy";
 import { useMarkReadOnView } from "../hooks/useMarkReadOnView";
 import { isActivityItemType } from "../utils/inboxItemTypes";
 import { resolveInboxTarget } from "../utils/resolveInboxTarget";
@@ -48,9 +49,16 @@ import { InboxRequestActions } from "./InboxRequestActions";
 import { InboxTargetChip } from "./InboxTargetChip";
 import { useInboxResponse } from "./useInboxResponse";
 
+/** The digest as it came, for while the formatter loads and for when it cannot. */
+const DigestAsText = ({ text }: { text: string; isDark: boolean }) => (
+    <Typography level="body-sm" sx={{ whiteSpace: "pre-wrap", color: g.text.primary }}>
+        {text}
+    </Typography>
+);
+
 // Lazy: keeps react-markdown (and its remark deps) out of the inbox's
 // initial chunk — only digest bubbles ever need it.
-const DigestBody = lazy(() => import("./DigestBody"));
+const DigestBody = lazyScreen(() => import("./DigestBody"), DigestAsText);
 
 type InboxBubbleProps = {
     useTEM: TeamManagementState;
