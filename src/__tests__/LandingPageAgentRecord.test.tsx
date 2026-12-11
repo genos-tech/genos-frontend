@@ -66,7 +66,7 @@ const withoutKensSentence = (text: string) => text.split(KENS_AI_MEMORY_SENTENCE
 const newCopy = (lang: (typeof LANGS)[number]) => {
     const t = HOME_COPY[lang];
     return withoutKensSentence(
-        JSON.stringify([t.hero, t.idea, t.how, t.record, t.works, t.questions])
+        JSON.stringify([t.hero, t.idea, t.how, t.record, t.team, t.works, t.questions])
     );
 };
 
@@ -81,7 +81,7 @@ describe("the agent-record top of /home", () => {
         "%s: the rendered hero and new sections say nothing the brief rules out",
         (lang) => {
             const { container } = renderHome(lang);
-            const sections = ["#idea", "#how", "#record", "#works", "#questions"]
+            const sections = ["#idea", "#how", "#record", "#team", "#works", "#questions"]
                 .map((selector) => container.querySelector(selector)?.textContent ?? "")
                 .concat(container.querySelector(".lp-hero")?.textContent ?? "")
                 .join(" ");
@@ -261,6 +261,7 @@ describe("the agent-record top of /home", () => {
             "how",
             "idea",
             "record",
+            "team",
             "works",
             "questions",
             // From here down: the earlier page, reordered and not rewritten.
@@ -368,6 +369,39 @@ describe("the agent-record top of /home", () => {
             expect(footer).not.toMatch(/already understands|わかるワークスペース/);
         }
     );
+});
+
+describe("the team section (MIP-1738)", () => {
+    // The English is the wording Ken approved on 2026-12-11, checked against a two-account run.
+    // A change of these words needs that check again, so the sentence is pinned whole.
+    it("says the approved sentence, word for word", () => {
+        expect(HOME_COPY.en.team.body).toBe(
+            "What your Claude writes into a shared project is there for every member of that project: a teammate's Claude finds it in a few minutes and can answer why you decided it. Your private notes and private projects stay private."
+        );
+    });
+
+    it.each(LANGS)(
+        "%s: one heading and one paragraph, after the one-person story, nothing to click",
+        (lang) => {
+            const { container } = renderHome(lang);
+            const section = container.querySelector("#team") as HTMLElement;
+            expect(section.previousElementSibling?.id).toBe("record");
+            expect(section.querySelector("h2")?.textContent).toBe(HOME_COPY[lang].team.title);
+            expect(section.querySelector("p")?.textContent).toBe(HOME_COPY[lang].team.body);
+            expect(section.querySelectorAll("h2, p")).toHaveLength(2);
+            expect(section.querySelectorAll("a, button")).toHaveLength(0);
+        }
+    );
+
+    it.each(LANGS)("%s: claims nothing the check did not verify", (lang) => {
+        const text = Object.values(HOME_COPY[lang].team).join(" ");
+        // Outside what was checked, so not claimed: speed, a second team or company, a shared
+        // memory, and membership changes.
+        expect(text).not.toMatch(/instant|immediately|at once|right away|すぐ|即座|直ちに|瞬時/i);
+        expect(text).not.toMatch(/organi[sz]ation|compan(y|ies)|組織|会社をまたい/i);
+        expect(text).not.toMatch(/shared memory|shares? (its|your) memory|共有メモリ|記憶を共有/i);
+        expect(text).not.toMatch(/remov|leaves|revok|削除|外され|退出/i);
+    });
 });
 
 describe("the lines the first wording pass left (MIP-1753 follow-up)", () => {

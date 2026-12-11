@@ -33,10 +33,11 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * The top of the page is the agent record: the work your AI agent did, kept as
  * tasks and notes you can open. Hero (layout A of the design boards, with a
  * real product screenshot on its right), the idea in three lines, three steps,
- * "why not just the AI's own memory?" answered by showing, what it works with,
- * and a short FAQ. Everything below that is the earlier page (the decision's
- * line and Genos's answer, the workspace, Ask Genos, MCP, the secretary,
- * audiences, trust and plans, the other FAQ), reordered and not rewritten.
+ * "why not just the AI's own memory?" answered by showing, the same record with a
+ * team (MIP-1738), what it works with, and a short FAQ. Everything below that is
+ * the earlier page (the decision's line and Genos's answer, the workspace, Ask
+ * Genos, MCP, the secretary, audiences, trust and plans, the other FAQ),
+ * reordered and not rewritten.
  *
  * Every picture is a real screenshot of the demo workspace (`kit/Shot`), so the
  * page shows exactly what "Try the demo" opens.
@@ -255,6 +256,20 @@ function AgentRecord({ t, lang }: { t: HomeCopy; lang: Lang }) {
                         </li>
                     ))}
                 </ul>
+            </div>
+        </section>
+    );
+}
+
+/** The same record with a team: who else can read it, and what stays private. */
+function WithTeam({ t }: { t: HomeCopy }) {
+    return (
+        <section className="lp-section lp-section--tight" id="team">
+            <div className="lp-container">
+                <div className="lp-head">
+                    <h2 className="lp-h2">{t.team.title}</h2>
+                    <p className="lp-lead">{t.team.body}</p>
+                </div>
             </div>
         </section>
     );
@@ -647,6 +662,7 @@ function HomeBody({ lang, appHref }: { lang: Lang; appHref: (u: string) => strin
             <HowItWorks t={t} />
             <Idea t={t} />
             <AgentRecord lang={lang} t={t} />
+            <WithTeam t={t} />
             <WorksWith t={t} />
             <Faq id="questions" items={t.questions.items} title={t.questions.title} />
             {/* From here down is the earlier page, reordered and not rewritten (MIP-1611). */}
