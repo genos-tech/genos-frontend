@@ -12,6 +12,7 @@ import { Spinner } from "../../../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../../../context/authState";
 import { ChatManagementState } from "../../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../../hooks/common/UrlLinkModalContext";
+import { useLatestRef } from "../../../../../hooks/common/useLatestRef";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
@@ -181,7 +182,16 @@ export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
         });
     }, [currentTaskContent.project?.projectId]);
 
+    // Read by the load below without re-running it.
+    const childLoadRef = useLatestRef({
+        myself,
+        accessToken,
+        openLanding,
+        currentPreviewTaskId: useTM.currentPreviewTaskId,
+    });
+    const projectId = currentTaskContent.project?.projectId;
     useEffect(() => {
+        const { myself, accessToken, openLanding, currentPreviewTaskId } = childLoadRef.current;
         // Cancelled-flag guard: slow child-task responses for an old
         // taskId must not overwrite the freshly-selected task's
         // sub-tree when the user click-storms cards faster than the
@@ -192,9 +202,9 @@ export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
         // preview, where `currentPreviewTaskId` is intentionally
         // -1).
         const shouldLoad =
-            currentTaskContent.project != null &&
+            projectId !== undefined &&
             currentTaskContent.id != null &&
-            (forceLoad || useTM.currentPreviewTaskId === currentTaskContent.id);
+            (forceLoad || currentPreviewTaskId === currentTaskContent.id);
         // Inside a task preview the list lands together with the preview's
         // other loaders (see taskOpenLanding.ts); anywhere else the ticket
         // writes at once.
@@ -203,10 +213,10 @@ export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
             : null;
         (async () => {
             if (!ticket) return;
-            const key = `${currentTaskContent.id}:${currentTaskContent.project!.projectId}`;
+            const key = `${currentTaskContent.id}:${projectId!}`;
             const answer = await loadSpecificChildTasks(
                 myself,
-                currentTaskContent.project!.projectId,
+                projectId!,
                 currentTaskContent.id!,
                 accessToken,
                 showHidden
@@ -248,13 +258,7 @@ export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
         // identity changes on every keystroke, and milestone mode
         // rebuilds `taskContentLike` on team-roster polls — both caused
         // a /task/childTasks/ refetch storm for an unchanged task.
-    }, [
-        currentTaskContent.id,
-        currentTaskContent.project?.projectId,
-        forceLoad,
-        childRefreshNonce,
-        showHidden,
-    ]);
+    }, [currentTaskContent.id, projectId, forceLoad, childRefreshNonce, showHidden, childLoadRef]);
 
     // Another task starts with its Closed sub-tasks hidden again.
     useEffect(() => {

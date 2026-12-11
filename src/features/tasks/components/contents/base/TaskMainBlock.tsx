@@ -11,6 +11,7 @@ import { Clickable } from "../../../../../components/ui/Clickable";
 import { useAuth } from "../../../../../context/authState";
 import { ChatManagementState } from "../../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../../hooks/common/UrlLinkModalContext";
+import { useLatestRef } from "../../../../../hooks/common/useLatestRef";
 import { ProjectManagementState } from "../../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { useTokenSession } from "../../../../../hooks/common/useTokenSession";
@@ -267,17 +268,21 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
     // Inside a task preview the parent lands together with the preview's other
     // loaders (see taskOpenLanding.ts); anywhere else the ticket writes at once.
     const openLanding = useTaskOpenLanding();
+    // Read by the lookup below without re-running it.
+    const parentLoadRef = useLatestRef({ myself, accessToken, openLanding });
+    const projectId = taskContent.project?.projectId;
     useEffect(() => {
+        const { myself, accessToken, openLanding } = parentLoadRef.current;
         let cancelled = false;
         const ticket =
-            taskContent.project && taskContent.parentTaskId != null
+            projectId !== undefined && taskContent.parentTaskId != null
                 ? joinOpenLanding(openLanding, Number(taskContent.id), "parent")
                 : null;
         (async () => {
-            if (ticket && taskContent.project && taskContent.parentTaskId != null) {
+            if (ticket && projectId !== undefined && taskContent.parentTaskId != null) {
                 const parentTaskResult: TaskProps[] = await loadSpecificTask(
                     myself,
-                    taskContent.project.projectId,
+                    projectId,
                     taskContent.parentTaskId,
                     accessToken
                 );
@@ -303,7 +308,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
         // edit/autosave cycle — each change re-fired this effect and,
         // whenever the IDB entry had just been invalidated by a save,
         // sent another /task/getTask/ for an unchanged parent.
-    }, [taskContent.id, taskContent.parentTaskId, taskContent.project?.projectId]);
+    }, [taskContent.id, taskContent.parentTaskId, projectId, parentLoadRef]);
 
     // Auto-discover branches whose name contains this task's display ID
     // (e.g. "feature/GEN-42-foo" for task GEN-42). Only meaningful once
