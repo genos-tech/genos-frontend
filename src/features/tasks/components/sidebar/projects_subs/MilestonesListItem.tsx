@@ -1,4 +1,4 @@
-import { memo, ReactNode, useEffect, useMemo, useState } from "react";
+import { memo, ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import DirectionsRunRoundedIcon from "@mui/icons-material/DirectionsRunRounded";
@@ -39,6 +39,7 @@ import {
 } from "../../../sprint-milestone/utils/sortMilestones";
 import { useFilteredMilestoneIds } from "../../../state/milestoneFilterStore";
 import { ProjectStatusName } from "../../statuses/ProjectStatusName";
+import { TogglerWantedContext } from "../common";
 import { openMilestoneFromSidebar } from "../openMilestone";
 import { useSidebarOpen } from "../useSidebarOpen";
 import type {
@@ -271,15 +272,17 @@ export const MilestonesListItem = memo(function MilestonesListItem({
     // and again whenever its milestones reload, so a folder renamed or filed
     // into elsewhere shows up. Members change folders from other tabs and
     // devices; there is no socket push for them, same as sprint moves.
+    // A closed project's list is mounted too: it asks once it is opened or pointed at.
+    const wanted = useContext(TogglerWantedContext);
     const { loadFoldersForProject, tsLastMilestonesLoaded } = useSM;
     useEffect(() => {
         // Not before the milestones have loaded once (MIP-2718): `tsLastMilestonesLoaded` is one value
         // for every project, so the first run at mount and the run when the milestones land were two
         // full rounds of requests, one per project in the sidebar. The run that follows a load is the
         // one this comment above asks for.
-        if (tsLastMilestonesLoaded === undefined) return;
+        if (!wanted || tsLastMilestonesLoaded === undefined) return;
         void loadFoldersForProject(currentProjectId);
-    }, [loadFoldersForProject, currentProjectId, tsLastMilestonesLoaded]);
+    }, [wanted, loadFoldersForProject, currentProjectId, tsLastMilestonesLoaded]);
 
     const projectFolders = useSM.projectFolders[currentProjectId];
     const folders: MilestoneFolder[] = useMemo(() => projectFolders ?? [], [projectFolders]);
