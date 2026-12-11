@@ -210,6 +210,7 @@ describe("which tests read files", () => {
         'import path from "node:path";',
         'import text from "./a.md?raw";',
         "import url from './a.svg?url';",
+        'import { launchChrome } from "./browser/realBrowser";',
     ])("matches %s", (source) => {
         expect(FILE_READER.test(source)).toBe(true);
     });
@@ -274,6 +275,8 @@ describe("finding the tests that read files", () => {
             "src/__tests__/LazyRenderersGuard.test.ts",
             "src/__tests__/uptimeProbe.test.ts",
             "src/__tests__/ciTestSelection.test.ts",
+            // Loads its page by URL, and imports nothing that reads files.
+            "src/__tests__/SettingsSidewaysScrollMIP2599.test.ts",
         ]) {
             expect(found, guard).toContain(guard);
         }

@@ -63,9 +63,12 @@ const IGNORABLE = /^docs\/|\.md$|^LICENSE|^\.gitignore$/;
  * loads the file, but not as a module the graph follows. Deliberately wide: a test
  * that matches by accident only runs more often, which is safe; one that is
  * missed would be skipped, which is not.
+ *
+ * A real-browser test (`browser/realBrowser`) is the same blind spot: the browser
+ * loads its harness page by URL, so nothing links the test to what it renders.
  */
 export const FILE_READER =
-    /\b(?:readFileSync|readdirSync|readFile|existsSync|statSync|lstatSync|globSync|opendirSync)\b|from\s+["'](?:node:)?fs(?:\/promises)?["']|require\(\s*["'](?:node:)?fs|import\.meta\.glob|__dirname|process\.cwd\(|["']node:path["']|\?(?:raw|url|inline)["']/;
+    /\b(?:readFileSync|readdirSync|readFile|existsSync|statSync|lstatSync|globSync|opendirSync)\b|from\s+["'](?:node:)?fs(?:\/promises)?["']|require\(\s*["'](?:node:)?fs|import\.meta\.glob|__dirname|process\.cwd\(|["']node:path["']|\?(?:raw|url|inline)["']|\/browser\/realBrowser["']/;
 
 const TEST_FILE = /\.test\.(?:ts|tsx)$/;
 
