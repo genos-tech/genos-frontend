@@ -709,7 +709,9 @@ describe("a change of something the sidebar shows", () => {
         expect(after.search).toBe(before.search);
     });
 
-    it("re-loads each project's folders when loadFoldersForProject changes (a token refresh), and on tsLastMilestonesLoaded", async () => {
+    it("re-loads each open project's folders when loadFoldersForProject changes (a token refresh), and on tsLastMilestonesLoaded", async () => {
+        const key = `genos.taskSidebar.open.v1.${localStorage.getItem("userId") || "anon"}`;
+        localStorage.setItem(key, JSON.stringify({ "project:1": true, "project:2": true }));
         await mount();
         const firstLoads = stable.loadFoldersForProject.mock.calls.length;
         expect(firstLoads).toBeGreaterThanOrEqual(2);

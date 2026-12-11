@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Box, ListItem } from "@mui/joy";
 
+import { TogglerWantedContext } from "./togglerWanted";
 import { useSidebarOpen } from "./useSidebarOpen";
 
 export function Toggler({
@@ -23,6 +24,9 @@ export function Toggler({
     }) => React.ReactNode;
 }) {
     const [open, setOpen] = useSidebarOpen(storageKey, defaultExpanded);
+    // Pointing at the row comes before the click, so what the list needs is on its way by then.
+    const [pointedAt, setPointedAt] = React.useState(false);
+    const point = () => setPointedAt(true);
     const body = (
         <React.Fragment>
             {renderToggle({ open, setOpen })}
@@ -38,12 +42,14 @@ export function Toggler({
                     open ? { gridTemplateRows: "1fr" } : { gridTemplateRows: "0fr" },
                 ]}
             >
-                {children}
+                <TogglerWantedContext.Provider value={open || pointedAt}>
+                    {children}
+                </TogglerWantedContext.Provider>
             </Box>
         </React.Fragment>
     );
     return asListItem ? (
-        <ListItem sx={{ p: 0 }} nested>
+        <ListItem sx={{ p: 0 }} nested onFocus={point} onPointerEnter={point}>
             {body}
         </ListItem>
     ) : (

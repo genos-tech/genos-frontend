@@ -1,4 +1,4 @@
-import { memo, ReactNode, useEffect, useMemo, useState } from "react";
+import { memo, ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import DirectionsRunRoundedIcon from "@mui/icons-material/DirectionsRunRounded";
@@ -40,6 +40,7 @@ import {
 import { useFilteredMilestoneIds } from "../../../state/milestoneFilterStore";
 import { ProjectStatusName } from "../../statuses/ProjectStatusName";
 import { openMilestoneFromSidebar } from "../openMilestone";
+import { TogglerWantedContext } from "../togglerWanted";
 import { useSidebarOpen } from "../useSidebarOpen";
 import type {
     SidebarTreePM,
@@ -219,6 +220,32 @@ type Props = {
     myself: UserProps;
 };
 
+// Folders (MIP-847): load the project's folders when the sidebar shows it, and again whenever
+// its milestones reload, so a folder renamed or filed into elsewhere shows up. Members change
+// folders from other tabs and devices; there is no socket push for them, same as sprint moves.
+// A closed project's list is mounted too, so this waits until it is opened or pointed at. It is
+// its own component so that opening a project does not render the project's rows again.
+function LoadProjectFolders({
+    projectId,
+    loadFoldersForProject,
+    tsLastMilestonesLoaded,
+}: {
+    projectId: number;
+    loadFoldersForProject: (projectId: number) => Promise<unknown>;
+    tsLastMilestonesLoaded: unknown;
+}) {
+    const wanted = useContext(TogglerWantedContext);
+    useEffect(() => {
+        // Not before the milestones have loaded once (MIP-2718): `tsLastMilestonesLoaded` is one value
+        // for every project, so the first run at mount and the run when the milestones land were two
+        // full rounds of requests, one per project in the sidebar. The run that follows a load is the
+        // one this comment above asks for.
+        if (!wanted || tsLastMilestonesLoaded === undefined) return;
+        void loadFoldersForProject(projectId);
+    }, [wanted, loadFoldersForProject, projectId, tsLastMilestonesLoaded]);
+    return null;
+}
+
 export const MilestonesListItem = memo(function MilestonesListItem({
     currentProjectId,
     usePM,
@@ -266,20 +293,6 @@ export const MilestonesListItem = memo(function MilestonesListItem({
         () => groupMilestonesByYearAndSprint(pastMilestones, sprints),
         [pastMilestones, sprints]
     );
-
-    // Folders (MIP-847): load the project's folders when the sidebar shows it,
-    // and again whenever its milestones reload, so a folder renamed or filed
-    // into elsewhere shows up. Members change folders from other tabs and
-    // devices; there is no socket push for them, same as sprint moves.
-    const { loadFoldersForProject, tsLastMilestonesLoaded } = useSM;
-    useEffect(() => {
-        // Not before the milestones have loaded once (MIP-2718): `tsLastMilestonesLoaded` is one value
-        // for every project, so the first run at mount and the run when the milestones land were two
-        // full rounds of requests, one per project in the sidebar. The run that follows a load is the
-        // one this comment above asks for.
-        if (tsLastMilestonesLoaded === undefined) return;
-        void loadFoldersForProject(currentProjectId);
-    }, [loadFoldersForProject, currentProjectId, tsLastMilestonesLoaded]);
 
     const projectFolders = useSM.projectFolders[currentProjectId];
     const folders: MilestoneFolder[] = useMemo(() => projectFolders ?? [], [projectFolders]);
@@ -520,141 +533,152 @@ export const MilestonesListItem = memo(function MilestonesListItem({
     };
 
     return (
-        <List
-            sx={(theme) => ({
-                gap: 0.25,
-                containerType: "inline-size",
-                containerName: MS_LIST,
-                "--ms-indent-base": theme.spacing(5),
-                "--ms-indent-step": theme.spacing(2),
-                "--nav-pad-end": ROW_PAD_END,
-                [`@container ${MS_LIST} (max-width: ${LIST_COMPACT_MAX_PX}px)`]: {
-                    "& > *": {
-                        "--ms-indent-base": theme.spacing(3),
-                        "--ms-indent-step": theme.spacing(1),
-                    },
-                },
-                [`@container ${MS_LIST} (max-width: ${LIST_TIGHT_MAX_PX}px)`]: {
-                    "& > *": {
-                        "--ms-indent-base": "16px",
-                        "--ms-indent-step": "6px",
-                        "--ms-btn-gap": "0px",
-                        "--nav-pad-end": "4px",
-                        "--nav-gap": "3px",
-                    },
-                },
-                [`@container ${MS_LIST} (max-width: ${LIST_NO_FOLDER_COUNT_MAX_PX}px)`]: {
-                    [`& .${FOLDER_COUNT_CLASS}`]: { display: "none" },
-                },
-            })}
-        >
-            {folderGroups.map(({ folder, milestones: inFolder }) => (
-                <MilestoneTreeFolder
-                    key={`folder-${folder.folderId}`}
-                    count={inFolder.length}
-                    depth={0}
-                    icon={<FolderRoundedIcon sx={{ color: g.text.tertiary }} />}
-                    label={folder.name}
-                    storageKey={`project:${currentProjectId}:folder:${folder.folderId}`}
-                    actions={
-                        <FolderMenu
-                            folderName={folder.name}
-                            onDelete={() =>
-                                setFolderModal({
-                                    mode: "delete",
-                                    folderId: folder.folderId,
-                                    name: folder.name,
-                                })
-                            }
-                            onRename={() =>
-                                setFolderModal({
-                                    mode: "rename",
-                                    folderId: folder.folderId,
-                                    name: folder.name,
-                                })
-                            }
-                        />
-                    }
-                    defaultOpen
-                >
-                    {inFolder.map((m) => renderMilestoneRow(m, 1))}
-                </MilestoneTreeFolder>
-            ))}
-            {folderGroups.length > 0 && unfiled.length > 0 && (
-                <ListItem sx={{ pl: 0, pb: 0, pr: 1 }}>
-                    <Typography
-                        level="body-xs"
-                        sx={{
-                            ...indentSx(0),
-                            pl: 1,
-                            opacity: 0.55,
-                            textTransform: "uppercase",
-                        }}
-                    >
-                        {t.tasks.folders.unfiled}
-                    </Typography>
-                </ListItem>
-            )}
-            {unfiled.map((m) => renderMilestoneRow(m))}
-            {pastMilestones.length > 0 && (
-                <MilestoneTreeFolder
-                    count={pastMilestones.length}
-                    depth={0}
-                    icon={<HistoryRoundedIcon sx={{ color: g.text.tertiary }} />}
-                    label={t.tasks.sidebar.pastMilestones}
-                    storageKey={`project:${currentProjectId}:past`}
-                >
-                    {pastMilestonesByYear.map((yearGroup) => {
-                        const yearCount = yearGroup.sprints.reduce(
-                            (n, s) => n + s.milestones.length,
-                            0
-                        );
-                        return (
-                            <MilestoneTreeFolder
-                                key={yearGroup.year}
-                                count={yearCount}
-                                depth={1}
-                                icon={<CalendarMonthRoundedIcon sx={{ color: g.text.tertiary }} />}
-                                label={yearGroup.year}
-                                storageKey={`project:${currentProjectId}:past:${yearGroup.year}`}
-                            >
-                                {yearGroup.sprints.map((sprintGroup) => (
-                                    <MilestoneTreeFolder
-                                        key={sprintGroup.sprintId ?? "none"}
-                                        count={sprintGroup.milestones.length}
-                                        depth={2}
-                                        label={pastSprintLabel(sprintGroup)}
-                                        storageKey={`project:${currentProjectId}:past:${yearGroup.year}:${sprintGroup.sprintId ?? "none"}`}
-                                        icon={
-                                            <DirectionsRunRoundedIcon
-                                                sx={{ color: g.text.tertiary }}
-                                            />
-                                        }
-                                    >
-                                        {sprintGroup.milestones.map((m) =>
-                                            renderMilestoneRow(m, 3, false)
-                                        )}
-                                    </MilestoneTreeFolder>
-                                ))}
-                            </MilestoneTreeFolder>
-                        );
-                    })}
-                </MilestoneTreeFolder>
-            )}
-            <AddMilestoneRow onClick={handleAddMilestone} />
-            <AddFolderRow onClick={() => setFolderModal({ mode: "create" })} />
-            <ModalMilestoneFolder
-                state={folderModal}
-                onClose={() => setFolderModal(null)}
-                onDelete={(folderId) => useSM.removeFolder(folderId, currentProjectId)}
-                onCreate={async (name) =>
-                    (await useSM.createFolder(currentProjectId, name)) !== null
-                }
-                onRename={async (folderId, name) =>
-                    (await useSM.renameFolder(folderId, currentProjectId, name)) !== null
-                }
+        <>
+            <LoadProjectFolders
+                loadFoldersForProject={useSM.loadFoldersForProject}
+                projectId={currentProjectId}
+                tsLastMilestonesLoaded={useSM.tsLastMilestonesLoaded}
             />
-        </List>
+            <List
+                sx={(theme) => ({
+                    gap: 0.25,
+                    containerType: "inline-size",
+                    containerName: MS_LIST,
+                    "--ms-indent-base": theme.spacing(5),
+                    "--ms-indent-step": theme.spacing(2),
+                    "--nav-pad-end": ROW_PAD_END,
+                    [`@container ${MS_LIST} (max-width: ${LIST_COMPACT_MAX_PX}px)`]: {
+                        "& > *": {
+                            "--ms-indent-base": theme.spacing(3),
+                            "--ms-indent-step": theme.spacing(1),
+                        },
+                    },
+                    [`@container ${MS_LIST} (max-width: ${LIST_TIGHT_MAX_PX}px)`]: {
+                        "& > *": {
+                            "--ms-indent-base": "16px",
+                            "--ms-indent-step": "6px",
+                            "--ms-btn-gap": "0px",
+                            "--nav-pad-end": "4px",
+                            "--nav-gap": "3px",
+                        },
+                    },
+                    [`@container ${MS_LIST} (max-width: ${LIST_NO_FOLDER_COUNT_MAX_PX}px)`]: {
+                        [`& .${FOLDER_COUNT_CLASS}`]: { display: "none" },
+                    },
+                })}
+            >
+                {folderGroups.map(({ folder, milestones: inFolder }) => (
+                    <MilestoneTreeFolder
+                        key={`folder-${folder.folderId}`}
+                        count={inFolder.length}
+                        depth={0}
+                        icon={<FolderRoundedIcon sx={{ color: g.text.tertiary }} />}
+                        label={folder.name}
+                        storageKey={`project:${currentProjectId}:folder:${folder.folderId}`}
+                        actions={
+                            <FolderMenu
+                                folderName={folder.name}
+                                onDelete={() =>
+                                    setFolderModal({
+                                        mode: "delete",
+                                        folderId: folder.folderId,
+                                        name: folder.name,
+                                    })
+                                }
+                                onRename={() =>
+                                    setFolderModal({
+                                        mode: "rename",
+                                        folderId: folder.folderId,
+                                        name: folder.name,
+                                    })
+                                }
+                            />
+                        }
+                        defaultOpen
+                    >
+                        {inFolder.map((m) => renderMilestoneRow(m, 1))}
+                    </MilestoneTreeFolder>
+                ))}
+                {folderGroups.length > 0 && unfiled.length > 0 && (
+                    <ListItem sx={{ pl: 0, pb: 0, pr: 1 }}>
+                        <Typography
+                            level="body-xs"
+                            sx={{
+                                ...indentSx(0),
+                                pl: 1,
+                                opacity: 0.55,
+                                textTransform: "uppercase",
+                            }}
+                        >
+                            {t.tasks.folders.unfiled}
+                        </Typography>
+                    </ListItem>
+                )}
+                {unfiled.map((m) => renderMilestoneRow(m))}
+                {pastMilestones.length > 0 && (
+                    <MilestoneTreeFolder
+                        count={pastMilestones.length}
+                        depth={0}
+                        icon={<HistoryRoundedIcon sx={{ color: g.text.tertiary }} />}
+                        label={t.tasks.sidebar.pastMilestones}
+                        storageKey={`project:${currentProjectId}:past`}
+                    >
+                        {pastMilestonesByYear.map((yearGroup) => {
+                            const yearCount = yearGroup.sprints.reduce(
+                                (n, s) => n + s.milestones.length,
+                                0
+                            );
+                            return (
+                                <MilestoneTreeFolder
+                                    key={yearGroup.year}
+                                    count={yearCount}
+                                    depth={1}
+                                    label={yearGroup.year}
+                                    storageKey={`project:${currentProjectId}:past:${yearGroup.year}`}
+                                    icon={
+                                        <CalendarMonthRoundedIcon
+                                            sx={{ color: g.text.tertiary }}
+                                        />
+                                    }
+                                >
+                                    {yearGroup.sprints.map((sprintGroup) => (
+                                        <MilestoneTreeFolder
+                                            key={sprintGroup.sprintId ?? "none"}
+                                            count={sprintGroup.milestones.length}
+                                            depth={2}
+                                            label={pastSprintLabel(sprintGroup)}
+                                            storageKey={`project:${currentProjectId}:past:${yearGroup.year}:${sprintGroup.sprintId ?? "none"}`}
+                                            icon={
+                                                <DirectionsRunRoundedIcon
+                                                    sx={{ color: g.text.tertiary }}
+                                                />
+                                            }
+                                        >
+                                            {sprintGroup.milestones.map((m) =>
+                                                renderMilestoneRow(m, 3, false)
+                                            )}
+                                        </MilestoneTreeFolder>
+                                    ))}
+                                </MilestoneTreeFolder>
+                            );
+                        })}
+                    </MilestoneTreeFolder>
+                )}
+                <AddMilestoneRow onClick={handleAddMilestone} />
+                <AddFolderRow onClick={() => setFolderModal({ mode: "create" })} />
+                <ModalMilestoneFolder
+                    state={folderModal}
+                    onClose={() => setFolderModal(null)}
+                    onDelete={(folderId) => useSM.removeFolder(folderId, currentProjectId)}
+                    onCreate={async (name) =>
+                        (await useSM.createFolder(currentProjectId, name)) !== null
+                    }
+                    onRename={async (folderId, name) =>
+                        (await useSM.renameFolder(folderId, currentProjectId, name)) !== null
+                    }
+                />
+            </List>
+        </>
     );
 });
 

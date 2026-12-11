@@ -3,10 +3,12 @@
 // ended sprint is only under Past milestones, and any member can create,
 // rename, delete a folder and file a milestone ("Move to folder").
 
+import { ReactNode } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Toggler } from "../features/tasks/components/sidebar/common";
 import { MilestonesListItem } from "../features/tasks/components/sidebar/projects_subs/MilestonesListItem";
 import type { Milestone, MilestoneFolder, Sprint } from "../features/tasks/sprint-milestone/types";
 
@@ -67,21 +69,26 @@ const makeSM = (milestones: Milestone[], folders: MilestoneFolder[]) => ({
     moveMilestoneToFolder: vi.fn().mockResolvedValue(null),
 });
 
-const renderSidebar = (sm: ReturnType<typeof makeSM>) =>
+const renderSidebar = (
+    sm: ReturnType<typeof makeSM>,
+    wrap: (list: ReactNode) => ReactNode = (list) => list
+) =>
     render(
         <CssVarsProvider>
-            <MilestonesListItem
-                currentProjectId={P}
-                myself={{ userId: "me" } as never}
-                setMyself={vi.fn()}
-                socket={null}
-                useCM={{} as never}
-                usePM={{ currentProject: { projectId: P }, teamProjects: [] } as never}
-                useSM={sm as never}
-                useTEM={{ teamMemberProfiles: {} } as never}
-                useTM={{} as never}
-                useUISM={{} as never}
-            />
+            {wrap(
+                <MilestonesListItem
+                    currentProjectId={P}
+                    myself={{ userId: "me" } as never}
+                    setMyself={vi.fn()}
+                    socket={null}
+                    useCM={{} as never}
+                    usePM={{ currentProject: { projectId: P }, teamProjects: [] } as never}
+                    useSM={sm as never}
+                    useTEM={{ teamMemberProfiles: {} } as never}
+                    useTM={{} as never}
+                    useUISM={{} as never}
+                />
+            )}
         </CssVarsProvider>
     );
 
@@ -202,5 +209,35 @@ describe("MilestonesListItem — folders", () => {
         expect(sm.removeFolder).not.toHaveBeenCalled();
         fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
         await waitFor(() => expect(sm.removeFolder).toHaveBeenCalledWith(1, P));
+    });
+});
+
+describe("MilestonesListItem — folders of a closed project", () => {
+    const closedProject = (list: ReactNode) => (
+        <Toggler
+            defaultExpanded={false}
+            renderToggle={({ open, setOpen }) => (
+                <button onClick={() => setOpen(!open)}>project row</button>
+            )}
+            asListItem
+        >
+            {list}
+        </Toggler>
+    );
+
+    it("does not ask for them until the project is pointed at", () => {
+        const sm = makeSM([ms(1, "Alpha", 1)], []);
+        renderSidebar(sm, closedProject);
+        expect(sm.loadFoldersForProject).not.toHaveBeenCalled();
+
+        fireEvent.pointerEnter(screen.getByText("project row").closest("li") as HTMLElement);
+        expect(sm.loadFoldersForProject).toHaveBeenCalledWith(P);
+    });
+
+    it("asks for them when the project is opened", () => {
+        const sm = makeSM([ms(1, "Alpha", 1)], []);
+        renderSidebar(sm, closedProject);
+        fireEvent.click(screen.getByText("project row"));
+        expect(sm.loadFoldersForProject).toHaveBeenCalledWith(P);
     });
 });
