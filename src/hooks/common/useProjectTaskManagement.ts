@@ -5,6 +5,7 @@ import { onTasksBulkChanged } from "../../features/tasks/services/taskEvents";
 import { MILESTONE_LIST_STATUSES } from "../../features/tasks/sprint-milestone/utils/sortMilestones";
 import { useSprintMilestoneManagement } from "../tasks/useSprintMilestoneManagement";
 import { useTaskManagement } from "../tasks/useTaskManagement";
+import { useLatestRef } from "./useLatestRef";
 import { useProjectManagement } from "./useProjectManagement";
 
 interface UseProjectTaskManagementProps {
@@ -115,10 +116,15 @@ export const useProjectTaskManagement = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [myself?.teamId, myself?.userId, hasToken, switching, !!usePM.currentProject]);
 
+    // The effects below read the managers (new objects on every render) through
+    // this, so that only the triggers each one lists run it.
+    const latestRef = useLatestRef({ usePM, useTM, useSM, location, loadProjectExtras });
+
     // Load sprint config + sprints + milestones whenever the active
     // project changes. Each loader is idempotent and replaces only its
     // own slice in the per-project keyed maps.
     useEffect(() => {
+        const { usePM, loadProjectExtras } = latestRef.current;
         if (!usePM.currentProject || !usePM.currentProject.projectId) return;
         const projectId = usePM.currentProject.projectId;
         // Already asked for by the early load above, for this very project: don't ask twice. Once only:
@@ -131,27 +137,29 @@ export const useProjectTaskManagement = ({
         // The three loaders are independent (see `loadProjectExtras`): in parallel, not a serial await
         // chain, which was 3x the latency in series on a slow backend.
         void loadProjectExtras(projectId);
-    }, [usePM.currentProject?.projectId]);
+    }, [usePM.currentProject?.projectId, latestRef]);
 
     // Handle new project creation
     useEffect(() => {
+        const { usePM, useTM } = latestRef.current;
         (async () => {
             if (usePM.currentProject && usePM.isNewProjectCreated === true) {
                 useTM.fetchProjectTasks(usePM.currentProject.projectId);
                 localStorage.setItem("lastProjectId", usePM.currentProject.projectId.toString());
             }
         })();
-    }, [usePM.isNewProjectCreated]);
+    }, [usePM.isNewProjectCreated, latestRef]);
 
     // A task was just created: load it and upsert its row into the table.
     // Only for that. Opening or switching a task is the job of the "auto-load"
     // effect further down; running this one on every preview change as well
     // made every click fetch the same task twice more (MIP-968).
     useEffect(() => {
+        const { usePM, useTM } = latestRef.current;
         if (usePM.currentProject && useTM.isNewTaskCreated === true) {
             useTM.loadUpdatedTask(usePM.currentProject.projectId);
         }
-    }, [useTM.currentPreviewTaskId, useTM.isNewTaskCreated]);
+    }, [useTM.currentPreviewTaskId, useTM.isNewTaskCreated, latestRef]);
 
     // Freshness strategy. Two pieces working together:
     //
@@ -194,6 +202,7 @@ export const useProjectTaskManagement = ({
     // each sprint's status, so an approximate client-side day boundary is only
     // a trigger, never the source of truth.
     useEffect(() => {
+        const { usePM, useSM } = latestRef.current;
         if (!usePM.currentProject?.projectId) return;
         const projectId = usePM.currentProject.projectId;
         const localDate = () => {
@@ -209,7 +218,7 @@ export const useProjectTaskManagement = ({
             }
         }, 60_000);
         return () => clearInterval(id);
-    }, [usePM.currentProject?.projectId, useSM.loadSprintsForProject]);
+    }, [usePM.currentProject?.projectId, useSM.loadSprintsForProject, latestRef]);
 
     // Agent bulk-write invalidator. The agent's approved task writes
     // (create_task_plan, update_tasks_bulk, ...) mutate tasks AND
@@ -220,6 +229,7 @@ export const useProjectTaskManagement = ({
     // a bulk update changes the rollup counts) and the open milestone
     // preview if any.
     useEffect(() => {
+        const { usePM, useTM, useSM } = latestRef.current;
         return onTasksBulkChanged((detail) => {
             const projectId = detail.projectId ?? usePM.currentProject?.projectId;
             if (!projectId) return;
@@ -231,7 +241,7 @@ export const useProjectTaskManagement = ({
                 void useSM.refreshMilestone(useTM.currentPreviewMilestoneId);
             }
         });
-    }, [usePM.currentProject, useTM.currentPreviewMilestoneId]);
+    }, [usePM.currentProject, useTM.currentPreviewMilestoneId, latestRef]);
 
     // (B) — re-run loadUpdatedTask whenever the row in `allTasks` for
     // the currently-previewed task has a newer `updatedAt` than what
@@ -245,6 +255,7 @@ export const useProjectTaskManagement = ({
     // first open or switch and loaded the task a second time, alongside the
     // main load below (MIP-968).
     useEffect(() => {
+        const { usePM, useTM } = latestRef.current;
         if (!usePM.currentProject || useTM.currentPreviewTaskId === -1) return;
         if (String(useTM.currentPreviewTask?.id) !== String(useTM.currentPreviewTaskId)) return;
         const row = useTM.allTasks.find(
@@ -260,6 +271,7 @@ export const useProjectTaskManagement = ({
         useTM.currentPreviewTaskId,
         useTM.allTasks,
         useTM.currentPreviewTask?.updatedAt,
+        latestRef,
     ]);
 
     // Handle new task creation
@@ -270,6 +282,7 @@ export const useProjectTaskManagement = ({
     // (MIP-1335). The effect above and `loadUpdatedTask` read the value from this
     // same render, so clearing it here does not starve either of them.
     useEffect(() => {
+        const { usePM, useTM } = latestRef.current;
         if (useTM.isNewTaskCreated === true) {
             useTM.setIsNewTaskCreated(false);
             setTimeout(() => {
@@ -282,12 +295,13 @@ export const useProjectTaskManagement = ({
                 })();
             }, 500);
         }
-    }, [useTM.isNewTaskCreated]);
+    }, [useTM.isNewTaskCreated, latestRef]);
 
     // Auto-load task when preview ID changes. Keyed on the project's id: the
     // project object gets a new identity several times while a page starts (its
     // tags, its privacy), and each one asked for the open task again.
     useEffect(() => {
+        const { usePM, useTM, location } = latestRef.current;
         if (usePM.currentProject && useTM.currentPreviewTaskId !== -1) {
             useTM.loadTask(usePM.currentProject.projectId, useTM.currentPreviewTaskId);
             // Suppress the task preview pane when the user is currently
@@ -302,10 +316,11 @@ export const useProjectTaskManagement = ({
                 useTM.setIsTaskPreviewVisible(true);
             }
         }
-    }, [useTM.currentPreviewTaskId, usePM.currentProject?.projectId]);
+    }, [useTM.currentPreviewTaskId, usePM.currentProject?.projectId, latestRef]);
 
     // Reset task state when team/project changes
     useEffect(() => {
+        const { usePM, useTM } = latestRef.current;
         if (!usePM.currentProject) {
             useTM.setIsTaskPreviewVisible(false);
             useTM.setCurrentPreviewTaskId(-1);
@@ -318,13 +333,14 @@ export const useProjectTaskManagement = ({
                 milestoneId: null,
             });
         }
-    }, [usePM.currentProject]);
+    }, [usePM.currentProject, latestRef]);
 
     // Wipe all project & task React state when the user switches teams.
     // Without this, the previous team's projects keep showing in TaskSidebarMain
     // (loadProjectsAndTasks only replaces teamProjects when the new team has at
     // least one project) and stale tasks/preview can briefly render in the new team.
     useEffect(() => {
+        const { usePM, useTM, useSM } = latestRef.current;
         if (!currentTeamId) return;
         usePM.setTeamProjects([]);
         usePM.setCurrentProject(null);
@@ -347,7 +363,7 @@ export const useProjectTaskManagement = ({
         // during the gap before fetchProjectTasks fires. The safety timeout in
         // useTaskManagement will reset it if no project ever loads.
         useTM.setIsLoadingTasks(true);
-    }, [currentTeamId]);
+    }, [currentTeamId, latestRef]);
 
     return {
         usePM,
