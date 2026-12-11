@@ -141,6 +141,16 @@ export const NOTIFICATION_CATEGORIES = [
         hideSubToggle: true,
     },
     {
+        // A task or milestone you are assigned or reported was closed (MIP-3057). A switch of
+        // its own (MIP-3072) on the same `enable_task_comments` column; genos-api gates the
+        // push by this key.
+        key: "task_closed",
+        group: "task_comments",
+        labelKey: "taskClosed",
+        descriptionKey: "taskClosed",
+        defaultEnabled: true,
+    },
+    {
         key: "inbox",
         group: "inbox",
         labelKey: "inbox",

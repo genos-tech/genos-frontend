@@ -4,9 +4,9 @@
  * comment and not a mention, so the app must not word it as either:
  *
  *  - the adapter keeps the flag (`isTaskClosed`) and leaves `isComment` and the mention ids alone;
- *  - the toast reads "<who> closed a task" with the task's title as its body, under the same
- *    `comments` category as the other task notices, and "A task was closed" when no one closed
- *    it (a merged pull request has no actor);
+ *  - the toast reads "<who> closed a task" with the task's title as its body, under its own
+ *    `task_closed` category (MIP-3072), and "A task was closed" when no one closed it (a merged
+ *    pull request has no actor);
  *  - the feed row carries a "Closed" chip, and a comment row does not.
  *
  * Driven from the wire end (`activity.created` payload -> adapter -> intent) so a trimmed object
@@ -18,7 +18,12 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { v3ActivityToLegacy } from "../features/chat/adapters/v3ActivityToLegacy";
 import { ActivityTypeChips } from "../features/chat/components/sidebar/activity/ActivityTypeChips";
+import { NotificationManager } from "../services/notifications/notificationManager";
 import { buildActivityIntent } from "../services/notifications/notificationRouter";
+import {
+    DEFAULT_NOTIFICATION_PREFERENCE,
+    NotificationPreference,
+} from "../services/notifications/types";
 
 afterEach(cleanup);
 
@@ -119,13 +124,13 @@ describe("the adapter", () => {
 });
 
 describe("the toast", () => {
-    it("says who closed which task, under the comments category", () => {
+    it("says who closed which task, under its own category", () => {
         const intent = intentOf(closedWire());
 
         expect(intent).not.toBeNull();
         expect(intent!.title).toBe("Ada closed a task");
         expect(intent!.body).toBe("Fix the login redirect");
-        expect(intent!.category).toBe("comments");
+        expect(intent!.category).toBe("task_closed");
         expect(intent!.source).toMatchObject({ surfaceType: 5, taskId: 3, projectId: 1 });
     });
 
@@ -160,6 +165,41 @@ describe("the toast", () => {
         wire.actor = null;
 
         expect(intentOf(wire as never)).toBeNull();
+    });
+});
+
+describe("the switch (MIP-3072)", () => {
+    const notificationManager = new NotificationManager({ currentUserId: "me" });
+    const enabled = (patch: Partial<NotificationPreference>) => {
+        notificationManager.hydratePreferences({ ...DEFAULT_NOTIFICATION_PREFERENCE, ...patch });
+        return {
+            closed: notificationManager.isCategoryEnabled("task_closed"),
+            comments: notificationManager.isCategoryEnabled("comments"),
+        };
+    };
+    it("is on until switched off", () => {
+        expect(enabled({})).toEqual({ closed: true, comments: true });
+    });
+
+    it("switches closes off and leaves comment notices on", () => {
+        expect(enabled({ categorySettings: { task_closed: false } })).toEqual({
+            closed: false,
+            comments: true,
+        });
+    });
+
+    it("goes off with the whole Task comments group", () => {
+        expect(enabled({ enableTaskComments: false })).toEqual({ closed: false, comments: false });
+    });
+
+    it("is kept when another switch is saved", () => {
+        enabled({ categorySettings: { task_closed: false } });
+        notificationManager.setSubCategoryEnabled("inbox", false);
+
+        expect(notificationManager.getPreferences().categorySettings).toEqual({
+            task_closed: false,
+            inbox: false,
+        });
     });
 });
 

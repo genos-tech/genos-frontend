@@ -1,6 +1,6 @@
 /**
  * MIP-2059: Settings -> Notifications starts with the groups that have sub-rows collapsed
- * (Mentions, Inbox, What my AI apps do, Email notifications). The title of each is a disclosure
+ * (Mentions, Task comments, Inbox, What my AI apps do, Email notifications). The title of each is a disclosure
  * button (aria-expanded, keyboard); the group's own switch keeps working while collapsed.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
@@ -51,7 +51,7 @@ const renderPanel = () => {
     );
 };
 
-const GROUPS = ["Mentions", "Inbox", "What my AI apps do", "Email notifications"];
+const GROUPS = ["Mentions", "Task comments", "Inbox", "What my AI apps do", "Email notifications"];
 
 describe("Notifications groups collapse (MIP-2059)", () => {
     it("starts with every group collapsed and no sub-rows mounted", () => {
@@ -79,6 +79,13 @@ describe("Notifications groups collapse (MIP-2059)", () => {
         fireEvent.click(btn);
         expect(btn.getAttribute("aria-expanded")).toBe("false");
         expect(screen.queryByRole("switch", { name: "Mentions: In a chat message" })).toBeNull();
+    });
+
+    it("has one sub-switch under Task comments, for closed tasks, on by default (MIP-3072)", () => {
+        renderPanel();
+        fireEvent.click(screen.getByRole("button", { name: "Task comments" }));
+        const closed = screen.getByRole("switch", { name: "Task comments: Task closed" });
+        expect((closed as HTMLInputElement).checked).toBe(true);
     });
 
     it("opens one group without opening the others", () => {

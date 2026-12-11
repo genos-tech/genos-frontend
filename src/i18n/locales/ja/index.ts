@@ -4201,6 +4201,7 @@ export const ja: DeepPartial<FullMessages> = {
                 messageReminder: "メッセージリマインダー",
                 todoReminder: "To-Do リマインダー",
                 taskReminder: "タスクのリマインダー",
+                taskClosed: "タスクのクローズ",
                 aiApps: "AI アプリの操作",
                 aiAppTaskCreated: "タスクの作成",
                 aiAppTaskStatus: "タスクのステータス変更",
@@ -4295,6 +4296,7 @@ export const ja: DeepPartial<FullMessages> = {
                         "To-Do に設定したリマインダーの期限が来たとき。これをオフにすると、通知なしでリマインダーが受信箱に残ります。",
                     taskReminder:
                         "タスクやマイルストーンに設定したリマインダーの期限が来たとき。これをオフにすると、通知なしでリマインダーが受信箱に残ります。",
+                    taskClosed: "あなたが担当者または報告者のタスクを、他の人がクローズしたとき。",
                     aiApps: "MCP で接続した AI アプリ（Claude Code、Claude Desktop など）があなたの代わりに行った操作の通知です。初期設定で通知されるのはリスクの高い操作だけです：削除、ノートを開ける人やプロジェクトのメンバーの変更、拒否されたリクエストの急増、新しいアプリや API キーの接続、一度に 10 件以上の変更。ほかの操作も通知したい場合はオンにしてください。操作はすべて「今日」カードにも表示されます。",
                     aiAppNoteEdited:
                         "初期設定はオフです。AI アプリは同じノートを続けて何度も編集することがあり、編集のたびに通知されます。",

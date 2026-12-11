@@ -6997,6 +6997,7 @@ export const es: DeepPartial<FullMessages> = {
                 messageReminder: "Recordatorios de mensajes",
                 todoReminder: "Recordatorios de tareas pendientes",
                 taskReminder: "Recordatorios de tareas",
+                taskClosed: "Cierre de tareas",
                 aiApps: "Lo que hacen mis apps de IA",
                 aiAppTaskCreated: "Tarea creada",
                 aiAppTaskStatus: "Estado de tarea cambiado",
@@ -7077,6 +7078,8 @@ export const es: DeepPartial<FullMessages> = {
                         "Cuando vence un recordatorio que estableciste en una tarea pendiente. Desactivar esta opción mantiene el recordatorio en su bandeja de entrada sin notificación.",
                     taskReminder:
                         "Cuando llega la hora de un recordatorio que pusiste en una tarea o un hito. Si lo desactivas, el recordatorio queda en tu bandeja sin notificación.",
+                    taskClosed:
+                        "Cuando otra persona cierra una tarea asignada a ti o que tú reportaste.",
                     aiApps: "Avisos de lo que hace en tu nombre una app de IA conectada por MCP (Claude Code, Claude Desktop…). Por defecto solo te avisamos de las acciones de riesgo: borrados, cambios de quién puede abrir una nota o quién está en un proyecto, ráfagas de solicitudes rechazadas, una app o clave de API nueva y cambios de 10 elementos o más a la vez. Activa cualquier otra acción para recibir también su aviso; todo lo que hacen aparece además en tu tarjeta de Hoy.",
                     aiAppNoteEdited:
                         "Desactivado por defecto: una app de IA puede editar la misma nota muchas veces seguidas, y cada edición es un aviso.",
