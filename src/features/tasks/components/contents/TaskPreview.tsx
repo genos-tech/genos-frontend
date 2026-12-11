@@ -33,6 +33,7 @@ import { headerTouchTargetsSx } from "../../../../components/ui/touchTargets";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
+import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -268,10 +269,25 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     const { tabIndex, setTabIndex, markCommentsLoaded, markNotesLoaded, reportFileCount } =
         useInitialTabIndex(useTM.currentPreviewTask?.id);
 
+    // What the effects below read but must not run again for: the managers and callbacks
+    // are new on most renders, and listing them would reload or save on each one.
+    const latestRef = useLatestRef({
+        useTM,
+        useTEM,
+        usePM,
+        taskEditState,
+        myself,
+        accessToken,
+        landing,
+        markCommentsLoaded,
+        markNotesLoaded,
+    });
+
     // Set the current preview task when the component is mounted
     useEffect(() => {
+        const { useTM, taskEditState } = latestRef.current;
         taskEditState.setTmpCurrentTaskContent(useTM.currentPreviewTask || ({} as TaskProps));
-    }, []);
+    }, [latestRef]);
 
     // Single-callback replacement for the older two-flag deletion
     // pattern (`isAttachmentDeleted` / `deletedAttachmentId`). Updates
@@ -359,12 +375,13 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // save and the pending-attachment re-trigger). Their reasoning lives in
     // `useTaskSaveTriggers`.
     useTaskSaveTriggers(taskEditState, sendUpdatedTask);
+    const sendRef = useLatestRef(sendUpdatedTask);
 
     useEffect(() => {
         if (taskEditState.startIntervalUpdatingTask) {
-            sendUpdatedTask(false);
+            sendRef.current(false);
         }
-    }, [taskEditState.startIntervalUpdatingTask]);
+    }, [taskEditState.startIntervalUpdatingTask, sendRef]);
 
     // Authoritative "dirty" signal for the body. `taskBodyEdited`
     // alone is unreliable because the collaborative BlockNote editor's
@@ -443,6 +460,9 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
             keepUnsavedBody(myself.userId, taskId, currentBodyRef.current, serverBodyRef.current);
         return true;
     };
+    const unsavedRef = useLatestRef({ hasUnsavedBody, keepIfUnsaved });
+    // Whether the milestone preview owns the pane; worked out further down.
+    const isMilestoneModeRef = useRef(false);
 
     // Leaving the preview (another page, a closed modal) drops the editor's pending sync and
     // the autosave interval, so what was typed in the last seconds is saved here. React runs
@@ -554,6 +574,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // gate the trigger on a real body-content diff instead, so the
     // interval only fires when there are genuine unsaved edits.
     useEffect(() => {
+        const { taskEditState } = latestRef.current;
         const intervalId = setInterval(() => {
             if (taskEditState.taskBodyEdited === true && isBodyDirty() && bodyBackoff.ready()) {
                 taskEditState.setStartIntervalUpdatingTask(true);
@@ -562,7 +583,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
 
         // Clean up the interval when the component unmounts
         return () => clearInterval(intervalId);
-    }, [taskEditState.taskBodyEdited]);
+    }, [taskEditState.taskBodyEdited, bodyBackoff, latestRef]);
 
     // Race guard for the "stale load reverts a fresh edit" bug:
     // `useProjectTaskManagement` fires `loadTask` on every preview-open. If
@@ -596,6 +617,10 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // jumps back to id=5" symptom was real data corruption, not UI
     // drift).
     useEffect(() => {
+        const { useTM, taskEditState, markCommentsLoaded, markNotesLoaded } = latestRef.current;
+        const { hasUnsavedBody, keepIfUnsaved } = unsavedRef.current;
+        const sendUpdatedTask = sendRef.current;
+        const isMilestoneMode = isMilestoneModeRef.current;
         const next = useTM.currentPreviewTask;
         if (!next) return;
 
@@ -709,7 +734,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         }
         taskEditState.setUploadedFiles(next.attachments || []);
         prevTaskIdRef.current = nextId;
-    }, [useTM.currentPreviewTask]);
+    }, [useTM.currentPreviewTask, bodyBackoff, latestRef, sendRef, unsavedRef]);
 
     // The server refused the task that is on screen from this device's copy (MIP-3000): let go
     // of that copy, here and in the shared slot, so the pane says why and nothing of it is saved.
@@ -729,14 +754,18 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
 
     // Update task title/attachments when the visible task Id is changed
     useEffect(() => {
+        const { useTM, taskEditState } = latestRef.current;
         if (taskEditState.currentTaskId) {
             taskEditState.setTaskTitle(useTM.currentPreviewTask?.title || "");
             taskEditState.setInitTaskTitle(useTM.currentPreviewTask?.title || "");
             taskEditState.setUploadedFiles(useTM.currentPreviewTask?.attachments || []);
         }
-    }, [taskEditState.currentTaskId]);
+    }, [taskEditState.currentTaskId, latestRef]);
 
     useEffect(() => {
+        const { useTM } = latestRef.current;
+        const { hasUnsavedBody } = unsavedRef.current;
+        const sendUpdatedTask = sendRef.current;
         // Save task before the opening task preview is closed.
         if (taskClosed)
             if (hasUnsavedBody()) {
@@ -754,7 +783,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                     useTM.setIsTaskPreviewVisible(false);
                 }
             }
-    }, [taskClosed]);
+    }, [taskClosed, latestRef, sendRef, unsavedRef]);
 
     // Keep the file-count badge in sync with the persisted attachments
     // list. The old cyclical sync that mirrored `uploadedFiles` back
@@ -832,6 +861,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         !!useSM &&
         ((useTM.currentPreviewKind === "milestone" && useTM.currentPreviewMilestoneId !== -1) ||
             reroutedMilestoneId != null);
+    isMilestoneModeRef.current = isMilestoneMode;
 
     // Get Task Notes. Cancelled-flag guard ensures a slow response
     // for an old taskId can't overwrite the fresh task's notes — the
@@ -842,6 +872,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     useEffect(() => {
         // The milestone preview loads its backing task's notes itself.
         if (isMilestoneMode) return;
+        const { useTM, myself, accessToken, landing, markNotesLoaded } = latestRef.current;
         let cancelled = false;
         // The first answer of an open lands together with the other side
         // loaders (see taskOpenLanding.ts); a refresh (`taskNoteMeta`) joins
@@ -878,7 +909,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         };
         // Keyed on the id it reads: back from a milestone to the same task, the
         // working copy's id never changed and the notes stayed empty.
-    }, [useTM.currentPreviewTask?.id, useNM.taskNoteMeta, isMilestoneMode]);
+    }, [useTM.currentPreviewTask?.id, useNM.taskNoteMeta, isMilestoneMode, latestRef]);
 
     // Pull this task's dependency edges (blocking / blocked-by) on
     // open. TaskMainBlock reads from `useTM.taskDependencies` so no
@@ -886,11 +917,12 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     useEffect(() => {
         // The milestone preview loads its backing task's edges itself.
         if (isMilestoneMode) return;
+        const { useTM, landing } = latestRef.current;
         const id = Number(useTM.currentPreviewTask?.id);
         if (!Number.isFinite(id) || id <= 0) return;
         // Lands together with the other side loaders (see taskOpenLanding.ts).
         void useTM.loadTaskDependenciesFor(id, landing.join(id, "dependencies").land);
-    }, [taskEditState.currentTaskId, isMilestoneMode]);
+    }, [taskEditState.currentTaskId, isMilestoneMode, latestRef]);
 
     // Task comments are hoisted into `useTM` (shared with the chat
     // thread's new "Comments" tab so both views read the same list).
@@ -1062,27 +1094,30 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // Get team members
     const [isOpenTeamMembersList, setIsOpenTeamMembersList] = useState(false);
     useEffect(() => {
+        const { myself, accessToken, useTEM } = latestRef.current;
         updateTeamMembersOptions({
             myself: myself,
             accessToken: accessToken,
             setTeamMembers: useTEM.setTeamMembers,
         });
-    }, [isOpenTeamMembersList]);
+    }, [isOpenTeamMembersList, latestRef]);
 
     // Get team projects
     const [isOpenProjectList, setIsOpenProjectList] = useState(false);
     useEffect(() => {
+        const { myself, accessToken, usePM } = latestRef.current;
         updateProjectOptions({
             myself: myself,
             accessToken: accessToken,
             setTeamProjects: usePM.setTeamProjects,
         });
-    }, [isOpenProjectList]);
+    }, [isOpenProjectList, latestRef]);
 
     // Get Project tags
     const [projectTags, setProjectTags] = useState<TagListProps[]>([]);
     const [isOpenTagList, setIsOpenTagList] = useState(false);
     useEffect(() => {
+        const { myself, accessToken, taskEditState } = latestRef.current;
         if (taskEditState.tmpCurrentTaskContent?.project) {
             updateTagOptions({
                 myself: myself,
@@ -1091,7 +1126,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                 setProjectTags: setProjectTags,
             });
         }
-    }, [isOpenTagList]);
+    }, [isOpenTagList, latestRef]);
 
     // Scroll management — `taskCommentLines` is hoisted via `useTM`
     // (same rationale as `taskComments`) so the chat-thread editor
