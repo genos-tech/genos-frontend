@@ -4196,6 +4196,8 @@ export const es: DeepPartial<FullMessages> = {
             description: "Descripción",
             milestoneDetails: "Detalles del hito",
             loadingMilestone: "Cargando hito…",
+            loadingDescription: "Cargando descripción…",
+            descriptionLoadFailed: "No se pudo cargar la descripción",
             closeTooltip: "Cerrar",
             tasksInThisMilestone: "Tareas en este hito",
             taskButton: "Tarea",

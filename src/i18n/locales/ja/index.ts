@@ -7221,6 +7221,8 @@ export const ja: DeepPartial<FullMessages> = {
             description: "説明",
             milestoneDetails: "マイルストーンの詳細",
             loadingMilestone: "マイルストーンを読み込み中…",
+            loadingDescription: "説明を読み込み中…",
+            descriptionLoadFailed: "説明を読み込めませんでした",
             loadingTask: "タスクを読み込み中…",
             linkUnavailable: {
                 notMember: {

@@ -24,7 +24,9 @@ import { useInitialTabIndex } from "./utils/useInitialTabIndex";
 import { usePreviewEditMirror } from "./utils/usePreviewEditMirror";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { ErrorState } from "../../../../components/ui/feedback/ErrorState";
 import { InlineTitleEdit } from "../../../../components/ui/fields/InlineTitleEdit";
+import { LoadingIndicator } from "../../../../components/ui/misc/LoadingIndicator";
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { MODAL_CHROME_CLEARANCE } from "../../../../components/ui/modal/modalChrome";
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
@@ -1587,13 +1589,42 @@ const MilestonePreviewInner = ({
         return closedRowsHeld ? counted : withServerClosedCount(counted, milestone.tasksClosed);
     }, [milestone, useTM.allTasks, closedRowsHeld]);
 
+    // The description the editor opens with; `null` until it has been read. The list leaves it
+    // out (MIP-3076), so it usually arrives with the read below. No editor exists before then:
+    // an empty one over a description that is still on its way would be typed into and saved
+    // in its place. Once read it is only replaced by what the editor holds.
+    const [bodyDraft, setBodyDraft] = useState<PartialBlock[] | null>(null);
+    const [bodyLoadFailed, setBodyLoadFailed] = useState(false);
+    // Live body for the save loop. `bodyDraft` STATE only seeds the editor;
+    // the editor's debounced sync writes this ref so a mid-session sync
+    // doesn't re-render the whole preview subtree (same pattern as the task
+    // branch's `currentBodyRef`).
+    const bodyDraftRef = useRef<PartialBlock[]>([]);
+    const bodyLoadedRef = useRef(false);
+    const takeDescription = (description: unknown) => {
+        if (description === undefined || bodyLoadedRef.current) return;
+        bodyLoadedRef.current = true;
+        bodyDraftRef.current = (description as PartialBlock[] | null) ?? [];
+        setBodyDraft(bodyDraftRef.current);
+    };
+
     // Pull the latest copy from the server when this milestone is
     // first opened so child-task aggregates and assignees are fresh.
+    const pullMilestone = async () => {
+        if (milestoneId === -1) return;
+        setBodyLoadFailed(false);
+        const fresh = await useSM.refreshMilestone(milestoneId);
+        if (fresh) takeDescription(fresh.description);
+        // Nothing came back, and nothing was held either: say so, with a retry.
+        if (!bodyLoadedRef.current) setBodyLoadFailed(true);
+    };
     useEffect(() => {
-        if (milestoneId !== -1) {
-            useSM.refreshMilestone(milestoneId);
-        }
+        void pullMilestone();
     }, [milestoneId]);
+    // A copy already held with its description opens the editor at once.
+    useEffect(() => {
+        takeDescription(milestone?.description);
+    }, [milestone?.description]);
 
     // An old link to a milestone that became a task (MIP-1042) follows the answer
     // to the task it became (or to the milestone it became again).
@@ -1701,14 +1732,6 @@ const MilestonePreviewInner = ({
         milestoneId,
         milestone?.title
     );
-    const [bodyDraft, setBodyDraft] = useState<PartialBlock[]>(
-        (milestone?.description as PartialBlock[]) ?? []
-    );
-    // Live body for the save loop. `bodyDraft` STATE only seeds the editor
-    // on milestone switch; the editor's debounced sync writes this ref so
-    // a mid-session sync doesn't re-render the whole preview subtree
-    // (same pattern as the task branch's `currentBodyRef`).
-    const bodyDraftRef = useRef<PartialBlock[]>((milestone?.description as PartialBlock[]) ?? []);
     const handleMilestoneBodySync = useCallback((next: PartialBlock[]) => {
         bodyDraftRef.current = next;
     }, []);
@@ -1765,15 +1788,10 @@ const MilestonePreviewInner = ({
     const { tabIndex, setTabIndex, markCommentsLoaded, markNotesLoaded, reportFileCount } =
         useInitialTabIndex(milestone?.taskId);
 
-    // Reset the body draft ONLY when the milestone identity itself changes
-    // (i.e. the user switched to a different milestone). Re-running on every
-    // `tsUpdatedAt` bump or `backingTask` arrival would clobber an
-    // in-progress local edit — the body autosave's own deferred flush bumps
-    // `tsUpdatedAt`, so a re-seed there would push a fresh array identity
-    // into the editor mid-session. Hence the `bodyEdited` gate as well, so a
-    // refresh-driven reset can't wipe an unsaved body either.
+    // The body draft is not reset here: this preview is mounted once per milestone, and
+    // `takeDescription` seeds it once.
     //
-    // The title is NOT reset here: it is the one draft an external edit can
+    // The title is NOT reset here either: it is the one draft an external edit can
     // legitimately move (the task table renames milestones inline), so
     // `useAdoptableTitleDraft` owns both its identity reset and its adoption
     // of external renames. It applies the same unsaved-edit guard.
@@ -1783,10 +1801,6 @@ const MilestonePreviewInner = ({
         // before this one takes over the draft state (the pending payload
         // carries its own ids, so flushing here is always safe).
         flushPendingMilestoneSyncRef.current();
-        if (!bodyEdited) {
-            setBodyDraft((milestone.description as PartialBlock[]) ?? []);
-            bodyDraftRef.current = (milestone.description as PartialBlock[]) ?? [];
-        }
     }, [milestone?.milestoneId]);
 
     // Sync the derived UI state (assignee / reporter / task-shaped
@@ -1818,7 +1832,10 @@ const MilestonePreviewInner = ({
         setReporter(resolvedReporter);
         setTaskContentLike(
             milestoneToTaskProps(
-                milestone,
+                // A row from the list has no description: use the one the editor holds.
+                milestone.description === undefined
+                    ? { ...milestone, description: bodyDraftRef.current }
+                    : milestone,
                 milestoneProject,
                 backingTask?.attachments ?? [],
                 firstAssignee,
@@ -1837,6 +1854,7 @@ const MilestonePreviewInner = ({
         teamMembersSyncKey,
         backingTask?.id,
         backingTask?.attachments,
+        bodyDraft,
     ]);
 
     // Comments + notes for the backing task (not the milestone id).
@@ -2468,7 +2486,8 @@ const MilestonePreviewInner = ({
     /** Sends the description as the editor holds it now. `leaving` applies the answer to the
      *  app's state at once, as there is no later idle tick to do it. */
     const saveMilestoneBody = async (leaving: boolean) => {
-        if (!milestone) return null;
+        // Never before the description was read: there is nothing of this person's to send.
+        if (!milestone || !bodyLoadedRef.current) return null;
         bodyFlushRef.current?.();
         const sent = bodyDraftRef.current;
         let retry = true;
@@ -3093,34 +3112,54 @@ const MilestonePreviewInner = ({
                             minHeight: 150,
                         }}
                     >
-                        <TaskBodyBlock
-                            key={`MilestoneBody-${milestone.milestoneId}`}
-                            body={bodyDraft}
-                            flushRef={bodyFlushRef}
-                            myself={myself}
-                            projectId={milestone.projectId}
-                            setBody={handleMilestoneBodySync}
-                            setMyself={setMyself}
-                            setTaskBodyEdited={setBodyEdited}
-                            setTaskBodySaved={setBodySaved}
-                            socket={socket}
-                            // Body-attachment uploads (`POST /task/body/attachment/`)
-                            // resolve through `TaskBodyAttachmentFact.task` →
-                            // `TaskMaster.task_id`. Milestones don't have their
-                            // own row in TaskMaster, but each one is backed by
-                            // a real task row whose id is `milestone.taskId`.
-                            // Passing `milestoneId` here used to make the FK
-                            // lookup fail (silently-broken image / file
-                            // uploads in the milestone body editor); the
-                            // backing task id is what the server actually
-                            // accepts. We fall back to `milestoneId` only as a
-                            // belt-and-suspenders for partial server payloads
-                            // where `taskId` hasn't been backfilled yet.
-                            taskId={milestone.taskId ?? milestone.milestoneId}
-                            useCM={useCM}
-                            useTEM={useTEM}
-                            useUISM={useUISM}
-                        />
+                        {bodyDraft !== null ? (
+                            <TaskBodyBlock
+                                key={`MilestoneBody-${milestone.milestoneId}`}
+                                body={bodyDraft}
+                                flushRef={bodyFlushRef}
+                                myself={myself}
+                                projectId={milestone.projectId}
+                                setBody={handleMilestoneBodySync}
+                                setMyself={setMyself}
+                                setTaskBodyEdited={setBodyEdited}
+                                setTaskBodySaved={setBodySaved}
+                                socket={socket}
+                                // Body-attachment uploads (`POST /task/body/attachment/`)
+                                // resolve through `TaskBodyAttachmentFact.task` →
+                                // `TaskMaster.task_id`. Milestones don't have their
+                                // own row in TaskMaster, but each one is backed by
+                                // a real task row whose id is `milestone.taskId`.
+                                // Passing `milestoneId` here used to make the FK
+                                // lookup fail (silently-broken image / file
+                                // uploads in the milestone body editor); the
+                                // backing task id is what the server actually
+                                // accepts. We fall back to `milestoneId` only as a
+                                // belt-and-suspenders for partial server payloads
+                                // where `taskId` hasn't been backfilled yet.
+                                taskId={milestone.taskId ?? milestone.milestoneId}
+                                useCM={useCM}
+                                useTEM={useTEM}
+                                useUISM={useUISM}
+                            />
+                        ) : bodyLoadFailed ? (
+                            <ErrorState
+                                data-error="milestone-description"
+                                size="sm"
+                                title={t.tasks.preview.descriptionLoadFailed}
+                                onRetry={() => void pullMilestone()}
+                            />
+                        ) : (
+                            <Stack
+                                alignItems="center"
+                                justifyContent="center"
+                                sx={{ minHeight: 118 }}
+                            >
+                                <LoadingIndicator
+                                    isDark={isDark}
+                                    label={t.tasks.preview.loadingDescription}
+                                />
+                            </Stack>
+                        )}
                     </Box>
 
                     <SectionDivider isDark={isDark} />

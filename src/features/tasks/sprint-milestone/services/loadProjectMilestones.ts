@@ -18,6 +18,9 @@ export const loadProjectMilestones = async (
         if (api) {
             const params = new URLSearchParams();
             params.set("project_id", String(projectId));
+            // No list shows a description, and they are most of the answer: the milestone
+            // preview reads its own from `GET /milestone/<id>/` (MIP-3076).
+            params.set("without", "description");
             if (opts?.statuses && opts.statuses.length > 0) {
                 params.set("statuses", opts.statuses.join(","));
             }

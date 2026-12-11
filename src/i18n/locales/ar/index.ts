@@ -4113,6 +4113,8 @@ export const ar: DeepPartial<FullMessages> = {
             description: "الوصف",
             milestoneDetails: "تفاصيل المعلم",
             loadingMilestone: "جارٍ تحميل المعلم…",
+            loadingDescription: "جارٍ تحميل الوصف…",
+            descriptionLoadFailed: "تعذّر تحميل الوصف",
             closeTooltip: "إغلاق",
             tasksInThisMilestone: "المهام في هذا المعلم",
             taskButton: "مهمة",

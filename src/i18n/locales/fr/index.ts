@@ -7363,6 +7363,8 @@ export const fr: DeepPartial<FullMessages> = {
             description: "Description",
             milestoneDetails: "Détails du jalon",
             loadingMilestone: "Chargement du jalon…",
+            loadingDescription: "Chargement de la description…",
+            descriptionLoadFailed: "Impossible de charger la description",
             loadingTask: "Chargement de la tâche…",
             linkUnavailable: {
                 notMember: {
