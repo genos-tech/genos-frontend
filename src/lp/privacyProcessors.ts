@@ -94,7 +94,7 @@ export const PROCESSORS: Processor[] = [
     },
     {
         name: "Cloudflare",
-        ja: "新規登録・サインイン・パスワード再設定のフォームを自動化された不正利用から守るため、Cloudflare Turnstile を利用しています。これらのフォームを使用すると、人による操作かどうかを判定するために、IP アドレス、ブラウザの情報、ページの使われ方などの技術的な情報が、お使いのブラウザから Cloudflare に送られます。",
-        en: "To keep automated abuse off our sign-up, sign-in and password-reset forms, we use Cloudflare Turnstile. When you use one of these forms, Cloudflare receives technical information from your browser, such as your IP address, browser details and how the page is used, to judge whether you are a person.",
+        ja: "新規登録・サインイン・パスワード再設定のフォームを自動化された不正利用から守るため、Cloudflare Turnstile を利用しています。これらのフォームを使用すると、人による操作かどうかを判定するために、IP アドレス、ブラウザの情報、ページの使われ方などの技術的な情報が、お使いのブラウザから Cloudflare に送られます。また、本サービスのウェブアプリおよび API の配信と保護にも Cloudflare を利用しています。本サービスのウェブサイトおよび API への通信（お使いのブラウザ、連携したアプリケーションおよび外部サービスからのもの）は Cloudflare のネットワークを経由するため、IP アドレスやブラウザの情報などの技術的な情報と、これらの通信で送受信される内容（メッセージ、タスク、ノート、ファイルなど）を Cloudflare が取り扱います。",
+        en: "To keep automated abuse off our sign-up, sign-in and password-reset forms, we use Cloudflare Turnstile. When you use one of these forms, Cloudflare receives technical information from your browser, such as your IP address, browser details and how the page is used, to judge whether you are a person. We also use Cloudflare to deliver and protect the Genos web app and API. Requests to the Genos website and API, from your browser, connected apps and integrations, pass through Cloudflare's network, so Cloudflare processes technical information, such as your IP address and browser details, and the content sent and received in those requests (messages, tasks, notes, files and similar).",
     },
 ];

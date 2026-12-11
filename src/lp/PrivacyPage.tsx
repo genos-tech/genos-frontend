@@ -35,6 +35,8 @@ import { useDocumentMeta } from "./useDocumentMeta";
  *
  * Ken approved on 2026-11-29: the English Cloudflare Turnstile sentence (MIP-2698, in
  * privacyProcessors.ts); its Japanese is a translation of it.
+ * The sentences after it about delivering the web app and API through Cloudflare (MIP-3087) are
+ * approved by Ken and counsel on 2026-12-11.
  *
  * This text is rendered to users, so nothing here is a placeholder. What
  * could NOT be stated as fact is left OUT of the page and listed for the
