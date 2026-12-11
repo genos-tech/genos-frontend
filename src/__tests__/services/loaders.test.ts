@@ -337,6 +337,25 @@ describe("loadInitialData", () => {
         return { setIsLoading, setCurrentMainChat, ...result };
     };
 
+    // Lint (exhaustive-deps): the ceiling reads the setter it started with.
+    it("does not restart the spinner ceiling when the setter is a new function", () => {
+        vi.useFakeTimers();
+        const first = vi.fn();
+        const later = vi.fn();
+        const hook = renderHook(
+            (setIsLoading: (state: boolean) => void) =>
+                loadInitialData(myself, null, setIsLoading, vi.fn(), false),
+            { initialProps: first }
+        );
+        vi.advanceTimersByTime(5_000);
+        hook.rerender(later);
+        vi.advanceTimersByTime(3_000);
+        expect(first).toHaveBeenCalledWith(false);
+        vi.advanceTimersByTime(10_000);
+        expect(later).not.toHaveBeenCalled();
+        vi.useRealTimers();
+    });
+
     it("does not fire channel requests when auth is not ready (no token)", () => {
         render({ accessToken: null });
         expect(inboxReq).not.toHaveBeenCalled();

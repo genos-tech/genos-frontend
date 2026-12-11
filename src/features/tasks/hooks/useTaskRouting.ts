@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { ProjectManagementState } from "../../../hooks/common/useProjectManagement";
 import { TaskManagementState } from "../../../hooks/tasks/useTaskManagement";
 import { findProject, useArchiveState } from "../../archive/archiveState";
@@ -127,8 +128,13 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
         [navigate]
     );
 
+    // The effects below read these through a ref: the managers are new objects
+    // on every render, and only each effect's own trigger may run it.
+    const latestRef = useLatestRef({ usePM, useTM, parseCurrentRoute, location, navigate });
+
     // Sync URL with task state on initial load or URL change
     useEffect(() => {
+        const { usePM, useTM, parseCurrentRoute, location } = latestRef.current;
         const { projectId, taskId, milestoneId } = parseCurrentRoute();
 
         // Keep the state→URL effects' dedup ref in sync with the actual
@@ -200,10 +206,11 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
                 useTM.setIsTaskPreviewVisible(true);
             }
         }
-    }, [location.pathname, usePM.teamProjects.length, archivedProjects]);
+    }, [location.pathname, usePM.teamProjects.length, archivedProjects, latestRef]);
 
     // Update URL when task preview opens/closes
     useEffect(() => {
+        const { usePM, useTM, parseCurrentRoute, location, navigate } = latestRef.current;
         // Skip if we're currently navigating from URL
         if (isNavigatingFromUrl.current) {
             return;
@@ -279,10 +286,12 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
         useTM.currentPreviewTask?.project?.projectId,
         useTM.currentPreviewKind,
         useTM.currentPreviewMilestoneId,
+        latestRef,
     ]);
 
     // Update URL when project changes
     useEffect(() => {
+        const { usePM, useTM, parseCurrentRoute, location, navigate } = latestRef.current;
         // Skip if we're currently navigating from URL
         if (isNavigatingFromUrl.current) {
             return;
@@ -306,12 +315,13 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
                 });
             }
         }
-    }, [usePM.currentProject?.projectId]);
+    }, [usePM.currentProject?.projectId, latestRef]);
 
     // Enforce project match: if currentProject drifts from the URL target
     // (e.g. loadProjectsAndTasks overrides it with localStorage's lastProjectId),
     // correct it back to the URL's project.
     useEffect(() => {
+        const { usePM } = latestRef.current;
         const targetId = targetUrlProjectId.current;
         if (
             targetId !== undefined &&
@@ -328,7 +338,7 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
                 }, 100);
             }
         }
-    }, [usePM.currentProject?.projectId, usePM.teamProjects, archivedProjects]);
+    }, [usePM.currentProject?.projectId, usePM.teamProjects, archivedProjects, latestRef]);
 
     return {
         parseCurrentRoute,
