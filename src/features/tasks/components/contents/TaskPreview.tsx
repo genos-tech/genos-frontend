@@ -1689,6 +1689,9 @@ const MilestonePreviewInner = ({
 
     const backingAskedRef = useRef<number | null>(null);
 
+    // Read by the loaders below, which must not run again when one of these is renewed.
+    const loadWithRef = useLatestRef({ myself, accessToken, useTM, useTEM, usePM });
+
     // Load the backing task whenever the milestone (or its taskId)
     // changes so attachments + tags + assignee info are accurate.
     useEffect(() => {
@@ -1698,6 +1701,7 @@ const MilestonePreviewInner = ({
             setBackingTask(null);
             return;
         }
+        const { myself, accessToken } = loadWithRef.current;
         let cancelled = false;
         (async () => {
             // The first load of this backing task asks the server: a cached copy cannot be
@@ -1726,7 +1730,7 @@ const MilestonePreviewInner = ({
         return () => {
             cancelled = true;
         };
-    }, [milestone?.taskId, milestone?.projectId, milestone?.tsUpdatedAt]);
+    }, [milestone?.taskId, milestone?.projectId, milestone?.tsUpdatedAt, loadWithRef]);
 
     // Edit state. We mirror the milestone fields locally and persist on
     // change events (debounced for body, immediate for everything else).
@@ -1914,7 +1918,12 @@ const MilestonePreviewInner = ({
     const [isInEdit, setIsInEdit] = useState(false);
     const [editTargetComment, setEditTargetComment] = useState<TaskCommentProps>();
 
+    const marksRef = useLatestRef({ markCommentsLoaded, markNotesLoaded });
+
     useEffect(() => {
+        const { myself, accessToken, useTM } = loadWithRef.current;
+        const { setTaskComments } = useTM;
+        const { markCommentsLoaded } = marksRef.current;
         const taskId = milestone?.taskId;
         if (taskId == null) {
             setTaskComments([]);
@@ -1938,9 +1947,11 @@ const MilestonePreviewInner = ({
         return () => {
             cancelled = true;
         };
-    }, [milestone?.taskId, commentRefreshNonce]);
+    }, [milestone?.taskId, commentRefreshNonce, loadWithRef, marksRef]);
 
     useEffect(() => {
+        const { myself, accessToken } = loadWithRef.current;
+        const { markNotesLoaded } = marksRef.current;
         const taskId = milestone?.taskId;
         const projectId = milestone?.projectId;
         if (taskId == null || projectId == null) {
@@ -1954,7 +1965,7 @@ const MilestonePreviewInner = ({
             setTaskNotes(notes);
             markNotesLoaded(notes.length);
         })();
-    }, [milestone?.taskId, milestone?.projectId, useNM.taskNoteMeta]);
+    }, [milestone?.taskId, milestone?.projectId, useNM.taskNoteMeta, loadWithRef, marksRef]);
 
     useEffect(() => {
         reportFileCount((uploadedFiles ?? []).length);
@@ -1976,6 +1987,7 @@ const MilestonePreviewInner = ({
         let cancelled = false;
         (async () => {
             setIsLoadingTaskActivities(true);
+            const { myself, accessToken } = loadWithRef.current;
             const rows = await loadTaskActivities(myself, taskId, accessToken);
             if (cancelled) return;
             setTaskActivities(rows ?? []);
@@ -1985,7 +1997,7 @@ const MilestonePreviewInner = ({
         return () => {
             cancelled = true;
         };
-    }, [milestone?.taskId, activityRefreshNonce]);
+    }, [milestone?.taskId, activityRefreshNonce, loadWithRef]);
 
     // Single-callback replacement for the older two-flag deletion
     // pattern (`isAttachmentDeleted` / `deletedAttachmentId`). Both the
@@ -2017,28 +2029,33 @@ const MilestonePreviewInner = ({
     const membersListUsedRef = useRef(false);
     const projectListUsedRef = useRef(false);
     const tagListUsedRef = useRef(false);
+    const taskContentRef = useLatestRef(taskContentLike);
     useEffect(() => {
         if (skipMembersRef.current && !isOpenTeamMembersList && !membersListUsedRef.current)
             return;
         membersListUsedRef.current = true;
+        const { myself, accessToken, useTEM } = loadWithRef.current;
         updateTeamMembersOptions({
             myself,
             accessToken,
             setTeamMembers: useTEM.setTeamMembers,
         });
-    }, [isOpenTeamMembersList]);
+    }, [isOpenTeamMembersList, loadWithRef]);
     useEffect(() => {
         if (skipProjectsRef.current && !isOpenProjectList && !projectListUsedRef.current) return;
         projectListUsedRef.current = true;
+        const { myself, accessToken, usePM } = loadWithRef.current;
         updateProjectOptions({
             myself,
             accessToken,
             setTeamProjects: usePM.setTeamProjects,
         });
-    }, [isOpenProjectList]);
+    }, [isOpenProjectList, loadWithRef]);
     useEffect(() => {
         if (skipTagsRef.current && !isOpenTagList && !tagListUsedRef.current) return;
         tagListUsedRef.current = true;
+        const { myself, accessToken } = loadWithRef.current;
+        const taskContentLike = taskContentRef.current;
         if (taskContentLike?.project) {
             updateTagOptions({
                 myself,
@@ -2047,7 +2064,7 @@ const MilestonePreviewInner = ({
                 setProjectTags,
             });
         }
-    }, [isOpenTagList]);
+    }, [isOpenTagList, loadWithRef, taskContentRef]);
 
     // Mirror a freshly-updated milestone onto its backing-task row in
     // `useTM.allTasks` so `DraggableTaskTable` (and anything else
@@ -2534,7 +2551,10 @@ const MilestonePreviewInner = ({
     const saveMilestoneBodyRef = useRef(saveMilestoneBody);
     saveMilestoneBodyRef.current = saveMilestoneBody;
     const [milestoneBackoff] = useState(createRetryBackoff);
+    const milestoneRef = useLatestRef(milestone);
     useEffect(() => {
+        // The milestone as it was when the timer was set up.
+        const milestone = milestoneRef.current;
         const id = setInterval(async () => {
             if (!milestone) return;
             if (!bodyEdited) {
@@ -2562,7 +2582,7 @@ const MilestonePreviewInner = ({
             setBodySaved(!unsent);
         }, 3000);
         return () => clearInterval(id);
-    }, [bodyEdited, milestone?.milestoneId]);
+    }, [bodyEdited, milestone?.milestoneId, milestoneBackoff, milestoneRef]);
     // Closing the preview or opening another milestone: save what the timer had not.
     const saveOnLeaveRef = useRef<() => void>(() => {});
     saveOnLeaveRef.current = () => {
@@ -2575,8 +2595,10 @@ const MilestonePreviewInner = ({
 
     // When TaskMainBlock signals taskUpdated, propagate.
     const [taskUpdated, setTaskUpdated] = useState(false);
+    const persistRef = useLatestRef({ persistFromTaskContent, taskContentLike });
     useEffect(() => {
         if (!taskUpdated) return;
+        const { persistFromTaskContent, taskContentLike } = persistRef.current;
         // Await persistFromTaskContent before flipping `taskUpdated`
         // back to false. The previous fire-and-forget form let the
         // retrigger effect below see (`taskUpdated=false`,
@@ -2596,7 +2618,7 @@ const MilestonePreviewInner = ({
         return () => {
             cancelled = true;
         };
-    }, [taskUpdated]);
+    }, [taskUpdated, persistRef]);
 
     // Re-trigger the save when attachments still contain negative-id
     // rows after a save just completed. Matches the regular-task
@@ -2624,11 +2646,12 @@ const MilestonePreviewInner = ({
     //     tripping "change in the order of Hooks" after a hard refresh.
     useEffect(() => {
         if (milestone) return;
+        const { useTM } = loadWithRef.current;
         const id = setTimeout(() => {
             useTM.setIsTaskPreviewVisible(false);
         }, 3000);
         return () => clearTimeout(id);
-    }, [milestone]);
+    }, [milestone, loadWithRef]);
 
     if (!milestone) {
         return <TaskPaneLoading isDark={isDark} label={t.tasks.preview.loadingMilestone} />;
