@@ -1,6 +1,5 @@
 import {
     FormEvent,
-    lazy,
     Suspense,
     useCallback,
     useEffect,
@@ -27,6 +26,7 @@ import {
     Typography,
 } from "@mui/joy";
 
+import { PanelLoadFailed } from "../../../components/ui/feedback/ScreenLoadFailed";
 import { CREDIT_PACKS_PATH, PLANS_PATH } from "../../../features/billing/billingPaths";
 import type { SkillsHost } from "../../../features/genos/skills/skillsHost";
 import { findDuplicate } from "../../../features/schedules/scheduleDuplicates";
@@ -79,6 +79,7 @@ import type {
     ScheduleResult,
 } from "../../../services/schedules";
 import { g } from "../../../theme/tokens";
+import { lazyScreen } from "../../../utils/preloadableLazy";
 import { useJoinedProjects } from "./scheduleParamHooks";
 import {
     ChatParamSelect,
@@ -90,7 +91,7 @@ import {
 } from "./ScheduleParamPickers";
 
 // The chat editor, loaded only when a message is being written (MIP-2482).
-const ScheduleMessageEditor = lazy(() => import("./ScheduleMessageEditor"));
+const ScheduleMessageEditor = lazyScreen(() => import("./ScheduleMessageEditor"), PanelLoadFailed);
 
 type Props = {
     /** The schedule being edited; null to create one. */

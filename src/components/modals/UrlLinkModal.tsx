@@ -1,8 +1,9 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import LaunchRoundedIcon from "@mui/icons-material/LaunchRounded";
 import { IconButton, Modal, ModalClose, ModalDialog, Stack } from "@mui/joy";
 import { Socket } from "socket.io-client";
 
+import { ScreenLoadFailed } from "../../components/ui/feedback/ScreenLoadFailed";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { ProjectManagementState } from "../../hooks/common/useProjectManagement";
@@ -16,6 +17,7 @@ import { useTranslation } from "../../i18n";
 import { g } from "../../theme/tokens";
 import { UserProps } from "../../types/admin";
 import { ModalTarget } from "../../utils/parseInternalUrl";
+import { lazyScreen } from "../../utils/preloadableLazy";
 import { AppTooltip } from "../ui/AppTooltip";
 import { Spinner } from "../ui/feedback/Skeleton";
 import { MODAL_CHROME_EDGE, MODAL_CHROME_GAP, modalChromeVarsSx } from "../ui/modal/modalChrome";
@@ -28,20 +30,25 @@ import { NoteModalHostZIndexProvider } from "./noteModalHostZIndex";
 // eagerly by App, so static view imports would pin all of that into
 // the initial entry chunk even though a view only ever renders after
 // the user clicks an internal link.
-const ModalChatView = lazy(() =>
-    import("./views/ModalChatView").then((m) => ({ default: m.ModalChatView }))
+const ModalChatView = lazyScreen(
+    () => import("./views/ModalChatView").then((m) => ({ default: m.ModalChatView })),
+    ScreenLoadFailed
 );
-const ModalMilestoneView = lazy(() =>
-    import("./views/ModalMilestoneView").then((m) => ({ default: m.ModalMilestoneView }))
+const ModalMilestoneView = lazyScreen(
+    () => import("./views/ModalMilestoneView").then((m) => ({ default: m.ModalMilestoneView })),
+    ScreenLoadFailed
 );
-const ModalNoteView = lazy(() =>
-    import("./views/ModalNoteView").then((m) => ({ default: m.ModalNoteView }))
+const ModalNoteView = lazyScreen(
+    () => import("./views/ModalNoteView").then((m) => ({ default: m.ModalNoteView })),
+    ScreenLoadFailed
 );
-const ModalTaskView = lazy(() =>
-    import("./views/ModalTaskView").then((m) => ({ default: m.ModalTaskView }))
+const ModalTaskView = lazyScreen(
+    () => import("./views/ModalTaskView").then((m) => ({ default: m.ModalTaskView })),
+    ScreenLoadFailed
 );
-const ModalTodoView = lazy(() =>
-    import("./views/ModalTodoView").then((m) => ({ default: m.ModalTodoView }))
+const ModalTodoView = lazyScreen(
+    () => import("./views/ModalTodoView").then((m) => ({ default: m.ModalTodoView })),
+    ScreenLoadFailed
 );
 
 const ViewLoadingFallback = () => (

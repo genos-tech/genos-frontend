@@ -1,11 +1,13 @@
-import { lazy, ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import PsychologyRoundedIcon from "@mui/icons-material/PsychologyRounded";
 import { Box, Button, Sheet, Stack, Typography } from "@mui/joy";
 
+import { PanelLoadFailed } from "../../../components/ui/feedback/ScreenLoadFailed";
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
+import { lazyScreen } from "../../../utils/preloadableLazy";
 import {
     OPEN_SKILLS_EVENT,
     takePendingSkillsList,
@@ -15,16 +17,18 @@ import { SkillsEntryCard } from "../skills/SkillsEntryCard";
 import type { SkillsHost } from "../skills/skillsHost";
 
 // Same reason, for the Skills page: it carries the note editor.
-const SkillsPage = lazy(() =>
-    import("../skills/SkillsPage").then((module) => ({ default: module.SkillsPage }))
+const SkillsPage = lazyScreen(
+    () => import("../skills/SkillsPage").then((module) => ({ default: module.SkillsPage })),
+    PanelLoadFailed
 );
 
 // Fetched when the card is first opened, not with the app. The Settings dialog
 // is statically imported by the sidebar, so a plain import would put the whole
 // page (and its two lists) on the entry chunk's critical path for a screen
 // most sessions never open.
-const GenosMemoryPage = lazy(() =>
-    import("./GenosMemoryPage").then((module) => ({ default: module.GenosMemoryPage }))
+const GenosMemoryPage = lazyScreen(
+    () => import("./GenosMemoryPage").then((module) => ({ default: module.GenosMemoryPage })),
+    PanelLoadFailed
 );
 
 interface Props {

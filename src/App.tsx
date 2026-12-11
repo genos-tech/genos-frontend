@@ -3,7 +3,7 @@
 // Prettier wins (it reformats on save); disable simple-import-sort.
 import "./App.css";
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box } from "@mui/joy";
 import CssBaseline from "@mui/joy/CssBaseline";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
@@ -48,6 +48,7 @@ import { SyncStatusBanner } from "./components/layout/SyncStatusBanner";
 import { UrlLinkModal } from "./components/modals/UrlLinkModal";
 import { AvatarContextProvider } from "./components/ui/avatars/AvatarContext";
 import { useAvatarContextValue } from "./components/ui/avatars/useAvatarContextValue";
+import { ScreenLoadFailed } from "./components/ui/feedback/ScreenLoadFailed";
 import { ToastHost } from "./components/ui/feedback/Toast";
 import { TopProgressBar } from "./components/ui/feedback/TopProgressBar";
 import { UndoableRouteFlush } from "./components/ui/feedback/UndoableRouteFlush";
@@ -136,6 +137,7 @@ import { switchService } from "./services/serviceSwitch/serviceSwitchStore";
 import { syncStatus } from "./services/syncStatus";
 import { canonicalSpotlightHref, milestoneIdFromEntityId } from "./utils/canonicalSpotlightHref";
 import { saveLastWorkspacePath } from "./utils/lastWorkspacePath";
+import { lazyScreen } from "./utils/preloadableLazy";
 import { useSettingsDeepLink } from "./utils/settingsDeepLink";
 import { spotlightFolderPath, spotlightNotePath } from "./utils/spotlightNotePath";
 
@@ -151,42 +153,54 @@ import { ColorThemeProvider } from "./theme/ColorThemeProvider";
 // for the workspace shell stays small.
 /** The agent pickers' team task list is reloaded on mount when older than this. */
 
-const ChatHome = lazy(() =>
-    import("./features/chat/chatHome").then((m) => ({ default: m.ChatHome }))
+const ChatHome = lazyScreen(
+    () => import("./features/chat/chatHome").then((m) => ({ default: m.ChatHome })),
+    ScreenLoadFailed
 );
-const InboxHome = lazy(() =>
-    import("./features/inbox/inboxHome").then((m) => ({ default: m.InboxHome }))
+const InboxHome = lazyScreen(
+    () => import("./features/inbox/inboxHome").then((m) => ({ default: m.InboxHome })),
+    ScreenLoadFailed
 );
-const NoteHome = lazy(() =>
-    import("./features/notes/NoteHome").then((m) => ({ default: m.NoteHome }))
+const NoteHome = lazyScreen(
+    () => import("./features/notes/NoteHome").then((m) => ({ default: m.NoteHome })),
+    ScreenLoadFailed
 );
-const TaskHome = lazy(() =>
-    import("./features/tasks/taskHome").then((m) => ({ default: m.TaskHome }))
+const TaskHome = lazyScreen(
+    () => import("./features/tasks/taskHome").then((m) => ({ default: m.TaskHome })),
+    ScreenLoadFailed
 );
-const IntegrationsHome = lazy(() =>
-    import("./features/integrations/IntegrationsHome").then((m) => ({
-        default: m.IntegrationsHome,
-    }))
+const IntegrationsHome = lazyScreen(
+    () =>
+        import("./features/integrations/IntegrationsHome").then((m) => ({
+            default: m.IntegrationsHome,
+        })),
+    ScreenLoadFailed
 );
-const PlansHome = lazy(() =>
-    import("./features/billing/PlansHome").then((m) => ({ default: m.PlansHome }))
+const PlansHome = lazyScreen(
+    () => import("./features/billing/PlansHome").then((m) => ({ default: m.PlansHome })),
+    ScreenLoadFailed
 );
 // Design-system review page (MIP-1106, P1). Its own chunk, so the token
 // preview and its two fonts never touch the main bundle.
-const DesignSystemPage = lazy(() => import("./features/designSystem/DesignSystemPage"));
+const DesignSystemPage = lazyScreen(
+    () => import("./features/designSystem/DesignSystemPage"),
+    ScreenLoadFailed
+);
 // The Genos main page — the app's landing surface. A plain lazy route
 // (all conversation state lives in the App-root useSpotlight instance,
 // so unmounting on navigation loses nothing).
-const GenosHome = lazy(() =>
-    import("./features/genos/GenosHome").then((m) => ({ default: m.GenosHome }))
+const GenosHome = lazyScreen(
+    () => import("./features/genos/GenosHome").then((m) => ({ default: m.GenosHome })),
+    ScreenLoadFailed
 );
 // The v3 chat shell's import graph reaches the message composer and
 // the whole BlockNote editor stack (the ~900 kB gzipped vendor-editor
 // chunk). Loading it lazily keeps that out of the initial entry — the
 // rollout flag it used to be co-located with lives in
 // `chatRolloutFlags.ts` precisely so this import can be deferred.
-const V3ChatShell = lazy(() =>
-    import("./features/channel/V3ChatShell").then((m) => ({ default: m.V3ChatShell }))
+const V3ChatShell = lazyScreen(
+    () => import("./features/channel/V3ChatShell").then((m) => ({ default: m.V3ChatShell })),
+    ScreenLoadFailed
 );
 
 const API_DOWN_THRESHOLD = 3;

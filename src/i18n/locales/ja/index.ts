@@ -2002,6 +2002,7 @@ export const ja: DeepPartial<FullMessages> = {
             loading: "読み込み中…",
             imageUploadFailed: "画像をアップロードできませんでした。もう一度お試しください。",
             loadFailedBody: "接続を確認して、もう一度お試しください。",
+            screenLoadFailed: "このページを読み込めませんでした",
             demoSetup: {
                 preparing: "サンプルワークスペースを準備しています…",
                 failed: "サンプルワークスペースを準備できませんでした。",

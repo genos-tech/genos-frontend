@@ -14,6 +14,7 @@ export const hi: DeepPartial<FullMessages> = {
             loading: "लोड हो रहा है…",
             imageUploadFailed: "छवि अपलोड नहीं हो सकी। फिर से कोशिश करें।",
             loadFailedBody: "अपना कनेक्शन जाँचें, फिर दोबारा कोशिश करें।",
+            screenLoadFailed: "यह पेज लोड नहीं हो सका",
             demoSetup: {
                 preparing: "आपका नमूना वर्कस्पेस तैयार किया जा रहा है…",
                 failed: "नमूना वर्कस्पेस तैयार नहीं हो सका।",

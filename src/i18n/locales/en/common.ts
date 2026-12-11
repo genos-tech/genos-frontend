@@ -9,6 +9,7 @@ export const common = {
         loading: "Loading…",
         imageUploadFailed: "Couldn't upload the image. Try again.",
         loadFailedBody: "Check your connection, then try again.",
+        screenLoadFailed: "Couldn't load this page",
         demoSetup: {
             preparing: "Setting up your sample workspace…",
             failed: "Couldn't set up the sample workspace.",
