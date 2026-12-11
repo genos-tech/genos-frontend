@@ -73,6 +73,7 @@ import { forgetCachedSubtree } from "../../services/forgetCachedSubtree";
 import { loadSpecificTask } from "../../services/loadSpecificTask";
 import { loadTaskActivities } from "../../services/loadTaskActivities";
 import { loadTaskComments } from "../../services/loadTaskComments";
+import { isMergedRefresh } from "../../services/mergeRefresh";
 import { rememberedProjectTags } from "../../services/projectTagsMemory";
 import {
     emitTasksBulkChanged,
@@ -645,7 +646,9 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         // overwrite content the user just typed.
         const LOCAL_EDIT_SUPPRESS_MS = 5000;
         const recentLocalEdit = Date.now() - lastLocalEditAtRef.current < LOCAL_EDIT_SUPPRESS_MS;
-        if (prevId === nextId && recentLocalEdit) return;
+        // A refresh laid over the edit already keeps it (MIP-3027): let that one through, or the
+        // pane keeps the older tags and lists after a quick status pick.
+        if (prevId === nextId && recentLocalEdit && !isMergedRefresh(next)) return;
 
         // Effect 392 (below) mirrors `tmpCurrentTaskContent` into
         // `useTM.setCurrentPreviewTask`, which re-fires THIS effect
