@@ -50,6 +50,8 @@ type Props = {
     /** What the reader is told will happen, when the default (a message,
      *  which also mentions the flag) doesn't fit the subject. */
     description?: string;
+    /** The layer of the window the opener sits in, when it is above the usual one. */
+    zIndex?: number;
     onClose: () => void;
 };
 
@@ -59,12 +61,14 @@ export const ModalRemindMe = ({
     onCommit,
     onRemove,
     description,
+    zIndex,
     onClose,
 }: Props) => {
     const { t, locale } = useTranslation();
     const m = t.chat.remindMe;
     // Inside the to-do modal this opens above it (MIP-1047).
-    const layer = useTodoDialogLayer(10010);
+    const todoLayer = useTodoDialogLayer(10010);
+    const layer = zIndex ?? todoLayer;
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -78,7 +82,11 @@ export const ModalRemindMe = ({
     useEffect(() => {
         if (!open) return;
         setError(null);
-        setCustomValue(remindAt ? toDatetimeLocalValue(new Date(remindAt)) : "");
+        // Starts at tomorrow 09:00, so choosing a day is one change (MIP-3058).
+        const at = remindAt
+            ? new Date(remindAt)
+            : reminderPresets().find((preset) => preset.id === "tomorrow")!.at;
+        setCustomValue(toDatetimeLocalValue(at));
     }, [open, remindAt]);
 
     const commit = async (at: Date) => {

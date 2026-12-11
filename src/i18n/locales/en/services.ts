@@ -126,6 +126,7 @@ export const services = {
             agentRunDone: "AI answer ready",
             messageReminder: "Message reminders",
             todoReminder: "To-do reminders",
+            taskReminder: "Task reminders",
             aiApps: "What my AI apps do",
             aiAppTaskCreated: "Task created",
             aiAppTaskStatus: "Task status changed",
@@ -228,6 +229,8 @@ export const services = {
                     "When a reminder you set on a message comes due. Turning this off keeps the reminder in your inbox without a notification.",
                 todoReminder:
                     "When a reminder you set on a to-do comes due. Turning this off keeps the reminder in your inbox without a notification.",
+                taskReminder:
+                    "When a reminder you set on a task or milestone comes due. Turning this off keeps the reminder in your inbox without a notification.",
                 aiApps: "What AI apps connected over MCP (Claude Code, Claude Desktop…) do for you. You are alerted by default only for risky actions: deletes, changes to who can open a note or who is in a project, bursts of refused requests, a new app or API key connected, and changes to 10 or more items at once. Turn on any other action to be alerted about it too; everything they do is also on your Today card.",
                 aiAppNoteEdited:
                     "Off by default: an AI app can edit the same note many times in a row, and each edit is a notice.",
@@ -255,6 +258,8 @@ export const services = {
             messageTitle: "Reminder about {name}'s message",
             messageTitleNoSender: "Reminder about a message",
             todoTitle: "Reminder about your to-do",
+            taskTitle: "Reminder about your task",
+            milestoneTitle: "Reminder for this milestone",
             // Shown when the row carries no preview to quote — a message
             // whose only content was an attachment, or an empty to-do title.
             bodyFallback: "You asked to be reminded about this.",

@@ -48,6 +48,7 @@ import { askGenosTaskRequest } from "../../../../taskAsk/taskAskLink";
 import { LazyTaskDiagram } from "../../../diagram/components/LazyTaskDiagram";
 import { DIAGRAM_LIFT } from "../../../diagram/diagramZIndex";
 import { useConvertTaskMilestone } from "../../../hooks/useConvertTaskMilestone";
+import { useTaskReminder } from "../../../reminders/useTaskReminder";
 import { deleteEmptyTask } from "../../../services/deleteEmptyTask";
 import { afterTaskDeleted } from "../../../services/deleteTaskCommit";
 import { emitTasksBulkChanged } from "../../../services/taskEvents";
@@ -162,6 +163,11 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
         displayId: taskContent.displayId,
         title: taskContent.title,
     });
+    const reminder = useTaskReminder(
+        myself.userId,
+        isPreviewMode && showHeaderActions ? taskContent.id : null,
+        hostZIndex
+    );
     // "Check thread" opens the origin thread in the UrlLinkModal (the
     // clicked-link→modal convention) instead of navigating the whole
     // app to the chat page — the user stays on the task they were
@@ -432,6 +438,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                             projectId={taskContent.project?.projectId}
                             status={taskContent.status.status || "Open"}
                         />
+                        {reminder.chip}
                     </Box>
                 ) : (
                     <Box
@@ -576,6 +583,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                                     label: t.tasks.titleBlock.menu.askGenos,
                                     visible: !isModalHosted && useTM.isCreatingTask.flag !== true,
                                 }),
+                                reminder.menuItem,
                                 {
                                     id: "openThread",
                                     kind: "openThread",
@@ -802,6 +810,8 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                     )}
                 </Box>
             </Stack>
+
+            {reminder.dialog}
 
             {/* Close-button discard confirmation. Only shown in create
                 mode when the form is dirty — preview-mode close skips

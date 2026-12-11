@@ -136,6 +136,12 @@ export const inbox = {
         headline: "Reminder for this to-do",
         openTodo: "Open to-do",
     },
+    taskReminder: {
+        headline: "Reminder for this task",
+        headlineMilestone: "Reminder for this milestone",
+        openTask: "Open task",
+        openMilestone: "Open milestone",
+    },
     crossTeam: {
         // Both of these are answered from the card, so the card is where
         // the consequence has to be stated. A connection request states it

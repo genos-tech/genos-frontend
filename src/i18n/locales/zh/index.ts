@@ -1694,6 +1694,7 @@ export const zh: DeepPartial<FullMessages> = {
             title: "提醒我这条消息",
             description: "你会收到通知，并在收件箱动态中看到它。消息将保持标记状态。",
             descriptionComment: "你会收到通知，并在收件箱动态中看到它。评论将保持标记状态。",
+            descriptionTask: "你会收到通知，并在收件箱动态中看到它。只有你能看到。",
             currentlySetFor: "已设置在 {time} 提醒。选择其他时间即可更改。",
             presets: {
                 in20m: "20 分钟后",
@@ -3035,6 +3036,12 @@ export const zh: DeepPartial<FullMessages> = {
             headline: "这个待办事项的提醒",
             openTodo: "打开待办事项",
         },
+        taskReminder: {
+            headline: "这个任务的提醒",
+            headlineMilestone: "这个里程碑的提醒",
+            openTask: "打开任务",
+            openMilestone: "打开里程碑",
+        },
         crossTeam: {
             shareHint: "接受打开它，然后将你自己的人员添加到其中。",
             failed: "无法回应。请再试一次。",
@@ -4019,6 +4026,7 @@ export const zh: DeepPartial<FullMessages> = {
                 agentRunDone: "AI 答案已准备就绪",
                 messageReminder: "消息提醒",
                 todoReminder: "待办提醒",
+                taskReminder: "任务提醒",
                 aiApps: "我的 AI 应用的操作",
                 aiAppTaskCreated: "创建任务",
                 aiAppTaskStatus: "任务状态更改",
@@ -4107,6 +4115,8 @@ export const zh: DeepPartial<FullMessages> = {
                         "当你在消息上设置的提醒到期时。关闭此功能会将提醒保留在收件箱中，而不会发出通知。",
                     todoReminder:
                         "当你在待办事项上设置的提醒到期时。关闭此功能会将提醒保留在收件箱中，而不会发出通知。",
+                    taskReminder:
+                        "当你在任务或里程碑上设置的提醒到期时。关闭此功能会将提醒保留在收件箱中，而不会发出通知。",
                     aiApps: "通过 MCP 连接的 AI 应用（Claude Code、Claude Desktop 等）代你所做操作的通知。默认只对有风险的操作提醒：删除、谁能打开笔记或谁在项目中的变更、请求被大量拒绝、新应用或 API 密钥接入，以及一次更改 10 项或更多。可打开其他操作来获得提醒；它们所做的一切也会显示在“今天”卡片中。",
                     aiAppNoteEdited:
                         "默认关闭：AI 应用可能连续多次编辑同一篇笔记，每次编辑都会产生一条通知。",
@@ -4126,6 +4136,8 @@ export const zh: DeepPartial<FullMessages> = {
                 messageTitle: "{name} 的消息提醒",
                 messageTitleNoSender: "消息提醒",
                 todoTitle: "你的待办提醒",
+                taskTitle: "你的任务提醒",
+                milestoneTitle: "这个里程碑的提醒",
                 bodyFallback: "你要求提醒你这件事。",
             },
             routerChatType: {

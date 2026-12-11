@@ -204,7 +204,7 @@ const postToClient = (client, message, port) => {
 // `isReminderTag` in `src/services/notifications/reminderNotice.ts` — the two
 // are one contract, and a kind added there but not here goes back to putting
 // an OS card on top of an open tab.
-const PAGE_ANNOUNCED_TAG_PREFIXES = ["message_reminder:", "todo_reminder:"];
+const PAGE_ANNOUNCED_TAG_PREFIXES = ["message_reminder:", "todo_reminder:", "task_reminder:"];
 
 const isPageAnnouncedTag = (tag) =>
     PAGE_ANNOUNCED_TAG_PREFIXES.some(

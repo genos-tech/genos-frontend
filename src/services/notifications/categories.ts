@@ -189,6 +189,14 @@ export const NOTIFICATION_CATEGORIES = [
         defaultEnabled: true,
     },
     {
+        // And about a task or milestone (MIP-3058), from the same cron.
+        key: "task_reminder",
+        group: "inbox",
+        labelKey: "taskReminder",
+        descriptionKey: "taskReminder",
+        defaultEnabled: true,
+    },
+    {
         // What the member's own AI apps did over MCP (MIP-1432, MIP-1452): the API files
         // a notice for the key's owner, because an MCP write runs AS them and so raises
         // none of the notifications another member's write would. Their own group (the

@@ -3457,6 +3457,8 @@ export const es: DeepPartial<FullMessages> = {
                 "Recibirás una notificación y una actividad en la bandeja. El mensaje seguirá destacado.",
             descriptionComment:
                 "Recibirás una notificación y una actividad en la bandeja. El comentario seguirá destacado.",
+            descriptionTask:
+                "Recibirás una notificación y una actividad en la bandeja. Solo tú lo ves.",
             currentlySetFor: "Recordatorio para {time}. Elige otra hora para cambiarlo.",
             presets: {
                 in20m: "En 20 minutos",
@@ -6652,6 +6654,12 @@ export const es: DeepPartial<FullMessages> = {
             headline: "Recordatorio de esta tarea pendiente",
             openTodo: "Abrir tarea pendiente",
         },
+        taskReminder: {
+            headline: "Recordatorio de esta tarea",
+            headlineMilestone: "Recordatorio de este hito",
+            openTask: "Abrir tarea",
+            openMilestone: "Abrir hito",
+        },
         ownershipClaim: {
             respondBy: "Responde antes del {date} o podrán tomar la propiedad",
         },
@@ -6988,6 +6996,7 @@ export const es: DeepPartial<FullMessages> = {
                 agentRunDone: "Respuesta de IA lista",
                 messageReminder: "Recordatorios de mensajes",
                 todoReminder: "Recordatorios de tareas pendientes",
+                taskReminder: "Recordatorios de tareas",
                 aiApps: "Lo que hacen mis apps de IA",
                 aiAppTaskCreated: "Tarea creada",
                 aiAppTaskStatus: "Estado de tarea cambiado",
@@ -7066,6 +7075,8 @@ export const es: DeepPartial<FullMessages> = {
                         "Cuando vence un recordatorio que estableciste en un mensaje. Desactivar esta opción mantiene el recordatorio en su bandeja de entrada sin notificación.",
                     todoReminder:
                         "Cuando vence un recordatorio que estableciste en una tarea pendiente. Desactivar esta opción mantiene el recordatorio en su bandeja de entrada sin notificación.",
+                    taskReminder:
+                        "Cuando llega la hora de un recordatorio que pusiste en una tarea o un hito. Si lo desactivas, el recordatorio queda en tu bandeja sin notificación.",
                     aiApps: "Avisos de lo que hace en tu nombre una app de IA conectada por MCP (Claude Code, Claude Desktop…). Por defecto solo te avisamos de las acciones de riesgo: borrados, cambios de quién puede abrir una nota o quién está en un proyecto, ráfagas de solicitudes rechazadas, una app o clave de API nueva y cambios de 10 elementos o más a la vez. Activa cualquier otra acción para recibir también su aviso; todo lo que hacen aparece además en tu tarjeta de Hoy.",
                     aiAppNoteEdited:
                         "Desactivado por defecto: una app de IA puede editar la misma nota muchas veces seguidas, y cada edición es un aviso.",
@@ -7135,6 +7146,8 @@ export const es: DeepPartial<FullMessages> = {
                 messageTitle: "Recordatorio sobre el mensaje de {name}",
                 messageTitleNoSender: "Recordatorio sobre un mensaje",
                 todoTitle: "Recordatorio sobre tu tarea pendiente",
+                taskTitle: "Recordatorio sobre tu tarea",
+                milestoneTitle: "Recordatorio de este hito",
                 bodyFallback: "Pediste que te recordáramos esto.",
             },
         },
