@@ -41,7 +41,7 @@ vi.mock("../features/tasks/diagram/components/MilestoneNodeCard", () => ({
 
 // jsdom measures no handles, so React Flow draws no edges here: keep a handle on the props
 // it receives to reach the edge side of the contract.
-let flowProps: Record<string, any> = {};
+let flowProps: Record<string, unknown> = {};
 vi.mock("@xyflow/react", async (importOriginal) => {
     const actual = await importOriginal<typeof import("@xyflow/react")>();
     return {

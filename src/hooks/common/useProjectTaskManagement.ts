@@ -3,13 +3,14 @@ import { useLocation } from "react-router-dom";
 
 import { onTasksBulkChanged } from "../../features/tasks/services/taskEvents";
 import { MILESTONE_LIST_STATUSES } from "../../features/tasks/sprint-milestone/utils/sortMilestones";
+import { UserProps } from "../../types/admin";
 import { useSprintMilestoneManagement } from "../tasks/useSprintMilestoneManagement";
 import { useTaskManagement } from "../tasks/useTaskManagement";
 import { useLatestRef } from "./useLatestRef";
 import { useProjectManagement } from "./useProjectManagement";
 
 interface UseProjectTaskManagementProps {
-    myself: any;
+    myself: UserProps;
     accessToken: string;
     currentTeamId: string;
 }

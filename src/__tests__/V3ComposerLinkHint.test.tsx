@@ -10,13 +10,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MessageComposerV3 } from "../features/channel/components/MessageComposerV3";
 
-const captured = vi.hoisted(() => ({ dictionaries: [] as Array<Record<string, any>> }));
+const captured = vi.hoisted(() => ({ dictionaries: [] as Array<Record<string, unknown>> }));
 vi.mock("../components/editors/genos/useGenosEditor", async (orig) => {
     const actual = await orig<typeof import("../components/editors/genos/useGenosEditor")>();
     return {
         ...actual,
         useGenosEditor: (options: Parameters<typeof actual.useGenosEditor>[0]) => {
-            captured.dictionaries.push(options.dictionary as Record<string, any>);
+            captured.dictionaries.push(options.dictionary as Record<string, unknown>);
             return actual.useGenosEditor(options);
         },
     };

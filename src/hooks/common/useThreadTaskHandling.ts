@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 
+import { useChatManagement } from "../chats/useChatManagement";
+import { useTaskManagement } from "../tasks/useTaskManagement";
 import { useLatestRef } from "./useLatestRef";
 
 interface UseThreadTaskHandlingProps {
-    useCM: any;
-    useTM: any;
+    useCM: ReturnType<typeof useChatManagement>;
+    useTM: ReturnType<typeof useTaskManagement>;
 }
 
 export const useThreadTaskHandling = ({ useCM, useTM }: UseThreadTaskHandlingProps) => {

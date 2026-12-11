@@ -139,7 +139,7 @@ export type TaskCommentProps = {
     senderId: string;
     senderName: string;
     commentId: number;
-    commentBody: PartialBlock[] | any[];
+    commentBody: PartialBlock[];
     /**
      * The comment's mirror v3 `Message` (a thread reply under the PM task header): a comment's
      * flag and reminder are the message ones on that row. `null` when the mirror is missing;
