@@ -28,6 +28,7 @@ import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../../context/authState";
 import { consumeYjsPersistenceFailure } from "../../../../db/utils/yjsPersistenceRegistry";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
+import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -413,7 +414,11 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
     // memos and the milestone submit gate that read it.)
     const [projectTags, setProjectTags] = useState<TagListProps[]>([]);
     const [isOpenTagList, setIsOpenTagList] = useState(false);
+    // Read by the loaders below, which must not run again when one of these is renewed.
+    const loadWithRef = useLatestRef({ myself, accessToken, usePM, useTEM });
+
     useEffect(() => {
+        const { myself, accessToken, usePM } = loadWithRef.current;
         if (usePM.currentProject) {
             updateTagOptions({
                 myself: myself,
@@ -422,7 +427,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                 setProjectTags: setProjectTags,
             });
         }
-    }, [isOpenTagList, usePM.currentProject?.projectId]);
+    }, [isOpenTagList, usePM.currentProject?.projectId, loadWithRef]);
 
     // ---- Owner-configured field rules (required metadata + defaults) ----
 
@@ -753,7 +758,10 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
         threadId: (fromThread?.threadId ?? null) as unknown as number | null,
     };
 
+    const seedWithRef = useLatestRef({ useTM, computeInheritedDueDate, threadLinkage });
     useEffect(() => {
+        const { useTM, computeInheritedDueDate, threadLinkage } = seedWithRef.current;
+        const { myself, usePM } = loadWithRef.current;
         // Only seed `taskContent` once the global id matches the one we
         // created in this mount; see the bootstrap effect above for why
         // accepting any non-null id here would surface the previous
@@ -833,7 +841,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                 milestoneId: useTM.isCreatingTask.milestoneId ?? null,
             } as TaskProps);
         }
-    }, [useTM.initialEmptyTaskId]);
+    }, [useTM.initialEmptyTaskId, seedWithRef, loadWithRef]);
 
     // Persist the draft to localStorage on every meaningful change, but
     // DEBOUNCED — `JSON.stringify(body)` + `localStorage.setItem` on every
@@ -1204,22 +1212,24 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
     // Get team members
     const [isOpenTeamMembersList, setIsOpenTeamMembersList] = useState(false);
     useEffect(() => {
+        const { accessToken, useTEM } = loadWithRef.current;
         updateTeamMembersOptions({
             myself: myself,
             accessToken: accessToken,
             setTeamMembers: useTEM.setTeamMembers,
         });
-    }, [myself, isOpenTeamMembersList]);
+    }, [myself, isOpenTeamMembersList, loadWithRef]);
 
     // Get team projects
     const [isOpenProjectList, setIsOpenProjectList] = useState(false);
     useEffect(() => {
+        const { myself, accessToken, usePM } = loadWithRef.current;
         updateProjectOptions({
             myself: myself,
             accessToken: accessToken,
             setTeamProjects: usePM.setTeamProjects,
         });
-    }, [isOpenProjectList]);
+    }, [isOpenProjectList, loadWithRef]);
 
     return (
         <>
