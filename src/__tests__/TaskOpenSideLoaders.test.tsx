@@ -12,7 +12,7 @@
  */
 import { act, Profiler, ProfilerOnRenderCallback, useState } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskPreview } from "../features/tasks/components/contents/TaskPreview";
@@ -273,12 +273,15 @@ const host: {
     backTo: (taskId: number) => void;
     deps: Record<number, { blocking: unknown[] }>;
     commits: number;
+    /** What a test hands the preview as the project manager. */
+    pm: Record<string, unknown>;
 } = {
     open: () => undefined,
     toMilestone: () => undefined,
     backTo: () => undefined,
     deps: {},
     commits: 0,
+    pm: {},
 };
 
 const onRender: ProfilerOnRenderCallback = () => {
@@ -352,7 +355,7 @@ const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
                 socket={null}
                 useCM={stubBag({}) as never}
                 useNM={stubBag({ taskNoteMeta: undefined }) as never}
-                usePM={stubBag({ teamProjects: [] }) as never}
+                usePM={stubBag({ teamProjects: [], ...host.pm }) as never}
                 useSM={useSM as never}
                 useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
                 useTM={useTM as never}
@@ -458,6 +461,7 @@ beforeEach(() => {
     network.pending.length = 0;
     host.commits = 0;
     host.deps = {};
+    host.pm = {};
     stubs.seen.length = 0;
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -764,4 +768,37 @@ describe("task open: switching or failing mid-load", () => {
             expect(commits).toBeLessThanOrEqual(2);
         }
     );
+});
+
+// The parent's `tags` are its own; the project's tag list is what the table filters by.
+describe("task open: a click on the parent card (MIP-3015)", () => {
+    // A task id of its own per test: the loaders keep their answers for a while.
+    const clickParent = async (id: number, currentProject: unknown) => {
+        const setCurrentProject = vi.fn();
+        host.pm = { currentProject, setCurrentProject };
+        mount();
+        await open(makeTask(id));
+        await answerAll(id);
+        await act(async () => {
+            fireEvent.click(screen.getByText(`parent ${parentOf(id)}`));
+        });
+        return setCurrentProject;
+    };
+
+    it("leaves the open project and its tag list alone", async () => {
+        const set = await clickParent(811, { ...PROJECT, projectTags: [{ name: "a" }] });
+        expect(set).not.toHaveBeenCalled();
+    });
+
+    it("switches to the parent's project with no tags, for the sidebar to load", async () => {
+        const set = await clickParent(821, {
+            projectId: 99,
+            projectName: "Other",
+            projectTags: [],
+        });
+        expect(set).toHaveBeenCalledTimes(1);
+        expect(set).toHaveBeenCalledWith(
+            expect.objectContaining({ projectId: PROJECT.projectId, projectTags: [] })
+        );
+    });
 });

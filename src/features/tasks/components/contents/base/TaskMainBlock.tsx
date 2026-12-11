@@ -1345,12 +1345,17 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                     );
                                     return;
                                 }
-                                usePM.setCurrentProject({
-                                    projectId,
-                                    projectName: parentTask.project.projectName,
-                                    projectTags: parentTask.tags,
-                                    systemUserId: parentTask.project.systemUserId,
-                                });
+                                // A parent in the open project changes nothing here: its
+                                // `tags` are its own, not the project's list (MIP-3015). For
+                                // another project the sidebar loads the list.
+                                if (usePM.currentProject?.projectId !== projectId) {
+                                    usePM.setCurrentProject({
+                                        projectId,
+                                        projectName: parentTask.project.projectName,
+                                        projectTags: [],
+                                        systemUserId: parentTask.project.systemUserId,
+                                    });
+                                }
                                 if (parentMilestoneId != null) {
                                     useTM.setCurrentPreviewKind("milestone");
                                     useTM.setCurrentPreviewMilestoneId(parentMilestoneId);
