@@ -525,7 +525,16 @@ export function useCollaborativeBlockNote({
             fragment: frag,
             reconnect,
         };
-    }, [documentName, hasAccessToken, seedDocument, generation]);
+    }, [
+        documentName,
+        hasAccessToken,
+        seedDocument,
+        generation,
+        markLoaded,
+        safeSetCollabScope,
+        safeSetConnectionStatus,
+        safeSetOfflineStopped,
+    ]);
 
     // Hand a renewed token to the open connection. genos-collab re-checks access with the token the
     // connection opened with, and that one expires after 30 min: it keeps the connection on the new
