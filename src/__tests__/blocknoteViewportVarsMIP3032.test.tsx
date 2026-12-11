@@ -25,7 +25,7 @@ const Body = () => {
 };
 
 const root = () => document.documentElement.style;
-const touched = (spy: ReturnType<typeof vi.spyOn>) =>
+const touched = (spy: { mock: { calls: unknown[][] } }): string[] =>
     spy.mock.calls.map((c) => String(c[0])).filter((name) => VARS.includes(name));
 
 afterEach(() => {
