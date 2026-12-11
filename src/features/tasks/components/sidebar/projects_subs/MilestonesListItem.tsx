@@ -39,8 +39,8 @@ import {
 } from "../../../sprint-milestone/utils/sortMilestones";
 import { useFilteredMilestoneIds } from "../../../state/milestoneFilterStore";
 import { ProjectStatusName } from "../../statuses/ProjectStatusName";
-import { TogglerWantedContext } from "../common";
 import { openMilestoneFromSidebar } from "../openMilestone";
+import { TogglerWantedContext } from "../togglerWanted";
 import { useSidebarOpen } from "../useSidebarOpen";
 import type {
     SidebarTreePM,
@@ -535,8 +535,8 @@ export const MilestonesListItem = memo(function MilestonesListItem({
     return (
         <>
             <LoadProjectFolders
-                projectId={currentProjectId}
                 loadFoldersForProject={useSM.loadFoldersForProject}
+                projectId={currentProjectId}
                 tsLastMilestonesLoaded={useSM.tsLastMilestonesLoaded}
             />
             <List
@@ -633,13 +633,13 @@ export const MilestonesListItem = memo(function MilestonesListItem({
                                     key={yearGroup.year}
                                     count={yearCount}
                                     depth={1}
+                                    label={yearGroup.year}
+                                    storageKey={`project:${currentProjectId}:past:${yearGroup.year}`}
                                     icon={
                                         <CalendarMonthRoundedIcon
                                             sx={{ color: g.text.tertiary }}
                                         />
                                     }
-                                    label={yearGroup.year}
-                                    storageKey={`project:${currentProjectId}:past:${yearGroup.year}`}
                                 >
                                     {yearGroup.sprints.map((sprintGroup) => (
                                         <MilestoneTreeFolder

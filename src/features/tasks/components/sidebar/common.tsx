@@ -1,11 +1,8 @@
 import * as React from "react";
 import { Box, ListItem } from "@mui/joy";
 
+import { TogglerWantedContext } from "./togglerWanted";
 import { useSidebarOpen } from "./useSidebarOpen";
-
-/** False while the nearest `Toggler`'s list is closed and has not been pointed at or focused.
- *  A closed list stays mounted, so its children read this before asking the server for anything. */
-export const TogglerWantedContext = React.createContext(true);
 
 export function Toggler({
     defaultExpanded,
@@ -52,7 +49,7 @@ export function Toggler({
         </React.Fragment>
     );
     return asListItem ? (
-        <ListItem sx={{ p: 0 }} nested onPointerEnter={point} onFocus={point}>
+        <ListItem sx={{ p: 0 }} nested onFocus={point} onPointerEnter={point}>
             {body}
         </ListItem>
     ) : (

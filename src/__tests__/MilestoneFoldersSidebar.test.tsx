@@ -215,11 +215,11 @@ describe("MilestonesListItem — folders", () => {
 describe("MilestonesListItem — folders of a closed project", () => {
     const closedProject = (list: ReactNode) => (
         <Toggler
-            asListItem
             defaultExpanded={false}
             renderToggle={({ open, setOpen }) => (
                 <button onClick={() => setOpen(!open)}>project row</button>
             )}
+            asListItem
         >
             {list}
         </Toggler>
