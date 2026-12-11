@@ -101,7 +101,7 @@ const PLANS: BillingPlans = {
                 task_create_monthly: null,
                 note_create_monthly: null,
                 message_retention_days: null,
-                upload_max_mb: 200,
+                upload_max_mb: 95,
             },
         },
     ],
