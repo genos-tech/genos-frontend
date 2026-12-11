@@ -314,7 +314,6 @@ export const setupWebSocketHandlers = (
 
 export const cleanupWebSocketHandlers = (socket: Socket) => {
     socket.off("message");
-    socket.off("disconnect");
     (socket as SocketWithCleanup)._connectOff?.();
     socket.off("auth_error");
     // Detach the v3 notification window listeners we attached in
