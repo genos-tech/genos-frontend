@@ -173,6 +173,55 @@ describe("TaskPreviewSwitchGate — task page (holdOutgoing)", () => {
         expect(screen.getByTestId("task-view")).toBe(before);
     });
 
+    it("does not render the hidden outgoing view again while the switch waits (MIP-3032)", () => {
+        let renders = 0;
+        const View = ({ label }: { label: string }) => {
+            renders += 1;
+            return <div data-testid="task-view">{label}</div>;
+        };
+        const Gate = ({
+            requestedId,
+            workingCopyId,
+            tick = 0,
+        }: {
+            requestedId: number;
+            workingCopyId: number;
+            tick?: number;
+        }) => (
+            <CssVarsProvider>
+                <TaskPreviewSwitchGate
+                    isDark={false}
+                    loadingLabel={LABEL}
+                    state={getTaskPreviewPaneState({
+                        ...base,
+                        workingCopyId,
+                        requestedId,
+                        releaseOnLoadFailure: true,
+                    })}
+                    holdOutgoing
+                >
+                    {() => <View label={`task ${workingCopyId} ${tick}`} />}
+                </TaskPreviewSwitchGate>
+            </CssVarsProvider>
+        );
+        const { rerender } = render(<Gate requestedId={1} workingCopyId={1} />);
+        expect(renders).toBe(1);
+
+        // B is requested, then the host renders again a few times before B lands.
+        rerender(<Gate requestedId={2} tick={1} workingCopyId={1} />);
+        rerender(<Gate requestedId={2} tick={2} workingCopyId={1} />);
+        rerender(<Gate requestedId={2} tick={3} workingCopyId={1} />);
+        expect(renders).toBe(1);
+        expect(screen.getByTestId("task-view").textContent).toBe("task 1 0");
+        expect(isHidden(screen.getByTestId("task-view"))).toBe(true);
+
+        // B lands: drawn from the host's current render, in place.
+        rerender(<Gate requestedId={2} tick={4} workingCopyId={2} />);
+        expect(renders).toBe(2);
+        expect(screen.getByTestId("task-view").textContent).toBe("task 2 4");
+        expect(isHidden(screen.getByTestId("task-view"))).toBe(false);
+    });
+
     it("switch: card surface is immediate, only the dots + label are delayed", () => {
         render(<Host requestedId={2} workingCopyId={1} holdOutgoing />);
         const sheet = screen.getByRole("status");

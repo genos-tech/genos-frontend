@@ -450,8 +450,10 @@ describe("a task drawn from this device", () => {
         expect(shownTabs()).toEqual([5, 6, 7]);
         expect(deliveries()).toBe(4);
         expect(screen.getByText("kept child")).toBeInTheDocument();
-        // The tab body went from A's data to B's in one step.
-        expect(new Set(stubs.seen)).toEqual(new Set(["c3a2n1", "c5a6n7"]));
+        // The tab body went from A's data to B's in one step: never a mix of the two. (A's
+        // hidden view is not rendered again while B is on its way, MIP-3032.)
+        expect(stubs.seen).toContain("c5a6n7");
+        expect(stubs.seen.every((s) => s === "c3a2n1" || s === "c5a6n7")).toBe(true);
     });
 
     it("puts the server's answers in place of what was drawn", async () => {
