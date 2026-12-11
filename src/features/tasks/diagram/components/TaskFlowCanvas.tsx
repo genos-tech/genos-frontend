@@ -743,6 +743,7 @@ const CanvasInner = ({
             useSM,
             projectId,
             usePM.currentProject,
+            useTM.currentPreviewTaskId,
             hideClosed,
             highlightAssigneeId,
             t.tasks.diagram.untitled,
