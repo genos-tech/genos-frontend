@@ -289,6 +289,22 @@ describe.each([
         expect(writes).toEqual(["task:42"]);
     });
 
+    it("a click while the pane is open does not ask for it again (MIP-3032)", async () => {
+        await mount(Host);
+
+        click(A);
+        advance(1000);
+        expect(events).toEqual(["pane:true", "task:42"]);
+
+        // Asking again would bump the open count for the chat page and re-render the whole
+        // task page once more for every switch.
+        click(B);
+        expect(selected(B)).toBe(true);
+        advance(FRAME);
+        expect(events).toEqual(["pane:true", "task:42", "task:43"]);
+        expect(paneOpen).toBe(true);
+    });
+
     it("two clicks 50 ms apart: the first loads after its frame, the second after the window", async () => {
         await mount(Host);
 

@@ -447,6 +447,10 @@ export const SprintBoard = (props: SprintBoardProps) => {
     // skip re-renders when nothing about a card has changed. Destructuring
     // pins the underlying useState setters — those are guaranteed stable by
     // React regardless of how often `useTM` is re-constructed by its hook.
+    // Read by `handleTaskClick` without giving it a new identity when the pane opens or closes.
+    const previewVisibleRef = useRef(useTM.isTaskPreviewVisible);
+    previewVisibleRef.current = useTM.isTaskPreviewVisible;
+
     const {
         setIsTaskPreviewVisible,
         setCurrentPreviewKind,
@@ -515,7 +519,9 @@ export const SprintBoard = (props: SprintBoardProps) => {
                 setPendingMilestoneId(null);
                 readTaskAhead(myself, parseInt(task.id));
             }
-            setIsTaskPreviewVisible(true);
+            // Only when it is closed: asking again bumps `previewOpenCount`, a signal for the
+            // chat page, and that re-rendered the whole task page on every click (MIP-3032).
+            if (!previewVisibleRef.current) setIsTaskPreviewVisible(true);
 
             // Step 2: start the load. The first click does it after the next
             // painted frame, not in this batch; successive rapid clicks
