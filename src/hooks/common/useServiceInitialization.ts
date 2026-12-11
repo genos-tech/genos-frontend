@@ -5,6 +5,7 @@ import type { UserProps } from "../../types/admin";
 import { useChatManagement } from "../chats/useChatManagement";
 import { useInboxManagement } from "../inbox/useInboxManagement";
 import { useNoteManagement } from "../notes/useNoteManagement";
+import { useLatestRef } from "./useLatestRef";
 
 interface UseServiceInitializationProps {
     myself: UserProps;
@@ -55,6 +56,10 @@ export const useServiceInitialization = ({
     // The "real" `useTEM` is created in `useAppInitialization` and
     // threaded through `App.tsx` to every feature route that needs it.
 
+    // The effects below read the managers (new objects on every render) through
+    // this, so that only their own trigger runs them.
+    const latestRef = useLatestRef({ useNM, useCM, useIM, socketInstance });
+
     // Reset states when team changes.
     // We MUST clear all team-scoped React state here (in addition to wiping IndexedDB
     // in useAppInitialization). Otherwise:
@@ -62,6 +67,7 @@ export const useServiceInitialization = ({
     //   - currentMainChat / activityMessages / inbox can briefly render stale data
     //   - notes still reference IDs from the previous team
     useEffect(() => {
+        const { useNM, useCM, useIM } = latestRef.current;
         // Notes
         useNM.initializeNoteStates();
         useNM.setIsTaskNoteVisible(false);
@@ -86,7 +92,7 @@ export const useServiceInitialization = ({
         // Inbox
         useIM.setInboxItems([]);
         useIM.setUnReadInboxItemCount(0);
-    }, [currentTeamId]);
+    }, [currentTeamId, latestRef]);
 
     // Handle service-specific initialization. Fires only when the URL
     // crosses into a different service (see `deriveActiveService`).
@@ -97,6 +103,7 @@ export const useServiceInitialization = ({
     // page activity (see `useChatPanelNote` for the isolated chat-page
     // panel state).
     useEffect(() => {
+        const { useNM, socketInstance } = latestRef.current;
         if (activeService === "inbox") {
             // Nothing to do here.
         } else if (activeService === "chat") {
@@ -111,10 +118,11 @@ export const useServiceInitialization = ({
                 useNM.popInitialNote();
             }
         }
-    }, [activeService]);
+    }, [activeService, latestRef]);
 
     // Initialize data when loading completes
     useEffect(() => {
+        const { useCM, useIM } = latestRef.current;
         if (isLoading === false) {
             useIM.funcSetInboxItems();
 
@@ -128,7 +136,7 @@ export const useServiceInitialization = ({
             // interval. Calling `funcSetTeamMembers()` here would only
             // populate the (now-removed) orphan instance's local state.
         }
-    }, [isLoading]);
+    }, [isLoading, latestRef]);
 
     // The note lists load when a surface that shows them is on screen, not at boot
     // (MIP-2725). On the notes page the sidebar loads the shared and team lists itself.

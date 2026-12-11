@@ -5,6 +5,7 @@ import { pmChannelProject } from "../features/chat/adapters/v3ToLegacy";
 import { readV3CachedMessages } from "../features/chat/services/loadV3SpecificMessages";
 import { defaultChat } from "../features/chat/utils/defaults";
 import { taskTypes } from "../features/tasks/types/TaskTableTypes";
+import { useLatestRef } from "../hooks/common/useLatestRef";
 import { UserProps } from "../types/admin";
 import { ChatProps } from "../types/chat";
 import { isV3Uuid } from "../utils/legacyId";
@@ -55,6 +56,10 @@ export const loadInitialData = (
 
     const isReady = (token: string | null, user: UserProps): token is string =>
         Boolean(token) && user.userId !== "" && user.userName !== "";
+
+    // Read by the effects below without re-running them (a re-run would, for
+    // one, restart the spinner ceiling).
+    const latestRef = useLatestRef({ myself, setIsLoading, setCurrentMainChat });
 
     // The post-channel idiom: each effect grabs a `cancelled` flag so the
     // `.then` callback no-ops if the component unmounted mid-flight (the
@@ -158,6 +163,7 @@ export const loadInitialData = (
     // `useChatManagement` subscription patches fresh messages into the open
     // chat once it lands (so we must NOT await it here).
     useEffect(() => {
+        const { myself, setCurrentMainChat } = latestRef.current;
         if (!isChannelsHydrated) return;
         const tmpLastChatType = localStorage.getItem("lastChatType");
         const lastChatType =
@@ -246,7 +252,7 @@ export const loadInitialData = (
             setCurrentMainChat(defaultChat);
             setIsInitialChatLoaded(true);
         }
-    }, [isChannelsHydrated]);
+    }, [isChannelsHydrated, latestRef]);
 
     // Reveal the shell once the local cache is readable. On a WARM cache
     // (`isTeamHydrated`) that's as soon as the six cache flags resolve; on a
@@ -254,6 +260,7 @@ export const loadInitialData = (
     // (`firstRefreshDone`) so the first paint isn't an empty shell. Once a cold
     // start reveals, mark the team hydrated so the next boot is warm.
     useEffect(() => {
+        const { setIsLoading } = latestRef.current;
         const cacheReady =
             isInboxLoaded &&
             isActivityHistoryLoaded &&
@@ -281,6 +288,7 @@ export const loadInitialData = (
         isProjectTasksLoaded,
         firstRefreshDone,
         myself.teamId,
+        latestRef,
     ]);
 
     // Safety cap: never hold the spinner longer than the ceiling. Does NOT
@@ -288,7 +296,8 @@ export const loadInitialData = (
     // only cleared via this fallback stays cold next time. The timer is cleared
     // on unmount, i.e. as soon as the normal gate reveals the shell.
     useEffect(() => {
+        const { setIsLoading } = latestRef.current;
         const t = window.setTimeout(() => setIsLoading(false), BOOT_SPINNER_CEILING_MS);
         return () => window.clearTimeout(t);
-    }, []);
+    }, [latestRef]);
 };
