@@ -477,7 +477,9 @@ describe("uploadLimits constants", () => {
         // `upload_limits.ABSOLUTE_MAX_UPLOAD_BYTES` in genos-api. The
         // client uses it for "tier unknown", so a drift makes the two
         // halves disagree about the one number they share.
-        expect(ABSOLUTE_MAX_UPLOAD_BYTES).toBe(200 * 1024 * 1024);
+        expect(ABSOLUTE_MAX_UPLOAD_BYTES).toBe(95 * 1024 * 1024);
+        // The edge in front of the api refuses a request body over 100 MB.
+        expect(ABSOLUTE_MAX_UPLOAD_BYTES).toBeLessThan(100_000_000);
     });
 });
 

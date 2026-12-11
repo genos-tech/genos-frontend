@@ -3,7 +3,7 @@
  * already owns.
  *
  * The ceiling is a paid entitlement (`upload_max_mb`: free 5 / core 25 /
- * pro 50 / max 100 / enterprise 200) enforced by
+ * pro 50 / max 95 / enterprise 95) enforced by
  * `origin/views/utils/upload_limits.check_upload_size` on every
  * attachment endpoint. This module exists so the browser rejects an
  * oversize file *before* a slow multipart POST that would 413 at the
@@ -37,7 +37,7 @@
  * `check_upload_size` resolves null → endpoint fallback → this ceiling.
  * Mirroring the number keeps the two halves honest about the same one.
  */
-export const ABSOLUTE_MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
+export const ABSOLUTE_MAX_UPLOAD_BYTES = 95 * 1024 * 1024;
 
 /** Quick byte-count formatter used by the rejection toast. Intentionally
  *  not a public API (no localisation, no edge cases past GB) — extract
