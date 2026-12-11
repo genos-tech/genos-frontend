@@ -515,14 +515,14 @@ describe("task open: the same requests", () => {
     });
 });
 
-// Lint (exhaustive-deps): the parent and child loaders read the token through a
+// Lint (exhaustive-deps): the loaders of an open read the token through a
 // ref. A refreshed token alone reloads nothing; the next load uses it.
 describe("task open: a refreshed token", () => {
     afterEach(() => {
         network.token = "test-token";
     });
 
-    it("does not reload parent or children, and the next task's loads carry it", async () => {
+    it("reloads nothing, and the next task's loads carry it", async () => {
         const [A, B] = family(40);
         mount();
         await open(makeTask(A));
@@ -531,13 +531,11 @@ describe("task open: a refreshed token", () => {
 
         network.token = "fresh-token";
         await open(makeTask(A));
-        const keys = () => network.all.map((r) => keyOf(r.url));
-        expect(keys()).not.toContain("parent");
-        expect(keys()).not.toContain("children");
+        // Nor the notes, comments or the pickers' lists.
+        expect(network.all.map((r) => r.url)).toEqual([]);
 
-        network.all.length = 0;
         await open(makeTask(B));
-        for (const key of ["parent", "children"]) {
+        for (const key of ["parent", "children", "notes", "comments"]) {
             expect(network.all.find((r) => keyOf(r.url) === key)?.token).toBe("fresh-token");
         }
     });
