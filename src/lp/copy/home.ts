@@ -29,9 +29,13 @@ import type { Lang } from "../lpLang";
  *  - Genos keeps what the agent writes, not the whole conversation. It is never
  *    "always written down", "remembers everything" or "automatic".
  *  - No "Secretary" / 秘書, no "MCP-native", no "AI memory", no first-month-free
- *    offer, no data-safety claim, no team-sharing claim, no "see everything in
- *    one place", and no number, logo or quote that is not real.
+ *    offer, no data-safety claim, no team-sharing claim outside `team`, no "see
+ *    everything in one place", and no number, logo or quote that is not real.
  *    `LandingPageAgentRecord.test.tsx` pins these for the new blocks.
+ *  - `team` (MIP-1738, Ken 2026-12-11) is the one team claim: a teammate's Claude finds what yours
+ *    wrote into a shared project, a few minutes later. It was run with two accounts first. It
+ *    never says instant, across organizations or shared memory, and makes no claim about
+ *    membership changes.
  *  - MIP-2311 (Ken's decisions of 2026-11-24, `lpHomeStoryMIP2311.test.ts`): one story, a team
  *    workspace where a connected Claude and Genos AI are two ways to put records in. Claude
  *    continuity is only "Genos tells your connected Claude to record ... and a later session can
@@ -103,6 +107,8 @@ export type HomeCopy = {
         also: { label: string; items: string[] };
         kept: string;
     };
+    /** Chapter two, after the one-person story: the same record inside a shared project. */
+    team: { title: string; body: string };
     /** The one FAQ of the page (the earlier "More questions" list was merged into it). */
     questions: { title: string; items: Array<{ q: string; a: string }> };
     workspace: {
@@ -236,6 +242,11 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             ],
             tasksCaption: "タスク一覧",
             noteCaption: "ノート",
+        },
+        // TODO(copy): the Japanese and the heading are drafts; Ken to review (MIP-1738).
+        team: {
+            title: "チームで使うとき",
+            body: "あなたのClaudeが共有プロジェクトに書き込んだ内容は、そのプロジェクトのメンバー全員が読めます。ほかのメンバーのClaudeも数分で見つけ、あなたがなぜそう決めたのかに答えられます。個人のノートやプライベートプロジェクトは、非公開のままです。",
         },
         line: {
             label: "ひとつの決定がたどった経緯（例）",
@@ -572,6 +583,12 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             tasksCaption: "Task list",
             // TODO(copy: Ken's final English; Ken to review)
             noteCaption: "Notes",
+        },
+        team: {
+            // TODO(copy): the heading is a draft; Ken to review (MIP-1738).
+            title: "With your team",
+            // The draft wording Ken approved on 2026-12-11, as written.
+            body: "What your Claude writes into a shared project is there for every member of that project: a teammate's Claude finds it in a few minutes and can answer why you decided it. Your private notes and private projects stay private.",
         },
         line: {
             label: "How one decision happened (example)",
