@@ -43,6 +43,9 @@ vi.mock("../../hooks/tasks/useSprintMilestoneManagement", () => {
         loadConfigForProject: vi.fn(async () => undefined),
         refreshMilestone: vi.fn(async () => undefined),
         initializeSprintMilestoneStates: vi.fn(),
+        // A task page (MIP-2999: elsewhere the lists wait until something shows them).
+        projectExtrasDemanded: true,
+        demandProjectExtras: vi.fn(),
     };
     return { useSprintMilestoneManagement: () => stub };
 });
