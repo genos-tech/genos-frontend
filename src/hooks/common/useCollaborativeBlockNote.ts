@@ -525,6 +525,8 @@ export function useCollaborativeBlockNote({
             fragment: frag,
             reconnect,
         };
+        // `generation` is not read above: a bump is how the connection is rebuilt.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         documentName,
         hasAccessToken,
