@@ -10,7 +10,7 @@
 //   - genos-api's alert pipeline is alive: `api/v2/health/alerting/`,
 //     with OPS_HEALTH_TOKEN, answers 503 when the ops-alert-tick cron has
 //     stopped or can't send. That's the one thing the pipeline can't mail
-//     about itself.
+//     about itself. It also answers 503 while the api can't reach Redis.
 //
 // Nothing here sends mail. GitHub mails the repo's watchers when a
 // scheduled run fails, so a failed run is the alert. To keep that to one
@@ -82,6 +82,7 @@ export function judgeAlerting(status, body) {
         const age = body.tick_age_seconds;
         const stuck = body.unsent_alerts;
         if (stuck) return `alerting: ${stuck} alert(s) unsent for over 15 minutes`;
+        if (body.redis === "unreachable") return "alerting: the api can't reach Redis";
         if (age === null || age === undefined)
             return "alerting: ops-alert-tick has never succeeded";
         return `alerting: ops-alert-tick last succeeded ${Math.round(age / 60)} min ago`;
