@@ -690,9 +690,14 @@ export const useChatManagement = (
         }
     }, [unReadChatCounts, unReadActivityMessageCounts]);
 
+    // Whether a chat has been open on this page yet.
+    const hasOpenedChatRef = useRef(false);
     useEffect(() => {
         const timerId = setTimeout(() => {
-            funcSetAllChats();
+            // The list is re-read on a switch from one chat to another. The first chat of the
+            // page (or none yet) is not a switch: the page load is already reading the list.
+            if (hasOpenedChatRef.current) funcSetAllChats();
+            if (currentMainChat?.chatId || currentSubChat?.chatId) hasOpenedChatRef.current = true;
             if (currentMainChat) {
                 // `chatId !== -1` was the legacy "is this a real
                 // chat?" sentinel. With chatId now string, empty
