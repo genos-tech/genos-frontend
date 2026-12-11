@@ -59,7 +59,8 @@ export const ModalCreateGM: React.FC<Props> = ({
     // connection is set up in team settings, not here.
     const [isExternal, setIsExternal] = useState(false);
     const [guestTeamIds, setGuestTeamIds] = useState<string[]>([]);
-    const { active: connectedTeams } = useTeamConnections(myself.teamId);
+    // Asked once the dialog opens: it is mounted, closed, in the chat sidebar.
+    const { active: connectedTeams } = useTeamConnections(open ? myself.teamId : "");
 
     // Load team members when the modal opens. Mirrors ModalCreateMDM: use
     // the live `useTEM.teamMembers` when it's populated, otherwise fall
