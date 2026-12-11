@@ -1,0 +1,36 @@
+diff --git a/node_modules/@blocknote/react/dist/blocknote-react.js b/node_modules/@blocknote/react/dist/blocknote-react.js
+index d6f8712..1839733 100644
+--- a/node_modules/@blocknote/react/dist/blocknote-react.js
++++ b/node_modules/@blocknote/react/dist/blocknote-react.js
+@@ -916,7 +916,13 @@ function Cr() {
+ 	let [e, t] = R(br);
+ 	return et(() => {
+ 		let e = document.documentElement, n = window.visualViewport, r = () => document.querySelectorAll(".bn-scroll-container"), i = () => {
+-			e.style.setProperty("--bn-vv-top", `${n?.offsetTop ?? 0}px`), e.style.setProperty("--bn-vv-left", `${n?.offsetLeft ?? 0}px`), e.style.setProperty("--bn-vv-width", `${n?.width ?? window.innerWidth}px`), e.style.setProperty("--bn-vv-height", `${n?.height ?? window.innerHeight}px`), e.style.setProperty("--bn-vv-scale", `${n?.scale ?? 1}`);
++			// genos patch (MIP-3032): read every value first, then write only the ones that changed.
++			// Each write to <html> invalidated the style of the whole page and the next read forced
++			// a full recalc, on every editor mount.
++			let v = [`${n?.offsetTop ?? 0}px`, `${n?.offsetLeft ?? 0}px`, `${n?.width ?? window.innerWidth}px`, `${n?.height ?? window.innerHeight}px`, `${n?.scale ?? 1}`];
++			xr.forEach((t, r) => {
++				e.style.getPropertyValue(t) !== v[r] && e.style.setProperty(t, v[r]);
++			});
+ 		}, a = (e, t) => e.toggleAttribute("data-bn-allow-pull-to-refresh", !t && e.scrollTop <= 0), o = () => {
+ 			let e = br();
+ 			t(e), i();
+@@ -930,11 +936,14 @@ function Cr() {
+ 			capture: !0,
+ 			passive: !0
+ 		}), () => {
+-			if (n?.removeEventListener("resize", o), n?.removeEventListener("scroll", o), window.removeEventListener("resize", o), document.removeEventListener("scroll", s, { capture: !0 }), Sr--, Sr === 0) {
++			// genos patch (MIP-3032): clear after the commit, and only if no editor mounted in it:
++			// an editor replaced by another one no longer clears and writes the values again.
++			n?.removeEventListener("resize", o), n?.removeEventListener("scroll", o), window.removeEventListener("resize", o), document.removeEventListener("scroll", s, { capture: !0 }), Sr--, Sr === 0 && queueMicrotask(() => {
++				if (Sr !== 0) return;
+ 				for (let t of xr) e.style.removeProperty(t);
+ 				for (let e of r()) e.removeAttribute("data-bn-allow-pull-to-refresh");
+ 				vr = 0, yr = 0;
+-			}
++			});
+ 		};
+ 	}, []), e;
+ }
