@@ -97,6 +97,11 @@ export const useProjectTaskManagement = ({
             }),
         ]);
 
+    // Those three are read only where something shows them (MIP-2999): a task page, or once a task or
+    // milestone preview or the create form has opened elsewhere (`useDemandProjectExtras`). A visit to
+    // a task page counts, so going to chat and back does not read them again.
+    const onTaskPage = location.pathname.startsWith("/workspace/tasks");
+    const extrasWanted = onTaskPage || useSM.projectExtrasDemanded;
     // The remembered project's config, sprints and milestones, requested BEFORE the project list has said
     // which project is open (MIP-2723): they only need the project's id, which the page remembers, and
     // waiting for the list put its whole round trip in front of them. Only on a plain page load (a team
@@ -105,27 +110,32 @@ export const useProjectTaskManagement = ({
     const earlyExtrasFor = useRef<number | null>(null);
     const hasToken = Boolean(accessToken);
     const switching = !!currentTeamId && currentTeamId !== myself?.teamId;
+    const hasProject = !!usePM.currentProject;
     useEffect(() => {
         if (!myself?.teamId || !myself?.userId || !hasToken || switching) return;
-        if (usePM.currentProject) return;
+        if (!extrasWanted || usePM.currentProject) return;
         const remembered = Number(localStorage.getItem("lastProjectId"));
         if (!Number.isInteger(remembered) || remembered <= 0) return;
         if (earlyExtrasFor.current === remembered) return;
         earlyExtrasFor.current = remembered;
         void loadProjectExtras(remembered);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [myself?.teamId, myself?.userId, hasToken, switching, !!usePM.currentProject]);
+    }, [myself?.teamId, myself?.userId, hasToken, switching, extrasWanted, hasProject]);
 
     // The effects below read the managers (new objects on every render) through
     // this, so that only the triggers each one lists run it.
     const latestRef = useLatestRef({ usePM, useTM, useSM, location, loadProjectExtras });
 
+    useEffect(() => {
+        if (onTaskPage) latestRef.current.useSM.demandProjectExtras();
+    }, [onTaskPage, latestRef]);
+
     // Load sprint config + sprints + milestones whenever the active
-    // project changes. Each loader is idempotent and replaces only its
+    // project changes, once they are wanted. Each loader is idempotent and replaces only its
     // own slice in the per-project keyed maps.
     useEffect(() => {
         const { usePM, loadProjectExtras } = latestRef.current;
-        if (!usePM.currentProject || !usePM.currentProject.projectId) return;
+        if (!extrasWanted || !usePM.currentProject || !usePM.currentProject.projectId) return;
         const projectId = usePM.currentProject.projectId;
         // Already asked for by the early load above, for this very project: don't ask twice. Once only:
         // a later change to this project (or a switch back to it) loads as usual.
@@ -137,7 +147,7 @@ export const useProjectTaskManagement = ({
         // The three loaders are independent (see `loadProjectExtras`): in parallel, not a serial await
         // chain, which was 3x the latency in series on a slow backend.
         void loadProjectExtras(projectId);
-    }, [usePM.currentProject?.projectId, latestRef]);
+    }, [usePM.currentProject?.projectId, extrasWanted, latestRef]);
 
     // Handle new project creation
     useEffect(() => {
@@ -203,7 +213,7 @@ export const useProjectTaskManagement = ({
     // a trigger, never the source of truth.
     useEffect(() => {
         const { usePM, useSM } = latestRef.current;
-        if (!usePM.currentProject?.projectId) return;
+        if (!extrasWanted || !usePM.currentProject?.projectId) return;
         const projectId = usePM.currentProject.projectId;
         const localDate = () => {
             const d = new Date();
@@ -218,7 +228,7 @@ export const useProjectTaskManagement = ({
             }
         }, 60_000);
         return () => clearInterval(id);
-    }, [usePM.currentProject?.projectId, useSM.loadSprintsForProject, latestRef]);
+    }, [usePM.currentProject?.projectId, extrasWanted, useSM.loadSprintsForProject, latestRef]);
 
     // Agent bulk-write invalidator. The agent's approved task writes
     // (create_task_plan, update_tasks_bulk, ...) mutate tasks AND
@@ -234,9 +244,13 @@ export const useProjectTaskManagement = ({
             const projectId = detail.projectId ?? usePM.currentProject?.projectId;
             if (!projectId) return;
             void usePM.refreshProjectTasks(projectId);
-            void useSM.loadMilestonesForProject(projectId, {
-                statuses: MILESTONE_LIST_STATUSES,
-            });
+            // Not wanted yet: they are read fresh when something first shows them.
+            // Asked at the time of the event: this listener may be older than the answer.
+            if (latestRef.current.useSM.projectExtrasDemanded) {
+                void useSM.loadMilestonesForProject(projectId, {
+                    statuses: MILESTONE_LIST_STATUSES,
+                });
+            }
             if (useTM.currentPreviewMilestoneId !== -1) {
                 void useSM.refreshMilestone(useTM.currentPreviewMilestoneId);
             }

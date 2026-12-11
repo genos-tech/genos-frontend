@@ -38,6 +38,7 @@ import { ProjectManagementState } from "../../../../hooks/common/useProjectManag
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
+import { useDemandProjectExtras } from "../../../../hooks/tasks/useDemandProjectExtras";
 import { useSendUpdatedTask } from "../../../../hooks/tasks/useSendUpdatedTask";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { useTaskEditState } from "../../../../hooks/tasks/useTaskEditState";
@@ -1466,6 +1467,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
  * no landing and write at once.
  */
 export const TaskPreview = (props: TaskPreviewProps) => {
+    useDemandProjectExtras(props.useSM);
     const [landing] = useState(createOpenLanding);
     useEffect(() => () => landing.dispose(), [landing]);
     // Read-only is decided from the task's OWN project, not the host's selected one (MIP-1933).

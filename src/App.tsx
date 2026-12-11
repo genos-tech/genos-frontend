@@ -414,11 +414,15 @@ const AppBody = () => {
                     // rotation: the backstop and the day-change poll in
                     // `useProjectTaskManagement` are what pick that up.
                     refreshProjectTasks: (id) => usePM.refreshProjectTasks(id),
-                    refreshSprints: (id) => useSM.refreshSprintsForProject(id),
+                    // Not wanted yet (MIP-2999): nothing is held that could go stale.
+                    refreshSprints: (id) =>
+                        useSM.projectExtrasDemanded
+                            ? useSM.refreshSprintsForProject(id)
+                            : Promise.resolve(true),
                 },
                 projectId
             ),
-        // Boot loads the project, its tasks and sprints; the note lists load on demand.
+        // Boot loads the project and its tasks; sprints and the note lists load on demand.
         primeOnSession: true,
         projectId: usePM.currentProject?.projectId,
         teamId: myself?.teamId,
