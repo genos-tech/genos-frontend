@@ -4348,7 +4348,7 @@ export const fr: DeepPartial<FullMessages> = {
                 categoryDescriptions: {
                     chats: "Messages directs, conversations de groupe et messages de conversation de projet.",
                     threadReplies: "Réponses publiées sous tout message que vous pouvez voir.",
-                    mentions: "Lorsque quelqu'un vous mentionne avec @ quelque part.",
+                    mentions: "Lorsque quelqu'un vous mentionne avec @, oÃ¹ que ce soit.",
                     taskComments:
                         "Nouveaux commentaires sur les tâches auxquelles vous participez.",
                     comments:
