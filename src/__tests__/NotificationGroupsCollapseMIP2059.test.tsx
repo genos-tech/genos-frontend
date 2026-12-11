@@ -81,6 +81,14 @@ describe("Notifications groups collapse (MIP-2059)", () => {
         expect(screen.queryByRole("switch", { name: "Mentions: In a chat message" })).toBeNull();
     });
 
+    it("describes the Mentions group as every place, not just chat (MIP-3073)", () => {
+        renderPanel();
+        expect(screen.getByText("When someone @-mentions you anywhere.")).toBeTruthy();
+        expect(screen.queryByText("When someone @-mentions you in a chat message.")).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Mentions" }));
+        expect(screen.getByText("When someone @-mentions you in a chat message.")).toBeTruthy();
+    });
+
     it("has one sub-switch under Task comments, for closed tasks, on by default (MIP-3072)", () => {
         renderPanel();
         fireEvent.click(screen.getByRole("button", { name: "Task comments" }));
