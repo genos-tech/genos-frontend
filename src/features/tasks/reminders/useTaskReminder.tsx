@@ -73,10 +73,10 @@ export const useTaskReminder = (
                 description={t.chat.remindMe.descriptionTask}
                 remindAt={remindAt}
                 zIndex={hostZIndex != null ? hostZIndex + 10 : undefined}
+                open
                 onClose={() => setOpenFor(null)}
                 onCommit={(at) => setTaskReminder(accessToken, id, at)}
                 onRemove={() => cancelTaskReminder(accessToken, id)}
-                open
             />
         ) : null;
 
