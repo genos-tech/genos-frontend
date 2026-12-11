@@ -296,7 +296,9 @@ export const useProjectTaskManagement = ({
             // Mirrors the active-route detection used by the sidebar so we
             // don't depend on `openingService` for a check the URL already
             // encodes.
-            if (!location.pathname.includes("/workspace/chat")) {
+            // Only when it is closed: asking again bumps `previewOpenCount`, which only the chat
+            // page reads, and re-rendered the whole task page once more per switch (MIP-3032).
+            if (!location.pathname.includes("/workspace/chat") && !useTM.isTaskPreviewVisible) {
                 useTM.setIsTaskPreviewVisible(true);
             }
         }

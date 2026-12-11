@@ -1215,6 +1215,10 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
     const [pendingTaskId, setPendingTaskId] = useState<number | null>(null);
     const [pendingMilestoneId, setPendingMilestoneId] = useState<number | null>(null);
 
+    // Read by `requestPreview` without giving it a new identity when the pane opens or closes.
+    const previewVisibleRef = useRef(useTM.isTaskPreviewVisible);
+    previewVisibleRef.current = useTM.isTaskPreviewVisible;
+
     const {
         setIsTaskPreviewVisible: setIsTaskPreviewVisibleRow,
         setCurrentPreviewKind: setCurrentPreviewKindRow,
@@ -1258,7 +1262,9 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                 setPendingMilestoneId(null);
                 readTaskAhead(myself, Number(task.id));
             }
-            setIsTaskPreviewVisibleRow(true);
+            // Only when it is closed: asking again bumps `previewOpenCount`, a signal for the
+            // chat page, and that re-rendered the whole task page on every click (MIP-3032).
+            if (!previewVisibleRef.current) setIsTaskPreviewVisibleRow(true);
 
             // Step 2: start the load. The first click does it after the next
             // painted frame, not in this batch; successive rapid clicks

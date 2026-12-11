@@ -184,6 +184,19 @@ describe("useProjectTaskManagement — one load per open", () => {
         expect(view.result.current.useTM.currentPreviewTask?.id).toBe(6);
     });
 
+    it("a switch opens a closed pane, but does not ask again for an open one (MIP-3032)", async () => {
+        const view = await setup([row(5, T10), row(6, T11)]);
+        await open(view, 5);
+        expect(view.result.current.useTM.isTaskPreviewVisible).toBe(true);
+        const asked = view.result.current.useTM.previewOpenCount;
+
+        // Asking again bumps the chat page's open count and re-renders the task page once more.
+        await open(view, 6);
+
+        expect(view.result.current.useTM.isTaskPreviewVisible).toBe(true);
+        expect(view.result.current.useTM.previewOpenCount).toBe(asked);
+    });
+
     it("a switch to a task whose row is OLDER than the outgoing one loads once too", async () => {
         server = { 5: T12, 6: T10 };
         const view = await setup([row(5, T12), row(6, T10)]);
