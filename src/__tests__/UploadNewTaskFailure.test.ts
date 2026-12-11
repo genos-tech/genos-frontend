@@ -172,6 +172,40 @@ describe("uploadNewTask failure reporting", () => {
         expect(input.setTitleErrorOpen).toHaveBeenCalledWith(true);
     });
 
+    it("says the file is too large, with the limit, when the server refuses its size", async () => {
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    task: { task_id: 101, displayId: "PRF-1", status: "Open" },
+                }),
+            })
+            // The 413 of `check_upload_size`: the reason is in `error`, not `message`.
+            .mockResolvedValueOnce({
+                ok: false,
+                status: 413,
+                json: async () => ({
+                    error: "File exceeds the 5 MB per-file limit for your plan.",
+                    limit_reached: true,
+                    category: "upload_size",
+                    limit_mb: 5,
+                }),
+            });
+        vi.stubGlobal("fetch", fetchMock);
+        const input = {
+            ...baseInput(),
+            taskContent: makeTaskContent({
+                attachments: [{ file: new File(["x"], "a.txt", { type: "text/plain" }) }],
+            }),
+        };
+
+        const result = await uploadNewTask(input);
+
+        expect(result.ok).toBe(false);
+        expect(input.setTitleError).toHaveBeenCalledWith('File "a.txt" exceeds the 5 MB limit');
+    });
+
     it("returns the new task id on success", async () => {
         vi.stubGlobal(
             "fetch",

@@ -1,7 +1,7 @@
 import { Socket } from "socket.io-client";
 
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
-import { getMessages } from "../../../i18n";
+import { fmt, getMessages } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
 import { channelService } from "../../../services/channel/channelService";
 import { UserProps } from "../../../types/admin";
@@ -271,6 +271,19 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                             uploadAttachmentResponse.status,
                             uploadAttachmentData
                         );
+                        // The size refusal (413) carries no `message`: name the
+                        // file and the limit in the user's language.
+                        if (
+                            uploadAttachmentData.category === "upload_size" &&
+                            typeof uploadAttachmentData.limit_mb === "number"
+                        ) {
+                            return fail(
+                                fmt(withTasks(getMessages()).common.editor.fileSizeExceeded, {
+                                    name: attachment.file.name,
+                                    label: `${uploadAttachmentData.limit_mb} MB`,
+                                })
+                            );
+                        }
                         return fail(
                             uploadAttachmentData.message || errMsgs.attachmentUploadFailed
                         );
