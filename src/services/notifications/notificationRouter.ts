@@ -415,9 +415,9 @@ export const buildActivityIntent = (
         // comment purely as a stakeholder.
         category = "comments";
     } else if (activity.isTaskClosed) {
-        // The task's assignee or reporter, told it was closed (MIP-3057): gated with the other
-        // task notices (`comments`, the Task comments switch), not a new category.
-        category = "comments";
+        // The task's assignee or reporter, told it was closed (MIP-3057): its own switch
+        // (MIP-3072) under Task comments.
+        category = "task_closed";
     }
     if (!category) return null;
 

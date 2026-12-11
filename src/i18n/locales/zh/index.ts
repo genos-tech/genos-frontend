@@ -4027,6 +4027,7 @@ export const zh: DeepPartial<FullMessages> = {
                 messageReminder: "消息提醒",
                 todoReminder: "待办提醒",
                 taskReminder: "任务提醒",
+                taskClosed: "任务关闭",
                 aiApps: "我的 AI 应用的操作",
                 aiAppTaskCreated: "创建任务",
                 aiAppTaskStatus: "任务状态更改",
@@ -4117,6 +4118,7 @@ export const zh: DeepPartial<FullMessages> = {
                         "当你在待办事项上设置的提醒到期时。关闭此功能会将提醒保留在收件箱中，而不会发出通知。",
                     taskReminder:
                         "当你在任务或里程碑上设置的提醒到期时。关闭此功能会将提醒保留在收件箱中，而不会发出通知。",
+                    taskClosed: "当你负责或报告的任务被他人关闭时。",
                     aiApps: "通过 MCP 连接的 AI 应用（Claude Code、Claude Desktop 等）代你所做操作的通知。默认只对有风险的操作提醒：删除、谁能打开笔记或谁在项目中的变更、请求被大量拒绝、新应用或 API 密钥接入，以及一次更改 10 项或更多。可打开其他操作来获得提醒；它们所做的一切也会显示在“今天”卡片中。",
                     aiAppNoteEdited:
                         "默认关闭：AI 应用可能连续多次编辑同一篇笔记，每次编辑都会产生一条通知。",

@@ -4273,6 +4273,7 @@ export const fr: DeepPartial<FullMessages> = {
                 messageReminder: "Rappels de messages",
                 todoReminder: "Rappels de tâches",
                 taskReminder: "Rappels de tâches de projet",
+                taskClosed: "Clôture de tâche",
                 aiApps: "Ce que font mes apps IA",
                 aiAppTaskCreated: "Tâche créée",
                 aiAppTaskStatus: "Statut de tâche modifié",
@@ -4372,6 +4373,8 @@ export const fr: DeepPartial<FullMessages> = {
                         "Lorsqu'un rappel que vous avez défini sur une tâche arrive à échéance. En désactivant cette option, le rappel reste dans votre boîte de réception sans notification.",
                     taskReminder:
                         "Quand un rappel défini sur une tâche ou un jalon arrive à échéance. Désactivé, le rappel reste dans votre boîte de réception, sans notification.",
+                    taskClosed:
+                        "Quand une autre personne clôture une tâche dont vous êtes responsable ou rapporteur.",
                     aiApps: "Avis sur ce qu'une app IA connectée via MCP (Claude Code, Claude Desktop…) fait pour vous. Par défaut, vous n'êtes alerté que pour les actions à risque : suppressions, changements de qui peut ouvrir une note ou de qui est dans un projet, rafales de requêtes refusées, nouvelle app ou clé d'API connectée, et modifications de 10 éléments ou plus d'un coup. Activez une autre action pour être aussi alerté ; tout ce qu'elles font figure aussi dans votre carte Aujourd'hui.",
                     aiAppNoteEdited:
                         "Désactivé par défaut : une app IA peut modifier la même note de nombreuses fois d'affilée, et chaque modification est un avis.",
