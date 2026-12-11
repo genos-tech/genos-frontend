@@ -65,12 +65,17 @@ const MONTH_TEXT: Record<string, RegExp> = {
 };
 
 beforeEach(() => {
+    // The month assertions are about NOW: the rows the components date by themselves
+    // must not follow the real calendar (MIP-3064). Only `Date` is faked.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
     // The browser says English; every assertion below is about the app's choice.
     expect(navigator.language.toLowerCase().startsWith("en")).toBe(true);
 });
 
 afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     window.localStorage.removeItem(LOCALE_STORAGE_KEY);
     vi.restoreAllMocks();
 });
