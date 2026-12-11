@@ -383,6 +383,10 @@ const AppBody = () => {
     // the token be recorded, and the first reader loads the list fresh.
     const ifNoteListsWanted = (load: () => Promise<boolean>) =>
         useNM.noteListsWanted() ? load() : Promise.resolve(true);
+    // The open task preview reads its notes again when this list moves, so a teammate's
+    // new note on it still shows up while the list has no other reader.
+    const ifTaskNotesWanted = (load: () => Promise<boolean>) =>
+        useNM.noteListsWanted() || useTM.isTaskPreviewVisible ? load() : Promise.resolve(true);
 
     const refreshChangedData = useChangeRefresher({
         accessToken,
@@ -395,7 +399,7 @@ const AppBody = () => {
                     // you can already see, stayed missing until a full reload.
                     getMyNoteMeta: () => ifNoteListsWanted(useNM.getMyNoteMeta),
                     getSharedNoteMeta: () => ifNoteListsWanted(useNM.getSharedNoteMeta),
-                    getTaskNoteMeta: () => ifNoteListsWanted(useNM.getTaskNoteMeta),
+                    getTaskNoteMeta: () => ifTaskNotesWanted(useNM.getTaskNoteMeta),
                     getTeamNoteFolders: () => ifNoteListsWanted(useNM.getTeamNoteFolders),
                     getTeamNoteMeta: () => ifNoteListsWanted(useNM.getTeamNoteMeta),
                     loadProjects: async () => {
@@ -951,7 +955,9 @@ const AppBody = () => {
     // Spotlight and the task preview show note rows; typing may open the `#` menu.
     useNoteListsOnDemand({
         ensureNoteLists: useNM.ensureNoteLists,
-        readerOpen: spotlight.isOpen || useTM.isTaskPreviewVisible,
+        // The task preview is not one: it reads its own task's notes, and the note chips,
+        // modal, pane and `#` menu inside it each ask for the lists themselves.
+        readerOpen: spotlight.isOpen,
         ready: !useUISM.isLoading,
     });
     // The page and the overlay never show simultaneously: navigating to
