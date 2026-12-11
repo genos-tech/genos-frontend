@@ -414,9 +414,9 @@ const AppBody = () => {
                     // rotation: the backstop and the day-change poll in
                     // `useProjectTaskManagement` are what pick that up.
                     refreshProjectTasks: (id) => usePM.refreshProjectTasks(id),
-                    // Not wanted yet (MIP-2999): nothing is held that could go stale.
+                    // Neither wanted nor held (MIP-2999): nothing could go stale.
                     refreshSprints: (id) =>
-                        useSM.projectExtrasDemanded
+                        useSM.projectExtrasDemanded || useSM.projectSprints[id] !== undefined
                             ? useSM.refreshSprintsForProject(id)
                             : Promise.resolve(true),
                 },

@@ -244,9 +244,14 @@ export const useProjectTaskManagement = ({
             const projectId = detail.projectId ?? usePM.currentProject?.projectId;
             if (!projectId) return;
             void usePM.refreshProjectTasks(projectId);
-            // Not wanted yet: they are read fresh when something first shows them.
-            // Asked at the time of the event: this listener may be older than the answer.
-            if (latestRef.current.useSM.projectExtrasDemanded) {
+            // Neither wanted nor held: read fresh when something first shows them. The chat filter
+            // loads this list without saying so, hence "held". Asked at the time of the event:
+            // this listener may be older than the answer.
+            const latest = latestRef.current.useSM;
+            if (
+                latest.projectExtrasDemanded ||
+                latest.projectMilestones[projectId] !== undefined
+            ) {
                 void useSM.loadMilestonesForProject(projectId, {
                     statuses: MILESTONE_LIST_STATUSES,
                 });

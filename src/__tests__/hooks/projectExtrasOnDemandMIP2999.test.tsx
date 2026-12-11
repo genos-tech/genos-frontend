@@ -26,7 +26,7 @@ vi.mock("../../features/tasks/services/popSpecificProjectTasks", () => ({
 const reads = vi.hoisted(() => ({
     config: vi.fn(async () => undefined),
     sprints: vi.fn(async () => undefined),
-    milestones: vi.fn(async () => undefined),
+    milestones: vi.fn(async () => ({ milestones: [] })),
 }));
 vi.mock("../../features/tasks/sprint-milestone/services", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../../features/tasks/sprint-milestone/services")>()),
@@ -148,6 +148,18 @@ describe("project extras on demand", () => {
         await openProject(view, 11);
 
         expect(counts()).toEqual([2, 2, 2]);
+    });
+
+    it("a bulk change reloads a milestone list something else loaded (the chat filter)", async () => {
+        const view = mount("/workspace/chat");
+        await openProject(view, 10);
+        await act(async () => {
+            await view.result.current.state.useSM.loadMilestonesForProject(10);
+        });
+        await act(async () => emitTasksBulkChanged(10));
+        await settle();
+
+        expect(counts()).toEqual([0, 0, 2]);
     });
 
     it("a bulk change reloads milestones only where they have been wanted", async () => {
