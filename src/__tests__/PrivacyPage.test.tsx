@@ -271,6 +271,17 @@ describe("PrivacyPage", () => {
         expect(ja).toMatch(/Cloudflare：[^]*?Cloudflare Turnstile を利用しています/);
     });
 
+    it("says web app and API traffic passes through Cloudflare, in both languages", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText(container.textContent ?? "");
+        expect(en).toContain(
+            "Requests between your browser or connected app and Genos pass through Cloudflare's network"
+        );
+        expect(en).toContain("the content you send and receive");
+        expect(ja).toContain("Cloudflare のネットワークを経由するため");
+        expect(ja).toContain("送受信する内容");
+    });
+
     it("does not make claims that are unverified or placeholders", () => {
         const { container } = renderPage();
         const text = container.textContent ?? "";
