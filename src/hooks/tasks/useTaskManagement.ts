@@ -24,6 +24,7 @@ import {
     loadTaskDependenciesForTasks,
     loadTaskDependenciesInto,
 } from "../../features/tasks/services/loadTaskDependencies";
+import { mergeRefresh } from "../../features/tasks/services/mergeRefresh";
 import { popSpecificProjectTasks } from "../../features/tasks/services/popSpecificProjectTasks";
 import { primeProjectScopeFromStore } from "../../features/tasks/services/primeProjectScope";
 import { ProjectTemplateDefaults } from "../../features/tasks/services/projectTemplateDefaults";
@@ -842,10 +843,15 @@ export const useTaskManagement = (
             }
         };
         const isSelected = () => String(taskId) === String(currentPreviewTaskIdRef.current);
-        // Only over the very copy that was shown: an edit or a newer load made since then
-        // must not be undone.
+        // Over the very copy that was shown, as it is. An edit made since (a status pick, a tag)
+        // is kept and the server's answer laid over the rest, field by field (MIP-3027): it
+        // used to be dropped, and the pane kept the older lists for the rest of the visit.
         const replaceShown = (shown: TaskProps, next: TaskProps) =>
-            setCurrentPreviewTask((prev) => (prev === shown ? next : prev));
+            setCurrentPreviewTask((prev) => {
+                if (prev === shown) return next;
+                if (!prev || String(prev.id) !== String(shown.id)) return prev;
+                return mergeRefresh(prev, shown, next);
+            });
         try {
             // A task opened before is drawn from this device first (MIP-3000).
             const drawn =

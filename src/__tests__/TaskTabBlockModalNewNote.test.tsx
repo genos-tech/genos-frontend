@@ -66,8 +66,9 @@ const renderBlock = ({
     setIsTaskNoteVisible: ReturnType<typeof vi.fn>;
     openModalByHref: ReturnType<typeof vi.fn>;
 }) => {
+    const ensureNoteLists = vi.fn();
     const useNM = {
-        ensureNoteLists: vi.fn(),
+        ensureNoteLists,
         handleCreateNewTaskNote,
         setIsTaskNoteVisible,
         tabsApi: { openTab: vi.fn() },
@@ -118,7 +119,7 @@ const renderBlock = ({
             </MemoryRouter>
         </CssVarsProvider>
     );
-    return { useTM };
+    return { useTM, ensureNoteLists };
 };
 
 describe("TaskTabBlock — New Note in the modal-hosted preview", () => {
@@ -243,5 +244,20 @@ describe("TaskTabBlock — Import note (MIP-850)", () => {
             skipOpenTab: true,
         });
         expect(setIsTaskNoteVisible).not.toHaveBeenCalled();
+    });
+});
+
+// The task preview no longer loads the note lists by being open; its notes do when
+// they are pointed at, so a note pane opened from here has its tree.
+describe("TaskTabBlock — note lists", () => {
+    it("asks for them only once the notes are pointed at", () => {
+        const { ensureNoteLists } = renderBlock({
+            handleCreateNewTaskNote: vi.fn(),
+            setIsTaskNoteVisible: vi.fn(),
+            openModalByHref: vi.fn(),
+        });
+        expect(ensureNoteLists).not.toHaveBeenCalled();
+        fireEvent.pointerEnter(screen.getByText("New Note"));
+        expect(ensureNoteLists).toHaveBeenCalled();
     });
 });

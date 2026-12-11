@@ -122,6 +122,12 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
     } = props;
 
     const { t } = useTranslation();
+    // The note headers in here draw their tree from the note lists, which are not
+    // loaded at boot.
+    const { ensureNoteLists } = useNM;
+    useEffect(() => {
+        void ensureNoteLists?.();
+    }, [ensureNoteLists]);
     const [modalNote, setModalNote] = useState<MyNoteProps | ChatNoteProps | TaskNoteProps | null>(
         null
     );
