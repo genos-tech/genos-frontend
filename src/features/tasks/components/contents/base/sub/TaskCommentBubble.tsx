@@ -30,6 +30,7 @@ import {
 } from "../../../../../../hooks/common/bubbleActionsPreferenceState";
 import { useBubbleStylePreference } from "../../../../../../hooks/common/bubbleStylePreferenceState";
 import { useDoubleClickTodoPreference } from "../../../../../../hooks/common/doubleClickTodoPreferenceState";
+import { useLatestRef } from "../../../../../../hooks/common/useLatestRef";
 import { TeamManagementState } from "../../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../../hooks/common/useUIStateManagement";
 import { useUndoableAction } from "../../../../../../hooks/common/useUndoableAction";
@@ -246,66 +247,64 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
         if (comment.reactions) {
             setReactions(comment.reactions);
         }
-    }, []);
-
-    useEffect(() => {
-        if (comment.reactions) {
-            setReactions(comment.reactions);
-        }
     }, [comment]);
 
-    useEffect(() => {
-        if (selectedEmoji !== null) {
-            const existingIndex = reactions.findIndex(
-                (r) => r.emoji === selectedEmoji && r.sender.userId === myself.userId
-            );
-            if (existingIndex !== -1) {
-                const updatedReactions = reactions.filter((_, idx) => idx !== existingIndex);
-                setReactions(updatedReactions);
-                if (socket) {
-                    socket.emit("task_comment_reaction", {
-                        method_type: "DELETE",
-                        team_id: myself.teamId,
-                        project_id: currentProjectId,
-                        project_name: currentProjectName,
-                        task_id: comment.taskId,
-                        display_id: currentTaskDisplayId,
-                        comment_id: comment.commentId,
-                        comment_body: comment.commentBody,
-                        comment_sender_id: comment.senderId,
-                        comment_sender_name: comment.senderName,
-                        reaction_emoji: selectedEmoji,
-                    });
-                }
-            } else {
-                setReactions([
-                    ...reactions,
-                    {
-                        id: -1,
-                        emoji: selectedEmoji,
-                        sender: myself,
-                        tsSent: getLocalCurrentTimestamp(),
-                    },
-                ]);
-                if (socket) {
-                    socket.emit("task_comment_reaction", {
-                        method_type: "POST",
-                        team_id: myself.teamId,
-                        project_id: currentProjectId,
-                        project_name: currentProjectName,
-                        task_id: comment.taskId,
-                        display_id: currentTaskDisplayId,
-                        comment_id: comment.commentId,
-                        comment_body: comment.commentBody,
-                        comment_sender_id: comment.senderId,
-                        comment_sender_name: comment.senderName,
-                        reaction_emoji: selectedEmoji,
-                    });
-                }
+    // Toggles the picked emoji. Kept in a ref so only a pick runs it, not a
+    // later change of the comment, the reactions or the socket.
+    const toggleReactionRef = useLatestRef((selectedEmoji: string) => {
+        const existingIndex = reactions.findIndex(
+            (r) => r.emoji === selectedEmoji && r.sender.userId === myself.userId
+        );
+        if (existingIndex !== -1) {
+            const updatedReactions = reactions.filter((_, idx) => idx !== existingIndex);
+            setReactions(updatedReactions);
+            if (socket) {
+                socket.emit("task_comment_reaction", {
+                    method_type: "DELETE",
+                    team_id: myself.teamId,
+                    project_id: currentProjectId,
+                    project_name: currentProjectName,
+                    task_id: comment.taskId,
+                    display_id: currentTaskDisplayId,
+                    comment_id: comment.commentId,
+                    comment_body: comment.commentBody,
+                    comment_sender_id: comment.senderId,
+                    comment_sender_name: comment.senderName,
+                    reaction_emoji: selectedEmoji,
+                });
             }
-            setSelectedEmoji(null);
+        } else {
+            setReactions([
+                ...reactions,
+                {
+                    id: -1,
+                    emoji: selectedEmoji,
+                    sender: myself,
+                    tsSent: getLocalCurrentTimestamp(),
+                },
+            ]);
+            if (socket) {
+                socket.emit("task_comment_reaction", {
+                    method_type: "POST",
+                    team_id: myself.teamId,
+                    project_id: currentProjectId,
+                    project_name: currentProjectName,
+                    task_id: comment.taskId,
+                    display_id: currentTaskDisplayId,
+                    comment_id: comment.commentId,
+                    comment_body: comment.commentBody,
+                    comment_sender_id: comment.senderId,
+                    comment_sender_name: comment.senderName,
+                    reaction_emoji: selectedEmoji,
+                });
+            }
         }
-    }, [selectedEmoji]);
+        setSelectedEmoji(null);
+    });
+
+    useEffect(() => {
+        if (selectedEmoji !== null) toggleReactionRef.current(selectedEmoji);
+    }, [selectedEmoji, toggleReactionRef]);
 
     const boxRef = useRef<HTMLDivElement>(null);
     const toolbarRef = useRef<HTMLDivElement>(null);
