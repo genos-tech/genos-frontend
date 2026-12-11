@@ -692,10 +692,6 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                     {/* Notes Tab */}
                     <TabPanel sx={{ p: 0 }} value={1}>
                         <Stack
-                            // Pointing at the notes is the cue to load the note lists, so
-                            // the note pane has its tree when a note is opened.
-                            onPointerEnter={() => void useNM.ensureNoteLists?.()}
-                            onFocus={() => void useNM.ensureNoteLists?.()}
                             className={`custom-scrollbar-${isDark ? "dark" : "light"}`}
                             direction="column"
                             sx={{
@@ -704,6 +700,10 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                 maxHeight: "250px",
                                 overflowY: "auto",
                             }}
+                            // Pointing at the notes is the cue to load the note lists, so
+                            // the note pane has its tree when a note is opened.
+                            onFocus={() => void useNM.ensureNoteLists?.()}
+                            onPointerEnter={() => void useNM.ensureNoteLists?.()}
                         >
                             <List sx={{ gap: 0.5, px: 3 }}>
                                 {notesByEdit.map((taskNote) => (
