@@ -35,6 +35,7 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 - **Task graph:** shows the task tree and its dependencies. Open it with **Open task graph**, or with Ctrl+Cmd+G on a Mac (Ctrl+Alt+G elsewhere) while a task is open in the preview.
 - **Task Weight (1–25):** combines priority with time pressure, and a bigger effort level starts the pressure earlier. It drives the **By weight** order in Up Next and **Top by Weight**. Team Capacity and Pace show the load on the project and how fast its work moves.
 - **Comments:** comments support @-mentions and reactions.
+- **Reminders:** use **Remind me…** in a task's or milestone's ⋮ menu to be reminded about it at a time you choose. Only you see it. It still comes if the task is closed by then.
 
 ## Milestones, sprints and views
 

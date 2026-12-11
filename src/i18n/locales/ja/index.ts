@@ -1778,6 +1778,8 @@ export const ja: DeepPartial<FullMessages> = {
                 "通知と受信箱のアクティビティでお知らせします。メッセージはフラグ付きのままです。",
             descriptionComment:
                 "通知と受信箱のアクティビティでお知らせします。コメントはフラグ付きのままです。",
+            descriptionTask:
+                "通知と受信箱のアクティビティでお知らせします。表示されるのはあなただけです。",
             currentlySetFor: "{time} にリマインドします。別の時間を選ぶと変更できます。",
             presets: {
                 in20m: "20分後",
@@ -3164,6 +3166,12 @@ export const ja: DeepPartial<FullMessages> = {
             headline: "この To-Do のリマインダー",
             openTodo: "To-Do を開く",
         },
+        taskReminder: {
+            headline: "このタスクのリマインダー",
+            headlineMilestone: "このマイルストーンのリマインダー",
+            openTask: "タスクを開く",
+            openMilestone: "マイルストーンを開く",
+        },
         crossTeam: {
             shareHint: "同意して開くと、そこに自分のユーザーを追加できます。",
             failed: "応答できませんでした。もう一度お試しください。",
@@ -4192,6 +4200,7 @@ export const ja: DeepPartial<FullMessages> = {
                 agentRunDone: "AIによる回答準備完了",
                 messageReminder: "メッセージリマインダー",
                 todoReminder: "To-Do リマインダー",
+                taskReminder: "タスクのリマインダー",
                 aiApps: "AI アプリの操作",
                 aiAppTaskCreated: "タスクの作成",
                 aiAppTaskStatus: "タスクのステータス変更",
@@ -4284,6 +4293,8 @@ export const ja: DeepPartial<FullMessages> = {
                         "メッセージに設定したリマインダーの期限が来たとき。これをオフにすると、通知なしでリマインダーが受信箱に残ります。",
                     todoReminder:
                         "To-Do に設定したリマインダーの期限が来たとき。これをオフにすると、通知なしでリマインダーが受信箱に残ります。",
+                    taskReminder:
+                        "タスクやマイルストーンに設定したリマインダーの期限が来たとき。これをオフにすると、通知なしでリマインダーが受信箱に残ります。",
                     aiApps: "MCP で接続した AI アプリ（Claude Code、Claude Desktop など）があなたの代わりに行った操作の通知です。初期設定で通知されるのはリスクの高い操作だけです：削除、ノートを開ける人やプロジェクトのメンバーの変更、拒否されたリクエストの急増、新しいアプリや API キーの接続、一度に 10 件以上の変更。ほかの操作も通知したい場合はオンにしてください。操作はすべて「今日」カードにも表示されます。",
                     aiAppNoteEdited:
                         "初期設定はオフです。AI アプリは同じノートを続けて何度も編集することがあり、編集のたびに通知されます。",
@@ -4303,6 +4314,8 @@ export const ja: DeepPartial<FullMessages> = {
                 messageTitle: "{name}さんのメッセージのリマインダー",
                 messageTitleNoSender: "メッセージのリマインダー",
                 todoTitle: "To-Do のリマインダー",
+                taskTitle: "タスクのリマインダー",
+                milestoneTitle: "このマイルストーンのリマインダー",
                 bodyFallback: "これのリマインダーを設定していました。",
             },
             routerChatType: {

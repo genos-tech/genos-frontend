@@ -76,6 +76,7 @@ describe("task preview menu", () => {
             m.openNote,
             m.askGenos,
             m.copyTaskLink,
+            en.chat.messageActions.remindMe,
             m.newTask,
             m.newSubTask,
             m.newProject,

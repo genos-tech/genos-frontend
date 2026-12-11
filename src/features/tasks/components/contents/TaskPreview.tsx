@@ -68,6 +68,7 @@ import { useDeleteTask } from "../../hooks/useDeleteTask";
 import { useFollowConvertedMilestone } from "../../hooks/useFollowConvertedMilestone";
 import { useMarkTaskDrawn } from "../../hooks/useMarkTaskDrawn";
 import { useRecordTaskOpen } from "../../hooks/useRecordTaskOpen";
+import { useTaskReminder } from "../../reminders/useTaskReminder";
 import { cachedTaskViewOf } from "../../services/cachedTaskDraw";
 import { forgetCachedSubtree } from "../../services/forgetCachedSubtree";
 import { loadSpecificTask } from "../../services/loadSpecificTask";
@@ -1546,6 +1547,7 @@ const MilestonePreviewInner = ({
     // The user is looking at this milestone: Recents lists its backing task first
     // (MIP-1063). Only once the milestone has loaded and says which task backs it.
     useRecordTaskOpen(milestone?.taskId ?? null);
+    const reminder = useTaskReminder(myself.userId, milestone?.taskId, hostZIndex);
 
     // The project this milestone actually belongs to, which needn't be the
     // page's current project — see the fallback scan above. Now that a
@@ -2655,253 +2657,268 @@ const MilestonePreviewInner = ({
                             projectId={milestone.projectId}
                             status={milestone.status as string}
                         />
+                        {reminder.chip}
                         <Box sx={{ flex: 1 }} />
-                        {/* Check thread — only for milestones created from
+                        {/* Together, so a long row wraps all the buttons, never one alone. */}
+                        <Stack alignItems="center" direction="row" sx={{ gap: 1, ml: "auto" }}>
+                            {/* Check thread — only for milestones created from
                             a chat thread (linkage lives on the backing
                             task row). Opens the origin thread in the
                             UrlLinkModal; mirrors TaskTitleBlock's button
                             for regular tasks. */}
-                        {milestone.chatType != null &&
-                            milestone.chatId != null &&
-                            milestone.threadId != null && (
-                                <AppTooltip title={t.tasks.titleBlock.checkThread}>
+                            {milestone.chatType != null &&
+                                milestone.chatId != null &&
+                                milestone.threadId != null && (
+                                    <AppTooltip title={t.tasks.titleBlock.checkThread}>
+                                        <IconButton
+                                            size="sm"
+                                            variant="plain"
+                                            onClick={() => {
+                                                const typePath = {
+                                                    1: "dm",
+                                                    2: "gm",
+                                                    3: "pm",
+                                                    4: "mdm",
+                                                }[milestone.chatType as number];
+                                                if (!typePath) return;
+                                                urlLinkModal?.openModalByHref(
+                                                    `/workspace/chat/${typePath}/${milestone.chatId}/thread/${milestone.threadId}`
+                                                );
+                                            }}
+                                        >
+                                            <QuestionAnswerRoundedIcon
+                                                sx={{ fontSize: 20, color: styles.textColor }}
+                                            />
+                                        </IconButton>
+                                    </AppTooltip>
+                                )}
+                            {/* Diagram trigger — opens the React Flow task
+                            graph anchored on this milestone. Gated on
+                            `taskId` (the backing TaskMaster row) because
+                            the diagram walks the parent_task_id tree
+                            from there. */}
+                            {milestone.taskId != null && milestone.projectId != null && (
+                                <AppTooltip
+                                    title={fmt(t.tasks.tooltips.openTaskGraphWithShortcut, {
+                                        shortcut: shortcutText("global.taskGraph"),
+                                    })}
+                                >
                                     <IconButton
                                         size="sm"
                                         variant="plain"
-                                        onClick={() => {
-                                            const typePath = {
-                                                1: "dm",
-                                                2: "gm",
-                                                3: "pm",
-                                                4: "mdm",
-                                            }[milestone.chatType as number];
-                                            if (!typePath) return;
-                                            urlLinkModal?.openModalByHref(
-                                                `/workspace/chat/${typePath}/${milestone.chatId}/thread/${milestone.threadId}`
-                                            );
-                                        }}
+                                        onClick={() => setOpenTaskDiagram(true)}
                                     >
-                                        <QuestionAnswerRoundedIcon
+                                        <AccountTreeRoundedIcon
                                             sx={{ fontSize: 20, color: styles.textColor }}
                                         />
                                     </IconButton>
                                 </AppTooltip>
                             )}
-                        {/* Diagram trigger — opens the React Flow task
-                            graph anchored on this milestone. Gated on
-                            `taskId` (the backing TaskMaster row) because
-                            the diagram walks the parent_task_id tree
-                            from there. */}
-                        {milestone.taskId != null && milestone.projectId != null && (
-                            <AppTooltip
-                                title={fmt(t.tasks.tooltips.openTaskGraphWithShortcut, {
-                                    shortcut: shortcutText("global.taskGraph"),
-                                })}
-                            >
-                                <IconButton
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={() => setOpenTaskDiagram(true)}
-                                >
-                                    <AccountTreeRoundedIcon
-                                        sx={{ fontSize: 20, color: styles.textColor }}
-                                    />
-                                </IconButton>
-                            </AppTooltip>
-                        )}
-                        {(() => {
-                            // The milestone as the subject of "Ask Genos about this
-                            // milestone" (MIP-1057): a milestone is its backing task to the
-                            // server, so the id is `taskId`, NEVER `milestoneId`.
-                            const askRequest = askGenosTaskRequest({
-                                id: milestone.taskId,
-                                projectId: milestone.projectId,
-                                displayId: milestone.displayId,
-                                title: milestone.title,
-                                isMilestone: true,
-                            });
-                            const items: MoreMenuItem[] = [
-                                // Page-hosted only: the link-preview modal sits above the window
-                                // this opens, so it would open behind it.
-                                askGenosMenuItem({
-                                    ask: askRequest,
-                                    label: t.tasks.preview.menu.askGenos,
-                                    visible: hostZIndex == null,
-                                }),
-                                {
-                                    id: "copyMilestoneLink",
-                                    kind: "copyLink",
-                                    label: t.tasks.preview.menu.copyMilestoneLink,
-                                    icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
-                                    onClick: async () => {
-                                        if (milestone.projectId && milestone.milestoneId) {
-                                            const milestoneUrl = `${window.location.origin}/workspace/tasks/project/${milestone.projectId}/milestone/${milestone.milestoneId}`;
-                                            try {
-                                                await navigator.clipboard.writeText(milestoneUrl);
-                                            } catch (err) {
-                                                console.error("Failed to copy link:", err);
+                            {(() => {
+                                // The milestone as the subject of "Ask Genos about this
+                                // milestone" (MIP-1057): a milestone is its backing task to the
+                                // server, so the id is `taskId`, NEVER `milestoneId`.
+                                const askRequest = askGenosTaskRequest({
+                                    id: milestone.taskId,
+                                    projectId: milestone.projectId,
+                                    displayId: milestone.displayId,
+                                    title: milestone.title,
+                                    isMilestone: true,
+                                });
+                                const items: MoreMenuItem[] = [
+                                    // Page-hosted only: the link-preview modal sits above the window
+                                    // this opens, so it would open behind it.
+                                    askGenosMenuItem({
+                                        ask: askRequest,
+                                        label: t.tasks.preview.menu.askGenos,
+                                        visible: hostZIndex == null,
+                                    }),
+                                    {
+                                        id: "copyMilestoneLink",
+                                        kind: "copyLink",
+                                        label: t.tasks.preview.menu.copyMilestoneLink,
+                                        icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
+                                        onClick: async () => {
+                                            if (milestone.projectId && milestone.milestoneId) {
+                                                const milestoneUrl = `${window.location.origin}/workspace/tasks/project/${milestone.projectId}/milestone/${milestone.milestoneId}`;
+                                                try {
+                                                    await navigator.clipboard.writeText(
+                                                        milestoneUrl
+                                                    );
+                                                } catch (err) {
+                                                    console.error("Failed to copy link:", err);
+                                                }
                                             }
-                                        }
+                                        },
                                     },
-                                },
-                                {
-                                    // Starred milestones list under "Favorites" in the
-                                    // task sidebar (MIP-1053).
-                                    id: "favoriteMilestone",
-                                    kind: "favorite",
-                                    label: useSM.isMilestoneFavorited(milestone.milestoneId)
-                                        ? t.tasks.sidebar.removeFromFavorites
-                                        : t.tasks.sidebar.addToFavorites,
-                                    icon: useSM.isMilestoneFavorited(milestone.milestoneId) ? (
-                                        <StarRoundedIcon sx={{ fontSize: 18, color: "#f59e0b" }} />
-                                    ) : (
-                                        <StarOutlineRoundedIcon sx={{ fontSize: 18 }} />
-                                    ),
-                                    onClick: () => void useSM.toggleMilestoneFavorite(milestone),
-                                },
-                                {
-                                    id: "newTask",
-                                    kind: "newTask",
-                                    label: t.tasks.preview.menu.newTask,
-                                    icon: <AssignmentRoundedIcon sx={{ fontSize: 18 }} />,
-                                    onClick: () => {
-                                        if (milestone.taskId == null) return;
-                                        useTM.setIsCreatingTask({
-                                            flag: true,
-                                            parentTaskId: milestone.taskId,
-                                            rootTaskId: milestone.taskId,
-                                            creationKind: "task",
-                                            milestoneId: milestone.milestoneId,
-                                        });
-                                        useTM.setIsTaskTableVisible(false);
-                                    },
-                                },
-                                {
-                                    id: "openNote",
-                                    kind: "openNote",
-                                    label: t.tasks.preview.menu.openNote,
-                                    icon: <NoteAltRoundedIcon sx={{ fontSize: 18 }} />,
-                                    onClick: () => {
-                                        if (
-                                            useNM.setIsTaskNoteVisible &&
-                                            milestone.projectId &&
-                                            milestone.taskId != null
-                                        ) {
-                                            useTM.setIsTaskTableVisible(false);
-                                            useNM.setIsTaskNoteVisible(true);
-                                            void useNM.openOrCreateTaskNote(
-                                                milestone.projectId,
-                                                milestone.taskId,
-                                                milestone.title
-                                            );
-                                        }
-                                    },
-                                },
-                                {
-                                    id: "manageTags",
-                                    kind: "tags",
-                                    label: t.tasks.preview.menu.manageTags,
-                                    icon: <LocalOfferRoundedIcon sx={{ fontSize: 18 }} />,
-                                    onClick: () => {
-                                        useTM.setOpenManageTags(true);
-                                    },
-                                },
-                                {
-                                    id: "newProject",
-                                    kind: "newProject",
-                                    label: t.tasks.preview.menu.newProject,
-                                    icon: <AddIcon sx={{ fontSize: 18 }} />,
-                                    onClick: () => {
-                                        usePM.setOpenCreateProject(true);
-                                    },
-                                },
-                                {
-                                    // Mutes the milestone's notifications by
-                                    // muting its backing task (where comments
-                                    // + their fan-out live) — same targetType
-                                    // /store the task header's mute uses.
-                                    id: "muteMilestone",
-                                    kind: "mute",
-                                    label:
-                                        notifCtx &&
-                                        milestone.taskId != null &&
-                                        notifCtx.isTargetMutedByKey("task", milestone.taskId)
-                                            ? t.services.notifications.muteButton.unmute
-                                            : t.services.notifications.muteButton.mute,
-                                    icon:
-                                        notifCtx &&
-                                        milestone.taskId != null &&
-                                        notifCtx.isTargetMutedByKey("task", milestone.taskId) ? (
-                                            <NotificationsOffRoundedIcon sx={{ fontSize: 18 }} />
-                                        ) : (
-                                            <NotificationsActiveRoundedIcon
-                                                sx={{ fontSize: 18 }}
+                                    reminder.menuItem,
+                                    {
+                                        // Starred milestones list under "Favorites" in the
+                                        // task sidebar (MIP-1053).
+                                        id: "favoriteMilestone",
+                                        kind: "favorite",
+                                        label: useSM.isMilestoneFavorited(milestone.milestoneId)
+                                            ? t.tasks.sidebar.removeFromFavorites
+                                            : t.tasks.sidebar.addToFavorites,
+                                        icon: useSM.isMilestoneFavorited(milestone.milestoneId) ? (
+                                            <StarRoundedIcon
+                                                sx={{ fontSize: 18, color: "#f59e0b" }}
                                             />
+                                        ) : (
+                                            <StarOutlineRoundedIcon sx={{ fontSize: 18 }} />
                                         ),
-                                    visible: !!notifCtx && milestone.taskId != null,
-                                    onClick: () => {
-                                        if (!notifCtx || milestone.taskId == null) return;
-                                        const id = String(milestone.taskId);
-                                        if (notifCtx.isTargetMutedByKey("task", id)) {
-                                            notifCtx.unmuteTarget("task", id);
-                                        } else {
-                                            notifCtx.muteTarget({
-                                                targetType: "task",
-                                                targetId: id,
-                                                label: milestone.title,
-                                            });
-                                        }
+                                        onClick: () =>
+                                            void useSM.toggleMilestoneFavorite(milestone),
                                     },
-                                },
-                                {
-                                    id: "convertToTask",
-                                    kind: "convert",
-                                    label: t.tasks.preview.menu.convertToTask,
-                                    icon: <SwapHorizRoundedIcon sx={{ fontSize: 18 }} />,
-                                    onClick: () => setOpenConvertToTask(true),
-                                },
-                                {
-                                    id: "deleteMilestone",
-                                    kind: "delete",
-                                    label: t.tasks.preview.menu.deleteMilestone,
-                                    icon: <DeleteRoundedIcon sx={{ fontSize: 18 }} />,
-                                    danger: true,
-                                    onClick: () => setOpenDeleteMilestone(true),
-                                },
-                            ];
-                            return (
-                                <MoreMenu
-                                    iconFontSize={20}
-                                    items={items}
-                                    menuMinWidth={220}
-                                    placement="bottom-end"
-                                    triggerSize={32}
-                                    // Modal-hosted milestone preview: lift
-                                    // the dropdown above the UrlLinkModal
-                                    // (same fix as the task header's menu).
-                                    zIndex={hostZIndex != null ? hostZIndex + 1 : undefined}
-                                />
-                            );
-                        })()}
-
-                        {/* In a modal the dialog's own ✕ closes (MIP-1169). */}
-                        {hostZIndex == null && (
-                            <AppTooltip title={t.tasks.preview.closeTooltip}>
-                                <IconButton
-                                    color="danger"
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={closeMilestonePreview}
-                                >
-                                    <CancelIcon
-                                        sx={{
-                                            fontSize: "20px",
-                                            color: isDark ? "#f87171" : "#dc2626",
-                                        }}
+                                    {
+                                        id: "newTask",
+                                        kind: "newTask",
+                                        label: t.tasks.preview.menu.newTask,
+                                        icon: <AssignmentRoundedIcon sx={{ fontSize: 18 }} />,
+                                        onClick: () => {
+                                            if (milestone.taskId == null) return;
+                                            useTM.setIsCreatingTask({
+                                                flag: true,
+                                                parentTaskId: milestone.taskId,
+                                                rootTaskId: milestone.taskId,
+                                                creationKind: "task",
+                                                milestoneId: milestone.milestoneId,
+                                            });
+                                            useTM.setIsTaskTableVisible(false);
+                                        },
+                                    },
+                                    {
+                                        id: "openNote",
+                                        kind: "openNote",
+                                        label: t.tasks.preview.menu.openNote,
+                                        icon: <NoteAltRoundedIcon sx={{ fontSize: 18 }} />,
+                                        onClick: () => {
+                                            if (
+                                                useNM.setIsTaskNoteVisible &&
+                                                milestone.projectId &&
+                                                milestone.taskId != null
+                                            ) {
+                                                useTM.setIsTaskTableVisible(false);
+                                                useNM.setIsTaskNoteVisible(true);
+                                                void useNM.openOrCreateTaskNote(
+                                                    milestone.projectId,
+                                                    milestone.taskId,
+                                                    milestone.title
+                                                );
+                                            }
+                                        },
+                                    },
+                                    {
+                                        id: "manageTags",
+                                        kind: "tags",
+                                        label: t.tasks.preview.menu.manageTags,
+                                        icon: <LocalOfferRoundedIcon sx={{ fontSize: 18 }} />,
+                                        onClick: () => {
+                                            useTM.setOpenManageTags(true);
+                                        },
+                                    },
+                                    {
+                                        id: "newProject",
+                                        kind: "newProject",
+                                        label: t.tasks.preview.menu.newProject,
+                                        icon: <AddIcon sx={{ fontSize: 18 }} />,
+                                        onClick: () => {
+                                            usePM.setOpenCreateProject(true);
+                                        },
+                                    },
+                                    {
+                                        // Mutes the milestone's notifications by
+                                        // muting its backing task (where comments
+                                        // + their fan-out live) — same targetType
+                                        // /store the task header's mute uses.
+                                        id: "muteMilestone",
+                                        kind: "mute",
+                                        label:
+                                            notifCtx &&
+                                            milestone.taskId != null &&
+                                            notifCtx.isTargetMutedByKey("task", milestone.taskId)
+                                                ? t.services.notifications.muteButton.unmute
+                                                : t.services.notifications.muteButton.mute,
+                                        icon:
+                                            notifCtx &&
+                                            milestone.taskId != null &&
+                                            notifCtx.isTargetMutedByKey(
+                                                "task",
+                                                milestone.taskId
+                                            ) ? (
+                                                <NotificationsOffRoundedIcon
+                                                    sx={{ fontSize: 18 }}
+                                                />
+                                            ) : (
+                                                <NotificationsActiveRoundedIcon
+                                                    sx={{ fontSize: 18 }}
+                                                />
+                                            ),
+                                        visible: !!notifCtx && milestone.taskId != null,
+                                        onClick: () => {
+                                            if (!notifCtx || milestone.taskId == null) return;
+                                            const id = String(milestone.taskId);
+                                            if (notifCtx.isTargetMutedByKey("task", id)) {
+                                                notifCtx.unmuteTarget("task", id);
+                                            } else {
+                                                notifCtx.muteTarget({
+                                                    targetType: "task",
+                                                    targetId: id,
+                                                    label: milestone.title,
+                                                });
+                                            }
+                                        },
+                                    },
+                                    {
+                                        id: "convertToTask",
+                                        kind: "convert",
+                                        label: t.tasks.preview.menu.convertToTask,
+                                        icon: <SwapHorizRoundedIcon sx={{ fontSize: 18 }} />,
+                                        onClick: () => setOpenConvertToTask(true),
+                                    },
+                                    {
+                                        id: "deleteMilestone",
+                                        kind: "delete",
+                                        label: t.tasks.preview.menu.deleteMilestone,
+                                        icon: <DeleteRoundedIcon sx={{ fontSize: 18 }} />,
+                                        danger: true,
+                                        onClick: () => setOpenDeleteMilestone(true),
+                                    },
+                                ];
+                                return (
+                                    <MoreMenu
+                                        iconFontSize={20}
+                                        items={items}
+                                        menuMinWidth={220}
+                                        placement="bottom-end"
+                                        triggerSize={32}
+                                        // Modal-hosted milestone preview: lift
+                                        // the dropdown above the UrlLinkModal
+                                        // (same fix as the task header's menu).
+                                        zIndex={hostZIndex != null ? hostZIndex + 1 : undefined}
                                     />
-                                </IconButton>
-                            </AppTooltip>
-                        )}
+                                );
+                            })()}
+
+                            {/* In a modal the dialog's own ✕ closes (MIP-1169). */}
+                            {hostZIndex == null && (
+                                <AppTooltip title={t.tasks.preview.closeTooltip}>
+                                    <IconButton
+                                        color="danger"
+                                        size="sm"
+                                        variant="plain"
+                                        onClick={closeMilestonePreview}
+                                    >
+                                        <CancelIcon
+                                            sx={{
+                                                fontSize: "20px",
+                                                color: isDark ? "#f87171" : "#dc2626",
+                                            }}
+                                        />
+                                    </IconButton>
+                                </AppTooltip>
+                            )}
+                        </Stack>
                     </Stack>
 
                     {/* Per-status task progress for this milestone.
@@ -3207,6 +3224,7 @@ const MilestonePreviewInner = ({
                     }
                 }}
             />
+            {reminder.dialog}
             <ModalConvertTaskMilestone
                 direction="toTask"
                 name={milestone.title}

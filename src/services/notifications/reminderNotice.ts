@@ -46,11 +46,11 @@ import type { NotificationDispatch } from "./types";
  *  `todo_reminders.ITEM_TYPE_REMINDER`. */
 export const ITEM_TYPE_REMINDER = 9;
 
-/** The two `item_optionals.kind` values, which are ALSO the notification
+/** The `item_optionals.kind` values, which are ALSO the notification
  *  category keys (`categories.ts`) and the server's push-tag prefixes. That
  *  three-way coincidence is load-bearing for the dedupe, so the kinds are
  *  read straight through rather than mapped. */
-const REMINDER_KINDS = ["message_reminder", "todo_reminder"] as const;
+const REMINDER_KINDS = ["message_reminder", "todo_reminder", "task_reminder"] as const;
 
 export type ReminderKind = (typeof REMINDER_KINDS)[number];
 
@@ -126,11 +126,15 @@ export const notifyReminderDue = (
     const href = asString(optionals.href);
 
     const title =
-        kind === "todo_reminder"
-            ? t.todoTitle
-            : senderName
-              ? fmt(t.messageTitle, { name: senderName })
-              : t.messageTitleNoSender;
+        kind === "task_reminder"
+            ? optionals.is_milestone === true
+                ? t.milestoneTitle
+                : t.taskTitle
+            : kind === "todo_reminder"
+              ? t.todoTitle
+              : senderName
+                ? fmt(t.messageTitle, { name: senderName })
+                : t.messageTitleNoSender;
 
     return manager.notify({
         // Doubles as the browser notification `tag`; see the module comment.

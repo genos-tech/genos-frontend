@@ -2,6 +2,7 @@ import type { ElementType } from "react";
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ChatRoundedIcon from "@mui/icons-material/ChatRounded";
+import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
@@ -35,6 +36,9 @@ export const GENOS_REPORT = GENOS_REPORT_ITEM_TYPE;
 
 /** `item_optionals.kind` for the to-do flavour of the reminder. */
 export const TODO_REMINDER_KIND = "todo_reminder";
+
+/** `item_optionals.kind` for a task's or a milestone's reminder (MIP-3058). */
+export const TASK_REMINDER_KIND = "task_reminder";
 
 /** `item_optionals.kind` of the first-month-of-Core trial notice (an activity, item type 0). */
 export const TRIAL_NOTICE_KIND = "core_trial_notice";
@@ -145,6 +149,7 @@ export const TRIAL_NOTICE_CONFIG: InboxItemConfig = {
 };
 
 export const TodoReminderIcon = TaskAltRoundedIcon;
+export const MilestoneReminderIcon = FlagRoundedIcon;
 export const ReminderChatIcon = ChatRoundedIcon;
 
 export const isTrialNotice = (item: Pick<InboxItemProps, "itemType" | "itemOptionals">): boolean =>

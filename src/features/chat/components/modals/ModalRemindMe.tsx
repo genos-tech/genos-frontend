@@ -50,6 +50,8 @@ type Props = {
     /** What the reader is told will happen, when the default (a message,
      *  which also mentions the flag) doesn't fit the subject. */
     description?: string;
+    /** The layer of the window the opener sits in, when it is above the usual one. */
+    zIndex?: number;
     onClose: () => void;
 };
 
@@ -59,6 +61,7 @@ export const ModalRemindMe = ({
     onCommit,
     onRemove,
     description,
+    zIndex,
     onClose,
 }: Props) => {
     const { t, locale } = useTranslation();
@@ -78,7 +81,11 @@ export const ModalRemindMe = ({
     useEffect(() => {
         if (!open) return;
         setError(null);
-        setCustomValue(remindAt ? toDatetimeLocalValue(new Date(remindAt)) : "");
+        // Starts at tomorrow 09:00, so choosing a day is one change (MIP-3058).
+        const at = remindAt
+            ? new Date(remindAt)
+            : reminderPresets().find((preset) => preset.id === "tomorrow")!.at;
+        setCustomValue(toDatetimeLocalValue(at));
     }, [open, remindAt]);
 
     const commit = async (at: Date) => {
@@ -126,7 +133,7 @@ export const ModalRemindMe = ({
             open={open}
             size="sm"
             title={m.title}
-            zIndex={layer}
+            zIndex={zIndex ?? layer}
             description={
                 remindAt
                     ? fmt(m.currentlySetFor, {

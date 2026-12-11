@@ -5,7 +5,9 @@ import type { InboxMessages } from "../../../i18n/sections/inbox";
 import type { InboxItemProps } from "../../../types/common";
 import {
     MESSAGE_REMINDER,
+    MilestoneReminderIcon,
     ReminderChatIcon,
+    TASK_REMINDER_KIND,
     TODO_REMINDER_KIND,
     TodoReminderIcon,
 } from "./inboxItemConfig";
@@ -30,6 +32,18 @@ export const reminderParts = (
 ): ReminderParts | null => {
     if (item.itemType !== MESSAGE_REMINDER) return null;
     const optionals = item.itemOptionals;
+    // A task or milestone (MIP-3058): the quote is its id and title, the link opens it.
+    if (optionals?.kind === TASK_REMINDER_KIND) {
+        const isMilestone = optionals.is_milestone === true;
+        const task = t.inbox.taskReminder;
+        return {
+            headline: isMilestone ? task.headlineMilestone : task.headline,
+            preview: String(optionals.preview ?? ""),
+            href: String(optionals.href ?? ""),
+            openLabel: isMilestone ? task.openMilestone : task.openTask,
+            OpenIcon: isMilestone ? MilestoneReminderIcon : TodoReminderIcon,
+        };
+    }
     const sender = String(optionals?.sender_name ?? "");
     const chatName = String(optionals?.chat_name ?? "");
     // The to-do flavour shares the quote and the deep link (its `href` opens the To-Do pane on the

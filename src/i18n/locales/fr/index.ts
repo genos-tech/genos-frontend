@@ -1798,6 +1798,8 @@ export const fr: DeepPartial<FullMessages> = {
                 "Vous recevrez une notification et une activité dans la boîte de réception. Le message reste marqué.",
             descriptionComment:
                 "Vous recevrez une notification et une activité dans la boîte de réception. Le commentaire reste marqué.",
+            descriptionTask:
+                "Vous recevrez une notification et une activité dans la boîte de réception. Vous seul le voyez.",
             currentlySetFor:
                 "Rappel prévu pour {time}. Choisissez une autre heure pour le modifier.",
             presets: {
@@ -3206,6 +3208,12 @@ export const fr: DeepPartial<FullMessages> = {
             headline: "Rappel pour cette tâche",
             openTodo: "Ouvrir la tâche",
         },
+        taskReminder: {
+            headline: "Rappel pour cette tâche de projet",
+            headlineMilestone: "Rappel pour ce jalon",
+            openTask: "Ouvrir la tâche",
+            openMilestone: "Ouvrir le jalon",
+        },
         crossTeam: {
             shareHint: "Acceptez de l'ouvrir, puis ajoutez-y vos propres personnes.",
             failed: "Impossible de répondre. Veuillez réessayer.",
@@ -4264,6 +4272,7 @@ export const fr: DeepPartial<FullMessages> = {
                 agentRunDone: "Réponse IA prête",
                 messageReminder: "Rappels de messages",
                 todoReminder: "Rappels de tâches",
+                taskReminder: "Rappels de tâches de projet",
                 aiApps: "Ce que font mes apps IA",
                 aiAppTaskCreated: "Tâche créée",
                 aiAppTaskStatus: "Statut de tâche modifié",
@@ -4361,6 +4370,8 @@ export const fr: DeepPartial<FullMessages> = {
                         "Lorsqu'un rappel que vous avez défini sur un message arrive à échéance. En désactivant cette option, le rappel reste dans votre boîte de réception sans notification.",
                     todoReminder:
                         "Lorsqu'un rappel que vous avez défini sur une tâche arrive à échéance. En désactivant cette option, le rappel reste dans votre boîte de réception sans notification.",
+                    taskReminder:
+                        "Quand un rappel défini sur une tâche ou un jalon arrive à échéance. Désactivé, le rappel reste dans votre boîte de réception, sans notification.",
                     aiApps: "Avis sur ce qu'une app IA connectée via MCP (Claude Code, Claude Desktop…) fait pour vous. Par défaut, vous n'êtes alerté que pour les actions à risque : suppressions, changements de qui peut ouvrir une note ou de qui est dans un projet, rafales de requêtes refusées, nouvelle app ou clé d'API connectée, et modifications de 10 éléments ou plus d'un coup. Activez une autre action pour être aussi alerté ; tout ce qu'elles font figure aussi dans votre carte Aujourd'hui.",
                     aiAppNoteEdited:
                         "Désactivé par défaut : une app IA peut modifier la même note de nombreuses fois d'affilée, et chaque modification est un avis.",
@@ -4380,6 +4391,8 @@ export const fr: DeepPartial<FullMessages> = {
                 messageTitle: "Rappel à propos du message de {name}",
                 messageTitleNoSender: "Rappel à propos d'un message",
                 todoTitle: "Rappel à propos de votre tâche",
+                taskTitle: "Rappel à propos de votre tâche de projet",
+                milestoneTitle: "Rappel pour ce jalon",
                 bodyFallback: "Vous avez demandé un rappel à ce sujet.",
             },
             routerChatType: {
