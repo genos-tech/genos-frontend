@@ -21,6 +21,9 @@ import {
 /** The row id of the tasks that are in no milestone. */
 export const NO_MILESTONE = 0;
 
+/** A block of the board stops growing here: one milestone can hold a hundred points. */
+export const MAX_BLOCK_POINTS = 32;
+
 export type ProjectWorkload = Workload & {
     /** Open milestones of the project, and how many of those with open work have no date. */
     milestones: number;

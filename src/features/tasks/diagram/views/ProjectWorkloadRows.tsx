@@ -13,18 +13,10 @@ import { TaskMentionHoverCard } from "../../components/TaskMentionHoverCard";
 import { toneCss, toneSolid } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { MAX_TASK_WEIGHT, weightBand } from "../../utils/taskWeight";
-import { NO_MILESTONE } from "./projectWorkloadModel";
+import { MAX_BLOCK_POINTS, NO_MILESTONE } from "./projectWorkloadModel";
 import { ViewHint } from "./ViewHint";
 import { POINT_HEIGHT } from "./WorkloadBoard";
 import type { WorkloadTask } from "./workloadModel";
-
-/** A block stops growing here: one milestone can hold a hundred points. */
-export const MAX_BLOCK_POINTS = 32;
-
-/** One point is one line; above that two lines and a little more for each point, so a taller
- *  block is still more points without a screenful per milestone. */
-export const blockHeight = (points: number): number =>
-    points <= 1 ? POINT_HEIGHT : 40 + (Math.min(points, MAX_BLOCK_POINTS) - 2) * 4;
 
 type Props = {
     task: WorkloadTask;
@@ -61,14 +53,13 @@ const MilestoneTitle = ({ task, openMilestone, clamp }: Props & { clamp?: number
 
     if (task.taskId === NO_MILESTONE)
         return (
-            <ViewHint hint={text.noMilestoneHint} underline sx={{ fontWeight: 500 }}>
+            <ViewHint hint={text.noMilestoneHint} sx={{ fontWeight: 500 }} underline>
                 {words}
             </ViewHint>
         );
 
     return (
         <AppTooltip
-            describeChild
             enterDelay={250}
             placement="top-start"
             surface="none"
@@ -81,6 +72,7 @@ const MilestoneTitle = ({ task, openMilestone, clamp }: Props & { clamp?: number
                     title={name}
                 />
             }
+            describeChild
         >
             <Box
                 aria-label={fmt(text.openWorkload, { title: name })}
@@ -162,8 +154,8 @@ export const ProjectWorkloadRow = ({
     return (
         <Box
             component="li"
-            data-testid="project-workload-row"
             data-milestone={task.taskId}
+            data-testid="project-workload-row"
             sx={{
                 display: "grid",
                 gridTemplateColumns: "24px minmax(0, 1fr) 148px 150px",
@@ -258,7 +250,9 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
     const { t } = useTranslation(withTasks);
     const text = t.tasks.diagram.workload.project;
     const { points, bucket } = task;
-    const height = blockHeight(points);
+    // One point is one line; above that two lines and a little more for each point, so a taller
+    // block is still more points without a screenful per milestone.
+    const height = points <= 1 ? POINT_HEIGHT : 40 + (Math.min(points, MAX_BLOCK_POINTS) - 2) * 4;
     const oneLine = points <= 1;
     const id = task.taskId === NO_MILESTONE ? "" : formatTaskDisplayId(task.row);
     return (

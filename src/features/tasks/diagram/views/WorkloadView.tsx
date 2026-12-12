@@ -22,8 +22,12 @@ import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { MAX_TASK_WEIGHT, weightBand, type DueBucket } from "../../utils/taskWeight";
 import { BucketDot } from "./bucketDot";
-import { buildProjectWorkload, type ProjectWorkload } from "./projectWorkloadModel";
-import { MAX_BLOCK_POINTS, ProjectWorkloadBlock, ProjectWorkloadRow } from "./ProjectWorkloadRows";
+import {
+    buildProjectWorkload,
+    MAX_BLOCK_POINTS,
+    type ProjectWorkload,
+} from "./projectWorkloadModel";
+import { ProjectWorkloadBlock, ProjectWorkloadRow } from "./ProjectWorkloadRows";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import { ViewHint } from "./ViewHint";
 import { WorkloadBoard } from "./WorkloadBoard";
