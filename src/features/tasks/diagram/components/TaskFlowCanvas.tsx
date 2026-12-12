@@ -42,6 +42,7 @@ import {
 
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../../context/authState";
+import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useUndoHidden } from "../../../../hooks/common/useUndoableAction";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
@@ -191,6 +192,7 @@ const CanvasInner = ({
     const { mode } = useColorScheme();
     const { t } = useTranslation(withTasks);
     const isDark = mode === "dark";
+    const isMobile = useIsMobile();
     const P = isDark ? purplePalette.dark : purplePalette.light;
     // React Flow's Background and MiniMap write their `color` / `nodeColor`
     // straight into SVG presentation attributes, which never resolve a
@@ -1048,16 +1050,19 @@ const CanvasInner = ({
                     variant={BackgroundVariant.Dots}
                 />
                 <Controls showInteractive={false} />
-                <MiniMap
-                    nodeColor={miniMapNodeColor}
-                    maskColor={
-                        isDark
-                            ? `rgba(${rawTheme.dark.surfaceBRgb}, 0.65)`
-                            : `rgba(${rawTheme.light.surfaceCRgb}, 0.65)`
-                    }
-                    pannable
-                    zoomable
-                />
+                {/* A phone has no room for it: it lies over the cards (MIP-3174). */}
+                {!isMobile && (
+                    <MiniMap
+                        nodeColor={miniMapNodeColor}
+                        maskColor={
+                            isDark
+                                ? `rgba(${rawTheme.dark.surfaceBRgb}, 0.65)`
+                                : `rgba(${rawTheme.light.surfaceCRgb}, 0.65)`
+                        }
+                        pannable
+                        zoomable
+                    />
+                )}
                 <LineageVeil
                     background={canvasBackground}
                     litCards={drawn.litCards}
