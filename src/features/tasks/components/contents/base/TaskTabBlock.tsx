@@ -1006,6 +1006,9 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                         }}
                                     >
                                         <IconButton
+                                            aria-label={fmt(t.tasks.tabs.deleteFileLabel, {
+                                                name,
+                                            })}
                                             disabled={isUploading}
                                             size="sm"
                                             variant="plain"
@@ -1120,6 +1123,9 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                         }}
                                     >
                                         <IconButton
+                                            aria-label={fmt(t.tasks.tabs.deleteFileLabel, {
+                                                name,
+                                            })}
                                             disabled={isUploading}
                                             size="sm"
                                             variant="plain"

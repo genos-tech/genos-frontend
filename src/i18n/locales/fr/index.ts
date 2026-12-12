@@ -8289,6 +8289,7 @@ export const fr: DeepPartial<FullMessages> = {
             attachments: "Pièces jointes",
             activity: "Activité",
             downloadFileTooltip: 'Télécharger "{name}"',
+            deleteFileLabel: 'Supprimer "{name}"',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "Aucun commentaire pour l'instant",
             dropFilesHere: "Glissez-déposez des fichiers ici",

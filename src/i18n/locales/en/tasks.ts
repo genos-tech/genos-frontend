@@ -1419,6 +1419,7 @@ export const tasks = {
         attachments: "Attachments",
         activity: "Activity",
         downloadFileTooltip: 'Download "{name}"',
+        deleteFileLabel: 'Delete "{name}"',
         noComments: "No comments yet",
         dropFilesHere: "Drag & Drop files here",
         dropFilesBrowse: "or use the button below to browse",
