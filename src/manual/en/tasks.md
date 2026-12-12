@@ -51,12 +51,12 @@ The eye button shows or hides closed and rejected tasks in every view. They are 
 
 ### Words and numbers
 
-- **Dates with "~"** are worked out by Genos for an open task with no due date. It starts today, on its start date or after what it is blocked by (whichever is latest) and takes 1 to 5 working days by its effort level: Minimal 1, Low 1, Moderate 2, High 3, Extensive 5, and 1 if none is set. Working days are Monday to Friday. Nothing is saved until you set a date. A Line map draws these dashed.
+- **Dates with "~"** are estimated by Genos for an open task with no due date. It starts today, on its start date or after what it is blocked by (whichever is latest) and takes 1 to 5 working days by its effort level: Minimal 1, Low 1, Moderate 2, High 3, Extensive 5, and 1 if none is set. Working days are Monday to Friday. Nothing is saved until you set a date. A Line map draws these dashed.
 - **Spare days** are how many working days a task can slip before it pushes past the due date of this milestone or task, or a parent task's due date. Without a due date it is measured against the sprint end, or else against the last expected finish.
 - **Over** means how many working days too late a task is expected to finish. A task past its own due date is over.
 - **Effort points** say how big a task is, from its effort level: Minimal 1, Low 2, Moderate 3, High 4, Extensive 5. A task without one counts 1.
 - **Weight** is Task Weight, 1 to 25: priority times how soon the task must start. Without a due date it is only the priority. The highest should be started first.
-- **Too much** marks a person with at least 1.5 times an even share. An even share is the points that have an assignee, divided by the number of people with open tasks here. With one person there is nobody to compare with.
+- **Too much** marks a person with at least 1.5 times an even share and at least 3 points more than it. An even share is the points that have an assignee, divided by the number of people with open tasks here. With one person there is nobody to compare with.
 
 Rest on, focus or tap a word, figure or estimated date in these views to read what it means.
 
@@ -88,13 +88,15 @@ A dashed circle is an estimated date. The names under the map explain each mark,
 
 Who carries what, counting the open tasks of this milestone or task only, in effort points. The sentence at the top says whether one person carries too much. Choose how to read it; the choice is remembered.
 
-- **By person:** each person's open tasks, the highest Task Weight first. The mark across a bar is an even share.
+- **By person:** each person's open tasks, the highest Task Weight first. The mark across a bar is an even share. Each task shows its effort as a small bar with its points (dashed when no effort level is set) and its priority as an icon.
 - **By due window:** the same work as a board: **Overdue**, **Today**, **This week**, **Later** and **No date**. A taller block is a bigger task. A task with no due date stays in **No date**; no date is guessed here.
 
 ### Runway
 
-Open tasks ranked by how many working days each can slip. The line above says when the work finishes and how many tasks are past their due date, over, have no spare day or have a date worked out. Tasks are grouped into **Start now** (nothing blocks them), **Waiting** and, when closed tasks are shown, **Done**.
+Open tasks ranked by how many working days each can slip. The line above says when the work finishes and how many tasks are past their due date, over, have no spare day or have an estimated date. Tasks are grouped into **Start now** (nothing blocks them), **Waiting** and, when closed tasks are shown, **Done**.
 
+- A task is under **Waiting** only for what blocks the task itself. What blocks the whole milestone is said once, in a **Blocked by** line above the views, and its tasks can still be under **Start now**.
+- Showing closed tasks moves the list to **Done**.
 - Press a row to see who has it, what it is **Blocked by** and what it is **Blocking**.
 - **Start** sets the task to WIP. To give a task a real due date, press its "~" date or **Set date**, check the date and press **Save**.
 
