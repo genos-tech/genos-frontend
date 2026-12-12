@@ -617,6 +617,14 @@ const CanvasInner = ({
                 | undefined;
             if (!data || !newConnection.source || !newConnection.target) return;
 
+            // A move that did not go through: draw what the server has, then say why
+            // (in that order, because `refresh` clears the message).
+            const fail = async (reason: string) => {
+                await refresh({ fit: false });
+                setError(reason);
+                void useTM.loadUpdatedTask(projectId);
+            };
+
             if (data.kind === "structure") {
                 // Reconnecting a parent-child edge means re-parenting
                 // the child. The child end (target of the original
@@ -630,20 +638,37 @@ const CanvasInner = ({
                     { parent_task_id: newParentId },
                     accessToken
                 );
-                if (!res.ok) {
-                    setError(res.error ?? t.tasks.diagram.errors.reparent);
-                    return;
-                }
+                if (!res.ok) return fail(res.error ?? t.tasks.diagram.errors.reparent);
             } else {
-                // Dependency reconnect — drop old, create new.
+                // Moving a "waits on" line: a new link replaces the old one.
                 const newSource = Number(newConnection.source);
                 const newTarget = Number(newConnection.target);
+                const { dependencyId, blockerTaskId, blockedTaskId } = data;
                 if (newSource === newTarget) return;
-                await deleteTaskDependency(data.dependencyId, accessToken);
-                const res = await createTaskDependency(newSource, newTarget, accessToken);
-                if (!res.ok) {
-                    setError(res.error);
-                    return;
+                if (newSource === blockerTaskId && newTarget === blockedTaskId) return;
+                const create = () => createTaskDependency(newSource, newTarget, accessToken);
+                const remove = () => deleteTaskDependency(dependencyId, accessToken);
+
+                if (newSource === blockedTaskId && newTarget === blockerTaskId) {
+                    // Turned round: the server refuses it while the old link exists.
+                    const removed = await remove();
+                    if (!removed.ok) return fail(removed.error ?? t.tasks.diagram.errors.update);
+                    const res = await create();
+                    if (!res.ok) {
+                        const restored = await createTaskDependency(
+                            blockerTaskId,
+                            blockedTaskId,
+                            accessToken
+                        );
+                        // Not restored: that reason matters more, the old link is not back.
+                        return fail(restored.ok ? res.error : restored.error);
+                    }
+                } else {
+                    // New link first, so a refused move leaves the old one saved (MIP-3161).
+                    const res = await create();
+                    if (!res.ok) return fail(res.error);
+                    const removed = await remove();
+                    if (!removed.ok) return fail(removed.error ?? t.tasks.diagram.errors.update);
                 }
             }
             // Optimistic local update so the edge doesn't flicker
@@ -652,7 +677,7 @@ const CanvasInner = ({
             await refresh({ fit: false });
             void useTM.loadUpdatedTask(projectId);
         },
-        [accessToken, refresh, setError, useTM, projectId, t.tasks.diagram.errors.reparent]
+        [accessToken, refresh, setError, useTM, projectId, t.tasks.diagram.errors]
     );
 
     const onConnectFresh = useCallback(
