@@ -970,6 +970,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                     alignItems="center"
                                                     direction="row"
                                                     spacing={1}
+                                                    sx={{ minWidth: 0 }}
                                                 >
                                                     <FormLabel
                                                         sx={{
@@ -979,6 +980,12 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                             textTransform: "uppercase",
                                                             letterSpacing: "0.05em",
                                                             mb: 0,
+                                                            // Never break inside a word (MIP-3195). The buttons
+                                                            // take their width first; the heading gets the rest,
+                                                            // from its longest word up to one line.
+                                                            wordBreak: "keep-all",
+                                                            flex: "1 1 0",
+                                                            maxWidth: "max-content",
                                                         }}
                                                     >
                                                         {fmt(t.admin.projectProfile.members, {
@@ -986,7 +993,18 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                             total: visibleMembers.length,
                                                         })}
                                                     </FormLabel>
-                                                    {/* Any member can add teammates — no
+                                                    {/* The two buttons wrap between themselves when the
+                                                        row is too narrow for both (long labels on a
+                                                        phone). */}
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            flexWrap: "wrap",
+                                                            gap: 1,
+                                                            minWidth: 0,
+                                                        }}
+                                                    >
+                                                        {/* Any member can add teammates — no
                                                             owner gate. Disabled until the
                                                             profile (and so the project id)
                                                             has loaded.
@@ -999,55 +1017,63 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                             share panel below instead — so this
                                                             is a control with a replacement,
                                                             not a missing one. */}
-                                                    {!isExternalProject && (
-                                                        <Button
-                                                            disabled={!projectProfile?.projectId}
-                                                            size="sm"
-                                                            variant="soft"
-                                                            startDecorator={
-                                                                <PersonAddAltRoundedIcon
-                                                                    sx={{ fontSize: 14 }}
-                                                                />
-                                                            }
-                                                            sx={{
-                                                                borderRadius: g.radius.md,
-                                                                fontSize: "12px",
-                                                                fontWeight: 600,
-                                                                flexShrink: 0,
-                                                            }}
-                                                            onClick={() => setOpenAddMembers(true)}
-                                                        >
-                                                            {t.common.addMembers.openButton}
-                                                        </Button>
-                                                    )}
-                                                    {/* Guests are invited BY EMAIL, not picked
+                                                        {!isExternalProject && (
+                                                            <Button
+                                                                disabled={
+                                                                    !projectProfile?.projectId
+                                                                }
+                                                                size="sm"
+                                                                variant="soft"
+                                                                startDecorator={
+                                                                    <PersonAddAltRoundedIcon
+                                                                        sx={{ fontSize: 14 }}
+                                                                    />
+                                                                }
+                                                                sx={{
+                                                                    borderRadius: g.radius.md,
+                                                                    fontSize: "12px",
+                                                                    fontWeight: 600,
+                                                                    flexShrink: 0,
+                                                                }}
+                                                                onClick={() =>
+                                                                    setOpenAddMembers(true)
+                                                                }
+                                                            >
+                                                                {t.common.addMembers.openButton}
+                                                            </Button>
+                                                        )}
+                                                        {/* Guests are invited BY EMAIL, not picked
                                                                 from the team roster, because the whole
                                                                 point is that they aren't in it. Hence a
                                                                 second button rather than a mode on the
                                                                 member picker. */}
-                                                    {canManage && !isExternalProject && (
-                                                        <Button
-                                                            color="neutral"
-                                                            size="sm"
-                                                            variant="outlined"
-                                                            startDecorator={
-                                                                <PersonAddAltRoundedIcon
-                                                                    sx={{ fontSize: 14 }}
-                                                                />
-                                                            }
-                                                            sx={{
-                                                                borderRadius: g.radius.md,
-                                                                fontSize: "12px",
-                                                                fontWeight: 600,
-                                                                flexShrink: 0,
-                                                            }}
-                                                            onClick={() =>
-                                                                setOpenInviteGuests(true)
-                                                            }
-                                                        >
-                                                            {t.admin.inviteMembers.openButtonGuest}
-                                                        </Button>
-                                                    )}
+                                                        {canManage && !isExternalProject && (
+                                                            <Button
+                                                                color="neutral"
+                                                                size="sm"
+                                                                variant="outlined"
+                                                                startDecorator={
+                                                                    <PersonAddAltRoundedIcon
+                                                                        sx={{ fontSize: 14 }}
+                                                                    />
+                                                                }
+                                                                sx={{
+                                                                    borderRadius: g.radius.md,
+                                                                    fontSize: "12px",
+                                                                    fontWeight: 600,
+                                                                    flexShrink: 0,
+                                                                }}
+                                                                onClick={() =>
+                                                                    setOpenInviteGuests(true)
+                                                                }
+                                                            >
+                                                                {
+                                                                    t.admin.inviteMembers
+                                                                        .openButtonGuest
+                                                                }
+                                                            </Button>
+                                                        )}
+                                                    </Box>
                                                 </Stack>
                                                 <SearchField
                                                     placeholder={
