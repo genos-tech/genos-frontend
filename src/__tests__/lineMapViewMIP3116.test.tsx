@@ -509,6 +509,9 @@ describe("complex dependencies", () => {
                     rtl={false}
                     selectedId={null}
                     onPick={() => {}}
+                    mover={{ move: null } as never}
+                    canMove={() => false}
+                    hintId="hint"
                 />
             );
         };

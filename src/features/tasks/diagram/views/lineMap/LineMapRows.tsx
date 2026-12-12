@@ -1,9 +1,12 @@
 import { useRef } from "react";
 import { Box } from "@mui/joy";
 
+import { fmt } from "../../../../../i18n";
 import { g, type } from "../../../../../theme/tokens";
+import { isoOfDay } from "../../utils/lineMapGeometry";
 import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { StopCard } from "./StopCard";
+import type { DotMoveApi } from "./useDotMove";
 import { useStopCard } from "./useStopCard";
 
 const ROW_H = 56;
@@ -12,6 +15,8 @@ const COL_W = 14;
 const COLS_MAX_W = 150;
 const PAD = 12;
 const R = 5.5;
+/** The list has no time axis: a row dragged sideways moves a day every so far. */
+const DAY_DRAG_PX = 24;
 
 type Props = {
     model: LineMapModel;
@@ -19,6 +24,9 @@ type Props = {
     selectedId: number | null;
     chain: Set<number> | null;
     onPick: (taskId: number | null) => void;
+    mover: DotMoveApi;
+    canMove: (taskId: number) => boolean;
+    hintId: string;
 };
 
 /**
@@ -26,7 +34,17 @@ type Props = {
  * the left (on the right in `ar`). Each row is a button, so the keyboard and a screen reader
  * read it as a list.
  */
-export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) => {
+export const LineMapRows = ({
+    model,
+    rtl,
+    selectedId,
+    chain,
+    onPick,
+    mover,
+    canMove,
+    hintId,
+}: Props) => {
+    const { move } = mover;
     const { map, visibleCount, info, critical, criticalLinks } = model;
     const { dateOf, spareText, nameOf, waitsText, text } = useLineMapText();
     // The row whose card shows: the one under the mouse, the keyboard focus or a finger.
@@ -182,10 +200,14 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                 return (
                     <Box
                         key={id}
+                        aria-describedby={canMove(id) ? hintId : undefined}
                         aria-label={[nameOf(task), waits.get(id)].filter(Boolean).join(", ")}
                         aria-pressed={sel}
                         component="button"
                         data-row={id}
+                        aria-keyshortcuts={
+                            canMove(id) ? "Shift+ArrowLeft Shift+ArrowRight" : undefined
+                        }
                         sx={{
                             position: "absolute",
                             top: i * rowH,
@@ -201,7 +223,12 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                             paddingInlineEnd: 1.5,
                             border: 0,
                             borderBottom: `1px solid ${g.border.subtle}`,
-                            background: sel ? g.accent.subtle : "transparent",
+                            background:
+                                sel || move?.taskId === id ? g.accent.subtle : "transparent",
+                            // A sideways drag is ours, a swipe up or down scrolls the list.
+                            touchAction: "pan-y",
+                            userSelect: "none",
+                            WebkitTouchCallout: "none",
                             color: g.text.primary,
                             textAlign: "start",
                             cursor: "pointer",
@@ -212,8 +239,12 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                                 outlineOffset: -2,
                             },
                         }}
-                        onBlur={hide}
+                        onBlur={() => {
+                            hide();
+                            mover.onBlur();
+                        }}
                         onClick={() => {
+                            if (mover.swallowed()) return;
                             // A tap shows the card. After a mouse click the panel explains.
                             if (touched.current && !sel) show(id);
                             else hide();
@@ -226,6 +257,10 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                         }}
                         onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
                             const root = e.currentTarget.parentElement as HTMLElement;
+                            if (mover.onKey(e, id, rtl)) {
+                                hide();
+                                return;
+                            }
                             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                                 e.preventDefault();
                                 focusRow(id, e.key === "ArrowDown" ? 1 : -1, root);
@@ -242,9 +277,12 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                         }}
                         onPointerDown={(e: React.PointerEvent) => {
                             touched.current = e.pointerType !== "mouse";
+                            const surface = e.currentTarget.parentElement;
+                            if (surface)
+                                mover.press(e, id, { surface, pxPerDay: DAY_DRAG_PX, rtl });
                         }}
                         onPointerEnter={(e: React.PointerEvent) => {
-                            if (e.pointerType === "mouse") hover(id);
+                            if (e.pointerType === "mouse" && !move) hover(id);
                         }}
                         // A lifted finger "leaves" too: its card stays.
                         onPointerLeave={(e: React.PointerEvent) => {
@@ -307,7 +345,29 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                     </Box>
                 );
             })}
-            {cardId != null && info.has(cardId) && rowOf.has(cardId) && (
+            {move && rowOf.has(move.taskId) && (
+                <Box
+                    data-testid="line-map-move"
+                    sx={{
+                        ...type("body-sm"),
+                        position: "absolute",
+                        top: rowOf.get(move.taskId)! * rowH + 4,
+                        insetInlineEnd: 8,
+                        px: 1,
+                        py: 0.25,
+                        borderRadius: "sm",
+                        border: `1px solid ${g.accent.solid}`,
+                        background: g.surface.raised,
+                        boxShadow: g.shadow.md,
+                        color: g.text.primary,
+                        fontWeight: 600,
+                        pointerEvents: "none",
+                    }}
+                >
+                    {fmt(text.dueMark, { date: mover.dateText(isoOfDay(move.day)) })}
+                </Box>
+            )}
+            {!move && cardId != null && info.has(cardId) && rowOf.has(cardId) && (
                 <StopCard
                     key={cardId}
                     box={{ left: 0, top: rowOf.get(cardId)! * rowH, width: "100%", height: rowH }}
