@@ -25,14 +25,7 @@ import { TaskNodeData } from "../types";
 import { NODE_WIDTH } from "../utils/layoutDiagram";
 import { milestoneStanding, VERDICT_TONE } from "../utils/milestoneVerdict";
 import { computeHealth, getMilestoneWindow, getScheduleStatus } from "../utils/scheduleStatus";
-import {
-    DurationText,
-    HealthLabel,
-    NodeBadge,
-    NodeHandles,
-    NodeIconButton,
-    useCardControlsOutOfTabOrder,
-} from "./nodeParts";
+import { DurationText, HealthLabel, NodeBadge, NodeHandles, NodeIconButton } from "./nodeParts";
 import { NodeStatusPicker } from "./NodeStatusPicker";
 import {
     dueToneOf,
@@ -41,6 +34,7 @@ import {
     scheduleDateText,
     useScheduleLabel,
 } from "./nodeTone";
+import { useCardControlsOutOfTabOrder } from "./useCardControlsOutOfTabOrder";
 
 const fmtDate = (iso: string | null | undefined, locale: Locale): string => {
     if (!iso) return "";

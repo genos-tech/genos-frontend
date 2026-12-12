@@ -34,10 +34,10 @@ import {
     NodeDateEditor,
     NodeHandles,
     NodeIconButton,
-    useCardControlsOutOfTabOrder,
 } from "./nodeParts";
 import { NodeStatusPicker } from "./NodeStatusPicker";
 import { dueToneOf, NODE_TITLE_MIN_HEIGHT, scheduleDateText, useScheduleLabel } from "./nodeTone";
+import { useCardControlsOutOfTabOrder } from "./useCardControlsOutOfTabOrder";
 
 /**
  * One task as a node of the graph (MIP-1124 3/3): the family's card surface and

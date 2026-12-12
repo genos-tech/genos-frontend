@@ -4,7 +4,7 @@
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { render } from "@testing-library/react";
-import type { Edge } from "@xyflow/react";
+import type { Edge, NodeProps } from "@xyflow/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { MilestoneNodeCard } from "../features/tasks/diagram/components/MilestoneNodeCard";
@@ -65,7 +65,7 @@ describe("a milestone card on the graph", () => {
         };
         const { container } = render(
             <CssVarsProvider>
-                <MilestoneNodeCard {...({ data } as never)} />
+                <MilestoneNodeCard {...({ data } as unknown as NodeProps)} />
             </CssVarsProvider>
         );
         const controls = [...container.querySelectorAll("button, [tabindex]")];
