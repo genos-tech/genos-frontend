@@ -262,16 +262,16 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             <LineMapPanel
                 info={model.info}
                 isMilestone={model.isMilestone}
+                links={links}
                 targetSource={model.targetSource}
                 task={selected}
                 onChange={data.changeTask}
-                links={links}
-                onAddWait={
-                    canLink(selected.taskId) ? () => setWaitFor(selected.taskId) : undefined
-                }
                 onClear={clear}
                 onOpenTask={data.openPreview}
                 onPick={pickFromPanel}
+                onAddWait={
+                    canLink(selected.taskId) ? () => setWaitFor(selected.taskId) : undefined
+                }
             />
         </Box>
     );
@@ -341,12 +341,12 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             canMove={canMove}
                             chain={chain}
                             hintId={hintId}
+                            links={links}
                             model={shown}
                             mover={mover}
                             moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
-                            links={links}
                             width={mapWidth}
                             onAddWait={setWaitFor}
                             onPick={setSelectedId}

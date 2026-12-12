@@ -46,6 +46,9 @@ export const StopCard = ({
                 >
                     <TaskMentionHoverCard
                         displayId={task.displayId}
+                        projectId={task.projectId}
+                        taskId={String(task.taskId)}
+                        title={task.title}
                         footer={
                             onAddWait && (
                                 <Button
@@ -60,9 +63,6 @@ export const StopCard = ({
                                 </Button>
                             )
                         }
-                        projectId={task.projectId}
-                        taskId={String(task.taskId)}
-                        title={task.title}
                     />
                 </Box>
             }

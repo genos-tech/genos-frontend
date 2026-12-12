@@ -95,7 +95,7 @@ export const LineMapPanel = ({
         ) : (
             <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
                 {items.map((o) => (
-                    <Box component="li" key={o.taskId} sx={{ display: "flex", gap: 0.5 }}>
+                    <Box key={o.taskId} component="li" sx={{ display: "flex", gap: 0.5 }}>
                         <Clickable
                             as="span"
                             sx={{
@@ -115,14 +115,14 @@ export const LineMapPanel = ({
                         {waits && links.removable(o.taskId, task.taskId) != null && (
                             <AppTooltip title={text.removeLink}>
                                 <IconButton
-                                    aria-label={fmt(
-                                        text.removeLinkOf,
-                                        links.names(o.taskId, task.taskId)
-                                    )}
                                     color="neutral"
                                     size="sm"
                                     sx={{ "--IconButton-size": "28px", flexShrink: 0 }}
                                     variant="plain"
+                                    aria-label={fmt(
+                                        text.removeLinkOf,
+                                        links.names(o.taskId, task.taskId)
+                                    )}
                                     onClick={() => void links.remove(o.taskId, task.taskId)}
                                 >
                                     <CloseRoundedIcon sx={{ fontSize: 16 }} />

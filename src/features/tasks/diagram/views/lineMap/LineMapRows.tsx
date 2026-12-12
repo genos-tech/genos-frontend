@@ -386,6 +386,8 @@ export const LineMapRows = ({
                     key={cardId}
                     box={{ left: 0, top: rowOf.get(cardId)! * rowH, width: "100%", height: rowH }}
                     task={info.get(cardId)!}
+                    onEnter={keep}
+                    onLeave={leave}
                     onAddWait={
                         canLink(cardId)
                             ? () => {
@@ -394,8 +396,6 @@ export const LineMapRows = ({
                               }
                             : undefined
                     }
-                    onEnter={keep}
-                    onLeave={leave}
                 />
             )}
         </Box>

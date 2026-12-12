@@ -21,10 +21,11 @@ import {
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
-import { ArrowAction, LinkHandle, LinkPreview, useHotArrow } from "./LineMapLinkUi";
+import { ArrowAction, LinkHandle, LinkPreview } from "./LineMapLinkUi";
 import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { StopCard } from "./StopCard";
 import type { DotMoveApi } from "./useDotMove";
+import { useHotArrow } from "./useHotArrow";
 import { useLinkDrag } from "./useLinkDrag";
 import type { LinksApi } from "./useLinks";
 import { useStopCard } from "./useStopCard";
@@ -306,12 +307,12 @@ export const LineMapSvg = ({
                 label={label}
                 r={R}
                 refused={!!why}
+                width={view.width}
                 to={
                     target
                         ? { ...target, snapped: true }
                         : { x: drag.x, y: drag.y, snapped: false }
                 }
-                width={view.width}
             />
         );
     };
@@ -832,10 +833,6 @@ export const LineMapSvg = ({
                                         ]
                                             .filter(Boolean)
                                             .join(", ")}
-                                        onFocus={() => {
-                                            show(s.taskId);
-                                            handle.show(s.taskId);
-                                        }}
                                         onKeyDown={(e) => onKeyDown(e, s.taskId)}
                                         onBlur={() => {
                                             hide();
@@ -851,6 +848,10 @@ export const LineMapSvg = ({
                                             else hide();
                                             touched.current = false;
                                             onPick(sel ? null : s.taskId);
+                                        }}
+                                        onFocus={() => {
+                                            show(s.taskId);
+                                            handle.show(s.taskId);
                                         }}
                                         onPointerDown={(e) => {
                                             touched.current = e.pointerType !== "mouse";
@@ -1014,25 +1015,28 @@ export const LineMapSvg = ({
                 {handleAt && (
                     <LinkHandle
                         key={`handle-${handleId}`}
-                        label={fmt(text.linkHandle, {
-                            first: linking.names(handleId!, handleId!).first,
-                        })}
                         taskId={handleId!}
                         x={handleAt.x + (rtl ? -HANDLE_DX : HANDLE_DX)}
                         y={handleAt.y - HANDLE_DY}
+                        label={fmt(text.linkHandle, {
+                            first: linking.names(handleId!, handleId!).first,
+                        })}
+                        onLeave={handle.leave}
+                        onPress={(e) => startLink(e, handleId!)}
                         onEnter={() => {
                             // Its own tooltip takes the card's place.
                             handle.keep();
                             hide();
                         }}
-                        onLeave={handle.leave}
-                        onPress={(e) => startLink(e, handleId!)}
                     />
                 )}
                 {card && cardTask && (
                     <StopCard
                         key={cardTask.taskId}
                         box={card}
+                        task={cardTask}
+                        onEnter={keep}
+                        onLeave={leave}
                         onAddWait={
                             canLink(cardTask.taskId)
                                 ? () => {
@@ -1041,9 +1045,6 @@ export const LineMapSvg = ({
                                   }
                                 : undefined
                         }
-                        task={cardTask}
-                        onEnter={keep}
-                        onLeave={leave}
                     />
                 )}
             </Box>

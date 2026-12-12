@@ -1,6 +1,5 @@
 // The pieces of linking two tasks on the wide Line map (MIP-3148): the handle beside a dot, the
 // line being dragged, and the × on an arrow.
-import { useCallback, useEffect, useRef, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Box, IconButton } from "@mui/joy";
 
@@ -8,30 +7,6 @@ import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { PlainButton } from "../../../../../components/ui/PlainButton";
 import { g, type } from "../../../../../theme/tokens";
 import { labelWidth } from "../../utils/lineMapGeometry";
-
-/** Long enough to move the mouse from an arrow onto its ×. */
-const LEAVE_MS = 200;
-
-/** The arrow under the pointer, whose × shows. */
-export const useHotArrow = () => {
-    const [hot, setHot] = useState<string | null>(null);
-    const timer = useRef<number | undefined>(undefined);
-    const enter = useCallback((key: string) => {
-        window.clearTimeout(timer.current);
-        setHot(key);
-    }, []);
-    const keep = useCallback(() => window.clearTimeout(timer.current), []);
-    const leave = useCallback(() => {
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setHot(null), LEAVE_MS);
-    }, []);
-    const clear = useCallback(() => {
-        window.clearTimeout(timer.current);
-        setHot(null);
-    }, []);
-    useEffect(() => () => window.clearTimeout(timer.current), []);
-    return { hot, enter, keep, leave, clear };
-};
 
 /** The small dot beside a task's dot: drag it onto the task that waits on this one. */
 export const LinkHandle = ({
@@ -198,6 +173,8 @@ export const ArrowAction = ({
                     aria-label={ariaLabel}
                     color="neutral"
                     size="sm"
+                    tabIndex={-1}
+                    variant="outlined"
                     sx={{
                         "--IconButton-size": "22px",
                         borderRadius: "50%",
@@ -205,8 +182,6 @@ export const ArrowAction = ({
                         boxShadow: g.shadow.md,
                         "&:hover": { background: g.surface.raised, color: g.danger.text },
                     }}
-                    tabIndex={-1}
-                    variant="outlined"
                     onClick={onRemove}
                 >
                     <CloseRoundedIcon sx={{ fontSize: 14 }} />
