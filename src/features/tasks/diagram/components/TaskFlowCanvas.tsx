@@ -489,10 +489,12 @@ const CanvasInner = ({
                 const status = d.task.status ?? "";
                 const card: Node = {
                     ...n,
-                    ariaRole: "button",
+                    // A named group, not a button: the card holds buttons, and a screen reader
+                    // may not look inside a button. Enter and the arrow keys work as before.
+                    ariaRole: "group",
                     // MIP-1928: React Flow sets aria-roledescription="node" on every card, so a
                     // screen reader said "node" (English) over the card's own role. domAttributes
-                    // is spread last, so undefined removes it and the role ("button") is read.
+                    // is spread last, so undefined removes it and the card's own role is read.
                     domAttributes: { "aria-roledescription": undefined },
                     ariaLabel: fmt(t.tasks.diagram.tooltips.cardAriaLabel, {
                         id: d.task.displayId ?? String(d.task.id),

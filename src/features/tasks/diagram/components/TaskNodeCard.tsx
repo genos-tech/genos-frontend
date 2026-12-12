@@ -270,8 +270,14 @@ export const TaskNodeView = ({
                     title={dateEditable ? t.tasks.diagram.tooltips.clickToEditDates : ""}
                 >
                     <Clickable
+                        // The name starts with the dates on screen; the tooltip alone would not.
                         as="span"
                         data-testid="node-dates"
+                        aria-label={
+                            dateEditable
+                                ? `${dateEmpty ? t.tasks.diagram.setDates : dateText}, ${t.tasks.diagram.tooltips.clickToEditDates}`
+                                : undefined
+                        }
                         sx={{
                             ...type("body-xs"),
                             fontWeight: 500,
