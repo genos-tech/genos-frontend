@@ -6,7 +6,7 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { Box } from "@mui/joy";
 import { NodeProps } from "@xyflow/react";
 
-import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { AppTooltip, TooltipHoldContext } from "../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { InlineTitleEdit } from "../../../../components/ui/fields/InlineTitleEdit";
 import { tallHitAreaSx } from "../../../../components/ui/touchTargets";
@@ -39,6 +39,7 @@ import {
 import { NodeStatusPicker } from "./NodeStatusPicker";
 import { dueToneOf, NODE_TITLE_MIN_HEIGHT, scheduleDateText, useScheduleLabel } from "./nodeTone";
 import { useCardControlsOutOfTabOrder } from "./useCardControlsOutOfTabOrder";
+import { useHeldTooltips } from "./useHeldTooltips";
 
 /**
  * One task as a node of the graph (MIP-1124 3/3): the family's card surface and
@@ -95,6 +96,8 @@ export const TaskNodeView = ({
 
     const [editing, setEditing] = useState(false);
     const [dateEditorOpen, setDateEditorOpen] = useState(false);
+    // Arming mid-edit would remount the title field and lose what was typed.
+    const tooltips = useHeldTooltips(withHandles, !editing);
 
     const schedule = getScheduleStatus(task.startDate, task.dueDate, task.status, locale);
     const scheduleLabel = useScheduleLabel(schedule, task.status);
@@ -116,275 +119,289 @@ export const TaskNodeView = ({
     const dateEditable = !isExternal;
 
     return (
-        <TaskCardFrame
-            ref={cardRef}
-            clickable={false}
-            emphasis={emphasis}
-            ghost={isExternal}
-            prominent={isRoot}
-            stripe={stripe}
-            width={NODE_WIDTH}
-            onClick={isExternal ? () => onOpenPreview() : undefined}
-        >
-            {withHandles && (
-                <NodeHandles
-                    dependencyConnectable={!isExternal}
-                    dim={isExternal}
-                    structureConnectable={!isExternal}
-                />
-            )}
-
-            {/* Header row */}
-            <Box
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 0.75,
-                    minHeight: 22,
-                    minWidth: 0,
-                }}
+        <TooltipHoldContext.Provider value={tooltips.held}>
+            <TaskCardFrame
+                ref={cardRef}
+                clickable={false}
+                emphasis={emphasis}
+                ghost={isExternal}
+                prominent={isRoot}
+                stripe={stripe}
+                width={NODE_WIDTH}
+                onClick={isExternal ? () => onOpenPreview() : undefined}
+                onPointerEnter={tooltips.onPointerEnter}
             >
-                <TaskIdText task={task} />
-                {/* Status picker — ghosts stay read-only (their status lives in
+                {withHandles && (
+                    <NodeHandles
+                        dependencyConnectable={!isExternal}
+                        dim={isExternal}
+                        structureConnectable={!isExternal}
+                    />
+                )}
+
+                {/* Header row */}
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.75,
+                        minHeight: 22,
+                        minWidth: 0,
+                    }}
+                >
+                    <TaskIdText task={task} />
+                    {/* Status picker — ghosts stay read-only (their status lives in
                     another tree). For everyone else the status is a dropdown
                     trigger so users can move a task Open → WIP → Closed
                     without opening the preview. */}
-                {isExternal ? (
-                    <StatusLabel
-                        customStatusId={task.customStatusId}
-                        projectId={task.projectId}
-                        status={task.status}
-                    />
-                ) : (
-                    <NodeStatusPicker
-                        popupZIndex={popupZIndex}
-                        task={task}
-                        onChange={onChange}
-                        onDelete={onDelete}
-                    />
-                )}
-                {openBlockerCount > 0 && !isExternal && (
-                    <BlockerCount
-                        count={openBlockerCount}
-                        tooltip={fmt(
-                            openBlockerCount === 1
-                                ? t.tasks.diagram.tooltips.openBlockerOne
-                                : t.tasks.diagram.tooltips.openBlockerOther,
-                            { count: openBlockerCount }
-                        )}
-                    />
-                )}
-                <Box sx={{ flex: 1 }} />
-                {isExternal ? (
-                    // Ghost cards don't get the "…" menu — a small "open in
-                    // preview" hint makes the click target obvious.
-                    <AppTooltip title={t.tasks.diagram.tooltips.openTaskInPreview}>
-                        <OpenInNewRoundedIcon
-                            sx={{
-                                fontSize: 14,
-                                color: g.text.tertiary,
-                                "--Icon-color": g.text.tertiary,
-                            }}
+                    {isExternal ? (
+                        <StatusLabel
+                            customStatusId={task.customStatusId}
+                            projectId={task.projectId}
+                            status={task.status}
                         />
-                    </AppTooltip>
-                ) : (
-                    // Direct "open task" affordance: the task opens as an
-                    // overlay ABOVE the diagram, the graph stays open behind it
-                    // (the canvas wires this and the ghost-card click into
-                    // `onOpenPreview`).
-                    <AppTooltip title={t.tasks.diagram.tooltips.openTask}>
-                        <Box component="span" sx={{ display: "inline-flex" }}>
-                            <NodeIconButton
-                                label={t.tasks.diagram.tooltips.openTask}
-                                onClick={onOpenPreview}
-                            >
-                                <LaunchRoundedIcon sx={{ fontSize: 14 }} />
-                            </NodeIconButton>
-                        </Box>
-                    </AppTooltip>
-                )}
-            </Box>
+                    ) : (
+                        <NodeStatusPicker
+                            outOfTabOrder={withHandles}
+                            popupZIndex={popupZIndex}
+                            task={task}
+                            onChange={onChange}
+                            onDelete={onDelete}
+                        />
+                    )}
+                    {openBlockerCount > 0 && !isExternal && (
+                        <BlockerCount
+                            count={openBlockerCount}
+                            tooltip={fmt(
+                                openBlockerCount === 1
+                                    ? t.tasks.diagram.tooltips.openBlockerOne
+                                    : t.tasks.diagram.tooltips.openBlockerOther,
+                                { count: openBlockerCount }
+                            )}
+                        />
+                    )}
+                    <Box sx={{ flex: 1 }} />
+                    {isExternal ? (
+                        // Ghost cards don't get the "…" menu — a small "open in
+                        // preview" hint makes the click target obvious.
+                        <AppTooltip title={t.tasks.diagram.tooltips.openTaskInPreview}>
+                            <OpenInNewRoundedIcon
+                                sx={{
+                                    fontSize: 14,
+                                    color: g.text.tertiary,
+                                    "--Icon-color": g.text.tertiary,
+                                }}
+                            />
+                        </AppTooltip>
+                    ) : (
+                        // Direct "open task" affordance: the task opens as an
+                        // overlay ABOVE the diagram, the graph stays open behind it
+                        // (the canvas wires this and the ghost-card click into
+                        // `onOpenPreview`).
+                        <AppTooltip title={t.tasks.diagram.tooltips.openTask}>
+                            <Box component="span" sx={{ display: "inline-flex" }}>
+                                <NodeIconButton
+                                    label={t.tasks.diagram.tooltips.openTask}
+                                    onClick={onOpenPreview}
+                                >
+                                    <LaunchRoundedIcon sx={{ fontSize: 14 }} />
+                                </NodeIconButton>
+                            </Box>
+                        </AppTooltip>
+                    )}
+                </Box>
 
-            {/* Title: double-click or Enter to rename (not for another team's ghost,
+                {/* Title: double-click or Enter to rename (not for another team's ghost,
                 which is plain text). `nodrag nopan` keeps a drag or a pan from starting
                 inside the field; InlineTitleEdit keeps Escape from closing the graph. */}
-            {isExternal ? (
-                <Box sx={{ display: "flex", minHeight: NODE_TITLE_MIN_HEIGHT, cursor: "pointer" }}>
-                    <TaskTitle lines={2}>{task.title || t.tasks.diagram.untitled}</TaskTitle>
-                </Box>
-            ) : (
-                <AppTooltip
-                    disableHoverListener={editing}
-                    enterDelay={500}
-                    title={t.tasks.diagram.tooltips.doubleClickToRename}
-                >
-                    <Box sx={{ display: "flex", minWidth: 0 }}>
-                        <InlineTitleEdit
-                            activate="doubleClick"
-                            ariaLabel={t.tasks.diagram.tooltips.doubleClickToRename}
-                            className="nodrag nopan"
-                            editing={editing}
-                            inputSx={{ fontWeight: 500 }}
-                            level="body-sm"
-                            value={task.title ?? ""}
-                            renderValue={(value) => (
-                                <TaskTitle lines={2}>
-                                    {value || t.tasks.diagram.untitled}
-                                </TaskTitle>
-                            )}
-                            sx={{
-                                display: "flex",
-                                flex: 1,
-                                minHeight: NODE_TITLE_MIN_HEIGHT,
-                                alignItems: "flex-start",
-                                whiteSpace: "normal",
-                            }}
-                            onCommit={(next) => void onChange({ title: next })}
-                            onEditingChange={setEditing}
-                        />
-                    </Box>
-                </AppTooltip>
-            )}
-
-            {/* Schedule row — dates, duration and the relative due words. It is
-                the diagram's key scheduling cue, so it stays on the card. */}
-            <Box
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    gap: 0.75,
-                    rowGap: 0.5,
-                    minHeight: 22,
-                }}
-            >
-                <CalendarMonthRoundedIcon
-                    aria-hidden="true"
-                    sx={{ fontSize: 14, color: g.text.tertiary, "--Icon-color": g.text.tertiary }}
-                />
-                {/* Date label — clickable on non-external nodes so the user can
-                    edit start/due directly. Hover/focus give a subtle hint
-                    without a separate icon button. */}
-                <AppTooltip
-                    disableHoverListener={!dateEditable}
-                    enterDelay={500}
-                    title={dateEditable ? t.tasks.diagram.tooltips.clickToEditDates : ""}
-                >
-                    <Clickable
-                        // The name starts with the dates on screen; the tooltip alone would not.
-                        as="span"
-                        data-testid="node-dates"
-                        aria-label={
-                            dateEditable
-                                ? `${dateEmpty ? t.tasks.diagram.setDates : dateText}, ${t.tasks.diagram.tooltips.clickToEditDates}`
-                                : undefined
-                        }
+                {isExternal ? (
+                    <Box
                         sx={{
-                            ...type("body-xs"),
-                            fontWeight: 500,
-                            color: dateEmpty ? g.text.tertiary : g.text.primary,
-                            cursor: dateEditable ? "pointer" : "default",
-                            borderRadius: g.radius.xs,
-                            px: 0.5,
-                            mx: -0.5,
-                            // A 20px label is a 44px-tall tap on a touch screen (MIP-1455):
-                            // invisible, exactly as wide as the dates, only when they can be edited.
-                            ...(dateEditable ? tallHitAreaSx("&") : null),
-                            transition: `background ${g.motion.fast}, color ${g.motion.fast}`,
-                            "&:hover": dateEditable
-                                ? { background: g.hover, color: g.accent.text }
-                                : undefined,
+                            display: "flex",
+                            minHeight: NODE_TITLE_MIN_HEIGHT,
+                            cursor: "pointer",
                         }}
-                        onActivate={dateEditable ? () => setDateEditorOpen(true) : undefined}
                     >
-                        {dateEmpty ? t.tasks.diagram.setDates : dateText}
-                    </Clickable>
-                </AppTooltip>
-                {schedule.durationDays != null && (
-                    <DurationText>
-                        {fmt(t.tasks.diagram.durationDays, { count: schedule.durationDays })}
-                    </DurationText>
-                )}
-                {scheduleLabel && (
-                    <DueText text={scheduleLabel} tone={dueToneOf(schedule.tone)} icon />
-                )}
-            </Box>
-
-            {/* Footer row */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
-                {/* Show the assignee on internal cards, including dimmed
-                    other-member cards, so the viewer can see WHOSE task it is.
-                    Only true ghosts (isGhost) hide it (they carry the
-                    "External" label instead). The name is in the tooltip. */}
-                {!isGhost && task.assigneeId && (
-                    <AppTooltip enterDelay={400} title={task.assigneeName ?? ""}>
-                        <Box sx={{ display: "inline-flex" }}>
-                            <AssigneeAvatar
-                                name={task.assigneeName}
-                                size="xs"
-                                userId={task.assigneeId}
+                        <TaskTitle lines={2}>{task.title || t.tasks.diagram.untitled}</TaskTitle>
+                    </Box>
+                ) : (
+                    <AppTooltip
+                        disableHoverListener={editing}
+                        enterDelay={500}
+                        title={t.tasks.diagram.tooltips.doubleClickToRename}
+                    >
+                        <Box sx={{ display: "flex", minWidth: 0 }}>
+                            <InlineTitleEdit
+                                activate="doubleClick"
+                                ariaLabel={t.tasks.diagram.tooltips.doubleClickToRename}
+                                className="nodrag nopan"
+                                editing={editing}
+                                inputSx={{ fontWeight: 500 }}
+                                level="body-sm"
+                                value={task.title ?? ""}
+                                renderValue={(value) => (
+                                    <TaskTitle lines={2}>
+                                        {value || t.tasks.diagram.untitled}
+                                    </TaskTitle>
+                                )}
+                                sx={{
+                                    display: "flex",
+                                    flex: 1,
+                                    minHeight: NODE_TITLE_MIN_HEIGHT,
+                                    alignItems: "flex-start",
+                                    whiteSpace: "normal",
+                                }}
+                                onCommit={(next) => void onChange({ title: next })}
+                                onEditingChange={setEditing}
                             />
                         </Box>
                     </AppTooltip>
                 )}
-                {/* "External" only for TRUE ghosts. Dimmed other-member cards
+
+                {/* Schedule row — dates, duration and the relative due words. It is
+                the diagram's key scheduling cue, so it stays on the card. */}
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: 0.75,
+                        rowGap: 0.5,
+                        minHeight: 22,
+                    }}
+                >
+                    <CalendarMonthRoundedIcon
+                        aria-hidden="true"
+                        sx={{
+                            fontSize: 14,
+                            color: g.text.tertiary,
+                            "--Icon-color": g.text.tertiary,
+                        }}
+                    />
+                    {/* Date label — clickable on non-external nodes so the user can
+                    edit start/due directly. Hover/focus give a subtle hint
+                    without a separate icon button. */}
+                    <AppTooltip
+                        disableHoverListener={!dateEditable}
+                        enterDelay={500}
+                        title={dateEditable ? t.tasks.diagram.tooltips.clickToEditDates : ""}
+                    >
+                        <Clickable
+                            // The name starts with the dates on screen; the tooltip alone would not.
+                            as="span"
+                            data-testid="node-dates"
+                            aria-label={
+                                dateEditable
+                                    ? `${dateEmpty ? t.tasks.diagram.setDates : dateText}, ${t.tasks.diagram.tooltips.clickToEditDates}`
+                                    : undefined
+                            }
+                            sx={{
+                                ...type("body-xs"),
+                                fontWeight: 500,
+                                color: dateEmpty ? g.text.tertiary : g.text.primary,
+                                cursor: dateEditable ? "pointer" : "default",
+                                borderRadius: g.radius.xs,
+                                px: 0.5,
+                                mx: -0.5,
+                                // A 20px label is a 44px-tall tap on a touch screen (MIP-1455):
+                                // invisible, exactly as wide as the dates, only when they can be edited.
+                                ...(dateEditable ? tallHitAreaSx("&") : null),
+                                transition: `background ${g.motion.fast}, color ${g.motion.fast}`,
+                                "&:hover": dateEditable
+                                    ? { background: g.hover, color: g.accent.text }
+                                    : undefined,
+                            }}
+                            onActivate={dateEditable ? () => setDateEditorOpen(true) : undefined}
+                        >
+                            {dateEmpty ? t.tasks.diagram.setDates : dateText}
+                        </Clickable>
+                    </AppTooltip>
+                    {schedule.durationDays != null && (
+                        <DurationText>
+                            {fmt(t.tasks.diagram.durationDays, { count: schedule.durationDays })}
+                        </DurationText>
+                    )}
+                    {scheduleLabel && (
+                        <DueText text={scheduleLabel} tone={dueToneOf(schedule.tone)} icon />
+                    )}
+                </Box>
+
+                {/* Footer row */}
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
+                    {/* Show the assignee on internal cards, including dimmed
+                    other-member cards, so the viewer can see WHOSE task it is.
+                    Only true ghosts (isGhost) hide it (they carry the
+                    "External" label instead). The name is in the tooltip. */}
+                    {!isGhost && task.assigneeId && (
+                        <AppTooltip enterDelay={400} title={task.assigneeName ?? ""}>
+                            <Box sx={{ display: "inline-flex" }}>
+                                <AssigneeAvatar
+                                    name={task.assigneeName}
+                                    size="xs"
+                                    userId={task.assigneeId}
+                                />
+                            </Box>
+                        </AppTooltip>
+                    )}
+                    {/* "External" only for TRUE ghosts. Dimmed other-member cards
                     fall through to the priority like any internal card:
                     they're not external, just not the viewer's. */}
-                {isGhost ? (
-                    <NodeBadge>{t.tasks.diagram.external}</NodeBadge>
-                ) : (
-                    <PriorityIcon priority={task.priority} />
-                )}
-                {projectName ? (
-                    <Box
-                        component="span"
-                        sx={{
-                            ...type("body-xs"),
-                            color: g.text.tertiary,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                            // `flex: 1` claims the remaining row width so the
-                            // project name can use it all before ellipsising.
-                            flex: 1,
-                            minWidth: 0,
-                            textAlign: "end",
-                            paddingInlineEnd: "2px",
-                        }}
-                    >
-                        {projectName}
-                    </Box>
-                ) : (
-                    <Box sx={{ flex: 1 }} />
-                )}
-                {!isExternal && (
-                    <AppTooltip title={t.tasks.diagram.tooltips.addSubTask}>
-                        <Box component="span" sx={{ display: "inline-flex" }}>
-                            <NodeIconButton
-                                label={t.tasks.diagram.tooltips.addSubTask}
-                                size={24}
-                                onClick={() => void onAddSubtask()}
-                            >
-                                <AddRoundedIcon sx={{ fontSize: 16 }} />
-                            </NodeIconButton>
+                    {isGhost ? (
+                        <NodeBadge>{t.tasks.diagram.external}</NodeBadge>
+                    ) : (
+                        <PriorityIcon priority={task.priority} />
+                    )}
+                    {projectName ? (
+                        <Box
+                            component="span"
+                            sx={{
+                                ...type("body-xs"),
+                                color: g.text.tertiary,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                                // `flex: 1` claims the remaining row width so the
+                                // project name can use it all before ellipsising.
+                                flex: 1,
+                                minWidth: 0,
+                                textAlign: "end",
+                                paddingInlineEnd: "2px",
+                            }}
+                        >
+                            {projectName}
                         </Box>
-                    </AppTooltip>
-                )}
-            </Box>
+                    ) : (
+                        <Box sx={{ flex: 1 }} />
+                    )}
+                    {!isExternal && (
+                        <AppTooltip title={t.tasks.diagram.tooltips.addSubTask}>
+                            <Box component="span" sx={{ display: "inline-flex" }}>
+                                <NodeIconButton
+                                    label={t.tasks.diagram.tooltips.addSubTask}
+                                    size={24}
+                                    onClick={() => void onAddSubtask()}
+                                >
+                                    <AddRoundedIcon sx={{ fontSize: 16 }} />
+                                </NodeIconButton>
+                            </Box>
+                        </AppTooltip>
+                    )}
+                </Box>
 
-            {dateEditorOpen && (
-                <NodeDateEditor
-                    dueDate={task.dueDate}
-                    startDate={task.startDate}
-                    zIndex={popupZIndex}
-                    onClose={() => setDateEditorOpen(false)}
-                    onSave={(patch) => {
-                        void onChange(patch);
-                        setDateEditorOpen(false);
-                    }}
-                />
-            )}
-        </TaskCardFrame>
+                {dateEditorOpen && (
+                    <NodeDateEditor
+                        dueDate={task.dueDate}
+                        startDate={task.startDate}
+                        zIndex={popupZIndex}
+                        onClose={() => setDateEditorOpen(false)}
+                        onSave={(patch) => {
+                            void onChange(patch);
+                            setDateEditorOpen(false);
+                        }}
+                    />
+                )}
+            </TaskCardFrame>
+        </TooltipHoldContext.Provider>
     );
 };
 

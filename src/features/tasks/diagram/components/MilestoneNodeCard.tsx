@@ -149,7 +149,12 @@ export const MilestoneNodeView = ({
                 {/* In a milestone graph the status is picked here (MIP-3035); in a task graph the
                     milestone is the tree's top and its status stays in its preview. */}
                 {milestoneGraph ? (
-                    <NodeStatusPicker popupZIndex={popupZIndex} task={task} onChange={onChange} />
+                    <NodeStatusPicker
+                        outOfTabOrder={withHandles}
+                        popupZIndex={popupZIndex}
+                        task={task}
+                        onChange={onChange}
+                    />
                 ) : (
                     <StatusLabel
                         customStatusId={task.customStatusId}
