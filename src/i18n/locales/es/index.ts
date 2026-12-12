@@ -6128,12 +6128,12 @@ export const es: DeepPartial<FullMessages> = {
                 noSpare: "sin días de margen",
                 over: "{count, plural, one {# día de retraso} other {# días de retraso}}",
                 late: "Atrasada",
-                legendWork: "Línea continua: días de trabajo estimados según el nivel de esfuerzo",
-                legendWait: "Discontinua: en espera",
-                legendSlack: "Cola tenue: hasta cuándo puede terminar",
-                legendWorkedOut: "Círculo discontinuo: fecha calculada, sin fecha límite",
-                legendLate: "“!” en rojo: pasó su fecha límite",
-                legendCritical: "Rojo: no puede retrasarse, no queda margen",
+                legendWork: "Trabajo",
+                legendWait: "Espera",
+                legendSlack: "Margen",
+                legendWorkedOut: "Fecha estimada",
+                legendLate: "Con retraso",
+                legendCritical: "Marca la fecha final",
                 person: "Persona",
                 unassigned: "Sin asignar",
                 finishes: "Termina",
@@ -6149,22 +6149,18 @@ export const es: DeepPartial<FullMessages> = {
                 showFewer: "Mostrar menos líneas",
                 dueMark: "Vence el {date}",
                 sprintMark: "Fin del sprint: {date}",
-                legendLines:
-                    "Cada línea es una cadena; cada círculo es una tarea en el día en que debería terminar",
-                legendLink: "Flecha gris: también espera una tarea de otra línea",
-                legendOutsideMilestone: "Rombo: también espera trabajo fuera de este hito",
-                legendOutsideTask: "Rombo: también espera trabajo fuera de este gráfico",
+                legendLink: "También espera",
+                legendOutsideMilestone: "Otro hito",
+                legendOutsideTask: "Fuera de este gráfico",
                 summary: {
                     chains: "Son cadenas de tareas que se esperan unas a otras.",
                     noChains:
                         "Ninguna tarea abierta espera a otra, así que cada línea es una sola tarea.",
                     milestone: {
                         red: "La cadena roja que termina en «{task}» decide cuándo acaba este hito: {date}.",
-                        last: "La cadena que termina en «{task}» es la última en acabar, así que decide cuándo acaba este hito: {date}.",
                     },
                     task: {
                         red: "La cadena roja que termina en «{task}» decide cuándo acaba esta tarea: {date}.",
-                        last: "La cadena que termina en «{task}» es la última en acabar, así que decide cuándo acaba esta tarea: {date}.",
                     },
                     afterDue:
                         "Diferencia: {count, plural, one {# día laborable} other {# días laborables}} después de su fecha límite.",
@@ -6179,6 +6175,8 @@ export const es: DeepPartial<FullMessages> = {
                     noTarget: "No hay fecha límite con la que compararlo.",
                     lateTasks:
                         "{count, plural, one {# tarea ha pasado su fecha límite.} other {# tareas han pasado su fecha límite.}}",
+                    dueAfterParent:
+                        "{count, plural, one {# tarea vence después que su tarea principal.} other {# tareas vencen después que su tarea principal.}}",
                     hint: "Genos lo calcula con los enlaces entre tareas. Una tarea termina en su fecha límite, más tarde si lo que espera termina después, o en una fecha calculada según su nivel de esfuerzo. Los días laborables son de lunes a viernes.",
                 },
                 sure: {
@@ -6211,7 +6209,7 @@ export const es: DeepPartial<FullMessages> = {
                     wait: "La parte discontinua es tiempo sin trabajo contado: la siguiente tarea de la línea aún no ha empezado.",
                     slack: "La cola tenue muestra hasta cuándo podría retrasarse la última tarea de la línea sin agotar sus días de margen.",
                     critical:
-                        "Una línea roja no tiene días de margen: cualquier retraso mueve el final o incumple una fecha límite. Una línea ámbar tiene 1 día de margen.",
+                        "La cadena roja termina la última, así que marca cuándo termina todo: un retraso en ella puede mover esa fecha. Las demás cadenas son grises.",
                     late: "Un círculo rojo con «!» indica que la fecha límite ya pasó. Genos prevé la tarea para el siguiente día laborable como pronto.",
                     showRest:
                         "{count, plural, one {# línea con más margen está oculta. Pulsa para mostrarla también.} other {# líneas con más margen están ocultas. Pulsa para mostrarlas también.}}",
@@ -6234,9 +6232,9 @@ export const es: DeepPartial<FullMessages> = {
                         "Tareas abiertas de este gráfico que deben terminar antes de que esta pueda empezar.",
                     unlocks:
                         "Tareas abiertas de este gráfico que no pueden empezar hasta que esta termine.",
-                    link: "Una flecha va de una tarea a otra que no puede empezar hasta que termine la primera. Pulsa un círculo para ver todo lo que espera y frena.",
+                    link: "Una flecha va de una tarea a otra que no puede empezar hasta que termine. Es roja en la cadena roja; las demás se atenúan cuando hay muchas. Pulsa un círculo para seguir su cadena.",
                     outside:
-                        "Esta tarea también espera una tarea abierta que no está en este gráfico. Pulsa el círculo para ver cuál. No se cuentan días para ella.",
+                        "Esta tarea también espera una tarea abierta que no está en este gráfico; debajo se indica dónde está. Pulsa el círculo para ver cuál. No se cuentan sus días.",
                     start: "Pone esta tarea en WIP (en curso).",
                 },
                 inProgress: "En curso",

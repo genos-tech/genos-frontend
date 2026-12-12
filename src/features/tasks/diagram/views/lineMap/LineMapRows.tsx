@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
-import { lineColor, useLineMapText, type LineMapModel } from "./lineMapModel";
+import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { StopCard } from "./StopCard";
 import { useStopCard } from "./useStopCard";
 
@@ -27,7 +27,7 @@ type Props = {
  * read it as a list.
  */
 export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) => {
-    const { map, visibleCount, info } = model;
+    const { map, visibleCount, info, critical, criticalLinks } = model;
     const { dateOf, spareText, nameOf, waitsText, text } = useLineMapText();
     // The row whose card shows: the one under the mouse, the keyboard focus or a finger.
     const { cardId, show, hover, leave, keep, hide } = useStopCard();
@@ -76,17 +76,34 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                         .filter((r) => r != null) as number[];
                     if (rows.length === 0) return null;
                     const x = colX(line.index);
-                    return (
+                    const red = line.taskIds.flatMap((id) =>
+                        critical.has(id) && rowOf.has(id) ? [rowOf.get(id) as number] : []
+                    );
+                    const bar = (of: number[], onChain: boolean) => (
                         <line
-                            key={line.index}
-                            opacity={0.55}
-                            stroke={lineColor(line)}
+                            opacity={onChain ? 1 : 0.55}
+                            stroke={chainColor(onChain)}
                             strokeWidth={3}
                             x1={x}
                             x2={x}
-                            y1={yOf(Math.min(...rows))}
-                            y2={yOf(Math.max(...rows))}
+                            y1={yOf(Math.min(...of))}
+                            y2={yOf(Math.max(...of))}
                         />
+                    );
+                    // With a task picked, only the part of its chain stays strong.
+                    const picked = line.taskIds.filter((id) => chain?.has(id) && rowOf.has(id));
+                    return (
+                        <g key={line.index}>
+                            <g opacity={chain ? 0.2 : 1}>
+                                {bar(rows, false)}
+                                {red.length > 1 && bar(red, true)}
+                            </g>
+                            {picked.length > 1 &&
+                                bar(
+                                    picked.map((id) => rowOf.get(id) as number),
+                                    picked.every((id) => critical.has(id))
+                                )}
+                        </g>
                     );
                 })}
                 {/* The links between two columns. */}
@@ -104,18 +121,18 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                     // 1 when the curve comes down onto the task, -1 when it comes up.
                     const down = b >= a ? 1 : -1;
                     const tip = yOf(b) - down * (R + 1);
-                    const color = picked ? g.accent.solid : g.text.secondary;
+                    const key = `${l.fromTaskId}-${l.toTaskId}`;
+                    const isRed = !chain && criticalLinks.has(key);
+                    const color = picked ? g.accent.solid : chainColor(isRed);
+                    const faded = map.links.length > DENSE_LINKS ? 0.25 : 0.6;
                     return (
-                        <g
-                            key={`${l.fromTaskId}-${l.toTaskId}`}
-                            opacity={chain ? (picked ? 1 : 0.15) : 0.6}
-                        >
+                        <g key={key} opacity={chain ? (picked ? 1 : 0.1) : isRed ? 1 : faded}>
                             <path
                                 d={`M${x1},${yOf(a)} C${x1 + bow},${mid} ${x2 + bow},${mid} ${x2},${tip}`}
-                                data-link={`${l.fromTaskId}-${l.toTaskId}`}
+                                data-link={key}
                                 fill="none"
                                 stroke={color}
-                                strokeWidth={picked ? 2 : 1.25}
+                                strokeWidth={picked || isRed ? 2 : 1.25}
                             />
                             <path d={`M${x2},${tip} l-3.5,${-down * 6} l7,0 Z`} fill={color} />
                         </g>
@@ -125,7 +142,6 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                     const stop = map.stopByTaskId.get(id);
                     const task = info.get(id);
                     if (!stop || !task) return null;
-                    const line = map.lines[stop.line];
                     const cx = colX(stop.line);
                     const cy = yOf(rowOf.get(id) as number);
                     return (
@@ -135,7 +151,11 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                                 cy={cy}
                                 fill={g.surface.default}
                                 r={R}
-                                stroke={task.scheduled.late ? g.danger.solid : lineColor(line)}
+                                stroke={
+                                    task.scheduled.late
+                                        ? g.danger.solid
+                                        : chainColor(critical.has(id))
+                                }
                                 strokeDasharray={task.scheduled.estimated ? "2.5 2" : undefined}
                                 strokeWidth={task.scheduled.late ? 2.5 : 2}
                             />

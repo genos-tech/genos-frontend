@@ -7,6 +7,12 @@ import type { LineMap, LineMapLine } from "./layoutLineMap";
 export type LineMapFacts = {
     /** The last task of the chain that ends last, and that chain. Null without dates. */
     deciding: { task: ScheduledTask; line: LineMapLine } | null;
+    /** The chain that sets the end date, first task first and ending with `deciding.task`: the
+     *  only thing the map draws in red. Empty without dates. */
+    chain: number[];
+    /** Tasks due after a task they sit under (the graph's own root aside: the end date in words
+     *  already covers that). */
+    dueAfterParent: number;
     total: number;
     late: number;
     /** Tasks whose finish date is worked out (no due date). */
@@ -56,6 +62,49 @@ export const tasksInLoops = (schedule: Schedule): ScheduledTask[] => {
     return out.sort((a, b) => a.taskId - b.taskId);
 };
 
+/** From `taskId` back through what it waits on, the tightest blocker each step (least spare,
+ *  then the latest finish): the chain that sets its date. First task first. */
+export const drivingChain = (schedule: Schedule, taskId: number): number[] => {
+    const seen = new Set<number>();
+    const out: number[] = [];
+    let cur: ScheduledTask | undefined = schedule.byId.get(taskId);
+    while (cur && !seen.has(cur.taskId)) {
+        seen.add(cur.taskId);
+        out.push(cur.taskId);
+        let next: ScheduledTask | undefined;
+        for (const id of cur.waitingOn) {
+            const p = schedule.byId.get(id);
+            if (!p || seen.has(id)) continue;
+            const d = (p.spareDays ?? Infinity) - (next?.spareDays ?? Infinity);
+            if (!next || d < 0 || (!(d > 0) && (p.end ?? "") > (next.end ?? ""))) next = p;
+        }
+        cur = next;
+    }
+    return out.reverse();
+};
+
+/** Open tasks due later than a parent task (not the root) says the whole of it is due. */
+export const dueAfterParentCount = (schedule: Schedule, graph: TaskGraph | null): number => {
+    const rows = new Map((graph?.tasks ?? []).map((r) => [Number(r.id), r]));
+    let count = 0;
+    for (const t of schedule.tasks) {
+        const due = rows.get(t.taskId)?.dueDate?.slice(0, 10);
+        if (!due) continue;
+        const seen = new Set<number>([t.taskId]);
+        let id = Number(rows.get(t.taskId)?.parentTaskId);
+        while (rows.has(id) && id !== Number(graph?.rootTaskId) && !seen.has(id)) {
+            seen.add(id);
+            const parentDue = rows.get(id)?.dueDate?.slice(0, 10);
+            if (parentDue && due > parentDue) {
+                count += 1;
+                break;
+            }
+            id = Number(rows.get(id)?.parentTaskId);
+        }
+    }
+    return count;
+};
+
 export const lineMapFacts = (
     schedule: Schedule,
     map: LineMap,
@@ -97,6 +146,8 @@ export const lineMapFacts = (
     const stop = last ? map.stopByTaskId.get(last.taskId) : undefined;
     return {
         deciding: last && stop ? { task: last, line: map.lines[stop.line] } : null,
+        chain: last && stop ? drivingChain(schedule, last.taskId) : [],
+        dueAfterParent: dueAfterParentCount(schedule, graph),
         total: schedule.tasks.length,
         late,
         estimated,
