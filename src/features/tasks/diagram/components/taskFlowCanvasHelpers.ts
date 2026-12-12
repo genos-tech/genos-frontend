@@ -86,6 +86,14 @@ export const computeOverview = (
             spanEnd = t.dueDate;
         }
     }
+    // A root with its own due date is due on that date, whatever the dates under it say: the
+    // schedule views judge the work against it, and the header stands right above them.
+    const root = liveTasks.find((t) => t.id != null && Number(t.id) === rootTaskId);
+    if (root?.dueDate) {
+        spanEnd = root.dueDate;
+        spanStart = root.startDate || spanStart;
+        if (spanStart != null && spanStart > spanEnd) spanStart = null;
+    }
     let spanDays: number | null = null;
     if (spanStart && spanEnd) {
         const ms = new Date(spanEnd).getTime() - new Date(spanStart).getTime();

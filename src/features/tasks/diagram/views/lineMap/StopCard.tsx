@@ -1,6 +1,10 @@
-import { Box } from "@mui/joy";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import { Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
+import { useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
+import { g } from "../../../../../theme/tokens";
 import { TaskMentionHoverCard } from "../../../components/TaskMentionHoverCard";
 import type { TaskInfo } from "./lineMapModel";
 
@@ -16,41 +20,61 @@ export const StopCard = ({
     box,
     onEnter,
     onLeave,
+    onAddWait,
 }: {
     task: Pick<TaskInfo, "taskId" | "displayId" | "title" | "projectId">;
     box: AnchorBox;
     /** The mouse is on the card, or has left it. */
     onEnter: () => void;
     onLeave: () => void;
-}) => (
-    <AppTooltip
-        // A moved box (the side panel opened, the map was resized) places the card again.
-        key={`${box.left}:${box.top}`}
-        surface="none"
-        viewportPadding={8}
-        title={
+    /** "Add a task it waits on" (MIP-3148); absent where links cannot change. */
+    onAddWait?: () => void;
+}) => {
+    const { t } = useTranslation(withTasks);
+    return (
+        <AppTooltip
+            // A moved box (the side panel opened, the map was resized) places the card again.
+            key={`${box.left}:${box.top}`}
+            surface="none"
+            viewportPadding={8}
+            title={
+                <Box
+                    // A tap or click on the card leaves the focus on its stop, so it stays open.
+                    onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
+                    onPointerEnter={onEnter}
+                    onPointerLeave={onLeave}
+                >
+                    <TaskMentionHoverCard
+                        displayId={task.displayId}
+                        projectId={task.projectId}
+                        taskId={String(task.taskId)}
+                        title={task.title}
+                        footer={
+                            onAddWait && (
+                                <Button
+                                    color="neutral"
+                                    size="sm"
+                                    startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
+                                    sx={{ alignSelf: "flex-start", color: g.accent.text }}
+                                    variant="plain"
+                                    onClick={onAddWait}
+                                >
+                                    {t.tasks.diagram.lineMap.addWait}
+                                </Button>
+                            )
+                        }
+                    />
+                </Box>
+            }
+            open
+        >
             <Box
-                // A tap or click on the card leaves the focus on its stop, so it stays open.
-                onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
-                onPointerEnter={onEnter}
-                onPointerLeave={onLeave}
-            >
-                <TaskMentionHoverCard
-                    displayId={task.displayId}
-                    projectId={task.projectId}
-                    taskId={String(task.taskId)}
-                    title={task.title}
-                />
-            </Box>
-        }
-        open
-    >
-        <Box
-            aria-hidden="true"
-            component="span"
-            data-testid="stop-card-anchor"
-            style={box}
-            sx={{ position: "absolute", pointerEvents: "none" }}
-        />
-    </AppTooltip>
-);
+                aria-hidden="true"
+                component="span"
+                data-testid="stop-card-anchor"
+                style={box}
+                sx={{ position: "absolute", pointerEvents: "none" }}
+            />
+        </AppTooltip>
+    );
+};

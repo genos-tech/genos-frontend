@@ -661,7 +661,6 @@ export const es: DeepPartial<FullMessages> = {
         },
         diagram: {
             milestoneFallback: "Hito",
-            label: "{title} · diagrama",
         },
         dates: {
             today: "Hoy",
@@ -6232,6 +6231,20 @@ export const es: DeepPartial<FullMessages> = {
                 sprintMark: "Fin del sprint: {date}",
                 dueSet: "Fecha límite fijada: {date}",
                 dueMoved: "Fecha límite cambiada a {date}",
+                linkHandle: "Arrastra a la tarea que espera a «{first}»",
+                linkHint: "Suelta sobre la tarea que espera a {first}",
+                linkPreview: "{waiting} esperará a {first}",
+                linkLoop: "Se formaría un bucle: {first} ya espera a {waiting}.",
+                linkAlready: "{waiting} ya espera a {first}.",
+                linkAdded: "{waiting} ahora espera a {first}",
+                linkRemoved: "{waiting} ya no espera a {first}",
+                removeLink: "Quitar este enlace",
+                removeLinkOf: "Quitar el enlace: {waiting} espera a {first}",
+                linkInherited: "Está definido en una tarea principal. Quítalo allí.",
+                addWait: "Añadir una tarea que espera",
+                pickerTitle: "¿A qué espera «{title}»?",
+                pickerSearch: "Buscar tareas",
+                pickerNone: "Ninguna tarea coincide",
                 moving: "Vence {date}. Pulsa Intro para guardar o Esc para cancelar.",
                 moveHint: "Mayús con la flecha izquierda o derecha cambia la fecha límite.",
                 cannotMove:
