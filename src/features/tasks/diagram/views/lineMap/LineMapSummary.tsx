@@ -26,9 +26,8 @@ export const LineMapSummary = ({
     const h = scheduleHeadline(schedule);
     const deciding = facts.deciding;
     const scope = isMilestone ? words.milestone : words.task;
-    const spare = deciding?.task.spareDays;
     const decides = deciding
-        ? fmt(spare != null && spare <= 0 ? scope.red : scope.last, {
+        ? fmt(scope.red, {
               task: info.get(deciding.task.taskId)?.title || deciding.task.displayId || "",
               date: dateText(deciding.task.end),
           })
@@ -55,7 +54,7 @@ export const LineMapSummary = ({
             }}
         >
             <Typography level="title-sm" sx={{ color: g.text.primary, overflowWrap: "anywhere" }}>
-                <ViewHint hint={words.hint}>
+                <ViewHint hint={`${text.tips.lines}${gap}${words.hint}`}>
                     {[facts.anyLink ? words.chains : words.noChains, decides, against]
                         .filter(Boolean)
                         .join(gap)}
@@ -63,6 +62,12 @@ export const LineMapSummary = ({
                         <Box component="span" sx={{ color: g.danger.text }}>
                             {gap}
                             {fmt(words.lateTasks, { count: facts.late })}
+                        </Box>
+                    )}
+                    {facts.dueAfterParent > 0 && (
+                        <Box component="span" sx={{ color: g.danger.text }}>
+                            {gap}
+                            {fmt(words.dueAfterParent, { count: facts.dueAfterParent })}
                         </Box>
                     )}
                 </ViewHint>

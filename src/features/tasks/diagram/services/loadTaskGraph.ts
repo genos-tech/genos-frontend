@@ -238,6 +238,25 @@ export const assembleDependencies = (
 };
 
 /**
+ * Each outside task with the name of the milestone it sits in, when that is another one than the
+ * graph's and its row is in this project (MIP-3145). No extra request: the rows are in hand.
+ */
+export const withMilestoneNames = (
+    ghosts: TaskTableProps[],
+    byId: ReadonlyMap<number, TaskTableProps>,
+    root: TaskTableProps | undefined
+): TaskTableProps[] => {
+    const names = new Map<number, string>();
+    for (const t of byId.values())
+        if (t.isMilestone && t.milestoneId != null && t.title) names.set(t.milestoneId, t.title);
+    return ghosts.map((ghost) => {
+        const id = byId.get(Number(ghost.id))?.milestoneId;
+        const name = id != null && id !== root?.milestoneId ? names.get(id) : undefined;
+        return name ? { ...ghost, milestoneName: name } : ghost;
+    });
+};
+
+/**
  * Compose the data the diagram needs:
  *  1. The project's tasks (`loadAllProjectTasks`: the browser's copy, synced).
  *  1b. Resolve the chain top above `anchorTaskId` (see
@@ -288,7 +307,7 @@ export const loadTaskGraph = async (
     return {
         rootTaskId,
         tasks: visibleTasks,
-        externalTasks,
+        externalTasks: withMilestoneNames(externalTasks, byId, byId.get(rootTaskId)),
         dependencyEdges,
         dependenciesIncomplete: !batch || batch.failedIds.length > 0,
     };

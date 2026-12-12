@@ -74,7 +74,8 @@ export const LineMapPanel = ({
     const zIndex = useDiagramZIndex() + 1;
     const s = task.scheduled;
     const down = [...info.values()].filter((o) => o.scheduled.waitingOn.includes(task.taskId));
-    const canStart = task.status.toLowerCase() === "open";
+    // As in Runway: no Start while it still waits on another task.
+    const canStart = task.status.toLowerCase() === "open" && s.group === "now";
     const inProgress = task.status.toLowerCase() === "wip";
     const list = (items: TaskInfo[], outside: TaskInfo["outsideWaits"]) =>
         items.length === 0 && outside.length === 0 ? (
@@ -118,7 +119,8 @@ export const LineMapPanel = ({
                             {o.displayId} {o.title}
                             <Box component="span" sx={{ color: g.text.secondary }}>
                                 {" · "}
-                                {isMilestone ? text.outside.milestone : text.outside.task}
+                                {o.from ??
+                                    (isMilestone ? text.outside.milestone : text.outside.task)}
                             </Box>
                         </Clickable>
                     </li>
