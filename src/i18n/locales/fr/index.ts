@@ -9221,6 +9221,33 @@ export const fr: DeepPartial<FullMessages> = {
                 saveFailed: "Non enregistré, la ligne est revenue comme avant.",
             },
             // Runway of a project's milestones (MIP-3136).
+            // The Line map of a project's milestones (MIP-3138).
+            projectLineMap: {
+                headline: "{linked} jalons ouverts sur {total} sont liés à un autre",
+                headlineNone: "Aucun jalon ouvert n’est lié à un autre",
+                explain:
+                    "Deux jalons sont liés quand une tâche de l’un bloque une tâche de l’autre. La flèche pointe vers celui qui attend.",
+                explainNone:
+                    "Des jalons sont liés quand une tâche de l’un bloque une tâche d’un autre. Aucun ne l’est aujourd’hui : il n’y a pas de carte à tracer.",
+                early: "{waiter} est à échéance le {date}, avant {blocker} qu’il attend (échéance le {blockerDate}).",
+                mapLabel: "Jalons liés, à leurs dates",
+                noDateTitle: "Liés, mais sans date : absents de la carte",
+                unlinkedTitle: "Non liés à un autre jalon",
+                legendLink: "L’un bloque l’autre",
+                legendEarly: "Échéance avant ce qu’il attend",
+                legendSprint: "Anneau en pointillés : fin du sprint",
+                footer: "Les jalons fermés ne sont pas affichés. Appuyez sur un jalon pour ouvrir son graphe de tâches.",
+                tips: {
+                    view: "Les jalons ouverts qui s’attendent, à leurs échéances.",
+                    head: "Ne compte que les jalons ouverts. Un jalon est lié quand l’une de ses tâches ouvertes bloque une tâche ouverte d’un autre jalon ouvert de ce projet, ou est bloquée par elle.",
+                    link: "Au moins une tâche ouverte du premier jalon bloque une tâche ouverte du second. La flèche pointe vers le second.",
+                    early: "Le jalon qui attend a une échéance plus proche que celui qu’il attend. Déplacez l’une des deux dates ou retirez le blocage entre leurs tâches.",
+                    today: "La date du jour sur cet appareil.",
+                    noDate: "Ils n’ont ni échéance ni fin de sprint : aucun jour où les placer. Fixez une échéance pour les voir sur la carte.",
+                    unlinked:
+                        "Aucune tâche ouverte ici ne bloque ni n’attend une tâche d’un autre jalon ouvert.",
+                },
+            },
             projectRunway: {
                 listLabel: "Jalons ouverts et s’ils tiendront leur échéance",
                 headline: "{ok} jalons sur {total, plural, other {#}} dans les temps",

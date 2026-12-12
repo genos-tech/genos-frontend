@@ -6043,6 +6043,33 @@ export const es: DeepPartial<FullMessages> = {
                 saveFailed: "No se guardó; la fila volvió a como estaba.",
             },
             // Runway of a project's milestones (MIP-3136).
+            // The Line map of a project's milestones (MIP-3138).
+            projectLineMap: {
+                headline: "{linked} de {total} hitos abiertos están enlazados con otro",
+                headlineNone: "Ningún hito abierto está enlazado con otro",
+                explain:
+                    "Dos hitos están enlazados cuando una tarea de uno bloquea una tarea del otro. La flecha apunta al que espera.",
+                explainNone:
+                    "Los hitos se enlazan cuando una tarea de uno bloquea una tarea de otro. Hoy no hay ninguno, así que no hay mapa que dibujar.",
+                early: "{waiter} vence el {date}, antes que {blocker}, del que depende (vence el {blockerDate}).",
+                mapLabel: "Hitos enlazados en sus fechas",
+                noDateTitle: "Enlazados, pero sin fecha, por lo que no están en el mapa",
+                unlinkedTitle: "Sin enlace con otro hito",
+                legendLink: "Uno bloquea al otro",
+                legendEarly: "Vence antes de lo que espera",
+                legendSprint: "Anillo discontinuo: fin del sprint",
+                footer: "Los hitos cerrados no se muestran. Pulsa un hito para abrir su propio gráfico de tareas.",
+                tips: {
+                    view: "Los hitos abiertos que se esperan entre sí, en sus fechas de vencimiento.",
+                    head: "Cuenta solo hitos abiertos. Un hito está enlazado cuando una de sus tareas abiertas bloquea una tarea abierta de otro hito abierto de este proyecto, o está bloqueada por ella.",
+                    link: "Al menos una tarea abierta del primer hito bloquea una tarea abierta del segundo. La flecha apunta al segundo.",
+                    early: "El hito que espera vence antes que aquel del que depende. Cambia una de las dos fechas o quita el bloqueo entre sus tareas.",
+                    today: "La fecha de hoy en este dispositivo.",
+                    noDate: "No tienen fecha de vencimiento ni fin de sprint, así que no hay día donde colocarlos. Pon una fecha para verlos en el mapa.",
+                    unlinked:
+                        "Ninguna tarea abierta de estos bloquea ni espera una tarea de otro hito abierto.",
+                },
+            },
             projectRunway: {
                 listLabel: "Hitos abiertos y si cada uno llegará a su fecha",
                 headline: "{ok} de {total, plural, one {# hito} other {# hitos}} en plazo",

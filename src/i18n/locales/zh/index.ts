@@ -8699,6 +8699,32 @@ export const zh: DeepPartial<FullMessages> = {
                 saveFailed: "未保存，该行已恢复原样。",
             },
             // Runway of a project's milestones (MIP-3136).
+            // The Line map of a project's milestones (MIP-3138).
+            projectLineMap: {
+                headline: "{total} 个未完成里程碑中有 {linked} 个与其他里程碑相关联",
+                headlineNone: "没有未完成里程碑与其他里程碑相关联",
+                explain:
+                    "当一个里程碑中的任务阻塞另一个里程碑中的任务时，两者相关联。箭头指向等待的一方。",
+                explainNone:
+                    "当一个里程碑中的任务阻塞另一个里程碑中的任务时，两者相关联。目前没有，因此没有可绘制的地图。",
+                early: "{waiter} 的截止日期是 {date}，早于它等待的 {blocker}（{blockerDate}）。",
+                mapLabel: "相关联的里程碑及其日期",
+                noDateTitle: "有关联但没有日期，因此不在地图上",
+                unlinkedTitle: "未与其他里程碑关联",
+                legendLink: "一方阻塞另一方",
+                legendEarly: "截止日早于所等待的对象",
+                legendSprint: "虚线圆环：冲刺结束日",
+                footer: "已关闭的里程碑不显示。点按里程碑可打开它自己的任务图。",
+                tips: {
+                    view: "按截止日期显示相互等待的未完成里程碑。",
+                    head: "只计算未完成的里程碑。当它的某个未完成任务阻塞本项目另一个未完成里程碑的未完成任务，或被其阻塞时，视为相关联。",
+                    link: "第一个里程碑中至少有一个未完成任务阻塞了第二个里程碑中的未完成任务。箭头指向第二个。",
+                    early: "等待方的截止日期早于它等待的对象。请调整其中一个日期，或移除任务之间的阻塞关系。",
+                    today: "本设备上的今天日期。",
+                    noDate: "它们没有截止日期，也没有冲刺结束日，因此无法放在某一天上。设置截止日期后即可在地图上看到。",
+                    unlinked: "这里没有未完成任务阻塞或等待其他未完成里程碑的任务。",
+                },
+            },
             projectRunway: {
                 listLabel: "未完成的里程碑，以及能否按期完成",
                 headline: "{total, plural, other {# 个里程碑中}} {ok} 个进展正常",

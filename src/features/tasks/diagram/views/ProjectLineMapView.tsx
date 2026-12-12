@@ -1,0 +1,300 @@
+import { useMemo } from "react";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import { Alert, Box, IconButton } from "@mui/joy";
+
+import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
+import { InfoTip } from "../../../../components/ui/InfoTip";
+import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
+import { localeDirection } from "../../../../i18n/types";
+import { g, type } from "../../../../theme/tokens";
+import { todayCalendarIso } from "../../../../utils/calendarDate";
+import { projectStandings, VERDICT_ORDER } from "../utils/milestoneVerdict";
+import { projectLineMap } from "../utils/projectLineMap";
+import { useStopCard } from "./lineMap/useStopCard";
+import { useWidth } from "./lineMap/useWidth";
+import { ProjectLineMapList } from "./projectLineMap/ProjectLineMapList";
+import { ProjectLineMapRows } from "./projectLineMap/ProjectLineMapRows";
+import { ProjectLineMapSvg } from "./projectLineMap/ProjectLineMapSvg";
+import { useProjectMapText, type ProjectMapShared } from "./projectLineMap/projectMapText";
+import type { TaskGraphViewProps } from "./taskGraphViews";
+import { EDGE } from "./verdictColors";
+import { ViewHint } from "./ViewHint";
+
+/** Under this width the map turns upright (a phone, or a narrow dialog). */
+const UPRIGHT_BELOW = 640;
+
+/**
+ * The Line map one level up (MIP-3138, drawings in MIP-3135): the open milestones that wait on
+ * each other, each on its due date, and under the map a plain list of the ones with no link, so
+ * a project with few links is not shown as an almost empty map. Pressing a milestone goes down
+ * to its own task graph. It reads what the milestone graph already loaded.
+ */
+const ProjectLineMapView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGraphViewProps) => {
+    const { t, locale } = useTranslation(withTasks);
+    const text = t.tasks.diagram.projectLineMap;
+    const runway = t.tasks.diagram.projectRunway;
+    const { graph, error, setError } = data;
+    const today = todayCalendarIso();
+    const { ref, width } = useWidth();
+    const upright = width > 0 && width < UPRIGHT_BELOW;
+    const rtl = localeDirection(locale) === "rtl";
+
+    const model = useMemo(() => {
+        if (!graph) return null;
+        const { rows } = projectStandings(graph, today, sprintEndByTaskId ?? new Map());
+        const projectIds = new Map(graph.tasks.map((r) => [Number(r.id), String(r.projectId)]));
+        return {
+            rows,
+            ...projectLineMap(rows),
+            rowById: new Map(rows.map((r) => [r.taskId, r])),
+            projectIds,
+        };
+    }, [graph, today, sprintEndByTaskId]);
+    const words = useProjectMapText();
+
+    // The one hover card of the view: of a stop on the map or of a title in the lists.
+    const card = useStopCard();
+
+    if (!model) return null;
+    const { rows, onMap, noDate, unlinked, linked, early, rowById, projectIds } = model;
+
+    const shared: ProjectMapShared = {
+        card,
+        words,
+        open: (taskId) => {
+            card.hide();
+            onOpenMilestone?.(taskId);
+        },
+        cardOf: (row) => ({
+            taskId: row.taskId,
+            displayId: row.displayId ?? `#${row.taskId}`,
+            title: row.title ?? "",
+            projectId: projectIds.get(row.taskId) ?? "",
+        }),
+    };
+
+    const anySprint = onMap.some((r) => r.dueFrom === "sprint");
+    const verdicts = VERDICT_ORDER.filter((v) => onMap.some((r) => r.verdict === v));
+
+    const legend = onMap.length > 0 && (
+        <Box
+            data-testid="project-line-map-key"
+            sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 0.75,
+                columnGap: 2,
+                px: 2,
+                py: 1,
+                color: g.text.secondary,
+                ...type("body-xs"),
+                flexShrink: 0,
+                borderTop: `1px solid ${g.border.subtle}`,
+            }}
+        >
+            <ViewHint hint={text.tips.link} sx={KEY} underline>
+                <Arrow color={g.accent.solid} />
+                {text.legendLink}
+            </ViewHint>
+            {early.length > 0 && (
+                <ViewHint hint={text.tips.early} sx={KEY} underline>
+                    <Arrow color={g.danger.solid} />
+                    {text.legendEarly}
+                </ViewHint>
+            )}
+            {!upright && (
+                <ViewHint hint={text.tips.today} sx={KEY} underline>
+                    <Box
+                        aria-hidden="true"
+                        component="span"
+                        sx={{ height: 14, borderInlineStart: `2px dashed ${g.accent.solid}` }}
+                    />
+                    {t.tasks.diagram.lineMap.today}
+                </ViewHint>
+            )}
+            {anySprint && (
+                <ViewHint hint={runway.tips.sprintEnds} sx={KEY} underline>
+                    <Ring color={g.text.secondary} dashed />
+                    {text.legendSprint}
+                </ViewHint>
+            )}
+            {verdicts.map((v) => (
+                <ViewHint key={v} hint={runway.tips[v]} sx={KEY} underline>
+                    <Ring color={EDGE[v]} />
+                    {runway.verdicts[v]}
+                </ViewHint>
+            ))}
+        </Box>
+    );
+
+    return (
+        <Box
+            ref={ref}
+            data-testid="project-line-map"
+            sx={{
+                flex: 1,
+                minWidth: 0,
+                minHeight: 0,
+                display: "flex",
+                flexDirection: "column",
+                overflow: upright ? "auto" : "hidden",
+            }}
+        >
+            {error && (
+                <Alert
+                    color="danger"
+                    role="alert"
+                    size="sm"
+                    sx={{ m: 1, flexShrink: 0 }}
+                    variant="soft"
+                    endDecorator={
+                        <IconButton
+                            aria-label={t.common.actions.close}
+                            color="danger"
+                            size="sm"
+                            variant="plain"
+                            onClick={() => setError(null)}
+                        >
+                            <CloseRoundedIcon />
+                        </IconButton>
+                    }
+                >
+                    {error}
+                </Alert>
+            )}
+            {rows.length === 0 ? (
+                <EmptyState body={runway.emptyHint} size="sm" title={runway.noMilestones} />
+            ) : (
+                <>
+                    <Box
+                        sx={{
+                            flex: upright ? "none" : 1,
+                            minHeight: 0,
+                            overflowY: upright ? "visible" : "auto",
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                px: 2,
+                                py: 1.5,
+                                background: g.bg.subtle,
+                                borderBottom: `1px solid ${g.border.default}`,
+                            }}
+                        >
+                            <Box
+                                component="h3"
+                                data-testid="project-line-map-headline"
+                                sx={{ ...type("title-sm"), color: g.text.primary, m: 0 }}
+                            >
+                                <InfoTip placement="bottom" title={text.tips.head}>
+                                    {linked === 0
+                                        ? text.headlineNone
+                                        : fmt(text.headline, { linked, total: rows.length })}
+                                </InfoTip>
+                            </Box>
+                            <Box sx={{ ...type("body-xs"), color: g.text.secondary, mt: 0.5 }}>
+                                {linked === 0 ? text.explainNone : text.explain}
+                            </Box>
+                            {early.map((link) => {
+                                const to = rowById.get(link.to)!;
+                                const from = rowById.get(link.from)!;
+                                return (
+                                    <Box
+                                        key={`${link.from}-${link.to}`}
+                                        data-testid="project-line-map-early"
+                                        sx={{ ...type("body-xs"), color: g.danger.text, mt: 0.5 }}
+                                    >
+                                        <InfoTip placement="bottom" title={text.tips.early}>
+                                            {fmt(text.early, {
+                                                waiter: words.name(to),
+                                                date: words.date(to.due!),
+                                                blocker: words.name(from),
+                                                blockerDate: words.date(from.due!),
+                                            })}
+                                        </InfoTip>
+                                    </Box>
+                                );
+                            })}
+                            {graph?.dependenciesIncomplete && (
+                                <Box sx={{ ...type("body-xs"), color: g.warning.text, mt: 0.5 }}>
+                                    {t.tasks.diagram.errors.dependenciesPartial}
+                                </Box>
+                            )}
+                        </Box>
+                        {onMap.length > 0 &&
+                            (upright ? (
+                                <ProjectLineMapRows model={model} rtl={rtl} shared={shared} />
+                            ) : (
+                                <ProjectLineMapSvg
+                                    model={model}
+                                    rtl={rtl}
+                                    shared={shared}
+                                    todayIso={today}
+                                    width={width}
+                                />
+                            ))}
+                        {noDate.length > 0 && (
+                            <ProjectLineMapList
+                                rows={noDate}
+                                shared={shared}
+                                testId="project-line-map-no-date"
+                                tip={text.tips.noDate}
+                                title={text.noDateTitle}
+                            />
+                        )}
+                        {unlinked.length > 0 && (
+                            <ProjectLineMapList
+                                rows={unlinked}
+                                shared={shared}
+                                testId="project-line-map-unlinked"
+                                tip={text.tips.unlinked}
+                                title={text.unlinkedTitle}
+                            />
+                        )}
+                        <Box
+                            sx={{
+                                px: 2,
+                                py: 1.25,
+                                borderTop: `1px solid ${g.border.subtle}`,
+                                ...type("body-xs"),
+                                color: g.text.secondary,
+                            }}
+                        >
+                            {text.footer}
+                        </Box>
+                    </Box>
+                    {legend}
+                </>
+            )}
+        </Box>
+    );
+};
+
+const KEY = { display: "inline-flex", alignItems: "center", gap: 0.75 } as const;
+
+const Arrow = ({ color }: { color: string }) => (
+    <svg aria-hidden="true" height="10" viewBox="0 0 24 10" width="24">
+        <path d="M1,5 H16" fill="none" stroke={color} strokeLinecap="round" strokeWidth="3" />
+        <path d="M23,5 L15,1 L15,9 Z" fill={color} />
+    </svg>
+);
+
+const Ring = ({ color, dashed }: { color: string; dashed?: boolean }) => (
+    <Box
+        aria-hidden="true"
+        component="span"
+        sx={{
+            width: 12,
+            height: 12,
+            flexShrink: 0,
+            borderRadius: "50%",
+            border: `${dashed ? 2 : 3}px ${dashed ? "dashed" : "solid"} ${color}`,
+            boxSizing: "border-box",
+        }}
+    />
+);
+
+// Fetched by `lazyScreen` in `scheduleViews.ts`.
+export default ProjectLineMapView;
