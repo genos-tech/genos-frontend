@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { Socket } from "socket.io-client";
+
+import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
+import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
+import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
+import { UserProps } from "../../../../types/admin";
+import { AllChatProps } from "../../../../types/chat";
+import { ModalProjectProfile } from "./ModalProjectProfile";
+import { UserProfile } from "./ModalUserProfile";
+
+type ProjectProfileDialogsProps = {
+    socket: Socket | null;
+    useTEM: TeamManagementState;
+    myself: UserProps;
+    setMyself: (value: UserProps) => void;
+    pmChat: AllChatProps;
+    open: boolean;
+    setOpen: (value: boolean) => void;
+    useCM: ChatManagementState;
+    useUISM: UIStateManagementState;
+};
+
+/** The project profile, with the member profile that opens from its member list. */
+export const ProjectProfileDialogs = (props: ProjectProfileDialogsProps) => {
+    const { useTEM, socket, myself, setMyself, pmChat, open, setOpen, useCM, useUISM } = props;
+    const [openUserProfile, setOpenUserProfile] = useState(false);
+    const [avatarUserId, setAvatarUserId] = useState<string | undefined>(undefined);
+
+    return (
+        <>
+            <ModalProjectProfile
+                myself={myself}
+                openModalProjectProfile={open}
+                pmChat={pmChat}
+                setAvatarUserId={setAvatarUserId}
+                setMyself={setMyself}
+                setOpenModalProjectProfile={setOpen}
+                setOpenUserProfile={setOpenUserProfile}
+                socket={socket}
+                useCM={useCM}
+                useTEM={useTEM}
+                useUISM={useUISM}
+            />
+
+            {avatarUserId && (
+                <UserProfile
+                    isYou={false}
+                    myself={myself}
+                    openUserProfile={openUserProfile}
+                    setMyself={setMyself}
+                    setOpenUserProfile={setOpenUserProfile}
+                    socket={socket}
+                    useCM={useCM}
+                    user={useTEM.teamMemberProfiles[avatarUserId]}
+                    useUISM={useUISM}
+                />
+            )}
+        </>
+    );
+};

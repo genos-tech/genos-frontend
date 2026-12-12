@@ -4,6 +4,7 @@ import AddIcon from "@mui/icons-material/Add";
 import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
 import ArrowBackIosNewRoundedIcon from "@mui/icons-material/ArrowBackIosNewRounded";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
+import KeyboardArrowRightRoundedIcon from "@mui/icons-material/KeyboardArrowRightRounded";
 import ListAltRoundedIcon from "@mui/icons-material/ListAltRounded";
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import UnarchiveOutlinedIcon from "@mui/icons-material/UnarchiveOutlined";
@@ -23,7 +24,8 @@ import { ModalProjectStatuses } from "./components/statuses/ModalProjectStatuses
 
 import { MobileOverlay } from "../../components/layout/MobileOverlay";
 import { MenuRow, MenuSurface } from "../../components/ui/MoreMenu";
-import { headerTouchTargetsSx } from "../../components/ui/touchTargets";
+import { PlainButton } from "../../components/ui/PlainButton";
+import { headerTouchTargetsSx, TOUCH_TARGET } from "../../components/ui/touchTargets";
 import { useAuth } from "../../context/authState";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../hooks/common/useProjectManagement";
@@ -33,11 +35,13 @@ import { NoteManagementState } from "../../hooks/notes/useNoteManagement";
 import { useSoloCreatePane } from "../../hooks/tasks/useSoloCreatePane";
 import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
-import { useTranslation } from "../../i18n";
+import { fmt, useTranslation } from "../../i18n";
 import { withTasks } from "../../i18n/sections/tasks";
 import { beginPending } from "../../services/pending/pendingStore";
 import { emitRequestError } from "../../services/requestErrorNotifier";
+import { g } from "../../theme/tokens";
 import { UserProps } from "../../types/admin";
+import { ProjectProfileDialogs } from "../admin/components/modals/ProjectProfileDialogs";
 import { archiveProject, unarchiveProject } from "../archive/archiveApi";
 import { ArchivedBanner } from "../archive/ArchivedBanner";
 import { useArchiveState, useIsProjectArchived } from "../archive/archiveState";
@@ -49,6 +53,8 @@ import { TaskNoteMain } from "../notes/task-notes/components/TaskNoteMain";
 import { LazyTaskDiagram } from "./diagram/components/LazyTaskDiagram";
 import { NO_ROOT_TASK_ID } from "./diagram/types";
 import { MobileTaskList } from "./MobileTaskList";
+
+const titleSx = { minWidth: 0, fontWeight: 700 } as const;
 
 type MobileTaskHomeProps = {
     useTEM: TeamManagementState;
@@ -218,6 +224,18 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
         setGraphProjectId(null);
     }
     const canManageStatuses = canCustomizeFields && !archived;
+    // The project profile (MIP-3194), the dialog the desktop header's avatar opens. It hangs off
+    // the project's chat, so without one the name stays plain text. Held like the graph above.
+    const pmChat = hasProject
+        ? useCM.allChats.find(
+              (chat) => chat.chatType === 3 && chat.project?.projectId === openProjectId
+          )
+        : undefined;
+    const projectName = usePM.currentProject?.projectName ?? t.tasks.mobile.tasks;
+    const [profileProjectId, setProfileProjectId] = useState<number | null>(null);
+    if (profileProjectId !== null && (!isActiveRoute || profileProjectId !== openProjectId)) {
+        setProfileProjectId(null);
+    }
 
     // Archive the open project, or put an archived one back. The list moves at once; a refusal
     // says so in one line, and the project stays as it was.
@@ -308,19 +326,48 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                     >
                         <ArrowBackIosNewRoundedIcon sx={{ fontSize: 18 }} />
                     </IconButton>
-                    <Typography
-                        level="title-sm"
-                        sx={{
-                            flex: 1,
-                            minWidth: 0,
-                            fontWeight: 700,
-                        }}
-                        noWrap
-                    >
-                        {showDashboard && !hasProject
-                            ? t.tasks.mobile.home
-                            : (usePM.currentProject?.projectName ?? t.tasks.mobile.tasks)}
-                    </Typography>
+                    <Box sx={{ flex: 1, minWidth: 0, display: "flex" }}>
+                        {pmChat ? (
+                            // The way into the project profile on a phone (MIP-3194).
+                            <PlainButton
+                                aria-haspopup="dialog"
+                                aria-label={fmt(t.chat.avatarButtons.projectProfile, {
+                                    name: projectName,
+                                })}
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 0.25,
+                                    minWidth: 0,
+                                    maxWidth: "100%",
+                                    px: 0.5,
+                                    borderRadius: g.radius.sm,
+                                    "&:hover, &:active": { bgcolor: g.hover },
+                                    "@media (pointer: coarse)": {
+                                        minWidth: TOUCH_TARGET,
+                                        minHeight: TOUCH_TARGET,
+                                    },
+                                }}
+                                onClick={() => setProfileProjectId(pmChat.project!.projectId)}
+                            >
+                                <Typography component="span" level="title-sm" sx={titleSx} noWrap>
+                                    {projectName}
+                                </Typography>
+                                <KeyboardArrowRightRoundedIcon
+                                    sx={{
+                                        flexShrink: 0,
+                                        fontSize: 18,
+                                        color: g.text.tertiary,
+                                        '[dir="rtl"] &': { transform: "scaleX(-1)" },
+                                    }}
+                                />
+                            </PlainButton>
+                        ) : (
+                            <Typography level="title-sm" sx={titleSx} noWrap>
+                                {showDashboard && !hasProject ? t.tasks.mobile.home : projectName}
+                            </Typography>
+                        )}
+                    </Box>
 
                     {/* View toggle + Create — only meaningful when a
                         specific project is open. In dashboard-only Home
@@ -652,6 +699,20 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                     useTM={useTM}
                     open
                     onClose={() => setGraphProjectId(null)}
+                />
+            )}
+            {pmChat && (
+                <ProjectProfileDialogs
+                    key={pmChat.chatId}
+                    myself={myself}
+                    open={profileProjectId === openProjectId}
+                    pmChat={pmChat}
+                    setMyself={setMyself}
+                    setOpen={(open) => setProfileProjectId(open ? (openProjectId ?? null) : null)}
+                    socket={socket}
+                    useCM={useCM}
+                    useTEM={useTEM}
+                    useUISM={useUISM}
                 />
             )}
             {importProjectId != null && openImportCsv && (
