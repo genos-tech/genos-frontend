@@ -3,6 +3,7 @@
 
 import type { TaskTableProps } from "../../../../types/tasks";
 import { isFinishedStatus } from "../../meta/taskStatuses";
+import { effectiveStatusOf, selectAncestorVerdicts } from "../../utils/closedByAncestor";
 import type { TaskGraph } from "../types";
 import { computeHiddenTaskIds } from "../utils/computeHiddenTaskIds";
 import type { Schedule, ScheduledTask } from "../utils/computeSchedule";
@@ -104,10 +105,17 @@ export const buildRunwayRows = (
 
     if (!hideClosed) {
         const hidden = computeHiddenTaskIds(graph.tasks, graph.rootTaskId, false);
+        // "Finished" as the schedule reads it: an open task under a closed parent is done too.
+        const verdicts = selectAncestorVerdicts(graph.tasks);
         for (const t of graph.tasks) {
             if (t.id == null || t.isMilestone === true) continue;
             const id = Number(t.id);
-            if (id === graph.rootTaskId || hidden.has(id) || !isFinishedStatus(t.status)) continue;
+            if (
+                id === graph.rootTaskId ||
+                hidden.has(id) ||
+                !isFinishedStatus(effectiveStatusOf(t, verdicts))
+            )
+                continue;
             rows.push({
                 taskId: id,
                 displayId: t.displayId ?? null,

@@ -114,6 +114,18 @@ describe("buildRunwayRows", () => {
     });
 });
 
+describe("buildRunwayRows under a closed parent", () => {
+    it("puts an open sub-task of a closed task in Done", () => {
+        const graph = graphOf([
+            root,
+            { id: 2, parentTaskId: "1" as never, status: "Closed" },
+            { id: 3, parentTaskId: "2" as never },
+        ]);
+        const rows = buildRunwayRows(graph, computeSchedule(graph, TODAY), false);
+        expect(rows.map((r) => [r.taskId, r.group])).toContainEqual([3, "done"]);
+    });
+});
+
 const dataOf = (graph: TaskGraph, over: Partial<TaskGraphData> = {}): TaskGraphData =>
     ({
         graph,
@@ -159,6 +171,21 @@ describe("RunwayView", () => {
     it("a refused save says why", () => {
         renderView(graphOf(tasksA), { error: "Task is locked" });
         expect(screen.getByRole("alert").textContent).toContain("Task is locked");
+    });
+
+    it("does not call a load warning a refused save", () => {
+        renderView(graphOf(tasksA), { error: "Some dependency lines could not be loaded" });
+        expect(screen.getByRole("alert").textContent).not.toContain("Not saved");
+    });
+
+    it("focus returns to the row after a date is saved", async () => {
+        renderView(graphOf(tasksA));
+        fireEvent.click(screen.getAllByRole("button", { name: /Worked-out date/ })[0]);
+        const dialog = await screen.findByRole("dialog");
+        fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+        await waitFor(() =>
+            expect(document.activeElement?.getAttribute("data-runway-row")).toBe("3")
+        );
     });
 
     it("a worked-out date opens the picker and saves only what is picked", async () => {

@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Alert, Box, Button, IconButton, Typography } from "@mui/joy";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
@@ -33,9 +33,14 @@ const toneColor = (tone: Tone | null) =>
 const toneFill = (tone: Tone | null) =>
     tone === "danger" ? g.danger.solid : tone === "warning" ? g.warning.solid : g.accent.solid;
 
-/** The scroller's list element: a real list, so a screen reader counts the rows. */
+/** The scroller's list element: a named list. */
 const RunwayList = forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
-    (props, ref) => <div {...props} ref={ref} role="list" />
+    (props, ref) => {
+        const { t } = useTranslation(withTasks);
+        return (
+            <div {...props} ref={ref} aria-label={t.tasks.diagram.runway.listLabel} role="list" />
+        );
+    }
 );
 RunwayList.displayName = "RunwayList";
 
@@ -65,10 +70,28 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const [dateFor, setDateFor] = useState<number | null>(null);
     const [busy, setBusy] = useState<ReadonlySet<number>>(new Set());
     const virtuoso = useRef<VirtuosoHandle>(null);
+    // Which items are on screen: the list's one Tab stop must be a row that is drawn.
+    const [range, setRange] = useState<{ startIndex: number; endIndex: number } | null>(null);
+    // A saved change can move its row: scroll to it and focus it once the new order is drawn.
+    const [refocus, setRefocus] = useState<{ id: number } | null>(null);
+    // Only a refused save of this view is called "Not saved"; a load warning is not one.
+    const [refused, setRefused] = useState(false);
+    // The dates of a refused save, so reopening the picker does not lose them.
+    const refusedDates = useRef(
+        new Map<number, { startDate: string | null; dueDate: string | null }>()
+    );
 
     // A row that is gone (closed, deleted) cannot stay picked or focused.
     const picked = pickedId != null ? (rowById.get(pickedId) ?? null) : null;
-    const focused = focusId != null && rowById.has(focusId) ? focusId : (rowIds[0] ?? null);
+    const focusTarget = focusId != null && rowById.has(focusId) ? focusId : (rowIds[0] ?? null);
+    const focused = useMemo(() => {
+        if (!range) return focusTarget;
+        const drawn = items
+            .slice(range.startIndex, range.endIndex + 1)
+            .flatMap((it) => (it.kind === "row" ? [it.row.taskId] : []));
+        if (focusTarget != null && drawn.includes(focusTarget)) return focusTarget;
+        return drawn[0] ?? focusTarget;
+    }, [range, items, focusTarget]);
 
     const waitsOn = useMemo(() => new Set(picked?.waitsOn ?? []), [picked]);
     const unlocks = useMemo(() => new Set(picked?.unlocks ?? []), [picked]);
@@ -88,19 +111,29 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         } else if (tries > 0) requestAnimationFrame(() => focusRow(id, tries - 1));
     }, []);
 
+    const scrollToRow = useCallback(
+        (id: number, done?: () => void) => {
+            const index = items.findIndex((it) => it.kind === "row" && it.row.taskId === id);
+            if (index >= 0) virtuoso.current?.scrollIntoView({ index, behavior: "auto", done });
+        },
+        [items]
+    );
+
     const moveFocus = (id: number) => {
         setFocusId(id);
-        const index = items.findIndex((it) => it.kind === "row" && it.row.taskId === id);
         // Focus at once, so a held arrow key never stalls; again once the list has scrolled,
         // so the whole row is in view.
-        if (index >= 0)
-            virtuoso.current?.scrollIntoView({
-                index,
-                behavior: "auto",
-                done: () => focusRow(id),
-            });
+        scrollToRow(id, () => focusRow(id));
         focusRow(id);
     };
+
+    useEffect(() => {
+        if (!refocus) return;
+        scrollToRow(refocus.id, () => focusRow(refocus.id));
+        focusRow(refocus.id);
+        // Once per saved change, not on every re-rank.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [refocus]);
 
     const onRowKey = (e: React.KeyboardEvent<HTMLElement>, row: RunwayRow) => {
         if (e.target !== e.currentTarget) return;
@@ -121,20 +154,24 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         }
     };
 
-    // A change reorders the rows: the focus goes back to the row it was in.
-    const run = async (row: RunwayRow, save: () => Promise<boolean>) => {
-        const hadFocus = document.activeElement?.closest(`[data-runway-row="${row.taskId}"]`);
+    // A change reorders the rows: the focus goes back to the row it was made on.
+    const run = async (row: RunwayRow, save: () => Promise<boolean>, fromDialog = false) => {
+        const hadFocus =
+            fromDialog ||
+            document.activeElement?.closest(`[data-runway-row="${row.taskId}"]`) != null;
         setBusy((s) => new Set(s).add(row.taskId));
-        setError(null);
+        if (refused) setError(null);
+        setRefused(false);
         const ok = await save();
         setBusy((s) => {
             const next = new Set(s);
             next.delete(row.taskId);
             return next;
         });
-        if (hadFocus || document.activeElement === document.body) {
+        setRefused(!ok);
+        if (hadFocus) {
             setFocusId(row.taskId);
-            focusRow(row.taskId);
+            setRefocus({ id: row.taskId });
         }
         return ok;
     };
@@ -297,6 +334,8 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         return (
             <Box
                 aria-current={isPicked ? "true" : undefined}
+                aria-posinset={rowIds.indexOf(row.taskId) + 1}
+                aria-setsize={rowIds.length}
                 data-runway-row={row.taskId}
                 role="listitem"
                 tabIndex={row.taskId === focused ? 0 : -1}
@@ -408,7 +447,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
 
     const renderItem = (_index: number, item: RunwayItem) =>
         item.kind === "header" ? (
-            <Box role="listitem" sx={{ px: 2, pt: 2, pb: 0.75 }}>
+            <Box role="presentation" sx={{ px: 2, pt: 2, pb: 0.75 }}>
                 <Typography
                     component="h3"
                     level="body-xs"
@@ -452,7 +491,10 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                                     "&:hover": { textDecoration: "underline" },
                                     "&:focus-visible": { outline: `2px solid ${g.focus}` },
                                 }}
-                                onClick={() => pick(id)}
+                                onClick={() => {
+                                    pick(id);
+                                    scrollToRow(id);
+                                }}
                             >
                                 {r?.displayId ?? id} {r?.title ?? ""}
                             </Box>
@@ -636,7 +678,8 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             </IconButton>
                         }
                     >
-                        {text.saveFailed} {error}
+                        {refused ? `${text.saveFailed} ` : ""}
+                        {error}
                     </Alert>
                 )}
                 {noTarget && (
@@ -653,13 +696,14 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     </Box>
                 )}
                 {empty ?? (
-                    <Box aria-label={text.listLabel} sx={{ flex: 1, minHeight: 0 }}>
+                    <Box sx={{ flex: 1, minHeight: 0 }}>
                         <Virtuoso
                             ref={virtuoso}
                             components={{ List: RunwayList }}
                             data={items}
                             defaultItemHeight={60}
                             itemContent={renderItem}
+                            rangeChanged={setRange}
                             style={{ height: "100%" }}
                             computeItemKey={(_i, item) =>
                                 item.kind === "header" ? `h-${item.group}` : `r-${item.row.taskId}`
@@ -669,6 +713,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 )}
             </Box>
             <Box
+                aria-live="polite"
                 sx={{
                     flexShrink: 0,
                     width: { md: 300 },
@@ -683,14 +728,23 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             </Box>
             {dateRow && (
                 <NodeDateEditor
-                    dueDate={dateRow.dueDate}
-                    startDate={dateRow.startDate}
+                    dueDate={refusedDates.current.get(dateRow.taskId)?.dueDate ?? dateRow.dueDate}
                     zIndex={zIndex + 1}
+                    startDate={
+                        refusedDates.current.get(dateRow.taskId)?.startDate ?? dateRow.startDate
+                    }
                     onClose={() => setDateFor(null)}
                     onSave={(patch) => {
                         const row = dateRow;
                         setDateFor(null);
-                        void run(row, () => changeTask(row.taskId, patch));
+                        void run(row, () => changeTask(row.taskId, patch), true).then((ok) => {
+                            if (ok) refusedDates.current.delete(row.taskId);
+                            else
+                                refusedDates.current.set(row.taskId, {
+                                    startDate: patch.startDate,
+                                    dueDate: patch.dueDate,
+                                });
+                        });
                     }}
                 />
             )}
