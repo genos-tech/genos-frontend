@@ -171,4 +171,26 @@ describe("useTaskGraphData", () => {
         expect(result.current.layoutRequest.id).toBe(2);
         expect(useTM.loadUpdatedTask).toHaveBeenCalledWith(1);
     });
+    // MIP-3123: the header pill reads `overview`, which must follow every change of the graph.
+    it("the header count follows an added sub-task", async () => {
+        createDiagramSubtask.mockResolvedValue({ ok: true, taskId: 77, displayId: "MIP-77" });
+        const { result } = setup();
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        const before = result.current.overview?.total ?? 0;
+        await act(async () => {
+            await result.current.addSubtask(6);
+        });
+        expect(result.current.overview?.total).toBe(before + 1);
+    });
+
+    it("the header count follows a status change", async () => {
+        patchTaskFields.mockResolvedValue({ ok: true });
+        const { result } = setup();
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        const before = result.current.overview?.closed ?? 0;
+        await act(async () => {
+            await result.current.changeTask(6, { status: "Closed" });
+        });
+        expect(result.current.overview?.closed).toBe(before + 1);
+    });
 });
