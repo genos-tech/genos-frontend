@@ -1,4 +1,9 @@
 import { calendarDaysUntil, localCalendarIso, parseCalendarDate } from "../../utils/calendarDate";
+import {
+    cleanWorkingDays,
+    isWorkingDay,
+    type WorkingDays,
+} from "../tasks/diagram/utils/workingDays";
 import type { BriefingTask, BriefingToday } from "./briefingToday";
 
 /**
@@ -10,17 +15,22 @@ import type { BriefingTask, BriefingToday } from "./briefingToday";
 export type TodayAction = "done" | "tomorrow";
 
 /**
- * The next working day after a calendar day (`YYYY-MM-DD`), Monday to Friday: Friday and the
- * weekend give Monday. Works on the calendar day itself, so it is the member's own day wherever
+ * The next working day of the task's project after a calendar day (`YYYY-MM-DD`). Monday to
+ * Friday when the project says nothing: then Friday and the weekend give Monday. Works on the calendar day itself, so it is the member's own day wherever
  * the browser is (the briefing's `window.localDate` is already in the member's time zone).
  * `null` for a date it cannot read.
  */
-export const nextWorkingDay = (isoDay: string | null | undefined): string | null => {
+export const nextWorkingDay = (
+    isoDay: string | null | undefined,
+    workingDays?: WorkingDays
+): string | null => {
     const base = parseCalendarDate(isoDay);
     if (!base) return null;
     const next = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1);
-    // 6 = Saturday, 0 = Sunday.
-    while (next.getDay() === 6 || next.getDay() === 0) {
+    const days = cleanWorkingDays(workingDays);
+    const dayNumber = () =>
+        Date.UTC(next.getFullYear(), next.getMonth(), next.getDate()) / 86_400_000;
+    while (!isWorkingDay(dayNumber(), days)) {
         next.setDate(next.getDate() + 1);
     }
     return localCalendarIso(next);
