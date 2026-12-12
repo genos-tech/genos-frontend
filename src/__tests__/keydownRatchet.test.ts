@@ -60,6 +60,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
         count: 1,
         why: "not a shortcut: any key in a text field loads the note lists the `#` menu reads (MIP-2725); it handles no key and prevents nothing",
     },
+    "features/tasks/diagram/views/lineMap/useDotMove.ts": {
+        count: 1,
+        why: "Escape cancels a dot being dragged on the Line map (MIP-3147): a gesture with its own state, listening in the capture phase so the dialog stays open, and only while the pointer is down",
+    },
     "lp/kit/LpShell.tsx": { count: 1, why: "Escape on the marketing site, a separate surface" },
 };
 

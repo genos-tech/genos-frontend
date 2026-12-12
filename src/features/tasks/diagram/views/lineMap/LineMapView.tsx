@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Box, Button } from "@mui/joy";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Alert, Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
@@ -7,6 +7,10 @@ import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { localeDirection } from "../../../../../i18n/types";
 import { g, type } from "../../../../../theme/tokens";
+import { useArchiveState } from "../../../../archive/archiveState";
+import { useProjectReadOnly } from "../../../../archive/useProjectReadOnly";
+import { isoOfDay } from "../../utils/lineMapGeometry";
+import { previewSchedule } from "../../utils/previewSchedule";
 import type { TaskGraphViewProps } from "../taskGraphViews";
 import { ViewHint } from "../ViewHint";
 import { useLineMapModel } from "./lineMapModel";
@@ -14,6 +18,7 @@ import { LineMapPanel } from "./LineMapPanel";
 import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
 import { LineMapSvg } from "./LineMapSvg";
+import { useDotMove } from "./useDotMove";
 import { useWidth } from "./useWidth";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
@@ -40,6 +45,74 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
     const chain = selected ? model.chainOf(selected.taskId) : null;
     const panelW = upright ? width : PANEL_W;
 
+    // Moving a dot to change its due date (MIP-3147). An archived project is read-only.
+    const readOnly = useProjectReadOnly();
+    const archived = useArchiveState().archivedProjects;
+    const canMove = (id: number) =>
+        !readOnly &&
+        model.map.axis === "epochDay" &&
+        !archived.some((p) => String(p.projectId) === model.info.get(id)?.projectId);
+    const [focusId, setFocusId] = useState<number | null>(null);
+    const mover = useDotMove({
+        dayOf: (id) => model.map.stopByTaskId.get(id)?.day ?? null,
+        dueOf: (id) => model.info.get(id)?.dueDate ?? null,
+        canMove,
+        onChange: (id, patch) => {
+            // The reason of an earlier refusal must not stand beside this save.
+            data.setError?.(null);
+            return data.changeTask(id, patch);
+        },
+        minDay:
+            Math.min(
+                dayNumber(model.todayIso),
+                ...model.map.lines.slice(0, model.visibleCount).map((l) => l.startDay)
+            ) - 1,
+        // The stop may be drawn on another line now: focus it again, unless the person left it.
+        onKeysSaved: (id) => {
+            const at = document.activeElement;
+            const own = at?.getAttribute("data-stop") ?? at?.getAttribute("data-row");
+            if (at === document.body || own === String(id)) setFocusId(id);
+        },
+    });
+    const { move } = mover;
+    // While a dot moves, the chain around it is drawn as it would be. Nothing is saved.
+    const { shown, finishIso } = useMemo(() => {
+        if (!move || !data.graph) return { shown: model, finishIso: null };
+        const next = previewSchedule(data.graph, schedule, move.taskId, isoOfDay(move.day));
+        const info = new Map(model.info);
+        // Where it would really finish, when that is another day than the one it is held on.
+        const held = isoOfDay(move.day);
+        const real = next.byId.get(move.taskId)?.end ?? null;
+        for (const [id, task] of model.info) {
+            const scheduled = next.byId.get(id) ?? task.scheduled;
+            if (id !== move.taskId) {
+                info.set(id, { ...task, scheduled });
+                continue;
+            }
+            // The moved dot is where the person holds it, also before what it waits on.
+            const end = isoOfDay(move.day);
+            const start = scheduled.start && scheduled.start < end ? scheduled.start : end;
+            info.set(id, { ...task, scheduled: { ...scheduled, start, end, estimated: false } });
+        }
+        return { shown: { ...model, info }, finishIso: real === held ? null : real };
+    }, [model, move, data.graph, schedule]);
+    // What the chip over a moving dot says.
+    const moveText = move
+        ? [
+              fmt(text.dueMark, { date: mover.dateText(isoOfDay(move.day)) }),
+              finishIso && `${text.finishes} ${mover.dateText(finishIso)}`,
+          ]
+              .filter(Boolean)
+              .join(" · ")
+        : "";
+    const hintId = useId();
+    const { cancel } = mover;
+    useEffect(() => {
+        if (move && !model.info.has(move.taskId)) cancel();
+    }, [move, model.info, cancel]);
+    // Turned upright or back mid-move: the dot under the pointer is another one now.
+    useEffect(() => cancel, [upright, cancel]);
+
     // A pick that left the schedule (closed, deleted) clears itself.
     useEffect(() => {
         if (selectedId != null && !model.info.has(selectedId)) setSelectedId(null);
@@ -47,7 +120,6 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
 
     // The control that had focus (a panel link, Clear) is gone after these: move focus to the
     // task's stop or row, so a keyboard user keeps their place.
-    const [focusId, setFocusId] = useState<number | null>(null);
     useEffect(() => {
         if (focusId == null) return;
         box?.querySelector<HTMLElement>(
@@ -206,6 +278,20 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                     flexDirection: "column",
                 }}
             >
+                <Box component="span" id={hintId} sx={visuallyHidden}>
+                    {text.moveHint}
+                </Box>
+                <Box component="span" role="status" sx={visuallyHidden}>
+                    {move?.by === "keys"
+                        ? fmt(text.moving, { date: mover.dateText(isoOfDay(move.day)) })
+                        : ""}
+                </Box>
+                {/* Why a save was refused. */}
+                {data.error && (
+                    <Alert color="danger" sx={{ m: 1 }} variant="soft">
+                        {data.error}
+                    </Alert>
+                )}
                 <LineMapSummary model={model} schedule={schedule} />
                 <Box
                     ref={scrollRef}
@@ -214,19 +300,28 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                         minHeight: 0,
                         overflow: upright ? "visible" : "auto",
                     }}
+                    data-linemap-scroll
                 >
                     {upright ? (
                         <LineMapRows
+                            canMove={canMove}
                             chain={chain}
-                            model={model}
+                            hintId={hintId}
+                            model={shown}
+                            mover={mover}
+                            moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
                             onPick={setSelectedId}
                         />
                     ) : (
                         <LineMapSvg
+                            canMove={canMove}
                             chain={chain}
-                            model={model}
+                            hintId={hintId}
+                            model={shown}
+                            mover={mover}
+                            moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
                             width={mapWidth}
@@ -268,6 +363,20 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
         </Box>
     );
 };
+
+const dayNumber = (iso: string): number => {
+    const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+    return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
+};
+
+const visuallyHidden = {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+} as const;
 
 const Swatch = ({
     dashed,

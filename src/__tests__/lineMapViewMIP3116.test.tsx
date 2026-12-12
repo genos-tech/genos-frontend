@@ -504,8 +504,12 @@ describe("complex dependencies", () => {
             const model = useLineMapModel(computeSchedule(diamond, TODAY), diamond, true);
             return (
                 <LineMapRows
+                    canMove={() => false}
                     chain={null}
+                    hintId="hint"
                     model={model}
+                    mover={{ move: null } as never}
+                    moveText=""
                     rtl={false}
                     selectedId={null}
                     onPick={() => {}}
