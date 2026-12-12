@@ -4,7 +4,7 @@
  * light and dark, `ja` and `ar`) is checked by screenshot, not here: jsdom has no layout.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { TaskGraphData } from "../features/tasks/diagram/hooks/useTaskGraphData";
@@ -19,6 +19,7 @@ import {
     labelWidth,
     mondayOf,
     placeLabels,
+    placeMarks,
     workStartDay,
     xOfDay,
 } from "../features/tasks/diagram/utils/lineMapGeometry";
@@ -32,6 +33,22 @@ import type { TaskTableProps } from "../types/tasks";
 vi.mock("../features/tasks/components/card/parts", () => ({
     AssigneeAvatar: ({ name }: { name?: string | null }) => <span>{name}</span>,
 }));
+
+// The card itself is the `#` mention's and needs the app's providers.
+vi.mock("../features/tasks/components/TaskMentionHoverCard", () => ({
+    TaskMentionHoverCard: (p: { projectId: string; taskId: string; displayId: string }) => (
+        <div data-testid="task-card">
+            {p.projectId}/{p.taskId}/{p.displayId}
+        </div>
+    ),
+}));
+
+/** jsdom keeps no `pointerType` on its pointer events. */
+const pointer = (el: Element, type: "down" | "over" | "out", pointerType: string) => {
+    const event = new MouseEvent(`pointer${type}`, { bubbles: true });
+    Object.defineProperty(event, "pointerType", { value: pointerType });
+    fireEvent(el, event);
+};
 
 const TODAY = "2026-12-07";
 
@@ -146,9 +163,25 @@ describe("the axis", () => {
         const map = layoutLineMap(computeSchedule(makeGraph(6, 3, "2026-12-11"), TODAY));
         const ltr = buildAxis(map, map.lines.length, null, 900, false);
         const rtl = buildAxis(map, map.lines.length, null, 900, true);
+        // A due date after every task is inside the axis too.
+        const later = buildAxis(map, map.lines.length, null, 900, false, ltr.lastDay + 5);
+        expect(later.lastDay).toBe(ltr.lastDay + 6);
         const d = ltr.firstDay + 5;
         expect(xOfDay(ltr, d) + xOfDay(rtl, d)).toBeCloseTo(ltr.width);
         expect(xOfDay(rtl, d + 1)).toBeLessThan(xOfDay(rtl, d));
+    });
+
+    it("keeps the Today and due words apart", () => {
+        const at = (x: number) => ({ x, width: 60 });
+        expect(placeMarks(at(100), at(300), 900, false)).toEqual({ today: 100, due: 300 });
+        for (const rtl of [false, true]) {
+            const same = placeMarks(at(100), at(100), 900, rtl);
+            expect(Math.abs(same.today - same.due)).toBeGreaterThanOrEqual(66);
+            expect(same.today < same.due).toBe(!rtl);
+        }
+        const edge = placeMarks(at(890), at(880), 900, false);
+        expect(edge.today + 30).toBeLessThanOrEqual(900);
+        expect(edge.due).toBeLessThan(edge.today);
     });
 
     it("knows Mondays and weekends (epoch day 4 is a Monday)", () => {
@@ -232,13 +265,85 @@ describe("LineMapView", () => {
         );
     });
 
-    it("shows one tooltip for the focused stop, saying what its date and spare days mean", async () => {
+    const firstStop = () => screen.getAllByRole("button", { name: /Task number/ })[0];
+    const setUp = () => {
         const graph = makeGraph(12, 4);
+        for (const task of graph.tasks ?? []) Object.assign(task, { projectId: "3" });
         renderView(computeSchedule(graph, TODAY), graph);
-        fireEvent.focus(screen.getAllByRole("button", { name: /Task number/ })[0]);
-        const tip = await screen.findByRole("tooltip");
-        expect(tip.textContent).toMatch(/Task number \d+/);
-        expect(tip.textContent).toMatch(/(Spare days|Days over):/);
+    };
+
+    it("shows the # mention's task card for the focused stop, and Escape closes it", () => {
+        setUp();
+        const stop = firstStop();
+        fireEvent.focus(stop);
+        expect(screen.getByTestId("task-card").textContent).toMatch(/^3\/\d+\/T-\d+$/);
+        fireEvent.keyDown(stop, { key: "Escape" });
+        expect(screen.queryByTestId("task-card")).toBeNull();
+    });
+
+    it("opens the card under a resting mouse, not under one that only passes", () => {
+        vi.useFakeTimers();
+        try {
+            setUp();
+            const stop = firstStop();
+            pointer(stop, "over", "mouse");
+            pointer(stop, "out", "mouse");
+            act(() => void vi.advanceTimersByTime(1000));
+            expect(screen.queryByTestId("task-card")).toBeNull();
+            pointer(stop, "over", "mouse");
+            act(() => void vi.advanceTimersByTime(300));
+            expect(screen.getByTestId("task-card")).toBeTruthy();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("picks the stop on a tap and keeps its card until a tap elsewhere", () => {
+        setUp();
+        const stop = firstStop();
+        pointer(stop, "down", "touch");
+        pointer(stop, "out", "touch");
+        fireEvent.click(stop);
+        expect(screen.getByTestId("line-map-panel")).toBeTruthy();
+        expect(screen.getByTestId("task-card")).toBeTruthy();
+        pointer(document.body, "down", "touch");
+        expect(screen.queryByTestId("task-card")).toBeNull();
+    });
+
+    it("shows no card after a mouse click: the panel explains", () => {
+        setUp();
+        const stop = firstStop();
+        fireEvent.focus(stop);
+        pointer(stop, "down", "mouse");
+        fireEvent.click(stop);
+        expect(screen.getByTestId("line-map-panel")).toBeTruthy();
+        expect(screen.queryByTestId("task-card")).toBeNull();
+    });
+
+    it("draws the milestone's due date like Today, and none without one", () => {
+        const graph = makeGraph(6, 3, "2026-12-23");
+        renderView(computeSchedule(graph, TODAY), graph);
+        expect(screen.getByTestId("due-mark-label").textContent).toBe("Due Dec 23");
+        expect(screen.getByTestId("due-mark")).toBeTruthy();
+    });
+
+    it("names a sprint end as one, and draws no line without any target date", () => {
+        const graph = makeGraph(6, 3, "");
+        renderView(computeSchedule(graph, TODAY, { sprintEnd: "2026-12-18" }), graph);
+        expect(screen.getByTestId("due-mark-label").textContent).toBe("Sprint ends Dec 18");
+    });
+
+    it("has no due line without a due date or a sprint", () => {
+        const graph = makeGraph(6, 3, "");
+        renderView(computeSchedule(graph, TODAY), graph);
+        expect(screen.queryByTestId("due-mark")).toBeNull();
+    });
+
+    it("puts the key under the map", () => {
+        setUp();
+        const key = screen.getByTestId("line-map-key");
+        const stop = firstStop();
+        expect(stop.compareDocumentPosition(key) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 });
 

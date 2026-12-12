@@ -9321,6 +9321,8 @@ export const fr: DeepPartial<FullMessages> = {
                 showRest:
                     "Afficher {count, plural, one {# ligne de plus} other {# lignes de plus}}",
                 showFewer: "Afficher moins de lignes",
+                dueMark: "Échéance : {date}",
+                sprintMark: "Fin du sprint : {date}",
                 legendLines:
                     "Chaque ligne est une chaîne ; chaque cercle est une tâche au jour où elle devrait finir",
                 legendLink: "Flèche grise : attend aussi une tâche d’une autre ligne",

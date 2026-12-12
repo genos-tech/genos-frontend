@@ -6081,6 +6081,8 @@ export const hi: DeepPartial<FullMessages> = {
                 clearPick: "चयन हटाएँ",
                 showRest: "{count, plural, one {# और लाइन} other {# और लाइनें}} दिखाएँ",
                 showFewer: "कम लाइनें दिखाएँ",
+                dueMark: "देय तारीख़ {date}",
+                sprintMark: "स्प्रिंट समाप्त {date}",
                 legendLines:
                     "हर रेखा एक कड़ी है; हर गोला एक कार्य है, जिस दिन उसे पूरा होना चाहिए",
                 legendLink: "धूसर तीर: दूसरी रेखा के कार्य की भी प्रतीक्षा",

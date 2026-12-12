@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
 import { lineColor, useLineMapText, type LineMapModel } from "./lineMapModel";
-import { StopTip } from "./StopTip";
+import { StopCard, useStopCard } from "./StopCard";
 
 const ROW_H = 56;
 const COL_W = 14;
@@ -27,9 +27,10 @@ type Props = {
  */
 export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) => {
     const { map, visibleCount, info } = model;
-    const { dateOf, spareText, nameOf, stopTip, waitsText, text } = useLineMapText();
-    // The row whose tooltip shows: the one under the mouse or the keyboard focus.
-    const [tipId, setTipId] = useState<number | null>(null);
+    const { dateOf, spareText, nameOf, waitsText, text } = useLineMapText();
+    // The row whose card shows: the one under the mouse, the keyboard focus or a finger.
+    const { cardId, show, hover, hide } = useStopCard();
+    const touched = useRef(false);
     const ids = map.finishOrder.filter(
         (id) => (map.stopByTaskId.get(id)?.line ?? Infinity) < visibleCount && info.has(id)
     );
@@ -190,12 +191,24 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                                 outlineOffset: -2,
                             },
                         }}
-                        onBlur={() => setTipId(null)}
-                        onClick={() => onPick(sel ? null : id)}
-                        onPointerLeave={() => setTipId(null)}
+                        onBlur={hide}
+                        onClick={() => {
+                            // A tap shows the card. After a mouse click the panel explains.
+                            if (touched.current && !sel) show(id);
+                            else hide();
+                            touched.current = false;
+                            onPick(sel ? null : id);
+                        }}
+                        onPointerDown={(e: React.PointerEvent) => {
+                            touched.current = e.pointerType !== "mouse";
+                        }}
+                        // A lifted finger "leaves" too: its card stays.
+                        onPointerLeave={(e: React.PointerEvent) => {
+                            if (e.pointerType === "mouse") hide();
+                        }}
                         onFocus={(e: React.FocusEvent<HTMLElement>) => {
-                            // A tap focuses too: it picks the row, and the panel explains.
-                            if (e.currentTarget.matches(":focus-visible")) setTipId(id);
+                            // Only a focus the keyboard made: a tap is handled by the click.
+                            if (e.currentTarget.matches(":focus-visible")) show(id);
                         }}
                         onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
                             const root = e.currentTarget.parentElement as HTMLElement;
@@ -204,17 +217,17 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                                 focusRow(id, e.key === "ArrowDown" ? 1 : -1, root);
                             } else if (
                                 e.key === "Escape" &&
-                                (tipId != null || selectedId != null)
+                                (cardId != null || selectedId != null)
                             ) {
-                                // Closes the tooltip, then clears the pick: the dialog stays.
+                                // Closes the card, then clears the pick: the dialog stays.
                                 e.preventDefault();
                                 e.stopPropagation();
-                                if (tipId != null) setTipId(null);
+                                if (cardId != null) hide();
                                 else onPick(null);
                             }
                         }}
                         onPointerEnter={(e: React.PointerEvent) => {
-                            if (e.pointerType === "mouse") setTipId(id);
+                            if (e.pointerType === "mouse") hover(id);
                         }}
                     >
                         <Box sx={{ display: "flex", gap: 0.75, minWidth: 0, ...type("body-sm") }}>
@@ -273,22 +286,12 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                     </Box>
                 );
             })}
-            {tipId != null && info.has(tipId) && rowOf.has(tipId) && (
-                // A box over the strip of lines, so `x` counts from the strip's own left edge
-                // on whichever side the strip sits.
-                <Box sx={{ position: "absolute", top: 0, insetInlineStart: 0, width: stripW }}>
-                    <StopTip
-                        key={tipId}
-                        x={colX(map.stopByTaskId.get(tipId)!.line)}
-                        y={yOf(rowOf.get(tipId)!)}
-                        title={stopTip(
-                            info.get(tipId)!,
-                            model.targetSource,
-                            info,
-                            model.isMilestone
-                        )}
-                    />
-                </Box>
+            {cardId != null && info.has(cardId) && rowOf.has(cardId) && (
+                <StopCard
+                    key={cardId}
+                    box={{ left: 0, top: rowOf.get(cardId)! * rowH, width: "100%", height: rowH }}
+                    task={info.get(cardId)!}
+                />
             )}
         </Box>
     );

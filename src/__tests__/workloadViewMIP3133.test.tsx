@@ -207,6 +207,13 @@ describe("WorkloadView", () => {
         expect(screen.queryByTestId("even-share")).toBeNull();
     });
 
+    it("keeps the key at the bottom, under the people", () => {
+        mount(graphOf(TEAM));
+        const key = screen.getByTestId("workload-key");
+        const aiko = screen.getByRole("region", { name: "Aiko" });
+        expect(aiko.compareDocumentPosition(key) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     it("folds a person's tasks and opens a task from its title", () => {
         const data = mount(graphOf(TEAM));
         fireEvent.click(screen.getByRole("button", { name: "Task 2" }));

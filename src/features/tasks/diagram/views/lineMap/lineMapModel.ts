@@ -16,6 +16,7 @@ export type TaskInfo = {
     taskId: number;
     displayId: string;
     title: string;
+    projectId: string;
     assigneeId: string | null;
     assigneeName: string | null;
     status: string;
@@ -42,6 +43,8 @@ export type LineMapModel = {
     chainOf: (taskId: number) => Set<number>;
     todayIso: string;
     targetSource: TargetSource;
+    /** The date the map is drawn against with its own line: a due date or a sprint end. */
+    deadline: { iso: string; kind: "due" | "sprint" } | null;
     /** What the summary and "How sure is this?" say. */
     facts: LineMapFacts;
     /** The graph is a milestone's, not a task's. */
@@ -81,6 +84,7 @@ export const useLineMapModel = (
                 taskId: s.taskId,
                 displayId: s.displayId ?? `#${s.taskId}`,
                 title: s.title ?? "",
+                projectId: String(row?.projectId ?? ""),
                 assigneeId: s.assigneeId,
                 assigneeName: row?.assigneeName ?? null,
                 status: row?.status ?? "",
@@ -125,7 +129,11 @@ export const useLineMapModel = (
     const visibleCount = showAll ? map.lines.length : firstCount;
     const isMilestone =
         graph?.tasks.find((r) => String(r.id) === String(graph.rootTaskId))?.isMilestone === true;
-    const { targetSource } = schedule;
+    const { targetSource, target } = schedule;
+    const deadline: LineMapModel["deadline"] =
+        target != null && (targetSource === "rootDue" || targetSource === "sprintEnd")
+            ? { iso: target, kind: targetSource === "rootDue" ? "due" : "sprint" }
+            : null;
     return {
         map,
         visibleCount,
@@ -134,6 +142,7 @@ export const useLineMapModel = (
         info,
         chainOf,
         targetSource,
+        deadline,
         facts,
         isMilestone,
         todayIso: todayCalendarIso(),
@@ -197,26 +206,6 @@ export const useLineMapText = () => {
         ];
         return names.length ? fmt(text.outside.waits, { tasks: names.join(", ") }) : "";
     };
-    /** A stop's tooltip: the task, its date and spare days, then what each of the two means. */
-    const stopTip = (
-        task: TaskInfo,
-        target: TargetSource,
-        info: Map<number, TaskInfo>,
-        isMilestone: boolean
-    ): string => {
-        const s = task.scheduled;
-        const spare = spareText(s.spareDays);
-        const facts = [dateOf(task), s.late ? text.late : "", spare].filter(Boolean).join(" · ");
-        return [
-            `${task.displayId} ${task.title}`,
-            facts,
-            waitsText(task, info, isMilestone),
-            dateTip(task),
-            spare ? spareTip(target, s.spareDays) : "",
-        ]
-            .filter(Boolean)
-            .join("\n");
-    };
     /** What goes between two sentences: Japanese and Chinese full stops need no space. */
     const gap = locale === "ja" || locale === "zh" ? "" : " ";
     return {
@@ -228,7 +217,6 @@ export const useLineMapText = () => {
         nameOf,
         dateTip,
         spareTip,
-        stopTip,
         waitsText,
     };
 };
