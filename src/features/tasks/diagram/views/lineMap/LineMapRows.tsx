@@ -200,10 +200,6 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                             touched.current = false;
                             onPick(sel ? null : id);
                         }}
-                        onPointerDown={(e: React.PointerEvent) => {
-                            touched.current = e.pointerType !== "mouse";
-                        }}
-                        // A lifted finger "leaves" too: its card stays.
                         onFocus={(e: React.FocusEvent<HTMLElement>) => {
                             // Only a focus the keyboard made: a tap is handled by the click.
                             if (e.currentTarget.matches(":focus-visible")) show(id);
@@ -224,9 +220,13 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                                 else onPick(null);
                             }
                         }}
+                        onPointerDown={(e: React.PointerEvent) => {
+                            touched.current = e.pointerType !== "mouse";
+                        }}
                         onPointerEnter={(e: React.PointerEvent) => {
                             if (e.pointerType === "mouse") hover(id);
                         }}
+                        // A lifted finger "leaves" too: its card stays.
                         onPointerLeave={(e: React.PointerEvent) => {
                             if (e.pointerType === "mouse") leave();
                         }}

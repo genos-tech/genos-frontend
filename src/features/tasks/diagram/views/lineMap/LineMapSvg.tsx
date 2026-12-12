@@ -541,10 +541,6 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                         onBlur={hide}
                                         onFocus={() => show(s.taskId)}
                                         onKeyDown={(e) => onKeyDown(e, s.taskId)}
-                                        onPointerDown={(e) => {
-                                            touched.current = e.pointerType !== "mouse";
-                                        }}
-                                        // A lifted finger "leaves" too: its card stays.
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             // A tap shows the card. After a mouse click the
@@ -554,9 +550,13 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                             touched.current = false;
                                             onPick(sel ? null : s.taskId);
                                         }}
+                                        onPointerDown={(e) => {
+                                            touched.current = e.pointerType !== "mouse";
+                                        }}
                                         onPointerEnter={(e) => {
                                             if (e.pointerType === "mouse") hover(s.taskId);
                                         }}
+                                        // A lifted finger "leaves" too: its card stays.
                                         onPointerLeave={(e) => {
                                             if (e.pointerType === "mouse") leave();
                                         }}
