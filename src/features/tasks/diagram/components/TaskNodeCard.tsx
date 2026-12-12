@@ -129,7 +129,7 @@ export const TaskNodeView = ({
                 stripe={stripe}
                 width={NODE_WIDTH}
                 onClick={isExternal ? () => onOpenPreview() : undefined}
-                onPointerEnter={tooltips.onPointerEnter}
+                onPointerOver={tooltips.onPointerOver}
             >
                 {withHandles && (
                     <NodeHandles

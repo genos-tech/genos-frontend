@@ -18,9 +18,9 @@ vi.mock("@xyflow/react", async (importOriginal) => ({
 }));
 
 const NOOP = () => {};
-const hover = (canHover: boolean) =>
+const device = (...on: string[]) =>
     vi.stubGlobal("matchMedia", (query: string) => ({
-        matches: query === "(hover: hover)" && canHover,
+        matches: on.includes(query),
         media: query,
         addEventListener: NOOP,
         removeEventListener: NOOP,
@@ -56,11 +56,11 @@ const draw = () =>
     );
 
 const addButton = () => screen.getByRole("button", { name: "Add sub-task" });
-const enter = (pointerType: string) =>
+const enter = (pointerType: string, buttons = 0) =>
     // jsdom drops `pointerType` from a synthesized event's options.
     fireEvent(
         screen.getByTestId("task-card"),
-        Object.assign(new MouseEvent("pointerover", { bubbles: true }), { pointerType })
+        Object.assign(new MouseEvent("pointerover", { bubbles: true, buttons }), { pointerType })
     );
 const tooltipAfterHover = async () => {
     vi.useFakeTimers();
@@ -76,7 +76,7 @@ afterEach(() => {
 
 describe("tooltips of a graph card", () => {
     it("are not mounted until the mouse reaches the card, and every control keeps its name", async () => {
-        hover(true);
+        device("(hover: hover)");
         draw();
         expect(addButton()).toBeTruthy();
         expect(screen.getByRole("button", { name: "Open task" })).toBeTruthy();
@@ -87,21 +87,37 @@ describe("tooltips of a graph card", () => {
     });
 
     it("stay held for a finger, whose press is already under way", async () => {
-        hover(true);
+        device("(hover: hover)");
         draw();
         const button = addButton();
         enter("touch");
         expect(addButton()).toBe(button);
     });
 
+    it("are mounted by a hovering pen, not by a pen already pressing", async () => {
+        device("(hover: hover)");
+        draw();
+        const button = addButton();
+        enter("pen", 1);
+        expect(addButton()).toBe(button);
+        enter("pen");
+        expect((await tooltipAfterHover())?.textContent).toBe("Add sub-task");
+    });
+
+    it("are mounted from the start where there is a touch screen beside the mouse", async () => {
+        device("(hover: hover)", "(any-pointer: coarse)");
+        draw();
+        expect((await tooltipAfterHover())?.textContent).toBe("Add sub-task");
+    });
+
     it("are mounted from the start where nothing can hover", async () => {
-        hover(false);
+        device();
         draw();
         expect((await tooltipAfterHover())?.textContent).toBe("Add sub-task");
     });
 
     it("do not arrive while the title is being renamed", () => {
-        hover(true);
+        device("(hover: hover)");
         draw();
         fireEvent.doubleClick(screen.getByText("Draw me"));
         const field = screen.getByDisplayValue("Draw me");
@@ -113,7 +129,7 @@ describe("tooltips of a graph card", () => {
 
 describe("status menu of a graph card", () => {
     it("is a plain button until pressed, then opens with focus in the menu", async () => {
-        hover(true);
+        device("(hover: hover)");
         draw();
         const trigger = () => document.querySelector("button[aria-haspopup=menu]") as HTMLElement;
         expect(trigger().getAttribute("tabindex")).toBe("-1");
