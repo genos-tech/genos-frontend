@@ -78,8 +78,9 @@ export const InfoTip = ({
         const outside = (e: Event) => {
             if (!trigger.current?.contains(e.target as Node)) now(false);
         };
-        document.addEventListener("pointerdown", outside);
-        return () => document.removeEventListener("pointerdown", outside);
+        // Captured: a dialog keeps presses inside it from reaching `document`.
+        document.addEventListener("pointerdown", outside, true);
+        return () => document.removeEventListener("pointerdown", outside, true);
     }, [open, now]);
 
     const own = (control?.props ?? {}) as Record<string, ((e: never) => void) | undefined>;

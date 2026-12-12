@@ -130,11 +130,16 @@ describe("useDeleteTask", () => {
         });
         await flush();
         expect(put).toHaveBeenCalledTimes(1);
-        expect(put).toHaveBeenCalledWith("tok", "/task/", {
-            task_id: 1,
-            status: "Deleted",
-            status_code: 0,
-        });
+        expect(put).toHaveBeenCalledWith(
+            "tok",
+            "/task/",
+            {
+                task_id: 1,
+                status: "Deleted",
+                status_code: 0,
+            },
+            undefined
+        );
     });
 
     it("the committed state reaches the raw row and the IDB row, and the task stays deleted", async () => {
@@ -272,7 +277,7 @@ describe("useDeleteTask: what is read when the window ends", () => {
             flushUndoables("next");
         });
         await flush();
-        expect(put).toHaveBeenCalledWith("refreshed", "/task/", expect.anything());
+        expect(put).toHaveBeenCalledWith("refreshed", "/task/", expect.anything(), undefined);
     });
 
     it("the page going away: a task is PUT by keepalive fetch, a milestone through its own record", async () => {
