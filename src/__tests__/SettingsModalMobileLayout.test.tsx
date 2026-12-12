@@ -181,3 +181,18 @@ describe("SettingsModal frame (MIP-1126 batch 1)", () => {
         expect(onClick).not.toHaveBeenCalled();
     });
 });
+
+describe("SettingsModal scrolling (MIP-3120)", () => {
+    it("scrolls only the panel; the frame body and the tab rail stay still", () => {
+        renderModal();
+        const panel = document.querySelector('[data-guide-id="general"]') as HTMLElement;
+        const panelCss = cssOf(panel);
+        expect(panelCss).toContain("overflow-y: auto");
+        expect(panelCss).toContain("min-height: 0");
+        // The frame's body no longer scrolls (fillBody), so the rail cannot move with the panel.
+        const body = screen.getByRole("tablist").parentElement!.parentElement!.parentElement!;
+        expect(cssOf(body)).toContain("overflow: hidden");
+        expect(cssOf(body)).not.toContain("overflow-y: auto");
+        expect(cssOf(screen.getByRole("tablist"))).not.toMatch(/overflow-y: auto/);
+    });
+});

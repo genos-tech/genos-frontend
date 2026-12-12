@@ -196,6 +196,23 @@ const SIDEBAR_TAB_SX = {
     },
 } as const;
 
+/**
+ * The panel is the only part of the Settings card that scrolls (MIP-3120): `minHeight: 0` lets
+ * it shrink inside the fixed-height card, so the tab rail beside (or the strip above) it stays
+ * put. The scrollbar's room is kept so a short and a tall tab share one width.
+ */
+const PANEL_SX = {
+    px: 0,
+    py: 2,
+    minWidth: 0,
+    minHeight: 0,
+    flex: "1 1 auto",
+    overflowX: "auto",
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    scrollbarGutter: "stable",
+} as const;
+
 /** A phone tab is a 44px-high target (the desktop rail rows keep their own height). */
 const PHONE_TAB_SX = { minHeight: TOUCH_TARGET } as const;
 
@@ -1986,13 +2003,24 @@ export const SettingsModal = ({
             // the mobile bottom bar, below every dialog a panel raises.
             zIndex={theme.zIndex.modal}
             clearBottomBar
+            fillBody
             flush
             headerDivider
             onClose={onClose}
         >
             {/* The header is the frame's; only this body scrolls. The padding is the
                 old dialog's: every 8px is 16px off the panel width on a phone. */}
-            <Box sx={{ px: { xs: 1.5, sm: 2.5 }, pt: 1.5, pb: { xs: 1.5, sm: 2.5 } }}>
+            <Box
+                sx={{
+                    px: { xs: 1.5, sm: 2.5 },
+                    pt: 1.5,
+                    pb: { xs: 1.5, sm: 2.5 },
+                    flex: "1 1 auto",
+                    minHeight: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                }}
+            >
                 <Tabs
                     orientation={isMobile ? "horizontal" : "vertical"}
                     value={tab}
@@ -2004,6 +2032,8 @@ export const SettingsModal = ({
                         bgcolor: "transparent",
                         gap: { xs: 1, md: 2 },
                         minWidth: 0,
+                        minHeight: 0,
+                        flex: "1 1 auto",
                     }}
                     onChange={(_event, value) => {
                         if (typeof value === "string") setTab(value as SettingsTabKey);
@@ -2021,7 +2051,11 @@ export const SettingsModal = ({
                             // the dialog wider than the screen instead of
                             // scrolling.
                             minWidth: { xs: 0, md: 184 },
-                            flexShrink: { xs: 1, md: 0 },
+                            // Never shrinks: in the phone column that is its height, and a
+                            // shrunk strip clips its tabs (MIP-3120).
+                            flexShrink: 0,
+                            // The rail does not scroll with the panel (MIP-3120).
+                            alignSelf: { md: "flex-start" },
                             gap: 0.25,
                             overflowX: { xs: "auto", md: "visible" },
                             overflowY: { xs: "hidden", md: "visible" },
@@ -2047,11 +2081,7 @@ export const SettingsModal = ({
                         ))}
                     </TabList>
 
-                    <TabPanel
-                        data-guide-id="general"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="general"
-                    >
+                    <TabPanel data-guide-id="general" sx={PANEL_SX} value="general">
                         <Stack spacing={2}>
                             <AppearanceSection />
                             <LanguageSection />
@@ -2059,11 +2089,7 @@ export const SettingsModal = ({
                             <PrivacySection />
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="planUsage"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="planUsage"
-                    >
+                    <TabPanel data-guide-id="planUsage" sx={PANEL_SX} value="planUsage">
                         <Stack spacing={2}>
                             {/* "Compare plans" navigates to /workspace/plans;
                                 close the modal so it doesn't sit on top. */}
@@ -2073,18 +2099,10 @@ export const SettingsModal = ({
                             />
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="aiCreditUsage"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="aiCreditUsage"
-                    >
+                    <TabPanel data-guide-id="aiCreditUsage" sx={PANEL_SX} value="aiCreditUsage">
                         <AiCreditUsageSection onNavigateAway={onClose} />
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="spotlight"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="spotlight"
-                    >
+                    <TabPanel data-guide-id="spotlight" sx={PANEL_SX} value="spotlight">
                         {/* The "Genos" tab. The panel adds the "What Genos
                             remembers" sub-view; its language button can
                             jump to General because this dialog owns the
@@ -2112,11 +2130,7 @@ export const SettingsModal = ({
                             </Sheet>
                         </GenosSettingsPanel>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="chat"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="chat"
-                    >
+                    <TabPanel data-guide-id="chat" sx={PANEL_SX} value="chat">
                         <Stack spacing={2}>
                             <MessageLayoutSection />
                             <QuickReactionsSection />
@@ -2124,11 +2138,7 @@ export const SettingsModal = ({
                             <DoubleClickTodoSection />
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="tasks"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="tasks"
-                    >
+                    <TabPanel data-guide-id="tasks" sx={PANEL_SX} value="tasks">
                         <Stack spacing={2}>
                             {/* Sort settings now live in
                                 `TaskTableColumnSettings` (task table /
@@ -2142,11 +2152,7 @@ export const SettingsModal = ({
                             <AutoSyncCalendarSection />
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="notifications"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="notifications"
-                    >
+                    <TabPanel data-guide-id="notifications" sx={PANEL_SX} value="notifications">
                         <Stack spacing={2}>
                             {/* The three lookups name the muted lists: a muted
                                 DM/MDM has no stored name (see
@@ -2159,11 +2165,7 @@ export const SettingsModal = ({
                             />
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="mentionGroups"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="mentionGroups"
-                    >
+                    <TabPanel data-guide-id="mentionGroups" sx={PANEL_SX} value="mentionGroups">
                         <Stack spacing={2}>
                             {/* All five auxiliary props are needed to
                                 render the panel's avatar rows. If any
@@ -2185,11 +2187,7 @@ export const SettingsModal = ({
                             )}
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="customEmoji"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="customEmoji"
-                    >
+                    <TabPanel data-guide-id="customEmoji" sx={PANEL_SX} value="customEmoji">
                         <Stack spacing={2}>
                             {myself ? (
                                 <TeamEmojiPanel
@@ -2203,50 +2201,30 @@ export const SettingsModal = ({
                             )}
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="shortcuts"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="shortcuts"
-                    >
+                    <TabPanel data-guide-id="shortcuts" sx={PANEL_SX} value="shortcuts">
                         <Stack spacing={2}>
                             <KeyboardShortcutsSection />
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="security"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="security"
-                    >
+                    <TabPanel data-guide-id="security" sx={PANEL_SX} value="security">
                         <Stack spacing={2}>
                             <PasskeySection />
                             <TwoFactorSection />
                         </Stack>
                     </TabPanel>
-                    <TabPanel
-                        data-guide-id="account"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="account"
-                    >
+                    <TabPanel data-guide-id="account" sx={PANEL_SX} value="account">
                         <Stack spacing={2}>
                             <AccountSettingsSection myself={myself} onNavigateAway={onClose} />
                         </Stack>
                     </TabPanel>
                     {OAUTH_INTEGRATIONS_ENABLED && (
-                        <TabPanel
-                            data-guide-id="integrations"
-                            sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                            value="integrations"
-                        >
+                        <TabPanel data-guide-id="integrations" sx={PANEL_SX} value="integrations">
                             <Stack spacing={2}>
                                 <IntegrationsSection />
                             </Stack>
                         </TabPanel>
                     )}
-                    <TabPanel
-                        data-guide-id="developer"
-                        sx={{ px: 0, py: 2, minWidth: 0, overflowX: "auto" }}
-                        value="developer"
-                    >
+                    <TabPanel data-guide-id="developer" sx={PANEL_SX} value="developer">
                         <Stack spacing={2}>
                             <ConnectedAppsSection />
                             <DeveloperSettingsSection teamId={localStorage.getItem("teamId")} />
