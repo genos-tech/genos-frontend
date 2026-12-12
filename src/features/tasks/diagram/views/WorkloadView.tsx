@@ -488,8 +488,9 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
             <Box key={`${suggestion.kind}-${suggestion.taskId}`} component="li">
                 <Button
                     color="neutral"
-                    fullWidth
                     size="sm"
+                    title={task?.title ?? undefined}
+                    variant="outlined"
                     startDecorator={
                         suggestion.kind === "later" ? (
                             <EventRepeatRoundedIcon sx={{ fontSize: 18 }} />
@@ -511,8 +512,7 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                         fontWeight: 500,
                         overflowWrap: "anywhere",
                     }}
-                    title={task?.title ?? undefined}
-                    variant="outlined"
+                    fullWidth
                     onClick={apply}
                 >
                     {fmt(isLater ? text.later : text.reassign, values)}
