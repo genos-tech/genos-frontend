@@ -35,7 +35,7 @@ export const ViewHint = ({ hint, children, underline = false, label, sx }: Props
     }, [open]);
 
     return (
-        <AppTooltip maxWidth={280} open={open} title={hint} viewportPadding={8} describeChild>
+        <AppTooltip maxWidth={280} open={open} title={hint} describeChild>
             <Box
                 ref={ref}
                 aria-label={label}
