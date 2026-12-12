@@ -3,8 +3,10 @@ import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
 import { rulerDay, type Ruler } from "../../utils/lineMapGeometry";
-import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
+import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { RowRuler } from "./RowRuler";
+import { FlagIcon, StatusDot } from "./StatusDot";
+import { LATE_COLOR, lineDash, lineOpacity, LOOK_COLOR, lookOf } from "./statusLook";
 import { StopCard } from "./StopCard";
 import type { DotMoveApi, DragTrack } from "./useDotMove";
 import { useStopCard } from "./useStopCard";
@@ -14,7 +16,7 @@ const COL_W = 14;
 /** The columns together are no wider than this, so the titles keep their room. */
 const COLS_MAX_W = 150;
 const PAD = 12;
-const R = 5.5;
+const R = 6.5;
 
 type Props = {
     model: LineMapModel;
@@ -118,43 +120,33 @@ export const LineMapRows = ({
                 sx={{ position: "absolute", top: 0, insetInlineStart: 0, pointerEvents: "none" }}
             >
                 {map.lines.slice(0, visibleCount).map((line) => {
-                    const rows = line.taskIds
-                        .map((id) => rowOf.get(id))
-                        .filter((r) => r != null) as number[];
-                    if (rows.length === 0) return null;
+                    const rows = line.taskIds.filter((id) => rowOf.has(id));
                     const x = colX(line.index);
-                    // The line's colour runs over its open tasks; the history before is grey.
-                    const open = line.taskIds.flatMap((id) =>
-                        !info.get(id)?.done && rowOf.has(id) ? [rowOf.get(id) as number] : []
-                    );
-                    const red = line.taskIds.flatMap((id) =>
-                        critical.has(id) && rowOf.has(id) ? [rowOf.get(id) as number] : []
-                    );
-                    const bar = (of: number[], onChain: boolean, stroke = chainColor(onChain)) => (
-                        <line
-                            opacity={onChain ? 1 : 0.55}
-                            stroke={stroke}
-                            strokeWidth={3}
-                            x1={x}
-                            x2={x}
-                            y1={yOf(Math.min(...of))}
-                            y2={yOf(Math.max(...of))}
-                        />
-                    );
-                    // With a task picked, only the part of its chain stays strong.
-                    const picked = line.taskIds.filter((id) => chain?.has(id) && rowOf.has(id));
+                    // Each leg has the look of the task it leads to. With a task picked, only
+                    // the legs of its chain stay strong.
                     return (
                         <g key={line.index}>
-                            <g opacity={chain ? 0.2 : 1}>
-                                {open.length < rows.length && bar(rows, false, g.border.strong)}
-                                {open.length > 0 && bar(open, false)}
-                                {red.length > 1 && bar(red, true)}
-                            </g>
-                            {picked.length > 1 &&
-                                bar(
-                                    picked.map((id) => rowOf.get(id) as number),
-                                    picked.every((id) => critical.has(id))
-                                )}
+                            {rows.slice(1).map((id, i) => {
+                                const look = lookOf(info.get(id)!);
+                                const main = critical.has(id) && critical.has(rows[i]);
+                                const w = main ? 6 : 3;
+                                const off = chain && !(chain.has(id) && chain.has(rows[i]));
+                                return (
+                                    <line
+                                        key={id}
+                                        data-leg={id}
+                                        opacity={off ? 0.2 : lineOpacity(look)}
+                                        stroke={LOOK_COLOR[look]}
+                                        strokeDasharray={lineDash(look, w)}
+                                        strokeLinecap="round"
+                                        strokeWidth={w}
+                                        x1={x}
+                                        x2={x}
+                                        y1={yOf(rowOf.get(rows[i]) as number)}
+                                        y2={yOf(rowOf.get(id) as number)}
+                                    />
+                                );
+                            })}
                         </g>
                     );
                 })}
@@ -174,17 +166,21 @@ export const LineMapRows = ({
                     const down = b >= a ? 1 : -1;
                     const tip = yOf(b) - down * (R + 1);
                     const key = `${l.fromTaskId}-${l.toTaskId}`;
-                    const isRed = !chain && criticalLinks.has(key);
-                    const color = picked ? g.accent.solid : chainColor(isRed);
+                    const main = !chain && criticalLinks.has(key);
+                    const color = picked
+                        ? g.accent.solid
+                        : main
+                          ? g.text.secondary
+                          : g.text.tertiary;
                     const faded = map.links.length > DENSE_LINKS ? 0.25 : 0.6;
                     return (
-                        <g key={key} opacity={chain ? (picked ? 1 : 0.1) : isRed ? 1 : faded}>
+                        <g key={key} opacity={chain ? (picked ? 1 : 0.1) : main ? 1 : faded}>
                             <path
                                 d={`M${x1},${yOf(a)} C${x1 + bow},${mid} ${x2 + bow},${mid} ${x2},${tip}`}
                                 data-link={key}
                                 fill="none"
                                 stroke={color}
-                                strokeWidth={picked || isRed ? 2 : 1.25}
+                                strokeWidth={main ? 3 : picked ? 2 : 1.25}
                             />
                             <path d={`M${x2},${tip} l-3.5,${-down * 6} l7,0 Z`} fill={color} />
                         </g>
@@ -198,33 +194,14 @@ export const LineMapRows = ({
                     const cy = yOf(rowOf.get(id) as number);
                     return (
                         <g key={id} opacity={dim(id)}>
-                            <circle
+                            <StatusDot
                                 cx={cx}
                                 cy={cy}
-                                fill={g.surface.default}
+                                dashed={task.scheduled.estimated}
+                                late={task.scheduled.late}
+                                look={lookOf(task)}
                                 r={R}
-                                strokeDasharray={task.scheduled.estimated ? "2.5 2" : undefined}
-                                strokeWidth={task.scheduled.late ? 2.5 : 2}
-                                stroke={
-                                    task.done
-                                        ? g.border.strong
-                                        : task.scheduled.late
-                                          ? g.danger.solid
-                                          : chainColor(critical.has(id))
-                                }
                             />
-                            {task.scheduled.late && (
-                                <text
-                                    fill={g.danger.text}
-                                    fontSize={8}
-                                    fontWeight={600}
-                                    textAnchor="middle"
-                                    x={cx}
-                                    y={cy + 3}
-                                >
-                                    !
-                                </text>
-                            )}
                         </g>
                     );
                 })}
@@ -352,9 +329,13 @@ export const LineMapRows = ({
                             component="span"
                             sx={{
                                 ...type("body-xs"),
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 0.5,
                                 color: task.scheduled.late ? g.danger.text : g.text.secondary,
                             }}
                         >
+                            {id === model.facts.deciding?.task.taskId && <FlagIcon />}
                             {[
                                 dateOf(task),
                                 task.scheduled.late
@@ -392,8 +373,8 @@ export const LineMapRows = ({
                     top={rowOf.get(move.taskId)! * rowH}
                     color={
                         info.get(move.taskId)?.scheduled.late
-                            ? g.danger.solid
-                            : chainColor(critical.has(move.taskId))
+                            ? LATE_COLOR
+                            : LOOK_COLOR[lookOf(info.get(move.taskId)!)]
                     }
                 />
             )}

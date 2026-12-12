@@ -18,8 +18,8 @@ import { ProjectLineMapList } from "./projectLineMap/ProjectLineMapList";
 import { ProjectLineMapRows } from "./projectLineMap/ProjectLineMapRows";
 import { ProjectLineMapSvg } from "./projectLineMap/ProjectLineMapSvg";
 import { useProjectMapText, type ProjectMapShared } from "./projectLineMap/projectMapText";
+import { VerdictDot } from "./projectLineMap/VerdictDot";
 import type { TaskGraphViewProps } from "./taskGraphViews";
-import { EDGE } from "./verdictColors";
 import { ViewHint } from "./ViewHint";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
@@ -106,7 +106,7 @@ const ProjectLineMapView = ({
             }}
         >
             <ViewHint hint={text.tips.link} sx={KEY} underline>
-                <Arrow color={g.accent.solid} />
+                <Arrow color={g.text.tertiary} />
                 {text.legendLink}
             </ViewHint>
             {early.length > 0 && (
@@ -127,13 +127,15 @@ const ProjectLineMapView = ({
             )}
             {anySprint && (
                 <ViewHint hint={runway.tips.sprintEnds} sx={KEY} underline>
-                    <Ring color={g.text.secondary} dashed />
+                    <DashedRing />
                     {text.legendSprint}
                 </ViewHint>
             )}
             {verdicts.map((v) => (
                 <ViewHint key={v} hint={runway.tips[v]} sx={KEY} underline>
-                    <Ring color={EDGE[v]} />
+                    <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
+                        <VerdictDot cx={8} cy={8} r={6.5} verdict={v} />
+                    </svg>
                     {runway.verdicts[v]}
                 </ViewHint>
             ))}
@@ -301,7 +303,7 @@ const Arrow = ({ color }: { color: string }) => (
     </svg>
 );
 
-const Ring = ({ color, dashed }: { color: string; dashed?: boolean }) => (
+const DashedRing = () => (
     <Box
         aria-hidden="true"
         component="span"
@@ -310,7 +312,7 @@ const Ring = ({ color, dashed }: { color: string; dashed?: boolean }) => (
             height: 12,
             flexShrink: 0,
             borderRadius: "50%",
-            border: `${dashed ? 2 : 3}px ${dashed ? "dashed" : "solid"} ${color}`,
+            border: `2px dashed ${g.text.secondary}`,
             boxSizing: "border-box",
         }}
     />

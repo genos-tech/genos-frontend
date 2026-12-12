@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useMemo, useState } from "react";
+import { cloneElement, PointerEvent, ReactElement, ReactNode, useMemo, useState } from "react";
 import { Tooltip } from "@mui/joy";
 
 import { purplePalette } from "../../theme/purplePalette";
@@ -50,6 +50,11 @@ export type AppTooltipProps = {
      * lifetime, so control never switches.
      */
     suppressed?: boolean;
+    /**
+     * Pressing the trigger closes the tooltip until the pointer comes back. For a tab or a
+     * switch: what the press shows is under it, and the tooltip would lie over that.
+     */
+    closeOnPress?: boolean;
     /** ms before the tooltip opens on hover. Forwarded to Joy. */
     enterDelay?: number;
     /** Keep the trigger's own accessible name: the text describes it instead of replacing it. */
@@ -114,6 +119,7 @@ export const AppTooltip = ({
     size = "sm",
     open,
     suppressed,
+    closeOnPress = false,
     enterDelay,
     disableHoverListener,
     describeChild,
@@ -128,6 +134,7 @@ export const AppTooltip = ({
     // Hover state is only tracked when the caller opted into
     // suppression; otherwise Joy manages its own and this stays unused.
     const [hoverOpen, setHoverOpen] = useState(false);
+    const [pressed, setPressed] = useState(false);
 
     // A caller passes `open` OR `suppressed` OR neither, and which one it
     // is doesn't change over a mount — so `resolvedOpen` is defined for
@@ -136,8 +143,8 @@ export const AppTooltip = ({
     const resolvedOpen =
         open !== undefined
             ? open
-            : suppressed !== undefined
-              ? !suppressed && hoverOpen
+            : suppressed !== undefined || closeOnPress
+              ? !suppressed && !pressed && hoverOpen
               : undefined;
 
     const painted = surface === "chip";
@@ -179,6 +186,11 @@ export const AppTooltip = ({
         [viewportPadding]
     );
 
+    const trigger = children as ReactElement<{
+        onPointerDown?: (e: PointerEvent) => void;
+        onPointerLeave?: (e: PointerEvent) => void;
+    }>;
+
     return (
         <Tooltip
             arrow={showArrow}
@@ -210,7 +222,18 @@ export const AppTooltip = ({
                 onOpenChange?.(true);
             }}
         >
-            {children}
+            {closeOnPress
+                ? cloneElement(trigger, {
+                      onPointerDown: (e: PointerEvent) => {
+                          trigger.props.onPointerDown?.(e);
+                          setPressed(true);
+                      },
+                      onPointerLeave: (e: PointerEvent) => {
+                          trigger.props.onPointerLeave?.(e);
+                          setPressed(false);
+                      },
+                  })
+                : children}
         </Tooltip>
     );
 };

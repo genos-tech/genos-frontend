@@ -30,6 +30,7 @@ import { computeSchedule } from "../utils/computeSchedule";
 import { finishedTasks } from "../utils/finishedTasks";
 import { closedMilestones } from "../utils/milestoneVerdict";
 import { HEALTH_TONE } from "../utils/scheduleStatus";
+import { RootBlockersLine } from "../views/RootBlockersLine";
 import { ScheduleHeadlineLine } from "../views/ScheduleHeadlineLine";
 import { PROJECT_SCHEDULE_VIEWS, SCHEDULE_VIEWS } from "../views/scheduleViews";
 import { TaskGraphViewFrame, type ViewOption } from "../views/TaskGraphViewFrame";
@@ -418,7 +419,11 @@ export const ModalTaskDiagram = ({
                                 <LinearProgress
                                     color={progressPct === 100 ? "success" : "primary"}
                                     size="sm"
-                                    sx={{ "--LinearProgress-thickness": "6px" }}
+                                    sx={{
+                                        "--LinearProgress-thickness": "6px",
+                                        // The track: on this box its own grey cannot be seen.
+                                        backgroundColor: g.border.strong,
+                                    }}
                                     value={progressPct}
                                     determinate
                                 />
@@ -538,9 +543,19 @@ export const ModalTaskDiagram = ({
                                 defaultView={preferredView}
                                 views={viewOptions}
                                 headline={
-                                    schedule &&
-                                    !activeScheduleView?.ownSummary && (
-                                        <ScheduleHeadlineLine schedule={schedule} />
+                                    schedule && (
+                                        <>
+                                            {data.graph && (
+                                                <RootBlockersLine
+                                                    graph={data.graph}
+                                                    ids={schedule.rootBlockerIds ?? []}
+                                                    onOpen={data.openPreview}
+                                                />
+                                            )}
+                                            {!activeScheduleView?.ownSummary && (
+                                                <ScheduleHeadlineLine schedule={schedule} />
+                                            )}
+                                        </>
                                     )
                                 }
                                 onSelect={setChosenView}
