@@ -401,6 +401,10 @@ export const ModalFrame = ({
                                 color: g.text.primary,
                                 overflowWrap: "anywhere",
                                 textWrap: "balance",
+                                // A profile title is "<kind> - <name>": Japanese and
+                                // Chinese break at its spaces, not inside a word
+                                // (MIP-3195). A name too long for a line still breaks.
+                                ...(size === "profile" && { wordBreak: "keep-all" }),
                             }}
                         >
                             {title}
