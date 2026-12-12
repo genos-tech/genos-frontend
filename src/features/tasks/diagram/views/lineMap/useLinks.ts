@@ -5,6 +5,8 @@ import { useCallback, useRef } from "react";
 import { toast } from "../../../../../components/ui/feedback/toastStore";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
+import { isOpenBlockerStatus } from "../../../utils/blockerStatus";
+import { statuses } from "../../../utils/taskMeta";
 import type { TaskGraphData } from "../../hooks/useTaskGraphData";
 import { computeSchedule, type Schedule } from "../../utils/computeSchedule";
 import { fitLabel } from "../../utils/lineMapGeometry";
@@ -13,6 +15,14 @@ import { directLinkId, linkCheck, type LinkCheck } from "./linkRules";
 
 /** A title inside a sentence is cut to about this width. */
 const NAME_PX = 190;
+
+/** Where a task stands: the part a link can change by itself. */
+type Stand = { status: string; customStatusId: number | null };
+/** The waiting task before a link change, and as the change left it. */
+type Change = { before: Stand | null; left: Stand | null };
+
+const sameStand = (a: Stand | null, b: Stand | null): boolean =>
+    a?.status === b?.status && a?.customStatusId === b?.customStatusId;
 
 type Options = {
     data: TaskGraphData;
@@ -31,6 +41,17 @@ export const useLinks = (options: Options) => {
     /** Saves run one after another, and the same one is never queued twice. */
     const queue = useRef<Promise<unknown>>(Promise.resolve());
     const waitingFor = useRef(new Set<string>());
+    /** What a task was before the first link added here blocked it, and the latest such link. */
+    const held = useRef(new Map<number, { stand: Stand; linkId: number }>());
+
+    const standOf = useCallback((id: number): Stand | null => {
+        const { data } = latest.current;
+        const graph = data.getGraph?.() ?? data.graph;
+        const row = graph?.tasks.find((r) => Number(r.id) === id);
+        return row?.status
+            ? { status: row.status, customStatusId: row.customStatusId ?? null }
+            : null;
+    }, []);
 
     const nameOf = useCallback((id: number) => {
         const task = latest.current.info.get(id);
@@ -69,14 +90,44 @@ export const useLinks = (options: Options) => {
         return done;
     }, []);
 
+    /** Where an Undo starts from, read again: the graph may be closed by now, or changed by
+     *  someone else. */
+    const freshStandOf = useCallback(
+        async (id: number) => {
+            await latest.current.data.refresh({ fit: false });
+            return standOf(id);
+        },
+        [standOf]
+    );
+
+    /** After an Undo, puts back the status the server's link rule changed by itself (MIP-3169):
+     *  it blocks a task that gains a blocker, and opens one that loses its last. `flipped` is
+     *  which of the two the Undo caused. Nothing is written when the status was changed by hand
+     *  since the change being undone (`undoFrom` is where the Undo started from). */
+    const restore = useCallback(
+        async (waiting: number, change: Change, undoFrom: Stand | null, flipped: string) => {
+            const { before, left } = change;
+            if (!before || !sameStand(undoFrom, left)) return;
+            const now = standOf(waiting);
+            if (now?.status !== flipped || sameStand(now, before)) return;
+            await latest.current.data.changeTask(waiting, {
+                status: before.status,
+                statusCode: statuses.find((s) => s.status === before.status)?.code,
+                customStatusId: before.customStatusId ?? undefined,
+            });
+        },
+        [standOf]
+    );
+
     /** The queued write of one new link. It asks again first: the links saved while it waited
-     *  may have made it a loop, which the server does not refuse. */
+     *  may have made it a loop, which the server does not refuse. `undoes` is the removal this
+     *  link takes back, when it is an Undo. */
     const write = useCallback(
-        (first: number, waiting: number) =>
-            save(`add-${first}-${waiting}`, () => {
+        (first: number, waiting: number, undoes?: Change) =>
+            save(`add-${first}-${waiting}`, async () => {
                 const { data, schedule } = latest.current;
                 const graph = data.getGraph?.() ?? data.graph;
-                if (!graph) return Promise.resolve(null);
+                if (!graph) return null;
                 const verdict = linkCheck(
                     computeSchedule(graph, schedule.today ?? ""),
                     graph,
@@ -87,11 +138,23 @@ export const useLinks = (options: Options) => {
                     const words = names(first, waiting);
                     const why = verdict === "loop" ? text.linkLoop : text.linkAlready;
                     toast.warning(fmt(why, words), { id: "line-map-link" });
-                    return Promise.resolve(null);
+                    return null;
                 }
-                return data.addLink(first, waiting);
+                const now = undoes ? await freshStandOf(waiting) : standOf(waiting);
+                // Still blocked by a link added here: that link's "before" still counts.
+                const kept = held.current.get(waiting);
+                const link = graph.dependencyEdges.find((e) => e.dependencyId === kept?.linkId);
+                const stillHolds =
+                    link != null && isOpenBlockerStatus(standOf(link.blockerTaskId)?.status);
+                const before = kept && stillHolds && now?.status === "Blocked" ? kept.stand : now;
+                const id = await data.addLink(first, waiting);
+                if (id == null) return null;
+                const left = standOf(waiting);
+                if (undoes) await restore(waiting, undoes, now, "Blocked");
+                else if (before) held.current.set(waiting, { stand: before, linkId: id });
+                return { id, before, left };
             }),
-        [save, names, text.linkLoop, text.linkAlready]
+        [save, names, standOf, freshStandOf, restore, text.linkLoop, text.linkAlready]
     );
 
     /** True once saved. A refused link says why and sends nothing. */
@@ -105,16 +168,21 @@ export const useLinks = (options: Options) => {
                 return false;
             }
             const words = names(first, waiting);
-            const id = await write(first, waiting);
-            if (id == null) return false;
-            toast.undoable(
-                fmt(text.linkAdded, words),
-                () => void save(`drop-${id}`, () => latest.current.data.removeLink(id, waiting)),
-                { id: `line-map-link-${first}-${waiting}` }
-            );
+            const added = await write(first, waiting);
+            if (!added) return false;
+            const undo = () =>
+                save(`drop-${added.id}`, async () => {
+                    const from = await freshStandOf(waiting);
+                    const ok = await latest.current.data.removeLink(added.id, waiting);
+                    if (ok) await restore(waiting, added, from, "Open");
+                    return ok;
+                });
+            toast.undoable(fmt(text.linkAdded, words), () => void undo(), {
+                id: `line-map-link-${first}-${waiting}`,
+            });
             return true;
         },
-        [check, reason, names, save, write, text.linkAdded]
+        [check, reason, names, save, write, freshStandOf, restore, text.linkAdded]
     );
 
     /** The saved link to remove for this arrow, or null when there is none to remove here. */
@@ -129,13 +197,19 @@ export const useLinks = (options: Options) => {
             const id = removable(first, waiting);
             if (id == null) return;
             const words = names(first, waiting);
-            const ok = await save(`drop-${id}`, () => latest.current.data.removeLink(id, waiting));
-            if (!ok) return;
-            toast.undoable(fmt(text.linkRemoved, words), () => void write(first, waiting), {
+            const removed = await save(`drop-${id}`, async () => {
+                const before = standOf(waiting);
+                if (!(await latest.current.data.removeLink(id, waiting))) return null;
+                held.current.delete(waiting);
+                return { before, left: standOf(waiting) };
+            });
+            if (!removed) return;
+            const undo = () => void write(first, waiting, removed);
+            toast.undoable(fmt(text.linkRemoved, words), undo, {
                 id: `line-map-link-${first}-${waiting}`,
             });
         },
-        [removable, names, save, write, text.linkRemoved]
+        [removable, names, save, write, standOf, text.linkRemoved]
     );
 
     const canLink = useCallback((taskId: number) => latest.current.canLink(taskId), []);

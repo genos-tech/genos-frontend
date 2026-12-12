@@ -73,6 +73,7 @@ const dataOf = (graph: TaskGraph) =>
         setError: vi.fn(),
         addLink: vi.fn().mockResolvedValue(77),
         removeLink: vi.fn().mockResolvedValue(true),
+        refresh: vi.fn().mockResolvedValue(null),
     }) as unknown as TaskGraphData;
 
 const renderView = (data = dataOf(graphOf())) => {
