@@ -5978,7 +5978,7 @@ export const es: DeepPartial<FullMessages> = {
                     noMilestone: "Sin hito",
                     noMilestoneHint:
                         "Tareas abiertas de este proyecto que no están en ningún hito.",
-                    across: "{count, plural, one {En # hito abierto.} other {En # hitos abiertos.}}",
+                    across: "{count, plural, one {# hito abierto contado.} other {# hitos abiertos contados.}}",
                     hintAcross:
                         "Todos los hitos de este proyecto que no están cerrados, también los que no tienen tareas abiertas.",
                     hintDue:
@@ -5991,8 +5991,7 @@ export const es: DeepPartial<FullMessages> = {
                     hintWeight:
                         "Peso {weight} de {max} del hito: su prioridad por la urgencia de empezarlo.",
                     openWorkload: "Abrir la carga de {title}",
-                    showMore:
-                        "{count, plural, one {Mostrar # más} other {Mostrar # más}} ({points})",
+                    showMore: "Mostrar {count} más ({points})",
                     showFewer: "Mostrar menos",
                     howWeight:
                         "Peso de tarea del hito, de 1 a 25. Conviene empezar por el más alto.",
@@ -6002,7 +6001,7 @@ export const es: DeepPartial<FullMessages> = {
                     colourNote:
                         "El color es la fecha límite del hito, no las fechas de sus tareas, por eso {card} del panel puede colorear los mismos puntos de otra forma.",
                     tallBlock:
-                        "Un bloque más alto son más puntos. Los bloques dejan de crecer a los {max} puntos.",
+                        "Una tarjeta más alta son más puntos. Las tarjetas dejan de crecer a los {max} puntos.",
                     noDateWhy:
                         "Aquí van los hitos sin fecha límite ni sprint y las tareas sin hito. Pon una fecha límite a un hito para moverlo.",
                     hintWindowTotal:

@@ -2296,7 +2296,7 @@ export const tasks = {
                     "Each person with the milestones they have open work in, the highest Task Weight first.",
                 noMilestone: "No milestone",
                 noMilestoneHint: "Open tasks of this project that are in no milestone.",
-                across: "{count, plural, one {Across # open milestone.} other {Across # open milestones.}}",
+                across: "{count, plural, one {# open milestone is counted.} other {# open milestones are counted.}}",
                 hintAcross:
                     "Every milestone of this project that is not closed, also those with no open tasks.",
                 hintDue:
@@ -2308,7 +2308,7 @@ export const tasks = {
                 hintWeight:
                     "Task Weight {weight} of {max} for the milestone: its priority times how soon it must start.",
                 openWorkload: "Open the Workload of {title}",
-                showMore: "{count, plural, one {Show # more} other {Show # more}} ({points})",
+                showMore: "Show {count} more ({points})",
                 showFewer: "Show fewer",
                 howWeight:
                     "Task Weight of the milestone, 1 to 25. The highest should be started first.",

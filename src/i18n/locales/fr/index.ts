@@ -9155,7 +9155,7 @@ export const fr: DeepPartial<FullMessages> = {
                         "Chaque personne avec les jalons où elle a du travail en cours, le poids le plus élevé d’abord.",
                     noMilestone: "Sans jalon",
                     noMilestoneHint: "Tâches ouvertes de ce projet qui ne sont dans aucun jalon.",
-                    across: "{count, plural, one {Sur # jalon ouvert.} other {Sur # jalons ouverts.}}",
+                    across: "{count, plural, one {# jalon ouvert compté.} other {# jalons ouverts comptés.}}",
                     hintAcross:
                         "Tous les jalons non clos de ce projet, y compris ceux sans tâche ouverte.",
                     hintDue:
@@ -9168,8 +9168,7 @@ export const fr: DeepPartial<FullMessages> = {
                     hintWeight:
                         "Poids {weight} sur {max} du jalon : sa priorité multipliée par l’urgence de le commencer.",
                     openWorkload: "Ouvrir la charge de {title}",
-                    showMore:
-                        "{count, plural, one {Afficher # de plus} other {Afficher # de plus}} ({points})",
+                    showMore: "Afficher {count} de plus ({points})",
                     showFewer: "Afficher moins",
                     howWeight: "Poids de tâche du jalon, de 1 à 25. Commencez par le plus élevé.",
                     hintWeightWord:
@@ -9178,7 +9177,7 @@ export const fr: DeepPartial<FullMessages> = {
                     colourNote:
                         "La couleur est l’échéance du jalon, pas les dates de ses tâches : {card} du tableau de bord peut donc colorer les mêmes points autrement.",
                     tallBlock:
-                        "Un bloc plus haut, c’est plus de points. Les blocs cessent de grandir à {max} points.",
+                        "Une carte plus haute, c’est plus de points. Les cartes cessent de grandir à {max} points.",
                     noDateWhy:
                         "Les jalons sans échéance ni sprint et les tâches sans jalon arrivent ici. Donnez une échéance à un jalon pour le déplacer.",
                     hintWindowTotal:

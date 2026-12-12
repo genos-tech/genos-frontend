@@ -214,7 +214,7 @@ describe("the project's Workload", () => {
     it("says who carries too much, over how many milestones", () => {
         mount();
         expect(screen.getByText(/^Aiko carries too much: 12 of the 16/)).toBeTruthy();
-        expect(screen.getByText("Across 3 open milestones.")).toBeTruthy();
+        expect(screen.getByText("3 open milestones are counted.")).toBeTruthy();
     });
 
     it("lists a person's milestones and goes down to one from its title", () => {

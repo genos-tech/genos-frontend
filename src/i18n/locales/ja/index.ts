@@ -8992,7 +8992,7 @@ export const ja: DeepPartial<FullMessages> = {
                     noMilestone: "マイルストーンなし",
                     noMilestoneHint:
                         "このプロジェクトで、どのマイルストーンにも属していない未完了タスクです。",
-                    across: "未完了のマイルストーン {count} 件が対象です。",
+                    across: "{count, plural, other {未完了のマイルストーン # 件が対象です。}}",
                     hintAcross:
                         "このプロジェクトの、完了していないすべてのマイルストーンです。未完了タスクがないものも含みます。",
                     hintDue:
@@ -9024,7 +9024,7 @@ export const ja: DeepPartial<FullMessages> = {
                     hintCellNobody:
                         "この期間に期限を迎えるマイルストーンにある、担当者のいない未完了タスクの工数ポイントです。",
                     sureUndated:
-                        "期限のないマイルストーン：未完了タスクがある {total} 件中 {count} 件。",
+                        "期限のないマイルストーン：未完了タスクがある {total, plural, other {#}} 件中 {count} 件。",
                     sureAllDated: "未完了タスクがあるマイルストーンには、すべて期限があります。",
                     scope: "このプロジェクトの未完了マイルストーンと、どれにも属さないタスクを数えています。ダッシュボードの「{card}」はすべてのプロジェクトを数えます。",
                     hintBucket: {
