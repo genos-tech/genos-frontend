@@ -9,7 +9,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { useEffect } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -217,15 +216,12 @@ const OVERVIEW = {
 } as unknown as ScheduleOverview;
 
 let overviewToPublish: ScheduleOverview = OVERVIEW;
+// The data hook publishes the overview the modal header reads (it is the modal's, since MIP-3111).
+vi.mock("../features/tasks/diagram/hooks/useTaskGraphData", () => ({
+    useTaskGraphData: () => ({ overview: overviewToPublish }),
+}));
 vi.mock("../features/tasks/diagram/components/TaskFlowCanvas", () => ({
-    TaskFlowCanvas: ({
-        onOverviewChange,
-    }: {
-        onOverviewChange: (o: ScheduleOverview) => void;
-    }) => {
-        useEffect(() => onOverviewChange(overviewToPublish), [onOverviewChange]);
-        return <div data-testid="canvas" />;
-    },
+    TaskFlowCanvasView: () => <div data-testid="canvas" />,
 }));
 
 const renderGraph = (overview: ScheduleOverview) => {

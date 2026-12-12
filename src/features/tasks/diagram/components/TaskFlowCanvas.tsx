@@ -5,6 +5,7 @@ import "@xyflow/react/dist/style.css";
 import {
     useCallback,
     useEffect,
+    useLayoutEffect,
     useMemo,
     useRef,
     useState,
@@ -38,8 +39,6 @@ import {
 
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../../context/authState";
-import { invalidateCachedFullTask } from "../../../../db/services/task-full.service";
-import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useUndoHidden } from "../../../../hooks/common/useUndoableAction";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
@@ -48,21 +47,12 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { useColorTheme } from "../../../../theme/colorThemeState";
 import { purplePalette } from "../../../../theme/purplePalette";
 import { UserProps } from "../../../../types/admin";
-import { TaskTableProps } from "../../../../types/tasks";
-import { useDeleteTask } from "../../hooks/useDeleteTask";
-import { addTask } from "../../services/addTask";
 import { createTaskDependency } from "../../services/createTaskDependency";
 import { deleteTaskDependency } from "../../services/deleteTaskDependency";
-import { onTaskTouched } from "../../services/taskEvents";
-import { forgetInFlightTask } from "../../services/taskLoadInFlight";
-import { Sprint } from "../../sprint-milestone/types";
-import { overlayGraphDeletes, pendingDeleteSignature } from "../../utils/pendingTaskDelete";
+import { overlayGraphDeletes } from "../../utils/pendingTaskDelete";
 import { taskMetaLabel } from "../../utils/taskMeta";
-import { DIAGRAM_LIFT, URL_LINK_MODAL_DEFAULT_Z, useDiagramZIndex } from "../diagramZIndex";
-import { createDiagramSubtask } from "../services/createDiagramSubtask";
-import { loadMilestoneBurndown } from "../services/loadMilestoneBurndown";
-import { loadMilestoneGraph } from "../services/loadMilestoneGraph";
-import { loadTaskGraph } from "../services/loadTaskGraph";
+import { useDiagramZIndex } from "../diagramZIndex";
+import { useTaskGraphData, type TaskGraphData } from "../hooks/useTaskGraphData";
 import { patchTaskFields } from "../services/patchTaskFields";
 import {
     DependencyEdgeData,
@@ -90,10 +80,7 @@ import {
     applyTaskEdit,
     buildNodesAndEdges,
     buildOpenBlockerCountByTask,
-    computeOverview,
-    milestoneStatusInput,
-    milestoneStatusTarget,
-    taskPatchOf,
+    buildSprintLookup,
 } from "./taskFlowCanvasHelpers";
 import { TaskNodeCard } from "./TaskNodeCard";
 
@@ -135,32 +122,6 @@ type Props = {
     highlightAssigneeId?: number | string | null;
 };
 
-/** Build `taskId → Sprint` for every milestone-backing task in the
- *  visible set that has a `sprintId`. Empty map when `useSM` isn't
- *  available (e.g. diagram opened from a surface that doesn't carry
- *  the sprint hook). */
-const buildSprintLookup = (
-    graph: TaskGraph,
-    useSM: SprintMilestoneManagementState | undefined,
-    projectId: number
-): Map<number, Sprint> => {
-    const out = new Map<number, Sprint>();
-    if (!useSM) return out;
-    const sprintsForProject = useSM.projectSprints[projectId] ?? [];
-    if (sprintsForProject.length === 0) return out;
-    const sprintById = new Map(sprintsForProject.map((s) => [s.sprintId, s]));
-    for (const t of graph.tasks) {
-        if (!t.isMilestone) continue;
-        const sprintId = t.sprintId ?? null;
-        if (sprintId == null) continue;
-        const taskId = t.id == null ? null : Number(t.id);
-        if (taskId == null) continue;
-        const sprint = sprintById.get(sprintId);
-        if (sprint) out.set(taskId, sprint);
-    }
-    return out;
-};
-
 // Stable node/edge type registries. Defined at module scope so React
 // Flow doesn't re-register on every render (which it warns about).
 const nodeTypes = {
@@ -174,20 +135,28 @@ const edgeTypes = {
     dependency: DependencyEdge,
 };
 
+type ViewProps = {
+    /** The graph's data and edits (`useTaskGraphData`), loaded and kept by the host. */
+    data: TaskGraphData;
+    graphKind?: TaskGraphKind;
+    projectId: number;
+    useTM: TaskManagementState;
+    usePM: ProjectManagementState;
+    useSM?: SprintMilestoneManagementState;
+    hideClosed: boolean;
+    highlightAssigneeId?: number | string | null;
+};
+
 const CanvasInner = ({
-    myself,
-    rootTaskId,
-    scope = "tree",
+    data,
     graphKind = "tasks",
     projectId,
     useTM,
     usePM,
     useSM,
-    onOverviewChange,
-    onCloseModal,
     hideClosed,
     highlightAssigneeId,
-}: Props) => {
+}: ViewProps) => {
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
     const { t } = useTranslation(withTasks);
@@ -205,30 +174,19 @@ const CanvasInner = ({
     // gate viewport fitting on this — see `pendingFitRef` and the fit
     // effect below for why fitting before measurement corrupts the view.
     const nodesInitialized = useNodesInitialized();
-    // Global URL-link modal (the same overlay chat links open). Used by
-    // the node cards' "Open task / milestone" buttons so the target
-    // opens ABOVE the diagram instead of tearing the diagram down.
-    // Null outside the provider (signin pages) — falls back to the
-    // legacy close-diagram-and-open-preview path.
-    const urlLinkModal = useUrlLinkModal();
-    // Effective z of the enclosing diagram dialog (see diagramZIndex.ts)
-    // — node-click previews must open ABOVE it, whatever surface hosts it.
-    const diagramZIndex = useDiagramZIndex();
-
     const [nodes, setNodes] = useState<Node[]>([]);
     const [edges, setEdges] = useState<Edge[]>([]);
     // The card under the pointer (MIP-1278): its parents and children light up
     // and the rest of the graph dims. Not part of `nodes`/`edges`, so a hover never
     // rewrites the stored graph; `drawn` below layers it on.
     const [hoveredId, setHoveredId] = useState<number | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const { loading, error, setError, getGraph, refresh, layoutRequest, newTaskIdsRef } = data;
 
-    // Cached reference to the most recent loaded graph; used by
-    // mutation handlers that need to look up `parentTaskId` of a
-    // node we're about to re-parent (so the optimistic update
-    // matches the server state).
-    const graphRef = useRef<TaskGraph | null>(null);
+    // Tasks whose delete waits behind its Undo toast (MIP-1303). A ref, so the assembly below
+    // keeps its identity (it is a dependency of the layout effects).
+    const undoHidden = useUndoHidden();
+    const undoHiddenRef = useRef(undoHidden);
+    undoHiddenRef.current = undoHidden;
 
     // Set by `assembleAndLayout` when a fit is wanted (initial load /
     // hide-closed toggle, but NOT in-place edits). Consumed by the fit
@@ -242,416 +200,32 @@ const CanvasInner = ({
     // canvas. Later ones (the hide-closed toggle) glide.
     const viewPlacedRef = useRef(false);
 
-    // Task ids created during THIS diagram session (via a card's
-    // add-subtask button). Their nodes get the "newly created" accent so
-    // the user can spot the card they just added in a tree of many. Kept
-    // in a ref (not state) so reads inside `assembleAndLayout` don't add it
-    // to that callback's deps — which would churn the layout effects. The
-    // set only grows; every re-layout (including server-driven refreshes)
-    // reads the latest value, so the highlight persists until the diagram
-    // is closed and reopened.
-    const newTaskIdsRef = useRef<Set<number>>(new Set());
-
-    // Tasks whose delete waits behind its Undo toast (MIP-1303). A ref, so the
-    // assembly and the overview below keep their identity (they are dependencies of
-    // the layout effects).
-    const undoHidden = useUndoHidden();
-    const undoHiddenRef = useRef(undoHidden);
-    undoHiddenRef.current = undoHidden;
-
-    // The header overview (progress, counts, health) of the graph WITH the pending
-    // deletes applied: a card waiting behind its Undo toast is already off the canvas
-    // and must not count in "0/1" either. The burndown arrives later than the rest
-    // (its own request), so the last one is kept for a re-publish that only follows a
-    // delete starting or ending.
-    const burndownRef = useRef<ScheduleOverview["burndown"]>(null);
-    const publishOverview = useCallback(
-        (loadedGraph: TaskGraph): ScheduleOverview | null => {
-            if (!onOverviewChange) return null;
-            const graph = overlayGraphDeletes(loadedGraph, undoHiddenRef.current);
-            const sprintByTaskId = buildSprintLookup(graph, useSM, projectId);
-            const blockerMap = buildOpenBlockerCountByTask(graph);
-            const overview = computeOverview(graph, sprintByTaskId, blockerMap);
-            onOverviewChange({ ...overview, burndown: burndownRef.current });
-            return overview;
-        },
-        [onOverviewChange, useSM, projectId]
-    );
-
-    const refresh = useCallback(async () => {
-        setError(null);
-        const graph =
-            graphKind === "milestones"
-                ? await loadMilestoneGraph(myself, projectId, accessToken)
-                : await loadTaskGraph(myself, projectId, rootTaskId, accessToken, scope);
-        if (!graph) {
-            setError(t.tasks.diagram.errors.load);
-            setLoading(false);
-            return;
-        }
-        graphRef.current = graph;
-        // Drawn, but some dependency lines could not be loaded (MIP-1416): say so
-        // rather than show those cards as unconnected.
-        if (graph.dependenciesIncomplete) {
-            setError(t.tasks.diagram.errors.dependenciesPartial);
-        }
-        // Notify the modal so its header pill can update. Computed
-        // here (one source of truth) instead of in the modal so the
-        // modal stays a thin shell. Burndown trails behind the synch-
-        // ronous overview: we publish the cheap derivations first so
-        // the chip + counts paint immediately, then patch in the chart
-        // data after the (separately fetched) activity rollup lands.
-        if (onOverviewChange) {
-            burndownRef.current = null;
-            const overview = publishOverview(graph);
-            if (!overview) return graph;
-
-            // Fire-and-forget burndown fetch. Uses the same window the
-            // health verdict came from (sprint dates when set, else
-            // task span). We don't await — the rest of the canvas
-            // renders immediately and the sparkline appears once data
-            // arrives.
-            // A milestone graph holds milestones, not the tasks a burndown counts.
-            const window =
-                overview.health && graph.kind !== "milestones"
-                    ? overview.sprint
-                        ? {
-                              start: overview.sprint.startDate,
-                              end: overview.sprint.endDate,
-                          }
-                        : overview.spanStart && overview.spanEnd
-                          ? { start: overview.spanStart, end: overview.spanEnd }
-                          : null
-                    : null;
-            if (window) {
-                const taskIds = graph.tasks
-                    .map((t) => (t.id == null ? null : Number(t.id)))
-                    .filter((n): n is number => n != null);
-                void loadMilestoneBurndown(taskIds, window.start, window.end, accessToken).then(
-                    (burndown) => {
-                        if (burndown != null) {
-                            burndownRef.current = burndown;
-                            publishOverview(graphRef.current ?? graph);
-                        }
-                    }
-                );
-            }
-        }
-        return graph;
-    }, [
-        myself,
-        projectId,
-        rootTaskId,
-        scope,
-        graphKind,
-        accessToken,
-        onOverviewChange,
-        publishOverview,
-        t.tasks.diagram.errors.load,
-        t.tasks.diagram.errors.dependenciesPartial,
-    ]);
-
-    // CRUD handlers — defined before `assemble` so the assembly can
-    // capture them in node data.
-    // Resolves true once the change is saved and mirrored into the caches, false when the
-    // server refused it (the error is already on screen). `failureText` is what the banner
-    // says when the server gave no reason of its own.
+    // A card's edit: saved and mirrored into the caches by the data hook, then shown on the
+    // card at once (the node, not a re-layout: an edit must not move cards).
     const handleChange = useCallback(
-        async (
-            taskId: number,
-            patch: EditableFields,
-            failureText: string = t.tasks.diagram.errors.update
-        ): Promise<boolean> => {
-            // A milestone's status lives on the milestone's own record (the task row follows it),
-            // so in a milestone graph the pick goes where the milestone preview sends it
-            // (MIP-3035). Everything else a card edits is the task row's, as before.
-            const row = graphRef.current?.tasks.find((t) => Number(t.id) === taskId);
-            const milestoneId = milestoneStatusTarget(graphKind, row, patch);
-            let res: { ok: boolean; error?: string };
-            if (milestoneId != null) {
-                const updated = useSM
-                    ? await useSM.updateExistingMilestone(
-                          { milestoneId, ...milestoneStatusInput(patch) },
-                          projectId
-                      )
-                    : null;
-                res = { ok: updated != null };
-            } else {
-                res = await patchTaskFields(taskId, taskPatchOf(patch), accessToken);
-            }
-            if (!res.ok) {
-                setError(res.error ?? failureText);
-                return false;
-            }
-            // Build the merged row once and broadcast it to every cache
-            // layer the rest of the app reads from. Previously the
-            // diagram only updated its own node state, so closing the
-            // modal exposed stale data in the task table + preview
-            // until a hard refresh re-fetched from backend.
-            const buildMergedTask = (prev: TaskTableProps): TaskTableProps =>
-                applyTaskEdit(prev, patch);
-
-            // 1. Reflect immediately in the visible card.
+        async (taskId: number, patch: EditableFields, failureText?: string): Promise<boolean> => {
+            const ok = await data.changeTask(taskId, patch, failureText);
+            if (!ok) return false;
             setNodes((prev) =>
                 prev.map((n) => {
                     if (n.id !== String(taskId)) return n;
                     const oldData = n.data as unknown as TaskNodeData;
-                    const merged = buildMergedTask(oldData.task);
                     return {
                         ...n,
-                        data: { ...oldData, task: merged } as unknown as Record<string, unknown>,
+                        data: {
+                            ...oldData,
+                            task: applyTaskEdit(oldData.task, patch),
+                        } as unknown as Record<string, unknown>,
                     };
                 })
             );
-
-            // 1b. Patch the cached graph too. `graphRef.current` is the
-            //     snapshot every re-layout rebuilds from — and crucially the
-            //     one `handleAddSubtask` / `handleDelete` splice into. Without
-            //     this write it kept the PRE-edit row, so creating a subtask
-            //     right after an inline edit re-assembled from the stale graph
-            //     and visually reverted the edit (the change WAS saved to the
-            //     backend — reopening the diagram re-fetched and showed it
-            //     correctly — but the in-memory graph never learned about it).
-            if (graphRef.current) {
-                graphRef.current = {
-                    ...graphRef.current,
-                    tasks: graphRef.current.tasks.map((t) =>
-                        Number(t.id) === taskId ? buildMergedTask(t) : t
-                    ),
-                };
-            }
-
-            // 2. Mirror into useTM.allTasks (drives the project table /
-            //    sidebar) and the IDB cache (survives page refresh).
-            //    Without these writes, closing the modal would surface
-            //    stale title / dates / status in every other surface
-            //    until a full reload happened.
-            let mergedForCache: TaskTableProps | null = null;
-            useTM.setAllTasks((prev) =>
-                prev.map((t) => {
-                    if (t.id !== String(taskId)) return t;
-                    const merged = buildMergedTask(t);
-                    mergedForCache = merged;
-                    return merged;
-                })
-            );
-            // Fallback: if the row wasn't in allTasks (e.g. user opened
-            // the diagram before the project task list loaded), reach
-            // into the graph's snapshot to mint a row for IDB.
-            if (mergedForCache == null) {
-                const fromGraph = graphRef.current?.tasks.find((t) => Number(t.id) === taskId);
-                if (fromGraph) mergedForCache = buildMergedTask(fromGraph);
-            }
-            if (mergedForCache) {
-                void addTask(mergedForCache);
-            }
-
-            // 3. Invalidate the full-task IDB cache for this id.
-            //    `loadSpecificTask` returns the cached TaskProps when
-            //    present, so without this invalidation the very next
-            //    preview-open would replay the pre-edit values from
-            //    cache — that was the root cause of "diagram edits
-            //    don't show up in the preview until full page refresh".
-            void invalidateCachedFullTask(taskId);
-            // Also stop sharing a `getTask` that is already running: the
-            // reload just below must start its own, not join a pre-edit one.
-            forgetInFlightTask(taskId);
-
-            // 4. If the edited task IS the currently-previewed one,
-            //    actively re-fetch + re-set `currentPreviewTask` so the
-            //    open preview pane updates immediately (the cache
-            //    invalidation above guarantees `loadSpecificTask` hits
-            //    the backend this time). For a non-previewed edit, the
-            //    invalidation alone is enough: the next time the user
-            //    opens that task's preview, the cache-miss forces a
-            //    backend fetch and they see the fresh values.
-            if (useTM.currentPreviewTaskId === taskId) {
-                void useTM.loadUpdatedTask(projectId);
-            }
             return true;
         },
-        [accessToken, projectId, useTM, useSM, graphKind, t.tasks.diagram.errors.update]
+        [data.changeTask] // eslint-disable-line react-hooks/exhaustive-deps
     );
-
-    const handleAddSubtask = useCallback(
-        async (parentTaskId: number) => {
-            // Title varies by parent kind: a milestone's child is just
-            // "a task in this milestone" to the user, while a regular
-            // task's child IS a sub-task. Look up the parent in the
-            // last-loaded graph rather than re-querying.
-            const parent = graphRef.current?.tasks.find((t) => Number(t.id) === parentTaskId);
-            const defaultTitle =
-                parent?.isMilestone === true
-                    ? t.tasks.diagram.newTask
-                    : t.tasks.diagram.newSubTask;
-            const res = await createDiagramSubtask(
-                myself,
-                projectId,
-                parentTaskId,
-                accessToken,
-                defaultTitle
-            );
-            if (!res.ok) {
-                setError(res.error);
-                return;
-            }
-
-            // Flag the new task so its node renders with the "newly
-            // created" accent. Recorded before the layout below so the
-            // first render of the node already carries the highlight, and
-            // held for the diagram's lifetime so later re-layouts keep it.
-            newTaskIdsRef.current.add(res.taskId);
-
-            // Optimistic insert. Previously we awaited a full graph reload
-            // (getProjectTasks + a dependency batch) before the new node
-            // appeared — two extra round-trips that made "add subtask" feel
-            // like a multi-second wait. A brand-new leaf task is fully
-            // deterministic: we already know its id, real display id (from
-            // the create response), title, Open status, owner, parent edge,
-            // and it inherits the parent's milestone/sprint chain (the same
-            // bridge the server applies). So we synthesise its row, drop it
-            // straight into the cached graph, and re-layout WITHOUT
-            // re-fitting the camera (`fit: false`) so the node shows up
-            // instantly right under the parent the user just clicked. No
-            // background graph reload is needed — skipping it also avoids
-            // clobbering an inline rename that races the reload.
-            // `loadUpdatedTask` still syncs the main task table/sidebar so
-            // the row is there when the diagram closes.
-            const current = graphRef.current;
-            if (current && parent) {
-                const now = new Date().toISOString();
-                const optimistic: TaskTableProps = {
-                    id: String(res.taskId),
-                    displayId: res.displayId,
-                    title: defaultTitle,
-                    priority: null,
-                    effortLevel: null,
-                    createdDate: now,
-                    updatedAt: now,
-                    dueDate: null,
-                    startDate: null,
-                    daysLeft: null,
-                    status: "Open",
-                    assigneeId: myself.userId,
-                    assigneeEmail: myself.userEmail ?? null,
-                    assigneeName: myself.userName ?? null,
-                    assigneeImgPath: null,
-                    parentTaskId: String(parentTaskId),
-                    // task.rootTaskId isn't used for rendering (the diagram
-                    // resolves the root by walking parents in
-                    // `loadTaskGraph`), but keep it sane for any
-                    // downstream reader.
-                    rootTaskId:
-                        parent.rootTaskId ?? (parent.id != null ? Number(parent.id) : null),
-                    threadId: null,
-                    tags: [],
-                    concatTags: null,
-                    teamId: myself.teamId ?? null,
-                    projectId,
-                    isMilestone: false,
-                    milestoneId: parent.milestoneId ?? null,
-                    sprintId: parent.sprintId ?? null,
-                };
-                const nextGraph: TaskGraph = { ...current, tasks: [...current.tasks, optimistic] };
-                graphRef.current = nextGraph;
-                assembleAndLayout(nextGraph, { fit: false });
-            } else {
-                // Fallback (no cached graph/parent to splice into): reload,
-                // still without re-fitting the camera.
-                const graph = await refresh();
-                if (graph) assembleAndLayout(graph, { fit: false });
-            }
-            void useTM.loadUpdatedTask(projectId);
-        },
-        // `assembleAndLayout` is intentionally omitted: it's declared below
-        // this handler, so listing it here is a use-before-declaration (TDZ)
-        // error. It's called at runtime inside the async body (safe), and
-        // handleDelete follows the same pattern.
-        [myself, projectId, accessToken, useTM, refresh] // eslint-disable-line react-hooks/exhaustive-deps
-    );
-
-    // Delete a card (its status menu's "Deleted"): hidden behind an Undo toast, written
-    // when the toast is gone (MIP-1303), the same as in the table and the preview. The
-    // card leaves the canvas at once because `assembleAndLayout` shows a pending task as
-    // Deleted; Undo, or a refused write, brings it back through the same path. The write is
-    // `{task_id, status, status_code}` (a soft delete, so the task, its comments and its
-    // sub-tasks stay in the database and nothing is orphaned, MIP-1302).
-    const runDeleteTask = useDeleteTask({ useTM, useSM });
-    const handleDelete = useCallback(
-        (taskId: number) => {
-            const row = graphRef.current?.tasks.find((t) => Number(t.id) === taskId);
-            runDeleteTask(
-                {
-                    id: taskId,
-                    projectId,
-                    isMilestone: row?.isMilestone === true,
-                    milestoneId: row?.milestoneId,
-                },
-                {
-                    onCommitted: () => {
-                        // The graph is the snapshot every re-layout rebuilds from: it must
-                        // say Deleted before the overlay lets go of the task.
-                        if (!graphRef.current) return;
-                        graphRef.current = {
-                            ...graphRef.current,
-                            tasks: graphRef.current.tasks.map((t) =>
-                                Number(t.id) === taskId ? { ...t, status: "Deleted" } : t
-                            ),
-                        };
-                    },
-                }
-            );
-        },
-        [runDeleteTask, projectId]
-    );
-
-    const handleOpenPreview = useCallback(
-        (taskId: number) => {
-            // Preferred path: open the task/milestone in the global
-            // URL-link modal, stacked ABOVE this diagram's Joy modal —
-            // the graph stays open behind the overlay. For a page-hosted
-            // diagram (z 9999) the max() resolves to the modal's 10020
-            // default, the historical stacking; for a modal-hosted
-            // diagram it lifts the preview past the raised graph. The
-            // modal views hydrate themselves from the ids in the URL
-            // (ModalTaskView / ModalMilestoneView keep global preview
-            // state untouched), so ghost (external) nodes just carry
-            // their own projectId in the URL — no
-            // `usePM.setCurrentProject` switch needed.
-            const internal = graphRef.current?.tasks.find((t) => Number(t.id) === taskId);
-            const ghost = graphRef.current?.externalTasks.find((t) => Number(t.id) === taskId);
-            if (urlLinkModal && (internal || ghost)) {
-                const targetProjectId =
-                    ghost && ghost.projectId != null ? ghost.projectId : projectId;
-                // Milestone-backing nodes open the milestone view (the
-                // card's button reads "Open milestone"); everything
-                // else opens the task view.
-                const href =
-                    internal?.isMilestone === true && internal.milestoneId != null
-                        ? `/workspace/tasks/project/${targetProjectId}/milestone/${internal.milestoneId}`
-                        : `/workspace/tasks/project/${targetProjectId}/task/${taskId}`;
-                urlLinkModal.openModalByHref(href, {
-                    zIndex: Math.max(URL_LINK_MODAL_DEFAULT_Z, diagramZIndex + DIAGRAM_LIFT),
-                });
-                return;
-            }
-
-            // Fallback (no UrlLinkModal provider mounted): legacy
-            // behavior — switch project for ghosts, open the preview
-            // pane, and close the diagram so the pane is visible.
-            if (ghost && ghost.projectId != null && ghost.projectId !== projectId) {
-                const projectName = (ghost as { projectName?: string | null }).projectName ?? "";
-                usePM.setCurrentProject({
-                    projectId: ghost.projectId,
-                    projectName,
-                    projectTags: [],
-                });
-            }
-            useTM.setCurrentPreviewTaskId(taskId);
-            onCloseModal();
-        },
-        [urlLinkModal, useTM, usePM, onCloseModal, projectId, diagramZIndex]
-    );
+    const handleAddSubtask = data.addSubtask;
+    const handleDelete = data.deleteTask;
+    const handleOpenPreview = data.openPreview;
 
     // Wire handlers into a stable bag so `buildNodesAndEdges` doesn't
     // see a new object each render (would re-render every card).
@@ -748,6 +322,7 @@ const CanvasInner = ({
             highlightAssigneeId,
             t.tasks.diagram.untitled,
             flowStore,
+            newTaskIdsRef,
         ]
     );
 
@@ -795,11 +370,11 @@ const CanvasInner = ({
 
     // Re-run layout when the hide-closed toggle flips so closed nodes
     // (and their edges) disappear / reappear in place without waiting
-    // for the next graph refresh. `graphRef` holds the last-loaded
-    // graph; if it's null (initial load still in flight) the regular
-    // initial-load effect will handle layout when the fetch completes.
+    // for the next graph refresh. If nothing is loaded yet (initial load
+    // still in flight) the layout request of that load handles it.
     useEffect(() => {
-        if (graphRef.current) assembleAndLayout(graphRef.current);
+        const loaded = getGraph();
+        if (loaded) assembleAndLayout(loaded);
         // `assembleAndLayout` already includes `hideClosed` in its
         // deps, so this effect would fire on `assembleAndLayout`
         // identity change too. Listing `hideClosed` explicitly keeps
@@ -807,52 +382,15 @@ const CanvasInner = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [hideClosed]);
 
-    // A delete starts (the card leaves), is undone or fails (it comes back), or is
-    // committed (the graph already says Deleted): lay out again from the last-loaded
-    // graph, without re-framing the camera.
-    const pendingDeletes = pendingDeleteSignature(undoHidden);
-    useEffect(() => {
-        if (!graphRef.current) return;
-        assembleAndLayout(graphRef.current, { fit: false });
-        publishOverview(graphRef.current);
+    // The data asks for a layout: the first load (fit), an add, a delete starting or ending,
+    // a refresh (no fit: re-framing there yanks the camera back and reads as the diagram
+    // "resetting"). Before paint, so the spinner never gives way to an empty canvas.
+    useLayoutEffect(() => {
+        if (layoutRequest.id === 0) return;
+        const loaded = getGraph();
+        if (loaded) assembleAndLayout(loaded, { fit: layoutRequest.fit });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pendingDeletes]);
-
-    // Initial load.
-    useEffect(() => {
-        let cancelled = false;
-        setLoading(true);
-        (async () => {
-            const graph = await refresh();
-            if (cancelled) return;
-            if (graph) assembleAndLayout(graph);
-            setLoading(false);
-        })();
-        return () => {
-            cancelled = true;
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [rootTaskId, projectId]);
-
-    // Keep the graph fresh while the URL-link overlay is open on top of
-    // it: edits made in that modal go through useSendUpdatedTask (emits
-    // "update") and its quick-add path (emits "children"). When the
-    // touched task is part of this graph, re-fetch + re-layout so the
-    // cards behind the overlay don't show stale titles/statuses.
-    // "comment" events don't change anything a card renders — skipped.
-    // Canvas-originated mutations don't emit task-touched, so this
-    // never re-enters off our own writes.
-    useEffect(() => {
-        return onTaskTouched(({ taskId, kind }) => {
-            if (kind === "comment") return;
-            const inGraph = graphRef.current?.tasks.some((t) => Number(t.id) === taskId) ?? false;
-            if (!inGraph) return;
-            void (async () => {
-                const graph = await refresh();
-                if (graph) assembleAndLayout(graph, { fit: false });
-            })();
-        });
-    }, [refresh, assembleAndLayout]);
+    }, [layoutRequest]);
 
     // Dragging a new line across other cards would flash the highlight at every card
     // it passes, so no card is lit while React Flow is drawing a connection (its own
@@ -1047,18 +585,10 @@ const CanvasInner = ({
                     return;
                 }
             }
-            const graph = await refresh();
-            if (graph) assembleAndLayout(graph, { fit: false });
+            await refresh({ fit: false });
             void useTM.loadUpdatedTask(projectId);
         },
-        [
-            accessToken,
-            refresh,
-            assembleAndLayout,
-            useTM,
-            projectId,
-            t.tasks.diagram.errors.reparent,
-        ]
+        [accessToken, refresh, setError, useTM, projectId, t.tasks.diagram.errors.reparent]
     );
 
     // Reconnect — user dragged an existing edge's endpoint elsewhere.
@@ -1102,18 +632,10 @@ const CanvasInner = ({
             // Optimistic local update so the edge doesn't flicker
             // while refresh is in flight.
             setEdges((prev) => reconnectEdge(oldEdge, newConnection, prev));
-            const graph = await refresh();
-            if (graph) assembleAndLayout(graph, { fit: false });
+            await refresh({ fit: false });
             void useTM.loadUpdatedTask(projectId);
         },
-        [
-            accessToken,
-            refresh,
-            assembleAndLayout,
-            useTM,
-            projectId,
-            t.tasks.diagram.errors.reparent,
-        ]
+        [accessToken, refresh, setError, useTM, projectId, t.tasks.diagram.errors.reparent]
     );
 
     const onConnectFresh = useCallback(
@@ -1271,8 +793,39 @@ const CanvasInner = ({
     );
 };
 
-export const TaskFlowCanvas = (props: Props) => (
+/** The canvas for graph data a host already loaded (`useTaskGraphData`). */
+export const TaskFlowCanvasView = (props: ViewProps) => (
     <ReactFlowProvider>
         <CanvasInner {...props} />
     </ReactFlowProvider>
 );
+
+/** The canvas with its own data: loads the graph itself and reports the header overview. */
+export const TaskFlowCanvas = ({
+    onOverviewChange,
+    hideClosed,
+    highlightAssigneeId,
+    ...options
+}: Props) => {
+    const diagramZIndex = useDiagramZIndex();
+    const data = useTaskGraphData({
+        ...options,
+        diagramZIndex,
+        withOverview: onOverviewChange != null,
+    });
+    useEffect(() => {
+        if (data.overview) onOverviewChange?.(data.overview);
+    }, [data.overview, onOverviewChange]);
+    return (
+        <TaskFlowCanvasView
+            data={data}
+            graphKind={options.graphKind}
+            hideClosed={hideClosed}
+            highlightAssigneeId={highlightAssigneeId}
+            projectId={options.projectId}
+            usePM={options.usePM}
+            useSM={options.useSM}
+            useTM={options.useTM}
+        />
+    );
+};
