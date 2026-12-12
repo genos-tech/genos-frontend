@@ -9039,7 +9039,7 @@ export const fr: DeepPartial<FullMessages> = {
             durationDays: "{count} j",
             overdueCount: "{count} en retard",
             dueSoonCount: "{count} bientôt à échéance",
-            blockedCount: "{count} bloqué",
+            blockedCount: "{count, plural, one {# bloquée} other {# bloquées}}",
             // TODO(copy): MIP-3133 native reader.
             workload: {
                 groupLabel: "Regrouper le travail",

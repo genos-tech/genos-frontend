@@ -324,11 +324,20 @@ describe("the task graph (tasks.diagram.*)", () => {
     });
 
     it("every locale keeps the {count} / {source} placeholders the English has", () => {
+        // A plural block is its placeholder: "{count, plural, one {# x} other {# y}}" is "{count}".
+        const found = (s: string) =>
+            [
+                ...s
+                    .replace(/\{(\w+),\s*plural,\s*(?:\w+\s*\{[^{}]*\}\s*)+\}/g, "{$1}")
+                    .matchAll(/\{[a-zA-Z]+\}/g),
+            ]
+                .map((m) => m[0])
+                .sort();
         for (const [k, v] of Object.entries(EN).filter(([p]) => p.startsWith("tasks.diagram."))) {
-            const tokens = [...v.matchAll(/\{[a-zA-Z]+\}/g)].map((m) => m[0]).sort();
+            const tokens = found(v);
             for (const loc of Object.keys(L) as Array<keyof typeof L>) {
                 if (!(k in L[loc])) continue;
-                const got = [...L[loc][k].matchAll(/\{[a-zA-Z]+\}/g)].map((m) => m[0]).sort();
+                const got = found(L[loc][k]);
                 expect(got, `${loc} ${k}`).toEqual(tokens);
             }
         }

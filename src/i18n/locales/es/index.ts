@@ -5860,9 +5860,9 @@ export const es: DeepPartial<FullMessages> = {
             noDates: "Sin fechas",
             external: "Externo",
             durationDays: "{count}d",
-            overdueCount: "{count} vencido",
-            dueSoonCount: "{count} vence pronto",
-            blockedCount: "{count} bloqueado",
+            overdueCount: "{count, plural, one {# vencida} other {# vencidas}}",
+            dueSoonCount: "{count, plural, one {# vence pronto} other {# vencen pronto}}",
+            blockedCount: "{count, plural, one {# bloqueada} other {# bloqueadas}}",
             // TODO(copy): MIP-3133 native reader.
             workload: {
                 groupLabel: "Agrupar el trabajo",
