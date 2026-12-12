@@ -8874,9 +8874,9 @@ export const ja: DeepPartial<FullMessages> = {
             noDates: "日付なし",
             external: "外部",
             durationDays: "{count}日",
-            overdueCount: "{count} 期限切れ",
-            dueSoonCount: "{count} まもなく終了予定",
-            blockedCount: "{count} がブロックされました",
+            overdueCount: "期限超過 {count} 件",
+            dueSoonCount: "まもなく期限 {count} 件",
+            blockedCount: "ブロック中 {count} 件",
             // The Workload view (MIP-3133).
             workload: {
                 groupLabel: "作業の分け方",
@@ -9059,7 +9059,7 @@ export const ja: DeepPartial<FullMessages> = {
                 afterDue: "{date}に完了の見込み、期限の{count, plural, other {#稼働日}}後",
                 afterSprint:
                     "{date}に完了の見込み、スプリント終了の{count, plural, other {#稼働日}}後",
-                late: "{count, plural, other {# 件が期限切れ}}",
+                late: "{count, plural, other {# 件が期限超過}}",
                 over: "{count, plural, other {# 件が超過}}",
                 noSpare: "{count} 件は余裕日なし",
                 estimated: "{count} 件は推定日",
