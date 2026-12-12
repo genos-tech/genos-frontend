@@ -551,6 +551,11 @@ const CanvasInner = ({
         setPicked(null);
         selectLine(null);
     }, [selectLine]);
+    // A refresh can redraw the picked line unselected, and a click elsewhere deselects it:
+    // the pick goes with it, so the spoken name and the next L start afresh.
+    useEffect(() => {
+        if (picked && !edges.some((e) => e.id === picked.edgeId && e.selected)) setPicked(null);
+    }, [edges, picked]);
     // A picked line is let go with its card, so a later Delete cannot remove it unseen.
     const onCardBlur = useCallback(
         (event: ReactFocusEvent) => {
