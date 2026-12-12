@@ -171,6 +171,7 @@ describe("closed tasks in the views", () => {
     it.each([
         ["Runway", ProjectRunwayView],
         ["Line map", ProjectLineMapView],
+        ["Workload", WorkloadView],
     ])("lists closed milestones in the project's %s while shown", (_name, View) => {
         const milestones: TaskGraph = {
             kind: "milestones",
