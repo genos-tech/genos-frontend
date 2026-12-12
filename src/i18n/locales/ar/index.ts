@@ -644,7 +644,6 @@ export const ar: DeepPartial<FullMessages> = {
         },
         diagram: {
             milestoneFallback: "معلم",
-            label: "{title} · رسم تخطيطي",
         },
         dates: {
             today: "اليوم",

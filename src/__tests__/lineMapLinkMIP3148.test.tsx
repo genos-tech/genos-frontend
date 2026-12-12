@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastHost } from "../components/ui/feedback/Toast";
 import { __resetToasts } from "../components/ui/feedback/toastStore";
+import { ModalFrame } from "../components/ui/modal/ModalFrame";
 import { markProjectArchived, resetArchiveStateForTests } from "../features/archive/archiveState";
 import type { TaskGraphData } from "../features/tasks/diagram/hooks/useTaskGraphData";
 import type { TaskGraph } from "../features/tasks/diagram/types";
@@ -189,6 +190,30 @@ describe("dragging the handle", () => {
         await flush();
         expect(remove).toHaveBeenCalledTimes(1);
         expect(remove).toHaveBeenCalledWith(77, 12);
+    });
+
+    it("hears the drop in the dialog the map opens in (MIP-3158)", async () => {
+        // The dialog frame keeps a pointerup inside it from reaching the window.
+        const data = dataOf(graphOf());
+        render(
+            <CssVarsProvider theme={buildJoyTheme("purple")}>
+                <I18nProvider>
+                    <ModalFrame size="canvas" title="Task graph" open onClose={() => {}}>
+                        <LineMapView
+                            data={data}
+                            hideClosed={false}
+                            schedule={computeSchedule(data.graph!, TODAY)}
+                        />
+                    </ModalFrame>
+                </I18nProvider>
+            </CssVarsProvider>
+        );
+        drag(document.body, 11, at(document.body, 12));
+        pointer(stop(document.body, 12), "up", at(document.body, 12));
+        await flush();
+        expect(data.addLink).toHaveBeenCalledTimes(1);
+        expect(data.addLink).toHaveBeenCalledWith(11, 12);
+        expect(screen.queryByTestId("line-map-link-preview")).toBeNull();
     });
 
     it("does not change the date: the handle is not the dot", async () => {

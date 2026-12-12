@@ -1055,7 +1055,6 @@ export const ja: DeepPartial<FullMessages> = {
         },
         diagram: {
             milestoneFallback: "マイルストーン",
-            label: "{title} · 図",
         },
         dates: {
             today: "今日",

@@ -1071,7 +1071,6 @@ export const fr: DeepPartial<FullMessages> = {
         },
         diagram: {
             milestoneFallback: "Jalon",
-            label: "{title} · schéma",
         },
         dates: {
             today: "Aujourd'hui",
