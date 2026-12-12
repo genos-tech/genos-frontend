@@ -62,7 +62,7 @@ const MilestoneTitle = ({
 
     if (task.taskId === NO_MILESTONE)
         return (
-            <InfoTip focusTitle={focusHint} title={text.noMilestoneHint} sx={{ fontWeight: 500 }}>
+            <InfoTip focusTitle={focusHint} sx={{ fontWeight: 500 }} title={text.noMilestoneHint}>
                 {words}
             </InfoTip>
         );
@@ -187,10 +187,10 @@ export const ProjectWorkloadRow = ({
                     {id && <bdi dir="ltr">{id}</bdi>}
                     {weighed && (
                         <InfoTip
-                            underline={false}
-                            title={fmt(text.hintWeight, weight)}
                             sx={{ display: "inline-flex" }}
                             tabIndex={-1}
+                            title={fmt(text.hintWeight, weight)}
+                            underline={false}
                         >
                             <WeightChip
                                 label={fmt(workload.weightValue, weight)}
@@ -199,14 +199,15 @@ export const ProjectWorkloadRow = ({
                             />
                         </InfoTip>
                     )}
-                    <InfoTip title={text.hintRowTasks} tabIndex={-1}>
+                    <InfoTip tabIndex={-1} title={text.hintRowTasks}>
                         {fmt(workload.tasks, { count: share?.count ?? 0 })}
                     </InfoTip>
                 </Box>
             </Box>
             <InfoTip
-                underline={false}
+                tabIndex={-1}
                 title={text.hintRowPoints}
+                underline={false}
                 sx={{
                     display: "flex",
                     alignItems: "center",
@@ -214,7 +215,6 @@ export const ProjectWorkloadRow = ({
                     minWidth: 0,
                     "@container (max-width: 699px)": { gridColumn: 1 },
                 }}
-                tabIndex={-1}
             >
                 <PointsBar bucket={bucket} max={maxShare} points={points} />
                 <Box component="span" sx={{ whiteSpace: "nowrap" }}>
@@ -222,8 +222,9 @@ export const ProjectWorkloadRow = ({
                 </Box>
             </InfoTip>
             <InfoTip
-                underline={false}
+                tabIndex={-1}
                 title={due.hint}
+                underline={false}
                 sx={{
                     width: "fit-content",
                     color:
@@ -235,7 +236,6 @@ export const ProjectWorkloadRow = ({
                     fontWeight: bucket === "overdue" || bucket === "today" ? 600 : 400,
                     "@container (max-width: 699px)": { gridColumn: 2, gridRow: 2 },
                 }}
-                tabIndex={-1}
             >
                 {due.words}
             </InfoTip>
@@ -307,7 +307,7 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                     />
                 </Box>
                 <InfoTip
-                    underline={false}
+                    tabIndex={-1}
                     title={hint}
                     sx={{
                         flexShrink: 0,
@@ -319,7 +319,7 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                         color: g.text.secondary,
                     }}
                     // The title is already a stop, and says the same.
-                    tabIndex={-1}
+                    underline={false}
                 >
                     {oneLine ? (
                         chip || pointWords

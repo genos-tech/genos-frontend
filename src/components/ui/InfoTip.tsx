@@ -181,8 +181,8 @@ export const InfoTip = ({
                 cloneElement(control, handlers)
             ) : (
                 <Box
-                    component="span"
                     aria-label={label}
+                    component="span"
                     data-infotip={typeof title === "string" ? title : ""}
                     role={label ? "img" : "button"}
                     tabIndex={tabIndex}

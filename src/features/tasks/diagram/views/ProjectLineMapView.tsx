@@ -154,18 +154,18 @@ const ProjectLineMapView = ({
                 borderTop: `1px solid ${g.border.subtle}`,
             }}
         >
-            <InfoTip title={text.tips.link} sx={KEY}>
+            <InfoTip sx={KEY} title={text.tips.link}>
                 <Arrow color={g.text.tertiary} />
                 {text.legendLink}
             </InfoTip>
             {early.length > 0 && (
-                <InfoTip title={text.tips.early} sx={KEY}>
+                <InfoTip sx={KEY} title={text.tips.early}>
                     <Arrow color={g.danger.solid} />
                     {text.legendEarly}
                 </InfoTip>
             )}
             {!upright && (
-                <InfoTip title={text.tips.today} sx={KEY}>
+                <InfoTip sx={KEY} title={text.tips.today}>
                     <Box
                         aria-hidden="true"
                         component="span"
@@ -175,13 +175,13 @@ const ProjectLineMapView = ({
                 </InfoTip>
             )}
             {anySprint && (
-                <InfoTip title={runway.tips.sprintEnds} sx={KEY}>
+                <InfoTip sx={KEY} title={runway.tips.sprintEnds}>
                     <DashedRing />
                     {text.legendSprint}
                 </InfoTip>
             )}
             {verdicts.map((v) => (
-                <InfoTip key={v} title={runway.tips[v]} sx={KEY}>
+                <InfoTip key={v} sx={KEY} title={runway.tips[v]}>
                     <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
                         <VerdictDot cx={8} cy={8} r={6.5} verdict={v} />
                     </svg>

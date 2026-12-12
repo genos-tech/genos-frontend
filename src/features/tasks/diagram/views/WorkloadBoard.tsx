@@ -241,12 +241,6 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
         const meta = (
             <InfoTip
                 underline={false}
-                title={[
-                    fmt(text.hintWeight, { weight, max: MAX_TASK_WEIGHT }),
-                    row.effortLevel
-                        ? fmt(text.hintEffort, { level, points })
-                        : text.hintEffortUnset,
-                ].join(" ")}
                 sx={{
                     ...type("body-xs"),
                     display: "block",
@@ -259,6 +253,12 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                     whiteSpace: "nowrap",
                     color: g.text.secondary,
                 }}
+                title={[
+                    fmt(text.hintWeight, { weight, max: MAX_TASK_WEIGHT }),
+                    row.effortLevel
+                        ? fmt(text.hintEffort, { level, points })
+                        : text.hintEffortUnset,
+                ].join(" ")}
             >
                 {oneLine ? (
                     chip || fmt(text.points, { count: points })
@@ -374,8 +374,8 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                         <bdi>{person.name}</bdi>
                     </Box>
                     <InfoTip
-                        title={totalHint(person)}
                         sx={{ ...type("body-xs"), color: g.text.secondary }}
+                        title={totalHint(person)}
                         focusTitle={
                             person.tooMuch ? `${totalHint(person)} ${flagHint(person)}` : undefined
                         }
@@ -392,9 +392,9 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
     const flag = (person: WorkloadPerson, skipTab: boolean) =>
         person.tooMuch && (
             <InfoTip
-                underline={false}
-                title={flagHint(person)}
                 tabIndex={skipTab ? -1 : 0}
+                title={flagHint(person)}
+                underline={false}
                 sx={{
                     ...type("body-xs"),
                     display: "inline-block",
@@ -470,11 +470,6 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                         >
                             <InfoTip
                                 underline={false}
-                                title={
-                                    b === "none"
-                                        ? `${words.hintBucket[b]} ${words.noDateWhy}`
-                                        : words.hintBucket[b]
-                                }
                                 sx={{
                                     ...type(empty ? "body-xs" : "title-sm"),
                                     display: "inline-flex",
@@ -482,6 +477,11 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                     gap: 0.75,
                                     color: empty ? g.text.secondary : g.text.primary,
                                 }}
+                                title={
+                                    b === "none"
+                                        ? `${words.hintBucket[b]} ${words.noDateWhy}`
+                                        : words.hintBucket[b]
+                                }
                             >
                                 <BucketDot bucket={b} />
                                 {capacity[b]}
@@ -565,6 +565,12 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                             <Box sx={{ minWidth: 0 }}>
                                                 <InfoTip
                                                     underline={false}
+                                                    sx={{
+                                                        ...type("title-sm"),
+                                                        display: "block",
+                                                        width: "fit-content",
+                                                        mb: 0.625,
+                                                    }}
                                                     title={
                                                         person.id === UNASSIGNED
                                                             ? words.hintCellNobody
@@ -572,12 +578,6 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                                                   person: person.name,
                                                               })
                                                     }
-                                                    sx={{
-                                                        ...type("title-sm"),
-                                                        display: "block",
-                                                        width: "fit-content",
-                                                        mb: 0.625,
-                                                    }}
                                                 >
                                                     {fmt(text.points, { count: points })}
                                                 </InfoTip>

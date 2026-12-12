@@ -234,9 +234,9 @@ const WorkloadView = ({
     // The person's one explanation on the Tab key: it says the total's and the flag's too.
     const bar = (person: WorkloadPerson) => (
         <InfoTip
-            title={barHint(person)}
             label={`${person.name}: ${barHint(person)}`}
             sx={{ display: "block", position: "relative", py: "5px", minWidth: 0 }}
+            title={barHint(person)}
             focusTitle={[
                 `${barHint(person)}.`,
                 totalHint(person),
@@ -377,10 +377,10 @@ const WorkloadView = ({
                         {/* As in the task table: no chip where nothing sets a weight. */}
                         {(row.priority || row.dueDate) && (
                             <InfoTip
-                                underline={false}
-                                title={weightHint}
                                 sx={{ display: "inline-flex" }}
                                 tabIndex={-1}
+                                title={weightHint}
+                                underline={false}
                             >
                                 <WeightChip
                                     label={fmt(text.weightValue, { weight: task.weight })}
@@ -397,8 +397,9 @@ const WorkloadView = ({
                     </Box>
                 </Box>
                 <InfoTip
-                    underline={false}
+                    tabIndex={-1}
                     title={effortHint}
+                    underline={false}
                     sx={{
                         display: "flex",
                         alignItems: "center",
@@ -407,7 +408,6 @@ const WorkloadView = ({
                         whiteSpace: "nowrap",
                         [NARROW]: { gridColumn: 1 },
                     }}
-                    tabIndex={-1}
                 >
                     <PointsBar
                         bucket={bucket}
@@ -418,8 +418,9 @@ const WorkloadView = ({
                     {fmt(text.points, { count: task.points })}
                 </InfoTip>
                 <InfoTip
-                    underline={false}
+                    tabIndex={-1}
                     title={text.hintBucket[bucket]}
+                    underline={false}
                     sx={{
                         width: "fit-content",
                         color:
@@ -431,7 +432,6 @@ const WorkloadView = ({
                         fontWeight: bucket === "overdue" || bucket === "today" ? 600 : 400,
                         [NARROW]: { gridColumn: 2, gridRow: 2 },
                     }}
-                    tabIndex={-1}
                 >
                     {when}
                 </InfoTip>
@@ -637,9 +637,9 @@ const WorkloadView = ({
                         {person.count > 0 && bar(person)}
                     </Box>
                     <InfoTip
-                        title={totalHint(person)}
                         sx={{ color: g.text.secondary, width: "fit-content" }}
                         tabIndex={-1}
+                        title={totalHint(person)}
                     >
                         <Box component="b" sx={{ color: g.text.primary }}>
                             {fmt(text.points, { count: person.points })}
@@ -651,8 +651,9 @@ const WorkloadView = ({
                 {person.tooMuch && (
                     <Box sx={{ paddingInlineStart: UNDER_NAME, paddingInlineEnd: PX.px, pb: 1 }}>
                         <InfoTip
-                            underline={false}
+                            tabIndex={-1}
                             title={text.hintTooMuch}
+                            underline={false}
                             sx={{
                                 ...type("body-xs"),
                                 display: "inline-block",
@@ -663,7 +664,6 @@ const WorkloadView = ({
                                 color: g.text.primary,
                                 fontWeight: 600,
                             }}
-                            tabIndex={-1}
                         >
                             {flagWords(person)}
                         </InfoTip>
@@ -732,9 +732,9 @@ const WorkloadView = ({
             <span>{project ? words.colourIsDue : text.colourIsDue}</span>
             {BUCKETS.map((b) => (
                 <InfoTip
-                    underline={false}
                     key={b}
                     title={bucketHint[b]}
+                    underline={false}
                     sx={{
                         display: "inline-flex",
                         alignItems: "center",
@@ -815,7 +815,7 @@ const WorkloadView = ({
                         />
                     </Box>
                     <Typography level="title-sm" sx={{ color: g.text.primary }}>
-                        <InfoTip underline={false} title={hintPoints}>
+                        <InfoTip title={hintPoints} underline={false}>
                             {sentence}
                         </InfoTip>
                     </Typography>

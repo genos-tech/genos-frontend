@@ -68,8 +68,8 @@ export const LineMapSummary = ({
                     sx={{ color: g.text.primary, minWidth: 0 }}
                 >
                     <InfoTip
-                        title={[decides, text.summary.hint].filter(Boolean).join(gap)}
                         sx={ITEM}
+                        title={[decides, text.summary.hint].filter(Boolean).join(gap)}
                     >
                         <FlagIcon />
                         {fmt(sentence, { date: dateText(h.finish), count: h.days })}
@@ -78,7 +78,7 @@ export const LineMapSummary = ({
             )}
             {facts.late > 0 && (
                 <Typography component="span" level="title-sm" sx={{ color: g.danger.text }}>
-                    <InfoTip title={text.tips.late} sx={ITEM}>
+                    <InfoTip sx={ITEM} title={text.tips.late}>
                         <StatusIcon look="todo" late />
                         {fmt(head.late, { count: facts.late })}
                     </InfoTip>

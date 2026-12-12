@@ -34,8 +34,8 @@ export const ScheduleKey = ({
         {items.map((item) => (
             <InfoTip
                 key={item.label}
-                title={item.tip}
                 sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
+                title={item.tip}
             >
                 <Box aria-hidden="true" component="span" sx={{ display: "flex" }}>
                     {item.node}
