@@ -81,9 +81,6 @@ export const WorkingDaysField = ({ value, canEdit, onSave }: Props) => {
                             aria-pressed={on}
                             component="button"
                             type="button"
-                            onClick={() => {
-                                if (!locked) void toggle(day);
-                            }}
                             sx={{
                                 ...type("body-sm"),
                                 fontFamily: "inherit",
@@ -105,6 +102,9 @@ export const WorkingDaysField = ({ value, canEdit, onSave }: Props) => {
                                 color: on ? g.accent.text : g.text.secondary,
                                 "&:hover": locked ? undefined : { background: g.hover },
                                 "&:focus-visible": focusRing,
+                            }}
+                            onClick={() => {
+                                if (!locked) void toggle(day);
                             }}
                         >
                             {format(day, "short")}
