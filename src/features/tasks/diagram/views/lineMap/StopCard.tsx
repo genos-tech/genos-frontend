@@ -1,12 +1,15 @@
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import EventAvailableRoundedIcon from "@mui/icons-material/EventAvailableRounded";
+import HourglassEmptyRoundedIcon from "@mui/icons-material/HourglassEmptyRounded";
 import { Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
-import { g } from "../../../../../theme/tokens";
+import { g, type } from "../../../../../theme/tokens";
 import { TaskMentionHoverCard } from "../../../components/TaskMentionHoverCard";
-import type { TaskInfo } from "./lineMapModel";
+import type { TargetSource } from "../../utils/computeSchedule";
+import { useLineMapText, type TaskInfo } from "./lineMapModel";
 
 type AnchorBox = { left: number; top: number; width: number | string; height: number | string };
 
@@ -21,6 +24,7 @@ export const StopCard = ({
     onEnter,
     onLeave,
     onAddWait,
+    facts,
 }: {
     task: Pick<TaskInfo, "taskId" | "displayId" | "title" | "projectId">;
     box: AnchorBox;
@@ -29,6 +33,8 @@ export const StopCard = ({
     onLeave: () => void;
     /** "Add to Blocked by" (MIP-3148); absent where links cannot change. */
     onAddWait?: () => void;
+    /** What the map knows of the task and its mention card does not. */
+    facts?: React.ReactNode;
 }) => {
     const { t } = useTranslation(withTasks);
     return (
@@ -50,20 +56,24 @@ export const StopCard = ({
                         taskId={String(task.taskId)}
                         title={task.title}
                         footer={
-                            onAddWait && (
-                                <Button
-                                    color="neutral"
-                                    size="sm"
-                                    startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
-                                    sx={{ alignSelf: "flex-start", color: g.accent.text }}
-                                    variant="plain"
-                                    onClick={onAddWait}
-                                >
-                                    {fmt(t.tasks.dependencies.addRowTooltip, {
-                                        label: t.tasks.dependencies.blockedByLabel,
-                                    })}
-                                </Button>
-                            )
+                            <>
+                                {facts}
+                                {onAddWait && (
+                                    <Button
+                                        aria-keyshortcuts="+"
+                                        color="neutral"
+                                        size="sm"
+                                        startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
+                                        sx={{ alignSelf: "flex-start", color: g.accent.text }}
+                                        variant="plain"
+                                        onClick={onAddWait}
+                                    >
+                                        {fmt(t.tasks.dependencies.addRowTooltip, {
+                                            label: t.tasks.dependencies.blockedByLabel,
+                                        })}
+                                    </Button>
+                                )}
+                            </>
                         }
                     />
                 </Box>
@@ -80,3 +90,57 @@ export const StopCard = ({
         </AppTooltip>
     );
 };
+
+/**
+ * When the schedule says the task finishes, where that is not the due date the card shows
+ * (worked out, pushed by what blocks it, or past it), and how many days it can slip. Both were in
+ * the side panel, which is gone (MIP-3180). Nothing for a finished task.
+ */
+export const StopFacts = ({
+    task,
+    targetSource,
+}: {
+    task: TaskInfo;
+    /** What spare days are counted back from, for their explanation. */
+    targetSource: TargetSource;
+}) => {
+    const { text, dateOf, spareText, dateTip, spareTip } = useLineMapText();
+    const s = task.scheduled;
+    if (task.done) return null;
+    const moved = s.estimated || s.late || (!!s.end && s.end !== task.dueDate?.slice(0, 10));
+    const spare = spareText(s.spareDays);
+    if (!moved && !spare) return null;
+    return (
+        <Box
+            data-testid="stop-facts"
+            sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                columnGap: 1.5,
+                rowGap: 0.25,
+                ...type("body-xs"),
+                color: g.text.secondary,
+            }}
+        >
+            {moved && s.end && (
+                <Box
+                    component="span"
+                    sx={{ ...FACT, color: s.late ? g.danger.text : undefined }}
+                    title={dateTip(task)}
+                >
+                    <EventAvailableRoundedIcon sx={{ fontSize: 14 }} />
+                    {text.finishes} {dateOf(task)}
+                    {s.late ? ` · ${text.late}` : ""}
+                </Box>
+            )}
+            {spare && (
+                <Box component="span" sx={FACT} title={spareTip(targetSource, s.spareDays)}>
+                    <HourglassEmptyRoundedIcon sx={{ fontSize: 14 }} />
+                    {spare}
+                </Box>
+            )}
+        </Box>
+    );
+};
+
+const FACT = { display: "inline-flex", alignItems: "center", gap: 0.5 } as const;

@@ -174,13 +174,20 @@ export const useDotMove = (options: Options) => {
         [commitMove]
     );
 
-    /** A pointer goes down on a dot (or, upright, on a row). */
+    /**
+     * A pointer goes down on a dot (or, upright, on a row). `onHold` hears a finger that was held
+     * long enough to drag and lifted without moving (MIP-3180: a tap opens the task, so this is
+     * how a phone gets the card).
+     */
     const press = useCallback(
-        (e: React.PointerEvent, taskId: number, track: DragTrack) => {
+        (e: React.PointerEvent, taskId: number, track: DragTrack, onHold?: () => void) => {
             release.current();
             swallow.current = false;
-            if (e.button !== 0 || !latest.current.canMove(taskId)) return;
             const touch = e.pointerType === "touch";
+            // A held finger is heard on every dot, also one whose date cannot move.
+            const movable = latest.current.canMove(taskId);
+            if (e.button !== 0 || (!movable && !(touch && onHold))) return;
+            let held = false;
             const x0 = e.clientX;
             const y0 = e.clientY;
             let started = false;
@@ -204,6 +211,8 @@ export const useDotMove = (options: Options) => {
                 if (day !== m.day) commitMove({ ...m, day });
             };
             const start = () => {
+                held = !movable;
+                if (held) return;
                 const day = latest.current.dayOf(taskId);
                 const under = track.dayAt(x0);
                 started = day != null && under != null && begin(taskId, "pointer") != null;
@@ -243,6 +252,13 @@ export const useDotMove = (options: Options) => {
             };
             const onUp = () => {
                 done();
+                // Held and lifted where it was (a finger wobbles): the card, not a date change
+                // and not a tap.
+                if (onHold && touch && (held || (started && farthest <= WOBBLE_PX))) {
+                    swallowNextClick();
+                    if (started) cancel();
+                    return onHold();
+                }
                 if (!started) return;
                 if (track.dayAt(lastX) == null) return cancel();
                 // A click that slipped a few pixels stays a click.

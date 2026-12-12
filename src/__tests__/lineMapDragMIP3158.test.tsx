@@ -148,7 +148,7 @@ describe("the map in its dialog", () => {
     });
 
     it("does not pick the task after a drag that came back to its own day", async () => {
-        const { changeTask } = renderView();
+        const { data, changeTask } = renderView();
         pointer(dot(10), "down", 200);
         pointer(dot(10), "move", 200 + 2 * DAY);
         pointer(dot(10), "move", 203);
@@ -156,7 +156,7 @@ describe("the map in its dialog", () => {
         fireEvent.click(dot(10));
         await flush();
         expect(changeTask).not.toHaveBeenCalled();
-        expect(screen.queryByTestId("line-map-panel")).toBeNull();
+        expect(data.openPreview).not.toHaveBeenCalled();
     });
 
     it("drags a row of the phone list on a ruler, the dot under the finger", async () => {

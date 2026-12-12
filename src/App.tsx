@@ -6,7 +6,15 @@ import "./App.css";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box } from "@mui/joy";
 import CssBaseline from "@mui/joy/CssBaseline";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import {
+    Navigate,
+    Route,
+    Routes,
+    useLocation,
+    useNavigate,
+    type NavigateFunction,
+    type To,
+} from "react-router-dom";
 
 import { CalendarModalProvider, useCalendarModalState } from "./context/CalendarModalContext";
 import { buildChangeLoaderGroups } from "./context/changeLoaderGroups";
@@ -649,6 +657,18 @@ const AppBody = () => {
     // once globally so the provider sits inside auth gating, all data
     // hooks, BrowserRouter, and every provider above.
     const urlLinkModal = useUrlLinkModalState({ navigate });
+    // A second layer, only for what must leave the preview under it up: a task opened from a task
+    // graph that is itself inside a preview (MIP-3180). A link to a page leaves both.
+    const closeUnderThen = urlLinkModal.closeThen;
+    const navigateFromOver = useCallback(
+        (to: To | number) => closeUnderThen(() => navigate(to as To)),
+        [closeUnderThen, navigate]
+    );
+    const overLinkModal = useUrlLinkModalState({
+        navigate: navigateFromOver as NavigateFunction,
+        historyOwner: "url-link-modal-over",
+    });
+    const underOpen = urlLinkModal.target !== null;
 
     // /workspace/todo... has no page route: open the self-DM with the to-do pane (MIP-2593).
     useTodoRoute({
@@ -1452,9 +1472,25 @@ const AppBody = () => {
     const urlLinkModalContextValue = useMemo(
         () => ({
             openModalByHref: urlLinkModal.openModalByHref,
+            openOverByHref: underOpen
+                ? overLinkModal.openModalByHref
+                : urlLinkModal.openModalByHref,
             openTodoList: urlLinkModal.openTodoList,
         }),
-        [urlLinkModal.openModalByHref, urlLinkModal.openTodoList]
+        [
+            underOpen,
+            urlLinkModal.openModalByHref,
+            overLinkModal.openModalByHref,
+            urlLinkModal.openTodoList,
+        ]
+    );
+    // Inside the upper layer a link stays in the upper layer.
+    const overLinkModalContextValue = useMemo(
+        () => ({
+            openModalByHref: overLinkModal.openModalByHref,
+            openTodoList: urlLinkModal.openTodoList,
+        }),
+        [overLinkModal.openModalByHref, urlLinkModal.openTodoList]
     );
 
     // if (isTooSmall) {
@@ -1775,6 +1811,63 @@ const AppBody = () => {
                                                                                                         undefined
                                                                                                     }
                                                                                                 />
+                                                                                                <UrlLinkModalProvider
+                                                                                                    value={
+                                                                                                        overLinkModalContextValue
+                                                                                                    }
+                                                                                                >
+                                                                                                    <UrlLinkModal
+                                                                                                        accessToken={
+                                                                                                            accessToken
+                                                                                                        }
+                                                                                                        myself={
+                                                                                                            myself
+                                                                                                        }
+                                                                                                        setMyself={
+                                                                                                            setMyself
+                                                                                                        }
+                                                                                                        socket={
+                                                                                                            socketInstance
+                                                                                                        }
+                                                                                                        target={
+                                                                                                            overLinkModal.target
+                                                                                                        }
+                                                                                                        useCM={
+                                                                                                            useCM
+                                                                                                        }
+                                                                                                        useNM={
+                                                                                                            useNM
+                                                                                                        }
+                                                                                                        usePM={
+                                                                                                            usePM
+                                                                                                        }
+                                                                                                        useSM={
+                                                                                                            useSM
+                                                                                                        }
+                                                                                                        useTEM={
+                                                                                                            useTEM
+                                                                                                        }
+                                                                                                        useTG={
+                                                                                                            useTG
+                                                                                                        }
+                                                                                                        useTM={
+                                                                                                            useTM
+                                                                                                        }
+                                                                                                        useUISM={
+                                                                                                            useUISM
+                                                                                                        }
+                                                                                                        zIndex={
+                                                                                                            overLinkModal.zIndex
+                                                                                                        }
+                                                                                                        onClose={
+                                                                                                            overLinkModal.closeModal
+                                                                                                        }
+                                                                                                        onOpenFullPage={
+                                                                                                            overLinkModal.openFullPage ??
+                                                                                                            undefined
+                                                                                                        }
+                                                                                                    />
+                                                                                                </UrlLinkModalProvider>
                                                                                                 <LazyCalendarModal
                                                                                                     open={
                                                                                                         calendarModal.isOpen

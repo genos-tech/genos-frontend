@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavigateFunction } from "react-router-dom";
 
 import { captureNoteTargetFromHref } from "../../features/notes/common/utils/noteTarget";
 import { closeModalPages, pushModalPage, subscribeModalHistory } from "../../utils/modalHistory";
 import { ModalTarget, parseInternalUrl } from "../../utils/parseInternalUrl";
+import { emitUrlLinkModalClosed } from "./urlLinkModalEvents";
 
 // The owner name of the preview's browser-history entries (MIP-2376).
 const HISTORY_OWNER = "url-link-modal";
@@ -69,14 +70,19 @@ export type UrlLinkModalState = {
      *  for it, so it is opened by target rather than parsed from a link. */
     openTodoList: (opts?: Pick<OpenModalByHrefOptions, "onOpenFullPage" | "zIndex">) => void;
     closeModal: () => void;
+    /** Closes, then runs `then` once the browser's history has settled. */
+    closeThen: (then?: () => void) => void;
 };
 
 type UseUrlLinkModalStateProps = {
     navigate: NavigateFunction;
+    /** Its name in the browser history: a second, stacked preview has its own. */
+    historyOwner?: string;
 };
 
 export const useUrlLinkModalState = ({
     navigate,
+    historyOwner = HISTORY_OWNER,
 }: UseUrlLinkModalStateProps): UrlLinkModalState => {
     const [target, setTarget] = useState<ModalTarget | null>(null);
     const [zIndex, setZIndex] = useState<number | undefined>(undefined);
@@ -84,16 +90,22 @@ export const useUrlLinkModalState = ({
     // argument as an updater.
     const [fullPage, setFullPage] = useState<{ run: () => void } | null>(null);
 
+    const openRef = useRef(false);
+    openRef.current = target !== null;
     const reset = useCallback(() => {
+        const wasOpen = openRef.current;
+        openRef.current = false;
         setTarget(null);
         setZIndex(undefined);
         setFullPage(null);
+        // Told only of a preview that was up: every history step resets the closed ones.
+        if (wasOpen) emitUrlLinkModalClosed();
     }, []);
 
     // Back / Forward (MIP-2376): the browser moved to another page of this modal, or out of it.
     useEffect(
         () =>
-            subscribeModalHistory(HISTORY_OWNER, (value) => {
+            subscribeModalHistory(historyOwner, (value) => {
                 const page = value as LinkPage | null;
                 if (!page) {
                     reset();
@@ -103,7 +115,7 @@ export const useUrlLinkModalState = ({
                 setZIndex(page.zIndex);
                 setFullPage(page.fullPage);
             }),
-        [reset]
+        [reset, historyOwner]
     );
 
     // Closes at once and removes the modal's history entries; `then` runs after the browser has
@@ -111,18 +123,21 @@ export const useUrlLinkModalState = ({
     const closeThen = useCallback(
         (then?: () => void) => {
             reset();
-            closeModalPages(HISTORY_OWNER, then);
+            closeModalPages(historyOwner, then);
         },
-        [reset]
+        [reset, historyOwner]
     );
     const closeModal = useCallback(() => closeThen(), [closeThen]);
 
-    const openPage = useCallback((page: LinkPage) => {
-        setZIndex(page.zIndex);
-        setFullPage(page.fullPage);
-        setTarget(page.target);
-        pushModalPage(HISTORY_OWNER, page);
-    }, []);
+    const openPage = useCallback(
+        (page: LinkPage) => {
+            setZIndex(page.zIndex);
+            setFullPage(page.fullPage);
+            setTarget(page.target);
+            pushModalPage(historyOwner, page);
+        },
+        [historyOwner]
+    );
 
     const openModalByHref = useCallback(
         (href: string, opts?: OpenModalByHrefOptions): "opened" | "navigated" | "external" => {
@@ -201,5 +216,5 @@ export const useUrlLinkModalState = ({
         [fullPage, closeThen]
     );
 
-    return { closeModal, openFullPage, openModalByHref, openTodoList, target, zIndex };
+    return { closeModal, closeThen, openFullPage, openModalByHref, openTodoList, target, zIndex };
 };

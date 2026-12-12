@@ -5970,8 +5970,6 @@ export const es: DeepPartial<FullMessages> = {
                 noTasks: "Aún no hay tareas. Añade una en Gráfico.",
                 allDone: "Todas las tareas están terminadas",
                 project: {
-                    tabHint:
-                        "Quién lleva cuánto del proyecto, en puntos de esfuerzo, hito por hito.",
                     noMilestone: "Sin hito",
                     noMilestoneHint:
                         "Tareas abiertas de este proyecto que no están en ningún hito.",
@@ -6109,7 +6107,6 @@ export const es: DeepPartial<FullMessages> = {
                 footer: "Los hitos cerrados no se muestran. Pulsa un hito para abrir su propio gráfico de tareas.",
                 footerAll: "Pulsa un hito para abrir su propio gráfico de tareas.",
                 tips: {
-                    view: "Los hitos abiertos que se bloquean entre sí, en sus fechas de vencimiento.",
                     head: "Cuenta solo hitos abiertos. Un hito está enlazado cuando una de sus tareas abiertas bloquea una tarea abierta de otro hito abierto de este proyecto, o está bloqueada por ella.",
                     link: "Al menos una tarea abierta del primer hito bloquea una tarea abierta del segundo. La flecha apunta al segundo.",
                     early: "El hito bloqueado vence antes que el que lo bloquea. Cambia una de las dos fechas o quita el bloqueo entre sus tareas.",
@@ -6167,8 +6164,6 @@ export const es: DeepPartial<FullMessages> = {
                     keySpare:
                         "Días laborables entre la finalización más temprana y la fecha límite.",
                     bar: "La línea es la fecha límite del hito. En rojo, pasada la línea: días laborables que el fin más temprano se retrasa. En gris, antes: días de margen. Se llena con 10 días.",
-                    viewGraph: "Los hitos como tarjetas, unidos por líneas de bloqueo.",
-                    viewRunway: "Cada hito abierto con una valoración: ¿llegará a su fecha?",
                     head: "Cuenta todos los hitos abiertos de este proyecto; los cerrados no. Cada uno tiene una valoración, calculada con su fecha límite y sus tareas abiertas.",
                     late: "La fecha límite pasó y el hito aún tiene tareas abiertas.",
                     miss: "Aunque sus tareas avancen en paralelo desde hoy, el trabajo termina después de la fecha límite. Se calcula con el esfuerzo, las fechas y los bloqueos de sus tareas abiertas.",
@@ -6214,15 +6209,8 @@ export const es: DeepPartial<FullMessages> = {
                 legendWorkedOut: "Estimada",
                 legendLate: "Con retraso",
                 legendCritical: "Marca la fecha final",
-                person: "Persona",
                 unassigned: "Sin asignar",
                 finishes: "Termina",
-                canSlip: "Puede retrasarse",
-                nothing: "Nada",
-                openTask: "Abrir tarea",
-                start: "Empezar",
-                setDate: "Fijar fecha",
-                clearPick: "Quitar selección",
                 showRest: "Mostrar {count, plural, one {# línea más} other {# líneas más}}",
                 showFewer: "Mostrar menos líneas",
                 dueMark: "Vence el {date}",
@@ -6309,14 +6297,9 @@ export const es: DeepPartial<FullMessages> = {
                     spareLatest:
                         "Días de margen: cuántos días laborables puede retrasarse esta tarea sin mover el último final previsto ni incumplir la fecha límite de una tarea principal.",
                     over: "Días de más: cuántos días laborables demasiado tarde se prevé que acabe esta tarea para cumplir la fecha con la que se compara.",
-                    waitsOn:
-                        "Tareas abiertas de este gráfico que deben terminar antes de que esta pueda empezar.",
-                    unlocks:
-                        "Tareas abiertas de este gráfico que no pueden empezar hasta que esta termine.",
-                    link: "Una flecha va de una tarea a otra a la que bloquea. Pulsa un círculo para seguir su cadena.",
+                    link: "Una flecha va de una tarea a otra a la que bloquea. Señala un círculo para resaltar su cadena.",
                     outside:
-                        "Esta tarea también está bloqueada por una tarea abierta que no está en este gráfico; debajo se indica dónde está. Pulsa el círculo para ver cuál. No se cuentan sus días.",
-                    start: "Pone esta tarea en WIP (en curso).",
+                        "Esta tarea también está bloqueada por una tarea abierta que no está en este gráfico; debajo se indica dónde está. Abre la tarea para ver cuál. No se cuentan sus días.",
                     todo: "Abierta y sin nada que la frene.",
                     doing: "Alguien está trabajando en ella (WIP).",
                 },
@@ -6382,13 +6365,6 @@ export const es: DeepPartial<FullMessages> = {
                 noDueSprint:
                     "Este gráfico no tiene fecha límite, así que el margen se cuenta hacia atrás desde el fin del sprint.",
                 start: "Pone esta tarea en WIP (en curso).",
-                viewGraph: "Las tareas como tarjetas, unidas por líneas de jerarquía y bloqueo.",
-                viewRunway:
-                    "Las tareas abiertas ordenadas por los días laborables que pueden retrasarse.",
-                viewLineMap:
-                    "Cada línea es una cadena de tareas en la que una bloquea a la siguiente.",
-                viewWorkload:
-                    "Quién lleva qué: las tareas abiertas de cada persona, en puntos de esfuerzo.",
             },
             schedule: {
                 closed: "Cerrado",

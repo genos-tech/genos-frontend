@@ -68,6 +68,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
         count: 1,
         why: "Escape cancels a link being dragged between two tasks on the Line map (MIP-3148): a gesture with its own state, listening in the capture phase so the dialog stays open, and only while the pointer is down",
     },
+    "hooks/common/urlLinkModalEvents.ts": {
+        count: 1,
+        why: "not a shortcut: the next press or key after the link modal closed ends a pending focus return on the task graph (MIP-3180); it reads no key and prevents nothing, and removes itself at once",
+    },
     "lp/kit/LpShell.tsx": { count: 1, why: "Escape on the marketing site, a separate surface" },
 };
 

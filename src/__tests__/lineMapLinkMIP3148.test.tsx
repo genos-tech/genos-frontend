@@ -118,12 +118,17 @@ const at = (c: HTMLElement, id: number) => {
     return { x: Number(circle.getAttribute("cx")), y: Number(circle.getAttribute("cy")) };
 };
 const handleOf = (c: HTMLElement, id: number) => {
-    act(() => {
-        // Focus again: a drop takes the handle away until the stop is pointed at again.
-        (stop(c, id) as SVGGElement).blur();
-        (stop(c, id) as SVGGElement).focus();
-    });
+    // Point at the stop again: a drop takes the handle away.
+    pointer(stop(c, id), "out", { x: 0, y: 0 });
+    pointer(stop(c, id), "over", { x: 0, y: 0 });
     return c.querySelector(`[data-link-handle="${id}"]`) as Element;
+};
+/** As a keyboard arrives: the browser then rings what it focuses, and the card shows. */
+const keyboardFocus = (el: Element) => {
+    // jsdom's own guess at `:focus-visible` is not a browser's.
+    const matches = el.matches.bind(el);
+    el.matches = ((s: string) => s === ":focus-visible" || matches(s)) as Element["matches"];
+    act(() => (el as SVGGElement).focus());
 };
 const EMPTY = { x: 5, y: 5 };
 const drag = (c: HTMLElement, from: number, to: { x: number; y: number }) => {
@@ -375,7 +380,7 @@ describe("a closed task, shown on the map", () => {
         expect(handleOf(container, 10)).toBeNull();
         pointer(container.querySelector('[data-arrow="10-11"]')!, "over", EMPTY);
         expect(screen.queryByTestId("line-map-arrow-action")).toBeNull();
-        act(() => (stop(container, 12) as SVGGElement).focus());
+        keyboardFocus(stop(container, 12));
         fireEvent.click(screen.getByRole("button", { name: "Add to Blocked by" }));
         expect(screen.queryByRole("button", { name: /T-10/ })).toBeNull();
         expect(screen.getByRole("button", { name: /T-11/ })).toBeTruthy();
@@ -385,7 +390,7 @@ describe("a closed task, shown on the map", () => {
 describe("without dragging", () => {
     it("adds what a task waits on from its card, refusing a loop there too", async () => {
         const { container, add } = renderView();
-        act(() => (stop(container, 10) as SVGGElement).focus());
+        keyboardFocus(stop(container, 10));
         fireEvent.click(screen.getByRole("button", { name: "Add to Blocked by" }));
         const looping = screen.getByRole("button", { name: /T-11/ });
         expect(looping.getAttribute("aria-disabled")).toBe("true");
@@ -397,15 +402,9 @@ describe("without dragging", () => {
         expect(add).toHaveBeenCalledWith(12, 10);
     });
 
-    it("adds and removes from the panel of a picked task", async () => {
-        const { container, remove } = renderView();
-        fireEvent.keyDown(stop(container, 11), { key: "Enter" });
-        expect(screen.getAllByRole("button", { name: "Add to Blocked by" }).length).toBe(1);
-        fireEvent.click(
-            screen.getByRole("button", { name: "Remove the link: Task 11 is blocked by Task 10" })
-        );
-        await flush();
-        expect(remove).toHaveBeenCalledTimes(1);
-        expect(remove).toHaveBeenCalledWith(1, 11);
+    it("opens the picker with + from a focused stop", () => {
+        const { container } = renderView();
+        fireEvent.keyDown(stop(container, 11), { key: "+" });
+        expect(screen.getByRole("textbox", { name: "Search tasks" })).toBeTruthy();
     });
 });

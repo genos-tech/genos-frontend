@@ -15,6 +15,12 @@ type UrlLinkModalContextValue = {
         href: string,
         opts?: { zIndex?: number; fullPageHref?: string }
     ) => "opened" | "navigated" | "external";
+    /**
+     * The same, but over whatever preview is open, which stays mounted: for a surface inside one
+     * that must still be there on close (the task graph, MIP-3180). With no preview open it is
+     * `openModalByHref`.
+     */
+    openOverByHref?: UrlLinkModalContextValue["openModalByHref"];
     /** The whole to-do list in the modal: it has no link (MIP-1044). */
     openTodoList?: () => void;
 };
