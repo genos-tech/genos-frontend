@@ -418,7 +418,11 @@ export const ModalTaskDiagram = ({
                                 <LinearProgress
                                     color={progressPct === 100 ? "success" : "primary"}
                                     size="sm"
-                                    sx={{ "--LinearProgress-thickness": "6px" }}
+                                    sx={{
+                                        "--LinearProgress-thickness": "6px",
+                                        // The track: on this box its own grey cannot be seen.
+                                        backgroundColor: g.border.strong,
+                                    }}
                                     value={progressPct}
                                     determinate
                                 />
