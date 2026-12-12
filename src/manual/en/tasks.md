@@ -72,6 +72,7 @@ Each line is a chain of tasks that wait on each other, and each circle is a task
 - Lines with the fewest spare days come first. 12 are drawn, or more when needed to reach the whole red chain. A button under the map draws the rest.
 - On a phone the map is a list from top to bottom.
 - To change a due date, drag a circle left or right. On a touch screen, press and hold it, then drag. With the keyboard, use Shift with Left or Right, then Enter to save or Escape to cancel. Nothing is saved until you drop it, and **Undo** puts the old date back. A task with a "~" date gets its first due date this way.
+- To make one task wait on another, rest the mouse on the circle of the task that must finish first, then drag the small handle onto the task that waits. With the keyboard or on a phone, press the task that waits and use **Add a task it waits on**. A link that would make a loop is refused. To remove a link, press the × on its arrow or in the task's details; a link set on a parent task is removed there. **Undo** reverses it.
 
 ### Workload
 
