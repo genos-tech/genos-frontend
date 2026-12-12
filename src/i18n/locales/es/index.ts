@@ -2533,6 +2533,9 @@ export const es: DeepPartial<FullMessages> = {
                     "Ejecuta estos dos comandos en el chat de Claude Code (si pregunta dónde instalarlo, elige Install for you). Después ejecuta /mcp, inicia sesión en Genos y elige el equipo y lo que Claude puede hacer. Genos puede pedirte la contraseña otra vez.",
                     "Ejecuta /genos:setup y empieza una sesión nueva. Comprueba la conexión, guarda las reglas de Genos en tu archivo de memoria si dices que sí y sugiere un paquete de habilidades opcional para tu trabajo.",
                 ],
+                // TODO(copy): MIP-3128 draft wording for a native reader.
+                claudeCodeAutoUpdate:
+                    "Después de instalar el plugin, activa una vez la actualización automática: /plugin → Marketplaces → genos → auto-update. Si no la ves, actualiza primero Claude Code.",
                 claudeCodeCommandLabel: "Comandos para el chat de Claude Code",
                 claudeCodeCommandAria: "Copiar los dos comandos del plugin",
                 claudeCodeAloneLabel:

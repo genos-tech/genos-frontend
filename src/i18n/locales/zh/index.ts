@@ -4457,6 +4457,9 @@ export const zh: DeepPartial<FullMessages> = {
                     "在 Claude Code 聊天中运行这两条命令（如果询问安装到哪里，请选择 Install for you）。然后运行 /mcp，登录 Genos，并选择团队以及 Claude 可以做什么。Genos 可能会再次要求输入密码。",
                     "运行 /genos:setup，然后开始一个新会话。它会检查连接，在你确认后把 Genos 的规则保存到记忆文件中，并推荐一个适合你工作的可选技能包。",
                 ],
+                // TODO(copy): MIP-3128 draft wording for a native reader.
+                claudeCodeAutoUpdate:
+                    "安装插件后，请开启一次自动更新：/plugin → Marketplaces → genos → auto-update。如果看不到该选项，请先更新 Claude Code。",
                 claudeCodeCommandLabel: "在 Claude Code 聊天中运行的命令",
                 claudeCodeCommandAria: "复制两条插件命令",
                 claudeCodeAloneLabel:

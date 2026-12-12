@@ -38,6 +38,8 @@ export const connectAi = {
         "Run these two commands in the Claude Code chat (if asked where to install, choose Install for you). Then run /mcp, sign in to Genos, and choose the team and what Claude may do. Genos may ask for your password again.",
         "Run /genos:setup, then start a new session. Setup checks the connection, saves the Genos rules to your memory file after your yes, and suggests an optional skill pack for your work.",
     ],
+    claudeCodeAutoUpdate:
+        "After installing the plugin, turn on auto-update once: /plugin → Marketplaces → genos → auto-update. If you do not see it, update Claude Code first.",
     claudeCodeCommandLabel: "Commands for the Claude Code chat",
     claudeCodeCommandAria: "Copy the two plugin commands",
     claudeCodeAloneLabel:

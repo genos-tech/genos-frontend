@@ -2474,6 +2474,9 @@ export const ar: DeepPartial<FullMessages> = {
                     "شغّل هذين الأمرين في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل /mcp وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله. قد يطلب Genos كلمة المرور مرة أخرى.",
                     "شغّل /genos:setup ثم ابدأ جلسة جديدة. يتحقق من الاتصال، ويحفظ قواعد Genos في ملف الذاكرة بعد موافقتك، ويقترح حزمة مهارات اختيارية لعملك.",
                 ],
+                // TODO(copy): MIP-3128 draft wording for a native reader.
+                claudeCodeAutoUpdate:
+                    "بعد تثبيت الإضافة، فعّل التحديث التلقائي مرة واحدة: \u2066/plugin → Marketplaces → genos → auto-update\u2069. إذا لم تجده، فحدّث Claude Code أولًا.",
                 claudeCodeCommandLabel: "أوامر محادثة Claude Code",
                 claudeCodeCommandAria: "نسخ أمرَي الإضافة",
                 claudeCodeAloneLabel:

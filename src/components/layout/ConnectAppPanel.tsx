@@ -450,13 +450,21 @@ export const ConnectAppPanel = ({
                                         after={{
                                             index: 0,
                                             node: (
-                                                <CopyBox
-                                                    copyAria={ai.claudeCodeCommandAria}
-                                                    label={ai.claudeCodeCommandLabel}
-                                                    testId="mcp-plugin-command"
-                                                    text={PLUGIN_COMMANDS}
-                                                    block
-                                                />
+                                                <Stack spacing={0.75}>
+                                                    <CopyBox
+                                                        copyAria={ai.claudeCodeCommandAria}
+                                                        label={ai.claudeCodeCommandLabel}
+                                                        testId="mcp-plugin-command"
+                                                        text={PLUGIN_COMMANDS}
+                                                        block
+                                                    />
+                                                    <Typography
+                                                        level="body-xs"
+                                                        sx={{ color: g.text.secondary }}
+                                                    >
+                                                        {ai.claudeCodeAutoUpdate}
+                                                    </Typography>
+                                                </Stack>
                                             ),
                                         }}
                                     />
