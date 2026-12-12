@@ -2208,8 +2208,7 @@ export const tasks = {
                 "{person} is the only person with open work: {points} of the {left} effort points left. The rest has no assignee.",
             sayTooMuch:
                 "{person} carries too much: {points} of the {left} effort points left. An even share is about {share}.",
-            saySpread:
-                "The work is spread: nobody is far above an even share, about {share} points.",
+            saySpread: "The work is spread: nobody is far above an even share, about {share}.",
             todayIs: "Today is {date}.",
             milestone: {
                 dueIn: "This milestone is due {date}, in {count, plural, one {# day} other {# days}}.",
@@ -2277,7 +2276,7 @@ export const tasks = {
             hintShare:
                 "The points that have an assignee, divided by the number of people with open tasks here.",
             hintTooMuch:
-                "Shown for a person with at least 1.5 times an even share. With one person there is nobody to compare with.",
+                "Shown for a person with at least 1.5 times an even share, and at least 3 points more than it. With one person there is nobody to compare with.",
             hintLeft:
                 "Points of the tasks not done yet, out of the open and done ones together. Rejected and deleted tasks are not counted.",
             hintSure:
@@ -2369,7 +2368,7 @@ export const tasks = {
             late: "{count, plural, one {# task past its due date} other {# tasks past their due date}}",
             over: "{count, plural, one {# task over} other {# tasks over}}",
             noSpare: "{count} with no spare day",
-            estimated: "{count} worked out",
+            estimated: "{count} estimated",
         },
         runway: {
             listLabel: "Tasks ranked by how far each can slip",
@@ -2381,14 +2380,13 @@ export const tasks = {
             late: "Late",
             start: "Start",
             startLabel: "Start {task}",
-            inProgress: "In progress",
             waitsOn: "Blocked by {tasks}",
             waitsOutside:
                 "Blocked by {count, plural, one {# task} other {# tasks}} outside this graph",
             unlocks: "Blocking {tasks}",
             markBlocks: "Blocks the picked task",
             markHeldUp: "Blocked by the picked task",
-            workedOutAria: "Worked-out date {date}. Set date",
+            workedOutAria: "Estimated date {date}. Set date",
             openTask: "Open task",
             setDate: "Set date",
             person: "Person",
@@ -2474,7 +2472,7 @@ export const tasks = {
             due: "Due {date}",
             sprintEnds: "Sprint ends {date}",
             noDate: "No date",
-            footer: "Dates with “~” are worked out by Genos and never saved.",
+            footer: "Dates with “~” are estimated by Genos and never saved.",
             openGraph: "Open the task graph of {title}",
             tips: {
                 bar: "The line is the milestone’s due date. Red past it: working days the earliest finish is over. Grey before it: spare days. Full at 10 days.",
@@ -2483,7 +2481,7 @@ export const tasks = {
                 head: "Counts every open milestone of this project; closed ones are left out. Each has one verdict, worked out from its due date and its open tasks.",
                 late: "The due date has passed and the milestone still has open tasks.",
                 miss: "Even if its tasks run side by side from today, the work ends after the due date. Worked out from the effort levels, dates and blocking links of its open tasks.",
-                wait: "Every open task is Pending or Blocked, or is blocked by an open task, so nobody can work on it now.",
+                wait: "Every open task is Pending or Blocked, or is blocked by an open task, so nobody can work on it now. Or another milestone blocks this one as a whole.",
                 ok: "The earliest finish is on or before the due date, and at least one task can be worked on now.",
                 noDate: "There is no date to compare with. Set a due date to get a verdict.",
                 empty: "The milestone is open but has no open task, so there is nothing to judge yet.",
@@ -2671,6 +2669,8 @@ export const tasks = {
             bar: "The line is the date it must finish by. Red past it: days over. Grey before it: spare days. Full at 10 days.",
             barDashed: "Dashed: the date is estimated.",
             waitsOn: "Open tasks in this graph that must be finished before this one can start.",
+            rootBlockers:
+                "This is blocked as a whole: by work outside it that is still open. No days are counted for that, so it can finish later than shown.",
             waitsOutside:
                 "Open blockers outside this graph. They hold the task back but add no days to the schedule.",
             unlocks: "Open tasks in this graph that cannot start until this one is finished.",

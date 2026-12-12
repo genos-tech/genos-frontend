@@ -155,7 +155,7 @@ describe("Runway tooltips", () => {
 
     it("explains an estimated date on focus and again in the date picker it opens", async () => {
         view();
-        const date = term(rowOf(3), /Worked-out date/);
+        const date = term(rowOf(3), /Estimated date/);
         tabTo(date);
         expect((await screen.findByRole("tooltip")).textContent).toBe(tips.estimatedDate);
         // The tap itself still opens the picker, which carries the same explanation.
@@ -205,7 +205,7 @@ describe("Runway tooltips", () => {
         view(null);
         const line = en.tasks.diagram.runway.noDueLatest;
         expect(await tipOn(term(document.body, line))).toBe(tips.noDueLatest);
-        expect(await tipOn(term(rowOf(3), /days? spare|No spare day/))).toContain(
+        expect(await tipOn(term(rowOf(3), /days? spare|Sets the end date/))).toContain(
             tips.spareLatest
         );
     });
@@ -299,15 +299,16 @@ describe("headline and view row tooltips", () => {
         expect(await tipOn(term(line, /^Finishes/))).toBe(tips.landsDue);
         expect(await tipOn(term(line, "1 task past its due date"))).toBe(tips.late);
         expect(await tipOn(term(line, /tasks? over/))).toBe(tips.overCount);
-        expect(await tipOn(term(line, /worked out/))).toBe(tips.estimated);
+        expect(await tipOn(term(line, /estimated/))).toBe(tips.estimated);
     });
 
-    it("explains a headline without a due date, and tasks with no spare day", async () => {
+    it("explains a headline without a due date, and warns of no task there", async () => {
         const graph = graphOf(null);
         inTheme(<ScheduleHeadlineLine schedule={computeSchedule(graph, TODAY)} />);
         const line = screen.getByTestId("schedule-headline");
         expect(await tipOn(term(line, /^Finishes/))).toBe(tips.lands);
-        expect(await tipOn(term(line, /with no spare day/))).toBe(tips.noSpare);
+        // Measured against each other, the last task always has no spare day.
+        expect(line.textContent).not.toContain("no spare day");
     });
 
     it("explains Open this first, each view and the pin", async () => {

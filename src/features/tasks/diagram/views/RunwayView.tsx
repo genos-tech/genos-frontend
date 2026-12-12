@@ -10,6 +10,7 @@ import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { formatMonthDay } from "../../../../utils/calendarDate";
 import { AssigneeAvatar } from "../../components/card";
+import { StatusLabel } from "../../components/meta/StatusLabel";
 import { NodeDateEditor } from "../components/nodeParts";
 import { useDiagramZIndex } from "../diagramZIndex";
 import {
@@ -112,6 +113,18 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         },
         [items]
     );
+
+    // Closed tasks are listed last: showing them goes there, or nothing on screen would change.
+    const doneAt = items.findIndex((it) => it.kind === "header" && it.group === "done");
+    const wasHidden = useRef(hideClosed);
+    useEffect(() => {
+        const shown = wasHidden.current && !hideClosed;
+        wasHidden.current = hideClosed;
+        if (shown && doneAt >= 0)
+            virtuoso.current?.scrollToIndex({ index: doneAt, align: "center" });
+        // Only when the choice changes, not when a task is closed.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [hideClosed]);
 
     const moveFocus = (id: number) => {
         setFocusId(id);
@@ -219,13 +232,19 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const names = (ids: readonly number[]) =>
         ids.map((id) => rowById.get(id)?.displayId ?? String(id)).join(", ");
 
+    // With no date to meet, the last tasks are measured against themselves: they set the finish,
+    // and nothing is wrong.
+    const noDate = schedule.targetSource === "latestDate";
+    const noSpareText = noDate ? t.tasks.diagram.lineMap.legendCritical : text.noSpare;
+    const spareTone = (spare: number | null) => spareColor(noDate && spare === 0 ? null : spare);
+
     const spareLabel = (row: RunwayRow): string | null =>
         row.spareDays == null
             ? null
             : row.spareDays < 0
               ? fmt(text.over, { count: -row.spareDays })
               : row.spareDays === 0
-                ? text.noSpare
+                ? noSpareText
                 : fmt(text.spare, { count: row.spareDays });
 
     // The panel has room for the whole words: the days counted are working days.
@@ -233,7 +252,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         spare < 0
             ? fmt(text.overLong, { count: -spare })
             : spare === 0
-              ? text.noSpare
+              ? noSpareText
               : fmt(text.spareLong, { count: spare });
 
     // Where a shown date comes from: set by someone, moved by a blocker, or past due.
@@ -272,7 +291,9 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             variant="plain"
                             sx={{
                                 minHeight: 32,
+                                // The date starts where a date without a button does.
                                 px: 0.5,
+                                mx: -0.5,
                                 fontWeight: 400,
                                 color: g.text.secondary,
                                 textDecoration: "underline dashed",
@@ -330,7 +351,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     component="span"
                     sx={{
                         ...type("body-xs"),
-                        color: spareColor(row.spareDays),
+                        color: spareTone(row.spareDays),
                         fontWeight: over ? 600 : 500,
                     }}
                 >
@@ -342,14 +363,15 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
 
     const startCell = (row: RunwayRow) => {
         if (row.group === "done") return <Box component="span" />;
-        if (row.inProgress)
+        // A started task, and one set to Pending: the row has nothing else that says why it waits.
+        if (row.inProgress || (row.status ?? "").toLowerCase() === "pending")
             return (
-                <Box
-                    component="span"
-                    sx={{ ...type("body-xs"), color: g.success.text, whiteSpace: "nowrap" }}
-                >
-                    {text.inProgress}
-                </Box>
+                <StatusLabel
+                    customStatusId={row.customStatusId}
+                    projectId={row.projectId}
+                    status={row.status}
+                    neutral
+                />
             );
         if (row.group !== "now") return <Box component="span" />;
         return (
@@ -421,11 +443,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 sx={{
                     display: "grid",
                     gridTemplateColumns: {
-                        xs: "minmax(0,1fr) auto",
+                        xs: "76px minmax(0,1fr) auto",
                         md: ROW_GRID,
                     },
                     gridTemplateAreas: {
-                        xs: `"main act" "bar bar" "date date"`,
+                        xs: `"main main act" "date bar bar"`,
                         md: `"main av date bar act"`,
                     },
                     alignItems: "center",
@@ -727,6 +749,14 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         text.unassigned
                     )}
                 </dd>
+                {picked.dueDate && (
+                    <>
+                        <Box component="dt" sx={dtSx}>
+                            {t.tasks.fields.dueDate}
+                        </Box>
+                        <dd>{dateText(picked.dueDate)}</dd>
+                    </>
+                )}
                 <Box component="dt" sx={dtSx}>
                     <InfoTip title={tips.finish}>{text.finish}</InfoTip>
                 </Box>
@@ -748,7 +778,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         </Box>
                         <Box
                             component="dd"
-                            sx={{ color: spareColor(picked.spareDays), fontWeight: 600 }}
+                            sx={{ color: spareTone(picked.spareDays), fontWeight: 600 }}
                         >
                             {picked.spareDays == null ? (
                                 text.nothing

@@ -39,6 +39,7 @@ export const SpareBar = ({ spare, estimated = false }: Props) => {
             {share > 0 && (
                 <Box
                     component="span"
+                    data-estimated={estimated || undefined}
                     data-spare-fill={over ? "over" : "spare"}
                     sx={{
                         position: "absolute",
