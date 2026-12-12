@@ -64,7 +64,6 @@ export const MilestoneNodeView = ({
     const {
         task,
         isCurrentPreview,
-        isInLineage,
         closedDescendantCount,
         totalDescendantCount,
         sprint,
@@ -129,7 +128,7 @@ export const MilestoneNodeView = ({
         <TaskCardFrame
             ref={cardRef}
             clickable={false}
-            emphasis={isInLineage ? "lineage" : isCurrentPreview ? "current" : undefined}
+            emphasis={isCurrentPreview ? "current" : undefined}
             width={NODE_WIDTH}
             prominent
         >

@@ -73,7 +73,10 @@ describe("row chrome (rules behind the measured 32 / 36 / 44px)", () => {
         const columns = source("features/tasks/components/table/tableColumns.ts");
         expect(columns).toMatch(/field: "id"[\s\S]{0,200}width: 124/);
         expect(row).toMatch(/whiteSpace: "nowrap",\s*"&:hover": \{ backgroundColor: g\.hover/);
-        expect(row).toMatch(/minWidth: 30,[\s\S]{0,160}justifyContent: "center"/);
+        expect(row).toContain("<WeightChip weight={weight} />");
+        const chip = source("features/tasks/components/meta/WeightChip.tsx");
+        expect(chip).toContain('justifyContent: "center"');
+        expect(chip).toContain("minWidth: small ? 22 : 30");
     });
 
     it("hover and selected come from the tokens", () => {

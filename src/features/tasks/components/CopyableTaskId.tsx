@@ -41,10 +41,13 @@ export const CopyableTaskIdText = ({
     const text = formatTaskDisplayId(task) || fallback;
     const { copied, onClick } = useCopyState();
     const { t } = useTranslation();
+    const hint = copied ? t.common.ui.copy.copied : t.common.ui.copy.clickToCopy;
     return (
-        <AppTooltip title={copied ? t.common.ui.copy.copied : t.common.ui.copy.clickToCopy}>
+        <AppTooltip title={hint}>
             <Typography
                 {...rest}
+                // The name starts with the words on screen, so voice control can say them.
+                aria-label={`${prefix ?? ""}${text}, ${hint}`}
                 component="span"
                 role="button"
                 tabIndex={0}

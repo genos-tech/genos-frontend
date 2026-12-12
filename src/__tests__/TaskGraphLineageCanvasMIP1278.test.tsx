@@ -1,16 +1,18 @@
 /**
  * MIP-1278: hovering a card on the real task-graph canvas (the rule itself is in
- * TaskGraphLineageMIP1278.test.tsx). A hover reaches the cards as `isInLineage`,
- * dims the others, lights the parent-child lines on the chain, and leaving puts
- * everything back.
+ * TaskGraphLineageMIP1278.test.tsx). A hover lights the cards and lines on the chain,
+ * the veil dims the others, and leaving puts everything back. And it stays cheap and
+ * steady (MIP-3177): no card renders for a hover, the cards and lines that are not lit
+ * stay the same objects, and the gap between two cards does not flash the graph.
  */
-import { useSyncExternalStore } from "react";
+import { memo, useSyncExternalStore } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskFlowCanvas } from "../features/tasks/diagram/components/TaskFlowCanvas";
-import { DIMMED_OPACITY } from "../features/tasks/diagram/utils/lineage";
+import { HOVER_GRACE_MS } from "../features/tasks/diagram/hooks/useHoverLineage";
+import { LIT_CLASS } from "../features/tasks/diagram/utils/lineage";
 import type { TaskTableProps } from "../types/tasks";
 
 const loadTaskGraph = vi.fn();
@@ -20,26 +22,34 @@ vi.mock("../features/tasks/diagram/services/loadTaskGraph", () => ({
 vi.mock("../features/tasks/services/addTask", () => ({ addTask: vi.fn() }));
 vi.mock("../db/services/task-full.service", () => ({ invalidateCachedFullTask: vi.fn() }));
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
-// Stub cards: they show what the canvas told them. `TaskNodeView` itself is
-// covered below.
+// Stub cards that count their renders.
+const seen = vi.hoisted(() => ({
+    renders: 0,
+    nodes: [] as { id: string }[],
+    edges: [] as { id: string }[],
+}));
 vi.mock("../features/tasks/diagram/components/TaskNodeCard", async (importOriginal) => ({
     ...(await importOriginal<
         typeof import("../features/tasks/diagram/components/TaskNodeCard")
     >()),
-    TaskNodeCard: ({ data }: { data: { task: { id: string }; isInLineage?: boolean } }) => (
-        <div data-lit={String(!!data.isInLineage)} data-testid={`card-${data.task.id}`}>
-            {data.task.id}
-        </div>
+    TaskNodeCard: memo(
+        ({ data }: { data: { task: { id: string } } }) => {
+            seen.renders += 1;
+            return <div data-testid={`card-${data.task.id}`}>{data.task.id}</div>;
+        },
+        (a, b) => a.data === b.data
     ),
 }));
 vi.mock("../features/tasks/diagram/components/MilestoneNodeCard", async (importOriginal) => ({
     ...(await importOriginal<
         typeof import("../features/tasks/diagram/components/MilestoneNodeCard")
     >()),
-    MilestoneNodeCard: ({ data }: { data: { task: { id: string }; isInLineage?: boolean } }) => (
-        <div data-lit={String(!!data.isInLineage)} data-testid={`card-${data.task.id}`}>
-            {data.task.id}
-        </div>
+    MilestoneNodeCard: memo(
+        ({ data }: { data: { task: { id: string } } }) => {
+            seen.renders += 1;
+            return <div data-testid={`card-${data.task.id}`}>{data.task.id}</div>;
+        },
+        (a, b) => a.data === b.data
     ),
 }));
 // Edges only draw once React Flow has measured the handles, which jsdom can't. The real
@@ -62,19 +72,23 @@ const drawing = vi.hoisted(() => {
 });
 vi.mock("@xyflow/react", async (importOriginal) => {
     const actual = await importOriginal<typeof import("@xyflow/react")>();
-    const ReactFlow = (props: React.ComponentProps<typeof actual.ReactFlow>) => (
-        <>
-            <actual.ReactFlow {...props} />
-            {(props.edges ?? []).map((e) => (
-                <i
-                    key={e.id}
-                    data-lineage={(e.data as { lineage?: string }).lineage ?? ""}
-                    data-testid={`edge-${e.id}`}
-                    data-z={e.zIndex ?? ""}
-                />
-            ))}
-        </>
-    );
+    const ReactFlow = (props: React.ComponentProps<typeof actual.ReactFlow>) => {
+        seen.nodes = props.nodes ?? [];
+        seen.edges = props.edges ?? [];
+        return (
+            <>
+                <actual.ReactFlow {...props} />
+                {(props.edges ?? []).map((e) => (
+                    <i
+                        key={e.id}
+                        data-lineage={(e.data as { lineage?: string }).lineage ?? ""}
+                        data-testid={`edge-${e.id}`}
+                        data-z={e.zIndex ?? ""}
+                    />
+                ))}
+            </>
+        );
+    };
     // Whether a line is being drawn is React Flow's own state; the test sets it.
     const useConnection = (select: (c: { inProgress: boolean }) => unknown) =>
         select({ inProgress: useSyncExternalStore(drawing.subscribe, () => drawing.on) });
@@ -122,8 +136,10 @@ const renderCanvas = () =>
 
 const wrapperOf = (id: number) =>
     screen.getByTestId(`card-${id}`).closest(".react-flow__node") as HTMLElement;
-const lit = (id: number) => screen.getByTestId(`card-${id}`).getAttribute("data-lit");
-const dimmed = (id: number) => wrapperOf(id).style.opacity === String(DIMMED_OPACITY);
+const lit = (id: number) => String(wrapperOf(id).classList.contains(LIT_CLASS));
+const veiled = () => screen.getByTestId("lineage-veil").hasAttribute("data-on");
+/** Under the veil: it is on, and the card is not one of the lit ones above it. */
+const dimmed = (id: number) => veiled() && lit(id) === "false";
 
 describe("hovering a card on the canvas", () => {
     beforeEach(() => {
@@ -178,9 +194,9 @@ describe("hovering a card on the canvas", () => {
         await waitFor(() => expect(line("s-2-4")).toBe("active"));
         expect(line("s-1-2")).toBe("active");
         expect(line("s-4-6")).toBe("active");
-        expect(line("s-2-5")).toBe("dim");
-        expect(line("s-1-3")).toBe("dim");
-        expect(screen.getByTestId("edge-s-2-4").getAttribute("data-z")).toBe("1000");
+        expect(line("s-2-5")).toBe("");
+        expect(line("s-1-3")).toBe("");
+        expect(screen.getByTestId("edge-s-2-4").getAttribute("data-z")).toBe("5001");
         expect(screen.getByTestId("edge-s-2-5").getAttribute("data-z")).toBe("");
 
         fireEvent.mouseLeave(wrapperOf(4));
@@ -242,6 +258,54 @@ describe("hovering a card on the canvas", () => {
         for (const id of [1, 2, 3, 4, 5, 6, 9]) {
             expect(lit(id)).toBe("false");
             expect(dimmed(id)).toBe(false);
+        }
+    });
+
+    it("renders no card, and keeps every card and line it does not light", async () => {
+        renderCanvas();
+        await screen.findByTestId("card-4");
+        const at = (list: { id: string }[], id: string) => list.find((x) => x.id === id);
+        const { nodes, edges } = seen;
+        const rendered = seen.renders;
+
+        fireEvent.mouseEnter(wrapperOf(4));
+        await waitFor(() => expect(lit(4)).toBe("true"));
+        for (const id of ["3", "5", "9"]) expect(at(seen.nodes, id)).toBe(at(nodes, id));
+        for (const id of ["s-1-3", "s-2-5"]) expect(at(seen.edges, id)).toBe(at(edges, id));
+
+        fireEvent.mouseLeave(wrapperOf(4));
+        await waitFor(() => expect(lit(4)).toBe("false"));
+        for (const node of nodes) expect(at(seen.nodes, node.id)).toBe(node);
+        for (const edge of edges) expect(at(seen.edges, edge.id)).toBe(edge);
+        expect(seen.renders).toBe(rendered);
+    });
+
+    it("stays dimmed over the gap between two cards", async () => {
+        renderCanvas();
+        await screen.findByTestId("card-4");
+        vi.useFakeTimers();
+        try {
+            fireEvent.mouseEnter(wrapperOf(4));
+            expect(veiled()).toBe(true);
+            fireEvent.mouseLeave(wrapperOf(4));
+            act(() => void vi.advanceTimersByTime(HOVER_GRACE_MS - 10));
+            expect(veiled()).toBe(true);
+
+            fireEvent.mouseEnter(wrapperOf(3));
+            act(() => void vi.advanceTimersByTime(HOVER_GRACE_MS * 3));
+            expect(veiled()).toBe(true);
+            expect(lit(3)).toBe("true");
+            expect(lit(4)).toBe("false");
+
+            // Off the cards for good: the veil goes first, then the lit look.
+            fireEvent.mouseLeave(wrapperOf(3));
+            act(() => void vi.advanceTimersByTime(HOVER_GRACE_MS));
+            expect(veiled()).toBe(false);
+            expect(lit(3)).toBe("true");
+            act(() => void vi.advanceTimersByTime(HOVER_GRACE_MS));
+            expect(lit(3)).toBe("false");
+        } finally {
+            vi.useRealTimers();
         }
     });
 });

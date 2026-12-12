@@ -22,7 +22,7 @@ import {
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
-import { ArrowAction, LinkHandle, LinkPreview } from "./LineMapLinkUi";
+import { ArrowAction, HANDLE_R, LinkHandle, LinkPreview } from "./LineMapLinkUi";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { MoveMark } from "./MoveMark";
 import { FinishFlag, StatusDot } from "./StatusDot";
@@ -292,7 +292,7 @@ export const LineMapSvg = ({
     // Linking two tasks (MIP-3148): the handle of the stop under the pointer or the focus, the
     // line dragged from it, and the × of the arrow under the pointer.
     const handle = useStopCard();
-    const { drag, press: pressLink, cancel: cancelLink } = useLinkDrag();
+    const { drag, held, press: pressLink, cancel: cancelLink } = useLinkDrag();
     const arrow = useHotArrow();
     const pointOf = (taskId: number) => {
         const stop = map.stopByTaskId.get(taskId);
@@ -326,19 +326,32 @@ export const LineMapSvg = ({
     const startLink = (e: React.PointerEvent, from: number) => {
         if (!svgRef.current) return;
         hide();
-        // The handle is gone while the line is dragged, so its "pointer left" never comes.
-        handle.hide();
         pressLink(e, from, {
             surface: svgRef.current,
             taskAt: (px, py) => taskAtNow.current(px, py),
             onDrop: (first, waiting) => void linking.add(first, waiting),
+            // It went along with the pointer, so its "pointer left" may never come.
+            onEnd: handle.hide,
         });
     };
     useEffect(() => {
         if (drag && !info.has(drag.from)) cancelLink();
     }, [drag, info, cancelLink]);
-    const handleId = !drag && !move && handle.cardId != null ? handle.cardId : null;
-    const handleAt = handleId != null && canLink(handleId) ? pointOf(handleId) : null;
+    // The handle stays from the press to the drop, whatever the pointer left or entered since,
+    // and is carried at the end of the line (MIP-3173).
+    const handleId = move ? null : (held ?? handle.cardId);
+    const handlePoint = (): { x: number; y: number } | null => {
+        if (handleId == null || !canLink(handleId)) return null;
+        const dot = pointOf(handleId);
+        if (!dot) return null;
+        if (!drag) return { x: dot.x + (rtl ? -HANDLE_DX : HANDLE_DX), y: dot.y - HANDLE_DY };
+        // Kept inside the map: past its edge it would make the map scroll on and on.
+        return {
+            x: Math.max(HANDLE_R, Math.min(drag.x, view.width - HANDLE_R)),
+            y: Math.max(HANDLE_R, Math.min(drag.y, height - HANDLE_R)),
+        };
+    };
+    const handleAt = handlePoint();
 
     /** The preview line of the drag in hand. */
     const preview = () => {
@@ -948,6 +961,9 @@ export const LineMapSvg = ({
                                             // panel explains the picked task.
                                             if (touched.current && !sel) show(s.taskId);
                                             else hide();
+                                            // A stop that kept the focus through a drag gets
+                                            // no new one from a tap.
+                                            if (touched.current) handle.show(s.taskId);
                                             touched.current = false;
                                             onPick(sel ? null : s.taskId);
                                         }}
@@ -1086,9 +1102,10 @@ export const LineMapSvg = ({
                 {handleAt && (
                     <LinkHandle
                         key={`handle-${handleId}`}
+                        held={held != null}
                         taskId={handleId!}
-                        x={handleAt.x + (rtl ? -HANDLE_DX : HANDLE_DX)}
-                        y={handleAt.y - HANDLE_DY}
+                        x={handleAt.x}
+                        y={handleAt.y}
                         label={fmt(text.linkHandle, {
                             first: linking.names(handleId!, handleId!).first,
                         })}

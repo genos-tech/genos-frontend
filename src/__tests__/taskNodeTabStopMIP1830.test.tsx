@@ -39,7 +39,6 @@ const node = (): TaskNodeData =>
         isRoot: false,
         isCurrentPreview: false,
         isNewlyCreated: false,
-        isInLineage: false,
         isAssignedToViewer: false,
         isExternal: false,
         isDimmed: false,

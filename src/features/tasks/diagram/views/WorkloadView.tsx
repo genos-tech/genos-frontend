@@ -17,16 +17,18 @@ import {
     todayCalendarIso,
 } from "../../../../utils/calendarDate";
 import { AssigneeAvatar } from "../../components/card";
-import { BUCKET_TONE, BUCKETS } from "../../components/dashboard/capacityBuckets";
+import { BUCKETS } from "../../components/dashboard/capacityBuckets";
 import { PriorityIcon } from "../../components/meta/PriorityIcon";
 import { StatusLabel } from "../../components/meta/StatusLabel";
-import { EFFORT_NAMES, toneCss, toneSolid } from "../../meta/taskTone";
+import { WeightChip } from "../../components/meta/WeightChip";
+import { EFFORT_NAMES, toneCss } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { effortPoints, MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
 import { finishedTasks } from "../utils/finishedTasks";
 import { closedMilestones } from "../utils/milestoneVerdict";
 import { BucketDot } from "./bucketDot";
+import { dueFill } from "./dueColors";
 import { PointsBar } from "./PointsBar";
 import { ProjectDoneList } from "./ProjectDoneList";
 import {
@@ -259,7 +261,7 @@ const WorkloadView = ({
                         sx={{
                             flex: `${person.buckets[b]} 1 0`,
                             minWidth: 2,
-                            background: toneSolid(BUCKET_TONE[b]).bg,
+                            ...dueFill(b),
                         }}
                     />
                 ))}
@@ -372,15 +374,21 @@ const WorkloadView = ({
                         }}
                     >
                         {id && <bdi dir="ltr">{id}</bdi>}
-                        <PriorityIcon priority={row.priority} size={14} neutral />
-                        <ViewHint hint={weightHint} skipTab>
-                            {fmt(text.weightValue, { weight: task.weight })}
-                        </ViewHint>
+                        <PriorityIcon priority={row.priority} size={14} />
+                        {/* As in the task table: no chip where nothing sets a weight. */}
+                        {(row.priority || row.dueDate) && (
+                            <ViewHint hint={weightHint} sx={{ display: "inline-flex" }} skipTab>
+                                <WeightChip
+                                    label={fmt(text.weightValue, { weight: task.weight })}
+                                    size="sm"
+                                    weight={task.weight}
+                                />
+                            </ViewHint>
+                        )}
                         <StatusLabel
                             customStatusId={row.customStatusId}
                             projectId={row.projectId}
                             status={row.status}
-                            neutral
                         />
                     </Box>
                 </Box>
@@ -412,7 +420,7 @@ const WorkloadView = ({
                             bucket === "overdue"
                                 ? toneCss("danger").text
                                 : bucket === "today"
-                                  ? toneCss("warning").text
+                                  ? g.text.primary
                                   : g.text.secondary,
                         fontWeight: bucket === "overdue" || bucket === "today" ? 600 : 400,
                         [NARROW]: { gridColumn: 2, gridRow: 2 },
@@ -543,7 +551,6 @@ const WorkloadView = ({
                     customStatusId={row.customStatusId}
                     projectId={row.projectId}
                     status={row.status}
-                    neutral
                 />
             </Box>
         </Box>
@@ -770,12 +777,8 @@ const WorkloadView = ({
                             ariaLabel={text.groupLabel}
                             value={grouping}
                             options={[
-                                {
-                                    value: "person",
-                                    label: text.byPerson,
-                                    hint: project ? words.byPersonHint : text.byPersonHint,
-                                },
-                                { value: "window", label: text.byWindow, hint: text.byWindowHint },
+                                { value: "person", label: text.byPerson },
+                                { value: "window", label: text.byWindow },
                             ]}
                             onChange={setGrouping}
                         />

@@ -70,7 +70,6 @@ export const TaskNodeView = ({
         isRoot,
         isCurrentPreview,
         isNewlyCreated,
-        isInLineage,
         isAssignedToViewer,
         isExternal: isGhost,
         isDimmed,
@@ -99,15 +98,13 @@ export const TaskNodeView = ({
     const schedule = getScheduleStatus(task.startDate, task.dueDate, task.status, locale);
     const scheduleLabel = useScheduleLabel(schedule, task.status);
 
-    const emphasis: CardEmphasis | undefined = isInLineage
-        ? "lineage"
-        : isCurrentPreview
-          ? "current"
-          : isNewlyCreated
-            ? "new"
-            : isAssignedToViewer
-              ? "assigned"
-              : undefined;
+    const emphasis: CardEmphasis | undefined = isCurrentPreview
+        ? "current"
+        : isNewlyCreated
+          ? "new"
+          : isAssignedToViewer
+            ? "assigned"
+            : undefined;
     // The schedule tone owns the leading edge (red on overdue) so urgency still
     // pops; a closed or unscheduled task has none.
     const stripe =
@@ -273,8 +270,14 @@ export const TaskNodeView = ({
                     title={dateEditable ? t.tasks.diagram.tooltips.clickToEditDates : ""}
                 >
                     <Clickable
+                        // The name starts with the dates on screen; the tooltip alone would not.
                         as="span"
                         data-testid="node-dates"
+                        aria-label={
+                            dateEditable
+                                ? `${dateEmpty ? t.tasks.diagram.setDates : dateText}, ${t.tasks.diagram.tooltips.clickToEditDates}`
+                                : undefined
+                        }
                         sx={{
                             ...type("body-xs"),
                             fontWeight: 500,

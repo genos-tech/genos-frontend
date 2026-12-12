@@ -3,6 +3,9 @@
  * task graph. A card is one Tab stop; an arrow moves focus to the card linked to it by a
  * dependency or a parent that lies in the arrow's direction. Cards never move from the
  * keyboard (mouse and touch dragging are unchanged).
+ *
+ * MIP-3165: the lines themselves are not Tab stops (there are more of them than cards, and
+ * they come first in the page). L on a focused card picks its lines one by one instead.
  */
 
 export type CardArrowKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
@@ -73,6 +76,34 @@ export const linkedCardInDirection = (
         }
     }
     return best?.id ?? null;
+};
+
+/** L, also where the keyboard layout types another letter on that key. */
+export const isCardLinkKey = (e: {
+    key: string;
+    code: string;
+    ctrlKey: boolean;
+    metaKey: boolean;
+    altKey: boolean;
+}): boolean =>
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    (e.key.toLowerCase() === "l" || (e.code === "KeyL" && !/^[a-z]$/i.test(e.key)));
+
+/**
+ * The line L picks next on a card: the one after `currentId` among the card's lines, the
+ * first one when none of them is picked. `at` counts from 1, for the spoken name.
+ */
+export const nextCardLink = <T extends CardLink & { id: string }>(
+    cardId: string,
+    links: readonly T[],
+    currentId: string | null
+): { link: T; at: number; of: number } | null => {
+    const own = links.filter((l) => l.source === cardId || l.target === cardId);
+    if (own.length === 0) return null;
+    const i = (own.findIndex((l) => l.id === currentId) + 1) % own.length;
+    return { link: own[i], at: i + 1, of: own.length };
 };
 
 /** A React Flow node as the arrow rule reads it: where it is and how big it was measured. */

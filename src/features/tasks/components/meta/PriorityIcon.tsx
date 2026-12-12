@@ -43,8 +43,6 @@ type PriorityIconProps = {
     /** Show the priority's name beside the icon. */
     showLabel?: boolean;
     size?: number;
-    /** In the text colour, for a view that keeps colour for something else. */
-    neutral?: boolean;
 };
 
 /**
@@ -53,17 +51,12 @@ type PriorityIconProps = {
  * carried by the shape (one to four filled bars, and "!" for Critical) as well
  * as the hue, so it is never color alone.
  */
-export const PriorityIcon = ({
-    priority,
-    showLabel = false,
-    size = 16,
-    neutral = false,
-}: PriorityIconProps) => {
+export const PriorityIcon = ({ priority, showLabel = false, size = 16 }: PriorityIconProps) => {
     const { t } = useTranslation();
     if (!isPriorityName(priority)) return null;
     const name = priority.trim() as PriorityName;
     const label = taskMetaLabel(name, t.tasks.filters) || name;
-    const color = neutral ? "var(--g-text-secondary)" : toneCss(priorityTone(name)).text;
+    const color = toneCss(priorityTone(name)).text;
     return (
         <span
             style={

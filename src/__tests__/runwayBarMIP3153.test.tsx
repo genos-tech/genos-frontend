@@ -97,8 +97,9 @@ describe("the Runway bar", () => {
         expect(row(4).querySelector("[data-finish-line]")).toBeNull();
     });
 
-    it("paints No spare day as the headline does, and spare days quietly", () => {
-        expect(spareColor(0)).toBe(g.warning.text);
+    it("paints No spare day plainly but stronger than spare days", () => {
+        // Amber is "waiting" only (MIP-3160): no spare day is plain, stronger text.
+        expect(spareColor(0)).toBe(g.text.primary);
         expect(spareColor(-1)).toBe(g.danger.text);
         expect(spareColor(1)).toBe(g.text.secondary);
         expect(spareColor(9)).toBe(g.text.secondary);
