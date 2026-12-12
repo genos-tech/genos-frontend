@@ -9596,6 +9596,10 @@ export const fr: DeepPartial<FullMessages> = {
                 cardAriaLabel: "{id} {title}, {status}",
                 cardAriaHint:
                     "Appuyez sur Entrée ou Espace pour ouvrir l'aperçu. Les flèches mènent à une tâche liée.",
+                edgeAriaHint:
+                    "Appuyez sur Entrée ou Espace pour sélectionner un lien, puis sur Suppr pour le retirer. Échap annule.",
+                canvasControls: "Commandes de zoom",
+                canvasMinimap: "Vue d'ensemble",
                 healthSummary: "{actualPct}% fermé · {expectedPct}% attendu",
                 expectedByToday: "Attendu d'ici aujourd'hui : {expectedPct}%",
                 openBlockerOne: "{count} bloqueur ouvert",

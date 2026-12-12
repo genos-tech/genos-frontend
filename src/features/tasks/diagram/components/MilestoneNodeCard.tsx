@@ -25,7 +25,14 @@ import { TaskNodeData } from "../types";
 import { NODE_WIDTH } from "../utils/layoutDiagram";
 import { milestoneStanding, VERDICT_TONE } from "../utils/milestoneVerdict";
 import { computeHealth, getMilestoneWindow, getScheduleStatus } from "../utils/scheduleStatus";
-import { DurationText, HealthLabel, NodeBadge, NodeHandles, NodeIconButton } from "./nodeParts";
+import {
+    DurationText,
+    HealthLabel,
+    NodeBadge,
+    NodeHandles,
+    NodeIconButton,
+    useCardControlsOutOfTabOrder,
+} from "./nodeParts";
 import { NodeStatusPicker } from "./NodeStatusPicker";
 import {
     dueToneOf,
@@ -73,6 +80,7 @@ export const MilestoneNodeView = ({
         onAddSubtask,
         onOpenPreview,
     } = data;
+    const cardRef = useCardControlsOutOfTabOrder(withHandles);
     // The status menu stacks ABOVE the enclosing diagram dialog (diagramZIndex.ts).
     const popupZIndex = useDiagramZIndex() + 1;
 
@@ -125,6 +133,7 @@ export const MilestoneNodeView = ({
 
     return (
         <TaskCardFrame
+            ref={cardRef}
             clickable={false}
             emphasis={isInLineage ? "lineage" : isCurrentPreview ? "current" : undefined}
             width={NODE_WIDTH}

@@ -6270,6 +6270,9 @@ export const ar: DeepPartial<FullMessages> = {
                 cardAriaLabel: "{id} {title}، {status}",
                 cardAriaHint:
                     "اضغط Enter أو المسافة لفتح المعاينة. مفاتيح الأسهم تنقل إلى مهمة مرتبطة.",
+                edgeAriaHint: "اضغط Enter أو المسافة لتحديد رابط، ثم Delete لإزالته. Esc للإلغاء.",
+                canvasControls: "عناصر التحكم في التكبير",
+                canvasMinimap: "خريطة عامة",
                 healthSummary: "مغلق {actualPct}% · المتوقع {expectedPct}%",
                 expectedByToday: "المتوقع اليوم: {expectedPct}%",
                 openBlockerOne: "{count} مانع مفتوح",

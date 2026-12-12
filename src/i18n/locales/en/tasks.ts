@@ -2724,6 +2724,10 @@ export const tasks = {
             cardAriaLabel: "{id} {title}, {status}",
             cardAriaHint:
                 "Press Enter or Space to open the preview. Arrow keys move to a linked task.",
+            edgeAriaHint:
+                "Press Enter or Space to select a link, then Delete to remove it. Escape cancels.",
+            canvasControls: "Zoom controls",
+            canvasMinimap: "Overview map",
             // Health chip — used both on milestone nodes and the modal header.
             healthSummary: "Closed {actualPct}% · Expected {expectedPct}%",
             // ModalTaskDiagram progress-bar "expected by now" marker.

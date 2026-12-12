@@ -6347,6 +6347,10 @@ export const hi: DeepPartial<FullMessages> = {
                 cardAriaLabel: "{id} {title}, {status}",
                 cardAriaHint:
                     "पूर्वावलोकन खोलने के लिए Enter या Space दबाएँ। तीर कुंजियाँ जुड़े हुए कार्य तक ले जाती हैं।",
+                edgeAriaHint:
+                    "लिंक चुनने के लिए Enter या Space दबाएँ, फिर उसे हटाने के लिए Delete दबाएँ। रद्द करने के लिए Escape दबाएँ।",
+                canvasControls: "ज़ूम नियंत्रण",
+                canvasMinimap: "पूरा नक्शा",
                 healthSummary: "बंद {actualPct}% · अपेक्षित {expectedPct}%",
                 expectedByToday: "आज तक अपेक्षित: {expectedPct}%",
                 openBlockerOne: "{count} खुला अवरोधक",

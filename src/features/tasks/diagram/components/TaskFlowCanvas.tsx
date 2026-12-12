@@ -81,6 +81,7 @@ import {
     buildNodesAndEdges,
     buildOpenBlockerCountByTask,
     buildSprintLookup,
+    nameEdges,
 } from "./taskFlowCanvasHelpers";
 import { TaskNodeCard } from "./TaskNodeCard";
 
@@ -427,10 +428,26 @@ const CanvasInner = ({
             }),
         [drawn.nodes, t]
     );
+    const namedEdges = useMemo(
+        () =>
+            nameEdges(drawn.edges, {
+                blocks: t.tasks.diagram.tooltips.dependencyBlocks,
+                parentChild: t.tasks.diagram.tooltips.parentChild,
+                blocksUnnamed: t.tasks.diagram.tooltips.dependencyDirection,
+                parentChildUnnamed: t.tasks.diagram.legend.parentChild,
+            }),
+        [drawn.edges, t]
+    );
     const cardAriaLabelConfig = useMemo(
         () => ({
             "node.a11yDescription.default": t.tasks.diagram.tooltips.cardAriaHint,
             "node.a11yDescription.keyboardDisabled": t.tasks.diagram.tooltips.cardAriaHint,
+            "edge.a11yDescription.default": t.tasks.diagram.tooltips.edgeAriaHint,
+            "controls.ariaLabel": t.tasks.diagram.tooltips.canvasControls,
+            "controls.zoomIn.ariaLabel": t.tasks.statusFlow.zoomIn,
+            "controls.zoomOut.ariaLabel": t.tasks.statusFlow.zoomOut,
+            "controls.fitView.ariaLabel": t.tasks.statusFlow.fit,
+            "minimap.ariaLabel": t.tasks.diagram.tooltips.canvasMinimap,
         }),
         [t]
     );
@@ -748,7 +765,7 @@ const CanvasInner = ({
                 colorMode={isDark ? "dark" : "light"}
                 defaultEdgeOptions={{ animated: false }}
                 deleteKeyCode={null}
-                edges={drawn.edges}
+                edges={namedEdges}
                 edgeTypes={edgeTypes}
                 maxZoom={2}
                 minZoom={0.25}
