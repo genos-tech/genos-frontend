@@ -356,21 +356,25 @@ export const ProjectLineMapSvg = ({
                 >
                     <NameGaps height={height} id={gapsId} names={names} width={view.width} />
                     <g aria-hidden="true">
-                        {ticks.map((d) => (
-                            <g key={d}>
-                                <g mask={gaps}>
-                                    <line
-                                        stroke={g.border.subtle}
-                                        x1={x(d)}
-                                        x2={x(d)}
-                                        y1={AXIS_HEIGHT - 6}
-                                        y2={height}
-                                    />
-                                </g>
-                                {Math.abs(d - todayDay) * axis.dayPx >
+                        <g mask={gaps}>
+                            {ticks.map((d) => (
+                                <line
+                                    key={d}
+                                    stroke={g.border.subtle}
+                                    x1={x(d)}
+                                    x2={x(d)}
+                                    y1={AXIS_HEIGHT - 6}
+                                    y2={height}
+                                />
+                            ))}
+                        </g>
+                        {ticks.map(
+                            (d) =>
+                                Math.abs(d - todayDay) * axis.dayPx >
                                     (labelWidth(today) + labelWidth(words.date(isoOfDay(d)))) /
                                         2 && (
                                     <text
+                                        key={d}
                                         fill={g.text.secondary}
                                         fontSize={11}
                                         textAnchor="middle"
@@ -379,9 +383,8 @@ export const ProjectLineMapSvg = ({
                                     >
                                         {words.date(isoOfDay(d))}
                                     </text>
-                                )}
-                            </g>
-                        ))}
+                                )
+                        )}
                         <g mask={gaps}>
                             <line
                                 stroke={g.accent.solid}
