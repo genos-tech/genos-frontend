@@ -9089,10 +9089,9 @@ export const fr: DeepPartial<FullMessages> = {
                 weightValue: "poids {weight}",
                 howWeight:
                     "poids de la tâche, de 1 à 25. La plus élevée est à commencer en premier.",
-                markTitle: "Repère sur la barre",
-                howMark: "une part égale.",
+                keyShare: "Part égale",
                 tooMuchTitle: "Trop",
-                howTooMuch: "1,5 fois cela ou plus.",
+                howTooMuch: "1,5 fois une part égale ou plus.",
                 howOnePerson: "une seule personne, donc personne à comparer ici.",
                 colourIsDue: "Échéance :",
                 weekRange: "{week} (7 prochains jours)",

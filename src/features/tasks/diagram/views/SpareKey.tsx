@@ -8,7 +8,7 @@ import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { FinishFlag } from "./lineMap/StatusDot";
 import { ScheduleKey, type ScheduleKeyItem } from "./ScheduleKey";
-import { spareFill } from "./spareStyle";
+import { QUIET_LINE, spareFill } from "./spareStyle";
 
 export type SpareMark = { spare: number; estimated: boolean };
 
@@ -80,10 +80,9 @@ export const SpareKey = ({ marks, line, overTip, spareTip, rtl }: Props) => {
                     component="span"
                     sx={{
                         display: { xs: "block", md: "none" },
-                        width: "1px",
+                        ...QUIET_LINE,
                         height: 16,
                         mx: "4px",
-                        background: g.text.tertiary,
                     }}
                 />
             </>

@@ -2,6 +2,9 @@
 
 import { g } from "../../../../theme/tokens";
 
+/** A reference line across a bar: the Runways' due date and the Workload's even share. */
+export const QUIET_LINE = { width: "1px", background: g.text.tertiary } as const;
+
 /** The bar and its figure: the figure has one width, so the line is at one place in every row. */
 export const SPARE_GRID = "minmax(0,1fr) 112px";
 
