@@ -7,7 +7,7 @@ import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { RowRuler } from "./RowRuler";
 import { FlagIcon, StatusDot } from "./StatusDot";
 import { LATE_COLOR, lineDash, lineOpacity, LOOK_COLOR, lookOf } from "./statusLook";
-import { StopCard } from "./StopCard";
+import { StopCard, StopFacts } from "./StopCard";
 import type { DotMoveApi, DragTrack } from "./useDotMove";
 import { useStopCard } from "./useStopCard";
 
@@ -21,9 +21,8 @@ const R = 6.5;
 type Props = {
     model: LineMapModel;
     rtl: boolean;
-    selectedId: number | null;
-    chain: Set<number> | null;
-    onPick: (taskId: number | null) => void;
+    /** Opens the task's own modal over the map. */
+    onOpen: (taskId: number) => void;
     mover: DotMoveApi;
     canMove: (taskId: number) => boolean;
     moveText: string;
@@ -41,9 +40,7 @@ type Props = {
 export const LineMapRows = ({
     model,
     rtl,
-    selectedId,
-    chain,
-    onPick,
+    onOpen,
     mover,
     canMove,
     moveText,
@@ -54,9 +51,10 @@ export const LineMapRows = ({
     const { move } = mover;
     const { map, visibleCount, info, critical, criticalLinks } = model;
     const { dateOf, spareText, nameOf, waitsText, text } = useLineMapText();
-    // The row whose card shows: the one under the mouse, the keyboard focus or a finger.
+    // The row whose card shows: the one under the mouse, the keyboard focus or a held finger.
+    // Its chain stays strong and the rest fades.
     const { cardId, show, hover, leave, keep, hide } = useStopCard();
-    const touched = useRef(false);
+    const chain = cardId != null && info.has(cardId) ? model.chainOf(cardId) : null;
     // The ruler of days over the row in hand, laid so that its day is under the finger.
     const [ruler, setRuler] = useState<Ruler | null>(null);
     const trackOf = (surface: HTMLElement, id: number, clientX: number): DragTrack => {
@@ -209,13 +207,12 @@ export const LineMapRows = ({
             {ids.map((id, i) => {
                 const task = info.get(id);
                 if (!task) return null;
-                const sel = id === selectedId;
                 return (
                     <Box
                         key={id}
                         aria-describedby={canMove(id) ? hintId : undefined}
                         aria-label={[nameOf(task), waits.get(id)].filter(Boolean).join(", ")}
-                        aria-pressed={sel}
+                        aria-haspopup="dialog"
                         component="button"
                         data-row={id}
                         aria-keyshortcuts={
@@ -236,8 +233,7 @@ export const LineMapRows = ({
                             paddingInlineEnd: 1.5,
                             border: 0,
                             borderBottom: `1px solid ${g.border.subtle}`,
-                            background:
-                                sel || move?.taskId === id ? g.accent.subtle : "transparent",
+                            background: move?.taskId === id ? g.accent.subtle : "transparent",
                             // A sideways drag is ours, a swipe up or down scrolls the list.
                             touchAction: "pan-y",
                             userSelect: "none",
@@ -258,11 +254,8 @@ export const LineMapRows = ({
                         }}
                         onClick={() => {
                             if (mover.swallowed()) return;
-                            // A tap shows the card. After a mouse click the panel explains.
-                            if (touched.current && !sel) show(id);
-                            else hide();
-                            touched.current = false;
-                            onPick(sel ? null : id);
+                            hide();
+                            onOpen(id);
                         }}
                         onFocus={(e: React.FocusEvent<HTMLElement>) => {
                             // Only a focus the keyboard made: a tap is handled by the click.
@@ -277,21 +270,25 @@ export const LineMapRows = ({
                             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                                 e.preventDefault();
                                 focusRow(id, e.key === "ArrowDown" ? 1 : -1, root);
-                            } else if (
-                                e.key === "Escape" &&
-                                (cardId != null || selectedId != null)
-                            ) {
-                                // Closes the card, then clears the pick: the dialog stays.
+                            } else if (e.key === "+" && canLink(id)) {
+                                // The card's "Add to Blocked by", which a keyboard cannot
+                                // walk into.
+                                e.preventDefault();
+                                hide();
+                                onAddWait(id);
+                            } else if (e.key === "Escape" && cardId != null) {
+                                // Closes the card: the dialog stays.
                                 e.preventDefault();
                                 e.stopPropagation();
-                                if (cardId != null) hide();
-                                else onPick(null);
+                                hide();
                             }
                         }}
                         onPointerDown={(e: React.PointerEvent) => {
-                            touched.current = e.pointerType !== "mouse";
                             const surface = e.currentTarget.parentElement;
-                            if (surface) mover.press(e, id, trackOf(surface, id, e.clientX));
+                            if (surface)
+                                mover.press(e, id, trackOf(surface, id, e.clientX), () =>
+                                    show(id)
+                                );
                         }}
                         onPointerEnter={(e: React.PointerEvent) => {
                             if (e.pointerType === "mouse" && !move) hover(id);
@@ -405,6 +402,7 @@ export const LineMapRows = ({
                     key={cardId}
                     box={{ left: 0, top: rowOf.get(cardId)! * rowH, width: "100%", height: rowH }}
                     task={info.get(cardId)!}
+                    facts={<StopFacts task={info.get(cardId)!} />}
                     onEnter={keep}
                     onLeave={leave}
                     onAddWait={

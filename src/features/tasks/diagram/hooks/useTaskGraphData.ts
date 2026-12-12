@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../../../context/authState";
 import { invalidateCachedFullTask } from "../../../../db/services/task-full.service";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
+import { onUrlLinkModalClosed } from "../../../../hooks/common/urlLinkModalEvents";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useUndoHidden } from "../../../../hooks/common/useUndoableAction";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
@@ -277,6 +278,18 @@ export const useTaskGraphData = ({
                     )) ??
                 false;
             if (!inGraph) return;
+            void refresh({ fit: false });
+        });
+    }, [enabled, refresh]);
+
+    // What was opened from here may have changed a date, a status or a link (MIP-3180): read
+    // the graph again when its modal closes. A link added there announces nothing else.
+    const reloadOnCloseRef = useRef(false);
+    useEffect(() => {
+        if (!enabled) return;
+        return onUrlLinkModalClosed(() => {
+            if (!reloadOnCloseRef.current) return;
+            reloadOnCloseRef.current = false;
             void refresh({ fit: false });
         });
     }, [enabled, refresh]);
@@ -564,6 +577,7 @@ export const useTaskGraphData = ({
                     internal?.isMilestone === true && internal.milestoneId != null
                         ? `/workspace/tasks/project/${targetProjectId}/milestone/${internal.milestoneId}`
                         : `/workspace/tasks/project/${targetProjectId}/task/${taskId}`;
+                reloadOnCloseRef.current = true;
                 urlLinkModal.openModalByHref(href, {
                     zIndex: Math.max(URL_LINK_MODAL_DEFAULT_Z, diagramZIndex + DIAGRAM_LIFT),
                 });

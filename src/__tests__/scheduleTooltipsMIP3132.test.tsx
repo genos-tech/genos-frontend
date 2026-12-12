@@ -311,7 +311,7 @@ describe("headline and view row tooltips", () => {
         expect(line.textContent).not.toContain("no spare day");
     });
 
-    it("explains Open this first, each view and the pin", async () => {
+    it("explains Open this first and gives the view tabs no tooltip", async () => {
         const views = en.tasks.diagram.views;
         const onSetDefault = vi.fn();
         inTheme(
@@ -332,14 +332,12 @@ describe("headline and view row tooltips", () => {
         expect(await tipOn(pin)).toBe(views.openFirstHint.replace("{view}", views.runway));
         expect(onSetDefault).toHaveBeenCalledWith("runway");
 
-        fireEvent.mouseOver(screen.getByRole("tab", { name: views.runway }));
-        expect((await screen.findByRole("tooltip")).textContent).toBe(tips.viewRunway);
-        fireEvent.mouseLeave(screen.getByRole("tab", { name: views.runway }));
-        await vi.waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
-        fireEvent.mouseOver(screen.getByRole("tab", { name: /Graph/ }));
-        expect((await screen.findByRole("tooltip")).textContent).toBe(
-            `${tips.viewGraph}\n${views.opensFirst}`
-        );
+        for (const tab of screen.getAllByRole("tab")) {
+            fireEvent.mouseOver(tab);
+            expect(tab.getAttribute("title")).toBeNull();
+        }
+        await act(async () => void (await new Promise((r) => setTimeout(r, 500))));
+        expect(screen.queryByRole("tooltip")).toBeNull();
     });
 });
 

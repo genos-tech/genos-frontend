@@ -13,8 +13,6 @@ import type { TaskGraphViewId } from "./taskGraphViews";
 export type ViewOption = {
     id: TaskGraphViewId;
     label: string;
-    /** What the view shows, where it differs from the task graph's words. */
-    hint?: string;
 };
 
 type Props = {
@@ -50,24 +48,14 @@ export const TaskGraphViewFrame = ({
 }: Props) => {
     const { t } = useTranslation(withTasks);
     const text = t.tasks.diagram.views;
-    const tips = t.tasks.diagram.tips;
     const showRow = views.length >= 2;
 
+    // No tooltip on a tab (MIP-3180): the four names say what they are.
     const items = useMemo<TabItem[]>(
         () =>
             views.map((v) => ({
                 id: v.id,
                 label: v.label,
-                // What the view shows, and on the pinned one what the pin means.
-                title:
-                    v.hint ??
-                    {
-                        graph: tips.viewGraph,
-                        runway: tips.viewRunway,
-                        lineMap: tips.viewLineMap,
-                        workload: tips.viewWorkload,
-                    }[v.id],
-                hint: v.id === defaultView ? text.opensFirst : undefined,
                 badge:
                     v.id === defaultView ? (
                         <Box
@@ -80,7 +68,7 @@ export const TaskGraphViewFrame = ({
                         </Box>
                     ) : undefined,
             })),
-        [views, defaultView, text.opensFirst, tips]
+        [views, defaultView, text.opensFirst]
     );
 
     if (!showRow) return <>{children}</>;
@@ -108,7 +96,6 @@ export const TaskGraphViewFrame = ({
                         size="sm"
                         tabs={items}
                         value={active}
-                        appHints
                         onChange={(id) => onSelect(id as TaskGraphViewId)}
                     />
                 </Box>

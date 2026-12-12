@@ -2291,8 +2291,6 @@ export const tasks = {
             noTasks: "No tasks yet. Add one in Graph.",
             allDone: "Every task is done",
             project: {
-                tabHint:
-                    "Who carries how much of the project, in effort points, milestone by milestone.",
                 byPersonHint:
                     "Each person with the milestones they have open work in, the highest Task Weight first.",
                 noMilestone: "No milestone",
@@ -2422,7 +2420,6 @@ export const tasks = {
             footer: "Closed milestones are not shown. Press a milestone to open its own task graph.",
             footerAll: "Press a milestone to open its own task graph.",
             tips: {
-                view: "The open milestones that block each other, on their due dates.",
                 head: "Counts open milestones only. A milestone is linked when one of its open tasks blocks, or is blocked by, an open task of another open milestone of this project.",
                 link: "At least one open task in the first milestone blocks an open task in the second. The arrow points to the second.",
                 early: "The blocked milestone is due earlier than the one blocking it. Move one of the two dates, or remove the blocking link between their tasks.",
@@ -2476,8 +2473,6 @@ export const tasks = {
             openGraph: "Open the task graph of {title}",
             tips: {
                 bar: "The line is the milestone’s due date. Red past it: working days the earliest finish is over. Grey before it: spare days. Full at 10 days.",
-                viewGraph: "Milestones as cards, joined by blocker lines.",
-                viewRunway: "Each open milestone with a verdict: will it make its date?",
                 head: "Counts every open milestone of this project; closed ones are left out. Each has one verdict, worked out from its due date and its open tasks.",
                 late: "The due date has passed and the milestone still has open tasks.",
                 miss: "Even if its tasks run side by side from today, the work ends after the due date. Worked out from the effort levels, dates and blocking links of its open tasks.",
@@ -2521,15 +2516,8 @@ export const tasks = {
             legendWorkedOut: "Estimated",
             legendLate: "Late",
             legendCritical: "Sets the end date",
-            person: "Person",
             unassigned: "Unassigned",
             finishes: "Finishes",
-            canSlip: "Can slip",
-            nothing: "Nothing",
-            openTask: "Open task",
-            start: "Start",
-            setDate: "Set date",
-            clearPick: "Clear",
             showRest: "Show {count, plural, one {# more line} other {# more lines}}",
             showFewer: "Show fewer lines",
             dueMark: "Due {date}",
@@ -2614,13 +2602,9 @@ export const tasks = {
                 spareLatest:
                     "Spare days: how many working days this task can slip before the last expected finish here moves, or a parent task’s due date is missed.",
                 over: "Days over: how many working days too late this task is expected to finish, to still meet the date it is measured against.",
-                waitsOn:
-                    "Open tasks in this graph that must be finished before this one can start.",
-                unlocks: "Open tasks in this graph that cannot start until this one is finished.",
-                link: "An arrow goes from a task to one it blocks. Press a circle to follow its chain.",
+                link: "An arrow goes from a task to one it blocks. Point at a circle to light its chain.",
                 outside:
-                    "This task is also blocked by an open task that is not in this graph; where it sits is written under it. Press the circle to see which one. No days are counted for it.",
-                start: "Sets this task to WIP (in progress).",
+                    "This task is also blocked by an open task that is not in this graph; where it sits is written under it. Open the task to see which one. No days are counted for it.",
                 todo: "Open, with nothing in its way.",
                 doing: "Somebody is working on it (WIP).",
             },
@@ -2685,10 +2669,6 @@ export const tasks = {
             noDueSprint:
                 "This graph has no due date, so spare days are counted back from the sprint end.",
             start: "Sets this task to WIP (in progress).",
-            viewGraph: "Tasks as cards, joined by parent and blocker lines.",
-            viewRunway: "Open tasks ranked by how many working days each can slip.",
-            viewLineMap: "Each line is a chain of tasks, where one blocks the next.",
-            viewWorkload: "Who carries what: each person’s open tasks, in effort points.",
         },
         schedule: {
             closed: "Closed",

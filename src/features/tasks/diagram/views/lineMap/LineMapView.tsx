@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Alert, Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
@@ -14,7 +14,6 @@ import { previewSchedule } from "../../utils/previewSchedule";
 import type { TaskGraphViewProps } from "../taskGraphViews";
 import { ViewHint } from "../ViewHint";
 import { useLineMapModel } from "./lineMapModel";
-import { LineMapPanel } from "./LineMapPanel";
 import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
 import { LineMapSvg } from "./LineMapSvg";
@@ -26,13 +25,12 @@ import { WaitPicker } from "./WaitPicker";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
 const UPRIGHT_BELOW = 640;
-const PANEL_W = 280;
 
 /**
  * The Line map (MIP-3116, plan MIP-2961): each line is a chain of tasks that wait on each other,
  * each stop a task on the day it should finish, its status shown by colour and shape (MIP-3159).
- * The thick line sets the end date. Picking a stop fades everything outside its chain and fills the
- * side panel.
+ * The thick line sets the end date. A stop opens the task's own modal over the map (MIP-3180); the
+ * stop with its card open has its chain lit.
  */
 const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
@@ -40,15 +38,11 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const doneText = t.tasks.diagram.runway.groupDone;
     const rtl = localeDirection(locale) === "rtl";
     const [showAll, setShowAll] = useState(false);
-    const [selectedId, setSelectedId] = useState<number | null>(null);
     const model = useLineMapModel(schedule, data.graph, showAll, hideClosed);
     const { el: box, ref, width } = useWidth();
     const { ref: scrollRef, width: mapWidth } = useWidth();
     const upright = width > 0 && width < UPRIGHT_BELOW;
     const hidden = model.map.lines.length - model.firstCount;
-    const selected = selectedId != null ? (model.info.get(selectedId) ?? null) : null;
-    const chain = selected ? model.chainOf(selected.taskId) : null;
-    const panelW = upright ? width : PANEL_W;
 
     // Moving a dot to change its due date (MIP-3147). An archived project is read-only, and a
     // closed task is history.
@@ -130,13 +124,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     // Turned upright or back mid-move: the dot under the pointer is another one now.
     useEffect(() => cancel, [upright, cancel]);
 
-    // A pick that left the schedule (closed, deleted) clears itself.
-    useEffect(() => {
-        if (selectedId != null && !model.info.has(selectedId)) setSelectedId(null);
-    }, [selectedId, model.info]);
-
-    // The control that had focus (a panel link, Clear) is gone after these: move focus to the
-    // task's stop or row, so a keyboard user keeps their place.
+    // A keyboard date change draws the stop anew: it gets the focus back.
     useEffect(() => {
         if (focusId == null) return;
         box?.querySelector<HTMLElement>(
@@ -144,17 +132,6 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         )?.focus({ preventScroll: true });
         setFocusId(null);
     }, [focusId, box]);
-
-    // On a phone the panel sticks over the bottom of the list: scroll a picked row above it.
-    const panelRef = useRef<HTMLDivElement | null>(null);
-    useEffect(() => {
-        const panelEl = panelRef.current;
-        if (!upright || selectedId == null || !box || !panelEl) return;
-        const row = box.querySelector(`[data-row="${selectedId}"]`);
-        if (!row) return;
-        const over = row.getBoundingClientRect().bottom - panelEl.getBoundingClientRect().top;
-        if (over > 0) box.scrollTop += over + 8;
-    }, [upright, selectedId, box]);
 
     if (model.map.lines.length === 0) {
         return (
@@ -258,55 +235,6 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             </Box>
         ) : null;
 
-    // A task on a line that is not shown yet: show the rest, so the pick is on screen.
-    const pickFromPanel = (id: number) => {
-        const line = model.map.stopByTaskId.get(id)?.line;
-        if (line != null && line >= model.visibleCount) setShowAll(true);
-        setSelectedId(id);
-        setFocusId(id);
-    };
-    const clear = () => {
-        setFocusId(selectedId);
-        setSelectedId(null);
-    };
-
-    const panel = selected && (
-        <Box
-            ref={panelRef}
-            sx={{
-                flexShrink: 0,
-                width: panelW,
-                maxWidth: "100%",
-                background: g.surface.default,
-                ...(upright
-                    ? {
-                          position: "sticky",
-                          bottom: 0,
-                          borderTop: `1px solid ${g.border.default}`,
-                          boxShadow: g.shadow.md,
-                          maxHeight: "55%",
-                          overflowY: "auto",
-                      }
-                    : { borderInlineStart: `1px solid ${g.border.subtle}`, overflowY: "auto" }),
-            }}
-        >
-            <LineMapPanel
-                info={model.info}
-                isMilestone={model.isMilestone}
-                links={links}
-                targetSource={model.targetSource}
-                task={selected}
-                onChange={data.changeTask}
-                onClear={clear}
-                onOpenTask={data.openPreview}
-                onPick={pickFromPanel}
-                onAddWait={
-                    canLink(selected.taskId) ? () => setWaitFor(selected.taskId) : undefined
-                }
-            />
-        </Box>
-    );
-
     return (
         <Box
             ref={ref}
@@ -315,7 +243,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 minWidth: 0,
                 minHeight: 0,
                 display: "flex",
-                flexDirection: upright ? "column" : "row",
+                flexDirection: "column",
                 overflow: upright ? "auto" : "hidden",
             }}
         >
@@ -356,31 +284,27 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         <LineMapRows
                             canLink={canLink}
                             canMove={canMove}
-                            chain={chain}
                             hintId={hintId}
                             model={shown}
                             mover={mover}
                             moveText={moveText}
                             rtl={rtl}
-                            selectedId={selectedId}
                             onAddWait={setWaitFor}
-                            onPick={setSelectedId}
+                            onOpen={data.openPreview}
                         />
                     ) : (
                         <LineMapSvg
                             canLink={canLink}
                             canMove={canMove}
-                            chain={chain}
                             hintId={hintId}
                             links={links}
                             model={shown}
                             mover={mover}
                             moveText={moveText}
                             rtl={rtl}
-                            selectedId={selectedId}
                             width={mapWidth}
                             onAddWait={setWaitFor}
-                            onPick={setSelectedId}
+                            onOpen={data.openPreview}
                         />
                     )}
                     {more}
@@ -416,7 +340,6 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 </Box>
                 <LineMapSure model={model} />
             </Box>
-            {panel}
             {waitFor != null && model.info.has(waitFor) && (
                 <WaitPicker
                     links={links}

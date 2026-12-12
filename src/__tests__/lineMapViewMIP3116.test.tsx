@@ -36,9 +36,15 @@ vi.mock("../features/tasks/components/card/parts", () => ({
 
 // The card itself is the `#` mention's and needs the app's providers.
 vi.mock("../features/tasks/components/TaskMentionHoverCard", () => ({
-    TaskMentionHoverCard: (p: { projectId: string; taskId: string; displayId: string }) => (
+    TaskMentionHoverCard: (p: {
+        projectId: string;
+        taskId: string;
+        displayId: string;
+        footer?: React.ReactNode;
+    }) => (
         <div data-testid="task-card">
             {p.projectId}/{p.taskId}/{p.displayId}
+            <div>{p.footer}</div>
         </div>
     ),
 }));
@@ -205,27 +211,29 @@ const renderView = (schedule: Schedule, graph: TaskGraph, data = dataOf(graph)) 
     );
 
 describe("LineMapView", () => {
-    it("names each stop with title, date and spare days, and picking one fills the panel", () => {
+    it("names each stop with title, date and spare days, and a click opens the task", () => {
         const graph = makeGraph(12, 4);
         const data = dataOf(graph);
         renderView(computeSchedule(graph, TODAY), graph, data);
         const stops = screen.getAllByRole("button", { name: /Task number/ });
         expect(stops.length).toBeGreaterThan(0);
         expect(stops[0].getAttribute("aria-label")).toMatch(/T-\d+, Task number \d+, .+/);
+        expect(stops[0].getAttribute("aria-haspopup")).toBe("dialog");
         fireEvent.click(stops[0]);
-        const panel = screen.getByTestId("line-map-panel");
-        expect(panel.textContent).toContain("Task number");
-        fireEvent.click(screen.getByRole("button", { name: "Open task" }));
-        expect(data.openPreview).toHaveBeenCalled();
+        expect(data.openPreview).toHaveBeenCalledWith(Number(stops[0].getAttribute("data-stop")));
+        // No side panel (MIP-3180).
+        expect(screen.queryByTestId("line-map-panel")).toBeNull();
     });
 
-    it("starts an open task through changeTask", () => {
+    it("opens the task on Enter, and the card's link picker on +", () => {
         const graph = makeGraph(4, 4);
         const data = dataOf(graph);
         renderView(computeSchedule(graph, TODAY), graph, data);
-        fireEvent.click(screen.getAllByRole("button", { name: /Task number/ })[0]);
-        fireEvent.click(screen.getByRole("button", { name: "Start" }));
-        expect(data.changeTask).toHaveBeenCalledWith(expect.any(Number), { status: "WIP" });
+        const stop = screen.getAllByRole("button", { name: /Task number/ })[0];
+        fireEvent.keyDown(stop, { key: "Enter" });
+        expect(data.openPreview).toHaveBeenCalledTimes(1);
+        fireEvent.keyDown(stop, { key: "+" });
+        expect(screen.getByRole("textbox", { name: "Search tasks" })).toBeTruthy();
     });
 
     it("cuts at 12 lines and shows the rest in place", () => {
@@ -238,17 +246,15 @@ describe("LineMapView", () => {
         expect(screen.getByRole("button", { name: "Show fewer lines" })).toBeTruthy();
     });
 
-    it("keeps the keyboard's place after Clear, and keeps one stop in the Tab order", () => {
+    it("keeps one stop in the Tab order: the one last focused", () => {
         const graph = makeGraph(40, 2);
         const { container } = renderView(computeSchedule(graph, TODAY), graph);
         const tabStops = () => container.querySelectorAll('[data-stop][tabindex="0"]');
         fireEvent.click(screen.getByRole("button", { name: /Show \d+ more lines/ }));
         const all = screen.getAllByRole("button", { name: /Task number/ });
         const last = all[all.length - 1];
-        fireEvent.click(last);
-        fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-        expect(document.activeElement).toBe(last);
-        fireEvent.click(last);
+        fireEvent.focus(last);
+        expect([...tabStops()]).toEqual([last]);
         fireEvent.click(screen.getByRole("button", { name: "Show fewer lines" }));
         expect(tabStops()).toHaveLength(1);
     });
@@ -259,7 +265,7 @@ describe("LineMapView", () => {
         expect(screen.getByText("No open tasks to draw")).toBeTruthy();
     });
 
-    it("explains the legend words and the panel's figures in a tooltip", async () => {
+    it("explains the legend words in a tooltip", async () => {
         const graph = makeGraph(12, 4);
         renderView(computeSchedule(graph, TODAY), graph);
         fireEvent.click(screen.getByText("Sets the end date"));
@@ -275,13 +281,36 @@ describe("LineMapView", () => {
         renderView(computeSchedule(graph, TODAY), graph);
     };
 
+    /** As a keyboard arrives: the browser then rings what it focuses. */
+    const keyboardFocus = (el: Element) => {
+        // jsdom's own guess at `:focus-visible` is not a browser's.
+        const matches = el.matches.bind(el);
+        el.matches = ((s: string) => s === ":focus-visible" || matches(s)) as Element["matches"];
+        act(() => (el as SVGGElement).focus());
+    };
+
     it("shows the # mention's task card for the focused stop, and Escape closes it", () => {
         setUp();
         const stop = firstStop();
-        fireEvent.focus(stop);
-        expect(screen.getByTestId("task-card").textContent).toMatch(/^3\/\d+\/T-\d+$/);
+        keyboardFocus(stop);
+        expect(screen.getByTestId("task-card").textContent).toMatch(/^3\/\d+\/T-\d+/);
         fireEvent.keyDown(stop, { key: "Escape" });
         expect(screen.queryByTestId("task-card")).toBeNull();
+    });
+
+    it("says on the card when the task finishes and how far it can slip", () => {
+        setUp();
+        keyboardFocus(firstStop());
+        expect(screen.getByTestId("stop-facts").textContent).toMatch(/day/);
+    });
+
+    it("lights the chain of the stop whose card shows", () => {
+        const graph = makeGraph(8, 4);
+        const { container } = renderView(computeSchedule(graph, TODAY), graph);
+        const faded = () => container.querySelectorAll('[data-stop][opacity="0.2"]').length;
+        expect(faded()).toBe(0);
+        keyboardFocus(firstStop());
+        expect(faded()).toBe(4);
     });
 
     it("opens the card under a resting mouse, not under one that only passes", () => {
@@ -311,25 +340,12 @@ describe("LineMapView", () => {
         }
     });
 
-    it("picks the stop on a tap and keeps its card until a tap elsewhere", () => {
+    it("opens the task on a tap, and shows no card over its modal", () => {
         setUp();
         const stop = firstStop();
         pointer(stop, "down", "touch");
         pointer(stop, "out", "touch");
         fireEvent.click(stop);
-        expect(screen.getByTestId("line-map-panel")).toBeTruthy();
-        expect(screen.getByTestId("task-card")).toBeTruthy();
-        pointer(document.body, "down", "touch");
-        expect(screen.queryByTestId("task-card")).toBeNull();
-    });
-
-    it("shows no card after a mouse click: the panel explains", () => {
-        setUp();
-        const stop = firstStop();
-        fireEvent.focus(stop);
-        pointer(stop, "down", "mouse");
-        fireEvent.click(stop);
-        expect(screen.getByTestId("line-map-panel")).toBeTruthy();
         expect(screen.queryByTestId("task-card")).toBeNull();
     });
 
@@ -424,7 +440,7 @@ describe("complex dependencies", () => {
         expect(container.querySelectorAll("path[data-link]")).toHaveLength(map.links.length);
     });
 
-    it("marks a task that waits outside the milestone, and says so in the panel", () => {
+    it("marks a task that waits outside the milestone", () => {
         const graph = shape(ids(10, 11), [
             [900, 10],
             [10, 11],
@@ -433,18 +449,12 @@ describe("complex dependencies", () => {
         const schedule = computeSchedule(graph, TODAY);
         expect(schedule.byId.get(10)?.outsideBlockerIds).toEqual([900]);
         expect(schedule.byId.get(11)?.outsideHeldUpIds).toEqual([901]);
-        const data = dataOf(graph);
-        const { container } = renderView(schedule, graph, data);
+        const { container } = renderView(schedule, graph);
         expect(container.querySelector('[data-outside="10"]')).toBeTruthy();
         const sure = within(screen.getByTestId("line-map-sure")).getByText(
             "1 blocked from outside"
         );
         expect(sure.getAttribute("data-hint")).toContain("outside this milestone");
-        fireEvent.click(screen.getByRole("button", { name: /T-10,/ }));
-        const panel = screen.getByTestId("line-map-panel");
-        expect(panel.textContent).toContain("T-900 Outside 900 · outside this milestone");
-        fireEvent.click(within(panel).getByRole("button", { name: /T-900/ }));
-        expect(data.openPreview).toHaveBeenCalledWith(900);
     });
 
     it("names the tasks of a loop instead of pretending there is an order", () => {
@@ -618,7 +628,7 @@ describe("the dense map (MIP-3145)", () => {
         expect(links.every((l) => l.opacity === 0.25)).toBe(true);
     });
 
-    it("writes where an outside blocker sits, and offers no Start while a task waits", () => {
+    it("writes where an outside blocker sits", () => {
         const graph = shape([{ id: 10 }, { id: 11 }], [[10, 11]], "2026-12-18");
         graph.externalTasks = [
             { id: "90", displayId: "X-90", title: "Elsewhere", milestoneName: "Billing" },
@@ -632,8 +642,5 @@ describe("the dense map (MIP-3145)", () => {
         });
         const { container } = renderView(computeSchedule(graph, TODAY), graph);
         expect(container.querySelector('[data-from="11"]')?.textContent).toContain("Billing");
-        fireEvent.click(screen.getByRole("button", { name: /Task number 11/ }));
-        expect(screen.getByTestId("line-map-panel").textContent).toContain("Billing");
-        expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
     });
 });

@@ -164,18 +164,18 @@ describe("dragging a dot", () => {
         expect(changeTask).toHaveBeenLastCalledWith(11, { dueDate: null });
     });
 
-    it("does not pick the task when the drag ends on it", async () => {
-        const { container } = renderView();
+    it("does not open the task when the drag ends on it", async () => {
+        const { data, container } = renderView();
         pointer(dot(container, 10), "down", 200);
         pointer(window, "move", 200 + DAY);
         pointer(window, "up", 200 + DAY);
         fireEvent.click(stop(container, 10));
         await flush();
-        expect(screen.queryByTestId("line-map-panel")).toBeNull();
+        expect(data.openPreview).not.toHaveBeenCalled();
     });
 
-    it("sends nothing when the dot is dropped where it was, and a click still picks", async () => {
-        const { container, changeTask } = renderView();
+    it("sends nothing when the dot is dropped where it was, and a click still opens", async () => {
+        const { data, container, changeTask } = renderView();
         pointer(dot(container, 10), "down", 200);
         pointer(window, "move", 200 + DAY);
         pointer(window, "move", 202);
@@ -187,7 +187,7 @@ describe("dragging a dot", () => {
         pointer(dot(container, 10), "down", 200);
         pointer(window, "up", 200);
         fireEvent.click(stop(container, 10));
-        expect(screen.getByTestId("line-map-panel")).toBeTruthy();
+        expect(data.openPreview).toHaveBeenCalledWith(10);
         expect(changeTask).not.toHaveBeenCalled();
     });
 
@@ -273,14 +273,14 @@ describe("what the preview promises", () => {
     });
 
     it("keeps a click that slipped a few pixels a click", async () => {
-        const { container, changeTask } = renderView();
+        const { data, container, changeTask } = renderView();
         pointer(dot(container, 10), "down", 200);
         pointer(window, "move", 206);
         pointer(window, "up", 206);
         fireEvent.click(stop(container, 10));
         await flush();
         expect(changeTask).not.toHaveBeenCalled();
-        expect(screen.getByTestId("line-map-panel")).toBeTruthy();
+        expect(data.openPreview).toHaveBeenCalledWith(10);
     });
 
     it("drops a move when the map turns upright under it", async () => {
@@ -315,7 +315,7 @@ describe("what the preview promises", () => {
 
 describe("the keyboard", () => {
     it("moves a day with Shift and an arrow, then arrows, and Enter saves once", async () => {
-        const { container, changeTask } = renderView();
+        const { data, container, changeTask } = renderView();
         const el = stop(container, 10);
         fireEvent.keyDown(el, { key: "ArrowRight", shiftKey: true });
         fireEvent.keyDown(el, { key: "ArrowRight" });
@@ -327,7 +327,7 @@ describe("the keyboard", () => {
         await flush();
         expect(changeTask).toHaveBeenCalledTimes(1);
         expect(changeTask).toHaveBeenLastCalledWith(10, { dueDate: "2026-12-11" });
-        expect(screen.queryByTestId("line-map-panel")).toBeNull();
+        expect(data.openPreview).not.toHaveBeenCalled();
     });
 
     it("cancels on Escape and on leaving the stop", async () => {
@@ -356,7 +356,7 @@ describe("the upright (phone) list", () => {
     it("drags a row sideways after a long press: one update, a day every 24px", async () => {
         vi.useFakeTimers();
         vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(390);
-        const { container, changeTask } = renderView();
+        const { data, container, changeTask } = renderView();
         const rowEl = container.querySelector('[data-row="10"]') as Element;
         pointer(rowEl, "down", 100, "touch");
         act(() => void vi.advanceTimersByTime(500));
@@ -369,6 +369,6 @@ describe("the upright (phone) list", () => {
         await flush();
         expect(changeTask).toHaveBeenCalledTimes(1);
         expect(changeTask).toHaveBeenLastCalledWith(10, { dueDate: "2026-12-11" });
-        expect(screen.queryByTestId("line-map-panel")).toBeNull();
+        expect(data.openPreview).not.toHaveBeenCalled();
     });
 });

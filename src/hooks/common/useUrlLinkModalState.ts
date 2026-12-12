@@ -4,6 +4,7 @@ import { NavigateFunction } from "react-router-dom";
 import { captureNoteTargetFromHref } from "../../features/notes/common/utils/noteTarget";
 import { closeModalPages, pushModalPage, subscribeModalHistory } from "../../utils/modalHistory";
 import { ModalTarget, parseInternalUrl } from "../../utils/parseInternalUrl";
+import { emitUrlLinkModalClosed } from "./urlLinkModalEvents";
 
 // The owner name of the preview's browser-history entries (MIP-2376).
 const HISTORY_OWNER = "url-link-modal";
@@ -88,6 +89,7 @@ export const useUrlLinkModalState = ({
         setTarget(null);
         setZIndex(undefined);
         setFullPage(null);
+        emitUrlLinkModalClosed();
     }, []);
 
     // Back / Forward (MIP-2376): the browser moved to another page of this modal, or out of it.
