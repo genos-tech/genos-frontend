@@ -82,7 +82,7 @@ const renderInDialog = () => {
             </I18nProvider>
         </CssVarsProvider>
     );
-    return data as unknown as Record<"addLink" | "changeTask", Mock>;
+    return data as unknown as Record<"addLink" | "changeTask" | "openPreview", Mock>;
 };
 type Mock = ReturnType<typeof vi.fn>;
 
@@ -176,14 +176,17 @@ describe("the link handle under a real press", () => {
         expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
     });
 
-    it("works for a finger: tap the dot, then drag its handle", async () => {
-        const { addLink } = renderInDialog();
+    it("works for a finger: hold the dot, then drag its handle", async () => {
+        const { addLink, openPreview } = renderInDialog();
+        // A tap opens the task (MIP-3180); a finger held still brings the handle out.
         const tap = () => {
             press(dot(10), at(10), "touch");
-            act(() => stop(10).focus());
+            act(() => void vi.advanceTimersByTime(500));
+            send(dot(10), "pointerup", at(10), "touch");
             fireEvent.click(dot(10));
         };
         tap();
+        expect(openPreview).not.toHaveBeenCalled();
         const held = handle(10);
         press(held, handleAt(10), "touch");
         expect(held.isConnected).toBe(true);

@@ -59,7 +59,7 @@ const toAA = (hex: string, backdrops: string[], mode: Mode): string => {
  * are; two text roles are darkened (light) or lightened (dark) just enough to
  * pass 4.5:1 on every backdrop the public pages put them on (MIP-1846):
  *  - tertiary text (captions, timeline dates, footer line, field hints), which
- *    the app holds to 3:1 on purpose (designTokens.test.ts);
+ *    the app holds to 4.5:1 on resting surfaces only (designTokens.test.ts);
  *  - accent text, which also paints the selected and pressed washes; the focus
  *    ring is the accent text (buildRoles), so it follows.
  */

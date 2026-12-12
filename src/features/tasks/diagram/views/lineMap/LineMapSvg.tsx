@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
@@ -24,6 +24,7 @@ import {
 } from "../../utils/lineMapGeometry";
 import { ArrowAction, HANDLE_R, LinkHandle, LinkPreview } from "./LineMapLinkUi";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
+import { plainPlus } from "./linkRules";
 import { MoveMark } from "./MoveMark";
 import { FinishFlag, StatusDot } from "./StatusDot";
 import {
@@ -35,7 +36,7 @@ import {
     lookOf,
     workWidth,
 } from "./statusLook";
-import { StopCard } from "./StopCard";
+import { StopCard, StopFacts } from "./StopCard";
 import { useDotAt, type DotMoveApi, type DragTrack } from "./useDotMove";
 import { useHotArrow } from "./useHotArrow";
 import { useLinkDrag } from "./useLinkDrag";
@@ -53,9 +54,8 @@ type Props = {
     model: LineMapModel;
     width: number;
     rtl: boolean;
-    selectedId: number | null;
-    chain: Set<number> | null;
-    onPick: (taskId: number | null) => void;
+    /** Opens the task's own modal over the map. */
+    onOpen: (taskId: number) => void;
     mover: DotMoveApi;
     canMove: (taskId: number) => boolean;
     /** What the chip over a moving dot says. */
@@ -86,9 +86,7 @@ export const LineMapSvg = ({
     model,
     width,
     rtl,
-    selectedId,
-    chain,
-    onPick,
+    onOpen,
     mover,
     canMove,
     moveText,
@@ -101,6 +99,11 @@ export const LineMapSvg = ({
     const { text, nameOf, waitsText } = useLineMapText();
     const { map, visibleCount, info, critical, criticalLinks } = model;
     const decidingId = model.facts.deciding?.task.taskId;
+    // The stop whose card shows: the one under the pointer, the keyboard focus or a held finger.
+    // Its chain stays strong and the rest fades.
+    const { cardId, show, hover, leave, keep, hide, leaveFor, cameBack, moveOn, blurred } =
+        useStopCard();
+    const chain = cardId != null && info.has(cardId) ? model.chainOf(cardId) : null;
     const todayDay = map.axis === "epochDay" ? epochOf(model.todayIso) : null;
     const dueDay = map.axis === "epochDay" && model.deadline ? epochOf(model.deadline.iso) : null;
     const axis = useMemo(
@@ -250,15 +253,7 @@ export const LineMapSvg = ({
         todayRef.current?.scrollIntoView?.({ inline: "center", block: "nearest" });
     }, [axis.weekly, width]);
 
-    // A pick from the side panel may be far off: bring the stop into view.
     const svgRef = useRef<SVGSVGElement | null>(null);
-    useEffect(() => {
-        if (selectedId == null) return;
-        svgRef.current
-            ?.querySelector(`[data-stop="${selectedId}"]`)
-            ?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
-    }, [selectedId, visibleCount]);
-
     const trackOf = (svg: SVGSVGElement): DragTrack => {
         const scroller = svg.closest<HTMLElement>("[data-linemap-scroll]");
         // `scrollLeft` may keep whole pixels only: the rest is carried to the next step.
@@ -284,11 +279,8 @@ export const LineMapSvg = ({
         };
     };
 
-    // The stop whose card shows: the one under the pointer, the keyboard focus or a finger.
-    const { cardId, show, hover, leave, keep, hide } = useStopCard();
     const cardStop = cardId != null ? map.stopByTaskId.get(cardId) : undefined;
     const cardTask = cardId != null ? info.get(cardId) : undefined;
-    const touched = useRef(false);
     // Linking two tasks (MIP-3148): the handle of the stop under the pointer or the focus, the
     // line dragged from it, and the × of the arrow under the pointer.
     const handle = useStopCard();
@@ -501,20 +493,36 @@ export const LineMapSvg = ({
         }
         return best;
     };
+    const [lastId, setLastId] = useState<number | null>(null);
+    const open = (id: number) => {
+        leaveFor(id);
+        handle.hide();
+        onOpen(id);
+    };
+    /** A finger held still on a dot: what a mouse gets by hovering it. */
+    const hold = (id: number) => {
+        show(id);
+        handle.show(id);
+    };
     const onKeyDown = (e: React.KeyboardEvent<SVGGElement>, id: number) => {
+        moveOn();
         if (mover.onKey(e, id, rtl)) {
             hide();
             return;
         }
         if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            onPick(id === selectedId ? null : id);
-        } else if (e.key === "Escape" && (cardId != null || selectedId != null)) {
-            // Closes the card, then clears the pick: the dialog around the map stays open.
+            open(id);
+        } else if (plainPlus(e) && canLink(id)) {
+            // The card's "Add to Blocked by", which a keyboard cannot walk into.
+            e.preventDefault();
+            leaveFor(id);
+            onAddWait(id);
+        } else if (e.key === "Escape" && cardId != null) {
+            // Closes the card: the dialog around the map stays open.
             e.preventDefault();
             e.stopPropagation();
-            if (cardId != null) hide();
-            else onPick(null);
+            hide();
         } else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
             const next = walk(id, e.key);
             e.preventDefault();
@@ -526,8 +534,9 @@ export const LineMapSvg = ({
                 )?.focus();
         }
     };
-    const tabStop = stopsBy.some((s) => s.taskId === selectedId)
-        ? selectedId
+    // One stop is in the Tab order: the one last focused.
+    const tabStop = stopsBy.some((s) => s.taskId === lastId)
+        ? lastId
         : (stopsBy[0]?.taskId ?? null);
 
     // Axis ticks.
@@ -669,15 +678,6 @@ export const LineMapSvg = ({
                                     y={AXIS_HEIGHT}
                                 />
                             ))}
-                    {/* A click on the empty map clears the pick. */}
-                    <rect
-                        fill="transparent"
-                        height={height}
-                        width={view.width}
-                        onClick={() => {
-                            if (!mover.swallowed()) onPick(null);
-                        }}
-                    />
                     {todayDay != null && (
                         <g aria-hidden="true">
                             <rect
@@ -927,20 +927,22 @@ export const LineMapSvg = ({
                                 const movable = canMove(s.taskId);
                                 const onChain = critical.has(s.taskId);
                                 const place = labels.get(s.taskId);
-                                const sel = s.taskId === selectedId;
                                 return (
                                     <g
                                         key={s.taskId}
                                         aria-describedby={movable ? hintId : undefined}
-                                        aria-pressed={sel}
+                                        aria-haspopup="dialog"
                                         data-stop={s.taskId}
                                         opacity={dim(s.taskId)}
                                         role="button"
                                         tabIndex={s.taskId === tabStop ? 0 : -1}
                                         aria-keyshortcuts={
-                                            movable
-                                                ? "Shift+ArrowLeft Shift+ArrowRight"
-                                                : undefined
+                                            [
+                                                movable && "Shift+ArrowLeft Shift+ArrowRight",
+                                                canLink(s.taskId) && "+",
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" ") || undefined
                                         }
                                         aria-label={[
                                             nameOf(task),
@@ -950,29 +952,22 @@ export const LineMapSvg = ({
                                             .join(", ")}
                                         onKeyDown={(e) => onKeyDown(e, s.taskId)}
                                         onBlur={() => {
-                                            hide();
-                                            handle.leave();
+                                            blurred(s.taskId);
+                                            handle.blurred(s.taskId);
                                             mover.onBlur();
                                         }}
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            if (mover.swallowed()) return;
-                                            // A tap shows the card. After a mouse click the
-                                            // panel explains the picked task.
-                                            if (touched.current && !sel) show(s.taskId);
-                                            else hide();
-                                            // A stop that kept the focus through a drag gets
-                                            // no new one from a tap.
-                                            if (touched.current) handle.show(s.taskId);
-                                            touched.current = false;
-                                            onPick(sel ? null : s.taskId);
+                                            if (!mover.swallowed()) open(s.taskId);
                                         }}
-                                        onFocus={() => {
+                                        onFocus={(e: React.FocusEvent<SVGGElement>) => {
+                                            setLastId(s.taskId);
+                                            if (cameBack(s.taskId)) return;
+                                            // Only a focus the keyboard made: a click opens
+                                            // the task.
+                                            if (!e.currentTarget.matches(":focus-visible")) return;
                                             show(s.taskId);
                                             handle.show(s.taskId);
-                                        }}
-                                        onPointerDown={(e) => {
-                                            touched.current = e.pointerType !== "mouse";
                                         }}
                                         onPointerEnter={(e) => {
                                             if (e.pointerType === "mouse" && !move && !drag) {
@@ -992,7 +987,7 @@ export const LineMapSvg = ({
                                             cx={cx}
                                             cy={y}
                                             fill="none"
-                                            opacity={sel ? 1 : 0}
+                                            opacity={0}
                                             r={R + 5}
                                             stroke={g.accent.solid}
                                             strokeWidth={2.5}
@@ -1002,9 +997,14 @@ export const LineMapSvg = ({
                                             cursor={movable ? "ew-resize" : undefined}
                                             data-dot={s.taskId}
                                             onPointerDown={(e: React.PointerEvent) => {
-                                                if (!movable || !svgRef.current) return;
-                                                hide();
-                                                mover.press(e, s.taskId, trackOf(svgRef.current));
+                                                if (!svgRef.current) return;
+                                                if (movable) hide();
+                                                mover.press(
+                                                    e,
+                                                    s.taskId,
+                                                    trackOf(svgRef.current),
+                                                    () => hold(s.taskId)
+                                                );
                                             }}
                                         >
                                             {!movable && !task.done && map.axis === "epochDay" && (
@@ -1045,7 +1045,7 @@ export const LineMapSvg = ({
                                         {place && move?.taskId !== s.taskId && (
                                             <text
                                                 fontSize={11}
-                                                fontWeight={sel || onChain ? 600 : 400}
+                                                fontWeight={onChain ? 600 : 400}
                                                 paintOrder="stroke"
                                                 stroke={g.surface.default}
                                                 strokeLinejoin="round"
@@ -1054,7 +1054,7 @@ export const LineMapSvg = ({
                                                 x={place.x + shift}
                                                 y={labelY(y, place.side, place.level)}
                                                 fill={
-                                                    sel || onChain
+                                                    onChain
                                                         ? g.text.primary
                                                         : task.done
                                                           ? g.text.tertiary
@@ -1122,6 +1122,7 @@ export const LineMapSvg = ({
                     <StopCard
                         key={cardTask.taskId}
                         box={card}
+                        facts={<StopFacts targetSource={model.targetSource} task={cardTask} />}
                         task={cardTask}
                         onEnter={keep}
                         onLeave={leave}

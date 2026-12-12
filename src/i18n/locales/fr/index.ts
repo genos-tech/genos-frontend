@@ -9146,8 +9146,6 @@ export const fr: DeepPartial<FullMessages> = {
                 noTasks: "Pas encore de tâches. Ajoutez-en une dans Graphe.",
                 allDone: "Toutes les tâches sont terminées",
                 project: {
-                    tabHint:
-                        "Qui porte quelle part du projet, en points d’effort, jalon par jalon.",
                     noMilestone: "Sans jalon",
                     noMilestoneHint: "Tâches ouvertes de ce projet qui ne sont dans aucun jalon.",
                     across: "{count, plural, one {# jalon ouvert compté.} other {# jalons ouverts comptés.}}",
@@ -9283,7 +9281,6 @@ export const fr: DeepPartial<FullMessages> = {
                 footer: "Les jalons fermés ne sont pas affichés. Appuyez sur un jalon pour ouvrir son graphe de tâches.",
                 footerAll: "Appuyez sur un jalon pour ouvrir son graphe de tâches.",
                 tips: {
-                    view: "Les jalons ouverts qui se bloquent, à leurs échéances.",
                     head: "Ne compte que les jalons ouverts. Un jalon est lié quand l’une de ses tâches ouvertes bloque une tâche ouverte d’un autre jalon ouvert de ce projet, ou est bloquée par elle.",
                     link: "Au moins une tâche ouverte du premier jalon bloque une tâche ouverte du second. La flèche pointe vers le second.",
                     early: "Le jalon bloqué a une échéance plus proche que celui qui le bloque. Déplacez l’une des deux dates ou retirez le blocage entre leurs tâches.",
@@ -9339,9 +9336,6 @@ export const fr: DeepPartial<FullMessages> = {
                     keyOver: "Jours ouvrés dont la fin au plus tôt dépasse l’échéance.",
                     keySpare: "Jours ouvrés entre la fin au plus tôt et l’échéance.",
                     bar: "La ligne est l’échéance du jalon. En rouge au-delà : jours ouvrés de retard de la fin au plus tôt. En gris avant : jours de marge. Pleine à 10 jours.",
-                    viewGraph: "Les jalons en cartes, reliés par les lignes de blocage.",
-                    viewRunway:
-                        "Chaque jalon ouvert avec un verdict : tiendra-t-il son échéance ?",
                     head: "Compte tous les jalons ouverts de ce projet, sans les fermés. Chacun a un verdict, calculé à partir de son échéance et de ses tâches ouvertes.",
                     late: "L’échéance est passée et le jalon a encore des tâches ouvertes.",
                     miss: "Même si ses tâches avancent en parallèle dès aujourd’hui, le travail finit après l’échéance. Calculé avec l’effort, les dates et les blocages de ses tâches ouvertes.",
@@ -9387,15 +9381,8 @@ export const fr: DeepPartial<FullMessages> = {
                 legendWorkedOut: "Estimée",
                 legendLate: "En retard",
                 legendCritical: "Fixe la date de fin",
-                person: "Personne",
                 unassigned: "Non assignée",
                 finishes: "Se termine",
-                canSlip: "Peut glisser",
-                nothing: "Rien",
-                openTask: "Ouvrir la tâche",
-                start: "Démarrer",
-                setDate: "Fixer la date",
-                clearPick: "Désélectionner",
                 showRest:
                     "Afficher {count, plural, one {# ligne de plus} other {# lignes de plus}}",
                 showFewer: "Afficher moins de lignes",
@@ -9482,14 +9469,9 @@ export const fr: DeepPartial<FullMessages> = {
                     spareLatest:
                         "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans déplacer la dernière fin prévue ni manquer l’échéance d’une tâche parente.",
                     over: "Jours de dépassement : de combien de jours ouvrés la fin prévue est trop tardive pour tenir la date de référence.",
-                    waitsOn:
-                        "Tâches ouvertes de ce graphe qui doivent être terminées avant que celle-ci puisse commencer.",
-                    unlocks:
-                        "Tâches ouvertes de ce graphe qui ne peuvent pas commencer avant la fin de celle-ci.",
-                    link: "Une flèche va d’une tâche vers une tâche qu’elle bloque. Appuyez sur un cercle pour suivre sa chaîne.",
+                    link: "Une flèche va d’une tâche vers une tâche qu’elle bloque. Survolez un cercle pour faire ressortir sa chaîne.",
                     outside:
-                        "Cette tâche est aussi bloquée par une tâche ouverte absente de ce graphe ; son emplacement est écrit dessous. Appuyez sur le cercle pour voir laquelle. Ses jours ne sont pas comptés.",
-                    start: "Passe cette tâche en WIP (en cours).",
+                        "Cette tâche est aussi bloquée par une tâche ouverte absente de ce graphe ; son emplacement est écrit dessous. Ouvrez la tâche pour voir laquelle. Ses jours ne sont pas comptés.",
                     todo: "Ouverte, et rien ne la retient.",
                     doing: "Quelqu’un y travaille (WIP).",
                 },
@@ -9556,13 +9538,6 @@ export const fr: DeepPartial<FullMessages> = {
                 noDueSprint:
                     "Ce graphe n’a pas d’échéance : la marge est comptée à rebours depuis la fin du sprint.",
                 start: "Passe cette tâche en WIP (en cours).",
-                viewGraph:
-                    "Les tâches en cartes, reliées par les liens de hiérarchie et de blocage.",
-                viewRunway:
-                    "Les tâches ouvertes classées selon les jours ouvrés dont chacune peut glisser.",
-                viewLineMap: "Chaque ligne est une chaîne de tâches où l’une bloque la suivante.",
-                viewWorkload:
-                    "Qui porte quoi : les tâches ouvertes de chaque personne, en points d’effort.",
             },
             schedule: {
                 closed: "Fermé",

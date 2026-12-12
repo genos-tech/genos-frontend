@@ -50,3 +50,11 @@ export const linkCheck = (
 export const directLinkId = (graph: TaskGraph, first: number, waiting: number): number | null =>
     graph.dependencyEdges.find((e) => e.blockerTaskId === first && e.blockedTaskId === waiting)
         ?.dependencyId ?? null;
+
+/** "+" on its own: with Ctrl or Cmd it is the browser's zoom. */
+export const plainPlus = (e: {
+    key: string;
+    ctrlKey: boolean;
+    metaKey: boolean;
+    altKey: boolean;
+}) => e.key === "+" && !e.ctrlKey && !e.metaKey && !e.altKey;

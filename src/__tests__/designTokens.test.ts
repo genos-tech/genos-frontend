@@ -5,9 +5,8 @@
  * guarantee lives here. Each text-like role is measured against every
  * surface it can sit on, and translucent roles (hover fills, selected
  * tints) are composited over those surfaces first, because that is what
- * actually renders. Thresholds are WCAG 2.2: 4.5:1 for text, 3:1 for the
- * focus ring and for tertiary meta text (which never carries the only
- * copy of anything).
+ * actually renders. Thresholds are WCAG 2.2: 4.5:1 for text (tertiary
+ * meta text included, on resting surfaces), 3:1 for the focus ring.
  */
 
 import { describe, expect, it } from "vitest";
@@ -72,8 +71,14 @@ describe.each(cases)("%s / %s", (id, mode) => {
         expect(failures(r.textSecondary, backdrops, AA)).toEqual([]);
     });
 
-    it("tertiary text passes 3:1 on every surface", () => {
+    it("tertiary text passes AA on every resting surface, and 3:1 while hovered", () => {
+        expect(failures(r.textTertiary, surfacesOf(r), AA)).toEqual([]);
         expect(failures(r.textTertiary, backdrops, NON_TEXT)).toEqual([]);
+    });
+
+    it("tertiary text stays visibly quieter than secondary text", () => {
+        const step = contrast(r.textSecondary, r.surface) / contrast(r.textTertiary, r.surface);
+        expect(step).toBeGreaterThan(1.2);
     });
 
     it("text on the accent passes AA, including both gradients", () => {

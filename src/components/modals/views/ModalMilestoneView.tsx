@@ -48,7 +48,7 @@ const CenteredMessage = ({ children }: { children: React.ReactNode }) => (
             width: "100%",
         }}
     >
-        <Typography level="body-md" sx={{ color: "neutral.500" }}>
+        <Typography level="body-md" sx={{ color: "text.tertiary" }}>
             {children}
         </Typography>
     </Box>

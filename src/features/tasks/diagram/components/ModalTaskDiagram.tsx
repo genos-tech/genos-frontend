@@ -179,22 +179,8 @@ export const ModalTaskDiagram = ({
         setGraphOpened(!graphOpened);
     }
     const viewOptions: ViewOption[] = [
-        {
-            id: "graph",
-            label: t.tasks.diagram.views.graph,
-            hint: isProject ? t.tasks.diagram.projectRunway.tips.viewGraph : undefined,
-        },
-        ...scheduleViews.map((v) => ({
-            id: v.id,
-            label: t.tasks.diagram.views[v.id],
-            hint: !isProject
-                ? undefined
-                : v.id === "workload"
-                  ? t.tasks.diagram.workload.project.tabHint
-                  : v.id === "lineMap"
-                    ? t.tasks.diagram.projectLineMap.tips.view
-                    : t.tasks.diagram.projectRunway.tips.viewRunway,
-        })),
+        { id: "graph", label: t.tasks.diagram.views.graph },
+        ...scheduleViews.map((v) => ({ id: v.id, label: t.tasks.diagram.views[v.id] })),
     ];
     const sprintEndByTaskId = useMemo(() => {
         if (!isProject || !data.graph) return undefined;

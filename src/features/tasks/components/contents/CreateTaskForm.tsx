@@ -1291,7 +1291,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                 }}
                             >
                                 <Stack alignItems="center" direction="row" spacing={1}>
-                                    <Typography level="body-xs" sx={{ color: "neutral.500" }}>
+                                    <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
                                         {t.tasks.createForm.createLabel}
                                     </Typography>
                                     <Button
