@@ -117,7 +117,12 @@ const dayNumber = (iso: string | null | undefined): number | null => {
         : Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 };
 
-const isoOf = (n: number): string => new Date(n * 86_400_000).toISOString().slice(0, 10);
+const pad2 = (v: number): string => String(v).padStart(2, "0");
+// The day number's own calendar date (read as UTC parts: it is no instant, so no time zone applies).
+const isoOf = (n: number): string => {
+    const d = new Date(n * 86_400_000);
+    return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+};
 
 // ---- the schedule ----
 
