@@ -37,7 +37,7 @@ export const LinkHandle = ({
         <PlainButton
             aria-label={label}
             data-link-handle={taskId}
-            tabIndex={-1}
+            style={{ left: x - HANDLE_R, top: y - HANDLE_R }}
             sx={{
                 position: "absolute",
                 width: HANDLE_R * 2,
@@ -51,7 +51,7 @@ export const LinkHandle = ({
                 ...(held ? { "& > span": { transform: "scale(1.3)" } } : {}),
             }}
             // Not in `sx`: it changes with every pixel of a drag.
-            style={{ left: x - HANDLE_R, top: y - HANDLE_R }}
+            tabIndex={-1}
             onPointerDown={onPress}
             onPointerEnter={onEnter}
             onPointerLeave={onLeave}
