@@ -45,7 +45,8 @@ export const StatusDot = ({ cx, cy, r, look, late = false, dashed = false }: Dot
                     fill={color}
                 />
             ) : look === "waiting" ? (
-                <g fill={color}>
+                // The text amber: the ring's own is too pale on white for a mark this thin.
+                <g fill={g.warning.text}>
                     {[-1, 1].map((side) => (
                         <rect
                             key={side}
