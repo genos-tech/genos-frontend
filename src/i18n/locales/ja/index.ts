@@ -8881,9 +8881,7 @@ export const ja: DeepPartial<FullMessages> = {
             workload: {
                 groupLabel: "作業の分け方",
                 byPerson: "担当者別",
-                byPersonHint: "担当者ごとの未完了タスク。タスクの重みが大きい順です。",
                 byWindow: "期限別",
-                byWindowHint: "同じ作業を期限の区分で分けたボードです。",
                 tallBlock: "ブロックが高いほど大きいタスクです。",
                 howTooMuchShare: "均等割り（約{share}ポイント）の1.5倍以上。",
                 colOverdue: "{date}より前が期限",
@@ -8936,7 +8934,7 @@ export const ja: DeepPartial<FullMessages> = {
                 tooMuchTitle: "多すぎ",
                 howTooMuch: "均等割りの1.5倍以上です。",
                 howOnePerson: "担当者が1人なので、比べる相手がいません。",
-                colourIsDue: "色＝期限：",
+                colourIsDue: "期限：",
                 weekRange: "{week}（7日以内）",
                 points: "{count, plural, other {#ポイント}}",
                 tasks: "{count, plural, other {#件}}",
@@ -8988,8 +8986,6 @@ export const ja: DeepPartial<FullMessages> = {
                 project: {
                     tabHint:
                         "このプロジェクトを誰がどれだけ持っているかを、工数ポイントでマイルストーンごとに表示します。",
-                    byPersonHint:
-                        "担当者ごとに、未完了タスクがあるマイルストーンを表示します。タスクの重みが大きい順です。",
                     noMilestone: "マイルストーンなし",
                     noMilestoneHint:
                         "このプロジェクトで、どのマイルストーンにも属していない未完了タスクです。",
@@ -9011,7 +9007,7 @@ export const ja: DeepPartial<FullMessages> = {
                     howWeight: "マイルストーンのタスクの重み（1〜25）。大きいものから着手します。",
                     hintWeightWord:
                         "マイルストーンの優先度と、着手の急ぎ具合を掛けた値です。カードの数字と同じです。",
-                    colourIsDue: "色＝マイルストーンの期限：",
+                    colourIsDue: "マイルストーンの期限：",
                     colourNote:
                         "色はタスクごとの期限ではなくマイルストーンの期限です。そのため、ダッシュボードの「{card}」では同じポイントが違う色になることがあります。",
                     tallBlock:
@@ -9091,6 +9087,10 @@ export const ja: DeepPartial<FullMessages> = {
                 noDueLatest: "期限が未設定のため、最も遅いタスクを基準にしています",
                 noDueSprint: "期限が未設定のため、スプリント終了日を基準にしています",
                 colSpare: "余裕日数",
+                keyOver: "超過日数",
+                keyDue: "期限",
+                keySprintEnd: "スプリント終了",
+                keyLatest: "最後のタスク",
                 noSpare: "余裕日なし",
                 spareLong: "余裕 {count, plural, other {#稼働日}}",
                 overLong: "{count, plural, other {#稼働日}}超過",
@@ -9167,6 +9167,8 @@ export const ja: DeepPartial<FullMessages> = {
                 footer: "「~」の付いた日付は Genos が推定したもので、保存されません。",
                 openGraph: "{title} のタスクグラフを開く",
                 tips: {
+                    keyOver: "最短の完了日が期限を超える稼働日数です。",
+                    keySpare: "最短の完了日から期限までに残る稼働日数です。",
                     bar: "線はマイルストーンの期限です。線より先の赤は最短の完了が超える稼働日数、手前の灰色は余裕日数です。10 日で満タンになります。",
                     viewGraph: "マイルストーンをカードで表示し、ブロック関係の線で結びます。",
                     viewRunway: "未完了のマイルストーンごとに、期限に間に合うかを判定します。",

@@ -53,6 +53,7 @@ import { effortLevels, priorities } from "../../utils/taskMeta";
 import { computeTaskWeight, MAX_TASK_WEIGHT, weightBand } from "../../utils/taskWeight";
 import { PriorityIcon } from "../meta/PriorityIcon";
 import { StatusLabel } from "../meta/StatusLabel";
+import { WeightChip } from "../meta/WeightChip";
 import { ProjectTagChip } from "../ProjectTagChip";
 import { TableStatusSelect } from "../statuses/TableStatusSelect";
 import {
@@ -1144,7 +1145,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                     );
                 }
                 const weight = computeTaskWeight(task);
-                const { band, color } = weightBand(weight);
+                const { band } = weightBand(weight);
                 return (
                     <AppTooltip
                         title={`${fmt(t.tasks.table.weightTooltip, {
@@ -1152,18 +1153,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                             max: MAX_TASK_WEIGHT,
                         })} · ${t.tasks.table.weightBands[band]}`}
                     >
-                        <PillChip
-                            label={weight}
-                            sx={{
-                                backgroundColor: alpha(color, mode === "dark" ? 0.5 : 0.75),
-                                color: "white",
-                                fontWeight: "bold",
-                                borderRadius: "6px",
-                                minWidth: 30,
-                                // A one-digit weight sat at the left of its 30px chip.
-                                justifyContent: "center",
-                            }}
-                        />
+                        <WeightChip weight={weight} />
                     </AppTooltip>
                 );
             }

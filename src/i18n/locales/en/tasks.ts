@@ -2186,9 +2186,7 @@ export const tasks = {
         workload: {
             groupLabel: "Group the work",
             byPerson: "By person",
-            byPersonHint: "Each person with their open tasks, the highest Task Weight first.",
             byWindow: "By due window",
-            byWindowHint: "A board of the same work, split by when it is due.",
             tallBlock: "A taller block is a bigger task.",
             howTooMuchShare: "1.5 times an even share of about {share} points, or more.",
             colOverdue: "due before {date}",
@@ -2239,7 +2237,7 @@ export const tasks = {
             tooMuchTitle: "Too much",
             howTooMuch: "1.5 times that, or more.",
             howOnePerson: "one person, so there is nobody to compare with here.",
-            colourIsDue: "Colour = due:",
+            colourIsDue: "Due:",
             weekRange: "{week} (next 7 days)",
             points: "{count, plural, one {# point} other {# points}}",
             tasks: "{count, plural, one {# task} other {# tasks}}",
@@ -2293,8 +2291,6 @@ export const tasks = {
             project: {
                 tabHint:
                     "Who carries how much of the project, in effort points, milestone by milestone.",
-                byPersonHint:
-                    "Each person with the milestones they have open work in, the highest Task Weight first.",
                 noMilestone: "No milestone",
                 noMilestoneHint: "Open tasks of this project that are in no milestone.",
                 across: "{count, plural, one {# open milestone is counted.} other {# open milestones are counted.}}",
@@ -2315,7 +2311,7 @@ export const tasks = {
                     "Task Weight of the milestone, 1 to 25. The highest should be started first.",
                 hintWeightWord:
                     "The milestone’s priority times how soon it must start. The same number as on its card.",
-                colourIsDue: "Colour = milestone due:",
+                colourIsDue: "Milestone due:",
                 colourNote:
                     "The colour is the milestone’s due date, not its tasks’ own dates, so {card} on the dashboard can colour the same points differently.",
                 tallBlock: "A taller block is more points. Blocks stop growing at {max} points.",
@@ -2397,6 +2393,10 @@ export const tasks = {
             noDueLatest: "No due date set, measured to the latest task",
             noDueSprint: "No due date set, measured to the sprint end",
             colSpare: "Spare days",
+            keyOver: "Days over",
+            keyDue: "Due date",
+            keySprintEnd: "Sprint end",
+            keyLatest: "Latest task",
             noSpare: "No spare day",
             spareLong: "{count, plural, one {# working day spare} other {# working days spare}}",
             overLong: "{count, plural, one {# working day over} other {# working days over}}",
@@ -2475,6 +2475,8 @@ export const tasks = {
             footer: "Dates with “~” are estimated by Genos and never saved.",
             openGraph: "Open the task graph of {title}",
             tips: {
+                keyOver: "Working days the earliest finish is past the due date.",
+                keySpare: "Working days left between the earliest finish and the due date.",
                 bar: "The line is the milestone’s due date. Red past it: working days the earliest finish is over. Grey before it: spare days. Full at 10 days.",
                 viewGraph: "Milestones as cards, joined by blocker lines.",
                 viewRunway: "Each open milestone with a verdict: will it make its date?",
