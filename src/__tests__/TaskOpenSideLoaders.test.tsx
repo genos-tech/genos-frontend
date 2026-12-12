@@ -24,16 +24,17 @@ import type { TaskProps } from "../types/tasks";
 
 type Pending = { url: string; resolve: (data: unknown) => void; reject: (e: unknown) => void };
 const network = vi.hoisted(() => ({
-    all: [] as { url: string }[],
+    token: "test-token",
+    all: [] as { url: string; token?: string }[],
     pending: [] as Pending[],
 }));
 
 vi.mock("../services/api", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../services/api")>()),
-    authApi: () => ({
+    authApi: (token?: string) => ({
         get: (url: string) =>
             new Promise((resolve, reject) => {
-                network.all.push({ url });
+                network.all.push({ url, token });
                 network.pending.push({
                     url,
                     resolve: (data) => resolve({ data }),
@@ -44,7 +45,7 @@ vi.mock("../services/api", async (importOriginal) => ({
 }));
 
 vi.mock("../context/authState", () => ({
-    useAuth: () => ({ accessToken: "test-token" }),
+    useAuth: () => ({ accessToken: network.token }),
 }));
 
 // Reads of the IndexedDB task cache: always a miss, so the parent task goes to
@@ -511,6 +512,32 @@ describe("task open: the same requests", () => {
             "/task/dependency/list/?task_id=12",
             "/task/getTask/?team_id=t1&project_id=7&task_id=16&attachments=meta",
         ]);
+    });
+});
+
+// Lint (exhaustive-deps): the loaders of an open read the token through a
+// ref. A refreshed token alone reloads nothing; the next load uses it.
+describe("task open: a refreshed token", () => {
+    afterEach(() => {
+        network.token = "test-token";
+    });
+
+    it("reloads nothing, and the next task's loads carry it", async () => {
+        const [A, B] = family(40);
+        mount();
+        await open(makeTask(A));
+        await answerAll(A);
+        network.all.length = 0;
+
+        network.token = "fresh-token";
+        await open(makeTask(A));
+        // Nor the notes, comments or the pickers' lists.
+        expect(network.all.map((r) => r.url)).toEqual([]);
+
+        await open(makeTask(B));
+        for (const key of ["parent", "children", "notes", "comments"]) {
+            expect(network.all.find((r) => keyOf(r.url) === key)?.token).toBe("fresh-token");
+        }
     });
 });
 

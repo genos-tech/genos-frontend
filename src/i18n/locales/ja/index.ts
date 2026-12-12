@@ -4276,7 +4276,7 @@ export const ja: DeepPartial<FullMessages> = {
                 categoryDescriptions: {
                     chats: "ダイレクトメッセージ、グループチャット、プロジェクトチャットのメッセージ。",
                     threadReplies: "閲覧可能なメッセージへの返信。",
-                    mentions: "どこかで @ メンションされたとき。",
+                    mentions: "どの場所でも、@ メンションされたとき。",
                     taskComments: "参加中のタスクへの新しいコメント。",
                     comments:
                         "ご自身が所有している、またはアクセスできるタスクの説明やノートに新しいコメントがあったとき。",

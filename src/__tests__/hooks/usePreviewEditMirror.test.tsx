@@ -33,6 +33,7 @@ import axios, { InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { usePreviewEditMirror } from "../../features/tasks/components/contents/utils/usePreviewEditMirror";
+import { useLatestRef } from "../../hooks/common/useLatestRef";
 import { useTaskManagement } from "../../hooks/tasks/useTaskManagement";
 import { UserProps } from "../../types/admin";
 import { TaskProps, TaskTableProps } from "../../types/tasks";
@@ -387,9 +388,10 @@ describe("usePreviewEditMirror with two previews on one host slot", () => {
         pushes: string[];
     }) => {
         const [working, setWorking] = useState<TaskProps>(initial);
+        const workingRef = useLatestRef(working);
         useEffect(() => {
-            if (slot && slot !== working) setWorking(slot);
-        }, [slot]);
+            if (slot && slot !== workingRef.current) setWorking(slot);
+        }, [slot, workingRef]);
         usePreviewEditMirror({
             working,
             preview: slot,

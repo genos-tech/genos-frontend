@@ -15,8 +15,9 @@ import type { TeamManagementState } from "../hooks/common/useTeamManagement";
 import type { TaskManagementState } from "../hooks/tasks/useTaskManagement";
 import type { TaskProps } from "../types/tasks";
 
+const auth = vi.hoisted(() => ({ token: "test-token" }));
 vi.mock("../context/authState", () => ({
-    useAuth: () => ({ accessToken: "test-token" }),
+    useAuth: () => ({ accessToken: auth.token }),
 }));
 
 vi.mock("../features/tasks/services/loadSpecificChildTasks", async (importOriginal) => ({
@@ -43,33 +44,34 @@ const row = (id: number, title: string, status: string) =>
         project: { projectId: PROJECT, projectName: "P" },
     }) as unknown as TaskProps;
 
-const renderBlock = () =>
-    render(
-        <CssVarsProvider>
-            <VirtuosoMockContext.Provider value={{ viewportHeight: 300, itemHeight: 44 }}>
-                <TaskSubTasksBlock
-                    emptyText="No tasks yet"
-                    forceLoad={true}
-                    myself={{ userId: "u1" } as never}
-                    SectionHeader={({ children }) => <div>{children}</div>}
-                    setMyself={vi.fn()}
-                    socket={null}
-                    useCM={{} as never}
-                    useTEM={{ teamMemberProfiles: {} } as unknown as TeamManagementState}
-                    useTM={{ currentPreviewTaskId: -1 } as unknown as TaskManagementState}
-                    useUISM={{} as never}
-                    currentTaskContent={
-                        {
-                            id: PARENT,
-                            rootTaskId: PARENT,
-                            title: "Ship v2",
-                            project: { projectId: PROJECT, projectName: "P" },
-                        } as unknown as TaskProps
-                    }
-                />
-            </VirtuosoMockContext.Provider>
-        </CssVarsProvider>
-    );
+const block = () => (
+    <CssVarsProvider>
+        <VirtuosoMockContext.Provider value={{ viewportHeight: 300, itemHeight: 44 }}>
+            <TaskSubTasksBlock
+                emptyText="No tasks yet"
+                forceLoad={true}
+                myself={{ userId: "u1" } as never}
+                SectionHeader={({ children }) => <div>{children}</div>}
+                setMyself={vi.fn()}
+                socket={null}
+                useCM={{} as never}
+                useTEM={{ teamMemberProfiles: {} } as unknown as TeamManagementState}
+                useTM={{ currentPreviewTaskId: -1 } as unknown as TaskManagementState}
+                useUISM={{} as never}
+                currentTaskContent={
+                    {
+                        id: PARENT,
+                        rootTaskId: PARENT,
+                        title: "Ship v2",
+                        project: { projectId: PROJECT, projectName: "P" },
+                    } as unknown as TaskProps
+                }
+            />
+        </VirtuosoMockContext.Provider>
+    </CssVarsProvider>
+);
+
+const renderBlock = () => render(block());
 
 describe("TaskSubTasksBlock: Closed sub-tasks on demand (MIP-1994)", () => {
     beforeEach(() => {
@@ -112,6 +114,27 @@ describe("TaskSubTasksBlock: Closed sub-tasks on demand (MIP-1994)", () => {
         expect(load).toHaveBeenCalledTimes(2);
         expect(load.mock.calls[1][4]).toContain("Closed");
         expect(screen.queryByTestId("sub-tasks-show-hidden")).toBeNull();
+    });
+
+    // Lint (exhaustive-deps): the load reads the token through a ref.
+    it("does not reload on a refreshed token alone; the next load carries it", async () => {
+        const load = vi.mocked(loadSpecificChildTasks);
+        load.mockResolvedValue({
+            tasks: [row(1, "Active one", "Open")],
+            statusCounts: { Open: 1, Closed: 1 },
+        } as never);
+
+        const { rerender } = renderBlock();
+        await waitFor(() => expect(screen.getByText("Active one")).toBeTruthy());
+
+        auth.token = "fresh-token";
+        rerender(block());
+        expect(load).toHaveBeenCalledTimes(1);
+
+        fireEvent.click(screen.getByTestId("sub-tasks-show-hidden"));
+        await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+        expect(load.mock.calls[1][3]).toBe("fresh-token");
+        auth.token = "test-token";
     });
 
     it("an older server (bare list) still works and offers no button", async () => {

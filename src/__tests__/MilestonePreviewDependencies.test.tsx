@@ -16,6 +16,7 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskPreview } from "../features/tasks/components/contents/TaskPreview";
+import { loadSpecificTask } from "../features/tasks/services/loadSpecificTask";
 import { loadTaskDependenciesInto } from "../features/tasks/services/loadTaskDependencies";
 import { rememberProjectTags } from "../features/tasks/services/projectTagsMemory";
 
@@ -23,6 +24,7 @@ type Pending = { url: string; resolve: (data: unknown) => void; reject: (e: unkn
 const network = vi.hoisted(() => ({
     all: [] as { url: string }[],
     pending: [] as Pending[],
+    token: "test-token",
 }));
 
 vi.mock("../services/api", async (importOriginal) => ({
@@ -37,7 +39,7 @@ vi.mock("../services/api", async (importOriginal) => ({
 }));
 
 vi.mock("../context/authState", () => ({
-    useAuth: () => ({ accessToken: "test-token" }),
+    useAuth: () => ({ accessToken: network.token }),
 }));
 
 // Reads of the IndexedDB task cache: always a miss, so the parent task goes to
@@ -328,6 +330,7 @@ const answerDeps = async (taskId: number, blockedBy = [{ id: 1, taskId: 999 }]) 
 beforeEach(() => {
     network.all.length = 0;
     network.pending.length = 0;
+    network.token = "test-token";
     host.loads = [];
     host.refreshes = 0;
 });
@@ -420,5 +423,41 @@ describe("milestone preview loads its backing task's dependencies (MIP-1415)", (
         expect(host.loads).toEqual([141530, 141540]);
         await answerDeps(141540);
         expect(host.deps[141540]).toBeDefined();
+    });
+});
+
+// Lint (exhaustive-deps): the milestone's loaders read the token and the managers
+// through a ref.
+describe("milestone preview: a refreshed token", () => {
+    it("reloads nothing, and the next milestone's loads carry it", async () => {
+        const milestones = [makeMilestone(71, 710), makeMilestone(72, 720)];
+        const view = mount(milestones);
+        await settle();
+        network.all.length = 0;
+        vi.mocked(loadSpecificTask).mockClear();
+        optionReads.members.mockClear();
+        optionReads.projects.mockClear();
+        optionReads.tags.mockClear();
+
+        network.token = "fresh-token";
+        view.rerender(
+            <CssVarsProvider>
+                <Host milestones={milestones} />
+            </CssVarsProvider>
+        );
+        await settle();
+        expect(network.all).toEqual([]);
+        expect(loadSpecificTask).not.toHaveBeenCalled();
+        expect(optionReads.members).not.toHaveBeenCalled();
+        expect(optionReads.projects).not.toHaveBeenCalled();
+        expect(optionReads.tags).not.toHaveBeenCalled();
+
+        await act(async () => host.openMilestone(72));
+        await settle();
+        expect(vi.mocked(loadSpecificTask).mock.calls[0].slice(1, 4)).toEqual([
+            PROJECT.projectId,
+            720,
+            "fresh-token",
+        ]);
     });
 });

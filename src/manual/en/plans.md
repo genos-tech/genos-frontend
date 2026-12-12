@@ -21,8 +21,8 @@ These are the limits your Genos ships with. Plan & Usage shows the numbers that 
 - **Free**: 20 AI asks a day; 50 tasks and 50 notes created a month; 180 days of message history; files up to 5 MB; 30 days of Genos conversation history. Genos answers questions, at Low effort, and sees only your workspace (no web search). No scheduled reports, no connected AI apps or MCP, no webhooks, no HTML notes, up to 3 skills.
 - **Core**: 100 AI asks and 25 web searches a day; 200 tasks and 200 notes a month; 365 days of message history; files up to 25 MB; 180 days of Genos history. Genos can take actions for you, at up to Medium effort, and remembers your own history. It can search the web and use Google Calendar. Connected AI apps (MCP), up to 5 scheduled reports, up to 25 skills.
 - **Pro**: 250 AI asks and 60 web searches a day; 500 tasks and 500 notes a month; unlimited message history; files up to 50 MB; 365 days of Genos history. Genos can organize whole plans, at up to High effort (tuned automatically), and draws on your team's knowledge. GitHub as well. Up to 20 scheduled reports, up to 100 skills.
-- **Max**: 500 AI asks and 150 web searches a day; unlimited tasks and notes; unlimited message history; files up to 100 MB; unlimited Genos history. Same reach and depth as Pro. Up to 20 scheduled reports, unlimited skills.
-- **Enterprise**: unlimited asks, searches, tasks and notes; files up to 200 MB; unlimited Genos history. Arranged through **Contact sales**, not bought in the app.
+- **Max**: 500 AI asks and 150 web searches a day; unlimited tasks and notes; unlimited message history; files up to 95 MB; unlimited Genos history. Same reach and depth as Pro. Up to 20 scheduled reports, unlimited skills.
+- **Enterprise**: unlimited asks, searches, tasks and notes; files up to 95 MB; unlimited Genos history. Arranged through **Contact sales**, not bought in the app.
 
 When Genos is not using AI credits, daily caps for premium AI models also apply, by plan.
 

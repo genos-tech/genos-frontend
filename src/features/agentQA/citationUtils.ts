@@ -153,7 +153,7 @@ const _BRACKET_PAIRS: ReadonlyArray<readonly [string, string]> = [
     ["\u3008", "\u3009"], // 〈 〉
     ["\u300A", "\u300B"], // 《 》
 ];
-const _escapeForRegExp = (c: string) => c.replace(/[()[\]]/g, "\\$&");
+const _escapeForRegExp = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const _CITATION_DEBRIS_PATTERN = new RegExp(
     `[ \\t]?(?:${_BRACKET_PAIRS
         .map(

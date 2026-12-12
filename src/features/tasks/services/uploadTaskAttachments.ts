@@ -2,7 +2,11 @@ import { fmt, getMessages } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
 import { resolveUploadLimitBytes } from "../../../services/uploadLimit";
 import { AttachmentFileProps } from "../../../types/tasks";
-import { formatLimitLabel, isFileSizeAllowed } from "../../../utils/uploadLimits";
+import {
+    ABSOLUTE_MAX_UPLOAD_BYTES,
+    formatLimitLabel,
+    isFileSizeAllowed,
+} from "../../../utils/uploadLimits";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
 
@@ -43,7 +47,7 @@ export const uploadTaskAttachments = async (
     // message both callers swallowed to the console — so the tile simply
     // vanished and the task saved without it. Checking here turns that
     // into a named failure before any bytes leave the browser.
-    const limitBytes = await resolveUploadLimitBytes(accessToken);
+    const limitBytes = (await resolveUploadLimitBytes(accessToken)) ?? ABSOLUTE_MAX_UPLOAD_BYTES;
 
     for (const attachment of attachments) {
         if (attachment.attachment_id >= 0) continue;
@@ -76,9 +80,9 @@ export const uploadTaskAttachments = async (
             `attachment-${Date.now()}`;
 
         // Only a real `File` carries a trustworthy name for the message;
-        // `limitBytes === null` means the tier never resolved, in which
-        // case stay permissive and let the server's 413 decide.
-        if (limitBytes !== null && filePayload instanceof File) {
+        // `limitBytes` falls back to the absolute ceiling when the tier
+        // never resolved: above it no plan accepts the file.
+        if (filePayload instanceof File) {
             if (!isFileSizeAllowed(filePayload, limitBytes)) {
                 throw new Error(
                     fmt(withTasks(getMessages()).common.editor.fileSizeExceeded, {

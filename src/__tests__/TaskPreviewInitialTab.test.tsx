@@ -264,6 +264,8 @@ const host: {
     open: (task: TaskProps) => void;
 } = { open: () => undefined };
 
+const demandProjectExtras = vi.fn();
+
 const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
     const [currentPreviewTask, setCurrentPreviewTask] = useState<TaskProps | undefined>(
         initialTask
@@ -318,6 +320,7 @@ const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
                 useCM={stubBag({}) as never}
                 useNM={stubBag({ taskNoteMeta: undefined }) as never}
                 usePM={stubBag({}) as never}
+                useSM={stubBag({ demandProjectExtras, projectMilestones: {} }) as never}
                 useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
                 useTM={useTM as never}
                 useUISM={stubBag({}) as never}
@@ -433,4 +436,13 @@ describe("starting tab after a task switch", () => {
         await answerRest(c);
         expect(tabOf()).toBe(0);
     });
+});
+
+// MIP-2999: off the task pages the lists wait until something shows them.
+it("the preview says its project's milestones and sprints are wanted", async () => {
+    demandProjectExtras.mockClear();
+    mount(makeTask(family(99)[2]));
+    await settle();
+
+    expect(demandProjectExtras).toHaveBeenCalled();
 });

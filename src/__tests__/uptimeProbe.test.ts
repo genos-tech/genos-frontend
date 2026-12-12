@@ -92,6 +92,11 @@ describe("alert pipeline", () => {
             /2 alert\(s\) unsent/
         );
     });
+
+    it("names Redis when that is why, not the tick's age", () => {
+        const body = { tick_age_seconds: 60, unsent_alerts: 0, redis: "unreachable" };
+        expect(judgeAlerting(503, body)).toMatch(/can't reach Redis/);
+    });
 });
 
 describe("incidents", () => {
