@@ -243,13 +243,74 @@ describe("dragging the handle", () => {
     });
 });
 
+describe("while the map changes", () => {
+    it("drops on the task that is there now, after the map was laid out again", async () => {
+        const data = dataOf(graphOf());
+        const { container, add, rerender } = renderView(data);
+        drag(container, 11, EMPTY);
+        const next = { ...data, graph: { ...graphOf(), dependencyEdges: [] } };
+        rerender(
+            <CssVarsProvider theme={buildJoyTheme("purple")}>
+                <I18nProvider>
+                    <LineMapView
+                        data={next}
+                        hideClosed={false}
+                        schedule={computeSchedule(next.graph, TODAY)}
+                    />
+                    <ToastHost />
+                </I18nProvider>
+            </CssVarsProvider>
+        );
+        const now = at(container, 12);
+        pointer(window, "up", now);
+        await flush();
+        expect(add).toHaveBeenCalledWith(11, 12);
+    });
+
+    it("refuses a loop made by a save still on its way", async () => {
+        let graph = { ...graphOf(), dependencyEdges: [] as ReturnType<typeof edge>[] };
+        const data = dataOf(graph);
+        data.getGraph = () => graph;
+        let land: () => void = () => {};
+        data.addLink = vi.fn(
+            (first: number, waiting: number) =>
+                new Promise<number>((resolve) => {
+                    land = () => {
+                        graph = {
+                            ...graph,
+                            dependencyEdges: [...graph.dependencyEdges, edge(7, first, waiting)],
+                        };
+                        resolve(7);
+                    };
+                })
+        );
+        const { container, add } = renderView(data);
+        const link = (from: number, to: number) => {
+            drag(container, from, at(container, to));
+            pointer(window, "up", at(container, to));
+        };
+        link(10, 11);
+        link(11, 12);
+        link(12, 10);
+        await flush();
+        await act(async () => land());
+        await act(async () => land());
+        expect(add).toHaveBeenCalledTimes(2);
+        expect(
+            screen.getByText("That would make a loop: Task 12 already waits on Task 10.")
+        ).toBeTruthy();
+    });
+});
+
 describe("the × on an arrow", () => {
     const hover = (c: HTMLElement, key: string) =>
         pointer(c.querySelector(`[data-arrow="${key}"]`)!, "over", EMPTY);
     const NAME = "Remove the link: Task 11 waits on Task 10";
 
     it("removes the link with one write, and Undo adds it back", async () => {
-        const { container, add, remove } = renderView();
+        const data = dataOf(graphOf());
+        data.getGraph = () => ({ ...graphOf(), dependencyEdges: [] });
+        const { container, add, remove } = renderView(data);
         expect(screen.queryByRole("button", { name: NAME })).toBeNull();
         hover(container, "10-11");
         fireEvent.click(screen.getByRole("button", { name: NAME }));
@@ -261,6 +322,8 @@ describe("the × on an arrow", () => {
         await flush();
         expect(add).toHaveBeenCalledTimes(1);
         expect(add).toHaveBeenCalledWith(10, 11);
+        // The × does not come back by itself.
+        expect(screen.queryByTestId("line-map-arrow-action")).toBeNull();
     });
 
     it("says where to remove a link set on a parent task", () => {

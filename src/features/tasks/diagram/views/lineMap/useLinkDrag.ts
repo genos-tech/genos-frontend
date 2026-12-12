@@ -84,7 +84,10 @@ export const useLinkDrag = () => {
                 }
                 follow();
             };
-            const onUp = () => {
+            const onUp = (ev: PointerEvent) => {
+                // Where it was let go, over the map as it is laid out now.
+                lastX = ev.clientX;
+                lastY = ev.clientY;
                 done();
                 setDrag(null);
                 if (!started || !surface.isConnected) return;

@@ -266,6 +266,9 @@ export const LineMapSvg = ({
         }
         return null;
     };
+    // A save landing mid-drag lays the map out again: the drag asks the map as it is now.
+    const taskAtNow = useRef(taskAt);
+    taskAtNow.current = taskAt;
     const startLink = (e: React.PointerEvent, from: number) => {
         if (!svgRef.current) return;
         hide();
@@ -273,7 +276,7 @@ export const LineMapSvg = ({
         handle.hide();
         pressLink(e, from, {
             surface: svgRef.current,
-            taskAt,
+            taskAt: (px, py) => taskAtNow.current(px, py),
             onDrop: (first, waiting) => void linking.add(first, waiting),
         });
     };
@@ -359,7 +362,15 @@ export const LineMapSvg = ({
                 y={hotArrow.at.y}
                 onEnter={arrow.keep}
                 onLeave={arrow.leave}
-                onRemove={direct ? () => void linking.remove(first, waiting) : undefined}
+                onRemove={
+                    direct
+                        ? () => {
+                              // The × leaves with its arrow, so no "pointer left" follows.
+                              arrow.clear();
+                              void linking.remove(first, waiting);
+                          }
+                        : undefined
+                }
             />
         );
     };

@@ -6,7 +6,7 @@ import { toast } from "../../../../../components/ui/feedback/toastStore";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import type { TaskGraphData } from "../../hooks/useTaskGraphData";
-import type { Schedule } from "../../utils/computeSchedule";
+import { computeSchedule, type Schedule } from "../../utils/computeSchedule";
 import { fitLabel } from "../../utils/lineMapGeometry";
 import type { TaskInfo } from "./lineMapModel";
 import { directLinkId, linkCheck, type LinkCheck } from "./linkRules";
@@ -69,6 +69,31 @@ export const useLinks = (options: Options) => {
         return done;
     }, []);
 
+    /** The queued write of one new link. It asks again first: the links saved while it waited
+     *  may have made it a loop, which the server does not refuse. */
+    const write = useCallback(
+        (first: number, waiting: number) =>
+            save(`add-${first}-${waiting}`, () => {
+                const { data, schedule } = latest.current;
+                const graph = data.getGraph?.() ?? data.graph;
+                if (!graph) return Promise.resolve(null);
+                const verdict = linkCheck(
+                    computeSchedule(graph, schedule.today ?? ""),
+                    graph,
+                    first,
+                    waiting
+                );
+                if (verdict !== "ok") {
+                    const words = names(first, waiting);
+                    const why = verdict === "loop" ? text.linkLoop : text.linkAlready;
+                    toast.warning(fmt(why, words), { id: "line-map-link" });
+                    return Promise.resolve(null);
+                }
+                return data.addLink(first, waiting);
+            }),
+        [save, names, text.linkLoop, text.linkAlready]
+    );
+
     /** True once saved. A refused link says why and sends nothing. */
     const add = useCallback(
         async (first: number, waiting: number): Promise<boolean> => {
@@ -80,9 +105,7 @@ export const useLinks = (options: Options) => {
                 return false;
             }
             const words = names(first, waiting);
-            const id = await save(`add-${first}-${waiting}`, () =>
-                latest.current.data.addLink(first, waiting)
-            );
+            const id = await write(first, waiting);
             if (id == null) return false;
             toast.undoable(
                 fmt(text.linkAdded, words),
@@ -91,7 +114,7 @@ export const useLinks = (options: Options) => {
             );
             return true;
         },
-        [check, reason, names, save, text.linkAdded]
+        [check, reason, names, save, write, text.linkAdded]
     );
 
     /** The saved link to remove for this arrow, or null when there is none to remove here. */
@@ -108,19 +131,16 @@ export const useLinks = (options: Options) => {
             const words = names(first, waiting);
             const ok = await save(`drop-${id}`, () => latest.current.data.removeLink(id, waiting));
             if (!ok) return;
-            toast.undoable(
-                fmt(text.linkRemoved, words),
-                () =>
-                    void save(`add-${first}-${waiting}`, () =>
-                        latest.current.data.addLink(first, waiting)
-                    ),
-                { id: `line-map-link-${first}-${waiting}` }
-            );
+            toast.undoable(fmt(text.linkRemoved, words), () => void write(first, waiting), {
+                id: `line-map-link-${first}-${waiting}`,
+            });
         },
-        [removable, names, save, text.linkRemoved]
+        [removable, names, save, write, text.linkRemoved]
     );
 
-    return { check, reason, names, add, remove, removable };
+    const canLink = useCallback((taskId: number) => latest.current.canLink(taskId), []);
+
+    return { check, reason, names, add, remove, removable, canLink };
 };
 
 export type LinksApi = ReturnType<typeof useLinks>;

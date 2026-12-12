@@ -25,8 +25,12 @@ export const useHotArrow = () => {
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => setHot(null), LEAVE_MS);
     }, []);
+    const clear = useCallback(() => {
+        window.clearTimeout(timer.current);
+        setHot(null);
+    }, []);
     useEffect(() => () => window.clearTimeout(timer.current), []);
-    return { hot, enter, keep, leave };
+    return { hot, enter, keep, leave, clear };
 };
 
 /** The small dot beside a task's dot: drag it onto the task that waits on this one. */

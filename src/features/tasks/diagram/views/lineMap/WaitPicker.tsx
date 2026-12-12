@@ -32,7 +32,8 @@ export const WaitPicker = ({
     const wanted = query.trim().toLowerCase();
     const rows = model.map.finishOrder.flatMap((id) => {
         const other = model.info.get(id);
-        if (!other || id === taskId) return [];
+        // An archived project's task cannot be linked, so it is not offered.
+        if (!other || id === taskId || !links.canLink(id)) return [];
         if (wanted && !`${other.displayId} ${other.title}`.toLowerCase().includes(wanted))
             return [];
         const verdict = links.check(id, taskId);

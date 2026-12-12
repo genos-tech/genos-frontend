@@ -223,19 +223,22 @@ export const LineMapPanel = ({
                         task.outsideWaits,
                         true
                     )}
-                    {onAddWait && (
+                </Row>
+                {/* A row of its own: its words do not fit the narrow value column. */}
+                {onAddWait && (
+                    <Box component="dd" sx={{ gridColumn: "1 / -1", m: 0 }}>
                         <Button
                             color="neutral"
                             size="sm"
                             startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
-                            sx={{ px: 0.5, mt: 0.25, color: g.accent.text, textAlign: "start" }}
+                            sx={{ px: 0.5, color: g.accent.text, textAlign: "start" }}
                             variant="plain"
                             onClick={onAddWait}
                         >
                             {text.addWait}
                         </Button>
-                    )}
-                </Row>
+                    </Box>
+                )}
                 <Row label={text.holdsUp} tip={text.tips.unlocks}>
                     {list(down, task.outsideHolds)}
                 </Row>
