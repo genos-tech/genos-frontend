@@ -21,7 +21,7 @@ describe.each([
     it("keeps Joy's arrow placement and gap", async () => {
         render(
             <CssVarsProvider>
-                <AppTooltip open title="Tip" viewportPadding={viewportPadding}>
+                <AppTooltip title="Tip" viewportPadding={viewportPadding} open>
                     <button type="button">x</button>
                 </AppTooltip>
             </CssVarsProvider>

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Box, Typography } from "@mui/joy";
 
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
@@ -8,6 +9,15 @@ import { formatMonthDay } from "../../../../utils/calendarDate";
 import { ToneLabel } from "../../components/meta/ToneLabel";
 import type { Schedule } from "../utils/computeSchedule";
 import { scheduleHeadline } from "./scheduleHeadline";
+
+// A count is a `ToneLabel` (a flex box), which a text underline does not reach: a dotted line
+// under it says the same "there is an explanation here".
+const countSx = {
+    display: "inline-flex",
+    textDecorationLine: "none",
+    borderBottom: `1px dotted ${g.text.tertiary}`,
+    borderRadius: 0,
+} as const;
 
 /**
  * The headline over the schedule views (MIP-3113): "Lands Dec 18, on the due date, no spare
@@ -19,6 +29,7 @@ export const ScheduleHeadlineLine = ({ schedule }: { schedule: Schedule }) => {
     const { t, locale } = useTranslation(withTasks);
     const h = useMemo(() => scheduleHeadline(schedule), [schedule]);
     const text = t.tasks.diagram.headline;
+    const tips = t.tasks.diagram.tips;
     const date = h.finish == null ? "" : (formatMonthDay(h.finish, locale) ?? h.finish);
     const sentence = (() => {
         switch (h.kind) {
@@ -57,16 +68,39 @@ export const ScheduleHeadlineLine = ({ schedule }: { schedule: Schedule }) => {
             }}
         >
             <Typography level="title-sm" sx={{ color: g.text.primary, minWidth: 0 }}>
-                {sentence}
+                {h.kind === "none" ? (
+                    sentence
+                ) : (
+                    <InfoTip
+                        placement="bottom"
+                        title={
+                            h.against === "due"
+                                ? tips.landsDue
+                                : h.against === "sprint"
+                                  ? tips.landsSprint
+                                  : tips.lands
+                        }
+                    >
+                        {sentence}
+                    </InfoTip>
+                )}
             </Typography>
             {h.late > 0 && (
-                <ToneLabel tone="danger">{fmt(text.late, { count: h.late })}</ToneLabel>
+                <InfoTip placement="bottom" sx={countSx} title={tips.late}>
+                    <ToneLabel tone="danger">{fmt(text.late, { count: h.late })}</ToneLabel>
+                </InfoTip>
             )}
             {h.noSpare > 0 && (
-                <ToneLabel tone="warning">{fmt(text.noSpare, { count: h.noSpare })}</ToneLabel>
+                <InfoTip placement="bottom" sx={countSx} title={tips.noSpare}>
+                    <ToneLabel tone="warning">{fmt(text.noSpare, { count: h.noSpare })}</ToneLabel>
+                </InfoTip>
             )}
             {h.estimated > 0 && (
-                <ToneLabel tone="neutral">{fmt(text.estimated, { count: h.estimated })}</ToneLabel>
+                <InfoTip placement="bottom" sx={countSx} title={tips.estimated}>
+                    <ToneLabel tone="neutral">
+                        {fmt(text.estimated, { count: h.estimated })}
+                    </ToneLabel>
+                </InfoTip>
             )}
         </Box>
     );

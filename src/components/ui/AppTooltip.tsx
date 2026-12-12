@@ -56,6 +56,11 @@ export type AppTooltipProps = {
     describeChild?: boolean;
     /** Skip the hover listener entirely (useful when `title` may be empty). */
     disableHoverListener?: boolean;
+    /** Joy's focus and touch listeners; turn off when the caller drives `open` itself. */
+    disableFocusListener?: boolean;
+    disableTouchListener?: boolean;
+    /** Joy's hover (or other) listener asks to open or close: for a caller that drives `open`. */
+    onOpenChange?: (open: boolean) => void;
     /**
      * Cap the width so a long sentence wraps instead of spanning the
      * viewport. A real layout decision, which is why it is a prop and not
@@ -112,6 +117,9 @@ export const AppTooltip = ({
     enterDelay,
     disableHoverListener,
     describeChild,
+    disableFocusListener,
+    disableTouchListener,
+    onOpenChange,
     maxWidth,
     surface = "chip",
     arrowColor,
@@ -175,7 +183,9 @@ export const AppTooltip = ({
         <Tooltip
             arrow={showArrow}
             describeChild={describeChild}
+            disableFocusListener={disableFocusListener}
             disableHoverListener={disableHoverListener}
+            disableTouchListener={disableTouchListener}
             enterDelay={enterDelay}
             modifiers={modifiers}
             open={resolvedOpen}
@@ -191,8 +201,14 @@ export const AppTooltip = ({
             slotProps={{ root: { sx: surfaceSx } as never }}
             title={title}
             variant={painted ? "outlined" : "plain"}
-            onClose={() => setHoverOpen(false)}
-            onOpen={() => setHoverOpen(true)}
+            onClose={() => {
+                setHoverOpen(false);
+                onOpenChange?.(false);
+            }}
+            onOpen={() => {
+                setHoverOpen(true);
+                onOpenChange?.(true);
+            }}
         >
             {children}
         </Tooltip>

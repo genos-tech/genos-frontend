@@ -1,9 +1,10 @@
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Alert, Box, Button, IconButton, Typography } from "@mui/joy";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
@@ -55,6 +56,7 @@ RunwayList.displayName = "RunwayList";
 const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.runway;
+    const tips = t.tasks.diagram.tips;
     const zIndex = useDiagramZIndex();
     const { graph, changeTask, openPreview, error, setError } = data;
 
@@ -137,7 +139,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     }, [refocus]);
 
     const onRowKey = (e: React.KeyboardEvent<HTMLElement>, row: RunwayRow) => {
-        if (e.target !== e.currentTarget) return;
+        // A mouse click on an explained word leaves the focus on it: the arrows still move rows.
+        const fromTip =
+            (e.target as HTMLElement).hasAttribute("data-infotip") &&
+            ["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key);
+        if (e.target !== e.currentTarget && !fromTip) return;
         const at = rowIds.indexOf(row.taskId);
         const to = (i: number) => {
             e.preventDefault();
@@ -196,43 +202,69 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
               ? fmt(text.over, { count: -row.spareDays })
               : fmt(text.spare, { count: row.spareDays });
 
+    // Where a shown date comes from: set by someone, moved by a blocker, or past due.
+    const dateTip = (row: RunwayRow): string => {
+        if (row.group === "done") return tips.doneDate;
+        if (row.estimated) return tips.estimatedDate;
+        const due = dateText(row.dueDate);
+        if (row.late) return fmt(tips.lateDate, { due: due ?? "" });
+        if (due != null && due !== dateText(row.end)) return fmt(tips.pushedDate, { due });
+        return tips.dueDate;
+    };
+
+    const spareTip =
+        schedule.targetSource === "rootDue"
+            ? tips.spareDue
+            : schedule.targetSource === "sprintEnd"
+              ? tips.spareSprint
+              : tips.spareLatest;
+
+    // A row is one Tab stop: its explanations join the Tab order only on that row.
+    const tabIn = (row: RunwayRow) => (row.taskId === focused ? 0 : -1);
+
     const dateCell = (row: RunwayRow) => {
         const d = dateText(row.end);
         if (d == null) return <Box component="span" />;
         if (row.estimated && row.group !== "done") {
             return (
-                <Button
-                    aria-label={fmt(text.workedOutAria, { date: d })}
-                    disabled={busy.has(row.taskId)}
-                    size="sm"
-                    title={text.workedOut}
-                    variant="plain"
-                    sx={{
-                        minHeight: 32,
-                        px: 0.5,
-                        fontWeight: 400,
-                        color: g.text.secondary,
-                        textDecoration: "underline dashed",
-                        textUnderlineOffset: 3,
-                        whiteSpace: "nowrap",
-                    }}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        setDateFor(row.taskId);
-                    }}
-                >
-                    ~{d}
-                </Button>
+                <InfoTip
+                    pressOpens={false}
+                    title={tips.estimatedDate}
+                    control={
+                        <Button
+                            aria-label={fmt(text.workedOutAria, { date: d })}
+                            disabled={busy.has(row.taskId)}
+                            size="sm"
+                            variant="plain"
+                            sx={{
+                                minHeight: 32,
+                                px: 0.5,
+                                fontWeight: 400,
+                                color: g.text.secondary,
+                                textDecoration: "underline dashed",
+                                textUnderlineOffset: 3,
+                                whiteSpace: "nowrap",
+                            }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setDateFor(row.taskId);
+                            }}
+                        >
+                            ~{d}
+                        </Button>
+                    }
+                />
             );
         }
         return (
-            <Box
-                component="span"
+            <InfoTip
                 sx={{ whiteSpace: "nowrap", color: row.late ? g.danger.text : g.text.secondary }}
+                tabIndex={tabIn(row)}
+                title={dateTip(row)}
             >
                 {d}
                 {row.late ? ` · ${text.late}` : ""}
-            </Box>
+            </InfoTip>
         );
     };
 
@@ -241,11 +273,23 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         if (label == null || row.group === "done") return <Box component="span" />;
         const tone = toneOf(row.spareDays);
         const share = Math.min(Math.abs(row.spareDays ?? 0), 10) / 10;
+        const over = (row.spareDays ?? 0) < 0;
+        const explain = [
+            over ? tips.over : spareTip,
+            row.estimated ? `${tips.bar} ${tips.barDashed}` : tips.bar,
+        ].join("\n");
         return (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+            <InfoTip
+                sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
+                tabIndex={tabIn(row)}
+                title={explain}
+                underline={false}
+            >
                 <Box
                     aria-hidden="true"
+                    component="span"
                     sx={{
+                        display: "block",
                         flex: 1,
                         minWidth: 40,
                         height: 8,
@@ -255,7 +299,9 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     }}
                 >
                     <Box
+                        component="span"
                         sx={{
+                            display: "block",
                             height: "100%",
                             width: `${Math.max(share * 100, 6)}%`,
                             borderRadius: g.radius.full,
@@ -274,11 +320,13 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         color: toneColor(tone),
                         fontWeight: tone === "danger" ? 600 : 500,
                         whiteSpace: "nowrap",
+                        textDecoration: "underline dotted",
+                        textUnderlineOffset: 3,
                     }}
                 >
                     {label}
                 </Box>
-            </Box>
+            </InfoTip>
         );
     };
 
@@ -295,21 +343,29 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             );
         if (row.group !== "now") return <Box component="span" />;
         return (
-            <Button
-                aria-label={fmt(text.startLabel, { task: row.displayId ?? row.title ?? "" })}
-                color="neutral"
-                disabled={busy.has(row.taskId)}
-                loading={busy.has(row.taskId)}
-                size="sm"
-                sx={{ minHeight: 32 }}
-                variant="outlined"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    void start(row);
-                }}
-            >
-                {text.start}
-            </Button>
+            <InfoTip
+                pressOpens={false}
+                title={tips.start}
+                control={
+                    <Button
+                        color="neutral"
+                        disabled={busy.has(row.taskId)}
+                        loading={busy.has(row.taskId)}
+                        size="sm"
+                        sx={{ minHeight: 32 }}
+                        variant="outlined"
+                        aria-label={fmt(text.startLabel, {
+                            task: row.displayId ?? row.title ?? "",
+                        })}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            void start(row);
+                        }}
+                    >
+                        {text.start}
+                    </Button>
+                }
+            />
         );
     };
 
@@ -324,11 +380,25 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
               : heldUp
                 ? g.accent.border
                 : "transparent";
-        const meta: string[] = [];
-        if (row.waitsOn.length > 0) meta.push(fmt(text.waitsOn, { tasks: names(row.waitsOn) }));
+        const meta: Array<{ key: string; label: string; tip: string }> = [];
+        if (row.waitsOn.length > 0)
+            meta.push({
+                key: "waitsOn",
+                label: fmt(text.waitsOn, { tasks: names(row.waitsOn) }),
+                tip: tips.waitsOn,
+            });
         if (row.outsideBlockers > 0)
-            meta.push(fmt(text.waitsOutside, { count: row.outsideBlockers }));
-        if (row.unlocks.length > 0) meta.push(fmt(text.unlocks, { tasks: names(row.unlocks) }));
+            meta.push({
+                key: "outside",
+                label: fmt(text.waitsOutside, { count: row.outsideBlockers }),
+                tip: tips.waitsOutside,
+            });
+        if (row.unlocks.length > 0)
+            meta.push({
+                key: "unlocks",
+                label: fmt(text.unlocks, { tasks: names(row.unlocks) }),
+                tip: tips.unlocks,
+            });
         const mark = blocksPicked ? text.markBlocks : heldUp ? text.markHeldUp : null;
         return (
             <Box
@@ -364,8 +434,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         outlineOffset: -2,
                     },
                 }}
-                onClick={() => pick(row.taskId)}
                 onKeyDown={(e) => onRowKey(e, row)}
+                onClick={(e) => {
+                    // A tooltip is a portal: its clicks bubble here, though it is not in the row.
+                    if (e.currentTarget.contains(e.target as Node)) pick(row.taskId);
+                }}
                 onFocus={(e) => {
                     if (e.target === e.currentTarget) setFocusId(row.taskId);
                 }}
@@ -421,11 +494,23 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                                         fontWeight: 600,
                                     }}
                                 >
-                                    {mark}
+                                    <InfoTip
+                                        tabIndex={tabIn(row)}
+                                        title={blocksPicked ? tips.markBlocks : tips.markHeldUp}
+                                    >
+                                        {mark}
+                                    </InfoTip>
                                     {meta.length > 0 ? " · " : ""}
                                 </Box>
                             )}
-                            {meta.join(" · ")}
+                            {meta.map((part, i) => (
+                                <Fragment key={part.key}>
+                                    {i > 0 ? " · " : ""}
+                                    <InfoTip tabIndex={tabIn(row)} title={part.tip}>
+                                        {part.label}
+                                    </InfoTip>
+                                </Fragment>
+                            ))}
                         </Box>
                     )}
                 </Box>
@@ -452,7 +537,17 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     level="body-xs"
                     sx={{ color: g.text.secondary, fontWeight: 600 }}
                 >
-                    {groupName(item.group)}
+                    <InfoTip
+                        title={
+                            item.group === "now"
+                                ? tips.groupNow
+                                : item.group === "waiting"
+                                  ? tips.groupWaiting
+                                  : tips.groupDone
+                        }
+                    >
+                        {groupName(item.group)}
+                    </InfoTip>
                     <Box component="span" sx={{ fontWeight: 400, marginInlineStart: 0.75 }}>
                         {item.count}
                     </Box>
@@ -541,45 +636,55 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     )}
                 </dd>
                 <Box component="dt" sx={dtSx}>
-                    {text.finish}
+                    <InfoTip title={tips.finish}>{text.finish}</InfoTip>
                 </Box>
                 <dd>
                     {picked.end == null ? (
                         text.nothing
                     ) : (
-                        <>
+                        <InfoTip title={dateTip(picked)}>
                             {picked.estimated && picked.group !== "done" ? "~" : ""}
                             {dateText(picked.end)}
                             {picked.late ? ` · ${text.late}` : ""}
-                        </>
+                        </InfoTip>
                     )}
                 </dd>
                 {picked.group !== "done" && (
                     <>
                         <Box component="dt" sx={dtSx}>
-                            {text.canSlip}
+                            <InfoTip title={spareTip}>{text.canSlip}</InfoTip>
                         </Box>
                         <Box
                             component="dd"
                             sx={{ color: toneColor(toneOf(picked.spareDays)), fontWeight: 600 }}
                         >
-                            {spareLabel(picked) ?? text.nothing}
+                            {spareLabel(picked) == null ? (
+                                text.nothing
+                            ) : (
+                                <InfoTip
+                                    title={(picked.spareDays ?? 0) < 0 ? tips.over : spareTip}
+                                >
+                                    {spareLabel(picked)}
+                                </InfoTip>
+                            )}
                         </Box>
                     </>
                 )}
                 <Box component="dt" sx={dtSx}>
-                    {text.waitsOnHeading}
+                    <InfoTip title={tips.waitsOn}>{text.waitsOnHeading}</InfoTip>
                 </Box>
                 <dd>
                     {sideList(picked.waitsOn)}
                     {picked.outsideBlockers > 0 && (
                         <Box sx={{ color: g.text.secondary }}>
-                            {fmt(text.waitsOutside, { count: picked.outsideBlockers })}
+                            <InfoTip title={tips.waitsOutside}>
+                                {fmt(text.waitsOutside, { count: picked.outsideBlockers })}
+                            </InfoTip>
                         </Box>
                     )}
                 </dd>
                 <Box component="dt" sx={dtSx}>
-                    {text.unlocksHeading}
+                    <InfoTip title={tips.unlocks}>{text.unlocksHeading}</InfoTip>
                 </Box>
                 <dd>{sideList(picked.unlocks)}</dd>
             </Box>
@@ -593,14 +698,20 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     {text.openTask}
                 </Button>
                 {picked.group === "now" && !picked.inProgress && (
-                    <Button
-                        disabled={busy.has(picked.taskId)}
-                        loading={busy.has(picked.taskId)}
-                        size="sm"
-                        onClick={() => void start(picked)}
-                    >
-                        {text.start}
-                    </Button>
+                    <InfoTip
+                        pressOpens={false}
+                        title={tips.start}
+                        control={
+                            <Button
+                                disabled={busy.has(picked.taskId)}
+                                loading={busy.has(picked.taskId)}
+                                size="sm"
+                                onClick={() => void start(picked)}
+                            >
+                                {text.start}
+                            </Button>
+                        }
+                    />
                 )}
                 {picked.estimated && picked.group !== "done" && (
                     <Button
@@ -687,7 +798,15 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             ...type("body-xs"),
                         }}
                     >
-                        {noTarget}
+                        <InfoTip
+                            title={
+                                schedule.targetSource === "sprintEnd"
+                                    ? tips.noDueSprint
+                                    : tips.noDueLatest
+                            }
+                        >
+                            {noTarget}
+                        </InfoTip>
                     </Box>
                 )}
                 {empty ?? (
@@ -723,6 +842,8 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             </Box>
             {dateRow && (
                 <NodeDateEditor
+                    // A tap on a "~" date opens this, so the explanation is here too.
+                    note={dateRow.estimated ? tips.estimatedDate : undefined}
                     // A worked-out date opens already filled in, so Save alone accepts it.
                     zIndex={zIndex + 1}
                     dueDate={
