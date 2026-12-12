@@ -497,7 +497,7 @@ describe("complex dependencies", () => {
         const sure = within(screen.getByTestId("line-map-sure")).getByText(
             "1 blocked from outside"
         );
-        expect(sure.getAttribute("data-hint")).toContain("outside this milestone");
+        expect(sure.getAttribute("data-infotip")).toContain("outside this milestone");
     });
 
     it("names the tasks of a loop instead of pretending there is an order", () => {
@@ -532,8 +532,8 @@ describe("complex dependencies", () => {
         expect(
             screen
                 .getByText(/^Finishes Dec 18/)
-                .closest("[data-hint]")
-                ?.getAttribute("data-hint")
+                .closest("[data-infotip]")
+                ?.getAttribute("data-infotip")
         ).toContain("The thick line ending with “Launch review” sets this date.");
     });
 
@@ -545,10 +545,12 @@ describe("complex dependencies", () => {
         renderView(computeSchedule(graph, TODAY), graph);
         const sure = within(screen.getByTestId("line-map-sure"));
         // A count each; the sentence behind it is in its tooltip.
-        expect(sure.getByText("2 of 3 estimated").getAttribute("data-hint")).toContain(
+        expect(sure.getByText("2 of 3 estimated").getAttribute("data-infotip")).toContain(
             "because no due date is set: 2 of 3."
         );
-        expect(sure.getByText("1 without effort").getAttribute("data-hint")).toContain("1 of 3");
+        expect(sure.getByText("1 without effort").getAttribute("data-infotip")).toContain(
+            "1 of 3"
+        );
         expect(sure.getByText("1 without links")).toBeTruthy();
     });
 

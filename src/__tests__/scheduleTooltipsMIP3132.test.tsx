@@ -291,6 +291,35 @@ describe("InfoTip", () => {
     });
 });
 
+describe("InfoTip: the two cases the graph views share (MIP-3140)", () => {
+    it("names a mark with no words by its label, as an image", async () => {
+        inTheme(
+            <InfoTip label="Ken: 5 points" title="5 points">
+                <span />
+            </InfoTip>
+        );
+        const bar = screen.getByRole("img", { name: "Ken: 5 points" });
+        fireEvent.click(bar);
+        expect((await screen.findByRole("tooltip")).textContent).toBe("5 points");
+    });
+
+    it("says the keyboard's words to the keyboard only", async () => {
+        inTheme(
+            <InfoTip focusTitle="Everything in the row" title="This mark">
+                mark
+            </InfoTip>
+        );
+        const mark = screen.getByRole("button", { name: "mark" });
+        fireEvent.keyDown(mark, { key: "Enter" });
+        expect((await screen.findByRole("tooltip")).textContent).toBe("Everything in the row");
+        fireEvent.blur(mark);
+        await vi.waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+        fireEvent.pointerDown(mark, { pointerType: "touch" });
+        fireEvent.click(mark, { detail: 1 });
+        expect((await screen.findByRole("tooltip")).textContent).toBe("This mark");
+    });
+});
+
 describe("headline and view row tooltips", () => {
     it("explains the headline and its counts", async () => {
         const graph = graphOf("2026-12-18");

@@ -2,13 +2,13 @@
 // the dates rest on under the map. The sentences behind each number are in its tooltip.
 import { Box, Typography } from "@mui/joy";
 
+import { InfoTip } from "../../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import type { Schedule } from "../../utils/computeSchedule";
 import { scheduleHeadline } from "../scheduleHeadline";
 import { SharedPersonNote } from "../SharedPersonNote";
-import { ViewHint } from "../ViewHint";
 import { useLineMapText, type LineMapModel } from "./lineMapModel";
 import { FlagIcon, StatusIcon } from "./StatusDot";
 
@@ -67,22 +67,21 @@ export const LineMapSummary = ({
                     level="title-sm"
                     sx={{ color: g.text.primary, minWidth: 0 }}
                 >
-                    <ViewHint
-                        hint={[decides, text.summary.hint].filter(Boolean).join(gap)}
+                    <InfoTip
+                        title={[decides, text.summary.hint].filter(Boolean).join(gap)}
                         sx={ITEM}
-                        underline
                     >
                         <FlagIcon />
                         {fmt(sentence, { date: dateText(h.finish), count: h.days })}
-                    </ViewHint>
+                    </InfoTip>
                 </Typography>
             )}
             {facts.late > 0 && (
                 <Typography component="span" level="title-sm" sx={{ color: g.danger.text }}>
-                    <ViewHint hint={text.tips.late} sx={ITEM} underline>
+                    <InfoTip title={text.tips.late} sx={ITEM}>
                         <StatusIcon look="todo" late />
                         {fmt(head.late, { count: facts.late })}
-                    </ViewHint>
+                    </InfoTip>
                 </Typography>
             )}
         </Box>
@@ -130,15 +129,15 @@ export const LineMapSure = ({ model }: { model: LineMapModel }) => {
             }}
         >
             <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.5 }}>
-                <ViewHint hint={words.hint} underline>
+                <InfoTip title={words.hint}>
                     <Box component="b" sx={{ color: g.text.primary, fontWeight: 600 }}>
                         {words.title}
                     </Box>
-                </ViewHint>
+                </InfoTip>
                 {items.map((i) => (
-                    <ViewHint key={i.short} hint={i.long} underline>
+                    <InfoTip key={i.short} title={i.long}>
                         {i.short}
-                    </ViewHint>
+                    </InfoTip>
                 ))}
                 <SharedPersonNote count={facts.sharedPerson} />
                 {model.linksMissing ? (

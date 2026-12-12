@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Box } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
@@ -18,7 +19,6 @@ import { taskMetaLabel } from "../../utils/taskMeta";
 import { MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
 import { BucketDot } from "./bucketDot";
 import { dueStripe } from "./dueColors";
-import { ViewHint } from "./ViewHint";
 import {
     UNASSIGNED,
     type DoneByPerson,
@@ -239,8 +239,9 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
         );
         // The block's one explanation: the weight, then what its height comes from.
         const meta = (
-            <ViewHint
-                hint={[
+            <InfoTip
+                underline={false}
+                title={[
                     fmt(text.hintWeight, { weight, max: MAX_TASK_WEIGHT }),
                     row.effortLevel
                         ? fmt(text.hintEffort, { level, points })
@@ -271,7 +272,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                         {chip} {fmt(text.points, { count: points })}
                     </>
                 )}
-            </ViewHint>
+            </InfoTip>
         );
         return (
             <Box
@@ -372,16 +373,15 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                     <Box sx={{ ...type("title-sm"), overflowWrap: "anywhere" }}>
                         <bdi>{person.name}</bdi>
                     </Box>
-                    <ViewHint
-                        hint={totalHint(person)}
+                    <InfoTip
+                        title={totalHint(person)}
                         sx={{ ...type("body-xs"), color: g.text.secondary }}
-                        focusHint={
+                        focusTitle={
                             person.tooMuch ? `${totalHint(person)} ${flagHint(person)}` : undefined
                         }
-                        underline
                     >
                         {fmt(text.points, { count: person.points })}
-                    </ViewHint>
+                    </InfoTip>
                 </Box>
             </Box>
         );
@@ -391,9 +391,10 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
     // narrow stack has no such total, so there the flag is a stop of its own.
     const flag = (person: WorkloadPerson, skipTab: boolean) =>
         person.tooMuch && (
-            <ViewHint
-                hint={flagHint(person)}
-                skipTab={skipTab}
+            <InfoTip
+                underline={false}
+                title={flagHint(person)}
+                tabIndex={skipTab ? -1 : 0}
                 sx={{
                     ...type("body-xs"),
                     display: "inline-block",
@@ -401,12 +402,13 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                     px: 1,
                     py: 0.25,
                     border: `1px solid ${g.border.strong}`,
+                    borderRadius: g.radius.sm,
                     color: g.text.primary,
                     fontWeight: 600,
                 }}
             >
                 {text.tooMuchTitle}
-            </ViewHint>
+            </InfoTip>
         );
 
     return (
@@ -466,8 +468,9 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                 },
                             }}
                         >
-                            <ViewHint
-                                hint={
+                            <InfoTip
+                                underline={false}
+                                title={
                                     b === "none"
                                         ? `${words.hintBucket[b]} ${words.noDateWhy}`
                                         : words.hintBucket[b]
@@ -482,7 +485,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                             >
                                 <BucketDot bucket={b} />
                                 {capacity[b]}
-                            </ViewHint>
+                            </InfoTip>
                             <Box sx={{ [NARROW]: { display: "inline", marginInlineStart: 1 } }}>
                                 {empty ? text.colEmpty : rangeOf[b]}
                                 {!empty && (
@@ -491,9 +494,9 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                         sx={{ display: "none", [NARROW]: { display: "inline" } }}
                                     >
                                         {" · "}
-                                        <ViewHint hint={words.hintWindowTotal} underline>
+                                        <InfoTip title={words.hintWindowTotal}>
                                             {fmt(text.points, { count: inWindow[b] })}
-                                        </ViewHint>
+                                        </InfoTip>
                                     </Box>
                                 )}
                             </Box>
@@ -560,8 +563,9 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                                     b && flag(person, false)}
                                             </Box>
                                             <Box sx={{ minWidth: 0 }}>
-                                                <ViewHint
-                                                    hint={
+                                                <InfoTip
+                                                    underline={false}
+                                                    title={
                                                         person.id === UNASSIGNED
                                                             ? words.hintCellNobody
                                                             : fmt(words.hintCell, {
@@ -576,7 +580,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                                     }}
                                                 >
                                                     {fmt(text.points, { count: points })}
-                                                </ViewHint>
+                                                </InfoTip>
                                                 {tasks.map(project?.renderBlock ?? block)}
                                             </Box>
                                         </>

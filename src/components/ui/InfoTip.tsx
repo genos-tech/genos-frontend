@@ -22,6 +22,11 @@ const HOVER_DELAY_MS = 200;
 type Props = {
     /** What the thing is and where it comes from. Already localized. */
     title: ReactNode;
+    /** Said instead of `title` when the keyboard opens it: a row's one Tab stop says what the
+     *  other marks of the row would. */
+    focusTitle?: ReactNode;
+    /** For a trigger with no words of its own (a bar, a square): what it is, read out. */
+    label?: string;
     /** Text that needs explaining: drawn as a dotted-underlined trigger. */
     children?: ReactNode;
     /** Instead of `children`: an existing control (a button) that gets the explanation. */
@@ -55,6 +60,8 @@ const keyboardFocused = (el: Element): boolean => {
  */
 export const InfoTip = ({
     title,
+    focusTitle,
+    label,
     children,
     control,
     pressOpens = true,
@@ -64,12 +71,15 @@ export const InfoTip = ({
     sx,
 }: Props) => {
     const [open, setOpen] = useState(false);
+    const [byKeys, setByKeys] = useState(false);
     const pointer = useRef("");
     const trigger = useRef<Element | null>(null);
     const now = useCallback((next: boolean) => setOpen(next), []);
     // A tap also sends made-up mouse events (over, out): they must not close what it opened.
     const fromHover = useCallback((next: boolean) => {
-        if (pointer.current !== "touch" && pointer.current !== "pen") setOpen(next);
+        if (pointer.current === "touch" || pointer.current === "pen") return;
+        if (next) setByKeys(false);
+        setOpen(next);
     }, []);
 
     // A tap elsewhere closes it: a touch browser may never move the focus.
@@ -88,6 +98,7 @@ export const InfoTip = ({
     const fromKeyboard = (e: MouseEvent | KeyboardEvent) => {
         e.stopPropagation();
         trigger.current = e.currentTarget;
+        setByKeys(true);
         now(true);
     };
     const handlers = {
@@ -103,10 +114,13 @@ export const InfoTip = ({
         onFocus: (e: FocusEvent) => {
             own.onFocus?.(e as never);
             trigger.current = e.currentTarget;
-            if (keyboardFocused(e.currentTarget)) now(true);
+            if (!keyboardFocused(e.currentTarget)) return;
+            setByKeys(true);
+            now(true);
         },
         onBlur: (e: FocusEvent) => {
             own.onBlur?.(e as never);
+            setByKeys(false);
             now(false);
         },
         onClick: (e: MouseEvent) => {
@@ -115,6 +129,7 @@ export const InfoTip = ({
             else if (e.detail === 0) fromKeyboard(e);
             else if (pointer.current !== "mouse") {
                 trigger.current = e.currentTarget;
+                setByKeys(false);
                 now(!open);
             }
             own.onClick?.(e as never);
@@ -144,7 +159,7 @@ export const InfoTip = ({
                 fontWeight: 400,
             }}
         >
-            {title}
+            {(byKeys && focusTitle) || title}
         </Box>
     );
 
@@ -167,13 +182,14 @@ export const InfoTip = ({
             ) : (
                 <Box
                     component="span"
-                    data-infotip=""
-                    role="button"
+                    aria-label={label}
+                    data-infotip={typeof title === "string" ? title : ""}
+                    role={label ? "img" : "button"}
                     tabIndex={tabIndex}
                     sx={{
                         cursor: "help",
                         borderRadius: g.radius.xs,
-                        ...(underline
+                        ...(underline && !label
                             ? {
                                   textDecorationLine: "underline",
                                   textDecorationStyle: "dotted",

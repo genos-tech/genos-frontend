@@ -5,6 +5,7 @@ import { Alert, Box, Typography } from "@mui/joy";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { SegmentedChips } from "../../../../components/ui/dashboard/SegmentedChips";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { useWorkloadViewPreference } from "../../../../hooks/common/useWorkloadViewPreference";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
@@ -39,7 +40,6 @@ import {
 import { ProjectWorkloadBlock, ProjectWorkloadRow } from "./ProjectWorkloadRows";
 import { QUIET_LINE } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
-import { ViewHint } from "./ViewHint";
 import { WorkloadBoard } from "./WorkloadBoard";
 import {
     buildWorkload,
@@ -233,11 +233,11 @@ const WorkloadView = ({
 
     // The person's one explanation on the Tab key: it says the total's and the flag's too.
     const bar = (person: WorkloadPerson) => (
-        <ViewHint
-            hint={barHint(person)}
+        <InfoTip
+            title={barHint(person)}
             label={`${person.name}: ${barHint(person)}`}
             sx={{ display: "block", position: "relative", py: "5px", minWidth: 0 }}
-            focusHint={[
+            focusTitle={[
                 `${barHint(person)}.`,
                 totalHint(person),
                 ...(person.tooMuch ? [`${flagWords(person)}. ${text.hintTooMuch}`] : []),
@@ -283,7 +283,7 @@ const WorkloadView = ({
                     }}
                 />
             )}
-        </ViewHint>
+        </InfoTip>
     );
 
     const taskRow = (task: WorkloadTask) => {
@@ -376,13 +376,18 @@ const WorkloadView = ({
                         <PriorityIcon priority={row.priority} size={14} />
                         {/* As in the task table: no chip where nothing sets a weight. */}
                         {(row.priority || row.dueDate) && (
-                            <ViewHint hint={weightHint} sx={{ display: "inline-flex" }} skipTab>
+                            <InfoTip
+                                underline={false}
+                                title={weightHint}
+                                sx={{ display: "inline-flex" }}
+                                tabIndex={-1}
+                            >
                                 <WeightChip
                                     label={fmt(text.weightValue, { weight: task.weight })}
                                     size="sm"
                                     weight={task.weight}
                                 />
-                            </ViewHint>
+                            </InfoTip>
                         )}
                         <StatusLabel
                             customStatusId={row.customStatusId}
@@ -391,8 +396,9 @@ const WorkloadView = ({
                         />
                     </Box>
                 </Box>
-                <ViewHint
-                    hint={effortHint}
+                <InfoTip
+                    underline={false}
+                    title={effortHint}
                     sx={{
                         display: "flex",
                         alignItems: "center",
@@ -401,7 +407,7 @@ const WorkloadView = ({
                         whiteSpace: "nowrap",
                         [NARROW]: { gridColumn: 1 },
                     }}
-                    skipTab
+                    tabIndex={-1}
                 >
                     <PointsBar
                         bucket={bucket}
@@ -410,9 +416,10 @@ const WorkloadView = ({
                         points={task.points}
                     />
                     {fmt(text.points, { count: task.points })}
-                </ViewHint>
-                <ViewHint
-                    hint={text.hintBucket[bucket]}
+                </InfoTip>
+                <InfoTip
+                    underline={false}
+                    title={text.hintBucket[bucket]}
                     sx={{
                         width: "fit-content",
                         color:
@@ -424,10 +431,10 @@ const WorkloadView = ({
                         fontWeight: bucket === "overdue" || bucket === "today" ? 600 : 400,
                         [NARROW]: { gridColumn: 2, gridRow: 2 },
                     }}
-                    skipTab
+                    tabIndex={-1}
                 >
                     {when}
-                </ViewHint>
+                </InfoTip>
             </Box>
         );
     };
@@ -629,36 +636,37 @@ const WorkloadView = ({
                     <Box sx={{ minWidth: 0, [NARROW]: { gridColumn: "1 / -1", gridRow: 2 } }}>
                         {person.count > 0 && bar(person)}
                     </Box>
-                    <ViewHint
-                        hint={totalHint(person)}
+                    <InfoTip
+                        title={totalHint(person)}
                         sx={{ color: g.text.secondary, width: "fit-content" }}
-                        skipTab
-                        underline
+                        tabIndex={-1}
                     >
                         <Box component="b" sx={{ color: g.text.primary }}>
                             {fmt(text.points, { count: person.points })}
                         </Box>
                         {" · "}
                         {fmt(text.tasks, { count: person.count })}
-                    </ViewHint>
+                    </InfoTip>
                 </Box>
                 {person.tooMuch && (
                     <Box sx={{ paddingInlineStart: UNDER_NAME, paddingInlineEnd: PX.px, pb: 1 }}>
-                        <ViewHint
-                            hint={text.hintTooMuch}
+                        <InfoTip
+                            underline={false}
+                            title={text.hintTooMuch}
                             sx={{
                                 ...type("body-xs"),
                                 display: "inline-block",
                                 px: 1,
                                 py: 0.25,
                                 border: `1px solid ${g.border.strong}`,
+                                borderRadius: g.radius.sm,
                                 color: g.text.primary,
                                 fontWeight: 600,
                             }}
-                            skipTab
+                            tabIndex={-1}
                         >
                             {flagWords(person)}
-                        </ViewHint>
+                        </InfoTip>
                     </Box>
                 )}
                 {open && (
@@ -673,11 +681,11 @@ const WorkloadView = ({
 
     const term = (word: string, hint: string, rest: string) => (
         <Box component="p" sx={{ m: 0, mb: 0.5 }}>
-            <ViewHint hint={hint} underline>
+            <InfoTip title={hint}>
                 <Box component="b" sx={{ color: g.text.primary }}>
                     {word}
                 </Box>
-            </ViewHint>
+            </InfoTip>
             {": "}
             {rest}
         </Box>
@@ -723,9 +731,10 @@ const WorkloadView = ({
         >
             <span>{project ? words.colourIsDue : text.colourIsDue}</span>
             {BUCKETS.map((b) => (
-                <ViewHint
+                <InfoTip
+                    underline={false}
                     key={b}
-                    hint={bucketHint[b]}
+                    title={bucketHint[b]}
                     sx={{
                         display: "inline-flex",
                         alignItems: "center",
@@ -734,12 +743,13 @@ const WorkloadView = ({
                 >
                     <BucketDot bucket={b} />
                     {b === "week" ? fmt(text.weekRange, { week: bucketName(b) }) : bucketName(b)}
-                </ViewHint>
+                </InfoTip>
             ))}
             {/* Only "By person" draws the line, and only with someone to share with. */}
             {!board && work.persons > 1 && (
-                <ViewHint
-                    hint={text.hintShare}
+                <InfoTip
+                    underline={false}
+                    title={text.hintShare}
                     // Apart from the due colours: it is not one of them.
                     sx={{
                         display: "inline-flex",
@@ -756,7 +766,7 @@ const WorkloadView = ({
                         sx={{ ...QUIET_LINE, height: 14, mx: "3px" }}
                     />
                     {text.keyShare}
-                </ViewHint>
+                </InfoTip>
             )}
         </Box>
     );
@@ -805,16 +815,18 @@ const WorkloadView = ({
                         />
                     </Box>
                     <Typography level="title-sm" sx={{ color: g.text.primary }}>
-                        <ViewHint hint={hintPoints}>{sentence}</ViewHint>
+                        <InfoTip underline={false} title={hintPoints}>
+                            {sentence}
+                        </InfoTip>
                     </Typography>
                     <Box sx={{ color: g.text.secondary, mt: 0.25 }}>
                         <Box component="b" sx={{ color: g.text.primary }}>
                             {fmt(text.todayIs, { date: longDate(todayIso) })}
                         </Box>{" "}
                         {project ? (
-                            <ViewHint hint={words.hintAcross} underline>
+                            <InfoTip title={words.hintAcross}>
                                 {fmt(words.across, { count: project.milestones })}
-                            </ViewHint>
+                            </InfoTip>
                         ) : (
                             <Box
                                 component="span"
@@ -828,9 +840,9 @@ const WorkloadView = ({
                                 {due.line}
                             </Box>
                         )}{" "}
-                        <ViewHint hint={text.hintLeft} underline>
+                        <InfoTip title={text.hintLeft}>
                             {fmt(text.left, { left: work.openPoints, count: work.allPoints })}
-                        </ViewHint>
+                        </InfoTip>
                     </Box>
                 </Box>
                 {board ? (
@@ -955,11 +967,11 @@ const WorkloadView = ({
                             borderTop: `1px solid ${g.border.default}`,
                         }}
                     >
-                        <ViewHint hint={text.hintSure} underline>
+                        <InfoTip title={text.hintSure}>
                             <Box component="b" sx={{ color: g.text.primary }}>
                                 {text.sureTitle}
                             </Box>
-                        </ViewHint>{" "}
+                        </InfoTip>{" "}
                         {sure.join(" ")}
                     </Box>
                 </Box>

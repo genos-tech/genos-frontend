@@ -8,9 +8,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { Position, type EdgeProps } from "@xyflow/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { InfoTip } from "../components/ui/InfoTip";
 import { ModalFrame } from "../components/ui/modal/ModalFrame";
 import { DependencyEdge } from "../features/tasks/diagram/components/DependencyEdge";
-import { ViewHint } from "../features/tasks/diagram/views/ViewHint";
 
 vi.mock("@xyflow/react", async (importActual) => ({
     ...(await importActual<object>()),
@@ -84,7 +84,7 @@ describe("ModalFrame: what leaves a dialog", () => {
     it("closes a tapped explanation on a press elsewhere in the dialog", async () => {
         inDialog(
             <>
-                <ViewHint hint="What this means">?</ViewHint>
+                <InfoTip title="What this means">?</InfoTip>
                 <button type="button">elsewhere</button>
             </>
         );
