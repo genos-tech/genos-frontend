@@ -95,8 +95,9 @@ describe("the key of the days-over bars", () => {
         expect(within(screen.getByTestId("runway-key")).getByText("Days over")).toBeTruthy();
         const row = document.querySelector('[data-runway-row="2"]')!;
         expect(row.querySelector("[data-finish-cap]")).toBeNull();
-        expect(document.querySelectorAll('[role="presentation"] [data-finish-cap]').length).toBe(
-            1
-        );
+        expect(
+            document.querySelectorAll('[role="listitem"]:not([data-runway-row]) [data-finish-cap]')
+                .length
+        ).toBe(1);
     });
 });
