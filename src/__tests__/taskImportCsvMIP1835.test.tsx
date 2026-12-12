@@ -183,6 +183,13 @@ describe("a Jira JSON file (MIP-1837)", () => {
 });
 
 describe("the import dialog", () => {
+    it("holds the Jira address in the help text left-to-right (MIP-3129)", () => {
+        renderModal();
+        const path = document.querySelector('bdi[dir="ltr"]');
+        expect(path?.textContent).toContain("/rest/api/3/search/jql?");
+        expect(path?.parentElement?.textContent).toBe(en.tasks.importCsv.jiraJsonHelp);
+    });
+
     it("walks file, columns, preview, import and result, and creates only on Import", async () => {
         const onChanged = vi.fn();
         renderModal(onChanged);

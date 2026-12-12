@@ -2427,13 +2427,13 @@ export const ar: DeepPartial<FullMessages> = {
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "شغّل أمرَي الإضافة أدناه في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل /mcp وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله، واضغط «سماح».",
-                    "شغّل /genos:setup ثم ابدأ جلسة جديدة. يتحقق من الاتصال، وبعد موافقتك يحفظ قواعد Genos في ملف الذاكرة الخاص بك.",
+                    "شغّل أمرَي الإضافة أدناه في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل \u2066/mcp\u2069 وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله، واضغط «سماح».",
+                    "شغّل \u2066/genos:setup\u2069 ثم ابدأ جلسة جديدة. يتحقق من الاتصال، وبعد موافقتك يحفظ قواعد Genos في ملف الذاكرة الخاص بك.",
                 ],
                 claudeCodeNoPlugin:
-                    "بدون الإضافة؟ شغّل هذا الأمر في الطرفية بدلًا من ذلك، ثم شغّل /mcp في Claude Code. يربط Genos من دون المهارات.",
+                    "بدون الإضافة؟ شغّل هذا الأمر في الطرفية بدلًا من ذلك، ثم شغّل \u2066/mcp\u2069 في Claude Code. يربط Genos من دون المهارات.",
                 claudeCodeNoBrowser:
-                    "لا يوجد متصفح على ذلك الجهاز (SSH أو خادم)؟ يعرض /mcp عنوان تسجيل دخول. افتحه على جهاز آخر، ثم الصق العنوان الكامل الذي ينتهي إليه متصفحك خلال دقيقة من ضغط «سماح».",
+                    "لا يوجد متصفح على ذلك الجهاز (SSH أو خادم)؟ يعرض \u2066/mcp\u2069 عنوان تسجيل دخول. افتحه على جهاز آخر، ثم الصق العنوان الكامل الذي ينتهي إليه متصفحك خلال دقيقة من ضغط «سماح».",
                 chatgptTitle: "ChatGPT",
                 chatgptBody: "قريبًا: يجري إدراج Genos في دليل ChatGPT.",
                 plan: "يتطلب الربط خطة Core أو أعلى. في خطة Free تذكر صفحة الموافقة أن ذلك غير متاح في خطتك.",
@@ -2442,7 +2442,7 @@ export const ar: DeepPartial<FullMessages> = {
                 // TODO(copy): plugin wording (MIP-1870), Arabic draft to be reviewed.
                 pluginTitle: "اختياري في claude.ai وClaude Desktop: إضافة Genos",
                 pluginIntro:
-                    "تضيف الإضافة مهارات Genos تستدعيها بالاسم، مثل /genos:catchup. يحصل عليها Claude Code في الخطوات أعلاه. يعمل الاتصال من دونها.",
+                    "تضيف الإضافة مهارات Genos تستدعيها بالاسم، مثل \u2066/genos:catchup\u2069. يحصل عليها Claude Code في الخطوات أعلاه. يعمل الاتصال من دونها.",
                 pluginCopyAria: "نسخ أوامر الإضافة",
                 pluginDesktopLabel:
                     "claude.ai أو Claude Desktop: نزّل ملف zip ثم ارفعه من Customize ثم Plugins.",
@@ -2471,8 +2471,8 @@ export const ar: DeepPartial<FullMessages> = {
                 tabClaudeDesktop: "claude.ai وDesktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "شغّل هذين الأمرين في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل /mcp وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله. قد يطلب Genos كلمة المرور مرة أخرى.",
-                    "شغّل /genos:setup ثم ابدأ جلسة جديدة. يتحقق من الاتصال، ويحفظ قواعد Genos في ملف الذاكرة بعد موافقتك، ويقترح حزمة مهارات اختيارية لعملك.",
+                    "شغّل هذين الأمرين في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل \u2066/mcp\u2069 وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله. قد يطلب Genos كلمة المرور مرة أخرى.",
+                    "شغّل \u2066/genos:setup\u2069 ثم ابدأ جلسة جديدة. يتحقق من الاتصال، ويحفظ قواعد Genos في ملف الذاكرة بعد موافقتك، ويقترح حزمة مهارات اختيارية لعملك.",
                 ],
                 // TODO(copy): MIP-3128 draft wording for a native reader.
                 claudeCodeAutoUpdate:
@@ -2480,10 +2480,10 @@ export const ar: DeepPartial<FullMessages> = {
                 claudeCodeCommandLabel: "أوامر محادثة Claude Code",
                 claudeCodeCommandAria: "نسخ أمرَي الإضافة",
                 claudeCodeAloneLabel:
-                    "بدون الإضافة؟ شغّل هذا الأمر الواحد في الطرفية بدلًا من ذلك، ثم شغّل /mcp. يربط Genos من دون المهارات.",
+                    "بدون الإضافة؟ شغّل هذا الأمر الواحد في الطرفية بدلًا من ذلك، ثم شغّل \u2066/mcp\u2069. يربط Genos من دون المهارات.",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
                 keyNote:
-                    "هل تتصل بمفتاح API؟ يمنح المفتاح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 /genos:. المفاتيح مخصصة للسكربتات وCI والوكلاء بلا متصفح. لا تربط الطريقتين معًا: أزل الاتصال بالمفتاح بالأمر claude mcp remove genos.",
+                    "هل تتصل بمفتاح API؟ يمنح المفتاح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 \u2066/genos:\u2069. المفاتيح مخصصة للسكربتات وCI والوكلاء بلا متصفح. لا تربط الطريقتين معًا: أزل الاتصال بالمفتاح بالأمر claude mcp remove genos.",
                 keyNoteLink: "مفتاح أم تسجيل دخول: الدليل",
                 claudeDesktopSteps: [
                     "في Claude افتح Customize ثم Connectors. أضف Genos من الدليل؛ وإن لم يكن مدرجًا بعد فاختر Add custom connector والصق العنوان أدناه.",
@@ -2505,7 +2505,7 @@ export const ar: DeepPartial<FullMessages> = {
                 prefText: "عندما أعمل، أبقِ Genos محدّثًا: المهام والقرارات والتقدّم.",
                 prefCopyAria: "نسخ التفضيل",
                 prefWhereClaudeCode:
-                    "Claude Code: يحفظ /genos:setup قواعد Genos كاملة في ملف الذاكرة نيابةً عنك. لإضافة هذا السطر وحده بنفسك، ضعه في CLAUDE.md (الملف الموجود في مجلد .claude في مجلدك الشخصي يسري على كل المشاريع).",
+                    "Claude Code: يحفظ \u2066/genos:setup\u2069 قواعد Genos كاملة في ملف الذاكرة نيابةً عنك. لإضافة هذا السطر وحده بنفسك، ضعه في CLAUDE.md (الملف الموجود في مجلد \u2066.claude\u2069 في مجلدك الشخصي يسري على كل المشاريع).",
                 prefWhereClaudeDesktop:
                     "claude.ai وClaude Desktop: الصقه في Settings → Profile ضمن personal preferences.",
                 prefWhereChatgpt: "ChatGPT: الصقه في تعليماته المخصصة (الإعدادات → التخصيص).",
@@ -2517,7 +2517,7 @@ export const ar: DeepPartial<FullMessages> = {
                 connectPointer: "لا حاجة إلى مفتاح لربط Claude أو ChatGPT:",
                 connectPointerLink: "اربط تطبيقًا بدلًا من ذلك.",
                 keyVsPlugin:
-                    "يربط المفتاح السكربتات وCI والوكلاء بلا متصفح. يمنح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 /genos:. للحصول عليها في Claude Code سجّل الدخول عبر الإضافة بدلًا من ذلك. لا تربط الطريقتين معًا.",
+                    "يربط المفتاح السكربتات وCI والوكلاء بلا متصفح. يمنح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 \u2066/genos:\u2069. للحصول عليها في Claude Code سجّل الدخول عبر الإضافة بدلًا من ذلك. لا تربط الطريقتين معًا.",
                 keyVsPluginLink: "مفتاح أم تسجيل دخول: أيهما تختار",
                 blurb: "استخدم مفتاحًا للاتصال بـ Genos API من البرامج النصية والأدوات الخاصة بك. يعمل المفتاح مثلك، لذلك يمكنه رؤية ما يمكنك رؤيته فقط.",
                 namePlaceholder: "ما الغرض من هذا المفتاح؟ مثال: روبوت CI",
@@ -5669,7 +5669,7 @@ export const ar: DeepPartial<FullMessages> = {
             header: "مرتبط PR",
             fieldLabel: "مرتبط PR (GitHub)",
             paste: "https://github.com/owner/repo/pull/123",
-            invalid: "يجب أن يكون https://github.com/<owner>/<repo>/pull/<number>",
+            invalid: "يجب أن يكون \u2066https://github.com/<owner>/<repo>/pull/<number>\u2069",
             connectPrompt: "قم بتوصيل GitHub لرؤية حالة PR",
             connectButton: "تواصل GitHub",
             stateOpen: "مفتوح",
