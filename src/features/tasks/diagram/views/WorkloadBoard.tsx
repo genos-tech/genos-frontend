@@ -12,6 +12,7 @@ import {
 } from "../../../../utils/calendarDate";
 import { AssigneeAvatar } from "../../components/card";
 import { BUCKETS } from "../../components/dashboard/capacityBuckets";
+import { WeightChip } from "../../components/meta/WeightChip";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
@@ -231,7 +232,11 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
             .filter(Boolean)
             .join(" · ");
         const oneLine = points === 1;
-        const weightWords = fmt(text.weightValue, { weight });
+        // As in the task table: no chip where nothing sets a weight.
+        const weighed = row.priority || row.dueDate;
+        const chip = weighed && (
+            <WeightChip label={fmt(text.weightValue, { weight })} size="sm" weight={weight} />
+        );
         // The block's one explanation: the weight, then what its height comes from.
         const meta = (
             <ViewHint
@@ -255,18 +260,15 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                 }}
             >
                 {oneLine ? (
-                    weightWords
+                    chip || fmt(text.points, { count: points })
                 ) : (
                     <>
                         {id && (
                             <>
-                                <bdi dir="ltr">{id}</bdi>
-                                {" · "}
+                                <bdi dir="ltr">{id}</bdi>{" "}
                             </>
                         )}
-                        {weightWords}
-                        {" · "}
-                        {fmt(text.points, { count: points })}
+                        {chip} {fmt(text.points, { count: points })}
                     </>
                 )}
             </ViewHint>

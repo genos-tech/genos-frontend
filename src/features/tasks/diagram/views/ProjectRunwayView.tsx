@@ -7,6 +7,7 @@ import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { localeDirection } from "../../../../i18n/types";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { formatMonthDay, todayCalendarIso } from "../../../../utils/calendarDate";
 import { spareDaysOf } from "../utils/milestoneSpare";
@@ -19,11 +20,16 @@ import {
 } from "../utils/milestoneVerdict";
 import { ProjectDoneList } from "./ProjectDoneList";
 import { SpareBar } from "./SpareBar";
+import { SpareKey } from "./SpareKey";
 import { SPARE_GRID, spareColor } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import { EDGE, WORD } from "./verdictColors";
 
 type GroupId = "attention" | "wait" | "ok" | "cannot";
+
+/** A milestone that is judged has its line, also when there is no figure for it. */
+const hasBar = (verdict: MilestoneVerdict) =>
+    verdict === "late" || verdict === "miss" || verdict === "ok";
 
 const GROUPS: ReadonlyArray<{ id: GroupId; verdicts: readonly MilestoneVerdict[] }> = [
     { id: "attention", verdicts: ["late", "miss"] },
@@ -90,6 +96,19 @@ const ProjectRunwayView = ({
     if (!project) return null;
     const { rows, counts } = project;
     const date = (iso: string) => formatMonthDay(iso, locale) ?? iso;
+    const rtl = localeDirection(locale) === "rtl";
+    // The bars on screen, for the key. A project's finish is always an estimate.
+    const marks = rows.flatMap((row) => {
+        const group = GROUPS.find((g) => g.verdicts.includes(row.verdict));
+        const spare = spareDaysOf(row);
+        return !group || folded.has(group.id) || spare == null ? [] : [{ spare, estimated: true }];
+    });
+    // The column names, and the flag on top of the line, sit on the first group that has bars.
+    const flagOn = GROUPS.find(
+        (group) =>
+            !folded.has(group.id) &&
+            rows.some((r) => group.verdicts.includes(r.verdict) && spareDaysOf(r) != null)
+    )?.id;
 
     const headline = [
         fmt(text.headline, { ok: counts.ok, total: rows.length }),
@@ -175,8 +194,7 @@ const ProjectRunwayView = ({
                   : spare === 0
                     ? t.tasks.diagram.runway.noSpare
                     : fmt(t.tasks.diagram.runway.spare, { count: spare });
-        // A milestone that is judged has its line, also when there is no figure for it.
-        const hasLine = row.verdict === "late" || row.verdict === "miss" || row.verdict === "ok";
+        const hasLine = hasBar(row.verdict);
 
         return (
             <Box
@@ -337,250 +355,281 @@ const ProjectRunwayView = ({
     return (
         <Box
             data-testid="project-runway"
-            sx={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: "auto" }}
+            sx={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column" }}
         >
-            {error && (
-                <Alert
-                    color="danger"
-                    role="alert"
-                    size="sm"
-                    sx={{ m: 1 }}
-                    variant="soft"
-                    endDecorator={
-                        <IconButton
-                            aria-label={t.common.actions.close}
-                            color="danger"
-                            size="sm"
-                            variant="plain"
-                            onClick={() => setError(null)}
-                        >
-                            <CloseRoundedIcon />
-                        </IconButton>
-                    }
-                >
-                    {error}
-                </Alert>
-            )}
-            {rows.length === 0 && done.length === 0 ? (
-                <EmptyState body={text.emptyHint} size="sm" title={text.noMilestones} />
-            ) : (
-                <>
-                    {rows.length > 0 && (
+            <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+                {error && (
+                    <Alert
+                        color="danger"
+                        role="alert"
+                        size="sm"
+                        sx={{ m: 1 }}
+                        variant="soft"
+                        endDecorator={
+                            <IconButton
+                                aria-label={t.common.actions.close}
+                                color="danger"
+                                size="sm"
+                                variant="plain"
+                                onClick={() => setError(null)}
+                            >
+                                <CloseRoundedIcon />
+                            </IconButton>
+                        }
+                    >
+                        {error}
+                    </Alert>
+                )}
+                {rows.length === 0 && done.length === 0 ? (
+                    <EmptyState body={text.emptyHint} size="sm" title={text.noMilestones} />
+                ) : (
+                    <>
+                        {rows.length > 0 && (
+                            <Box
+                                sx={{
+                                    px: 2,
+                                    py: 1.5,
+                                    background: g.bg.subtle,
+                                    borderBottom: `1px solid ${g.border.default}`,
+                                }}
+                            >
+                                <Box
+                                    component="h3"
+                                    data-testid="project-headline"
+                                    sx={{ ...type("title-sm"), color: g.text.primary, m: 0 }}
+                                >
+                                    <InfoTip placement="bottom" title={tips.head}>
+                                        {headline}
+                                    </InfoTip>
+                                </Box>
+                                <Box
+                                    aria-label={text.barLabel}
+                                    role="img"
+                                    sx={{ display: "flex", gap: "2px", my: 1 }}
+                                >
+                                    {rows.map((row) => (
+                                        <Box
+                                            key={row.taskId}
+                                            sx={{
+                                                flex: 1,
+                                                maxWidth: 60,
+                                                height: 8,
+                                                borderRadius: g.radius.xs,
+                                                ...swatch(row.verdict),
+                                            }}
+                                        />
+                                    ))}
+                                </Box>
+                                <Box
+                                    data-testid="project-key"
+                                    sx={{
+                                        display: "flex",
+                                        flexWrap: "wrap",
+                                        columnGap: 2,
+                                        rowGap: 0.5,
+                                        ...type("body-xs"),
+                                        color: g.text.secondary,
+                                    }}
+                                >
+                                    {legend.map(({ verdict, label, tip, count }) => (
+                                        <Box
+                                            key={verdict}
+                                            component="span"
+                                            sx={{
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                gap: 0.75,
+                                            }}
+                                        >
+                                            <Box
+                                                aria-hidden="true"
+                                                component="span"
+                                                sx={{
+                                                    width: 8,
+                                                    height: 8,
+                                                    borderRadius: g.radius.full,
+                                                    ...swatch(verdict),
+                                                }}
+                                            />
+                                            <InfoTip placement="bottom" title={tip}>
+                                                {label}
+                                            </InfoTip>
+                                            <Box
+                                                component="b"
+                                                sx={{ fontWeight: 600, color: g.text.primary }}
+                                            >
+                                                {count}
+                                            </Box>
+                                        </Box>
+                                    ))}
+                                </Box>
+                                <Box
+                                    sx={{ ...type("body-xs"), color: g.text.secondary, mt: 0.75 }}
+                                >
+                                    <Dotted
+                                        items={[
+                                            <InfoTip placement="bottom" title={tips.closedOf}>
+                                                {fmt(text.closedOf, {
+                                                    closed: project.closed,
+                                                    total: project.total,
+                                                })}
+                                            </InfoTip>,
+                                            ...(project.nextDue
+                                                ? [
+                                                      <InfoTip
+                                                          placement="bottom"
+                                                          title={tips.nextDue}
+                                                      >
+                                                          {fmt(text.nextDue, {
+                                                              date: date(project.nextDue.date),
+                                                              count: project.nextDue.count,
+                                                          })}
+                                                      </InfoTip>,
+                                                  ]
+                                                : []),
+                                        ]}
+                                    />
+                                </Box>
+                            </Box>
+                        )}
+                        {GROUPS.map((group) => {
+                            const inGroup = rows.filter((r) => group.verdicts.includes(r.verdict));
+                            if (inGroup.length === 0) return null;
+                            const open = !folded.has(group.id);
+                            const tip =
+                                group.id === "attention"
+                                    ? tips.attention
+                                    : group.id === "cannot"
+                                      ? tips.cannot
+                                      : tips[group.id];
+                            return (
+                                <Box key={group.id}>
+                                    <Box component="h4" sx={{ m: 0, px: 1.5, pt: 1.5, pb: 0.5 }}>
+                                        <InfoTip
+                                            pressOpens={false}
+                                            title={tip}
+                                            control={
+                                                <Box
+                                                    aria-expanded={open}
+                                                    component="button"
+                                                    type="button"
+                                                    sx={{
+                                                        all: "unset",
+                                                        display: "inline-flex",
+                                                        alignItems: "center",
+                                                        gap: 0.5,
+                                                        minHeight: 32,
+                                                        px: 0.5,
+                                                        cursor: "pointer",
+                                                        borderRadius: g.radius.sm,
+                                                        ...type("body-xs"),
+                                                        fontWeight: 600,
+                                                        color: g.text.secondary,
+                                                        "&:hover": { color: g.text.primary },
+                                                        "&:focus-visible": focusRing,
+                                                    }}
+                                                    onClick={() =>
+                                                        setFolded((cur) => {
+                                                            const next = new Set(cur);
+                                                            if (open) next.add(group.id);
+                                                            else next.delete(group.id);
+                                                            return next;
+                                                        })
+                                                    }
+                                                >
+                                                    <ExpandMoreRoundedIcon
+                                                        aria-hidden="true"
+                                                        sx={{
+                                                            fontSize: 16,
+                                                            transform: open
+                                                                ? "none"
+                                                                : "rotate(-90deg)",
+                                                        }}
+                                                    />
+                                                    {text.groups[group.id]}
+                                                    <Box component="span" sx={{ fontWeight: 400 }}>
+                                                        {inGroup.length}
+                                                    </Box>
+                                                </Box>
+                                            }
+                                        />
+                                    </Box>
+                                    {open && inGroup.some((r) => spareDaysOf(r) != null) && (
+                                        <Box
+                                            data-testid="project-spare-column"
+                                            sx={{
+                                                display: { xs: "none", md: "grid" },
+                                                gridTemplateColumns: ROW_GRID,
+                                                columnGap: 2,
+                                                px: 2,
+                                                pb: 0.5,
+                                                borderInlineStart: "3px solid transparent",
+                                                ...type("body-xs"),
+                                                color: g.text.secondary,
+                                            }}
+                                        >
+                                            <Box
+                                                sx={{
+                                                    gridColumn: 3,
+                                                    display: "grid",
+                                                    gridTemplateColumns: SPARE_GRID,
+                                                    alignItems: "end",
+                                                    columnGap: 1,
+                                                }}
+                                            >
+                                                {/* Stretched to the rows, so the flag's line runs on. */}
+                                                <Box
+                                                    sx={{
+                                                        alignSelf: "stretch",
+                                                        display: "grid",
+                                                        mb: -0.5,
+                                                    }}
+                                                >
+                                                    <SpareBar
+                                                        cap={group.id === flagOn}
+                                                        rtl={rtl}
+                                                        spare={null}
+                                                    />
+                                                </Box>
+                                                <Box>
+                                                    <InfoTip title={tips.bar}>
+                                                        {t.tasks.diagram.runway.colSpare}
+                                                    </InfoTip>
+                                                </Box>
+                                            </Box>
+                                        </Box>
+                                    )}
+                                    {open && (
+                                        <Box aria-label={text.listLabel} role="list">
+                                            {inGroup.map(renderRow)}
+                                        </Box>
+                                    )}
+                                </Box>
+                            );
+                        })}
+                        <ProjectDoneList rows={done} onOpen={onOpenMilestone} />
                         <Box
                             sx={{
                                 px: 2,
-                                py: 1.5,
-                                background: g.bg.subtle,
-                                borderBottom: `1px solid ${g.border.default}`,
+                                py: 1.25,
+                                borderTop: `1px solid ${g.border.default}`,
+                                ...type("body-xs"),
+                                color: g.text.secondary,
                             }}
                         >
-                            <Box
-                                component="h3"
-                                data-testid="project-headline"
-                                sx={{ ...type("title-sm"), color: g.text.primary, m: 0 }}
-                            >
-                                <InfoTip placement="bottom" title={tips.head}>
-                                    {headline}
-                                </InfoTip>
-                            </Box>
-                            <Box
-                                aria-label={text.barLabel}
-                                role="img"
-                                sx={{ display: "flex", gap: "2px", my: 1 }}
-                            >
-                                {rows.map((row) => (
-                                    <Box
-                                        key={row.taskId}
-                                        sx={{
-                                            flex: 1,
-                                            maxWidth: 60,
-                                            height: 8,
-                                            borderRadius: g.radius.xs,
-                                            ...swatch(row.verdict),
-                                        }}
-                                    />
-                                ))}
-                            </Box>
-                            <Box
-                                data-testid="project-key"
-                                sx={{
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    columnGap: 2,
-                                    rowGap: 0.5,
-                                    ...type("body-xs"),
-                                    color: g.text.secondary,
-                                }}
-                            >
-                                {legend.map(({ verdict, label, tip, count }) => (
-                                    <Box
-                                        key={verdict}
-                                        component="span"
-                                        sx={{
-                                            display: "inline-flex",
-                                            alignItems: "center",
-                                            gap: 0.75,
-                                        }}
-                                    >
-                                        <Box
-                                            aria-hidden="true"
-                                            component="span"
-                                            sx={{
-                                                width: 8,
-                                                height: 8,
-                                                borderRadius: g.radius.full,
-                                                ...swatch(verdict),
-                                            }}
-                                        />
-                                        <InfoTip placement="bottom" title={tip}>
-                                            {label}
-                                        </InfoTip>
-                                        <Box
-                                            component="b"
-                                            sx={{ fontWeight: 600, color: g.text.primary }}
-                                        >
-                                            {count}
-                                        </Box>
-                                    </Box>
-                                ))}
-                            </Box>
-                            <Box sx={{ ...type("body-xs"), color: g.text.secondary, mt: 0.75 }}>
-                                <Dotted
-                                    items={[
-                                        <InfoTip placement="bottom" title={tips.closedOf}>
-                                            {fmt(text.closedOf, {
-                                                closed: project.closed,
-                                                total: project.total,
-                                            })}
-                                        </InfoTip>,
-                                        ...(project.nextDue
-                                            ? [
-                                                  <InfoTip placement="bottom" title={tips.nextDue}>
-                                                      {fmt(text.nextDue, {
-                                                          date: date(project.nextDue.date),
-                                                          count: project.nextDue.count,
-                                                      })}
-                                                  </InfoTip>,
-                                              ]
-                                            : []),
-                                    ]}
-                                />
-                            </Box>
+                            {text.footer}
                         </Box>
-                    )}
-                    {GROUPS.map((group) => {
-                        const inGroup = rows.filter((r) => group.verdicts.includes(r.verdict));
-                        if (inGroup.length === 0) return null;
-                        const open = !folded.has(group.id);
-                        const tip =
-                            group.id === "attention"
-                                ? tips.attention
-                                : group.id === "cannot"
-                                  ? tips.cannot
-                                  : tips[group.id];
-                        return (
-                            <Box key={group.id}>
-                                <Box component="h4" sx={{ m: 0, px: 1.5, pt: 1.5, pb: 0.5 }}>
-                                    <InfoTip
-                                        pressOpens={false}
-                                        title={tip}
-                                        control={
-                                            <Box
-                                                aria-expanded={open}
-                                                component="button"
-                                                type="button"
-                                                sx={{
-                                                    all: "unset",
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                    gap: 0.5,
-                                                    minHeight: 32,
-                                                    px: 0.5,
-                                                    cursor: "pointer",
-                                                    borderRadius: g.radius.sm,
-                                                    ...type("body-xs"),
-                                                    fontWeight: 600,
-                                                    color: g.text.secondary,
-                                                    "&:hover": { color: g.text.primary },
-                                                    "&:focus-visible": focusRing,
-                                                }}
-                                                onClick={() =>
-                                                    setFolded((cur) => {
-                                                        const next = new Set(cur);
-                                                        if (open) next.add(group.id);
-                                                        else next.delete(group.id);
-                                                        return next;
-                                                    })
-                                                }
-                                            >
-                                                <ExpandMoreRoundedIcon
-                                                    aria-hidden="true"
-                                                    sx={{
-                                                        fontSize: 16,
-                                                        transform: open
-                                                            ? "none"
-                                                            : "rotate(-90deg)",
-                                                    }}
-                                                />
-                                                {text.groups[group.id]}
-                                                <Box component="span" sx={{ fontWeight: 400 }}>
-                                                    {inGroup.length}
-                                                </Box>
-                                            </Box>
-                                        }
-                                    />
-                                </Box>
-                                {open && inGroup.some((r) => spareDaysOf(r) != null) && (
-                                    <Box
-                                        data-testid="project-spare-column"
-                                        sx={{
-                                            display: { xs: "none", md: "grid" },
-                                            gridTemplateColumns: ROW_GRID,
-                                            columnGap: 2,
-                                            px: 2,
-                                            pb: 0.5,
-                                            borderInlineStart: "3px solid transparent",
-                                            ...type("body-xs"),
-                                            color: g.text.secondary,
-                                        }}
-                                    >
-                                        <Box
-                                            sx={{
-                                                gridColumn: 3,
-                                                display: "grid",
-                                                gridTemplateColumns: SPARE_GRID,
-                                                columnGap: 1,
-                                            }}
-                                        >
-                                            <Box sx={{ gridColumn: 2 }}>
-                                                <InfoTip title={tips.bar}>
-                                                    {t.tasks.diagram.runway.colSpare}
-                                                </InfoTip>
-                                            </Box>
-                                        </Box>
-                                    </Box>
-                                )}
-                                {open && (
-                                    <Box aria-label={text.listLabel} role="list">
-                                        {inGroup.map(renderRow)}
-                                    </Box>
-                                )}
-                            </Box>
-                        );
-                    })}
-                    <ProjectDoneList rows={done} onOpen={onOpenMilestone} />
-                    <Box
-                        sx={{
-                            px: 2,
-                            py: 1.25,
-                            borderTop: `1px solid ${g.border.default}`,
-                            ...type("body-xs"),
-                            color: g.text.secondary,
-                        }}
-                    >
-                        {text.footer}
-                    </Box>
-                </>
+                    </>
+                )}
+            </Box>
+            {marks.length > 0 && (
+                <SpareKey
+                    line={{ label: t.tasks.diagram.runway.keyDue, tip: tips.bar }}
+                    marks={marks}
+                    overTip={tips.keyOver}
+                    rtl={rtl}
+                    spareTip={tips.keySpare}
+                />
             )}
         </Box>
     );

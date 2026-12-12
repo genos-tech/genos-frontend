@@ -9038,10 +9038,7 @@ export const fr: DeepPartial<FullMessages> = {
             workload: {
                 groupLabel: "Regrouper le travail",
                 byPerson: "Par personne",
-                byPersonHint:
-                    "Chaque personne avec ses tâches ouvertes, le poids le plus élevé d'abord.",
                 byWindow: "Par échéance",
-                byWindowHint: "Un tableau du même travail, réparti selon l'échéance.",
                 tallBlock: "Plus la carte est haute, plus la tâche est grosse.",
                 howTooMuchShare: "1,5 fois une part égale d'environ {share} points, ou plus.",
                 colOverdue: "échéance avant le {date}",
@@ -9097,7 +9094,7 @@ export const fr: DeepPartial<FullMessages> = {
                 tooMuchTitle: "Trop",
                 howTooMuch: "1,5 fois cela ou plus.",
                 howOnePerson: "une seule personne, donc personne à comparer ici.",
-                colourIsDue: "Couleur = échéance :",
+                colourIsDue: "Échéance :",
                 weekRange: "{week} (7 prochains jours)",
                 points: "{count, plural, one {# point} other {# points}}",
                 tasks: "{count, plural, one {# tâche} other {# tâches}}",
@@ -9152,8 +9149,6 @@ export const fr: DeepPartial<FullMessages> = {
                 project: {
                     tabHint:
                         "Qui porte quelle part du projet, en points d’effort, jalon par jalon.",
-                    byPersonHint:
-                        "Chaque personne avec les jalons où elle a du travail en cours, le poids le plus élevé d’abord.",
                     noMilestone: "Sans jalon",
                     noMilestoneHint: "Tâches ouvertes de ce projet qui ne sont dans aucun jalon.",
                     across: "{count, plural, one {# jalon ouvert compté.} other {# jalons ouverts comptés.}}",
@@ -9174,7 +9169,7 @@ export const fr: DeepPartial<FullMessages> = {
                     howWeight: "Poids de tâche du jalon, de 1 à 25. Commencez par le plus élevé.",
                     hintWeightWord:
                         "La priorité du jalon multipliée par l’urgence de le commencer. Le même nombre que sur sa carte.",
-                    colourIsDue: "Couleur = échéance du jalon :",
+                    colourIsDue: "Échéance du jalon :",
                     colourNote:
                         "La couleur est l’échéance du jalon, pas les dates de ses tâches : {card} du tableau de bord peut donc colorer les mêmes points autrement.",
                     tallBlock:
@@ -9257,6 +9252,10 @@ export const fr: DeepPartial<FullMessages> = {
                 noDueLatest: "Aucune échéance, mesuré jusqu'à la dernière tâche",
                 noDueSprint: "Aucune échéance, mesuré jusqu'à la fin du sprint",
                 colSpare: "Jours de marge",
+                keyOver: "Jours de retard",
+                keyDue: "Échéance",
+                keySprintEnd: "Fin du sprint",
+                keyLatest: "Dernière tâche",
                 noSpare: "Aucun jour de marge",
                 spareLong:
                     "{count, plural, one {# jour ouvré de marge} other {# jours ouvrés de marge}}",
@@ -9338,6 +9337,8 @@ export const fr: DeepPartial<FullMessages> = {
                 footer: "Les dates avec « ~ » sont estimées par Genos et jamais enregistrées.",
                 openGraph: "Ouvrir le graphe des tâches de {title}",
                 tips: {
+                    keyOver: "Jours ouvrés dont la fin au plus tôt dépasse l’échéance.",
+                    keySpare: "Jours ouvrés entre la fin au plus tôt et l’échéance.",
                     bar: "La ligne est l’échéance du jalon. En rouge au-delà : jours ouvrés de retard de la fin au plus tôt. En gris avant : jours de marge. Pleine à 10 jours.",
                     viewGraph: "Les jalons en cartes, reliés par les lignes de blocage.",
                     viewRunway:

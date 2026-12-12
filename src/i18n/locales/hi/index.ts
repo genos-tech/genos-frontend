@@ -5813,9 +5813,7 @@ export const hi: DeepPartial<FullMessages> = {
             workload: {
                 groupLabel: "काम को कैसे बाँटें",
                 byPerson: "व्यक्ति के अनुसार",
-                byPersonHint: "हर व्यक्ति के खुले कार्य, सबसे अधिक टास्क वेट वाले पहले।",
                 byWindow: "देय अवधि के अनुसार",
-                byWindowHint: "वही काम, देय समय के अनुसार बाँटे गए बोर्ड पर।",
                 tallBlock: "ऊँचा कार्ड यानी बड़ा कार्य।",
                 howTooMuchShare: "लगभग {share} अंक के बराबर हिस्से का 1.5 गुना या अधिक।",
                 colOverdue: "{date} से पहले देय",
@@ -5868,7 +5866,7 @@ export const hi: DeepPartial<FullMessages> = {
                 tooMuchTitle: "बहुत ज़्यादा",
                 howTooMuch: "उसका 1.5 गुना या अधिक।",
                 howOnePerson: "एक ही व्यक्ति है, इसलिए तुलना के लिए कोई नहीं।",
-                colourIsDue: "रंग = देय समय:",
+                colourIsDue: "देय समय:",
                 weekRange: "{week} (अगले 7 दिन)",
                 points: "{count, plural, one {# अंक} other {# अंक}}",
                 tasks: "{count, plural, one {# कार्य} other {# कार्य}}",
@@ -5920,8 +5918,6 @@ export const hi: DeepPartial<FullMessages> = {
                 project: {
                     tabHint:
                         "प्रोजेक्ट का कितना काम किसके पास है, प्रयास अंकों में, माइलस्टोन के हिसाब से।",
-                    byPersonHint:
-                        "हर व्यक्ति और वे माइलस्टोन जिनमें उसका काम बाकी है, सबसे अधिक टास्क वेट पहले।",
                     noMilestone: "कोई माइलस्टोन नहीं",
                     noMilestoneHint:
                         "इस प्रोजेक्ट के वे बाकी टास्क जो किसी माइलस्टोन में नहीं हैं।",
@@ -5942,7 +5938,7 @@ export const hi: DeepPartial<FullMessages> = {
                     howWeight: "माइलस्टोन का टास्क वेट, 1 से 25। सबसे अधिक वाला पहले शुरू करें।",
                     hintWeightWord:
                         "माइलस्टोन की प्राथमिकता गुणा शुरू करने की जल्दी। उसके कार्ड वाली ही संख्या।",
-                    colourIsDue: "रंग = माइलस्टोन की नियत तारीख:",
+                    colourIsDue: "माइलस्टोन की नियत तारीख:",
                     colourNote:
                         "रंग माइलस्टोन की नियत तारीख है, टास्क की अपनी तारीखें नहीं, इसलिए डैशबोर्ड का {card} इन्हीं अंकों को अलग रंग दे सकता है।",
                     tallBlock: "ऊँचा कार्ड यानी अधिक अंक। {max} अंकों के बाद कार्ड और नहीं बढ़ता।",
@@ -6023,6 +6019,10 @@ export const hi: DeepPartial<FullMessages> = {
                 noDueLatest: "कोई नियत तारीख़ नहीं, आख़िरी टास्क तक नापा गया",
                 noDueSprint: "कोई नियत तारीख़ नहीं, स्प्रिंट के अंत तक नापा गया",
                 colSpare: "अतिरिक्त दिन",
+                keyOver: "अधिक दिन",
+                keyDue: "देय तारीख",
+                keySprintEnd: "स्प्रिंट अंत",
+                keyLatest: "आख़िरी कार्य",
                 noSpare: "कोई अतिरिक्त दिन नहीं",
                 spareLong: "{count, plural, other {# कार्य दिवस अतिरिक्त}}",
                 overLong: "{count, plural, other {# कार्य दिवस ऊपर}}",
@@ -6099,6 +6099,8 @@ export const hi: DeepPartial<FullMessages> = {
                 footer: "“~” वाली तारीख़ें Genos का अनुमान हैं और कभी सहेजी नहीं जातीं।",
                 openGraph: "{title} का टास्क ग्राफ़ खोलें",
                 tips: {
+                    keyOver: "सबसे जल्दी की समाप्ति देय तारीख से कितने कार्यदिवस आगे है।",
+                    keySpare: "सबसे जल्दी की समाप्ति और देय तारीख के बीच बचे कार्यदिवस।",
                     bar: "रेखा माइलस्टोन की नियत तारीख़ है। रेखा के आगे लाल: सबसे जल्दी समापन कितने कार्य दिवस देर से है। उससे पहले स्लेटी: अतिरिक्त दिन। 10 दिन पर पूरी भरती है।",
                     viewGraph: "माइलस्टोन कार्ड के रूप में, ब्लॉकर रेखाओं से जुड़े।",
                     viewRunway: "हर खुले माइलस्टोन का आकलन: क्या वह समय पर पूरा होगा?",

@@ -141,13 +141,13 @@ describe("Workload board by due window", () => {
         expect(data.openPreview).toHaveBeenCalledWith(3);
     });
 
-    it("writes the weight as words on the block, with no coloured mark", () => {
+    it("draws the weight on the block as the task table's chip", () => {
         mount();
         fireEvent.click(radio("By due window"));
-        const blocks = screen.getAllByTestId("board-block");
-        for (const block of blocks) {
-            expect(block.textContent).toMatch(/weight \d+/);
-            expect(block.querySelector('[role="img"]')).toBeNull();
+        const chips = document.querySelectorAll('[data-testid="board-block"] [data-weight-chip]');
+        expect(chips.length).toBeGreaterThan(0);
+        for (const chip of chips) {
+            expect(chip.getAttribute("aria-label")).toBe(`weight ${chip.textContent}`);
         }
     });
 
@@ -174,18 +174,13 @@ describe("Workload board by due window", () => {
         expect(head?.getAttribute("data-hint")).toContain(why);
     });
 
-    it("explains the switch and the block on hover", async () => {
+    it("puts no tooltip on the switch", () => {
         mount();
-        vi.useRealTimers();
-        // Read out on the focused button, not only drawn on hover.
-        const described = radio("By due window").getAttribute("aria-describedby")!;
-        expect(document.getElementById(described)?.textContent).toContain(
-            "split by when it is due"
-        );
-        fireEvent.mouseOver(radio("By due window"));
-        expect((await screen.findByRole("tooltip")).textContent).toContain(
-            "split by when it is due"
-        );
+        for (const name of ["By person", "By due window"]) {
+            expect(radio(name).getAttribute("aria-describedby")).toBeNull();
+            fireEvent.mouseOver(radio(name));
+        }
+        expect(screen.queryByRole("tooltip")).toBeNull();
     });
 
     it("says nothing in a window nobody has work in", () => {
