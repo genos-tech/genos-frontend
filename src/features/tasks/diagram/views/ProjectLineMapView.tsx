@@ -24,7 +24,6 @@ import { ProjectLineMapSvg } from "./projectLineMap/ProjectLineMapSvg";
 import { useProjectMapText, type ProjectMapShared } from "./projectLineMap/projectMapText";
 import { VerdictDot } from "./projectLineMap/VerdictDot";
 import type { TaskGraphViewProps } from "./taskGraphViews";
-import { ViewHint } from "./ViewHint";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
 const UPRIGHT_BELOW = 640;
@@ -155,39 +154,39 @@ const ProjectLineMapView = ({
                 borderTop: `1px solid ${g.border.subtle}`,
             }}
         >
-            <ViewHint hint={text.tips.link} sx={KEY} underline>
+            <InfoTip sx={KEY} title={text.tips.link}>
                 <Arrow color={g.text.tertiary} />
                 {text.legendLink}
-            </ViewHint>
+            </InfoTip>
             {early.length > 0 && (
-                <ViewHint hint={text.tips.early} sx={KEY} underline>
+                <InfoTip sx={KEY} title={text.tips.early}>
                     <Arrow color={g.danger.solid} />
                     {text.legendEarly}
-                </ViewHint>
+                </InfoTip>
             )}
             {!upright && (
-                <ViewHint hint={text.tips.today} sx={KEY} underline>
+                <InfoTip sx={KEY} title={text.tips.today}>
                     <Box
                         aria-hidden="true"
                         component="span"
                         sx={{ height: 14, borderInlineStart: `2px dashed ${g.accent.solid}` }}
                     />
                     {t.tasks.diagram.lineMap.today}
-                </ViewHint>
+                </InfoTip>
             )}
             {anySprint && (
-                <ViewHint hint={runway.tips.sprintEnds} sx={KEY} underline>
+                <InfoTip sx={KEY} title={runway.tips.sprintEnds}>
                     <DashedRing />
                     {text.legendSprint}
-                </ViewHint>
+                </InfoTip>
             )}
             {verdicts.map((v) => (
-                <ViewHint key={v} hint={runway.tips[v]} sx={KEY} underline>
+                <InfoTip key={v} sx={KEY} title={runway.tips[v]}>
                     <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
                         <VerdictDot cx={8} cy={8} r={6.5} verdict={v} />
                     </svg>
                     {runway.verdicts[v]}
-                </ViewHint>
+                </InfoTip>
             ))}
         </Box>
     );

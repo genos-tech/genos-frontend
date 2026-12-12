@@ -1,9 +1,9 @@
 import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
 import { Box } from "@mui/joy";
 
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
-import { ViewHint } from "./ViewHint";
 
 /**
  * "How sure is this?", on one person's tasks running at once (MIP-3160): the dates do not queue
@@ -14,7 +14,7 @@ export const SharedPersonNote = ({ count }: { count: number }) => {
     const words = t.tasks.diagram.lineMap.sure;
     if (count === 0) return null;
     return (
-        <ViewHint hint={fmt(words.shared, { count })} underline>
+        <InfoTip title={fmt(words.shared, { count })}>
             <Box component="span" data-testid="shared-person">
                 <GroupRoundedIcon
                     aria-hidden="true"
@@ -22,6 +22,6 @@ export const SharedPersonNote = ({ count }: { count: number }) => {
                 />
                 {fmt(words.sharedShort, { count })}
             </Box>
-        </ViewHint>
+        </InfoTip>
     );
 };

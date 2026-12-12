@@ -4,8 +4,8 @@
 import type { ReactNode } from "react";
 import { Box } from "@mui/joy";
 
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { g, type } from "../../../../theme/tokens";
-import { ViewHint } from "./ViewHint";
 
 export type ScheduleKeyItem = { label: string; tip: string; node: ReactNode };
 
@@ -32,17 +32,16 @@ export const ScheduleKey = ({
         }}
     >
         {items.map((item) => (
-            <ViewHint
+            <InfoTip
                 key={item.label}
-                hint={item.tip}
                 sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
-                underline
+                title={item.tip}
             >
                 <Box aria-hidden="true" component="span" sx={{ display: "flex" }}>
                     {item.node}
                 </Box>
                 {item.label}
-            </ViewHint>
+            </InfoTip>
         ))}
     </Box>
 );

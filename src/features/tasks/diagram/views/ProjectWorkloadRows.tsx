@@ -5,6 +5,7 @@ import { useId } from "react";
 import { Box } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
@@ -17,7 +18,6 @@ import { MAX_TASK_WEIGHT } from "../../utils/taskWeight";
 import { dueStripe } from "./dueColors";
 import { PointsBar } from "./PointsBar";
 import { MAX_BLOCK_POINTS, NO_MILESTONE } from "./projectWorkloadModel";
-import { ViewHint } from "./ViewHint";
 import { POINT_HEIGHT } from "./WorkloadBoard";
 import type { WorkloadTask } from "./workloadModel";
 
@@ -62,14 +62,9 @@ const MilestoneTitle = ({
 
     if (task.taskId === NO_MILESTONE)
         return (
-            <ViewHint
-                focusHint={focusHint}
-                hint={text.noMilestoneHint}
-                sx={{ fontWeight: 500 }}
-                underline
-            >
+            <InfoTip focusTitle={focusHint} sx={{ fontWeight: 500 }} title={text.noMilestoneHint}>
                 {words}
-            </ViewHint>
+            </InfoTip>
         );
 
     return (
@@ -191,25 +186,28 @@ export const ProjectWorkloadRow = ({
                 >
                     {id && <bdi dir="ltr">{id}</bdi>}
                     {weighed && (
-                        <ViewHint
-                            hint={fmt(text.hintWeight, weight)}
+                        <InfoTip
                             sx={{ display: "inline-flex" }}
-                            skipTab
+                            tabIndex={-1}
+                            title={fmt(text.hintWeight, weight)}
+                            underline={false}
                         >
                             <WeightChip
                                 label={fmt(workload.weightValue, weight)}
                                 size="sm"
                                 weight={task.weight}
                             />
-                        </ViewHint>
+                        </InfoTip>
                     )}
-                    <ViewHint hint={text.hintRowTasks} skipTab underline>
+                    <InfoTip tabIndex={-1} title={text.hintRowTasks}>
                         {fmt(workload.tasks, { count: share?.count ?? 0 })}
-                    </ViewHint>
+                    </InfoTip>
                 </Box>
             </Box>
-            <ViewHint
-                hint={text.hintRowPoints}
+            <InfoTip
+                tabIndex={-1}
+                title={text.hintRowPoints}
+                underline={false}
                 sx={{
                     display: "flex",
                     alignItems: "center",
@@ -217,15 +215,16 @@ export const ProjectWorkloadRow = ({
                     minWidth: 0,
                     "@container (max-width: 699px)": { gridColumn: 1 },
                 }}
-                skipTab
             >
                 <PointsBar bucket={bucket} max={maxShare} points={points} />
                 <Box component="span" sx={{ whiteSpace: "nowrap" }}>
                     {fmt(workload.points, { count: points })}
                 </Box>
-            </ViewHint>
-            <ViewHint
-                hint={due.hint}
+            </InfoTip>
+            <InfoTip
+                tabIndex={-1}
+                title={due.hint}
+                underline={false}
                 sx={{
                     width: "fit-content",
                     color:
@@ -237,10 +236,9 @@ export const ProjectWorkloadRow = ({
                     fontWeight: bucket === "overdue" || bucket === "today" ? 600 : 400,
                     "@container (max-width: 699px)": { gridColumn: 2, gridRow: 2 },
                 }}
-                skipTab
             >
                 {due.words}
-            </ViewHint>
+            </InfoTip>
         </Box>
     );
 };
@@ -308,8 +306,11 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                         task={task}
                     />
                 </Box>
-                <ViewHint
-                    hint={hint}
+                {/* The title is already a stop, and says the same. */}
+                <InfoTip
+                    tabIndex={-1}
+                    title={hint}
+                    underline={false}
                     sx={{
                         flexShrink: 0,
                         width: "fit-content",
@@ -319,8 +320,6 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                         whiteSpace: "nowrap",
                         color: g.text.secondary,
                     }}
-                    // The title is already a stop, and says the same.
-                    skipTab
                 >
                     {oneLine ? (
                         chip || pointWords
@@ -334,7 +333,7 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                             {chip} {pointWords}
                         </>
                     )}
-                </ViewHint>
+                </InfoTip>
             </Box>
         </Box>
     );

@@ -267,7 +267,7 @@ describe("WorkloadView", () => {
         mount(graphOf(TEAM));
         vi.useRealTimers();
         const row = screen.getAllByTestId("workload-task")[0];
-        const marks = [...row.querySelectorAll<HTMLElement>("[data-hint]")];
+        const marks = [...row.querySelectorAll<HTMLElement>("[data-infotip]")];
         expect(marks.map((mark) => mark.tabIndex)).toEqual([-1, -1, -1]);
         const title = row.querySelector("button")!;
         // jsdom has no keyboard focus ring of its own.

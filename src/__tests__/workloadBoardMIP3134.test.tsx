@@ -154,7 +154,9 @@ describe("Workload board by due window", () => {
     it("keeps each window total and the narrow stack's flag on the Tab key", () => {
         mount();
         fireEvent.click(radio("By due window"));
-        const totals = document.querySelectorAll<HTMLElement>('[data-cell] [data-hint^="Effort"]');
+        const totals = document.querySelectorAll<HTMLElement>(
+            '[data-cell] [data-infotip^="Effort"]'
+        );
         expect(totals.length).toBeGreaterThan(0);
         for (const total of totals) expect(total.tabIndex).toBe(0);
     });
@@ -170,8 +172,10 @@ describe("Workload board by due window", () => {
         // In the column's explanation, not as a paragraph in its head.
         const why = "Tasks without a due date land here. Set one on a task to move it.";
         expect(page).not.toContain(why);
-        const head = screen.getByRole("region", { name: "No date" }).querySelector("[data-hint]");
-        expect(head?.getAttribute("data-hint")).toContain(why);
+        const head = screen
+            .getByRole("region", { name: "No date" })
+            .querySelector("[data-infotip]");
+        expect(head?.getAttribute("data-infotip")).toContain(why);
     });
 
     it("puts no tooltip on the switch", () => {

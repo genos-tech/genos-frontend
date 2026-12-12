@@ -27,7 +27,6 @@ import { SpareBar } from "./SpareBar";
 import { SpareKey } from "./SpareKey";
 import { SPARE_GRID, spareColor } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
-import { ViewHint } from "./ViewHint";
 
 /** One grid for a row and for the column names over the rows. */
 const ROW_GRID = "minmax(0,1fr) 28px 96px minmax(200px,36%) 84px";
@@ -997,11 +996,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             borderTop: `1px solid ${g.border.default}`,
                         }}
                     >
-                        <ViewHint hint={t.tasks.diagram.lineMap.sure.hint} underline>
+                        <InfoTip title={t.tasks.diagram.lineMap.sure.hint}>
                             <Box component="b" sx={{ color: g.text.primary, fontWeight: 600 }}>
                                 {t.tasks.diagram.lineMap.sure.title}
                             </Box>
-                        </ViewHint>
+                        </InfoTip>
                         <SharedPersonNote count={shared} />
                     </Box>
                 )}
