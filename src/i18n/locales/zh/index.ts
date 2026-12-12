@@ -8533,9 +8533,9 @@ export const zh: DeepPartial<FullMessages> = {
             noDates: "没有日期",
             external: "外部",
             durationDays: "{count}天",
-            overdueCount: "{count} 逾期",
-            dueSoonCount: "{count} 即将到期",
-            blockedCount: "{count} 已阻塞",
+            overdueCount: "逾期 {count} 项",
+            dueSoonCount: "即将到期 {count} 项",
+            blockedCount: "已阻塞 {count} 项",
             // TODO(copy): MIP-3133 native reader.
             workload: {
                 groupLabel: "工作分组方式",

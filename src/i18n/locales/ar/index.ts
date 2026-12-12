@@ -5746,8 +5746,8 @@ export const ar: DeepPartial<FullMessages> = {
             external: "خارجي",
             durationDays: "{count}د",
             overdueCount: "{count} متأخرة",
-            dueSoonCount: "{count} مستحق قريبا",
-            blockedCount: "{count} محظور",
+            dueSoonCount: "{count} مستحقة قريبا",
+            blockedCount: "{count} محظورة",
             // TODO(copy): MIP-3133 native reader.
             workload: {
                 groupLabel: "تجميع العمل",
