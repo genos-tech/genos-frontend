@@ -13,7 +13,7 @@ const titleStyle = (size: ModalFrameSize) => {
     render(
         <CssVarsProvider>
             <I18nProvider>
-                <ModalFrame size={size} title="プロフィール - name" onClose={() => {}} open />
+                <ModalFrame size={size} title="プロフィール - name" open onClose={() => {}} />
             </I18nProvider>
         </CssVarsProvider>
     );
