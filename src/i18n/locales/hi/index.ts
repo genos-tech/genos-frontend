@@ -5841,7 +5841,8 @@ export const hi: DeepPartial<FullMessages> = {
                 noDueSprint: "कोई देय तारीख़ तय नहीं है। स्प्रिंट {date} को खत्म होता है।",
                 left: "कुल {count, plural, one {# प्रयास अंक} other {# प्रयास अंक}} में से {left} बचे हैं।",
                 effortTitle: "प्रयास अंक",
-                howEffort: "कार्य कितना बड़ा है। बहुत कम 1, कम 2, मध्यम 3, ज़्यादा 4, विस्तृत 5।",
+                howEffort:
+                    "कार्य कितना बड़ा है। {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5।",
                 weightTitle: "रंगीन संख्या",
                 howWeight: "टास्क वेट, 1 से 25। सबसे ऊँचा पहले शुरू करना चाहिए।",
                 markTitle: "बार पर निशान",
@@ -5863,7 +5864,7 @@ export const hi: DeepPartial<FullMessages> = {
                 whenNone: "कोई देय तारीख़ नहीं",
                 sureTitle: "यह कितना पक्का है?",
                 sureNoEffort:
-                    "प्रयास स्तर के बिना: {total} में से {count} कार्य। हर एक 1 अंक गिना जाता है।",
+                    "प्रयास स्तर के बिना: {total, plural, one {# कार्य} other {# कार्य}} में से {count}। हर एक 1 अंक गिना जाता है।",
                 sureAllEffort: "सभी बचे कार्यों का प्रयास स्तर तय है।",
                 sureAllDue: "सभी बचे कार्यों की देय तारीख़ तय है।",
                 sureNoneDue: "किसी की देय तारीख़ नहीं है, इसलिए उनका वेट केवल प्राथमिकता है।",

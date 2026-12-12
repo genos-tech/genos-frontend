@@ -4,7 +4,7 @@
  * explanations. Layout (narrow, right to left, light and dark) is checked by screenshot.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildCapacityMap } from "../features/tasks/components/dashboard/taskHomeHelpers";
@@ -217,14 +217,27 @@ describe("WorkloadView", () => {
         expect(fold.getAttribute("aria-expanded")).toBe("false");
     });
 
-    it("explains a number on focus and on a tap", async () => {
+    it("explains a number on a tap, and not when a finger only scrolls past", async () => {
         mount(graphOf(TEAM));
+        vi.useRealTimers();
         const weight = screen.getByRole("img", { name: "Task Weight 20/25" });
         expect(weight.tabIndex).toBe(0);
         fireEvent.touchStart(weight);
-        vi.useRealTimers();
+        fireEvent.touchMove(weight);
+        fireEvent.touchEnd(weight);
+        expect(screen.queryByRole("tooltip")).toBeNull();
+        fireEvent.click(weight);
         const tip = await screen.findByRole("tooltip");
         expect(tip.textContent).toContain("priority times how soon the task must start");
+        fireEvent.keyDown(weight, { key: "Escape" });
+        await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    });
+
+    it("says nothing about one person when nobody is assigned", () => {
+        mount(graphOf([{ id: 2, who: null }]));
+        expect(page()).toContain("Nobody has the open work yet");
+        expect(page()).not.toContain("one person");
+        expect(page()).not.toContain("Too much");
     });
 
     it("says why there is nothing to show", () => {

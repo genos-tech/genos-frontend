@@ -8908,11 +8908,11 @@ export const ja: DeepPartial<FullMessages> = {
                 noDue: "期限は設定されていません。",
                 noDueSprint: "期限は設定されていません。スプリントは{date}に終わります。",
                 left: "全{count, plural, other {#}}ポイントのうち、残りは{left}ポイントです。",
-                effortTitle: "Effortポイント",
+                effortTitle: "作業量ポイント",
                 howEffort:
-                    "タスクの大きさです。Minimal 1、Low 2、Moderate 3、High 4、Extensive 5。",
+                    "タスクの大きさです。{minimal} 1、{low} 2、{moderate} 3、{high} 4、{extensive} 5。",
                 weightTitle: "色付きの数字",
-                howWeight: "Task Weight（1〜25）。大きいものから着手します。",
+                howWeight: "タスクの重み（1〜25）。大きいものから着手します。",
                 markTitle: "バーの縦線",
                 howMark: "均等に分けた場合の量です。",
                 tooMuchTitle: "多すぎ",
@@ -8932,22 +8932,22 @@ export const ja: DeepPartial<FullMessages> = {
                 whenNone: "期限なし",
                 sureTitle: "どこまで正確？",
                 sureNoEffort:
-                    "Effortレベル未設定：{total}件中{count}件。各1ポイントとして数えます。",
-                sureAllEffort: "未完了のタスクはすべてEffortレベルが設定されています。",
+                    "作業量レベル未設定：{total, plural, other {#件}}中{count}件。各1ポイントとして数えます。",
+                sureAllEffort: "未完了のタスクはすべて作業量レベルが設定されています。",
                 sureAllDue: "未完了のタスクはすべて期限が設定されています。",
-                sureNoneDue: "期限のあるタスクがないため、Weightは優先度だけで決まります。",
+                sureNoneDue: "期限のあるタスクがないため、重みは優先度だけで決まります。",
                 sureSomeDue:
-                    "期限なし：{total}件中{count}件。これらのWeightは優先度だけで決まります。",
+                    "期限なし：{total}件中{count}件。これらの重みは優先度だけで決まります。",
                 hintPoints:
-                    "EffortポイントはEffortレベルから決まるタスクの大きさです。未設定は1です。ダッシュボードの「{card}」も同じポイントを使います。",
+                    "作業量ポイントは作業量レベルから決まるタスクの大きさです。未設定は1です。ダッシュボードの「{card}」も同じポイントを使います。",
                 hintWeightWord:
-                    "優先度 × 着手の緊急度です。ダッシュボードの「Weightの上位」と同じ数値です。",
+                    "優先度 × 着手の緊急度です。ダッシュボードの「重みの上位」と同じ数値です。",
                 hintWeight:
-                    "Task Weight {weight}/{max}：優先度 × 着手の緊急度。期限がない場合は優先度だけで決まります。",
+                    "タスクの重み {weight}/{max}：優先度 × 着手の緊急度。期限がない場合は優先度だけで決まります。",
                 hintEffort:
-                    "タスクに設定されたEffortレベル「{level}」によるもので、担当者の合計に{points}ポイント加わります。",
+                    "タスクに設定された作業量レベル「{level}」によるもので、担当者の合計に{points}ポイント加わります。",
                 hintEffortUnset:
-                    "このタスクはEffortレベルが未設定なので、1ポイントとして数えます。",
+                    "このタスクは作業量レベルが未設定なので、1ポイントとして数えます。",
                 hintTotal:
                     "この担当者の、ここにある未完了タスクのポイントと件数です。ダッシュボードの「{card}」は全プロジェクトを数えるため、多くなることがあります。",
                 hintNobodyTotal: "ここにある担当者なしの未完了タスクのポイントと件数です。",
@@ -8956,8 +8956,8 @@ export const ja: DeepPartial<FullMessages> = {
                 hintTooMuch:
                     "均等割りの1.5倍以上を持つ人に表示します。担当者が1人のときは比べる相手がいません。",
                 hintLeft:
-                    "未完了タスクのポイントと、完了分を含めた合計です。見送り（Rejected）と削除したタスクは数えません。",
-                hintSure: "これらの数値は、タスクに設定されたEffortレベルと期限にもとづきます。",
+                    "未完了タスクのポイントと、完了分を含めた合計です。却下と削除したタスクは数えません。",
+                hintSure: "これらの数値は、タスクに設定された作業量レベルと期限にもとづきます。",
                 hintBucket: {
                     overdue: "タスクの期限が過ぎています。",
                     today: "タスクの期限は今日です。",

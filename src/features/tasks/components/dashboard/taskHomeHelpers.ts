@@ -13,7 +13,8 @@ export const isCapacityTask = (t: EffectiveTask): boolean =>
 
 export const buildCapacityMap = (
     tasks: EffectiveTask[],
-    unassignedLabel: string
+    unassignedLabel: string,
+    now?: Date
 ): Map<string, CapacityEntry> => {
     const map = new Map<string, CapacityEntry>();
     for (const t of tasks) {
@@ -32,7 +33,7 @@ export const buildCapacityMap = (
             count: 0,
         };
         const pts = effortPoints(t.effortLevel);
-        const bucket = dueBucket(t.dueDate);
+        const bucket = dueBucket(t.dueDate, now);
         entry.buckets[bucket] += pts;
         entry.total += pts;
         entry.count += 1;

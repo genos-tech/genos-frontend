@@ -8564,7 +8564,8 @@ export const zh: DeepPartial<FullMessages> = {
                 noDueSprint: "未设置截止日期。冲刺于 {date} 结束。",
                 left: "共 {count, plural, other {#}} 分，剩余 {left} 分。",
                 effortTitle: "工作量分值",
-                howEffort: "表示任务的大小：极小 1、低 2、中等 3、高 4、极大 5。",
+                howEffort:
+                    "表示任务的大小：{minimal} 1、{low} 2、{moderate} 3、{high} 4、{extensive} 5。",
                 weightTitle: "彩色数字",
                 howWeight: "任务权重，1 到 25。数值最高的应最先开始。",
                 markTitle: "条上的竖线",
@@ -8585,7 +8586,8 @@ export const zh: DeepPartial<FullMessages> = {
                 whenDue: "截止 {date}",
                 whenNone: "无截止日期",
                 sureTitle: "这有多准确？",
-                sureNoEffort: "未设置工作量：{total} 个任务中有 {count} 个，每个按 1 分计。",
+                sureNoEffort:
+                    "未设置工作量：{total, plural, other {# 个任务}}中有 {count} 个，每个按 1 分计。",
                 sureAllEffort: "所有未完成任务都设置了工作量。",
                 sureAllDue: "所有未完成任务都有截止日期。",
                 sureNoneDue: "所有任务都没有截止日期，因此权重仅取决于优先级。",

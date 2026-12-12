@@ -67,7 +67,7 @@ export const buildWorkload = (
     const byId = new Map<string, TaskTableProps>();
     for (const row of rows) if (row.id) byId.set(String(row.id), row);
     const effective = deriveEffectiveTasks(byId);
-    const capacity = buildCapacityMap(effective, unassignedLabel);
+    const capacity = buildCapacityMap(effective, unassignedLabel, now);
 
     const tasksOf = new Map<string, WorkloadTask[]>();
     let donePoints = 0;

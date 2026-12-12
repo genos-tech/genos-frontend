@@ -15,7 +15,7 @@ import {
 import { AssigneeAvatar } from "../../components/card";
 import { BUCKET_TONE, BUCKETS } from "../../components/dashboard/capacityBuckets";
 import { StatusLabel } from "../../components/meta/StatusLabel";
-import { toneCss, toneSolid } from "../../meta/taskTone";
+import { EFFORT_NAMES, toneCss, toneSolid } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { MAX_TASK_WEIGHT, weightBand, type DueBucket } from "../../utils/taskWeight";
@@ -473,7 +473,8 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                             }}
                         >
                             {fmt(text.flag, {
-                                count: Math.round(person.points - (work.evenShare ?? 0)),
+                                // From the rounded share, the one the sentence on top says.
+                                count: person.points - Math.round(work.evenShare ?? 0),
                             })}
                         </ViewHint>
                     </Box>
@@ -564,16 +565,28 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                     borderBottom: `1px solid ${g.border.subtle}`,
                 }}
             >
-                {term(text.effortTitle, hintPoints, text.howEffort)}
+                {term(
+                    text.effortTitle,
+                    hintPoints,
+                    fmt(
+                        text.howEffort,
+                        Object.fromEntries(
+                            EFFORT_NAMES.map((name) => [
+                                name.toLowerCase(),
+                                taskMetaLabel(name, t.tasks.filters),
+                            ])
+                        )
+                    )
+                )}
                 {term(text.weightTitle, text.hintWeightWord, text.howWeight)}
-                {work.persons > 1 ? (
+                {work.persons > 1 && (
                     <>
                         {term(text.markTitle, text.hintShare, text.howMark)}
                         {term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch)}
                     </>
-                ) : (
-                    term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)
                 )}
+                {work.persons === 1 &&
+                    term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
                 <Box
                     sx={{
                         display: "flex",

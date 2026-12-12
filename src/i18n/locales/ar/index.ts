@@ -5779,7 +5779,8 @@ export const ar: DeepPartial<FullMessages> = {
                 noDueSprint: "لم يُحدد تاريخ استحقاق. ينتهي السبرنت في {date}.",
                 left: "المتبقي {left} من أصل {count, plural, one {نقطة واحدة} two {نقطتين} few {# نقاط} other {# نقطة}} من الجهد.",
                 effortTitle: "نقاط الجهد",
-                howEffort: "حجم المهمة: ضئيلة 1، منخفضة 2، متوسطة 3، عالية 4، واسعة 5.",
+                howEffort:
+                    "حجم المهمة: {minimal} 1، {low} 2، {moderate} 3، {high} 4، {extensive} 5.",
                 weightTitle: "الرقم الملوّن",
                 howWeight: "وزن المهمة، من 1 إلى 25. يُبدأ بالأعلى أولًا.",
                 markTitle: "العلامة على الشريط",
@@ -5800,7 +5801,8 @@ export const ar: DeepPartial<FullMessages> = {
                 whenDue: "تستحق {date}",
                 whenNone: "بلا تاريخ استحقاق",
                 sureTitle: "ما مدى دقة هذا؟",
-                sureNoEffort: "بلا مستوى جهد: {count} من {total} مهام. تُحسب كل منها نقطة واحدة.",
+                sureNoEffort:
+                    "بلا مستوى جهد: {count} من {total, plural, one {# مهمة} two {# مهمة} few {# مهام} other {# مهمة}}. تُحسب كل منها نقطة واحدة.",
                 sureAllEffort: "لكل المهام المتبقية مستوى جهد.",
                 sureAllDue: "لكل المهام المتبقية تاريخ استحقاق.",
                 sureNoneDue: "لا تاريخ استحقاق لأي منها، فوزنها هو أولويتها فقط.",

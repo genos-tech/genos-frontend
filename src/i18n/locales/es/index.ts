@@ -5894,7 +5894,7 @@ export const es: DeepPartial<FullMessages> = {
                 left: "Quedan {left} de {count, plural, one {# punto de esfuerzo} other {# puntos de esfuerzo}}.",
                 effortTitle: "Puntos de esfuerzo",
                 howEffort:
-                    "lo grande que es una tarea. Mínimo 1, Bajo 2, Moderado 3, Alto 4, Extenso 5.",
+                    "lo grande que es una tarea. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
                 weightTitle: "Número con color",
                 howWeight: "peso de la tarea, de 1 a 25. La más alta se debería empezar primero.",
                 markTitle: "Marca en la barra",
@@ -5916,7 +5916,7 @@ export const es: DeepPartial<FullMessages> = {
                 whenNone: "Sin fecha límite",
                 sureTitle: "¿Qué tan fiable es?",
                 sureNoEffort:
-                    "Sin nivel de esfuerzo: {count} de {total} tareas. Cada una cuenta 1 punto.",
+                    "Sin nivel de esfuerzo: {count} de {total, plural, one {# tarea} other {# tareas}}. Cada una cuenta 1 punto.",
                 sureAllEffort: "Todas las tareas pendientes tienen nivel de esfuerzo.",
                 sureAllDue: "Todas las tareas pendientes tienen fecha límite.",
                 sureNoneDue: "Ninguna tiene fecha límite, así que su peso es solo su prioridad.",

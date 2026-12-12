@@ -2213,7 +2213,8 @@ export const tasks = {
             noDueSprint: "No due date is set. The sprint ends {date}.",
             left: "{left} of {count, plural, one {# effort point is} other {# effort points are}} left.",
             effortTitle: "Effort points",
-            howEffort: "how big a task is. Minimal 1, Low 2, Moderate 3, High 4, Extensive 5.",
+            howEffort:
+                "how big a task is. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
             weightTitle: "Coloured number",
             howWeight: "Task Weight, 1 to 25. The highest should be started first.",
             markTitle: "Mark across a bar",
@@ -2235,7 +2236,7 @@ export const tasks = {
             whenNone: "No due date",
             sureTitle: "How sure is this?",
             sureNoEffort:
-                "Without an effort level: {count} of {total} tasks. Each counts as 1 point.",
+                "Without an effort level: {count} of {total, plural, one {# task} other {# tasks}}. Each counts as 1 point.",
             sureAllEffort: "Every open task has an effort level.",
             sureAllDue: "Every open task has a due date.",
             sureNoneDue: "None has a due date, so their Weight is only their priority.",
