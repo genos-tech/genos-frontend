@@ -632,11 +632,6 @@ export const MessageListRenderer = ({
                 itemContent={itemContent}
                 rangeChanged={handleRangeChanged}
                 scrollerRef={handleScrollerRef}
-                // A row above the screen that measures other than estimated moves the list, and
-                // Virtuoso moves it back. By default it does so a frame later, after the wrong
-                // place was painted: that is a flicker on every tall row scrolled up to (MIP-3184),
-                // and every kind of chat and thread has them (MIP-3189).
-                skipAnimationFrameInResizeObserver
                 style={virtuosoStyle}
                 totalCount={messages.length}
                 defaultItemHeight={
@@ -651,6 +646,11 @@ export const MessageListRenderer = ({
                         ? { align: "start", index: firstUnreadIndex }
                         : { align: "end", index: "LAST" }
                 }
+                // A row above the screen that measures other than estimated moves the list, and
+                // Virtuoso moves it back. By default it does so a frame later, after the wrong
+                // place was painted: that is a flicker on every tall row scrolled up to (MIP-3184),
+                // and every kind of chat and thread has them (MIP-3189).
+                skipAnimationFrameInResizeObserver
             />
             {/* Custom scroll-position indicator (touch devices only — the
                 hook no-ops on fine-pointer desktop). Absolutely positioned
