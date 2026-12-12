@@ -112,8 +112,8 @@ export const TaskGraphViewSamples = () => {
                 {SCHEDULES.map((s, i) => (
                     <Box
                         key={s.name}
-                        component="button"
                         aria-pressed={i === which}
+                        component="button"
                         sx={{
                             all: "unset",
                             cursor: "pointer",

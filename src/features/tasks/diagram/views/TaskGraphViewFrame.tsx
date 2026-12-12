@@ -106,6 +106,7 @@ export const TaskGraphViewFrame = ({
                         aria-pressed={isDefault}
                         color="neutral"
                         size="sm"
+                        variant="plain"
                         startDecorator={
                             isDefault ? (
                                 <PushPinRoundedIcon sx={{ fontSize: 16, color: g.accent.text }} />
@@ -120,7 +121,6 @@ export const TaskGraphViewFrame = ({
                             "--Button-gap": { xs: "0px", sm: "0.5rem" },
                             px: { xs: 1, sm: 1.25 },
                         }}
-                        variant="plain"
                         onClick={() => {
                             if (!isDefault) onSetDefault(active);
                         }}
