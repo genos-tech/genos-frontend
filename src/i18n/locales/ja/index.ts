@@ -8874,6 +8874,8 @@ export const ja: DeepPartial<FullMessages> = {
             untitled: "無題",
             newTask: "新しいタスク",
             newSubTask: "新しいサブタスク",
+            parentRemoved: "{child}は{parent}の下ではなくなりました",
+            linesRemoved: "{count}件のリンクを削除しました",
             setDates: "+ 日付を設定する",
             noDates: "日付なし",
             external: "外部",

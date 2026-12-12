@@ -9031,6 +9031,8 @@ export const fr: DeepPartial<FullMessages> = {
             untitled: "Sans titre",
             newTask: "Nouvelle tâche",
             newSubTask: "Nouvelle sous-tâche",
+            parentRemoved: "{child} n’est plus sous {parent}",
+            linesRemoved: "Liens supprimés : {count}",
             setDates: "+ Définir les dates",
             noDates: "Aucune date",
             external: "Externe",

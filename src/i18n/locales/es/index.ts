@@ -5854,6 +5854,8 @@ export const es: DeepPartial<FullMessages> = {
             untitled: "Intitulado",
             newTask: "Nueva tarea",
             newSubTask: "Nueva subtarea",
+            parentRemoved: "{child} ya no está bajo {parent}",
+            linesRemoved: "Vínculos eliminados: {count}",
             setDates: "+ Establecer fechas",
             noDates: "Sin fechas",
             external: "Externo",

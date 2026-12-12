@@ -8529,6 +8529,8 @@ export const zh: DeepPartial<FullMessages> = {
             untitled: "无题",
             newTask: "新任务",
             newSubTask: "新的子任务",
+            parentRemoved: "{child}不再属于{parent}",
+            linesRemoved: "已删除 {count} 个链接",
             setDates: "+ 设置日期",
             noDates: "没有日期",
             external: "外部",

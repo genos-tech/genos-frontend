@@ -5741,6 +5741,8 @@ export const ar: DeepPartial<FullMessages> = {
             untitled: "بدون عنوان",
             newTask: "مهمة جديدة",
             newSubTask: "مهمة فرعية جديدة",
+            parentRemoved: "لم يعد {child} تابعًا لـ {parent}",
+            linesRemoved: "الروابط المحذوفة: {count}",
             setDates: "+ تحديد التواريخ",
             noDates: "لا تواريخ",
             external: "خارجي",

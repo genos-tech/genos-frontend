@@ -5802,6 +5802,8 @@ export const hi: DeepPartial<FullMessages> = {
             untitled: "शीर्षकहीन",
             newTask: "नया कार्य",
             newSubTask: "नया उप-कार्य",
+            parentRemoved: "{child} अब {parent} के अंतर्गत नहीं है",
+            linesRemoved: "{count} लिंक हटाए गए",
             setDates: "+ तिथियां निर्धारित करें",
             noDates: "कोई तारीख़ नहीं",
             external: "बाहरी",

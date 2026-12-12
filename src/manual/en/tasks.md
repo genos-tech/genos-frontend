@@ -63,7 +63,7 @@ Rest on, focus or tap a word, figure or estimated date in these views to read wh
 
 ### Graph
 
-Tasks as cards, joined by parent and blocker lines. You can rename a task, set its dates and status, add a sub-task and link tasks from here.
+Tasks as cards, joined by parent and blocker lines. You can rename a task, set its dates and status, add a sub-task and link tasks from here. To remove a line, click it (or press **L** on a card to pick one), then press Delete or Backspace. **Undo** brings it back. A line to a card of another project, or to a dimmed card, cannot be removed here.
 
 ### Line map
 

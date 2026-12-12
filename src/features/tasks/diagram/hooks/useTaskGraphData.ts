@@ -176,6 +176,10 @@ export const useTaskGraphData = ({
         [withOverview, useSM, projectId]
     );
 
+    // A write that waited behind an Undo toast can read the graph after the dialog closed.
+    const enabledRef = useRef(enabled);
+    enabledRef.current = enabled;
+
     const refresh = useCallback(
         async (opts?: { fit?: boolean; layout?: boolean }): Promise<TaskGraph | null> => {
             setError(null);
@@ -188,6 +192,8 @@ export const useTaskGraphData = ({
                 setLoading(false);
                 return null;
             }
+            // Closed: hand the graph to the caller and keep nothing for the next open.
+            if (!enabledRef.current) return graph;
             commitGraph(graph);
             // Drawn, but some dependency lines could not be loaded (MIP-1416): say so
             // rather than show those cards as unconnected.
