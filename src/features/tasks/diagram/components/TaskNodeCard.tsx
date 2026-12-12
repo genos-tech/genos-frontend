@@ -196,7 +196,10 @@ export const TaskNodeView = ({
                     // `onOpenPreview`).
                     <AppTooltip title={t.tasks.diagram.tooltips.openTask}>
                         <Box component="span" sx={{ display: "inline-flex" }}>
-                            <NodeIconButton onClick={onOpenPreview}>
+                            <NodeIconButton
+                                label={t.tasks.diagram.tooltips.openTask}
+                                onClick={onOpenPreview}
+                            >
                                 <LaunchRoundedIcon sx={{ fontSize: 14 }} />
                             </NodeIconButton>
                         </Box>
@@ -353,7 +356,11 @@ export const TaskNodeView = ({
                 {!isExternal && (
                     <AppTooltip title={t.tasks.diagram.tooltips.addSubTask}>
                         <Box component="span" sx={{ display: "inline-flex" }}>
-                            <NodeIconButton size={24} onClick={() => void onAddSubtask()}>
+                            <NodeIconButton
+                                label={t.tasks.diagram.tooltips.addSubTask}
+                                size={24}
+                                onClick={() => void onAddSubtask()}
+                            >
                                 <AddRoundedIcon sx={{ fontSize: 16 }} />
                             </NodeIconButton>
                         </Box>

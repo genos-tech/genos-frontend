@@ -73,3 +73,26 @@ describe("a milestone card on the graph", () => {
         for (const control of controls) expect(control.getAttribute("tabindex")).toBe("-1");
     });
 });
+
+describe("a task card's controls", () => {
+    it("names its icon buttons and its progress bar", () => {
+        const data = {
+            task: { id: "7", displayId: "M-7", title: "Release", status: "Open" },
+            isMilestone: true,
+            totalDescendantCount: 4,
+            closedDescendantCount: 1,
+            onChange: vi.fn(),
+            onOpenPreview: vi.fn(),
+            onAddSubtask: vi.fn(),
+        };
+        const { container, getByRole } = render(
+            <CssVarsProvider>
+                <MilestoneNodeCard {...({ data } as unknown as NodeProps)} />
+            </CssVarsProvider>
+        );
+        for (const button of container.querySelectorAll("button")) {
+            expect(button.getAttribute("aria-label") || button.textContent).toBeTruthy();
+        }
+        expect(getByRole("progressbar").getAttribute("aria-label")).toBe("3 of 4 tasks remaining");
+    });
+});

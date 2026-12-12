@@ -418,12 +418,16 @@ export const ModalTaskDiagram = ({
                                 <LinearProgress
                                     color={progressPct === 100 ? "success" : "primary"}
                                     size="sm"
+                                    value={progressPct}
+                                    aria-label={fmt(t.tasks.diagram.tooltips.tasksRemaining, {
+                                        remaining: overview.total - overview.closed,
+                                        total: overview.total,
+                                    })}
                                     sx={{
                                         "--LinearProgress-thickness": "6px",
                                         // The track: on this box its own grey cannot be seen.
                                         backgroundColor: g.border.strong,
                                     }}
-                                    value={progressPct}
                                     determinate
                                 />
                                 {headerHealth && overview.total > 0 && (
@@ -433,6 +437,7 @@ export const ModalTaskDiagram = ({
                                         })}
                                     >
                                         <Box
+                                            role="img"
                                             sx={{
                                                 position: "absolute",
                                                 top: -2,

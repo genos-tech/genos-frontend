@@ -211,13 +211,17 @@ export const DurationText = ({ children }: { children: ReactNode }) => (
 export const NodeIconButton = ({
     onClick,
     children,
+    label,
     size = 22,
 }: {
+    /** The button's accessible name: the words of its tooltip. */
+    label: string;
     onClick: () => void;
     children: ReactNode;
     size?: number;
 }) => (
     <IconButton
+        aria-label={label}
         size="sm"
         variant="plain"
         sx={{
