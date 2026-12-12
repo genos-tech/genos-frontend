@@ -148,7 +148,7 @@ export const ModalTaskDiagram = ({
     const [chosenView, setChosenView] = useState<TaskGraphViewId | null>(initialView ?? null);
     // The milestone opened from a project view, one level down, over this dialog.
     const [openMilestone, setOpenMilestone] = useState<number | null>(null);
-    const registered: TaskGraphViewId[] = scheduleViews.map((v) => v.id);
+    const registered: TaskGraphViewId[] = ["graph", ...scheduleViews.map((v) => v.id)];
     const view =
         chosenView != null && registered.includes(chosenView)
             ? chosenView
