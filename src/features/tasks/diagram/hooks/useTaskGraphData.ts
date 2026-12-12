@@ -138,6 +138,16 @@ export const useTaskGraphData = ({
     }, []);
     const getGraph = useCallback(() => graphRef.current, []);
 
+    // The days can arrive after the graph (the project list still loading) or change while it
+    // is open: stamp the graph again, and lay the canvas out so its cards count in them too.
+    const workingDaysKey = workingDays?.join();
+    useEffect(() => {
+        const current = graphRef.current;
+        if (!current || current.workingDays?.join() === workingDaysKey) return;
+        commitGraph(current);
+        requestLayout(false);
+    }, [workingDaysKey, commitGraph, requestLayout]);
+
     // Task ids created during THIS session (a card's add-subtask button): their cards get the
     // "newly created" accent. A ref that only grows, so it lasts until the diagram is closed.
     const newTaskIdsRef = useRef<Set<number>>(new Set());
@@ -607,9 +617,8 @@ export const useTaskGraphData = ({
     );
 
     const graph = useMemo(
-        () =>
-            loadedGraph ? { ...overlayGraphDeletes(loadedGraph, undoHidden), workingDays } : null,
-        [loadedGraph, undoHidden, workingDays]
+        () => (loadedGraph ? overlayGraphDeletes(loadedGraph, undoHidden) : null),
+        [loadedGraph, undoHidden]
     );
 
     return {
