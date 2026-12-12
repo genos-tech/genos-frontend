@@ -6,7 +6,8 @@
 //   least `WEEK_DAY_PX` a day, labels weeks, and scrolls sideways.
 // - A label (the task's title, shortened) sits above or below its stop. It takes the first free
 //   place, going one level further out each time, so every stop keeps its label and no label ever
-//   covers another. A row is as tall as its labels need.
+//   covers another. A row is as tall as its labels need. A shortened title then takes the free
+//   room beside it (MIP-3155).
 // - In a right-to-left language time runs right to left: `x` is mirrored, nothing else changes.
 
 import type { LabelSide, LineMap } from "./layoutLineMap";
@@ -17,8 +18,10 @@ export const WEEK_DAY_PX = 22;
 export const LONG_MILESTONE_DAYS = 40;
 export const PAD_X = 36;
 export const AXIS_HEIGHT = 38;
-/** A title on the map is cut to this width; the whole one is in the tooltip. */
+/** A title on the map is cut to this width to find its place; the whole one is in the tooltip. */
 export const LABEL_MAX_PX = 150;
+/** A cut title with free room beside it grows up to this width. */
+export const LABEL_GROWN_MAX_PX = 240;
 export const LABEL_LINE_PX = 14;
 /** The least room above and below the line of a row. */
 const ROW_HALF = 40;
@@ -165,7 +168,8 @@ const charWidth = (c: string): number => ((c.codePointAt(0) ?? 0) >= 0x2e80 ? 11
 /** Width of a label in px: an estimate, so layout needs no measuring. */
 export const labelWidth = (text: string): number => {
     let w = 8;
-    for (const c of text) w += charWidth(c);
+    // The direction marks `fitLabel` adds take no room.
+    for (const c of text) if (c !== "\u200e" && c !== "\u200f") w += charWidth(c);
     return Math.ceil(w);
 };
 
@@ -194,6 +198,8 @@ export type LabelInput = {
     row: number;
     x: number;
     text: string;
+    /** The whole title, when `text` is a cut one that may grow (see `growLabels`). */
+    full?: string;
     /** The side `layoutLineMap` prefers. */
     prefer: LabelSide;
 };
@@ -226,6 +232,59 @@ export const placeLabels = (
                 break;
             }
         }
+    }
+    return out;
+};
+
+/** More than the widest character, so a title that has room always gains at least one. */
+const GROW_STEP_PX = 12;
+
+/**
+ * Gives each cut title the room left beside it in its own slot, up to `LABEL_GROWN_MAX_PX`. No
+ * title changes row, side or level, so the rows keep their heights. Titles that want the same
+ * room grow in turn and share it. A title moves off its stop only as far as it has to.
+ */
+export const growLabels = (
+    inputs: readonly LabelInput[],
+    places: ReadonlyMap<number, LabelPlace>,
+    width = Infinity
+): Map<number, LabelPlace & { text: string }> => {
+    const out = new Map<number, LabelPlace & { text: string }>();
+    const slots = new Map<string, number[]>();
+    for (const item of inputs) {
+        const p = places.get(item.taskId);
+        if (!p) continue;
+        out.set(item.taskId, { ...p, text: item.text });
+        const key = `${item.row}:${p.side}:${p.level}`;
+        slots.set(key, [...(slots.get(key) ?? []), item.taskId]);
+    }
+    for (const list of slots.values()) list.sort((a, b) => out.get(a)!.x - out.get(b)!.x);
+    const half = (id: number) => labelWidth(out.get(id)!.text) / 2;
+    // The width each cut title is allowed so far. It rises in steps even where a step gains no
+    // letter (the next one is a space), so that title still gets to the letter after it.
+    const allowed = new Map<number, number>();
+    let growing = inputs.filter((i) => i.full && i.full !== i.text && out.has(i.taskId));
+    while (growing.length > 0) {
+        growing = growing.filter((item) => {
+            const own = out.get(item.taskId)!;
+            const list = slots.get(`${item.row}:${own.side}:${own.level}`)!;
+            const at = list.indexOf(item.taskId);
+            const prev = list[at - 1];
+            const next = list[at + 1];
+            const lo = prev == null ? 2 : out.get(prev)!.x + half(prev) + 2;
+            const hi = next == null ? width - 2 : out.get(next)!.x - half(next) - 2;
+            const was = allowed.get(item.taskId) ?? labelWidth(own.text);
+            const max = Math.min(was + GROW_STEP_PX, hi - lo, LABEL_GROWN_MAX_PX);
+            if (max <= was) return false;
+            allowed.set(item.taskId, max);
+            const text = fitLabel(item.full!, max);
+            const w = labelWidth(text);
+            if (w > labelWidth(own.text) && w <= hi - lo) {
+                own.text = text;
+                own.x = Math.max(lo + w / 2, Math.min(item.x, hi - w / 2));
+            }
+            return own.text !== item.full;
+        });
     }
     return out;
 };

@@ -15,6 +15,7 @@ import { tasksInLoops } from "../features/tasks/diagram/utils/lineMapFacts";
 import {
     buildAxis,
     fitLabel,
+    LABEL_GROWN_MAX_PX,
     labelWidth,
     mondayOf,
     placeLabels,
@@ -557,7 +558,8 @@ describe("complex dependencies", () => {
         const graph = shape([{ id: 10, title: long }], []);
         const { container } = renderView(computeSchedule(graph, TODAY), graph);
         const label = container.querySelector('[data-stop="10"] text:last-of-type')?.textContent;
-        expect(label).toBe(fitLabel(long));
+        // A lone title has the room beside it, up to the widest a title gets (MIP-3155).
+        expect(label).toBe(fitLabel(long, LABEL_GROWN_MAX_PX));
         // The mark after it keeps the "…" at the end of a name read in the other direction.
         expect(label?.endsWith("…\u200e")).toBe(true);
         expect(fitLabel("مراجعة شاشات تسجيل الدخول في التطبيق الجديد قبل الإصدار")).toMatch(
