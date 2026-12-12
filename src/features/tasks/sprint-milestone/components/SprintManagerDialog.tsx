@@ -10,6 +10,7 @@ import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { g } from "../../../../theme/tokens";
 import { todayCalendarIso } from "../../../../utils/calendarDate";
 import { StatusLabel } from "../../components/meta/StatusLabel";
 import { Sprint } from "../types";
@@ -316,7 +317,7 @@ export const SprintManagerDialog = ({ open, onClose, projectId, useSM }: Props) 
             </Typography>
             <Stack spacing={1}>
                 {items.length === 0 ? (
-                    <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
+                    <Typography level="body-xs" sx={{ color: g.text.tertiary }}>
                         {t.tasks.sprintManager.none}
                     </Typography>
                 ) : (
