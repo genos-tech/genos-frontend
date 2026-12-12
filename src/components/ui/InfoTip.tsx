@@ -132,30 +132,32 @@ export const InfoTip = ({
         },
     };
 
+    const text = (
+        <Box
+            component="span"
+            sx={{
+                display: "block",
+                px: 0.5,
+                py: 0.25,
+                whiteSpace: "pre-line",
+                fontWeight: 400,
+            }}
+        >
+            {title}
+        </Box>
+    );
+
     return (
         <AppTooltip
-            describeChild
-            disableFocusListener
-            disableTouchListener
             enterDelay={HOVER_DELAY_MS}
             maxWidth={300}
             open={open}
             placement={placement}
             viewportPadding={8}
-            title={
-                <Box
-                    component="span"
-                    sx={{
-                        display: "block",
-                        px: 0.5,
-                        py: 0.25,
-                        whiteSpace: "pre-line",
-                        fontWeight: 400,
-                    }}
-                >
-                    {title}
-                </Box>
-            }
+            describeChild
+            disableFocusListener
+            disableTouchListener
+            title={text}
             // The mouse: Joy opens on hover and keeps it while the pointer is on the text.
             onOpenChange={fromHover}
         >

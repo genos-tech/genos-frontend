@@ -434,11 +434,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         outlineOffset: -2,
                     },
                 }}
+                onKeyDown={(e) => onRowKey(e, row)}
                 onClick={(e) => {
                     // A tooltip is a portal: its clicks bubble here, though it is not in the row.
                     if (e.currentTarget.contains(e.target as Node)) pick(row.taskId);
                 }}
-                onKeyDown={(e) => onRowKey(e, row)}
                 onFocus={(e) => {
                     if (e.target === e.currentTarget) setFocusId(row.taskId);
                 }}
