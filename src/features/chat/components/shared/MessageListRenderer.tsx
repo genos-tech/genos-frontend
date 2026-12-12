@@ -330,6 +330,7 @@ export const MessageListRenderer = ({
 
     const isTaskCardList = !isThread && chat.chatType === 3;
     const readCardsAhead = useTaskCardReadAhead({
+        chatKey: chatIdentityKey,
         enabled: isTaskCardList,
         landingIndex: firstUnreadIndex ?? messages.length - 1,
         messages: messages as MessageProps[],

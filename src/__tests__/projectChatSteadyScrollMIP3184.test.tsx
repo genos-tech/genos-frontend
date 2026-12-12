@@ -13,7 +13,7 @@ import { MessageListRenderer } from "../features/chat/components/shared/MessageL
 import { CardPlaceholder } from "../features/chat/taskCards/cardParts";
 import { forgetTaskCards, prefetchTaskCards } from "../features/chat/taskCards/taskCardStore";
 import {
-    taskIdsToReadAhead,
+    cardsToReadAhead,
     useTaskCardReadAhead,
 } from "../features/chat/taskCards/useTaskCardReadAhead";
 
@@ -45,7 +45,8 @@ vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
 
 const who = { accessToken: "tok", userId: "u1" };
-const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ taskId: i + 1 }));
+const rows = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ taskId: i + 1, tsUpdated: "2026-12-01T00:00:00Z" }));
 const asked = () => seen.fetch.mock.calls.map((c) => c[1] as number[]);
 const settle = () => vi.advanceTimersByTimeAsync(100);
 
@@ -61,19 +62,23 @@ afterEach(() => vi.useRealTimers());
 
 describe("reading cards ahead", () => {
     it("asks for the whole block the next rows are in", () => {
-        expect(taskIdsToReadAhead(rows(249), { startIndex: 244, endIndex: 248 })).toEqual(
-            rows(249)
-                .slice(200)
-                .map((m) => m.taskId)
+        expect(cardsToReadAhead(rows(249), { startIndex: 244, endIndex: 248 })).toEqual(
+            rows(249).slice(200)
         );
-        expect(taskIdsToReadAhead(rows(249), { startIndex: 220, endIndex: 224 })).toHaveLength(99);
-        expect(taskIdsToReadAhead([], { startIndex: 0, endIndex: 0 })).toEqual([]);
+        expect(cardsToReadAhead(rows(249), { startIndex: 220, endIndex: 224 })).toHaveLength(99);
+        expect(cardsToReadAhead([], { startIndex: 0, endIndex: 0 })).toEqual([]);
     });
 
     it("reads a chat of 249 cards in five requests, each card before its row is reached", async () => {
         const messages = rows(249);
         const { result } = renderHook(() =>
-            useTaskCardReadAhead({ enabled: true, landingIndex: 248, messages, viewerId: "u1" })
+            useTaskCardReadAhead({
+                chatKey: "c",
+                enabled: true,
+                landingIndex: 248,
+                messages,
+                viewerId: "u1",
+            })
         );
         await settle();
         for (let top = 244; top >= 0; top -= 2) {
@@ -86,9 +91,32 @@ describe("reading cards ahead", () => {
         expect(asked().flat()).toHaveLength(249);
     });
 
+    it("looks where the reader is, not where the chat opened, when messages change", async () => {
+        const { result, rerender } = renderHook(
+            ({ messages }) =>
+                useTaskCardReadAhead({
+                    chatKey: "c",
+                    enabled: true,
+                    landingIndex: 248,
+                    messages,
+                    viewerId: "u1",
+                }),
+            { initialProps: { messages: rows(249) } }
+        );
+        await settle();
+        result.current({ startIndex: 20, endIndex: 24 });
+        await settle();
+        seen.fetch.mockClear();
+        await vi.advanceTimersByTimeAsync(61_000);
+        rerender({ messages: rows(249) });
+        await settle();
+        expect(asked()).toEqual([rows(50).map((m) => m.taskId)]);
+    });
+
     it("reads nothing for another kind of chat", async () => {
         const { result } = renderHook(() =>
             useTaskCardReadAhead({
+                chatKey: "c",
                 enabled: false,
                 landingIndex: 0,
                 messages: rows(9),
@@ -101,17 +129,17 @@ describe("reading cards ahead", () => {
     });
 
     it("reads cards a minute old again together, and never repeats a failed read", async () => {
-        prefetchTaskCards([1, 2], who);
+        prefetchTaskCards(rows(2), who);
         await settle();
-        prefetchTaskCards([1, 2], who);
+        prefetchTaskCards(rows(2), who);
         await settle();
         expect(asked()).toEqual([[1, 2]]);
         await vi.advanceTimersByTimeAsync(61_000);
         vi.spyOn(console, "warn").mockImplementationOnce(() => {});
         seen.fetch.mockRejectedValueOnce(new Error("offline"));
-        prefetchTaskCards([1, 2], who);
+        prefetchTaskCards(rows(2), who);
         await settle();
-        prefetchTaskCards([1, 2], who);
+        prefetchTaskCards(rows(2), who);
         await settle();
         expect(asked()).toEqual([
             [1, 2],
