@@ -43,7 +43,7 @@ const screenAt = (path: string, projectId: number, isActiveRoute = true) => (
                 setMyself={vi.fn()}
                 setOpenJoinProject={vi.fn()}
                 socket={null}
-                useCM={{} as never}
+                useCM={{ allChats: [] } as never}
                 useNM={{ tabItems: [], selectedTabIndex: 0 } as never}
                 useSM={{} as never}
                 useTEM={{} as never}
