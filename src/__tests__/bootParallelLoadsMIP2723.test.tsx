@@ -43,6 +43,7 @@ vi.mock("../hooks/tasks/useSprintMilestoneManagement", () => {
         refreshSprintsForProject: vi.fn(async () => true),
         refreshMilestone: vi.fn(async () => undefined),
         initializeSprintMilestoneStates: vi.fn(),
+        demandProjectExtras: vi.fn(),
     };
     return { useSprintMilestoneManagement: () => stub };
 });
@@ -179,7 +180,8 @@ describe("useProjectManagement: the remembered project's rows go out with the pr
 
 describe("useProjectTaskManagement: config, sprints and milestones go out with the project list", () => {
     const wrapper = ({ children }: { children: ReactNode }) =>
-        createElement(MemoryRouter, null, children);
+        // A task page: elsewhere the three wait until something shows them (MIP-2999).
+        createElement(MemoryRouter, { initialEntries: ["/workspace/tasks"] }, children);
     const mount = (props: { myself?: UserProps; token?: string; team?: string } = {}) =>
         renderHook(
             () =>

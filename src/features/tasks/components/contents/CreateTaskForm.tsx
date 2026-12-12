@@ -33,6 +33,7 @@ import { ProjectManagementState } from "../../../../hooks/common/useProjectManag
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
+import { useDemandProjectExtras } from "../../../../hooks/tasks/useDemandProjectExtras";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
@@ -146,6 +147,7 @@ type CreateTaskProps = {
 export const CreateTaskForm = (props: CreateTaskProps) => {
     const { useTEM, socket, myself, setMyself, useCM, useUISM, usePM, useTM, useSM, useNM } =
         props;
+    useDemandProjectExtras(useSM);
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
     const isDark = mode === "dark";

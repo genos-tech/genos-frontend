@@ -175,6 +175,11 @@ export interface SprintMilestoneManagementState {
     /** The user opened a milestone: if it is a favorite it moves to the top. */
     noteMilestoneOpened: (milestoneId: number) => void;
 
+    /** Something has shown milestones or sprints, so the open project's are kept loaded
+     *  (MIP-2999). Until then a page that shows none does not read them. */
+    projectExtrasDemanded: boolean;
+    demandProjectExtras: () => void;
+
     // Mutation flags so other parts of the app can react.
     tsLastMilestonesLoaded: number | undefined;
     tsLastSprintsLoaded: number | undefined;
@@ -290,6 +295,10 @@ export const useSprintMilestoneManagement = (
     const [tsLastMilestonesLoaded, setTsLastMilestonesLoaded] = useState<number | undefined>(
         undefined
     );
+
+    // Stays set through a team switch: the next page to need the lists is already open or soon is.
+    const [projectExtrasDemanded, setProjectExtrasDemanded] = useState(false);
+    const demandProjectExtras = useCallback(() => setProjectExtrasDemanded(true), []);
 
     const setProjectSprints = useCallback((next: Record<number, Sprint[]>) => {
         setProjectSprintsState(next);
@@ -858,6 +867,8 @@ export const useSprintMilestoneManagement = (
         isMilestoneFavorited,
         toggleMilestoneFavorite,
         noteMilestoneOpened,
+        projectExtrasDemanded,
+        demandProjectExtras,
         tsLastMilestonesLoaded,
         tsLastSprintsLoaded,
         loadConfigForProject,
