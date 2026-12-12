@@ -243,9 +243,9 @@ export const isDependencyHandle = (id: string | null | undefined) =>
 // — a tree with descendants but no dates still shows progress; a tree
 // with dates but no children still shows the date span.
 export type ScheduleOverview = {
-    /** Earliest start_date among visible tasks (ISO YYYY-MM-DD). */
+    /** The root's start_date when it has a due date, else the earliest among visible tasks. */
     spanStart: string | null;
-    /** Latest due_date among visible tasks (ISO YYYY-MM-DD). */
+    /** The root's own due date; without one, the latest due_date among visible tasks. */
     spanEnd: string | null;
     /** Inclusive duration in days when both ends are known. */
     spanDays: number | null;
