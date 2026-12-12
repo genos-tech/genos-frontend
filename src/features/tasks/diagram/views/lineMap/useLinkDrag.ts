@@ -103,16 +103,17 @@ export const useLinkDrag = () => {
             };
             const done = () => {
                 window.clearInterval(edge);
-                window.removeEventListener("pointermove", onMove);
-                window.removeEventListener("pointerup", onUp);
-                window.removeEventListener("pointercancel", cancel);
+                window.removeEventListener("pointermove", onMove, true);
+                window.removeEventListener("pointerup", onUp, true);
+                window.removeEventListener("pointercancel", cancel, true);
                 window.removeEventListener("blur", cancel);
                 window.removeEventListener("keydown", onKey, true);
                 release.current = () => {};
             };
-            window.addEventListener("pointermove", onMove);
-            window.addEventListener("pointerup", onUp);
-            window.addEventListener("pointercancel", cancel);
+            // Captured, as in useDotMove: the dialog keeps its pointer events from the window.
+            window.addEventListener("pointermove", onMove, true);
+            window.addEventListener("pointerup", onUp, true);
+            window.addEventListener("pointercancel", cancel, true);
             window.addEventListener("blur", cancel);
             window.addEventListener("keydown", onKey, true);
             release.current = done;

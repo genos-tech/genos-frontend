@@ -1,24 +1,28 @@
 // Moving a task's dot to change its due date (MIP-3147): a mouse drag, a long press then drag on
 // touch, or Shift with an arrow on the keyboard. The place is kept here while it moves and only
 // a drop (or Enter) saves; nothing is sent on the way.
-import { useCallback, useEffect, useRef, useState } from "react";
+//
+// Two places are kept (MIP-3158). `day` is the whole day the dot will land on: it is state, and
+// the chain is worked out again when it changes. `at` is where the dot is drawn, with a fraction,
+// so it stays under the pointer: it changes with every pixel, so only what draws it listens.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { toast } from "../../../../../components/ui/feedback/toastStore";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { formatMonthDay } from "../../../../../utils/calendarDate";
 import type { EditableFields } from "../../types";
-import { isoOfDay } from "../../utils/lineMapGeometry";
+import { edgePush, isoOfDay } from "../../utils/lineMapGeometry";
 
 /** A finger rests this long on a dot before it moves; a swipe scrolls the map. */
 export const LONG_PRESS_MS = 400;
 /** A mouse must travel this far before a press is a drag, a finger may wobble this much. */
 const DRAG_PX = 4;
 const WOBBLE_PX = 8;
-/** Near the edge of the scrolled map, it scrolls on by this much. */
-const EDGE_PX = 40;
-const EDGE_STEP_PX = 12;
-const EDGE_EVERY_MS = 50;
+/** The fastest the map scrolls under a dot held at its edge. */
+const EDGE_PX_PER_S = 300;
+/** A dropped dot slides onto its day. */
+const SETTLE_MS = 140;
 
 export type DotMove = {
     taskId: number;
@@ -41,12 +45,19 @@ type Options = {
     onKeysSaved?: (taskId: number) => void;
 };
 
-export type PressOptions = {
-    /** What the pointer is measured against; it may grow or scroll while dragging. */
-    surface: Element;
-    pxPerDay: number;
-    rtl: boolean;
+/** What a dot is dragged along: the map, or the ruler over a row of the phone list. */
+export type DragTrack = {
+    /** The day under the pointer now, with its fraction; null once the track is gone. */
+    dayAt: (clientX: number) => number | null;
+    /** The part of the screen the track shows in. */
+    view: () => { left: number; right: number };
+    /** Moves the view this far to the right (negative: left). */
+    scrollBy: (px: number) => void;
 };
+
+const reducedMotion = (): boolean =>
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)")?.matches === true;
 
 export const useDotMove = (options: Options) => {
     const { t, locale } = useTranslation(withTasks);
@@ -57,6 +68,57 @@ export const useDotMove = (options: Options) => {
         moveRef.current = next;
         setMove(next);
     }, []);
+    // Where the dot is drawn. Null: on its day.
+    const atRef = useRef<number | null>(null);
+    const atListeners = useRef(new Set<(at: number | null) => void>());
+    const setAt = useCallback((at: number | null) => {
+        if (at === atRef.current) return;
+        atRef.current = at;
+        atListeners.current.forEach((tell) => tell(at));
+    }, []);
+    const at = useMemo(
+        () => ({
+            get: () => atRef.current,
+            listen: (tell: (at: number | null) => void) => {
+                atListeners.current.add(tell);
+                return () => void atListeners.current.delete(tell);
+            },
+        }),
+        []
+    );
+    const settling = useRef(0);
+    /** Slides the dot from under the pointer onto `day`. */
+    const settle = useCallback(
+        (day: number, then?: () => void) => {
+            cancelAnimationFrame(settling.current);
+            const start = atRef.current;
+            let t0: number | null = null;
+            const step = (now: number) => {
+                t0 ??= now;
+                const p = Math.min(1, (now - t0) / SETTLE_MS);
+                if (p < 1 && start != null) {
+                    setAt(day + (start - day) * (1 - p) ** 3);
+                    settling.current = requestAnimationFrame(step);
+                    return;
+                }
+                setAt(null);
+                then?.();
+            };
+            if (start == null || reducedMotion()) {
+                setAt(null);
+                then?.();
+            } else settling.current = requestAnimationFrame(step);
+        },
+        [setAt]
+    );
+    /** The move is over: the dot is where the schedule says. */
+    const endMove = useCallback(() => {
+        cancelAnimationFrame(settling.current);
+        setAt(null);
+        commitMove(null);
+    }, [commitMove, setAt]);
+    /** Puts the dot back under the pointer after the map was drawn anew. */
+    const followNow = useRef<() => void>(() => {});
     /** Removes the listeners of the pointer now down. */
     const release = useRef<() => void>(() => {});
     /** True just after a drag or cancel: the click that follows the same press is not a pick. */
@@ -78,10 +140,12 @@ export const useDotMove = (options: Options) => {
         const { dueOf, onChange } = latest.current;
         const next = isoOfDay(m.day);
         const before = dueOf(m.taskId) || null;
-        if (m.day === m.from || next === before?.slice(0, 10)) return commitMove(null);
         commitMove({ ...m, by: "saving" });
+        // Dropped on the day it has: nothing to send.
+        if (m.day === m.from || next === before?.slice(0, 10)) return settle(m.day, endMove);
+        settle(m.day);
         const ok = await onChange(m.taskId, { dueDate: next });
-        commitMove(null);
+        endMove();
         if (m.by === "keys") latest.current.onKeysSaved?.(m.taskId);
         // A refused save: the dot is back and the dialog's banner says why.
         if (!ok) return;
@@ -90,12 +154,12 @@ export const useDotMove = (options: Options) => {
             () => void latest.current.onChange(m.taskId, { dueDate: before }),
             { id: `line-map-due-${m.taskId}` }
         );
-    }, [commitMove, dateText, text.dueMoved, text.dueSet]);
+    }, [commitMove, dateText, endMove, settle, text.dueMoved, text.dueSet]);
 
     const cancel = useCallback(() => {
         release.current();
-        if (moveRef.current && moveRef.current.by !== "saving") commitMove(null);
-    }, [commitMove]);
+        if (moveRef.current && moveRef.current.by !== "saving") endMove();
+    }, [endMove]);
 
     const begin = useCallback(
         (taskId: number, by: DotMove["by"]): DotMove | null => {
@@ -112,57 +176,60 @@ export const useDotMove = (options: Options) => {
 
     /** A pointer goes down on a dot (or, upright, on a row). */
     const press = useCallback(
-        (e: React.PointerEvent, taskId: number, { surface, pxPerDay, rtl }: PressOptions) => {
+        (e: React.PointerEvent, taskId: number, track: DragTrack) => {
             release.current();
             swallow.current = false;
             if (e.button !== 0 || !latest.current.canMove(taskId)) return;
             const touch = e.pointerType === "touch";
             const x0 = e.clientX;
             const y0 = e.clientY;
-            // Measured from the side time starts on, so a map that grows or scrolls does not
-            // move the day under the pointer.
-            const along = (clientX: number) => {
-                const box = surface.getBoundingClientRect();
-                return rtl ? box.right - clientX : clientX - box.left;
-            };
-            const origin = along(x0);
             let started = false;
             let lastX = x0;
             let timer: number | undefined;
-            let edge: number | undefined;
+            let edge = 0;
+            // How far into the dot it was picked up, in days: kept for the whole drag.
+            let grab = 0;
 
             const follow = () => {
                 const m = moveRef.current;
                 if (!m || m.by !== "pointer") return;
+                // Past the edge the dot waits at it, in view, while the map scrolls.
+                const { left, right } = track.view();
+                const under = track.dayAt(Math.max(left, Math.min(lastX, right)));
                 // The map was swapped under the pointer (a phone turned): nothing to measure.
-                if (!surface.isConnected) return cancel();
-                const day = Math.max(
-                    Math.min(m.from, latest.current.minDay),
-                    m.from + Math.round((along(lastX) - origin) / pxPerDay)
-                );
+                if (under == null) return cancel();
+                setAt(under - grab);
+                const first = Math.min(m.from, latest.current.minDay);
+                const day = Math.max(first, Math.round(under - grab));
                 if (day !== m.day) commitMove({ ...m, day });
             };
-            const scroller = surface.closest<HTMLElement>("[data-linemap-scroll]");
-            const nearEdge = () => {
-                if (!scroller) return 0;
-                const box = scroller.getBoundingClientRect();
-                if (box.width === 0) return 0;
-                if (lastX > box.right - EDGE_PX) return EDGE_STEP_PX;
-                return lastX < box.left + EDGE_PX ? -EDGE_STEP_PX : 0;
-            };
             const start = () => {
-                started = begin(taskId, "pointer") != null;
+                const day = latest.current.dayOf(taskId);
+                const under = track.dayAt(x0);
+                started = day != null && under != null && begin(taskId, "pointer") != null;
                 if (!started) return;
-                edge = window.setInterval(() => {
-                    const by = nearEdge();
-                    if (!by || !scroller) return;
-                    scroller.scrollLeft += by;
-                    follow();
-                }, EDGE_EVERY_MS);
+                grab = under! - day!;
+                followNow.current = follow;
+                window.addEventListener("scroll", follow, true);
+                let before = performance.now();
+                const tick = (now: number) => {
+                    const seconds = Math.min(0.05, Math.max(0, now - before) / 1000);
+                    before = now;
+                    const push = edgePush(lastX, x0, track.view());
+                    if (push) {
+                        track.scrollBy(push * EDGE_PX_PER_S * seconds);
+                        follow();
+                    }
+                    edge = requestAnimationFrame(tick);
+                };
+                edge = requestAnimationFrame(tick);
+                follow();
             };
+            let farthest = 0;
             const onMove = (ev: PointerEvent) => {
                 lastX = ev.clientX;
                 const far = Math.hypot(ev.clientX - x0, ev.clientY - y0);
+                farthest = Math.max(farthest, far);
                 if (!started) {
                     // A finger that travels before the long press is a swipe.
                     if (touch) {
@@ -177,10 +244,10 @@ export const useDotMove = (options: Options) => {
             const onUp = () => {
                 done();
                 if (!started) return;
-                if (!surface.isConnected) return cancel();
+                if (track.dayAt(lastX) == null) return cancel();
                 // A click that slipped a few pixels stays a click.
                 const m = moveRef.current;
-                if (m && m.day !== m.from) swallowNextClick();
+                if (m && (m.day !== m.from || farthest > WOBBLE_PX)) swallowNextClick();
                 void save();
             };
             const onCancel = () => {
@@ -205,25 +272,29 @@ export const useDotMove = (options: Options) => {
             };
             const done = () => {
                 window.clearTimeout(timer);
-                window.clearInterval(edge);
-                window.removeEventListener("pointermove", onMove);
-                window.removeEventListener("pointerup", onUp);
-                window.removeEventListener("pointercancel", onCancel);
+                cancelAnimationFrame(edge);
+                followNow.current = () => {};
+                window.removeEventListener("scroll", follow, true);
+                window.removeEventListener("pointermove", onMove, true);
+                window.removeEventListener("pointerup", onUp, true);
+                window.removeEventListener("pointercancel", onCancel, true);
                 window.removeEventListener("blur", onCancel);
                 window.removeEventListener("keydown", onKey, true);
                 window.removeEventListener("contextmenu", hold, true);
                 release.current = () => {};
             };
-            window.addEventListener("pointermove", onMove);
-            window.addEventListener("pointerup", onUp);
-            window.addEventListener("pointercancel", onCancel);
+            // Captured: the dialog around the map keeps its pointer events from reaching the
+            // window, and a release that is never heard leaves the dot stuck to the pointer.
+            window.addEventListener("pointermove", onMove, true);
+            window.addEventListener("pointerup", onUp, true);
+            window.addEventListener("pointercancel", onCancel, true);
             window.addEventListener("blur", onCancel);
             window.addEventListener("keydown", onKey, true);
             window.addEventListener("contextmenu", hold, true);
             release.current = done;
             if (touch) timer = window.setTimeout(start, LONG_PRESS_MS);
         },
-        [begin, cancel, commitMove, save, swallowNextClick]
+        [begin, cancel, commitMove, save, setAt, swallowNextClick]
     );
 
     /**
@@ -269,8 +340,8 @@ export const useDotMove = (options: Options) => {
 
     /** Leaving the stop ends a keyboard move without saving. */
     const onBlur = useCallback(() => {
-        if (moveRef.current?.by === "keys") commitMove(null);
-    }, [commitMove]);
+        if (moveRef.current?.by === "keys") endMove();
+    }, [endMove]);
 
     /** For a click handler: true when this click ends a drag. */
     const swallowed = useCallback(() => {
@@ -292,9 +363,27 @@ export const useDotMove = (options: Options) => {
         return () => el.removeEventListener("touchmove", hold);
     }, []);
 
-    useEffect(() => () => release.current(), []);
+    useEffect(
+        () => () => {
+            release.current();
+            cancelAnimationFrame(settling.current);
+        },
+        []
+    );
+    const refollow = useCallback(() => followNow.current(), []);
 
-    return { move, press, onKey, onBlur, cancel, swallowed, dateText, keepStill };
+    return { move, at, refollow, press, onKey, onBlur, cancel, swallowed, dateText, keepStill };
 };
 
 export type DotMoveApi = ReturnType<typeof useDotMove>;
+
+/** Where the moving dot is drawn (a day, with its fraction); null when it is on its day. */
+export const useDotAt = ({ at }: DotMoveApi): number | null => {
+    const [value, setValue] = useState(at.get);
+    useEffect(() => {
+        // It may have moved between this render and now.
+        setValue(at.get());
+        return at.listen(setValue);
+    }, [at]);
+    return value;
+};
