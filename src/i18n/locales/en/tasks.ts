@@ -2377,7 +2377,7 @@ export const tasks = {
                 "Spare days: how many working days this task can slip before it pushes past the sprint end, or a parent task’s due date.",
             spareLatest:
                 "Spare days: how many working days this task can slip before the last expected finish here moves, or a parent task’s due date is missed.",
-            over: "Days over: how many working days too late this task is expected to finish, to still meet the date it is measured against.",
+            over: "Days over: how many working days too late this task is expected to finish, to still meet the date it is measured against. Once its own due date has passed, that is the date.",
             bar: "The bar is full at 10 days or more. Red: none left or over. Amber: 1 day.",
             barDashed: "Dashed: the date is estimated.",
             waitsOn: "Open tasks in this graph that must be finished before this one can start.",

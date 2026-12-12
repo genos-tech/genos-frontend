@@ -9233,7 +9233,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans dépasser la fin du sprint ni l’échéance d’une tâche parente.",
                 spareLatest:
                     "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans déplacer la dernière fin prévue ni manquer l’échéance d’une tâche parente.",
-                over: "Jours de dépassement : de combien de jours ouvrés la fin prévue est trop tardive pour tenir la date de référence.",
+                over: "Jours de dépassement : de combien de jours ouvrés la fin prévue est trop tardive pour tenir la date de référence. Si sa propre échéance est passée, c’est elle qui sert de référence.",
                 bar: "La barre est pleine à partir de 10 jours. Rouge : plus de marge ou dépassement. Orange : 1 jour.",
                 barDashed: "Pointillés : la date est estimée.",
                 waitsOn:

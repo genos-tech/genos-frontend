@@ -6055,7 +6055,7 @@ export const es: DeepPartial<FullMessages> = {
                     "Días de margen: cuántos días laborables puede retrasarse esta tarea sin pasarse del fin del sprint ni de la fecha límite de una tarea principal.",
                 spareLatest:
                     "Días de margen: cuántos días laborables puede retrasarse esta tarea sin mover el último final previsto ni incumplir la fecha límite de una tarea principal.",
-                over: "Días de más: cuántos días laborables demasiado tarde se prevé que acabe esta tarea para cumplir la fecha con la que se compara.",
+                over: "Días de más: cuántos días laborables demasiado tarde se prevé que acabe esta tarea para cumplir la fecha con la que se compara. Si su propia fecha límite ya ha pasado, se compara con esa.",
                 bar: "La barra se llena con 10 días o más. Rojo: sin margen o pasada. Ámbar: 1 día.",
                 barDashed: "Discontinua: la fecha es estimada.",
                 waitsOn:

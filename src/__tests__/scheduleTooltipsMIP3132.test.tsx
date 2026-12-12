@@ -130,6 +130,14 @@ const tabTo = (el: HTMLElement) => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("Runway tooltips", () => {
+    it("a late row shows days over, never spare days beside Late", () => {
+        view();
+        // T-6 was due Dec 2 and the milestone is not due until Dec 18.
+        expect(rowOf(6).textContent).toContain(en.tasks.diagram.runway.late);
+        expect(rowOf(6).textContent).toMatch(/\dd over/);
+        expect(rowOf(6).textContent).not.toMatch(/spare/);
+    });
+
     it("says what each group name is", async () => {
         view();
         const all = document.body;

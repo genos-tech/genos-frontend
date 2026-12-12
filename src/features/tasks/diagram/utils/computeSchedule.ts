@@ -11,6 +11,8 @@
 //   starts today or after its last blocker and takes its days of work.
 // - Backward pass: from the target (the root's due date, else the sprint end, else the latest
 //   expected date). Spare days = latest end - expected end, in working days.
+// - A late task has no spare days: its latest end is also no later than its own due date, so it
+//   shows days over. What it waits on is still measured against the target.
 // - A blocker outside the graph makes a task wait but adds no days.
 // - A cycle in bad data is cut at the task met first, so the pass always ends.
 
@@ -52,9 +54,11 @@ export type ScheduledTask = {
     end: string | null;
     /** No due date: `start` and `end` are worked out, not set by anyone. */
     estimated: boolean;
-    /** Due date already passed: expected the next working day at the earliest. */
+    /** Due date already passed: expected the next working day at the earliest, and `spareDays`
+     *  is below zero. */
     late: boolean;
-    /** Latest end that still meets the target. Null when there is no target. */
+    /** Latest end that still meets the target (a late task: and its own due date). Null when
+     *  there is neither. */
     latestEnd: string | null;
     /** Working days between expected end and latest end; negative = over. Null without dates. */
     spareDays: number | null;
@@ -330,7 +334,10 @@ export const computeSchedule = (
     for (const i of order) {
         const row = rows.get(workItems[i]);
         const e = end[i];
-        const l = latest[i];
+        let l = latest[i];
+        // Never "Late" and spare at once. Applied here only, so blockers keep their own figures.
+        const d = due[i];
+        if (late[i] && d != null) l = l == null ? d : Math.min(l, d);
         const waitingOn = preds[i].map((p) => Number(workItems[p]));
         const status = (row?.status ?? "").toLowerCase();
         const scheduled = e != null;
