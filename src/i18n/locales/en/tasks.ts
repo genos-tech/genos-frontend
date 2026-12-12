@@ -2354,6 +2354,33 @@ export const tasks = {
             allDone: "Every task is done",
             saveFailed: "Not saved, the row is back as it was.",
         },
+        // The Line map of a project's milestones (MIP-3138).
+        projectLineMap: {
+            headline: "{linked} of {total} open milestones are linked to another one",
+            headlineNone: "No open milestone is linked to another one",
+            explain:
+                "Two milestones are linked when a task in one blocks a task in the other. The arrow points to the one that waits.",
+            explainNone:
+                "Milestones are linked when a task in one blocks a task in another. None is today, so there is no map to draw.",
+            early: "{waiter} is due {date}, before {blocker} that it waits on (due {blockerDate}).",
+            mapLabel: "Linked milestones on their dates",
+            noDateTitle: "Linked, but with no date, so not on the map",
+            unlinkedTitle: "Not linked to another milestone",
+            legendLink: "One blocks the other",
+            legendEarly: "Due before what it waits on",
+            legendSprint: "Dashed ring: the sprint’s end",
+            footer: "Closed milestones are not shown. Press a milestone to open its own task graph.",
+            tips: {
+                view: "The open milestones that wait on each other, on their due dates.",
+                head: "Counts open milestones only. A milestone is linked when one of its open tasks blocks, or is blocked by, an open task of another open milestone of this project.",
+                link: "At least one open task in the first milestone blocks an open task in the second. The arrow points to the second.",
+                early: "The milestone that waits is due earlier than the one it waits on. Move one of the two dates, or remove the blocking link between their tasks.",
+                today: "Today’s date on this device.",
+                noDate: "These have no due date and no sprint end, so there is no day to place them on. Set a due date to see them on the map.",
+                unlinked:
+                    "No open task here blocks a task of another open milestone, or waits on one.",
+            },
+        },
         // Runway of a project's milestones (MIP-3136).
         projectRunway: {
             listLabel: "Open milestones and whether each will make its date",

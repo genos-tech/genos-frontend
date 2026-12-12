@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
@@ -14,26 +14,11 @@ import { LineMapPanel } from "./LineMapPanel";
 import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
 import { LineMapSvg } from "./LineMapSvg";
+import { useWidth } from "./useWidth";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
 const UPRIGHT_BELOW = 640;
 const PANEL_W = 280;
-
-/** The width inside an element (without its scrollbar), followed as it changes. A callback ref,
- *  so a box that is replaced (the empty state and back) is followed too. */
-const useWidth = () => {
-    const [el, ref] = useState<HTMLDivElement | null>(null);
-    const [width, setWidth] = useState(0);
-    useLayoutEffect(() => {
-        if (!el) return;
-        setWidth(el.clientWidth);
-        if (typeof ResizeObserver === "undefined") return;
-        const ro = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
-        ro.observe(el);
-        return () => ro.disconnect();
-    }, [el]);
-    return { el, ref, width };
-};
 
 /**
  * The Line map (MIP-3116, plan MIP-2961): each line is a chain of tasks that wait on each other,

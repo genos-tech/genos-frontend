@@ -16,6 +16,7 @@ import {
     type MilestoneVerdict,
 } from "../utils/milestoneVerdict";
 import type { TaskGraphViewProps } from "./taskGraphViews";
+import { EDGE, WORD } from "./verdictColors";
 
 type GroupId = "attention" | "wait" | "ok" | "cannot";
 
@@ -25,24 +26,6 @@ const GROUPS: ReadonlyArray<{ id: GroupId; verdicts: readonly MilestoneVerdict[]
     { id: "ok", verdicts: ["ok"] },
     { id: "cannot", verdicts: ["noDate", "empty"] },
 ];
-
-const EDGE: Record<MilestoneVerdict, string> = {
-    late: g.danger.solid,
-    miss: g.danger.solid,
-    wait: g.warning.solid,
-    ok: g.success.solid,
-    noDate: g.border.strong,
-    empty: g.border.default,
-};
-
-const WORD: Record<MilestoneVerdict, string> = {
-    late: g.danger.text,
-    miss: g.danger.text,
-    wait: g.warning.text,
-    ok: g.success.text,
-    noDate: g.text.secondary,
-    empty: g.text.secondary,
-};
 
 /** Items joined by " · ", each kept as its own node. */
 const Dotted = ({ items }: { items: React.ReactNode[] }) => (
