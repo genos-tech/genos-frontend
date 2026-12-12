@@ -141,7 +141,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
     }, [selectedId, visibleCount]);
 
     // The stop whose card shows: the one under the pointer, the keyboard focus or a finger.
-    const { cardId, show, hover, hide } = useStopCard();
+    const { cardId, show, hover, leave, keep, hide } = useStopCard();
     const cardStop = cardId != null ? map.stopByTaskId.get(cardId) : undefined;
     const cardTask = cardId != null ? info.get(cardId) : undefined;
     const touched = useRef(false);
@@ -558,7 +558,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                             if (e.pointerType === "mouse") hover(s.taskId);
                                         }}
                                         onPointerLeave={(e) => {
-                                            if (e.pointerType === "mouse") hide();
+                                            if (e.pointerType === "mouse") leave();
                                         }}
                                     >
                                         <circle
@@ -635,7 +635,15 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                         ))}
                     </g>
                 </Box>
-                {card && cardTask && <StopCard key={cardTask.taskId} box={card} task={cardTask} />}
+                {card && cardTask && (
+                    <StopCard
+                        key={cardTask.taskId}
+                        box={card}
+                        task={cardTask}
+                        onEnter={keep}
+                        onLeave={leave}
+                    />
+                )}
             </Box>
         </>
     );

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /** The same wait as a `#` task mention before its card opens under a mouse. */
 const HOVER_DELAY_MS = 250;
+/** Long enough to move the mouse from a dot onto its card. */
+const LEAVE_DELAY_MS = 150;
 
 /** Which stop or row shows its card (MIP-3146). One for the whole map. */
 export const useStopCard = () => {
@@ -17,6 +19,12 @@ export const useStopCard = () => {
         setCardId(null);
     }, []);
     const hover = useCallback((id: number) => show(id, HOVER_DELAY_MS), [show]);
+    /** The mouse left the stop or the card: closes soon, unless it arrives on the card. */
+    const leave = useCallback(() => {
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setCardId(null), LEAVE_DELAY_MS);
+    }, []);
+    const keep = useCallback(() => window.clearTimeout(timer.current), []);
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
     // A tap elsewhere closes it, also where a tap moves no focus.
@@ -30,5 +38,5 @@ export const useStopCard = () => {
         return () => document.removeEventListener("pointerdown", away);
     }, [cardId, hide]);
 
-    return { cardId, show, hover, hide };
+    return { cardId, show, hover, leave, keep, hide };
 };

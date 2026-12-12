@@ -30,7 +30,7 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
     const { map, visibleCount, info } = model;
     const { dateOf, spareText, nameOf, waitsText, text } = useLineMapText();
     // The row whose card shows: the one under the mouse, the keyboard focus or a finger.
-    const { cardId, show, hover, hide } = useStopCard();
+    const { cardId, show, hover, leave, keep, hide } = useStopCard();
     const touched = useRef(false);
     const ids = map.finishOrder.filter(
         (id) => (map.stopByTaskId.get(id)?.line ?? Infinity) < visibleCount && info.has(id)
@@ -228,7 +228,7 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                             if (e.pointerType === "mouse") hover(id);
                         }}
                         onPointerLeave={(e: React.PointerEvent) => {
-                            if (e.pointerType === "mouse") hide();
+                            if (e.pointerType === "mouse") leave();
                         }}
                     >
                         <Box sx={{ display: "flex", gap: 0.75, minWidth: 0, ...type("body-sm") }}>
@@ -292,6 +292,8 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                     key={cardId}
                     box={{ left: 0, top: rowOf.get(cardId)! * rowH, width: "100%", height: rowH }}
                     task={info.get(cardId)!}
+                    onEnter={keep}
+                    onLeave={leave}
                 />
             )}
         </Box>

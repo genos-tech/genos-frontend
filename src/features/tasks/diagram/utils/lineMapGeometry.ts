@@ -90,6 +90,7 @@ export const xOfDay = (axis: Axis, day: number): number => {
 /**
  * Where the two words over the Today and due-date lines sit (their centres). Apart, each sits on
  * its line. Too close, they stand side by side around the middle, each on its own line's side.
+ * Neither ever sticks out of the map: a line near an edge has its word moved inwards.
  */
 export const placeMarks = (
     today: { x: number; width: number },
@@ -99,7 +100,10 @@ export const placeMarks = (
 ): { today: number; due: number } => {
     const gap = 6;
     const room = (today.width + due.width) / 2 + gap;
-    if (Math.abs(today.x - due.x) >= room) return { today: today.x, due: due.x };
+    const inside = (m: { x: number; width: number }) =>
+        Math.max(m.width / 2, Math.min(m.x, width - m.width / 2));
+    const apart = { today: inside(today), due: inside(due) };
+    if (Math.abs(apart.today - apart.due) >= room) return apart;
     // On the same day, Today reads first.
     const todayFirst = today.x === due.x ? !rtl : today.x < due.x;
     const [a, b] = todayFirst ? [today, due] : [due, today];

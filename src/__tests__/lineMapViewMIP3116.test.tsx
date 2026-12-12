@@ -179,6 +179,9 @@ describe("the axis", () => {
             expect(Math.abs(same.today - same.due)).toBeGreaterThanOrEqual(66);
             expect(same.today < same.due).toBe(!rtl);
         }
+        // A word on a line near the edge is moved inside.
+        expect(placeMarks(at(100), at(895), 900, false)).toEqual({ today: 100, due: 870 });
+        expect(placeMarks(at(400), at(5), 900, true)).toEqual({ today: 400, due: 30 });
         const edge = placeMarks(at(890), at(880), 900, false);
         expect(edge.today + 30).toBeLessThanOrEqual(900);
         expect(edge.due).toBeLessThan(edge.today);
@@ -293,6 +296,16 @@ describe("LineMapView", () => {
             pointer(stop, "over", "mouse");
             act(() => void vi.advanceTimersByTime(300));
             expect(screen.getByTestId("task-card")).toBeTruthy();
+            // The mouse can cross to the card and stay on it; off both, it closes.
+            pointer(stop, "out", "mouse");
+            pointer(screen.getByTestId("task-card"), "over", "mouse");
+            act(() => void vi.advanceTimersByTime(1000));
+            expect(screen.getByTestId("task-card")).toBeTruthy();
+            // A press on the card does not take the focus from the stop.
+            expect(fireEvent.mouseDown(screen.getByTestId("task-card"))).toBe(false);
+            pointer(screen.getByTestId("task-card"), "out", "mouse");
+            act(() => void vi.advanceTimersByTime(300));
+            expect(screen.queryByTestId("task-card")).toBeNull();
         } finally {
             vi.useRealTimers();
         }
