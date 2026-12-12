@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import { Alert, Box, Button, IconButton, Typography } from "@mui/joy";
 
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
@@ -14,6 +15,7 @@ import {
 import { AssigneeAvatar } from "../../components/card";
 import { NodeDateEditor } from "../components/nodeParts";
 import { useDiagramZIndex } from "../diagramZIndex";
+import { usePendingTaskEdits } from "../services/pendingTaskEdits";
 import { NO_ASSIGNEE, type ScheduledTask } from "../utils/computeSchedule";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import {
@@ -25,6 +27,7 @@ import {
     type WorkloadPerson,
     type WorkloadTone,
 } from "./workloadGrid";
+import { suggestWorkloadFixes, type WorkloadSuggestion } from "./workloadSuggestions";
 
 /** Task ids written in a tile before "+n". */
 const IDS_PER_TILE = 3;
@@ -61,15 +64,16 @@ type Picked = { personId: string; columnKey: string };
 /**
  * Workload (MIP-3115, plan MIP-2961): people by days, each tile showing the days of work that
  * fall on it. Past 30 working days a tile is a week. Picking a tile lists what fills it; there
- * a task can be started and a worked-out date set, the only two changes made from here. On a
- * phone the days run down and the people across.
+ * a task can be started and a worked-out date set. An over-full tile also offers to free itself
+ * (MIP-3117): a due date one day later, or the task given to someone with room, each written
+ * only when its Undo toast is gone. On a phone the days run down and the people across.
  */
 const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.workload;
     const zIndex = useDiagramZIndex();
     const phone = useSyncExternalStore(subscribe, matches, () => false);
-    const { graph, changeTask, openPreview, error, setError } = data;
+    const { graph, changeTask, changeTaskLater, openPreview, error, setError } = data;
     // The day the schedule was worked out for, so the columns and its numbers never disagree
     // (a dialog left open past midnight).
     const today = schedule.today ?? todayCalendarIso();
@@ -118,6 +122,23 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
     const pickedColumn = grid?.columns.find((c) => c.key === picked?.columnKey) ?? null;
     const pickedCell =
         pickedPerson && pickedColumn ? (pickedPerson.cells.get(pickedColumn.key) ?? null) : null;
+
+    // ---- what would free the picked tile ----
+
+    const pendingEdits = usePendingTaskEdits();
+    const suggestions = useMemo(
+        () =>
+            graph && grid && picked
+                ? suggestWorkloadFixes({
+                      graph,
+                      schedule,
+                      grid,
+                      ...picked,
+                      skipTaskIds: new Set(pendingEdits.keys()),
+                  })
+                : [],
+        [graph, schedule, grid, picked, pendingEdits]
+    );
 
     // ---- the grid ----
 
@@ -439,6 +460,67 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
         });
     };
 
+    const suggestionRow = (suggestion: WorkloadSuggestion) => {
+        const task = schedule.byId.get(suggestion.taskId);
+        const id = task?.displayId ?? task?.title ?? t.tasks.diagram.untitled;
+        const isLater = suggestion.kind === "later";
+        // Every placeholder of either sentence; the one not named is empty.
+        const values: Record<string, string> = {
+            task: id,
+            date: isLater ? `${weekday(suggestion.dueDate)} ${monthDay(suggestion.dueDate)}` : "",
+            person: isLater ? "" : (suggestion.to.name ?? t.tasks.diagram.untitled),
+        };
+        const apply = () => {
+            changeTaskLater(
+                suggestion.taskId,
+                suggestion.kind === "later"
+                    ? { dueDate: suggestion.dueDate }
+                    : { assignee: suggestion.to },
+                {
+                    message: fmt(isLater ? text.movedToast : text.givenToast, values),
+                    label: id,
+                }
+            );
+            // The button goes with the change: focus returns to the tile.
+            requestAnimationFrame(() => tileElement(...atRef.current)?.focus());
+        };
+        return (
+            <Box key={`${suggestion.kind}-${suggestion.taskId}`} component="li">
+                <Button
+                    color="neutral"
+                    fullWidth
+                    size="sm"
+                    startDecorator={
+                        suggestion.kind === "later" ? (
+                            <EventRepeatRoundedIcon sx={{ fontSize: 18 }} />
+                        ) : (
+                            // The name is in the label: the initials are not read with it.
+                            <Box aria-hidden="true" component="span" sx={{ display: "flex" }}>
+                                <AssigneeAvatar
+                                    name={suggestion.to.name}
+                                    size="xs"
+                                    userId={suggestion.to.userId}
+                                />
+                            </Box>
+                        )
+                    }
+                    sx={{
+                        minHeight: 40,
+                        justifyContent: "flex-start",
+                        textAlign: "start",
+                        fontWeight: 500,
+                        overflowWrap: "anywhere",
+                    }}
+                    title={task?.title ?? undefined}
+                    variant="outlined"
+                    onClick={apply}
+                >
+                    {fmt(isLater ? text.later : text.reassign, values)}
+                </Button>
+            </Box>
+        );
+    };
+
     const partRow = ({ task, amount }: { task: ScheduledTask; amount: number }) => {
         const inProgress = (rowById.get(task.taskId)?.status ?? "").toLowerCase() === "wip";
         const spare = task.spareDays;
@@ -590,6 +672,31 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                         <CloseRoundedIcon />
                     </IconButton>
                 </Box>
+                {suggestions.length > 0 && (
+                    <Box sx={{ mt: 1.5 }}>
+                        <Typography
+                            component="h4"
+                            level="body-xs"
+                            sx={{ color: g.text.secondary }}
+                        >
+                            {text.suggestions}
+                        </Typography>
+                        <Box
+                            component="ul"
+                            sx={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 0.75,
+                                m: 0,
+                                mt: 0.5,
+                                p: 0,
+                                listStyle: "none",
+                            }}
+                        >
+                            {suggestions.map(suggestionRow)}
+                        </Box>
+                    </Box>
+                )}
                 {pickedCell ? (
                     <Box component="ul" sx={{ m: 0, mt: 1, p: 0, listStyle: "none" }}>
                         {pickedCell.parts.map(partRow)}

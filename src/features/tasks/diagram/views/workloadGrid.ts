@@ -62,7 +62,9 @@ export const buildWorkloadGrid = (
     graph: TaskGraph,
     schedule: Schedule,
     todayIso: string,
-    myUserId?: string
+    myUserId?: string,
+    // A what-if grid is measured in the drawn grid's unit, so its tiles can be compared.
+    forceUnit?: WorkloadUnit
 ): WorkloadGrid => {
     const spreads = schedule.tasks.flatMap((task) => {
         const spread = workloadSpread(task);
@@ -78,7 +80,8 @@ export const buildWorkloadGrid = (
         if (end > last) last = end;
     }
     const days = spreads.length === 0 ? [] : workdaysFromIso(todayIso, last);
-    const unit: WorkloadUnit = days.length > WEEKLY_AFTER_WORKDAYS + 1 ? "week" : "day";
+    const unit: WorkloadUnit =
+        forceUnit ?? (days.length > WEEKLY_AFTER_WORKDAYS + 1 ? "week" : "day");
 
     const columns: WorkloadColumn[] = [];
     const columnOf = new Map<string, WorkloadColumn>();

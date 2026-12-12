@@ -9076,6 +9076,17 @@ export const fr: DeepPartial<FullMessages> = {
                 noTasks: "Pas encore de tâches à planifier",
                 allDone: "Toutes les tâches sont terminées",
                 saveFailed: "Non enregistré, rien n’a été modifié.",
+                suggestions: "Alléger cette case",
+                later: "Déplacer {task} au {date}",
+                reassign: "Confier {task} à {person}",
+                movedToast: "{task} déplacée au {date}",
+                givenToast: "{task} confiée à {person}",
+                refused: "{task} n'a pas été modifiée.",
+                refusedGone: "La tâche n'existe plus, ou vous ne pouvez plus l'ouvrir.",
+                refusedNoRight: "Vous pouvez la consulter, mais pas la modifier.",
+                refusedArchived: "Son projet est archivé.",
+                refusedPerson: "Impossible de confier des tâches à cette personne ici.",
+                refusedChanged: "Elle a été modifiée entre-temps.",
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

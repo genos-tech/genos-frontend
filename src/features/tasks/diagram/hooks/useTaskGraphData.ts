@@ -1,19 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useAuth } from "../../../../context/authState";
 import { invalidateCachedFullTask } from "../../../../db/services/task-full.service";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
-import { useUndoHidden } from "../../../../hooks/common/useUndoableAction";
+import {
+    flushUndoables,
+    runUndoable,
+    useUndoHidden,
+} from "../../../../hooks/common/useUndoableAction";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
-import { useTranslation } from "../../../../i18n";
+import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../types/admin";
 import { TaskTableProps } from "../../../../types/tasks";
 import { useDeleteTask } from "../../hooks/useDeleteTask";
 import { addTask } from "../../services/addTask";
-import { onTaskTouched } from "../../services/taskEvents";
+import {
+    emitTaskMetadataSaved,
+    emitTasksBulkChanged,
+    onTaskTouched,
+} from "../../services/taskEvents";
 import { forgetInFlightTask } from "../../services/taskLoadInFlight";
 import { overlayGraphDeletes, pendingDeleteSignature } from "../../utils/pendingTaskDelete";
 import {
@@ -30,7 +38,17 @@ import { createDiagramSubtask } from "../services/createDiagramSubtask";
 import { loadMilestoneBurndown } from "../services/loadMilestoneBurndown";
 import { loadMilestoneGraph } from "../services/loadMilestoneGraph";
 import { loadTaskGraph } from "../services/loadTaskGraph";
-import { patchTaskFields } from "../services/patchTaskFields";
+import { patchTaskFields, putTaskFieldsOnExit } from "../services/patchTaskFields";
+import {
+    addPendingTaskEdit,
+    changedElsewhere,
+    getPendingTaskEdits,
+    overlayGraphEdits,
+    removePendingTaskEdit,
+    taskEditKey,
+    usePendingTaskEdits,
+    whenTaskEditSettled,
+} from "../services/pendingTaskEdits";
 import {
     EditableFields,
     ScheduleOverview,
@@ -59,6 +77,16 @@ export type UseTaskGraphDataOptions = {
     withOverview?: boolean;
 };
 
+/** Why a write was refused: what the server answered, or that the task changed first. */
+export type Refusal = { status?: number; code?: string; error?: string; changed?: boolean };
+
+export type ChangeTaskOptions = {
+    /** Told why instead of the error banner and the request layer's toast. */
+    onRefused?: (refusal: Refusal) => void;
+    /** This is the write of a waiting edit itself, so it does not wait for one. */
+    deferred?: boolean;
+};
+
 /** A canvas re-layout the data asked for: `fit` re-frames the camera, an in-place edit does not. */
 export type LayoutRequest = { id: number; fit: boolean };
 
@@ -74,7 +102,19 @@ export type TaskGraphData = {
      *  re-frames with `fit`. Resolves the graph, or null when it could not be loaded. */
     refresh: (opts?: { fit?: boolean; layout?: boolean }) => Promise<TaskGraph | null>;
     /** Save an edit and mirror it into every cache. True once saved, false when refused. */
-    changeTask: (taskId: number, patch: EditableFields, failureText?: string) => Promise<boolean>;
+    changeTask: (
+        taskId: number,
+        patch: EditableFields,
+        failureText?: string,
+        options?: ChangeTaskOptions
+    ) => Promise<boolean>;
+    /** Show an edit at once and write it when its Undo toast is gone (MIP-3117): Undo sends
+     *  nothing. `message` is the toast's, `label` names the task if the write is refused. */
+    changeTaskLater: (
+        taskId: number,
+        patch: EditableFields,
+        copy: { message: ReactNode; label: string }
+    ) => void;
     addSubtask: (parentTaskId: number) => Promise<void>;
     deleteTask: (taskId: number) => void;
     openPreview: (taskId: number) => void;
@@ -135,6 +175,8 @@ export const useTaskGraphData = ({
     const undoHidden = useUndoHidden();
     const undoHiddenRef = useRef(undoHidden);
     undoHiddenRef.current = undoHidden;
+    // Edits that wait behind their Undo toast (MIP-3117) are drawn as made.
+    const pendingEdits = usePendingTaskEdits();
 
     // The overview of the graph WITH the pending deletes applied: a card waiting behind its Undo
     // toast does not count in "0/1". The burndown arrives later (its own request), so the last
@@ -143,7 +185,10 @@ export const useTaskGraphData = ({
     const publishOverview = useCallback(
         (graphToShow: TaskGraph): ScheduleOverview | null => {
             if (!withOverview) return null;
-            const graph = overlayGraphDeletes(graphToShow, undoHiddenRef.current);
+            const graph = overlayGraphEdits(
+                overlayGraphDeletes(graphToShow, undoHiddenRef.current),
+                getPendingTaskEdits()
+            );
             const sprintByTaskId = buildSprintLookup(graph, useSM, projectId);
             const blockerMap = buildOpenBlockerCountByTask(graph);
             const next = computeOverview(graph, sprintByTaskId, blockerMap);
@@ -257,7 +302,7 @@ export const useTaskGraphData = ({
         requestLayout(false);
         publishOverview(graphRef.current);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pendingDeletes]);
+    }, [pendingDeletes, pendingEdits]);
 
     // Keep the graph fresh while the URL-link overlay is open on top of it: edits made in that
     // modal emit "update", its quick-add emits "children". "comment" changes nothing a card
@@ -280,14 +325,20 @@ export const useTaskGraphData = ({
         async (
             taskId: number,
             patch: EditableFields,
-            failureText: string = t.tasks.diagram.errors.update
+            failureText: string = t.tasks.diagram.errors.update,
+            options?: ChangeTaskOptions
         ): Promise<boolean> => {
+            // A waiting edit of this task is written first, so this newer one lands on top.
+            if (!options?.deferred && getPendingTaskEdits().has(taskId)) {
+                flushUndoables("next");
+                await whenTaskEditSettled(taskId);
+            }
             // A milestone's status lives on the milestone's own record (the task row follows it),
             // so in a milestone graph the pick goes where the milestone preview sends it
             // (MIP-3035). Everything else a card edits is the task row's.
             const row = graphRef.current?.tasks.find((r) => Number(r.id) === taskId);
             const milestoneId = milestoneStatusTarget(graphKind, row, patch);
-            let res: { ok: boolean; error?: string };
+            let res: Refusal & { ok: boolean };
             if (milestoneId != null) {
                 const updated = useSM
                     ? await useSM.updateExistingMilestone(
@@ -297,10 +348,15 @@ export const useTaskGraphData = ({
                     : null;
                 res = { ok: updated != null };
             } else {
-                res = await patchTaskFields(taskId, taskPatchOf(patch), accessToken);
+                res = options?.onRefused
+                    ? await patchTaskFields(taskId, taskPatchOf(patch), accessToken, {
+                          quiet: true,
+                      })
+                    : await patchTaskFields(taskId, taskPatchOf(patch), accessToken);
             }
             if (!res.ok) {
-                setError(res.error ?? failureText);
+                if (options?.onRefused) options.onRefused(res);
+                else setError(res.error ?? failureText);
                 return false;
             }
             const buildMergedTask = (prev: TaskTableProps): TaskTableProps =>
@@ -365,6 +421,83 @@ export const useTaskGraphData = ({
             publishOverview,
             t.tasks.diagram.errors.update,
         ]
+    );
+
+    // The latest of everything, read when the toast is gone: the token can be refreshed and
+    // the dialog closed by then.
+    const latest = useRef({ changeTask, accessToken, projectId, t });
+    latest.current = { changeTask, accessToken, projectId, t };
+
+    const changeTaskLater = useCallback(
+        (
+            taskId: number,
+            patch: EditableFields,
+            { message, label }: { message: ReactNode; label: string }
+        ) => {
+            const row = graphRef.current?.tasks.find((r) => Number(r.id) === taskId);
+            if (!row || getPendingTaskEdits().has(taskId)) return;
+            const from: EditableFields = {
+                ...(patch.dueDate !== undefined ? { dueDate: row.dueDate } : {}),
+                ...(patch.assignee !== undefined
+                    ? {
+                          assignee: {
+                              userId: row.assigneeId ?? "",
+                              name: row.assigneeName,
+                              email: row.assigneeEmail,
+                              imgPath: row.assigneeImgPath,
+                          },
+                      }
+                    : {}),
+            };
+            const edit = { patch, from };
+            let refusal: Refusal = {};
+            const reason = (): string => {
+                const copy = latest.current.t.tasks.diagram.workload;
+                if (refusal.changed) return copy.refusedChanged;
+                if (refusal.status === 404) return copy.refusedGone;
+                if (refusal.status === 403) return copy.refusedNoRight;
+                if (refusal.code === "archived") return copy.refusedArchived;
+                if (refusal.status === 400 && patch.assignee) return copy.refusedPerson;
+                return "";
+            };
+            addPendingTaskEdit(taskId, edit);
+            runUndoable({
+                key: taskEditKey(taskId),
+                message,
+                // Read when it fails, so it can say why.
+                get errorMessage() {
+                    const copy = latest.current.t.tasks.diagram.workload;
+                    return [fmt(copy.refused, { task: label }), reason()]
+                        .filter(Boolean)
+                        .join(" ");
+                },
+                keepOnNavigate: true,
+                releaseOnCommit: true,
+                commit: async () => {
+                    const current = graphRef.current?.tasks.find((r) => Number(r.id) === taskId);
+                    if (current && changedElsewhere(current, edit)) {
+                        refusal = { changed: true };
+                        throw new Error("task changed before the write");
+                    }
+                    const ok = await latest.current.changeTask(taskId, patch, undefined, {
+                        deferred: true,
+                        onRefused: (r) => {
+                            refusal = r;
+                        },
+                    });
+                    if (!ok) throw new Error("task update refused");
+                },
+                onCommitted: () => {
+                    removePendingTaskEdit(taskId);
+                    emitTaskMetadataSaved();
+                    emitTasksBulkChanged(latest.current.projectId);
+                },
+                onExit: () =>
+                    putTaskFieldsOnExit(taskId, taskPatchOf(patch), latest.current.accessToken),
+                onRestore: () => removePendingTaskEdit(taskId),
+            });
+        },
+        []
     );
 
     const addSubtask = useCallback(
@@ -523,8 +656,11 @@ export const useTaskGraphData = ({
     );
 
     const graph = useMemo(
-        () => (loadedGraph ? overlayGraphDeletes(loadedGraph, undoHidden) : null),
-        [loadedGraph, undoHidden]
+        () =>
+            loadedGraph
+                ? overlayGraphEdits(overlayGraphDeletes(loadedGraph, undoHidden), pendingEdits)
+                : null,
+        [loadedGraph, undoHidden, pendingEdits]
     );
 
     return {
@@ -535,6 +671,7 @@ export const useTaskGraphData = ({
         overview,
         refresh,
         changeTask,
+        changeTaskLater,
         addSubtask,
         deleteTask,
         openPreview,

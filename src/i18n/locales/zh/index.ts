@@ -8573,6 +8573,17 @@ export const zh: DeepPartial<FullMessages> = {
                 noTasks: "还没有可排期的任务",
                 allDone: "所有任务都已完成",
                 saveFailed: "未保存，内容没有改动。",
+                suggestions: "为这一格减负",
+                later: "将 {task} 移到 {date}",
+                reassign: "将 {task} 交给 {person}",
+                movedToast: "{task} 已移到 {date}",
+                givenToast: "{task} 已交给 {person}",
+                refused: "{task} 未更改。",
+                refusedGone: "该任务已不存在，或你已无法打开。",
+                refusedNoRight: "你可以查看，但不能编辑。",
+                refusedArchived: "其项目已归档。",
+                refusedPerson: "无法在此将任务分配给此人。",
+                refusedChanged: "在此期间它已被更改。",
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

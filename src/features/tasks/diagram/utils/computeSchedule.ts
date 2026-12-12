@@ -72,6 +72,8 @@ export type ScheduledTask = {
 export type Schedule = {
     /** The day the schedule was worked out for (YYYY-MM-DD). */
     today?: string;
+    /** The options it was worked out with, so a what-if run can use the same. */
+    options?: ScheduleOptions;
     /** Open work items in dependency order (blockers first). */
     tasks: ScheduledTask[];
     byId: Map<number, ScheduledTask>;
@@ -171,6 +173,7 @@ export const computeSchedule = (
 ): Schedule => {
     const opts: ScheduleOptions = { ...DEFAULT_SCHEDULE_OPTIONS, ...options };
     const empty: Schedule = {
+        options: opts,
         tasks: [],
         byId: new Map(),
         target: null,
@@ -410,6 +413,7 @@ export const computeSchedule = (
 
     return {
         today: todayIso,
+        options: opts,
         tasks,
         byId,
         target: target == null ? null : isoOf(target),

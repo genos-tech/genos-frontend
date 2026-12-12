@@ -5849,6 +5849,17 @@ export const hi: DeepPartial<FullMessages> = {
                 noTasks: "अभी तय करने के लिए कोई कार्य नहीं",
                 allDone: "सभी कार्य पूरे हो चुके हैं",
                 saveFailed: "सहेजा नहीं गया, कुछ नहीं बदला।",
+                suggestions: "इस खाने का बोझ घटाएँ",
+                later: "{task} को {date} पर ले जाएँ",
+                reassign: "{task} {person} को दें",
+                movedToast: "{task} को {date} पर ले जाया गया",
+                givenToast: "{task} {person} को दिया गया",
+                refused: "{task} में बदलाव नहीं हुआ।",
+                refusedGone: "कार्य हट चुका है, या अब आप इसे नहीं खोल सकते।",
+                refusedNoRight: "आप इसे देख सकते हैं, पर बदल नहीं सकते।",
+                refusedArchived: "इसका प्रोजेक्ट संग्रहीत है।",
+                refusedPerson: "यहाँ उस व्यक्ति को कार्य नहीं दिया जा सकता।",
+                refusedChanged: "इस बीच इसे बदल दिया गया।",
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

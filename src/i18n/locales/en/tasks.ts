@@ -2220,6 +2220,17 @@ export const tasks = {
             noTasks: "No tasks to schedule yet",
             allDone: "Every task is done",
             saveFailed: "Not saved, nothing was changed.",
+            suggestions: "Free this tile",
+            later: "Move {task} to {date}",
+            reassign: "Give {task} to {person}",
+            movedToast: "{task} moved to {date}",
+            givenToast: "{task} given to {person}",
+            refused: "{task} was not changed.",
+            refusedGone: "The task is gone, or you can no longer open it.",
+            refusedNoRight: "You can view it but not edit it.",
+            refusedArchived: "Its project is archived.",
+            refusedPerson: "That person cannot be given tasks here.",
+            refusedChanged: "It was changed in the meantime.",
         },
         // The switch between the task graph's views and the headline over the schedule views
         // (MIP-3113).

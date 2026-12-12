@@ -14,6 +14,16 @@ export type EditableFields = {
     statusCode?: number | null;
     /** One of the project's own statuses, picked on the card (MIP-3035). */
     customStatusId?: number;
+    /** Who the task is given to (MIP-3117). There is no "nobody": a card cannot unassign. */
+    assignee?: TaskAssignee;
+};
+
+/** A person a task can be given to, with what a row draws of them. */
+export type TaskAssignee = {
+    userId: string;
+    name: string | null;
+    email: string | null;
+    imgPath: string | null;
 };
 
 // Data attached to a `task` or `milestone` React Flow node. The card

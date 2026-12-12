@@ -54,6 +54,7 @@ import { taskMetaLabel } from "../../utils/taskMeta";
 import { useDiagramZIndex } from "../diagramZIndex";
 import { useTaskGraphData, type TaskGraphData } from "../hooks/useTaskGraphData";
 import { patchTaskFields } from "../services/patchTaskFields";
+import { getPendingTaskEdits, overlayGraphEdits } from "../services/pendingTaskEdits";
 import {
     DependencyEdgeData,
     EditableFields,
@@ -253,7 +254,10 @@ const CanvasInner = ({
         (loadedGraph: TaskGraph, opts?: { fit?: boolean }) => {
             // A pending delete reads as Deleted here, whatever the loaded graph says: the
             // card is dropped from the canvas and nothing waits on it.
-            const graph = overlayGraphDeletes(loadedGraph, undoHiddenRef.current);
+            const graph = overlayGraphEdits(
+                overlayGraphDeletes(loadedGraph, undoHiddenRef.current),
+                getPendingTaskEdits()
+            );
             const sprintByTaskId = buildSprintLookup(graph, useSM, projectId);
             const blockerMap = buildOpenBlockerCountByTask(graph);
             // Diagram project name — every internal task in `graph.tasks`

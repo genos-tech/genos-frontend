@@ -5790,6 +5790,17 @@ export const ar: DeepPartial<FullMessages> = {
                 noTasks: "لا توجد مهام لجدولتها بعد",
                 allDone: "اكتملت كل المهام",
                 saveFailed: "لم يُحفظ، ولم يتغير شيء.",
+                suggestions: "تخفيف هذه الخانة",
+                later: "نقل {task} إلى {date}",
+                reassign: "إسناد {task} إلى {person}",
+                movedToast: "نُقلت {task} إلى {date}",
+                givenToast: "أُسندت {task} إلى {person}",
+                refused: "لم تتغير {task}.",
+                refusedGone: "لم تعد المهمة موجودة، أو لم يعد بإمكانك فتحها.",
+                refusedNoRight: "يمكنك عرضها لا تعديلها.",
+                refusedArchived: "مشروعها مؤرشف.",
+                refusedPerson: "لا يمكن إسناد المهام إلى هذا الشخص هنا.",
+                refusedChanged: "تم تغييرها في هذه الأثناء.",
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

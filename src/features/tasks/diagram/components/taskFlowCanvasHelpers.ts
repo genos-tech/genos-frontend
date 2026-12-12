@@ -388,6 +388,7 @@ export const taskPatchOf = (patch: EditableFields): TaskPatchPayload => ({
     ...(patch.status !== undefined ? { status: patch.status } : {}),
     ...(patch.statusCode !== undefined ? { status_code: patch.statusCode } : {}),
     ...(patch.customStatusId !== undefined ? { custom_status: patch.customStatusId } : {}),
+    ...(patch.assignee !== undefined ? { assignee: patch.assignee.userId } : {}),
 });
 
 /**
@@ -423,6 +424,14 @@ export const applyTaskEdit = (prev: TaskTableProps, patch: EditableFields): Task
     ...(patch.title !== undefined ? { title: patch.title } : {}),
     ...(patch.startDate !== undefined ? { startDate: patch.startDate } : {}),
     ...(patch.dueDate !== undefined ? { dueDate: patch.dueDate } : {}),
+    ...(patch.assignee !== undefined
+        ? {
+              assigneeId: patch.assignee.userId,
+              assigneeName: patch.assignee.name,
+              assigneeEmail: patch.assignee.email,
+              assigneeImgPath: patch.assignee.imgPath,
+          }
+        : {}),
     ...(patch.status !== undefined
         ? {
               status: patch.status,

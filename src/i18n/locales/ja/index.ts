@@ -8916,6 +8916,17 @@ export const ja: DeepPartial<FullMessages> = {
                 noTasks: "予定を組むタスクはまだありません",
                 allDone: "すべてのタスクが完了しています",
                 saveFailed: "保存できませんでした。変更されていません。",
+                suggestions: "このマスを空ける",
+                later: "{task} の期日を {date} にする",
+                reassign: "{task} の担当を {person} にする",
+                movedToast: "{task} の期日を {date} にしました",
+                givenToast: "{task} の担当を {person} にしました",
+                refused: "{task} は変更されませんでした。",
+                refusedGone: "タスクが削除されたか、開けなくなりました。",
+                refusedNoRight: "閲覧はできますが、編集はできません。",
+                refusedArchived: "プロジェクトはアーカイブされています。",
+                refusedPerson: "この人にはここでタスクを割り当てられません。",
+                refusedChanged: "その間に変更されました。",
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

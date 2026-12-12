@@ -156,6 +156,7 @@ describe("WorkloadView", () => {
             error: null,
             setError: vi.fn(),
             changeTask,
+            changeTaskLater: vi.fn(),
             openPreview: vi.fn(),
         } as unknown as TaskGraphData;
         render(
@@ -215,5 +216,30 @@ describe("WorkloadView", () => {
         fireEvent.click(screen.getByRole("button", { name: /^Worked-out date/ }));
         // Opens with the date that was shown, so saving sets that one.
         expect(within(screen.getByRole("dialog")).getByDisplayValue("2026-12-07")).toBeTruthy();
+    });
+
+    it("offers to free an over-full tile, naming the day and the person", () => {
+        const { data } = mount(
+            graphOf([
+                { id: 2, effort: "Low", due: "2026-12-07" },
+                { id: 3, effort: "Low", due: "2026-12-07" },
+                { id: 4, who: "u2", due: "2026-12-18" },
+            ])
+        );
+        fireEvent.click(screen.getByRole("button", { name: /^Zed, Mon Dec 7/ }));
+        const panel = screen.getByRole("region", { name: "What fills this tile" });
+        expect(within(panel).getByText("Free this tile")).toBeTruthy();
+        fireEvent.click(within(panel).getByRole("button", { name: /Move ONB-2 to Tue Dec 8/ }));
+        expect(data.changeTaskLater).toHaveBeenCalledWith(
+            2,
+            { dueDate: "2026-12-08" },
+            { message: "ONB-2 moved to Tue Dec 8", label: "ONB-2" }
+        );
+    });
+
+    it("offers nothing on a tile that is not over-full", () => {
+        mount(graphOf([{ id: 2, due: "2026-12-07" }]));
+        fireEvent.click(screen.getByRole("button", { name: /^Zed, Mon Dec 7/ }));
+        expect(screen.queryByText("Free this tile")).toBeNull();
     });
 });
