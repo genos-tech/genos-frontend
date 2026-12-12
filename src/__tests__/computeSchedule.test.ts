@@ -456,6 +456,37 @@ describe("computeSchedule: single rules", () => {
         });
     });
 
+    it("what blocks the root from outside is said once, and leaves its tasks free to start", () => {
+        const g = graph([root(), { id: 2, parent: 1 }, { id: 3, parent: 1 }], [[2, 3]]);
+        const edge = (blockerTaskId: number, blockedTaskId: number, blockerStatus = "Open") => ({
+            dependencyId: 90 + blockerTaskId,
+            blockerTaskId,
+            blockedTaskId,
+            otherStatus: { status: "Open" } as never,
+            blockerStatus,
+        });
+        // 900 blocks the milestone, 901 did, and the milestone blocks 902.
+        g.dependencyEdges.push(edge(900, 1), edge(901, 1, "Closed"), edge(1, 902));
+        const s = computeSchedule(g, TODAY);
+        expect(s.rootBlockerIds).toEqual([900]);
+        expect(at(s, 2)).toMatchObject({ group: "now", outsideBlockers: 0, outsideHeldUpIds: [] });
+        expect(at(s, 3)).toMatchObject({ group: "waiting", waitingOn: [2], outsideBlockers: 0 });
+    });
+
+    it("an outside blocker of a lone task is that task's own", () => {
+        const g = graph([{ id: 1 }]);
+        g.dependencyEdges.push({
+            dependencyId: 9,
+            blockerTaskId: 900,
+            blockedTaskId: 1,
+            otherStatus: { status: "Open" } as never,
+            blockerStatus: "Open",
+        });
+        const s = computeSchedule(g, TODAY);
+        expect(s.rootBlockerIds).toEqual([]);
+        expect(at(s, 1)).toMatchObject({ group: "waiting", outsideBlockers: 1 });
+    });
+
     it("groups: Open or WIP with no open blocker start now; Pending, Blocked or blocked wait", () => {
         const s = computeSchedule(
             graph(

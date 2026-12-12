@@ -1,5 +1,5 @@
-// The Line map in words (MIP-3116): a plain sentence on top saying what the view is for and when
-// the work ends, and "How sure is this?" under the map saying what the dates rest on.
+// The Line map in numbers (MIP-3116, shortened in MIP-3159): when the work ends on top, and what
+// the dates rest on under the map. The sentences behind each number are in its tooltip.
 import { Box, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
@@ -9,10 +9,12 @@ import type { Schedule } from "../../utils/computeSchedule";
 import { scheduleHeadline } from "../scheduleHeadline";
 import { ViewHint } from "../ViewHint";
 import { useLineMapText, type LineMapModel } from "./lineMapModel";
+import { FlagIcon, StatusIcon } from "./StatusDot";
 
 const PX = { px: 2 } as const;
+const ITEM = { display: "inline-flex", alignItems: "center", gap: 0.75 } as const;
 
-/** What the view is for, which chain decides the end, and how that compares with the target. */
+/** When the work ends against its target, and how many tasks are late. */
 export const LineMapSummary = ({
     model,
     schedule,
@@ -21,27 +23,27 @@ export const LineMapSummary = ({
     schedule: Schedule;
 }) => {
     const { text, dateText, gap } = useLineMapText();
-    const words = text.summary;
-    const { facts, isMilestone, info } = model;
+    const { t } = useTranslation(withTasks);
+    const head = t.tasks.diagram.headline;
+    const { facts, info } = model;
     const h = scheduleHeadline(schedule);
-    const deciding = facts.deciding;
-    const scope = isMilestone ? words.milestone : words.task;
-    const decides = deciding
-        ? fmt(scope.red, {
-              task: info.get(deciding.task.taskId)?.title || deciding.task.displayId || "",
-              date: dateText(deciding.task.end),
-          })
-        : "";
-    const against = (() => {
-        if (!deciding) return "";
-        if (h.against == null) return words.noTarget;
-        const sprint = h.against === "sprint";
-        if (h.kind === "after")
-            return fmt(sprint ? words.afterSprint : words.afterDue, { count: h.days });
-        if (h.kind === "before")
-            return fmt(sprint ? words.beforeSprint : words.beforeDue, { count: h.days });
-        return sprint ? words.onSprint : words.onDue;
-    })();
+    const sprint = h.against === "sprint";
+    const sentence = {
+        none: "",
+        lands: head.lands,
+        onTarget: sprint ? head.onSprint : head.onDue,
+        before: sprint ? head.beforeSprint : head.beforeDue,
+        after: sprint ? head.afterSprint : head.afterDue,
+    }[h.kind];
+    const deciding = facts.deciding?.task;
+    // A line of one task sets nothing but its own date: there is no chain to name.
+    const decides =
+        deciding && facts.chain.length > 1
+            ? fmt(text.summary.decides, {
+                  task: info.get(deciding.taskId)?.title || deciding.displayId || "",
+              })
+            : "";
+    if (!sentence && facts.late === 0) return null;
     return (
         <Box
             data-testid="line-map-summary"
@@ -49,57 +51,70 @@ export const LineMapSummary = ({
                 ...PX,
                 py: 1,
                 flexShrink: 0,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                columnGap: 2,
+                rowGap: 0.5,
                 background: g.bg.subtle,
                 borderBottom: `1px solid ${g.border.subtle}`,
             }}
         >
-            <Typography level="title-sm" sx={{ color: g.text.primary, overflowWrap: "anywhere" }}>
-                <ViewHint hint={`${text.tips.lines}${gap}${words.hint}`}>
-                    {[facts.anyLink ? words.chains : words.noChains, decides, against]
-                        .filter(Boolean)
-                        .join(gap)}
-                    {facts.late > 0 && (
-                        <Box component="span" sx={{ color: g.danger.text }}>
-                            {gap}
-                            {fmt(words.lateTasks, { count: facts.late })}
-                        </Box>
-                    )}
-                    {facts.dueAfterParent > 0 && (
-                        <Box component="span" sx={{ color: g.danger.text }}>
-                            {gap}
-                            {fmt(words.dueAfterParent, { count: facts.dueAfterParent })}
-                        </Box>
-                    )}
-                </ViewHint>
-            </Typography>
+            {sentence && (
+                <Typography
+                    component="span"
+                    level="title-sm"
+                    sx={{ color: g.text.primary, minWidth: 0 }}
+                >
+                    <ViewHint
+                        hint={[decides, text.summary.hint].filter(Boolean).join(gap)}
+                        sx={ITEM}
+                        underline
+                    >
+                        <FlagIcon />
+                        {fmt(sentence, { date: dateText(h.finish), count: h.days })}
+                    </ViewHint>
+                </Typography>
+            )}
+            {facts.late > 0 && (
+                <Typography component="span" level="title-sm" sx={{ color: g.danger.text }}>
+                    <ViewHint hint={text.tips.late} sx={ITEM} underline>
+                        <StatusIcon look="todo" late />
+                        {fmt(head.late, { count: facts.late })}
+                    </ViewHint>
+                </Typography>
+            )}
         </Box>
     );
 };
 
-/** What the dates rest on, and what the map cannot know. */
+/** What the dates rest on, and what the map cannot know: a few counts, each explained on hover. */
 export const LineMapSure = ({ model }: { model: LineMapModel }) => {
-    const { text, gap } = useLineMapText();
+    const { text } = useLineMapText();
     const words = text.sure;
     const { facts, isMilestone } = model;
     const { t } = useTranslation(withTasks);
-    const count = { total: facts.total };
-    const sentences = [
-        facts.estimated > 0
-            ? fmt(words.estimated, { ...count, count: facts.estimated })
-            : words.allDue,
-        facts.noEffort > 0 ? fmt(words.noEffort, { ...count, count: facts.noEffort }) : "",
+    const item = (count: number, short: string, long: string) =>
+        count > 0
+            ? [
+                  {
+                      short: fmt(short, { count, total: facts.total }),
+                      long: fmt(long, { count, total: facts.total }),
+                  },
+              ]
+            : [];
+    const items = [
+        ...item(facts.estimated, words.estimatedShort, words.estimated),
+        ...item(facts.noEffort, words.noEffortShort, words.noEffort),
         // With some links not loaded, nothing can be said about who has none.
-        model.linksMissing
-            ? t.tasks.diagram.errors.dependenciesPartial
-            : facts.noLinks > 0
-              ? fmt(words.noLinks, { count: facts.noLinks })
-              : words.allLinked,
-        facts.waitingOutside > 0
-            ? fmt(isMilestone ? words.outsideMilestone : words.outsideTask, {
-                  count: facts.waitingOutside,
-              })
-            : "",
-    ].filter(Boolean);
+        ...(model.linksMissing ? [] : item(facts.noLinks, words.noLinksShort, words.noLinks)),
+        ...item(
+            facts.waitingOutside,
+            words.outsideShort,
+            isMilestone ? words.outsideMilestone : words.outsideTask
+        ),
+        ...item(facts.dueAfterParent, words.dueAfterParentShort, text.summary.dueAfterParent),
+    ];
     return (
         <Box
             data-testid="line-map-sure"
@@ -113,16 +128,27 @@ export const LineMapSure = ({ model }: { model: LineMapModel }) => {
                 borderTop: `1px solid ${g.border.default}`,
             }}
         >
-            <ViewHint hint={words.hint} underline>
-                <Box component="b" sx={{ color: g.text.primary }}>
-                    {words.title}
-                </Box>
-            </ViewHint>{" "}
-            {sentences.join(gap)}
+            <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.5 }}>
+                <ViewHint hint={words.hint} underline>
+                    <Box component="b" sx={{ color: g.text.primary, fontWeight: 600 }}>
+                        {words.title}
+                    </Box>
+                </ViewHint>
+                {items.map((i) => (
+                    <ViewHint key={i.short} hint={i.long} underline>
+                        {i.short}
+                    </ViewHint>
+                ))}
+                {model.linksMissing ? (
+                    <span>{t.tasks.diagram.errors.dependenciesPartial}</span>
+                ) : (
+                    items.length === 0 && <span>{words.allDue}</span>
+                )}
+            </Box>
             {facts.loop.length > 0 && (
                 <Box component="span" sx={{ display: "block", color: g.danger.text }}>
                     {fmt(words.loop, {
-                        tasks: facts.loop.map((t) => t.displayId ?? `#${t.taskId}`).join(", "),
+                        tasks: facts.loop.map((o) => o.displayId ?? `#${o.taskId}`).join(", "),
                     })}
                 </Box>
             )}

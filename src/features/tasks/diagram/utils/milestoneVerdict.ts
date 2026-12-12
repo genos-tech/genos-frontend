@@ -78,6 +78,9 @@ export const milestoneStanding = (
     const schedule = scheduleOf(tasks);
     const open = schedule.tasks.length;
     const waiting = schedule.tasks.filter((t) => t.group === "waiting").length;
+    // Another milestone blocks this one as a whole: seen from the project it waits, also when
+    // some of its tasks have nothing of their own to wait for.
+    const held = (schedule.rootBlockerIds?.length ?? 0) > 0;
     const overdue = schedule.tasks.filter((t) => t.late).length;
 
     // A task due later than the milestone is left out of the finish: one far-off date (a yearly
@@ -106,7 +109,7 @@ export const milestoneStanding = (
                 ? "late"
                 : after.size === open || (finish != null && finish > due)
                   ? "miss"
-                  : waiting === open
+                  : held || waiting === open
                     ? "wait"
                     : "ok";
 

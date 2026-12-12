@@ -231,9 +231,12 @@ describe("the project's Workload", () => {
         mount();
         const [first] = screen.getAllByTestId("project-workload-row");
         expect(first.textContent).toMatch(/weight \d+/);
-        // The title, and one explanation for all of the row's marks.
+        // The title, which is read with what the row's marks say.
         const stops = first.querySelectorAll('button, [tabindex="0"]');
-        expect(stops).toHaveLength(2);
+        expect(stops).toHaveLength(1);
+        const described = document.getElementById(stops[0].getAttribute("aria-describedby")!);
+        expect(described?.textContent).toContain("Task Weight");
+        expect(described?.textContent).toContain("Effort points of this person");
     });
 
     it("shows the first milestones of a long list until asked for the rest", () => {
