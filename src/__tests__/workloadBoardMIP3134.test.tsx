@@ -157,6 +157,11 @@ describe("Workload board by due window", () => {
     it("explains the switch and the block on hover", async () => {
         mount();
         vi.useRealTimers();
+        // Read out on the focused button, not only drawn on hover.
+        const described = radio("By due window").getAttribute("aria-describedby")!;
+        expect(document.getElementById(described)?.textContent).toContain(
+            "split by when it is due"
+        );
         fireEvent.mouseOver(radio("By due window"));
         expect((await screen.findByRole("tooltip")).textContent).toContain(
             "split by when it is due"

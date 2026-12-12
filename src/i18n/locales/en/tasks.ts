@@ -2198,6 +2198,7 @@ export const tasks = {
             colEmpty: "nothing",
             noDateWhy: "Tasks without a due date land here. Set one on a task to move it.",
             hintCell: "Effort points of {person}'s open tasks in this due window.",
+            hintCellNobody: "Effort points of the open tasks with no assignee in this due window.",
             hintWindowTotal: "Effort points of all open tasks in this due window.",
             noOne: "No one",
             sayNobody:

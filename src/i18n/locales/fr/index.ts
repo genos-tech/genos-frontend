@@ -9053,6 +9053,8 @@ export const fr: DeepPartial<FullMessages> = {
                 noDateWhy:
                     "Les tâches sans échéance arrivent ici. Ajoutez-en une pour les déplacer.",
                 hintCell: "Points d'effort des tâches ouvertes de {person} pour cette échéance.",
+                hintCellNobody:
+                    "Points d'effort des tâches ouvertes sans responsable pour cette échéance.",
                 hintWindowTotal:
                     "Points d'effort de toutes les tâches ouvertes pour cette échéance.",
                 noOne: "Personne",

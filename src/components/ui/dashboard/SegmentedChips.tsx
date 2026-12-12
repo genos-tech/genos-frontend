@@ -1,4 +1,4 @@
-import { KeyboardEvent, useRef } from "react";
+import { Fragment, KeyboardEvent, useId, useRef } from "react";
 import { Box, Chip } from "@mui/joy";
 
 import { focusRing, g } from "../../../theme/tokens";
@@ -32,6 +32,7 @@ export const SegmentedChips = <T extends string>({
         options.findIndex((o) => o.value === value)
     );
     const refs = useRef<(HTMLButtonElement | null)[]>([]);
+    const hintId = useId();
     const move = (to: number) => {
         const i = (to + options.length) % options.length;
         onChange(options[i].value);
@@ -64,6 +65,8 @@ export const SegmentedChips = <T extends string>({
                                     refs.current[i] = el;
                                 },
                                 role: "radio",
+                                // On the focused button: a screen reader reads it there.
+                                "aria-describedby": o.hint ? `${hintId}-${o.value}` : undefined,
                                 "aria-checked": selected,
                                 tabIndex: i === active ? 0 : -1,
                                 onKeyDown: (e: KeyboardEvent) => onKeyDown(e, i),
@@ -81,9 +84,14 @@ export const SegmentedChips = <T extends string>({
                     </Chip>
                 );
                 return o.hint ? (
-                    <AppTooltip key={o.value} maxWidth={280} title={o.hint} describeChild>
-                        {chip}
-                    </AppTooltip>
+                    <Fragment key={o.value}>
+                        <AppTooltip maxWidth={280} title={o.hint} describeChild>
+                            {chip}
+                        </AppTooltip>
+                        <span id={`${hintId}-${o.value}`} hidden>
+                            {o.hint}
+                        </span>
+                    </Fragment>
                 ) : (
                     chip
                 );

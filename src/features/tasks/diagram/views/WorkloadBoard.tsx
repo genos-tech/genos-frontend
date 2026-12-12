@@ -24,8 +24,9 @@ import {
     type WorkloadTask,
 } from "./workloadModel";
 
-/** Below this width of the view itself the windows stack, each with its people under it. */
-const NARROW = "@container (max-width: 699px)";
+/** Below this width of the view itself the windows stack, each with its people under it: five
+ *  columns beside the names are too narrow for a title. */
+const NARROW = "@container (max-width: 899px)";
 
 /** A block is this many pixels per effort point, so a tall stack is a heavy one. */
 export const POINT_HEIGHT = 22;
@@ -115,6 +116,9 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                     display: "block",
                     flexShrink: 0,
                     width: "fit-content",
+                    maxWidth: "100%",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                     lineHeight: `${LINE}px`,
                     whiteSpace: "nowrap",
                     color: g.text.secondary,
@@ -182,23 +186,15 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                             component="button"
                             type="button"
                             sx={{
-                                display: "-webkit-box",
-                                WebkitBoxOrient: "vertical",
-                                // As many lines as the height holds, one of them for the points.
-                                WebkitLineClamp: Math.max(1, points - 1),
-                                overflow: "hidden",
+                                display: "block",
                                 flex: oneLine ? "1 1 0" : "0 0 auto",
                                 minWidth: 0,
                                 p: 0,
                                 border: 0,
                                 background: "none",
                                 font: "inherit",
-                                ...type("body-xs"),
-                                lineHeight: `${LINE}px`,
-                                fontWeight: 500,
                                 color: g.text.primary,
                                 textAlign: "start",
-                                overflowWrap: "anywhere",
                                 cursor: "pointer",
                                 "&:hover": { textDecoration: "underline" },
                                 "&:focus-visible": {
@@ -208,7 +204,23 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                             }}
                             onClick={() => openTask(task.taskId)}
                         >
-                            <bdi>{title}</bdi>
+                            {/* Clamped on a span: a button does not clamp in every browser. */}
+                            <Box
+                                component="span"
+                                sx={{
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    // As many lines as the height holds, one of them for the points.
+                                    WebkitLineClamp: Math.max(1, points - 1),
+                                    overflow: "hidden",
+                                    ...type("body-xs"),
+                                    lineHeight: `${LINE}px`,
+                                    fontWeight: 500,
+                                    overflowWrap: "anywhere",
+                                }}
+                            >
+                                <bdi>{title}</bdi>
+                            </Box>
                         </Box>
                     </AppTooltip>
                     {meta}
@@ -417,9 +429,13 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                             </Box>
                                             <Box sx={{ minWidth: 0 }}>
                                                 <ViewHint
-                                                    hint={fmt(text.hintCell, {
-                                                        person: person.name,
-                                                    })}
+                                                    hint={
+                                                        person.id === UNASSIGNED
+                                                            ? text.hintCellNobody
+                                                            : fmt(text.hintCell, {
+                                                                  person: person.name,
+                                                              })
+                                                    }
                                                     sx={{
                                                         ...type("title-sm"),
                                                         display: "block",

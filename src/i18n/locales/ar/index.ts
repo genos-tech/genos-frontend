@@ -5766,6 +5766,7 @@ export const ar: DeepPartial<FullMessages> = {
                 noDateWhy:
                     "تظهر هنا المهام التي ليس لها تاريخ استحقاق. حدّد تاريخًا للمهمة لنقلها.",
                 hintCell: "نقاط الجهد لمهام {person} المفتوحة في هذه الفترة.",
+                hintCellNobody: "نقاط الجهد للمهام المفتوحة غير المسندة في هذه الفترة.",
                 hintWindowTotal: "نقاط الجهد لكل المهام المفتوحة في هذه الفترة.",
                 noOne: "غير مسندة",
                 sayNobody:

@@ -5821,12 +5821,13 @@ export const hi: DeepPartial<FullMessages> = {
                 howTooMuchShare: "लगभग {share} अंक के बराबर हिस्से का 1.5 गुना या अधिक।",
                 colOverdue: "{date} से पहले देय",
                 colWeek: "{from} से {to}",
-                colLater: "{date} से आगे",
+                colLater: "{date} और उसके बाद",
                 colNone: "किसी ने तय नहीं की",
                 colEmpty: "कुछ नहीं",
                 noDateWhy:
                     "बिना देय तारीख़ वाले कार्य यहाँ आते हैं। तारीख़ तय करने पर कार्य यहाँ से हट जाता है।",
                 hintCell: "इस देय अवधि में {person} के खुले कार्यों के प्रयास अंक।",
+                hintCellNobody: "इस देय अवधि के बिना ज़िम्मेदार वाले खुले कार्यों के प्रयास अंक।",
                 hintWindowTotal: "इस देय अवधि के सभी खुले कार्यों के प्रयास अंक।",
                 noOne: "कोई नहीं",
                 sayNobody:

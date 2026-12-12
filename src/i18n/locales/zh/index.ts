@@ -8550,6 +8550,7 @@ export const zh: DeepPartial<FullMessages> = {
                 colEmpty: "无",
                 noDateWhy: "没有截止日期的任务会归到这里。给任务设定日期即可移出。",
                 hintCell: "{person} 在该截止时段内未完成任务的工作量点数。",
+                hintCellNobody: "该截止时段内无人负责的未完成任务的工作量点数。",
                 hintWindowTotal: "该截止时段内全部未完成任务的工作量点数。",
                 noOne: "无人负责",
                 sayNobody:

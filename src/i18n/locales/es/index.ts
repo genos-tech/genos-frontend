@@ -5879,6 +5879,8 @@ export const es: DeepPartial<FullMessages> = {
                 noDateWhy:
                     "Las tareas sin fecha límite caen aquí. Ponle una a la tarea para moverla.",
                 hintCell: "Puntos de esfuerzo de las tareas abiertas de {person} en este plazo.",
+                hintCellNobody:
+                    "Puntos de esfuerzo de las tareas abiertas sin asignar en este plazo.",
                 hintWindowTotal: "Puntos de esfuerzo de todas las tareas abiertas en este plazo.",
                 noOne: "Sin asignar",
                 sayNobody:

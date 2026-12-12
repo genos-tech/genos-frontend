@@ -8894,6 +8894,8 @@ export const ja: DeepPartial<FullMessages> = {
                 colEmpty: "なし",
                 noDateWhy: "期限のないタスクはここに入ります。期限を設定すると移動します。",
                 hintCell: "この期限区分にある{person}さんの未完了タスクの作業量ポイントです。",
+                hintCellNobody:
+                    "この期限区分にある、担当者のいない未完了タスクの作業量ポイントです。",
                 hintWindowTotal: "この期限区分にある未完了タスク全体の作業量ポイントです。",
                 noOne: "担当者なし",
                 sayNobody:
