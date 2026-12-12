@@ -422,6 +422,20 @@ export const milestoneStatusTarget = (
     return Number(row.milestoneId);
 };
 
+/**
+ * The milestone whose own record takes a date edit, or null when the task row does (MIP-3178).
+ * A milestone's dates live on the milestone and are mirrored onto its backing task row, never
+ * the other way: a date written on the row alone leaves the milestone on the old day.
+ */
+export const milestoneDateTarget = (
+    row: Pick<TaskTableProps, "isMilestone" | "milestoneId"> | undefined,
+    patch: EditableFields
+): number | null => {
+    if (row?.isMilestone !== true || row.milestoneId == null) return null;
+    if (patch.dueDate === undefined && patch.startDate === undefined) return null;
+    return Number(row.milestoneId);
+};
+
 /** The status fields of a milestone update: what the milestone preview's status picker sends. */
 export const milestoneStatusInput = (
     patch: EditableFields

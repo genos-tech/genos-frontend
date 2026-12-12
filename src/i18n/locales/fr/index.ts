@@ -9390,6 +9390,7 @@ export const fr: DeepPartial<FullMessages> = {
                 sprintMark: "Fin du sprint : {date}",
                 dueSet: "Échéance fixée au {date}",
                 dueMoved: "Échéance déplacée au {date}",
+                dueDrag: "Glissez pour changer l’échéance",
                 linkHandle: "Faites glisser sur la tâche bloquée par « {first} »",
                 linkHint: "Déposez sur la tâche bloquée par {first}",
                 linkPreview: "{waiting} sera bloquée par {first}",
