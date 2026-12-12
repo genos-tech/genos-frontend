@@ -8,6 +8,7 @@ import { useWorkloadViewPreference } from "../../../../hooks/common/useWorkloadV
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
+import type { TaskTableProps } from "../../../../types/tasks";
 import {
     calendarDaysUntil,
     formatMonthDay,
@@ -21,7 +22,10 @@ import { EFFORT_NAMES, toneCss, toneSolid } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
+import { finishedTasks } from "../utils/finishedTasks";
+import { closedMilestones } from "../utils/milestoneVerdict";
 import { BucketDot } from "./bucketDot";
+import { ProjectDoneList } from "./ProjectDoneList";
 import {
     buildProjectWorkload,
     MAX_BLOCK_POINTS,
@@ -33,7 +37,9 @@ import { ViewHint } from "./ViewHint";
 import { WorkloadBoard } from "./WorkloadBoard";
 import {
     buildWorkload,
+    doneByPerson,
     UNASSIGNED,
+    withDonePeople,
     type WorkloadPerson,
     type WorkloadTask,
 } from "./workloadModel";
@@ -62,6 +68,7 @@ const WorkloadView = ({
     schedule,
     sprintEndByTaskId = NO_SPRINTS,
     onOpenMilestone,
+    hideClosed,
 }: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.workload;
@@ -99,6 +106,19 @@ const WorkloadView = ({
         [isProject, rows, text.noOne, todayIso]
     );
     const work = (project ?? taskWork)!;
+    const done = useMemo(
+        () => doneByPerson(graph && !hideClosed ? finishedTasks(graph) : []),
+        [graph, hideClosed]
+    );
+    const people = useMemo(
+        () => withDonePeople(work.people, done, text.noOne),
+        [work.people, done, text.noOne]
+    );
+    // A project's rows are milestones, so what is closed there is a milestone: listed below.
+    const doneMilestones = useMemo(
+        () => (graph && isProject && !hideClosed ? closedMilestones(graph) : []),
+        [graph, isProject, hideClosed]
+    );
     const number = useMemo(
         () => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
         [locale]
@@ -112,7 +132,7 @@ const WorkloadView = ({
         </Alert>
     );
 
-    if (work.taskCount === 0) {
+    if (work.taskCount === 0 && done.size === 0 && doneMilestones.length === 0) {
         const anyTask = project
             ? project.anyTask
             : (rows ?? []).some((row) => Number(row.id) !== data.graph?.rootTaskId);
@@ -137,6 +157,7 @@ const WorkloadView = ({
     const heaviest = persons.find((p) => p.tooMuch);
 
     const sentence = (() => {
+        if (work.taskCount === 0) return text.allDone;
         if (work.persons === 0)
             return fmt(text.sayNobody, { points: work.openPoints, count: work.taskCount });
         if (work.persons === 1) {
@@ -451,6 +472,64 @@ const WorkloadView = ({
         );
     };
 
+    // A closed task: its title, id and status. No weight, effort or date: nothing is left to do.
+    const doneRow = (row: TaskTableProps) => (
+        <Box
+            key={row.id}
+            component="li"
+            data-testid="workload-done"
+            sx={{
+                py: "5px",
+                paddingInlineStart: UNDER_NAME,
+                paddingInlineEnd: PX.px,
+                borderTop: `1px solid ${g.border.subtle}`,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                columnGap: 1,
+                color: g.text.secondary,
+                [NARROW]: { px: PX.px },
+            }}
+        >
+            <Box
+                component="button"
+                type="button"
+                sx={{
+                    minWidth: 0,
+                    p: 0,
+                    border: 0,
+                    background: "none",
+                    font: "inherit",
+                    color: "inherit",
+                    textAlign: "start",
+                    overflowWrap: "anywhere",
+                    cursor: "pointer",
+                    "&:hover": { textDecoration: "underline" },
+                    "&:focus-visible": { outline: `2px solid ${g.focus}` },
+                }}
+                onClick={() => data.openPreview(Number(row.id))}
+            >
+                <bdi>{row.title || t.tasks.diagram.untitled}</bdi>
+            </Box>
+            <Box
+                sx={{
+                    ...type("body-xs"),
+                    display: "flex",
+                    alignItems: "center",
+                    columnGap: 0.75,
+                }}
+            >
+                <bdi dir="ltr">{formatTaskDisplayId(row)}</bdi>
+                <StatusLabel
+                    customStatusId={row.customStatusId}
+                    projectId={row.projectId}
+                    status={row.status}
+                    neutral
+                />
+            </Box>
+        </Box>
+    );
+
     const section = (person: WorkloadPerson) => {
         const open = !folded.has(person.id);
         const unassigned = person.id === UNASSIGNED;
@@ -523,7 +602,7 @@ const WorkloadView = ({
                         />
                     </Box>
                     <Box sx={{ minWidth: 0, [NARROW]: { gridColumn: "1 / -1", gridRow: 2 } }}>
-                        {bar(person)}
+                        {person.count > 0 && bar(person)}
                     </Box>
                     <ViewHint
                         hint={totalHint(person)}
@@ -560,6 +639,7 @@ const WorkloadView = ({
                 {open && (
                     <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
                         {project ? milestoneRows(person) : person.tasks.map(taskRow)}
+                        {done.get(person.id)?.map(doneRow)}
                     </Box>
                 )}
             </Box>
@@ -672,9 +752,10 @@ const WorkloadView = ({
             </Box>
             {board ? (
                 <WorkloadBoard
+                    done={done}
                     openTask={data.openPreview}
                     todayIso={todayIso}
-                    work={work}
+                    work={{ ...work, people }}
                     project={
                         project
                             ? {
@@ -691,8 +772,9 @@ const WorkloadView = ({
                     }
                 />
             ) : (
-                work.people.map(section)
+                people.map(section)
             )}
+            <ProjectDoneList rows={doneMilestones} onOpen={onOpenMilestone} />
             {/* The key and "how sure" stay at the bottom, also under a short list. */}
             <Box sx={{ mt: "auto" }}>
                 <Box

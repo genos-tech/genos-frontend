@@ -9,6 +9,7 @@ import type { TaskGraph } from "../../types";
 import type { Schedule, ScheduledTask, TargetSource } from "../../utils/computeSchedule";
 import { layoutLineMap, type LineMap } from "../../utils/layoutLineMap";
 import { lineMapFacts, type LineMapFacts } from "../../utils/lineMapFacts";
+import { withFinished } from "./withFinished";
 
 export const MAX_LINES = 12;
 /** With more arrows than this, those off the chain fade so the chains can be followed. */
@@ -25,6 +26,8 @@ export type TaskInfo = {
     scheduled: ScheduledTask;
     startDate: string | null;
     dueDate: string | null;
+    /** A closed task, on the map because closed tasks are shown. */
+    done: boolean;
     /** Open tasks outside this graph that this one waits on, and that wait on it. */
     outsideWaits: OutsideTask[];
     outsideHolds: OutsideTask[];
@@ -69,9 +72,18 @@ const outsideName = (row: object | undefined): string | undefined => {
 export const useLineMapModel = (
     schedule: Schedule,
     graph: TaskGraph | null,
-    showAll: boolean
+    showAll: boolean,
+    hideClosed = true
 ): LineMapModel => {
-    const map = useMemo(() => layoutLineMap(schedule, { maxLines: MAX_LINES }), [schedule]);
+    // What is drawn: the open work, with the closed tasks on their lines while they are shown.
+    const drawn = useMemo(
+        () =>
+            !hideClosed && graph
+                ? withFinished(schedule, graph, schedule.today ?? todayCalendarIso())
+                : { schedule, finished: new Set<number>() },
+        [schedule, graph, hideClosed]
+    );
+    const map = useMemo(() => layoutLineMap(drawn.schedule, { maxLines: MAX_LINES }), [drawn]);
     const info = useMemo(() => {
         const rows = new Map<number, NonNullable<TaskGraph["tasks"]>[number]>();
         for (const r of graph?.tasks ?? []) if (r.id != null) rows.set(Number(r.id), r);
@@ -85,7 +97,9 @@ export const useLineMapModel = (
                 from: outsideName(ghosts.get(id)),
             }));
         const out = new Map<number, TaskInfo>();
-        for (const s of schedule.tasks) {
+        for (const d of drawn.schedule.tasks) {
+            // What a stop says comes from the open schedule: nothing waits on a closed task.
+            const s = schedule.byId.get(d.taskId) ?? { ...d, waitingOn: [] };
             const row = rows.get(s.taskId);
             out.set(s.taskId, {
                 taskId: s.taskId,
@@ -98,15 +112,16 @@ export const useLineMapModel = (
                 scheduled: s,
                 startDate: row?.startDate ?? null,
                 dueDate: row?.dueDate ?? null,
+                done: drawn.finished.has(s.taskId),
                 outsideWaits: outside(s.outsideBlockerIds),
                 outsideHolds: outside(s.outsideHeldUpIds),
             });
         }
         return out;
-    }, [schedule, graph]);
+    }, [drawn, schedule, graph]);
     const chainOf = useMemo(() => {
         const down = new Map<number, number[]>();
-        for (const s of schedule.tasks)
+        for (const s of drawn.schedule.tasks)
             for (const p of s.waitingOn) {
                 const list = down.get(p);
                 if (list) list.push(s.taskId);
@@ -125,11 +140,11 @@ export const useLineMapModel = (
                     }
                 }
             };
-            walk(taskId, (id) => schedule.byId.get(id)?.waitingOn ?? []);
+            walk(taskId, (id) => drawn.schedule.byId.get(id)?.waitingOn ?? []);
             walk(taskId, (id) => down.get(id) ?? []);
             return seen;
         };
-    }, [schedule]);
+    }, [drawn]);
     const facts = useMemo(() => lineMapFacts(schedule, map, graph), [schedule, map, graph]);
     const critical = useMemo(() => new Set(facts.chain), [facts]);
     const criticalLinks = useMemo(
@@ -137,10 +152,16 @@ export const useLineMapModel = (
         [facts]
     );
     // The chain the summary names is always drawn, also when it is not among the tightest.
-    const firstCount = Math.max(
-        map.visibleLineCount,
-        ...facts.chain.map((id) => (map.stopByTaskId.get(id)?.line ?? -1) + 1)
-    );
+    // Lines of closed tasks alone come last. While every open line is on screen they are too,
+    // so showing closed tasks is never a change the person cannot see.
+    const openLines = map.lines.filter((l) => l.taskIds.some((id) => !drawn.finished.has(id)));
+    const firstCount =
+        openLines.length <= MAX_LINES
+            ? map.lines.length
+            : Math.max(
+                  map.visibleLineCount,
+                  ...facts.chain.map((id) => (map.stopByTaskId.get(id)?.line ?? -1) + 1)
+              );
     const visibleCount = showAll ? map.lines.length : firstCount;
     const isMilestone =
         graph?.tasks.find((r) => String(r.id) === String(graph.rootTaskId))?.isMilestone === true;
@@ -178,12 +199,16 @@ export const useLineMapText = () => {
         if (spare === 0) return text.noSpare;
         return fmt(text.spare, { count: spare });
     };
+    /** The word for a closed task, in place of its date and spare days. */
+    const doneText = t.tasks.diagram.runway.groupDone;
     const dateOf = (task: TaskInfo): string => {
+        if (task.done) return doneText;
         const d = dateText(task.scheduled.end);
         return task.scheduled.estimated ? `~${d}` : d;
     };
     /** The accessible name of a stop: id, title, date and spare days (late says so). */
     const nameOf = (task: TaskInfo): string => {
+        if (task.done) return `${task.displayId}, ${task.title}, ${doneText}`;
         const d = dateText(task.scheduled.end);
         const date = task.scheduled.estimated ? fmt(text.dateWorkedOut, { date: d }) : d;
         const base = fmt(text.stopName, {
@@ -228,6 +253,7 @@ export const useLineMapText = () => {
     return {
         text,
         gap,
+        doneText,
         dateText,
         spareText,
         dateOf,

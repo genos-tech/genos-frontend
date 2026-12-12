@@ -12,9 +12,9 @@ export type TaskGraphViewId = "graph" | "runway" | "lineMap" | "workload";
 
 export const TASK_GRAPH_VIEW_IDS: readonly TaskGraphViewId[] = [
     "graph",
-    "runway",
     "lineMap",
     "workload",
+    "runway",
 ];
 
 /** What a schedule view is given: the same loaded data as the graph, and the schedule worked
@@ -35,8 +35,7 @@ export type ScheduleViewDef = {
     id: Exclude<TaskGraphViewId, "graph">;
     /** The tab's name, from the catalog (`t.tasks.diagram.views`). */
     label: string;
-    /** The view says its own verdict: the shared schedule headline is not drawn over it, and
-     *  "hide closed" is not offered, because it changes nothing there. */
+    /** The view says its own verdict: the shared schedule headline is not drawn over it. */
     ownSummary?: boolean;
     /** Wrap the view's module in `lazyScreen`, so its code is fetched when it is first shown. */
     Component: ComponentType<TaskGraphViewProps>;

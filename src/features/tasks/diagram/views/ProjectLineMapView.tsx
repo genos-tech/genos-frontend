@@ -9,10 +9,11 @@ import { withTasks } from "../../../../i18n/sections/tasks";
 import { localeDirection } from "../../../../i18n/types";
 import { g, type } from "../../../../theme/tokens";
 import { todayCalendarIso } from "../../../../utils/calendarDate";
-import { projectStandings, VERDICT_ORDER } from "../utils/milestoneVerdict";
+import { closedMilestones, projectStandings, VERDICT_ORDER } from "../utils/milestoneVerdict";
 import { projectLineMap } from "../utils/projectLineMap";
 import { useStopCard } from "./lineMap/useStopCard";
 import { useWidth } from "./lineMap/useWidth";
+import { ProjectDoneList } from "./ProjectDoneList";
 import { ProjectLineMapList } from "./projectLineMap/ProjectLineMapList";
 import { ProjectLineMapRows } from "./projectLineMap/ProjectLineMapRows";
 import { ProjectLineMapSvg } from "./projectLineMap/ProjectLineMapSvg";
@@ -30,7 +31,12 @@ const UPRIGHT_BELOW = 640;
  * a project with few links is not shown as an almost empty map. Pressing a milestone goes down
  * to its own task graph. It reads what the milestone graph already loaded.
  */
-const ProjectLineMapView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGraphViewProps) => {
+const ProjectLineMapView = ({
+    data,
+    sprintEndByTaskId,
+    onOpenMilestone,
+    hideClosed,
+}: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.projectLineMap;
     const runway = t.tasks.diagram.projectRunway;
@@ -55,6 +61,11 @@ const ProjectLineMapView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGr
 
     // The one hover card of the view: of a stop on the map or of a title in the lists.
     const card = useStopCard();
+
+    const done = useMemo(
+        () => (graph && !hideClosed ? closedMilestones(graph) : []),
+        [graph, hideClosed]
+    );
 
     if (!model) return null;
     const { rows, onMap, noDate, unlinked, linked, early, rowById, projectIds } = model;
@@ -164,7 +175,7 @@ const ProjectLineMapView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGr
                     {error}
                 </Alert>
             )}
-            {rows.length === 0 ? (
+            {rows.length === 0 && done.length === 0 ? (
                 <EmptyState body={runway.emptyHint} size="sm" title={runway.noMilestones} />
             ) : (
                 <>
@@ -175,54 +186,62 @@ const ProjectLineMapView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGr
                             overflowY: upright ? "visible" : "auto",
                         }}
                     >
-                        <Box
-                            sx={{
-                                px: 2,
-                                py: 1.5,
-                                background: g.bg.subtle,
-                                borderBottom: `1px solid ${g.border.default}`,
-                            }}
-                        >
+                        {rows.length > 0 && (
                             <Box
-                                component="h3"
-                                data-testid="project-line-map-headline"
-                                sx={{ ...type("title-sm"), color: g.text.primary, m: 0 }}
+                                sx={{
+                                    px: 2,
+                                    py: 1.5,
+                                    background: g.bg.subtle,
+                                    borderBottom: `1px solid ${g.border.default}`,
+                                }}
                             >
-                                <InfoTip placement="bottom" title={text.tips.head}>
-                                    {linked === 0
-                                        ? text.headlineNone
-                                        : fmt(text.headline, { linked, total: rows.length })}
-                                </InfoTip>
-                            </Box>
-                            <Box sx={{ ...type("body-xs"), color: g.text.secondary, mt: 0.5 }}>
-                                {linked === 0 ? text.explainNone : text.explain}
-                            </Box>
-                            {early.map((link) => {
-                                const to = rowById.get(link.to)!;
-                                const from = rowById.get(link.from)!;
-                                return (
-                                    <Box
-                                        key={`${link.from}-${link.to}`}
-                                        data-testid="project-line-map-early"
-                                        sx={{ ...type("body-xs"), color: g.danger.text, mt: 0.5 }}
-                                    >
-                                        <InfoTip placement="bottom" title={text.tips.early}>
-                                            {fmt(text.early, {
-                                                waiter: words.name(to),
-                                                date: words.date(to.due!),
-                                                blocker: words.name(from),
-                                                blockerDate: words.date(from.due!),
-                                            })}
-                                        </InfoTip>
-                                    </Box>
-                                );
-                            })}
-                            {graph?.dependenciesIncomplete && (
-                                <Box sx={{ ...type("body-xs"), color: g.warning.text, mt: 0.5 }}>
-                                    {t.tasks.diagram.errors.dependenciesPartial}
+                                <Box
+                                    component="h3"
+                                    data-testid="project-line-map-headline"
+                                    sx={{ ...type("title-sm"), color: g.text.primary, m: 0 }}
+                                >
+                                    <InfoTip placement="bottom" title={text.tips.head}>
+                                        {linked === 0
+                                            ? text.headlineNone
+                                            : fmt(text.headline, { linked, total: rows.length })}
+                                    </InfoTip>
                                 </Box>
-                            )}
-                        </Box>
+                                <Box sx={{ ...type("body-xs"), color: g.text.secondary, mt: 0.5 }}>
+                                    {linked === 0 ? text.explainNone : text.explain}
+                                </Box>
+                                {early.map((link) => {
+                                    const to = rowById.get(link.to)!;
+                                    const from = rowById.get(link.from)!;
+                                    return (
+                                        <Box
+                                            key={`${link.from}-${link.to}`}
+                                            data-testid="project-line-map-early"
+                                            sx={{
+                                                ...type("body-xs"),
+                                                color: g.danger.text,
+                                                mt: 0.5,
+                                            }}
+                                        >
+                                            <InfoTip placement="bottom" title={text.tips.early}>
+                                                {fmt(text.early, {
+                                                    waiter: words.name(to),
+                                                    date: words.date(to.due!),
+                                                    blocker: words.name(from),
+                                                    blockerDate: words.date(from.due!),
+                                                })}
+                                            </InfoTip>
+                                        </Box>
+                                    );
+                                })}
+                                {graph?.dependenciesIncomplete && (
+                                    <Box
+                                        sx={{ ...type("body-xs"), color: g.warning.text, mt: 0.5 }}
+                                    >
+                                        {t.tasks.diagram.errors.dependenciesPartial}
+                                    </Box>
+                                )}
+                            </Box>
+                        )}
                         {onMap.length > 0 &&
                             (upright ? (
                                 <ProjectLineMapRows model={model} rtl={rtl} shared={shared} />
@@ -253,6 +272,7 @@ const ProjectLineMapView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGr
                                 title={text.unlinkedTitle}
                             />
                         )}
+                        <ProjectDoneList rows={done} onOpen={shared.open} />
                         <Box
                             sx={{
                                 px: 2,
@@ -262,7 +282,7 @@ const ProjectLineMapView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGr
                                 color: g.text.secondary,
                             }}
                         >
-                            {text.footer}
+                            {hideClosed ? text.footer : text.footerAll}
                         </Box>
                     </Box>
                     {legend}

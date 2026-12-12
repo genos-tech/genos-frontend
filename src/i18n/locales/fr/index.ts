@@ -9287,6 +9287,7 @@ export const fr: DeepPartial<FullMessages> = {
                 legendEarly: "Échéance avant ce qu’il attend",
                 legendSprint: "Anneau en pointillés : fin du sprint",
                 footer: "Les jalons fermés ne sont pas affichés. Appuyez sur un jalon pour ouvrir son graphe de tâches.",
+                footerAll: "Appuyez sur un jalon pour ouvrir son graphe de tâches.",
                 tips: {
                     view: "Les jalons ouverts qui s’attendent, à leurs échéances.",
                     head: "Ne compte que les jalons ouverts. Un jalon est lié quand l’une de ses tâches ouvertes bloque une tâche ouverte d’un autre jalon ouvert de ce projet, ou est bloquée par elle.",

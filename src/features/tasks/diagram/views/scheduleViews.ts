@@ -6,11 +6,6 @@ import type { ScheduleViewDef } from "./taskGraphViews";
  *  come from the catalog (`t.tasks.diagram.views`); `label` is the English fallback. */
 export const SCHEDULE_VIEWS: readonly ScheduleViewDef[] = [
     {
-        id: "runway",
-        label: "Runway",
-        Component: lazyScreen(() => import("./RunwayView"), PanelLoadFailed),
-    },
-    {
         id: "lineMap",
         label: "Line map",
         ownSummary: true,
@@ -21,6 +16,11 @@ export const SCHEDULE_VIEWS: readonly ScheduleViewDef[] = [
         label: "Workload",
         ownSummary: true,
         Component: lazyScreen(() => import("./WorkloadView"), PanelLoadFailed),
+    },
+    {
+        id: "runway",
+        label: "Runway",
+        Component: lazyScreen(() => import("./RunwayView"), PanelLoadFailed),
     },
 ];
 

@@ -107,7 +107,10 @@ const EMPTY: LineMap = {
 /** All the layout reads of a schedule, so a project's milestones can be laid out too (MIP-3138). */
 export type LineMapInput = {
     tasks: ReadonlyArray<
-        Pick<ScheduledTask, "taskId" | "start" | "end" | "latestEnd" | "spareDays" | "waitingOn">
+        Pick<
+            ScheduledTask,
+            "taskId" | "start" | "end" | "latestEnd" | "spareDays" | "waitingOn" | "done"
+        >
     >;
 };
 
@@ -167,6 +170,8 @@ export const layoutLineMap = (
     // Tightest first: least spare days (none = last), then earliest finish, then id.
     const spare = (i: number): number => sorted[i].spareDays ?? Infinity;
     const tighter = (a: number, b: number): boolean => {
+        // Closed tasks come after all open work: they never start a line or take its tasks.
+        if (!sorted[a].done !== !sorted[b].done) return !sorted[a].done;
         const sa = spare(a);
         const sb = spare(b);
         if (sa !== sb) return sa < sb;
