@@ -2175,6 +2175,8 @@ export const tasks = {
         untitled: "Untitled",
         newTask: "New task",
         newSubTask: "New sub-task",
+        parentRemoved: "{child} is no longer under {parent}",
+        linesRemoved: "{count} links removed",
         setDates: "+ Set dates",
         noDates: "No dates",
         external: "External",

@@ -13,6 +13,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskFlowCanvas } from "../features/tasks/diagram/components/TaskFlowCanvas";
+import { __resetUndoables, flushUndoables } from "../hooks/common/useUndoableAction";
 import type { TaskTableProps } from "../types/tasks";
 
 const loadTaskGraph = vi.fn();
@@ -96,6 +97,9 @@ const renderCanvas = () =>
                         {
                             currentPreviewTaskId: -1,
                             setAllTasks: vi.fn(),
+                            removeTaskDependency: async (id: number) =>
+                                (await deleteTaskDependency(id, "tok")).ok,
+                            refreshTaskStatuses: vi.fn().mockResolvedValue(undefined),
                             loadUpdatedTask: vi.fn().mockResolvedValue(undefined),
                         } as never
                     }
@@ -116,6 +120,8 @@ const pressDelete = async (key: "Delete" | "Backspace", target: HTMLElement = ca
     await act(async () => {
         fireEvent.keyDown(target, { key, code: key });
         await new Promise((r) => setTimeout(r, 100));
+        // A removal waits behind its Undo toast (MIP-3190): let the toast end.
+        flushUndoables("next");
     });
 };
 // Select edges the way a click does: through React Flow's change events.
@@ -142,6 +148,7 @@ describe("graph delete key", () => {
         deleteTaskDependency.mockReset();
         deleteTaskDependency.mockResolvedValue({ ok: true });
         vi.spyOn(console, "error").mockImplementation(() => {});
+        __resetUndoables();
     });
 
     it.each(["Delete", "Backspace"] as const)(
@@ -185,17 +192,21 @@ describe("graph delete key", () => {
         await waitFor(() =>
             expect(flowProps.edges.map((e: { id: string }) => e.id)).toContain("d-77")
         );
-        act(() => {
+        await act(async () => {
             flowProps.onEdgesChange([
                 { type: "remove", id: "d-77" },
                 { type: "remove", id: "s-1-3" },
             ]);
+            flushUndoables("next");
         });
         expect(deleteTaskDependency).toHaveBeenCalledWith(77, "tok");
-        expect(patchTaskFields).toHaveBeenCalledWith(
-            3,
-            { parent_task_id: null, milestone: null },
-            "tok"
+        await waitFor(() =>
+            expect(patchTaskFields).toHaveBeenCalledWith(
+                3,
+                { parent_task_id: null, milestone: null },
+                "tok",
+                expect.anything()
+            )
         );
     });
 
@@ -212,7 +223,6 @@ describe("graph delete key", () => {
                 await pressDelete(key);
                 expect(deleteTaskDependency).toHaveBeenCalledWith(77, "tok");
                 expect(patchTaskFields).not.toHaveBeenCalled();
-                expect(flowProps.edges.map((e: { id: string }) => e.id)).not.toContain("d-77");
             }
         );
 
@@ -224,7 +234,8 @@ describe("graph delete key", () => {
             expect(patchTaskFields).toHaveBeenCalledWith(
                 3,
                 { parent_task_id: null, milestone: null },
-                "tok"
+                "tok",
+                expect.anything()
             );
             expect(deleteTaskDependency).not.toHaveBeenCalled();
         });

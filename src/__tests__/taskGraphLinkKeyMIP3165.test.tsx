@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskFlowCanvas } from "../features/tasks/diagram/components/TaskFlowCanvas";
 import { isCardLinkKey, nextCardLink } from "../features/tasks/diagram/utils/cardKeyboard";
+import { __resetUndoables, flushUndoables } from "../hooks/common/useUndoableAction";
 import type { TaskTableProps } from "../types/tasks";
 
 const loadTaskGraph = vi.fn();
@@ -132,6 +133,9 @@ const open = async () => {
                         {
                             currentPreviewTaskId: -1,
                             setAllTasks: vi.fn(),
+                            removeTaskDependency: async (id: number) =>
+                                (await deleteTaskDependency(id, "tok")).ok,
+                            refreshTaskStatuses: vi.fn().mockResolvedValue(undefined),
                             loadUpdatedTask: vi.fn().mockResolvedValue(undefined),
                         } as never
                     }
@@ -163,6 +167,7 @@ describe("the task graph's lines by keyboard", { timeout: 20000 }, () => {
         deleteTaskDependency.mockReset();
         deleteTaskDependency.mockResolvedValue({ ok: true });
         vi.spyOn(console, "error").mockImplementation(() => {});
+        __resetUndoables();
     });
 
     it("keeps the lines out of the Tab order", async () => {
@@ -198,6 +203,9 @@ describe("the task graph's lines by keyboard", { timeout: 20000 }, () => {
         expect(picked()).toEqual([edgeId]);
         expect(spoken()).toContain(other);
         await key(card, "Delete");
+        // Gone from the canvas at once, written when the Undo toast ends (MIP-3190).
+        expect(flowProps.edges.map((e) => e.id)).not.toContain(edgeId);
+        await act(async () => flushUndoables("next"));
         if (edgeId === "d-77") {
             expect(deleteTaskDependency).toHaveBeenCalledWith(77, "tok");
             expect(patchTaskFields).not.toHaveBeenCalled();
@@ -205,7 +213,8 @@ describe("the task graph's lines by keyboard", { timeout: 20000 }, () => {
             expect(patchTaskFields).toHaveBeenCalledWith(
                 2,
                 { parent_task_id: null, milestone: null },
-                "tok"
+                "tok",
+                expect.anything()
             );
             expect(deleteTaskDependency).not.toHaveBeenCalled();
         }
