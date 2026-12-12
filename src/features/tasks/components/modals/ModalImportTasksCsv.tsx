@@ -36,6 +36,8 @@ import {
 type Step = "upload" | "map" | "preview" | "result";
 
 const STEP_ORDER: Step[] = ["upload", "map", "preview", "result"];
+/** The Jira search address inside `jiraJsonHelp` (captured, so `split` keeps it). */
+const JIRA_API_PATH = /(\/rest\/api\/[A-Za-z0-9/?=&%,_-]+)/;
 const MAX_MB = 5;
 const NOT_USED = "-1";
 // A priority the person set to "none": the server reads it as "leave this value without one".
@@ -521,7 +523,17 @@ export const ModalImportTasksCsv = ({
                             level="body-xs"
                             sx={{ color: g.text.tertiary, overflowWrap: "anywhere" }}
                         >
-                            {c.jiraJsonHelp}
+                            {/* The path stays left-to-right inside an Arabic sentence. An
+                                element, not isolate characters: people copy this one. */}
+                            {c.jiraJsonHelp.split(JIRA_API_PATH).map((part, i) =>
+                                i % 2 ? (
+                                    <bdi key={i} dir="ltr">
+                                        {part}
+                                    </bdi>
+                                ) : (
+                                    part
+                                )
+                            )}
                         </Typography>
                     </Stack>
                 )}
