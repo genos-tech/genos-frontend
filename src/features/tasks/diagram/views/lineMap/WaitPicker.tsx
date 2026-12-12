@@ -92,7 +92,7 @@ export const WaitPicker = ({
                                 void links.add(other.taskId, taskId);
                             }}
                         >
-                            <Box component="span" sx={{ color: g.text.tertiary }}>
+                            <Box component="span" sx={{ color: g.text.secondary }}>
                                 {other.displayId}{" "}
                             </Box>
                             {other.title}
@@ -109,7 +109,7 @@ export const WaitPicker = ({
                 ))}
             </Box>
             {rows.length === 0 && (
-                <Typography level="body-sm" role="status" sx={{ color: g.text.tertiary }}>
+                <Typography level="body-sm" role="status" sx={{ color: g.text.secondary }}>
                     {text.pickerNone}
                 </Typography>
             )}

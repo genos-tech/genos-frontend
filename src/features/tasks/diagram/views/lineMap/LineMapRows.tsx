@@ -305,7 +305,7 @@ export const LineMapRows = ({
                             <Box
                                 component="span"
                                 sx={{
-                                    color: g.text.tertiary,
+                                    color: g.text.secondary,
                                     fontFamily: "monospace",
                                     flexShrink: 0,
                                 }}
@@ -350,7 +350,7 @@ export const LineMapRows = ({
                                 component="span"
                                 sx={{
                                     ...type("body-xs"),
-                                    color: g.text.tertiary,
+                                    color: g.text.secondary,
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
                                     whiteSpace: "nowrap",

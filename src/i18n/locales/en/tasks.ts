@@ -2513,7 +2513,7 @@ export const tasks = {
             empty: "No open tasks to draw",
             today: "Today",
             stopName: "{id}, {title}, {date}, {spare}",
-            dateWorkedOut: "{date}, worked out",
+            dateWorkedOut: "{date}, estimated",
             spare: "{count, plural, one {# day spare} other {# days spare}}",
             noSpare: "no spare day",
             over: "{count, plural, one {# day over} other {# days over}}",

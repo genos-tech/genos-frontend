@@ -8839,7 +8839,7 @@ export const zh: DeepPartial<FullMessages> = {
                 empty: "没有可绘制的未完成任务",
                 today: "今天",
                 stopName: "{id},{title},{date},{spare}",
-                dateWorkedOut: "{date}(推算)",
+                dateWorkedOut: "{date}(估算)",
                 spare: "富余{count, plural, other {#天}}",
                 noSpare: "没有富余天数",
                 over: "超出{count, plural, other {#天}}",
