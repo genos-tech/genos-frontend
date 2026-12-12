@@ -87,7 +87,7 @@ const view = (onOpenMilestone = vi.fn()) =>
     );
 
 describe("the project's Runway", () => {
-    it("is a schedule view of the project graph, with its own verdicts", () => {
+    it("is a project graph's schedule view, with its own verdicts", () => {
         expect(PROJECT_SCHEDULE_VIEWS.find((v) => v.id === "runway")?.ownSummary).toBe(true);
     });
 
@@ -109,9 +109,29 @@ describe("the project's Runway", () => {
         expect(within(late).getByText("Earliest finish ~Dec 14")).toBeTruthy();
     });
 
+    // MIP-3153: the same line as in a task graph's Runway, red past it.
+    it("draws the milestone's line, with its spare days over it", () => {
+        const { container } = view();
+        const late = container.querySelector<HTMLElement>('[data-milestone-row="20"]')!;
+        expect(late.querySelector("[data-finish-line]")).not.toBeNull();
+        expect(late.querySelector('[data-spare-fill="over"]')).not.toBeNull();
+        expect(within(late).getByText("1 day over")).toBeTruthy();
+        expect(screen.getAllByTestId("project-spare-column").length).toBeGreaterThan(0);
+    });
+
+    // MIP-3151: a key the eye can use. "Late" and "Will miss" are not the same red block, and
+    // the two greys are one "Can't judge yet".
+    it("counts both kinds that cannot be judged as one in the key", () => {
+        view();
+        const key = screen.getByTestId("project-key");
+        expect(within(key).getByText("Can’t judge yet")).toBeTruthy();
+        expect(within(key).queryByText("No due date")).toBeNull();
+        expect(within(key).queryByText("No open tasks")).toBeNull();
+    });
+
     it("folds what cannot be judged until asked for", () => {
         const { container } = view();
-        const group = screen.getByRole("button", { name: /Can’t judge yet/ });
+        const group = screen.getByRole("button", { name: /Can’t judge yet/, expanded: false });
         expect(group.getAttribute("aria-expanded")).toBe("false");
         expect(container.querySelector('[data-milestone-row="30"]')).toBeNull();
         fireEvent.click(group);

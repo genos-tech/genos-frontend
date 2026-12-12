@@ -19,21 +19,12 @@ import {
     type RunwayItem,
     type RunwayRow,
 } from "./runwayRows";
+import { SpareBar } from "./SpareBar";
+import { SPARE_GRID, spareColor } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 
-type Tone = "danger" | "warning" | "ok";
-const toneOf = (spare: number | null): Tone | null =>
-    spare == null ? null : spare <= 0 ? "danger" : spare === 1 ? "warning" : "ok";
-const toneColor = (tone: Tone | null) =>
-    tone === "danger"
-        ? g.danger.text
-        : tone === "warning"
-          ? g.warning.text
-          : tone === "ok"
-            ? g.accent.text
-            : g.text.secondary;
-const toneFill = (tone: Tone | null) =>
-    tone === "danger" ? g.danger.solid : tone === "warning" ? g.warning.solid : g.accent.solid;
+/** One grid for a row and for the column names over the rows. */
+const ROW_GRID = "minmax(0,1fr) 28px 96px minmax(200px,36%) 84px";
 
 /** The scroller's list element: a named list. */
 const RunwayList = forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
@@ -49,7 +40,7 @@ RunwayList.displayName = "RunwayList";
 /**
  * Runway (MIP-3114, plan MIP-2961): the open tasks of the graph, ranked by how far each can
  * slip. Three groups (Start now, Waiting, Done), least spare days first inside a group. Picking
- * a row marks what it waits on and what it holds up and fills the side panel (under the list on a
+ * a row marks what it waits on and what it holds up and opens the side panel (under the list on a
  * phone). Start sets the task to WIP; a worked-out "~" date opens the date picker the graph's
  * cards use, and only what the person picks is saved.
  */
@@ -190,6 +181,39 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         setFocusId(id);
     };
 
+    // A picked row that is gone is forgotten, so the panel does not reopen if it comes back.
+    if (pickedId != null && picked == null && graph) setPickedId(null);
+
+    // The panel takes room from the list, so the picked row may need to be scrolled back into view.
+    const panelOpen = picked != null;
+    const hadPanel = useRef(false);
+    useEffect(() => {
+        const closed = hadPanel.current && !panelOpen;
+        hadPanel.current = panelOpen;
+        // The panel went away with the focus in it: give the focus back to the list.
+        if (closed && document.activeElement === document.body && focusTarget != null)
+            focusRow(focusTarget);
+        if (!panelOpen || pickedId == null) return;
+        // After the list has its new height, or the row still counts as visible.
+        const frame = requestAnimationFrame(() =>
+            document
+                .querySelector(`[data-runway-row="${pickedId}"]`)
+                ?.scrollIntoView?.({ block: "nearest" })
+        );
+        return () => cancelAnimationFrame(frame);
+        // Once when the panel opens, not on every pick.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [panelOpen]);
+
+    const closePanel = () => {
+        const id = pickedId;
+        setPickedId(null);
+        if (id != null) {
+            setFocusId(id);
+            setRefocus({ id });
+        }
+    };
+
     // ---- the pieces of a row ----
 
     const names = (ids: readonly number[]) =>
@@ -200,7 +224,17 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             ? null
             : row.spareDays < 0
               ? fmt(text.over, { count: -row.spareDays })
-              : fmt(text.spare, { count: row.spareDays });
+              : row.spareDays === 0
+                ? text.noSpare
+                : fmt(text.spare, { count: row.spareDays });
+
+    // The panel has room for the whole words: the days counted are working days.
+    const spareLong = (spare: number): string =>
+        spare < 0
+            ? fmt(text.overLong, { count: -spare })
+            : spare === 0
+              ? text.noSpare
+              : fmt(text.spareLong, { count: spare });
 
     // Where a shown date comes from: set by someone, moved by a blocker, or past due.
     const dateTip = (row: RunwayRow): string => {
@@ -261,6 +295,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 sx={{ whiteSpace: "nowrap", color: row.late ? g.danger.text : g.text.secondary }}
                 tabIndex={tabIn(row)}
                 title={dateTip(row)}
+                underline={false}
             >
                 {d}
                 {row.late ? ` · ${text.late}` : ""}
@@ -271,8 +306,6 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const spareBar = (row: RunwayRow) => {
         const label = spareLabel(row);
         if (label == null || row.group === "done") return <Box component="span" />;
-        const tone = toneOf(row.spareDays);
-        const share = Math.min(Math.abs(row.spareDays ?? 0), 10) / 10;
         const over = (row.spareDays ?? 0) < 0;
         const explain = [
             over ? tips.over : spareTip,
@@ -280,48 +313,25 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         ].join("\n");
         return (
             <InfoTip
-                sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
                 tabIndex={tabIn(row)}
                 title={explain}
                 underline={false}
+                sx={{
+                    display: "grid",
+                    gridTemplateColumns: SPARE_GRID,
+                    alignItems: "center",
+                    columnGap: 1,
+                    height: "100%",
+                    minWidth: 0,
+                }}
             >
-                <Box
-                    aria-hidden="true"
-                    component="span"
-                    sx={{
-                        display: "block",
-                        flex: 1,
-                        minWidth: 40,
-                        height: 8,
-                        borderRadius: g.radius.full,
-                        background: g.border.subtle,
-                        overflow: "hidden",
-                    }}
-                >
-                    <Box
-                        component="span"
-                        sx={{
-                            display: "block",
-                            height: "100%",
-                            width: `${Math.max(share * 100, 6)}%`,
-                            borderRadius: g.radius.full,
-                            boxSizing: "border-box",
-                            // A worked-out date is drawn dashed, as in the drawing.
-                            ...(row.estimated
-                                ? { border: `1.5px dashed ${toneFill(tone)}` }
-                                : { background: toneFill(tone) }),
-                        }}
-                    />
-                </Box>
+                <SpareBar estimated={row.estimated} spare={row.spareDays} />
                 <Box
                     component="span"
                     sx={{
                         ...type("body-xs"),
-                        color: toneColor(tone),
-                        fontWeight: tone === "danger" ? 600 : 500,
-                        whiteSpace: "nowrap",
-                        textDecoration: "underline dotted",
-                        textUnderlineOffset: 3,
+                        color: spareColor(row.spareDays),
+                        fontWeight: over ? 600 : 500,
                     }}
                 >
                     {label}
@@ -412,7 +422,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     display: "grid",
                     gridTemplateColumns: {
                         xs: "minmax(0,1fr) auto",
-                        md: "minmax(0,1fr) 28px 96px minmax(150px,34%) 84px",
+                        md: ROW_GRID,
                     },
                     gridTemplateAreas: {
                         xs: `"main act" "bar bar" "date date"`,
@@ -447,7 +457,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, minWidth: 0 }}>
                         <Box
                             component="span"
-                            sx={{ ...type("body-xs"), color: g.text.tertiary, flexShrink: 0 }}
+                            sx={{ ...type("body-xs"), color: g.text.secondary, flexShrink: 0 }}
                         >
                             {row.displayId}
                         </Box>
@@ -497,6 +507,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                                     <InfoTip
                                         tabIndex={tabIn(row)}
                                         title={blocksPicked ? tips.markBlocks : tips.markHeldUp}
+                                        underline={false}
                                     >
                                         {mark}
                                     </InfoTip>
@@ -506,7 +517,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             {meta.map((part, i) => (
                                 <Fragment key={part.key}>
                                     {i > 0 ? " · " : ""}
-                                    <InfoTip tabIndex={tabIn(row)} title={part.tip}>
+                                    <InfoTip
+                                        tabIndex={tabIn(row)}
+                                        title={part.tip}
+                                        underline={false}
+                                    >
                                         {part.label}
                                     </InfoTip>
                                 </Fragment>
@@ -520,7 +535,18 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 <Box sx={{ gridArea: "date", ...type("body-xs"), color: g.text.secondary }}>
                     {dateCell(row)}
                 </Box>
-                <Box sx={{ gridArea: "bar", minWidth: 0 }}>{spareBar(row)}</Box>
+                {/* Stretched over the row's padding, so the line runs unbroken down the list. */}
+                <Box
+                    sx={{
+                        gridArea: "bar",
+                        minWidth: 0,
+                        alignSelf: { md: "stretch" },
+                        mt: { md: "-9px" },
+                        mb: { md: -1 },
+                    }}
+                >
+                    {spareBar(row)}
+                </Box>
                 <Box sx={{ gridArea: "act", justifySelf: "end" }}>{startCell(row)}</Box>
             </Box>
         );
@@ -529,9 +555,25 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const groupName = (group: RunwayGroup) =>
         group === "now" ? text.groupNow : group === "waiting" ? text.groupWaiting : text.groupDone;
 
+    // The column names sit on the first group header that has both columns.
+    const columnsOn = items.find((it) => it.kind === "header" && it.group !== "done");
+
     const renderItem = (_index: number, item: RunwayItem) =>
         item.kind === "header" ? (
-            <Box role="presentation" sx={{ px: 2, pt: 2, pb: 0.75 }}>
+            <Box
+                role="presentation"
+                sx={{
+                    display: "grid",
+                    gridTemplateColumns: { xs: "minmax(0,1fr)", md: ROW_GRID },
+                    alignItems: "end",
+                    columnGap: 1.5,
+                    px: 2,
+                    pt: 2,
+                    pb: 0.75,
+                    // As wide as a row's edge mark, so the names line up with their columns.
+                    borderInlineStart: "3px solid transparent",
+                }}
+            >
                 <Typography
                     component="h3"
                     level="body-xs"
@@ -552,6 +594,45 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         {item.count}
                     </Box>
                 </Typography>
+                {item === columnsOn && (
+                    <Box
+                        data-testid="runway-columns"
+                        sx={{
+                            display: { xs: "none", md: "contents" },
+                            ...type("body-xs"),
+                            color: g.text.secondary,
+                        }}
+                    >
+                        <Box component="span" sx={{ gridColumn: 3 }}>
+                            {text.finish}
+                        </Box>
+                    </Box>
+                )}
+                {item.group !== "done" && (
+                    <Box
+                        sx={{
+                            display: { xs: "none", md: "grid" },
+                            gridColumn: 4,
+                            gridRow: 1,
+                            gridTemplateColumns: SPARE_GRID,
+                            columnGap: 1,
+                            alignSelf: "stretch",
+                            alignItems: "end",
+                            mt: -1,
+                            mb: "-6px",
+                        }}
+                    >
+                        <SpareBar spare={null} />
+                        {item === columnsOn && (
+                            <Box
+                                data-testid="runway-spare-column"
+                                sx={{ ...type("body-xs"), color: g.text.secondary, pb: "6px" }}
+                            >
+                                <InfoTip title={tips.bar}>{text.colSpare}</InfoTip>
+                            </Box>
+                        )}
+                    </Box>
+                )}
             </Box>
         ) : (
             renderRow(item.row)
@@ -561,7 +642,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
 
     const sideList = (ids: readonly number[]) =>
         ids.length === 0 ? (
-            <Box component="span" sx={{ color: g.text.tertiary }}>
+            <Box component="span" sx={{ color: g.text.secondary }}>
                 {text.nothing}
             </Box>
         ) : (
@@ -601,9 +682,20 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const dtSx = { color: g.text.secondary };
     const side = picked ? (
         <Box data-testid="runway-side" sx={{ p: 2, color: g.text.primary, ...type("body-sm") }}>
-            <Typography level="body-xs" sx={{ color: g.text.tertiary }}>
-                {picked.displayId}
-            </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                    {picked.displayId}
+                </Typography>
+                <IconButton
+                    aria-label={t.common.actions.close}
+                    color="neutral"
+                    size="sm"
+                    variant="plain"
+                    onClick={closePanel}
+                >
+                    <CloseRoundedIcon />
+                </IconButton>
+            </Box>
             <Typography level="title-sm" sx={{ mb: 1.5, wordBreak: "break-word" }}>
                 {picked.title || t.tasks.diagram.untitled}
             </Typography>
@@ -656,15 +748,15 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         </Box>
                         <Box
                             component="dd"
-                            sx={{ color: toneColor(toneOf(picked.spareDays)), fontWeight: 600 }}
+                            sx={{ color: spareColor(picked.spareDays), fontWeight: 600 }}
                         >
-                            {spareLabel(picked) == null ? (
+                            {picked.spareDays == null ? (
                                 text.nothing
                             ) : (
                                 <InfoTip
                                     title={(picked.spareDays ?? 0) < 0 ? tips.over : spareTip}
                                 >
-                                    {spareLabel(picked)}
+                                    {spareLong(picked.spareDays)}
                                 </InfoTip>
                             )}
                         </Box>
@@ -725,9 +817,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 )}
             </Box>
         </Box>
-    ) : (
-        <Box sx={{ p: 2, color: g.text.secondary, ...type("body-sm") }}>{text.pickPrompt}</Box>
-    );
+    ) : null;
 
     // ---- empty cases ----
 
@@ -828,15 +918,19 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             </Box>
             <Box
                 aria-live="polite"
-                sx={{
-                    flexShrink: 0,
-                    width: { md: 300 },
-                    maxHeight: { xs: "42%", md: "none" },
-                    overflowY: "auto",
-                    borderTop: { xs: `1px solid ${g.border.default}`, md: "none" },
-                    borderInlineStart: { md: `1px solid ${g.border.default}` },
-                    background: g.surface.default,
-                }}
+                sx={
+                    side
+                        ? {
+                              flexShrink: 0,
+                              width: { md: 300 },
+                              maxHeight: { xs: "42%", md: "none" },
+                              overflowY: "auto",
+                              borderTop: { xs: `1px solid ${g.border.default}`, md: "none" },
+                              borderInlineStart: { md: `1px solid ${g.border.default}` },
+                              background: g.surface.default,
+                          }
+                        : undefined
+                }
             >
                 {side}
             </Box>

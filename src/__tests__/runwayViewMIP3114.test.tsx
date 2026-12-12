@@ -159,7 +159,7 @@ describe("RunwayView", () => {
         renderView(graphOf(tasksA, [[3, 5]]));
         expect(screen.getByText("Start now")).toBeTruthy();
         expect(screen.getByText("Waiting")).toBeTruthy();
-        expect(screen.getAllByText(/\d+d (spare|over)/).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/\d+ days? (spare|over)/).length).toBeGreaterThan(0);
     });
 
     it("Start sets WIP through changeTask", async () => {
@@ -223,7 +223,7 @@ describe("RunwayView", () => {
 
     it("says what is empty", () => {
         renderView(graphOf([root]));
-        expect(screen.getByText("No tasks to schedule yet")).toBeTruthy();
+        expect(screen.getByText("No tasks yet. Add one in Graph.")).toBeTruthy();
     });
 
     it("says every task is done", () => {

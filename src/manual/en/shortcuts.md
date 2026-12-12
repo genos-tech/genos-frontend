@@ -48,6 +48,12 @@ On Windows and Linux these letter shortcuts do nothing while you type in an edit
 - Shift-Enter: start a new line in a long question without sending it.
 - Cmd-click (Ctrl-click) a result: open the full page instead of a preview.
 
+## Task graph
+
+- Left and Right on the row of views: switch view. Home and End go to the first and last view.
+- Runway: Up and Down move between rows, Home and End go to the first and last, and Enter or Space picks a row.
+- Line map: Left and Right move along a line, Up and Down move to the line above or below, Enter or Space picks a circle, and Escape clears the pick.
+
 ## Note tabs
 
 These work wherever the tabs of your open notes are on screen: on the Notes page, and in the note pane beside your tasks.

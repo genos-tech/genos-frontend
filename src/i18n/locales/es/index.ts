@@ -5913,7 +5913,9 @@ export const es: DeepPartial<FullMessages> = {
                 effortTitle: "Puntos de esfuerzo",
                 howEffort:
                     "lo grande que es una tarea. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
-                weightTitle: "Número con color",
+                keyTitle: "Leyenda",
+                weightTitle: "Peso",
+                weightValue: "peso {weight}",
                 howWeight: "peso de la tarea, de 1 a 25. La más alta se debería empezar primero.",
                 markTitle: "Marca en la barra",
                 howMark: "un reparto igual.",
@@ -5968,7 +5970,7 @@ export const es: DeepPartial<FullMessages> = {
                     later: "La tarea vence dentro de más de 7 días.",
                     none: "La tarea no tiene fecha límite y aquí no se calcula ninguna.",
                 },
-                noTasks: "Aún no hay tareas que planificar",
+                noTasks: "Aún no hay tareas. Añade una en Gráfico.",
                 allDone: "Todas las tareas están terminadas",
                 project: {
                     tabHint:
@@ -6036,19 +6038,19 @@ export const es: DeepPartial<FullMessages> = {
                 opensFirstHint: "{view} se abre primero",
             },
             headline: {
-                none: "No queda trabajo por planificar",
                 lands: "Termina el {date}",
                 onDue: "Termina el {date}, justo en la fecha límite, sin día de margen",
                 onSprint: "Termina el {date}, justo al final del sprint, sin día de margen",
                 beforeDue:
-                    "Termina el {date}, {count, plural, one {# día} other {# días}} antes de la fecha límite",
+                    "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} antes de la fecha límite",
                 beforeSprint:
-                    "Termina el {date}, {count, plural, one {# día} other {# días}} antes del final del sprint",
+                    "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} antes del final del sprint",
                 afterDue:
-                    "Termina el {date}, {count, plural, one {# día} other {# días}} después de la fecha límite",
+                    "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} después de la fecha límite",
                 afterSprint:
-                    "Termina el {date}, {count, plural, one {# día} other {# días}} después del final del sprint",
-                late: "{count} con retraso",
+                    "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} después del final del sprint",
+                late: "{count, plural, one {# tarea con la fecha límite vencida} other {# tareas con la fecha límite vencida}}",
+                over: "{count, plural, one {# tarea pasada} other {# tareas pasadas}}",
                 noSpare: "{count} sin día de margen",
                 estimated: "{count} con fecha calculada",
             },
@@ -6058,8 +6060,8 @@ export const es: DeepPartial<FullMessages> = {
                 groupNow: "Empezar ya",
                 groupWaiting: "En espera",
                 groupDone: "Hechas",
-                spare: "{count} d de margen",
-                over: "{count} d de retraso",
+                spare: "{count, plural, one {# día de margen} other {# días de margen}}",
+                over: "{count, plural, one {# día de retraso} other {# días de retraso}}",
                 late: "Atrasada",
                 start: "Empezar",
                 startLabel: "Empezar {task}",
@@ -6080,14 +6082,46 @@ export const es: DeepPartial<FullMessages> = {
                 waitsOnHeading: "Espera a",
                 unlocksHeading: "Retiene a",
                 nothing: "Nada",
-                pickPrompt: "Elige una tarea para ver qué espera y qué retiene.",
                 noDueLatest: "Sin fecha límite, medido hasta la última tarea",
                 noDueSprint: "Sin fecha límite, medido hasta el fin del sprint",
-                noTasks: "Aún no hay tareas que planificar",
+                colSpare: "Días de margen",
+                noSpare: "Sin día de margen",
+                spareLong:
+                    "{count, plural, one {# día laborable de margen} other {# días laborables de margen}}",
+                overLong:
+                    "{count, plural, one {# día laborable de retraso} other {# días laborables de retraso}}",
+                noTasks: "Aún no hay tareas. Añade una en Gráfico.",
                 allDone: "Todas las tareas están hechas",
                 saveFailed: "No se guardó; la fila volvió a como estaba.",
             },
             // Runway of a project's milestones (MIP-3136).
+            // The Line map of a project's milestones (MIP-3138).
+            projectLineMap: {
+                headline: "{linked} de {total} hitos abiertos están enlazados con otro",
+                headlineNone: "Ningún hito abierto está enlazado con otro",
+                explain:
+                    "Dos hitos están enlazados cuando una tarea de uno bloquea una tarea del otro. La flecha apunta al que espera.",
+                explainNone:
+                    "Los hitos se enlazan cuando una tarea de uno bloquea una tarea de otro. Hoy no hay ninguno, así que no hay mapa que dibujar.",
+                early: "{waiter} vence el {date}, antes que {blocker}, del que depende (vence el {blockerDate}).",
+                mapLabel: "Hitos enlazados en sus fechas",
+                noDateTitle: "Enlazados, pero sin fecha, por lo que no están en el mapa",
+                unlinkedTitle: "Sin enlace con otro hito",
+                legendLink: "Uno bloquea al otro",
+                legendEarly: "Vence antes de lo que espera",
+                legendSprint: "Anillo discontinuo: fin del sprint",
+                footer: "Los hitos cerrados no se muestran. Pulsa un hito para abrir su propio gráfico de tareas.",
+                tips: {
+                    view: "Los hitos abiertos que se esperan entre sí, en sus fechas de vencimiento.",
+                    head: "Cuenta solo hitos abiertos. Un hito está enlazado cuando una de sus tareas abiertas bloquea una tarea abierta de otro hito abierto de este proyecto, o está bloqueada por ella.",
+                    link: "Al menos una tarea abierta del primer hito bloquea una tarea abierta del segundo. La flecha apunta al segundo.",
+                    early: "El hito que espera vence antes que aquel del que depende. Cambia una de las dos fechas o quita el bloqueo entre sus tareas.",
+                    today: "La fecha de hoy en este dispositivo.",
+                    noDate: "No tienen fecha de vencimiento ni fin de sprint, así que no hay día donde colocarlos. Pon una fecha para verlos en el mapa.",
+                    unlinked:
+                        "Ninguna tarea abierta de estos bloquea ni espera una tarea de otro hito abierto.",
+                },
+            },
             projectRunway: {
                 listLabel: "Hitos abiertos y si cada uno llegará a su fecha",
                 headline: "{ok} de {total, plural, one {# hito} other {# hitos}} en plazo",
@@ -6131,6 +6165,7 @@ export const es: DeepPartial<FullMessages> = {
                 footer: "Las fechas con “~” las calcula Genos y nunca se guardan.",
                 openGraph: "Abrir el gráfico de tareas de {title}",
                 tips: {
+                    bar: "La línea es la fecha límite del hito. En rojo, pasada la línea: días laborables que el fin más temprano se retrasa. En gris, antes: días de margen. Se llena con 10 días.",
                     viewGraph: "Los hitos como tarjetas, unidos por líneas de bloqueo.",
                     viewRunway: "Cada hito abierto con una valoración: ¿llegará a su fecha?",
                     head: "Cuenta todos los hitos abiertos de este proyecto; los cerrados no. Cada uno tiene una valoración, calculada con su fecha límite y sus tareas abiertas.",
@@ -6173,12 +6208,12 @@ export const es: DeepPartial<FullMessages> = {
                 noSpare: "sin días de margen",
                 over: "{count, plural, one {# día de retraso} other {# días de retraso}}",
                 late: "Atrasada",
-                legendWork: "Línea continua: días de trabajo estimados según el nivel de esfuerzo",
-                legendWait: "Discontinua: en espera",
-                legendSlack: "Cola tenue: hasta cuándo puede terminar",
-                legendWorkedOut: "Círculo discontinuo: fecha calculada, sin fecha límite",
-                legendLate: "“!” en rojo: pasó su fecha límite",
-                legendCritical: "Rojo: no puede retrasarse, no queda margen",
+                legendWork: "Trabajo",
+                legendWait: "Espera",
+                legendSlack: "Margen",
+                legendWorkedOut: "Fecha estimada",
+                legendLate: "Con retraso",
+                legendCritical: "Marca la fecha final",
                 person: "Persona",
                 unassigned: "Sin asignar",
                 finishes: "Termina",
@@ -6194,22 +6229,18 @@ export const es: DeepPartial<FullMessages> = {
                 showFewer: "Mostrar menos líneas",
                 dueMark: "Vence el {date}",
                 sprintMark: "Fin del sprint: {date}",
-                legendLines:
-                    "Cada línea es una cadena; cada círculo es una tarea en el día en que debería terminar",
-                legendLink: "Flecha gris: también espera una tarea de otra línea",
-                legendOutsideMilestone: "Rombo: también espera trabajo fuera de este hito",
-                legendOutsideTask: "Rombo: también espera trabajo fuera de este gráfico",
+                legendLink: "También espera",
+                legendOutsideMilestone: "Otro hito",
+                legendOutsideTask: "Fuera de este gráfico",
                 summary: {
                     chains: "Son cadenas de tareas que se esperan unas a otras.",
                     noChains:
                         "Ninguna tarea abierta espera a otra, así que cada línea es una sola tarea.",
                     milestone: {
                         red: "La cadena roja que termina en «{task}» decide cuándo acaba este hito: {date}.",
-                        last: "La cadena que termina en «{task}» es la última en acabar, así que decide cuándo acaba este hito: {date}.",
                     },
                     task: {
                         red: "La cadena roja que termina en «{task}» decide cuándo acaba esta tarea: {date}.",
-                        last: "La cadena que termina en «{task}» es la última en acabar, así que decide cuándo acaba esta tarea: {date}.",
                     },
                     afterDue:
                         "Diferencia: {count, plural, one {# día laborable} other {# días laborables}} después de su fecha límite.",
@@ -6224,6 +6255,8 @@ export const es: DeepPartial<FullMessages> = {
                     noTarget: "No hay fecha límite con la que compararlo.",
                     lateTasks:
                         "{count, plural, one {# tarea ha pasado su fecha límite.} other {# tareas han pasado su fecha límite.}}",
+                    dueAfterParent:
+                        "{count, plural, one {# tarea vence después que su tarea principal.} other {# tareas vencen después que su tarea principal.}}",
                     hint: "Genos lo calcula con los enlaces entre tareas. Una tarea termina en su fecha límite, más tarde si lo que espera termina después, o en una fecha calculada según su nivel de esfuerzo. Los días laborables son de lunes a viernes.",
                 },
                 sure: {
@@ -6256,7 +6289,7 @@ export const es: DeepPartial<FullMessages> = {
                     wait: "La parte discontinua es tiempo sin trabajo contado: la siguiente tarea de la línea aún no ha empezado.",
                     slack: "La cola tenue muestra hasta cuándo podría retrasarse la última tarea de la línea sin agotar sus días de margen.",
                     critical:
-                        "Una línea roja no tiene días de margen: cualquier retraso mueve el final o incumple una fecha límite. Una línea ámbar tiene 1 día de margen.",
+                        "La cadena roja termina la última, así que marca cuándo termina todo: un retraso en ella puede mover esa fecha. Las demás cadenas son grises.",
                     late: "Un círculo rojo con «!» indica que la fecha límite ya pasó. Genos prevé la tarea para el siguiente día laborable como pronto.",
                     showRest:
                         "{count, plural, one {# línea con más margen está oculta. Pulsa para mostrarla también.} other {# líneas con más margen están ocultas. Pulsa para mostrarlas también.}}",
@@ -6279,9 +6312,9 @@ export const es: DeepPartial<FullMessages> = {
                         "Tareas abiertas de este gráfico que deben terminar antes de que esta pueda empezar.",
                     unlocks:
                         "Tareas abiertas de este gráfico que no pueden empezar hasta que esta termine.",
-                    link: "Una flecha va de una tarea a otra que no puede empezar hasta que termine la primera. Pulsa un círculo para ver todo lo que espera y frena.",
+                    link: "Una flecha va de una tarea a otra que no puede empezar hasta que termine. Es roja en la cadena roja; las demás se atenúan cuando hay muchas. Pulsa un círculo para seguir su cadena.",
                     outside:
-                        "Esta tarea también espera una tarea abierta que no está en este gráfico. Pulsa el círculo para ver cuál. No se cuentan días para ella.",
+                        "Esta tarea también espera una tarea abierta que no está en este gráfico; debajo se indica dónde está. Pulsa el círculo para ver cuál. No se cuentan sus días.",
                     start: "Pone esta tarea en WIP (en curso).",
                 },
                 inProgress: "En curso",
@@ -6295,6 +6328,8 @@ export const es: DeepPartial<FullMessages> = {
                     "No se pudieron cargar algunas líneas de dependencia. Vuelve a abrir el diagrama para intentarlo de nuevo.",
             },
             tips: {
+                overCount:
+                    "Tareas marcadas con retraso en la lista: se prevé que acaben después del último día posible. Incluye las que ya pasaron su propia fecha límite.",
                 lands: "«Termina» es el día en que Genos prevé que acabe la última tarea abierta, según las fechas límite y de inicio, el esfuerzo y qué tareas esperan a cuáles.",
                 landsDue:
                     "El día en que Genos prevé que acabe la última tarea abierta. Se compara, en días laborables (lunes a viernes), con la fecha límite del hito o la tarea de este gráfico.",
@@ -6325,7 +6360,7 @@ export const es: DeepPartial<FullMessages> = {
                 spareLatest:
                     "Días de margen: cuántos días laborables puede retrasarse esta tarea sin mover el último final previsto ni incumplir la fecha límite de una tarea principal.",
                 over: "Días de más: cuántos días laborables demasiado tarde se prevé que acabe esta tarea para cumplir la fecha con la que se compara. Si su propia fecha límite ya ha pasado, se compara con esa.",
-                bar: "La barra se llena con 10 días o más. Rojo: sin margen o pasada. Ámbar: 1 día.",
+                bar: "La línea es la fecha límite para terminar. En rojo, pasada la línea: días de retraso. En gris, antes: días de margen. Se llena con 10 días.",
                 barDashed: "Discontinua: la fecha es estimada.",
                 waitsOn:
                     "Tareas abiertas de este gráfico que deben terminar antes de que esta pueda empezar.",

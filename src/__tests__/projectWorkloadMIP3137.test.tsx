@@ -207,8 +207,8 @@ describe("the project's Workload", () => {
         return open;
     };
 
-    it("is a schedule view of the project graph, before Runway", () => {
-        expect(PROJECT_SCHEDULE_VIEWS.map((v) => v.id)).toEqual(["workload", "runway"]);
+    it("is a schedule view of the project graph, between Line map and Runway", () => {
+        expect(PROJECT_SCHEDULE_VIEWS.map((v) => v.id)).toEqual(["lineMap", "workload", "runway"]);
     });
 
     it("says who carries too much, over how many milestones", () => {
@@ -225,6 +225,15 @@ describe("the project's Workload", () => {
             within(aiko).getByRole("button", { name: "Open the Workload of Milestone 10" })
         );
         expect(open).toHaveBeenCalledWith(10);
+    });
+
+    it("writes a milestone's Weight as words, and stops once per row on the Tab key", () => {
+        mount();
+        const [first] = screen.getAllByTestId("project-workload-row");
+        expect(first.textContent).toMatch(/weight \d+/);
+        // The title, and one explanation for all of the row's marks.
+        const stops = first.querySelectorAll('button, [tabindex="0"]');
+        expect(stops).toHaveLength(2);
     });
 
     it("shows the first milestones of a long list until asked for the rest", () => {

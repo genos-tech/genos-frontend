@@ -12,7 +12,7 @@ import { BUCKET_TONE } from "../../components/dashboard/capacityBuckets";
 import { TaskMentionHoverCard } from "../../components/TaskMentionHoverCard";
 import { toneCss, toneSolid } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
-import { MAX_TASK_WEIGHT, weightBand } from "../../utils/taskWeight";
+import { MAX_TASK_WEIGHT } from "../../utils/taskWeight";
 import { MAX_BLOCK_POINTS, NO_MILESTONE } from "./projectWorkloadModel";
 import { ViewHint } from "./ViewHint";
 import { POINT_HEIGHT } from "./WorkloadBoard";
@@ -27,7 +27,12 @@ type Props = {
  * The milestone's name. Resting on it shows the card a `#` mention shows; pressing it goes down
  * to the milestone's own Workload. The tasks in no milestone are words only.
  */
-const MilestoneTitle = ({ task, openMilestone, clamp }: Props & { clamp?: number }) => {
+const MilestoneTitle = ({
+    task,
+    openMilestone,
+    clamp,
+    focusHint,
+}: Props & { clamp?: number; focusHint?: string }) => {
     const { t } = useTranslation(withTasks);
     const text = t.tasks.diagram.workload.project;
     const { row } = task;
@@ -53,7 +58,12 @@ const MilestoneTitle = ({ task, openMilestone, clamp }: Props & { clamp?: number
 
     if (task.taskId === NO_MILESTONE)
         return (
-            <ViewHint hint={text.noMilestoneHint} sx={{ fontWeight: 500 }} underline>
+            <ViewHint
+                focusHint={focusHint}
+                hint={text.noMilestoneHint}
+                sx={{ fontWeight: 500 }}
+                underline
+            >
                 {words}
             </ViewHint>
         );
@@ -102,35 +112,6 @@ const MilestoneTitle = ({ task, openMilestone, clamp }: Props & { clamp?: number
     );
 };
 
-const WeightSquare = ({ task, small }: { task: WorkloadTask; small?: boolean }) => {
-    const { t } = useTranslation(withTasks);
-    const text = t.tasks.diagram.workload.project;
-    const size = small ? { width: 19, height: 18 } : { width: 24, height: 24 };
-    // No milestone, no Weight: the place stays empty so the titles line up.
-    if (task.taskId === NO_MILESTONE)
-        return <Box aria-hidden="true" component="span" sx={{ ...size, flexShrink: 0 }} />;
-    const values = { weight: task.weight, max: MAX_TASK_WEIGHT };
-    return (
-        <ViewHint
-            hint={fmt(text.hintWeight, values)}
-            label={fmt(t.tasks.table.weightTooltip, values)}
-            sx={{
-                ...type(small ? "body-xs" : "title-sm"),
-                ...size,
-                flexShrink: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 600,
-                color: "white",
-                backgroundColor: weightBand(task.weight).color,
-            }}
-        >
-            {task.weight}
-        </ViewHint>
-    );
-};
-
 /** A person's share of one milestone, as a row of "By person". */
 export const ProjectWorkloadRow = ({
     task,
@@ -142,7 +123,9 @@ export const ProjectWorkloadRow = ({
     const workload = t.tasks.diagram.workload;
     const runway = t.tasks.diagram.projectRunway;
     const { share, bucket, points } = task;
-    const id = task.taskId === NO_MILESTONE ? "" : formatTaskDisplayId(task.row);
+    // No milestone has no id and no Weight.
+    const none = task.taskId === NO_MILESTONE;
+    const id = none ? "" : formatTaskDisplayId(task.row);
     const date = share?.due ? (formatMonthDay(share.due, locale) ?? share.due) : "";
     const due =
         share?.dueFrom === "sprint"
@@ -150,6 +133,14 @@ export const ProjectWorkloadRow = ({
             : share?.due
               ? { words: fmt(runway.due, { date }), hint: text.hintDue }
               : { words: runway.noDate, hint: text.hintBucket.none };
+    const weight = { weight: task.weight, max: MAX_TASK_WEIGHT };
+    // The row's one explanation on the Tab key: it says what the other marks of the row would.
+    const rowHint = [
+        none ? text.noMilestoneHint : fmt(text.hintWeight, weight),
+        text.hintRowTasks,
+        text.hintRowPoints,
+        due.hint,
+    ].join(" ");
 
     return (
         <Box
@@ -158,33 +149,45 @@ export const ProjectWorkloadRow = ({
             data-testid="project-workload-row"
             sx={{
                 display: "grid",
-                gridTemplateColumns: "24px minmax(0, 1fr) 148px 150px",
+                gridTemplateColumns: "minmax(0, 1fr) 148px 150px",
                 columnGap: 1.5,
                 rowGap: 0.25,
                 alignItems: "center",
                 py: "7px",
-                paddingInlineStart: "54px",
-                paddingInlineEnd: "18px",
+                paddingInlineStart: "48px",
+                paddingInlineEnd: "20px",
                 borderTop: `1px solid ${g.border.subtle}`,
                 "@container (max-width: 699px)": {
-                    gridTemplateColumns: "24px minmax(0, 1fr) auto",
+                    gridTemplateColumns: "minmax(0, 1fr) auto",
                     alignItems: "start",
-                    px: "14px",
+                    px: "20px",
                     py: 1,
                 },
             }}
         >
-            <WeightSquare task={task} />
-            <Box sx={{ minWidth: 0 }}>
-                <MilestoneTitle openMilestone={openMilestone} task={task} />
-                <Box sx={{ ...type("body-xs"), color: g.text.secondary }}>
-                    {id && (
-                        <>
-                            <bdi dir="ltr">{id}</bdi>
-                            {" · "}
-                        </>
+            <Box sx={{ minWidth: 0, "@container (max-width: 699px)": { gridColumn: "1 / -1" } }}>
+                <MilestoneTitle focusHint={rowHint} openMilestone={openMilestone} task={task} />
+                <Box
+                    sx={{
+                        ...type("body-xs"),
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        columnGap: 0.75,
+                        color: g.text.secondary,
+                    }}
+                >
+                    {id && <bdi dir="ltr">{id}</bdi>}
+                    {!none && (
+                        <ViewHint
+                            focusHint={rowHint}
+                            hint={fmt(text.hintWeight, weight)}
+                            label={fmt(t.tasks.table.weightTooltip, weight)}
+                        >
+                            {fmt(workload.weightValue, weight)}
+                        </ViewHint>
                     )}
-                    <ViewHint hint={text.hintRowTasks} underline>
+                    <ViewHint hint={text.hintRowTasks} skipTab underline>
                         {fmt(workload.tasks, { count: share?.count ?? 0 })}
                     </ViewHint>
                 </Box>
@@ -196,8 +199,9 @@ export const ProjectWorkloadRow = ({
                     alignItems: "center",
                     gap: 1,
                     minWidth: 0,
-                    "@container (max-width: 699px)": { gridColumn: 2 },
+                    "@container (max-width: 699px)": { gridColumn: 1 },
                 }}
+                skipTab
             >
                 <Box
                     aria-hidden="true"
@@ -236,8 +240,9 @@ export const ProjectWorkloadRow = ({
                               ? toneCss("warning").text
                               : g.text.secondary,
                     fontWeight: bucket === "overdue" || bucket === "today" ? 600 : 400,
-                    "@container (max-width: 699px)": { gridColumn: 3, gridRow: 2 },
+                    "@container (max-width: 699px)": { gridColumn: 2, gridRow: 2 },
                 }}
+                skipTab
             >
                 {due.words}
             </ViewHint>
@@ -254,7 +259,15 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
     // block is still more points without a screenful per milestone.
     const height = points <= 1 ? POINT_HEIGHT : 40 + (Math.min(points, MAX_BLOCK_POINTS) - 2) * 4;
     const oneLine = points <= 1;
-    const id = task.taskId === NO_MILESTONE ? "" : formatTaskDisplayId(task.row);
+    const none = task.taskId === NO_MILESTONE;
+    const id = none ? "" : formatTaskDisplayId(task.row);
+    const weight = { weight: task.weight, max: MAX_TASK_WEIGHT };
+    const weightWords = none ? "" : fmt(t.tasks.diagram.workload.weightValue, weight);
+    const pointWords = fmt(t.tasks.diagram.workload.points, { count: points });
+    // The block's one explanation: the weight, then what its height comes from.
+    const hint = [none ? "" : fmt(text.hintWeight, weight), text.hintRowPoints]
+        .filter(Boolean)
+        .join(" ");
     return (
         <Box
             data-points={points}
@@ -265,7 +278,7 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                 gap: "7px",
                 height,
                 mb: 0.5,
-                px: "6px",
+                px: "8px",
                 overflow: "hidden",
                 border: `1px solid ${g.border.default}`,
                 borderInlineStart: `4px solid ${toneSolid(BUCKET_TONE[bucket]).bg}`,
@@ -273,9 +286,6 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                 background: g.bg.subtle,
             }}
         >
-            <Box sx={{ mt: "1px", display: "flex" }}>
-                <WeightSquare task={task} small />
-            </Box>
             <Box
                 sx={{
                     flex: 1,
@@ -292,12 +302,15 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                     <MilestoneTitle
                         // As many lines as the height holds, one of them for the points.
                         clamp={Math.max(1, Math.floor(height / 17) - 1)}
+                        focusHint={hint}
                         openMilestone={openMilestone}
                         task={task}
                     />
                 </Box>
                 <ViewHint
-                    hint={text.hintRowPoints}
+                    hint={hint}
+                    // No milestone's title is already a stop, and says the same.
+                    skipTab={none}
                     sx={{
                         flexShrink: 0,
                         width: "fit-content",
@@ -308,13 +321,20 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                         color: g.text.secondary,
                     }}
                 >
-                    {!oneLine && id && (
+                    {oneLine ? (
+                        weightWords || pointWords
+                    ) : (
                         <>
-                            <bdi dir="ltr">{id}</bdi>
-                            {" · "}
+                            {id && (
+                                <>
+                                    <bdi dir="ltr">{id}</bdi>
+                                    {" · "}
+                                </>
+                            )}
+                            {weightWords && `${weightWords} · `}
+                            {pointWords}
                         </>
                     )}
-                    {fmt(t.tasks.diagram.workload.points, { count: points })}
                 </ViewHint>
             </Box>
         </Box>

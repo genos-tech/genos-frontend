@@ -2835,7 +2835,7 @@ export const ja: DeepPartial<FullMessages> = {
                         "テーブル、カンバン スプリント ボード、ダッシュボード ビュー",
                         "依存関係、サブタスク、スプリント、マイルストーン",
                         "タグとプロジェクトですべてを整理",
-                        "仕事のつながりを視覚的に示すタスク図",
+                        "仕事のつながりを視覚的に示すタスクグラフ",
                     ],
                 },
                 notes: {
@@ -2964,7 +2964,7 @@ export const ja: DeepPartial<FullMessages> = {
                     label: "Toggle 最近開いたアイテムの履歴",
                 },
                 {
-                    label: "現在のタスクのタスク図を開きます",
+                    label: "現在のタスクのタスクグラフを開きます",
                 },
                 {
                     label: "To-Doリストを開く",
@@ -6420,7 +6420,7 @@ export const ja: DeepPartial<FullMessages> = {
                     calendar: "オープンコンパクトカレンダー",
                     meetClipboard: "新しい Meet リンクをクリップボードにコピーします",
                     openHistory: "履歴を開く",
-                    openTaskDiagram: "プレビューされたタスクのタスク図を開く",
+                    openTaskDiagram: "プレビューされたタスクのタスクグラフを開く",
                     openTodo: "To-Doリストを開く",
                     cycle: "サービスを順に切り替え",
                     undo: "削除を元に戻す（「元に戻す」の通知が出ている間）",
@@ -6989,7 +6989,7 @@ export const ja: DeepPartial<FullMessages> = {
                 "サブタスクは親タスクのプロジェクトに属します。移動するには親のトップレベルタスクを移動してください。",
             openTaskGraph: "タスクグラフを開く",
             openMilestoneGraph: "マイルストーングラフを開く",
-            openTaskGraphWithShortcut: "タスク図を開く ({shortcut})",
+            openTaskGraphWithShortcut: "タスクグラフを開く ({shortcut})",
         },
         buttons: {
             create: "作成",
@@ -8224,9 +8224,9 @@ export const ja: DeepPartial<FullMessages> = {
                 updatedAt: "最終更新",
                 lastProgressAt: "最終進捗",
                 createdDate: "作成日",
-                weight: "重さ",
+                weight: "重み",
             },
-            weightTooltip: "タスクの重要度 {weight}/{max}",
+            weightTooltip: "タスクの重み {weight}/{max}",
             weightBands: {
                 low: "低い",
                 medium: "中くらい",
@@ -8258,11 +8258,11 @@ export const ja: DeepPartial<FullMessages> = {
             emptyBacklogSubtitle: "スプリント未割り当てのタスクがここに表示されます",
             emptyCreateTask: "新しいタスク",
             upNext: {
-                byWeight: "重要度順",
+                byWeight: "重み順",
                 byUrgency: "緊急度順",
                 help: {
                     title: "タスクの並び順",
-                    body: "「重要度順」では、着手の必要性が高いタスクを先に表示します。重要度（1〜25）は、優先度と期限までの余裕、Effortレベルから算出されます。Effortレベルの大きいタスクは早めに順位が上がるため、手遅れになる前に着手できます。「緊急度順」では、期限超過、優先度、期限の順で並べます。",
+                    body: "「重み順」では、着手の必要性が高いタスクを先に表示します。重み（1〜25）は、優先度と期限までの余裕、Effortレベルから算出されます。Effortレベルの大きいタスクは早めに順位が上がるため、手遅れになる前に着手できます。「緊急度順」では、期限超過、優先度、期限の順で並べます。",
                 },
                 title: "次にやること",
                 allClosed:
@@ -8270,10 +8270,10 @@ export const ja: DeepPartial<FullMessages> = {
             },
             assignedMilestones: {
                 title: "割り当てられたマイルストーン",
-                help: "自分が担当しているか、自分の担当タスクを含む進行中のマイルストーンです。カードをクリックするとタスク図が開き、自分のタスクとサブタスクが強調表示されます。",
+                help: "自分が担当しているか、自分の担当タスクを含む進行中のマイルストーンです。カードをクリックするとタスクグラフが開き、自分のタスクとサブタスクが強調表示されます。",
                 empty: "このプロジェクトには、自分が担当する進行中のマイルストーンがありません。",
                 progress: "{closed}/{total} 完了",
-                openDiagram: "タスク図を開く",
+                openDiagram: "タスクグラフを開く",
                 lastProgress: "最終進捗 {when}",
             },
             memberTasks: {
@@ -8283,7 +8283,7 @@ export const ja: DeepPartial<FullMessages> = {
                 milestonesEmpty:
                     "このプロジェクトの進行中のマイルストーンはこのメンバーに割り当てられていません。",
                 milestonesHelp:
-                    "このメンバーが割り当てられている、またはタスクが割り当てられている、このプロジェクト内で進行中のマイルストーン。カードをクリックしてタスク図を開きます。このメンバーのタスクとサブタスクが強調表示されます。",
+                    "このメンバーが割り当てられている、またはタスクが割り当てられている、このプロジェクト内で進行中のマイルストーン。カードをクリックしてタスクグラフを開きます。このメンバーのタスクとサブタスクが強調表示されます。",
             },
             capacity: {
                 title: "チームの稼働状況",
@@ -8304,10 +8304,10 @@ export const ja: DeepPartial<FullMessages> = {
                 },
             },
             topWeight: {
-                title: "重要度の高いタスク",
+                title: "重みの大きいタスク",
                 subtitle: "着手を優先すべきタスク",
                 help: {
-                    title: "タスクの重要度とは？",
+                    title: "タスクの重みとは？",
                     body: "今すぐ着手すべき度合いを 1〜25 で表したスコアです。優先度、期限までの余裕、Effortレベルから算出されます。Effortレベルの大きいタスクほど早い段階からスコアが上がり、対応時間を確保しやすくなります。数値が大きいほど、早めの着手が必要です。",
                 },
             },
@@ -8928,7 +8928,9 @@ export const ja: DeepPartial<FullMessages> = {
                 effortTitle: "作業量ポイント",
                 howEffort:
                     "タスクの大きさです。{minimal} 1、{low} 2、{moderate} 3、{high} 4、{extensive} 5。",
-                weightTitle: "色付きの数字",
+                keyTitle: "凡例",
+                weightTitle: "重み",
+                weightValue: "重み {weight}",
                 howWeight: "タスクの重み（1〜25）。大きいものから着手します。",
                 markTitle: "バーの縦線",
                 howMark: "均等に分けた場合の量です。",
@@ -8958,7 +8960,7 @@ export const ja: DeepPartial<FullMessages> = {
                 hintPoints:
                     "作業量ポイントは作業量レベルから決まるタスクの大きさです。未設定は1です。ダッシュボードの「{card}」も同じポイントを使います。",
                 hintWeightWord:
-                    "優先度 × 着手の緊急度です。ダッシュボードの「重みの上位」と同じ数値です。",
+                    "優先度 × 着手の緊急度です。ダッシュボードの「重みの大きいタスク」と同じ数値です。",
                 hintWeight:
                     "タスクの重み {weight}/{max}：優先度 × 着手の緊急度。期限がない場合は優先度だけで決まります。",
                 hintEffort:
@@ -8982,7 +8984,7 @@ export const ja: DeepPartial<FullMessages> = {
                     later: "タスクの期限は8日以上先です。",
                     none: "タスクに期限が設定されていません。ここでは推定もしません。",
                 },
-                noTasks: "予定を組むタスクはまだありません",
+                noTasks: "タスクはまだありません。「グラフ」で追加してください。",
                 allDone: "すべてのタスクが完了しています",
                 project: {
                     tabHint:
@@ -9049,17 +9051,17 @@ export const ja: DeepPartial<FullMessages> = {
                 opensFirstHint: "{view}を最初に表示します",
             },
             headline: {
-                none: "予定に入れる作業はありません",
                 lands: "{date}に完了の見込み",
                 onDue: "{date}に完了の見込み、期限どおり、余裕日なし",
                 onSprint: "{date}に完了の見込み、スプリント終了日どおり、余裕日なし",
-                beforeDue: "{date}に完了の見込み、期限の{count, plural, other {#日}}前",
+                beforeDue: "{date}に完了の見込み、期限の{count, plural, other {#稼働日}}前",
                 beforeSprint:
-                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#日}}前",
-                afterDue: "{date}に完了の見込み、期限の{count, plural, other {#日}}後",
+                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#稼働日}}前",
+                afterDue: "{date}に完了の見込み、期限の{count, plural, other {#稼働日}}後",
                 afterSprint:
-                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#日}}後",
-                late: "{count} 件が遅れ",
+                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#稼働日}}後",
+                late: "{count, plural, other {# 件が期限切れ}}",
+                over: "{count, plural, other {# 件が超過}}",
                 noSpare: "{count} 件は余裕日なし",
                 estimated: "{count} 件は日付を算出",
             },
@@ -9069,8 +9071,8 @@ export const ja: DeepPartial<FullMessages> = {
                 groupNow: "今すぐ着手",
                 groupWaiting: "待ち",
                 groupDone: "完了",
-                spare: "余裕{count}日",
-                over: "{count}日超過",
+                spare: "{count, plural, other {余裕#日}}",
+                over: "{count, plural, other {#日超過}}",
                 late: "遅延",
                 start: "開始",
                 startLabel: "{task}を開始",
@@ -9090,14 +9092,44 @@ export const ja: DeepPartial<FullMessages> = {
                 waitsOnHeading: "待っている先",
                 unlocksHeading: "止めている先",
                 nothing: "なし",
-                pickPrompt: "タスクを選ぶと、待っている先と止めている先が表示されます。",
                 noDueLatest: "期限が未設定のため、最も遅いタスクを基準にしています",
                 noDueSprint: "期限が未設定のため、スプリント終了日を基準にしています",
-                noTasks: "予定に入れるタスクはまだありません",
+                colSpare: "余裕日数",
+                noSpare: "余裕日なし",
+                spareLong: "余裕 {count, plural, other {#稼働日}}",
+                overLong: "{count, plural, other {#稼働日}}超過",
+                noTasks: "タスクはまだありません。「グラフ」で追加してください。",
                 allDone: "すべてのタスクが完了しました",
                 saveFailed: "保存できませんでした。行は元に戻りました。",
             },
             // Runway of a project's milestones (MIP-3136).
+            // The Line map of a project's milestones (MIP-3138).
+            projectLineMap: {
+                headline: "未完了のマイルストーン{total}件中{linked}件が、他とつながっています",
+                headlineNone: "他とつながっている未完了のマイルストーンはありません",
+                explain:
+                    "あるマイルストーンのタスクが別のマイルストーンのタスクをブロックすると、2つはつながります。矢印は待つ側を指します。",
+                explainNone:
+                    "あるマイルストーンのタスクが別のマイルストーンのタスクをブロックすると、つながります。今はないため、描くマップがありません。",
+                early: "{waiter}の期限（{date}）が、待っている{blocker}の期限（{blockerDate}）より前です。",
+                mapLabel: "つながっているマイルストーンと日付",
+                noDateTitle: "つながりはあるが日付がないため、マップにないもの",
+                unlinkedTitle: "他とつながっていないマイルストーン",
+                legendLink: "一方が他方をブロック",
+                legendEarly: "待つ相手より期限が前",
+                legendSprint: "破線の輪：スプリントの終了日",
+                footer: "完了したマイルストーンは表示しません。マイルストーンを押すと、そのタスクグラフが開きます。",
+                tips: {
+                    view: "互いに待ち合う未完了のマイルストーンを、期限の日に並べます。",
+                    head: "未完了のマイルストーンだけを数えます。その未完了タスクが、このプロジェクトの別の未完了マイルストーンの未完了タスクをブロックする、またはブロックされている場合に「つながっている」とします。",
+                    link: "1つ目のマイルストーンの未完了タスクが、2つ目の未完了タスクを1件以上ブロックしています。矢印は2つ目を指します。",
+                    early: "待つ側の期限が、待つ相手の期限より前です。どちらかの日付を動かすか、タスク間のブロック関係を外してください。",
+                    today: "この端末の今日の日付です。",
+                    noDate: "期限もスプリント終了日もないため、置く日がありません。期限を設定するとマップに表示されます。",
+                    unlinked:
+                        "ここの未完了タスクは、別の未完了マイルストーンのタスクをブロックしておらず、待ってもいません。",
+                },
+            },
             projectRunway: {
                 listLabel: "未完了のマイルストーンと、期限に間に合うかの判定",
                 headline: "{total, plural, other {#件中}}{ok}件のマイルストーンが順調",
@@ -9138,6 +9170,7 @@ export const ja: DeepPartial<FullMessages> = {
                 footer: "「~」の付いた日付は Genos が推定したもので、保存されません。",
                 openGraph: "{title} のタスクグラフを開く",
                 tips: {
+                    bar: "線はマイルストーンの期限です。線より先の赤は最短の完了が超える稼働日数、手前の灰色は余裕日数です。10 日で満タンになります。",
                     viewGraph: "マイルストーンをカードで表示し、ブロック関係の線で結びます。",
                     viewRunway: "未完了のマイルストーンごとに、期限に間に合うかを判定します。",
                     head: "このプロジェクトの未完了マイルストーンをすべて数えます（完了済みは除く）。判定は1件につき1つで、期限と未完了タスクから求めます。",
@@ -9180,12 +9213,12 @@ export const ja: DeepPartial<FullMessages> = {
                 noSpare: "余裕日なし",
                 over: "{count, plural, other {#日}}超過",
                 late: "遅延",
-                legendWork: "実線：Effortレベルから見積もった作業日数",
-                legendWait: "破線：待ち",
-                legendSlack: "薄い線：ここまで遅れて終わっても間に合う",
-                legendWorkedOut: "破線の丸：期限がないため推定した日付",
-                legendLate: "赤い「!」：期限切れ",
-                legendCritical: "赤：遅れられない。余裕の日がありません",
+                legendWork: "作業",
+                legendWait: "待ち",
+                legendSlack: "余裕",
+                legendWorkedOut: "推定の日付",
+                legendLate: "遅れ",
+                legendCritical: "終了日を決める",
                 person: "担当者",
                 unassigned: "未割り当て",
                 finishes: "完了予定",
@@ -9201,21 +9234,18 @@ export const ja: DeepPartial<FullMessages> = {
                 showFewer: "表示するラインを減らす",
                 dueMark: "期限 {date}",
                 sprintMark: "スプリント終了 {date}",
-                legendLines: "1 本の線は 1 つの連なり。丸はタスクで、終わる予定の日に置いています",
-                legendLink: "灰色の矢印：別の線のタスクも待っている",
-                legendOutsideMilestone: "ひし形：このマイルストーンの外の作業も待っている",
-                legendOutsideTask: "ひし形：このグラフの外の作業も待っている",
+                legendLink: "ほかの待ち",
+                legendOutsideMilestone: "別のマイルストーン",
+                legendOutsideTask: "このグラフの外",
                 summary: {
                     chains: "互いに待ち合うタスクの連なりを線で表しています。",
                     noChains:
                         "ここには他のタスクを待つ未完了タスクがないため、1 本の線は 1 つのタスクです。",
                     milestone: {
                         red: "「{task}」で終わる赤い連なりが、このマイルストーンの終了日を決めます：{date}。",
-                        last: "「{task}」で終わる連なりが最後に終わるため、このマイルストーンの終了日を決めます：{date}。",
                     },
                     task: {
                         red: "「{task}」で終わる赤い連なりが、このタスクの終了日を決めます：{date}。",
-                        last: "「{task}」で終わる連なりが最後に終わるため、このタスクの終了日を決めます：{date}。",
                     },
                     afterDue: "{count, plural, other {期限より # 稼働日あとです。}}",
                     beforeDue: "{count, plural, other {期限より # 稼働日前です。}}",
@@ -9225,6 +9255,8 @@ export const ja: DeepPartial<FullMessages> = {
                     onSprint: "スプリント終了日ちょうどで、余裕はありません。",
                     noTarget: "比べる期限は設定されていません。",
                     lateTasks: "{count, plural, other {# 件のタスクが期限切れです。}}",
+                    dueAfterParent:
+                        "{count, plural, other {#件のタスクは期限が親タスクより後です。}}",
                     hint: "タスク間の依存関係から計算しています。タスクは期限の日に終わり、待ち先が遅れればその後になります。期限がなければEffortレベルから推定します。稼働日は月曜〜金曜です。",
                 },
                 sure: {
@@ -9257,7 +9289,7 @@ export const ja: DeepPartial<FullMessages> = {
                     wait: "破線は作業を数えていない期間です。ラインの次のタスクはまだ始まっていません。",
                     slack: "薄い延長線は、ラインの最後のタスクが余裕日数を使い切らずに、どこまで遅れて完了できるかを示します。",
                     critical:
-                        "赤いラインは余裕日がありません。少しでも遅れると全体の完了が遅れるか、期限を過ぎます。黄色のラインは余裕が 1 日です。",
+                        "赤い連なりは最後に終わるため、全体の終了日を決めます。ここが遅れると終了日が動くことがあります。ほかの連なりは灰色です。",
                     late: "「!」の付いた赤い丸は、期限を過ぎたタスクです。Genos は早くても次の稼働日に完了すると見込みます。",
                     showRest:
                         "{count, plural, other {余裕日数が多い # 本のラインを非表示にしています。押すと表示します。}}",
@@ -9280,9 +9312,9 @@ export const ja: DeepPartial<FullMessages> = {
                         "このグラフ内の未完了タスクで、これが終わるまでこのタスクは始められません。",
                     unlocks:
                         "このグラフ内の未完了タスクで、このタスクが終わるまで始められません。",
-                    link: "矢印は、あるタスクから、それが終わるまで始められないタスクへ向かいます。丸を押すと、待っているものと待たせているものがすべてわかります。",
+                    link: "矢印は、あるタスクから、それが終わるまで始められないタスクへ向かいます。赤い連なりの上では赤く、数が多いときはほかの矢印が薄くなります。丸を押すと連なりをたどれます。",
                     outside:
-                        "このタスクは、このグラフにない未完了タスクも待っています。丸を押すとどれかわかります。その作業の日数は数えていません。",
+                        "このタスクは、このグラフにない未完了のタスクも待っています。その所属は下に書かれます。丸を押すとどれかがわかります。その作業日数は数えません。",
                     start: "このタスクを WIP（進行中）にします。",
                 },
                 inProgress: "進行中",
@@ -9296,6 +9328,8 @@ export const ja: DeepPartial<FullMessages> = {
                     "一部の依存関係の線を読み込めませんでした。図を開き直すと再試行します。",
             },
             tips: {
+                overCount:
+                    "一覧で「超過」と表示されているタスクです。間に合う最終日より後に完了する見込みです。自身の期限を過ぎたタスクも含みます。",
                 lands: "「完了の見込み」は、このグラフの未完了タスクがすべて終わると Genos が考える日です。期限、開始日、Effortレベル、タスクの待ち関係から計算します。",
                 landsDue:
                     "Genos が、このグラフの未完了タスクがすべて終わると見込む日です。このグラフのマイルストーンまたはタスクの期限と、稼働日（月〜金）で比べています。",
@@ -9326,7 +9360,7 @@ export const ja: DeepPartial<FullMessages> = {
                 spareLatest:
                     "余裕日数：このタスクが何稼働日まで遅れても、このグラフの最後の完了予定日が変わらず、親タスクの期限にも間に合うかを示します。",
                 over: "超過日数：基準の日付に間に合わせるには、完了予定が何稼働日遅すぎるかを示します。タスク自体の期限を過ぎている場合は、その期限が基準です。",
-                bar: "バーは 10 日以上で満タンです。赤：余裕なし・超過。オレンジ：1 日。",
+                bar: "線は、ここまでに終える必要がある日です。線より先の赤は超過日数、手前の灰色は余裕日数です。10 日で満タンになります。",
                 barDashed: "点線：推定した日付です。",
                 waitsOn:
                     "このグラフ内の未完了タスクで、これが終わるまでこのタスクは始められません。",

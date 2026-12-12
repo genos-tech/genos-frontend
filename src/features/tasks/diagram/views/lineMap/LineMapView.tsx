@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
@@ -14,30 +14,15 @@ import { LineMapPanel } from "./LineMapPanel";
 import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
 import { LineMapSvg } from "./LineMapSvg";
+import { useWidth } from "./useWidth";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
 const UPRIGHT_BELOW = 640;
 const PANEL_W = 280;
 
-/** The width inside an element (without its scrollbar), followed as it changes. A callback ref,
- *  so a box that is replaced (the empty state and back) is followed too. */
-const useWidth = () => {
-    const [el, ref] = useState<HTMLDivElement | null>(null);
-    const [width, setWidth] = useState(0);
-    useLayoutEffect(() => {
-        if (!el) return;
-        setWidth(el.clientWidth);
-        if (typeof ResizeObserver === "undefined") return;
-        const ro = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
-        ro.observe(el);
-        return () => ro.disconnect();
-    }, [el]);
-    return { el, ref, width };
-};
-
 /**
  * The Line map (MIP-3116, plan MIP-2961): each line is a chain of tasks that wait on each other,
- * each stop a task on the day it should finish. The red line cannot slip. Picking a stop fades
+ * each stop a task on the day it should finish. The red chain sets the end date. Picking a stop fades
  * everything outside its chain and fills the side panel.
  */
 const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
@@ -91,22 +76,30 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
     }
 
     const anyOutside = [...model.info.values()].some((o) => o.outsideWaits.length > 0);
+    // Short names; what each means is in its tooltip.
     const legend = [
-        { label: text.legendLines, tip: text.tips.lines, node: null },
-        ...(upright ? [] : [{ label: text.legendWork, tip: text.tips.work, node: <Swatch /> }]),
+        { label: text.legendCritical, tip: text.tips.critical, node: <Swatch /> },
         ...(upright
             ? []
-            : [{ label: text.legendWait, tip: text.tips.wait, node: <Swatch dashed /> }]),
-        ...(upright
-            ? []
-            : [{ label: text.legendSlack, tip: text.tips.slack, node: <Swatch faint /> }]),
+            : [
+                  {
+                      label: text.legendWork,
+                      tip: text.tips.work,
+                      node: <Swatch color={g.text.tertiary} />,
+                  },
+                  {
+                      label: text.legendWait,
+                      tip: text.tips.wait,
+                      node: <Swatch color={g.text.tertiary} dashed />,
+                  },
+                  {
+                      label: text.legendSlack,
+                      tip: text.tips.slack,
+                      node: <Swatch color={g.text.tertiary} faint />,
+                  },
+              ]),
         { label: text.legendWorkedOut, tip: text.tips.estimatedDate, node: <Ring dashed /> },
         { label: text.legendLate, tip: text.tips.late, node: <Ring late /> },
-        {
-            label: text.legendCritical,
-            tip: text.tips.critical,
-            node: <Swatch color={g.danger.solid} />,
-        },
         ...(model.map.links.length > 0
             ? [{ label: text.legendLink, tip: text.tips.link, node: <Arrow /> }]
             : []),
@@ -279,7 +272,7 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
 const Swatch = ({
     dashed,
     faint,
-    color = g.accent.solid,
+    color = g.danger.solid,
 }: {
     dashed?: boolean;
     faint?: boolean;
@@ -326,7 +319,7 @@ const Ring = ({ dashed, late }: { dashed?: boolean; late?: boolean }) => (
             width: 14,
             height: 14,
             borderRadius: "50%",
-            border: `2px ${dashed ? "dashed" : "solid"} ${late ? g.danger.solid : g.accent.solid}`,
+            border: `2px ${dashed ? "dashed" : "solid"} ${late ? g.danger.solid : g.text.tertiary}`,
             color: g.danger.text,
             fontSize: 9,
             fontWeight: 600,

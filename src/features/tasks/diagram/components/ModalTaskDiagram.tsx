@@ -77,7 +77,7 @@ export type ModalTaskDiagramProps = {
      *  passes it; every other opener leaves the graph un-highlighted. */
     highlightAssigneeId?: number | string | null;
     /** The view to open with, over the person's "Open this first" (MIP-3136: going down from a
-     *  project's Runway lands on the milestone's Runway). */
+     *  project view lands on the milestone's same view). */
     initialView?: TaskGraphViewId;
 };
 
@@ -170,7 +170,9 @@ export const ModalTaskDiagram = ({
                 ? undefined
                 : v.id === "workload"
                   ? t.tasks.diagram.workload.project.tabHint
-                  : t.tasks.diagram.projectRunway.tips.viewRunway,
+                  : v.id === "lineMap"
+                    ? t.tasks.diagram.projectLineMap.tips.view
+                    : t.tasks.diagram.projectRunway.tips.viewRunway,
         })),
     ];
     const sprintEndByTaskId = useMemo(() => {
@@ -572,7 +574,7 @@ export const ModalTaskDiagram = ({
             {/* Beside the dialog, not in it: its keys and clicks must not reach this one. */}
             {openMilestone != null && (
                 <ModalTaskDiagram
-                    // The same view, one level down.
+                    // One level down, on the same view as the project's.
                     initialView={view}
                     myself={myself}
                     projectId={projectId}

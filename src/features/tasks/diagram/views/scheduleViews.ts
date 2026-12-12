@@ -27,6 +27,12 @@ export const SCHEDULE_VIEWS: readonly ScheduleViewDef[] = [
 /** The same views one level up, for the milestone graph of a project (MIP-3136). */
 export const PROJECT_SCHEDULE_VIEWS: readonly ScheduleViewDef[] = [
     {
+        id: "lineMap",
+        label: "Line map",
+        ownSummary: true,
+        Component: lazyScreen(() => import("./ProjectLineMapView"), PanelLoadFailed),
+    },
+    {
         id: "workload",
         label: "Workload",
         ownSummary: true,
