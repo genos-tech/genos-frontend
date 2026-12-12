@@ -745,12 +745,12 @@ const WorkloadView = ({
                     {b === "week" ? fmt(text.weekRange, { week: bucketName(b) }) : bucketName(b)}
                 </InfoTip>
             ))}
-            {/* Only "By person" draws the line, and only with someone to share with. */}
+            {/* Only "By person" draws the line, and only with someone to share with. Its key sits
+                apart from the due colours: it is not one of them. */}
             {!board && work.persons > 1 && (
                 <InfoTip
-                    underline={false}
                     title={text.hintShare}
-                    // Apart from the due colours: it is not one of them.
+                    underline={false}
                     sx={{
                         display: "inline-flex",
                         alignItems: "center",

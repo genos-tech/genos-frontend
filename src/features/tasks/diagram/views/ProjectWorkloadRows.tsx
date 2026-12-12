@@ -306,9 +306,11 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                         task={task}
                     />
                 </Box>
+                {/* The title is already a stop, and says the same. */}
                 <InfoTip
                     tabIndex={-1}
                     title={hint}
+                    underline={false}
                     sx={{
                         flexShrink: 0,
                         width: "fit-content",
@@ -318,8 +320,6 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                         whiteSpace: "nowrap",
                         color: g.text.secondary,
                     }}
-                    // The title is already a stop, and says the same.
-                    underline={false}
                 >
                     {oneLine ? (
                         chip || pointWords
