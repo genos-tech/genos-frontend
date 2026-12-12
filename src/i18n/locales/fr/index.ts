@@ -9214,6 +9214,130 @@ export const fr: DeepPartial<FullMessages> = {
                 allDone: "Toutes les tâches sont terminées",
                 saveFailed: "Non enregistré, la ligne est revenue comme avant.",
             },
+            // TODO(copy): MIP-3116 native reader.
+            lineMap: {
+                ariaLabel:
+                    "Plan en lignes du jalon : chaque ligne est une chaîne de tâches qui s'attendent les unes les autres",
+                empty: "Aucune tâche ouverte à dessiner",
+                today: "Aujourd'hui",
+                stopName: "{id}, {title}, {date}, {spare}",
+                dateWorkedOut: "{date}, calculée",
+                spare: "{count, plural, one {# jour de marge} other {# jours de marge}}",
+                noSpare: "aucun jour de marge",
+                over: "{count, plural, one {# jour de retard} other {# jours de retard}}",
+                late: "En retard",
+                legendWork: "Trait plein : jours de travail estimés d’après le niveau d’effort",
+                legendWait: "Pointillés : attente",
+                legendSlack: "Traîne pâle : jusqu’à quand elle peut finir",
+                legendWorkedOut: "Cercle en pointillés : date calculée, sans échéance",
+                legendLate: "« ! » rouge : échéance dépassée",
+                legendCritical: "Rouge : ne peut pas glisser, aucune marge",
+                person: "Personne",
+                unassigned: "Non assignée",
+                finishes: "Se termine",
+                canSlip: "Peut glisser",
+                waitsOn: "Attend",
+                holdsUp: "Retient",
+                nothing: "Rien",
+                openTask: "Ouvrir la tâche",
+                start: "Démarrer",
+                setDate: "Fixer la date",
+                clearPick: "Désélectionner",
+                showRest:
+                    "Afficher {count, plural, one {# ligne de plus} other {# lignes de plus}}",
+                showFewer: "Afficher moins de lignes",
+                legendLines:
+                    "Chaque ligne est une chaîne ; chaque cercle est une tâche au jour où elle devrait finir",
+                legendLink: "Flèche grise : attend aussi une tâche d’une autre ligne",
+                legendOutsideMilestone: "Losange : attend aussi un travail hors de ce jalon",
+                legendOutsideTask: "Losange : attend aussi un travail hors de ce graphe",
+                summary: {
+                    chains: "Voici les chaînes de tâches qui s’attendent les unes les autres.",
+                    noChains:
+                        "Aucune tâche ouverte n’en attend une autre : chaque ligne est une seule tâche.",
+                    milestone: {
+                        red: "La chaîne rouge qui finit par « {task} » décide de la fin de ce jalon : {date}.",
+                        last: "La chaîne qui finit par « {task} » se termine en dernier : elle décide de la fin de ce jalon, le {date}.",
+                    },
+                    task: {
+                        red: "La chaîne rouge qui finit par « {task} » décide de la fin de cette tâche : {date}.",
+                        last: "La chaîne qui finit par « {task} » se termine en dernier : elle décide de la fin de cette tâche, le {date}.",
+                    },
+                    afterDue:
+                        "Soit {count, plural, one {# jour ouvré} other {# jours ouvrés}} après son échéance.",
+                    beforeDue:
+                        "Soit {count, plural, one {# jour ouvré} other {# jours ouvrés}} avant son échéance.",
+                    onDue: "C’est exactement son échéance, sans marge.",
+                    afterSprint:
+                        "Soit {count, plural, one {# jour ouvré} other {# jours ouvrés}} après la fin du sprint.",
+                    beforeSprint:
+                        "Soit {count, plural, one {# jour ouvré} other {# jours ouvrés}} avant la fin du sprint.",
+                    onSprint: "C’est le jour de la fin du sprint, sans marge.",
+                    noTarget: "Aucune échéance à laquelle la comparer.",
+                    lateTasks:
+                        "{count, plural, one {# tâche a dépassé son échéance.} other {# tâches ont dépassé leur échéance.}}",
+                    hint: "Genos le calcule à partir des liens entre les tâches. Une tâche finit à son échéance, plus tard si ce qu’elle attend finit plus tard, ou à une date calculée d’après son niveau d’effort. Les jours ouvrés vont du lundi au vendredi.",
+                },
+                sure: {
+                    title: "Est-ce fiable ?",
+                    hint: "Ces dates reposent sur les échéances, les niveaux d’effort et les liens des tâches.",
+                    allDue: "Toutes les tâches restantes ont une échéance.",
+                    estimated:
+                        "Dates de fin calculées d’après l’effort, faute d’échéance : {count} sur {total}.",
+                    noEffort:
+                        "Tâches sans niveau d’effort, comptées pour 1 jour : {count} sur {total}.",
+                    allLinked: "Toutes les tâches ouvertes sont liées à une autre.",
+                    noLinks:
+                        "{count, plural, one {# tâche n’a aucun lien : si elle doit en attendre une autre, cette vue ne peut pas le savoir.} other {# tâches n’ont aucun lien : si l’une doit en attendre une autre, cette vue ne peut pas le savoir.}}",
+                    outsideMilestone:
+                        "{count, plural, one {# tâche attend un travail hors de ce jalon. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.} other {# tâches attendent un travail hors de ce jalon. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.}}",
+                    outsideTask:
+                        "{count, plural, one {# tâche attend un travail hors de ce graphe. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.} other {# tâches attendent un travail hors de ce graphe. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.}}",
+                    loop: "{tasks} s’attendent en boucle : aucun ordre n’est correct. Retirez l’un des liens.",
+                },
+                outside: {
+                    milestone: "hors de ce jalon",
+                    task: "hors de ce graphe",
+                    waits: "Attend {tasks}",
+                    holds: "Retient {tasks}",
+                },
+                // What each word, figure and estimated date means.
+                tips: {
+                    lines: "Chaque ligne est une chaîne de tâches qui s’attendent. Chaque cercle est une tâche, au jour prévu de sa fin. Les lignes avec le moins de jours de marge viennent d’abord.",
+                    work: "Le trait plein représente les jours de travail, comptés à rebours depuis la fin : 1 à 5 jours ouvrés selon l’effort (1 sinon).",
+                    wait: "Le trait en pointillé est un temps sans travail compté : la tâche suivante de la ligne n’a pas encore commencé.",
+                    slack: "La traîne pâle montre jusqu’où la dernière tâche de la ligne pourrait finir plus tard sans épuiser ses jours de marge.",
+                    critical:
+                        "Une ligne rouge n’a plus de marge : tout retard déplace la fin ou manque une échéance. Une ligne ambre a 1 jour de marge.",
+                    late: "Un cercle rouge avec « ! » signale une échéance passée. Genos prévoit la tâche au plus tôt le jour ouvré suivant.",
+                    showRest:
+                        "{count, plural, one {# ligne avec plus de marge est masquée. Appuyez pour l’afficher aussi.} other {# lignes avec plus de marge sont masquées. Appuyez pour les afficher aussi.}}",
+                    showFewer: "Revient aux {count} lignes avec le moins de jours de marge.",
+                    estimatedDate:
+                        "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qu’elle attend (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
+                    dueDate: "Fin prévue : l’échéance fixée sur cette tâche.",
+                    pushedDate:
+                        "Fin prévue. Elle dépasse l’échéance ({due}) à cause de ce que cette tâche attend.",
+                    lateDate:
+                        "L’échéance ({due}) est passée ; c’est le premier jour où Genos prévoit la fin de la tâche.",
+                    spareDue:
+                        "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans dépasser l’échéance du jalon ou de la tâche de ce graphe, ni celle d’une tâche parente.",
+                    spareSprint:
+                        "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans dépasser la fin du sprint ni l’échéance d’une tâche parente.",
+                    spareLatest:
+                        "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans déplacer la dernière fin prévue ni manquer l’échéance d’une tâche parente.",
+                    over: "Jours de dépassement : de combien de jours ouvrés la fin prévue est trop tardive pour tenir la date de référence.",
+                    waitsOn:
+                        "Tâches ouvertes de ce graphe qui doivent être terminées avant que celle-ci puisse commencer.",
+                    unlocks:
+                        "Tâches ouvertes de ce graphe qui ne peuvent pas commencer avant la fin de celle-ci.",
+                    link: "Une flèche va d’une tâche à une autre qui ne peut commencer qu’une fois la première finie. Appuyez sur un cercle pour voir tout ce qu’elle attend et retient.",
+                    outside:
+                        "Cette tâche attend aussi une tâche ouverte absente de ce graphe. Appuyez sur le cercle pour voir laquelle. Aucun jour n’est compté pour elle.",
+                    start: "Passe cette tâche en WIP (en cours).",
+                },
+                inProgress: "En cours",
+            },
             errors: {
                 load: "Impossible de charger le graphique des tâches.",
                 update: "La mise à jour a échoué.",

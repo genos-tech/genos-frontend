@@ -1,0 +1,209 @@
+// Where the Line map draws things (MIP-3116, plan MIP-2961): the time axis, the x of a day, and
+// the places of the stop labels. Pure: reads `layoutLineMap`'s result, draws nothing.
+//
+// Rules, in short:
+// - Up to 40 days the map fits its box (at least `MIN_DAY_PX` a day). A longer milestone has at
+//   least `WEEK_DAY_PX` a day, labels weeks, and scrolls sideways.
+// - A label (the task's title, shortened) sits above or below its stop. It takes the first free
+//   place, going one level further out each time, so every stop keeps its label and no label ever
+//   covers another. A row is as tall as its labels need.
+// - In a right-to-left language time runs right to left: `x` is mirrored, nothing else changes.
+
+import type { LabelSide, LineMap } from "./layoutLineMap";
+
+export const MIN_DAY_PX = 34;
+export const WEEK_DAY_PX = 22;
+export const LONG_MILESTONE_DAYS = 40;
+export const PAD_X = 36;
+export const AXIS_HEIGHT = 38;
+/** A title on the map is cut to this width; the whole one is in the tooltip. */
+export const LABEL_MAX_PX = 150;
+export const LABEL_LINE_PX = 14;
+/** The least room above and below the line of a row. */
+const ROW_HALF = 40;
+
+export type Axis = {
+    /** The first and last day drawn (see `LineMap.axis`). */
+    firstDay: number;
+    lastDay: number;
+    dayPx: number;
+    /** Total drawn width in px, padding included. */
+    width: number;
+    /** True when the milestone is longer than `LONG_MILESTONE_DAYS`: weeks are labelled. */
+    weekly: boolean;
+    rtl: boolean;
+};
+
+const clampDays = (n: number) => Math.max(1, n);
+
+/** The axis for the visible lines (plus today, when the axis is in real days). */
+export const buildAxis = (
+    map: LineMap,
+    visibleLines: number,
+    todayDay: number | null,
+    boxWidth: number,
+    rtl: boolean
+): Axis => {
+    let first = Infinity;
+    let last = -Infinity;
+    for (let i = 0; i < visibleLines; i++) {
+        const line = map.lines[i];
+        if (!line) continue;
+        first = Math.min(first, line.startDay);
+        last = Math.max(last, line.endDay);
+    }
+    if (!Number.isFinite(first)) {
+        first = 0;
+        last = 0;
+    }
+    if (map.axis === "epochDay" && todayDay != null) {
+        first = Math.min(first, todayDay);
+        last = Math.max(last, todayDay);
+    }
+    // A day of room on both sides so the first and last stop never sit on the edge.
+    first -= 1;
+    last += 1;
+    const days = clampDays(last - first);
+    const weekly = map.axis === "epochDay" && days > LONG_MILESTONE_DAYS;
+    const fit = (boxWidth - PAD_X * 2) / days;
+    const dayPx = Math.max(weekly ? WEEK_DAY_PX : MIN_DAY_PX, fit);
+    return {
+        firstDay: first,
+        lastDay: last,
+        dayPx,
+        width: Math.ceil(days * dayPx + PAD_X * 2),
+        weekly,
+        rtl,
+    };
+};
+
+/** The x of a day: left to right, mirrored for a right-to-left language. */
+export const xOfDay = (axis: Axis, day: number): number => {
+    const ltr = PAD_X + (day - axis.firstDay) * axis.dayPx;
+    return axis.rtl ? axis.width - ltr : ltr;
+};
+
+/** Chinese, Japanese and full-width characters take about one em, the others about 0.6. */
+const charWidth = (c: string): number => ((c.codePointAt(0) ?? 0) >= 0x2e80 ? 11.2 : 6.6);
+
+/** Width of a label in px: an estimate, so layout needs no measuring. */
+export const labelWidth = (text: string): number => {
+    let w = 8;
+    for (const c of text) w += charWidth(c);
+    return Math.ceil(w);
+};
+
+/** `text`, cut with "…" when it is wider than `max` px. */
+export const fitLabel = (text: string, max: number = LABEL_MAX_PX): string => {
+    if (labelWidth(text) <= max) return text;
+    let out = "";
+    let w = 8 + 11.2; // the "…"
+    for (const c of text) {
+        w += charWidth(c);
+        if (w > max) break;
+        out += c;
+    }
+    return `${out.trimEnd()}…`;
+};
+
+export type LabelPlace = { side: LabelSide; level: number; x: number };
+
+export type LabelInput = {
+    taskId: number;
+    row: number;
+    x: number;
+    text: string;
+    /** The side `layoutLineMap` prefers. */
+    prefer: LabelSide;
+};
+
+/**
+ * The place of every label. Labels are placed in the order given (the tightest line first), each
+ * in the first free place of its row: preferred side level 0, other side level 0, preferred side
+ * level 1, and so on. `width` keeps a label near an edge inside the map (its `x` moves).
+ */
+export const placeLabels = (
+    inputs: readonly LabelInput[],
+    width = Infinity
+): Map<number, LabelPlace> => {
+    const taken = new Map<string, Array<[number, number]>>();
+    const out = new Map<number, LabelPlace>();
+    for (const item of inputs) {
+        const w = labelWidth(item.text);
+        const x = Math.max(w / 2 + 2, Math.min(item.x, width - w / 2 - 2));
+        const lo = x - w / 2;
+        const hi = x + w / 2;
+        const other: LabelSide = item.prefer === "above" ? "below" : "above";
+        for (let level = 0; !out.has(item.taskId); level++) {
+            for (const side of [item.prefer, other]) {
+                const key = `${item.row}:${side}:${level}`;
+                const list = taken.get(key) ?? [];
+                if (list.some(([a, b]) => lo < b + 2 && a < hi + 2)) continue;
+                list.push([lo, hi]);
+                taken.set(key, list);
+                out.set(item.taskId, { side, level, x });
+                break;
+            }
+        }
+    }
+    return out;
+};
+
+export type RowBands = {
+    /** The y of each row's line. */
+    lineY: number[];
+    /** The height of the whole map, axis included. */
+    height: number;
+};
+
+/** The y of each row's line, each row as tall as its deepest labels above and below need. */
+export const rowBands = (
+    rowCount: number,
+    inputs: readonly LabelInput[],
+    places: ReadonlyMap<number, LabelPlace>
+): RowBands => {
+    const above = new Array<number>(rowCount).fill(0);
+    const below = new Array<number>(rowCount).fill(0);
+    for (const item of inputs) {
+        const p = places.get(item.taskId);
+        if (!p) continue;
+        const side = p.side === "above" ? above : below;
+        side[item.row] = Math.max(side[item.row], p.level + 1);
+    }
+    let top = AXIS_HEIGHT;
+    const lineY: number[] = [];
+    for (let row = 0; row < rowCount; row++) {
+        const y = top + Math.max(ROW_HALF, 23 + above[row] * LABEL_LINE_PX);
+        lineY.push(y);
+        top = y + Math.max(ROW_HALF, 21 + below[row] * LABEL_LINE_PX);
+    }
+    return { lineY, height: top };
+};
+
+/** The calendar date (YYYY-MM-DD) of a day number; both count whole days in UTC. */
+export const isoOfDay = (day: number): string => {
+    const d = new Date(day * 86_400_000);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+};
+
+/** Monday of the week a day number falls in (epoch day 4 is a Monday). */
+export const mondayOf = (day: number): number => day - ((((day + 3) % 7) + 7) % 7);
+
+/** True for Saturday and Sunday. */
+export const isWeekend = (day: number): boolean => (((day + 3) % 7) + 7) % 7 >= 5;
+
+/**
+ * The first day of a task's days of work: `days` working days ending on `endDay`, but never
+ * before `notBefore` (the earliest day it can start). The solid part of a line is drawn from
+ * here, so a task due in three weeks that takes two days is not drawn three weeks long.
+ */
+export const workStartDay = (endDay: number, days: number, notBefore: number): number => {
+    let day = endDay;
+    let left = Math.max(1, Math.round(days)) - 1;
+    while (left > 0 && day > notBefore) {
+        day -= 1;
+        if (!isWeekend(day)) left -= 1;
+    }
+    return Math.max(day, notBefore);
+};

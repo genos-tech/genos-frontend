@@ -407,30 +407,32 @@ export const ModalTaskDiagram = ({
                         least one closed descendant — toggling on an
                         otherwise-clean tree would be a no-op and the
                         button would be confusing. */}
-            {/* Not in Workload: closed tasks have no work left to draw there. */}
-            {(overview?.closed ?? 0) > 0 && !activeScheduleView?.ownSummary && (
-                <AppTooltip
-                    placement="bottom"
-                    title={
-                        hideClosed
-                            ? t.tasks.diagram.tooltips.showClosed
-                            : t.tasks.diagram.tooltips.hideClosed
-                    }
-                >
-                    <IconButton
-                        color="neutral"
-                        size="sm"
-                        variant="plain"
-                        sx={{
-                            color: hideClosed ? g.accent.text : g.text.secondary,
-                            "&:hover": { color: g.text.primary },
-                        }}
-                        onClick={() => setHideClosed((v) => !v)}
+            {/* Not in Workload or Line map: they draw open work only. */}
+            {(overview?.closed ?? 0) > 0 &&
+                !activeScheduleView?.ownSummary &&
+                view !== "lineMap" && (
+                    <AppTooltip
+                        placement="bottom"
+                        title={
+                            hideClosed
+                                ? t.tasks.diagram.tooltips.showClosed
+                                : t.tasks.diagram.tooltips.hideClosed
+                        }
                     >
-                        {hideClosed ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}
-                    </IconButton>
-                </AppTooltip>
-            )}
+                        <IconButton
+                            color="neutral"
+                            size="sm"
+                            variant="plain"
+                            sx={{
+                                color: hideClosed ? g.accent.text : g.text.secondary,
+                                "&:hover": { color: g.text.primary },
+                            }}
+                            onClick={() => setHideClosed((v) => !v)}
+                        >
+                            {hideClosed ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}
+                        </IconButton>
+                    </AppTooltip>
+                )}
         </>
     );
     // The row of schedule facts sits in the header from `sm` up. On a phone it would squeeze
