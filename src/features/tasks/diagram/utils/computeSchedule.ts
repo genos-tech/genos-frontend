@@ -14,6 +14,8 @@
 // - A late task has no spare days: its latest end is also no later than its own due date, so it
 //   shows days over. What it waits on is still measured against the target.
 // - A blocker outside the graph makes a task wait but adds no days.
+// - What blocks the ROOT from outside blocks the whole, not each task in it: it is said once
+//   (`rootBlockerIds`) and leaves every task its own group, as the task's own page has it.
 // - A cycle in bad data is cut at the task met first, so the pass always ends.
 
 import { parseCalendarDate } from "../../../../utils/calendarDate";
@@ -87,6 +89,8 @@ export type Schedule = {
     targetSource: TargetSource;
     /** The latest expected finish over all work items. */
     expectedFinish: string | null;
+    /** Open blockers of the root itself, outside this graph. */
+    rootBlockerIds?: number[];
 };
 
 // ---- working-day arithmetic on epoch day numbers (days since 1970-01-01, UTC, no time zone) ----
@@ -218,6 +222,8 @@ export const computeSchedule = (
     const succs: number[][] = Array.from({ length: n }, () => []);
     const outside: number[][] = Array.from({ length: n }, () => []);
     const outsideDown: number[][] = Array.from({ length: n }, () => []);
+    const rootBlockers: number[] = [];
+    const ofWholeGraph = (key: string) => key === rootId && isHeading(rootId);
     const edgeSeen = new Set<number>();
     const addOnce = (list: number[], id: number) => {
         if (!list.includes(id)) list.push(id);
@@ -227,6 +233,7 @@ export const computeSchedule = (
         const blockerKey = String(e.blockerTaskId);
         if (!rows.has(blockedKey)) {
             // The blocked side is a ghost: nothing to schedule, only noted on its blockers.
+            if (ofWholeGraph(blockerKey)) continue;
             if (rows.has(blockerKey) && isOpenBlockerStatus(e.otherStatus?.status))
                 for (const a of leavesOf(blockerKey)) addOnce(outsideDown[a], Number(blockedKey));
             continue;
@@ -246,8 +253,9 @@ export const computeSchedule = (
             }
         } else {
             const status = e.blockerStatus ?? e.otherStatus?.status;
-            if (isOpenBlockerStatus(status))
-                for (const b of blocked) addOnce(outside[b], Number(blockerKey));
+            if (!isOpenBlockerStatus(status)) continue;
+            if (ofWholeGraph(blockedKey)) addOnce(rootBlockers, Number(blockerKey));
+            else for (const b of blocked) addOnce(outside[b], Number(blockerKey));
         }
     }
 
@@ -389,6 +397,7 @@ export const computeSchedule = (
         target: target == null ? null : isoOf(target),
         targetSource,
         expectedFinish: expected == null ? null : isoOf(expected),
+        rootBlockerIds: rootBlockers,
     };
 };
 

@@ -9062,7 +9062,7 @@ export const ja: DeepPartial<FullMessages> = {
                 late: "{count, plural, other {# 件が期限切れ}}",
                 over: "{count, plural, other {# 件が超過}}",
                 noSpare: "{count} 件は余裕日なし",
-                estimated: "{count} 件は日付を算出",
+                estimated: "{count} 件は推定日",
             },
             // TODO(copy): MIP-3114 native reader.
             runway: {
@@ -9075,13 +9075,12 @@ export const ja: DeepPartial<FullMessages> = {
                 late: "遅延",
                 start: "開始",
                 startLabel: "{task}を開始",
-                inProgress: "進行中",
                 waitsOn: "{tasks}を待っています",
                 waitsOutside: "このグラフ外の{count, plural, other {#件}}のタスクを待っています",
                 unlocks: "{tasks}を止めています",
                 markBlocks: "選択中のタスクを止めています",
                 markHeldUp: "選択中のタスクに止められています",
-                workedOutAria: "算出した日付 {date}。日付を設定",
+                workedOutAria: "推定日 {date}。日付を設定",
                 openTask: "タスクを開く",
                 setDate: "日付を設定",
                 person: "担当",
@@ -9176,7 +9175,7 @@ export const ja: DeepPartial<FullMessages> = {
                     head: "このプロジェクトの未完了マイルストーンをすべて数えます（完了済みは除く）。判定は1件につき1つで、期限と未完了タスクから求めます。",
                     late: "期限を過ぎても、未完了のタスクがあります。",
                     miss: "今日からタスクを並行して進めても、期限より後に終わる見込みです。未完了タスクの工数レベル、日付、ブロック関係から計算します。",
-                    wait: "未完了タスクがすべて Pending か Blocked、または未完了のタスクを待っているため、今は誰も進められません。",
+                    wait: "未完了タスクがすべて Pending か Blocked、または未完了のタスクを待っているため、今は誰も進められません。または、別のマイルストーンがこのマイルストーン全体をブロックしています。",
                     ok: "最短の完了日が期限以内で、今すぐ進められるタスクが1件以上あります。",
                     noDate: "比べる日付がありません。期限を設定すると判定されます。",
                     empty: "マイルストーンは未完了ですが、未完了のタスクがないため、まだ判定できません。",
@@ -9383,6 +9382,8 @@ export const ja: DeepPartial<FullMessages> = {
                 barDashed: "点線：推定した日付です。",
                 waitsOn:
                     "このグラフ内の未完了タスクで、これが終わるまでこのタスクは始められません。",
+                rootBlockers:
+                    "全体が、外部の未完了の作業にブロックされています。その日数は数えていないため、表示より遅く終わることがあります。",
                 waitsOutside:
                     "このグラフの外にある未完了の待ち先です。このタスクを止めますが、予定の日数には加えません。",
                 unlocks: "このグラフ内の未完了タスクで、このタスクが終わるまで始められません。",

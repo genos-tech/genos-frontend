@@ -6051,7 +6051,7 @@ export const es: DeepPartial<FullMessages> = {
                 late: "{count, plural, one {# tarea con la fecha límite vencida} other {# tareas con la fecha límite vencida}}",
                 over: "{count, plural, one {# tarea pasada} other {# tareas pasadas}}",
                 noSpare: "{count} sin día de margen",
-                estimated: "{count} con fecha calculada",
+                estimated: "{count} con fecha estimada",
             },
             // TODO(copy): MIP-3114 native reader.
             runway: {
@@ -6064,14 +6064,13 @@ export const es: DeepPartial<FullMessages> = {
                 late: "Atrasada",
                 start: "Empezar",
                 startLabel: "Empezar {task}",
-                inProgress: "En curso",
                 waitsOn: "Espera a {tasks}",
                 waitsOutside:
                     "Espera a {count, plural, one {# tarea} other {# tareas}} fuera de este gráfico",
                 unlocks: "Retiene a {tasks}",
                 markBlocks: "Bloquea la tarea elegida",
                 markHeldUp: "La tarea elegida la retiene",
-                workedOutAria: "Fecha calculada {date}. Fijar fecha",
+                workedOutAria: "Fecha estimada {date}. Fijar fecha",
                 openTask: "Abrir tarea",
                 setDate: "Fijar fecha",
                 person: "Persona",
@@ -6171,7 +6170,7 @@ export const es: DeepPartial<FullMessages> = {
                     head: "Cuenta todos los hitos abiertos de este proyecto; los cerrados no. Cada uno tiene una valoración, calculada con su fecha límite y sus tareas abiertas.",
                     late: "La fecha límite pasó y el hito aún tiene tareas abiertas.",
                     miss: "Aunque sus tareas avancen en paralelo desde hoy, el trabajo termina después de la fecha límite. Se calcula con el esfuerzo, las fechas y los bloqueos de sus tareas abiertas.",
-                    wait: "Todas las tareas abiertas están en Pending o Blocked, o esperan a una tarea abierta: nadie puede trabajar en ellas ahora.",
+                    wait: "Todas las tareas abiertas están en Pending o Blocked, o esperan a una tarea abierta: nadie puede trabajar en ellas ahora. O bien otro hito bloquea este por completo.",
                     ok: "El fin más temprano no pasa de la fecha límite y al menos una tarea se puede trabajar ahora.",
                     noDate: "No hay fecha con la que comparar. Pon una fecha límite para obtener una valoración.",
                     empty: "El hito está abierto pero no tiene tareas abiertas, así que aún no hay nada que valorar.",
@@ -6384,6 +6383,8 @@ export const es: DeepPartial<FullMessages> = {
                 barDashed: "Discontinua: la fecha es estimada.",
                 waitsOn:
                     "Tareas abiertas de este gráfico que deben terminar antes de que esta pueda empezar.",
+                rootBlockers:
+                    "Todo está bloqueado por trabajo de fuera que sigue abierto. No se cuentan días por eso, así que puede terminar más tarde de lo que se muestra.",
                 waitsOutside:
                     "Bloqueos abiertos fuera de este gráfico. Frenan la tarea, pero no suman días al calendario.",
                 unlocks:
