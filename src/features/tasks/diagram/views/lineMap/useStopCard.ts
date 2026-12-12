@@ -31,7 +31,9 @@ export const useStopCard = () => {
     useEffect(() => {
         if (cardId == null) return;
         const away = (event: Event) => {
-            const own = `[data-stop="${cardId}"], [data-row="${cardId}"], [role="tooltip"]`;
+            // The link handle too: closed here, it would be gone before it hears its own press
+            // (MIP-3173).
+            const own = `[data-stop="${cardId}"], [data-row="${cardId}"], [data-link-handle="${cardId}"], [role="tooltip"]`;
             if (!(event.target as Element).closest?.(own)) hide();
         };
         // Captured: a dialog keeps presses inside it from reaching `document`.
