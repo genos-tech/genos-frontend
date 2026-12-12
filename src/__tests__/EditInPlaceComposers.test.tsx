@@ -319,6 +319,24 @@ describe.each([
 
         // MIP-1224: this used to pin "do NOT hold Save while an inline upload is in flight (no gate
         // in edit mode)": an image still uploading has an empty url, so saving stored a broken
+        it(`writes an uploaded image's size into ${name}'s URL`, async () => {
+            vi.stubGlobal("createImageBitmap", async () => ({
+                width: 64,
+                height: 32,
+                close() {},
+            }));
+            vi.spyOn(channelService, "uploadInlineFile").mockResolvedValue("https://media/a.png");
+            render(ui());
+            let url = "";
+            await act(async () => {
+                url = await lastEditor().options.uploadFile(
+                    new File(["x"], "a.png", { type: "image/png" })
+                );
+            });
+            expect(url).toBe("https://media/a.png#size=64x32");
+            vi.unstubAllGlobals();
+        });
+
         // attachment. Save and the chord now wait, and the host does not close over the upload.
         it("holds Save while an inline upload is in flight, then saves once it lands", async () => {
             let release!: (u: string) => void;

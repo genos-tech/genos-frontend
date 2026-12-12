@@ -36,7 +36,7 @@ const MEDIA_BLOCK_KINDS: Record<string, PreviewMediaKind> = {
  *  (query string and all — `.../giphy.gif?cid=…&ct=g`). Same test
  *  catches an uploaded .gif file, which is the intent: both animate. */
 const isGifUrl = (url: unknown): boolean =>
-    typeof url === "string" && url.split("?")[0].toLowerCase().endsWith(".gif");
+    typeof url === "string" && url.split(/[?#]/)[0].toLowerCase().endsWith(".gif");
 
 /**
  * Kind of the first media block in a message body, or `null` if the

@@ -10,6 +10,7 @@ import { PartialBlock } from "@blocknote/core";
 import { useEditorDraft } from "../../../hooks/common/useEditorDraft";
 import { channelService } from "../../../services/channel/channelService";
 import { matchesShortcut, type KeyLike } from "../../../shortcuts";
+import { readImageFileSize, withImageSize } from "../../../utils/imageSize";
 import { useFileSizeGuard } from "../../ui/feedback/useFileSizeGuard";
 import { useUploadCounter } from "../../ui/feedback/useUploadCounter";
 import { useBlockNoteDictionary } from "../blockNoteI18n";
@@ -159,9 +160,14 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
     const uploadChannelId = uploads?.channelId;
     const uploadFile = uploadChannelId
         ? guardUploadFile(
-              trackUpload(async (file: File) =>
-                  channelService.uploadInlineFile(uploadChannelId, file)
-              )
+              trackUpload(async (file: File) => {
+                  // An image's URL says how big it is, so its row never jumps.
+                  const [url, size] = await Promise.all([
+                      channelService.uploadInlineFile(uploadChannelId, file),
+                      readImageFileSize(file),
+                  ]);
+                  return withImageSize(url, size);
+              })
           )
         : undefined;
 
