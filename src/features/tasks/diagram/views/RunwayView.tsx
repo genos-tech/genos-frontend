@@ -19,7 +19,8 @@ import {
     type RunwayItem,
     type RunwayRow,
 } from "./runwayRows";
-import { SPARE_GRID, SpareBar, spareColor } from "./SpareBar";
+import { SpareBar } from "./SpareBar";
+import { SPARE_GRID, spareColor } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 
 /** One grid for a row and for the column names over the rows. */
@@ -312,6 +313,9 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         ].join("\n");
         return (
             <InfoTip
+                tabIndex={tabIn(row)}
+                title={explain}
+                underline={false}
                 sx={{
                     display: "grid",
                     gridTemplateColumns: SPARE_GRID,
@@ -320,9 +324,6 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     height: "100%",
                     minWidth: 0,
                 }}
-                tabIndex={tabIn(row)}
-                title={explain}
-                underline={false}
             >
                 <SpareBar estimated={row.estimated} spare={row.spareDays} />
                 <Box

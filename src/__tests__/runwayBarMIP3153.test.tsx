@@ -12,7 +12,7 @@ import type { TaskGraph } from "../features/tasks/diagram/types";
 import { computeSchedule } from "../features/tasks/diagram/utils/computeSchedule";
 import { spareDaysOf } from "../features/tasks/diagram/utils/milestoneSpare";
 import RunwayView from "../features/tasks/diagram/views/RunwayView";
-import { spareColor } from "../features/tasks/diagram/views/SpareBar";
+import { spareColor } from "../features/tasks/diagram/views/spareStyle";
 import { buildJoyTheme } from "../theme/purplePalette";
 import { g } from "../theme/tokens";
 import type { TaskTableProps } from "../types/tasks";

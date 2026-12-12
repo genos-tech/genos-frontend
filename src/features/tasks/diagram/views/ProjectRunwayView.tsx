@@ -16,7 +16,8 @@ import {
     type MilestoneRow,
     type MilestoneVerdict,
 } from "../utils/milestoneVerdict";
-import { SPARE_GRID, SpareBar, spareColor } from "./SpareBar";
+import { SpareBar } from "./SpareBar";
+import { SPARE_GRID, spareColor } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import { EDGE, WORD } from "./verdictColors";
 
@@ -265,8 +266,12 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                         display: hasLine ? "block" : { xs: "none", md: "block" },
                     }}
                 >
+                    {/* The column name explains the line to the keyboard: no stop per row. */}
                     {hasLine && spare != null && (
                         <InfoTip
+                            tabIndex={-1}
+                            title={tips.bar}
+                            underline={false}
                             sx={{
                                 display: "grid",
                                 gridTemplateColumns: SPARE_GRID,
@@ -274,10 +279,6 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                                 columnGap: 1,
                                 height: "100%",
                             }}
-                            // The column name explains the line to the keyboard: no stop per row.
-                            tabIndex={-1}
-                            title={tips.bar}
-                            underline={false}
                         >
                             <SpareBar spare={spare} />
                             <Box
