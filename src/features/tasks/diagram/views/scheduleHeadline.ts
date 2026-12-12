@@ -53,7 +53,8 @@ export const scheduleHeadline = (schedule: Schedule): ScheduleHeadline => {
               ? "sprint"
               : null;
     if (against == null || schedule.target == null) {
-        return { kind: "lands", finish, days: 0, against: null, ...counts };
+        // Measured against each other, some task always has no spare day: no warning.
+        return { kind: "lands", finish, days: 0, against: null, ...counts, noSpare: 0 };
     }
     const spare = workdaysBetweenIso(finish, schedule.target) ?? 0;
     if (spare === 0) return { kind: "onTarget", finish, days: 0, against, ...counts };

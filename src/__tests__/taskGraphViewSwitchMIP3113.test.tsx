@@ -122,7 +122,7 @@ describe("TaskGraphViewFrame", () => {
         expect(screen.getByTestId("schedule-headline").textContent).toContain(
             "on the due date, no spare day"
         );
-        expect(screen.getByTestId("schedule-headline").textContent).toContain("2 worked out");
+        expect(screen.getByTestId("schedule-headline").textContent).toContain("2 estimated");
     });
 });
 
