@@ -2476,7 +2476,7 @@ export const tasks = {
             due: "Due {date}",
             sprintEnds: "Sprint ends {date}",
             noDate: "No date",
-            footer: "Dates with “~” are worked out by Genos and never saved.",
+            footer: "Dates with “~” are estimated by Genos and never saved.",
             openGraph: "Open the task graph of {title}",
             tips: {
                 bar: "The line is the milestone’s due date. Red past it: working days the earliest finish is over. Grey before it: spare days. Full at 10 days.",

@@ -119,6 +119,21 @@ describe("the project's Runway", () => {
         expect(screen.getAllByTestId("project-spare-column").length).toBeGreaterThan(0);
     });
 
+    it("draws an estimated finish dashed, as a milestone's own Runway does", () => {
+        view();
+        const fills = [...document.querySelectorAll("[data-spare-fill]")];
+        expect(fills.length).toBeGreaterThan(0);
+        for (const fill of fills) expect(getComputedStyle(fill).borderStyle).toContain("dashed");
+    });
+
+    it("says how many tasks wait where that is the verdict, not on every row", () => {
+        view();
+        for (const row of document.querySelectorAll<HTMLElement>("[data-milestone-row]"))
+            expect(/tasks wait|task waits/.test(row.textContent ?? "")).toBe(
+                /Only waiting/.test(row.textContent ?? "")
+            );
+    });
+
     // MIP-3151: a key the eye can use. "Late" and "Will miss" are not the same red block, and
     // the two greys are one "Can't judge yet".
     it("counts both kinds that cannot be judged as one in the key", () => {

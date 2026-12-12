@@ -9338,7 +9338,7 @@ export const fr: DeepPartial<FullMessages> = {
                 due: "Échéance {date}",
                 sprintEnds: "Fin du sprint {date}",
                 noDate: "Sans date",
-                footer: "Les dates avec « ~ » sont calculées par Genos et jamais enregistrées.",
+                footer: "Les dates avec « ~ » sont estimées par Genos et jamais enregistrées.",
                 openGraph: "Ouvrir le graphe des tâches de {title}",
                 tips: {
                     bar: "La ligne est l’échéance du jalon. En rouge au-delà : jours ouvrés de retard de la fin au plus tôt. En gris avant : jours de marge. Pleine à 10 jours.",
