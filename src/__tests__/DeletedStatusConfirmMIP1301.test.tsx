@@ -280,7 +280,7 @@ describe("the graph card's status menu", () => {
                 </CssVarsProvider>
             </AvatarContextProvider>
         );
-        fireEvent.click(screen.getByRole("button", { name: /Open/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Open" }));
         return { onChange, onDelete };
     };
     const pick = (name: string) =>

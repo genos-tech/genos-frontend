@@ -405,7 +405,7 @@ describe("the milestone card", () => {
     it("in a milestone graph its status is a menu: picking one changes it, and there is no Deleted", () => {
         const d = data({ milestoneGraph: true });
         render(withContext(<MilestoneNodeView data={d} />));
-        fireEvent.click(screen.getByRole("button", { name: /Open/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Open" }));
         const names = screen.getAllByRole("menuitem").map((el) => el.textContent);
         expect(names).toEqual(["Open", "WIP", "Blocked", "Pending", "Closed", "Rejected"]);
         const wip = screen.getAllByRole("menuitem").find((el) => within(el).queryByText("WIP"));
