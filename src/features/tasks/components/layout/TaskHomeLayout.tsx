@@ -310,14 +310,16 @@ export const TaskHomeLayout = ({
 
     const renderNoProjectPanel = () => {
         // The project list never loaded: that is not "No project selected" (MIP-1298).
-        if (projectsSync.failed) {
+        // Nor is a list that has not answered yet (a link opened while the API was down, MIP-3119):
+        // "No project selected" only once the list loaded and is empty. The retry runs by itself.
+        if (projectsSync.failed || !projectsSync.answered) {
             return (
                 <>
                     <ResizeHandle />
                     <Panel id={"6"} maxSize={100} minSize={70} order={6}>
                         <DataState
                             hasData={false}
-                            loading={projectsSync.retrying}
+                            loading={projectsSync.retrying || !projectsSync.failed}
                             skeleton={<SkeletonRows count={4} />}
                             errorState={{
                                 "data-error": "no-project",
