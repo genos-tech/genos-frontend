@@ -85,7 +85,7 @@ export const SegmentedChips = <T extends string>({
                 );
                 return o.hint ? (
                     <Fragment key={o.value}>
-                        <AppTooltip maxWidth={280} title={o.hint} describeChild>
+                        <AppTooltip maxWidth={280} title={o.hint} closeOnPress describeChild>
                             {chip}
                         </AppTooltip>
                         <span id={`${hintId}-${o.value}`} hidden>

@@ -628,7 +628,6 @@ export const hi: DeepPartial<FullMessages> = {
         },
         diagram: {
             milestoneFallback: "माइलस्टोन",
-            label: "{title} · आरेख",
         },
         dates: {
             today: "आज",

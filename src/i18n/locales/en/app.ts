@@ -9,7 +9,6 @@ export const app = {
     },
     diagram: {
         milestoneFallback: "Milestone",
-        label: "{title} · diagram",
     },
     dates: {
         today: "Today",
