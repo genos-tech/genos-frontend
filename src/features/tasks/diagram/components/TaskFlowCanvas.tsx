@@ -47,12 +47,14 @@ import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { useColorTheme } from "../../../../theme/colorThemeState";
 import { purplePalette } from "../../../../theme/purplePalette";
+import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { createTaskDependency } from "../../services/createTaskDependency";
 import { deleteTaskDependency } from "../../services/deleteTaskDependency";
 import { overlayGraphDeletes } from "../../utils/pendingTaskDelete";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { useDiagramZIndex } from "../diagramZIndex";
+import { useHoverLineage } from "../hooks/useHoverLineage";
 import { useTaskGraphData, type TaskGraphData } from "../hooks/useTaskGraphData";
 import { patchTaskFields } from "../services/patchTaskFields";
 import {
@@ -73,11 +75,18 @@ import { FIT_PADDING, planInitialViewport } from "../utils/initialViewport";
 import { keepUnchanged } from "../utils/keepUnchanged";
 import { BAND_LABEL_NODE_TYPE, layoutDiagramGraph } from "../utils/layoutDiagramGraph";
 import { activeWorkRank, rowColumnsFor } from "../utils/layoutOptions";
-import { applyLineage } from "../utils/lineage";
+import {
+    applyLineage,
+    connectedTaskIds,
+    LIT_CARD_Z,
+    LIT_CLASS,
+    parentMapOf,
+} from "../utils/lineage";
 import { listenForTouchLineMove } from "../utils/touchLineMove";
 import { BandLabelNode } from "./BandLabelNode";
 import { DependencyEdge } from "./DependencyEdge";
 import { DiagramLegend } from "./DiagramLegend";
+import { LineageVeil } from "./LineageVeil";
 import { MilestoneNodeCard } from "./MilestoneNodeCard";
 import { ParentChildEdge } from "./ParentChildEdge";
 import {
@@ -191,7 +200,13 @@ const CanvasInner = ({
     // The card under the pointer (MIP-1278): its parents and children light up
     // and the rest of the graph dims. Not part of `nodes`/`edges`, so a hover never
     // rewrites the stored graph; `drawn` below layers it on.
-    const [hoveredId, setHoveredId] = useState<number | null>(null);
+    const {
+        litId,
+        dimmed,
+        enter: lightCard,
+        leave: unlightCard,
+        clear: clearLight,
+    } = useHoverLineage();
     const { loading, error, setError, getGraph, refresh, layoutRequest, newTaskIdsRef } = data;
 
     // Tasks whose delete waits behind its Undo toast (MIP-1303). A ref, so the assembly below
@@ -435,7 +450,7 @@ const CanvasInner = ({
         const wasActive = wasActiveRef.current;
         wasActiveRef.current = active;
         if (!active) {
-            setHoveredId(null);
+            clearLight();
             return;
         }
         if (wasActive) return;
@@ -454,14 +469,6 @@ const CanvasInner = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [active]);
 
-    // Dragging a new line across other cards would flash the highlight at every card
-    // it passes, so no card is lit while React Flow is drawing a connection (its own
-    // state, so it can't be left stale by a drag that ends off the canvas).
-    const connecting = useConnection((c) => c.inProgress);
-    const drawn = useMemo(
-        () => applyLineage(nodes, edges, connecting ? null : hoveredId),
-        [nodes, edges, hoveredId, connecting]
-    );
     // MIP-1830: each card's accessible name and role, and React Flow's description of a
     // card (its default text talks about moving the card with arrows, which no longer
     // happens from the keyboard). The status is the word the card shows (MIP-1856: the same
@@ -473,7 +480,7 @@ const CanvasInner = ({
     );
     const cardNodes = useMemo(
         () =>
-            drawn.nodes.map((n) => {
+            nodes.map((n) => {
                 // MIP-1925: band caption nodes carry no task; leave them as they are.
                 const d = n.data as unknown as TaskNodeData | undefined;
                 if (n.type === BAND_LABEL_NODE_TYPE || !d?.task) return n;
@@ -496,7 +503,7 @@ const CanvasInner = ({
                 namedCopies.cards.set(n, card);
                 return card;
             }),
-        [drawn.nodes, namedCopies, t]
+        [nodes, namedCopies, t]
     );
     const namedEdges = useMemo(() => {
         const words = {
@@ -505,14 +512,24 @@ const CanvasInner = ({
             blocksUnnamed: t.tasks.diagram.tooltips.dependencyDirection,
             parentChildUnnamed: t.tasks.diagram.legend.parentChild,
         };
-        return drawn.edges.map((e) => {
+        return edges.map((e) => {
             const known = namedCopies.edges.get(e);
             if (known) return known;
             const [edge] = nameEdges([e], words);
             namedCopies.edges.set(e, edge);
             return edge;
         });
-    }, [drawn.edges, namedCopies, t]);
+    }, [edges, namedCopies, t]);
+    // Dragging a new line across other cards would flash the highlight at every card
+    // it passes, so no card is lit while React Flow is drawing a connection (its own
+    // state, so it can't be left stale by a drag that ends off the canvas).
+    const connecting = useConnection((c) => c.inProgress);
+    // The LAST step before React Flow, over the named cards and lines: a hover must hand it
+    // the same object for every card it does not light, or all of them render (MIP-3177).
+    const drawn = useMemo(
+        () => applyLineage(cardNodes, namedEdges, connecting ? null : litId),
+        [cardNodes, namedEdges, litId, connecting]
+    );
     const cardAriaLabelConfig = useMemo(
         () => ({
             "node.a11yDescription.default": t.tasks.diagram.tooltips.cardAriaHint,
@@ -526,10 +543,16 @@ const CanvasInner = ({
         }),
         [t]
     );
-    const onNodeMouseEnter = useCallback((_: unknown, node: Node) => {
-        setHoveredId(Number(node.id));
-    }, []);
-    const onNodeMouseLeave = useCallback(() => setHoveredId(null), []);
+    const parentOf = useMemo(() => parentMapOf(edges), [edges]);
+    const onNodeMouseEnter = useCallback(
+        (_: unknown, node: Node) => {
+            const id = Number(node.id);
+            // A card with no parent and no child has nothing to light.
+            if (connectedTaskIds(id, parentOf).size > 0) lightCard(id);
+            else unlightCard();
+        },
+        [parentOf, lightCard, unlightCard]
+    );
 
     // React Flow events.
     const onNodesChange = useCallback(
@@ -777,15 +800,44 @@ const CanvasInner = ({
         [onConnect]
     );
 
+    const canvasBackground = isDark
+        ? "linear-gradient(180deg, rgba(var(--gp-dark-surface-b-rgb), 1) 0%, rgba(11,10,22,1) 100%)"
+        : "linear-gradient(180deg, rgba(252,250,255,1) 0%, rgba(248,245,255,1) 100%)";
+    // Its own identity must hold across a hover: the minimap redraws every card for a new one.
+    const miniMapNodeColor = useCallback(
+        (n: Node) => {
+            // A caption over a band of outside tasks is no card.
+            if (n.type === BAND_LABEL_NODE_TYPE) return "transparent";
+            const d = n.data as unknown as TaskNodeData;
+            if (d?.isExternal) return "#94a3b8";
+            if (d?.isMilestone) return "#f97316";
+            return rawAccent;
+        },
+        [rawAccent]
+    );
+
     const containerSx = useMemo(
         () => ({
             flex: 1,
             position: "relative" as const,
             // Focusable only so the keyboard goes here on a click; no ring on the whole canvas.
             outline: "none",
-            background: isDark
-                ? "linear-gradient(180deg, rgba(var(--gp-dark-surface-b-rgb), 1) 0%, rgba(11,10,22,1) 100%)"
-                : "linear-gradient(180deg, rgba(252,250,255,1) 0%, rgba(248,245,255,1) 100%)",
+            background: canvasBackground,
+            // Never a fade of a card's fill or opacity here: the browser puts such a card, and
+            // every card over it, in its own GPU layer (515 of them on a 500-task graph).
+            "& .react-flow__node > [data-testid='task-card']": {
+                transition: `border-color ${g.motion.fast} ${g.ease}`,
+            },
+            // The hovered card, its parents and its children (MIP-1278): above the veil, with
+            // the accent ring. By class, so lighting a card does not render it again.
+            [`& .react-flow__node.${LIT_CLASS}`]: {
+                zIndex: `${LIT_CARD_Z} !important`,
+                "& > [data-testid='task-card']:not([data-ghost])": {
+                    borderColor: g.accent.solid,
+                    background: g.surface.default,
+                    boxShadow: `0 0 0 3px ${g.accent.border}`,
+                },
+            },
             "& .react-flow__attribution": { display: "none" },
             "& .react-flow__controls-button": {
                 background: P.surfaceElevated,
@@ -811,7 +863,7 @@ const CanvasInner = ({
                 borderRadius: "8px",
             },
         }),
-        [isDark, P, rawAccent]
+        [canvasBackground, P, rawAccent]
     );
 
     // A finger moves a line end too (MIP-3170).
@@ -881,19 +933,19 @@ const CanvasInner = ({
                 colorMode={isDark ? "dark" : "light"}
                 defaultEdgeOptions={{ animated: false }}
                 deleteKeyCode={null}
-                edges={namedEdges}
+                edges={drawn.edges}
                 edgeTypes={edgeTypes}
                 id={flowId}
                 maxZoom={2}
                 minZoom={0.25}
-                nodes={cardNodes}
+                nodes={drawn.nodes}
                 nodeTypes={nodeTypes}
                 proOptions={{ hideAttribution: true }}
                 onBeforeDelete={onBeforeDelete}
                 onConnect={onConnectFresh}
                 onEdgesChange={onEdgesChange}
                 onNodeMouseEnter={onNodeMouseEnter}
-                onNodeMouseLeave={onNodeMouseLeave}
+                onNodeMouseLeave={unlightCard}
                 onNodesChange={onNodesChange}
                 onReconnect={onReconnect}
             >
@@ -905,21 +957,19 @@ const CanvasInner = ({
                 />
                 <Controls showInteractive={false} />
                 <MiniMap
+                    nodeColor={miniMapNodeColor}
                     maskColor={
                         isDark
                             ? `rgba(${rawTheme.dark.surfaceBRgb}, 0.65)`
                             : `rgba(${rawTheme.light.surfaceCRgb}, 0.65)`
                     }
-                    nodeColor={(n) => {
-                        // A caption over a band of outside tasks is no card.
-                        if (n.type === BAND_LABEL_NODE_TYPE) return "transparent";
-                        const d = n.data as unknown as TaskNodeData;
-                        if (d?.isExternal) return "#94a3b8";
-                        if (d?.isMilestone) return "#f97316";
-                        return rawAccent;
-                    }}
                     pannable
                     zoomable
+                />
+                <LineageVeil
+                    background={canvasBackground}
+                    litCards={drawn.litCards}
+                    on={dimmed && drawn.litCards > 0}
                 />
                 <DiagramLegend />
             </ReactFlow>

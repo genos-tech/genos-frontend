@@ -14,12 +14,25 @@ import type { Edge, Node } from "@xyflow/react";
  *  - everything else dims. A dependency line stays as it is only when both of its
  *    ends are in the lineage, since then it joins two cards that are still lit.
  *
+ * Dimming is ONE veil over the pane (`LineageVeil`), with the lit cards and lines above it
+ * (MIP-3177). Fading the cards and lines themselves gave each its own GPU layer, hundreds
+ * of them, which flickered and left doubled tiles; and a see-through card showed the lines
+ * behind it. So a dimmed card or line is not touched here at all.
+ *
  * Pure: it only reads the edges that are drawn, so a task hidden by "hide closed"
  * or an outside task (a ghost, which has no parent edge) can't be reached.
  */
 
-/** Opacity of a card or line that is not part of the lineage. */
+/** How much of a card or line outside the lineage is left to see. */
 export const DIMMED_OPACITY = 0.4;
+
+/** On the React Flow wrapper of a lit card; the canvas styles it. */
+export const LIT_CLASS = "task-graph-lit";
+
+// Over anything React Flow raises by itself (a selected card or line: 1000).
+export const VEIL_Z = 5000;
+export const LIT_EDGE_Z = VEIL_Z + 1;
+export const LIT_CARD_Z = VEIL_Z + 2;
 
 /** child -> parent, from the parent-child edges that are drawn. */
 export const parentMapOf = (edges: readonly Edge[]): Map<number, number> => {
@@ -64,54 +77,40 @@ export const connectedTaskIds = (
     return out.size > 1 ? out : new Set();
 };
 
-const DIM_TRANSITION = "opacity 0.15s ease";
-
-const withData = <T extends Node | Edge>(item: T, patch: Record<string, unknown>): T => ({
-    ...item,
-    data: { ...(item.data as Record<string, unknown>), ...patch },
-});
-
 /**
  * The nodes and edges to draw while `hoveredId` is hovered. Returns the SAME array
  * and the same objects when nothing is hovered or the lineage is empty, and a new
- * object only for a card or line whose look changes, so React Flow re-renders just
- * those.
+ * object only for a lit card or line, so React Flow re-renders just those. A lit card
+ * keeps its `data`, so the card inside the wrapper does not render again either.
  */
 export const applyLineage = (
     nodes: Node[],
     edges: Edge[],
     hoveredId: number | null
-): { nodes: Node[]; edges: Edge[] } => {
-    if (hoveredId == null) return { nodes, edges };
+): { nodes: Node[]; edges: Edge[]; litCards: number } => {
+    const asTheyAre = { nodes, edges, litCards: 0 };
+    if (hoveredId == null) return asTheyAre;
     const lineage = connectedTaskIds(hoveredId, parentMapOf(edges));
-    if (lineage.size === 0) return { nodes, edges };
+    if (lineage.size === 0) return asTheyAre;
 
     const lit = (id: string | number) => lineage.has(Number(id));
 
     return {
         nodes: nodes.map((node) =>
             lit(node.id)
-                ? withData(node, { isInLineage: true })
-                : {
+                ? {
                       ...node,
-                      style: {
-                          ...node.style,
-                          opacity: DIMMED_OPACITY,
-                          transition: DIM_TRANSITION,
-                      },
+                      className: node.className ? `${node.className} ${LIT_CLASS}` : LIT_CLASS,
                   }
+                : node
         ),
-        edges: edges.map((edge) => {
-            const kind = (edge.data as { kind?: string } | undefined)?.kind;
-            const both = lit(edge.source) && lit(edge.target);
-            if (kind === "structure") {
-                // The lineage is one path up plus a subtree down, so two lit cards
-                // joined by a parent-child line are always on the chain.
-                return both
-                    ? { ...withData(edge, { lineage: "active" }), zIndex: 1000 }
-                    : withData(edge, { lineage: "dim" });
-            }
-            return both ? edge : withData(edge, { lineage: "dim" });
-        }),
+        // The lineage is one path up plus a subtree down, so two lit cards joined by a
+        // parent-child line are always on the chain.
+        edges: edges.map((edge) =>
+            lit(edge.source) && lit(edge.target)
+                ? { ...edge, data: { ...edge.data, lineage: "active" }, zIndex: LIT_EDGE_Z }
+                : edge
+        ),
+        litCards: lineage.size,
     };
 };

@@ -15,7 +15,9 @@ import { ViewHint } from "../features/tasks/diagram/views/ViewHint";
 vi.mock("@xyflow/react", async (importActual) => ({
     ...(await importActual<object>()),
     BaseEdge: () => null,
-    EdgeLabelRenderer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("../features/tasks/diagram/components/CanvasPortal", () => ({
+    CanvasPortal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 const RELEASES = ["mouseup", "pointerup", "touchmove", "touchend", "touchcancel"] as const;

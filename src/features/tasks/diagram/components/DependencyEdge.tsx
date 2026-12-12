@@ -1,11 +1,12 @@
 import { memo, useState } from "react";
-import { BaseEdge, EdgeLabelRenderer, EdgeProps, getBezierPath } from "@xyflow/react";
+import { BaseEdge, EdgeProps, getBezierPath } from "@xyflow/react";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { DEPENDENCY_COLOR, DEPENDENCY_COLOR_ACTIVE } from "../types";
-import { DIMMED_OPACITY } from "../utils/lineage";
+import { LIT_EDGE_Z } from "../utils/lineage";
+import { CanvasPortal } from "./CanvasPortal";
 
 // Edge data carries the source/target titles so we can name the edge
 // for assistive tech (via `<title>` on the SVG group) and label the
@@ -13,8 +14,8 @@ import { DIMMED_OPACITY } from "../utils/lineage";
 type DependencyEdgeData = {
     sourceTitle?: string | null;
     targetTitle?: string | null;
-    /** While a card is hovered (MIP-1278): "dim" = not between two lit cards. */
-    lineage?: "dim";
+    /** While a card is hovered (MIP-1278): the line joins two lit cards. */
+    lineage?: "active";
 };
 
 // Below this length the label would cover the ends a line is moved by
@@ -52,7 +53,6 @@ export const DependencyEdge = memo(
         const stroke = active ? DEPENDENCY_COLOR_ACTIVE : DEPENDENCY_COLOR;
 
         const d = (data as DependencyEdgeData | undefined) ?? {};
-        const dimmed = d.lineage === "dim";
         const tooltipText =
             d.sourceTitle && d.targetTitle
                 ? fmt(t.tasks.diagram.tooltips.dependencyBlocks, {
@@ -83,15 +83,14 @@ export const DependencyEdge = memo(
                             stroke,
                             strokeWidth: active ? 2.5 : 1.75,
                             strokeDasharray: "6 4",
-                            opacity: dimmed ? DIMMED_OPACITY : 0.9,
-                            transition:
-                                "stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease",
+                            opacity: 0.9,
+                            transition: "stroke 0.15s ease, stroke-width 0.15s ease",
                             pointerEvents: "none",
                         }}
                     />
                 </g>
                 {Math.hypot(targetX - sourceX, targetY - sourceY) >= LABEL_MIN_LENGTH && (
-                    <EdgeLabelRenderer>
+                    <CanvasPortal into="edge-labels">
                         <AppTooltip title={tooltipText}>
                             <div
                                 className="nodrag nopan"
@@ -114,9 +113,10 @@ export const DependencyEdge = memo(
                                         active ? "rgba(249,115,22,0.45)" : "rgba(249,115,22,0.18)"
                                     }`,
                                     transition:
-                                        "background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease",
+                                        "background 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                                     userSelect: "none",
-                                    opacity: dimmed ? DIMMED_OPACITY : undefined,
+                                    // The label is beside its line, not in it: above the veil with it.
+                                    zIndex: d.lineage === "active" ? LIT_EDGE_Z : undefined,
                                 }}
                                 onMouseEnter={() => setHovered(true)}
                                 onMouseLeave={() => setHovered(false)}
@@ -124,7 +124,7 @@ export const DependencyEdge = memo(
                                 {t.tasks.diagram.legend.blocks}
                             </div>
                         </AppTooltip>
-                    </EdgeLabelRenderer>
+                    </CanvasPortal>
                 )}
             </>
         );

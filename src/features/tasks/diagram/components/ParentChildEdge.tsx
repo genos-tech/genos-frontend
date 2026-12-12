@@ -4,14 +4,13 @@ import { BaseEdge, EdgeProps, getSmoothStepPath, useInternalNode } from "@xyflow
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
-import { DIMMED_OPACITY } from "../utils/lineage";
 import { roundedPolylinePath, routePoints, type StructureRoute } from "../utils/structureRoutes";
 
 type ParentChildEdgeData = {
     sourceTitle?: string | null;
     targetTitle?: string | null;
-    /** While a card is hovered (MIP-1278): "active" = on its lineage, "dim" = not. */
-    lineage?: "active" | "dim";
+    /** While a card is hovered (MIP-1278): the line is on its lineage. */
+    lineage?: "active";
     /** A path through the gaps between rows (MIP-1682), set by `routeStructureEdges` for a child
      *  that is not in the first row under its parent. Valid only where the cards were laid out. */
     route?: StructureRoute;
@@ -86,9 +85,8 @@ const ParentChildLine = ({
                           ? g.accent.solid
                           : "var(--gp-brand-700)",
                     strokeWidth: active ? 2.5 : 1.75,
-                    opacity:
-                        d.lineage === "dim" ? DIMMED_OPACITY : d.lineage === "active" ? 1 : 0.85,
-                    transition: "stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease",
+                    opacity: d.lineage === "active" ? 1 : 0.85,
+                    transition: "stroke 0.15s ease, stroke-width 0.15s ease",
                     pointerEvents: "none",
                     ...style,
                 }}

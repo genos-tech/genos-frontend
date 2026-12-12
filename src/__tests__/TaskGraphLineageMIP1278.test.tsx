@@ -6,7 +6,8 @@
  * hand-made trees; the wiring on the real canvas is in
  * TaskGraphLineageCanvasMIP1278.test.tsx. jsdom can't see computed colours, so how the
  * lit and dimmed cards LOOK was checked in a browser; here the looks are pinned as the
- * data attributes and styles that produce them.
+ * classes and styles that produce them. Dimming is the veil (MIP-3177): what is not lit is
+ * not touched.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { render } from "@testing-library/react";
@@ -21,15 +22,16 @@ import type { TaskNodeData } from "../features/tasks/diagram/types";
 import {
     applyLineage,
     connectedTaskIds,
-    DIMMED_OPACITY,
+    LIT_CLASS,
+    LIT_EDGE_Z,
     parentMapOf,
+    VEIL_Z,
 } from "../features/tasks/diagram/utils/lineage";
 import type { TaskTableProps } from "../types/tasks";
 
-vi.mock("@xyflow/react", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("@xyflow/react")>()),
-    // The label is portalled into React Flow's renderer, which a bare edge has none of.
-    EdgeLabelRenderer: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+// The label is portalled into React Flow's renderer, which a bare edge has none of.
+vi.mock("../features/tasks/diagram/components/CanvasPortal", () => ({
+    CanvasPortal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
 // A tree, with the ids spelled out so each test can say who is whose:
@@ -125,55 +127,50 @@ describe("applyLineage", () => {
     const byId = <T extends { id: string }>(list: T[], id: string) =>
         list.find((x) => x.id === id) as T;
 
-    it("marks the lineage cards and dims every other card", () => {
-        const out = run(4);
-        for (const id of [1, 2, 4, 6]) {
-            const n = byId(out.nodes, String(id));
-            expect((n.data as { isInLineage?: boolean }).isInLineage).toBe(true);
-            expect(n.style?.opacity).toBeUndefined();
+    it("lights the lineage cards by class, and keeps their data", () => {
+        const before = nodes();
+        const out = applyLineage(before, structureEdges(), 4);
+        for (const id of ["1", "2", "4", "6"]) {
+            expect(byId(out.nodes, id).className).toBe(LIT_CLASS);
+            expect(byId(out.nodes, id).data).toBe(byId(before, id).data);
         }
-        for (const id of [3, 5, 9]) {
-            const n = byId(out.nodes, String(id));
-            expect((n.data as { isInLineage?: boolean }).isInLineage).toBeUndefined();
-            expect(n.style?.opacity).toBe(DIMMED_OPACITY);
+        expect(out.litCards).toBe(4);
+    });
+
+    it("hands back the same object for every card and line it does not light", () => {
+        const before = nodes();
+        const lines = [...structureEdges(), dependency(6, 5), dependency(3, 5)];
+        const out = applyLineage(before, lines, 4);
+        for (const id of ["3", "5", "9"]) {
+            expect(byId(out.nodes, id)).toBe(byId(before, id));
+        }
+        for (const id of ["s-2-5", "s-1-3", "d-6-5", "d-3-5"]) {
+            expect(byId(out.edges, id)).toBe(byId(lines, id));
         }
     });
 
-    it("dims to 40%", () => {
-        expect(DIMMED_OPACITY).toBe(0.4);
-    });
-
-    it("lights the parent-child lines on the chain and dims the others", () => {
+    it("lights the parent-child lines on the chain, above the veil", () => {
         const out = run(4);
-        const lineageOf = (id: string) =>
-            (byId(out.edges, id).data as { lineage?: string }).lineage;
-        expect(lineageOf("s-1-2")).toBe("active");
-        expect(lineageOf("s-2-4")).toBe("active");
-        expect(lineageOf("s-4-6")).toBe("active");
-        expect(lineageOf("s-2-5")).toBe("dim");
-        expect(lineageOf("s-1-3")).toBe("dim");
-    });
-
-    it("draws the lit lines above the dimmed ones", () => {
-        const out = run(4);
-        expect(byId(out.edges, "s-2-4").zIndex).toBeGreaterThan(0);
+        for (const id of ["s-1-2", "s-2-4", "s-4-6"]) {
+            const line = byId(out.edges, id);
+            expect((line.data as { lineage?: string }).lineage).toBe("active");
+            expect(line.zIndex).toBe(LIT_EDGE_Z);
+        }
+        expect(LIT_EDGE_Z).toBeGreaterThan(VEIL_Z);
         expect(byId(out.edges, "s-2-5").zIndex).toBeUndefined();
     });
 
-    it("keeps a dependency line only when both ends are lit, and dims it otherwise", () => {
-        const out = run(4, [dependency(1, 6), dependency(6, 5), dependency(3, 5)]);
-        const lineageOf = (id: string) =>
-            (byId(out.edges, id).data as { lineage?: string }).lineage;
-        expect(lineageOf("d-1-6")).toBeUndefined(); // lit to lit: as it was
-        expect(lineageOf("d-6-5")).toBe("dim"); // lit to dimmed
-        expect(lineageOf("d-3-5")).toBe("dim");
+    it("keeps a dependency line above the veil only when both ends are lit", () => {
+        const out = run(4, [dependency(1, 6), dependency(6, 5)]);
+        expect(byId(out.edges, "d-1-6").zIndex).toBe(LIT_EDGE_Z);
+        expect(byId(out.edges, "d-6-5").zIndex).toBeUndefined();
     });
 
-    it("never lights a dependency line, and a dependency is not lineage", () => {
+    it("a dependency is not lineage", () => {
         // 9 is blocked by 4, but they aren't parent and child.
         const out = run(4, [dependency(4, 9)]);
-        expect(byId(out.nodes, "9").style?.opacity).toBe(DIMMED_OPACITY);
-        expect((byId(out.edges, "d-4-9").data as { lineage?: string }).lineage).toBe("dim");
+        expect(byId(out.nodes, "9").className).toBeUndefined();
+        expect(byId(out.edges, "d-4-9").zIndex).toBeUndefined();
     });
 
     it("hands back the same arrays when nothing is hovered", () => {
@@ -236,26 +233,12 @@ const emphasisOf = (ui: React.ReactNode) => {
     return out;
 };
 
-describe("the lineage look", () => {
-    it("is on a task card in the lineage", () => {
-        expect(emphasisOf(<TaskNodeView data={cardData({ isInLineage: true })} />)).toBe(
-            "lineage"
-        );
-        expect(emphasisOf(<TaskNodeView data={cardData({})} />)).toBeNull();
-    });
-
-    it("is on a milestone card in the lineage", () => {
-        expect(emphasisOf(<MilestoneNodeView data={cardData({ isInLineage: true })} />)).toBe(
-            "lineage"
-        );
-    });
-
-    it("wins over the other highlights while hovering, and gives way after", () => {
+describe("the highlights of a card", () => {
+    it("are its own: the lineage look is the canvas's, by class", () => {
         const others = { isCurrentPreview: true, isNewlyCreated: true, isAssignedToViewer: true };
-        expect(
-            emphasisOf(<TaskNodeView data={cardData({ ...others, isInLineage: true })} />)
-        ).toBe("lineage");
         expect(emphasisOf(<TaskNodeView data={cardData(others)} />)).toBe("current");
+        expect(emphasisOf(<TaskNodeView data={cardData({})} />)).toBeNull();
+        expect(emphasisOf(<MilestoneNodeView data={cardData({})} />)).toBeNull();
     });
 });
 
@@ -294,30 +277,17 @@ describe("the lineage look of a line", () => {
         expect(lit.opacity).toBe("1");
     });
 
-    it("a parent-child line off the chain dims to 40% and keeps its colour", () => {
-        const plain = parentChild({});
-        const dim = parentChild({ lineage: "dim" });
-        expect(dim.opacity).toBe(String(DIMMED_OPACITY));
-        expect(dim.stroke).toBe(plain.stroke);
-        expect(plain.opacity).toBe("0.85");
-    });
-
-    it("a dependency line dims, line and label, only when told to", () => {
-        const dependencyLine = (data: Record<string, unknown>) => {
-            const { container } = render(
-                <svg>
-                    <DependencyEdge {...edgeProps(data)} />
-                </svg>
-            );
-            return {
-                line: lineOf(container).style.opacity,
-                label: (container.querySelector("[data-edge-id]") as HTMLElement).style.opacity,
-            };
-        };
-        expect(dependencyLine({ lineage: "dim" })).toEqual({
-            line: String(DIMMED_OPACITY),
-            label: String(DIMMED_OPACITY),
-        });
-        expect(dependencyLine({})).toEqual({ line: "0.9", label: "" });
+    it("no line or label fades by itself: each fade is a GPU layer of its own", () => {
+        expect(parentChild({}).transition).not.toContain("opacity");
+        const { container } = render(
+            <svg>
+                <DependencyEdge {...edgeProps({ lineage: "active" })} />
+            </svg>
+        );
+        const label = container.querySelector("[data-edge-id]") as HTMLElement;
+        expect(lineOf(container).style.transition).not.toContain("opacity");
+        expect(label.style.transition).not.toContain("opacity");
+        // The label is drawn apart from its line: it rises above the veil with it.
+        expect(label.style.zIndex).toBe(String(LIT_EDGE_Z));
     });
 });
