@@ -212,19 +212,38 @@ describe("Runway tooltips", () => {
         expect(stops(focused === 3 ? 2 : 3).every((v) => v === "-1")).toBe(true);
     });
 
-    it("keeps the row unpicked on a tap or Enter, and picks it on a mouse click", () => {
+    it("picks the row on a tap or a mouse click, and not on Enter", async () => {
         view();
-        const spare = term(rowOf(3), /d spare/);
-        fireEvent.pointerDown(spare, { pointerType: "touch" });
-        fireEvent.click(spare, { detail: 1 });
+        const press = (pointerType: string, id: number) => {
+            const spare = term(rowOf(id), /d (spare|over)/);
+            const down = new MouseEvent("pointerdown", { bubbles: true });
+            Object.defineProperty(down, "pointerType", { value: pointerType });
+            fireEvent(spare, down);
+            fireEvent.click(spare, { detail: 1 });
+        };
+        fireEvent.keyDown(term(rowOf(3), /d spare/), { key: "Enter" });
         expect(rowOf(3).getAttribute("aria-current")).toBeNull();
-        fireEvent.keyDown(spare, { key: "Enter" });
-        expect(rowOf(3).getAttribute("aria-current")).toBeNull();
-        const down = new MouseEvent("pointerdown", { bubbles: true });
-        Object.defineProperty(down, "pointerType", { value: "mouse" });
-        fireEvent(spare, down);
-        fireEvent.click(spare, { detail: 1 });
+        fireEvent.keyDown(term(rowOf(3), /d spare/), { key: "Escape" });
+        press("touch", 3);
         expect(rowOf(3).getAttribute("aria-current")).toBe("true");
+        const popup = await screen.findByRole("tooltip");
+        expect(popup.textContent).toContain(tips.spareDue);
+        press("mouse", 2);
+        expect(rowOf(2).getAttribute("aria-current")).toBe("true");
+    });
+
+    it("leaves the row alone on a click inside a tooltip", async () => {
+        view();
+        fireEvent.click(term(rowOf(3), /d spare/));
+        fireEvent.click(await screen.findByRole("tooltip"));
+        expect(rowOf(3).getAttribute("aria-current")).toBeNull();
+    });
+
+    it("moves between rows with the arrows from an explained word", () => {
+        view();
+        const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-runway-row]"));
+        fireEvent.keyDown(term(rows[0], /d (spare|over)/), { key: "ArrowDown" });
+        expect(document.activeElement).toBe(rows[1]);
     });
 });
 

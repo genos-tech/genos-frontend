@@ -9151,7 +9151,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Certaines lignes de dépendance n'ont pas pu être chargées. Rouvrez le diagramme pour réessayer.",
             },
             tips: {
-                lands: "« Fin prévue » est le jour où Genos prévoit la fin de la dernière tâche ouverte, d’après les échéances, l’effort et les tâches qui en attendent d’autres.",
+                lands: "« Fin prévue » est le jour où Genos prévoit la fin de la dernière tâche ouverte, d’après les échéances, les dates de début, l’effort et les tâches qui en attendent d’autres.",
                 landsDue:
                     "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés (lundi à vendredi), à l’échéance du jalon ou de la tâche de ce graphe.",
                 landsSprint:
@@ -9162,13 +9162,13 @@ export const fr: DeepPartial<FullMessages> = {
                 estimated:
                     "Tâches sans échéance. Genos a estimé leurs dates ; rien n’est enregistré tant que vous n’avez pas fixé de date.",
                 groupNow:
-                    "Tâches à démarrer maintenant : ni Pending ni Blocked, et sans tâche encore ouverte à attendre. Les moins de marge en premier.",
+                    "Tâches sans rien à attendre : ni Pending ni Blocked, et sans tâche encore ouverte avant elles. Celles en cours sont comprises. Les moins de marge en premier.",
                 groupWaiting:
                     "Tâches en Pending ou Blocked, ou qui attendent une tâche encore ouverte. Les moins de marge en premier.",
                 groupDone:
                     "Tâches terminées. Elles sont listées tant que les tâches fermées sont affichées.",
                 estimatedDate:
-                    "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui ou après ce qu’elle attend, et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
+                    "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qu’elle attend (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
                 dueDate: "Fin prévue : l’échéance fixée sur cette tâche.",
                 pushedDate:
                     "Fin prévue. Elle dépasse l’échéance ({due}) à cause de ce que cette tâche attend.",

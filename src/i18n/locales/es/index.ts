@@ -5976,7 +5976,7 @@ export const es: DeepPartial<FullMessages> = {
                     "No se pudieron cargar algunas líneas de dependencia. Vuelve a abrir el diagrama para intentarlo de nuevo.",
             },
             tips: {
-                lands: "«Termina» es el día en que Genos prevé que acabe la última tarea abierta, según las fechas límite, el esfuerzo y qué tareas esperan a cuáles.",
+                lands: "«Termina» es el día en que Genos prevé que acabe la última tarea abierta, según las fechas límite y de inicio, el esfuerzo y qué tareas esperan a cuáles.",
                 landsDue:
                     "El día en que Genos prevé que acabe la última tarea abierta. Se compara, en días laborables (lunes a viernes), con la fecha límite del hito o la tarea de este gráfico.",
                 landsSprint:
@@ -5987,15 +5987,15 @@ export const es: DeepPartial<FullMessages> = {
                 estimated:
                     "Tareas sin fecha límite. Genos ha estimado sus fechas; no se guarda nada hasta que pongas una fecha.",
                 groupNow:
-                    "Tareas que puedes empezar ya: no están Pending ni Blocked y no esperan a ninguna tarea abierta. Primero las de menos margen.",
+                    "Tareas sin nada que esperar: no están Pending ni Blocked y no esperan a ninguna tarea abierta. Incluye las que ya están en curso. Primero las de menos margen.",
                 groupWaiting:
                     "Tareas en Pending o Blocked, o que esperan a una tarea aún abierta. Primero las de menos margen.",
                 groupDone: "Tareas terminadas. Aparecen mientras se muestran las tareas cerradas.",
                 estimatedDate:
-                    "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy o después de lo que espera y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
+                    "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy, en su fecha de inicio o después de lo que espera (lo que sea más tarde) y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
                 dueDate: "Final previsto: la fecha límite puesta en esta tarea.",
                 pushedDate:
-                    "Final previsto. Es posterior a la fecha límite ({due}) por lo que esta tarea está esperando.",
+                    "Final previsto. Es posterior a la fecha límite ({due}) por las tareas a las que espera esta tarea.",
                 lateDate:
                     "La fecha límite ({due}) ya pasó; este es el primer día en que Genos prevé que acabe la tarea.",
                 doneDate: "La fecha límite de esta tarea terminada.",

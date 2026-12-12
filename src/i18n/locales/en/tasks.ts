@@ -2295,7 +2295,7 @@ export const tasks = {
         },
         // What the schedule views' words and numbers mean (MIP-3132).
         tips: {
-            lands: "“Lands” is the day Genos expects the last open task here to finish, from due dates, effort levels and which tasks wait on which.",
+            lands: "“Lands” is the day Genos expects the last open task here to finish, from due and start dates, effort levels and which tasks wait on which.",
             landsDue:
                 "“Lands” is the day Genos expects the last open task here to finish. It is compared, in working days (Monday to Friday), with the due date of this graph’s milestone or task.",
             landsSprint:
@@ -2306,12 +2306,12 @@ export const tasks = {
             estimated:
                 "Tasks with no due date. Genos estimated their dates; nothing is saved until you set a date.",
             groupNow:
-                "Tasks you can start now: not Pending or Blocked, and nothing they wait on is still open. Fewest spare days first.",
+                "Tasks with nothing to wait for: not Pending or Blocked, and no open task before them. Includes those already in progress. Fewest spare days first.",
             groupWaiting:
                 "Tasks that are Pending or Blocked, or wait on a task that is still open. Fewest spare days first.",
             groupDone: "Finished tasks. They are listed while closed tasks are shown.",
             estimatedDate:
-                "Estimated by Genos, because this task has no due date: it starts today or after what it waits on, and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
+                "Estimated by Genos, because this task has no due date: it starts today, on its start date or after what it waits on (whichever is latest), and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
             dueDate: "Expected finish: the due date set on this task.",
             pushedDate:
                 "Expected finish. It is later than the due date ({due}) because of what this task waits on.",

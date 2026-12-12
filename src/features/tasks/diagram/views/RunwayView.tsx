@@ -139,7 +139,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     }, [refocus]);
 
     const onRowKey = (e: React.KeyboardEvent<HTMLElement>, row: RunwayRow) => {
-        if (e.target !== e.currentTarget) return;
+        // A mouse click on an explained word leaves the focus on it: the arrows still move rows.
+        const fromTip =
+            (e.target as HTMLElement).hasAttribute("data-infotip") &&
+            ["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key);
+        if (e.target !== e.currentTarget && !fromTip) return;
         const at = rowIds.indexOf(row.taskId);
         const to = (i: number) => {
             e.preventDefault();
@@ -430,7 +434,10 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         outlineOffset: -2,
                     },
                 }}
-                onClick={() => pick(row.taskId)}
+                onClick={(e) => {
+                    // A tooltip is a portal: its clicks bubble here, though it is not in the row.
+                    if (e.currentTarget.contains(e.target as Node)) pick(row.taskId);
+                }}
                 onKeyDown={(e) => onRowKey(e, row)}
                 onFocus={(e) => {
                     if (e.target === e.currentTarget) setFocusId(row.taskId);

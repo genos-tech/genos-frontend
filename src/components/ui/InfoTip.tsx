@@ -49,8 +49,9 @@ const keyboardFocused = (el: Element): boolean => {
 /**
  * The app tooltip for words and figures a person has not met before (MIP-3132). It opens on
  * hover, on keyboard focus and on a tap (Joy's own long-press closes after 1.5 s, too short to
- * read), and closes on Escape, on leaving, or on a tap elsewhere. A mouse click goes through to
- * whatever is underneath (a row still gets picked); a tap or Enter stays on the trigger.
+ * read), and closes on Escape, on leaving, or on a tap elsewhere. A mouse click or a tap also
+ * reaches whatever is underneath (a row still gets picked); Enter stays on the trigger. A row
+ * with its own keys finds the trigger by `data-infotip`.
  */
 export const InfoTip = ({
     title,
@@ -82,10 +83,11 @@ export const InfoTip = ({
     }, [open, now]);
 
     const own = (control?.props ?? {}) as Record<string, ((e: never) => void) | undefined>;
-    const press = (e: MouseEvent | KeyboardEvent) => {
+    // From the keyboard it only opens (focus may have opened it already); Escape closes.
+    const fromKeyboard = (e: MouseEvent | KeyboardEvent) => {
         e.stopPropagation();
         trigger.current = e.currentTarget;
-        now(!open);
+        now(true);
     };
     const handlers = {
         onPointerEnter: (e: PointerEvent) => {
@@ -108,9 +110,12 @@ export const InfoTip = ({
         },
         onClick: (e: MouseEvent) => {
             // `detail` 0 is a keyboard activation; a mouse already sees the hover.
-            const pressed = e.detail === 0 || pointer.current !== "mouse";
             if (!pressOpens) now(false);
-            else if (pressed) press(e);
+            else if (e.detail === 0) fromKeyboard(e);
+            else if (pointer.current !== "mouse") {
+                trigger.current = e.currentTarget;
+                now(!open);
+            }
             own.onClick?.(e as never);
         },
         onKeyDown: (e: KeyboardEvent) => {
@@ -122,7 +127,7 @@ export const InfoTip = ({
                 now(false);
             } else if (!control && (e.key === "Enter" || e.key === " ")) {
                 e.preventDefault();
-                press(e);
+                fromKeyboard(e);
             }
         },
     };
@@ -147,7 +152,6 @@ export const InfoTip = ({
                         whiteSpace: "pre-line",
                         fontWeight: 400,
                     }}
-                    onClick={(e) => e.stopPropagation()}
                 >
                     {title}
                 </Box>
@@ -160,6 +164,7 @@ export const InfoTip = ({
             ) : (
                 <Box
                     component="span"
+                    data-infotip=""
                     role="button"
                     tabIndex={tabIndex}
                     sx={{
