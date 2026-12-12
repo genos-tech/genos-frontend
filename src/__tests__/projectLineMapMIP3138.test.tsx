@@ -77,6 +77,7 @@ const makeGraph = (
             dependencyId: i,
             blockerTaskId: a + 1,
             blockedTaskId: b + 1,
+            otherStatus: { status: "Open" } as never,
         })),
     },
 });
