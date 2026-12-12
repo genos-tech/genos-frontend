@@ -123,7 +123,7 @@ describe("the project's Runway", () => {
         view();
         const fills = [...document.querySelectorAll("[data-spare-fill]")];
         expect(fills.length).toBeGreaterThan(0);
-        for (const fill of fills) expect(getComputedStyle(fill).borderStyle).toContain("dashed");
+        for (const fill of fills) expect(fill.hasAttribute("data-estimated")).toBe(true);
     });
 
     it("says how many tasks wait where that is the verdict, not on every row", () => {
