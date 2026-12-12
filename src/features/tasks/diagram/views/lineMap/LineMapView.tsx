@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Box, Button } from "@mui/joy";
+import { Alert, Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
@@ -57,7 +57,11 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
         dayOf: (id) => model.map.stopByTaskId.get(id)?.day ?? null,
         dueOf: (id) => model.info.get(id)?.dueDate ?? null,
         canMove,
-        onChange: data.changeTask,
+        onChange: (id, patch) => {
+            // The reason of an earlier refusal must not stand beside this save.
+            data.setError?.(null);
+            return data.changeTask(id, patch);
+        },
         minDay:
             Math.min(
                 dayNumber(model.todayIso),
@@ -265,6 +269,12 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                         ? fmt(text.moving, { date: mover.dateText(isoOfDay(move.day)) })
                         : ""}
                 </Box>
+                {/* Why a save was refused. */}
+                {data.error && (
+                    <Alert color="danger" sx={{ m: 1 }} variant="soft">
+                        {data.error}
+                    </Alert>
+                )}
                 <LineMapSummary model={model} schedule={schedule} />
                 <Box
                     ref={scrollRef}

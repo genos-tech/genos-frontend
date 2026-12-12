@@ -209,7 +209,12 @@ describe("dragging a dot", () => {
     });
 
     it("puts the dot back when the save is refused, with no Undo to offer", async () => {
-        const { container, changeTask } = renderView(dataOf(graphOf(), false));
+        // The reason the data layer keeps for a refused write is shown on the map.
+        const { container, changeTask } = renderView({
+            ...dataOf(graphOf(), false),
+            error: "This project is read-only.",
+        });
+        expect(screen.getByRole("alert").textContent).toContain("This project is read-only.");
         const start = cx(container, 10);
         pointer(dot(container, 10), "down", 200);
         pointer(window, "move", 200 + 2 * DAY);
