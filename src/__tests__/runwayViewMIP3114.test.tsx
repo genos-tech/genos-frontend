@@ -50,7 +50,7 @@ vi.mock("../features/tasks/components/card", async (orig) => ({
 }));
 
 const TODAY = "2026-12-07";
-type T = Partial<TaskTableProps> & { id: number };
+type T = Omit<Partial<TaskTableProps>, "id"> & { id: number };
 const task = (t: T): TaskTableProps =>
     ({
         displayId: `T-${t.id}`,
@@ -250,6 +250,6 @@ describe("runway strings", () => {
         ["ja", ja],
         ["zh", zh],
     ])("%s has every key", (_n, loc) => {
-        expect(Object.keys(loc.tasks.diagram.runway).sort()).toEqual(keys);
+        expect(Object.keys(loc.tasks!.diagram!.runway!).sort()).toEqual(keys);
     });
 });
