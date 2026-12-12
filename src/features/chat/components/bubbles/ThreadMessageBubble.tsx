@@ -72,6 +72,9 @@ type threadMessageBubbleProps = {
     ) => void;
 };
 
+// One object, and the first render has the reactions: as in MessageBubble (MIP-3189).
+const NO_REACTIONS: ReactionProps[] = [];
+
 const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
     const {
         useTEM,
@@ -151,7 +154,7 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
     const bubbleRef = useRef<HTMLDivElement>(null);
     const { showUnderBarOption, setIsMoreMenuOpen, consumedTap, rowHandlers } =
         useBubbleToolbar(bubbleRef);
-    const [reactions, setReactions] = useState<ReactionProps[]>([]);
+    const [reactions, setReactions] = useState<ReactionProps[]>(message.reactions ?? NO_REACTIONS);
     const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false);
     const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
     const [uniqueReactionEmojiCount, setUniqueReactionEmojiCount] = useState<number>(0);
@@ -211,7 +214,7 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
     }, [showEmojiPicker]);
 
     useEffect(() => {
-        setReactions(message.reactions || []);
+        setReactions(message.reactions ?? NO_REACTIONS);
     }, [message]);
 
     // Runs once per picked emoji; the rest is only read, as it stands at the pick.
