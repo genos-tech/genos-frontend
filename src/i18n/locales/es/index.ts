@@ -5913,7 +5913,9 @@ export const es: DeepPartial<FullMessages> = {
                 effortTitle: "Puntos de esfuerzo",
                 howEffort:
                     "lo grande que es una tarea. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
-                weightTitle: "Número con color",
+                keyTitle: "Leyenda",
+                weightTitle: "Peso",
+                weightValue: "peso {weight}",
                 howWeight: "peso de la tarea, de 1 a 25. La más alta se debería empezar primero.",
                 markTitle: "Marca en la barra",
                 howMark: "un reparto igual.",
@@ -5968,7 +5970,7 @@ export const es: DeepPartial<FullMessages> = {
                     later: "La tarea vence dentro de más de 7 días.",
                     none: "La tarea no tiene fecha límite y aquí no se calcula ninguna.",
                 },
-                noTasks: "Aún no hay tareas que planificar",
+                noTasks: "Aún no hay tareas. Añade una en Gráfico.",
                 allDone: "Todas las tareas están terminadas",
             },
             // TODO(copy): MIP-3113 native reader.

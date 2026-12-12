@@ -8582,7 +8582,9 @@ export const zh: DeepPartial<FullMessages> = {
                 effortTitle: "工作量分值",
                 howEffort:
                     "表示任务的大小：{minimal} 1、{low} 2、{moderate} 3、{high} 4、{extensive} 5。",
-                weightTitle: "彩色数字",
+                keyTitle: "图例",
+                weightTitle: "权重",
+                weightValue: "权重 {weight}",
                 howWeight: "任务权重，1 到 25。数值最高的应最先开始。",
                 markTitle: "条上的竖线",
                 howMark: "平均分配的量。",
@@ -8631,7 +8633,7 @@ export const zh: DeepPartial<FullMessages> = {
                     later: "任务在 7 天之后到期。",
                     none: "任务未设置截止日期，这里也不做推测。",
                 },
-                noTasks: "还没有可安排的任务",
+                noTasks: "还没有任务。请在“图”中添加。",
                 allDone: "所有任务均已完成",
             },
             // TODO(copy): MIP-3113 native reader.

@@ -141,6 +141,24 @@ describe("Workload board by due window", () => {
         expect(data.openPreview).toHaveBeenCalledWith(3);
     });
 
+    it("writes the weight as words on the block, with no coloured mark", () => {
+        mount();
+        fireEvent.click(radio("By due window"));
+        const blocks = screen.getAllByTestId("board-block");
+        for (const block of blocks) {
+            expect(block.textContent).toMatch(/weight \d+/);
+            expect(block.querySelector('[role="img"]')).toBeNull();
+        }
+    });
+
+    it("keeps each window total and the narrow stack's flag on the Tab key", () => {
+        mount();
+        fireEvent.click(radio("By due window"));
+        const totals = document.querySelectorAll<HTMLElement>('[data-cell] [data-hint^="Effort"]');
+        expect(totals.length).toBeGreaterThan(0);
+        for (const total of totals) expect(total.tabIndex).toBe(0);
+    });
+
     it("names each window's dates and says why tasks are under No date", () => {
         mount();
         fireEvent.click(radio("By due window"));

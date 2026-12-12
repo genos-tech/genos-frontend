@@ -9088,7 +9088,9 @@ export const fr: DeepPartial<FullMessages> = {
                 effortTitle: "Points d'effort",
                 howEffort:
                     "la taille d'une tâche. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
-                weightTitle: "Nombre en couleur",
+                keyTitle: "Légende",
+                weightTitle: "Poids",
+                weightValue: "poids {weight}",
                 howWeight:
                     "poids de la tâche, de 1 à 25. La plus élevée est à commencer en premier.",
                 markTitle: "Repère sur la barre",
@@ -9146,7 +9148,7 @@ export const fr: DeepPartial<FullMessages> = {
                     later: "La tâche est attendue dans plus de 7 jours.",
                     none: "La tâche n'a pas d'échéance, et aucune n'est devinée ici.",
                 },
-                noTasks: "Aucune tâche à planifier pour le moment",
+                noTasks: "Pas encore de tâches. Ajoutez-en une dans Graphe.",
                 allDone: "Toutes les tâches sont terminées",
             },
             // TODO(copy): MIP-3113 native reader.

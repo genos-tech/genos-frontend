@@ -5798,7 +5798,9 @@ export const ar: DeepPartial<FullMessages> = {
                 effortTitle: "نقاط الجهد",
                 howEffort:
                     "حجم المهمة: {minimal} 1، {low} 2، {moderate} 3، {high} 4، {extensive} 5.",
-                weightTitle: "الرقم الملوّن",
+                keyTitle: "مفتاح الرموز",
+                weightTitle: "الوزن",
+                weightValue: "الوزن {weight}",
                 howWeight: "وزن المهمة، من 1 إلى 25. يُبدأ بالأعلى أولًا.",
                 markTitle: "العلامة على الشريط",
                 howMark: "الحصة المتساوية.",
@@ -5850,7 +5852,7 @@ export const ar: DeepPartial<FullMessages> = {
                     later: "تستحق المهمة بعد أكثر من 7 أيام.",
                     none: "لم يُحدد تاريخ استحقاق للمهمة، ولا يُخمَّن هنا.",
                 },
-                noTasks: "لا توجد مهام لجدولتها بعد",
+                noTasks: "لا توجد مهام بعد. أضف مهمة في الرسم البياني.",
                 allDone: "اكتملت كل المهام",
             },
             // TODO(copy): MIP-3113 native reader.

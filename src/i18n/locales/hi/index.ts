@@ -5860,7 +5860,9 @@ export const hi: DeepPartial<FullMessages> = {
                 effortTitle: "प्रयास अंक",
                 howEffort:
                     "कार्य कितना बड़ा है। {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5।",
-                weightTitle: "रंगीन संख्या",
+                keyTitle: "संकेत",
+                weightTitle: "वेट",
+                weightValue: "वेट {weight}",
                 howWeight: "टास्क वेट, 1 से 25। सबसे ऊँचा पहले शुरू करना चाहिए।",
                 markTitle: "बार पर निशान",
                 howMark: "बराबर हिस्सा।",
@@ -5914,7 +5916,7 @@ export const hi: DeepPartial<FullMessages> = {
                     later: "कार्य 7 दिन से अधिक बाद देय है।",
                     none: "कार्य पर देय तारीख़ तय नहीं है, और यहाँ अनुमान भी नहीं लगाया जाता।",
                 },
-                noTasks: "अभी शेड्यूल करने के लिए कोई कार्य नहीं",
+                noTasks: "अभी कोई टास्क नहीं। ग्राफ़ में एक जोड़ें।",
                 allDone: "सभी कार्य पूरे हो गए",
             },
             // TODO(copy): MIP-3113 native reader.
