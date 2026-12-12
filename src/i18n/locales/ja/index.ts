@@ -9208,7 +9208,7 @@ export const ja: DeepPartial<FullMessages> = {
                 empty: "描画する未完了タスクはありません",
                 today: "今日",
                 stopName: "{id}、{title}、{date}、{spare}",
-                dateWorkedOut: "{date}(算出)",
+                dateWorkedOut: "{date}(推定)",
                 spare: "余裕{count, plural, other {#日}}",
                 noSpare: "余裕日なし",
                 over: "{count, plural, other {#日}}超過",

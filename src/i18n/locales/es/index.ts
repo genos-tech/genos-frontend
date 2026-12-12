@@ -6202,7 +6202,7 @@ export const es: DeepPartial<FullMessages> = {
                 empty: "No hay tareas abiertas que dibujar",
                 today: "Hoy",
                 stopName: "{id}, {title}, {date}, {spare}",
-                dateWorkedOut: "{date}, calculada",
+                dateWorkedOut: "{date}, estimada",
                 spare: "{count, plural, one {# día de margen} other {# días de margen}}",
                 noSpare: "sin días de margen",
                 over: "{count, plural, one {# día de retraso} other {# días de retraso}}",

@@ -6062,7 +6062,7 @@ export const ar: DeepPartial<FullMessages> = {
                 empty: "لا توجد مهام مفتوحة للرسم",
                 today: "اليوم",
                 stopName: "{id}، {title}، {date}، {spare}",
-                dateWorkedOut: "{date}، محسوب",
+                dateWorkedOut: "{date}، مقدّر",
                 spare: "{count, plural, one {يوم احتياطي} two {يومان احتياطيان} few {# أيام احتياطية} many {# يومًا احتياطيًا} other {# يوم احتياطي}}",
                 noSpare: "بلا يوم احتياطي",
                 over: "{count, plural, one {تأخر يوم} two {تأخر يومين} few {تأخر # أيام} many {تأخر # يومًا} other {تأخر # يوم}}",
