@@ -18,6 +18,7 @@ import {
 } from "../utils/milestoneVerdict";
 import { SPARE_GRID, SpareBar, spareColor } from "./SpareBar";
 import type { TaskGraphViewProps } from "./taskGraphViews";
+import { EDGE, WORD } from "./verdictColors";
 
 type GroupId = "attention" | "wait" | "ok" | "cannot";
 
@@ -27,15 +28,6 @@ const GROUPS: ReadonlyArray<{ id: GroupId; verdicts: readonly MilestoneVerdict[]
     { id: "ok", verdicts: ["ok"] },
     { id: "cannot", verdicts: ["noDate", "empty"] },
 ];
-
-const EDGE: Record<MilestoneVerdict, string> = {
-    late: g.danger.solid,
-    miss: g.danger.solid,
-    wait: g.warning.solid,
-    ok: g.success.solid,
-    noDate: g.border.strong,
-    empty: g.border.default,
-};
 
 /** How a verdict is painted in the bar and its key. "Will miss" is outlined, so it is not
  *  told from "Late" by a word alone; the two that cannot be judged are one grey. */
@@ -47,15 +39,6 @@ const swatch = (
         : { background: verdict === "empty" ? g.border.strong : EDGE[verdict] };
 
 const CANNOT: readonly MilestoneVerdict[] = ["noDate", "empty"];
-
-const WORD: Record<MilestoneVerdict, string> = {
-    late: g.danger.text,
-    miss: g.danger.text,
-    wait: g.warning.text,
-    ok: g.success.text,
-    noDate: g.text.secondary,
-    empty: g.text.secondary,
-};
 
 /** One grid for a milestone and for the column name over the rows. */
 const ROW_GRID = "minmax(0,1fr) minmax(170px,26%) minmax(220px,34%)";

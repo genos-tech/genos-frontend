@@ -4,7 +4,7 @@ import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { TaskMentionHoverCard } from "../../../components/TaskMentionHoverCard";
 import type { TaskInfo } from "./lineMapModel";
 
-type AnchorBox = { left: number; top: number; width: number | string; height: number };
+type AnchorBox = { left: number; top: number; width: number | string; height: number | string };
 
 /**
  * The card of the stop or row under the pointer, the keyboard focus or a finger: the one a `#`
@@ -17,7 +17,7 @@ export const StopCard = ({
     onEnter,
     onLeave,
 }: {
-    task: TaskInfo;
+    task: Pick<TaskInfo, "taskId" | "displayId" | "title" | "projectId">;
     box: AnchorBox;
     /** The mouse is on the card, or has left it. */
     onEnter: () => void;

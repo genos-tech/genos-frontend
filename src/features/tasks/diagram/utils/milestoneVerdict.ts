@@ -133,6 +133,8 @@ export type MilestoneRow = MilestoneStanding & {
     /** Display ids of the open milestones with a task blocking one here, and the reverse. */
     waitsOn: string[];
     holdsUp: string[];
+    /** The same links by backing task id, for the project Line map (MIP-3138). */
+    waitsOnIds: number[];
 };
 
 export type ProjectStandings = {
@@ -176,6 +178,7 @@ export const projectStandings = (
             weight: computeTaskWeight(m),
             waitsOn: [],
             holdsUp: [],
+            waitsOnIds: [],
         };
     });
 
@@ -205,6 +208,7 @@ export const projectStandings = (
     for (const [blocked, blockers] of waitsOn) {
         for (const blocker of blockers) {
             blocked.waitsOn.push(name(blocker));
+            blocked.waitsOnIds.push(blocker.taskId);
             blocker.holdsUp.push(name(blocked));
         }
     }

@@ -14,7 +14,7 @@
 // - Phone: the same rows become columns; `finishOrder` lists the tasks in finish order.
 // - The same schedule always gives the same layout (ties end on the task id).
 
-import type { Schedule, ScheduledTask } from "./computeSchedule";
+import type { ScheduledTask } from "./computeSchedule";
 
 export type LabelSide = "above" | "below";
 
@@ -104,8 +104,15 @@ const EMPTY: LineMap = {
     axis: "epochDay",
 };
 
+/** All the layout reads of a schedule, so a project's milestones can be laid out too (MIP-3138). */
+export type LineMapInput = {
+    tasks: ReadonlyArray<
+        Pick<ScheduledTask, "taskId" | "start" | "end" | "latestEnd" | "spareDays" | "waitingOn">
+    >;
+};
+
 export const layoutLineMap = (
-    schedule: Schedule,
+    schedule: LineMapInput,
     options: Partial<LineMapOptions> = {}
 ): LineMap => {
     const opts: LineMapOptions = { ...DEFAULT_LINE_MAP_OPTIONS, ...options };
@@ -113,7 +120,7 @@ export const layoutLineMap = (
     if (tasks.length === 0) return { ...EMPTY, stopByTaskId: new Map() };
 
     // Work on indexes in a canonical order (task id), so the order of `schedule.tasks` never matters.
-    const sorted: ScheduledTask[] = [...tasks].sort((a, b) => a.taskId - b.taskId);
+    const sorted = [...tasks].sort((a, b) => a.taskId - b.taskId);
     const idx = new Map<number, number>();
     sorted.forEach((t, i) => idx.set(t.taskId, i));
     const n = sorted.length;

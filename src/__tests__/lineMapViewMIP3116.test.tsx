@@ -262,9 +262,9 @@ describe("LineMapView", () => {
     it("explains the legend words and the panel's figures in a tooltip", async () => {
         const graph = makeGraph(12, 4);
         renderView(computeSchedule(graph, TODAY), graph);
-        fireEvent.click(screen.getByText(/^Each line is a chain; each circle/));
+        fireEvent.click(screen.getByText("Sets the end date"));
         expect((await screen.findByRole("tooltip")).textContent).toContain(
-            "Each line is a chain of tasks"
+            "The red chain ends last"
         );
     });
 
@@ -525,7 +525,7 @@ describe("complex dependencies", () => {
 });
 
 describe("what the words may claim", () => {
-    it("does not call the chain red when the task that ends it can still slip", () => {
+    it("calls the chain that ends last red, also while it can still slip (MIP-3145)", () => {
         const graph = shape(
             [
                 { id: 10, due: "2026-12-04" },
@@ -536,8 +536,7 @@ describe("what the words may claim", () => {
         );
         renderView(computeSchedule(graph, TODAY), graph);
         const text = screen.getByTestId("line-map-summary").textContent;
-        expect(text).toContain("ends last");
-        expect(text).not.toContain("red chain");
+        expect(text).toContain("The red chain ending with");
     });
 
     it("draws the chain it names, also past the first twelve lines", () => {
@@ -574,5 +573,46 @@ describe("what the words may claim", () => {
         expect(screen.getByTestId("line-map-sure").textContent).toContain(
             "Some dependency lines could not be loaded"
         );
+    });
+});
+
+describe("the dense map (MIP-3145)", () => {
+    const strokes = (container: HTMLElement) =>
+        [...container.querySelectorAll("path[data-link]")].map((el) => ({
+            key: el.getAttribute("data-link"),
+            stroke: el.getAttribute("stroke"),
+            opacity: Number(el.getAttribute("opacity")),
+        }));
+
+    it("fades the arrows off the red chain when there are many", () => {
+        // Ten tasks all wait on task 10: nine arrows between lines, at most one on the chain.
+        const graph = shape(
+            Array.from({ length: 11 }, (_, i) => ({ id: 10 + i })),
+            Array.from({ length: 10 }, (_, i): [number, number] => [10, 11 + i]),
+            "2026-12-31"
+        );
+        const { container } = renderView(computeSchedule(graph, TODAY), graph);
+        const links = strokes(container);
+        expect(links.length).toBe(9);
+        expect(links.every((l) => l.opacity === 0.25)).toBe(true);
+    });
+
+    it("writes where an outside blocker sits, and offers no Start while a task waits", () => {
+        const graph = shape([{ id: 10 }, { id: 11 }], [[10, 11]], "2026-12-18");
+        graph.externalTasks = [
+            { id: "90", displayId: "X-90", title: "Elsewhere", milestoneName: "Billing" },
+        ] as unknown as TaskGraph["externalTasks"];
+        graph.dependencyEdges.push({
+            dependencyId: 9,
+            blockerTaskId: 90,
+            blockedTaskId: 11,
+            otherStatus: { status: "Open" } as never,
+            blockerStatus: "Open",
+        });
+        const { container } = renderView(computeSchedule(graph, TODAY), graph);
+        expect(container.querySelector('[data-from="11"]')?.textContent).toContain("Billing");
+        fireEvent.click(screen.getByRole("button", { name: /Task number 11/ }));
+        expect(screen.getByTestId("line-map-panel").textContent).toContain("Billing");
+        expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
     });
 });

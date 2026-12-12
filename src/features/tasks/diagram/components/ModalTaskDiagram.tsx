@@ -77,7 +77,7 @@ export type ModalTaskDiagramProps = {
      *  passes it; every other opener leaves the graph un-highlighted. */
     highlightAssigneeId?: number | string | null;
     /** The view to open with, over the person's "Open this first" (MIP-3136: going down from a
-     *  project's Runway lands on the milestone's Runway). */
+     *  project view lands on the milestone's same view). */
     initialView?: TaskGraphViewId;
 };
 
@@ -149,7 +149,7 @@ export const ModalTaskDiagram = ({
     const isProject = graphKind === "milestones";
     const scheduleViews = isProject ? PROJECT_SCHEDULE_VIEWS : SCHEDULE_VIEWS;
     const [chosenView, setChosenView] = useState<TaskGraphViewId | null>(initialView ?? null);
-    // The milestone opened from the project's Runway, one level down, over this dialog.
+    // The milestone opened from a project view, one level down, over this dialog.
     const [openMilestone, setOpenMilestone] = useState<number | null>(null);
     const registered: TaskGraphViewId[] = scheduleViews.map((v) => v.id);
     const view =
@@ -166,7 +166,11 @@ export const ModalTaskDiagram = ({
         ...scheduleViews.map((v) => ({
             id: v.id,
             label: t.tasks.diagram.views[v.id],
-            hint: isProject ? t.tasks.diagram.projectRunway.tips.viewRunway : undefined,
+            hint: !isProject
+                ? undefined
+                : v.id === "lineMap"
+                  ? t.tasks.diagram.projectLineMap.tips.view
+                  : t.tasks.diagram.projectRunway.tips.viewRunway,
         })),
     ];
     const sprintEndByTaskId = useMemo(() => {
@@ -568,7 +572,8 @@ export const ModalTaskDiagram = ({
             {/* Beside the dialog, not in it: its keys and clicks must not reach this one. */}
             {openMilestone != null && (
                 <ModalTaskDiagram
-                    initialView="runway"
+                    // One level down, on the same view as the project's.
+                    initialView={view}
                     myself={myself}
                     projectId={projectId}
                     rootLabel={openMilestoneLabel}

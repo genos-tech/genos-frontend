@@ -43,7 +43,9 @@ export const buildAxis = (
     todayDay: number | null,
     boxWidth: number,
     rtl: boolean,
-    dueDay: number | null = null
+    dueDay: number | null = null,
+    /** The least width of a day when weeks are labelled (a project spans more days). */
+    weekDayPx: number = WEEK_DAY_PX
 ): Axis => {
     let first = Infinity;
     let last = -Infinity;
@@ -70,7 +72,7 @@ export const buildAxis = (
     const days = clampDays(last - first);
     const weekly = map.axis === "epochDay" && days > LONG_MILESTONE_DAYS;
     const fit = (boxWidth - PAD_X * 2) / days;
-    const dayPx = Math.max(weekly ? WEEK_DAY_PX : MIN_DAY_PX, fit);
+    const dayPx = Math.max(weekly ? weekDayPx : MIN_DAY_PX, fit);
     return {
         firstDay: first,
         lastDay: last,

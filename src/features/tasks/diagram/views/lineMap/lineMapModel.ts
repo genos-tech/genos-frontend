@@ -7,10 +7,12 @@ import { g } from "../../../../../theme/tokens";
 import { formatMonthDay, todayCalendarIso } from "../../../../../utils/calendarDate";
 import type { TaskGraph } from "../../types";
 import type { Schedule, ScheduledTask, TargetSource } from "../../utils/computeSchedule";
-import { layoutLineMap, type LineMap, type LineMapLine } from "../../utils/layoutLineMap";
+import { layoutLineMap, type LineMap } from "../../utils/layoutLineMap";
 import { lineMapFacts, type LineMapFacts } from "../../utils/lineMapFacts";
 
 export const MAX_LINES = 12;
+/** With more arrows than this, those off the chain fade so the chains can be followed. */
+export const DENSE_LINKS = 8;
 
 export type TaskInfo = {
     taskId: number;
@@ -28,11 +30,15 @@ export type TaskInfo = {
     outsideHolds: OutsideTask[];
 };
 
-export type OutsideTask = { taskId: number; displayId: string; title: string };
+/** `from`: the milestone (or else the project) an outside task sits in, when known. */
+export type OutsideTask = { taskId: number; displayId: string; title: string; from?: string };
 
 export type LineMapModel = {
     map: LineMap;
     visibleCount: number;
+    /** The chain that sets the end date (red), and its links as "from-to". */
+    critical: ReadonlySet<number>;
+    criticalLinks: ReadonlySet<string>;
     /** How many lines are drawn before "show the rest". */
     firstCount: number;
     /** True when some links could not be loaded. */
@@ -51,13 +57,13 @@ export type LineMapModel = {
     isMilestone: boolean;
 };
 
-/** Colour of a line: red when it cannot slip, amber with one spare day, else a chart colour. */
-export const lineColor = (line: LineMapLine): string => {
-    if (line.spareDays != null && line.spareDays <= 0) return g.danger.solid;
-    if (line.spareDays === 1) return g.warning.solid;
-    // Not series2: it is amber, which here means "one spare day".
-    const palette = [g.chart.series1, g.chart.series3, g.chart.series4];
-    return palette[line.index % palette.length];
+/** Red is for one thing: the chain that sets the end date. Everything else is one quiet grey. */
+export const chainColor = (onChain: boolean): string =>
+    onChain ? g.danger.solid : g.text.tertiary;
+
+const outsideName = (row: object | undefined): string | undefined => {
+    const r = row as { milestoneName?: string | null; projectName?: string | null } | undefined;
+    return r?.milestoneName || r?.projectName || undefined;
 };
 
 export const useLineMapModel = (
@@ -76,6 +82,7 @@ export const useLineMapModel = (
                 taskId: id,
                 displayId: ghosts.get(id)?.displayId ?? `#${id}`,
                 title: ghosts.get(id)?.title ?? "",
+                from: outsideName(ghosts.get(id)),
             }));
         const out = new Map<number, TaskInfo>();
         for (const s of schedule.tasks) {
@@ -124,8 +131,16 @@ export const useLineMapModel = (
         };
     }, [schedule]);
     const facts = useMemo(() => lineMapFacts(schedule, map, graph), [schedule, map, graph]);
+    const critical = useMemo(() => new Set(facts.chain), [facts]);
+    const criticalLinks = useMemo(
+        () => new Set(facts.chain.slice(1).map((to, i) => `${facts.chain[i]}-${to}`)),
+        [facts]
+    );
     // The chain the summary names is always drawn, also when it is not among the tightest.
-    const firstCount = Math.max(map.visibleLineCount, (facts.deciding?.line.index ?? -1) + 1);
+    const firstCount = Math.max(
+        map.visibleLineCount,
+        ...facts.chain.map((id) => (map.stopByTaskId.get(id)?.line ?? -1) + 1)
+    );
     const visibleCount = showAll ? map.lines.length : firstCount;
     const isMilestone =
         graph?.tasks.find((r) => String(r.id) === String(graph.rootTaskId))?.isMilestone === true;
@@ -138,6 +153,8 @@ export const useLineMapModel = (
         map,
         visibleCount,
         firstCount,
+        critical,
+        criticalLinks,
         linksMissing: graph?.dependenciesIncomplete === true,
         info,
         chainOf,
@@ -202,7 +219,7 @@ export const useLineMapText = () => {
         const where = isMilestone ? text.outside.milestone : text.outside.task;
         const names = [
             ...task.scheduled.waitingOn.map((id) => info.get(id)?.displayId ?? `#${id}`),
-            ...task.outsideWaits.map((o) => `${o.displayId} (${where})`),
+            ...task.outsideWaits.map((o) => `${o.displayId} (${o.from ?? where})`),
         ];
         return names.length ? fmt(text.outside.waits, { tasks: names.join(", ") }) : "";
     };

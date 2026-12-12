@@ -9221,6 +9221,33 @@ export const fr: DeepPartial<FullMessages> = {
                 saveFailed: "Non enregistré, la ligne est revenue comme avant.",
             },
             // Runway of a project's milestones (MIP-3136).
+            // The Line map of a project's milestones (MIP-3138).
+            projectLineMap: {
+                headline: "{linked} jalons ouverts sur {total} sont liés à un autre",
+                headlineNone: "Aucun jalon ouvert n’est lié à un autre",
+                explain:
+                    "Deux jalons sont liés quand une tâche de l’un bloque une tâche de l’autre. La flèche pointe vers celui qui attend.",
+                explainNone:
+                    "Des jalons sont liés quand une tâche de l’un bloque une tâche d’un autre. Aucun ne l’est aujourd’hui : il n’y a pas de carte à tracer.",
+                early: "{waiter} est à échéance le {date}, avant {blocker} qu’il attend (échéance le {blockerDate}).",
+                mapLabel: "Jalons liés, à leurs dates",
+                noDateTitle: "Liés, mais sans date : absents de la carte",
+                unlinkedTitle: "Non liés à un autre jalon",
+                legendLink: "L’un bloque l’autre",
+                legendEarly: "Échéance avant ce qu’il attend",
+                legendSprint: "Anneau en pointillés : fin du sprint",
+                footer: "Les jalons fermés ne sont pas affichés. Appuyez sur un jalon pour ouvrir son graphe de tâches.",
+                tips: {
+                    view: "Les jalons ouverts qui s’attendent, à leurs échéances.",
+                    head: "Ne compte que les jalons ouverts. Un jalon est lié quand l’une de ses tâches ouvertes bloque une tâche ouverte d’un autre jalon ouvert de ce projet, ou est bloquée par elle.",
+                    link: "Au moins une tâche ouverte du premier jalon bloque une tâche ouverte du second. La flèche pointe vers le second.",
+                    early: "Le jalon qui attend a une échéance plus proche que celui qu’il attend. Déplacez l’une des deux dates ou retirez le blocage entre leurs tâches.",
+                    today: "La date du jour sur cet appareil.",
+                    noDate: "Ils n’ont ni échéance ni fin de sprint : aucun jour où les placer. Fixez une échéance pour les voir sur la carte.",
+                    unlinked:
+                        "Aucune tâche ouverte ici ne bloque ni n’attend une tâche d’un autre jalon ouvert.",
+                },
+            },
             projectRunway: {
                 listLabel: "Jalons ouverts et s’ils tiendront leur échéance",
                 headline: "{ok} jalons sur {total, plural, other {#}} dans les temps",
@@ -9308,12 +9335,12 @@ export const fr: DeepPartial<FullMessages> = {
                 noSpare: "aucun jour de marge",
                 over: "{count, plural, one {# jour de retard} other {# jours de retard}}",
                 late: "En retard",
-                legendWork: "Trait plein : jours de travail estimés d’après le niveau d’effort",
-                legendWait: "Pointillés : attente",
-                legendSlack: "Traîne pâle : jusqu’à quand elle peut finir",
-                legendWorkedOut: "Cercle en pointillés : date calculée, sans échéance",
-                legendLate: "« ! » rouge : échéance dépassée",
-                legendCritical: "Rouge : ne peut pas glisser, aucune marge",
+                legendWork: "Travail",
+                legendWait: "Attente",
+                legendSlack: "Marge",
+                legendWorkedOut: "Date estimée",
+                legendLate: "En retard",
+                legendCritical: "Fixe la date de fin",
                 person: "Personne",
                 unassigned: "Non assignée",
                 finishes: "Se termine",
@@ -9330,22 +9357,18 @@ export const fr: DeepPartial<FullMessages> = {
                 showFewer: "Afficher moins de lignes",
                 dueMark: "Échéance : {date}",
                 sprintMark: "Fin du sprint : {date}",
-                legendLines:
-                    "Chaque ligne est une chaîne ; chaque cercle est une tâche au jour où elle devrait finir",
-                legendLink: "Flèche grise : attend aussi une tâche d’une autre ligne",
-                legendOutsideMilestone: "Losange : attend aussi un travail hors de ce jalon",
-                legendOutsideTask: "Losange : attend aussi un travail hors de ce graphe",
+                legendLink: "Attend aussi",
+                legendOutsideMilestone: "Autre jalon",
+                legendOutsideTask: "Hors de ce graphe",
                 summary: {
                     chains: "Voici les chaînes de tâches qui s’attendent les unes les autres.",
                     noChains:
                         "Aucune tâche ouverte n’en attend une autre : chaque ligne est une seule tâche.",
                     milestone: {
                         red: "La chaîne rouge qui finit par « {task} » décide de la fin de ce jalon : {date}.",
-                        last: "La chaîne qui finit par « {task} » se termine en dernier : elle décide de la fin de ce jalon, le {date}.",
                     },
                     task: {
                         red: "La chaîne rouge qui finit par « {task} » décide de la fin de cette tâche : {date}.",
-                        last: "La chaîne qui finit par « {task} » se termine en dernier : elle décide de la fin de cette tâche, le {date}.",
                     },
                     afterDue:
                         "Soit {count, plural, one {# jour ouvré} other {# jours ouvrés}} après son échéance.",
@@ -9360,6 +9383,8 @@ export const fr: DeepPartial<FullMessages> = {
                     noTarget: "Aucune échéance à laquelle la comparer.",
                     lateTasks:
                         "{count, plural, one {# tâche a dépassé son échéance.} other {# tâches ont dépassé leur échéance.}}",
+                    dueAfterParent:
+                        "{count, plural, one {# tâche est due après sa tâche parente.} other {# tâches sont dues après leur tâche parente.}}",
                     hint: "Genos le calcule à partir des liens entre les tâches. Une tâche finit à son échéance, plus tard si ce qu’elle attend finit plus tard, ou à une date calculée d’après son niveau d’effort. Les jours ouvrés vont du lundi au vendredi.",
                 },
                 sure: {
@@ -9392,7 +9417,7 @@ export const fr: DeepPartial<FullMessages> = {
                     wait: "Le trait en pointillé est un temps sans travail compté : la tâche suivante de la ligne n’a pas encore commencé.",
                     slack: "La traîne pâle montre jusqu’où la dernière tâche de la ligne pourrait finir plus tard sans épuiser ses jours de marge.",
                     critical:
-                        "Une ligne rouge n’a plus de marge : tout retard déplace la fin ou manque une échéance. Une ligne ambre a 1 jour de marge.",
+                        "La chaîne rouge finit en dernier : elle fixe la date de fin de l’ensemble, et un retard sur elle peut la repousser. Les autres chaînes sont grises.",
                     late: "Un cercle rouge avec « ! » signale une échéance passée. Genos prévoit la tâche au plus tôt le jour ouvré suivant.",
                     showRest:
                         "{count, plural, one {# ligne avec plus de marge est masquée. Appuyez pour l’afficher aussi.} other {# lignes avec plus de marge sont masquées. Appuyez pour les afficher aussi.}}",
@@ -9415,9 +9440,9 @@ export const fr: DeepPartial<FullMessages> = {
                         "Tâches ouvertes de ce graphe qui doivent être terminées avant que celle-ci puisse commencer.",
                     unlocks:
                         "Tâches ouvertes de ce graphe qui ne peuvent pas commencer avant la fin de celle-ci.",
-                    link: "Une flèche va d’une tâche à une autre qui ne peut commencer qu’une fois la première finie. Appuyez sur un cercle pour voir tout ce qu’elle attend et retient.",
+                    link: "Une flèche va d’une tâche vers une tâche qui ne peut pas commencer avant qu’elle soit finie. Elle est rouge sur la chaîne rouge ; les autres s’estompent quand elles sont nombreuses. Appuyez sur un cercle pour suivre sa chaîne.",
                     outside:
-                        "Cette tâche attend aussi une tâche ouverte absente de ce graphe. Appuyez sur le cercle pour voir laquelle. Aucun jour n’est compté pour elle.",
+                        "Cette tâche attend aussi une tâche ouverte absente de ce graphe ; son emplacement est écrit dessous. Appuyez sur le cercle pour voir laquelle. Ses jours ne sont pas comptés.",
                     start: "Passe cette tâche en WIP (en cours).",
                 },
                 inProgress: "En cours",
