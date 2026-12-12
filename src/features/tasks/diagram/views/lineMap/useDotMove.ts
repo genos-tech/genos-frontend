@@ -14,6 +14,8 @@ import { formatMonthDay } from "../../../../../utils/calendarDate";
 import type { EditableFields } from "../../types";
 import { edgePush, isoOfDay } from "../../utils/lineMapGeometry";
 
+/** The arrows that move a date from the keyboard, as assistive tech is told them. */
+export const DATE_ARROWS = "Shift+ArrowLeft Shift+ArrowRight";
 /** A finger rests this long on a dot before it moves; a swipe scrolls the map. */
 export const LONG_PRESS_MS = 400;
 /** A mouse must travel this far before a press is a drag, a finger may wobble this much. */

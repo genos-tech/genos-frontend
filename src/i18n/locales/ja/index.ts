@@ -9221,6 +9221,7 @@ export const ja: DeepPartial<FullMessages> = {
                 sprintMark: "スプリント終了 {date}",
                 dueSet: "期限を{date}に設定しました",
                 dueMoved: "期限を{date}に変更しました",
+                dueDrag: "ドラッグで期限を変更",
                 linkHandle: "「{first}」がブロックするタスクへドラッグ",
                 linkHint: "{first}がブロックするタスクの上で離してください",
                 linkPreview: "{waiting}は{first}にブロックされるようになります",

@@ -1,12 +1,13 @@
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { Box } from "@mui/joy";
 
-import { useTranslation } from "../../../../../i18n";
+import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import {
     AXIS_HEIGHT,
     buildAxis,
+    dayAtPointer,
     fitLabel,
     isoOfDay,
     LABEL_LINE_PX,
@@ -17,7 +18,9 @@ import {
     xOfDay,
 } from "../../utils/lineMapGeometry";
 import type { MilestoneRow } from "../../utils/milestoneVerdict";
+import { MoveMark } from "../lineMap/MoveMark";
 import { StopCard } from "../lineMap/StopCard";
+import { useDotAt, type DotMoveApi, type DragTrack } from "../lineMap/useDotMove";
 import type { ProjectMapModel, ProjectMapShared } from "./projectMapText";
 import { VerdictDot } from "./VerdictDot";
 
@@ -37,12 +40,19 @@ export const ProjectLineMapSvg = ({
     rtl,
     todayIso,
     shared,
+    mover,
+    canMove,
+    hintId,
 }: {
     model: ProjectMapModel;
     width: number;
     rtl: boolean;
     todayIso: string;
     shared: ProjectMapShared;
+    mover: DotMoveApi;
+    canMove: (taskId: number) => boolean;
+    /** The id of the sentence that says how a date is changed from the keyboard. */
+    hintId: string;
 }) => {
     const { t } = useTranslation(withTasks);
     const { map, links, rowById } = model;
@@ -52,7 +62,54 @@ export const ProjectLineMapSvg = ({
         () => buildAxis(map, map.lines.length, todayDay, width, rtl, null, WEEK_DAY_PX),
         [map, todayDay, width, rtl]
     );
-    const x = (day: number) => xOfDay(axis, day);
+    // While a dot moves it is drawn where it is held, and the map grows to the later side.
+    const { move, refollow } = mover;
+    const at = useDotAt(mover);
+    const dayFor = (taskId: number) =>
+        move?.taskId === taskId ? (at ?? move.day) : map.stopByTaskId.get(taskId)!.day;
+    const moving = move && map.stopByTaskId.has(move.taskId) ? move : null;
+    const grownTo = useRef(0);
+    grownTo.current = moving
+        ? Math.max(grownTo.current, Math.ceil(dayFor(moving.taskId)) + 14)
+        : 0;
+    const lastDay = Math.max(axis.lastDay, grownTo.current);
+    const view =
+        lastDay === axis.lastDay
+            ? axis
+            : {
+                  ...axis,
+                  lastDay,
+                  width: axis.width + (lastDay - axis.lastDay) * axis.dayPx,
+              };
+    const x = (day: number) => xOfDay(view, day);
+    const viewRef = useRef(view);
+    viewRef.current = view;
+    useLayoutEffect(() => refollow(), [refollow, axis, view.width]);
+    const svgRef = useRef<SVGSVGElement | null>(null);
+    const trackOf = (svg: SVGSVGElement): DragTrack => {
+        const scroller = svg.closest<HTMLElement>("[data-project-map-scroll]");
+        // `scrollLeft` may keep whole pixels only: the rest is carried to the next step.
+        let rest = 0;
+        return {
+            dayAt: (clientX) =>
+                svg.isConnected
+                    ? dayAtPointer(viewRef.current, svg.getBoundingClientRect(), clientX)
+                    : null,
+            view: () => {
+                const box = scroller?.getBoundingClientRect();
+                return box && box.width > 0
+                    ? { left: box.left, right: box.left + (scroller?.clientWidth || box.width) }
+                    : { left: -Infinity, right: Infinity };
+            },
+            scrollBy: (px) => {
+                if (!scroller) return;
+                const was = scroller.scrollLeft;
+                scroller.scrollLeft = was + px + rest;
+                const left = px + rest - (scroller.scrollLeft - was);
+                rest = Math.abs(left) < 1 ? left : 0;
+            },
+        };
+    };
 
     const { labels, lineY, height } = useMemo(() => {
         // A title goes on the side no curve comes to or leaves from.
@@ -90,7 +147,7 @@ export const ProjectLineMapSvg = ({
         };
     }, [map, links, axis, rowById]);
     const yOfTask = (taskId: number) => lineY[map.lines[map.stopByTaskId.get(taskId)!.line].row];
-    const xOfTask = (taskId: number) => x(map.stopByTaskId.get(taskId)!.day);
+    const xOfTask = (taskId: number) => x(dayFor(taskId));
     const labelY = (y: number, side: "above" | "below", level: number) =>
         side === "above" ? y - 20 - level * LABEL_LINE_PX : y + 28 + level * LABEL_LINE_PX;
 
@@ -132,7 +189,7 @@ export const ProjectLineMapSvg = ({
     // Mondays, thinned where their dates would run into each other.
     const ticks: number[] = [];
     let last = -Infinity;
-    for (let d = mondayOf(axis.firstDay + 6); d <= axis.lastDay; d += 7) {
+    for (let d = mondayOf(axis.firstDay + 6); d <= view.lastDay; d += 7) {
         const need = labelWidth(words.date(isoOfDay(d))) + 4;
         if ((d - last) * axis.dayPx < need) continue;
         ticks.push(d);
@@ -144,7 +201,7 @@ export const ProjectLineMapSvg = ({
     const touched = useRef(false);
     const cardRow = card.cardId != null ? rowById.get(card.cardId) : undefined;
     const cardBox = () => {
-        if (!cardRow || !map.stopByTaskId.has(cardRow.taskId)) return null;
+        if (move || !cardRow || !map.stopByTaskId.has(cardRow.taskId)) return null;
         const y = yOfTask(cardRow.taskId);
         const place = labels.get(cardRow.taskId);
         const ly = place ? labelY(y, place.side, place.level) : y;
@@ -163,15 +220,24 @@ export const ProjectLineMapSvg = ({
         const cx = xOfTask(id);
         const cy = yOfTask(id);
         const place = labels.get(id);
+        const movable = canMove(id);
+        // A title goes along with its dot.
+        const shift = cx - xOfDay(axis, map.stopByTaskId.get(id)!.day);
         return (
             <g
                 key={id}
+                aria-describedby={movable ? hintId : undefined}
+                aria-keyshortcuts={movable ? "Shift+ArrowLeft Shift+ArrowRight" : undefined}
                 aria-label={words.stopName(row)}
                 data-stop={id}
                 role="button"
                 tabIndex={0}
-                onBlur={card.hide}
+                onBlur={() => {
+                    card.hide();
+                    mover.onBlur();
+                }}
                 onClick={() => {
+                    if (mover.swallowed()) return;
                     // A finger has no hover: the first tap shows the card, the next opens.
                     if (touched.current && card.cardId !== id) card.show(id);
                     else shared.open(id);
@@ -181,7 +247,9 @@ export const ProjectLineMapSvg = ({
                     if (e.currentTarget.matches(":focus-visible")) card.show(id);
                 }}
                 onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
+                    if (mover.onKey(e, id, rtl)) {
+                        card.hide();
+                    } else if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         shared.open(id);
                     } else if (e.key === "Escape" && card.cardId != null) {
@@ -192,9 +260,11 @@ export const ProjectLineMapSvg = ({
                 }}
                 onPointerDown={(e) => {
                     touched.current = e.pointerType !== "mouse";
+                    if (!movable || !svgRef.current) return;
+                    mover.press(e, id, trackOf(svgRef.current), () => card.show(id));
                 }}
                 onPointerEnter={(e) => {
-                    if (e.pointerType === "mouse") card.hover(id);
+                    if (e.pointerType === "mouse" && !move) card.hover(id);
                 }}
                 onPointerLeave={(e) => {
                     if (e.pointerType === "mouse") card.leave();
@@ -217,7 +287,7 @@ export const ProjectLineMapSvg = ({
                     r={R}
                     verdict={row.verdict}
                 />
-                {place && (
+                {place && move?.taskId !== id && (
                     <text
                         fill={g.text.primary}
                         fontSize={11}
@@ -227,7 +297,7 @@ export const ProjectLineMapSvg = ({
                         strokeLinejoin="round"
                         strokeWidth={3}
                         textAnchor="middle"
-                        x={place.x}
+                        x={place.x + shift}
                         y={labelY(cy, place.side, place.level)}
                     >
                         {place.i.text}
@@ -238,17 +308,23 @@ export const ProjectLineMapSvg = ({
     };
 
     return (
-        <Box sx={{ overflowX: "auto", overflowY: "hidden" }}>
-            <Box sx={{ position: "relative", width: "max-content" }}>
+        <Box sx={{ overflowX: "auto", overflowY: "hidden" }} data-project-map-scroll>
+            <Box ref={mover.keepStill} sx={{ position: "relative", width: "max-content" }}>
                 <Box
+                    ref={svgRef}
                     aria-label={words.text.mapLabel}
                     component="svg"
                     role="group"
-                    style={{ width: axis.width, height }}
-                    viewBox={`0 0 ${axis.width} ${height}`}
+                    style={{ width: view.width, height }}
+                    viewBox={`0 0 ${view.width} ${height}`}
                     sx={{
                         display: "block",
                         "& g[data-stop]": { outline: "none", cursor: "pointer" },
+                        userSelect: "none",
+                        WebkitTouchCallout: "none",
+                        ...(move?.by === "pointer"
+                            ? { "&, & g[data-stop]": { cursor: "ew-resize" } }
+                            : {}),
                         "& g[data-stop]:focus-visible .ring": { stroke: g.focus, opacity: 1 },
                         "& text": { fontFamily: "inherit" },
                     }}
@@ -310,6 +386,20 @@ export const ProjectLineMapSvg = ({
                             />
                         ))}
                     </g>
+                    {move && map.stopByTaskId.has(move.taskId) && (
+                        <MoveMark
+                            fromX={x(move.from)}
+                            height={height}
+                            landX={x(move.day)}
+                            r={R}
+                            width={view.width}
+                            x={xOfTask(move.taskId)}
+                            y={yOfTask(move.taskId)}
+                            date={fmt(t.tasks.diagram.lineMap.dueMark, {
+                                date: words.date(isoOfDay(move.day)),
+                            })}
+                        />
+                    )}
                     {model.onMap.map(stop)}
                     <g aria-hidden="true" pointerEvents="none">
                         {paths.map((p) => (

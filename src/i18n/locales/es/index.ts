@@ -6217,6 +6217,7 @@ export const es: DeepPartial<FullMessages> = {
                 sprintMark: "Fin del sprint: {date}",
                 dueSet: "Fecha límite fijada: {date}",
                 dueMoved: "Fecha límite cambiada a {date}",
+                dueDrag: "Arrastra para cambiar la fecha límite",
                 linkHandle: "Arrastra a la tarea bloqueada por «{first}»",
                 linkHint: "Suelta sobre la tarea bloqueada por {first}",
                 linkPreview: "{waiting} quedará bloqueada por {first}",

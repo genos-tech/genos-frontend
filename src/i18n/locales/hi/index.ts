@@ -6151,6 +6151,7 @@ export const hi: DeepPartial<FullMessages> = {
                 sprintMark: "स्प्रिंट समाप्त {date}",
                 dueSet: "नियत तारीख {date} तय की गई",
                 dueMoved: "नियत तारीख बदलकर {date} की गई",
+                dueDrag: "नियत तारीख बदलने के लिए खींचें",
                 linkHandle: "“{first}” द्वारा अवरोधित टास्क पर खींचें",
                 linkHint: "{first} द्वारा अवरोधित टास्क पर छोड़ें",
                 linkPreview: "{waiting}, {first} द्वारा अवरोधित होगा",

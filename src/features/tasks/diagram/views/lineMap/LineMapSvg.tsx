@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
@@ -22,6 +22,7 @@ import {
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
+import { DueGrip, DueLabel } from "./DueHandle";
 import { ArrowAction, HANDLE_R, LinkHandle, LinkPreview } from "./LineMapLinkUi";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { plainPlus } from "./linkRules";
@@ -57,6 +58,10 @@ type Props = {
     /** Opens the task's own modal over the map. */
     onOpen: (taskId: number) => void;
     mover: DotMoveApi;
+    /** Moves the due date line; null where the date cannot be set from here (MIP-3178). */
+    due: { taskId: number; mover: DotMoveApi } | null;
+    /** The drag of the line in hand, also while `due` has nothing to take. */
+    dueMover: DotMoveApi;
     canMove: (taskId: number) => boolean;
     /** What the chip over a moving dot says. */
     moveText: string;
@@ -88,6 +93,8 @@ export const LineMapSvg = ({
     rtl,
     onOpen,
     mover,
+    due,
+    dueMover,
     canMove,
     moveText,
     hintId,
@@ -124,13 +131,31 @@ export const LineMapSvg = ({
         return end ? epochOf(end) : day;
     };
     // It does not shrink again before the drop: that would pull the map from under the pointer.
+    const dueAt = useDotAt(dueMover);
+    // Both drags of the map hold the page still under a finger.
+    const keepDots = mover.keepStill;
+    const keepDue = dueMover.keepStill;
+    const keepStill = useCallback(
+        (el: Element | null) => {
+            const dots = keepDots(el);
+            const line = keepDue(el);
+            return () => {
+                dots?.();
+                line?.();
+            };
+        },
+        [keepDots, keepDue]
+    );
     const grownTo = useRef(0);
-    grownTo.current = move
-        ? Math.max(
-              grownTo.current,
-              ...map.stops.map((s) => Math.ceil(dayFor(s.taskId, s.day)) + 2)
-          )
-        : 0;
+    grownTo.current =
+        move || dueMover.move
+            ? Math.max(
+                  grownTo.current,
+                  ...map.stops.map((s) => Math.ceil(dayFor(s.taskId, s.day)) + 2),
+                  // Room for the words past the line.
+                  Math.ceil(dueAt ?? dueMover.move?.day ?? 0) + 3
+              )
+            : 0;
     const lastDay = Math.max(axis.lastDay, grownTo.current);
     const view =
         lastDay === axis.lastDay
@@ -141,12 +166,20 @@ export const LineMapSvg = ({
                   width: Math.ceil((lastDay - axis.firstDay) * axis.dayPx + PAD_X * 2),
               };
     const x = (day: number) => xOfDay(view, day);
+    // The due line: under the pointer while it is dragged, else on its day. What lies past it
+    // turns red as it goes.
+    const dueMove = dueMover.move;
+    const dueShown = dueAt ?? dueMove?.day ?? dueDay;
     // What a held dot is measured against is what is on the screen now. A map drawn anew under
     // the pointer (it grew, the window or the data changed) has the dot follow again.
     const viewRef = useRef(view);
     viewRef.current = view;
     const { refollow } = mover;
-    useLayoutEffect(() => refollow(), [refollow, axis, view.width]);
+    const refollowDue = dueMover.refollow;
+    useLayoutEffect(() => {
+        refollow();
+        refollowDue();
+    }, [refollow, refollowDue, axis, view.width]);
     const dim = (id: number) => (chain && !chain.has(id) ? DIM : 1);
     const dateLabel = (day: number) => formatMonthDay(isoOfDay(day), locale) ?? "";
 
@@ -451,16 +484,20 @@ export const LineMapSvg = ({
     };
     const card = cardBox();
 
+    const dueIso = dueMove ? isoOfDay(dueMove.day) : model.deadline?.iso;
     const dueText = model.deadline
         ? fmt(model.deadline.kind === "due" ? text.dueMark : text.sprintMark, {
-              date: formatMonthDay(model.deadline.iso, locale) ?? model.deadline.iso,
+              date: formatMonthDay(dueIso!, locale) ?? dueIso!,
           })
         : "";
+    const pressDue = (e: React.PointerEvent) => {
+        if (due && svgRef.current) due.mover.press(e, due.taskId, trackOf(svgRef.current));
+    };
     const marks =
         todayDay != null && dueDay != null
             ? placeMarks(
                   { x: x(todayDay), width: labelWidth(text.today) },
-                  { x: x(dueDay), width: labelWidth(dueText) },
+                  { x: x(dueShown!), width: labelWidth(dueText) },
                   view.width,
                   rtl
               )
@@ -570,7 +607,7 @@ export const LineMapSvg = ({
     return (
         <>
             <Box
-                aria-hidden="true"
+                ref={keepDue}
                 component="svg"
                 style={{ width: view.width, height: AXIS_HEIGHT, marginBottom: -AXIS_HEIGHT }}
                 viewBox={`0 0 ${view.width} ${AXIS_HEIGHT}`}
@@ -581,55 +618,66 @@ export const LineMapSvg = ({
                     zIndex: 1,
                     background: g.surface.default,
                     "& text": { fontFamily: "inherit" },
+                    userSelect: "none",
+                    WebkitTouchCallout: "none",
+                    "& [data-due-handle]": { outline: "none" },
+                    "& [data-due-handle]:focus-visible .due-box": {
+                        stroke: g.focus,
+                        strokeWidth: 2,
+                    },
                 }}
             >
-                {shownTicks.map((tk) => (
-                    <text
-                        key={tk.day}
-                        fill={g.text.secondary}
-                        fontSize={11}
-                        fontWeight={tk.major ? 600 : 400}
-                        textAnchor="middle"
-                        x={x(tk.day)}
-                        y={AXIS_HEIGHT - 12}
-                    >
-                        {tk.label}
-                    </text>
-                ))}
-                <line
-                    stroke={g.border.default}
-                    x1={0}
-                    x2={view.width}
-                    y1={AXIS_HEIGHT - 2}
-                    y2={AXIS_HEIGHT - 2}
-                />
-                {todayDay != null && (
-                    <text
-                        fill={g.accent.text}
-                        fontSize={10.5}
-                        fontWeight={600}
-                        textAnchor="middle"
-                        x={marks?.today ?? x(todayDay)}
-                        y={11}
-                    >
-                        {text.today}
-                    </text>
-                )}
+                <g aria-hidden="true">
+                    {shownTicks.map((tk) => (
+                        <text
+                            key={tk.day}
+                            fill={g.text.secondary}
+                            fontSize={11}
+                            fontWeight={tk.major ? 600 : 400}
+                            textAnchor="middle"
+                            x={x(tk.day)}
+                            y={AXIS_HEIGHT - 12}
+                        >
+                            {tk.label}
+                        </text>
+                    ))}
+                    <line
+                        stroke={g.border.default}
+                        x1={0}
+                        x2={view.width}
+                        y1={AXIS_HEIGHT - 2}
+                        y2={AXIS_HEIGHT - 2}
+                    />
+                    {todayDay != null && (
+                        <text
+                            fill={g.accent.text}
+                            fontSize={10.5}
+                            fontWeight={600}
+                            textAnchor="middle"
+                            x={marks?.today ?? x(todayDay)}
+                            y={11}
+                        >
+                            {text.today}
+                        </text>
+                    )}
+                </g>
                 {dueDay != null && (
-                    <text
-                        data-testid="due-mark-label"
-                        fill={g.text.primary}
-                        fontSize={10.5}
-                        fontWeight={600}
-                        textAnchor="middle"
-                        x={marks?.due ?? x(dueDay)}
-                        y={11}
-                    >
-                        {dueText}
-                    </text>
+                    <DueLabel
+                        editable={!!due}
+                        hintId={hintId}
+                        moving={!!dueMove}
+                        text={dueText}
+                        tip={text.dueDrag}
+                        x={marks?.due ?? x(dueShown!)}
+                        onBlur={dueMover.onBlur}
+                        onPress={pressDue}
+                        onKeyDown={(e) => {
+                            if (due) due.mover.onKey(e, due.taskId, rtl);
+                        }}
+                    />
                 )}
             </Box>
-            <Box ref={mover.keepStill} sx={{ position: "relative", width: "max-content" }}>
+            <Box ref={keepStill} sx={{ position: "relative", width: "max-content" }}>
                 <Box
                     ref={svgRef}
                     aria-label={text.ariaLabel}
@@ -708,8 +756,21 @@ export const LineMapSvg = ({
                             // On the same day as Today the two colours take turns.
                             strokeDashoffset={dueDay === todayDay ? 3.5 : 0}
                             strokeWidth={1.5}
-                            x1={x(dueDay)}
-                            x2={x(dueDay)}
+                            x1={x(dueShown!)}
+                            x2={x(dueShown!)}
+                            y1={AXIS_HEIGHT - 2}
+                            y2={height}
+                        />
+                    )}
+                    {/* Where a drop would put it. */}
+                    {dueMove && (
+                        <line
+                            data-testid="due-landing"
+                            pointerEvents="none"
+                            stroke={g.accent.solid}
+                            strokeWidth={1.5}
+                            x1={x(dueMove.day)}
+                            x2={x(dueMove.day)}
                             y1={AXIS_HEIGHT - 2}
                             y2={height}
                         />
@@ -757,7 +818,7 @@ export const LineMapSvg = ({
                                             : Infinity;
                                     const limit = task.done
                                         ? Infinity
-                                        : Math.min(own, dueDay ?? Infinity);
+                                        : Math.min(own, dueMove?.day ?? dueDay ?? Infinity);
                                     const cut = Math.min(Math.max(limit, from), end);
                                     const look = lookOf(task);
                                     const main = critical.has(task.taskId);
@@ -857,6 +918,15 @@ export const LineMapSvg = ({
                             </g>
                         );
                     })}
+                    {/* Over the lines, under the dots and the arrows: they win where they cross. */}
+                    {due && dueDay != null && (
+                        <DueGrip
+                            height={height}
+                            tip={text.dueDrag}
+                            x={x(dueShown!)}
+                            onPress={pressDue}
+                        />
+                    )}
                     {/* What the pointer can land on to remove a link. */}
                     {arrows.map((a) => (
                         <path

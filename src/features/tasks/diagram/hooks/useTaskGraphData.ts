@@ -16,12 +16,14 @@ import { useDeleteTask } from "../../hooks/useDeleteTask";
 import { addTask } from "../../services/addTask";
 import { onTaskTouched } from "../../services/taskEvents";
 import { forgetInFlightTask } from "../../services/taskLoadInFlight";
+import { updateMilestone } from "../../sprint-milestone/services/updateMilestone";
 import { overlayGraphDeletes, pendingDeleteSignature } from "../../utils/pendingTaskDelete";
 import {
     applyTaskEdit,
     buildOpenBlockerCountByTask,
     buildSprintLookup,
     computeOverview,
+    milestoneDateTarget,
     milestoneStatusInput,
     milestoneStatusTarget,
     taskPatchOf,
@@ -316,6 +318,17 @@ export const useTaskGraphData = ({
                           projectId
                       )
                     : null;
+                res = { ok: updated != null };
+            } else if (milestoneDateTarget(row, patch) != null) {
+                const input = {
+                    milestoneId: milestoneDateTarget(row, patch)!,
+                    ...(patch.dueDate !== undefined ? { dueDate: patch.dueDate } : {}),
+                    ...(patch.startDate !== undefined ? { startDate: patch.startDate } : {}),
+                };
+                // Some openers of the graph have no milestone state: the write is the same.
+                const updated = useSM
+                    ? await useSM.updateExistingMilestone(input, projectId)
+                    : (await updateMilestone(input, accessToken))?.milestone;
                 res = { ok: updated != null };
             } else {
                 res = await patchTaskFields(taskId, taskPatchOf(patch), accessToken);
