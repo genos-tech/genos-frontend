@@ -1,8 +1,9 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Alert, Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
+import { onUrlLinkModalClosed } from "../../../../../hooks/common/urlLinkModalEvents";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { localeDirection } from "../../../../../i18n/types";
@@ -123,6 +124,30 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     }, [move, model.info, cancel]);
     // Turned upright or back mid-move: the dot under the pointer is another one now.
     useEffect(() => cancel, [upright, cancel]);
+
+    // The task whose modal is over the map. What was edited there can draw its stop on another
+    // line, a new element: the focus goes back to it (MIP-3180).
+    const opened = useRef<{ taskId: number; closed: boolean } | null>(null);
+    const openTask = (taskId: number) => {
+        opened.current = { taskId, closed: false };
+        data.openPreview(taskId);
+    };
+    useEffect(
+        () =>
+            onUrlLinkModalClosed(() => {
+                if (opened.current) opened.current.closed = true;
+            }),
+        []
+    );
+    useEffect(() => {
+        const was = opened.current;
+        if (!was?.closed) return;
+        opened.current = null;
+        // Lost: on the page or on the dialog around the map, not on something chosen since.
+        const at = document.activeElement;
+        if (!at || at === document.body || at.contains(box)) setFocusId(was.taskId);
+        // The graph as read again after the close: `model` is a new object on every render.
+    }, [data.graph, box]);
 
     // A keyboard date change draws the stop anew: it gets the focus back.
     useEffect(() => {
@@ -290,7 +315,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             moveText={moveText}
                             rtl={rtl}
                             onAddWait={setWaitFor}
-                            onOpen={data.openPreview}
+                            onOpen={openTask}
                         />
                     ) : (
                         <LineMapSvg
@@ -304,7 +329,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             rtl={rtl}
                             width={mapWidth}
                             onAddWait={setWaitFor}
-                            onOpen={data.openPreview}
+                            onOpen={openTask}
                         />
                     )}
                     {more}

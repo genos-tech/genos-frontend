@@ -53,7 +53,8 @@ export const LineMapRows = ({
     const { dateOf, spareText, nameOf, waitsText, text } = useLineMapText();
     // The row whose card shows: the one under the mouse, the keyboard focus or a held finger.
     // Its chain stays strong and the rest fades.
-    const { cardId, show, hover, leave, keep, hide } = useStopCard();
+    const { cardId, show, hover, leave, keep, hide, leaveFor, cameBack, moveOn, blurred } =
+        useStopCard();
     const chain = cardId != null && info.has(cardId) ? model.chainOf(cardId) : null;
     // The ruler of days over the row in hand, laid so that its day is under the finger.
     const [ruler, setRuler] = useState<Ruler | null>(null);
@@ -216,7 +217,9 @@ export const LineMapRows = ({
                         component="button"
                         data-row={id}
                         aria-keyshortcuts={
-                            canMove(id) ? "Shift+ArrowLeft Shift+ArrowRight" : undefined
+                            [canMove(id) && "Shift+ArrowLeft Shift+ArrowRight", canLink(id) && "+"]
+                                .filter(Boolean)
+                                .join(" ") || undefined
                         }
                         sx={{
                             position: "absolute",
@@ -249,20 +252,22 @@ export const LineMapRows = ({
                             },
                         }}
                         onBlur={() => {
-                            hide();
+                            blurred(id);
                             mover.onBlur();
                         }}
                         onClick={() => {
                             if (mover.swallowed()) return;
-                            hide();
+                            leaveFor(id);
                             onOpen(id);
                         }}
                         onFocus={(e: React.FocusEvent<HTMLElement>) => {
                             // Only a focus the keyboard made: a tap is handled by the click.
-                            if (e.currentTarget.matches(":focus-visible")) show(id);
+                            if (!cameBack(id) && e.currentTarget.matches(":focus-visible"))
+                                show(id);
                         }}
                         onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
                             const root = e.currentTarget.parentElement as HTMLElement;
+                            moveOn();
                             if (mover.onKey(e, id, rtl)) {
                                 hide();
                                 return;
@@ -274,7 +279,7 @@ export const LineMapRows = ({
                                 // The card's "Add to Blocked by", which a keyboard cannot
                                 // walk into.
                                 e.preventDefault();
-                                hide();
+                                leaveFor(id);
                                 onAddWait(id);
                             } else if (e.key === "Escape" && cardId != null) {
                                 // Closes the card: the dialog stays.

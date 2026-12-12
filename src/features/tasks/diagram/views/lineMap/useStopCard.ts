@@ -18,6 +18,13 @@ export const useStopCard = () => {
         window.clearTimeout(timer.current);
         setCardId(null);
     }, []);
+    /**
+     * `id`'s stop lost the focus: its own card closes. Not another's, which a finger held on a
+     * second dot has just opened before the focus left the first.
+     */
+    const blurred = useCallback((id: number) => {
+        setCardId((now) => (now === id ? null : now));
+    }, []);
     const hover = useCallback((id: number) => show(id, HOVER_DELAY_MS), [show]);
     /** The mouse left the stop or the card: closes soon, unless it arrives on the card. */
     const leave = useCallback(() => {
@@ -25,6 +32,22 @@ export const useStopCard = () => {
         timer.current = window.setTimeout(() => setCardId(null), LEAVE_DELAY_MS);
     }, []);
     const keep = useCallback(() => window.clearTimeout(timer.current), []);
+    // Focus comes back to a stop when the task's modal closes (MIP-3180): that focus is not a
+    // new visit, so no card pops over the map for it. Until another stop is focused or a key is
+    // pressed on this one.
+    const left = useRef<number | null>(null);
+    const leaveFor = useCallback(
+        (id: number) => {
+            hide();
+            left.current = id;
+        },
+        [hide]
+    );
+    const cameBack = useCallback((id: number) => {
+        if (left.current !== id) left.current = null;
+        return left.current != null;
+    }, []);
+    const moveOn = useCallback(() => void (left.current = null), []);
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
     // A tap elsewhere closes it, also where a tap moves no focus.
@@ -41,5 +64,5 @@ export const useStopCard = () => {
         return () => document.removeEventListener("pointerdown", away, true);
     }, [cardId, hide]);
 
-    return { cardId, show, hover, leave, keep, hide };
+    return { cardId, show, hover, leave, keep, hide, leaveFor, cameBack, moveOn, blurred };
 };

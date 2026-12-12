@@ -26,6 +26,7 @@ import {
 import { useLineMapModel } from "../features/tasks/diagram/views/lineMap/lineMapModel";
 import { LineMapRows } from "../features/tasks/diagram/views/lineMap/LineMapRows";
 import LineMapView from "../features/tasks/diagram/views/lineMap/LineMapView";
+import { emitUrlLinkModalClosed } from "../hooks/common/urlLinkModalEvents";
 import { I18nProvider } from "../i18n";
 import { buildJoyTheme } from "../theme/purplePalette";
 import type { TaskTableProps } from "../types/tasks";
@@ -50,7 +51,7 @@ vi.mock("../features/tasks/components/TaskMentionHoverCard", () => ({
 }));
 
 /** jsdom keeps no `pointerType` on its pointer events. */
-const pointer = (el: Element, type: "down" | "over" | "out", pointerType: string) => {
+const pointer = (el: Element, type: "down" | "up" | "over" | "out", pointerType: string) => {
     const event = new MouseEvent(`pointer${type}`, { bubbles: true });
     Object.defineProperty(event, "pointerType", { value: pointerType });
     fireEvent(el, event);
@@ -225,6 +226,29 @@ describe("LineMapView", () => {
         expect(screen.queryByTestId("line-map-panel")).toBeNull();
     });
 
+    it("gives the focus back to a stop the reread graph drew anew", () => {
+        const graph = makeGraph(8, 4);
+        const data = dataOf(graph);
+        const map = (of: TaskGraph) => (
+            <CssVarsProvider theme={buildJoyTheme("purple")}>
+                <I18nProvider>
+                    <LineMapView
+                        data={{ ...data, graph: of }}
+                        hideClosed={false}
+                        schedule={computeSchedule(of, TODAY)}
+                    />
+                </I18nProvider>
+            </CssVarsProvider>
+        );
+        const view = render(map(graph));
+        fireEvent.click(view.container.querySelector('[data-stop="12"]')!);
+        act(() => emitUrlLinkModalClosed());
+        // What was cut in the modal: the task is on another line now, a new element.
+        const next = { ...graph, dependencyEdges: graph.dependencyEdges.slice(2) };
+        view.rerender(map(next));
+        expect(document.activeElement?.getAttribute("data-stop")).toBe("12");
+    });
+
     it("opens the task on Enter, and the card's link picker on +", () => {
         const graph = makeGraph(4, 4);
         const data = dataOf(graph);
@@ -335,6 +359,25 @@ describe("LineMapView", () => {
             pointer(screen.getByTestId("task-card"), "out", "mouse");
             act(() => void vi.advanceTimersByTime(300));
             expect(screen.queryByTestId("task-card")).toBeNull();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("keeps the card a held finger opened when the focus leaves another stop", () => {
+        vi.useFakeTimers();
+        try {
+            setUp();
+            const [first, second] = screen.getAllByRole("button", { name: /Task number/ });
+            act(() => (first as unknown as SVGGElement).focus());
+            const dot = second.querySelector("[data-dot]")!;
+            pointer(dot, "down", "touch");
+            act(() => void vi.advanceTimersByTime(500));
+            pointer(dot, "up", "touch");
+            act(() => (second as unknown as SVGGElement).focus());
+            expect(screen.getByTestId("task-card").textContent).toContain(
+                `/${second.getAttribute("data-stop")}/`
+            );
         } finally {
             vi.useRealTimers();
         }

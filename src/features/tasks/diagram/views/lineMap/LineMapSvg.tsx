@@ -100,7 +100,8 @@ export const LineMapSvg = ({
     const decidingId = model.facts.deciding?.task.taskId;
     // The stop whose card shows: the one under the pointer, the keyboard focus or a held finger.
     // Its chain stays strong and the rest fades.
-    const { cardId, show, hover, leave, keep, hide } = useStopCard();
+    const { cardId, show, hover, leave, keep, hide, leaveFor, cameBack, moveOn, blurred } =
+        useStopCard();
     const chain = cardId != null && info.has(cardId) ? model.chainOf(cardId) : null;
     const todayDay = map.axis === "epochDay" ? epochOf(model.todayIso) : null;
     const dueDay = map.axis === "epochDay" && model.deadline ? epochOf(model.deadline.iso) : null;
@@ -493,7 +494,7 @@ export const LineMapSvg = ({
     };
     const [lastId, setLastId] = useState<number | null>(null);
     const open = (id: number) => {
-        hide();
+        leaveFor(id);
         handle.hide();
         onOpen(id);
     };
@@ -503,6 +504,7 @@ export const LineMapSvg = ({
         handle.show(id);
     };
     const onKeyDown = (e: React.KeyboardEvent<SVGGElement>, id: number) => {
+        moveOn();
         if (mover.onKey(e, id, rtl)) {
             hide();
             return;
@@ -513,7 +515,7 @@ export const LineMapSvg = ({
         } else if (e.key === "+" && canLink(id)) {
             // The card's "Add to Blocked by", which a keyboard cannot walk into.
             e.preventDefault();
-            hide();
+            leaveFor(id);
             onAddWait(id);
         } else if (e.key === "Escape" && cardId != null) {
             // Closes the card: the dialog around the map stays open.
@@ -934,9 +936,12 @@ export const LineMapSvg = ({
                                         role="button"
                                         tabIndex={s.taskId === tabStop ? 0 : -1}
                                         aria-keyshortcuts={
-                                            movable
-                                                ? "Shift+ArrowLeft Shift+ArrowRight"
-                                                : undefined
+                                            [
+                                                movable && "Shift+ArrowLeft Shift+ArrowRight",
+                                                canLink(s.taskId) && "+",
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" ") || undefined
                                         }
                                         aria-label={[
                                             nameOf(task),
@@ -946,8 +951,8 @@ export const LineMapSvg = ({
                                             .join(", ")}
                                         onKeyDown={(e) => onKeyDown(e, s.taskId)}
                                         onBlur={() => {
-                                            hide();
-                                            handle.leave();
+                                            blurred(s.taskId);
+                                            handle.blurred(s.taskId);
                                             mover.onBlur();
                                         }}
                                         onClick={(e) => {
@@ -956,6 +961,7 @@ export const LineMapSvg = ({
                                         }}
                                         onFocus={(e: React.FocusEvent<SVGGElement>) => {
                                             setLastId(s.taskId);
+                                            if (cameBack(s.taskId)) return;
                                             // Only a focus the keyboard made: a click opens
                                             // the task.
                                             if (!e.currentTarget.matches(":focus-visible")) return;
