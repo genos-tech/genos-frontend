@@ -3,7 +3,12 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCloseOnBack } from "../hooks/common/useCloseOnBack";
-import { modalHistoryDepth, resetModalHistoryForTests } from "../utils/modalHistory";
+import {
+    modalHistoryDepth,
+    pushModalPage,
+    resetModalHistoryForTests,
+    subscribeModalHistory,
+} from "../utils/modalHistory";
 
 const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 50)));
 const goBack = async () => {
@@ -57,5 +62,29 @@ describe("Back closes a dialog", () => {
         expect(go.mock.calls).toEqual([[-1], [-1]]);
         expect(modalHistoryDepth()).toBe(0);
         go.mockRestore();
+    });
+
+    // The graph is unmounted by the preview page that replaced its host: that page must stay.
+    it("leaves a page opened over it in place, and Back skips the gone dialog", async () => {
+        let shown: unknown = null;
+        subscribeModalHistory("preview", (page) => (shown = page));
+        pushModalPage("preview", "B");
+        const graph = layer();
+        pushModalPage("preview", "C");
+        const go = vi.spyOn(window.history, "go");
+        graph.unmount();
+        await settle();
+        expect(go).not.toHaveBeenCalled();
+        go.mockRestore();
+
+        await goBack();
+        await settle();
+        expect(shown).toBe("B");
+        expect(modalHistoryDepth()).toBe(1);
+        window.history.forward();
+        await settle();
+        await settle();
+        expect(shown).toBe("C");
+        expect(modalHistoryDepth()).toBe(3);
     });
 });

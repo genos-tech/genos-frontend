@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 
-import { closeModalPages, pushModalPage, subscribeModalHistory } from "../../utils/modalHistory";
+import { pushModalPage, releaseModalPage, subscribeModalHistory } from "../../utils/modalHistory";
 
 /**
  * Makes browser Back (the phone's gesture) close a dialog instead of leaving the page under it
@@ -19,7 +19,7 @@ export const useCloseOnBack = (open: boolean, onClose: () => void): void => {
         pushModalPage(owner, true);
         return () => {
             unsubscribe();
-            closeModalPages(owner);
+            releaseModalPage(owner);
         };
     }, [open, owner]);
 };
