@@ -329,8 +329,14 @@ const CanvasInner = ({
                     flowStore.getState().width || window.innerWidth * 0.9
                 ),
             });
-            setNodes((prev) => (opts?.keep ? keepUnchanged(prev, laid.nodes) : laid.nodes));
-            setEdges((prev) => (opts?.keep ? keepUnchanged(prev, laid.edges) : laid.edges));
+            if (opts?.keep) {
+                // Back from another view: the cards and lines that look the same stay as they are.
+                setNodes((prev) => keepUnchanged(prev, laid.nodes));
+                setEdges((prev) => keepUnchanged(prev, laid.edges));
+            } else {
+                setNodes(laid.nodes);
+                setEdges(laid.edges);
+            }
             drawnRef.current = { ...stampRef.current, graph: loadedGraph };
             // Don't fit here directly: on the first assemble (modal open)
             // the nodes we just set haven't been measured yet and the pane
@@ -865,13 +871,13 @@ const CanvasInner = ({
                 </Alert>
             )}
             <ReactFlow
-                id={flowId}
                 ariaLabelConfig={cardAriaLabelConfig}
                 colorMode={isDark ? "dark" : "light"}
                 defaultEdgeOptions={{ animated: false }}
                 deleteKeyCode={null}
                 edges={namedEdges}
                 edgeTypes={edgeTypes}
+                id={flowId}
                 maxZoom={2}
                 minZoom={0.25}
                 nodes={cardNodes}
