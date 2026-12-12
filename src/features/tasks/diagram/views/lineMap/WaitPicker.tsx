@@ -8,6 +8,7 @@ import { PlainButton } from "../../../../../components/ui/PlainButton";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
+import { coarsePointer } from "../../../automation/helpers";
 import { useDiagramZIndex } from "../../diagramZIndex";
 import type { LineMapModel } from "./lineMapModel";
 import type { LinksApi } from "./useLinks";
@@ -48,6 +49,9 @@ export const WaitPicker = ({
             onClose={onClose}
         >
             <Input
+                // Opens ready to type. Not on a touch screen, where focus brings up the
+                // keyboard over the list.
+                autoFocus={!coarsePointer()}
                 autoComplete="off"
                 name="line-map-wait-search"
                 placeholder={`${text.pickerSearch}…`}

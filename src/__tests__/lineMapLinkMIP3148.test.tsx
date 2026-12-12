@@ -402,6 +402,29 @@ describe("without dragging", () => {
         expect(add).toHaveBeenCalledWith(12, 10);
     });
 
+    it("opens the picker in its search box, ready to type (MIP-3167)", () => {
+        const { container } = renderView();
+        keyboardFocus(stop(container, 10));
+        fireEvent.click(screen.getByRole("button", { name: "Add to Blocked by" }));
+        expect(document.activeElement).toBe(screen.getByRole("textbox"));
+    });
+
+    it("leaves the search box alone on a touch screen, so no keyboard covers the list", () => {
+        vi.stubGlobal("matchMedia", (query: string) => ({
+            matches: query === "(pointer: coarse)",
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            addListener: () => {},
+            removeListener: () => {},
+        }));
+        const { container } = renderView();
+        keyboardFocus(stop(container, 10));
+        fireEvent.click(screen.getByRole("button", { name: "Add to Blocked by" }));
+        expect(document.activeElement).not.toBe(screen.getByRole("textbox"));
+        vi.unstubAllGlobals();
+    });
+
     it("opens the picker with + from a focused stop", () => {
         const { container } = renderView();
         fireEvent.keyDown(stop(container, 11), { key: "+" });
