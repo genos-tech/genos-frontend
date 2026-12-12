@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useState } from "react";
+import { ReactElement, ReactNode, useMemo, useState } from "react";
 import { Tooltip } from "@mui/joy";
 
 import { purplePalette } from "../../theme/purplePalette";
@@ -154,25 +154,26 @@ export const AppTooltip = ({
         ...(arrowColor ? { "--Tooltip-arrowColor": arrowColor } : {}),
     };
 
-    const slotProps = {
-        root: {
-            sx: surfaceSx,
-            ...(viewportPadding !== undefined
-                ? {
-                      modifiers: [
-                          { name: "preventOverflow", options: { padding: viewportPadding } },
-                          { name: "flip", options: { padding: viewportPadding } },
-                      ],
-                  }
-                : {}),
-        } as never,
-    };
+    // Given to the Tooltip's own `modifiers` prop: Joy APPENDS these to its arrow
+    // and offset modifiers (Popper merges by name), while a list on
+    // `slotProps.root` replaces them (MIP-3139).
+    const modifiers = useMemo(
+        () =>
+            viewportPadding === undefined
+                ? undefined
+                : [
+                      { name: "preventOverflow", options: { padding: viewportPadding } },
+                      { name: "flip", options: { padding: viewportPadding } },
+                  ],
+        [viewportPadding]
+    );
 
     return (
         <Tooltip
             arrow={showArrow}
             disableHoverListener={disableHoverListener}
             enterDelay={enterDelay}
+            modifiers={modifiers}
             open={resolvedOpen}
             placement={placement}
             size={size}
@@ -183,7 +184,7 @@ export const AppTooltip = ({
             // radius (the boxed pin in the chat row, MIP-1127); a child WITH an
             // `sx` silently dropped them. Slot props reach only the popper.
             // (Joy types `slotProps.root` as the whole PopperProps, `open` included.)
-            slotProps={slotProps}
+            slotProps={{ root: { sx: surfaceSx } as never }}
             title={title}
             variant={painted ? "outlined" : "plain"}
             onClose={() => setHoverOpen(false)}
