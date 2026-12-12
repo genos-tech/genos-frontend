@@ -10,6 +10,7 @@ import { computeTaskWeight } from "../../utils/taskWeight";
 import type { TaskGraph } from "../types";
 import { computeSchedule } from "./computeSchedule";
 import type { ScheduleHealthTone } from "./scheduleStatus";
+import type { WorkingDays } from "./workingDays";
 
 export type MilestoneVerdict = "late" | "miss" | "wait" | "ok" | "noDate" | "empty";
 
@@ -47,6 +48,8 @@ export type MilestoneStanding = {
     dueAfter: number;
     /** Open work items whose own due date has passed. */
     overdue: number;
+    /** The working days the finish was worked out in. */
+    workingDays?: WorkingDays;
 };
 
 type Edges = TaskGraph["dependencyEdges"];
@@ -59,7 +62,8 @@ export const milestoneStanding = (
     tasks: readonly TaskTableProps[],
     dependencyEdges: Edges,
     todayIso: string,
-    sprintEnd: string | null
+    sprintEnd: string | null,
+    workingDays?: WorkingDays
 ): MilestoneStanding => {
     const ownDue = day(milestone.dueDate);
     const due = ownDue ?? day(sprintEnd);
@@ -72,7 +76,7 @@ export const milestoneStanding = (
                 dependencyEdges,
             },
             todayIso,
-            { sprintEnd }
+            { sprintEnd, workingDays }
         );
 
     const schedule = scheduleOf(tasks);
@@ -122,6 +126,7 @@ export const milestoneStanding = (
         waiting,
         dueAfter: after.size,
         overdue,
+        workingDays,
     };
 };
 
@@ -171,7 +176,8 @@ export const projectStandings = (
                 tasksByMilestone?.get(taskId) ?? [],
                 edges,
                 todayIso,
-                sprintEndByTaskId.get(taskId) ?? null
+                sprintEndByTaskId.get(taskId) ?? null,
+                graph.workingDays
             ),
             taskId,
             displayId: m.displayId ?? null,

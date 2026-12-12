@@ -2,6 +2,7 @@ import axios from "axios";
 
 import { fmt, getMessages } from "../../../i18n";
 import { authApi } from "../../../services/api";
+import { announceWorkingDays } from "./workingDaysEvent";
 
 /**
  * PUT /api/v2/project/ — change project name and/or owner. The existing
@@ -17,6 +18,7 @@ export const updateProjectProfile = async (
         ownerId?: string;
         isPrivate?: boolean;
         isHidden?: boolean;
+        workingDays?: number[];
     },
     setErrorMessage?: (value: string) => void
 ): Promise<boolean> => {
@@ -32,7 +34,12 @@ export const updateProjectProfile = async (
         if (updates.ownerId !== undefined) body.owner_id = updates.ownerId;
         if (updates.isPrivate !== undefined) body.is_private = updates.isPrivate;
         if (updates.isHidden !== undefined) body.is_hidden = updates.isHidden;
+        if (updates.workingDays !== undefined) body.working_days = updates.workingDays;
         await api.put("/project/", body);
+        // The project list is only re-read now and then; the schedule views read it (MIP-3182).
+        if (updates.workingDays !== undefined) {
+            announceWorkingDays({ projectId, workingDays: updates.workingDays });
+        }
         return true;
     } catch (error: unknown) {
         if (axios.isAxiosError(error)) {

@@ -565,6 +565,10 @@ export const ja: DeepPartial<FullMessages> = {
             codeInvalid: "文字で始まる 2 ～ 6 個の文字または数字を使用します。",
             codeSaveFailed: "コードを保存できませんでした ({status})。",
             codeNetworkError: "ネットワークエラー。もう一度お試しください。",
+            workingDays: "稼働日",
+            workingDaysTip:
+                "スケジュール表示はこの曜日だけを数えます。期限はどの曜日にも設定できます。",
+            workingDaysLast: "最低1日は必要です",
         },
         serviceErrors: {
             requestFailed: "リクエストを完了できませんでした。もう一度お試しください。",

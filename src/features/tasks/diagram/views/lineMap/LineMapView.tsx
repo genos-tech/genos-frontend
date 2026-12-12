@@ -349,6 +349,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             mover={due.mover}
                             rtl={rtl}
                             taskId={due.taskId}
+                            workingDays={schedule.workingDays}
                         />
                     )}
                     {upright ? (

@@ -356,6 +356,7 @@ export const LineMapRows = ({
                     ruler={ruler}
                     text={moveText}
                     top={rowOf.get(move.taskId)! * rowH}
+                    workingDays={model.workingDays}
                     color={
                         info.get(move.taskId)?.scheduled.late
                             ? LATE_COLOR

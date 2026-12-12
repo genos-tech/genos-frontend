@@ -529,6 +529,9 @@ export const zh: DeepPartial<FullMessages> = {
             codeInvalid: "使用 2-6 个字母或数字，以字母开头。",
             codeSaveFailed: "无法保存代码（{status}）。",
             codeNetworkError: "网络错误。请再试一次。",
+            workingDays: "工作日",
+            workingDaysTip: "日程视图只计算这些日子。截止日期可以是任何一天。",
+            workingDaysLast: "至少保留一天",
         },
         serviceErrors: {
             requestFailed: "无法完成请求，请重试。",

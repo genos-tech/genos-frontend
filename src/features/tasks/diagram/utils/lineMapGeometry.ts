@@ -10,6 +10,7 @@
 // - In a right-to-left language time runs right to left: `x` is mirrored, nothing else changes.
 
 import type { LabelSide, LineMap } from "./layoutLineMap";
+import { isWorkingDay, type WorkingDays } from "./workingDays";
 
 export const MIN_DAY_PX = 34;
 export const WEEK_DAY_PX = 22;
@@ -270,20 +271,22 @@ export const isoOfDay = (day: number): string => {
 /** Monday of the week a day number falls in (epoch day 4 is a Monday). */
 export const mondayOf = (day: number): number => day - ((((day + 3) % 7) + 7) % 7);
 
-/** True for Saturday and Sunday. */
-export const isWeekend = (day: number): boolean => (((day + 3) % 7) + 7) % 7 >= 5;
-
 /**
  * The first day of a task's days of work: `days` working days ending on `endDay`, but never
  * before `notBefore` (the earliest day it can start). The solid part of a line is drawn from
  * here, so a task due in three weeks that takes two days is not drawn three weeks long.
  */
-export const workStartDay = (endDay: number, days: number, notBefore: number): number => {
+export const workStartDay = (
+    endDay: number,
+    days: number,
+    notBefore: number,
+    workingDays?: WorkingDays
+): number => {
     let day = endDay;
     let left = Math.max(1, Math.round(days)) - 1;
     while (left > 0 && day > notBefore) {
         day -= 1;
-        if (!isWeekend(day)) left -= 1;
+        if (isWorkingDay(day, workingDays)) left -= 1;
     }
     return Math.max(day, notBefore);
 };
