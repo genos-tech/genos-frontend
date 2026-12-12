@@ -32,10 +32,67 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 - A task has four tabs: Comments, Notes, Attachments and Activity. Activity records every change to the task, and you can restore an earlier description from it.
 - **Sub-tasks:** break work down with sub-tasks. A task's page shows the sub-tasks under it.
 - **Dependencies:** under Dependencies, mark which tasks a task is **Blocked by** and which it is **Blocking**. Tasks in other projects of the same team can be linked too. While a task has an open blocker, Genos sets it to Blocked. When the last blocker closes, it returns to Open. This only happens if its status is still Blocked; if you set another status yourself, Genos leaves it alone.
-- **Task graph:** shows the task tree and its dependencies. Open it with **Open task graph**, or with Ctrl+Cmd+G on a Mac (Ctrl+Alt+G elsewhere) while a task is open in the preview.
+- **Task graph:** shows the task tree and its dependencies, and when the work will finish. See “The task graph and its views” below.
 - **Task Weight (1–25):** combines priority with time pressure, and a bigger effort level starts the pressure earlier. It drives the **By weight** order in Up Next and **Top by Weight**. Team Capacity and Pace show the load on the project and how fast its work moves.
 - **Comments:** comments support @-mentions and reactions.
 - **Reminders:** use **Remind me…** in a task's or milestone's ⋮ menu to be reminded about it at a time you choose. Only you see it. It still comes if the task is closed by then.
+
+## The task graph and its views
+
+The task graph draws one task, or one milestone, with everything under it. Open it with **Open task graph** on a task or milestone (also on a sprint board card, a task table row, and a milestone card on the dashboard), or with Ctrl+Cmd+G on a Mac (Ctrl+Alt+G elsewhere) while one is open in the preview. The row at the top switches between four views of the same tasks: **Graph**, **Runway**, **Line map** and **Workload**.
+
+### Open this first
+
+Press **Open this first** beside the views to open every task graph on the view you are looking at. A pin marks that view. It is one choice for all task graphs and milestone graphs, and it follows your account to other devices. A graph that does not have your view opens on **Graph**.
+
+### Closed tasks
+
+The eye button shows or hides closed and rejected tasks in **Graph** and **Runway**. They are hidden each time the graph opens. Hiding a closed task also hides what is under it. **Line map** and **Workload** show open work only.
+
+### Words and numbers
+
+- **Dates with "~"** are worked out by Genos for an open task with no due date. It starts today, on its start date or after what it waits on (whichever is latest) and takes 1 to 5 working days by its effort level: Minimal 1, Low 1, Moderate 2, High 3, Extensive 5, and 1 if none is set. Working days are Monday to Friday. Nothing is saved until you set a date. A Line map draws these dashed.
+- **Spare days** are how many working days a task can slip before it pushes past the due date of this milestone or task, or a parent task's due date. Without a due date it is measured against the sprint end, or else against the last expected finish.
+- **Over** means how many working days too late a task is expected to finish. A task past its own due date is over.
+- **Effort points** say how big a task is, from its effort level: Minimal 1, Low 2, Moderate 3, High 4, Extensive 5. A task without one counts 1.
+- **Weight** is Task Weight, 1 to 25: priority times how soon the task must start. Without a due date it is only the priority. The highest should be started first.
+- **Too much** marks a person with at least 1.5 times an even share. An even share is the points that have an assignee, divided by the number of people with open tasks here. With one person there is nobody to compare with.
+
+Rest on, focus or tap a word, figure or estimated date in these views to read what it means.
+
+### Graph
+
+Tasks as cards, joined by parent and blocker lines. You can rename a task, set its dates and status, add a sub-task and link tasks from here.
+
+### Runway
+
+Open tasks ranked by how many working days each can slip. The line above says when the work finishes and how many tasks are past their due date, over, have no spare day or have a date worked out. Tasks are grouped into **Start now** (nothing to wait for), **Waiting** and, when closed tasks are shown, **Done**.
+
+- Press a row to see who has it, what it waits on and what it holds up.
+- **Start** sets the task to WIP. To give a task a real due date, press its "~" date or **Set date**, check the date and press **Save**.
+
+### Line map
+
+Each line is a chain of tasks that wait on each other, and each circle is a task on the day it is expected to finish. The red chain ends last, so it sets when everything ends. An arrow goes from a task to one that cannot start until it is done.
+
+- Rest the mouse on a circle to see the task. Press it to follow its chain and to **Start** it, **Set date** or **Open task**.
+- The 12 lines with the fewest spare days are drawn, and the red chain always. A button under the map draws the rest.
+- On a phone the map is a list from top to bottom.
+
+### Workload
+
+Who carries what, counting the open tasks of this milestone or task only, in effort points. The sentence at the top says whether one person carries too much. Choose how to read it; the choice is remembered.
+
+- **By person:** each person's open tasks, the highest Task Weight first. The mark across a bar is an even share.
+- **By due window:** the same work as a board: **Overdue**, **Today**, **This week**, **Later** and **No date**. A taller block is a bigger task. A task with no due date stays in **No date**; no date is guessed here.
+
+### A project's milestones
+
+**Open milestone graph** (above the sprint board, the task table and the dashboard) draws every milestone of a project. It has three views:
+
+- **Graph:** milestones as cards, joined by blocker lines.
+- **Line map:** the open milestones that wait on each other, on their due dates. The arrow points to the one that waits. Press a milestone to open its own task graph on Line map.
+- **Runway:** a verdict for each open milestone: **Late**, **Will miss its date**, **Only waiting**, **On track**, **No due date** or **No open tasks**. Its **Earliest finish** is a "~" date that assumes tasks can run side by side, so the real date can be later. Press a title to open that milestone's Runway.
 
 ## Milestones, sprints and views
 
