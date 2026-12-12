@@ -661,7 +661,6 @@ export const es: DeepPartial<FullMessages> = {
         },
         diagram: {
             milestoneFallback: "Hito",
-            label: "{title} · diagrama",
         },
         dates: {
             today: "Hoy",

@@ -997,7 +997,6 @@ export const zh: DeepPartial<FullMessages> = {
         },
         diagram: {
             milestoneFallback: "里程碑",
-            label: "{title} · 图解",
         },
         dates: {
             today: "今天",

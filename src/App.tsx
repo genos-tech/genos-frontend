@@ -141,7 +141,7 @@ import { lazyScreen } from "./utils/preloadableLazy";
 import { useSettingsDeepLink } from "./utils/settingsDeepLink";
 import { spotlightFolderPath, spotlightNotePath } from "./utils/spotlightNotePath";
 
-import { fmt, getMessages, I18nProvider } from "./i18n";
+import { getMessages, I18nProvider } from "./i18n";
 import { ShortcutOverridesBridge } from "./shortcuts/ShortcutOverridesBridge";
 import { ColorThemeProvider } from "./theme/ColorThemeProvider";
 
@@ -757,9 +757,7 @@ const AppBody = () => {
                 // Match the label used by the in-pane button in
                 // MilestonePreviewInner so the shortcut and click paths
                 // open visually identical diagrams.
-                rootLabel: fmt(t.app.diagram.label, {
-                    title: milestone.title || t.app.diagram.milestoneFallback,
-                }),
+                rootLabel: milestone.title || t.app.diagram.milestoneFallback,
                 rootTaskId: milestone.taskId,
             };
         }
@@ -770,7 +768,6 @@ const AppBody = () => {
         useTM.currentPreviewMilestoneId,
         usePM.currentProject?.projectId,
         useSM.projectMilestones,
-        t.app.diagram.label,
         t.app.diagram.milestoneFallback,
     ]);
 
