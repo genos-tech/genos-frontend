@@ -104,7 +104,7 @@ Open tasks ranked by how many working days each can slip. The line above says wh
 
 ### A project's milestones
 
-**Open milestone graph** (above the sprint board, the task table and the dashboard) draws every milestone of a project. It has four views:
+**Open milestone graph** (above the sprint board, the task table and the dashboard; on a phone, in the project's **⋮** menu) draws every milestone of a project. It has four views:
 
 - **Graph:** milestones as cards, joined by blocker lines.
 - **Line map:** the open milestones that block each other, on their due dates. The arrow points to the blocked one. Press a milestone to open its own task graph on Line map.

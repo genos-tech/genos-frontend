@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AccountTreeRoundedIcon from "@mui/icons-material/AccountTreeRounded";
 import AddIcon from "@mui/icons-material/Add";
 import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
 import ArrowBackIosNewRoundedIcon from "@mui/icons-material/ArrowBackIosNewRounded";
@@ -45,6 +46,8 @@ import { canCustomizeTaskFields, isOwnerOfProject } from "../archive/projectOwne
 import { ChatNoteMain } from "../notes/chat-notes/components/ChatNoteMain";
 import { MyNoteMain } from "../notes/my-notes/components/MyNoteMain";
 import { TaskNoteMain } from "../notes/task-notes/components/TaskNoteMain";
+import { LazyTaskDiagram } from "./diagram/components/LazyTaskDiagram";
+import { NO_ROOT_TASK_ID } from "./diagram/types";
 import { MobileTaskList } from "./MobileTaskList";
 
 type MobileTaskHomeProps = {
@@ -203,6 +206,17 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     const isProjectOwner = isOwnerOfProject(useTM.taskFieldRules, openProjectId, myself.userId);
     const [archiveBusy, setArchiveBusy] = useState(false);
     const [openStatuses, setOpenStatuses] = useState(false);
+    // The project milestone graph (MIP-3166), the dialog the desktop header opens. Held as the
+    // project it was opened for: leaving that project or this screen (the phone's Back) closes it
+    // for good, so it does not come back by itself.
+    const [graphProjectId, setGraphProjectId] = useState<number | null>(null);
+    const graphProject = hasProject ? usePM.currentProject : null;
+    if (
+        graphProjectId !== null &&
+        (!isActiveRoute || graphProjectId !== graphProject?.projectId)
+    ) {
+        setGraphProjectId(null);
+    }
     const canManageStatuses = canCustomizeFields && !archived;
 
     // Archive the open project, or put an archived one back. The list moves at once; a refusal
@@ -370,6 +384,14 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                             <MoreVertRoundedIcon sx={{ fontSize: 20 }} />
                         </MenuButton>
                         <MenuSurface placement="bottom-end">
+                            {graphProject && (
+                                <MenuRow
+                                    icon={<AccountTreeRoundedIcon />}
+                                    onClick={() => setGraphProjectId(graphProject.projectId)}
+                                >
+                                    {t.tasks.tooltips.openMilestoneGraph}
+                                </MenuRow>
+                            )}
                             <MenuRow
                                 onClick={async () => {
                                     if (usePM.currentProject?.projectId) {
@@ -617,6 +639,20 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                         )}
                     </Box>
                 </MobileOverlay>
+            )}
+            {graphProject && graphProjectId === graphProject.projectId && (
+                <LazyTaskDiagram
+                    graphKind="milestones"
+                    myself={myself}
+                    projectId={graphProject.projectId}
+                    rootLabel={graphProject.projectName}
+                    rootTaskId={NO_ROOT_TASK_ID}
+                    usePM={usePM}
+                    useSM={useSM}
+                    useTM={useTM}
+                    open
+                    onClose={() => setGraphProjectId(null)}
+                />
             )}
             {importProjectId != null && openImportCsv && (
                 <ModalImportTasksCsv

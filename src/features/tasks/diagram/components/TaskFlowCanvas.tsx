@@ -71,6 +71,7 @@ import { FIT_PADDING, planInitialViewport } from "../utils/initialViewport";
 import { BAND_LABEL_NODE_TYPE, layoutDiagramGraph } from "../utils/layoutDiagramGraph";
 import { activeWorkRank, rowColumnsFor } from "../utils/layoutOptions";
 import { applyLineage } from "../utils/lineage";
+import { listenForTouchLineMove } from "../utils/touchLineMove";
 import { BandLabelNode } from "./BandLabelNode";
 import { DependencyEdge } from "./DependencyEdge";
 import { DiagramLegend } from "./DiagramLegend";
@@ -741,9 +742,14 @@ const CanvasInner = ({
         [isDark, P, rawAccent]
     );
 
+    // A finger moves a line end too (MIP-3170).
+    const canvasRef = useRef<HTMLDivElement>(null);
+    useEffect(() => listenForTouchLineMove(canvasRef.current!), []);
+
     return (
         // Focusable, so a click on the canvas puts the keyboard here (Backspace/Delete).
         <Box
+            ref={canvasRef}
             sx={containerSx}
             tabIndex={-1}
             onKeyDown={onCanvasKeyDown}

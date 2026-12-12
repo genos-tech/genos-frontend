@@ -119,7 +119,7 @@ const at = (c: HTMLElement, id: number) => {
 };
 const handleOf = (c: HTMLElement, id: number) => {
     act(() => {
-        // Focus again: a drag takes the handle away until the stop is pointed at again.
+        // Focus again: a drop takes the handle away until the stop is pointed at again.
         (stop(c, id) as SVGGElement).blur();
         (stop(c, id) as SVGGElement).focus();
     });
@@ -174,7 +174,7 @@ describe("dragging the handle", () => {
         const { container, add, remove } = renderView();
         drag(container, 11, EMPTY);
         expect(label()).toBe("Drop on the task blocked by Task 11");
-        expect(container.querySelector("[data-link-handle]")).toBeNull();
+        expect(container.querySelector('[data-link-handle="11"]')).toBeTruthy();
         pointer(window, "move", at(container, 12));
         expect(label()).toBe("Task 12 will be blocked by Task 11");
         expect(add).not.toHaveBeenCalled();
