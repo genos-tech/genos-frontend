@@ -1,4 +1,13 @@
-import { cloneElement, PointerEvent, ReactElement, ReactNode, useMemo, useState } from "react";
+import {
+    cloneElement,
+    createContext,
+    PointerEvent,
+    ReactElement,
+    ReactNode,
+    useContext,
+    useMemo,
+    useState,
+} from "react";
 import { Tooltip } from "@mui/joy";
 
 import { purplePalette } from "../../theme/purplePalette";
@@ -90,6 +99,14 @@ export type AppTooltipProps = {
     viewportPadding?: number;
 };
 
+/**
+ * `true` inside: tooltips are not mounted yet, only their triggers, under the name the tooltip
+ * would give them. For a surface with hundreds of tooltips nobody has pointed at (the task
+ * graph, MIP-3191). Turning it off REMOUNTS each trigger, so do it before a press can start.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export const TooltipHoldContext = createContext(false);
+
 const LIGHT = purplePalette.light;
 const DARK = purplePalette.dark;
 
@@ -131,6 +148,8 @@ export const AppTooltip = ({
     arrowColor,
     viewportPadding,
 }: AppTooltipProps) => {
+    const held = useContext(TooltipHoldContext) && open === undefined;
+
     // Hover state is only tracked when the caller opted into
     // suppression; otherwise Joy manages its own and this stays unused.
     const [hoverOpen, setHoverOpen] = useState(false);
@@ -190,6 +209,15 @@ export const AppTooltip = ({
         onPointerDown?: (e: PointerEvent) => void;
         onPointerLeave?: (e: PointerEvent) => void;
     }>;
+
+    if (held) {
+        // What Joy puts on a shut tooltip's trigger: the text as its name. The child's own
+        // label wins, as it does there.
+        const named = children as ReactElement<{ "aria-label"?: string }>;
+        return describeChild || typeof title !== "string" || named.props["aria-label"] != null
+            ? children
+            : cloneElement(named, { "aria-label": title });
+    }
 
     return (
         <Tooltip
