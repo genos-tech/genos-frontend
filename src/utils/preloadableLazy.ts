@@ -3,6 +3,7 @@ import {
     createElement,
     lazy,
     Suspense,
+    useEffect,
     useState,
     type ComponentProps,
     type ComponentType,
@@ -104,6 +105,44 @@ export const lazyScreen = <T extends ComponentType<any>>(
             { arrived: () => loaded, failed: createElement(Failed, props) },
             createElement(Lazy, props)
         );
+};
+
+/**
+ * `lazyScreen` for a screen that shows nothing until its code is here, with no `Suspense`:
+ * after a fallback React holds the content back for about 300 ms even when the code has
+ * already arrived, which is what a first opening then waits for (MIP-3181).
+ */
+export const screenWhenLoaded = <P extends object>(
+    load: () => Promise<ComponentType<P>>,
+    Failed: ComponentType<P>
+): ComponentType<P> => {
+    let loaded: ComponentType<P> | undefined;
+
+    return (props: P) => {
+        const [screen, setScreen] = useState<{ Impl?: ComponentType<P>; failed?: boolean }>(
+            () => ({
+                Impl: loaded,
+            })
+        );
+        useEffect(() => {
+            if (screen.Impl) return;
+            let gone = false;
+            load().then(
+                (component) => {
+                    loaded = component;
+                    if (!gone) setScreen({ Impl: component });
+                },
+                () => {
+                    if (!gone) setScreen({ failed: true });
+                }
+            );
+            return () => {
+                gone = true;
+            };
+        }, [screen.Impl]);
+        if (screen.failed) return createElement(Failed, props);
+        return screen.Impl ? createElement(screen.Impl, props) : null;
+    };
 };
 
 /** Fetches code a person is likely to ask for, once the first screen is over. */

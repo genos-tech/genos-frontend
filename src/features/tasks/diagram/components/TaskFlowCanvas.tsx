@@ -355,7 +355,7 @@ const CanvasInner = ({
                 ),
             });
             if (opts?.keep) {
-                // Back from another view: the cards and lines that look the same stay as they are.
+                // The cards and lines that look the same stay as they are.
                 setNodes((prev) => keepUnchanged(prev, laid.nodes));
                 setEdges((prev) => keepUnchanged(prev, laid.edges));
             } else {
@@ -432,9 +432,14 @@ const CanvasInner = ({
     // (and their edges) disappear / reappear in place without waiting
     // for the next graph refresh. If nothing is loaded yet (initial load
     // still in flight) the layout request of that load handles it.
+    // Not on mount, where the layout request draws: a second build there renders every card
+    // twice (MIP-3181). Cards that stay are kept, so only what appears is rendered.
+    const laidHideClosedRef = useRef(hideClosed);
     useEffect(() => {
+        if (laidHideClosedRef.current === hideClosed) return;
+        laidHideClosedRef.current = hideClosed;
         const loaded = getGraph();
-        if (loaded && active) assembleAndLayout(loaded);
+        if (loaded && active) assembleAndLayout(loaded, { keep: true });
         // `assembleAndLayout` already includes `hideClosed` in its
         // deps, so this effect would fire on `assembleAndLayout`
         // identity change too. Listing `hideClosed` explicitly keeps

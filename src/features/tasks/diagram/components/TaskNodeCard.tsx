@@ -25,6 +25,7 @@ import { PriorityIcon } from "../../components/meta/PriorityIcon";
 import { StatusLabel } from "../../components/meta/StatusLabel";
 import { useDiagramZIndex } from "../diagramZIndex";
 import { TaskNodeData } from "../types";
+import { sameCardData } from "../utils/keepUnchanged";
 import { NODE_WIDTH } from "../utils/layoutDiagram";
 import { getScheduleStatus } from "../utils/scheduleStatus";
 import {
@@ -387,8 +388,11 @@ export const TaskNodeView = ({
     );
 };
 
-export const TaskNodeCard = memo((props: NodeProps) => (
-    <TaskNodeView data={props.data as unknown as TaskNodeData} withHandles />
-));
+export const TaskNodeCard = memo(
+    (props: NodeProps) => (
+        <TaskNodeView data={props.data as unknown as TaskNodeData} withHandles />
+    ),
+    sameCardData
+);
 
 TaskNodeCard.displayName = "TaskNodeCard";
