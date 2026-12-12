@@ -9,10 +9,10 @@
  *
  * Decisions worth knowing before you edit:
  *
- *  - `text.tertiary` is the AA-readable `textSecondary` role, NOT the
- *    `textTertiary` role. Joy's `body-sm` and `body-xs` levels (about 1,050
- *    uses) are colored `text.tertiary`, and they carry content, not just
- *    meta. The 3:1 meta role would have dropped all of it below AA.
+ *  - `text.tertiary` is the `textSecondary` role, NOT the `textTertiary`
+ *    role. Joy's `body-sm` and `body-xs` levels (about 1,050 uses) are
+ *    colored `text.tertiary`, and they carry content, not just meta, so
+ *    they stay a step stronger than the quietest grey.
  *    Joy's `text.secondary` sits halfway between primary and that role.
  *  - The gradient is NOT in the `primary` palette. `solidBg` feeds Chip,
  *    Badge, Switch, Checkbox, Slider and progress bars as well as Button;

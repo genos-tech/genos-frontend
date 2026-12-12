@@ -2723,7 +2723,7 @@ const MilestonePreviewInner = ({
                         }}
                     >
                         <FlagRoundedIcon sx={{ color: "#f97316", fontSize: 18 }} />
-                        <Typography level="body-xs" sx={{ color: "neutral.500" }}>
+                        <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
                             {t.tasks.titleBlock.milestoneBadge}
                         </Typography>
                         <QuickStatusButtons

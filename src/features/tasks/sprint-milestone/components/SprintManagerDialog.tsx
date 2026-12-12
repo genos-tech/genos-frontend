@@ -162,7 +162,7 @@ const SprintRow = ({
                         </Button>
                     </>
                 ) : (
-                    <Typography level="body-xs" sx={{ color: "neutral.500" }}>
+                    <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
                         {sprint.startDate} → {sprint.endDate}
                     </Typography>
                 )}
@@ -187,7 +187,7 @@ const SprintRow = ({
 
             {milestonesInSprint.length > 0 && (
                 <Box sx={{ mt: 1.25, pl: 1, borderLeft: "2px solid", borderColor: "divider" }}>
-                    <Typography level="body-xs" sx={{ color: "neutral.500", mb: 0.5 }}>
+                    <Typography level="body-xs" sx={{ color: "text.tertiary", mb: 0.5 }}>
                         {t.tasks.sprintManager.milestonesHeader}
                     </Typography>
                     <Stack spacing={0.5}>
@@ -308,7 +308,7 @@ export const SprintManagerDialog = ({ open, onClose, projectId, useSM }: Props) 
                     fontWeight: 600,
                     textTransform: "uppercase",
                     letterSpacing: "0.08em",
-                    color: "neutral.500",
+                    color: "text.tertiary",
                     mb: 0.75,
                 }}
             >
@@ -316,7 +316,7 @@ export const SprintManagerDialog = ({ open, onClose, projectId, useSM }: Props) 
             </Typography>
             <Stack spacing={1}>
                 {items.length === 0 ? (
-                    <Typography level="body-xs" sx={{ color: "neutral.400" }}>
+                    <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
                         {t.tasks.sprintManager.none}
                     </Typography>
                 ) : (

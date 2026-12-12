@@ -411,7 +411,7 @@ const roleRows = (r: RoleColors): { group: string; rows: RoleRow[] }[] => {
                     paint: r.textTertiary,
                     use: "IDs, timestamps, placeholders",
                     ratio: onSurface(r.textTertiary),
-                    min: 3,
+                    min: 4.5,
                 },
                 {
                     name: "text-disabled",

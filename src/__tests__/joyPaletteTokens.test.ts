@@ -5,8 +5,8 @@
  * `designTokens.test.ts` checks the ROLES. That is not enough: what a Joy
  * component shows is decided by which role Joy's palette points at. The
  * case that motivated this file: Joy colors `body-sm` and `body-xs` (about
- * 1,050 uses) with `text.tertiary`, and the tertiary ROLE is only held to
- * 3:1. This test reads the values Joy really resolves and holds every text
+ * 1,050 uses) with `text.tertiary`, and the tertiary ROLE is the quietest
+ * grey, only 3:1 on hover and selected washes. This test reads the values Joy really resolves and holds every text
  * pairing to WCAG AA, so a re-pointed palette can't quietly drop content
  * below it.
  */
@@ -60,7 +60,7 @@ describe.each(cases)("Joy palette: %s / %s", (id, mode) => {
         }
     });
 
-    it("tertiary is the AA role, not the 3:1 meta role", () => {
+    it("tertiary is the stronger role, not the meta role", () => {
         const roles = buildRoles(id, mode);
         expect(text.tertiary).toBe(roles.textSecondary);
         expect(text.tertiary).not.toBe(roles.textTertiary);
