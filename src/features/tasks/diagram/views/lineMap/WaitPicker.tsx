@@ -49,10 +49,10 @@ export const WaitPicker = ({
             onClose={onClose}
         >
             <Input
+                autoComplete="off"
                 // Opens ready to type. Not on a touch screen, where focus brings up the
                 // keyboard over the list.
                 autoFocus={!coarsePointer()}
-                autoComplete="off"
                 name="line-map-wait-search"
                 placeholder={`${text.pickerSearch}…`}
                 size="sm"
