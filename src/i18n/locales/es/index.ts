@@ -6414,6 +6414,10 @@ export const es: DeepPartial<FullMessages> = {
                 cardAriaLabel: "{id} {title}, {status}",
                 cardAriaHint:
                     "Pulsa Intro o Espacio para abrir la vista previa. Las flechas llevan a una tarea enlazada.",
+                edgeAriaHint:
+                    "Pulsa Intro o Espacio para seleccionar un enlace y Supr para quitarlo. Esc cancela.",
+                canvasControls: "Controles de zoom",
+                canvasMinimap: "Mapa general",
                 healthSummary: "Cerrado {actualPct}% · Esperado {expectedPct}%",
                 expectedByToday: "Esperado para hoy: {expectedPct}%",
                 openBlockerOne: "{count} bloqueador abierto",

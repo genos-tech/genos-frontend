@@ -9417,6 +9417,10 @@ export const ja: DeepPartial<FullMessages> = {
                 cardAriaLabel: "{id} {title}、{status}",
                 cardAriaHint:
                     "Enter キーまたはスペースキーでプレビューを開きます。矢印キーでリンクされたタスクへ移動します。",
+                edgeAriaHint:
+                    "Enter キーまたはスペースキーでリンクを選び、削除キーで削除します。エスケープキーでキャンセルします。",
+                canvasControls: "ズーム操作",
+                canvasMinimap: "全体マップ",
                 healthSummary: "完了済み {actualPct}% · 予想 {expectedPct}%",
                 expectedByToday: "今日までの予想: {expectedPct}%",
                 openBlockerOne: "未解決のブロッカー {count} 件",

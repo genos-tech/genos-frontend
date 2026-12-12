@@ -174,7 +174,7 @@ describe("a status is one icon and one color on the graph nodes too", () => {
     it("the status menu lists every status with the same mark, and picking one changes it", () => {
         const onChange = vi.fn();
         render(withContext(<TaskNodeView data={data({ onChange, task: { status: "Open" } })} />));
-        fireEvent.click(screen.getByRole("button", { name: /Open/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Open" }));
         const items = screen.getAllByRole("menuitem");
         expect(items.length).toBe(STATUS_NAMES.length);
         const wip = items.find((el) => within(el).queryByText("WIP"));
@@ -187,7 +187,7 @@ describe("a status is one icon and one color on the graph nodes too", () => {
     it("picking the status the task already has changes nothing", () => {
         const onChange = vi.fn();
         render(withContext(<TaskNodeView data={data({ onChange, task: { status: "Open" } })} />));
-        fireEvent.click(screen.getByRole("button", { name: /Open/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Open" }));
         const open = screen.getAllByRole("menuitem").find((el) => within(el).queryByText("Open"));
         fireEvent.click(open as HTMLElement);
         expect(onChange).not.toHaveBeenCalled();
@@ -755,7 +755,7 @@ describe("bugs found by looking at the graph in a browser", () => {
                 </div>
             )
         );
-        fireEvent.click(screen.getByRole("button", { name: /Open/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Open" }));
         const items = screen.getAllByRole("menuitem");
         fireEvent.keyDown(items[0], { key: "Escape" });
         expect(onClose).not.toHaveBeenCalled();
