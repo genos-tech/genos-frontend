@@ -154,7 +154,7 @@ describe("the status menu offers the project's statuses (MIP-3035)", () => {
         projectStatuses.rows = ROWS;
         const d = data(over);
         render(withContext(<TaskNodeView data={d} />));
-        fireEvent.click(screen.getByRole("button", { name: /Open|Ready|WIP|In QA/ }));
+        fireEvent.click(screen.getByRole("button", { name: /^(Open|Ready|WIP|In QA)$/ }));
         return d;
     };
     const item = (name: string) =>

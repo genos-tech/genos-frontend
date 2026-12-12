@@ -9030,7 +9030,7 @@ export const fr: DeepPartial<FullMessages> = {
             setDates: "+ Définir les dates",
             noDates: "Aucune date",
             external: "Externe",
-            durationDays: "{count}d",
+            durationDays: "{count} j",
             overdueCount: "{count} en retard",
             dueSoonCount: "{count} bientôt à échéance",
             blockedCount: "{count} bloqué",
@@ -9240,12 +9240,12 @@ export const fr: DeepPartial<FullMessages> = {
                 late: "En retard",
                 start: "Démarrer",
                 startLabel: "Démarrer {task}",
-                waitsOn: "Attend {tasks}",
+                waitsOn: "Bloquée par {tasks}",
                 waitsOutside:
-                    "Attend {count, plural, one {# tâche} other {# tâches}} hors de ce graphe",
-                unlocks: "Retient {tasks}",
+                    "Bloquée par {count, plural, one {# tâche} other {# tâches}} hors de ce graphe",
+                unlocks: "Bloque {tasks}",
                 markBlocks: "Bloque la tâche choisie",
-                markHeldUp: "Retenue par la tâche choisie",
+                markHeldUp: "Bloquée par la tâche choisie",
                 workedOutAria: "Date estimée {date}. Fixer la date",
                 openTask: "Ouvrir la tâche",
                 setDate: "Fixer la date",
@@ -9253,8 +9253,6 @@ export const fr: DeepPartial<FullMessages> = {
                 unassigned: "Non assignée",
                 finish: "Fin",
                 canSlip: "Marge",
-                waitsOnHeading: "Attend",
-                unlocksHeading: "Retient",
                 nothing: "Rien",
                 noDueLatest: "Aucune échéance, mesuré jusqu'à la dernière tâche",
                 noDueSprint: "Aucune échéance, mesuré jusqu'à la fin du sprint",
@@ -9274,27 +9272,27 @@ export const fr: DeepPartial<FullMessages> = {
                 headline: "{linked} jalons ouverts sur {total} sont liés à un autre",
                 headlineNone: "Aucun jalon ouvert n’est lié à un autre",
                 explain:
-                    "Deux jalons sont liés quand une tâche de l’un bloque une tâche de l’autre. La flèche pointe vers celui qui attend.",
+                    "Deux jalons sont liés quand une tâche de l’un bloque une tâche de l’autre. La flèche pointe vers celui qui est bloqué.",
                 explainNone:
                     "Des jalons sont liés quand une tâche de l’un bloque une tâche d’un autre. Aucun ne l’est aujourd’hui : il n’y a pas de carte à tracer.",
-                early: "{waiter} est à échéance le {date}, avant {blocker} qu’il attend (échéance le {blockerDate}).",
+                early: "{waiter} est à échéance le {date}, avant {blocker} qui le bloque (échéance le {blockerDate}).",
                 mapLabel: "Jalons liés, à leurs dates",
                 noDateTitle: "Liés, mais sans date : absents de la carte",
                 unlinkedTitle: "Non liés à un autre jalon",
                 legendLink: "L’un bloque l’autre",
-                legendEarly: "Échéance avant ce qu’il attend",
+                legendEarly: "Échéance avant ce qui le bloque",
                 legendSprint: "Anneau en pointillés : fin du sprint",
                 footer: "Les jalons fermés ne sont pas affichés. Appuyez sur un jalon pour ouvrir son graphe de tâches.",
                 footerAll: "Appuyez sur un jalon pour ouvrir son graphe de tâches.",
                 tips: {
-                    view: "Les jalons ouverts qui s’attendent, à leurs échéances.",
+                    view: "Les jalons ouverts qui se bloquent, à leurs échéances.",
                     head: "Ne compte que les jalons ouverts. Un jalon est lié quand l’une de ses tâches ouvertes bloque une tâche ouverte d’un autre jalon ouvert de ce projet, ou est bloquée par elle.",
                     link: "Au moins une tâche ouverte du premier jalon bloque une tâche ouverte du second. La flèche pointe vers le second.",
-                    early: "Le jalon qui attend a une échéance plus proche que celui qu’il attend. Déplacez l’une des deux dates ou retirez le blocage entre leurs tâches.",
+                    early: "Le jalon bloqué a une échéance plus proche que celui qui le bloque. Déplacez l’une des deux dates ou retirez le blocage entre leurs tâches.",
                     today: "La date du jour sur cet appareil.",
                     noDate: "Ils n’ont ni échéance ni fin de sprint : aucun jour où les placer. Fixez une échéance pour les voir sur la carte.",
                     unlinked:
-                        "Aucune tâche ouverte ici ne bloque ni n’attend une tâche d’un autre jalon ouvert.",
+                        "Aucune tâche ouverte ici ne bloque une tâche d’un autre jalon ouvert, ni n’est bloquée par elle.",
                 },
             },
             projectRunway: {
@@ -9330,8 +9328,8 @@ export const fr: DeepPartial<FullMessages> = {
                 dueAfter:
                     "{count, plural, one {# tâche arrive à échéance après le jalon} other {# tâches arrivent à échéance après le jalon}}",
                 overdue: "{count, plural, one {# tâche en retard} other {# tâches en retard}}",
-                waitsOn: "Attend {names}",
-                holdsUp: "Retient {names}",
+                waitsOn: "Bloqué par {names}",
+                holdsUp: "Bloque {names}",
                 progress: "{closed} fermées sur {total}",
                 noTasks: "Pas encore de tâches",
                 due: "Échéance {date}",
@@ -9347,7 +9345,7 @@ export const fr: DeepPartial<FullMessages> = {
                     head: "Compte tous les jalons ouverts de ce projet, sans les fermés. Chacun a un verdict, calculé à partir de son échéance et de ses tâches ouvertes.",
                     late: "L’échéance est passée et le jalon a encore des tâches ouvertes.",
                     miss: "Même si ses tâches avancent en parallèle dès aujourd’hui, le travail finit après l’échéance. Calculé avec l’effort, les dates et les blocages de ses tâches ouvertes.",
-                    wait: "Toutes les tâches ouvertes sont Pending ou Blocked, ou attendent une tâche ouverte : personne ne peut y travailler maintenant. Ou bien un autre jalon bloque celui-ci en entier.",
+                    wait: "Toutes les tâches ouvertes sont Pending ou Blocked, ou bloquées par une tâche ouverte : personne ne peut y travailler maintenant. Ou bien un autre jalon bloque celui-ci en entier.",
                     ok: "La fin au plus tôt ne dépasse pas l’échéance et au moins une tâche peut être traitée maintenant.",
                     noDate: "Aucune date à comparer. Définissez une échéance pour obtenir un verdict.",
                     empty: "Le jalon est ouvert mais sans tâche ouverte : il n’y a encore rien à juger.",
@@ -9379,7 +9377,7 @@ export const fr: DeepPartial<FullMessages> = {
                 empty: "Aucune tâche ouverte à dessiner",
                 today: "Aujourd'hui",
                 stopName: "{id}, {title}, {date}, {spare}",
-                dateWorkedOut: "{date}, calculée",
+                dateWorkedOut: "{date}, estimée",
                 spare: "{count, plural, one {# jour de marge} other {# jours de marge}}",
                 noSpare: "aucun jour de marge",
                 over: "{count, plural, one {# jour de retard} other {# jours de retard}}",
@@ -9393,8 +9391,6 @@ export const fr: DeepPartial<FullMessages> = {
                 unassigned: "Non assignée",
                 finishes: "Se termine",
                 canSlip: "Peut glisser",
-                waitsOn: "Attend",
-                holdsUp: "Retient",
                 nothing: "Rien",
                 openTask: "Ouvrir la tâche",
                 start: "Démarrer",
@@ -9407,18 +9403,17 @@ export const fr: DeepPartial<FullMessages> = {
                 sprintMark: "Fin du sprint : {date}",
                 dueSet: "Échéance fixée au {date}",
                 dueMoved: "Échéance déplacée au {date}",
-                linkHandle: "Faites glisser sur la tâche qui attend « {first} »",
-                linkHint: "Déposez sur la tâche qui attend {first}",
-                linkPreview: "{waiting} attendra {first}",
-                linkLoop: "Cela créerait une boucle : {first} attend déjà {waiting}.",
-                linkAlready: "{waiting} attend déjà {first}.",
-                linkAdded: "{waiting} attend maintenant {first}",
-                linkRemoved: "{waiting} n’attend plus {first}",
+                linkHandle: "Faites glisser sur la tâche bloquée par « {first} »",
+                linkHint: "Déposez sur la tâche bloquée par {first}",
+                linkPreview: "{waiting} sera bloquée par {first}",
+                linkLoop: "Cela créerait une boucle : {first} est déjà bloquée par {waiting}.",
+                linkAlready: "{waiting} est déjà bloquée par {first}.",
+                linkAdded: "{waiting} est maintenant bloquée par {first}",
+                linkRemoved: "{waiting} n’est plus bloquée par {first}",
                 removeLink: "Supprimer ce lien",
-                removeLinkOf: "Supprimer le lien : {waiting} attend {first}",
+                removeLinkOf: "Supprimer le lien : {waiting} est bloquée par {first}",
                 linkInherited: "Défini sur une tâche parente. Supprimez-le là-bas.",
-                addWait: "Ajouter une tâche attendue",
-                pickerTitle: "Qu’attend « {title} » ?",
+                pickerTitle: "Par quoi « {title} » est-elle bloquée ?",
                 pickerSearch: "Rechercher des tâches",
                 pickerNone: "Aucune tâche correspondante",
                 moving: "Échéance {date}. Entrée pour enregistrer, Échap pour annuler.",
@@ -9429,7 +9424,7 @@ export const fr: DeepPartial<FullMessages> = {
                 summary: {
                     dueAfterParent:
                         "{count, plural, one {# tâche est due après sa tâche parente.} other {# tâches sont dues après leur tâche parente.}}",
-                    hint: "Genos le calcule à partir des liens entre les tâches. Une tâche finit à son échéance, plus tard si ce qu’elle attend finit plus tard, ou à une date calculée d’après son niveau d’effort. Les jours ouvrés vont du lundi au vendredi.",
+                    hint: "Genos le calcule à partir des liens entre les tâches. Une tâche finit à son échéance, plus tard si ce qui la bloque finit plus tard, ou à une date calculée d’après son niveau d’effort. Les jours ouvrés vont du lundi au vendredi.",
                     decides: "La ligne épaisse qui finit par « {task} » fixe cette date.",
                 },
                 sure: {
@@ -9441,12 +9436,12 @@ export const fr: DeepPartial<FullMessages> = {
                     noEffort:
                         "Tâches sans niveau d’effort, comptées pour 1 jour : {count} sur {total}.",
                     noLinks:
-                        "{count, plural, one {# tâche n’a aucun lien : si elle doit en attendre une autre, cette vue ne peut pas le savoir.} other {# tâches n’ont aucun lien : si l’une doit en attendre une autre, cette vue ne peut pas le savoir.}}",
+                        "{count, plural, one {# tâche n’a aucun lien : si une autre la bloque, cette vue ne peut pas le savoir.} other {# tâches n’ont aucun lien : si l’une en bloque une autre, cette vue ne peut pas le savoir.}}",
                     outsideMilestone:
-                        "{count, plural, one {# tâche attend un travail hors de ce jalon. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.} other {# tâches attendent un travail hors de ce jalon. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.}}",
+                        "{count, plural, one {# tâche est bloquée par un travail hors de ce jalon. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.} other {# tâches sont bloquées par un travail hors de ce jalon. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.}}",
                     outsideTask:
-                        "{count, plural, one {# tâche attend un travail hors de ce graphe. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.} other {# tâches attendent un travail hors de ce graphe. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.}}",
-                    loop: "{tasks} s’attendent en boucle : aucun ordre n’est correct. Retirez l’un des liens.",
+                        "{count, plural, one {# tâche est bloquée par un travail hors de ce graphe. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.} other {# tâches sont bloquées par un travail hors de ce graphe. Aucun jour n’est compté pour ce travail : la fin peut être plus tardive.}}",
+                    loop: "{tasks} se bloquent en boucle : aucun ordre n’est correct. Retirez l’un des liens.",
                     estimatedShort: "{count} sur {total} estimées",
                     noEffortShort: "{count} sans effort",
                     noLinksShort: "{count} sans lien",
@@ -9456,8 +9451,8 @@ export const fr: DeepPartial<FullMessages> = {
                 outside: {
                     milestone: "hors de ce jalon",
                     task: "hors de ce graphe",
-                    waits: "Attend {tasks}",
-                    holds: "Retient {tasks}",
+                    waits: "Bloquée par {tasks}",
+                    holds: "Bloque {tasks}",
                 },
                 // What each word, figure and estimated date means.
                 tips: {
@@ -9471,10 +9466,10 @@ export const fr: DeepPartial<FullMessages> = {
                         "{count, plural, one {# ligne avec plus de marge est masquée. Appuyez pour l’afficher aussi.} other {# lignes avec plus de marge sont masquées. Appuyez pour les afficher aussi.}}",
                     showFewer: "Revient aux {count} lignes avec le moins de jours de marge.",
                     estimatedDate:
-                        "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qu’elle attend (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
+                        "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qui la bloque (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
                     dueDate: "Fin prévue : l’échéance fixée sur cette tâche.",
                     pushedDate:
-                        "Fin prévue. Elle dépasse l’échéance ({due}) à cause de ce que cette tâche attend.",
+                        "Fin prévue. Elle dépasse l’échéance ({due}) à cause de ce qui bloque cette tâche.",
                     lateDate:
                         "L’échéance ({due}) est passée ; c’est le premier jour où Genos prévoit la fin de la tâche.",
                     spareDue:
@@ -9490,7 +9485,7 @@ export const fr: DeepPartial<FullMessages> = {
                         "Tâches ouvertes de ce graphe qui ne peuvent pas commencer avant la fin de celle-ci.",
                     link: "Une flèche va d’une tâche vers une tâche qu’elle bloque. Appuyez sur un cercle pour suivre sa chaîne.",
                     outside:
-                        "Cette tâche attend aussi une tâche ouverte absente de ce graphe ; son emplacement est écrit dessous. Appuyez sur le cercle pour voir laquelle. Ses jours ne sont pas comptés.",
+                        "Cette tâche est aussi bloquée par une tâche ouverte absente de ce graphe ; son emplacement est écrit dessous. Appuyez sur le cercle pour voir laquelle. Ses jours ne sont pas comptés.",
                     start: "Passe cette tâche en WIP (en cours).",
                     todo: "Ouverte, et rien ne la retient.",
                     doing: "Quelqu’un y travaille (WIP).",
@@ -9509,7 +9504,7 @@ export const fr: DeepPartial<FullMessages> = {
             tips: {
                 overCount:
                     "Tâches marquées en retard dans la liste : leur fin est prévue après le dernier jour possible. Celles dont l’échéance est passée sont comptées aussi.",
-                lands: "« Fin prévue » est le jour où Genos prévoit la fin de la dernière tâche ouverte, d’après les échéances, les dates de début, l’effort et les tâches qui en attendent d’autres.",
+                lands: "« Fin prévue » est le jour où Genos prévoit la fin de la dernière tâche ouverte, d’après les échéances, les dates de début, l’effort et les tâches qui en bloquent d’autres.",
                 landsDue:
                     "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés (lundi à vendredi), à l’échéance du jalon ou de la tâche de ce graphe.",
                 landsSprint:
@@ -9520,16 +9515,16 @@ export const fr: DeepPartial<FullMessages> = {
                 estimated:
                     "Tâches sans échéance. Genos a estimé leurs dates ; rien n’est enregistré tant que vous n’avez pas fixé de date.",
                 groupNow:
-                    "Tâches sans rien à attendre : ni Pending ni Blocked, et sans tâche encore ouverte avant elles. Celles en cours sont comprises. Les moins de marge en premier.",
+                    "Tâches que rien ne bloque : ni Pending ni Blocked, et sans tâche encore ouverte avant elles. Celles en cours sont comprises. Les moins de marge en premier.",
                 groupWaiting:
-                    "Tâches en Pending ou Blocked, ou qui attendent une tâche encore ouverte. Les moins de marge en premier.",
+                    "Tâches en Pending ou Blocked, ou bloquées par une tâche encore ouverte. Les moins de marge en premier.",
                 groupDone:
                     "Tâches terminées. Elles sont listées tant que les tâches fermées sont affichées.",
                 estimatedDate:
-                    "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qu’elle attend (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
+                    "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qui la bloque (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
                 dueDate: "Fin prévue : l’échéance fixée sur cette tâche.",
                 pushedDate:
-                    "Fin prévue. Elle dépasse l’échéance ({due}) à cause de ce que cette tâche attend.",
+                    "Fin prévue. Elle dépasse l’échéance ({due}) à cause de ce qui bloque cette tâche.",
                 lateDate:
                     "L’échéance ({due}) est passée ; c’est le premier jour où Genos prévoit la fin de la tâche.",
                 doneDate: "L’échéance de cette tâche terminée.",
@@ -9550,8 +9545,8 @@ export const fr: DeepPartial<FullMessages> = {
                     "Blocages ouverts hors de ce graphe. Ils retiennent la tâche sans ajouter de jours au planning.",
                 unlocks:
                     "Tâches ouvertes de ce graphe qui ne peuvent pas commencer avant la fin de celle-ci.",
-                markBlocks: "La tâche choisie attend celle-ci.",
-                markHeldUp: "Cette tâche attend la tâche choisie.",
+                markBlocks: "Cette tâche bloque la tâche choisie.",
+                markHeldUp: "Cette tâche est bloquée par la tâche choisie.",
                 finish: "Le jour où Genos prévoit la fin de cette tâche. ~ indique une date estimée.",
                 noDueLatest:
                     "Ce graphe n’a pas d’échéance : la marge est comptée à rebours depuis la dernière fin prévue.",
@@ -9562,7 +9557,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Les tâches en cartes, reliées par les liens de hiérarchie et de blocage.",
                 viewRunway:
                     "Les tâches ouvertes classées selon les jours ouvrés dont chacune peut glisser.",
-                viewLineMap: "Chaque ligne est une chaîne de tâches qui s’attendent.",
+                viewLineMap: "Chaque ligne est une chaîne de tâches où l’une bloque la suivante.",
                 viewWorkload:
                     "Qui porte quoi : les tâches ouvertes de chaque personne, en points d’effort.",
             },
@@ -9593,6 +9588,10 @@ export const fr: DeepPartial<FullMessages> = {
                 cardAriaLabel: "{id} {title}, {status}",
                 cardAriaHint:
                     "Appuyez sur Entrée ou Espace pour ouvrir l'aperçu. Les flèches mènent à une tâche liée.",
+                edgeAriaHint:
+                    "Appuyez sur Entrée ou Espace pour sélectionner un lien, puis sur Suppr pour le retirer. Échap annule.",
+                canvasControls: "Commandes de zoom",
+                canvasMinimap: "Vue d'ensemble",
                 healthSummary: "{actualPct}% fermé · {expectedPct}% attendu",
                 expectedByToday: "Attendu d'ici aujourd'hui : {expectedPct}%",
                 openBlockerOne: "{count} bloqueur ouvert",

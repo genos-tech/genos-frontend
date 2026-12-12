@@ -8027,8 +8027,8 @@ export const ja: DeepPartial<FullMessages> = {
             addCta: "依存関係を追加する",
             addCtaTooltip:
                 "これをブロックするタスク、またはこれをブロックするタスクをリンクします。",
-            blockingLabel: "ブロッキング",
-            blockedByLabel: "によってブロックされました",
+            blockingLabel: "ブロック先",
+            blockedByLabel: "ブロック元",
             addRowTooltip: "{label}に追加",
             noneLabel: "なし",
             blockedBadge: "ブロックされました",
@@ -9075,11 +9075,11 @@ export const ja: DeepPartial<FullMessages> = {
                 late: "遅延",
                 start: "開始",
                 startLabel: "{task}を開始",
-                waitsOn: "{tasks}を待っています",
-                waitsOutside: "このグラフ外の{count, plural, other {#件}}のタスクを待っています",
-                unlocks: "{tasks}を止めています",
-                markBlocks: "選択中のタスクを止めています",
-                markHeldUp: "選択中のタスクに止められています",
+                waitsOn: "ブロック元: {tasks}",
+                waitsOutside: "ブロック元: このグラフ外の{count, plural, other {#件}}",
+                unlocks: "ブロック先: {tasks}",
+                markBlocks: "選択中のタスクをブロック",
+                markHeldUp: "選択中のタスクがブロック",
                 workedOutAria: "推定日 {date}。日付を設定",
                 openTask: "タスクを開く",
                 setDate: "日付を設定",
@@ -9087,8 +9087,6 @@ export const ja: DeepPartial<FullMessages> = {
                 unassigned: "未割り当て",
                 finish: "完了予定",
                 canSlip: "遅らせられる日数",
-                waitsOnHeading: "待っている先",
-                unlocksHeading: "止めている先",
                 nothing: "なし",
                 noDueLatest: "期限が未設定のため、最も遅いタスクを基準にしています",
                 noDueSprint: "期限が未設定のため、スプリント終了日を基準にしています",
@@ -9106,27 +9104,27 @@ export const ja: DeepPartial<FullMessages> = {
                 headline: "未完了のマイルストーン{total}件中{linked}件が、他とつながっています",
                 headlineNone: "他とつながっている未完了のマイルストーンはありません",
                 explain:
-                    "あるマイルストーンのタスクが別のマイルストーンのタスクをブロックすると、2つはつながります。矢印は待つ側を指します。",
+                    "あるマイルストーンのタスクが別のマイルストーンのタスクをブロックすると、2つはつながります。矢印はブロックされている側を指します。",
                 explainNone:
                     "あるマイルストーンのタスクが別のマイルストーンのタスクをブロックすると、つながります。今はないため、描くマップがありません。",
-                early: "{waiter}の期限（{date}）が、待っている{blocker}の期限（{blockerDate}）より前です。",
+                early: "{waiter}の期限（{date}）が、ブロック元の{blocker}の期限（{blockerDate}）より前です。",
                 mapLabel: "つながっているマイルストーンと日付",
                 noDateTitle: "つながりはあるが日付がないため、マップにないもの",
                 unlinkedTitle: "他とつながっていないマイルストーン",
                 legendLink: "一方が他方をブロック",
-                legendEarly: "待つ相手より期限が前",
+                legendEarly: "ブロック元より期限が前",
                 legendSprint: "破線の輪：スプリントの終了日",
                 footer: "完了したマイルストーンは表示しません。マイルストーンを押すと、そのタスクグラフが開きます。",
                 footerAll: "マイルストーンを押すと、そのタスクグラフが開きます。",
                 tips: {
-                    view: "互いに待ち合う未完了のマイルストーンを、期限の日に並べます。",
+                    view: "ブロック関係でつながる未完了のマイルストーンを、期限の日に並べます。",
                     head: "未完了のマイルストーンだけを数えます。その未完了タスクが、このプロジェクトの別の未完了マイルストーンの未完了タスクをブロックする、またはブロックされている場合に「つながっている」とします。",
                     link: "1つ目のマイルストーンの未完了タスクが、2つ目の未完了タスクを1件以上ブロックしています。矢印は2つ目を指します。",
-                    early: "待つ側の期限が、待つ相手の期限より前です。どちらかの日付を動かすか、タスク間のブロック関係を外してください。",
+                    early: "ブロックされている側の期限が、ブロック元の期限より前です。どちらかの日付を動かすか、タスク間のブロック関係を外してください。",
                     today: "この端末の今日の日付です。",
                     noDate: "期限もスプリント終了日もないため、置く日がありません。期限を設定するとマップに表示されます。",
                     unlinked:
-                        "ここの未完了タスクは、別の未完了マイルストーンのタスクをブロックしておらず、待ってもいません。",
+                        "ここの未完了タスクは、別の未完了マイルストーンのタスクをブロックしておらず、ブロックされてもいません。",
                 },
             },
             projectRunway: {
@@ -9159,8 +9157,8 @@ export const ja: DeepPartial<FullMessages> = {
                 someWait: "{total}件中{wait}件が待ち",
                 dueAfter: "{count, plural, other {#}}件のタスクの期限がマイルストーンより後",
                 overdue: "{count, plural, other {#}}件のタスクが期限超過",
-                waitsOn: "{names} を待っています",
-                holdsUp: "{names} を止めています",
+                waitsOn: "ブロック元: {names}",
+                holdsUp: "ブロック先: {names}",
                 progress: "{total}件中{closed}件完了",
                 noTasks: "タスクはまだありません",
                 due: "期限 {date}",
@@ -9175,7 +9173,7 @@ export const ja: DeepPartial<FullMessages> = {
                     head: "このプロジェクトの未完了マイルストーンをすべて数えます（完了済みは除く）。判定は1件につき1つで、期限と未完了タスクから求めます。",
                     late: "期限を過ぎても、未完了のタスクがあります。",
                     miss: "今日からタスクを並行して進めても、期限より後に終わる見込みです。未完了タスクの工数レベル、日付、ブロック関係から計算します。",
-                    wait: "未完了タスクがすべて Pending か Blocked、または未完了のタスクを待っているため、今は誰も進められません。または、別のマイルストーンがこのマイルストーン全体をブロックしています。",
+                    wait: "未完了タスクがすべて Pending か Blocked、または未完了のタスクにブロックされているため、今は誰も進められません。または、別のマイルストーンがこのマイルストーン全体をブロックしています。",
                     ok: "最短の完了日が期限以内で、今すぐ進められるタスクが1件以上あります。",
                     noDate: "比べる日付がありません。期限を設定すると判定されます。",
                     empty: "マイルストーンは未完了ですが、未完了のタスクがないため、まだ判定できません。",
@@ -9208,7 +9206,7 @@ export const ja: DeepPartial<FullMessages> = {
                 empty: "描画する未完了タスクはありません",
                 today: "今日",
                 stopName: "{id}、{title}、{date}、{spare}",
-                dateWorkedOut: "{date}(算出)",
+                dateWorkedOut: "{date}(推定)",
                 spare: "余裕{count, plural, other {#日}}",
                 noSpare: "余裕日なし",
                 over: "{count, plural, other {#日}}超過",
@@ -9222,8 +9220,6 @@ export const ja: DeepPartial<FullMessages> = {
                 unassigned: "未割り当て",
                 finishes: "完了予定",
                 canSlip: "遅らせられる日数",
-                waitsOn: "待っているタスク",
-                holdsUp: "待たせているタスク",
                 nothing: "なし",
                 openTask: "タスクを開く",
                 start: "開始",
@@ -9235,18 +9231,17 @@ export const ja: DeepPartial<FullMessages> = {
                 sprintMark: "スプリント終了 {date}",
                 dueSet: "期限を{date}に設定しました",
                 dueMoved: "期限を{date}に変更しました",
-                linkHandle: "「{first}」の完了を待つタスクへドラッグ",
-                linkHint: "{first}の完了を待つタスクの上で離してください",
-                linkPreview: "{waiting}は{first}の完了を待つようになります",
-                linkLoop: "ループになります：{first}はすでに{waiting}の完了を待っています。",
-                linkAlready: "{waiting}はすでに{first}の完了を待っています。",
-                linkAdded: "{waiting}は{first}の完了を待つようになりました",
-                linkRemoved: "{waiting}は{first}の完了を待たなくなりました",
+                linkHandle: "「{first}」がブロックするタスクへドラッグ",
+                linkHint: "{first}がブロックするタスクの上で離してください",
+                linkPreview: "{waiting}は{first}にブロックされるようになります",
+                linkLoop: "ループになります：{first}はすでに{waiting}にブロックされています。",
+                linkAlready: "{waiting}はすでに{first}にブロックされています。",
+                linkAdded: "{waiting}は{first}にブロックされるようになりました",
+                linkRemoved: "{waiting}は{first}にブロックされなくなりました",
                 removeLink: "このつながりを削除",
-                removeLinkOf: "つながりを削除：{waiting}は{first}の完了を待っています",
+                removeLinkOf: "つながりを削除：{waiting}は{first}にブロックされています",
                 linkInherited: "親タスクに設定されています。そちらで削除してください。",
-                addWait: "待つタスクを追加",
-                pickerTitle: "「{title}」は何の完了を待ちますか？",
+                pickerTitle: "「{title}」のブロック元は？",
                 pickerSearch: "タスクを検索",
                 pickerNone: "該当するタスクはありません",
                 moving: "期限 {date}。Enterで保存、エスケープキーで取り消します。",
@@ -9257,7 +9252,7 @@ export const ja: DeepPartial<FullMessages> = {
                 summary: {
                     dueAfterParent:
                         "{count, plural, other {#件のタスクは期限が親タスクより後です。}}",
-                    hint: "タスク間の依存関係から計算しています。タスクは期限の日に終わり、待ち先が遅れればその後になります。期限がなければEffortレベルから推定します。稼働日は月曜〜金曜です。",
+                    hint: "タスク間の依存関係から計算しています。タスクは期限の日に終わり、ブロック元が遅れればその後になります。期限がなければEffortレベルから推定します。稼働日は月曜〜金曜です。",
                     decides: "「{task}」で終わる太いラインが、この日付を決めています。",
                 },
                 sure: {
@@ -9269,12 +9264,12 @@ export const ja: DeepPartial<FullMessages> = {
                     noEffort:
                         "{total} 件中 {count} 件はEffortレベルがないため、1 日と数えています。",
                     noLinks:
-                        "{count, plural, other {# 件のタスクには依存関係がありません。何かを待つ必要があっても、この表示ではわかりません。}}",
+                        "{count, plural, other {# 件のタスクには依存関係がありません。ほかのタスクにブロックされていても、この表示ではわかりません。}}",
                     outsideMilestone:
-                        "{count, plural, other {# 件のタスクがこのマイルストーンの外の作業を待っています。その作業の日数は数えていないため、終了は遅くなることがあります。}}",
+                        "{count, plural, other {# 件のタスクがこのマイルストーンの外の作業にブロックされています。その作業の日数は数えていないため、終了は遅くなることがあります。}}",
                     outsideTask:
-                        "{count, plural, other {# 件のタスクがこのグラフの外の作業を待っています。その作業の日数は数えていないため、終了は遅くなることがあります。}}",
-                    loop: "{tasks} は互いに待ち合って循環しているため、正しい順番がありません。依存関係を 1 つ外してください。",
+                        "{count, plural, other {# 件のタスクがこのグラフの外の作業にブロックされています。その作業の日数は数えていないため、終了は遅くなることがあります。}}",
+                    loop: "{tasks} は互いにブロックし合って循環しているため、正しい順番がありません。依存関係を 1 つ外してください。",
                     estimatedShort: "{total} 件中 {count} 件が推定",
                     noEffortShort: "Effortなし {count} 件",
                     noLinksShort: "リンクなし {count} 件",
@@ -9284,8 +9279,8 @@ export const ja: DeepPartial<FullMessages> = {
                 outside: {
                     milestone: "このマイルストーンの外",
                     task: "このグラフの外",
-                    waits: "{tasks} を待っています",
-                    holds: "{tasks} を待たせています",
+                    waits: "ブロック元: {tasks}",
+                    holds: "ブロック先: {tasks}",
                 },
                 // What each word, figure and estimated date means.
                 tips: {
@@ -9299,10 +9294,10 @@ export const ja: DeepPartial<FullMessages> = {
                         "{count, plural, other {余裕日数が多い # 本のラインを非表示にしています。押すと表示します。}}",
                     showFewer: "余裕日数が少ない {count} 本の表示に戻します。",
                     estimatedDate:
-                        "期限がないため Genos が推定した日付です。今日、開始日、待ち先の完了後のうち最も遅い時点で始まり、Effortレベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
+                        "期限がないため Genos が推定した日付です。今日、開始日、ブロック元の完了後のうち最も遅い時点で始まり、Effortレベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
                     dueDate: "完了予定日です。このタスクに設定された期限です。",
                     pushedDate:
-                        "完了予定日です。このタスクが待っているものの影響で、期限（{due}）より後になっています。",
+                        "完了予定日です。ブロック元のタスクの影響で、期限（{due}）より後になっています。",
                     lateDate:
                         "期限（{due}）を過ぎています。これは Genos が見込む最も早い完了日です。",
                     spareDue:
@@ -9318,7 +9313,7 @@ export const ja: DeepPartial<FullMessages> = {
                         "このグラフ内の未完了タスクで、このタスクが終わるまで始められません。",
                     link: "矢印は、あるタスクから、それがブロックしているタスクへ向かいます。丸を押すと連なりをたどれます。",
                     outside:
-                        "このタスクは、このグラフにない未完了のタスクも待っています。その所属は下に書かれます。丸を押すとどれかがわかります。その作業日数は数えません。",
+                        "このタスクは、このグラフにない未完了のタスクにもブロックされています。その所属は下に書かれます。丸を押すとどれかがわかります。その作業日数は数えません。",
                     start: "このタスクを WIP（進行中）にします。",
                     todo: "未完了で、すぐに始められるタスクです。",
                     doing: "作業中（WIP）のタスクです。",
@@ -9337,7 +9332,7 @@ export const ja: DeepPartial<FullMessages> = {
             tips: {
                 overCount:
                     "一覧で「超過」と表示されているタスクです。間に合う最終日より後に完了する見込みです。自身の期限を過ぎたタスクも含みます。",
-                lands: "「完了の見込み」は、このグラフの未完了タスクがすべて終わると Genos が考える日です。期限、開始日、Effortレベル、タスクの待ち関係から計算します。",
+                lands: "「完了の見込み」は、このグラフの未完了タスクがすべて終わると Genos が考える日です。期限、開始日、Effortレベル、タスクのブロック関係から計算します。",
                 landsDue:
                     "Genos が、このグラフの未完了タスクがすべて終わると見込む日です。このグラフのマイルストーンまたはタスクの期限と、稼働日（月〜金）で比べています。",
                 landsSprint:
@@ -9348,16 +9343,16 @@ export const ja: DeepPartial<FullMessages> = {
                 estimated:
                     "期限がないタスクです。日付は Genos の推定で、日付を設定するまで何も保存されません。",
                 groupNow:
-                    "待つものがないタスクです。Pending や Blocked ではなく、未完了の待ち先もありません。進行中のタスクも含みます。余裕の少ない順に並びます。",
+                    "何にもブロックされていないタスクです。Pending や Blocked ではなく、未完了のブロック元もありません。進行中のタスクも含みます。余裕の少ない順に並びます。",
                 groupWaiting:
-                    "Pending や Blocked のタスク、または未完了のタスクを待っているタスクです。余裕の少ない順に並びます。",
+                    "Pending や Blocked のタスク、または未完了のタスクにブロックされているタスクです。余裕の少ない順に並びます。",
                 groupDone:
                     "終わったタスクです。クローズ済みのタスクを表示している間だけ並びます。",
                 estimatedDate:
-                    "期限がないため Genos が推定した日付です。今日、開始日、待ち先の完了後のうち最も遅い時点で始まり、Effortレベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
+                    "期限がないため Genos が推定した日付です。今日、開始日、ブロック元の完了後のうち最も遅い時点で始まり、Effortレベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
                 dueDate: "完了予定日です。このタスクに設定された期限です。",
                 pushedDate:
-                    "完了予定日です。このタスクが待っているものの影響で、期限（{due}）より後になっています。",
+                    "完了予定日です。ブロック元のタスクの影響で、期限（{due}）より後になっています。",
                 lateDate: "期限（{due}）を過ぎています。これは Genos が見込む最も早い完了日です。",
                 doneDate: "この完了済みタスクの期限です。",
                 spareDue:
@@ -9374,10 +9369,10 @@ export const ja: DeepPartial<FullMessages> = {
                 rootBlockers:
                     "全体が、外部の未完了の作業にブロックされています。その日数は数えていないため、表示より遅く終わることがあります。",
                 waitsOutside:
-                    "このグラフの外にある未完了の待ち先です。このタスクを止めますが、予定の日数には加えません。",
+                    "このグラフの外にある未完了のブロック元です。このタスクを止めますが、予定の日数には加えません。",
                 unlocks: "このグラフ内の未完了タスクで、このタスクが終わるまで始められません。",
-                markBlocks: "選択中のタスクは、このタスクを待っています。",
-                markHeldUp: "このタスクは、選択中のタスクを待っています。",
+                markBlocks: "このタスクは、選択中のタスクをブロックしています。",
+                markHeldUp: "このタスクは、選択中のタスクにブロックされています。",
                 finish: "Genos がこのタスクの完了を見込む日です。「~」は推定した日付です。",
                 noDueLatest:
                     "このグラフに期限がないため、最も遅い完了予定日を基準に余裕日数を数えています。",
@@ -9386,7 +9381,7 @@ export const ja: DeepPartial<FullMessages> = {
                 start: "このタスクを WIP（進行中）にします。",
                 viewGraph: "タスクをカードで表示し、親子関係と依存関係の線でつなぎます。",
                 viewRunway: "未完了タスクを、遅らせられる稼働日数の少ない順に並べます。",
-                viewLineMap: "1 本の線は、順に待ち合うタスクのつながりです。",
+                viewLineMap: "各ラインは、前のタスクが次のタスクをブロックする連なりです。",
                 viewWorkload:
                     "誰が何を抱えているか：担当者ごとの未完了タスクを Effort のポイントで表します。",
             },
@@ -9417,6 +9412,10 @@ export const ja: DeepPartial<FullMessages> = {
                 cardAriaLabel: "{id} {title}、{status}",
                 cardAriaHint:
                     "Enter キーまたはスペースキーでプレビューを開きます。矢印キーでリンクされたタスクへ移動します。",
+                edgeAriaHint:
+                    "Enter キーまたはスペースキーでリンクを選び、削除キーで削除します。エスケープキーでキャンセルします。",
+                canvasControls: "ズーム操作",
+                canvasMinimap: "全体マップ",
                 healthSummary: "完了済み {actualPct}% · 予想 {expectedPct}%",
                 expectedByToday: "今日までの予想: {expectedPct}%",
                 openBlockerOne: "未解決のブロッカー {count} 件",

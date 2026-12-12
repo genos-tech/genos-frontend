@@ -793,7 +793,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     </>
                 )}
                 <Box component="dt" sx={dtSx}>
-                    <InfoTip title={tips.waitsOn}>{text.waitsOnHeading}</InfoTip>
+                    <InfoTip title={tips.waitsOn}>{t.tasks.dependencies.blockedByLabel}</InfoTip>
                 </Box>
                 <dd>
                     {sideList(picked.waitsOn)}
@@ -806,7 +806,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     )}
                 </dd>
                 <Box component="dt" sx={dtSx}>
-                    <InfoTip title={tips.unlocks}>{text.unlocksHeading}</InfoTip>
+                    <InfoTip title={tips.unlocks}>{t.tasks.dependencies.blockingLabel}</InfoTip>
                 </Box>
                 <dd>{sideList(picked.unlocks)}</dd>
             </Box>

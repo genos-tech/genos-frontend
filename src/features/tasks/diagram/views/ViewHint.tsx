@@ -44,8 +44,9 @@ export const ViewHint = ({
         const away = (event: Event) => {
             if (!ref.current?.contains(event.target as Node)) setOpen(false);
         };
-        document.addEventListener("pointerdown", away);
-        return () => document.removeEventListener("pointerdown", away);
+        // Captured: a dialog keeps presses inside it from reaching `document`.
+        document.addEventListener("pointerdown", away, true);
+        return () => document.removeEventListener("pointerdown", away, true);
     }, [open]);
 
     return (

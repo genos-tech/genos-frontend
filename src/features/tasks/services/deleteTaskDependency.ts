@@ -1,17 +1,18 @@
-import axios from "axios";
+import axios, { type AxiosRequestConfig } from "axios";
 
 import { authApi } from "../../../services/api";
 
 export const deleteTaskDependency = async (
     dependencyId: number,
-    accessToken: string | null
+    accessToken: string | null,
+    config?: AxiosRequestConfig
 ): Promise<{ ok: boolean; error?: string }> => {
     try {
         const api = authApi(accessToken);
         if (!api) {
             return { ok: false, error: "Unauthorized." };
         }
-        await api.delete(`/task/dependency/${dependencyId}/`);
+        await api.delete(`/task/dependency/${dependencyId}/`, config);
         return { ok: true };
     } catch (error: unknown) {
         if (axios.isAxiosError(error)) {

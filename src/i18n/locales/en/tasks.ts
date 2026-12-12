@@ -2380,12 +2380,12 @@ export const tasks = {
             late: "Late",
             start: "Start",
             startLabel: "Start {task}",
-            waitsOn: "Waits on {tasks}",
+            waitsOn: "Blocked by {tasks}",
             waitsOutside:
-                "Waits on {count, plural, one {# task} other {# tasks}} outside this graph",
-            unlocks: "Holds up {tasks}",
+                "Blocked by {count, plural, one {# task} other {# tasks}} outside this graph",
+            unlocks: "Blocking {tasks}",
             markBlocks: "Blocks the picked task",
-            markHeldUp: "Held up by the picked task",
+            markHeldUp: "Blocked by the picked task",
             workedOutAria: "Estimated date {date}. Set date",
             openTask: "Open task",
             setDate: "Set date",
@@ -2393,8 +2393,6 @@ export const tasks = {
             unassigned: "Unassigned",
             finish: "Finish",
             canSlip: "Can slip",
-            waitsOnHeading: "Waits on",
-            unlocksHeading: "Holds up",
             nothing: "Nothing",
             noDueLatest: "No due date set, measured to the latest task",
             noDueSprint: "No due date set, measured to the sprint end",
@@ -2411,27 +2409,27 @@ export const tasks = {
             headline: "{linked} of {total} open milestones are linked to another one",
             headlineNone: "No open milestone is linked to another one",
             explain:
-                "Two milestones are linked when a task in one blocks a task in the other. The arrow points to the one that waits.",
+                "Two milestones are linked when a task in one blocks a task in the other. The arrow points to the blocked one.",
             explainNone:
                 "Milestones are linked when a task in one blocks a task in another. None is today, so there is no map to draw.",
-            early: "{waiter} is due {date}, before {blocker} that it waits on (due {blockerDate}).",
+            early: "{waiter} is due {date}, before {blocker} that blocks it (due {blockerDate}).",
             mapLabel: "Linked milestones on their dates",
             noDateTitle: "Linked, but with no date, so not on the map",
             unlinkedTitle: "Not linked to another milestone",
             legendLink: "One blocks the other",
-            legendEarly: "Due before what it waits on",
+            legendEarly: "Due before its blocker",
             legendSprint: "Dashed ring: the sprint’s end",
             footer: "Closed milestones are not shown. Press a milestone to open its own task graph.",
             footerAll: "Press a milestone to open its own task graph.",
             tips: {
-                view: "The open milestones that wait on each other, on their due dates.",
+                view: "The open milestones that block each other, on their due dates.",
                 head: "Counts open milestones only. A milestone is linked when one of its open tasks blocks, or is blocked by, an open task of another open milestone of this project.",
                 link: "At least one open task in the first milestone blocks an open task in the second. The arrow points to the second.",
-                early: "The milestone that waits is due earlier than the one it waits on. Move one of the two dates, or remove the blocking link between their tasks.",
+                early: "The blocked milestone is due earlier than the one blocking it. Move one of the two dates, or remove the blocking link between their tasks.",
                 today: "Today’s date on this device.",
                 noDate: "These have no due date and no sprint end, so there is no day to place them on. Set a due date to see them on the map.",
                 unlinked:
-                    "No open task here blocks a task of another open milestone, or waits on one.",
+                    "No open task here blocks a task of another open milestone, or is blocked by one.",
             },
         },
         // Runway of a project's milestones (MIP-3136).
@@ -2467,8 +2465,8 @@ export const tasks = {
             dueAfter:
                 "{count, plural, one {# task is due after the milestone} other {# tasks are due after the milestone}}",
             overdue: "{count, plural, one {# task overdue} other {# tasks overdue}}",
-            waitsOn: "Waits on {names}",
-            holdsUp: "Holds up {names}",
+            waitsOn: "Blocked by {names}",
+            holdsUp: "Blocking {names}",
             progress: "{closed} of {total} closed",
             noTasks: "No tasks yet",
             due: "Due {date}",
@@ -2483,7 +2481,7 @@ export const tasks = {
                 head: "Counts every open milestone of this project; closed ones are left out. Each has one verdict, worked out from its due date and its open tasks.",
                 late: "The due date has passed and the milestone still has open tasks.",
                 miss: "Even if its tasks run side by side from today, the work ends after the due date. Worked out from the effort levels, dates and blocking links of its open tasks.",
-                wait: "Every open task is Pending or Blocked, or waits on an open task, so nobody can work on it now. Or another milestone blocks this one as a whole.",
+                wait: "Every open task is Pending or Blocked, or is blocked by an open task, so nobody can work on it now. Or another milestone blocks this one as a whole.",
                 ok: "The earliest finish is on or before the due date, and at least one task can be worked on now.",
                 noDate: "There is no date to compare with. Set a due date to get a verdict.",
                 empty: "The milestone is open but has no open task, so there is nothing to judge yet.",
@@ -2513,7 +2511,7 @@ export const tasks = {
             empty: "No open tasks to draw",
             today: "Today",
             stopName: "{id}, {title}, {date}, {spare}",
-            dateWorkedOut: "{date}, worked out",
+            dateWorkedOut: "{date}, estimated",
             spare: "{count, plural, one {# day spare} other {# days spare}}",
             noSpare: "no spare day",
             over: "{count, plural, one {# day over} other {# days over}}",
@@ -2527,8 +2525,6 @@ export const tasks = {
             unassigned: "Unassigned",
             finishes: "Finishes",
             canSlip: "Can slip",
-            waitsOn: "Waits on",
-            holdsUp: "Holds up",
             nothing: "Nothing",
             openTask: "Open task",
             start: "Start",
@@ -2540,18 +2536,17 @@ export const tasks = {
             sprintMark: "Sprint ends {date}",
             dueSet: "Due date set to {date}",
             dueMoved: "Due date moved to {date}",
-            linkHandle: "Drag onto the task that waits on “{first}”",
-            linkHint: "Drop on the task that waits on {first}",
-            linkPreview: "{waiting} will wait on {first}",
-            linkLoop: "That would make a loop: {first} already waits on {waiting}.",
-            linkAlready: "{waiting} already waits on {first}.",
-            linkAdded: "{waiting} now waits on {first}",
-            linkRemoved: "{waiting} no longer waits on {first}",
+            linkHandle: "Drag onto the task blocked by “{first}”",
+            linkHint: "Drop on the task blocked by {first}",
+            linkPreview: "{waiting} will be blocked by {first}",
+            linkLoop: "That would make a loop: {first} is already blocked by {waiting}.",
+            linkAlready: "{waiting} is already blocked by {first}.",
+            linkAdded: "{waiting} is now blocked by {first}",
+            linkRemoved: "{waiting} is no longer blocked by {first}",
             removeLink: "Remove this link",
-            removeLinkOf: "Remove the link: {waiting} waits on {first}",
+            removeLinkOf: "Remove the link: {waiting} is blocked by {first}",
             linkInherited: "Set on a parent task. Remove it there.",
-            addWait: "Add a task it waits on",
-            pickerTitle: "What does “{title}” wait on?",
+            pickerTitle: "What is “{title}” blocked by?",
             pickerSearch: "Search tasks",
             pickerNone: "No matching task",
             moving: "Due {date}. Press Enter to save or Escape to cancel.",
@@ -2562,7 +2557,7 @@ export const tasks = {
             summary: {
                 dueAfterParent:
                     "{count, plural, one {# task is due after its parent task.} other {# tasks are due after their parent task.}}",
-                hint: "Genos works this out from the links between tasks. A task finishes on its due date, later if what it waits on finishes later, or on a date worked out from its effort level. Working days are Monday to Friday.",
+                hint: "Genos works this out from the links between tasks. A task finishes on its due date, later if its blocker finishes later, or on a date worked out from its effort level. Working days are Monday to Friday.",
                 decides: "The thick line ending with “{task}” sets this date.",
             },
             sure: {
@@ -2573,12 +2568,12 @@ export const tasks = {
                     "Finish dates worked out from effort, because no due date is set: {count} of {total}.",
                 noEffort: "Tasks with no effort level, each counted as 1 day: {count} of {total}.",
                 noLinks:
-                    "{count, plural, one {# task has no links: if it has to wait for another, this view cannot know.} other {# tasks have no links: if one has to wait for another, this view cannot know.}}",
+                    "{count, plural, one {# task has no links: if another one blocks it, this view cannot know.} other {# tasks have no links: if one blocks another, this view cannot know.}}",
                 outsideMilestone:
-                    "{count, plural, one {# task waits on work outside this milestone. No days are counted for that work, so the end can be later.} other {# tasks wait on work outside this milestone. No days are counted for that work, so the end can be later.}}",
+                    "{count, plural, one {# task is blocked by work outside this milestone. No days are counted for that work, so the end can be later.} other {# tasks are blocked by work outside this milestone. No days are counted for that work, so the end can be later.}}",
                 outsideTask:
-                    "{count, plural, one {# task waits on work outside this graph. No days are counted for that work, so the end can be later.} other {# tasks wait on work outside this graph. No days are counted for that work, so the end can be later.}}",
-                loop: "{tasks} wait on each other in a loop, so no order is right for them. Remove one of the links.",
+                    "{count, plural, one {# task is blocked by work outside this graph. No days are counted for that work, so the end can be later.} other {# tasks are blocked by work outside this graph. No days are counted for that work, so the end can be later.}}",
+                loop: "{tasks} block each other in a loop, so no order is right for them. Remove one of the links.",
                 estimatedShort: "{count} of {total} estimated",
                 noEffortShort: "{count} without effort",
                 noLinksShort: "{count} without links",
@@ -2588,8 +2583,8 @@ export const tasks = {
             outside: {
                 milestone: "outside this milestone",
                 task: "outside this graph",
-                waits: "Waits on {tasks}",
-                holds: "Holds up {tasks}",
+                waits: "Blocked by {tasks}",
+                holds: "Blocking {tasks}",
             },
             // What each word, figure and estimated date means.
             tips: {
@@ -2603,10 +2598,10 @@ export const tasks = {
                     "{count, plural, one {# line with more spare days is hidden. Press to draw it too.} other {# lines with more spare days are hidden. Press to draw them too.}}",
                 showFewer: "Goes back to the {count} lines with the fewest spare days.",
                 estimatedDate:
-                    "Estimated by Genos, because this task has no due date: it starts today, on its start date or after what it waits on (whichever is latest), and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
+                    "Estimated by Genos, because this task has no due date: it starts today, on its start date or after what it is blocked by (whichever is latest), and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
                 dueDate: "Expected finish: the due date set on this task.",
                 pushedDate:
-                    "Expected finish. It is later than the due date ({due}) because of what this task waits on.",
+                    "Expected finish. It is later than the due date ({due}) because of what this task is blocked by.",
                 lateDate:
                     "The due date ({due}) has passed, so this is the earliest day Genos expects the task to finish.",
                 spareDue:
@@ -2621,7 +2616,7 @@ export const tasks = {
                 unlocks: "Open tasks in this graph that cannot start until this one is finished.",
                 link: "An arrow goes from a task to one it blocks. Press a circle to follow its chain.",
                 outside:
-                    "This task also waits on an open task that is not in this graph; where it sits is written under it. Press the circle to see which one. No days are counted for it.",
+                    "This task is also blocked by an open task that is not in this graph; where it sits is written under it. Press the circle to see which one. No days are counted for it.",
                 start: "Sets this task to WIP (in progress).",
                 todo: "Open, with nothing in its way.",
                 doing: "Somebody is working on it (WIP).",
@@ -2641,7 +2636,7 @@ export const tasks = {
         tips: {
             overCount:
                 "Tasks marked “over” in the list: they are expected to finish after the latest day they can. Tasks past their own due date are counted here too.",
-            lands: "“Finishes” is the day Genos expects the last open task here to finish, from due and start dates, effort levels and which tasks wait on which.",
+            lands: "“Finishes” is the day Genos expects the last open task here to finish, from due and start dates, effort levels and which tasks block which.",
             landsDue:
                 "“Finishes” is the day Genos expects the last open task here to finish. It is compared, in working days (Monday to Friday), with the due date of this graph’s milestone or task.",
             landsSprint:
@@ -2652,15 +2647,15 @@ export const tasks = {
             estimated:
                 "Tasks with no due date. Genos estimated their dates; nothing is saved until you set a date.",
             groupNow:
-                "Tasks with nothing to wait for: not Pending or Blocked, and no open task before them. Includes those already in progress. Fewest spare days first.",
+                "Tasks that nothing blocks: not Pending or Blocked, and no open task before them. Includes those already in progress. Fewest spare days first.",
             groupWaiting:
-                "Tasks that are Pending or Blocked, or wait on a task that is still open. Fewest spare days first.",
+                "Tasks that are Pending or Blocked, or blocked by a task that is still open. Fewest spare days first.",
             groupDone: "Finished tasks. They are listed while closed tasks are shown.",
             estimatedDate:
-                "Estimated by Genos, because this task has no due date: it starts today, on its start date or after what it waits on (whichever is latest), and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
+                "Estimated by Genos, because this task has no due date: it starts today, on its start date or after what it is blocked by (whichever is latest), and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
             dueDate: "Expected finish: the due date set on this task.",
             pushedDate:
-                "Expected finish. It is later than the due date ({due}) because of what this task waits on.",
+                "Expected finish. It is later than the due date ({due}) because of what this task is blocked by.",
             lateDate:
                 "The due date ({due}) has passed, so this is the earliest day Genos expects the task to finish.",
             doneDate: "The due date of this finished task.",
@@ -2679,8 +2674,8 @@ export const tasks = {
             waitsOutside:
                 "Open blockers outside this graph. They hold the task back but add no days to the schedule.",
             unlocks: "Open tasks in this graph that cannot start until this one is finished.",
-            markBlocks: "The task you picked waits on this one.",
-            markHeldUp: "This task waits on the one you picked.",
+            markBlocks: "This task blocks the one you picked.",
+            markHeldUp: "This task is blocked by the one you picked.",
             finish: "The day Genos expects this task to finish. A ~ means the date is estimated.",
             noDueLatest:
                 "This graph has no due date, so spare days are counted back from the latest expected finish.",
@@ -2689,7 +2684,7 @@ export const tasks = {
             start: "Sets this task to WIP (in progress).",
             viewGraph: "Tasks as cards, joined by parent and blocker lines.",
             viewRunway: "Open tasks ranked by how many working days each can slip.",
-            viewLineMap: "Each line is a chain of tasks that wait on each other.",
+            viewLineMap: "Each line is a chain of tasks, where one blocks the next.",
             viewWorkload: "Who carries what: each person’s open tasks, in effort points.",
         },
         schedule: {
@@ -2721,6 +2716,10 @@ export const tasks = {
             cardAriaLabel: "{id} {title}, {status}",
             cardAriaHint:
                 "Press Enter or Space to open the preview. Arrow keys move to a linked task.",
+            edgeAriaHint:
+                "Press Enter or Space to select a link, then Delete to remove it. Escape cancels.",
+            canvasControls: "Zoom controls",
+            canvasMinimap: "Overview map",
             // Health chip — used both on milestone nodes and the modal header.
             healthSummary: "Closed {actualPct}% · Expected {expectedPct}%",
             // ModalTaskDiagram progress-bar "expected by now" marker.

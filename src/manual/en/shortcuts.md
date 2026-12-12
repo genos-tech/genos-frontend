@@ -51,8 +51,9 @@ On Windows and Linux these letter shortcuts do nothing while you type in an edit
 ## Task graph
 
 - Left and Right on the row of views: switch view. Home and End go to the first and last view.
+- Graph: Tab moves through the links and cards. On a card, the arrows move to a linked card and Enter or Space opens it. Enter or Space on a link selects it, and Delete removes it.
+- Line map: Left and Right move along a line, Up and Down move to the line above or below, Enter or Space picks a circle, and Escape clears the pick. Shift with Left or Right moves the circle's due date, Enter saves it and Escape cancels.
 - Runway: Up and Down move between rows, Home and End go to the first and last, and Enter or Space picks a row.
-- Line map: Left and Right move along a line, Up and Down move to the line above or below, Enter or Space picks a circle, and Escape clears the pick.
 
 ## Note tabs
 

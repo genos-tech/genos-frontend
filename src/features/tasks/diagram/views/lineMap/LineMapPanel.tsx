@@ -5,7 +5,8 @@ import { Box, Button, IconButton, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../../components/ui/Clickable";
-import { fmt } from "../../../../../i18n";
+import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import { AssigneeAvatar } from "../../../components/card/parts";
 import { NodeDateEditor } from "../../components/nodeParts";
@@ -80,6 +81,8 @@ export const LineMapPanel = ({
     links,
     onAddWait,
 }: Props) => {
+    // The task page's own words for the two sides of a link.
+    const deps = useTranslation(withTasks).t.tasks.dependencies;
     const { text, dateOf, spareText, lookText, dateTip, spareTip } = useLineMapText();
     const [dateOpen, setDateOpen] = useState(false);
     const zIndex = useDiagramZIndex() + 1;
@@ -90,7 +93,7 @@ export const LineMapPanel = ({
     /** `waits`: the list of what this task waits on, where a link can be removed (MIP-3148). */
     const list = (items: TaskInfo[], outside: TaskInfo["outsideWaits"], waits?: boolean) =>
         items.length === 0 && outside.length === 0 ? (
-            <Box component="span" sx={{ ...type("body-sm"), color: g.text.tertiary }}>
+            <Box component="span" sx={{ ...type("body-sm"), color: g.text.secondary }}>
                 {text.nothing}
             </Box>
         ) : (
@@ -224,7 +227,7 @@ export const LineMapPanel = ({
                         {spareText(s.spareDays) || text.nothing}
                     </Row>
                 )}
-                <Row label={text.waitsOn} tip={text.tips.waitsOn}>
+                <Row label={deps.blockedByLabel} tip={text.tips.waitsOn}>
                     {list(
                         s.waitingOn.map((id) => info.get(id)).filter((o): o is TaskInfo => !!o),
                         task.outsideWaits,
@@ -242,11 +245,11 @@ export const LineMapPanel = ({
                             variant="plain"
                             onClick={onAddWait}
                         >
-                            {text.addWait}
+                            {fmt(deps.addRowTooltip, { label: deps.blockedByLabel })}
                         </Button>
                     </Box>
                 )}
-                <Row label={text.holdsUp} tip={text.tips.unlocks}>
+                <Row label={deps.blockingLabel} tip={text.tips.unlocks}>
                     {list(down, task.outsideHolds)}
                 </Row>
             </Box>

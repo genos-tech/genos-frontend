@@ -173,17 +173,17 @@ describe("dragging the handle", () => {
     it("sends nothing while dragging, one write on drop, and Undo removes it", async () => {
         const { container, add, remove } = renderView();
         drag(container, 11, EMPTY);
-        expect(label()).toBe("Drop on the task that waits on Task 11");
+        expect(label()).toBe("Drop on the task blocked by Task 11");
         expect(container.querySelector("[data-link-handle]")).toBeNull();
         pointer(window, "move", at(container, 12));
-        expect(label()).toBe("Task 12 will wait on Task 11");
+        expect(label()).toBe("Task 12 will be blocked by Task 11");
         expect(add).not.toHaveBeenCalled();
 
         pointer(window, "up", at(container, 12));
         await flush();
         expect(add).toHaveBeenCalledTimes(1);
         expect(add).toHaveBeenCalledWith(11, 12);
-        expect(screen.getByText("Task 12 now waits on Task 11")).toBeTruthy();
+        expect(screen.getByText("Task 12 is now blocked by Task 11")).toBeTruthy();
         expect(screen.queryByTestId("line-map-link-preview")).toBeNull();
         expect(container.querySelector("[data-link-handle]")).toBeNull();
 
@@ -254,7 +254,7 @@ describe("dragging the handle", () => {
     it("refuses a loop with the reason, and sends nothing", async () => {
         const { container, add } = renderView();
         drag(container, 11, at(container, 10));
-        const why = "That would make a loop: Task 11 already waits on Task 10.";
+        const why = "That would make a loop: Task 11 is already blocked by Task 10.";
         expect(label()).toBe(why);
         pointer(window, "up", at(container, 10));
         await flush();
@@ -323,7 +323,7 @@ describe("while the map changes", () => {
         await act(async () => land());
         expect(add).toHaveBeenCalledTimes(2);
         expect(
-            screen.getByText("That would make a loop: Task 12 already waits on Task 10.")
+            screen.getByText("That would make a loop: Task 12 is already blocked by Task 10.")
         ).toBeTruthy();
     });
 });
@@ -331,7 +331,7 @@ describe("while the map changes", () => {
 describe("the × on an arrow", () => {
     const hover = (c: HTMLElement, key: string) =>
         pointer(c.querySelector(`[data-arrow="${key}"]`)!, "over", EMPTY);
-    const NAME = "Remove the link: Task 11 waits on Task 10";
+    const NAME = "Remove the link: Task 11 is blocked by Task 10";
 
     it("removes the link with one write, and Undo adds it back", async () => {
         const data = dataOf(graphOf());
@@ -343,7 +343,7 @@ describe("the × on an arrow", () => {
         await flush();
         expect(remove).toHaveBeenCalledTimes(1);
         expect(remove).toHaveBeenCalledWith(1, 11);
-        expect(screen.getByText("Task 11 no longer waits on Task 10")).toBeTruthy();
+        expect(screen.getByText("Task 11 is no longer blocked by Task 10")).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: "Undo" }));
         await flush();
         expect(add).toHaveBeenCalledTimes(1);
@@ -376,7 +376,7 @@ describe("a closed task, shown on the map", () => {
         pointer(container.querySelector('[data-arrow="10-11"]')!, "over", EMPTY);
         expect(screen.queryByTestId("line-map-arrow-action")).toBeNull();
         act(() => (stop(container, 12) as SVGGElement).focus());
-        fireEvent.click(screen.getByRole("button", { name: "Add a task it waits on" }));
+        fireEvent.click(screen.getByRole("button", { name: "Add to Blocked by" }));
         expect(screen.queryByRole("button", { name: /T-10/ })).toBeNull();
         expect(screen.getByRole("button", { name: /T-11/ })).toBeTruthy();
     });
@@ -386,7 +386,7 @@ describe("without dragging", () => {
     it("adds what a task waits on from its card, refusing a loop there too", async () => {
         const { container, add } = renderView();
         act(() => (stop(container, 10) as SVGGElement).focus());
-        fireEvent.click(screen.getByRole("button", { name: "Add a task it waits on" }));
+        fireEvent.click(screen.getByRole("button", { name: "Add to Blocked by" }));
         const looping = screen.getByRole("button", { name: /T-11/ });
         expect(looping.getAttribute("aria-disabled")).toBe("true");
         fireEvent.click(looping);
@@ -400,9 +400,9 @@ describe("without dragging", () => {
     it("adds and removes from the panel of a picked task", async () => {
         const { container, remove } = renderView();
         fireEvent.keyDown(stop(container, 11), { key: "Enter" });
-        expect(screen.getAllByRole("button", { name: "Add a task it waits on" }).length).toBe(1);
+        expect(screen.getAllByRole("button", { name: "Add to Blocked by" }).length).toBe(1);
         fireEvent.click(
-            screen.getByRole("button", { name: "Remove the link: Task 11 waits on Task 10" })
+            screen.getByRole("button", { name: "Remove the link: Task 11 is blocked by Task 10" })
         );
         await flush();
         expect(remove).toHaveBeenCalledTimes(1);

@@ -176,8 +176,8 @@ describe("Runway tooltips", () => {
 
     it("says what Holds up and Waits on mean, outside blockers too", async () => {
         view();
-        expect(await tipOn(term(rowOf(3), "Holds up T-5"))).toBe(tips.unlocks);
-        expect(await tipOn(term(rowOf(5), "Waits on T-3"))).toBe(tips.waitsOn);
+        expect(await tipOn(term(rowOf(3), "Blocking T-5"))).toBe(tips.unlocks);
+        expect(await tipOn(term(rowOf(5), "Blocked by T-3"))).toBe(tips.waitsOn);
         expect(await tipOn(term(rowOf(5), /outside this graph/))).toBe(tips.waitsOutside);
     });
 
@@ -193,12 +193,12 @@ describe("Runway tooltips", () => {
         const side = screen.getByTestId("runway-side");
         expect(await tipOn(term(side, "Finish"))).toBe(tips.finish);
         expect(await tipOn(term(side, "Can slip"))).toBe(tips.spareDue);
-        expect(await tipOn(term(side, "Waits on"))).toBe(tips.waitsOn);
-        expect(await tipOn(term(side, "Holds up"))).toBe(tips.unlocks);
+        expect(await tipOn(term(side, "Blocked by"))).toBe(tips.waitsOn);
+        expect(await tipOn(term(side, "Blocking"))).toBe(tips.unlocks);
         expect(await tipOn(term(side, /^~Dec/))).toBe(tips.estimatedDate);
         expect(await tipOn(term(side, /working days? spare/))).toBe(tips.spareDue);
         // The picked task's neighbour is marked, and the mark is explained.
-        expect(await tipOn(term(rowOf(5), "Held up by the picked task"))).toBe(tips.markHeldUp);
+        expect(await tipOn(term(rowOf(5), "Blocked by the picked task"))).toBe(tips.markHeldUp);
     });
 
     it("explains the line shown when the graph has no due date", async () => {

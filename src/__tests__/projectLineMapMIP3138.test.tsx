@@ -180,7 +180,7 @@ describe("the project's Line map view", () => {
             "4 of 6 open milestones are linked to another one"
         );
         expect(screen.getByTestId("project-line-map-early").textContent).toBe(
-            "T-40 is due Dec 27, before T-30 that it waits on (due Jan 10)."
+            "T-40 is due Dec 27, before T-30 that blocks it (due Jan 10)."
         );
     });
 
@@ -205,6 +205,35 @@ describe("the project's Line map view", () => {
         fireEvent.click(stop);
         expect(screen.getByTestId("task-card").textContent).toBe("T-10");
         expect(open).not.toHaveBeenCalled();
+    });
+
+    it("keeps a title clear of a link that crosses over its row", () => {
+        // 30 → 40 → 50 on one row, 10 → 20 above it, and 30 also blocks 20: that link passes
+        // just over 40.
+        const { container } = view(
+            makeGraph(
+                [
+                    [10, "2026-12-13"],
+                    [20, "2027-01-21"],
+                    [30, "2026-12-22"],
+                    [40, "2026-12-30"],
+                    [50, "2027-02-10"],
+                ],
+                [
+                    [10, 20],
+                    [30, 40],
+                    [40, 50],
+                    [30, 20],
+                ]
+            )
+        );
+        const side = (id: number) => {
+            const stop = container.querySelector(`[data-stop="${id}"]`)!;
+            const dot = Number(stop.querySelector("circle")!.getAttribute("cy"));
+            return Number(stop.querySelector("text")!.getAttribute("y")) > dot ? "below" : "above";
+        };
+        expect(side(40)).toBe("below");
+        expect(side(50)).toBe("above");
     });
 
     it("draws no map when nothing is linked, and lists every milestone", () => {

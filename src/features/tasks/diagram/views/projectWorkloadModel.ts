@@ -9,6 +9,7 @@ import { isOpenBlockerStatus } from "../../utils/blockerStatus";
 import { deriveEffectiveTasks, type EffectiveTask } from "../../utils/effectiveTasks";
 import { computeTaskWeight, dueBucket, effortPoints } from "../../utils/taskWeight";
 import type { TaskGraph } from "../types";
+import { milestoneOwnerOf } from "../utils/milestoneOwner";
 import {
     byLoad,
     carriesTooMuch,
@@ -35,26 +36,6 @@ export type ProjectWorkload = Workload & {
     anyTask: boolean;
 };
 
-/**
- * The one milestone a task's points count in: the nearest one above it, else the one it (or a
- * task above it) names without hanging under its row. A task is never counted twice.
- */
-const ownerOf = (
-    task: TaskTableProps,
-    byId: ReadonlyMap<string, TaskTableProps>,
-    rowByMilestoneId: ReadonlyMap<number, number>
-): number => {
-    const seen = new Set<TaskTableProps>();
-    let named: number | undefined;
-    for (let at: TaskTableProps | undefined = task; at && !seen.has(at); ) {
-        seen.add(at);
-        if (at !== task && at.isMilestone === true) return Number(at.id);
-        if (named == null && at.milestoneId != null) named = rowByMilestoneId.get(at.milestoneId);
-        at = at.parentTaskId == null ? undefined : byId.get(String(at.parentTaskId));
-    }
-    return named ?? NO_MILESTONE;
-};
-
 export const buildProjectWorkload = (
     graph: TaskGraph,
     words: { unassigned: string; noMilestone: string },
@@ -74,17 +55,14 @@ export const buildProjectWorkload = (
     const byId = new Map<string, TaskTableProps>();
     for (const row of graph.milestoneWork?.projectTasks ?? [])
         if (row.id) byId.set(String(row.id), row);
-    const rowByMilestoneId = new Map<number, number>();
-    for (const row of byId.values())
-        if (row.isMilestone === true && row.milestoneId != null)
-            rowByMilestoneId.set(row.milestoneId, Number(row.id));
+    const ownerOf = milestoneOwnerOf(byId);
     const effective = deriveEffectiveTasks(byId);
     const tasksOf = new Map<number, EffectiveTask[]>();
     let anyTask = false;
     for (const row of effective) {
         if (row.isMilestone === true) continue;
         anyTask = true;
-        const owner = ownerOf(row, byId, rowByMilestoneId);
+        const owner = ownerOf(row) ?? NO_MILESTONE;
         const list = tasksOf.get(owner);
         if (list) list.push(row);
         else tasksOf.set(owner, [row]);

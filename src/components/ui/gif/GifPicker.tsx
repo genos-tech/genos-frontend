@@ -94,10 +94,11 @@ export const GifPicker = ({
             }
         };
         if (showGifPicker) {
-            document.addEventListener("mousedown", handleClickOutside);
+            // Captured: a dialog keeps presses inside it from reaching `document`.
+            document.addEventListener("mousedown", handleClickOutside, true);
         }
         return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("mousedown", handleClickOutside, true);
         };
     }, [showGifPicker, setShowGifPicker]);
 
