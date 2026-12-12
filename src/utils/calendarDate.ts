@@ -65,10 +65,27 @@ export const startOfTodayMs = (now: Date = new Date()): number =>
 export const calendarDayMs = (iso: string): number =>
     (parseCalendarDate(iso) ?? new Date(iso)).getTime();
 
-/** "Dec 2" in the app's language (`locale` from `useTranslation()`); `null` when unparseable. */
-export const formatMonthDay = (iso: string | null | undefined, locale: Locale): string | null => {
+/** How far ahead a date of another year has to be before it is written with its year. */
+const FAR_DATE_MS = 180 * 86_400_000;
+
+/**
+ * "Dec 2" in the app's language (`locale` from `useTranslation()`); `null` when unparseable.
+ * A date of another year that is more than half a year ahead carries its year ("Dec 12, 2027"):
+ * without it, next December reads as this one. Near dates stay short across New Year, and a past
+ * date stays as it was.
+ */
+export const formatMonthDay = (
+    iso: string | null | undefined,
+    locale: Locale,
+    now: Date = new Date()
+): string | null => {
     const date = parseCalendarDate(iso);
-    return date == null
-        ? null
-        : date.toLocaleDateString(locale, { month: "short", day: "numeric" });
+    if (date == null) return null;
+    const far =
+        date.getFullYear() !== now.getFullYear() && date.getTime() - now.getTime() > FAR_DATE_MS;
+    return date.toLocaleDateString(locale, {
+        month: "short",
+        day: "numeric",
+        ...(far && { year: "numeric" }),
+    });
 };
