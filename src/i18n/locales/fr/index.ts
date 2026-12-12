@@ -9032,6 +9032,35 @@ export const fr: DeepPartial<FullMessages> = {
             overdueCount: "{count} en retard",
             dueSoonCount: "{count} bientôt à échéance",
             blockedCount: "{count} bloqué",
+            // TODO(copy): MIP-3113 native reader.
+            views: {
+                ariaLabel: "Vues du graphe des tâches",
+                graph: "Graphe",
+                runway: "Piste",
+                lineMap: "Plan de lignes",
+                workload: "Charge",
+                openFirst: "Ouvrir en premier",
+                opensFirst: "S'ouvre en premier",
+                openFirstHint: "Ouvrir {view} en premier à chaque ouverture d'un graphe de tâches",
+                opensFirstHint: "{view} s'ouvre en premier",
+            },
+            headline: {
+                none: "Plus rien à planifier",
+                lands: "Fin prévue le {date}",
+                onDue: "Fin prévue le {date}, pile à l'échéance, aucun jour de marge",
+                onSprint: "Fin prévue le {date}, pile à la fin du sprint, aucun jour de marge",
+                beforeDue:
+                    "Fin prévue le {date}, {count, plural, one {# jour} other {# jours}} avant l'échéance",
+                beforeSprint:
+                    "Fin prévue le {date}, {count, plural, one {# jour} other {# jours}} avant la fin du sprint",
+                afterDue:
+                    "Fin prévue le {date}, {count, plural, one {# jour} other {# jours}} après l'échéance",
+                afterSprint:
+                    "Fin prévue le {date}, {count, plural, one {# jour} other {# jours}} après la fin du sprint",
+                late: "{count} en retard",
+                noSpare: "{count} sans jour de marge",
+                estimated: "{count} avec date calculée",
+            },
             errors: {
                 load: "Impossible de charger le graphique des tâches.",
                 update: "La mise à jour a échoué.",

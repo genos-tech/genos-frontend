@@ -5746,6 +5746,33 @@ export const ar: DeepPartial<FullMessages> = {
             overdueCount: "{count} متأخرة",
             dueSoonCount: "{count} مستحق قريبا",
             blockedCount: "{count} محظور",
+            // TODO(copy): MIP-3113 native reader.
+            views: {
+                ariaLabel: "عروض الرسم البياني للمهام",
+                graph: "الرسم البياني",
+                runway: "المدرج",
+                lineMap: "خريطة الخطوط",
+                workload: "حجم العمل",
+                openFirst: "افتح هذا أولًا",
+                opensFirst: "يُفتح أولًا",
+                openFirstHint: "افتح {view} أولًا في كل مرة تفتح فيها الرسم البياني للمهام",
+                opensFirstHint: "{view} يُفتح أولًا",
+            },
+            headline: {
+                none: "لا يوجد عمل متبقٍ للجدولة",
+                lands: "ينتهي في {date}",
+                onDue: "ينتهي في {date}، في موعد الاستحقاق تمامًا، بلا يوم احتياطي",
+                onSprint: "ينتهي في {date}، عند نهاية السبرنت تمامًا، بلا يوم احتياطي",
+                beforeDue: "ينتهي في {date}، قبل الاستحقاق بـ {count, plural, other {# يوم}}",
+                beforeSprint:
+                    "ينتهي في {date}، قبل نهاية السبرنت بـ {count, plural, other {# يوم}}",
+                afterDue: "ينتهي في {date}، بعد الاستحقاق بـ {count, plural, other {# يوم}}",
+                afterSprint:
+                    "ينتهي في {date}، بعد نهاية السبرنت بـ {count, plural, other {# يوم}}",
+                late: "{count} متأخرة",
+                noSpare: "{count} بلا يوم احتياطي",
+                estimated: "{count} بتاريخ محسوب",
+            },
             errors: {
                 load: "تعذر تحميل الرسم البياني للمهمة.",
                 update: "فشل التحديث.",

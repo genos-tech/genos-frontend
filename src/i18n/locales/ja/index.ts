@@ -8875,6 +8875,33 @@ export const ja: DeepPartial<FullMessages> = {
             overdueCount: "{count} 締切切れ",
             dueSoonCount: "{count} まもなく終了予定",
             blockedCount: "{count} がブロックされました",
+            // TODO(copy): MIP-3113 native reader.
+            views: {
+                ariaLabel: "タスクグラフの表示",
+                graph: "グラフ",
+                runway: "ランウェイ",
+                lineMap: "ラインマップ",
+                workload: "作業量",
+                openFirst: "最初に開く",
+                opensFirst: "最初に開きます",
+                openFirstHint: "タスクグラフを開くとき、いつも{view}を最初に表示します",
+                opensFirstHint: "{view}を最初に表示します",
+            },
+            headline: {
+                none: "予定に入れる作業はありません",
+                lands: "{date}に完了の見込み",
+                onDue: "{date}に完了の見込み、期限どおり、余裕日なし",
+                onSprint: "{date}に完了の見込み、スプリント終了日どおり、余裕日なし",
+                beforeDue: "{date}に完了の見込み、期限の{count, plural, other {#日}}前",
+                beforeSprint:
+                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#日}}前",
+                afterDue: "{date}に完了の見込み、期限の{count, plural, other {#日}}後",
+                afterSprint:
+                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#日}}後",
+                late: "{count} 件が遅れ",
+                noSpare: "{count} 件は余裕日なし",
+                estimated: "{count} 件は日付を算出",
+            },
             errors: {
                 load: "タスクグラフを読み込めませんでした。",
                 update: "アップデートに失敗しました。",
