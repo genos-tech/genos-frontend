@@ -30,13 +30,14 @@ const PANEL_W = 280;
  * each stop a task on the day it should finish. The red chain sets the end date. Picking a stop fades
  * everything outside its chain and fills the side panel.
  */
-const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
+const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.lineMap;
+    const doneText = t.tasks.diagram.runway.groupDone;
     const rtl = localeDirection(locale) === "rtl";
     const [showAll, setShowAll] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
-    const model = useLineMapModel(schedule, data.graph, showAll);
+    const model = useLineMapModel(schedule, data.graph, showAll, hideClosed);
     const { el: box, ref, width } = useWidth();
     const { ref: scrollRef, width: mapWidth } = useWidth();
     const upright = width > 0 && width < UPRIGHT_BELOW;
@@ -45,11 +46,13 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
     const chain = selected ? model.chainOf(selected.taskId) : null;
     const panelW = upright ? width : PANEL_W;
 
-    // Moving a dot to change its due date (MIP-3147). An archived project is read-only.
+    // Moving a dot to change its due date (MIP-3147). An archived project is read-only, and a
+    // closed task is history.
     const readOnly = useProjectReadOnly();
     const archived = useArchiveState().archivedProjects;
     const canMove = (id: number) =>
         !readOnly &&
+        !model.info.get(id)?.done &&
         model.map.axis === "epochDay" &&
         !archived.some((p) => String(p.projectId) === model.info.get(id)?.projectId);
     const [focusId, setFocusId] = useState<number | null>(null);
@@ -65,7 +68,11 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
         minDay:
             Math.min(
                 dayNumber(model.todayIso),
-                ...model.map.lines.slice(0, model.visibleCount).map((l) => l.startDay)
+                // Closed tasks reach back: they do not open the past to a drag.
+                ...model.map.lines
+                    .slice(0, model.visibleCount)
+                    .filter((l) => !l.taskIds.some((id) => model.info.get(id)?.done))
+                    .map((l) => l.startDay)
             ) - 1,
         // The stop may be drawn on another line now: focus it again, unless the person left it.
         onKeysSaved: (id) => {
@@ -185,6 +192,9 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                       node: <Diamond />,
                   },
               ]
+            : []),
+        ...([...model.info.values()].some((o) => o.done)
+            ? [{ label: doneText, tip: t.tasks.diagram.tips.doneDate, node: <Ring done /> }]
             : []),
     ];
 
@@ -418,7 +428,7 @@ const Diamond = () => (
     </svg>
 );
 
-const Ring = ({ dashed, late }: { dashed?: boolean; late?: boolean }) => (
+const Ring = ({ dashed, late, done }: { dashed?: boolean; late?: boolean; done?: boolean }) => (
     <Box
         component="span"
         sx={{
@@ -428,7 +438,9 @@ const Ring = ({ dashed, late }: { dashed?: boolean; late?: boolean }) => (
             width: 14,
             height: 14,
             borderRadius: "50%",
-            border: `2px ${dashed ? "dashed" : "solid"} ${late ? g.danger.solid : g.text.tertiary}`,
+            border: `2px ${dashed ? "dashed" : "solid"} ${
+                late ? g.danger.solid : done ? g.border.strong : g.text.tertiary
+            }`,
             color: g.danger.text,
             fontSize: 9,
             fontWeight: 600,

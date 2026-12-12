@@ -72,6 +72,8 @@ export type ScheduledTask = {
     outsideBlockerIds?: number[];
     /** Ids of the open tasks outside this graph that wait on this one. */
     outsideHeldUpIds?: number[];
+    /** A closed task, added by a view for its drawing only (MIP-3150). */
+    done?: boolean;
 };
 
 export type Schedule = {

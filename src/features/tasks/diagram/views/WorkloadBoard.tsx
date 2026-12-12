@@ -20,6 +20,7 @@ import { BucketDot } from "./bucketDot";
 import { ViewHint } from "./ViewHint";
 import {
     UNASSIGNED,
+    type DoneByPerson,
     type Workload,
     type WorkloadPerson,
     type WorkloadTask,
@@ -47,6 +48,8 @@ type Props = {
         /** With `{person}`. */
         hintCell: string;
     };
+    /** Closed tasks, in a "Done" column of their own: no due window, since nothing is due. */
+    done: DoneByPerson;
 };
 
 /**
@@ -54,7 +57,7 @@ type Props = {
  * each task a block as tall as its effort points. The same numbers as "By person": both read
  * `buildWorkload`. One set of elements serves the wide board and the narrow stack.
  */
-export const WorkloadBoard = ({ work, todayIso, openTask, project }: Props) => {
+export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.workload;
     const capacity = t.tasks.dashboard.capacity;
@@ -85,9 +88,120 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project }: Props) => {
     for (const person of work.people)
         for (const b of BUCKETS) inWindow[b] += person.buckets[b] ?? 0;
 
+    const doneCount = [...done.values()].reduce((n, list) => n + list.length, 0);
     const columns = `150px ${BUCKETS.map((b) =>
         inWindow[b] > 0 ? "minmax(0, 1fr)" : "74px"
-    ).join(" ")}`;
+    ).join(" ")}${doneCount > 0 ? " minmax(0, 1fr)" : ""}`;
+    const doneName = t.tasks.diagram.runway.groupDone;
+
+    const doneColumn = () => (
+        <Box aria-label={doneName} component="section" sx={{ display: "contents" }} data-done>
+            <Box
+                sx={{
+                    gridColumn: BUCKETS.length + 2,
+                    gridRow: 1,
+                    minWidth: 0,
+                    p: 1,
+                    ...type("title-sm"),
+                    color: g.text.secondary,
+                    borderInlineStart: `1px solid ${g.border.subtle}`,
+                    [NARROW]: {
+                        px: "20px",
+                        pt: 1.25,
+                        pb: 0,
+                        border: 0,
+                        borderTop: `1px solid ${g.border.subtle}`,
+                    },
+                }}
+            >
+                {doneName}
+                <Box component="span" sx={{ ...type("body-xs"), marginInlineStart: 1 }}>
+                    {doneCount}
+                </Box>
+            </Box>
+            {work.people.map((person, p) => {
+                const rows = done.get(person.id);
+                return (
+                    <Box
+                        key={person.id}
+                        aria-label={rows && `${person.name}, ${doneName}`}
+                        data-cell={`${person.id}:done`}
+                        role={rows && "group"}
+                        sx={{
+                            gridColumn: BUCKETS.length + 2,
+                            gridRow: p + 2,
+                            minWidth: 0,
+                            p: rows ? 1 : 0,
+                            borderTop: `1px solid ${g.border.subtle}`,
+                            borderInlineStart: `1px solid ${g.border.subtle}`,
+                            [NARROW]: rows
+                                ? {
+                                      display: "grid",
+                                      gridTemplateColumns: "92px minmax(0, 1fr)",
+                                      columnGap: 1,
+                                      px: "20px",
+                                      py: 0.75,
+                                      border: 0,
+                                  }
+                                : { display: "none" },
+                        }}
+                    >
+                        {rows && (
+                            <>
+                                <Box
+                                    sx={{
+                                        display: "none",
+                                        minWidth: 0,
+                                        ...type("body-xs"),
+                                        overflowWrap: "anywhere",
+                                        [NARROW]: { display: "block" },
+                                    }}
+                                >
+                                    <bdi>{person.name}</bdi>
+                                </Box>
+                                <Box sx={{ minWidth: 0 }}>
+                                    {rows.map((row) => (
+                                        <Box
+                                            key={row.id}
+                                            component="button"
+                                            data-testid="board-done"
+                                            title={row.title ?? undefined}
+                                            type="button"
+                                            sx={{
+                                                display: "block",
+                                                width: "100%",
+                                                mb: 0.5,
+                                                px: "8px",
+                                                minHeight: POINT_HEIGHT,
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                                whiteSpace: "nowrap",
+                                                ...type("body-xs"),
+                                                color: g.text.secondary,
+                                                textAlign: "start",
+                                                border: `1px solid ${g.border.subtle}`,
+                                                borderRadius: g.radius.sm,
+                                                background: "none",
+                                                cursor: "pointer",
+                                                "&:hover": { textDecoration: "underline" },
+                                                "&:focus-visible": {
+                                                    outline: `2px solid ${g.focus}`,
+                                                    outlineOffset: -2,
+                                                },
+                                            }}
+                                            onClick={() => openTask(Number(row.id))}
+                                        >
+                                            <bdi>{row.title || t.tasks.diagram.untitled}</bdi>
+                                        </Box>
+                                    ))}
+                                </Box>
+                            </>
+                        )}
+                    </Box>
+                );
+            })}
+        </Box>
+    );
 
     const block = (task: WorkloadTask) => {
         const { row, bucket, points, weight } = task;
@@ -472,6 +586,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project }: Props) => {
                     </Box>
                 );
             })}
+            {doneCount > 0 && doneColumn()}
         </Box>
     );
 };

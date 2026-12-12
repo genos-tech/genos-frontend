@@ -95,13 +95,17 @@ export const LineMapRows = ({
                         .filter((r) => r != null) as number[];
                     if (rows.length === 0) return null;
                     const x = colX(line.index);
+                    // The line's colour runs over its open tasks; the history before is grey.
+                    const open = line.taskIds.flatMap((id) =>
+                        !info.get(id)?.done && rowOf.has(id) ? [rowOf.get(id) as number] : []
+                    );
                     const red = line.taskIds.flatMap((id) =>
                         critical.has(id) && rowOf.has(id) ? [rowOf.get(id) as number] : []
                     );
-                    const bar = (of: number[], onChain: boolean) => (
+                    const bar = (of: number[], onChain: boolean, stroke = chainColor(onChain)) => (
                         <line
                             opacity={onChain ? 1 : 0.55}
-                            stroke={chainColor(onChain)}
+                            stroke={stroke}
                             strokeWidth={3}
                             x1={x}
                             x2={x}
@@ -114,7 +118,8 @@ export const LineMapRows = ({
                     return (
                         <g key={line.index}>
                             <g opacity={chain ? 0.2 : 1}>
-                                {bar(rows, false)}
+                                {open.length < rows.length && bar(rows, false, g.border.strong)}
+                                {open.length > 0 && bar(open, false)}
                                 {red.length > 1 && bar(red, true)}
                             </g>
                             {picked.length > 1 &&
@@ -173,9 +178,11 @@ export const LineMapRows = ({
                                 strokeDasharray={task.scheduled.estimated ? "2.5 2" : undefined}
                                 strokeWidth={task.scheduled.late ? 2.5 : 2}
                                 stroke={
-                                    task.scheduled.late
-                                        ? g.danger.solid
-                                        : chainColor(critical.has(id))
+                                    task.done
+                                        ? g.border.strong
+                                        : task.scheduled.late
+                                          ? g.danger.solid
+                                          : chainColor(critical.has(id))
                                 }
                             />
                             {task.scheduled.late && (
@@ -307,7 +314,8 @@ export const LineMapRows = ({
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
                                     whiteSpace: "nowrap",
-                                    fontWeight: 500,
+                                    fontWeight: task.done ? 400 : 500,
+                                    color: task.done ? g.text.secondary : undefined,
                                 }}
                             >
                                 {task.title}

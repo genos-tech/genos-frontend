@@ -183,9 +183,11 @@ export const LineMapPanel = ({
                         {s.late ? ` · ${text.late}` : ""}
                     </ViewHint>
                 </Row>
-                <Row label={text.canSlip} tip={spareTip(targetSource, s.spareDays)}>
-                    {spareText(s.spareDays) || text.nothing}
-                </Row>
+                {!task.done && (
+                    <Row label={text.canSlip} tip={spareTip(targetSource, s.spareDays)}>
+                        {spareText(s.spareDays) || text.nothing}
+                    </Row>
+                )}
                 <Row label={text.waitsOn} tip={text.tips.waitsOn}>
                     {list(
                         s.waitingOn.map((id) => info.get(id)).filter((o): o is TaskInfo => !!o),
@@ -224,14 +226,16 @@ export const LineMapPanel = ({
                         {text.inProgress}
                     </Typography>
                 )}
-                <Button
-                    color="neutral"
-                    size="sm"
-                    variant="outlined"
-                    onClick={() => setDateOpen(true)}
-                >
-                    {text.setDate}
-                </Button>
+                {!task.done && (
+                    <Button
+                        color="neutral"
+                        size="sm"
+                        variant="outlined"
+                        onClick={() => setDateOpen(true)}
+                    >
+                        {text.setDate}
+                    </Button>
+                )}
             </Box>
             {dateOpen && (
                 <NodeDateEditor

@@ -2424,6 +2424,7 @@ export const tasks = {
             legendEarly: "Due before what it waits on",
             legendSprint: "Dashed ring: the sprint’s end",
             footer: "Closed milestones are not shown. Press a milestone to open its own task graph.",
+            footerAll: "Press a milestone to open its own task graph.",
             tips: {
                 view: "The open milestones that wait on each other, on their due dates.",
                 head: "Counts open milestones only. A milestone is linked when one of its open tasks blocks, or is blocked by, an open task of another open milestone of this project.",

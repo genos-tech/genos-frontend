@@ -531,14 +531,18 @@ export const LineMapSvg = ({
                                                     x2={sx}
                                                     y1={y}
                                                     y2={y}
-                                                    stroke={chainColor(
-                                                        critical.has(task.taskId) &&
-                                                            critical.has(prev!.taskId)
-                                                    )}
+                                                    stroke={
+                                                        prev!.done
+                                                            ? g.border.strong
+                                                            : chainColor(
+                                                                  critical.has(task.taskId) &&
+                                                                      critical.has(prev!.taskId)
+                                                              )
+                                                    }
                                                 />
                                             )}
                                             <line
-                                                stroke={color}
+                                                stroke={task.done ? g.border.strong : color}
                                                 strokeLinecap="round"
                                                 strokeWidth={5}
                                                 x1={sx}
@@ -697,7 +701,7 @@ export const LineMapSvg = ({
                                                 });
                                             }}
                                         >
-                                            {!movable && map.axis === "epochDay" && (
+                                            {!movable && !task.done && map.axis === "epochDay" && (
                                                 <title>{text.cannotMove}</title>
                                             )}
                                             <circle
@@ -713,9 +717,11 @@ export const LineMapSvg = ({
                                                 r={R}
                                                 strokeWidth={task.scheduled.late ? 3 : 2.5}
                                                 stroke={
-                                                    task.scheduled.late
-                                                        ? g.danger.solid
-                                                        : chainColor(onChain)
+                                                    task.done
+                                                        ? g.border.strong
+                                                        : task.scheduled.late
+                                                          ? g.danger.solid
+                                                          : chainColor(onChain)
                                                 }
                                                 strokeDasharray={
                                                     task.scheduled.estimated ? "3 2" : undefined
@@ -758,7 +764,9 @@ export const LineMapSvg = ({
                                                 fill={
                                                     sel || onChain
                                                         ? g.text.primary
-                                                        : g.text.secondary
+                                                        : task.done
+                                                          ? g.text.tertiary
+                                                          : g.text.secondary
                                                 }
                                             >
                                                 {place.i.text}

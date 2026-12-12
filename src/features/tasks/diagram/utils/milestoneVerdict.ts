@@ -251,3 +251,31 @@ export const projectStandings = (
 
     return { rows, counts, closed, total, nextDue };
 };
+
+export type ClosedMilestone = Pick<
+    MilestoneRow,
+    "taskId" | "displayId" | "title" | "closed" | "total"
+>;
+
+/** The milestones that are done with (Closed or Rejected): listed, not judged (MIP-3150). */
+export const closedMilestones = (graph: TaskGraph): ClosedMilestone[] =>
+    graph.tasks
+        .filter(
+            (t) =>
+                t.id != null &&
+                t.isMilestone === true &&
+                t.status !== "Deleted" &&
+                !isOpenBlockerStatus(t.status)
+        )
+        .map((t) => {
+            const taskId = Number(t.id);
+            const progress = graph.milestoneProgress?.get(taskId) ?? { total: 0, closed: 0 };
+            return {
+                taskId,
+                displayId: t.displayId ?? null,
+                title: t.title ?? null,
+                closed: progress.closed,
+                total: progress.total,
+            };
+        })
+        .sort((a, b) => compareText(a.displayId ?? "", b.displayId ?? ""));

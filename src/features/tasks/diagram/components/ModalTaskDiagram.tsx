@@ -12,6 +12,7 @@ import { Box, Chip, IconButton, LinearProgress, Stack, Typography } from "@mui/j
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useHideClosedPreference } from "../../../../hooks/common/useHideClosedPreference";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useTaskDiagramViewPreference } from "../../../../hooks/common/useTaskDiagramViewPreference";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
@@ -26,6 +27,8 @@ import { DIAGRAM_DEFAULT_Z_INDEX, DIAGRAM_LIFT, DiagramZIndexProvider } from "..
 import { useTaskGraphData } from "../hooks/useTaskGraphData";
 import { TaskGraphKind, TaskGraphScope } from "../types";
 import { computeSchedule } from "../utils/computeSchedule";
+import { finishedTasks } from "../utils/finishedTasks";
+import { closedMilestones } from "../utils/milestoneVerdict";
 import { HEALTH_TONE } from "../utils/scheduleStatus";
 import { ScheduleHeadlineLine } from "../views/ScheduleHeadlineLine";
 import { PROJECT_SCHEDULE_VIEWS, SCHEDULE_VIEWS } from "../views/scheduleViews";
@@ -128,18 +131,12 @@ export const ModalTaskDiagram = ({
     });
     const overview = data.overview;
 
-    // When on, the canvas collapses every Closed branch — a Closed task
-    // and its WHOLE subtree (open descendants included) drop out, then
-    // the layout re-runs so the remaining tree fills the canvas. ON by default —
-    // a diagram is usually opened to reason about what's LEFT to do, so
-    // finished branches are tucked away until the user opts back in via the
-    // header toggle (which brings every task back). The toggle stays
-    // reachable: the canvas computes its schedule overview from the full
-    // (unfiltered) graph, so `overview.closed > 0` still gates the button
-    // on even while closed tasks are hidden. Not persisted — "by default"
-    // means the initial state each time the diagram opens, not a saved
-    // preference.
-    const [hideClosed, setHideClosed] = useState(true);
+    // When on, closed work is left out: the graph collapses every Closed branch (a Closed
+    // task and its WHOLE subtree) and the schedule views draw open work only. On until the
+    // person asks to see it; the choice is one for every view and is remembered (MIP-3150).
+    // The canvas works its overview out from the full graph, so `overview.closed > 0` still
+    // offers the button while closed tasks are hidden.
+    const [hideClosed, setHideClosed] = useHideClosedPreference();
 
     // The views (MIP-3113); the project milestone graph has its own (MIP-3136). The
     // view a person opens first is their own choice ("Open this first"); a view that is not
@@ -236,6 +233,37 @@ export const ModalTaskDiagram = ({
     // a page, host + DIAGRAM_LIFT inside a modal-hosted preview. The task-preview
     // BlockNote floating UI is pinned at 1400, so the dialog has to clear that; it
     // owns no listbox (the node popups pin themselves from the same context).
+    // Hide or show closed tasks, in every view (MIP-3150). Only with a closed task to hide: on a tree
+    // with none the button would change nothing.
+    const closedToggleName = hideClosed
+        ? t.tasks.diagram.tooltips.showClosed
+        : t.tasks.diagram.tooltips.hideClosed;
+    // The overview's count leaves Rejected out, and the views list those too.
+    const hasClosed = useMemo(() => {
+        if (!data.graph) return false;
+        return isProject
+            ? closedMilestones(data.graph).length > 0
+            : finishedTasks(data.graph).length > 0;
+    }, [data.graph, isProject]);
+    const closedToggle = (hasClosed || (overview?.closed ?? 0) > 0) && (
+        <AppTooltip placement="bottom" title={closedToggleName}>
+            <IconButton
+                aria-label={closedToggleName}
+                color="neutral"
+                size="sm"
+                variant="plain"
+                sx={{
+                    flexShrink: 0,
+                    color: hideClosed ? g.accent.text : g.text.secondary,
+                    "&:hover": { color: g.text.primary },
+                }}
+                onClick={() => setHideClosed(!hideClosed)}
+            >
+                {hideClosed ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}
+            </IconButton>
+        </AppTooltip>
+    );
+
     const accessoryItems = (
         <>
             {/* Schedule-health chip — the headline verdict for
@@ -274,6 +302,8 @@ export const ModalTaskDiagram = ({
                         borderRadius: "10px",
                         background: g.bg.subtle,
                         border: `1px solid ${g.border.default}`,
+                        flex: { xs: "1 1 0", sm: "0 1 auto" },
+                        minWidth: 0,
                         flexWrap: "wrap",
                         rowGap: 0.5,
                     }}
@@ -439,36 +469,7 @@ export const ModalTaskDiagram = ({
                 </Stack>
             )}
 
-            {/* Hide / show closed tasks. Gated on having at
-                        least one closed descendant — toggling on an
-                        otherwise-clean tree would be a no-op and the
-                        button would be confusing. */}
-            {/* Not in Workload or Line map: they draw open work only. */}
-            {(overview?.closed ?? 0) > 0 &&
-                !activeScheduleView?.ownSummary &&
-                view !== "lineMap" && (
-                    <AppTooltip
-                        placement="bottom"
-                        title={
-                            hideClosed
-                                ? t.tasks.diagram.tooltips.showClosed
-                                : t.tasks.diagram.tooltips.hideClosed
-                        }
-                    >
-                        <IconButton
-                            color="neutral"
-                            size="sm"
-                            variant="plain"
-                            sx={{
-                                color: hideClosed ? g.accent.text : g.text.secondary,
-                                "&:hover": { color: g.text.primary },
-                            }}
-                            onClick={() => setHideClosed((v) => !v)}
-                        >
-                            {hideClosed ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}
-                        </IconButton>
-                    </AppTooltip>
-                )}
+            {closedToggle}
         </>
     );
     // The row of schedule facts sits in the header from `sm` up. On a phone it would squeeze
@@ -518,6 +519,8 @@ export const ModalTaskDiagram = ({
                         sx={{
                             ...accessorySx,
                             display: { xs: "flex", sm: "none" },
+                            // One row: the overview card takes what is left of it.
+                            flexWrap: "nowrap",
                             justifyContent: "flex-start",
                             flexShrink: 0,
                             px: 2.5,

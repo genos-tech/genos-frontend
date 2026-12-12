@@ -8755,6 +8755,7 @@ export const zh: DeepPartial<FullMessages> = {
                 legendEarly: "截止日早于所等待的对象",
                 legendSprint: "虚线圆环：冲刺结束日",
                 footer: "已关闭的里程碑不显示。点按里程碑可打开它自己的任务图。",
+                footerAll: "点按里程碑可打开它自己的任务图。",
                 tips: {
                     view: "按截止日期显示相互等待的未完成里程碑。",
                     head: "只计算未完成的里程碑。当它的某个未完成任务阻塞本项目另一个未完成里程碑的未完成任务，或被其阻塞时，视为相关联。",

@@ -6111,6 +6111,7 @@ export const es: DeepPartial<FullMessages> = {
                 legendEarly: "Vence antes de lo que espera",
                 legendSprint: "Anillo discontinuo: fin del sprint",
                 footer: "Los hitos cerrados no se muestran. Pulsa un hito para abrir su propio gráfico de tareas.",
+                footerAll: "Pulsa un hito para abrir su propio gráfico de tareas.",
                 tips: {
                     view: "Los hitos abiertos que se esperan entre sí, en sus fechas de vencimiento.",
                     head: "Cuenta solo hitos abiertos. Un hito está enlazado cuando una de sus tareas abiertas bloquea una tarea abierta de otro hito abierto de este proyecto, o está bloqueada por ella.",

@@ -147,3 +147,44 @@ export const buildWorkload = (
         noDue,
     };
 };
+
+/** A person's closed tasks, listed under their open ones while closed tasks are shown
+ *  (MIP-3150). They count for nothing: no points, no share, no flag. */
+export type DoneByPerson = ReadonlyMap<string, TaskTableProps[]>;
+
+export const doneByPerson = (finished: readonly TaskTableProps[]): DoneByPerson => {
+    const out = new Map<string, TaskTableProps[]>();
+    for (const row of finished) {
+        const id = row.assigneeId || UNASSIGNED;
+        const list = out.get(id);
+        if (list) list.push(row);
+        else out.set(id, [row]);
+    }
+    for (const list of out.values())
+        list.sort((a, b) => compareText(a.displayId ?? "", b.displayId ?? ""));
+    return out;
+};
+
+/** The people to draw: those with open work, then those who only have closed tasks. The tasks
+ *  nobody has stay last. */
+export const withDonePeople = (
+    people: readonly WorkloadPerson[],
+    done: DoneByPerson,
+    unassignedLabel: string
+): WorkloadPerson[] => {
+    const listed = new Set(people.map((p) => p.id));
+    const extra: WorkloadPerson[] = [...done]
+        .filter(([id]) => !listed.has(id))
+        .map(([id, rows]) => ({
+            id,
+            name: id === UNASSIGNED ? unassignedLabel : (rows[0].assigneeName ?? unassignedLabel),
+            points: 0,
+            count: 0,
+            buckets: { overdue: 0, today: 0, week: 0, later: 0, none: 0 },
+            tasks: [],
+            tooMuch: false,
+        }))
+        .sort((a, b) => compareText(a.name, b.name));
+    const rank = (p: WorkloadPerson) => (p.id === UNASSIGNED ? 1 : 0);
+    return [...people, ...extra].sort((a, b) => rank(a) - rank(b));
+};
