@@ -6162,7 +6162,7 @@ export const es: DeepPartial<FullMessages> = {
                 due: "Vence {date}",
                 sprintEnds: "El sprint termina {date}",
                 noDate: "Sin fecha",
-                footer: "Las fechas con “~” las calcula Genos y nunca se guardan.",
+                footer: "Las fechas con “~” las estima Genos y nunca se guardan.",
                 openGraph: "Abrir el gráfico de tareas de {title}",
                 tips: {
                     bar: "La línea es la fecha límite del hito. En rojo, pasada la línea: días laborables que el fin más temprano se retrasa. En gris, antes: días de margen. Se llena con 10 días.",

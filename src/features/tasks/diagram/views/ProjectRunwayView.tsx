@@ -140,7 +140,7 @@ const ProjectRunwayView = ({
             );
         if (row.overdue > 0)
             links.push(
-                <InfoTip title={tips.overdue} underline={false}>
+                <InfoTip sx={{ color: g.danger.text }} title={tips.overdue} underline={false}>
                     {fmt(text.overdue, { count: row.overdue })}
                 </InfoTip>
             );
@@ -152,12 +152,17 @@ const ProjectRunwayView = ({
                     {fmt(text.finish, { date: date(row.finish) })}
                 </InfoTip>
             );
-        if (row.waiting > 0 && row.verdict !== "empty")
+        // How many tasks wait explains "Only waiting"; elsewhere it is in the verdict's words.
+        const waits =
+            row.waiting === 0 || row.verdict === "empty"
+                ? null
+                : row.waiting === row.open
+                  ? text.allWait
+                  : fmt(text.someWait, { wait: row.waiting, total: row.open });
+        if (waits && row.verdict === "wait")
             why.push(
                 <InfoTip title={tips.waits} underline={false}>
-                    {row.waiting === row.open
-                        ? text.allWait
-                        : fmt(text.someWait, { wait: row.waiting, total: row.open })}
+                    {waits}
                 </InfoTip>
             );
 
@@ -237,7 +242,12 @@ const ProjectRunwayView = ({
                 </Box>
                 <Box sx={{ gridArea: "status", minWidth: 0 }}>
                     <Box sx={{ ...type("body-sm"), fontWeight: 600, color: WORD[row.verdict] }}>
-                        <InfoTip title={tips[row.verdict]} underline={false}>
+                        <InfoTip
+                            title={[tips[row.verdict], row.verdict !== "wait" && waits]
+                                .filter(Boolean)
+                                .join("\n")}
+                            underline={false}
+                        >
                             {text.verdicts[row.verdict]}
                         </InfoTip>
                     </Box>
@@ -282,7 +292,7 @@ const ProjectRunwayView = ({
                     {hasLine && spare != null && (
                         <InfoTip
                             tabIndex={-1}
-                            title={tips.bar}
+                            title={`${tips.bar} ${t.tasks.diagram.tips.barDashed}`}
                             underline={false}
                             sx={{
                                 display: "grid",
@@ -292,7 +302,9 @@ const ProjectRunwayView = ({
                                 height: "100%",
                             }}
                         >
-                            <SpareBar spare={spare} />
+                            {/* The finish is Genos's estimate ("~"), so the bar is dashed, as in a
+                                milestone's own Runway. */}
+                            <SpareBar spare={spare} estimated />
                             <Box
                                 component="span"
                                 sx={{

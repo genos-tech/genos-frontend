@@ -8802,7 +8802,7 @@ export const zh: DeepPartial<FullMessages> = {
                 due: "截止 {date}",
                 sprintEnds: "Sprint 结束 {date}",
                 noDate: "无日期",
-                footer: "带“~”的日期由 Genos 推算，不会保存。",
+                footer: "带“~”的日期由 Genos 估算，不会保存。",
                 openGraph: "打开“{title}”的任务图",
                 tips: {
                     bar: "竖线是里程碑的截止日期。线后的红色：最早完成日超出的工作日。线前的灰色：余量天数。10 天为满格。",
