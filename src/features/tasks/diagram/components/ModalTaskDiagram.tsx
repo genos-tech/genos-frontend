@@ -95,6 +95,23 @@ const fmtDateLabel = (iso: string | null, locale: Locale): string | null => {
     return formatMonthDay(iso, locale) ?? iso;
 };
 
+/** The canvas's box, over the whole view area whether shown or not, so its size stays put. */
+const canvasLayerSx = (hidden: boolean) => ({
+    position: "absolute" as const,
+    inset: 0,
+    display: "flex",
+    ...(hidden && {
+        zIndex: -1,
+        contentVisibility: "hidden",
+        // Safari before 18 has no `content-visibility`. Every descendant, because React Flow
+        // writes `visibility: visible` on its cards.
+        "@supports not (content-visibility: hidden)": {
+            visibility: "hidden",
+            "& *": { visibility: "hidden !important" },
+        },
+    }),
+});
+
 export const ModalTaskDiagram = ({
     open,
     onClose,
@@ -155,6 +172,12 @@ export const ModalTaskDiagram = ({
             ? chosenView
             : initialTaskGraphView(preferredView, registered);
     const activeScheduleView = scheduleViews.find((v) => v.id === view) ?? null;
+    // Once Graph has been on screen its canvas stays mounted under the other views (MIP-3164):
+    // building its cards again takes over a second on a large milestone.
+    const [graphOpened, setGraphOpened] = useState(false);
+    if (graphOpened !== (open && (graphOpened || activeScheduleView == null))) {
+        setGraphOpened(!graphOpened);
+    }
     const viewOptions: ViewOption[] = [
         {
             id: "graph",
@@ -199,6 +222,7 @@ export const ModalTaskDiagram = ({
     // are judged one by one (MIP-3136), so its header gives no verdict of its own either.
     const graphVerdicts = activeScheduleView == null;
     const headerHealth = isProject ? null : overview?.health;
+    const scheduleOnScreen = activeScheduleView != null && schedule != null;
 
     const rawSpanLabel = (() => {
         if (!overview) return null;
@@ -566,29 +590,53 @@ export const ModalTaskDiagram = ({
                                 onSelect={setChosenView}
                                 onSetDefault={setPreferredView}
                             >
-                                {activeScheduleView && schedule ? (
-                                    <Suspense fallback={<Spinner />}>
-                                        <activeScheduleView.Component
-                                            data={data}
-                                            hideClosed={hideClosed}
-                                            myUserId={myself.userId}
-                                            schedule={schedule}
-                                            sprintEndByTaskId={sprintEndByTaskId}
-                                            onOpenMilestone={setOpenMilestone}
-                                        />
-                                    </Suspense>
-                                ) : (
-                                    <TaskFlowCanvasView
-                                        data={data}
-                                        graphKind={graphKind}
-                                        hideClosed={hideClosed}
-                                        highlightAssigneeId={highlightAssigneeId}
-                                        projectId={projectId}
-                                        usePM={usePM}
-                                        useSM={useSM}
-                                        useTM={useTM}
-                                    />
-                                )}
+                                <Box
+                                    sx={{
+                                        flex: 1,
+                                        display: "flex",
+                                        minHeight: 0,
+                                        minWidth: 0,
+                                        position: "relative",
+                                        isolation: "isolate",
+                                    }}
+                                >
+                                    {(graphOpened || !scheduleOnScreen) && (
+                                        // `content-visibility` skips painting it, takes it out of
+                                        // the Tab order, the accessibility tree and the pointer's
+                                        // way, and keeps what React Flow measured (`display: none`
+                                        // would not). Showing it again is cheap; `inert` or
+                                        // restyling every card costs more than the target.
+                                        <Box
+                                            data-hidden={scheduleOnScreen || undefined}
+                                            data-testid="task-graph-canvas"
+                                            sx={canvasLayerSx(scheduleOnScreen)}
+                                        >
+                                            <TaskFlowCanvasView
+                                                active={!scheduleOnScreen}
+                                                data={data}
+                                                graphKind={graphKind}
+                                                hideClosed={hideClosed}
+                                                highlightAssigneeId={highlightAssigneeId}
+                                                projectId={projectId}
+                                                usePM={usePM}
+                                                useSM={useSM}
+                                                useTM={useTM}
+                                            />
+                                        </Box>
+                                    )}
+                                    {activeScheduleView && schedule && (
+                                        <Suspense fallback={<Spinner />}>
+                                            <activeScheduleView.Component
+                                                data={data}
+                                                hideClosed={hideClosed}
+                                                myUserId={myself.userId}
+                                                schedule={schedule}
+                                                sprintEndByTaskId={sprintEndByTaskId}
+                                                onOpenMilestone={setOpenMilestone}
+                                            />
+                                        </Suspense>
+                                    )}
+                                </Box>
                             </TaskGraphViewFrame>
                         )}
                     </Box>

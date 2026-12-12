@@ -5,6 +5,7 @@ import "@xyflow/react/dist/style.css";
 import {
     useCallback,
     useEffect,
+    useId,
     useLayoutEffect,
     useMemo,
     useRef,
@@ -66,8 +67,10 @@ import {
     TaskGraphScope,
     TaskNodeData,
 } from "../types";
+import { canvasReturnPlan, type CanvasStamp } from "../utils/canvasStamp";
 import { cardGeometryOf, isCardArrowKey, linkedCardInDirection } from "../utils/cardKeyboard";
 import { FIT_PADDING, planInitialViewport } from "../utils/initialViewport";
+import { keepUnchanged } from "../utils/keepUnchanged";
 import { BAND_LABEL_NODE_TYPE, layoutDiagramGraph } from "../utils/layoutDiagramGraph";
 import { activeWorkRank, rowColumnsFor } from "../utils/layoutOptions";
 import { applyLineage } from "../utils/lineage";
@@ -149,6 +152,9 @@ type ViewProps = {
     useSM?: SprintMilestoneManagementState;
     hideClosed: boolean;
     highlightAssigneeId?: number | string | null;
+    /** False while the host keeps the canvas mounted under another view (MIP-3164): it draws
+     *  and frames nothing then, and catches up when it is shown again. Default true. */
+    active?: boolean;
 };
 
 const CanvasInner = ({
@@ -160,6 +166,7 @@ const CanvasInner = ({
     useSM,
     hideClosed,
     highlightAssigneeId,
+    active = true,
 }: ViewProps) => {
     const { accessToken } = useAuth();
     const { mode } = useColorScheme();
@@ -203,6 +210,23 @@ const CanvasInner = ({
     // The first placement of the view is instant: nothing to animate from but the unplaced
     // canvas. Later ones (the hide-closed toggle) glide.
     const viewPlacedRef = useRef(false);
+    // A second canvas can be open over a hidden one (a milestone from a project view), so
+    // React Flow's element ids must differ.
+    const flowId = useId();
+
+    // What the cards were last built from, and what they would be built from now.
+    const drawnRef = useRef<CanvasStamp | null>(null);
+    const stampRef = useRef<Omit<CanvasStamp, "graph">>(null!);
+    stampRef.current = {
+        request: layoutRequest.id,
+        hideClosed,
+        previewTaskId: useTM.currentPreviewTaskId,
+        highlightAssigneeId,
+        // By content: a background reload hands over a new list of the same sprints.
+        sprints: JSON.stringify(useSM?.projectSprints?.[projectId] ?? []),
+        projectName: usePM.currentProject?.projectName,
+        words: t,
+    };
 
     // A card's edit: saved and mirrored into the caches by the data hook, then shown on the
     // card at once (the node, not a re-layout: an edit must not move cards).
@@ -254,7 +278,7 @@ const CanvasInner = ({
         // background task-touched refreshes) — re-fitting there yanks the
         // camera back to the whole tree and loses the user's zoom/pan,
         // which reads as the diagram "resetting" on every edit.
-        (loadedGraph: TaskGraph, opts?: { fit?: boolean }) => {
+        (loadedGraph: TaskGraph, opts?: { fit?: boolean; keep?: boolean }) => {
             // A pending delete reads as Deleted here, whatever the loaded graph says: the
             // card is dropped from the canvas and nothing waits on it.
             const graph = overlayGraphDeletes(loadedGraph, undoHiddenRef.current);
@@ -305,8 +329,9 @@ const CanvasInner = ({
                     flowStore.getState().width || window.innerWidth * 0.9
                 ),
             });
-            setNodes(laid.nodes);
-            setEdges(laid.edges);
+            setNodes((prev) => (opts?.keep ? keepUnchanged(prev, laid.nodes) : laid.nodes));
+            setEdges((prev) => (opts?.keep ? keepUnchanged(prev, laid.edges) : laid.edges));
+            drawnRef.current = { ...stampRef.current, graph: loadedGraph };
             // Don't fit here directly: on the first assemble (modal open)
             // the nodes we just set haven't been measured yet and the pane
             // can still be 0×0, so fitView() would derive the viewport from
@@ -342,7 +367,7 @@ const CanvasInner = ({
     // that only removes nodes (hide-closed) — which doesn't flip
     // `nodesInitialized` — still triggers the pending fit.
     useEffect(() => {
-        if (pendingFitRef.current && nodesInitialized) {
+        if (active && pendingFitRef.current && nodesInitialized) {
             pendingFitRef.current = false;
             // MIP-1681: fit the whole graph only if it stays readable; a big graph opens at a
             // readable zoom on the card the person came from (see `planInitialViewport`).
@@ -370,7 +395,7 @@ const CanvasInner = ({
                 fitView({ padding: FIT_PADDING, duration });
             }
         }
-    }, [nodesInitialized, nodes, fitView, setViewport, getNodes, flowStore]);
+    }, [active, nodesInitialized, nodes, fitView, setViewport, getNodes, flowStore]);
 
     // Re-run layout when the hide-closed toggle flips so closed nodes
     // (and their edges) disappear / reappear in place without waiting
@@ -378,7 +403,7 @@ const CanvasInner = ({
     // still in flight) the layout request of that load handles it.
     useEffect(() => {
         const loaded = getGraph();
-        if (loaded) assembleAndLayout(loaded);
+        if (loaded && active) assembleAndLayout(loaded);
         // `assembleAndLayout` already includes `hideClosed` in its
         // deps, so this effect would fire on `assembleAndLayout`
         // identity change too. Listing `hideClosed` explicitly keeps
@@ -390,11 +415,37 @@ const CanvasInner = ({
     // a refresh (no fit: re-framing there yanks the camera back and reads as the diagram
     // "resetting"). Before paint, so the spinner never gives way to an empty canvas.
     useLayoutEffect(() => {
-        if (layoutRequest.id === 0) return;
+        if (layoutRequest.id === 0 || !active) return;
         const loaded = getGraph();
         if (loaded) assembleAndLayout(loaded, { fit: layoutRequest.fit });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [layoutRequest]);
+
+    // Back from another view (MIP-3164): build the cards again only if something they show
+    // changed meanwhile. Not on mount, where the two effects above draw.
+    const wasActiveRef = useRef(active);
+    useLayoutEffect(() => {
+        const wasActive = wasActiveRef.current;
+        wasActiveRef.current = active;
+        if (!active) {
+            setHoveredId(null);
+            return;
+        }
+        if (wasActive) return;
+        const loaded = getGraph();
+        const plan = canvasReturnPlan(
+            drawnRef.current,
+            { ...stampRef.current, graph: loaded },
+            layoutRequest.fit
+        );
+        if (!loaded || plan === "keep") return;
+        // Framed at once, like a graph just opened: there is nothing on screen to glide from.
+        if (plan === "fit") viewPlacedRef.current = false;
+        // And sorted as one: a status changed in another view moves its card to its place.
+        orderRankRef.current.clear();
+        assembleAndLayout(loaded, { fit: plan === "fit", keep: true });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [active]);
 
     // Dragging a new line across other cards would flash the highlight at every card
     // it passes, so no card is lit while React Flow is drawing a connection (its own
@@ -408,14 +459,21 @@ const CanvasInner = ({
     // card (its default text talks about moving the card with arrows, which no longer
     // happens from the keyboard). The status is the word the card shows (MIP-1856: the same
     // label source as StatusLabel, not the raw enum).
+    // A card or line handed back unchanged keeps its named copy too, so React Flow skips it.
+    const namedCopies = useMemo(
+        () => ({ words: t, cards: new WeakMap<Node, Node>(), edges: new WeakMap<Edge, Edge>() }),
+        [t]
+    );
     const cardNodes = useMemo(
         () =>
             drawn.nodes.map((n) => {
                 // MIP-1925: band caption nodes carry no task; leave them as they are.
                 const d = n.data as unknown as TaskNodeData | undefined;
                 if (n.type === BAND_LABEL_NODE_TYPE || !d?.task) return n;
+                const known = namedCopies.cards.get(n);
+                if (known) return known;
                 const status = d.task.status ?? "";
-                return {
+                const card: Node = {
                     ...n,
                     ariaRole: "button",
                     // MIP-1928: React Flow sets aria-roledescription="node" on every card, so a
@@ -428,19 +486,26 @@ const CanvasInner = ({
                         status: taskMetaLabel(status, t.tasks.filters) || status,
                     }),
                 };
+                namedCopies.cards.set(n, card);
+                return card;
             }),
-        [drawn.nodes, t]
+        [drawn.nodes, namedCopies, t]
     );
-    const namedEdges = useMemo(
-        () =>
-            nameEdges(drawn.edges, {
-                blocks: t.tasks.diagram.tooltips.dependencyBlocks,
-                parentChild: t.tasks.diagram.tooltips.parentChild,
-                blocksUnnamed: t.tasks.diagram.tooltips.dependencyDirection,
-                parentChildUnnamed: t.tasks.diagram.legend.parentChild,
-            }),
-        [drawn.edges, t]
-    );
+    const namedEdges = useMemo(() => {
+        const words = {
+            blocks: t.tasks.diagram.tooltips.dependencyBlocks,
+            parentChild: t.tasks.diagram.tooltips.parentChild,
+            blocksUnnamed: t.tasks.diagram.tooltips.dependencyDirection,
+            parentChildUnnamed: t.tasks.diagram.legend.parentChild,
+        };
+        return drawn.edges.map((e) => {
+            const known = namedCopies.edges.get(e);
+            if (known) return known;
+            const [edge] = nameEdges([e], words);
+            namedCopies.edges.set(e, edge);
+            return edge;
+        });
+    }, [drawn.edges, namedCopies, t]);
     const cardAriaLabelConfig = useMemo(
         () => ({
             "node.a11yDescription.default": t.tasks.diagram.tooltips.cardAriaHint,
@@ -532,8 +597,9 @@ const CanvasInner = ({
                 links
             );
             if (next == null) return;
-            document
-                .querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(next)}"]`)
+            // Looked up in this canvas only: a hidden one underneath can hold the same card.
+            card.closest(".react-flow")
+                ?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(next)}"]`)
                 ?.focus();
         },
         [getNode, getNodes, getEdges]
@@ -799,6 +865,7 @@ const CanvasInner = ({
                 </Alert>
             )}
             <ReactFlow
+                id={flowId}
                 ariaLabelConfig={cardAriaLabelConfig}
                 colorMode={isDark ? "dark" : "light"}
                 defaultEdgeOptions={{ animated: false }}
