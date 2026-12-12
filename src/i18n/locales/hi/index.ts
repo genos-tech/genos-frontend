@@ -6205,6 +6205,9 @@ export const hi: DeepPartial<FullMessages> = {
                     noLinksShort: "{count} बिना लिंक",
                     outsideShort: "{count} बाहर से अवरोधित",
                     dueAfterParentShort: "{count} की तारीख़ मूल टास्क के बाद",
+                    sharedShort:
+                        "{count, plural, one {# टास्क का व्यक्ति साझा; तारीख़ें जल्दी हो सकती हैं} other {# टास्क में व्यक्ति साझा; तारीख़ें जल्दी हो सकती हैं}}",
+                    shared: "Genos मानता है कि एक व्यक्ति कई टास्क एक साथ कर सकता है। {count, plural, one {# टास्क} other {# टास्क}} उसी व्यक्ति के किसी दूसरे टास्क वाले दिनों पर हैं, इसलिए काम बाद में पूरा हो सकता है।",
                 },
                 outside: {
                     milestone: "इस माइलस्टोन के बाहर",

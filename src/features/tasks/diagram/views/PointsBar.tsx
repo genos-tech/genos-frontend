@@ -1,9 +1,8 @@
 import { Box } from "@mui/joy";
 
 import { g } from "../../../../theme/tokens";
-import { BUCKET_TONE } from "../../components/dashboard/capacityBuckets";
-import { toneSolid } from "../../meta/taskTone";
 import type { DueBucket } from "../../utils/taskWeight";
+import { DUE_COLOR, dueFill } from "./dueColors";
 
 type Props = {
     points: number;
@@ -16,7 +15,8 @@ type Props = {
 
 /** The small bar of a Workload row: how big the row's work is, in the colour of its due date. */
 export const PointsBar = ({ points, max, bucket, guessed = false }: Props) => {
-    const color = toneSolid(BUCKET_TONE[bucket]).bg;
+    // The outline of a guess is never the faintest grey: a dashed line needs more to be seen.
+    const outline = DUE_COLOR[bucket === "later" ? "none" : bucket];
     return (
         <Box
             aria-hidden="true"
@@ -40,7 +40,7 @@ export const PointsBar = ({ points, max, bucket, guessed = false }: Props) => {
                     width: `${(points / Math.max(1, max)) * 100}%`,
                     minWidth: 2,
                     borderRadius: guessed ? g.radius.full : undefined,
-                    ...(guessed ? { border: `1.5px dashed ${color}` } : { background: color }),
+                    ...(guessed ? { border: `1.5px dashed ${outline}` } : dueFill(bucket)),
                 }}
             />
         </Box>

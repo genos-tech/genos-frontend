@@ -11,12 +11,12 @@ import {
     parseCalendarDate,
 } from "../../../../utils/calendarDate";
 import { AssigneeAvatar } from "../../components/card";
-import { BUCKET_TONE, BUCKETS } from "../../components/dashboard/capacityBuckets";
-import { toneSolid } from "../../meta/taskTone";
+import { BUCKETS } from "../../components/dashboard/capacityBuckets";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
 import { BucketDot } from "./bucketDot";
+import { dueStripe } from "./dueColors";
 import { ViewHint } from "./ViewHint";
 import {
     UNASSIGNED,
@@ -285,7 +285,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                     px: "8px",
                     overflow: "hidden",
                     border: `1px solid ${g.border.default}`,
-                    borderInlineStart: `4px solid ${toneSolid(BUCKET_TONE[bucket]).bg}`,
+                    borderInlineStart: dueStripe(bucket),
                     borderRadius: g.radius.sm,
                     background: g.bg.subtle,
                 }}

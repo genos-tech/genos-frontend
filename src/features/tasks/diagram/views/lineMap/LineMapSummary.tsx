@@ -7,6 +7,7 @@ import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import type { Schedule } from "../../utils/computeSchedule";
 import { scheduleHeadline } from "../scheduleHeadline";
+import { SharedPersonNote } from "../SharedPersonNote";
 import { ViewHint } from "../ViewHint";
 import { useLineMapText, type LineMapModel } from "./lineMapModel";
 import { FlagIcon, StatusIcon } from "./StatusDot";
@@ -139,6 +140,7 @@ export const LineMapSure = ({ model }: { model: LineMapModel }) => {
                         {i.short}
                     </ViewHint>
                 ))}
+                <SharedPersonNote count={facts.sharedPerson} />
                 {model.linksMissing ? (
                     <span>{t.tasks.diagram.errors.dependenciesPartial}</span>
                 ) : (

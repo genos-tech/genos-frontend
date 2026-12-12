@@ -13,6 +13,7 @@ import { AssigneeAvatar } from "../../components/card";
 import { StatusLabel } from "../../components/meta/StatusLabel";
 import { NodeDateEditor } from "../components/nodeParts";
 import { useDiagramZIndex } from "../diagramZIndex";
+import { sharedPersonCount } from "../utils/lineMapFacts";
 import {
     buildRunwayRows,
     runwayItems,
@@ -20,9 +21,11 @@ import {
     type RunwayItem,
     type RunwayRow,
 } from "./runwayRows";
+import { SharedPersonNote } from "./SharedPersonNote";
 import { SpareBar } from "./SpareBar";
 import { SPARE_GRID, spareColor } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
+import { ViewHint } from "./ViewHint";
 
 /** One grid for a row and for the column names over the rows. */
 const ROW_GRID = "minmax(0,1fr) 28px 96px minmax(200px,36%) 84px";
@@ -57,6 +60,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         [graph, schedule, hideClosed]
     );
     const items = useMemo(() => runwayItems(rows), [rows]);
+    const shared = useMemo(() => sharedPersonCount(schedule), [schedule]);
     const rowById = useMemo(() => new Map(rows.map((r) => [r.taskId, r])), [rows]);
     const rowIds = useMemo(() => rows.map((r) => r.taskId), [rows]);
 
@@ -943,6 +947,31 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                                 item.kind === "header" ? `h-${item.group}` : `r-${item.row.taskId}`
                             }
                         />
+                    </Box>
+                )}
+                {!empty && shared > 0 && (
+                    <Box
+                        data-testid="runway-sure"
+                        sx={{
+                            px: 2,
+                            py: 1,
+                            flexShrink: 0,
+                            display: "flex",
+                            flexWrap: "wrap",
+                            columnGap: 2,
+                            rowGap: 0.5,
+                            ...type("body-xs"),
+                            color: g.text.secondary,
+                            background: g.bg.subtle,
+                            borderTop: `1px solid ${g.border.default}`,
+                        }}
+                    >
+                        <ViewHint hint={t.tasks.diagram.lineMap.sure.hint} underline>
+                            <Box component="b" sx={{ color: g.text.primary, fontWeight: 600 }}>
+                                {t.tasks.diagram.lineMap.sure.title}
+                            </Box>
+                        </ViewHint>
+                        <SharedPersonNote count={shared} />
                     </Box>
                 )}
             </Box>

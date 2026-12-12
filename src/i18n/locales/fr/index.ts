@@ -9447,6 +9447,9 @@ export const fr: DeepPartial<FullMessages> = {
                     noLinksShort: "{count} sans lien",
                     outsideShort: "{count} avec blocage externe",
                     dueAfterParentShort: "{count} après l’échéance de leur tâche parente",
+                    sharedShort:
+                        "{count, plural, one {# tâche partage une personne ; les dates peuvent être trop tôt} other {# tâches partagent une personne ; les dates peuvent être trop tôt}}",
+                    shared: "Genos calcule comme si une personne pouvait mener plusieurs tâches à la fois. {count, plural, one {# tâche est prévue} other {# tâches sont prévues}} les mêmes jours qu’une autre de la même personne : le travail peut donc finir plus tard.",
                 },
                 outside: {
                     milestone: "hors de ce jalon",

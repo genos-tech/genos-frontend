@@ -76,7 +76,7 @@ The colour of a line and the shape of its circle both show the task's status:
 - **Done:** green, a check mark.
 - **Late:** a red "!". Red on a line is the part past a due date.
 
-A dashed circle is an estimated date. The names under the map explain each mark, and **How sure is this?** counts what the dates rest on.
+A dashed circle is an estimated date. The names under the map explain each mark, and **How sure is this?** counts what the dates rest on. It also says when tasks share a person: Genos lets one person work on several tasks at once, so dates may be early.
 
 - Rest the mouse on a circle to see the task. Press it to follow its chain and to **Start** it, **Set date** or **Open task**.
 - Lines with the fewest spare days come first. 12 are drawn, or more when needed to reach the whole thick line. A button under the map draws the rest.
@@ -89,6 +89,7 @@ A dashed circle is an estimated date. The names under the map explain each mark,
 Who carries what, counting the open tasks of this milestone or task only, in effort points. The sentence at the top says whether one person carries too much. Choose how to read it; the choice is remembered.
 
 - **By person:** each person's open tasks, the highest Task Weight first. The mark across a bar is an even share. Each task shows its effort as a small bar with its points (dashed when no effort level is set) and its priority as an icon.
+- **Colour is the due date:** red is overdue only. The rest are greys, darkest for today, then this week and later; no date is hollow.
 - **By due window:** the same work as a board: **Overdue**, **Today**, **This week**, **Later** and **No date**. A taller block is a bigger task. A task with no due date stays in **No date**; no date is guessed here.
 
 ### Runway
@@ -97,6 +98,7 @@ Open tasks ranked by how many working days each can slip. The line above says wh
 
 - A task is under **Waiting** only for what blocks the task itself. What blocks the whole milestone is said once, in a **Blocked by** line above the views, and its tasks can still be under **Start now**.
 - Showing closed tasks moves the list to **Done**.
+- When tasks share a person, **How sure is this?** under the list says so: the dates may be early.
 - Press a row to see who has it, what it is **Blocked by** and what it is **Blocking**.
 - **Start** sets the task to WIP. To give a task a real due date, press its "~" date or **Set date**, check the date and press **Save**.
 
