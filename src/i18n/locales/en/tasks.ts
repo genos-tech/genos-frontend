@@ -2209,7 +2209,7 @@ export const tasks = {
             sayTooMuch:
                 "{person} carries too much: {points} of the {left} effort points left. An even share is about {share}.",
             saySpread:
-                "The work is spread: nobody is far above an even share, about {share} points.",
+                "The work is spread: nobody is far above an even share, about {share, plural, one {# point} other {# points}}.",
             todayIs: "Today is {date}.",
             milestone: {
                 dueIn: "This milestone is due {date}, in {count, plural, one {# day} other {# days}}.",
@@ -2277,7 +2277,7 @@ export const tasks = {
             hintShare:
                 "The points that have an assignee, divided by the number of people with open tasks here.",
             hintTooMuch:
-                "Shown for a person with at least 1.5 times an even share. With one person there is nobody to compare with.",
+                "Shown for a person with at least 1.5 times an even share, and at least 3 points more than it. With one person there is nobody to compare with.",
             hintLeft:
                 "Points of the tasks not done yet, out of the open and done ones together. Rejected and deleted tasks are not counted.",
             hintSure:

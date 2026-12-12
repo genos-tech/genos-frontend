@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from "react";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import { Alert, Box, Typography } from "@mui/joy";
 
+import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { SegmentedChips } from "../../../../components/ui/dashboard/SegmentedChips";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { useWorkloadViewPreference } from "../../../../hooks/common/useWorkloadViewPreference";
@@ -17,14 +18,16 @@ import {
 } from "../../../../utils/calendarDate";
 import { AssigneeAvatar } from "../../components/card";
 import { BUCKET_TONE, BUCKETS } from "../../components/dashboard/capacityBuckets";
+import { PriorityIcon } from "../../components/meta/PriorityIcon";
 import { StatusLabel } from "../../components/meta/StatusLabel";
 import { EFFORT_NAMES, toneCss, toneSolid } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
-import { MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
+import { effortPoints, MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
 import { finishedTasks } from "../utils/finishedTasks";
 import { closedMilestones } from "../utils/milestoneVerdict";
 import { BucketDot } from "./bucketDot";
+import { PointsBar } from "./PointsBar";
 import { ProjectDoneList } from "./ProjectDoneList";
 import {
     buildProjectWorkload,
@@ -53,6 +56,8 @@ const UNDER_NAME = "48px";
 
 /** A person with more milestones than this sees the first ones, and a button for the rest. */
 const MILESTONES_SHOWN = 6;
+/** The points of the biggest task: a full bar. */
+const MAX_POINTS = effortPoints("Extensive");
 const NO_SPRINTS: ReadonlyMap<number, string> = new Map();
 
 /**
@@ -177,7 +182,7 @@ const WorkloadView = ({
                   left: work.openPoints,
                   share: share ?? "",
               })
-            : fmt(text.saySpread, { share: share ?? "" });
+            : fmt(text.saySpread, { share: Math.round(work.evenShare ?? 0) });
     })();
 
     const due = (() => {
@@ -281,7 +286,6 @@ const WorkloadView = ({
     const taskRow = (task: WorkloadTask) => {
         const { row, bucket } = task;
         const id = formatTaskDisplayId(row);
-        const priority = taskMetaLabel(row.priority, t.tasks.filters);
         const level = taskMetaLabel(row.effortLevel, t.tasks.filters);
         const weightHint = fmt(text.hintWeight, { weight: task.weight, max: MAX_TASK_WEIGHT });
         const effortHint = row.effortLevel
@@ -323,28 +327,38 @@ const WorkloadView = ({
                 }}
             >
                 <Box sx={{ minWidth: 0, [NARROW]: { gridColumn: "1 / -1" } }}>
-                    <Box
-                        component="button"
-                        type="button"
-                        sx={{
-                            display: "block",
-                            maxWidth: "100%",
-                            p: 0,
-                            border: 0,
-                            background: "none",
-                            font: "inherit",
-                            fontWeight: 500,
-                            color: g.text.primary,
-                            textAlign: "start",
-                            overflowWrap: "anywhere",
-                            cursor: "pointer",
-                            "&:hover": { textDecoration: "underline" },
-                            "&:focus-visible": { outline: `2px solid ${g.focus}` },
-                        }}
-                        onClick={() => data.openPreview(task.taskId)}
+                    {/* The row is one Tab stop: a focus the keyboard makes says what its marks say. */}
+                    <AppTooltip
+                        maxWidth={280}
+                        placement="bottom-start"
+                        title={[weightHint, effortHint, text.hintBucket[bucket]].join(" ")}
+                        describeChild
+                        disableHoverListener
+                        disableTouchListener
                     >
-                        <bdi>{row.title || t.tasks.diagram.untitled}</bdi>
-                    </Box>
+                        <Box
+                            component="button"
+                            type="button"
+                            sx={{
+                                display: "block",
+                                maxWidth: "100%",
+                                p: 0,
+                                border: 0,
+                                background: "none",
+                                font: "inherit",
+                                fontWeight: 500,
+                                color: g.text.primary,
+                                textAlign: "start",
+                                overflowWrap: "anywhere",
+                                cursor: "pointer",
+                                "&:hover": { textDecoration: "underline" },
+                                "&:focus-visible": { outline: `2px solid ${g.focus}` },
+                            }}
+                            onClick={() => data.openPreview(task.taskId)}
+                        >
+                            <bdi>{row.title || t.tasks.diagram.untitled}</bdi>
+                        </Box>
+                    </AppTooltip>
                     <Box
                         sx={{
                             ...type("body-xs"),
@@ -356,15 +370,8 @@ const WorkloadView = ({
                         }}
                     >
                         {id && <bdi dir="ltr">{id}</bdi>}
-                        {/* The row's one explanation on the Tab key: it says the other two. */}
-                        <ViewHint
-                            focusHint={[weightHint, effortHint, text.hintBucket[bucket]].join(" ")}
-                            hint={weightHint}
-                            label={fmt(t.tasks.table.weightTooltip, {
-                                weight: task.weight,
-                                max: MAX_TASK_WEIGHT,
-                            })}
-                        >
+                        <PriorityIcon priority={row.priority} size={14} neutral />
+                        <ViewHint hint={weightHint} skipTab>
                             {fmt(text.weightValue, { weight: task.weight })}
                         </ViewHint>
                         <StatusLabel
@@ -373,17 +380,27 @@ const WorkloadView = ({
                             status={row.status}
                             neutral
                         />
-                        {priority && <span>{fmt(text.priority, { priority })}</span>}
                     </Box>
                 </Box>
                 <ViewHint
                     hint={effortHint}
-                    sx={{ width: "fit-content", [NARROW]: { gridColumn: 1 } }}
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        width: "fit-content",
+                        whiteSpace: "nowrap",
+                        [NARROW]: { gridColumn: 1 },
+                    }}
                     skipTab
                 >
-                    {row.effortLevel
-                        ? fmt(text.effortValue, { level, points: task.points })
-                        : fmt(text.effortUnset, { points: task.points })}
+                    <PointsBar
+                        bucket={bucket}
+                        guessed={!row.effortLevel}
+                        max={MAX_POINTS}
+                        points={task.points}
+                    />
+                    {fmt(text.points, { count: task.points })}
                 </ViewHint>
                 <ViewHint
                     hint={text.hintBucket[bucket]}
@@ -686,6 +703,34 @@ const WorkloadView = ({
               fmt(isMilestone ? text.milestone.scope : text.task.scope, { card: capacity.title }),
           ];
 
+    const colourKey = (
+        <Box
+            sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                columnGap: 1.75,
+                rowGap: 0.5,
+            }}
+        >
+            <span>{project ? words.colourIsDue : text.colourIsDue}</span>
+            {BUCKETS.map((b) => (
+                <ViewHint
+                    key={b}
+                    hint={bucketHint[b]}
+                    sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.625,
+                    }}
+                >
+                    <BucketDot bucket={b} />
+                    {b === "week" ? fmt(text.weekRange, { week: bucketName(b) }) : bucketName(b)}
+                </ViewHint>
+            ))}
+        </Box>
+    );
+
     return (
         <Box
             data-testid="workload-view"
@@ -693,7 +738,6 @@ const WorkloadView = ({
                 flex: 1,
                 minWidth: 0,
                 minHeight: 0,
-                overflow: "auto",
                 display: "flex",
                 flexDirection: "column",
                 containerType: "inline-size",
@@ -702,209 +746,222 @@ const WorkloadView = ({
                 fontVariantNumeric: "tabular-nums",
             }}
         >
-            {errorAlert}
             <Box
                 sx={{
-                    py: 1.5,
-                    ...PX,
-                    borderBottom: `1px solid ${g.border.subtle}`,
+                    flex: 1,
+                    minHeight: 0,
+                    overflow: "auto",
+                    display: "flex",
+                    flexDirection: "column",
                 }}
             >
-                <Box sx={{ display: "flex", mb: 1 }}>
-                    <SegmentedChips
-                        ariaLabel={text.groupLabel}
-                        value={grouping}
-                        options={[
-                            {
-                                value: "person",
-                                label: text.byPerson,
-                                hint: project ? words.byPersonHint : text.byPersonHint,
-                            },
-                            { value: "window", label: text.byWindow, hint: text.byWindowHint },
-                        ]}
-                        onChange={setGrouping}
-                    />
-                </Box>
-                <Typography level="title-sm" sx={{ color: g.text.primary }}>
-                    <ViewHint hint={hintPoints}>{sentence}</ViewHint>
-                </Typography>
-                <Box sx={{ color: g.text.secondary, mt: 0.25 }}>
-                    <Box component="b" sx={{ color: g.text.primary }}>
-                        {fmt(text.todayIs, { date: longDate(todayIso) })}
-                    </Box>{" "}
-                    {project ? (
-                        <ViewHint hint={words.hintAcross} underline>
-                            {fmt(words.across, { count: project.milestones })}
-                        </ViewHint>
-                    ) : (
-                        <Box
-                            component="span"
-                            data-past={due.past || undefined}
-                            sx={due.past ? { color: toneCss("danger").text, fontWeight: 600 } : {}}
-                        >
-                            {due.line}
-                        </Box>
-                    )}{" "}
-                    <ViewHint hint={text.hintLeft} underline>
-                        {fmt(text.left, { left: work.openPoints, count: work.allPoints })}
-                    </ViewHint>
-                </Box>
-            </Box>
-            {board ? (
-                <WorkloadBoard
-                    done={done}
-                    openTask={data.openPreview}
-                    todayIso={todayIso}
-                    work={{ ...work, people }}
-                    project={
-                        project
-                            ? {
-                                  ...words,
-                                  renderBlock: (task) => (
-                                      <ProjectWorkloadBlock
-                                          key={task.taskId}
-                                          openMilestone={onOpenMilestone}
-                                          task={task}
-                                      />
-                                  ),
-                              }
-                            : undefined
-                    }
-                />
-            ) : (
-                people.map(section)
-            )}
-            <ProjectDoneList rows={doneMilestones} onOpen={onOpenMilestone} />
-            {/* The key and "how sure" stay at the bottom, also under a short list. */}
-            <Box sx={{ mt: "auto" }}>
+                {errorAlert}
                 <Box
-                    data-testid="workload-key"
                     sx={{
-                        py: 1,
+                        py: 1.5,
                         ...PX,
-                        ...type("body-xs"),
-                        color: g.text.secondary,
-                        borderTop: `1px solid ${g.border.subtle}`,
+                        borderBottom: `1px solid ${g.border.subtle}`,
                     }}
                 >
-                    {/* On a phone the key is folded away until it is asked for. */}
-                    <Box
-                        aria-controls={keyId}
-                        aria-expanded={keyOpen}
-                        component="button"
-                        type="button"
-                        sx={{
-                            display: "none",
-                            alignItems: "center",
-                            gap: 0.5,
-                            minHeight: 32,
-                            p: 0,
-                            border: 0,
-                            background: "none",
-                            font: "inherit",
-                            fontWeight: 600,
-                            color: g.text.primary,
-                            cursor: "pointer",
-                            "&:focus-visible": { outline: `2px solid ${g.focus}` },
-                            [NARROW]: { display: "flex" },
-                        }}
-                        onClick={() => setKeyOpen((open) => !open)}
-                    >
-                        {text.keyTitle}
-                        <ExpandMoreRoundedIcon
-                            aria-hidden="true"
-                            sx={{ fontSize: 16, transform: keyOpen ? "rotate(180deg)" : "none" }}
+                    <Box sx={{ display: "flex", mb: 1 }}>
+                        <SegmentedChips
+                            ariaLabel={text.groupLabel}
+                            value={grouping}
+                            options={[
+                                {
+                                    value: "person",
+                                    label: text.byPerson,
+                                    hint: project ? words.byPersonHint : text.byPersonHint,
+                                },
+                                { value: "window", label: text.byWindow, hint: text.byWindowHint },
+                            ]}
+                            onChange={setGrouping}
                         />
                     </Box>
-                    <Box id={keyId} sx={{ [NARROW]: { display: keyOpen ? "block" : "none" } }}>
-                        {term(
-                            text.effortTitle,
-                            hintPoints,
-                            fmt(
-                                text.howEffort,
-                                Object.fromEntries(
-                                    EFFORT_NAMES.map((name) => [
-                                        name.toLowerCase(),
-                                        taskMetaLabel(name, t.tasks.filters),
-                                    ])
-                                )
-                            ) +
-                                (!board
-                                    ? ""
-                                    : project
-                                      ? ` ${fmt(words.tallBlock, { max: MAX_BLOCK_POINTS })}`
-                                      : ` ${text.tallBlock}`)
-                        )}
-                        {project
-                            ? term(text.weightTitle, words.hintWeightWord, words.howWeight)
-                            : term(text.weightTitle, text.hintWeightWord, text.howWeight)}
-                        {work.persons > 1 &&
-                            (board ? (
-                                term(
-                                    text.tooMuchTitle,
-                                    text.hintTooMuch,
-                                    fmt(text.howTooMuchShare, { share: share ?? "" })
-                                )
-                            ) : (
-                                <>
-                                    {term(text.markTitle, text.hintShare, text.howMark)}
-                                    {term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch)}
-                                </>
-                            ))}
-                        {work.persons === 1 &&
-                            term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
-                        <Box
-                            sx={{
-                                display: "flex",
-                                flexWrap: "wrap",
-                                alignItems: "center",
-                                columnGap: 1.75,
-                                rowGap: 0.5,
-                            }}
-                        >
-                            <span>{project ? words.colourIsDue : text.colourIsDue}</span>
-                            {BUCKETS.map((b) => (
-                                <ViewHint
-                                    key={b}
-                                    hint={bucketHint[b]}
-                                    sx={{
-                                        display: "inline-flex",
-                                        alignItems: "center",
-                                        gap: 0.625,
-                                    }}
-                                >
-                                    <BucketDot bucket={b} />
-                                    {b === "week"
-                                        ? fmt(text.weekRange, { week: bucketName(b) })
-                                        : bucketName(b)}
-                                </ViewHint>
-                            ))}
-                        </Box>
-                        {project && (
-                            <Box component="p" sx={{ m: 0, mt: 0.5 }}>
-                                {fmt(words.colourNote, { card: capacity.title })}
+                    <Typography level="title-sm" sx={{ color: g.text.primary }}>
+                        <ViewHint hint={hintPoints}>{sentence}</ViewHint>
+                    </Typography>
+                    <Box sx={{ color: g.text.secondary, mt: 0.25 }}>
+                        <Box component="b" sx={{ color: g.text.primary }}>
+                            {fmt(text.todayIs, { date: longDate(todayIso) })}
+                        </Box>{" "}
+                        {project ? (
+                            <ViewHint hint={words.hintAcross} underline>
+                                {fmt(words.across, { count: project.milestones })}
+                            </ViewHint>
+                        ) : (
+                            <Box
+                                component="span"
+                                data-past={due.past || undefined}
+                                sx={
+                                    due.past
+                                        ? { color: toneCss("danger").text, fontWeight: 600 }
+                                        : {}
+                                }
+                            >
+                                {due.line}
                             </Box>
-                        )}
+                        )}{" "}
+                        <ViewHint hint={text.hintLeft} underline>
+                            {fmt(text.left, { left: work.openPoints, count: work.allPoints })}
+                        </ViewHint>
                     </Box>
                 </Box>
-                <Box
-                    data-testid="workload-sure"
-                    sx={{
-                        py: 1.25,
-                        ...PX,
-                        ...type("body-xs"),
-                        color: g.text.secondary,
-                        background: g.bg.subtle,
-                        borderTop: `1px solid ${g.border.default}`,
-                    }}
-                >
-                    <ViewHint hint={text.hintSure} underline>
-                        <Box component="b" sx={{ color: g.text.primary }}>
-                            {text.sureTitle}
+                {board ? (
+                    <WorkloadBoard
+                        done={done}
+                        openTask={data.openPreview}
+                        todayIso={todayIso}
+                        work={{ ...work, people }}
+                        project={
+                            project
+                                ? {
+                                      ...words,
+                                      renderBlock: (task) => (
+                                          <ProjectWorkloadBlock
+                                              key={task.taskId}
+                                              openMilestone={onOpenMilestone}
+                                              task={task}
+                                          />
+                                      ),
+                                  }
+                                : undefined
+                        }
+                    />
+                ) : (
+                    people.map(section)
+                )}
+                <ProjectDoneList rows={doneMilestones} onOpen={onOpenMilestone} />
+                {/* The key and "how sure" stay at the bottom, also under a short list. */}
+                <Box sx={{ mt: "auto" }}>
+                    <Box
+                        data-testid="workload-key"
+                        sx={{
+                            py: 1,
+                            ...PX,
+                            ...type("body-xs"),
+                            color: g.text.secondary,
+                            borderTop: `1px solid ${g.border.subtle}`,
+                        }}
+                    >
+                        {/* On a phone the key is folded away until it is asked for. */}
+                        <Box
+                            aria-controls={keyId}
+                            aria-expanded={keyOpen}
+                            component="button"
+                            type="button"
+                            sx={{
+                                display: "none",
+                                alignItems: "center",
+                                gap: 0.5,
+                                minHeight: 32,
+                                p: 0,
+                                border: 0,
+                                background: "none",
+                                font: "inherit",
+                                fontWeight: 600,
+                                color: g.text.primary,
+                                cursor: "pointer",
+                                "&:focus-visible": { outline: `2px solid ${g.focus}` },
+                                [NARROW]: { display: "flex" },
+                            }}
+                            onClick={() => setKeyOpen((open) => !open)}
+                        >
+                            {text.keyTitle}
+                            <ExpandMoreRoundedIcon
+                                aria-hidden="true"
+                                sx={{
+                                    fontSize: 16,
+                                    transform: keyOpen ? "rotate(180deg)" : "none",
+                                }}
+                            />
                         </Box>
-                    </ViewHint>{" "}
-                    {sure.join(" ")}
+                        <Box id={keyId} sx={{ [NARROW]: { display: keyOpen ? "block" : "none" } }}>
+                            {term(
+                                text.effortTitle,
+                                hintPoints,
+                                fmt(
+                                    text.howEffort,
+                                    Object.fromEntries(
+                                        EFFORT_NAMES.map((name) => [
+                                            name.toLowerCase(),
+                                            taskMetaLabel(name, t.tasks.filters),
+                                        ])
+                                    )
+                                ) +
+                                    (!board
+                                        ? ""
+                                        : project
+                                          ? ` ${fmt(words.tallBlock, { max: MAX_BLOCK_POINTS })}`
+                                          : ` ${text.tallBlock}`)
+                            )}
+                            {project
+                                ? term(text.weightTitle, words.hintWeightWord, words.howWeight)
+                                : term(text.weightTitle, text.hintWeightWord, text.howWeight)}
+                            {work.persons > 1 &&
+                                (board ? (
+                                    term(
+                                        text.tooMuchTitle,
+                                        text.hintTooMuch,
+                                        fmt(text.howTooMuchShare, { share: share ?? "" })
+                                    )
+                                ) : (
+                                    <>
+                                        {term(text.markTitle, text.hintShare, text.howMark)}
+                                        {term(
+                                            text.tooMuchTitle,
+                                            text.hintTooMuch,
+                                            text.howTooMuch
+                                        )}
+                                    </>
+                                ))}
+                            {work.persons === 1 &&
+                                term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
+                            <Box sx={{ display: "none", [NARROW]: { display: "block" } }}>
+                                {colourKey}
+                            </Box>
+                            {project && (
+                                <Box component="p" sx={{ m: 0, mt: 0.5 }}>
+                                    {fmt(words.colourNote, { card: capacity.title })}
+                                </Box>
+                            )}
+                        </Box>
+                    </Box>
+                    <Box
+                        data-testid="workload-sure"
+                        sx={{
+                            py: 1.25,
+                            ...PX,
+                            ...type("body-xs"),
+                            color: g.text.secondary,
+                            background: g.bg.subtle,
+                            borderTop: `1px solid ${g.border.default}`,
+                        }}
+                    >
+                        <ViewHint hint={text.hintSure} underline>
+                            <Box component="b" sx={{ color: g.text.primary }}>
+                                {text.sureTitle}
+                            </Box>
+                        </ViewHint>{" "}
+                        {sure.join(" ")}
+                    </Box>
                 </Box>
+            </Box>
+            {/* What the colours mean stays on screen while the people scroll; a phone has it in
+                the key. */}
+            <Box
+                data-testid="workload-colours"
+                sx={{
+                    flexShrink: 0,
+                    py: 0.75,
+                    ...PX,
+                    ...type("body-xs"),
+                    color: g.text.secondary,
+                    borderTop: `1px solid ${g.border.default}`,
+                    [NARROW]: { display: "none" },
+                }}
+            >
+                {colourKey}
             </Box>
         </Box>
     );

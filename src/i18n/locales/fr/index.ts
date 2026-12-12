@@ -9066,7 +9066,7 @@ export const fr: DeepPartial<FullMessages> = {
                 sayTooMuch:
                     "{person} en porte trop : {points} des {left} points d'effort restants. Une part égale serait d'environ {share}.",
                 saySpread:
-                    "Le travail est réparti : personne ne dépasse nettement la part égale, environ {share} points.",
+                    "Le travail est réparti : personne ne dépasse nettement la part égale, environ {share, plural, one {# point} other {# points}}.",
                 todayIs: "Nous sommes le {date}.",
                 milestone: {
                     dueIn: "Ce jalon est attendu le {date}, dans {count, plural, one {# jour} other {# jours}}.",
@@ -9136,7 +9136,7 @@ export const fr: DeepPartial<FullMessages> = {
                 hintShare:
                     "Les points attribués, divisés par le nombre de personnes ayant des tâches restantes ici.",
                 hintTooMuch:
-                    "Affiché pour une personne à 1,5 fois la part égale ou plus. Avec une seule personne, pas de comparaison.",
+                    "Affiché pour une personne à 1,5 fois la part égale ou plus, avec au moins 3 points de plus. Avec une seule personne, pas de comparaison.",
                 hintLeft:
                     "Points des tâches non terminées sur le total des tâches restantes et terminées. Les tâches rejetées ou supprimées ne comptent pas.",
                 hintSure:

@@ -138,13 +138,21 @@ describe("workload numbers", () => {
             buildWorkload(graphOf(rows).tasks as TaskTableProps[], "No one").people.map(
                 (p) => p.tooMuch
             );
-        // 3 and 1: an even share is 2, and 3 is 1.5 times it.
+        // 8 and 2: an even share is 5, and 8 is over 1.5 times it.
+        expect(
+            flags([
+                { id: 2, effort: "Extensive" },
+                { id: 4, effort: "Moderate" },
+                { id: 3, who: "u2", effort: "Low" },
+            ])
+        ).toEqual([true, false]);
+        // 3 and 1: 1.5 times the share of 2, but one point more is no overload.
         expect(
             flags([
                 { id: 2, effort: "Moderate" },
                 { id: 3, who: "u2", effort: "Minimal" },
             ])
-        ).toEqual([true, false]);
+        ).toEqual([false, false]);
         // 4 and 3: nobody.
         expect(
             flags([
@@ -227,8 +235,7 @@ describe("WorkloadView", () => {
     it("explains a number on a tap, and not when a finger only scrolls past", async () => {
         mount(graphOf(TEAM));
         vi.useRealTimers();
-        const weight = screen.getByRole("img", { name: "Task Weight 20/25" });
-        expect(weight.tabIndex).toBe(0);
+        const weight = screen.getByText("weight 20");
         fireEvent.touchStart(weight);
         fireEvent.touchMove(weight);
         fireEvent.touchEnd(weight);
@@ -242,7 +249,7 @@ describe("WorkloadView", () => {
 
     it("shows the weight as a plain number and keeps colour for the due date", () => {
         mount(graphOf(TEAM));
-        const weight = screen.getByRole("img", { name: "Task Weight 20/25" });
+        const weight = screen.getByText("weight 20");
         expect(weight.textContent).toBe("weight 20");
         expect(getComputedStyle(weight).backgroundColor).not.toMatch(/rgb\(2/);
     });
@@ -252,16 +259,37 @@ describe("WorkloadView", () => {
         vi.useRealTimers();
         const row = screen.getAllByTestId("workload-task")[0];
         const marks = [...row.querySelectorAll<HTMLElement>("[data-hint]")];
-        expect(marks.map((mark) => mark.tabIndex)).toEqual([0, -1, -1]);
+        expect(marks.map((mark) => mark.tabIndex)).toEqual([-1, -1, -1]);
+        const title = row.querySelector("button")!;
         // jsdom has no keyboard focus ring of its own.
-        const matches = marks[0].matches.bind(marks[0]);
-        marks[0].matches = (selector: string) =>
-            selector === ":focus-visible" || matches(selector);
-        fireEvent.focus(marks[0]);
+        const matches = title.matches.bind(title);
+        title.matches = (selector: string) => selector === ":focus-visible" || matches(selector);
+        fireEvent.focus(title);
         const tip = await screen.findByRole("tooltip");
         expect(tip.textContent).toContain("priority times how soon the task must start");
         expect(tip.textContent).toContain("effort level High");
         expect(tip.textContent).toContain("due date has passed");
+    });
+
+    it("draws a task's effort as a bar, and as an outline when no level is set", () => {
+        mount(
+            graphOf([
+                { id: 2, effort: "High" },
+                { id: 3, effort: null },
+            ])
+        );
+        const bars = [...document.querySelectorAll("[data-points-bar]")];
+        expect(
+            bars.map((b) => [b.getAttribute("data-points-bar"), b.hasAttribute("data-guessed")])
+        ).toEqual([
+            ["4", false],
+            ["1", true],
+        ]);
+    });
+
+    it("keeps what the colours mean outside the scrolled list", () => {
+        mount(graphOf(TEAM));
+        expect(screen.getByTestId("workload-colours").textContent).toContain("Overdue");
     });
 
     it("opens and folds the key from its button", () => {
