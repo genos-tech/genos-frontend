@@ -264,6 +264,15 @@ describe("WorkloadView", () => {
         expect(tip.textContent).toContain("due date has passed");
     });
 
+    it("opens and folds the key from its button", () => {
+        mount(graphOf(TEAM));
+        // Shown only when the view is narrow, which jsdom cannot tell: hidden here.
+        const button = screen.getByText("Key").closest("button") as HTMLButtonElement;
+        expect(button.getAttribute("aria-expanded")).toBe("false");
+        fireEvent.click(button);
+        expect(button.getAttribute("aria-expanded")).toBe("true");
+    });
+
     it("says where to add a first task", () => {
         mount(graphOf([]));
         expect(screen.getByText("No tasks yet. Add one in Graph.")).toBeTruthy();

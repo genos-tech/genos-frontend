@@ -2231,6 +2231,7 @@ export const tasks = {
             effortTitle: "Effort points",
             howEffort:
                 "how big a task is. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
+            keyTitle: "Key",
             weightTitle: "Weight",
             weightValue: "weight {weight}",
             howWeight: "Task Weight, 1 to 25. The highest should be started first.",

@@ -5798,6 +5798,7 @@ export const ar: DeepPartial<FullMessages> = {
                 effortTitle: "نقاط الجهد",
                 howEffort:
                     "حجم المهمة: {minimal} 1، {low} 2، {moderate} 3، {high} 4، {extensive} 5.",
+                keyTitle: "مفتاح الرموز",
                 weightTitle: "الوزن",
                 weightValue: "الوزن {weight}",
                 howWeight: "وزن المهمة، من 1 إلى 25. يُبدأ بالأعلى أولًا.",

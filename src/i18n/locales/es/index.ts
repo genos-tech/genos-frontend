@@ -5913,6 +5913,7 @@ export const es: DeepPartial<FullMessages> = {
                 effortTitle: "Puntos de esfuerzo",
                 howEffort:
                     "lo grande que es una tarea. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
+                keyTitle: "Leyenda",
                 weightTitle: "Peso",
                 weightValue: "peso {weight}",
                 howWeight: "peso de la tarea, de 1 a 25. La más alta se debería empezar primero.",

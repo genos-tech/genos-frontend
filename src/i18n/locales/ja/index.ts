@@ -8928,6 +8928,7 @@ export const ja: DeepPartial<FullMessages> = {
                 effortTitle: "作業量ポイント",
                 howEffort:
                     "タスクの大きさです。{minimal} 1、{low} 2、{moderate} 3、{high} 4、{extensive} 5。",
+                keyTitle: "凡例",
                 weightTitle: "重み",
                 weightValue: "重み {weight}",
                 howWeight: "タスクの重み（1〜25）。大きいものから着手します。",

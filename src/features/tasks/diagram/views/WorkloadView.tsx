@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import { Alert, Box, Typography } from "@mui/joy";
 
@@ -52,6 +52,8 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
     const rows = data.graph?.tasks;
     const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
     const [grouping, setGrouping] = useWorkloadViewPreference();
+    const [keyOpen, setKeyOpen] = useState(false);
+    const keyId = useId();
     const board = grouping === "window";
 
     const todayIso = schedule.today ?? todayCalendarIso();
@@ -555,57 +557,92 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                         borderTop: `1px solid ${g.border.subtle}`,
                     }}
                 >
-                    {term(
-                        text.effortTitle,
-                        hintPoints,
-                        fmt(
-                            text.howEffort,
-                            Object.fromEntries(
-                                EFFORT_NAMES.map((name) => [
-                                    name.toLowerCase(),
-                                    taskMetaLabel(name, t.tasks.filters),
-                                ])
-                            )
-                        ) + (board ? ` ${text.tallBlock}` : "")
-                    )}
-                    {term(text.weightTitle, text.hintWeightWord, text.howWeight)}
-                    {work.persons > 1 &&
-                        (board ? (
-                            term(
-                                text.tooMuchTitle,
-                                text.hintTooMuch,
-                                fmt(text.howTooMuchShare, { share: share ?? "" })
-                            )
-                        ) : (
-                            <>
-                                {term(text.markTitle, text.hintShare, text.howMark)}
-                                {term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch)}
-                            </>
-                        ))}
-                    {work.persons === 1 &&
-                        term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
+                    {/* On a phone the key is folded away until it is asked for. */}
                     <Box
+                        aria-controls={keyId}
+                        aria-expanded={keyOpen}
+                        component="button"
+                        type="button"
                         sx={{
-                            display: "flex",
-                            flexWrap: "wrap",
+                            display: "none",
                             alignItems: "center",
-                            columnGap: 1.75,
-                            rowGap: 0.5,
+                            gap: 0.5,
+                            minHeight: 32,
+                            p: 0,
+                            border: 0,
+                            background: "none",
+                            font: "inherit",
+                            fontWeight: 600,
+                            color: g.text.primary,
+                            cursor: "pointer",
+                            "&:focus-visible": { outline: `2px solid ${g.focus}` },
+                            [NARROW]: { display: "flex" },
                         }}
+                        onClick={() => setKeyOpen((open) => !open)}
                     >
-                        <span>{text.colourIsDue}</span>
-                        {BUCKETS.map((b) => (
-                            <ViewHint
-                                key={b}
-                                hint={text.hintBucket[b]}
-                                sx={{ display: "inline-flex", alignItems: "center", gap: 0.625 }}
-                            >
-                                <BucketDot bucket={b} />
-                                {b === "week"
-                                    ? fmt(text.weekRange, { week: bucketName(b) })
-                                    : bucketName(b)}
-                            </ViewHint>
-                        ))}
+                        {text.keyTitle}
+                        <ExpandMoreRoundedIcon
+                            aria-hidden="true"
+                            sx={{ fontSize: 16, transform: keyOpen ? "rotate(180deg)" : "none" }}
+                        />
+                    </Box>
+                    <Box id={keyId} sx={{ [NARROW]: { display: keyOpen ? "block" : "none" } }}>
+                        {term(
+                            text.effortTitle,
+                            hintPoints,
+                            fmt(
+                                text.howEffort,
+                                Object.fromEntries(
+                                    EFFORT_NAMES.map((name) => [
+                                        name.toLowerCase(),
+                                        taskMetaLabel(name, t.tasks.filters),
+                                    ])
+                                )
+                            ) + (board ? ` ${text.tallBlock}` : "")
+                        )}
+                        {term(text.weightTitle, text.hintWeightWord, text.howWeight)}
+                        {work.persons > 1 &&
+                            (board ? (
+                                term(
+                                    text.tooMuchTitle,
+                                    text.hintTooMuch,
+                                    fmt(text.howTooMuchShare, { share: share ?? "" })
+                                )
+                            ) : (
+                                <>
+                                    {term(text.markTitle, text.hintShare, text.howMark)}
+                                    {term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch)}
+                                </>
+                            ))}
+                        {work.persons === 1 &&
+                            term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
+                        <Box
+                            sx={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                alignItems: "center",
+                                columnGap: 1.75,
+                                rowGap: 0.5,
+                            }}
+                        >
+                            <span>{text.colourIsDue}</span>
+                            {BUCKETS.map((b) => (
+                                <ViewHint
+                                    key={b}
+                                    hint={text.hintBucket[b]}
+                                    sx={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: 0.625,
+                                    }}
+                                >
+                                    <BucketDot bucket={b} />
+                                    {b === "week"
+                                        ? fmt(text.weekRange, { week: bucketName(b) })
+                                        : bucketName(b)}
+                                </ViewHint>
+                            ))}
+                        </Box>
                     </Box>
                 </Box>
                 <Box

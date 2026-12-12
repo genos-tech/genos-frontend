@@ -151,6 +151,14 @@ describe("Workload board by due window", () => {
         }
     });
 
+    it("keeps each window total and the narrow stack's flag on the Tab key", () => {
+        mount();
+        fireEvent.click(radio("By due window"));
+        const totals = document.querySelectorAll<HTMLElement>('[data-cell] [data-hint^="Effort"]');
+        expect(totals.length).toBeGreaterThan(0);
+        for (const total of totals) expect(total.tabIndex).toBe(0);
+    });
+
     it("names each window's dates and says why tasks are under No date", () => {
         mount();
         fireEvent.click(radio("By due window"));

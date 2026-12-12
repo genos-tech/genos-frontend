@@ -9088,6 +9088,7 @@ export const fr: DeepPartial<FullMessages> = {
                 effortTitle: "Points d'effort",
                 howEffort:
                     "la taille d'une tâche. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
+                keyTitle: "Légende",
                 weightTitle: "Poids",
                 weightValue: "poids {weight}",
                 howWeight:

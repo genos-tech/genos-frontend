@@ -5860,6 +5860,7 @@ export const hi: DeepPartial<FullMessages> = {
                 effortTitle: "प्रयास अंक",
                 howEffort:
                     "कार्य कितना बड़ा है। {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5।",
+                keyTitle: "संकेत",
                 weightTitle: "वेट",
                 weightValue: "वेट {weight}",
                 howWeight: "टास्क वेट, 1 से 25। सबसे ऊँचा पहले शुरू करना चाहिए।",

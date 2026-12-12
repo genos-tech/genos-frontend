@@ -259,10 +259,13 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
         );
     };
 
-    const flag = (person: WorkloadPerson) =>
+    // In the wide board the person's total is the Tab stop and says the flag's words too. The
+    // narrow stack has no such total, so there the flag is a stop of its own.
+    const flag = (person: WorkloadPerson, skipTab: boolean) =>
         person.tooMuch && (
             <ViewHint
                 hint={flagHint(person)}
+                skipTab={skipTab}
                 sx={{
                     ...type("body-xs"),
                     display: "inline-block",
@@ -273,7 +276,6 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                     color: g.text.primary,
                     fontWeight: 600,
                 }}
-                skipTab
             >
                 {text.tooMuchTitle}
             </ViewHint>
@@ -305,7 +307,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                     }}
                 >
                     {nameOf(person)}
-                    {flag(person)}
+                    {flag(person, true)}
                 </Box>
             ))}
             {BUCKETS.map((b, i) => {
@@ -428,7 +430,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                                 </Box>
                                                 {/* Once per person in the narrow stack. */}
                                                 {BUCKETS.find((x) => person.buckets[x] > 0) ===
-                                                    b && flag(person)}
+                                                    b && flag(person, false)}
                                             </Box>
                                             <Box sx={{ minWidth: 0 }}>
                                                 <ViewHint
@@ -445,7 +447,6 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                                         width: "fit-content",
                                                         mb: 0.625,
                                                     }}
-                                                    skipTab
                                                 >
                                                     {fmt(text.points, { count: points })}
                                                 </ViewHint>
