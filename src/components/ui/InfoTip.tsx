@@ -153,11 +153,11 @@ export const InfoTip = ({
             maxWidth={300}
             open={open}
             placement={placement}
+            title={text}
             viewportPadding={8}
             describeChild
             disableFocusListener
             disableTouchListener
-            title={text}
             // The mouse: Joy opens on hover and keeps it while the pointer is on the text.
             onOpenChange={fromHover}
         >
