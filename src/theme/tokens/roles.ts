@@ -60,8 +60,8 @@ export type RoleColors = {
     // Text
     text: string;
     textSecondary: string;
-    /** Meta only (timestamps, counts, placeholders). Never the only
-     *  carrier of information: it is held to 3:1, not 4.5:1. */
+    /** Meta (ids, timestamps, counts, placeholders): the quietest text,
+     *  still 4.5:1 on every surface because it is often small. */
     textTertiary: string;
     textDisabled: string;
     // Accent
@@ -243,7 +243,7 @@ const NEUTRAL = {
         surfaceRaised: [1, 0],
         text: [0.235, 0.016],
         textSecondary: [0.475, 0.02],
-        textTertiary: [0.6, 0.018],
+        textTertiary: [0.535, 0.018],
         textDisabled: [0.74, 0.012],
         ink: [0.235, 0.02],
     },
@@ -256,7 +256,7 @@ const NEUTRAL = {
         // moved to this role (MIP-1388); at 0.955 it read up to 0.65:1 lower on the bubble fills.
         text: [0.97, 0.006],
         textSecondary: [0.765, 0.012],
-        textTertiary: [0.615, 0.012],
+        textTertiary: [0.66, 0.012],
         textDisabled: [0.46, 0.01],
         ink: [0.985, 0.004],
     },

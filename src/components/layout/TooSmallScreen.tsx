@@ -23,7 +23,7 @@ export const TooSmallScreen = () => {
         >
             <ScreenRotationRoundedIcon sx={{ fontSize: 56, color: "neutral.400" }} />
             <Typography level="h3">{t.app.tooSmall.title}</Typography>
-            <Typography level="body-md" sx={{ color: "neutral.500", maxWidth: 360 }}>
+            <Typography level="body-md" sx={{ color: "text.tertiary", maxWidth: 360 }}>
                 {t.app.tooSmall.body}
             </Typography>
         </Box>

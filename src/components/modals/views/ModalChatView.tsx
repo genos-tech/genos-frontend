@@ -282,7 +282,7 @@ export const ModalChatView = (props: ModalChatViewProps) => {
                     width: "100%",
                 }}
             >
-                <Typography level="body-md" sx={{ color: "neutral.500" }}>
+                <Typography level="body-md" sx={{ color: "text.tertiary" }}>
                     {errorMessage}
                 </Typography>
             </Box>
@@ -301,7 +301,7 @@ export const ModalChatView = (props: ModalChatViewProps) => {
                     width: "100%",
                 }}
             >
-                <Typography level="body-md" sx={{ color: "neutral.500" }}>
+                <Typography level="body-md" sx={{ color: "text.tertiary" }}>
                     {t.common.modalView.loadingChat}
                 </Typography>
             </Box>
@@ -327,7 +327,7 @@ export const ModalChatView = (props: ModalChatViewProps) => {
                         width: "100%",
                     }}
                 >
-                    <Typography level="body-md" sx={{ color: "neutral.500" }}>
+                    <Typography level="body-md" sx={{ color: "text.tertiary" }}>
                         {t.common.modalView.loadingThread}
                     </Typography>
                 </Box>

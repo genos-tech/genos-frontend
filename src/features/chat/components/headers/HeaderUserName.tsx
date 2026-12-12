@@ -17,6 +17,7 @@ import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../../i18n";
+import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ChatProps } from "../../../../types/chat";
 import { ExternalChatChip } from "../shared/ExternalChatChip";
@@ -261,7 +262,7 @@ export const HeaderUserName = (props: HeaderUserNameProps) => {
                                 level="body-xs"
                                 sx={{
                                     fontWeight: 600,
-                                    color: isOnline ? styles.onlineColor : styles.offlineColor,
+                                    color: isOnline ? styles.onlineColor : g.text.tertiary,
                                 }}
                             >
                                 {isOnline ? t.chat.headers.online : t.chat.headers.offline}

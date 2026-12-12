@@ -144,7 +144,7 @@ export const ModalTodoView = (props: ModalTodoViewProps) => {
                     width: "100%",
                 }}
             >
-                <Typography level="body-md" sx={{ color: "neutral.500" }}>
+                <Typography level="body-md" sx={{ color: "text.tertiary" }}>
                     {t.common.modalView.todoUnavailable}
                 </Typography>
             </Box>
@@ -163,7 +163,7 @@ export const ModalTodoView = (props: ModalTodoViewProps) => {
                     width: "100%",
                 }}
             >
-                <Typography level="body-md" sx={{ color: "neutral.500" }}>
+                <Typography level="body-md" sx={{ color: "text.tertiary" }}>
                     {t.common.modalView.loadingTodos}
                 </Typography>
             </Box>
