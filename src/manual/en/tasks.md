@@ -39,7 +39,7 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 
 ## The task graph and its views
 
-The task graph draws one task, or one milestone, with everything under it. Open it with **Open task graph** on a task or milestone (also on a sprint board card, a task table row, and a milestone card on the dashboard), or with Ctrl+Cmd+G on a Mac (Ctrl+Alt+G elsewhere) while one is open in the preview. The row at the top switches between four views of the same tasks: **Graph**, **Runway**, **Line map** and **Workload**.
+The task graph draws a milestone, or a top-level task, with everything under it. Opened from a task, it shows the whole tree that task sits in (a sub-task row in the task table shows only that sub-task and what is under it). Open it with **Open task graph** on a task or milestone (also on a sprint board card, a task table row, and a milestone card on the dashboard), or with Ctrl+Cmd+G on a Mac (Ctrl+Alt+G elsewhere) while one is open in the preview. The row at the top switches between four views of the same tasks: **Graph**, **Runway**, **Line map** and **Workload**.
 
 ### Open this first
 
@@ -76,7 +76,7 @@ Open tasks ranked by how many working days each can slip. The line above says wh
 Each line is a chain of tasks that wait on each other, and each circle is a task on the day it is expected to finish. The red chain ends last, so it sets when everything ends. An arrow goes from a task to one that cannot start until it is done.
 
 - Rest the mouse on a circle to see the task. Press it to follow its chain and to **Start** it, **Set date** or **Open task**.
-- The 12 lines with the fewest spare days are drawn, and the red chain always. A button under the map draws the rest.
+- Lines with the fewest spare days come first. 12 are drawn, or more when needed to reach the whole red chain. A button under the map draws the rest.
 - On a phone the map is a list from top to bottom.
 
 ### Workload
