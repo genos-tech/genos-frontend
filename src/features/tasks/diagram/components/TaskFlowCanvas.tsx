@@ -453,7 +453,11 @@ const CanvasInner = ({
     useLayoutEffect(() => {
         if (layoutRequest.id === 0 || !active) return;
         const loaded = getGraph();
-        if (loaded) assembleAndLayout(loaded, { fit: layoutRequest.fit });
+        // This canvas's first drawing is always framed: it can mount after the data moved on
+        // (the dialog opened on another view), when the latest request asks for no fit.
+        if (loaded) {
+            assembleAndLayout(loaded, { fit: layoutRequest.fit || drawnRef.current === null });
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [layoutRequest]);
 

@@ -8,7 +8,10 @@ import { render, screen, waitFor } from "@testing-library/react";
 import type { Node } from "@xyflow/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { TaskFlowCanvas } from "../features/tasks/diagram/components/TaskFlowCanvas";
+import {
+    TaskFlowCanvas,
+    TaskFlowCanvasView,
+} from "../features/tasks/diagram/components/TaskFlowCanvas";
 import { keepUnchanged, sameCardData } from "../features/tasks/diagram/utils/keepUnchanged";
 import type { TaskTableProps } from "../types/tasks";
 import { screenWhenLoaded } from "../utils/preloadableLazy";
@@ -26,10 +29,15 @@ vi.mock("../features/tasks/diagram/components/MilestoneNodeCard", () => ({
 }));
 
 let flowNodes: Node[] = [];
+// jsdom measures no card; the framing test says the cards are measured.
+let measured = false;
+const fitView = vi.fn();
 vi.mock("@xyflow/react", async (importOriginal) => {
     const actual = await importOriginal<typeof import("@xyflow/react")>();
     return {
         ...actual,
+        useNodesInitialized: () => measured,
+        useReactFlow: () => ({ ...actual.useReactFlow(), fitView }),
         ReactFlow: (props: { nodes: Node[] }) => {
             flowNodes = props.nodes;
             return <actual.ReactFlow {...props} />;
@@ -107,6 +115,41 @@ describe("a redraw of the graph", () => {
 
         await waitFor(() => expect(flowNodes).toHaveLength(2));
         for (const node of flowNodes) expect(node.data).toBe(before.get(node.id));
+    });
+});
+
+describe("a canvas that mounts after the data moved on", () => {
+    it("frames its first drawing even when the latest request asks for no fit", async () => {
+        measured = true;
+        fitView.mockClear();
+        const graph = {
+            rootTaskId: 1,
+            tasks: [{ id: "1", title: "a", status: "Open", projectId: 1, tags: [] }],
+            externalTasks: [],
+            dependencyEdges: [],
+        };
+        const data = {
+            loading: false,
+            error: null,
+            setError: vi.fn(),
+            getGraph: () => graph,
+            // As after an edit made on a schedule view, before Graph was ever shown.
+            layoutRequest: { id: 2, fit: false },
+            newTaskIdsRef: { current: new Set<number>() },
+        };
+        render(
+            <CssVarsProvider>
+                <TaskFlowCanvasView
+                    data={data as never}
+                    hideClosed={false}
+                    projectId={1}
+                    usePM={{} as never}
+                    useTM={{ currentPreviewTaskId: -1 } as never}
+                />
+            </CssVarsProvider>
+        );
+        await waitFor(() => expect(fitView).toHaveBeenCalled());
+        measured = false;
     });
 });
 
