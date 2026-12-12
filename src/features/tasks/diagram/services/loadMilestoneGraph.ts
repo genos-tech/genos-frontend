@@ -3,8 +3,15 @@ import { TaskTableProps } from "../../../../types/tasks";
 import { loadTaskDependenciesBatched } from "../../services/loadTaskDependencies";
 import { loadProjectMilestones } from "../../sprint-milestone/services/loadProjectMilestones";
 import type { Milestone } from "../../sprint-milestone/types";
+import { isOpenBlockerStatus } from "../../utils/blockerStatus";
+import { effectiveStatusOf, selectAncestorVerdicts } from "../../utils/closedByAncestor";
 import { MilestoneProgress, NO_ROOT_TASK_ID, TaskGraph } from "../types";
-import { assembleDependencies, loadAllProjectTasks } from "./loadTaskGraph";
+import {
+    assembleDependencies,
+    collectDescendantTree,
+    indexById,
+    loadAllProjectTasks,
+} from "./loadTaskGraph";
 
 /**
  * The milestones of a project as graph rows (MIP-3035): each milestone's backing task row, with no
@@ -31,13 +38,68 @@ export const progressByBackingTask = (
     return out;
 };
 
+/** Every task under each milestone, however deep, deleted ones left out. */
+export const tasksByMilestone = (
+    allTasks: TaskTableProps[],
+    milestones: readonly TaskTableProps[]
+): Map<number, TaskTableProps[]> => {
+    const byId = indexById(allTasks);
+    const out = new Map<number, TaskTableProps[]>();
+    for (const m of milestones) {
+        const id = Number(m.id);
+        out.set(
+            id,
+            collectDescendantTree(id, allTasks, byId).filter(
+                (t) => Number(t.id) !== id && t.status !== "Deleted" && t.isMilestone !== true
+            )
+        );
+    }
+    return out;
+};
+
+/**
+ * Each link with its blocker's own status, from the rows where the lookup did not say. A link
+ * read from the blocker's side carries the BLOCKED task's status, and one milestone's schedule
+ * has no row for a blocker that sits in another: without this a closed one would still hold it.
+ */
+const withBlockerStatus = (
+    edges: TaskGraph["dependencyEdges"],
+    allTasks: readonly TaskTableProps[]
+): TaskGraph["dependencyEdges"] => {
+    const byId = new Map(allTasks.map((t) => [Number(t.id), t]));
+    const verdicts = selectAncestorVerdicts(allTasks);
+    return edges.map((e) => {
+        const blocker = byId.get(e.blockerTaskId);
+        return e.blockerStatus != null || !blocker
+            ? e
+            : { ...e, blockerStatus: effectiveStatusOf(blocker, verdicts) };
+    });
+};
+
+/** The open tasks of the open milestones: the ones whose links can hold a milestone up. */
+const openTaskIds = (
+    milestones: readonly TaskTableProps[],
+    under: ReadonlyMap<number, TaskTableProps[]>
+): number[] =>
+    milestones.flatMap((m) => {
+        if (!isOpenBlockerStatus(m.status)) return [];
+        const tasks = under.get(Number(m.id)) ?? [];
+        const verdicts = selectAncestorVerdicts(tasks);
+        return tasks
+            .filter((t) => isOpenBlockerStatus(effectiveStatusOf(t, verdicts)))
+            .map((t) => Number(t.id));
+    });
+
 /**
  * Compose the data the milestone graph needs: every milestone of the project, the dependencies
  * between them (a milestone on one end and a task or another project's milestone on the other
  * draws that end as a ghost card, as in a task graph), and each milestone's progress.
  *
+ * The tasks under the milestones come along for their verdicts (MIP-3136): the open ones join
+ * the same batched dependency lookup.
+ *
  * Nothing here needs a new endpoint: the project's rows are the ones the task graph loads, the
- * edges come from the same batched dependency lookup, and the counts from the milestone list.
+ * edges come from that lookup, and the counts from the milestone list.
  */
 export const loadMilestoneGraph = async (
     myself: UserProps,
@@ -51,8 +113,11 @@ export const loadMilestoneGraph = async (
     const ids = rows.map((t) => Number(t.id));
     const drawnIds = new Set(ids);
 
+    const under = tasksByMilestone(allTasks, rows);
+    const lookupIds = [...ids, ...openTaskIds(rows, under)];
+
     const [batch, list] = await Promise.all([
-        loadTaskDependenciesBatched(ids, accessToken),
+        loadTaskDependenciesBatched(lookupIds, accessToken),
         loadProjectMilestones(projectId, accessToken),
     ]);
     const { dependencyEdges, externalTasks } = assembleDependencies(ids, drawnIds, batch?.byTask);
@@ -64,6 +129,13 @@ export const loadMilestoneGraph = async (
         externalTasks,
         dependencyEdges,
         milestoneProgress: progressByBackingTask(list?.milestones ?? []),
+        milestoneWork: {
+            tasksByMilestone: under,
+            dependencyEdges: withBlockerStatus(
+                assembleDependencies(lookupIds, new Set(lookupIds), batch?.byTask).dependencyEdges,
+                allTasks
+            ),
+        },
         dependenciesIncomplete: !batch || batch.failedIds.length > 0,
     };
 };

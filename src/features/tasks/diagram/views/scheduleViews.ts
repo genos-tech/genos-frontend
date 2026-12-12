@@ -23,3 +23,13 @@ export const SCHEDULE_VIEWS: readonly ScheduleViewDef[] = [
         Component: lazyScreen(() => import("./WorkloadView"), PanelLoadFailed),
     },
 ];
+
+/** The same views one level up, for the milestone graph of a project (MIP-3136). */
+export const PROJECT_SCHEDULE_VIEWS: readonly ScheduleViewDef[] = [
+    {
+        id: "runway",
+        label: "Runway",
+        ownSummary: true,
+        Component: lazyScreen(() => import("./ProjectRunwayView"), PanelLoadFailed),
+    },
+];

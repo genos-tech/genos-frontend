@@ -25,6 +25,10 @@ export type TaskGraphViewProps = {
     hideClosed: boolean;
     /** The signed-in person, so a view can put their row first. */
     myUserId?: string;
+    /** A project's views only: each milestone's sprint end, by backing task id. */
+    sprintEndByTaskId?: ReadonlyMap<number, string>;
+    /** A project's views only: go one level down, to a milestone's own task graph. */
+    onOpenMilestone?: (taskId: number) => void;
 };
 
 export type ScheduleViewDef = {

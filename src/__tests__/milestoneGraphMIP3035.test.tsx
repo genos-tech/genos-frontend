@@ -32,6 +32,7 @@ import {
     type TaskGraph,
     type TaskNodeData,
 } from "../features/tasks/diagram/types";
+import { projectStandings } from "../features/tasks/diagram/utils/milestoneVerdict";
 import type { UserProps } from "../types/admin";
 import type { TaskDependencyRef, TaskTableProps } from "../types/tasks";
 
@@ -184,9 +185,33 @@ describe("loadMilestoneGraph", () => {
         expect(graph.externalTasks.map((t) => String(t.id))).toEqual(["77"]);
         expect(graph.milestoneProgress?.get(10)).toEqual({ total: 4, closed: 1 });
         expect(graph.dependenciesIncomplete).toBe(false);
-        // The lookups are asked for the milestones' backing tasks only.
-        expect(loaders.deps).toHaveBeenCalledWith([10, 11], "tok");
+        // One lookup: the milestones, and the open tasks of the open ones for their verdicts.
+        expect(loaders.deps).toHaveBeenCalledWith([10, 11, 20], "tok");
+        expect(graph.milestoneWork?.tasksByMilestone.get(10)?.map((t) => String(t.id))).toEqual([
+            "20",
+        ]);
         expect(loaders.list).toHaveBeenCalledWith(1, "tok");
+    });
+
+    it("reads each blocker's own status, so a closed milestone holds nothing up (MIP-3136)", async () => {
+        set();
+        loaders.tasks.mockResolvedValue([
+            ms(9, 1, "Closed"),
+            ms(10, 2),
+            row({ id: 20, parentTaskId: "10", milestoneId: 2 }),
+        ]);
+        // Answered from the closed blocker's side first: that list carries the BLOCKED status.
+        const blocked = ref(5, 10, { isMilestone: true });
+        loaders.deps.mockResolvedValue({
+            byTask: { 9: { blocking: [blocked], blockedBy: [] } },
+            failedIds: [],
+        });
+        const graph = (await loadMilestoneGraph(ME, 1, "tok")) as TaskGraph;
+        expect(graph.milestoneWork?.dependencyEdges[0].blockerStatus).toBe("Closed");
+        const standing = projectStandings(graph, "2026-12-14", new Map([[10, "2026-12-18"]]));
+        expect(standing.rows.map((r) => [r.taskId, r.verdict, r.waiting])).toEqual([
+            [10, "ok", 0],
+        ]);
     });
 
     it("says so when the dependencies could not all be loaded, instead of drawing unconnected cards", async () => {

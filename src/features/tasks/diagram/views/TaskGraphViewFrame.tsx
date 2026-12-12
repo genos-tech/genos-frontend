@@ -10,7 +10,12 @@ import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import type { TaskGraphViewId } from "./taskGraphViews";
 
-export type ViewOption = { id: TaskGraphViewId; label: string };
+export type ViewOption = {
+    id: TaskGraphViewId;
+    label: string;
+    /** What the view shows, where it differs from the task graph's words. */
+    hint?: string;
+};
 
 type Props = {
     /** Every view that can be shown, Graph first. With fewer than two the row is not drawn. */
@@ -54,12 +59,14 @@ export const TaskGraphViewFrame = ({
                 id: v.id,
                 label: v.label,
                 // What the view shows, and on the pinned one what the pin means.
-                title: {
-                    graph: tips.viewGraph,
-                    runway: tips.viewRunway,
-                    lineMap: tips.viewLineMap,
-                    workload: tips.viewWorkload,
-                }[v.id],
+                title:
+                    v.hint ??
+                    {
+                        graph: tips.viewGraph,
+                        runway: tips.viewRunway,
+                        lineMap: tips.viewLineMap,
+                        workload: tips.viewWorkload,
+                    }[v.id],
                 hint: v.id === defaultView ? text.opensFirst : undefined,
                 badge:
                     v.id === defaultView ? (

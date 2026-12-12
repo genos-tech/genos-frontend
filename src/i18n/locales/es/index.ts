@@ -6035,6 +6035,80 @@ export const es: DeepPartial<FullMessages> = {
                 allDone: "Todas las tareas están hechas",
                 saveFailed: "No se guardó; la fila volvió a como estaba.",
             },
+            // Runway of a project's milestones (MIP-3136).
+            projectRunway: {
+                listLabel: "Hitos abiertos y si cada uno llegará a su fecha",
+                headline: "{ok} de {total, plural, one {# hito} other {# hitos}} en plazo",
+                headlineLate: "{count} con retraso",
+                headlineMiss:
+                    "{count, plural, one {# no llegará a su fecha} other {# no llegarán a su fecha}}",
+                join: ", ",
+                noMilestones: "No hay hitos abiertos",
+                emptyHint: "Crea un hito para ver si llegará a su fecha.",
+                barLabel: "Un bloque por hito, coloreado según su valoración",
+                closedOf: "{closed} de {total} tareas cerradas",
+                nextDue:
+                    "Próximo vencimiento: {date} ({count, plural, one {# hito} other {# hitos}})",
+                verdicts: {
+                    late: "Retrasado",
+                    miss: "No llegará a su fecha",
+                    wait: "Solo en espera",
+                    ok: "En plazo",
+                    noDate: "Sin fecha límite",
+                    empty: "Sin tareas abiertas",
+                },
+                groups: {
+                    attention: "Requiere atención",
+                    wait: "Solo en espera",
+                    ok: "En plazo",
+                    cannot: "Aún sin valorar",
+                },
+                finish: "Fin más temprano ~{date}",
+                allWait: "Todas las tareas abiertas esperan",
+                someWait: "{wait} de {total} tareas esperan",
+                dueAfter:
+                    "{count, plural, one {# tarea vence después del hito} other {# tareas vencen después del hito}}",
+                overdue: "{count, plural, one {# tarea vencida} other {# tareas vencidas}}",
+                waitsOn: "Espera a {names}",
+                holdsUp: "Frena a {names}",
+                progress: "{closed} de {total} cerradas",
+                noTasks: "Aún sin tareas",
+                due: "Vence {date}",
+                sprintEnds: "El sprint termina {date}",
+                noDate: "Sin fecha",
+                footer: "Las fechas con “~” las calcula Genos y nunca se guardan.",
+                openGraph: "Abrir el gráfico de tareas de {title}",
+                tips: {
+                    viewGraph: "Los hitos como tarjetas, unidos por líneas de bloqueo.",
+                    viewRunway: "Cada hito abierto con una valoración: ¿llegará a su fecha?",
+                    head: "Cuenta todos los hitos abiertos de este proyecto; los cerrados no. Cada uno tiene una valoración, calculada con su fecha límite y sus tareas abiertas.",
+                    late: "La fecha límite pasó y el hito aún tiene tareas abiertas.",
+                    miss: "Aunque sus tareas avancen en paralelo desde hoy, el trabajo termina después de la fecha límite. Se calcula con el esfuerzo, las fechas y los bloqueos de sus tareas abiertas.",
+                    wait: "Todas las tareas abiertas están en Pending o Blocked, o esperan a una tarea abierta: nadie puede trabajar en ellas ahora.",
+                    ok: "El fin más temprano no pasa de la fecha límite y al menos una tarea se puede trabajar ahora.",
+                    noDate: "No hay fecha con la que comparar. Pon una fecha límite para obtener una valoración.",
+                    empty: "El hito está abierto pero no tiene tareas abiertas, así que aún no hay nada que valorar.",
+                    attention: "Retrasado, o no llegará a su fecha.",
+                    cannot: "Sin fecha límite o sin tareas abiertas: no hay nada que valorar.",
+                    finish: "Fecha calculada por Genos, no puesta por nadie: usa las fechas límite de las tareas donde las hay; si no, el esfuerzo y los bloqueos, de lunes a viernes. Supone trabajo en paralelo, así que la fecha real puede ser posterior.",
+                    closedOf:
+                        "Tareas cerradas sobre el total, en los hitos abiertos. No cuenta las rechazadas ni las eliminadas.",
+                    progress:
+                        "Tareas cerradas sobre el total del hito. No cuenta las rechazadas ni las eliminadas. El mismo recuento que en la lista de hitos.",
+                    nextDue:
+                        "La fecha límite más cercana, de hoy en adelante, de un hito que aún tiene tareas abiertas.",
+                    waits: "Tareas abiertas en Pending, Blocked o con un bloqueo abierto. Una tarea con subtareas abiertas no cuenta; sus subtareas sí.",
+                    dueAfter:
+                        "Estas tareas vencen después que el hito, así que no cuentan para el fin más temprano. Mueve las tareas o la fecha del hito.",
+                    overdue: "Tareas abiertas de este hito cuya fecha límite ya pasó.",
+                    waitsOn:
+                        "Una tarea de este hito está bloqueada por una tarea abierta de aquel hito.",
+                    holdsUp: "Una tarea abierta de este hito bloquea una tarea de aquel hito.",
+                    sprintEnds:
+                        "Este hito no tiene fecha límite, así que se valora contra el fin de su sprint.",
+                    openGraph: "Abre el gráfico de tareas de este hito, en la vista Pista.",
+                },
+            },
             // TODO(copy): MIP-3116 native reader.
             lineMap: {
                 ariaLabel:
