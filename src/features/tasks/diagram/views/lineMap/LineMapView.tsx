@@ -3,7 +3,7 @@ import { Alert, Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
-import { onUrlLinkModalClosed } from "../../../../../hooks/common/urlLinkModalEvents";
+import { onNextInput, onUrlLinkModalClosed } from "../../../../../hooks/common/urlLinkModalEvents";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { localeDirection } from "../../../../../i18n/types";
@@ -132,13 +132,20 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         opened.current = { taskId, closed: false };
         data.openPreview(taskId);
     };
-    useEffect(
-        () =>
-            onUrlLinkModalClosed(() => {
-                if (opened.current) opened.current.closed = true;
-            }),
-        []
-    );
+    useEffect(() => {
+        let stop = () => {};
+        const unsubscribe = onUrlLinkModalClosed(() => {
+            if (!opened.current) return;
+            opened.current.closed = true;
+            // A reread that failed or came late must not move the focus after they have.
+            stop();
+            stop = onNextInput(() => (opened.current = null));
+        });
+        return () => {
+            unsubscribe();
+            stop();
+        };
+    }, []);
     useEffect(() => {
         const was = opened.current;
         if (!was?.closed) return;

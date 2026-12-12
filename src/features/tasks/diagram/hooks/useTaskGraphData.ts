@@ -578,7 +578,7 @@ export const useTaskGraphData = ({
                         ? `/workspace/tasks/project/${targetProjectId}/milestone/${internal.milestoneId}`
                         : `/workspace/tasks/project/${targetProjectId}/task/${taskId}`;
                 reloadOnCloseRef.current = true;
-                urlLinkModal.openModalByHref(href, {
+                (urlLinkModal.openOverByHref ?? urlLinkModal.openModalByHref)(href, {
                     zIndex: Math.max(URL_LINK_MODAL_DEFAULT_Z, diagramZIndex + DIAGRAM_LIFT),
                 });
                 return;

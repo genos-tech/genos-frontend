@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { onNextInput, onUrlLinkModalClosed } from "../../../../../hooks/common/urlLinkModalEvents";
+
 /** The same wait as a `#` task mention before its card opens under a mouse. */
 const HOVER_DELAY_MS = 250;
 /** Long enough to move the mouse from a dot onto its card. */
@@ -48,6 +50,18 @@ export const useStopCard = () => {
         return left.current != null;
     }, []);
     const moveOn = useCallback(() => void (left.current = null), []);
+    // After the modal has closed and the focus is back, the next press or key is a new visit.
+    useEffect(() => {
+        let stop = () => {};
+        const unsubscribe = onUrlLinkModalClosed(() => {
+            stop();
+            stop = onNextInput(moveOn);
+        });
+        return () => {
+            unsubscribe();
+            stop();
+        };
+    }, [moveOn]);
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
     // A tap elsewhere closes it, also where a tap moves no focus.

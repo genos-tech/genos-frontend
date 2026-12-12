@@ -8,6 +8,7 @@ import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import { TaskMentionHoverCard } from "../../../components/TaskMentionHoverCard";
+import type { TargetSource } from "../../utils/computeSchedule";
 import { useLineMapText, type TaskInfo } from "./lineMapModel";
 
 type AnchorBox = { left: number; top: number; width: number | string; height: number | string };
@@ -95,8 +96,15 @@ export const StopCard = ({
  * (worked out, pushed by what blocks it, or past it), and how many days it can slip. Both were in
  * the side panel, which is gone (MIP-3180). Nothing for a finished task.
  */
-export const StopFacts = ({ task }: { task: TaskInfo }) => {
-    const { text, dateOf, spareText } = useLineMapText();
+export const StopFacts = ({
+    task,
+    targetSource,
+}: {
+    task: TaskInfo;
+    /** What spare days are counted back from, for their explanation. */
+    targetSource: TargetSource;
+}) => {
+    const { text, dateOf, spareText, dateTip, spareTip } = useLineMapText();
     const s = task.scheduled;
     if (task.done) return null;
     const moved = s.estimated || s.late || (!!s.end && s.end !== task.dueDate?.slice(0, 10));
@@ -115,14 +123,18 @@ export const StopFacts = ({ task }: { task: TaskInfo }) => {
             }}
         >
             {moved && s.end && (
-                <Box component="span" sx={{ ...FACT, color: s.late ? g.danger.text : undefined }}>
+                <Box
+                    component="span"
+                    sx={{ ...FACT, color: s.late ? g.danger.text : undefined }}
+                    title={dateTip(task)}
+                >
                     <EventAvailableRoundedIcon sx={{ fontSize: 14 }} />
                     {text.finishes} {dateOf(task)}
                     {s.late ? ` · ${text.late}` : ""}
                 </Box>
             )}
             {spare && (
-                <Box component="span" sx={FACT}>
+                <Box component="span" sx={FACT} title={spareTip(targetSource, s.spareDays)}>
                     <HourglassEmptyRoundedIcon sx={{ fontSize: 14 }} />
                     {spare}
                 </Box>

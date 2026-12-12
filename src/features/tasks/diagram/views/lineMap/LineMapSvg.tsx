@@ -24,6 +24,7 @@ import {
 } from "../../utils/lineMapGeometry";
 import { ArrowAction, HANDLE_R, LinkHandle, LinkPreview } from "./LineMapLinkUi";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
+import { plainPlus } from "./linkRules";
 import { MoveMark } from "./MoveMark";
 import { FinishFlag, StatusDot } from "./StatusDot";
 import {
@@ -512,7 +513,7 @@ export const LineMapSvg = ({
         if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             open(id);
-        } else if (e.key === "+" && canLink(id)) {
+        } else if (plainPlus(e) && canLink(id)) {
             // The card's "Add to Blocked by", which a keyboard cannot walk into.
             e.preventDefault();
             leaveFor(id);
@@ -996,8 +997,8 @@ export const LineMapSvg = ({
                                             cursor={movable ? "ew-resize" : undefined}
                                             data-dot={s.taskId}
                                             onPointerDown={(e: React.PointerEvent) => {
-                                                if (!movable || !svgRef.current) return;
-                                                hide();
+                                                if (!svgRef.current) return;
+                                                if (movable) hide();
                                                 mover.press(
                                                     e,
                                                     s.taskId,
@@ -1122,7 +1123,7 @@ export const LineMapSvg = ({
                         key={cardTask.taskId}
                         box={card}
                         task={cardTask}
-                        facts={<StopFacts task={cardTask} />}
+                        facts={<StopFacts targetSource={model.targetSource} task={cardTask} />}
                         onEnter={keep}
                         onLeave={leave}
                         onAddWait={

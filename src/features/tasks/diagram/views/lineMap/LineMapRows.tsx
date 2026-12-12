@@ -4,6 +4,7 @@ import { Box } from "@mui/joy";
 import { g, type } from "../../../../../theme/tokens";
 import { rulerDay, type Ruler } from "../../utils/lineMapGeometry";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
+import { plainPlus } from "./linkRules";
 import { RowRuler } from "./RowRuler";
 import { FlagIcon, StatusDot } from "./StatusDot";
 import { LATE_COLOR, lineDash, lineOpacity, LOOK_COLOR, lookOf } from "./statusLook";
@@ -275,7 +276,7 @@ export const LineMapRows = ({
                             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                                 e.preventDefault();
                                 focusRow(id, e.key === "ArrowDown" ? 1 : -1, root);
-                            } else if (e.key === "+" && canLink(id)) {
+                            } else if (plainPlus(e) && canLink(id)) {
                                 // The card's "Add to Blocked by", which a keyboard cannot
                                 // walk into.
                                 e.preventDefault();
@@ -407,7 +408,9 @@ export const LineMapRows = ({
                     key={cardId}
                     box={{ left: 0, top: rowOf.get(cardId)! * rowH, width: "100%", height: rowH }}
                     task={info.get(cardId)!}
-                    facts={<StopFacts task={info.get(cardId)!} />}
+                    facts={
+                        <StopFacts targetSource={model.targetSource} task={info.get(cardId)!} />
+                    }
                     onEnter={keep}
                     onLeave={leave}
                     onAddWait={
