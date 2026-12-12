@@ -213,6 +213,41 @@ describe("the link handle under a real press", () => {
         });
     });
 
+    it("follows the map when it scrolls under a still pointer", () => {
+        renderInDialog();
+        const held = hoverHandle(10);
+        press(held, handleAt(10));
+        send(held, "pointermove", { x: 300, y: 60 }, "mouse");
+        const svg = stop(10).ownerSVGElement!;
+        vi.spyOn(svg, "getBoundingClientRect").mockReturnValue({ left: -50, top: 0 } as DOMRect);
+        act(() => void fireEvent.scroll(svg.closest("[data-linemap-scroll]")!));
+        expect(centreOf(held)).toEqual({ x: 350, y: 60 });
+    });
+
+    it("ends the drag, with no line left behind, when the handle is pressed again", async () => {
+        const { addLink } = renderInDialog();
+        const held = hoverHandle(10);
+        press(held, handleAt(10));
+        send(held, "pointermove", { x: 300, y: 60 }, "mouse");
+        press(held, { x: 300, y: 60 });
+        expect(screen.queryByTestId("line-map-link-preview")).toBeNull();
+        send(window, "pointerup", at(11), "mouse");
+        await flush();
+        expect(addLink).not.toHaveBeenCalled();
+    });
+
+    it("is let go when a menu opens, which may keep the release", async () => {
+        const { addLink } = renderInDialog();
+        const held = hoverHandle(10);
+        press(held, handleAt(10));
+        fireEvent.contextMenu(held);
+        send(window, "pointermove", at(11), "mouse");
+        expect(screen.queryByTestId("line-map-link-preview")).toBeNull();
+        send(window, "pointerup", at(11), "mouse");
+        await flush();
+        expect(addLink).not.toHaveBeenCalled();
+    });
+
     it("leaves the dot's own drag alone: it still sets the date, and links nothing", async () => {
         const { addLink, changeTask } = renderInDialog();
         hoverHandle(10);
