@@ -16,6 +16,7 @@ import {
     parseTaskGraphView,
 } from "../features/tasks/diagram/views/taskGraphViews";
 import { SYNCED_PREFERENCES } from "../hooks/common/syncedPreferences";
+import { fmt } from "../i18n";
 import { ar } from "../i18n/locales/ar";
 import { enFull as en } from "../i18n/locales/en/full";
 import { es } from "../i18n/locales/es";
@@ -187,4 +188,11 @@ describe("copy in all seven languages", () => {
             });
         }
     }
+
+    it("writes the number of days in a language with one plural form", () => {
+        const text = leaves(ja, "headline").beforeDue as string;
+        expect(fmt(text, { date: "12月16日", count: 2 })).toContain("期限の2日前");
+        const ar2 = leaves(ar, "headline").beforeDue as string;
+        expect(fmt(ar2, { date: "x", count: 2 })).toContain("2 يوم");
+    });
 });

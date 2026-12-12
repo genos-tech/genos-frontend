@@ -8890,10 +8890,12 @@ export const ja: DeepPartial<FullMessages> = {
                 lands: "{date}に完了の見込み",
                 onDue: "{date}に完了の見込み、期限どおり、余裕日なし",
                 onSprint: "{date}に完了の見込み、スプリント終了日どおり、余裕日なし",
-                beforeDue: "{date}に完了の見込み、期限の{count}日前",
-                beforeSprint: "{date}に完了の見込み、スプリント終了の{count}日前",
-                afterDue: "{date}に完了の見込み、期限の{count}日後",
-                afterSprint: "{date}に完了の見込み、スプリント終了の{count}日後",
+                beforeDue: "{date}に完了の見込み、期限の{count, plural, other {#日}}前",
+                beforeSprint:
+                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#日}}前",
+                afterDue: "{date}に完了の見込み、期限の{count, plural, other {#日}}後",
+                afterSprint:
+                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#日}}後",
                 late: "{count} 件が遅れ",
                 noSpare: "{count} 件は余裕日なし",
                 estimated: "{count} 件は日付を算出",

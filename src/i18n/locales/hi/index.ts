@@ -5822,10 +5822,12 @@ export const hi: DeepPartial<FullMessages> = {
                 lands: "{date} को पूरा होगा",
                 onDue: "{date} को पूरा होगा, ठीक नियत तिथि पर, कोई अतिरिक्त दिन नहीं",
                 onSprint: "{date} को पूरा होगा, ठीक स्प्रिंट के अंत पर, कोई अतिरिक्त दिन नहीं",
-                beforeDue: "{date} को पूरा होगा, नियत तिथि से {count} दिन पहले",
-                beforeSprint: "{date} को पूरा होगा, स्प्रिंट के अंत से {count} दिन पहले",
-                afterDue: "{date} को पूरा होगा, नियत तिथि के {count} दिन बाद",
-                afterSprint: "{date} को पूरा होगा, स्प्रिंट के अंत के {count} दिन बाद",
+                beforeDue: "{date} को पूरा होगा, नियत तिथि से {count, plural, other {# दिन}} पहले",
+                beforeSprint:
+                    "{date} को पूरा होगा, स्प्रिंट के अंत से {count, plural, other {# दिन}} पहले",
+                afterDue: "{date} को पूरा होगा, नियत तिथि के {count, plural, other {# दिन}} बाद",
+                afterSprint:
+                    "{date} को पूरा होगा, स्प्रिंट के अंत के {count, plural, other {# दिन}} बाद",
                 late: "{count} देर से",
                 noSpare: "{count} में कोई अतिरिक्त दिन नहीं",
                 estimated: "{count} की तिथि अनुमानित",

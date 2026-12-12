@@ -5761,10 +5761,12 @@ export const ar: DeepPartial<FullMessages> = {
                 lands: "ينتهي في {date}",
                 onDue: "ينتهي في {date}، في موعد الاستحقاق تمامًا، بلا يوم احتياطي",
                 onSprint: "ينتهي في {date}، عند نهاية السبرنت تمامًا، بلا يوم احتياطي",
-                beforeDue: "ينتهي في {date}، قبل الاستحقاق بـ {count} يوم",
-                beforeSprint: "ينتهي في {date}، قبل نهاية السبرنت بـ {count} يوم",
-                afterDue: "ينتهي في {date}، بعد الاستحقاق بـ {count} يوم",
-                afterSprint: "ينتهي في {date}، بعد نهاية السبرنت بـ {count} يوم",
+                beforeDue: "ينتهي في {date}، قبل الاستحقاق بـ {count, plural, other {# يوم}}",
+                beforeSprint:
+                    "ينتهي في {date}، قبل نهاية السبرنت بـ {count, plural, other {# يوم}}",
+                afterDue: "ينتهي في {date}، بعد الاستحقاق بـ {count, plural, other {# يوم}}",
+                afterSprint:
+                    "ينتهي في {date}، بعد نهاية السبرنت بـ {count, plural, other {# يوم}}",
                 late: "{count} متأخرة",
                 noSpare: "{count} بلا يوم احتياطي",
                 estimated: "{count} بتاريخ محسوب",
