@@ -5984,19 +5984,19 @@ export const es: DeepPartial<FullMessages> = {
                 opensFirstHint: "{view} se abre primero",
             },
             headline: {
-                none: "No queda trabajo por planificar",
                 lands: "Termina el {date}",
                 onDue: "Termina el {date}, justo en la fecha límite, sin día de margen",
                 onSprint: "Termina el {date}, justo al final del sprint, sin día de margen",
                 beforeDue:
-                    "Termina el {date}, {count, plural, one {# día} other {# días}} antes de la fecha límite",
+                    "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} antes de la fecha límite",
                 beforeSprint:
-                    "Termina el {date}, {count, plural, one {# día} other {# días}} antes del final del sprint",
+                    "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} antes del final del sprint",
                 afterDue:
-                    "Termina el {date}, {count, plural, one {# día} other {# días}} después de la fecha límite",
+                    "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} después de la fecha límite",
                 afterSprint:
-                    "Termina el {date}, {count, plural, one {# día} other {# días}} después del final del sprint",
-                late: "{count} con retraso",
+                    "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} después del final del sprint",
+                late: "{count, plural, one {# tarea con la fecha límite vencida} other {# tareas con la fecha límite vencida}}",
+                over: "{count, plural, one {# tarea pasada} other {# tareas pasadas}}",
                 noSpare: "{count} sin día de margen",
                 estimated: "{count} con fecha calculada",
             },
@@ -6028,10 +6028,15 @@ export const es: DeepPartial<FullMessages> = {
                 waitsOnHeading: "Espera a",
                 unlocksHeading: "Retiene a",
                 nothing: "Nada",
-                pickPrompt: "Elige una tarea para ver qué espera y qué retiene.",
                 noDueLatest: "Sin fecha límite, medido hasta la última tarea",
                 noDueSprint: "Sin fecha límite, medido hasta el fin del sprint",
-                noTasks: "Aún no hay tareas que planificar",
+                colSpare: "Días de margen",
+                noSpare: "Sin día de margen",
+                spareLong:
+                    "{count, plural, one {# día laborable de margen} other {# días laborables de margen}}",
+                overLong:
+                    "{count, plural, one {# día laborable de retraso} other {# días laborables de retraso}}",
+                noTasks: "Aún no hay tareas. Añade una en Gráfico.",
                 allDone: "Todas las tareas están hechas",
                 saveFailed: "No se guardó; la fila volvió a como estaba.",
             },
@@ -6243,6 +6248,8 @@ export const es: DeepPartial<FullMessages> = {
                     "No se pudieron cargar algunas líneas de dependencia. Vuelve a abrir el diagrama para intentarlo de nuevo.",
             },
             tips: {
+                overCount:
+                    "Tareas marcadas con retraso en la lista: se prevé que acaben después del último día posible. Incluye las que ya pasaron su propia fecha límite.",
                 lands: "«Termina» es el día en que Genos prevé que acabe la última tarea abierta, según las fechas límite y de inicio, el esfuerzo y qué tareas esperan a cuáles.",
                 landsDue:
                     "El día en que Genos prevé que acabe la última tarea abierta. Se compara, en días laborables (lunes a viernes), con la fecha límite del hito o la tarea de este gráfico.",

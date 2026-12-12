@@ -196,7 +196,7 @@ describe("Runway tooltips", () => {
         expect(await tipOn(term(side, "Waits on"))).toBe(tips.waitsOn);
         expect(await tipOn(term(side, "Holds up"))).toBe(tips.unlocks);
         expect(await tipOn(term(side, /^~Dec/))).toBe(tips.estimatedDate);
-        expect(await tipOn(term(side, /d spare/))).toBe(tips.spareDue);
+        expect(await tipOn(term(side, /working days? spare/))).toBe(tips.spareDue);
         // The picked task's neighbour is marked, and the mark is explained.
         expect(await tipOn(term(rowOf(5), "Held up by the picked task"))).toBe(tips.markHeldUp);
     });
@@ -205,7 +205,7 @@ describe("Runway tooltips", () => {
         view(null);
         const line = en.tasks.diagram.runway.noDueLatest;
         expect(await tipOn(term(document.body, line))).toBe(tips.noDueLatest);
-        expect(await tipOn(term(rowOf(3), /d spare/))).toContain(tips.spareLatest);
+        expect(await tipOn(term(rowOf(3), /d spare|No spare day/))).toContain(tips.spareLatest);
     });
 
     it("puts only the focused row's explanations in the Tab order", () => {
@@ -290,12 +290,13 @@ describe("InfoTip", () => {
 });
 
 describe("headline and view row tooltips", () => {
-    it("explains the headline and its three counts", async () => {
+    it("explains the headline and its counts", async () => {
         const graph = graphOf("2026-12-18");
         inTheme(<ScheduleHeadlineLine schedule={computeSchedule(graph, TODAY)} />);
         const line = screen.getByTestId("schedule-headline");
-        expect(await tipOn(term(line, /^Lands/))).toBe(tips.landsDue);
-        expect(await tipOn(term(line, "1 late"))).toBe(tips.late);
+        expect(await tipOn(term(line, /^Finishes/))).toBe(tips.landsDue);
+        expect(await tipOn(term(line, "1 task past its due date"))).toBe(tips.late);
+        expect(await tipOn(term(line, /tasks? over/))).toBe(tips.overCount);
         expect(await tipOn(term(line, /worked out/))).toBe(tips.estimated);
     });
 
@@ -303,7 +304,7 @@ describe("headline and view row tooltips", () => {
         const graph = graphOf(null);
         inTheme(<ScheduleHeadlineLine schedule={computeSchedule(graph, TODAY)} />);
         const line = screen.getByTestId("schedule-headline");
-        expect(await tipOn(term(line, /^Lands/))).toBe(tips.lands);
+        expect(await tipOn(term(line, /^Finishes/))).toBe(tips.lands);
         expect(await tipOn(term(line, /with no spare day/))).toBe(tips.noSpare);
     });
 

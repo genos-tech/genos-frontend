@@ -5866,17 +5866,17 @@ export const ar: DeepPartial<FullMessages> = {
                 opensFirstHint: "{view} يُفتح أولًا",
             },
             headline: {
-                none: "لا يوجد عمل متبقٍ للجدولة",
                 lands: "ينتهي في {date}",
                 onDue: "ينتهي في {date}، في موعد الاستحقاق تمامًا، بلا يوم احتياطي",
                 onSprint: "ينتهي في {date}، عند نهاية السبرنت تمامًا، بلا يوم احتياطي",
-                beforeDue: "ينتهي في {date}، قبل الاستحقاق بـ {count, plural, other {# يوم}}",
+                beforeDue: "ينتهي في {date}، قبل الاستحقاق بـ {count, plural, other {# يوم عمل}}",
                 beforeSprint:
-                    "ينتهي في {date}، قبل نهاية السبرنت بـ {count, plural, other {# يوم}}",
-                afterDue: "ينتهي في {date}، بعد الاستحقاق بـ {count, plural, other {# يوم}}",
+                    "ينتهي في {date}، قبل نهاية السبرنت بـ {count, plural, other {# يوم عمل}}",
+                afterDue: "ينتهي في {date}، بعد الاستحقاق بـ {count, plural, other {# يوم عمل}}",
                 afterSprint:
-                    "ينتهي في {date}، بعد نهاية السبرنت بـ {count, plural, other {# يوم}}",
-                late: "{count} متأخرة",
+                    "ينتهي في {date}، بعد نهاية السبرنت بـ {count, plural, other {# يوم عمل}}",
+                late: "{count, plural, other {# فات استحقاقها}}",
+                over: "{count, plural, other {# متجاوزة}}",
                 noSpare: "{count} بلا يوم احتياطي",
                 estimated: "{count} بتاريخ محسوب",
             },
@@ -5907,10 +5907,13 @@ export const ar: DeepPartial<FullMessages> = {
                 waitsOnHeading: "تنتظر",
                 unlocksHeading: "تعطّل",
                 nothing: "لا شيء",
-                pickPrompt: "اختر مهمة لترى ما تنتظره وما تعطّله.",
                 noDueLatest: "لا يوجد تاريخ استحقاق، القياس إلى آخر مهمة",
                 noDueSprint: "لا يوجد تاريخ استحقاق، القياس إلى نهاية السبرنت",
-                noTasks: "لا توجد مهام للجدولة بعد",
+                colSpare: "أيام الاحتياطي",
+                noSpare: "بلا يوم احتياطي",
+                spareLong: "الاحتياطي: {count, plural, other {# يوم عمل}}",
+                overLong: "التجاوز: {count, plural, other {# يوم عمل}}",
+                noTasks: "لا توجد مهام بعد. أضف مهمة في الرسم البياني.",
                 allDone: "اكتملت كل المهام",
                 saveFailed: "لم يُحفظ التغيير، وعاد الصف كما كان.",
             },
@@ -6112,6 +6115,8 @@ export const ar: DeepPartial<FullMessages> = {
                     "تعذر تحميل بعض خطوط التبعية. أعد فتح المخطط للمحاولة مرة أخرى.",
             },
             tips: {
+                overCount:
+                    "المهام المعلَّمة بالتجاوز في القائمة: يُتوقع أن تنتهي بعد آخر يوم ممكن. تشمل أيضًا المهام التي فات تاريخ استحقاقها.",
                 lands: "«ينتهي في» هو اليوم الذي يتوقع فيه Genos انتهاء آخر مهمة مفتوحة، بناءً على تواريخ الاستحقاق والبدء ومستويات الجهد وأي المهام تنتظر أيها.",
                 landsDue:
                     "اليوم الذي يتوقع فيه Genos انتهاء آخر مهمة مفتوحة، ويُقارن بأيام العمل (من الاثنين إلى الجمعة) بتاريخ استحقاق المعلم أو المهمة صاحب هذا الرسم.",

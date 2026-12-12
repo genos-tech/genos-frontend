@@ -35,6 +35,17 @@ const EDGE: Record<MilestoneVerdict, string> = {
     empty: g.border.default,
 };
 
+/** How a verdict is painted in the bar and its key. "Will miss" is outlined, so it is not
+ *  told from "Late" by a word alone; the two that cannot be judged are one grey. */
+const swatch = (
+    verdict: MilestoneVerdict
+): { background?: string; border?: string; boxSizing?: "border-box" } =>
+    verdict === "miss"
+        ? { boxSizing: "border-box", border: `2px solid ${g.danger.solid}` }
+        : { background: verdict === "empty" ? g.border.strong : EDGE[verdict] };
+
+const CANNOT: readonly MilestoneVerdict[] = ["noDate", "empty"];
+
 const WORD: Record<MilestoneVerdict, string> = {
     late: g.danger.text,
     miss: g.danger.text,
@@ -84,6 +95,26 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
         ...(counts.late > 0 ? [fmt(text.headlineLate, { count: counts.late })] : []),
         ...(counts.miss > 0 ? [fmt(text.headlineMiss, { count: counts.miss })] : []),
     ].join(text.join);
+
+    const cannot = CANNOT.reduce((n, v) => n + counts[v], 0);
+    const legend = [
+        ...VERDICT_ORDER.filter((v) => counts[v] > 0 && !CANNOT.includes(v)).map((v) => ({
+            verdict: v,
+            label: text.verdicts[v],
+            tip: tips[v],
+            count: counts[v],
+        })),
+        ...(cannot > 0
+            ? [
+                  {
+                      verdict: "noDate" as const,
+                      label: text.groups.cannot,
+                      tip: tips.cannot,
+                      count: cannot,
+                  },
+              ]
+            : []),
+    ];
 
     const renderRow = (row: MilestoneRow) => {
         const name = row.title || t.tasks.milestones.untitled;
@@ -155,7 +186,7 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                     <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, minWidth: 0 }}>
                         <Box
                             component="span"
-                            sx={{ ...type("body-xs"), color: g.text.tertiary, flexShrink: 0 }}
+                            sx={{ ...type("body-xs"), color: g.text.secondary, flexShrink: 0 }}
                         >
                             {row.displayId}
                         </Box>
@@ -319,12 +350,13 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                                         maxWidth: 60,
                                         height: 8,
                                         borderRadius: g.radius.xs,
-                                        background: EDGE[row.verdict],
+                                        ...swatch(row.verdict),
                                     }}
                                 />
                             ))}
                         </Box>
                         <Box
+                            data-testid="project-key"
                             sx={{
                                 display: "flex",
                                 flexWrap: "wrap",
@@ -334,9 +366,9 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                                 color: g.text.secondary,
                             }}
                         >
-                            {VERDICT_ORDER.filter((v) => counts[v] > 0).map((v) => (
+                            {legend.map(({ verdict, label, tip, count }) => (
                                 <Box
-                                    key={v}
+                                    key={verdict}
                                     component="span"
                                     sx={{
                                         display: "inline-flex",
@@ -351,17 +383,17 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                                             width: 8,
                                             height: 8,
                                             borderRadius: g.radius.full,
-                                            background: EDGE[v],
+                                            ...swatch(verdict),
                                         }}
                                     />
-                                    <InfoTip placement="bottom" title={tips[v]}>
-                                        {text.verdicts[v]}
+                                    <InfoTip placement="bottom" title={tip}>
+                                        {label}
                                     </InfoTip>
                                     <Box
                                         component="b"
                                         sx={{ fontWeight: 600, color: g.text.primary }}
                                     >
-                                        {counts[v]}
+                                        {count}
                                     </Box>
                                 </Box>
                             ))}

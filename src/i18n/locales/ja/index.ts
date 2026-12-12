@@ -8998,17 +8998,17 @@ export const ja: DeepPartial<FullMessages> = {
                 opensFirstHint: "{view}を最初に表示します",
             },
             headline: {
-                none: "予定に入れる作業はありません",
                 lands: "{date}に完了の見込み",
                 onDue: "{date}に完了の見込み、期限どおり、余裕日なし",
                 onSprint: "{date}に完了の見込み、スプリント終了日どおり、余裕日なし",
-                beforeDue: "{date}に完了の見込み、期限の{count, plural, other {#日}}前",
+                beforeDue: "{date}に完了の見込み、期限の{count, plural, other {#稼働日}}前",
                 beforeSprint:
-                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#日}}前",
-                afterDue: "{date}に完了の見込み、期限の{count, plural, other {#日}}後",
+                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#稼働日}}前",
+                afterDue: "{date}に完了の見込み、期限の{count, plural, other {#稼働日}}後",
                 afterSprint:
-                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#日}}後",
-                late: "{count} 件が遅れ",
+                    "{date}に完了の見込み、スプリント終了の{count, plural, other {#稼働日}}後",
+                late: "{count, plural, other {# 件が期限切れ}}",
+                over: "{count, plural, other {# 件が超過}}",
                 noSpare: "{count} 件は余裕日なし",
                 estimated: "{count} 件は日付を算出",
             },
@@ -9039,10 +9039,13 @@ export const ja: DeepPartial<FullMessages> = {
                 waitsOnHeading: "待っている先",
                 unlocksHeading: "止めている先",
                 nothing: "なし",
-                pickPrompt: "タスクを選ぶと、待っている先と止めている先が表示されます。",
                 noDueLatest: "期限が未設定のため、最も遅いタスクを基準にしています",
                 noDueSprint: "期限が未設定のため、スプリント終了日を基準にしています",
-                noTasks: "予定に入れるタスクはまだありません",
+                colSpare: "余裕日数",
+                noSpare: "余裕日なし",
+                spareLong: "余裕 {count, plural, other {#稼働日}}",
+                overLong: "{count, plural, other {#稼働日}}超過",
+                noTasks: "タスクはまだありません。「グラフ」で追加してください。",
                 allDone: "すべてのタスクが完了しました",
                 saveFailed: "保存できませんでした。行は元に戻りました。",
             },
@@ -9245,6 +9248,8 @@ export const ja: DeepPartial<FullMessages> = {
                     "一部の依存関係の線を読み込めませんでした。図を開き直すと再試行します。",
             },
             tips: {
+                overCount:
+                    "一覧で「超過」と表示されているタスクです。間に合う最終日より後に完了する見込みです。自身の期限を過ぎたタスクも含みます。",
                 lands: "「完了の見込み」は、このグラフの未完了タスクがすべて終わると Genos が考える日です。期限、開始日、Effortレベル、タスクの待ち関係から計算します。",
                 landsDue:
                     "Genos が、このグラフの未完了タスクがすべて終わると見込む日です。このグラフのマイルストーンまたはタスクの期限と、稼働日（月〜金）で比べています。",

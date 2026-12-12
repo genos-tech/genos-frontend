@@ -111,9 +111,19 @@ describe("the project's Runway", () => {
         expect(within(late).getByText("Earliest finish ~Dec 14")).toBeTruthy();
     });
 
+    // MIP-3151: a key the eye can use. "Late" and "Will miss" are not the same red block, and
+    // the two greys are one "Can't judge yet".
+    it("counts both kinds that cannot be judged as one in the key", () => {
+        view();
+        const key = screen.getByTestId("project-key");
+        expect(within(key).getByText("Can’t judge yet")).toBeTruthy();
+        expect(within(key).queryByText("No due date")).toBeNull();
+        expect(within(key).queryByText("No open tasks")).toBeNull();
+    });
+
     it("folds what cannot be judged until asked for", () => {
         const { container } = view();
-        const group = screen.getByRole("button", { name: /Can’t judge yet/ });
+        const group = screen.getByRole("button", { name: /Can’t judge yet/, expanded: false });
         expect(group.getAttribute("aria-expanded")).toBe("false");
         expect(container.querySelector('[data-milestone-row="30"]')).toBeNull();
         fireEvent.click(group);

@@ -20,8 +20,9 @@ const countSx = {
 } as const;
 
 /**
- * The headline over the schedule views (MIP-3113): "Lands Dec 18, on the due date, no spare
- * day", then how many tasks are late, have no spare day, or have a date worked out. It is the
+ * The headline over the schedule views (MIP-3113): "Finishes Dec 18, on the due date, no spare
+ * day", then how many tasks are past their due date, over (as their rows say), have no spare day,
+ * or have a date worked out. Nothing is drawn when no open work is left: the view says that. It is the
  * one verdict of the schedule views; the On track / At risk chip stays in Graph, where it is
  * drawn, so the two never disagree.
  */
@@ -31,10 +32,9 @@ export const ScheduleHeadlineLine = ({ schedule }: { schedule: Schedule }) => {
     const text = t.tasks.diagram.headline;
     const tips = t.tasks.diagram.tips;
     const date = h.finish == null ? "" : (formatMonthDay(h.finish, locale) ?? h.finish);
+    if (h.kind === "none") return null;
     const sentence = (() => {
         switch (h.kind) {
-            case "none":
-                return text.none;
             case "lands":
                 return fmt(text.lands, { date });
             case "onTarget":
@@ -68,26 +68,27 @@ export const ScheduleHeadlineLine = ({ schedule }: { schedule: Schedule }) => {
             }}
         >
             <Typography level="title-sm" sx={{ color: g.text.primary, minWidth: 0 }}>
-                {h.kind === "none" ? (
-                    sentence
-                ) : (
-                    <InfoTip
-                        placement="bottom"
-                        title={
-                            h.against === "due"
-                                ? tips.landsDue
-                                : h.against === "sprint"
-                                  ? tips.landsSprint
-                                  : tips.lands
-                        }
-                    >
-                        {sentence}
-                    </InfoTip>
-                )}
+                <InfoTip
+                    placement="bottom"
+                    title={
+                        h.against === "due"
+                            ? tips.landsDue
+                            : h.against === "sprint"
+                              ? tips.landsSprint
+                              : tips.lands
+                    }
+                >
+                    {sentence}
+                </InfoTip>
             </Typography>
             {h.late > 0 && (
                 <InfoTip placement="bottom" sx={countSx} title={tips.late}>
                     <ToneLabel tone="danger">{fmt(text.late, { count: h.late })}</ToneLabel>
+                </InfoTip>
+            )}
+            {h.over > 0 && (
+                <InfoTip placement="bottom" sx={countSx} title={tips.overCount}>
+                    <ToneLabel tone="danger">{fmt(text.over, { count: h.over })}</ToneLabel>
                 </InfoTip>
             )}
             {h.noSpare > 0 && (

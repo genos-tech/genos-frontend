@@ -223,7 +223,7 @@ describe("RunwayView", () => {
 
     it("says what is empty", () => {
         renderView(graphOf([root]));
-        expect(screen.getByText("No tasks to schedule yet")).toBeTruthy();
+        expect(screen.getByText("No tasks yet. Add one in Graph.")).toBeTruthy();
     });
 
     it("says every task is done", () => {
