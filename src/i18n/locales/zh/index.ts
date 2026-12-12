@@ -8530,7 +8530,7 @@ export const zh: DeepPartial<FullMessages> = {
             setDates: "+ 设置日期",
             noDates: "没有日期",
             external: "外部",
-            durationDays: "{count}d",
+            durationDays: "{count}天",
             overdueCount: "{count} 逾期",
             dueSoonCount: "{count} 即将到期",
             blockedCount: "{count} 已阻塞",

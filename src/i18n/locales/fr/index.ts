@@ -9031,7 +9031,7 @@ export const fr: DeepPartial<FullMessages> = {
             setDates: "+ Définir les dates",
             noDates: "Aucune date",
             external: "Externe",
-            durationDays: "{count}d",
+            durationDays: "{count} j",
             overdueCount: "{count} en retard",
             dueSoonCount: "{count} bientôt à échéance",
             blockedCount: "{count} bloqué",
