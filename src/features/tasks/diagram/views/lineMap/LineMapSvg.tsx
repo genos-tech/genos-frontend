@@ -21,7 +21,8 @@ import {
     xOfDay,
 } from "../../utils/lineMapGeometry";
 import { lineColor, useLineMapText, type LineMapModel } from "./lineMapModel";
-import { StopCard, useStopCard } from "./StopCard";
+import { StopCard } from "./StopCard";
+import { useStopCard } from "./useStopCard";
 
 const R = 7;
 
@@ -544,9 +545,6 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                             touched.current = e.pointerType !== "mouse";
                                         }}
                                         // A lifted finger "leaves" too: its card stays.
-                                        onPointerLeave={(e) => {
-                                            if (e.pointerType === "mouse") hide();
-                                        }}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             // A tap shows the card. After a mouse click the
@@ -558,6 +556,9 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                         }}
                                         onPointerEnter={(e) => {
                                             if (e.pointerType === "mouse") hover(s.taskId);
+                                        }}
+                                        onPointerLeave={(e) => {
+                                            if (e.pointerType === "mouse") hide();
                                         }}
                                     >
                                         <circle

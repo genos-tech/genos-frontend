@@ -3,7 +3,8 @@ import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
 import { lineColor, useLineMapText, type LineMapModel } from "./lineMapModel";
-import { StopCard, useStopCard } from "./StopCard";
+import { StopCard } from "./StopCard";
+import { useStopCard } from "./useStopCard";
 
 const ROW_H = 56;
 const COL_W = 14;
@@ -203,9 +204,6 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                             touched.current = e.pointerType !== "mouse";
                         }}
                         // A lifted finger "leaves" too: its card stays.
-                        onPointerLeave={(e: React.PointerEvent) => {
-                            if (e.pointerType === "mouse") hide();
-                        }}
                         onFocus={(e: React.FocusEvent<HTMLElement>) => {
                             // Only a focus the keyboard made: a tap is handled by the click.
                             if (e.currentTarget.matches(":focus-visible")) show(id);
@@ -228,6 +226,9 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                         }}
                         onPointerEnter={(e: React.PointerEvent) => {
                             if (e.pointerType === "mouse") hover(id);
+                        }}
+                        onPointerLeave={(e: React.PointerEvent) => {
+                            if (e.pointerType === "mouse") hide();
                         }}
                     >
                         <Box sx={{ display: "flex", gap: 0.75, minWidth: 0, ...type("body-sm") }}>
