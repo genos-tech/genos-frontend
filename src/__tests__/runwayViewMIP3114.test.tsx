@@ -188,11 +188,13 @@ describe("RunwayView", () => {
         );
     });
 
-    it("a worked-out date opens the picker and saves only what is picked", async () => {
+    it("a worked-out date opens the picker filled in and saves what is picked", async () => {
         const data = renderView(graphOf(tasksA));
         fireEvent.click(screen.getAllByRole("button", { name: /Worked-out date/ })[0]);
         const dialog = await screen.findByRole("dialog");
-        const [, due] = within(dialog).getAllByDisplayValue("") as HTMLInputElement[];
+        const [start, due] = dialog.querySelectorAll<HTMLInputElement>('input[type="date"]');
+        expect(start.value).toBe("");
+        expect(due.value).toMatch(/^2026-12-\d\d$/);
         fireEvent.change(due, { target: { value: "2026-12-15" } });
         fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
         await waitFor(() =>

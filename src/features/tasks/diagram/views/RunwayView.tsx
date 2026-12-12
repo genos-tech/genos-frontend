@@ -723,8 +723,13 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             </Box>
             {dateRow && (
                 <NodeDateEditor
-                    dueDate={refusedDates.current.get(dateRow.taskId)?.dueDate ?? dateRow.dueDate}
+                    // A worked-out date opens already filled in, so Save alone accepts it.
                     zIndex={zIndex + 1}
+                    dueDate={
+                        refusedDates.current.get(dateRow.taskId)?.dueDate ??
+                        dateRow.dueDate ??
+                        (dateRow.estimated ? dateRow.end : null)
+                    }
                     startDate={
                         refusedDates.current.get(dateRow.taskId)?.startDate ?? dateRow.startDate
                     }
