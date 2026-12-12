@@ -8878,7 +8878,7 @@ export const ja: DeepPartial<FullMessages> = {
                 ariaLabel: "タスクグラフの表示",
                 graph: "グラフ",
                 runway: "ランウェイ",
-                lineMap: "路線図",
+                lineMap: "ラインマップ",
                 workload: "作業量",
                 openFirst: "最初に開く",
                 opensFirst: "最初に開きます",
