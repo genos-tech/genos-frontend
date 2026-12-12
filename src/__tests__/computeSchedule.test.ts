@@ -123,8 +123,9 @@ describe("computeSchedule: the 12-task drawing", () => {
             43: {
                 start: "2026-12-07",
                 end: "2026-12-08",
-                latest: "2026-12-09",
-                spare: 1,
+                // Due 12-04, so late: over its own date, not 1 day spare as first drawn.
+                latest: "2026-12-04",
+                spare: -2,
                 est: false,
             },
             44: {
@@ -200,8 +201,9 @@ describe("computeSchedule: the 12-task drawing", () => {
             43: {
                 start: "2026-12-07",
                 end: "2026-12-08",
-                latest: "2026-12-09",
-                spare: 1,
+                // Due 12-04, so late: over its own date, not 1 day spare as first drawn.
+                latest: "2026-12-04",
+                spare: -2,
                 est: false,
             },
             44: {
@@ -272,7 +274,7 @@ describe("computeSchedule: the 12-task drawing", () => {
 });
 
 describe("computeSchedule: single rules", () => {
-    it("a late task is expected the next working day, with spare days counted from there", () => {
+    it("a late task is expected the next working day, and is over its own due date", () => {
         const s = computeSchedule(
             graph([root(), { id: 2, parent: 1, due: "2026-12-01", effort: "Low" }]),
             TODAY
@@ -281,7 +283,33 @@ describe("computeSchedule: single rules", () => {
         expect(t.late).toBe(true);
         expect(t.estimated).toBe(false);
         expect(t.end).toBe("2026-12-08");
-        expect(t.spareDays).toBe(8);
+        expect(t.latestEnd).toBe("2026-12-01");
+        expect(t.spareDays).toBe(-5);
+    });
+
+    it("a task past its own due date has no spare days, however much room the milestone has", () => {
+        const s = computeSchedule(
+            graph(
+                [
+                    root(),
+                    { id: 2, parent: 1, effort: "Low" },
+                    { id: 3, parent: 1, due: "2026-12-04" },
+                ],
+                [[2, 3]]
+            ),
+            TODAY
+        );
+        expect(at(s, 3)).toMatchObject({ late: true, latestEnd: "2026-12-04", spareDays: -2 });
+        // What it waits on is still measured against the milestone.
+        expect(at(s, 2)).toMatchObject({ late: false, latestEnd: "2026-12-17", spareDays: 8 });
+    });
+
+    it("a late task that also misses the milestone shows the larger number of days over", () => {
+        const s = computeSchedule(
+            graph([root("2026-12-01"), { id: 2, parent: 1, due: "2026-12-04" }]),
+            TODAY
+        );
+        expect(at(s, 2)).toMatchObject({ late: true, latestEnd: "2026-12-01", spareDays: -5 });
     });
 
     it("a late task on a Friday is expected on the Monday", () => {

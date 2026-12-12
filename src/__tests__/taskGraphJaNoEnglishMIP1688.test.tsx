@@ -156,8 +156,15 @@ describe("the task graph in Japanese has no English words (MIP-1688)", () => {
         expect(leaves.length).toBeGreaterThan(40);
         const offenders = leaves
             .map(([k, v]) => [k, v.replace(/\{[^}]*\}/g, "")] as const)
-            // Status names and key names that are English everywhere in the app.
-            .map(([k, v]) => [k, v.replace(/\b(Open|Closed|Enter)\b/g, "")] as const)
+            // Status names, key names, the product's name and the "Effort" field name are English
+            // everywhere in the Japanese app (MIP-3132's explanations name them).
+            .map(
+                ([k, v]) =>
+                    [
+                        k,
+                        v.replace(/(Open|Closed|Enter|WIP|Pending|Blocked|Genos|Effort)/g, ""),
+                    ] as const
+            )
             .filter(([, v]) => /[A-Za-z]{2,}/.test(v))
             .map(([k]) => k);
         expect(offenders).toEqual([]);
