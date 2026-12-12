@@ -12,6 +12,7 @@ import { Box, Chip, IconButton, LinearProgress, Stack, Typography } from "@mui/j
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useCloseOnBack } from "../../../../hooks/common/useCloseOnBack";
 import { useHideClosedPreference } from "../../../../hooks/common/useHideClosedPreference";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useTaskDiagramViewPreference } from "../../../../hooks/common/useTaskDiagramViewPreference";
@@ -130,6 +131,8 @@ export const ModalTaskDiagram = ({
 }: ModalTaskDiagramProps) => {
     const { t, locale } = useTranslation(withTasks);
     const effectiveZIndex = zIndex ?? DIAGRAM_DEFAULT_Z_INDEX;
+    // Back closes the graph, not the page under it (MIP-3176).
+    useCloseOnBack(open, onClose);
 
     // The graph's data (loading, edits, refresh) lives here, so another view can draw the same
     // graph; the schedule rollup for the header comes with it. Null while the first load is in
