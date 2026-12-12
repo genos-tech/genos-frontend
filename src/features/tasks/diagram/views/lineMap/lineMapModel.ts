@@ -8,6 +8,7 @@ import type { TaskGraph } from "../../types";
 import type { Schedule, ScheduledTask, TargetSource } from "../../utils/computeSchedule";
 import { layoutLineMap, type LineMap } from "../../utils/layoutLineMap";
 import { lineMapFacts, type LineMapFacts } from "../../utils/lineMapFacts";
+import type { WorkingDays } from "../../utils/workingDays";
 import { lookOf } from "./statusLook";
 import { withFinished } from "./withFinished";
 
@@ -51,6 +52,8 @@ export type LineMapModel = {
      *  that waits on it, step by step. */
     chainOf: (taskId: number) => Set<number>;
     todayIso: string;
+    /** The project's working days: the others are shaded. */
+    workingDays?: WorkingDays;
     targetSource: TargetSource;
     /** The date the map is drawn against with its own line: a due date or a sprint end. */
     deadline: { iso: string; kind: "due" | "sprint" } | null;
@@ -180,6 +183,7 @@ export const useLineMapModel = (
         facts,
         isMilestone,
         todayIso: todayCalendarIso(),
+        workingDays: schedule.workingDays,
     };
 };
 

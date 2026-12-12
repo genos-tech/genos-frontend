@@ -8127,6 +8127,10 @@ export const es: DeepPartial<FullMessages> = {
             codeInvalid: "Usa de 2 a 6 letras o dígitos y empieza por una letra.",
             codeSaveFailed: "No se pudo guardar el código ({status}).",
             codeNetworkError: "Error de red. Por favor inténtalo de nuevo.",
+            workingDays: "Días laborables",
+            workingDaysTip:
+                "Las vistas de planificación solo cuentan estos días. Una fecha límite puede caer en cualquier día.",
+            workingDaysLast: "Al menos un día",
         },
         serviceErrors: {
             requestFailed: "No se pudo completar la solicitud. Inténtalo de nuevo.",

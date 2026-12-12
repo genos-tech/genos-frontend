@@ -96,6 +96,8 @@ export type ProjectProps = {
     projectLabels?: ProjectLabelProps[];
     isPrivate?: boolean;
     isHidden?: boolean;
+    /** The weekdays the project works, 1 = Monday ... 7 = Sunday (MIP-3182). */
+    workingDays?: number[];
     isJoined?: boolean;
     /** Archived by its owner (MIP-1693). The list returns archived rows only with
      *  `include_archived=true`, and each row says so (MIP-1853). */

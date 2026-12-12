@@ -15,7 +15,6 @@ import { tasksInLoops } from "../features/tasks/diagram/utils/lineMapFacts";
 import {
     buildAxis,
     fitLabel,
-    isWeekend,
     labelWidth,
     mondayOf,
     placeLabels,
@@ -23,6 +22,7 @@ import {
     workStartDay,
     xOfDay,
 } from "../features/tasks/diagram/utils/lineMapGeometry";
+import { isWorkingDay } from "../features/tasks/diagram/utils/workingDays";
 import { useLineMapModel } from "../features/tasks/diagram/views/lineMap/lineMapModel";
 import { LineMapRows } from "../features/tasks/diagram/views/lineMap/LineMapRows";
 import LineMapView from "../features/tasks/diagram/views/lineMap/LineMapView";
@@ -197,8 +197,8 @@ describe("the axis", () => {
     it("knows Mondays and weekends (epoch day 4 is a Monday)", () => {
         expect(mondayOf(4)).toBe(4);
         expect(mondayOf(10)).toBe(4);
-        expect(isWeekend(9)).toBe(true);
-        expect(isWeekend(8)).toBe(false);
+        expect(isWorkingDay(9)).toBe(false);
+        expect(isWorkingDay(8)).toBe(true);
     });
 });
 

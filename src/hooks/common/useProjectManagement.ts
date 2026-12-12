@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
+    WORKING_DAYS_EVENT,
+    type WorkingDaysDetail,
+} from "../../features/admin/services/workingDaysEvent";
+import {
     PROJECT_DELETED_EVENT,
     type ProjectDeletedDetail,
 } from "../../features/agentQA/approvedProjectWrites";
@@ -333,6 +337,17 @@ export const useProjectManagement = (
         };
         window.addEventListener(PROJECT_DELETED_EVENT, onProjectDeleted);
         return () => window.removeEventListener(PROJECT_DELETED_EVENT, onProjectDeleted);
+    }, []);
+
+    useEffect(() => {
+        const onWorkingDays = (event: Event) => {
+            const { projectId, workingDays } = (event as CustomEvent<WorkingDaysDetail>).detail;
+            setTeamProjectsRaw((projects) =>
+                projects.map((p) => (p.projectId === projectId ? { ...p, workingDays } : p))
+            );
+        };
+        window.addEventListener(WORKING_DAYS_EVENT, onWorkingDays);
+        return () => window.removeEventListener(WORKING_DAYS_EVENT, onWorkingDays);
     }, []);
 
     // Load projects and tasks when myself changes.

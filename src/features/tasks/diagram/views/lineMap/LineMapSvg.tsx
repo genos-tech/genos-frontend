@@ -11,7 +11,6 @@ import {
     dayAtPointer,
     fitLabel,
     isoOfDay,
-    isWeekend,
     LABEL_LINE_PX,
     labelWidth,
     mondayOf,
@@ -22,6 +21,7 @@ import {
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
+import { isWorkingDay } from "../../utils/workingDays";
 import { ArrowAction, HANDLE_R, LinkHandle, LinkPreview } from "./LineMapLinkUi";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { plainPlus } from "./linkRules";
@@ -546,7 +546,8 @@ export const LineMapSvg = ({
         const monday = d === mondayOf(d);
         if (axis.weekly) {
             if (monday) ticks.push({ day: d, label: dateLabel(d), major: true });
-        } else if (!isWeekend(d)) {
+        } else if (monday || isWorkingDay(d, model.workingDays)) {
+            // A Monday is dated even when it is a day off: it says which month the week is in.
             ticks.push({
                 day: d,
                 label: monday ? dateLabel(d) : String(new Date(d * 86_400_000).getUTCDate()),
@@ -667,7 +668,7 @@ export const LineMapSvg = ({
                             { length: view.lastDay - view.firstDay + 1 },
                             (_, i) => axis.firstDay + i
                         )
-                            .filter(isWeekend)
+                            .filter((d) => !isWorkingDay(d, model.workingDays))
                             .map((d) => (
                                 <rect
                                     key={d}
@@ -741,7 +742,8 @@ export const LineMapSvg = ({
                                             Math.min(
                                                 epochOf(s.start ?? s.end ?? model.todayIso),
                                                 end
-                                            )
+                                            ),
+                                            model.workingDays
                                         );
                                     // Between two days, the work starts between their starts.
                                     const end = dayFor(task.taskId, endDay);
