@@ -5817,7 +5817,7 @@ export const hi: DeepPartial<FullMessages> = {
                 byPersonHint: "हर व्यक्ति के खुले कार्य, सबसे अधिक टास्क वेट वाले पहले।",
                 byWindow: "देय अवधि के अनुसार",
                 byWindowHint: "वही काम, देय समय के अनुसार बाँटे गए बोर्ड पर।",
-                tallBlock: "ऊँचा ब्लॉक यानी बड़ा कार्य।",
+                tallBlock: "ऊँचा कार्ड यानी बड़ा कार्य।",
                 howTooMuchShare: "लगभग {share} अंक के बराबर हिस्से का 1.5 गुना या अधिक।",
                 colOverdue: "{date} से पहले देय",
                 colWeek: "{from} से {to}",

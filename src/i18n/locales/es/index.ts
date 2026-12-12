@@ -5869,7 +5869,7 @@ export const es: DeepPartial<FullMessages> = {
                 byPersonHint: "Cada persona con sus tareas abiertas, primero las de mayor peso.",
                 byWindow: "Por plazo",
                 byWindowHint: "Un tablero con el mismo trabajo, repartido según cuándo vence.",
-                tallBlock: "Un bloque más alto es una tarea más grande.",
+                tallBlock: "Una tarjeta más alta es una tarea más grande.",
                 howTooMuchShare: "1,5 veces un reparto igual de unos {share} puntos, o más.",
                 colOverdue: "vencían antes del {date}",
                 colWeek: "del {from} al {to}",

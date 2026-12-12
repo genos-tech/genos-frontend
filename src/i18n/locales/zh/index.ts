@@ -8541,7 +8541,7 @@ export const zh: DeepPartial<FullMessages> = {
                 byPersonHint: "每个人的未完成任务，任务权重最高的排在最前。",
                 byWindow: "按截止时段",
                 byWindowHint: "同样的工作，按截止时间分列的看板。",
-                tallBlock: "方块越高，任务越大。",
+                tallBlock: "卡片越高，任务越大。",
                 howTooMuchShare: "达到平均值（约 {share} 点）的 1.5 倍或更多。",
                 colOverdue: "{date} 之前到期",
                 colWeek: "{from} 至 {to}",

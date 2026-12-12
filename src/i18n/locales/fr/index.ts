@@ -9043,7 +9043,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Chaque personne avec ses tâches ouvertes, le poids le plus élevé d'abord.",
                 byWindow: "Par échéance",
                 byWindowHint: "Un tableau du même travail, réparti selon l'échéance.",
-                tallBlock: "Plus le bloc est haut, plus la tâche est grosse.",
+                tallBlock: "Plus la carte est haute, plus la tâche est grosse.",
                 howTooMuchShare: "1,5 fois une part égale d'environ {share} points, ou plus.",
                 colOverdue: "échéance avant le {date}",
                 colWeek: "du {from} au {to}",

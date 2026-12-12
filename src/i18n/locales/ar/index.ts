@@ -5756,7 +5756,7 @@ export const ar: DeepPartial<FullMessages> = {
                 byPersonHint: "كل شخص ومهامه المفتوحة، الأعلى وزنًا أولًا.",
                 byWindow: "حسب موعد الاستحقاق",
                 byWindowHint: "لوحة للعمل نفسه مقسّمة حسب وقت استحقاقه.",
-                tallBlock: "الكتلة الأطول تعني مهمة أكبر.",
+                tallBlock: "البطاقة الأطول تعني مهمة أكبر.",
                 howTooMuchShare: "1.5 ضعف الحصة المتساوية (نحو {share} نقاط) أو أكثر.",
                 colOverdue: "استحقت قبل {date}",
                 colWeek: "من {from} إلى {to}",
