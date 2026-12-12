@@ -11,8 +11,10 @@ import type { TaskGraphData } from "../features/tasks/diagram/hooks/useTaskGraph
 import type { TaskGraph } from "../features/tasks/diagram/types";
 import { computeSchedule, type Schedule } from "../features/tasks/diagram/utils/computeSchedule";
 import { layoutLineMap } from "../features/tasks/diagram/utils/layoutLineMap";
+import { tasksInLoops } from "../features/tasks/diagram/utils/lineMapFacts";
 import {
     buildAxis,
+    fitLabel,
     isWeekend,
     labelWidth,
     mondayOf,
@@ -20,6 +22,8 @@ import {
     workStartDay,
     xOfDay,
 } from "../features/tasks/diagram/utils/lineMapGeometry";
+import { useLineMapModel } from "../features/tasks/diagram/views/lineMap/lineMapModel";
+import { LineMapRows } from "../features/tasks/diagram/views/lineMap/LineMapRows";
 import LineMapView from "../features/tasks/diagram/views/lineMap/LineMapView";
 import { I18nProvider } from "../i18n";
 import { buildJoyTheme } from "../theme/purplePalette";
@@ -79,7 +83,7 @@ const dataOf = (graph: TaskGraph): TaskGraphData =>
     }) as unknown as TaskGraphData;
 
 describe("label placement", () => {
-    it.each([12, 40, 120])("leaves no two labels overlapping with %i tasks", (n) => {
+    it.each([12, 40, 120])("labels every stop, none over another, with %i tasks", (n) => {
         const schedule = computeSchedule(makeGraph(n, 6), TODAY);
         const map = layoutLineMap(schedule);
         const axis = buildAxis(map, map.lines.length, null, 1200, false);
@@ -103,8 +107,7 @@ describe("label placement", () => {
                     w
                 );
             }
-        // Most stops keep a label on the small sets.
-        if (n === 12) expect(rects.length).toBe(inputs.length);
+        expect(rects.length).toBe(inputs.length);
     });
 
     it("puts a stop's label on the preferred side when it is free", () => {
@@ -112,8 +115,8 @@ describe("label placement", () => {
             { taskId: 1, row: 0, x: 100, text: "T-1", prefer: "below" },
             { taskId: 2, row: 0, x: 104, text: "T-2", prefer: "below" },
         ]);
-        expect(placed.get(1)).toEqual({ side: "below", level: 0 });
-        expect(placed.get(2)).toEqual({ side: "above", level: 0 });
+        expect(placed.get(1)).toEqual({ side: "below", level: 0, x: 100 });
+        expect(placed.get(2)).toEqual({ side: "above", level: 0, x: 104 });
     });
 });
 
@@ -223,7 +226,7 @@ describe("LineMapView", () => {
     it("explains the legend words and the panel's figures in a tooltip", async () => {
         const graph = makeGraph(12, 4);
         renderView(computeSchedule(graph, TODAY), graph);
-        fireEvent.click(screen.getByText("Lines and stops"));
+        fireEvent.click(screen.getByText(/^Each line is a chain; each circle/));
         expect((await screen.findByRole("tooltip")).textContent).toContain(
             "Each line is a chain of tasks"
         );
@@ -236,5 +239,169 @@ describe("LineMapView", () => {
         const tip = await screen.findByRole("tooltip");
         expect(tip.textContent).toMatch(/Task number \d+/);
         expect(tip.textContent).toMatch(/(Spare days|Days over):/);
+    });
+});
+
+type Spec = { id: number; due?: string | null; effort?: string | null; title?: string };
+
+/** A milestone graph from a list of tasks and [blocker, blocked] pairs; ids of 900 up are tasks
+ *  outside the milestone. */
+const shape = (
+    specs: Spec[],
+    links: Array<[number, number]>,
+    due: string | null = "2026-12-23"
+): TaskGraph => {
+    const row = (p: Spec) =>
+        ({
+            id: String(p.id),
+            displayId: `T-${p.id}`,
+            title: p.title ?? `Task number ${p.id}`,
+            status: "Open",
+            effortLevel: p.effort === undefined ? "Low" : p.effort,
+            dueDate: p.due ?? null,
+            parentTaskId: null,
+            isMilestone: false,
+        }) as unknown as TaskTableProps;
+    const outside = [...new Set(links.flat().filter((id) => id >= 900))];
+    return {
+        rootTaskId: 1,
+        tasks: [
+            { ...row({ id: 1, due }), isMilestone: true } as TaskTableProps,
+            ...specs.map(row),
+        ],
+        externalTasks: outside.map((id) => row({ id, title: `Outside ${id}` })),
+        dependencyEdges: links.map(([blockerTaskId, blockedTaskId], i) => ({
+            dependencyId: i,
+            blockerTaskId,
+            blockedTaskId,
+            otherStatus: { status: "Open" } as never,
+        })),
+    };
+};
+
+const ids = (...list: number[]) => list.map((id) => ({ id }));
+
+describe("complex dependencies", () => {
+    /** One task holds up three, which merge again, and one of them also splits to a fourth. */
+    const diamond = shape(ids(10, 11, 12, 13, 14, 15), [
+        [10, 11],
+        [10, 12],
+        [10, 13],
+        [11, 14],
+        [12, 14],
+        [13, 14],
+        [12, 15],
+    ]);
+
+    it("draws every link of fan-out, fan-in and chains that split and merge", () => {
+        const schedule = computeSchedule(diamond, TODAY);
+        const map = layoutLineMap(schedule);
+        const drawn = new Set(map.links.map((l) => `${l.fromTaskId}-${l.toTaskId}`));
+        for (const line of map.lines)
+            line.taskIds.slice(1).forEach((id, i) => drawn.add(`${line.taskIds[i]}-${id}`));
+        expect([...drawn].sort()).toEqual(
+            ["10-11", "10-12", "10-13", "11-14", "12-14", "13-14", "12-15"].sort()
+        );
+        const { container } = renderView(schedule, diamond);
+        expect(container.querySelectorAll("path[data-link]")).toHaveLength(map.links.length);
+    });
+
+    it("marks a task that waits outside the milestone, and says so in the panel", () => {
+        const graph = shape(ids(10, 11), [
+            [900, 10],
+            [10, 11],
+            [11, 901],
+        ]);
+        const schedule = computeSchedule(graph, TODAY);
+        expect(schedule.byId.get(10)?.outsideBlockerIds).toEqual([900]);
+        expect(schedule.byId.get(11)?.outsideHeldUpIds).toEqual([901]);
+        const data = dataOf(graph);
+        const { container } = renderView(schedule, graph, data);
+        expect(container.querySelector('[data-outside="10"]')).toBeTruthy();
+        expect(screen.getByTestId("line-map-sure").textContent).toContain(
+            "1 task waits on work outside this milestone"
+        );
+        fireEvent.click(screen.getByRole("button", { name: /T-10,/ }));
+        const panel = screen.getByTestId("line-map-panel");
+        expect(panel.textContent).toContain("T-900 Outside 900 · outside this milestone");
+        fireEvent.click(screen.getByRole("button", { name: /T-900/ }));
+        expect(data.openPreview).toHaveBeenCalledWith(900);
+    });
+
+    it("names the tasks of a loop instead of pretending there is an order", () => {
+        const graph = shape(ids(10, 11, 12, 13), [
+            [10, 11],
+            [11, 12],
+            [12, 10],
+            [12, 13],
+        ]);
+        const schedule = computeSchedule(graph, TODAY);
+        expect(tasksInLoops(schedule).map((t) => t.taskId)).toEqual([10, 11, 12]);
+        renderView(schedule, graph);
+        expect(screen.getByTestId("line-map-sure").textContent).toContain(
+            "T-10, T-11, T-12 wait on each other in a loop"
+        );
+        expect(screen.getAllByRole("button", { name: /Task number/ })).toHaveLength(4);
+    });
+
+    it("says in one sentence what the view is and when the milestone ends", () => {
+        const graph = shape(
+            [
+                { id: 10, effort: "Extensive" },
+                { id: 11, effort: "Extensive", title: "Launch review" },
+            ],
+            [[10, 11]],
+            "2026-12-15"
+        );
+        renderView(computeSchedule(graph, TODAY), graph);
+        expect(screen.getByTestId("line-map-summary").textContent).toBe(
+            "These are chains of tasks that wait on each other. The red chain ending with “Launch review” decides when this milestone ends: Dec 18. That is 3 working days after its due date."
+        );
+    });
+
+    it("says how sure the dates are", () => {
+        const graph = shape(
+            [{ id: 10, effort: null }, { id: 11, due: "2026-12-10" }, { id: 12 }],
+            [[10, 11]]
+        );
+        renderView(computeSchedule(graph, TODAY), graph);
+        expect(screen.getByTestId("line-map-sure").textContent).toContain(
+            "Finish dates worked out from effort, because no due date is set: 2 of 3. Tasks with no effort level, each counted as 1 day: 1 of 3. 1 task has no links"
+        );
+    });
+
+    it("shows titles at the stops, cut to fit", () => {
+        const long = "Write the long migration guide for every customer on the old plan";
+        const graph = shape([{ id: 10, title: long }], []);
+        const { container } = renderView(computeSchedule(graph, TODAY), graph);
+        const label = container.querySelector('[data-stop="10"] text:last-of-type')?.textContent;
+        expect(label).toBe(fitLabel(long));
+        expect(label?.endsWith("…")).toBe(true);
+        expect(fitLabel("Short")).toBe("Short");
+        expect(labelWidth("日本語")).toBeGreaterThan(labelWidth("abc"));
+    });
+
+    it("draws the links on the phone list too, and says what each row waits on", () => {
+        const Phone = () => {
+            const model = useLineMapModel(computeSchedule(diamond, TODAY), diamond, true);
+            return (
+                <LineMapRows
+                    chain={null}
+                    model={model}
+                    rtl={false}
+                    selectedId={null}
+                    onPick={() => {}}
+                />
+            );
+        };
+        const { container } = render(
+            <CssVarsProvider theme={buildJoyTheme("purple")}>
+                <I18nProvider>
+                    <Phone />
+                </I18nProvider>
+            </CssVarsProvider>
+        );
+        expect(container.querySelectorAll("path[data-link]").length).toBeGreaterThan(0);
+        expect(container.textContent).toContain("Waits on T-11, T-12, T-13");
     });
 });

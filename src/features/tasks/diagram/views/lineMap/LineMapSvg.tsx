@@ -8,12 +8,14 @@ import { formatMonthDay } from "../../../../../utils/calendarDate";
 import {
     AXIS_HEIGHT,
     buildAxis,
+    fitLabel,
     isoOfDay,
     isWeekend,
+    LABEL_LINE_PX,
     labelWidth,
     mondayOf,
     placeLabels,
-    ROW_HEIGHT,
+    rowBands,
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
@@ -54,14 +56,13 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
     );
     const lines = map.lines.slice(0, visibleCount);
     const rowCount = lines.reduce((m, l) => Math.max(m, l.row + 1), 1);
-    const height = AXIS_HEIGHT + rowCount * ROW_HEIGHT;
-    const yOf = (row: number) => AXIS_HEIGHT + row * ROW_HEIGHT + ROW_HEIGHT / 2;
     const x = (day: number) => xOfDay(axis, day);
     const dim = (id: number) => (chain && !chain.has(id) ? DIM : 1);
     const dateLabel = (day: number) => formatMonthDay(isoOfDay(day), locale) ?? "";
 
-    // Labels: the tightest line first, each on the first free place of its row.
-    const labels = useMemo(() => {
+    // Labels: the tightest line first, each on the first free place of its row. A row is as tall
+    // as its labels need.
+    const { labels, lineY, height } = useMemo(() => {
         const inputs = lines.flatMap((line) =>
             map.stops
                 .filter((s) => s.line === line.index)
@@ -69,13 +70,54 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                     taskId: s.taskId,
                     row: line.row,
                     x: xOfDay(axis, s.day),
-                    text: info.get(s.taskId)?.displayId ?? "",
+                    text: fitLabel(
+                        info.get(s.taskId)?.title || info.get(s.taskId)?.displayId || ""
+                    ),
                     prefer: s.labelSide,
                 }))
         );
-        return placeLabels(inputs);
+        const placed = placeLabels(inputs, axis.width);
+        const bands = rowBands(rowCount, inputs, placed);
+        return {
+            labels: new Map(inputs.map((i) => [i.taskId, { ...placed.get(i.taskId)!, i }])),
+            lineY: bands.lineY,
+            height: bands.height,
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [map, visibleCount, axis, info]);
+    const yOf = (row: number) => lineY[row];
+    const labelY = (y: number, side: "above" | "below", level: number) =>
+        side === "above" ? y - 14 - level * LABEL_LINE_PX : y + 22 + level * LABEL_LINE_PX;
+
+    // The links between lines, each as a curve that arrives from above or below its task, so it
+    // never lies along the line it leaves or the one it joins. Inside the picked task's chain it
+    // is drawn in the accent colour.
+    const links = map.links
+        .filter((l) => l.fromLine < visibleCount && l.toLine < visibleCount)
+        .flatMap((l) => {
+            const a = map.stopByTaskId.get(l.fromTaskId);
+            const b = map.stopByTaskId.get(l.toTaskId);
+            if (!a || !b) return [];
+            const x1 = x(a.day);
+            const x2 = x(b.day);
+            const y1 = yOf(map.lines[a.line].row);
+            const y2 = yOf(map.lines[b.line].row);
+            // 1 when the curve comes down onto the task, -1 when it comes up.
+            const down = y2 >= y1 ? 1 : -1;
+            const tip = y2 - down * (R + 1);
+            const mid = y1 === y2 ? y1 - 34 : (y1 + tip) / 2;
+            const picked = chain?.has(l.fromTaskId) && chain.has(l.toTaskId);
+            return [
+                {
+                    key: `${l.fromTaskId}-${l.toTaskId}`,
+                    d: `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${tip}`,
+                    head: `M${x2},${tip} L${x2 - 4},${tip - down * 7} L${x2 + 4},${tip - down * 7} Z`,
+                    color: picked ? g.accent.solid : g.text.secondary,
+                    width: picked ? 2 : 1.25,
+                    opacity: chain ? (picked ? 1 : DIM) : 0.75,
+                },
+            ];
+        });
 
     // A long milestone opens at Today.
     const todayRef = useRef<SVGRectElement | null>(null);
@@ -299,30 +341,17 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                             />
                         </g>
                     )}
-                    {/* Links between two lines. */}
-                    {map.links
-                        .filter((l) => l.fromLine < visibleCount && l.toLine < visibleCount)
-                        .map((l) => {
-                            const a = map.stopByTaskId.get(l.fromTaskId);
-                            const b = map.stopByTaskId.get(l.toTaskId);
-                            if (!a || !b) return null;
-                            const x1 = x(a.day);
-                            const x2 = x(b.day);
-                            const y1 = yOf(map.lines[a.line].row);
-                            const y2 = yOf(map.lines[b.line].row);
-                            const mid = (x1 + x2) / 2;
-                            return (
-                                <path
-                                    key={`${l.fromTaskId}-${l.toTaskId}`}
-                                    d={`M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`}
-                                    fill="none"
-                                    opacity={Math.min(dim(l.fromTaskId), dim(l.toTaskId)) * 0.7}
-                                    stroke={g.text.tertiary}
-                                    strokeDasharray="2 3"
-                                    strokeWidth={1.25}
-                                />
-                            );
-                        })}
+                    {links.map((l) => (
+                        <path
+                            key={l.key}
+                            d={l.d}
+                            data-link={l.key}
+                            fill="none"
+                            opacity={l.opacity}
+                            stroke={l.color}
+                            strokeWidth={l.width}
+                        />
+                    ))}
                     {lines.map((line) => {
                         const y = yOf(line.row);
                         const color = lineColor(line);
@@ -405,6 +434,23 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                             </g>
                         );
                     })}
+                    {/* A title pushed a level away is tied to its stop. */}
+                    {[...labels.entries()].map(([id, p]) => {
+                        if (p.level === 0) return null;
+                        const y = yOf(p.i.row);
+                        const up = p.side === "above";
+                        return (
+                            <line
+                                key={id}
+                                opacity={dim(id) * 0.6}
+                                stroke={g.border.strong}
+                                x1={p.i.x}
+                                x2={p.x}
+                                y1={up ? y - R : y + R}
+                                y2={labelY(y, p.side, p.level) + (up ? 4 : -10)}
+                            />
+                        );
+                    })}
                     {lines.map((line) =>
                         map.stops
                             .filter((s) => s.line === line.index)
@@ -414,7 +460,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                 const y = yOf(line.row);
                                 const cx = x(s.day);
                                 const color = lineColor(line);
-                                const place = labels.get(s.taskId) ?? null;
+                                const place = labels.get(s.taskId);
                                 const sel = s.taskId === selectedId;
                                 return (
                                     <g
@@ -478,6 +524,15 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                                 !
                                             </text>
                                         )}
+                                        {task.outsideWaits.length > 0 && (
+                                            <path
+                                                d={`M${cx - (rtl ? -1 : 1) * (R + 7)},${y - 5} l5,5 l-5,5 l-5,-5 Z`}
+                                                data-outside={s.taskId}
+                                                fill={g.surface.default}
+                                                stroke={g.text.secondary}
+                                                strokeWidth={1.5}
+                                            />
+                                        )}
                                         {place && (
                                             <text
                                                 fill={sel ? g.text.primary : g.text.secondary}
@@ -488,25 +543,26 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                                 strokeLinejoin="round"
                                                 strokeWidth={3}
                                                 textAnchor="middle"
-                                                x={cx}
-                                                y={
-                                                    place.side === "above"
-                                                        ? y - 14 - place.level * 14
-                                                        : y + 22 + place.level * 14
-                                                }
+                                                x={place.x}
+                                                y={labelY(y, place.side, place.level)}
                                             >
-                                                {task.displayId}
+                                                {place.i.text}
                                             </text>
                                         )}
                                     </g>
                                 );
                             })
                     )}
+                    <g aria-hidden="true" pointerEvents="none">
+                        {links.map((l) => (
+                            <path key={l.key} d={l.head} fill={l.color} opacity={l.opacity} />
+                        ))}
+                    </g>
                 </Box>
                 {tipStop && tipTask && tipStop.line < visibleCount && (
                     <StopTip
                         key={tipStop.taskId}
-                        title={stopTip(tipTask, model.targetSource)}
+                        title={stopTip(tipTask, model.targetSource, info, model.isMilestone)}
                         x={x(tipStop.day)}
                         y={yOf(map.lines[tipStop.line].row)}
                     />

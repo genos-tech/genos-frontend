@@ -4,20 +4,23 @@
 // Rules, in short:
 // - Up to 40 days the map fits its box (at least `MIN_DAY_PX` a day). A longer milestone has at
 //   least `WEEK_DAY_PX` a day, labels weeks, and scrolls sideways.
-// - A label sits above or below its stop, on one of two levels. It takes the first free place;
-//   when all four are taken it is left out (the stop keeps its name for assistive tech and its
-//   place in the side panel), so no label ever covers another label.
+// - A label (the task's title, shortened) sits above or below its stop. It takes the first free
+//   place, going one level further out each time, so every stop keeps its label and no label ever
+//   covers another. A row is as tall as its labels need.
 // - In a right-to-left language time runs right to left: `x` is mirrored, nothing else changes.
 
 import type { LabelSide, LineMap } from "./layoutLineMap";
 
-export const MIN_DAY_PX = 26;
-export const WEEK_DAY_PX = 16;
+export const MIN_DAY_PX = 34;
+export const WEEK_DAY_PX = 22;
 export const LONG_MILESTONE_DAYS = 40;
-export const ROW_HEIGHT = 96;
 export const PAD_X = 36;
 export const AXIS_HEIGHT = 38;
-export const LABEL_LEVELS = 2;
+/** A title on the map is cut to this width; the whole one is in the tooltip. */
+export const LABEL_MAX_PX = 150;
+export const LABEL_LINE_PX = 14;
+/** The least room above and below the line of a row. */
+const ROW_HALF = 40;
 
 export type Axis = {
     /** The first and last day drawn (see `LineMap.axis`). */
@@ -80,10 +83,30 @@ export const xOfDay = (axis: Axis, day: number): number => {
     return axis.rtl ? axis.width - ltr : ltr;
 };
 
-/** Width of a label in px: a monospace-ish estimate, so layout needs no measuring. */
-export const labelWidth = (text: string): number => Math.ceil(text.length * 6.6 + 8);
+/** Chinese, Japanese and full-width characters take about one em, the others about 0.6. */
+const charWidth = (c: string): number => ((c.codePointAt(0) ?? 0) >= 0x2e80 ? 11.2 : 6.6);
 
-export type LabelPlace = { side: LabelSide; level: number };
+/** Width of a label in px: an estimate, so layout needs no measuring. */
+export const labelWidth = (text: string): number => {
+    let w = 8;
+    for (const c of text) w += charWidth(c);
+    return Math.ceil(w);
+};
+
+/** `text`, cut with "…" when it is wider than `max` px. */
+export const fitLabel = (text: string, max: number = LABEL_MAX_PX): string => {
+    if (labelWidth(text) <= max) return text;
+    let out = "";
+    let w = 8 + 11.2; // the "…"
+    for (const c of text) {
+        w += charWidth(c);
+        if (w > max) break;
+        out += c;
+    }
+    return `${out.trimEnd()}…`;
+};
+
+export type LabelPlace = { side: LabelSide; level: number; x: number };
 
 export type LabelInput = {
     taskId: number;
@@ -95,35 +118,66 @@ export type LabelInput = {
 };
 
 /**
- * The place of every label, or null for a label left out. Labels are placed in the order given
- * (the tightest line first), each in the first free place of its row: preferred side level 0,
- * other side level 0, preferred side level 1, other side level 1.
+ * The place of every label. Labels are placed in the order given (the tightest line first), each
+ * in the first free place of its row: preferred side level 0, other side level 0, preferred side
+ * level 1, and so on. `width` keeps a label near an edge inside the map (its `x` moves).
  */
-export const placeLabels = (inputs: readonly LabelInput[]): Map<number, LabelPlace | null> => {
+export const placeLabels = (
+    inputs: readonly LabelInput[],
+    width = Infinity
+): Map<number, LabelPlace> => {
     const taken = new Map<string, Array<[number, number]>>();
-    const out = new Map<number, LabelPlace | null>();
+    const out = new Map<number, LabelPlace>();
     for (const item of inputs) {
         const w = labelWidth(item.text);
-        const lo = item.x - w / 2;
-        const hi = item.x + w / 2;
+        const x = Math.max(w / 2 + 2, Math.min(item.x, width - w / 2 - 2));
+        const lo = x - w / 2;
+        const hi = x + w / 2;
         const other: LabelSide = item.prefer === "above" ? "below" : "above";
-        const order: LabelPlace[] = [];
-        for (let level = 0; level < LABEL_LEVELS; level++) {
-            order.push({ side: item.prefer, level }, { side: other, level });
+        for (let level = 0; !out.has(item.taskId); level++) {
+            for (const side of [item.prefer, other]) {
+                const key = `${item.row}:${side}:${level}`;
+                const list = taken.get(key) ?? [];
+                if (list.some(([a, b]) => lo < b + 2 && a < hi + 2)) continue;
+                list.push([lo, hi]);
+                taken.set(key, list);
+                out.set(item.taskId, { side, level, x });
+                break;
+            }
         }
-        let chosen: LabelPlace | null = null;
-        for (const place of order) {
-            const key = `${item.row}:${place.side}:${place.level}`;
-            const list = taken.get(key) ?? [];
-            if (list.some(([a, b]) => lo < b + 2 && a < hi + 2)) continue;
-            list.push([lo, hi]);
-            taken.set(key, list);
-            chosen = place;
-            break;
-        }
-        out.set(item.taskId, chosen);
     }
     return out;
+};
+
+export type RowBands = {
+    /** The y of each row's line. */
+    lineY: number[];
+    /** The height of the whole map, axis included. */
+    height: number;
+};
+
+/** The y of each row's line, each row as tall as its deepest labels above and below need. */
+export const rowBands = (
+    rowCount: number,
+    inputs: readonly LabelInput[],
+    places: ReadonlyMap<number, LabelPlace>
+): RowBands => {
+    const above = new Array<number>(rowCount).fill(0);
+    const below = new Array<number>(rowCount).fill(0);
+    for (const item of inputs) {
+        const p = places.get(item.taskId);
+        if (!p) continue;
+        const side = p.side === "above" ? above : below;
+        side[item.row] = Math.max(side[item.row], p.level + 1);
+    }
+    let top = AXIS_HEIGHT;
+    const lineY: number[] = [];
+    for (let row = 0; row < rowCount; row++) {
+        const y = top + Math.max(ROW_HALF, 18 + above[row] * LABEL_LINE_PX);
+        lineY.push(y);
+        top = y + Math.max(ROW_HALF, 16 + below[row] * LABEL_LINE_PX);
+    }
+    return { lineY, height: top };
 };
 
 /** The calendar date (YYYY-MM-DD) of a day number; both count whole days in UTC. */

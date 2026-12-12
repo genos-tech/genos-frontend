@@ -13,6 +13,7 @@ export const SCHEDULE_VIEWS: readonly ScheduleViewDef[] = [
     {
         id: "lineMap",
         label: "Line map",
+        ownSummary: true,
         Component: lazyScreen(() => import("./lineMap/LineMapView"), PanelLoadFailed),
     },
     {

@@ -14,6 +14,8 @@ import { useLineMapText, type TaskInfo } from "./lineMapModel";
 
 type Props = {
     task: TaskInfo;
+    /** Says where an outside task is: outside the milestone, or outside the graph. */
+    isMilestone: boolean;
     info: Map<number, TaskInfo>;
     /** What spare days are counted back from, for their explanation. */
     targetSource: TargetSource;
@@ -60,6 +62,7 @@ const Row = ({
 export const LineMapPanel = ({
     task,
     info,
+    isMilestone,
     targetSource,
     onPick,
     onClear,
@@ -73,8 +76,8 @@ export const LineMapPanel = ({
     const down = [...info.values()].filter((o) => o.scheduled.waitingOn.includes(task.taskId));
     const canStart = task.status.toLowerCase() === "open";
     const inProgress = task.status.toLowerCase() === "wip";
-    const list = (items: TaskInfo[]) =>
-        items.length === 0 ? (
+    const list = (items: TaskInfo[], outside: TaskInfo["outsideWaits"]) =>
+        items.length === 0 && outside.length === 0 ? (
             <Box component="span" sx={{ ...type("body-sm"), color: g.text.tertiary }}>
                 {text.nothing}
             </Box>
@@ -95,6 +98,28 @@ export const LineMapPanel = ({
                             onActivate={() => onPick(o.taskId)}
                         >
                             {o.displayId} {o.title}
+                        </Clickable>
+                    </li>
+                ))}
+                {outside.map((o) => (
+                    <li key={o.taskId}>
+                        <Clickable
+                            as="span"
+                            sx={{
+                                ...type("body-sm"),
+                                color: g.accent.text,
+                                textAlign: "start",
+                                py: 0.25,
+                                display: "block",
+                                minHeight: 28,
+                            }}
+                            onActivate={() => onOpenTask(o.taskId)}
+                        >
+                            {o.displayId} {o.title}
+                            <Box component="span" sx={{ color: g.text.secondary }}>
+                                {" · "}
+                                {isMilestone ? text.outside.milestone : text.outside.task}
+                            </Box>
                         </Clickable>
                     </li>
                 ))}
@@ -160,10 +185,13 @@ export const LineMapPanel = ({
                     {spareText(s.spareDays) || text.nothing}
                 </Row>
                 <Row label={text.waitsOn} tip={text.tips.waitsOn}>
-                    {list(s.waitingOn.map((id) => info.get(id)).filter((o): o is TaskInfo => !!o))}
+                    {list(
+                        s.waitingOn.map((id) => info.get(id)).filter((o): o is TaskInfo => !!o),
+                        task.outsideWaits
+                    )}
                 </Row>
                 <Row label={text.holdsUp} tip={text.tips.unlocks}>
-                    {list(down)}
+                    {list(down, task.outsideHolds)}
                 </Row>
             </Box>
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>

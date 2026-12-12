@@ -7,6 +7,8 @@ import { StopTip } from "./StopTip";
 
 const ROW_H = 56;
 const COL_W = 14;
+/** The columns together are no wider than this, so the titles keep their room. */
+const COLS_MAX_W = 150;
 const PAD = 12;
 const R = 5.5;
 
@@ -25,19 +27,28 @@ type Props = {
  */
 export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) => {
     const { map, visibleCount, info } = model;
-    const { dateOf, spareText, nameOf, stopTip, text } = useLineMapText();
+    const { dateOf, spareText, nameOf, stopTip, waitsText, text } = useLineMapText();
     // The row whose tooltip shows: the one under the mouse or the keyboard focus.
     const [tipId, setTipId] = useState<number | null>(null);
     const ids = map.finishOrder.filter(
         (id) => (map.stopByTaskId.get(id)?.line ?? Infinity) < visibleCount && info.has(id)
     );
     const rowOf = new Map(ids.map((id, i) => [id, i]));
-    const stripW = visibleCount * COL_W + PAD * 2;
+    // One column per row of the wide map: lines that never overlap in time share a column.
+    const lines = map.lines.slice(0, visibleCount);
+    const colCount = lines.reduce((m, l) => Math.max(m, l.row + 1), 1);
+    const colW = Math.min(COL_W, COLS_MAX_W / colCount);
+    const stripW = colCount * colW + PAD * 2;
     const colX = (line: number) => {
-        const ltr = PAD + line * COL_W + COL_W / 2;
+        const ltr = PAD + map.lines[line].row * colW + colW / 2;
         return rtl ? stripW - ltr : ltr;
     };
-    const yOf = (row: number) => row * ROW_H + ROW_H / 2;
+    const waits = new Map(
+        ids.map((id) => [id, waitsText(info.get(id)!, info, model.isMilestone)])
+    );
+    // A row is taller when rows say what they wait on.
+    const rowH = [...waits.values()].some(Boolean) ? ROW_H + 16 : ROW_H;
+    const yOf = (row: number) => row * rowH + rowH / 2;
     const dim = (id: number) => (chain && !chain.has(id) ? 0.2 : 1);
 
     const focusRow = (from: number, delta: number, root: HTMLElement) => {
@@ -49,12 +60,12 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
         <Box
             aria-label={text.ariaLabel}
             role="group"
-            sx={{ position: "relative", height: ids.length * ROW_H, minWidth: 0 }}
+            sx={{ position: "relative", height: ids.length * rowH, minWidth: 0 }}
         >
             <Box
                 aria-hidden="true"
                 component="svg"
-                style={{ width: stripW, height: ids.length * ROW_H }}
+                style={{ width: stripW, height: ids.length * rowH }}
                 sx={{ position: "absolute", top: 0, insetInlineStart: 0, pointerEvents: "none" }}
             >
                 {map.lines.slice(0, visibleCount).map((line) => {
@@ -74,6 +85,35 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                             y1={yOf(Math.min(...rows))}
                             y2={yOf(Math.max(...rows))}
                         />
+                    );
+                })}
+                {/* The links between two columns. */}
+                {map.links.map((l) => {
+                    const a = rowOf.get(l.fromTaskId);
+                    const b = rowOf.get(l.toTaskId);
+                    if (a == null || b == null) return null;
+                    const x1 = colX(l.fromLine);
+                    const x2 = colX(l.toLine);
+                    const mid = (yOf(a) + yOf(b)) / 2;
+                    const picked = chain?.has(l.fromTaskId) && chain.has(l.toTaskId);
+                    // 1 when the curve comes down onto the task, -1 when it comes up.
+                    const down = b >= a ? 1 : -1;
+                    const tip = yOf(b) - down * (R + 1);
+                    const color = picked ? g.accent.solid : g.text.secondary;
+                    return (
+                        <g
+                            key={`${l.fromTaskId}-${l.toTaskId}`}
+                            opacity={chain ? (picked ? 1 : 0.15) : 0.6}
+                        >
+                            <path
+                                d={`M${x1},${yOf(a)} C${x1},${mid} ${x2},${mid} ${x2},${tip}`}
+                                data-link={`${l.fromTaskId}-${l.toTaskId}`}
+                                fill="none"
+                                stroke={color}
+                                strokeWidth={picked ? 2 : 1.25}
+                            />
+                            <path d={`M${x2},${tip} l-3.5,${-down * 6} l7,0 Z`} fill={color} />
+                        </g>
                     );
                 })}
                 {ids.map((id) => {
@@ -123,9 +163,9 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                         data-row={id}
                         sx={{
                             position: "absolute",
-                            top: i * ROW_H,
+                            top: i * rowH,
                             insetInline: 0,
-                            height: ROW_H,
+                            height: rowH,
                             // Rows off screen are not painted (up to 500 tasks).
                             contentVisibility: "auto",
                             display: "flex",
@@ -213,6 +253,20 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                                 .filter(Boolean)
                                 .join(" · ")}
                         </Box>
+                        {waits.get(id) && (
+                            <Box
+                                component="span"
+                                sx={{
+                                    ...type("body-xs"),
+                                    color: g.text.tertiary,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                }}
+                            >
+                                {waits.get(id)}
+                            </Box>
+                        )}
                     </Box>
                 );
             })}
@@ -222,7 +276,12 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                 <Box sx={{ position: "absolute", top: 0, insetInlineStart: 0, width: stripW }}>
                     <StopTip
                         key={tipId}
-                        title={stopTip(info.get(tipId)!, model.targetSource)}
+                        title={stopTip(
+                            info.get(tipId)!,
+                            model.targetSource,
+                            info,
+                            model.isMilestone
+                        )}
                         x={colX(map.stopByTaskId.get(tipId)!.line)}
                         y={yOf(rowOf.get(tipId)!)}
                     />

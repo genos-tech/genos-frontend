@@ -8,6 +8,7 @@ import { formatMonthDay, todayCalendarIso } from "../../../../../utils/calendarD
 import type { TaskGraph } from "../../types";
 import type { Schedule, ScheduledTask, TargetSource } from "../../utils/computeSchedule";
 import { layoutLineMap, type LineMap, type LineMapLine } from "../../utils/layoutLineMap";
+import { lineMapFacts, type LineMapFacts } from "../../utils/lineMapFacts";
 
 export const MAX_LINES = 12;
 
@@ -21,7 +22,12 @@ export type TaskInfo = {
     scheduled: ScheduledTask;
     startDate: string | null;
     dueDate: string | null;
+    /** Open tasks outside this graph that this one waits on, and that wait on it. */
+    outsideWaits: OutsideTask[];
+    outsideHolds: OutsideTask[];
 };
+
+export type OutsideTask = { taskId: number; displayId: string; title: string };
 
 export type LineMapModel = {
     map: LineMap;
@@ -32,6 +38,10 @@ export type LineMapModel = {
     chainOf: (taskId: number) => Set<number>;
     todayIso: string;
     targetSource: TargetSource;
+    /** What the summary and "How sure is this?" say. */
+    facts: LineMapFacts;
+    /** The graph is a milestone's, not a task's. */
+    isMilestone: boolean;
 };
 
 /** Colour of a line: red when it cannot slip, amber with one spare day, else a chart colour. */
@@ -53,6 +63,14 @@ export const useLineMapModel = (
     const info = useMemo(() => {
         const rows = new Map<number, NonNullable<TaskGraph["tasks"]>[number]>();
         for (const r of graph?.tasks ?? []) if (r.id != null) rows.set(Number(r.id), r);
+        const ghosts = new Map<number, NonNullable<TaskGraph["externalTasks"]>[number]>();
+        for (const r of graph?.externalTasks ?? []) if (r.id != null) ghosts.set(Number(r.id), r);
+        const outside = (ids: number[] = []): OutsideTask[] =>
+            ids.map((id) => ({
+                taskId: id,
+                displayId: ghosts.get(id)?.displayId ?? `#${id}`,
+                title: ghosts.get(id)?.title ?? "",
+            }));
         const out = new Map<number, TaskInfo>();
         for (const s of schedule.tasks) {
             const row = rows.get(s.taskId);
@@ -66,6 +84,8 @@ export const useLineMapModel = (
                 scheduled: s,
                 startDate: row?.startDate ?? null,
                 dueDate: row?.dueDate ?? null,
+                outsideWaits: outside(s.outsideBlockerIds),
+                outsideHolds: outside(s.outsideHeldUpIds),
             });
         }
         return out;
@@ -96,8 +116,20 @@ export const useLineMapModel = (
             return seen;
         };
     }, [schedule]);
+    const facts = useMemo(() => lineMapFacts(schedule, map, graph), [schedule, map, graph]);
+    const isMilestone =
+        graph?.tasks.find((r) => String(r.id) === String(graph.rootTaskId))?.isMilestone === true;
     const { targetSource } = schedule;
-    return { map, visibleCount, info, chainOf, targetSource, todayIso: todayCalendarIso() };
+    return {
+        map,
+        visibleCount,
+        info,
+        chainOf,
+        targetSource,
+        facts,
+        isMilestone,
+        todayIso: todayCalendarIso(),
+    };
 };
 
 /** The words of a task's spare days ("2 days spare", "no spare day", "1 day over"). */
@@ -144,19 +176,51 @@ export const useLineMapText = () => {
         if (target === "sprintEnd") return text.tips.spareSprint;
         return text.tips.spareLatest;
     };
+    /** "Waits on A, B" for what a task waits on, in this graph and outside it. */
+    const waitsText = (
+        task: TaskInfo,
+        info: Map<number, TaskInfo>,
+        isMilestone: boolean
+    ): string => {
+        const where = isMilestone ? text.outside.milestone : text.outside.task;
+        const names = [
+            ...task.scheduled.waitingOn.map((id) => info.get(id)?.displayId ?? `#${id}`),
+            ...task.outsideWaits.map((o) => `${o.displayId} (${where})`),
+        ];
+        return names.length ? fmt(text.outside.waits, { tasks: names.join(", ") }) : "";
+    };
     /** A stop's tooltip: the task, its date and spare days, then what each of the two means. */
-    const stopTip = (task: TaskInfo, target: TargetSource): string => {
+    const stopTip = (
+        task: TaskInfo,
+        target: TargetSource,
+        info: Map<number, TaskInfo>,
+        isMilestone: boolean
+    ): string => {
         const s = task.scheduled;
         const spare = spareText(s.spareDays);
         const facts = [dateOf(task), s.late ? text.late : "", spare].filter(Boolean).join(" · ");
         return [
             `${task.displayId} ${task.title}`,
             facts,
+            waitsText(task, info, isMilestone),
             dateTip(task),
             spare ? spareTip(target, s.spareDays) : "",
         ]
             .filter(Boolean)
             .join("\n");
     };
-    return { text, dateText, spareText, dateOf, nameOf, dateTip, spareTip, stopTip };
+    /** What goes between two sentences: Japanese and Chinese full stops need no space. */
+    const gap = locale === "ja" || locale === "zh" ? "" : " ";
+    return {
+        text,
+        gap,
+        dateText,
+        spareText,
+        dateOf,
+        nameOf,
+        dateTip,
+        spareTip,
+        stopTip,
+        waitsText,
+    };
 };

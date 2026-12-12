@@ -12,6 +12,7 @@ import { ViewHint } from "../ViewHint";
 import { MAX_LINES, useLineMapModel } from "./lineMapModel";
 import { LineMapPanel } from "./LineMapPanel";
 import { LineMapRows } from "./LineMapRows";
+import { LineMapSummary, LineMapSure } from "./LineMapSummary";
 import { LineMapSvg } from "./LineMapSvg";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
@@ -89,11 +90,16 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
         );
     }
 
+    const anyOutside = [...model.info.values()].some((o) => o.outsideWaits.length > 0);
     const legend = [
         { label: text.legendLines, tip: text.tips.lines, node: null },
-        { label: text.legendWork, tip: text.tips.work, node: <Swatch /> },
-        { label: text.legendWait, tip: text.tips.wait, node: <Swatch dashed /> },
-        { label: text.legendSlack, tip: text.tips.slack, node: <Swatch faint /> },
+        ...(upright ? [] : [{ label: text.legendWork, tip: text.tips.work, node: <Swatch /> }]),
+        ...(upright
+            ? []
+            : [{ label: text.legendWait, tip: text.tips.wait, node: <Swatch dashed /> }]),
+        ...(upright
+            ? []
+            : [{ label: text.legendSlack, tip: text.tips.slack, node: <Swatch faint /> }]),
         { label: text.legendWorkedOut, tip: text.tips.estimatedDate, node: <Ring dashed /> },
         { label: text.legendLate, tip: text.tips.late, node: <Ring late /> },
         {
@@ -101,6 +107,20 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
             tip: text.tips.critical,
             node: <Swatch color={g.danger.solid} />,
         },
+        ...(model.map.links.length > 0
+            ? [{ label: text.legendLink, tip: text.tips.link, node: <Arrow /> }]
+            : []),
+        ...(anyOutside && !upright
+            ? [
+                  {
+                      label: model.isMilestone
+                          ? text.legendOutsideMilestone
+                          : text.legendOutsideTask,
+                      tip: text.tips.outside,
+                      node: <Diamond />,
+                  },
+              ]
+            : []),
     ];
 
     const more =
@@ -163,6 +183,7 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                 info={model.info}
                 targetSource={model.targetSource}
                 task={selected}
+                isMilestone={model.isMilestone}
                 onChange={data.changeTask}
                 onClear={clear}
                 onOpenTask={data.openPreview}
@@ -192,6 +213,7 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                     flexDirection: "column",
                 }}
             >
+                <LineMapSummary model={model} schedule={schedule} />
                 <Box
                     sx={{
                         display: "flex",
@@ -246,6 +268,7 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                     )}
                     {more}
                 </Box>
+                <LineMapSure model={model} />
             </Box>
             {panel}
         </Box>
@@ -272,6 +295,24 @@ const Swatch = ({
             opacity: faint ? 0.3 : 1,
         }}
     />
+);
+
+const Arrow = () => (
+    <svg height="10" viewBox="0 0 20 10" width="20">
+        <path d="M0,5 H13" fill="none" stroke={g.text.secondary} strokeWidth="1.5" />
+        <path d="M19,5 L12,1.5 L12,8.5 Z" fill={g.text.secondary} />
+    </svg>
+);
+
+const Diamond = () => (
+    <svg height="12" viewBox="0 0 12 12" width="12">
+        <path
+            d="M6,1 L11,6 L6,11 L1,6 Z"
+            fill="none"
+            stroke={g.text.secondary}
+            strokeWidth="1.5"
+        />
+    </svg>
 );
 
 const Ring = ({ dashed, late }: { dashed?: boolean; late?: boolean }) => (

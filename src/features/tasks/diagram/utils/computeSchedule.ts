@@ -68,6 +68,10 @@ export type ScheduledTask = {
     waitingOn: number[];
     /** Open blockers outside this graph: they hold the task back and add no days. */
     outsideBlockers: number;
+    /** Ids of those blockers. */
+    outsideBlockerIds?: number[];
+    /** Ids of the open tasks outside this graph that wait on this one. */
+    outsideHeldUpIds?: number[];
 };
 
 export type Schedule = {
@@ -210,12 +214,18 @@ export const computeSchedule = (
     // 2. Links between work items; blockers outside the graph only count.
     const preds: number[][] = Array.from({ length: n }, () => []);
     const succs: number[][] = Array.from({ length: n }, () => []);
-    const outside = new Array<number>(n).fill(0);
+    const outside: number[][] = Array.from({ length: n }, () => []);
+    const outsideDown: number[][] = Array.from({ length: n }, () => []);
     const edgeSeen = new Set<number>();
     for (const e of graph.dependencyEdges) {
         const blockedKey = String(e.blockedTaskId);
         const blockerKey = String(e.blockerTaskId);
-        if (!rows.has(blockedKey)) continue; // the blocked side is a ghost: nothing to schedule
+        if (!rows.has(blockedKey)) {
+            // The blocked side is a ghost: nothing to schedule, only noted on its blockers.
+            if (rows.has(blockerKey) && isOpenBlockerStatus(e.otherStatus?.status))
+                for (const a of leavesOf(blockerKey)) outsideDown[a].push(Number(blockedKey));
+            continue;
+        }
         const blocked = leavesOf(blockedKey);
         if (blocked.length === 0) continue;
         if (rows.has(blockerKey)) {
@@ -231,7 +241,8 @@ export const computeSchedule = (
             }
         } else {
             const status = e.blockerStatus ?? e.otherStatus?.status;
-            if (isOpenBlockerStatus(status)) for (const b of blocked) outside[b]++;
+            if (isOpenBlockerStatus(status))
+                for (const b of blocked) outside[b].push(Number(blockerKey));
         }
     }
 
@@ -354,11 +365,13 @@ export const computeSchedule = (
             latestEnd: l == null ? null : isoOf(l),
             spareDays: scheduled && l != null ? workdaysBetween(e, l) : null,
             group:
-                OPEN_WAITING.has(status) || waitingOn.length > 0 || outside[i] > 0
+                OPEN_WAITING.has(status) || waitingOn.length > 0 || outside[i].length > 0
                     ? "waiting"
                     : "now",
             waitingOn,
-            outsideBlockers: outside[i],
+            outsideBlockers: outside[i].length,
+            outsideBlockerIds: outside[i],
+            outsideHeldUpIds: outsideDown[i],
         };
         tasks.push(out);
         byId.set(out.taskId, out);
