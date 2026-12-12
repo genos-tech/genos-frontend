@@ -1,7 +1,5 @@
-import { Suspense } from "react";
-
 import { DialogLoadFailed } from "../../../../components/ui/modal/DialogLoadFailed";
-import { lazyScreen } from "../../../../utils/preloadableLazy";
+import { screenWhenLoaded } from "../../../../utils/preloadableLazy";
 import type { ModalTaskDiagramProps } from "./ModalTaskDiagram";
 
 // Code-split boundary for the task diagram.
@@ -21,20 +19,16 @@ import type { ModalTaskDiagramProps } from "./ModalTaskDiagram";
 // initial state each time the diagram opens, not a saved preference") —
 // so unmounting between opens preserves the intended reset. It also means
 // the chunk is not fetched until a diagram is actually opened.
-const ModalTaskDiagram = lazyScreen(
-    () => import("./ModalTaskDiagram").then((m) => ({ default: m.ModalTaskDiagram })),
+// Not `lazy()`: it would add about 300 ms to the first opening (see `screenWhenLoaded`).
+const ModalTaskDiagram = screenWhenLoaded<ModalTaskDiagramProps>(
+    () => import("./ModalTaskDiagram").then((m) => m.ModalTaskDiagram),
     DialogLoadFailed
 );
 
 export const LazyTaskDiagram = (props: ModalTaskDiagramProps) => {
     if (!props.open) return null;
-    // No fallback: the opener stays interactive and the modal appears when
-    // the chunk lands. A spinner-in-a-modal would flash on every warm open
-    // (the chunk is cached after the first), which reads worse than the
-    // brief nothing on the one cold open.
-    return (
-        <Suspense fallback={null}>
-            <ModalTaskDiagram {...props} />
-        </Suspense>
-    );
+    // Nothing until the chunk lands: the opener stays interactive and the modal appears
+    // then. A spinner-in-a-modal would flash on every warm open (the chunk is cached after
+    // the first), which reads worse than the brief nothing on the one cold open.
+    return <ModalTaskDiagram {...props} />;
 };

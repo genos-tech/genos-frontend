@@ -22,6 +22,7 @@ import { StatusLabel } from "../../components/meta/StatusLabel";
 import { isOpenBlockerStatus } from "../../utils/blockerStatus";
 import { useDiagramZIndex } from "../diagramZIndex";
 import { TaskNodeData } from "../types";
+import { sameCardData } from "../utils/keepUnchanged";
 import { NODE_WIDTH } from "../utils/layoutDiagram";
 import { milestoneStanding, VERDICT_TONE } from "../utils/milestoneVerdict";
 import { computeHealth, getMilestoneWindow, getScheduleStatus } from "../utils/scheduleStatus";
@@ -342,8 +343,11 @@ export const MilestoneNodeView = ({
     );
 };
 
-export const MilestoneNodeCard = memo((props: NodeProps) => (
-    <MilestoneNodeView data={props.data as unknown as TaskNodeData} withHandles />
-));
+export const MilestoneNodeCard = memo(
+    (props: NodeProps) => (
+        <MilestoneNodeView data={props.data as unknown as TaskNodeData} withHandles />
+    ),
+    sameCardData
+);
 
 MilestoneNodeCard.displayName = "MilestoneNodeCard";
