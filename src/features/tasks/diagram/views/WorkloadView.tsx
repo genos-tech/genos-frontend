@@ -7,7 +7,7 @@ import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { useWorkloadViewPreference } from "../../../../hooks/common/useWorkloadViewPreference";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
-import { g, type } from "../../../../theme/tokens";
+import { focusRing, g, type } from "../../../../theme/tokens";
 import {
     calendarDaysUntil,
     formatMonthDay,
@@ -22,6 +22,8 @@ import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { MAX_TASK_WEIGHT, weightBand, type DueBucket } from "../../utils/taskWeight";
 import { BucketDot } from "./bucketDot";
+import { buildProjectWorkload, type ProjectWorkload } from "./projectWorkloadModel";
+import { MAX_BLOCK_POINTS, ProjectWorkloadBlock, ProjectWorkloadRow } from "./ProjectWorkloadRows";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import { ViewHint } from "./ViewHint";
 import { WorkloadBoard } from "./WorkloadBoard";
@@ -36,26 +38,58 @@ import {
 const NARROW = "@container (max-width: 699px)";
 const PX = { px: "18px", [NARROW]: { px: "14px" } } as const;
 
+/** A person with more milestones than this sees the first ones, and a button for the rest. */
+const MILESTONES_SHOWN = 6;
+const NO_SPRINTS: ReadonlyMap<number, string> = new Map();
+
 /**
  * The Workload view (MIP-3133): "Who carries what". One sentence on top, then each person with
  * their effort points (the dashboard's "Team Capacity" currency and due windows) and their open
  * tasks by title, highest Task Weight first. No calendar and no days of work. The same numbers
  * also come as a board by due window (MIP-3134, `WorkloadBoard`), behind a switch.
+ *
+ * In a project's milestone graph (MIP-3137) a person's rows are milestones, not tasks.
  */
-const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
+const WorkloadView = ({
+    data,
+    schedule,
+    sprintEndByTaskId = NO_SPRINTS,
+    onOpenMilestone,
+}: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.workload;
     const capacity = t.tasks.dashboard.capacity;
     const rows = data.graph?.tasks;
     const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
     const [grouping, setGrouping] = useWorkloadViewPreference();
+    // A project's person shows their first milestones until asked for all.
+    const [all, setAll] = useState<ReadonlySet<string>>(new Set());
     const board = grouping === "window";
 
     const todayIso = schedule.today ?? todayCalendarIso();
-    const work = useMemo(
-        () => buildWorkload(rows ?? [], text.noOne, parseCalendarDate(todayIso) ?? new Date()),
-        [rows, text.noOne, todayIso]
+    const graph = data.graph;
+    const isProject = graph?.kind === "milestones";
+    const words = text.project;
+    const project: ProjectWorkload | null = useMemo(
+        () =>
+            graph?.kind === "milestones"
+                ? buildProjectWorkload(
+                      graph,
+                      { unassigned: text.noOne, noMilestone: words.noMilestone },
+                      sprintEndByTaskId,
+                      parseCalendarDate(todayIso) ?? new Date()
+                  )
+                : null,
+        [graph, text.noOne, words.noMilestone, sprintEndByTaskId, todayIso]
     );
+    const taskWork = useMemo(
+        () =>
+            isProject
+                ? null
+                : buildWorkload(rows ?? [], text.noOne, parseCalendarDate(todayIso) ?? new Date()),
+        [isProject, rows, text.noOne, todayIso]
+    );
+    const work = (project ?? taskWork)!;
     const number = useMemo(
         () => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
         [locale]
@@ -70,7 +104,9 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
     );
 
     if (work.taskCount === 0) {
-        const anyTask = (rows ?? []).some((row) => Number(row.id) !== data.graph?.rootTaskId);
+        const anyTask = project
+            ? project.allPoints > 0
+            : (rows ?? []).some((row) => Number(row.id) !== data.graph?.rootTaskId);
         return (
             <Box sx={{ flex: 1, overflow: "auto" }}>
                 {errorAlert}
@@ -357,6 +393,72 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
         );
     };
 
+    const milestoneRows = (person: WorkloadPerson) => {
+        // Folding one row away behind a button saves nothing.
+        const long = person.tasks.length > MILESTONES_SHOWN + 1;
+        const showAll = !long || all.has(person.id);
+        const shown = showAll ? person.tasks : person.tasks.slice(0, MILESTONES_SHOWN);
+        return (
+            <>
+                {shown.map((task) => (
+                    <ProjectWorkloadRow
+                        key={task.taskId}
+                        maxShare={project!.maxShare}
+                        openMilestone={onOpenMilestone}
+                        task={task}
+                    />
+                ))}
+                {long && (
+                    <Box
+                        component="li"
+                        sx={{
+                            paddingInlineStart: "54px",
+                            borderTop: `1px solid ${g.border.subtle}`,
+                            [NARROW]: { paddingInlineStart: "14px" },
+                        }}
+                    >
+                        <Box
+                            aria-expanded={showAll}
+                            component="button"
+                            type="button"
+                            sx={{
+                                minHeight: 36,
+                                p: 0,
+                                border: 0,
+                                background: "none",
+                                font: "inherit",
+                                fontWeight: 500,
+                                color: g.accent.text,
+                                cursor: "pointer",
+                                "&:hover": { textDecoration: "underline" },
+                                "&:focus-visible": focusRing,
+                            }}
+                            onClick={() =>
+                                setAll((before) => {
+                                    const next = new Set(before);
+                                    if (!next.delete(person.id)) next.add(person.id);
+                                    return next;
+                                })
+                            }
+                        >
+                            {showAll
+                                ? words.showFewer
+                                : fmt(words.showMore, {
+                                      count: person.tasks.length - MILESTONES_SHOWN,
+                                      // What is folded away, so a big one is not hidden unsaid.
+                                      points: fmt(text.points, {
+                                          count: person.tasks
+                                              .slice(MILESTONES_SHOWN)
+                                              .reduce((sum, task) => sum + task.points, 0),
+                                      }),
+                                  })}
+                        </Box>
+                    </Box>
+                )}
+            </>
+        );
+    };
+
     const section = (person: WorkloadPerson) => {
         const open = !folded.has(person.id);
         const unassigned = person.id === UNASSIGNED;
@@ -474,7 +576,7 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                 )}
                 {open && (
                     <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-                        {person.tasks.map(taskRow)}
+                        {project ? milestoneRows(person) : person.tasks.map(taskRow)}
                     </Box>
                 )}
             </Box>
@@ -495,17 +597,31 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
 
     const hintPoints = fmt(text.hintPoints, { card: capacity.title });
 
-    const sure = [
+    const bucketHint = project ? words.hintBucket : text.hintBucket;
+    const effortSure =
         work.noEffort > 0
             ? fmt(text.sureNoEffort, { count: work.noEffort, total: work.taskCount })
-            : fmt(text.sureAllEffort, { count: work.taskCount }),
-        work.noDue === 0
-            ? text.sureAllDue
-            : work.noDue === work.taskCount
-              ? text.sureNoneDue
-              : fmt(text.sureSomeDue, { count: work.noDue, total: work.taskCount }),
-        fmt(isMilestone ? text.milestone.scope : text.task.scope, { card: capacity.title }),
-    ];
+            : fmt(text.sureAllEffort, { count: work.taskCount });
+    const sure = project
+        ? [
+              effortSure,
+              project.undated > 0
+                  ? fmt(words.sureUndated, {
+                        count: project.undated,
+                        total: project.milestonesWithWork,
+                    })
+                  : words.sureAllDated,
+              fmt(words.scope, { card: capacity.title }),
+          ]
+        : [
+              effortSure,
+              work.noDue === 0
+                  ? text.sureAllDue
+                  : work.noDue === work.taskCount
+                    ? text.sureNoneDue
+                    : fmt(text.sureSomeDue, { count: work.noDue, total: work.taskCount }),
+              fmt(isMilestone ? text.milestone.scope : text.task.scope, { card: capacity.title }),
+          ];
 
     return (
         <Box
@@ -537,7 +653,11 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                         ariaLabel={text.groupLabel}
                         value={grouping}
                         options={[
-                            { value: "person", label: text.byPerson, hint: text.byPersonHint },
+                            {
+                                value: "person",
+                                label: text.byPerson,
+                                hint: project ? words.byPersonHint : text.byPersonHint,
+                            },
                             { value: "window", label: text.byWindow, hint: text.byWindowHint },
                         ]}
                         onChange={setGrouping}
@@ -550,20 +670,44 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                     <Box component="b" sx={{ color: g.text.primary }}>
                         {fmt(text.todayIs, { date: longDate(todayIso) })}
                     </Box>{" "}
-                    <Box
-                        component="span"
-                        data-past={due.past || undefined}
-                        sx={due.past ? { color: toneCss("danger").text, fontWeight: 600 } : {}}
-                    >
-                        {due.line}
-                    </Box>{" "}
+                    {project ? (
+                        <ViewHint hint={words.hintAcross} underline>
+                            {fmt(words.across, { count: project.milestones })}
+                        </ViewHint>
+                    ) : (
+                        <Box
+                            component="span"
+                            data-past={due.past || undefined}
+                            sx={due.past ? { color: toneCss("danger").text, fontWeight: 600 } : {}}
+                        >
+                            {due.line}
+                        </Box>
+                    )}{" "}
                     <ViewHint hint={text.hintLeft} underline>
                         {fmt(text.left, { left: work.openPoints, count: work.allPoints })}
                     </ViewHint>
                 </Box>
             </Box>
             {board ? (
-                <WorkloadBoard openTask={data.openPreview} todayIso={todayIso} work={work} />
+                <WorkloadBoard
+                    openTask={data.openPreview}
+                    todayIso={todayIso}
+                    work={work}
+                    project={
+                        project
+                            ? {
+                                  ...words,
+                                  renderBlock: (task) => (
+                                      <ProjectWorkloadBlock
+                                          key={task.taskId}
+                                          openMilestone={onOpenMilestone}
+                                          task={task}
+                                      />
+                                  ),
+                              }
+                            : undefined
+                    }
+                />
             ) : (
                 work.people.map(section)
             )}
@@ -590,9 +734,16 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                                     taskMetaLabel(name, t.tasks.filters),
                                 ])
                             )
-                        ) + (board ? ` ${text.tallBlock}` : "")
+                        ) +
+                            (!board
+                                ? ""
+                                : project
+                                  ? ` ${fmt(words.tallBlock, { max: MAX_BLOCK_POINTS })}`
+                                  : ` ${text.tallBlock}`)
                     )}
-                    {term(text.weightTitle, text.hintWeightWord, text.howWeight)}
+                    {project
+                        ? term(text.weightTitle, words.hintWeightWord, words.howWeight)
+                        : term(text.weightTitle, text.hintWeightWord, text.howWeight)}
                     {work.persons > 1 &&
                         (board ? (
                             term(
@@ -617,11 +768,11 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                             rowGap: 0.5,
                         }}
                     >
-                        <span>{text.colourIsDue}</span>
+                        <span>{project ? words.colourIsDue : text.colourIsDue}</span>
                         {BUCKETS.map((b) => (
                             <ViewHint
                                 key={b}
-                                hint={text.hintBucket[b]}
+                                hint={bucketHint[b]}
                                 sx={{ display: "inline-flex", alignItems: "center", gap: 0.625 }}
                             >
                                 <BucketDot bucket={b} />
@@ -631,6 +782,11 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                             </ViewHint>
                         ))}
                     </Box>
+                    {project && (
+                        <Box component="p" sx={{ m: 0, mt: 0.5 }}>
+                            {fmt(words.colourNote, { card: capacity.title })}
+                        </Box>
+                    )}
                 </Box>
                 <Box
                     data-testid="workload-sure"

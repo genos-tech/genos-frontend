@@ -9148,6 +9148,57 @@ export const fr: DeepPartial<FullMessages> = {
                 },
                 noTasks: "Aucune tâche à planifier pour le moment",
                 allDone: "Toutes les tâches sont terminées",
+                project: {
+                    tabHint:
+                        "Qui porte quelle part du projet, en points d’effort, jalon par jalon.",
+                    byPersonHint:
+                        "Chaque personne avec les jalons où elle a du travail en cours, le poids le plus élevé d’abord.",
+                    noMilestone: "Sans jalon",
+                    noMilestoneHint: "Tâches ouvertes de ce projet qui ne sont dans aucun jalon.",
+                    across: "{count, plural, one {Sur # jalon ouvert.} other {Sur # jalons ouverts.}}",
+                    hintAcross:
+                        "Tous les jalons non clos de ce projet, y compris ceux sans tâche ouverte.",
+                    hintDue:
+                        "L’échéance du jalon. La couleur la suit, pas les dates de ses tâches.",
+                    hintSprintEnds:
+                        "Ce jalon n’a pas d’échéance : la fin de son sprint est utilisée.",
+                    hintRowTasks: "Les tâches ouvertes de cette personne dans ce jalon.",
+                    hintRowPoints:
+                        "Points d’effort des tâches ouvertes de cette personne dans ce jalon.",
+                    hintWeight:
+                        "Poids {weight} sur {max} du jalon : sa priorité multipliée par l’urgence de le commencer.",
+                    openWorkload: "Ouvrir la charge de {title}",
+                    showMore:
+                        "{count, plural, one {Afficher # de plus} other {Afficher # de plus}} ({points})",
+                    showFewer: "Afficher moins",
+                    howWeight: "Poids de tâche du jalon, de 1 à 25. Commencez par le plus élevé.",
+                    hintWeightWord:
+                        "La priorité du jalon multipliée par l’urgence de le commencer. Le même nombre que sur sa carte.",
+                    colourIsDue: "Couleur = échéance du jalon :",
+                    colourNote:
+                        "La couleur est l’échéance du jalon, pas les dates de ses tâches : {card} du tableau de bord peut donc colorer les mêmes points autrement.",
+                    tallBlock:
+                        "Un bloc plus haut, c’est plus de points. Les blocs cessent de grandir à {max} points.",
+                    noDateWhy:
+                        "Les jalons sans échéance ni sprint et les tâches sans jalon arrivent ici. Donnez une échéance à un jalon pour le déplacer.",
+                    hintWindowTotal:
+                        "Points d’effort de toutes les tâches ouvertes des jalons à échéance dans cette période.",
+                    hintCell:
+                        "Points d’effort des tâches ouvertes de {person} dans les jalons à échéance dans cette période.",
+                    hintCellNobody:
+                        "Points d’effort des tâches ouvertes sans responsable dans les jalons à échéance dans cette période.",
+                    sureUndated:
+                        "Jalons sans date : {count} sur {total, plural, one {# avec du travail en cours} other {# avec du travail en cours}}.",
+                    sureAllDated: "Tous les jalons avec du travail en cours ont une date.",
+                    scope: "Sont comptés les jalons ouverts de ce projet et ses tâches sans jalon. {card} du tableau de bord compte tous les projets.",
+                    hintBucket: {
+                        overdue: "L’échéance du jalon est dépassée.",
+                        today: "Le jalon arrive à échéance aujourd’hui.",
+                        week: "Le jalon arrive à échéance dans les 7 prochains jours.",
+                        later: "Le jalon arrive à échéance dans plus de 7 jours.",
+                        none: "Ni échéance ni fin de sprint sur le jalon, ou aucun jalon.",
+                    },
+                },
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

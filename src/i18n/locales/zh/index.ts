@@ -8633,6 +8633,45 @@ export const zh: DeepPartial<FullMessages> = {
                 },
                 noTasks: "还没有可安排的任务",
                 allDone: "所有任务均已完成",
+                project: {
+                    tabHint: "按里程碑显示每个人承担了项目的多少工作量（工作量点数）。",
+                    byPersonHint: "每个人及其有未完成工作的里程碑，任务权重最高的排在前面。",
+                    noMilestone: "无里程碑",
+                    noMilestoneHint: "本项目中不属于任何里程碑的未完成任务。",
+                    across: "涵盖 {count} 个未完成的里程碑。",
+                    hintAcross: "本项目中所有未关闭的里程碑，包括没有未完成任务的里程碑。",
+                    hintDue: "里程碑的截止日期。颜色以它为准，而不是其中任务的日期。",
+                    hintSprintEnds: "该里程碑没有截止日期，因此使用其冲刺的结束日期。",
+                    hintRowTasks: "此人在该里程碑中的未完成任务。",
+                    hintRowPoints: "此人在该里程碑中未完成任务的工作量点数。",
+                    hintWeight:
+                        "里程碑的任务权重 {weight}（满分 {max}）：优先级乘以开始的紧迫程度。",
+                    openWorkload: "打开 {title} 的工作量",
+                    showMore: "再显示 {count} 项（{points}）",
+                    showFewer: "收起",
+                    howWeight: "里程碑的任务权重，1 到 25。数值最高的应最先开始。",
+                    hintWeightWord: "里程碑的优先级乘以开始的紧迫程度，与其卡片上的数字相同。",
+                    colourIsDue: "颜色＝里程碑截止：",
+                    colourNote:
+                        "颜色表示里程碑的截止日期，而不是各任务自己的日期，因此仪表板上的“{card}”对同样的点数可能显示不同颜色。",
+                    tallBlock: "色块越高，点数越多。超过 {max} 点后高度不再增加。",
+                    noDateWhy:
+                        "没有截止日期和冲刺的里程碑，以及不属于任何里程碑的任务，都归在这里。为里程碑设置截止日期即可移出。",
+                    hintWindowTotal: "在此时间段到期的里程碑中所有未完成任务的工作量点数。",
+                    hintCell: "在此时间段到期的里程碑中，{person} 未完成任务的工作量点数。",
+                    hintCellNobody:
+                        "在此时间段到期的里程碑中，未分配负责人的未完成任务的工作量点数。",
+                    sureUndated: "没有日期的里程碑：有未完成工作的 {total} 个中有 {count} 个。",
+                    sureAllDated: "所有有未完成工作的里程碑都有日期。",
+                    scope: "这里统计本项目的未完成里程碑以及不属于任何里程碑的任务。仪表板上的“{card}”统计所有项目。",
+                    hintBucket: {
+                        overdue: "里程碑的截止日期已过。",
+                        today: "里程碑今天到期。",
+                        week: "里程碑将在未来 7 天内到期。",
+                        later: "里程碑距到期超过 7 天。",
+                        none: "里程碑没有截止日期或冲刺结束日期，或任务不属于任何里程碑。",
+                    },
+                },
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

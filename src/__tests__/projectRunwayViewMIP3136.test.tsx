@@ -87,10 +87,8 @@ const view = (onOpenMilestone = vi.fn()) =>
     );
 
 describe("the project's Runway", () => {
-    it("is the project graph's one schedule view, with its own verdicts", () => {
-        expect(PROJECT_SCHEDULE_VIEWS.map((v) => [v.id, v.ownSummary])).toEqual([
-            ["runway", true],
-        ]);
+    it("is a schedule view of the project graph, with its own verdicts", () => {
+        expect(PROJECT_SCHEDULE_VIEWS.find((v) => v.id === "runway")?.ownSummary).toBe(true);
     });
 
     it("says how the project stands in one line", () => {

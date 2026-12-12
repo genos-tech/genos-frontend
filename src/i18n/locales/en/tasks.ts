@@ -2289,6 +2289,55 @@ export const tasks = {
             },
             noTasks: "No tasks to schedule yet",
             allDone: "Every task is done",
+            project: {
+                tabHint:
+                    "Who carries how much of the project, in effort points, milestone by milestone.",
+                byPersonHint:
+                    "Each person with the milestones they have open work in, the highest Task Weight first.",
+                noMilestone: "No milestone",
+                noMilestoneHint: "Open tasks of this project that are in no milestone.",
+                across: "{count, plural, one {Across # open milestone.} other {Across # open milestones.}}",
+                hintAcross:
+                    "Every milestone of this project that is not closed, also those with no open tasks.",
+                hintDue:
+                    "The milestone’s due date. The colour follows it, not the dates of its tasks.",
+                hintSprintEnds:
+                    "This milestone has no due date, so the end of its sprint is used.",
+                hintRowTasks: "This person’s open tasks in this milestone.",
+                hintRowPoints: "Effort points of this person’s open tasks in this milestone.",
+                hintWeight:
+                    "Task Weight {weight} of {max} for the milestone: its priority times how soon it must start.",
+                openWorkload: "Open the Workload of {title}",
+                showMore: "{count, plural, one {Show # more} other {Show # more}} ({points})",
+                showFewer: "Show fewer",
+                howWeight:
+                    "Task Weight of the milestone, 1 to 25. The highest should be started first.",
+                hintWeightWord:
+                    "The milestone’s priority times how soon it must start. The same number as on its card.",
+                colourIsDue: "Colour = milestone due:",
+                colourNote:
+                    "The colour is the milestone’s due date, not its tasks’ own dates, so {card} on the dashboard can colour the same points differently.",
+                tallBlock: "A taller block is more points. Blocks stop growing at {max} points.",
+                noDateWhy:
+                    "Milestones without a due date or sprint, and tasks in no milestone, land here. Set a due date on a milestone to move it.",
+                hintWindowTotal:
+                    "Effort points of all open tasks of the milestones due in this window.",
+                hintCell:
+                    "Effort points of {person}’s open tasks in milestones due in this window.",
+                hintCellNobody:
+                    "Effort points of open tasks with no assignee, in milestones due in this window.",
+                sureUndated:
+                    "Milestones without a date: {count} of {total, plural, one {# with open work} other {# with open work}}.",
+                sureAllDated: "Every milestone with open work has a date.",
+                scope: "This counts the open milestones of this project and its tasks in no milestone. {card} on the dashboard counts every project.",
+                hintBucket: {
+                    overdue: "The milestone’s due date has passed.",
+                    today: "The milestone is due today.",
+                    week: "The milestone is due in the next 7 days.",
+                    later: "The milestone is due more than 7 days from now.",
+                    none: "No due date or sprint end on the milestone, or no milestone at all.",
+                },
+            },
         },
         // The switch between the task graph's views and the headline over the schedule views
         // (MIP-3113).

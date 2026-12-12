@@ -149,7 +149,7 @@ export const ModalTaskDiagram = ({
     const isProject = graphKind === "milestones";
     const scheduleViews = isProject ? PROJECT_SCHEDULE_VIEWS : SCHEDULE_VIEWS;
     const [chosenView, setChosenView] = useState<TaskGraphViewId | null>(initialView ?? null);
-    // The milestone opened from the project's Runway, one level down, over this dialog.
+    // The milestone opened from a project view, one level down, over this dialog.
     const [openMilestone, setOpenMilestone] = useState<number | null>(null);
     const registered: TaskGraphViewId[] = scheduleViews.map((v) => v.id);
     const view =
@@ -166,7 +166,11 @@ export const ModalTaskDiagram = ({
         ...scheduleViews.map((v) => ({
             id: v.id,
             label: t.tasks.diagram.views[v.id],
-            hint: isProject ? t.tasks.diagram.projectRunway.tips.viewRunway : undefined,
+            hint: !isProject
+                ? undefined
+                : v.id === "workload"
+                  ? t.tasks.diagram.workload.project.tabHint
+                  : t.tasks.diagram.projectRunway.tips.viewRunway,
         })),
     ];
     const sprintEndByTaskId = useMemo(() => {
@@ -568,7 +572,8 @@ export const ModalTaskDiagram = ({
             {/* Beside the dialog, not in it: its keys and clicks must not reach this one. */}
             {openMilestone != null && (
                 <ModalTaskDiagram
-                    initialView="runway"
+                    // The same view, one level down.
+                    initialView={view}
                     myself={myself}
                     projectId={projectId}
                     rootLabel={openMilestoneLabel}

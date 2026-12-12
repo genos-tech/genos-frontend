@@ -5970,6 +5970,59 @@ export const es: DeepPartial<FullMessages> = {
                 },
                 noTasks: "Aún no hay tareas que planificar",
                 allDone: "Todas las tareas están terminadas",
+                project: {
+                    tabHint:
+                        "Quién lleva cuánto del proyecto, en puntos de esfuerzo, hito por hito.",
+                    byPersonHint:
+                        "Cada persona con los hitos en los que tiene trabajo abierto, primero los de mayor peso.",
+                    noMilestone: "Sin hito",
+                    noMilestoneHint:
+                        "Tareas abiertas de este proyecto que no están en ningún hito.",
+                    across: "{count, plural, one {En # hito abierto.} other {En # hitos abiertos.}}",
+                    hintAcross:
+                        "Todos los hitos de este proyecto que no están cerrados, también los que no tienen tareas abiertas.",
+                    hintDue:
+                        "La fecha límite del hito. El color sigue esta fecha, no las de sus tareas.",
+                    hintSprintEnds:
+                        "Este hito no tiene fecha límite, así que se usa el final de su sprint.",
+                    hintRowTasks: "Tareas abiertas de esta persona en este hito.",
+                    hintRowPoints:
+                        "Puntos de esfuerzo de las tareas abiertas de esta persona en este hito.",
+                    hintWeight:
+                        "Peso {weight} de {max} del hito: su prioridad por la urgencia de empezarlo.",
+                    openWorkload: "Abrir la carga de {title}",
+                    showMore:
+                        "{count, plural, one {Mostrar # más} other {Mostrar # más}} ({points})",
+                    showFewer: "Mostrar menos",
+                    howWeight:
+                        "Peso de tarea del hito, de 1 a 25. Conviene empezar por el más alto.",
+                    hintWeightWord:
+                        "La prioridad del hito por la urgencia de empezarlo. El mismo número que en su tarjeta.",
+                    colourIsDue: "Color = fecha del hito:",
+                    colourNote:
+                        "El color es la fecha límite del hito, no las fechas de sus tareas, por eso {card} del panel puede colorear los mismos puntos de otra forma.",
+                    tallBlock:
+                        "Un bloque más alto son más puntos. Los bloques dejan de crecer a los {max} puntos.",
+                    noDateWhy:
+                        "Aquí van los hitos sin fecha límite ni sprint y las tareas sin hito. Pon una fecha límite a un hito para moverlo.",
+                    hintWindowTotal:
+                        "Puntos de esfuerzo de todas las tareas abiertas de los hitos que vencen en este periodo.",
+                    hintCell:
+                        "Puntos de esfuerzo de las tareas abiertas de {person} en hitos que vencen en este periodo.",
+                    hintCellNobody:
+                        "Puntos de esfuerzo de las tareas abiertas sin responsable en hitos que vencen en este periodo.",
+                    sureUndated:
+                        "Hitos sin fecha: {count} de {total, plural, one {# con trabajo abierto} other {# con trabajo abierto}}.",
+                    sureAllDated: "Todos los hitos con trabajo abierto tienen fecha.",
+                    scope: "Cuenta los hitos abiertos de este proyecto y sus tareas sin hito. {card} del panel cuenta todos los proyectos.",
+                    hintBucket: {
+                        overdue: "La fecha límite del hito ya pasó.",
+                        today: "El hito vence hoy.",
+                        week: "El hito vence en los próximos 7 días.",
+                        later: "El hito vence dentro de más de 7 días.",
+                        none: "El hito no tiene fecha límite ni fin de sprint, o no hay hito.",
+                    },
+                },
             },
             // TODO(copy): MIP-3113 native reader.
             views: {
