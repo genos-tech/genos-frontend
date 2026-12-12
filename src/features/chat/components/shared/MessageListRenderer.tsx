@@ -634,9 +634,9 @@ export const MessageListRenderer = ({
                 scrollerRef={handleScrollerRef}
                 // A row above the screen that measures other than estimated moves the list, and
                 // Virtuoso moves it back. By default it does so a frame later, after the wrong
-                // place was painted: that is a flicker on every card scrolled up to (MIP-3184).
-                // Task cards only: they are nothing but tall rows.
-                skipAnimationFrameInResizeObserver={isTaskCardList}
+                // place was painted: that is a flicker on every tall row scrolled up to (MIP-3184),
+                // and every kind of chat and thread has them (MIP-3189).
+                skipAnimationFrameInResizeObserver
                 style={virtuosoStyle}
                 totalCount={messages.length}
                 defaultItemHeight={

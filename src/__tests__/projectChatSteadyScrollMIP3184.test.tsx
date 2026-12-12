@@ -2,13 +2,15 @@
  * A project chat scrolls steadily (MIP-3184): its cards are read before their rows mount, a row
  * that measures other than estimated is corrected before it is painted, a card that is still
  * loading is as tall as it will be, and a card renders once as it mounts. jsdom has no layout:
- * the painted positions themselves were measured in a browser (see the pull request).
+ * the painted positions themselves were measured in a browser (see the pull request). Group and
+ * direct chats and threads get the same before-paint correction (MIP-3189).
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MessageBubble } from "../features/chat/components/bubbles/MessageBubble";
+import { ThreadMessageBubble } from "../features/chat/components/bubbles/ThreadMessageBubble";
 import { MessageListRenderer } from "../features/chat/components/shared/MessageListRenderer";
 import { CardPlaceholder } from "../features/chat/taskCards/cardParts";
 import { forgetTaskCards, prefetchTaskCards } from "../features/chat/taskCards/taskCardStore";
@@ -21,6 +23,13 @@ const seen = vi.hoisted(() => ({
     fetch: vi.fn(),
     card: vi.fn(),
     list: vi.fn(),
+    underBar: vi.fn(),
+}));
+vi.mock("../features/chat/components/bubbles/BubbleUnderBar", () => ({
+    BubbleUnderBar: (props: { reactions: unknown[] }) => {
+        seen.underBar(props.reactions);
+        return null;
+    },
 }));
 vi.mock("../features/chat/taskCards/taskCardApi", () => ({ fetchTaskCards: seen.fetch }));
 vi.mock("../features/chat/taskCards/TaskMessageCard", () => ({
@@ -41,6 +50,7 @@ vi.mock("../features/chat/components/shared/ChatLiveAnnouncer", () => ({
 vi.mock("../features/chat/components/shared/ChatSelectionAsk", () => ({
     ChatSelectionAsk: () => null,
 }));
+vi.mock("../components/ui/avatars/UserAvatar", () => ({ UserAvatar: () => null }));
 vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
 
@@ -171,11 +181,15 @@ describe("the list", () => {
         return seen.list.mock.lastCall?.[0] as Record<string, unknown>;
     };
 
-    it("corrects a project chat's rows before they are painted, and leaves other chats be", () => {
-        expect(list(3).skipAnimationFrameInResizeObserver).toBe(true);
-        expect(list(3, true).skipAnimationFrameInResizeObserver).toBe(false);
-        expect(list(2).skipAnimationFrameInResizeObserver).toBe(false);
-        expect(list(1).skipAnimationFrameInResizeObserver).toBe(false);
+    // Group and direct chats and threads had the same late correction (MIP-3189).
+    it.each([
+        ["a direct chat", 1, false],
+        ["a group chat", 2, false],
+        ["a project chat", 3, false],
+        ["a thread", 2, true],
+        ["a project thread", 3, true],
+    ])("corrects the rows of %s before they are painted", (_, chatType, isThread) => {
+        expect(list(chatType, isThread).skipAnimationFrameInResizeObserver).toBe(true);
     });
 });
 
@@ -224,5 +238,38 @@ describe("a card", () => {
             </CssVarsProvider>
         );
         expect(seen.card).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("a thread reply", () => {
+    // The first call is the render before any effect: what the row is first measured with.
+    it("has its reactions in the first render, not only after it mounted", () => {
+        const reactions = [{ id: 1, emoji: "👍", sender: { userId: "u2", userName: "Ann" } }];
+        const props = {
+            currentMessageIndex: 0,
+            isFocused: false,
+            isSimpleBubble: false,
+            message: {
+                messageId: 7,
+                messageIdWithChatIdAndThreadId: "c#t#7",
+                content: [],
+                contentText: "Moved",
+                reactions,
+                sender: { userId: "u2", userName: "Ann" },
+                tsSent: "2026-07-20T09:12:00Z",
+                tsUpdated: "2026-07-20T09:12:00Z",
+            },
+            myself: { userId: "u1" },
+            socket: null,
+            thread: { chatId: "c", chatType: 2, chatName: "Web", threadId: "t", messages: [] },
+            useCM: { flaggedMessages: [] },
+            variant: "received",
+        } as unknown as React.ComponentProps<typeof ThreadMessageBubble>;
+        render(
+            <CssVarsProvider>
+                <ThreadMessageBubble {...props} />
+            </CssVarsProvider>
+        );
+        expect(seen.underBar.mock.calls[0]?.[0]).toEqual(reactions);
     });
 });
