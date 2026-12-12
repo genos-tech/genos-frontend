@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useState } from "react";
+import { ReactElement, ReactNode, useMemo, useState } from "react";
 import { Tooltip } from "@mui/joy";
 
 import { purplePalette } from "../../theme/purplePalette";
@@ -56,6 +56,11 @@ export type AppTooltipProps = {
     describeChild?: boolean;
     /** Skip the hover listener entirely (useful when `title` may be empty). */
     disableHoverListener?: boolean;
+    /** Joy's focus and touch listeners; turn off when the caller drives `open` itself. */
+    disableFocusListener?: boolean;
+    disableTouchListener?: boolean;
+    /** Joy's hover (or other) listener asks to open or close: for a caller that drives `open`. */
+    onOpenChange?: (open: boolean) => void;
     /**
      * Cap the width so a long sentence wraps instead of spanning the
      * viewport. A real layout decision, which is why it is a prop and not
@@ -78,11 +83,6 @@ export type AppTooltipProps = {
      * the edge when the anchor is near one). Default: Popper's own 0.
      */
     viewportPadding?: number;
-    /** Joy's focus and touch listeners; turn off when the caller drives `open` itself. */
-    disableFocusListener?: boolean;
-    disableTouchListener?: boolean;
-    /** Joy's hover (or other) listener asks to open or close: for a caller that drives `open`. */
-    onOpenChange?: (open: boolean) => void;
 };
 
 const LIGHT = purplePalette.light;
@@ -117,13 +117,13 @@ export const AppTooltip = ({
     enterDelay,
     disableHoverListener,
     describeChild,
+    disableFocusListener,
+    disableTouchListener,
+    onOpenChange,
     maxWidth,
     surface = "chip",
     arrowColor,
     viewportPadding,
-    disableFocusListener,
-    disableTouchListener,
-    onOpenChange,
 }: AppTooltipProps) => {
     // Hover state is only tracked when the caller opted into
     // suppression; otherwise Joy manages its own and this stays unused.
@@ -165,16 +165,19 @@ export const AppTooltip = ({
         ...(arrowColor ? { "--Tooltip-arrowColor": arrowColor } : {}),
     };
 
-    const slotProps = { root: { sx: surfaceSx } as never };
-    // The Tooltip's own `modifiers` are added to Joy's; on `slotProps.root` they would replace
-    // them, and the arrow would no longer be placed.
-    const modifiers =
-        viewportPadding !== undefined
-            ? [
-                  { name: "preventOverflow", options: { padding: viewportPadding } },
-                  { name: "flip", options: { padding: viewportPadding } },
-              ]
-            : undefined;
+    // Given to the Tooltip's own `modifiers` prop: Joy APPENDS these to its arrow
+    // and offset modifiers (Popper merges by name), while a list on
+    // `slotProps.root` replaces them (MIP-3139).
+    const modifiers = useMemo(
+        () =>
+            viewportPadding === undefined
+                ? undefined
+                : [
+                      { name: "preventOverflow", options: { padding: viewportPadding } },
+                      { name: "flip", options: { padding: viewportPadding } },
+                  ],
+        [viewportPadding]
+    );
 
     return (
         <Tooltip
@@ -195,7 +198,7 @@ export const AppTooltip = ({
             // radius (the boxed pin in the chat row, MIP-1127); a child WITH an
             // `sx` silently dropped them. Slot props reach only the popper.
             // (Joy types `slotProps.root` as the whole PopperProps, `open` included.)
-            slotProps={slotProps}
+            slotProps={{ root: { sx: surfaceSx } as never }}
             title={title}
             variant={painted ? "outlined" : "plain"}
             onClose={() => {
