@@ -111,6 +111,16 @@ describe("the project's Runway", () => {
         expect(within(late).getByText("Earliest finish ~Dec 14")).toBeTruthy();
     });
 
+    // MIP-3153: the same line as in a task graph's Runway, red past it.
+    it("draws the milestone's line, with its spare days over it", () => {
+        const { container } = view();
+        const late = container.querySelector<HTMLElement>('[data-milestone-row="20"]')!;
+        expect(late.querySelector("[data-finish-line]")).not.toBeNull();
+        expect(late.querySelector('[data-spare-fill="over"]')).not.toBeNull();
+        expect(within(late).getByText("1 day over")).toBeTruthy();
+        expect(screen.getAllByTestId("project-spare-column").length).toBeGreaterThan(0);
+    });
+
     // MIP-3151: a key the eye can use. "Late" and "Will miss" are not the same red block, and
     // the two greys are one "Can't judge yet".
     it("counts both kinds that cannot be judged as one in the key", () => {

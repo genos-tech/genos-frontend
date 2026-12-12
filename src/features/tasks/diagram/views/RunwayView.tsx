@@ -19,24 +19,11 @@ import {
     type RunwayItem,
     type RunwayRow,
 } from "./runwayRows";
+import { SPARE_GRID, SpareBar, spareColor } from "./SpareBar";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 
-type Tone = "danger" | "warning" | "ok";
-const toneOf = (spare: number | null): Tone | null =>
-    spare == null ? null : spare <= 0 ? "danger" : spare === 1 ? "warning" : "ok";
-const toneColor = (tone: Tone | null) =>
-    tone === "danger"
-        ? g.danger.text
-        : tone === "warning"
-          ? g.warning.text
-          : tone === "ok"
-            ? g.accent.text
-            : g.text.secondary;
-const toneFill = (tone: Tone | null) =>
-    tone === "danger" ? g.danger.solid : tone === "warning" ? g.warning.solid : g.accent.solid;
-
 /** One grid for a row and for the column names over the rows. */
-const ROW_GRID = "minmax(0,1fr) 28px 96px minmax(150px,34%) 84px";
+const ROW_GRID = "minmax(0,1fr) 28px 96px minmax(200px,36%) 84px";
 
 /** The scroller's list element: a named list. */
 const RunwayList = forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
@@ -307,6 +294,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 sx={{ whiteSpace: "nowrap", color: row.late ? g.danger.text : g.text.secondary }}
                 tabIndex={tabIn(row)}
                 title={dateTip(row)}
+                underline={false}
             >
                 {d}
                 {row.late ? ` · ${text.late}` : ""}
@@ -317,8 +305,6 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const spareBar = (row: RunwayRow) => {
         const label = spareLabel(row);
         if (label == null || row.group === "done") return <Box component="span" />;
-        const tone = toneOf(row.spareDays);
-        const share = Math.min(Math.abs(row.spareDays ?? 0), 10) / 10;
         const over = (row.spareDays ?? 0) < 0;
         const explain = [
             over ? tips.over : spareTip,
@@ -326,48 +312,25 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         ].join("\n");
         return (
             <InfoTip
-                sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
+                sx={{
+                    display: "grid",
+                    gridTemplateColumns: SPARE_GRID,
+                    alignItems: "center",
+                    columnGap: 1,
+                    height: "100%",
+                    minWidth: 0,
+                }}
                 tabIndex={tabIn(row)}
                 title={explain}
                 underline={false}
             >
-                <Box
-                    aria-hidden="true"
-                    component="span"
-                    sx={{
-                        display: "block",
-                        flex: 1,
-                        minWidth: 40,
-                        height: 8,
-                        borderRadius: g.radius.full,
-                        background: g.border.subtle,
-                        overflow: "hidden",
-                    }}
-                >
-                    <Box
-                        component="span"
-                        sx={{
-                            display: "block",
-                            height: "100%",
-                            width: `${Math.max(share * 100, 6)}%`,
-                            borderRadius: g.radius.full,
-                            boxSizing: "border-box",
-                            // A worked-out date is drawn dashed, as in the drawing.
-                            ...(row.estimated
-                                ? { border: `1.5px dashed ${toneFill(tone)}` }
-                                : { background: toneFill(tone) }),
-                        }}
-                    />
-                </Box>
+                <SpareBar estimated={row.estimated} spare={row.spareDays} />
                 <Box
                     component="span"
                     sx={{
                         ...type("body-xs"),
-                        color: toneColor(tone),
-                        fontWeight: tone === "danger" ? 600 : 500,
-                        whiteSpace: "nowrap",
-                        textDecoration: "underline dotted",
-                        textUnderlineOffset: 3,
+                        color: spareColor(row.spareDays),
+                        fontWeight: over ? 600 : 500,
                     }}
                 >
                     {label}
@@ -543,6 +506,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                                     <InfoTip
                                         tabIndex={tabIn(row)}
                                         title={blocksPicked ? tips.markBlocks : tips.markHeldUp}
+                                        underline={false}
                                     >
                                         {mark}
                                     </InfoTip>
@@ -552,7 +516,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             {meta.map((part, i) => (
                                 <Fragment key={part.key}>
                                     {i > 0 ? " · " : ""}
-                                    <InfoTip tabIndex={tabIn(row)} title={part.tip}>
+                                    <InfoTip
+                                        tabIndex={tabIn(row)}
+                                        title={part.tip}
+                                        underline={false}
+                                    >
                                         {part.label}
                                     </InfoTip>
                                 </Fragment>
@@ -566,7 +534,18 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 <Box sx={{ gridArea: "date", ...type("body-xs"), color: g.text.secondary }}>
                     {dateCell(row)}
                 </Box>
-                <Box sx={{ gridArea: "bar", minWidth: 0 }}>{spareBar(row)}</Box>
+                {/* Stretched over the row's padding, so the line runs unbroken down the list. */}
+                <Box
+                    sx={{
+                        gridArea: "bar",
+                        minWidth: 0,
+                        alignSelf: { md: "stretch" },
+                        mt: { md: "-9px" },
+                        mb: { md: -1 },
+                    }}
+                >
+                    {spareBar(row)}
+                </Box>
                 <Box sx={{ gridArea: "act", justifySelf: "end" }}>{startCell(row)}</Box>
             </Box>
         );
@@ -626,9 +605,31 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         <Box component="span" sx={{ gridColumn: 3 }}>
                             {text.finish}
                         </Box>
-                        <Box component="span" sx={{ gridColumn: 4 }}>
-                            {text.colSpare}
-                        </Box>
+                    </Box>
+                )}
+                {item.group !== "done" && (
+                    <Box
+                        sx={{
+                            display: { xs: "none", md: "grid" },
+                            gridColumn: 4,
+                            gridRow: 1,
+                            gridTemplateColumns: SPARE_GRID,
+                            columnGap: 1,
+                            alignSelf: "stretch",
+                            alignItems: "end",
+                            mt: -1,
+                            mb: "-6px",
+                        }}
+                    >
+                        <SpareBar spare={null} />
+                        {item === columnsOn && (
+                            <Box
+                                data-testid="runway-spare-column"
+                                sx={{ ...type("body-xs"), color: g.text.secondary, pb: "6px" }}
+                            >
+                                <InfoTip title={tips.bar}>{text.colSpare}</InfoTip>
+                            </Box>
+                        )}
                     </Box>
                 )}
             </Box>
@@ -746,7 +747,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         </Box>
                         <Box
                             component="dd"
-                            sx={{ color: toneColor(toneOf(picked.spareDays)), fontWeight: 600 }}
+                            sx={{ color: spareColor(picked.spareDays), fontWeight: 600 }}
                         >
                             {picked.spareDays == null ? (
                                 text.nothing

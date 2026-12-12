@@ -9186,8 +9186,8 @@ export const fr: DeepPartial<FullMessages> = {
                 groupNow: "À démarrer",
                 groupWaiting: "En attente",
                 groupDone: "Terminées",
-                spare: "{count} j de marge",
-                over: "{count} j de retard",
+                spare: "{count, plural, one {# jour de marge} other {# jours de marge}}",
+                over: "{count, plural, one {# jour de retard} other {# jours de retard}}",
                 late: "En retard",
                 start: "Démarrer",
                 startLabel: "Démarrer {task}",
@@ -9264,6 +9264,7 @@ export const fr: DeepPartial<FullMessages> = {
                 footer: "Les dates avec « ~ » sont calculées par Genos et jamais enregistrées.",
                 openGraph: "Ouvrir le graphe des tâches de {title}",
                 tips: {
+                    bar: "La ligne est l’échéance du jalon. En rouge au-delà : jours ouvrés de retard de la fin au plus tôt. En gris avant : jours de marge. Pleine à 10 jours.",
                     viewGraph: "Les jalons en cartes, reliés par les lignes de blocage.",
                     viewRunway:
                         "Chaque jalon ouvert avec un verdict : tiendra-t-il son échéance ?",
@@ -9463,7 +9464,7 @@ export const fr: DeepPartial<FullMessages> = {
                 spareLatest:
                     "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans déplacer la dernière fin prévue ni manquer l’échéance d’une tâche parente.",
                 over: "Jours de dépassement : de combien de jours ouvrés la fin prévue est trop tardive pour tenir la date de référence. Si sa propre échéance est passée, c’est elle qui sert de référence.",
-                bar: "La barre est pleine à partir de 10 jours. Rouge : plus de marge ou dépassement. Orange : 1 jour.",
+                bar: "La ligne est la date à ne pas dépasser. En rouge au-delà : jours de retard. En gris avant : jours de marge. Pleine à 10 jours.",
                 barDashed: "Pointillés : la date est estimée.",
                 waitsOn:
                     "Tâches ouvertes de ce graphe qui doivent être terminées avant que celle-ci puisse commencer.",

@@ -133,7 +133,7 @@ describe("the headline counts what the rows show", () => {
         expect(scheduleHeadline(schedule)).toMatchObject({ late: 1, over: overRows });
 
         view(lateGraph());
-        expect(screen.getAllByText(/^\d+d over$/)).toHaveLength(overRows);
+        expect(screen.getAllByText(/^\d+ days? over$/)).toHaveLength(overRows);
         wrap(<ScheduleHeadlineLine schedule={schedule} />);
         const head = screen.getByTestId("schedule-headline").textContent;
         expect(head).toContain("1 task past its due date");
@@ -150,9 +150,10 @@ describe("Runway rows in plain words", () => {
     it("names the Finish and Spare days columns once", () => {
         view(lateGraph());
         expect(screen.getAllByTestId("runway-columns")).toHaveLength(1);
-        const cols = screen.getByTestId("runway-columns");
-        expect(within(cols).getByText("Finish")).toBeTruthy();
-        expect(within(cols).getByText("Spare days")).toBeTruthy();
+        expect(within(screen.getByTestId("runway-columns")).getByText("Finish")).toBeTruthy();
+        expect(
+            within(screen.getByTestId("runway-spare-column")).getByText("Spare days")
+        ).toBeTruthy();
     });
 
     it("says No spare day, not 0d spare", () => {
