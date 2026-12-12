@@ -1,9 +1,10 @@
 import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
-import { EDGE, WORD } from "../verdictColors";
+import { WORD } from "../verdictColors";
 import { MilestoneTitle } from "./MilestoneTitle";
 import type { ProjectMapModel, ProjectMapShared } from "./projectMapText";
+import { VerdictDot } from "./VerdictDot";
 
 const ROW_H = 76;
 const RAIL_W = 56;
@@ -44,7 +45,7 @@ export const ProjectLineMapRows = ({
                     const y2 = y(rowOf.get(link.to)!);
                     // Links side by side bow out by different amounts.
                     const bow = x(DOT_X - 28 - (k % 3) * 9);
-                    const color = link.early ? g.danger.solid : g.accent.solid;
+                    const color = link.early ? g.danger.solid : g.text.tertiary;
                     return (
                         <g key={`${link.from}-${link.to}`}>
                             <path
@@ -62,15 +63,13 @@ export const ProjectLineMapRows = ({
                     );
                 })}
                 {onMap.map((row, i) => (
-                    <circle
+                    <VerdictDot
                         key={row.taskId}
                         cx={x(DOT_X)}
                         cy={y(i)}
-                        fill={g.surface.default}
+                        dashed={row.dueFrom === "sprint"}
                         r={R}
-                        stroke={EDGE[row.verdict]}
-                        strokeDasharray={row.dueFrom === "sprint" ? "3 2" : undefined}
-                        strokeWidth={3}
+                        verdict={row.verdict}
                     />
                 ))}
             </Box>

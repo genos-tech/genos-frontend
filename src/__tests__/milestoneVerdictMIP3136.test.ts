@@ -74,6 +74,11 @@ describe("the verdict, first match wins", () => {
         expect(s).toMatchObject({ verdict: "ok", due: "2026-12-18", dueFrom: "sprint" });
     });
 
+    it("Only waiting: another milestone blocks it as a whole, and its own tasks are counted as they are", () => {
+        const s = standing(m, [row({ id: 2, parentTaskId: 1 })], [blocks(900, 1)]);
+        expect(s).toMatchObject({ verdict: "wait", open: 1, waiting: 0 });
+    });
+
     it("Late: the due date has passed", () => {
         const s = standing(ms(1, "2026-12-11"), [row({ id: 2, parentTaskId: 1 })]);
         expect(s.verdict).toBe("late");

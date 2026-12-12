@@ -167,9 +167,11 @@ describe("Workload board by due window", () => {
         expect(page).toContain("Dec 13 to Dec 19");
         expect(page).toContain("from Dec 20");
         expect(page).toContain("A taller block is a bigger task.");
-        expect(screen.getByTestId("no-date-why").textContent).toBe(
-            "Tasks without a due date land here. Set one on a task to move it."
-        );
+        // In the column's explanation, not as a paragraph in its head.
+        const why = "Tasks without a due date land here. Set one on a task to move it.";
+        expect(page).not.toContain(why);
+        const head = screen.getByRole("region", { name: "No date" }).querySelector("[data-hint]");
+        expect(head?.getAttribute("data-hint")).toContain(why);
     });
 
     it("explains the switch and the block on hover", async () => {
@@ -203,6 +205,5 @@ describe("Workload board by due window", () => {
         );
         const today = screen.getByRole("region", { name: "Today" });
         expect(today.textContent).toContain("nothing");
-        expect(screen.queryByTestId("no-date-why")).toBeNull();
     });
 });

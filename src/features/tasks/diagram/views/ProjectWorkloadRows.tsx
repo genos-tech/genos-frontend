@@ -1,6 +1,7 @@
 // A project's Workload draws milestones where a milestone's draws tasks (MIP-3137): the row of
 // "By person", the block of "By due window", and the title both share.
 
+import { useId } from "react";
 import { Box } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
@@ -13,6 +14,7 @@ import { TaskMentionHoverCard } from "../../components/TaskMentionHoverCard";
 import { toneCss, toneSolid } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { MAX_TASK_WEIGHT } from "../../utils/taskWeight";
+import { PointsBar } from "./PointsBar";
 import { MAX_BLOCK_POINTS, NO_MILESTONE } from "./projectWorkloadModel";
 import { ViewHint } from "./ViewHint";
 import { POINT_HEIGHT } from "./WorkloadBoard";
@@ -38,6 +40,7 @@ const MilestoneTitle = ({
     const { row } = task;
     const name = row.title || t.tasks.milestones.untitled;
     // Clamped on a span: a button does not clamp in every browser.
+    const descId = useId();
     const words = (
         <Box
             component="span"
@@ -85,6 +88,7 @@ const MilestoneTitle = ({
             describeChild
         >
             <Box
+                aria-describedby={focusHint ? descId : undefined}
                 aria-label={fmt(text.openWorkload, { title: name })}
                 component="button"
                 type="button"
@@ -107,6 +111,11 @@ const MilestoneTitle = ({
                 onClick={() => openMilestone?.(task.taskId)}
             >
                 {words}
+                {focusHint && (
+                    <span id={descId} hidden>
+                        {focusHint}
+                    </span>
+                )}
             </Box>
         </AppTooltip>
     );
@@ -179,11 +188,7 @@ export const ProjectWorkloadRow = ({
                 >
                     {id && <bdi dir="ltr">{id}</bdi>}
                     {!none && (
-                        <ViewHint
-                            focusHint={rowHint}
-                            hint={fmt(text.hintWeight, weight)}
-                            label={fmt(t.tasks.table.weightTooltip, weight)}
-                        >
+                        <ViewHint hint={fmt(text.hintWeight, weight)} skipTab>
                             {fmt(workload.weightValue, weight)}
                         </ViewHint>
                     )}
@@ -203,28 +208,7 @@ export const ProjectWorkloadRow = ({
                 }}
                 skipTab
             >
-                <Box
-                    aria-hidden="true"
-                    component="span"
-                    sx={{
-                        width: 72,
-                        height: 8,
-                        flexShrink: 0,
-                        display: "flex",
-                        borderRadius: g.radius.full,
-                        background: g.border.subtle,
-                        overflow: "hidden",
-                    }}
-                >
-                    <Box
-                        component="span"
-                        sx={{
-                            width: `${(points / Math.max(1, maxShare)) * 100}%`,
-                            minWidth: 2,
-                            background: toneSolid(BUCKET_TONE[bucket]).bg,
-                        }}
-                    />
-                </Box>
+                <PointsBar bucket={bucket} max={maxShare} points={points} />
                 <Box component="span" sx={{ whiteSpace: "nowrap" }}>
                     {fmt(workload.points, { count: points })}
                 </Box>
@@ -309,8 +293,6 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                 </Box>
                 <ViewHint
                     hint={hint}
-                    // No milestone's title is already a stop, and says the same.
-                    skipTab={none}
                     sx={{
                         flexShrink: 0,
                         width: "fit-content",
@@ -320,6 +302,8 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                         whiteSpace: "nowrap",
                         color: g.text.secondary,
                     }}
+                    // The title is already a stop, and says the same.
+                    skipTab
                 >
                     {oneLine ? (
                         weightWords || pointWords
