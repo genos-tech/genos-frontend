@@ -39,7 +39,7 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 
 ## The task graph and its views
 
-The task graph draws a milestone, or a top-level task, with everything under it. Opened from a task, it shows the whole tree that task sits in (a sub-task row in the task table shows only that sub-task and what is under it). Open it with **Open task graph** on a task or milestone (also on a sprint board card, a task table row, and a milestone card on the dashboard), or with Ctrl+Cmd+G on a Mac (Ctrl+Alt+G elsewhere) while one is open in the preview. The row at the top switches between four views of the same tasks: **Graph**, **Runway**, **Line map** and **Workload**.
+The task graph draws a milestone, or a top-level task, with everything under it. Opened from a task, it shows the whole tree that task sits in (a sub-task row in the task table shows only that sub-task and what is under it). Open it with **Open task graph** on a task or milestone (also on a sprint board card, a task table row, and a milestone card on the dashboard), or with Ctrl+Cmd+G on a Mac (Ctrl+Alt+G elsewhere) while one is open in the preview. The row at the top switches between four views of the same tasks: **Graph**, **Line map**, **Workload** and **Runway**.
 
 ### Open this first
 
@@ -47,7 +47,7 @@ Press **Open this first** beside the views to open every task graph on the view 
 
 ### Closed tasks
 
-The eye button shows or hides closed and rejected tasks in **Graph** and **Runway**. They are hidden each time the graph opens. Hiding a closed task also hides what is under it. **Line map** and **Workload** show open work only.
+The eye button shows or hides closed and rejected tasks in every view. They are hidden until you ask, and this browser remembers your choice. In **Graph**, hiding a closed task also hides what is under it. When they are shown, **Line map** draws them in light grey on their line, marked **Done**, **Workload** lists them without counting them and **Runway** groups them under **Done**. A project's views list closed milestones the same way. The sentences and counts always read open work only.
 
 ### Words and numbers
 
@@ -64,13 +64,6 @@ Rest on, focus or tap a word, figure or estimated date in these views to read wh
 
 Tasks as cards, joined by parent and blocker lines. You can rename a task, set its dates and status, add a sub-task and link tasks from here.
 
-### Runway
-
-Open tasks ranked by how many working days each can slip. The line above says when the work finishes and how many tasks are past their due date, over, have no spare day or have a date worked out. Tasks are grouped into **Start now** (nothing to wait for), **Waiting** and, when closed tasks are shown, **Done**.
-
-- Press a row to see who has it, what it waits on and what it holds up.
-- **Start** sets the task to WIP. To give a task a real due date, press its "~" date or **Set date**, check the date and press **Save**.
-
 ### Line map
 
 Each line is a chain of tasks that wait on each other, and each circle is a task on the day it is expected to finish. The red chain ends last, so it sets when everything ends. An arrow goes from a task to one that cannot start until it is done.
@@ -78,6 +71,7 @@ Each line is a chain of tasks that wait on each other, and each circle is a task
 - Rest the mouse on a circle to see the task. Press it to follow its chain and to **Start** it, **Set date** or **Open task**.
 - Lines with the fewest spare days come first. 12 are drawn, or more when needed to reach the whole red chain. A button under the map draws the rest.
 - On a phone the map is a list from top to bottom.
+- To change a due date, drag a circle left or right. On a touch screen, press and hold it, then drag. With the keyboard, use Shift with Left or Right, then Enter to save or Escape to cancel. Nothing is saved until you drop it, and **Undo** puts the old date back. A task with a "~" date gets its first due date this way.
 
 ### Workload
 
@@ -85,6 +79,13 @@ Who carries what, counting the open tasks of this milestone or task only, in eff
 
 - **By person:** each person's open tasks, the highest Task Weight first. The mark across a bar is an even share.
 - **By due window:** the same work as a board: **Overdue**, **Today**, **This week**, **Later** and **No date**. A taller block is a bigger task. A task with no due date stays in **No date**; no date is guessed here.
+
+### Runway
+
+Open tasks ranked by how many working days each can slip. The line above says when the work finishes and how many tasks are past their due date, over, have no spare day or have a date worked out. Tasks are grouped into **Start now** (nothing to wait for), **Waiting** and, when closed tasks are shown, **Done**.
+
+- Press a row to see who has it, what it waits on and what it holds up.
+- **Start** sets the task to WIP. To give a task a real due date, press its "~" date or **Set date**, check the date and press **Save**.
 
 ### A project's milestones
 
