@@ -6013,6 +6013,8 @@ export const ar: DeepPartial<FullMessages> = {
                 showRest:
                     "{count, plural, one {أظهر خطًا آخر} two {أظهر خطين آخرين} few {أظهر # خطوط أخرى} many {أظهر # خطًا آخر} other {أظهر # خط آخر}}",
                 showFewer: "أظهر خطوطًا أقل",
+                dueMark: "الاستحقاق {date}",
+                sprintMark: "نهاية السبرنت {date}",
                 legendLines: "كل خط سلسلة، وكل دائرة مهمة في اليوم المتوقع لإنهائها",
                 legendLink: "سهم رمادي: تنتظر أيضًا مهمة على خط آخر",
                 legendOutsideMilestone: "المعيّن: تنتظر أيضًا عملًا خارج هذا المعلم",

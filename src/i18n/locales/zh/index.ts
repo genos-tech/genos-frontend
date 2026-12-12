@@ -8791,6 +8791,8 @@ export const zh: DeepPartial<FullMessages> = {
                 clearPick: "取消选择",
                 showRest: "再显示{count, plural, other {#条}}线路",
                 showFewer: "显示更少线路",
+                dueMark: "截止 {date}",
+                sprintMark: "冲刺结束 {date}",
                 legendLines: "每条线是一条任务链；每个圆圈是一个任务，位于预计完成的那天",
                 legendLink: "灰色箭头：还在等另一条线上的任务",
                 legendOutsideMilestone: "菱形：还在等此里程碑之外的工作",

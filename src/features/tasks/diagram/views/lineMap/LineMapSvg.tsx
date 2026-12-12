@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Box } from "@mui/joy";
 
-import { useTranslation } from "../../../../../i18n";
+import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { formatMonthDay } from "../../../../../utils/calendarDate";
@@ -15,12 +15,14 @@ import {
     labelWidth,
     mondayOf,
     placeLabels,
+    placeMarks,
     rowBands,
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
 import { lineColor, useLineMapText, type LineMapModel } from "./lineMapModel";
-import { StopTip } from "./StopTip";
+import { StopCard } from "./StopCard";
+import { useStopCard } from "./useStopCard";
 
 const R = 7;
 
@@ -47,12 +49,13 @@ const DIM = 0.2;
  */
 export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Props) => {
     const { locale } = useTranslation(withTasks);
-    const { text, nameOf, stopTip, waitsText } = useLineMapText();
+    const { text, nameOf, waitsText } = useLineMapText();
     const { map, visibleCount, info } = model;
     const todayDay = map.axis === "epochDay" ? epochOf(model.todayIso) : null;
+    const dueDay = map.axis === "epochDay" && model.deadline ? epochOf(model.deadline.iso) : null;
     const axis = useMemo(
-        () => buildAxis(map, visibleCount, todayDay, width, rtl),
-        [map, visibleCount, todayDay, width, rtl]
+        () => buildAxis(map, visibleCount, todayDay, width, rtl, dueDay),
+        [map, visibleCount, todayDay, width, rtl, dueDay]
     );
     const lines = map.lines.slice(0, visibleCount);
     const rowCount = lines.reduce((m, l) => Math.max(m, l.row + 1), 1);
@@ -137,10 +140,41 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
             ?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
     }, [selectedId, visibleCount]);
 
-    // The stop whose tooltip shows: the one under the pointer or the keyboard focus.
-    const [tipId, setTipId] = useState<number | null>(null);
-    const tipStop = tipId != null ? map.stopByTaskId.get(tipId) : undefined;
-    const tipTask = tipId != null ? info.get(tipId) : undefined;
+    // The stop whose card shows: the one under the pointer, the keyboard focus or a finger.
+    const { cardId, show, hover, leave, keep, hide } = useStopCard();
+    const cardStop = cardId != null ? map.stopByTaskId.get(cardId) : undefined;
+    const cardTask = cardId != null ? info.get(cardId) : undefined;
+    const touched = useRef(false);
+    // The box the card stands beside: the dot and its title together.
+    const cardBox = () => {
+        if (!cardStop || cardStop.line >= visibleCount) return null;
+        const y = yOf(map.lines[cardStop.line].row);
+        const place = labels.get(cardStop.taskId);
+        const ly = place ? labelY(y, place.side, place.level) : y;
+        const top = Math.min(y - 12, ly - 11);
+        return {
+            left: x(cardStop.day) - 12,
+            top,
+            width: 24,
+            height: Math.max(y + 12, ly + 4) - top,
+        };
+    };
+    const card = cardBox();
+
+    const dueText = model.deadline
+        ? fmt(model.deadline.kind === "due" ? text.dueMark : text.sprintMark, {
+              date: formatMonthDay(model.deadline.iso, locale) ?? model.deadline.iso,
+          })
+        : "";
+    const marks =
+        todayDay != null && dueDay != null
+            ? placeMarks(
+                  { x: x(todayDay), width: labelWidth(text.today) },
+                  { x: x(dueDay), width: labelWidth(dueText) },
+                  axis.width,
+                  rtl
+              )
+            : null;
 
     // Arrow keys: along a line (in reading order), or to the nearest stop of the line above/below.
     const stopsBy = useMemo(
@@ -173,11 +207,11 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
         if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             onPick(id === selectedId ? null : id);
-        } else if (e.key === "Escape" && (tipId != null || selectedId != null)) {
-            // Closes the tooltip, then clears the pick: the dialog around the map stays open.
+        } else if (e.key === "Escape" && (cardId != null || selectedId != null)) {
+            // Closes the card, then clears the pick: the dialog around the map stays open.
             e.preventDefault();
             e.stopPropagation();
-            if (tipId != null) setTipId(null);
+            if (cardId != null) hide();
             else onPick(null);
         } else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
             const next = move(id, e.key);
@@ -264,10 +298,23 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                         fontSize={10.5}
                         fontWeight={600}
                         textAnchor="middle"
-                        x={x(todayDay)}
+                        x={marks?.today ?? x(todayDay)}
                         y={11}
                     >
                         {text.today}
+                    </text>
+                )}
+                {dueDay != null && (
+                    <text
+                        data-testid="due-mark-label"
+                        fill={g.text.primary}
+                        fontSize={10.5}
+                        fontWeight={600}
+                        textAnchor="middle"
+                        x={marks?.due ?? x(dueDay)}
+                        y={11}
+                    >
+                        {dueText}
                     </text>
                 )}
             </Box>
@@ -340,6 +387,21 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                 y2={height}
                             />
                         </g>
+                    )}
+                    {dueDay != null && (
+                        <line
+                            aria-hidden="true"
+                            data-testid="due-mark"
+                            stroke={g.text.primary}
+                            strokeDasharray="4 3"
+                            // On the same day as Today the two colours take turns.
+                            strokeDashoffset={dueDay === todayDay ? 3.5 : 0}
+                            strokeWidth={1.5}
+                            x1={x(dueDay)}
+                            x2={x(dueDay)}
+                            y1={AXIS_HEIGHT - 2}
+                            y2={height}
+                        />
                     )}
                     {links.map((l) => (
                         <path
@@ -476,18 +538,27 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                         ]
                                             .filter(Boolean)
                                             .join(", ")}
-                                        onBlur={() => setTipId(null)}
-                                        onFocus={() => setTipId(s.taskId)}
+                                        onBlur={hide}
+                                        onFocus={() => show(s.taskId)}
                                         onKeyDown={(e) => onKeyDown(e, s.taskId)}
-                                        onPointerLeave={() => setTipId(null)}
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            // The panel explains the picked task from here.
-                                            setTipId(null);
+                                            // A tap shows the card. After a mouse click the
+                                            // panel explains the picked task.
+                                            if (touched.current && !sel) show(s.taskId);
+                                            else hide();
+                                            touched.current = false;
                                             onPick(sel ? null : s.taskId);
                                         }}
+                                        onPointerDown={(e) => {
+                                            touched.current = e.pointerType !== "mouse";
+                                        }}
                                         onPointerEnter={(e) => {
-                                            if (e.pointerType === "mouse") setTipId(s.taskId);
+                                            if (e.pointerType === "mouse") hover(s.taskId);
+                                        }}
+                                        // A lifted finger "leaves" too: its card stays.
+                                        onPointerLeave={(e) => {
+                                            if (e.pointerType === "mouse") leave();
                                         }}
                                     >
                                         <circle
@@ -564,12 +635,13 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                         ))}
                     </g>
                 </Box>
-                {tipStop && tipTask && tipStop.line < visibleCount && (
-                    <StopTip
-                        key={tipStop.taskId}
-                        title={stopTip(tipTask, model.targetSource, info, model.isMilestone)}
-                        x={x(tipStop.day)}
-                        y={yOf(map.lines[tipStop.line].row)}
+                {card && cardTask && (
+                    <StopCard
+                        key={cardTask.taskId}
+                        box={card}
+                        task={cardTask}
+                        onEnter={keep}
+                        onLeave={leave}
                     />
                 )}
             </Box>

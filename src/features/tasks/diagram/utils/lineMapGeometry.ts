@@ -42,7 +42,8 @@ export const buildAxis = (
     visibleLines: number,
     todayDay: number | null,
     boxWidth: number,
-    rtl: boolean
+    rtl: boolean,
+    dueDay: number | null = null
 ): Axis => {
     let first = Infinity;
     let last = -Infinity;
@@ -56,9 +57,12 @@ export const buildAxis = (
         first = 0;
         last = 0;
     }
-    if (map.axis === "epochDay" && todayDay != null) {
-        first = Math.min(first, todayDay);
-        last = Math.max(last, todayDay);
+    if (map.axis === "epochDay") {
+        for (const day of [todayDay, dueDay]) {
+            if (day == null) continue;
+            first = Math.min(first, day);
+            last = Math.max(last, day);
+        }
     }
     // A day of room on both sides so the first and last stop never sit on the edge.
     first -= 1;
@@ -81,6 +85,33 @@ export const buildAxis = (
 export const xOfDay = (axis: Axis, day: number): number => {
     const ltr = PAD_X + (day - axis.firstDay) * axis.dayPx;
     return axis.rtl ? axis.width - ltr : ltr;
+};
+
+/**
+ * Where the two words over the Today and due-date lines sit (their centres). Apart, each sits on
+ * its line. Too close, they stand side by side around the middle, each on its own line's side.
+ * Neither ever sticks out of the map: a line near an edge has its word moved inwards.
+ */
+export const placeMarks = (
+    today: { x: number; width: number },
+    due: { x: number; width: number },
+    width: number,
+    rtl: boolean
+): { today: number; due: number } => {
+    const gap = 6;
+    const room = (today.width + due.width) / 2 + gap;
+    const inside = (m: { x: number; width: number }) =>
+        Math.max(m.width / 2, Math.min(m.x, width - m.width / 2));
+    const apart = { today: inside(today), due: inside(due) };
+    if (Math.abs(apart.today - apart.due) >= room) return apart;
+    // On the same day, Today reads first.
+    const todayFirst = today.x === due.x ? !rtl : today.x < due.x;
+    const [a, b] = todayFirst ? [today, due] : [due, today];
+    const total = a.width + gap + b.width;
+    const start = Math.max(0, Math.min((today.x + due.x) / 2 - total / 2, width - total));
+    const left = start + a.width / 2;
+    const right = start + a.width + gap + b.width / 2;
+    return todayFirst ? { today: left, due: right } : { today: right, due: left };
 };
 
 /** Chinese, Japanese and full-width characters take about one em, the others about 0.6. */

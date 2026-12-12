@@ -515,6 +515,8 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                 minWidth: 0,
                 minHeight: 0,
                 overflow: "auto",
+                display: "flex",
+                flexDirection: "column",
                 containerType: "inline-size",
                 ...type("body-sm"),
                 color: g.text.primary,
@@ -560,90 +562,94 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                     </ViewHint>
                 </Box>
             </Box>
-            <Box
-                sx={{
-                    py: 1,
-                    ...PX,
-                    ...type("body-xs"),
-                    color: g.text.secondary,
-                    borderBottom: `1px solid ${g.border.subtle}`,
-                }}
-            >
-                {term(
-                    text.effortTitle,
-                    hintPoints,
-                    fmt(
-                        text.howEffort,
-                        Object.fromEntries(
-                            EFFORT_NAMES.map((name) => [
-                                name.toLowerCase(),
-                                taskMetaLabel(name, t.tasks.filters),
-                            ])
-                        )
-                    ) + (board ? ` ${text.tallBlock}` : "")
-                )}
-                {term(text.weightTitle, text.hintWeightWord, text.howWeight)}
-                {work.persons > 1 &&
-                    (board ? (
-                        term(
-                            text.tooMuchTitle,
-                            text.hintTooMuch,
-                            fmt(text.howTooMuchShare, { share: share ?? "" })
-                        )
-                    ) : (
-                        <>
-                            {term(text.markTitle, text.hintShare, text.howMark)}
-                            {term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch)}
-                        </>
-                    ))}
-                {work.persons === 1 &&
-                    term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        columnGap: 1.75,
-                        rowGap: 0.5,
-                    }}
-                >
-                    <span>{text.colourIsDue}</span>
-                    {BUCKETS.map((b) => (
-                        <ViewHint
-                            key={b}
-                            hint={text.hintBucket[b]}
-                            sx={{ display: "inline-flex", alignItems: "center", gap: 0.625 }}
-                        >
-                            <BucketDot bucket={b} />
-                            {b === "week"
-                                ? fmt(text.weekRange, { week: bucketName(b) })
-                                : bucketName(b)}
-                        </ViewHint>
-                    ))}
-                </Box>
-            </Box>
             {board ? (
                 <WorkloadBoard openTask={data.openPreview} todayIso={todayIso} work={work} />
             ) : (
                 work.people.map(section)
             )}
-            <Box
-                data-testid="workload-sure"
-                sx={{
-                    py: 1.25,
-                    ...PX,
-                    ...type("body-xs"),
-                    color: g.text.secondary,
-                    background: g.bg.subtle,
-                    borderTop: `1px solid ${g.border.default}`,
-                }}
-            >
-                <ViewHint hint={text.hintSure} underline>
-                    <Box component="b" sx={{ color: g.text.primary }}>
-                        {text.sureTitle}
+            {/* The key and "how sure" stay at the bottom, also under a short list. */}
+            <Box sx={{ mt: "auto" }}>
+                <Box
+                    data-testid="workload-key"
+                    sx={{
+                        py: 1,
+                        ...PX,
+                        ...type("body-xs"),
+                        color: g.text.secondary,
+                        borderTop: `1px solid ${g.border.subtle}`,
+                    }}
+                >
+                    {term(
+                        text.effortTitle,
+                        hintPoints,
+                        fmt(
+                            text.howEffort,
+                            Object.fromEntries(
+                                EFFORT_NAMES.map((name) => [
+                                    name.toLowerCase(),
+                                    taskMetaLabel(name, t.tasks.filters),
+                                ])
+                            )
+                        ) + (board ? ` ${text.tallBlock}` : "")
+                    )}
+                    {term(text.weightTitle, text.hintWeightWord, text.howWeight)}
+                    {work.persons > 1 &&
+                        (board ? (
+                            term(
+                                text.tooMuchTitle,
+                                text.hintTooMuch,
+                                fmt(text.howTooMuchShare, { share: share ?? "" })
+                            )
+                        ) : (
+                            <>
+                                {term(text.markTitle, text.hintShare, text.howMark)}
+                                {term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch)}
+                            </>
+                        ))}
+                    {work.persons === 1 &&
+                        term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                            columnGap: 1.75,
+                            rowGap: 0.5,
+                        }}
+                    >
+                        <span>{text.colourIsDue}</span>
+                        {BUCKETS.map((b) => (
+                            <ViewHint
+                                key={b}
+                                hint={text.hintBucket[b]}
+                                sx={{ display: "inline-flex", alignItems: "center", gap: 0.625 }}
+                            >
+                                <BucketDot bucket={b} />
+                                {b === "week"
+                                    ? fmt(text.weekRange, { week: bucketName(b) })
+                                    : bucketName(b)}
+                            </ViewHint>
+                        ))}
                     </Box>
-                </ViewHint>{" "}
-                {sure.join(" ")}
+                </Box>
+                <Box
+                    data-testid="workload-sure"
+                    sx={{
+                        py: 1.25,
+                        ...PX,
+                        ...type("body-xs"),
+                        color: g.text.secondary,
+                        background: g.bg.subtle,
+                        borderTop: `1px solid ${g.border.default}`,
+                    }}
+                >
+                    <ViewHint hint={text.hintSure} underline>
+                        <Box component="b" sx={{ color: g.text.primary }}>
+                            {text.sureTitle}
+                        </Box>
+                    </ViewHint>{" "}
+                    {sure.join(" ")}
+                </Box>
             </Box>
         </Box>
     );

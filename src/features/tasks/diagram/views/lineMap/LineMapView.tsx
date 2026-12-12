@@ -215,32 +215,6 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
             >
                 <LineMapSummary model={model} schedule={schedule} />
                 <Box
-                    sx={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: 0.75,
-                        columnGap: 2,
-                        px: 2,
-                        py: 1,
-                        color: g.text.secondary,
-                        ...type("body-xs"),
-                        flexShrink: 0,
-                        borderBottom: `1px solid ${g.border.subtle}`,
-                    }}
-                >
-                    {legend.map((l) => (
-                        <ViewHint
-                            key={l.label}
-                            hint={l.tip}
-                            sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
-                            underline
-                        >
-                            {l.node && <span aria-hidden="true">{l.node}</span>}
-                            {l.label}
-                        </ViewHint>
-                    ))}
-                </Box>
-                <Box
                     ref={scrollRef}
                     sx={{
                         flex: upright ? "none" : 1,
@@ -267,6 +241,33 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                         />
                     )}
                     {more}
+                </Box>
+                <Box
+                    data-testid="line-map-key"
+                    sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 0.75,
+                        columnGap: 2,
+                        px: 2,
+                        py: 1,
+                        color: g.text.secondary,
+                        ...type("body-xs"),
+                        flexShrink: 0,
+                        borderTop: `1px solid ${g.border.subtle}`,
+                    }}
+                >
+                    {legend.map((l) => (
+                        <ViewHint
+                            key={l.label}
+                            hint={l.tip}
+                            sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+                            underline
+                        >
+                            {l.node && <span aria-hidden="true">{l.node}</span>}
+                            {l.label}
+                        </ViewHint>
+                    ))}
                 </Box>
                 <LineMapSure model={model} />
             </Box>

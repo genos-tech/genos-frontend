@@ -2457,6 +2457,8 @@ export const tasks = {
             clearPick: "Clear",
             showRest: "Show {count, plural, one {# more line} other {# more lines}}",
             showFewer: "Show fewer lines",
+            dueMark: "Due {date}",
+            sprintMark: "Sprint ends {date}",
             legendLines: "Each line is a chain; each circle is a task on the day it should finish",
             legendLink: "Grey arrow: also waits on a task on another line",
             legendOutsideMilestone: "Diamond: also waits on work outside this milestone",

@@ -9148,6 +9148,8 @@ export const ja: DeepPartial<FullMessages> = {
                 clearPick: "選択を解除",
                 showRest: "残り{count, plural, other {#本}}のラインを表示",
                 showFewer: "表示するラインを減らす",
+                dueMark: "期限 {date}",
+                sprintMark: "スプリント終了 {date}",
                 legendLines: "1 本の線は 1 つの連なり。丸はタスクで、終わる予定の日に置いています",
                 legendLink: "灰色の矢印：別の線のタスクも待っている",
                 legendOutsideMilestone: "ひし形：このマイルストーンの外の作業も待っている",

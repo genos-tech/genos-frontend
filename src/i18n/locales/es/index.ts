@@ -6140,6 +6140,8 @@ export const es: DeepPartial<FullMessages> = {
                 clearPick: "Quitar selección",
                 showRest: "Mostrar {count, plural, one {# línea más} other {# líneas más}}",
                 showFewer: "Mostrar menos líneas",
+                dueMark: "Vence el {date}",
+                sprintMark: "Fin del sprint: {date}",
                 legendLines:
                     "Cada línea es una cadena; cada círculo es una tarea en el día en que debería terminar",
                 legendLink: "Flecha gris: también espera una tarea de otra línea",
