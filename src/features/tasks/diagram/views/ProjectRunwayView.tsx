@@ -243,10 +243,10 @@ const ProjectRunwayView = ({
                 <Box sx={{ gridArea: "status", minWidth: 0 }}>
                     <Box sx={{ ...type("body-sm"), fontWeight: 600, color: WORD[row.verdict] }}>
                         <InfoTip
+                            underline={false}
                             title={[tips[row.verdict], row.verdict !== "wait" && waits]
                                 .filter(Boolean)
                                 .join("\n")}
-                            underline={false}
                         >
                             {text.verdicts[row.verdict]}
                         </InfoTip>

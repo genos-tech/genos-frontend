@@ -320,6 +320,7 @@ const taskSuggestionItem = (
 
 /** The `#` row for a task looked up by its exact id (MIP-739): the menu's
  *  lists hold open work only, so this is how a closed task is offered. */
+// eslint-disable-next-line react-refresh/only-export-components
 export const lookedUpTaskItem = (
     editor: any,
     row: SearchTeamTasksResponse,

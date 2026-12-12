@@ -422,12 +422,12 @@ export const TabStrip = ({
                         >
                             {appHints && hint ? (
                                 <AppTooltip
-                                    closeOnPress
                                     maxWidth={320}
                                     placement="bottom-start"
                                     // An element, not a string: Joy would use a string as the
                                     // tab's `aria-label`, hint and all.
                                     title={<Box sx={{ whiteSpace: "pre-line" }}>{hint}</Box>}
+                                    closeOnPress
                                 >
                                     {button}
                                 </AppTooltip>
