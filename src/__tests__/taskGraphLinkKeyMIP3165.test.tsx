@@ -36,7 +36,11 @@ vi.mock("../features/tasks/diagram/components/MilestoneNodeCard", () => ({
 
 // jsdom measures no handles, so React Flow draws no lines here: read them from its props.
 type Line = { id: string; selected?: boolean; className?: string };
-let flowProps: { edges: Line[]; edgesFocusable?: boolean };
+let flowProps: {
+    onEdgesChange: (changes: { type: "select"; id: string; selected: boolean }[]) => void;
+    edges: Line[];
+    edgesFocusable?: boolean;
+};
 vi.mock("@xyflow/react", async (importOriginal) => {
     const actual = await importOriginal<typeof import("@xyflow/react")>();
     return {
@@ -229,6 +233,18 @@ describe("the task graph's lines by keyboard", { timeout: 20000 }, () => {
         outside.mockClear();
         await key(card, "Escape");
         expect(outside).toHaveBeenCalledWith("Escape");
+    });
+
+    it("forgets the pick when the line stops being selected, and L starts again", async () => {
+        const { card } = await open();
+        await key(card, "l", "KeyL");
+        const [first] = picked();
+        // As after a refresh that redraws the line, or a click that deselects it.
+        act(() => flowProps.onEdgesChange([{ type: "select", id: first, selected: false }]));
+        await waitFor(() => expect(spoken()).toBe(""));
+        await key(card, "l", "KeyL");
+        expect(picked()).toEqual([first]);
+        expect(spoken()).toContain("(1/2)");
     });
 
     it("lets the line go when the focus leaves the card", async () => {

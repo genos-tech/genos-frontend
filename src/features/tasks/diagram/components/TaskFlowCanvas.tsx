@@ -355,7 +355,7 @@ const CanvasInner = ({
                 ),
             });
             if (opts?.keep) {
-                // Back from another view: the cards and lines that look the same stay as they are.
+                // The cards and lines that look the same stay as they are.
                 setNodes((prev) => keepUnchanged(prev, laid.nodes));
                 setEdges((prev) => keepUnchanged(prev, laid.edges));
             } else {
@@ -432,9 +432,14 @@ const CanvasInner = ({
     // (and their edges) disappear / reappear in place without waiting
     // for the next graph refresh. If nothing is loaded yet (initial load
     // still in flight) the layout request of that load handles it.
+    // Not on mount, where the layout request draws: a second build there renders every card
+    // twice (MIP-3181). Cards that stay are kept, so only what appears is rendered.
+    const laidHideClosedRef = useRef(hideClosed);
     useEffect(() => {
+        if (laidHideClosedRef.current === hideClosed) return;
+        laidHideClosedRef.current = hideClosed;
         const loaded = getGraph();
-        if (loaded && active) assembleAndLayout(loaded);
+        if (loaded && active) assembleAndLayout(loaded, { keep: true });
         // `assembleAndLayout` already includes `hideClosed` in its
         // deps, so this effect would fire on `assembleAndLayout`
         // identity change too. Listing `hideClosed` explicitly keeps
@@ -448,7 +453,11 @@ const CanvasInner = ({
     useLayoutEffect(() => {
         if (layoutRequest.id === 0 || !active) return;
         const loaded = getGraph();
-        if (loaded) assembleAndLayout(loaded, { fit: layoutRequest.fit });
+        // This canvas's first drawing is always framed: it can mount after the data moved on
+        // (the dialog opened on another view), when the latest request asks for no fit.
+        if (loaded) {
+            assembleAndLayout(loaded, { fit: layoutRequest.fit || drawnRef.current === null });
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [layoutRequest]);
 
@@ -551,6 +560,11 @@ const CanvasInner = ({
         setPicked(null);
         selectLine(null);
     }, [selectLine]);
+    // A refresh can redraw the picked line unselected, and a click elsewhere deselects it:
+    // the pick goes with it, so the spoken name and the next L start afresh.
+    useEffect(() => {
+        if (picked && !edges.some((e) => e.id === picked.edgeId && e.selected)) setPicked(null);
+    }, [edges, picked]);
     // A picked line is let go with its card, so a later Delete cannot remove it unseen.
     const onCardBlur = useCallback(
         (event: ReactFocusEvent) => {
