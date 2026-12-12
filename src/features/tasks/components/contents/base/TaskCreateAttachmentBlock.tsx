@@ -243,7 +243,7 @@ export const TaskCreateAttachmentBlock = (props: TaskCreateAttachmentBlockProps)
                                 <PlainButton
                                     aria-label={fmt(t.tasks.tabs.downloadFileTooltip, { name })}
                                     disabled={isUploading}
-                                    sx={{ display: "block" }}
+                                    sx={{ display: "block", width: "100%" }}
                                     onClick={() => downloadFile(preview.url, name)}
                                 >
                                     <InsertDriveFileRoundedIcon

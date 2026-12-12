@@ -38,10 +38,11 @@ export const PlainButton = forwardRef<HTMLButtonElement, PlainButtonProps>(funct
     return (
         <Box
             ref={ref}
-            component="button"
             sx={[plainButtonSx, ...(Array.isArray(sx) ? sx : [sx])]}
             type={type}
             {...rest}
+            // After the spread, or a Tooltip around this makes it a \`div\`: see \`Clickable\`.
+            component="button"
         />
     );
 });
