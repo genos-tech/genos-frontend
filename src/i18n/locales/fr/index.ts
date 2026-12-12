@@ -9590,9 +9590,7 @@ export const fr: DeepPartial<FullMessages> = {
                 tasksRemaining: "{remaining} tâches restantes sur {total}",
                 cardAriaLabel: "{id} {title}, {status}",
                 cardAriaHint:
-                    "Appuyez sur Entrée ou Espace pour ouvrir l'aperçu. Les flèches mènent à une tâche liée.",
-                edgeAriaHint:
-                    "Appuyez sur Entrée ou Espace pour sélectionner un lien, puis sur Suppr pour le retirer. Échap annule.",
+                    "Appuyez sur Entrée ou Espace pour ouvrir l'aperçu. Les flèches mènent à une tâche liée. L choisit un lien, Suppr le retire.",
                 canvasControls: "Commandes de zoom",
                 canvasMinimap: "Vue d'ensemble",
                 healthSummary: "{actualPct}% fermé · {expectedPct}% attendu",

@@ -6341,9 +6341,7 @@ export const hi: DeepPartial<FullMessages> = {
                 tasksRemaining: "{total} में से {remaining} कार्य शेष हैं",
                 cardAriaLabel: "{id} {title}, {status}",
                 cardAriaHint:
-                    "पूर्वावलोकन खोलने के लिए Enter या Space दबाएँ। तीर कुंजियाँ जुड़े हुए कार्य तक ले जाती हैं।",
-                edgeAriaHint:
-                    "लिंक चुनने के लिए Enter या Space दबाएँ, फिर उसे हटाने के लिए Delete दबाएँ। रद्द करने के लिए Escape दबाएँ।",
+                    "पूर्वावलोकन खोलने के लिए Enter या Space दबाएँ। तीर कुंजियाँ जुड़े हुए कार्य तक ले जाती हैं। L से लिंक चुनें, Delete से हटाएँ।",
                 canvasControls: "ज़ूम नियंत्रण",
                 canvasMinimap: "पूरा नक्शा",
                 healthSummary: "बंद {actualPct}% · अपेक्षित {expectedPct}%",
