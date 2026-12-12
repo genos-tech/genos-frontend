@@ -5,6 +5,7 @@ import { compareText } from "../../../../i18n/collate";
 import type { TaskGraph } from "../types";
 import {
     NO_ASSIGNEE,
+    weekStartIso,
     workdaysFromIso,
     workloadSpread,
     type Schedule,
@@ -57,14 +58,6 @@ export const workloadTone = (amount: number, capacity: number): WorkloadTone => 
     return shown > capacity ? "warning" : "ok";
 };
 
-/** The Monday of the week of a YYYY-MM-DD day. */
-const weekOfIso = (iso: string): string => {
-    const [y, m, d] = iso.split("-").map(Number);
-    const date = new Date(Date.UTC(y, m - 1, d));
-    date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
-    return date.toISOString().slice(0, 10);
-};
-
 export const buildWorkloadGrid = (
     graph: TaskGraph,
     schedule: Schedule,
@@ -91,7 +84,7 @@ export const buildWorkloadGrid = (
     const columnOf = new Map<string, WorkloadColumn>();
     let week: string | null = null;
     for (const day of days) {
-        const monday = unit === "week" ? weekOfIso(day) : day;
+        const monday = unit === "week" ? weekStartIso(day) : day;
         if (monday !== week) {
             week = monday;
             columns.push({ key: day, capacity: 0, containsToday: false });

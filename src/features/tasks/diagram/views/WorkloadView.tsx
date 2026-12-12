@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "re
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Alert, Box, Button, IconButton, Typography } from "@mui/joy";
 
+import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
@@ -594,9 +595,7 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                         {pickedCell.parts.map(partRow)}
                     </Box>
                 ) : (
-                    <Typography level="body-sm" sx={{ mt: 1, color: g.text.secondary }}>
-                        {text.nothing}
-                    </Typography>
+                    <EmptyState body={text.nothing} size="xs" />
                 )}
             </Box>
         ) : (
@@ -687,11 +686,10 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                         </Box>
                     </>
                 ) : (
-                    <Box sx={{ p: 4, textAlign: "center", color: g.text.secondary }}>
-                        <Typography level="title-sm">
-                            {(graph?.tasks.length ?? 0) > 1 ? text.allDone : text.noTasks}
-                        </Typography>
-                    </Box>
+                    <EmptyState
+                        title={(graph?.tasks.length ?? 0) > 1 ? text.allDone : text.noTasks}
+                        fill
+                    />
                 )}
             </Box>
             {hasRows && (

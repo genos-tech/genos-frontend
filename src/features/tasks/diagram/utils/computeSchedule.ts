@@ -126,6 +126,12 @@ const isoOf = (n: number): string => {
     return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
 };
 
+/** The Monday of the week of a YYYY-MM-DD day; the input itself when it is not a date. */
+export const weekStartIso = (iso: string): string => {
+    const n = dayNumber(iso);
+    return n == null ? iso : isoOf(weekOf(n) * 7 - 3);
+};
+
 /** The working days (YYYY-MM-DD) from `a` to `b`, both included; empty when `b` is before `a`. */
 export const workdaysFromIso = (a: string, b: string): string[] => {
     const from = dayNumber(a);
