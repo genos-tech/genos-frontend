@@ -25,6 +25,10 @@ export type RunwayRow = {
     spareDays: number | null;
     /** The task's own status is WIP: the row says "in progress" instead of offering Start. */
     inProgress: boolean;
+    /** The task's own status, as the project calls it. */
+    status: string | null;
+    customStatusId: number | null;
+    projectId: number | null;
     /** Ids of the open work items that block this one. */
     waitsOn: number[];
     /** Ids of the open work items that wait on this one. */
@@ -73,6 +77,9 @@ const rowOfOpen = (
     late: s.late,
     spareDays: s.spareDays,
     inProgress: (task?.status ?? "").toLowerCase() === "wip",
+    status: task?.status ?? null,
+    customStatusId: task?.customStatusId ?? null,
+    projectId: task?.projectId ?? null,
     waitsOn: s.waitingOn,
     unlocks,
     outsideBlockers: s.outsideBlockers,
@@ -116,6 +123,9 @@ export const buildRunwayRows = (
                 late: false,
                 spareDays: null,
                 inProgress: false,
+                status: t.status ?? null,
+                customStatusId: t.customStatusId ?? null,
+                projectId: t.projectId ?? null,
                 waitsOn: [],
                 unlocks: [],
                 outsideBlockers: 0,

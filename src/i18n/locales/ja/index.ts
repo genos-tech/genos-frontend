@@ -1055,7 +1055,6 @@ export const ja: DeepPartial<FullMessages> = {
         },
         diagram: {
             milestoneFallback: "マイルストーン",
-            label: "{title} · 図",
         },
         dates: {
             today: "今日",
@@ -8906,7 +8905,7 @@ export const ja: DeepPartial<FullMessages> = {
                 sayTooMuch:
                     "{person}さんの負担が大きすぎます：残り{left}ポイントのうち{points}ポイント。均等に分けると約{share}ポイントです。",
                 saySpread:
-                    "作業は分散しています。均等割り（約{share}ポイント）を大きく超える人はいません。",
+                    "作業は分散しています。均等割り（約{share}）を大きく超える人はいません。",
                 todayIs: "今日は{date}です。",
                 milestone: {
                     dueIn: "このマイルストーンの期限は{date}で、あと{count, plural, other {#日}}です。",
@@ -8973,7 +8972,7 @@ export const ja: DeepPartial<FullMessages> = {
                 hintMark: "縦線は均等割りの量（約{share}ポイント）です。",
                 hintShare: "担当者のいるポイントを、未完了タスクを持つ人数で割った値です。",
                 hintTooMuch:
-                    "均等割りの1.5倍以上を持つ人に表示します。担当者が1人のときは比べる相手がいません。",
+                    "均等割りの1.5倍以上で、かつ3ポイント以上多い人に表示します。担当者が1人のときは比べる相手がいません。",
                 hintLeft:
                     "未完了タスクのポイントと、完了分を含めた合計です。却下と削除したタスクは数えません。",
                 hintSure: "これらの数値は、タスクに設定された作業量レベルと期限にもとづきます。",
@@ -9063,7 +9062,7 @@ export const ja: DeepPartial<FullMessages> = {
                 late: "{count, plural, other {# 件が期限切れ}}",
                 over: "{count, plural, other {# 件が超過}}",
                 noSpare: "{count} 件は余裕日なし",
-                estimated: "{count} 件は日付を算出",
+                estimated: "{count} 件は推定日",
             },
             // TODO(copy): MIP-3114 native reader.
             runway: {
@@ -9076,13 +9075,12 @@ export const ja: DeepPartial<FullMessages> = {
                 late: "遅延",
                 start: "開始",
                 startLabel: "{task}を開始",
-                inProgress: "進行中",
                 waitsOn: "{tasks}を待っています",
                 waitsOutside: "このグラフ外の{count, plural, other {#件}}のタスクを待っています",
                 unlocks: "{tasks}を止めています",
                 markBlocks: "選択中のタスクを止めています",
                 markHeldUp: "選択中のタスクに止められています",
-                workedOutAria: "算出した日付 {date}。日付を設定",
+                workedOutAria: "推定日 {date}。日付を設定",
                 openTask: "タスクを開く",
                 setDate: "日付を設定",
                 person: "担当",
@@ -9177,7 +9175,7 @@ export const ja: DeepPartial<FullMessages> = {
                     head: "このプロジェクトの未完了マイルストーンをすべて数えます（完了済みは除く）。判定は1件につき1つで、期限と未完了タスクから求めます。",
                     late: "期限を過ぎても、未完了のタスクがあります。",
                     miss: "今日からタスクを並行して進めても、期限より後に終わる見込みです。未完了タスクの工数レベル、日付、ブロック関係から計算します。",
-                    wait: "未完了タスクがすべて Pending か Blocked、または未完了のタスクを待っているため、今は誰も進められません。",
+                    wait: "未完了タスクがすべて Pending か Blocked、または未完了のタスクを待っているため、今は誰も進められません。または、別のマイルストーンがこのマイルストーン全体をブロックしています。",
                     ok: "最短の完了日が期限以内で、今すぐ進められるタスクが1件以上あります。",
                     noDate: "比べる日付がありません。期限を設定すると判定されます。",
                     empty: "マイルストーンは未完了ですが、未完了のタスクがないため、まだ判定できません。",
@@ -9205,19 +9203,19 @@ export const ja: DeepPartial<FullMessages> = {
             },
             // TODO(copy): MIP-3116 native reader.
             lineMap: {
-                ariaLabel: "マイルストーンのラインマップ。各ラインは互いに待つタスクの連なりです",
+                ariaLabel:
+                    "ラインマップ。各ラインは、前のタスクが次のタスクをブロックする連なりです",
                 empty: "描画する未完了タスクはありません",
                 today: "今日",
                 stopName: "{id}、{title}、{date}、{spare}",
-                dateWorkedOut: "{date}(算出)",
+                dateWorkedOut: "{date}(推定)",
                 spare: "余裕{count, plural, other {#日}}",
                 noSpare: "余裕日なし",
                 over: "{count, plural, other {#日}}超過",
                 late: "遅延",
-                legendWork: "作業",
                 legendWait: "待ち",
                 legendSlack: "余裕",
-                legendWorkedOut: "推定の日付",
+                legendWorkedOut: "推定",
                 legendLate: "遅れ",
                 legendCritical: "終了日を決める",
                 person: "担当者",
@@ -9254,30 +9252,13 @@ export const ja: DeepPartial<FullMessages> = {
                 moving: "期限 {date}。Enterで保存、エスケープキーで取り消します。",
                 moveHint: "シフトキーを押しながら左右の矢印キーで期限を変更します。",
                 cannotMove: "このプロジェクトはアーカイブ済みのため、日付は変更できません。",
-                legendLink: "ほかの待ち",
                 legendOutsideMilestone: "別のマイルストーン",
                 legendOutsideTask: "このグラフの外",
                 summary: {
-                    chains: "互いに待ち合うタスクの連なりを線で表しています。",
-                    noChains:
-                        "ここには他のタスクを待つ未完了タスクがないため、1 本の線は 1 つのタスクです。",
-                    milestone: {
-                        red: "「{task}」で終わる赤い連なりが、このマイルストーンの終了日を決めます：{date}。",
-                    },
-                    task: {
-                        red: "「{task}」で終わる赤い連なりが、このタスクの終了日を決めます：{date}。",
-                    },
-                    afterDue: "{count, plural, other {期限より # 稼働日あとです。}}",
-                    beforeDue: "{count, plural, other {期限より # 稼働日前です。}}",
-                    onDue: "期限の日ちょうどで、余裕はありません。",
-                    afterSprint: "{count, plural, other {スプリント終了より # 稼働日あとです。}}",
-                    beforeSprint: "{count, plural, other {スプリント終了より # 稼働日前です。}}",
-                    onSprint: "スプリント終了日ちょうどで、余裕はありません。",
-                    noTarget: "比べる期限は設定されていません。",
-                    lateTasks: "{count, plural, other {# 件のタスクが期限切れです。}}",
                     dueAfterParent:
                         "{count, plural, other {#件のタスクは期限が親タスクより後です。}}",
                     hint: "タスク間の依存関係から計算しています。タスクは期限の日に終わり、待ち先が遅れればその後になります。期限がなければEffortレベルから推定します。稼働日は月曜〜金曜です。",
+                    decides: "「{task}」で終わる太いラインが、この日付を決めています。",
                 },
                 sure: {
                     title: "どのくらい確かですか？",
@@ -9287,7 +9268,6 @@ export const ja: DeepPartial<FullMessages> = {
                         "{total} 件中 {count} 件の終了日は、期限がないためEffortレベルから推定しています。",
                     noEffort:
                         "{total} 件中 {count} 件はEffortレベルがないため、1 日と数えています。",
-                    allLinked: "すべての未完了タスクに依存関係があります。",
                     noLinks:
                         "{count, plural, other {# 件のタスクには依存関係がありません。何かを待つ必要があっても、この表示ではわかりません。}}",
                     outsideMilestone:
@@ -9295,6 +9275,11 @@ export const ja: DeepPartial<FullMessages> = {
                     outsideTask:
                         "{count, plural, other {# 件のタスクがこのグラフの外の作業を待っています。その作業の日数は数えていないため、終了は遅くなることがあります。}}",
                     loop: "{tasks} は互いに待ち合って循環しているため、正しい順番がありません。依存関係を 1 つ外してください。",
+                    estimatedShort: "{total} 件中 {count} 件が推定",
+                    noEffortShort: "Effortなし {count} 件",
+                    noLinksShort: "リンクなし {count} 件",
+                    outsideShort: "外部によるブロック {count} 件",
+                    dueAfterParentShort: "親より期限が遅い {count} 件",
                 },
                 outside: {
                     milestone: "このマイルストーンの外",
@@ -9304,13 +9289,12 @@ export const ja: DeepPartial<FullMessages> = {
                 },
                 // What each word, figure and estimated date means.
                 tips: {
-                    lines: "各ラインは、互いに待ち合うタスクの連なりです。丸はそれぞれ 1 つのタスクで、完了予定日の位置にあります。余裕日数が少ないラインから順に並びます。",
-                    work: "実線はタスクの作業日数で、完了予定日から数えて表示します。Effort レベルに応じて 1〜5 稼働日です（未設定は 1 日）。",
-                    wait: "破線は作業を数えていない期間です。ラインの次のタスクはまだ始まっていません。",
+                    lines: "各ラインは、前のタスクが次のタスクをブロックする連なりです。丸はそれぞれ 1 つのタスクで、完了予定日の位置にあります。太い部分は作業日、細い部分はその間の時間です。余裕日数が少ないラインから順に並びます。",
+                    wait: "Pending、Blocked、または未完了のタスクにブロックされているタスクです。",
                     slack: "薄い延長線は、ラインの最後のタスクが余裕日数を使い切らずに、どこまで遅れて完了できるかを示します。",
                     critical:
-                        "赤い連なりは最後に終わるため、全体の終了日を決めます。ここが遅れると終了日が動くことがあります。ほかの連なりは灰色です。",
-                    late: "「!」の付いた赤い丸は、期限を過ぎたタスクです。Genos は早くても次の稼働日に完了すると見込みます。",
+                        "太いラインは最後に終わるため、全体の終了日を決めます。ここが遅れると終了日が動くことがあります。",
+                    late: "「!」は期限を過ぎたタスクです。Genos は早くても次の稼働日に完了すると見込みます。ラインの赤い部分は、期限を過ぎた部分です。",
                     showRest:
                         "{count, plural, other {余裕日数が多い # 本のラインを非表示にしています。押すと表示します。}}",
                     showFewer: "余裕日数が少ない {count} 本の表示に戻します。",
@@ -9332,12 +9316,15 @@ export const ja: DeepPartial<FullMessages> = {
                         "このグラフ内の未完了タスクで、これが終わるまでこのタスクは始められません。",
                     unlocks:
                         "このグラフ内の未完了タスクで、このタスクが終わるまで始められません。",
-                    link: "矢印は、あるタスクから、それが終わるまで始められないタスクへ向かいます。赤い連なりの上では赤く、数が多いときはほかの矢印が薄くなります。丸を押すと連なりをたどれます。",
+                    link: "矢印は、あるタスクから、それがブロックしているタスクへ向かいます。丸を押すと連なりをたどれます。",
                     outside:
                         "このタスクは、このグラフにない未完了のタスクも待っています。その所属は下に書かれます。丸を押すとどれかがわかります。その作業日数は数えません。",
                     start: "このタスクを WIP（進行中）にします。",
+                    todo: "未完了で、すぐに始められるタスクです。",
+                    doing: "作業中（WIP）のタスクです。",
                 },
                 inProgress: "進行中",
+                legendTodo: "未着手",
             },
             errors: {
                 load: "タスクグラフを読み込めませんでした。",
@@ -9384,6 +9371,8 @@ export const ja: DeepPartial<FullMessages> = {
                 barDashed: "点線：推定した日付です。",
                 waitsOn:
                     "このグラフ内の未完了タスクで、これが終わるまでこのタスクは始められません。",
+                rootBlockers:
+                    "全体が、外部の未完了の作業にブロックされています。その日数は数えていないため、表示より遅く終わることがあります。",
                 waitsOutside:
                     "このグラフの外にある未完了の待ち先です。このタスクを止めますが、予定の日数には加えません。",
                 unlocks: "このグラフ内の未完了タスクで、このタスクが終わるまで始められません。",
@@ -9428,6 +9417,10 @@ export const ja: DeepPartial<FullMessages> = {
                 cardAriaLabel: "{id} {title}、{status}",
                 cardAriaHint:
                     "Enter キーまたはスペースキーでプレビューを開きます。矢印キーでリンクされたタスクへ移動します。",
+                edgeAriaHint:
+                    "Enter キーまたはスペースキーでリンクを選び、削除キーで削除します。エスケープキーでキャンセルします。",
+                canvasControls: "ズーム操作",
+                canvasMinimap: "全体マップ",
                 healthSummary: "完了済み {actualPct}% · 予想 {expectedPct}%",
                 expectedByToday: "今日までの予想: {expectedPct}%",
                 openBlockerOne: "未解決のブロッカー {count} 件",

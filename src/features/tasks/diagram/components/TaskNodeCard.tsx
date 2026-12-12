@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import LaunchRoundedIcon from "@mui/icons-material/LaunchRounded";
@@ -37,6 +37,7 @@ import {
 } from "./nodeParts";
 import { NodeStatusPicker } from "./NodeStatusPicker";
 import { dueToneOf, NODE_TITLE_MIN_HEIGHT, scheduleDateText, useScheduleLabel } from "./nodeTone";
+import { useCardControlsOutOfTabOrder } from "./useCardControlsOutOfTabOrder";
 
 /**
  * One task as a node of the graph (MIP-1124 3/3): the family's card surface and
@@ -90,17 +91,7 @@ export const TaskNodeView = ({
     // dimmed card still shows whose task it is and never mislabels itself.
     const isExternal = isGhost || !!isDimmed;
 
-    // MIP-1830: on the graph, the card is one Tab stop (React Flow's node wrapper, named by
-    // the card). The controls inside it (status, dates, open, add) are taken out of the Tab
-    // order: a keyboard user opens the preview, which has all of them. Mouse and touch are
-    // unchanged. Set after every render, so a control that appears later is covered too.
-    const cardRef = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => {
-        if (!withHandles) return;
-        cardRef.current
-            ?.querySelectorAll<HTMLElement>("button, input, select, textarea, [tabindex]")
-            .forEach((el) => el.setAttribute("tabindex", "-1"));
-    });
+    const cardRef = useCardControlsOutOfTabOrder(withHandles);
 
     const [editing, setEditing] = useState(false);
     const [dateEditorOpen, setDateEditorOpen] = useState(false);
@@ -205,7 +196,10 @@ export const TaskNodeView = ({
                     // `onOpenPreview`).
                     <AppTooltip title={t.tasks.diagram.tooltips.openTask}>
                         <Box component="span" sx={{ display: "inline-flex" }}>
-                            <NodeIconButton onClick={onOpenPreview}>
+                            <NodeIconButton
+                                label={t.tasks.diagram.tooltips.openTask}
+                                onClick={onOpenPreview}
+                            >
                                 <LaunchRoundedIcon sx={{ fontSize: 14 }} />
                             </NodeIconButton>
                         </Box>
@@ -362,7 +356,11 @@ export const TaskNodeView = ({
                 {!isExternal && (
                     <AppTooltip title={t.tasks.diagram.tooltips.addSubTask}>
                         <Box component="span" sx={{ display: "inline-flex" }}>
-                            <NodeIconButton size={24} onClick={() => void onAddSubtask()}>
+                            <NodeIconButton
+                                label={t.tasks.diagram.tooltips.addSubTask}
+                                size={24}
+                                onClick={() => void onAddSubtask()}
+                            >
                                 <AddRoundedIcon sx={{ fontSize: 16 }} />
                             </NodeIconButton>
                         </Box>

@@ -3,12 +3,12 @@ import { useMemo } from "react";
 
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
-import { g } from "../../../../../theme/tokens";
 import { formatMonthDay, todayCalendarIso } from "../../../../../utils/calendarDate";
 import type { TaskGraph } from "../../types";
 import type { Schedule, ScheduledTask, TargetSource } from "../../utils/computeSchedule";
 import { layoutLineMap, type LineMap } from "../../utils/layoutLineMap";
 import { lineMapFacts, type LineMapFacts } from "../../utils/lineMapFacts";
+import { lookOf } from "./statusLook";
 import { withFinished } from "./withFinished";
 
 export const MAX_LINES = 12;
@@ -39,7 +39,7 @@ export type OutsideTask = { taskId: number; displayId: string; title: string; fr
 export type LineMapModel = {
     map: LineMap;
     visibleCount: number;
-    /** The chain that sets the end date (red), and its links as "from-to". */
+    /** The chain that sets the end date (drawn thicker), and its links as "from-to". */
     critical: ReadonlySet<number>;
     criticalLinks: ReadonlySet<string>;
     /** How many lines are drawn before "show the rest". */
@@ -59,10 +59,6 @@ export type LineMapModel = {
     /** The graph is a milestone's, not a task's. */
     isMilestone: boolean;
 };
-
-/** Red is for one thing: the chain that sets the end date. Everything else is one quiet grey. */
-export const chainColor = (onChain: boolean): string =>
-    onChain ? g.danger.solid : g.text.tertiary;
 
 const outsideName = (row: object | undefined): string | undefined => {
     const r = row as { milestoneName?: string | null; projectName?: string | null } | undefined;
@@ -206,7 +202,15 @@ export const useLineMapText = () => {
         const d = dateText(task.scheduled.end);
         return task.scheduled.estimated ? `~${d}` : d;
     };
-    /** The accessible name of a stop: id, title, date and spare days (late says so). */
+    /** What the dot's shape says, in words. */
+    const lookText = (task: TaskInfo): string =>
+        ({
+            todo: text.legendTodo,
+            doing: text.inProgress,
+            waiting: text.legendWait,
+            done: doneText,
+        })[lookOf(task)];
+    /** The accessible name of a stop: id, title, date, spare days and status. */
     const nameOf = (task: TaskInfo): string => {
         if (task.done) return `${task.displayId}, ${task.title}, ${doneText}`;
         const d = dateText(task.scheduled.end);
@@ -217,7 +221,7 @@ export const useLineMapText = () => {
             date,
             spare: spareText(task.scheduled.spareDays),
         });
-        return task.scheduled.late ? `${base}, ${text.late}` : base;
+        return [base, task.scheduled.late && text.late, lookText(task)].filter(Boolean).join(", ");
     };
     /** Where a task's finish date comes from: estimated, past due, moved by a blocker, or set. */
     const dateTip = (task: TaskInfo): string => {
@@ -258,6 +262,7 @@ export const useLineMapText = () => {
         spareText,
         dateOf,
         nameOf,
+        lookText,
         dateTip,
         spareTip,
         waitsText,

@@ -465,7 +465,11 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                             }}
                         >
                             <ViewHint
-                                hint={words.hintBucket[b]}
+                                hint={
+                                    b === "none"
+                                        ? `${words.hintBucket[b]} ${words.noDateWhy}`
+                                        : words.hintBucket[b]
+                                }
                                 sx={{
                                     ...type(empty ? "body-xs" : "title-sm"),
                                     display: "inline-flex",
@@ -491,11 +495,6 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                     </Box>
                                 )}
                             </Box>
-                            {b === "none" && !empty && (
-                                <Box data-testid="no-date-why" sx={{ mt: 0.5 }}>
-                                    {words.noDateWhy}
-                                </Box>
-                            )}
                         </Box>
                         {work.people.map((person, p) => {
                             const points = person.buckets[b] ?? 0;

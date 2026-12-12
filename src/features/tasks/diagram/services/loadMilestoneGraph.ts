@@ -6,12 +6,8 @@ import type { Milestone } from "../../sprint-milestone/types";
 import { isOpenBlockerStatus } from "../../utils/blockerStatus";
 import { effectiveStatusOf, selectAncestorVerdicts } from "../../utils/closedByAncestor";
 import { MilestoneProgress, NO_ROOT_TASK_ID, TaskGraph } from "../types";
-import {
-    assembleDependencies,
-    collectDescendantTree,
-    indexById,
-    loadAllProjectTasks,
-} from "./loadTaskGraph";
+import { milestoneOwnerOf } from "../utils/milestoneOwner";
+import { assembleDependencies, loadAllProjectTasks } from "./loadTaskGraph";
 
 /**
  * The milestones of a project as graph rows (MIP-3035): each milestone's backing task row, with no
@@ -38,29 +34,41 @@ export const progressByBackingTask = (
     return out;
 };
 
-/** Every task under each milestone, however deep, deleted ones left out. */
+/**
+ * Every task of each milestone, however deep, for its verdict: a task counts in one milestone,
+ * the same one as in Workload (MIP-3154). Deleted rows stay in, so that what is under them reads
+ * as deleted too (`selectAncestorVerdicts`). A status decided by something this list does not
+ * hold (above the milestone, or a parent outside it) is written onto the row.
+ */
 export const tasksByMilestone = (
-    allTasks: TaskTableProps[],
+    allTasks: readonly TaskTableProps[],
     milestones: readonly TaskTableProps[]
 ): Map<number, TaskTableProps[]> => {
-    const byId = indexById(allTasks);
-    const out = new Map<number, TaskTableProps[]>();
-    for (const m of milestones) {
-        const id = Number(m.id);
-        out.set(
-            id,
-            collectDescendantTree(id, allTasks, byId).filter(
-                (t) => Number(t.id) !== id && t.status !== "Deleted" && t.isMilestone !== true
-            )
+    const byId = new Map<string, TaskTableProps>();
+    for (const t of allTasks) if (t.id != null) byId.set(String(t.id), t);
+    const verdicts = selectAncestorVerdicts([...byId.values()]);
+    const ownerOf = milestoneOwnerOf(byId);
+    const out = new Map<number, TaskTableProps[]>(milestones.map((m) => [Number(m.id), []]));
+    for (const t of byId.values()) {
+        if (t.isMilestone === true) continue;
+        const owner = ownerOf(t);
+        const list = owner == null ? undefined : out.get(owner);
+        if (!list) continue;
+        const verdict = verdicts.get(String(t.id));
+        list.push(
+            verdict && Number(verdict.ancestor.id) !== owner
+                ? { ...t, status: effectiveStatusOf(t, verdicts) as TaskTableProps["status"] }
+                : t
         );
     }
     return out;
 };
 
 /**
- * Each link with its blocker's own status, from the rows where the lookup did not say. A link
- * read from the blocker's side carries the BLOCKED task's status, and one milestone's schedule
- * has no row for a blocker that sits in another: without this a closed one would still hold it.
+ * Each link with its blocker's status as it reads, from the rows. A link read from the blocker's
+ * side carries the BLOCKED task's status, one read from the other side the blocker's OWN status,
+ * and one milestone's schedule has no row for a blocker that sits in another: without this a
+ * closed one, or one under a deleted task, would still hold it.
  */
 const withBlockerStatus = (
     edges: TaskGraph["dependencyEdges"],
@@ -70,7 +78,7 @@ const withBlockerStatus = (
     const verdicts = selectAncestorVerdicts(allTasks);
     return edges.map((e) => {
         const blocker = byId.get(e.blockerTaskId);
-        return e.blockerStatus != null || !blocker
+        return !blocker || (e.blockerStatus != null && !verdicts.has(String(e.blockerTaskId)))
             ? e
             : { ...e, blockerStatus: effectiveStatusOf(blocker, verdicts) };
     });

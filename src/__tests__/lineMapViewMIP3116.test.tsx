@@ -264,7 +264,7 @@ describe("LineMapView", () => {
         renderView(computeSchedule(graph, TODAY), graph);
         fireEvent.click(screen.getByText("Sets the end date"));
         expect((await screen.findByRole("tooltip")).textContent).toContain(
-            "The red chain ends last"
+            "The thick line ends last"
         );
     });
 
@@ -436,9 +436,10 @@ describe("complex dependencies", () => {
         const data = dataOf(graph);
         const { container } = renderView(schedule, graph, data);
         expect(container.querySelector('[data-outside="10"]')).toBeTruthy();
-        expect(screen.getByTestId("line-map-sure").textContent).toContain(
-            "1 task waits on work outside this milestone"
+        const sure = within(screen.getByTestId("line-map-sure")).getByText(
+            "1 blocked from outside"
         );
+        expect(sure.getAttribute("data-hint")).toContain("outside this milestone");
         fireEvent.click(screen.getByRole("button", { name: /T-10,/ }));
         const panel = screen.getByTestId("line-map-panel");
         expect(panel.textContent).toContain("T-900 Outside 900 · outside this milestone");
@@ -462,7 +463,7 @@ describe("complex dependencies", () => {
         expect(screen.getAllByRole("button", { name: /Task number/ })).toHaveLength(4);
     });
 
-    it("says in one sentence what the view is and when the milestone ends", () => {
+    it("says when the milestone ends, and which line decides it in the tooltip", () => {
         const graph = shape(
             [
                 { id: 10, effort: "Extensive" },
@@ -473,8 +474,14 @@ describe("complex dependencies", () => {
         );
         renderView(computeSchedule(graph, TODAY), graph);
         expect(screen.getByTestId("line-map-summary").textContent).toBe(
-            "These are chains of tasks that wait on each other. The red chain ending with “Launch review” decides when this milestone ends: Dec 18. That is 3 working days after its due date."
+            "Finishes Dec 18, 3 working days after the due date"
         );
+        expect(
+            screen
+                .getByText(/^Finishes Dec 18/)
+                .closest("[data-hint]")
+                ?.getAttribute("data-hint")
+        ).toContain("The thick line ending with “Launch review” sets this date.");
     });
 
     it("says how sure the dates are", () => {
@@ -483,9 +490,13 @@ describe("complex dependencies", () => {
             [[10, 11]]
         );
         renderView(computeSchedule(graph, TODAY), graph);
-        expect(screen.getByTestId("line-map-sure").textContent).toContain(
-            "Finish dates worked out from effort, because no due date is set: 2 of 3. Tasks with no effort level, each counted as 1 day: 1 of 3. 1 task has no links"
+        const sure = within(screen.getByTestId("line-map-sure"));
+        // A count each; the sentence behind it is in its tooltip.
+        expect(sure.getByText("2 of 3 estimated").getAttribute("data-hint")).toContain(
+            "because no due date is set: 2 of 3."
         );
+        expect(sure.getByText("1 without effort").getAttribute("data-hint")).toContain("1 of 3");
+        expect(sure.getByText("1 without links")).toBeTruthy();
     });
 
     it("shows titles at the stops, cut to fit", () => {
@@ -494,7 +505,11 @@ describe("complex dependencies", () => {
         const { container } = renderView(computeSchedule(graph, TODAY), graph);
         const label = container.querySelector('[data-stop="10"] text:last-of-type')?.textContent;
         expect(label).toBe(fitLabel(long));
-        expect(label?.endsWith("…")).toBe(true);
+        // The mark after it keeps the "…" at the end of a name read in the other direction.
+        expect(label?.endsWith("…\u200e")).toBe(true);
+        expect(fitLabel("مراجعة شاشات تسجيل الدخول في التطبيق الجديد قبل الإصدار")).toMatch(
+            /…\u200f$/
+        );
         expect(fitLabel("Short")).toBe("Short");
         expect(labelWidth("日本語")).toBeGreaterThan(labelWidth("abc"));
     });
@@ -531,7 +546,7 @@ describe("complex dependencies", () => {
 });
 
 describe("what the words may claim", () => {
-    it("calls the chain that ends last red, also while it can still slip (MIP-3145)", () => {
+    it("marks the line that ends last, also while it can still slip (MIP-3145)", () => {
         const graph = shape(
             [
                 { id: 10, due: "2026-12-04" },
@@ -541,8 +556,8 @@ describe("what the words may claim", () => {
             "2026-12-18"
         );
         renderView(computeSchedule(graph, TODAY), graph);
-        const text = screen.getByTestId("line-map-summary").textContent;
-        expect(text).toContain("The red chain ending with");
+        expect(screen.getAllByTestId("finish-flag").length).toBeGreaterThan(0);
+        expect(screen.getByText("Sets the end date")).toBeTruthy();
     });
 
     it("draws the chain it names, also past the first twelve lines", () => {
@@ -569,7 +584,7 @@ describe("what the words may claim", () => {
         const schedule = computeSchedule(graph, TODAY);
         expect(schedule.byId.get(11)?.outsideBlockerIds).toEqual([900]);
         renderView(schedule, graph);
-        expect(screen.getByTestId("line-map-sure").textContent).not.toContain("no links");
+        expect(screen.getByTestId("line-map-sure").textContent).not.toContain("without links");
         expect(screen.getByRole("button", { name: /T-11,.*Waits on T-900/ })).toBeTruthy();
     });
 
@@ -590,7 +605,7 @@ describe("the dense map (MIP-3145)", () => {
             opacity: Number(el.getAttribute("opacity")),
         }));
 
-    it("fades the arrows off the red chain when there are many", () => {
+    it("fades the arrows off the thick line when there are many", () => {
         // Ten tasks all wait on task 10: nine arrows between lines, at most one on the chain.
         const graph = shape(
             Array.from({ length: 11 }, (_, i) => ({ id: 10 + i })),

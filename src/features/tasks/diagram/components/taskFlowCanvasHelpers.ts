@@ -1,6 +1,7 @@
 import { Edge, MarkerType, Node } from "@xyflow/react";
 
 import type { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
+import { fmt } from "../../../../i18n";
 import { TaskTableProps } from "../../../../types/tasks";
 import { parseCalendarDate } from "../../../../utils/calendarDate";
 import { isFinishedStatus, isUncountedStatus } from "../../meta/taskStatuses";
@@ -84,6 +85,14 @@ export const computeOverview = (
         if (t.dueDate && (spanEnd == null || t.dueDate > spanEnd)) {
             spanEnd = t.dueDate;
         }
+    }
+    // A root with its own due date is due on that date, whatever the dates under it say: the
+    // schedule views judge the work against it, and the header stands right above them.
+    const root = liveTasks.find((t) => t.id != null && Number(t.id) === rootTaskId);
+    if (root?.dueDate) {
+        spanEnd = root.dueDate;
+        spanStart = root.startDate || spanStart;
+        if (spanStart != null && spanStart > spanEnd) spanStart = null;
     }
     let spanDays: number | null = null;
     if (spanStart && spanEnd) {
@@ -542,3 +551,36 @@ export const buildSprintLookup = (
     }
     return out;
 };
+
+export type EdgeWords = {
+    blocks: string;
+    parentChild: string;
+    blocksUnnamed: string;
+    parentChildUnnamed: string;
+};
+
+/**
+ * Each link's accessible name: the two items it joins. React Flow's own is "Edge from 502 to
+ * 505" (row numbers, always English), and it calls every link an "edge".
+ */
+export const nameEdges = (edges: Edge[], words: EdgeWords): Edge[] =>
+    edges.map((edge) => {
+        const { kind, sourceTitle, targetTitle } = (edge.data ?? {}) as {
+            kind?: string;
+            sourceTitle?: string | null;
+            targetTitle?: string | null;
+        };
+        const named = !!sourceTitle && !!targetTitle;
+        return {
+            ...edge,
+            ariaLabel:
+                kind === "dependency"
+                    ? named
+                        ? fmt(words.blocks, { source: sourceTitle, target: targetTitle })
+                        : words.blocksUnnamed
+                    : named
+                      ? fmt(words.parentChild, { parent: sourceTitle, child: targetTitle })
+                      : words.parentChildUnnamed,
+            domAttributes: { ...edge.domAttributes, "aria-roledescription": undefined },
+        };
+    });

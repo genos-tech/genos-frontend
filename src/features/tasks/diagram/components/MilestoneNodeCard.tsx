@@ -34,6 +34,7 @@ import {
     scheduleDateText,
     useScheduleLabel,
 } from "./nodeTone";
+import { useCardControlsOutOfTabOrder } from "./useCardControlsOutOfTabOrder";
 
 const fmtDate = (iso: string | null | undefined, locale: Locale): string => {
     if (!iso) return "";
@@ -73,6 +74,7 @@ export const MilestoneNodeView = ({
         onAddSubtask,
         onOpenPreview,
     } = data;
+    const cardRef = useCardControlsOutOfTabOrder(withHandles);
     // The status menu stacks ABOVE the enclosing diagram dialog (diagramZIndex.ts).
     const popupZIndex = useDiagramZIndex() + 1;
 
@@ -125,6 +127,7 @@ export const MilestoneNodeView = ({
 
     return (
         <TaskCardFrame
+            ref={cardRef}
             clickable={false}
             emphasis={isInLineage ? "lineage" : isCurrentPreview ? "current" : undefined}
             width={NODE_WIDTH}
@@ -171,7 +174,10 @@ export const MilestoneNodeView = ({
                 <Box sx={{ flex: 1 }} />
                 <AppTooltip title={t.tasks.diagram.tooltips.openMilestone}>
                     <Box component="span" sx={{ display: "inline-flex" }}>
-                        <NodeIconButton onClick={onOpenPreview}>
+                        <NodeIconButton
+                            label={t.tasks.diagram.tooltips.openMilestone}
+                            onClick={onOpenPreview}
+                        >
                             <LaunchRoundedIcon sx={{ fontSize: 14 }} />
                         </NodeIconButton>
                     </Box>
@@ -268,6 +274,10 @@ export const MilestoneNodeView = ({
                             size="sm"
                             sx={{ "--LinearProgress-thickness": "5px" }}
                             value={pct}
+                            aria-label={fmt(t.tasks.diagram.tooltips.tasksRemaining, {
+                                remaining: total - closed,
+                                total,
+                            })}
                             determinate
                         />
                         {health && (
@@ -318,7 +328,11 @@ export const MilestoneNodeView = ({
                 {!milestoneGraph && (
                     <AppTooltip title={t.tasks.diagram.tooltips.addTaskToMilestone}>
                         <Box component="span" sx={{ display: "inline-flex" }}>
-                            <NodeIconButton size={24} onClick={() => void onAddSubtask()}>
+                            <NodeIconButton
+                                label={t.tasks.diagram.tooltips.addTaskToMilestone}
+                                size={24}
+                                onClick={() => void onAddSubtask()}
+                            >
                                 <AddRoundedIcon sx={{ fontSize: 16 }} />
                             </NodeIconButton>
                         </Box>

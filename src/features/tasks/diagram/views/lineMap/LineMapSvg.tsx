@@ -23,8 +23,18 @@ import {
     xOfDay,
 } from "../../utils/lineMapGeometry";
 import { ArrowAction, LinkHandle, LinkPreview } from "./LineMapLinkUi";
-import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
+import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { MoveMark } from "./MoveMark";
+import { FinishFlag, StatusDot } from "./StatusDot";
+import {
+    gapWidth,
+    LATE_COLOR,
+    lineDash,
+    lineOpacity,
+    LOOK_COLOR,
+    lookOf,
+    workWidth,
+} from "./statusLook";
 import { StopCard } from "./StopCard";
 import { useDotAt, type DotMoveApi, type DragTrack } from "./useDotMove";
 import { useHotArrow } from "./useHotArrow";
@@ -32,7 +42,7 @@ import { useLinkDrag } from "./useLinkDrag";
 import type { LinksApi } from "./useLinks";
 import { useStopCard } from "./useStopCard";
 
-const R = 7;
+const R = 8;
 /** The handle sits beside the dot and above the line, clear of the next dot on it. */
 const HANDLE_DX = 13;
 const HANDLE_DY = 12;
@@ -69,8 +79,8 @@ const FROM_MAX_PX = 120;
 
 /**
  * The map: one horizontal line per chain of tasks, time left to right (right to left in `ar`).
- * Solid = days of work, dashed = waiting, faint tail = how late the line may end. Plain SVG with
- * design tokens. A dot can be dragged to another day, which sets its due date (MIP-3147).
+ * Thick = days of work in the colour of the task's status, thin = time in between, red = past a
+ * due date, faint tail = how late the line may end (MIP-3159). Plain SVG with design tokens. A dot can be dragged to another day, which sets its due date (MIP-3147).
  */
 export const LineMapSvg = ({
     model,
@@ -90,6 +100,7 @@ export const LineMapSvg = ({
     const { locale } = useTranslation(withTasks);
     const { text, nameOf, waitsText } = useLineMapText();
     const { map, visibleCount, info, critical, criticalLinks } = model;
+    const decidingId = model.facts.deciding?.task.taskId;
     const todayDay = map.axis === "epochDay" ? epochOf(model.todayIso) : null;
     const dueDay = map.axis === "epochDay" && model.deadline ? epochOf(model.deadline.iso) : null;
     const axis = useMemo(
@@ -191,8 +202,8 @@ export const LineMapSvg = ({
         side === "above" ? y - 19 - level * LABEL_LINE_PX : y + 27 + level * LABEL_LINE_PX;
 
     // The links between lines, each as a curve that arrives from above or below its task, so it
-    // never lies along the line it leaves or the one it joins. Red on the chain that sets the end
-    // date; with a task picked, accent on its chain. The rest fade when there are many.
+    // never lies along the line it leaves or the one it joins. Thicker on the chain that sets the
+    // end date; with a task picked, accent on its chain. The rest fade when there are many.
     const faded = map.links.length > DENSE_LINKS ? 0.25 : 0.7;
     const links = map.links
         .filter((l) => l.fromLine < visibleCount && l.toLine < visibleCount)
@@ -210,7 +221,7 @@ export const LineMapSvg = ({
             const mid = y1 === y2 ? y1 - 34 : (y1 + tip) / 2;
             const picked = !!chain && chain.has(l.fromTaskId) && chain.has(l.toTaskId);
             const key = `${l.fromTaskId}-${l.toTaskId}`;
-            const red = !chain && criticalLinks.has(key);
+            const main = !chain && criticalLinks.has(key);
             return [
                 {
                     key,
@@ -220,10 +231,10 @@ export const LineMapSvg = ({
                     at: { x: (x1 + x2) / 2, y: (y1 + 6 * mid + tip) / 8 },
                     d: `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${tip}`,
                     head: `M${x2},${tip} L${x2 - 3.5},${tip - down * 6} L${x2 + 3.5},${tip - down * 6} Z`,
-                    color: picked ? g.accent.solid : chainColor(red),
-                    width: picked || red ? 2.25 : 1.25,
-                    opacity: chain ? (picked ? 1 : 0.1) : red ? 1 : faded,
-                    top: picked || red,
+                    color: picked ? g.accent.solid : main ? g.text.secondary : g.text.tertiary,
+                    width: main ? 3.5 : picked ? 2.25 : 1.25,
+                    opacity: chain ? (picked ? 1 : 0.1) : main ? 1 : faded,
+                    top: picked || main,
                 },
             ];
         })
@@ -553,7 +564,7 @@ export const LineMapSvg = ({
                 {shownTicks.map((tk) => (
                     <text
                         key={tk.day}
-                        fill={tk.major ? g.text.secondary : g.text.tertiary}
+                        fill={g.text.secondary}
                         fontSize={11}
                         fontWeight={tk.major ? 600 : 400}
                         textAnchor="middle"
@@ -723,10 +734,21 @@ export const LineMapSvg = ({
                                     const end = dayFor(task.taskId, endDay);
                                     const before = workStart(Math.floor(end));
                                     const after = workStart(Math.ceil(end));
-                                    const sx = x(
-                                        before + (after - before) * (end - Math.floor(end))
-                                    );
-                                    const ex = x(end);
+                                    const from =
+                                        before + (after - before) * (end - Math.floor(end));
+                                    // What lies past a due date is red: the task's own (a held
+                                    // dot takes its new one along), or the map's.
+                                    const own =
+                                        task.dueDate && move?.taskId !== task.taskId
+                                            ? epochOf(task.dueDate)
+                                            : Infinity;
+                                    const limit = task.done
+                                        ? Infinity
+                                        : Math.min(own, dueDay ?? Infinity);
+                                    const cut = Math.min(Math.max(limit, from), end);
+                                    const look = lookOf(task);
+                                    const main = critical.has(task.taskId);
+                                    const w = workWidth(main);
                                     const prev = i > 0 ? tasks[i - 1] : null;
                                     const px = prev
                                         ? x(
@@ -736,51 +758,65 @@ export const LineMapSvg = ({
                                               )
                                           )
                                         : null;
-                                    const color = chainColor(critical.has(task.taskId));
                                     return (
                                         <g key={task.taskId} opacity={dim(task.taskId)}>
                                             {px != null && (
                                                 <line
-                                                    strokeDasharray="3 4"
-                                                    strokeWidth={2}
+                                                    // The way out of a finished task is done too.
+                                                    opacity={prev!.done ? lineOpacity("done") : 1}
                                                     x1={px}
-                                                    x2={sx}
+                                                    x2={x(from)}
                                                     y1={y}
                                                     y2={y}
                                                     stroke={
                                                         prev!.done
-                                                            ? g.border.strong
-                                                            : chainColor(
-                                                                  critical.has(task.taskId) &&
+                                                            ? LOOK_COLOR.done
+                                                            : g.border.strong
+                                                    }
+                                                    strokeWidth={
+                                                        prev!.done
+                                                            ? workWidth(false)
+                                                            : gapWidth(
+                                                                  main &&
                                                                       critical.has(prev!.taskId)
                                                               )
                                                     }
                                                 />
                                             )}
-                                            <line
-                                                stroke={task.done ? g.border.strong : color}
-                                                strokeLinecap="round"
-                                                strokeWidth={5}
-                                                x1={sx}
-                                                x2={ex}
-                                                y1={y}
-                                                y2={y}
-                                            />
+                                            {(
+                                                [
+                                                    [from, cut, LOOK_COLOR[look]],
+                                                    [cut, end, LATE_COLOR],
+                                                ] as const
+                                            ).map(
+                                                ([a, b, color]) =>
+                                                    b > a && (
+                                                        <line
+                                                            key={color}
+                                                            data-work={task.taskId}
+                                                            opacity={lineOpacity(look)}
+                                                            stroke={color}
+                                                            strokeDasharray={lineDash(look, w)}
+                                                            strokeLinecap="round"
+                                                            strokeWidth={w}
+                                                            x1={x(a)}
+                                                            x2={x(b)}
+                                                            y1={y}
+                                                            y2={y}
+                                                        />
+                                                    )
+                                            )}
                                         </g>
                                     );
                                 })}
                                 {map.axis !== "epochDay" && (
                                     <line
-                                        opacity={0.6}
-                                        strokeDasharray="3 4"
+                                        stroke={g.border.strong}
                                         strokeWidth={2}
                                         x1={x(line.startDay)}
                                         x2={x(line.endDay)}
                                         y1={y}
                                         y2={y}
-                                        stroke={chainColor(
-                                            tasks.every((t) => critical.has(t!.taskId))
-                                        )}
                                     />
                                 )}
                                 {map.axis === "epochDay" &&
@@ -795,7 +831,7 @@ export const LineMapSvg = ({
                                         return (
                                             <line
                                                 opacity={0.28 * dim(last.taskId)}
-                                                stroke={chainColor(critical.has(last.taskId))}
+                                                stroke={g.text.tertiary}
                                                 strokeLinecap="round"
                                                 strokeWidth={5}
                                                 x1={x(end)}
@@ -964,36 +1000,22 @@ export const LineMapSvg = ({
                                                 fill="transparent"
                                                 r={Math.min(R + 8, Math.max(R, axis.dayPx / 2))}
                                             />
-                                            <circle
+                                            <StatusDot
                                                 cx={cx}
                                                 cy={y}
-                                                fill={g.surface.default}
+                                                dashed={task.scheduled.estimated}
+                                                late={task.scheduled.late}
+                                                look={lookOf(task)}
                                                 r={R}
-                                                strokeWidth={task.scheduled.late ? 3 : 2.5}
-                                                stroke={
-                                                    task.done
-                                                        ? g.border.strong
-                                                        : task.scheduled.late
-                                                          ? g.danger.solid
-                                                          : chainColor(onChain)
-                                                }
-                                                strokeDasharray={
-                                                    task.scheduled.estimated ? "3 2" : undefined
-                                                }
                                             />
-                                            {task.scheduled.late && (
-                                                <text
-                                                    fill={g.danger.text}
-                                                    fontSize={10}
-                                                    fontWeight={600}
-                                                    textAnchor="middle"
-                                                    x={cx}
-                                                    y={y + 3.5}
-                                                >
-                                                    !
-                                                </text>
-                                            )}
                                         </g>
+                                        {s.taskId === decidingId && (
+                                            <FinishFlag
+                                                dir={rtl ? -1 : 1}
+                                                x={cx + (rtl ? -1 : 1) * (R + 6)}
+                                                y={y}
+                                            />
+                                        )}
                                         {task.outsideWaits.length > 0 && (
                                             <path
                                                 d={`M${cx - (rtl ? -1 : 1) * (R + 7)},${y - 5} l5,5 l-5,5 l-5,-5 Z`}

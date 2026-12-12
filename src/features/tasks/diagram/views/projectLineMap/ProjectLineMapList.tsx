@@ -70,7 +70,7 @@ export const ProjectLineMapList = ({
                                     component="span"
                                     sx={{
                                         ...type("body-xs"),
-                                        color: g.text.tertiary,
+                                        color: g.text.secondary,
                                         flexShrink: 0,
                                     }}
                                 >
