@@ -597,7 +597,7 @@ describe("computeSchedule: time zones", () => {
         (zone) => {
             process.env.TZ = zone;
             const s = computeSchedule(example(false), TODAY);
-            expect(dayOf(at(s, 46).end)).toBe("12-14");
+            expect(dayOf(at(s, 46).end as string)).toBe("12-14");
             expect(dayOf(at(s, 50).latestEnd as string)).toBe("12-17");
             expect(at(s, 50).spareDays).toBe(0);
             expect(s.target).toBe("2026-12-18");
