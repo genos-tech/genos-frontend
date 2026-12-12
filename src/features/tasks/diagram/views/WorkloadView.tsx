@@ -37,6 +37,7 @@ import {
     type ProjectWorkload,
 } from "./projectWorkloadModel";
 import { ProjectWorkloadBlock, ProjectWorkloadRow } from "./ProjectWorkloadRows";
+import { QUIET_LINE } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import { ViewHint } from "./ViewHint";
 import { WorkloadBoard } from "./WorkloadBoard";
@@ -277,10 +278,8 @@ const WorkloadView = ({
                         position: "absolute",
                         top: 0,
                         bottom: 0,
-                        width: 2,
-                        borderRadius: 1,
-                        background: g.text.primary,
-                        insetInlineStart: `calc(${(work.evenShare / work.maxPoints) * 100}% - 1px)`,
+                        ...QUIET_LINE,
+                        insetInlineStart: `calc(${(work.evenShare / work.maxPoints) * 100}% - 0.5px)`,
                     }}
                 />
             )}
@@ -737,6 +736,21 @@ const WorkloadView = ({
                     {b === "week" ? fmt(text.weekRange, { week: bucketName(b) }) : bucketName(b)}
                 </ViewHint>
             ))}
+            {/* Only "By person" draws the line, and only with someone to share with. */}
+            {!board && work.persons > 1 && (
+                <ViewHint
+                    hint={text.hintShare}
+                    sx={{ display: "inline-flex", alignItems: "center", gap: 0.625 }}
+                >
+                    <Box
+                        aria-hidden="true"
+                        component="span"
+                        data-testid="even-share-key"
+                        sx={{ ...QUIET_LINE, height: 14, mx: "3px" }}
+                    />
+                    {text.keyShare}
+                </ViewHint>
+            )}
         </Box>
     );
 
@@ -904,22 +918,13 @@ const WorkloadView = ({
                                 ? term(text.weightTitle, words.hintWeightWord, words.howWeight)
                                 : term(text.weightTitle, text.hintWeightWord, text.howWeight)}
                             {work.persons > 1 &&
-                                (board ? (
-                                    term(
-                                        text.tooMuchTitle,
-                                        text.hintTooMuch,
-                                        fmt(text.howTooMuchShare, { share: share ?? "" })
-                                    )
-                                ) : (
-                                    <>
-                                        {term(text.markTitle, text.hintShare, text.howMark)}
-                                        {term(
-                                            text.tooMuchTitle,
-                                            text.hintTooMuch,
-                                            text.howTooMuch
-                                        )}
-                                    </>
-                                ))}
+                                (board
+                                    ? term(
+                                          text.tooMuchTitle,
+                                          text.hintTooMuch,
+                                          fmt(text.howTooMuchShare, { share: share ?? "" })
+                                      )
+                                    : term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch))}
                             {work.persons === 1 &&
                                 term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
                             <Box sx={{ display: "none", [NARROW]: { display: "block" } }}>

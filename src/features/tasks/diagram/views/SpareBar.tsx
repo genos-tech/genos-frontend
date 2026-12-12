@@ -8,7 +8,7 @@ import { Box } from "@mui/joy";
 
 import { g } from "../../../../theme/tokens";
 import { FinishFlag } from "./lineMap/StatusDot";
-import { spareFill } from "./spareStyle";
+import { QUIET_LINE, spareFill } from "./spareStyle";
 
 /** Where the line stands, in percent of the bar from its start. */
 const LINE = 60;
@@ -83,8 +83,7 @@ export const SpareBar = ({ spare, estimated = false, cap = false, rtl = false }:
                     top: cap ? 14 : 0,
                     bottom: 0,
                     insetInlineStart: `calc(${LINE}% - 0.5px)`,
-                    width: "1px",
-                    background: g.text.tertiary,
+                    ...QUIET_LINE,
                 }}
             />
             {cap && (

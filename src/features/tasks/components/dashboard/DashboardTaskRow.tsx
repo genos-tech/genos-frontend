@@ -1,12 +1,10 @@
-import { Box } from "@mui/joy";
-
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
-import { g, type } from "../../../../theme/tokens";
 import { TaskTableProps } from "../../../../types/tasks";
 import { computeTaskWeight, MAX_TASK_WEIGHT, weightBand } from "../../utils/taskWeight";
 import { TaskListItem } from "../card";
+import { WeightChip } from "../meta/WeightChip";
 
 // Structural, so both `EffectiveTask` (dashboard) and any future caller
 // holding a plain task + a resolved status can pass one in without this
@@ -44,31 +42,15 @@ export const DashboardTaskRow = ({ task, sprintName, onClick }: DashboardTaskRow
             task={task}
             untitled={t.tasks.dashboard.untitledTask}
             leading={
-                // Squared heat chip: its fill is DATA (the weight band), the only
-                // colored thing in the row.
+                // The weight chip: its colour is DATA (the weight band), the only colored
+                // thing in the row.
                 <AppTooltip
                     title={`${fmt(t.tasks.table.weightTooltip, {
                         weight,
                         max: MAX_TASK_WEIGHT,
                     })} · ${t.tasks.table.weightBands[wb.band]}`}
                 >
-                    <Box
-                        data-testid="weight-badge"
-                        sx={{
-                            ...type("title-sm"),
-                            width: 24,
-                            height: 24,
-                            borderRadius: g.radius.sm,
-                            flexShrink: 0,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            color: "white",
-                            backgroundColor: wb.color,
-                        }}
-                    >
-                        {weight}
-                    </Box>
+                    <WeightChip data-testid="weight-badge" weight={weight} />
                 </AppTooltip>
             }
             onOpen={onClick}
