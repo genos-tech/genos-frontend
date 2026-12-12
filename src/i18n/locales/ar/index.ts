@@ -6267,8 +6267,7 @@ export const ar: DeepPartial<FullMessages> = {
                 tasksRemaining: "متبقٍ {remaining} من أصل {total} مهمة",
                 cardAriaLabel: "{id} {title}، {status}",
                 cardAriaHint:
-                    "اضغط Enter أو المسافة لفتح المعاينة. مفاتيح الأسهم تنقل إلى مهمة مرتبطة.",
-                edgeAriaHint: "اضغط Enter أو المسافة لتحديد رابط، ثم Delete لإزالته. Esc للإلغاء.",
+                    "اضغط Enter أو المسافة لفتح المعاينة. مفاتيح الأسهم تنقل إلى مهمة مرتبطة. L يختار رابطًا، وDelete يزيله.",
                 canvasControls: "عناصر التحكم في التكبير",
                 canvasMinimap: "خريطة عامة",
                 healthSummary: "مغلق {actualPct}% · المتوقع {expectedPct}%",

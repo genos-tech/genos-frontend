@@ -9414,9 +9414,7 @@ export const ja: DeepPartial<FullMessages> = {
                 tasksRemaining: "残りのタスクは {remaining}/{total} 個です",
                 cardAriaLabel: "{id} {title}、{status}",
                 cardAriaHint:
-                    "Enter キーまたはスペースキーでプレビューを開きます。矢印キーでリンクされたタスクへ移動します。",
-                edgeAriaHint:
-                    "Enter キーまたはスペースキーでリンクを選び、削除キーで削除します。エスケープキーでキャンセルします。",
+                    "Enter キーまたはスペースキーでプレビューを開きます。矢印キーでリンクされたタスクへ移動します。L キーでリンクを選び、削除キーで削除します。",
                 canvasControls: "ズーム操作",
                 canvasMinimap: "全体マップ",
                 healthSummary: "完了済み {actualPct}% · 予想 {expectedPct}%",

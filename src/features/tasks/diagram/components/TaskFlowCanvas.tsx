@@ -10,11 +10,13 @@ import {
     useMemo,
     useRef,
     useState,
+    type FocusEvent as ReactFocusEvent,
     type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Alert, Box, IconButton, Stack } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
+import { visuallyHidden } from "@mui/utils";
 import {
     addEdge,
     applyEdgeChanges,
@@ -70,7 +72,13 @@ import {
     TaskNodeData,
 } from "../types";
 import { canvasReturnPlan, type CanvasStamp } from "../utils/canvasStamp";
-import { cardGeometryOf, isCardArrowKey, linkedCardInDirection } from "../utils/cardKeyboard";
+import {
+    cardGeometryOf,
+    isCardArrowKey,
+    isCardLinkKey,
+    linkedCardInDirection,
+    nextCardLink,
+} from "../utils/cardKeyboard";
 import { FIT_PADDING, planInitialViewport } from "../utils/initialViewport";
 import { keepUnchanged } from "../utils/keepUnchanged";
 import { BAND_LABEL_NODE_TYPE, layoutDiagramGraph } from "../utils/layoutDiagramGraph";
@@ -82,6 +90,7 @@ import {
     LIT_CLASS,
     parentMapOf,
 } from "../utils/lineage";
+import { markPickedLine, PICKED_END_CLASS, PICKED_LINE_CLASS } from "../utils/pickedLine";
 import { listenForTouchLineMove } from "../utils/touchLineMove";
 import { BandLabelNode } from "./BandLabelNode";
 import { DependencyEdge } from "./DependencyEdge";
@@ -526,17 +535,45 @@ const CanvasInner = ({
     // it passes, so no card is lit while React Flow is drawing a connection (its own
     // state, so it can't be left stale by a drag that ends off the canvas).
     const connecting = useConnection((c) => c.inProgress);
+    // MIP-3165: the line L has picked on the focused card, and its name for a screen reader.
+    const [picked, setPicked] = useState<{ cardId: string; edgeId: string; name: string } | null>(
+        null
+    );
+    /** Selects that line and no other (`null`: none), as a click on it would. */
+    const selectLine = useCallback((edgeId: string | null) => {
+        setEdges((prev) =>
+            prev.map((e) =>
+                !!e.selected === (e.id === edgeId) ? e : { ...e, selected: e.id === edgeId }
+            )
+        );
+    }, []);
+    const dropPick = useCallback(() => {
+        setPicked(null);
+        selectLine(null);
+    }, [selectLine]);
+    // A picked line is let go with its card, so a later Delete cannot remove it unseen.
+    const onCardBlur = useCallback(
+        (event: ReactFocusEvent) => {
+            if (picked && event.target.getAttribute("data-id") === picked.cardId) dropPick();
+        },
+        [picked, dropPick]
+    );
+
     // The LAST step before React Flow, over the named cards and lines: a hover must hand it
     // the same object for every card it does not light, or all of them render (MIP-3177).
-    const drawn = useMemo(
+    const lit = useMemo(
         () => applyLineage(cardNodes, namedEdges, connecting ? null : litId),
         [cardNodes, namedEdges, litId, connecting]
+    );
+    // The picked line and the two cards it joins stand out; everything else keeps its object.
+    const drawn = useMemo(
+        () => (picked ? markPickedLine(lit, picked.edgeId) : lit),
+        [lit, picked]
     );
     const cardAriaLabelConfig = useMemo(
         () => ({
             "node.a11yDescription.default": t.tasks.diagram.tooltips.cardAriaHint,
             "node.a11yDescription.keyboardDisabled": t.tasks.diagram.tooltips.cardAriaHint,
-            "edge.a11yDescription.default": t.tasks.diagram.tooltips.edgeAriaHint,
             "controls.ariaLabel": t.tasks.diagram.tooltips.canvasControls,
             "controls.zoomIn.ariaLabel": t.tasks.statusFlow.zoomIn,
             "controls.zoomOut.ariaLabel": t.tasks.statusFlow.zoomOut,
@@ -594,6 +631,7 @@ const CanvasInner = ({
             const selected = getEdges().filter((edge) => edge.selected);
             if (selected.length === 0) return;
             event.preventDefault();
+            setPicked(null);
             void deleteElements({ edges: selected });
         },
         [getEdges, deleteElements]
@@ -618,6 +656,29 @@ const CanvasInner = ({
                 data?.onOpenPreview?.();
                 return;
             }
+            if (event.key === "Escape") {
+                const held = getEdges().some((e) => e.id === picked?.edgeId && e.selected);
+                if (picked?.cardId !== id || !held) return;
+                // Only the pick: the dialog around the graph must not close with it.
+                event.preventDefault();
+                event.stopPropagation();
+                dropPick();
+                return;
+            }
+            if (isCardLinkKey(event)) {
+                const next = nextCardLink(
+                    id,
+                    namedEdges,
+                    picked?.cardId === id ? picked.edgeId : null
+                );
+                if (!next) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const name = `${next.link.ariaLabel ?? ""} (${next.at}/${next.of})`;
+                setPicked({ cardId: id, edgeId: next.link.id, name });
+                selectLine(next.link.id);
+                return;
+            }
             if (!isCardArrowKey(event.key)) return;
             event.preventDefault();
             event.stopPropagation();
@@ -634,7 +695,7 @@ const CanvasInner = ({
                 ?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(next)}"]`)
                 ?.focus();
         },
-        [getNode, getNodes, getEdges]
+        [getNode, getNodes, getEdges, namedEdges, picked, selectLine, dropPick]
     );
 
     const onEdgesChange = useCallback(
@@ -853,8 +914,17 @@ const CanvasInner = ({
                 "& .react-flow__panel.react-flow__controls": { top: 0, bottom: "auto" },
                 "& .react-flow__controls-button": { width: 44, height: 44 },
             },
+            // MIP-3165: the line L picked, and the two cards it joins.
+            [`& .react-flow__edge.${PICKED_LINE_CLASS} .react-flow__edge-path`]: {
+                strokeWidth: "4px !important",
+                opacity: "1 !important",
+            },
+            [`& .react-flow__node.${PICKED_END_CLASS} > [data-testid='task-card']`]: {
+                boxShadow: `0 0 0 3px ${g.accent.solid}`,
+            },
             // MIP-1830: the focused card's ring for keyboard users (React Flow draws none).
-            "& .react-flow__node:focus-visible": {
+            // The class twice: React Flow's sheet removes outlines at the same specificity.
+            "& .react-flow__node.react-flow__node:focus-visible": {
                 outline: `2px solid ${rawAccent}`,
                 outlineOffset: "3px",
                 borderRadius: "10px",
@@ -878,9 +948,13 @@ const CanvasInner = ({
             ref={canvasRef}
             sx={containerSx}
             tabIndex={-1}
+            onBlur={onCardBlur}
             onKeyDown={onCanvasKeyDown}
             onKeyDownCapture={onCardKeyDownCapture}
         >
+            <Box role="status" sx={visuallyHidden}>
+                {picked?.name}
+            </Box>
             {loading && (
                 <Stack
                     alignItems="center"
@@ -936,6 +1010,8 @@ const CanvasInner = ({
                 defaultEdgeOptions={{ animated: false }}
                 deleteKeyCode={null}
                 edges={drawn.edges}
+                // Not Tab stops (MIP-3165): L on a card picks a line.
+                edgesFocusable={false}
                 edgeTypes={edgeTypes}
                 id={flowId}
                 maxZoom={2}

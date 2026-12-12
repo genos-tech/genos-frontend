@@ -2718,9 +2718,7 @@ export const tasks = {
             // MIP-1830: a card's accessible name, and the hint React Flow reads with it.
             cardAriaLabel: "{id} {title}, {status}",
             cardAriaHint:
-                "Press Enter or Space to open the preview. Arrow keys move to a linked task.",
-            edgeAriaHint:
-                "Press Enter or Space to select a link, then Delete to remove it. Escape cancels.",
+                "Press Enter or Space to open the preview. Arrow keys move to a linked task. L picks a link; Delete removes it.",
             canvasControls: "Zoom controls",
             canvasMinimap: "Overview map",
             // Health chip — used both on milestone nodes and the modal header.

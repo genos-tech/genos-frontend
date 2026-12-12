@@ -6412,9 +6412,7 @@ export const es: DeepPartial<FullMessages> = {
                 tasksRemaining: "Quedan {remaining} de {total} tareas",
                 cardAriaLabel: "{id} {title}, {status}",
                 cardAriaHint:
-                    "Pulsa Intro o Espacio para abrir la vista previa. Las flechas llevan a una tarea enlazada.",
-                edgeAriaHint:
-                    "Pulsa Intro o Espacio para seleccionar un enlace y Supr para quitarlo. Esc cancela.",
+                    "Pulsa Intro o Espacio para abrir la vista previa. Las flechas llevan a una tarea enlazada. L elige un enlace; Supr lo quita.",
                 canvasControls: "Controles de zoom",
                 canvasMinimap: "Mapa general",
                 healthSummary: "Cerrado {actualPct}% · Esperado {expectedPct}%",

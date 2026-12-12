@@ -9028,8 +9028,8 @@ export const zh: DeepPartial<FullMessages> = {
             tooltips: {
                 tasksRemaining: "剩余任务 {remaining}（共 {total}）",
                 cardAriaLabel: "{id} {title}，{status}",
-                cardAriaHint: "按 Enter 或空格键打开预览。方向键可移动到相关联的任务。",
-                edgeAriaHint: "按 Enter 或空格键选中连线，再按 Delete 删除。按 Esc 取消。",
+                cardAriaHint:
+                    "按 Enter 或空格键打开预览。方向键可移动到相关联的任务。按 L 选择连线，按 Delete 删除。",
                 canvasControls: "缩放控件",
                 canvasMinimap: "缩略图",
                 healthSummary: "已关闭 {actualPct}% · 预期 {expectedPct}%",
