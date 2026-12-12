@@ -130,7 +130,6 @@ describe("scheduleHeadline", () => {
     const base = {
         tasks: [],
         byId: new Map(),
-        load: new Map(),
     };
     it("says nothing is left when there is no open work", () => {
         expect(

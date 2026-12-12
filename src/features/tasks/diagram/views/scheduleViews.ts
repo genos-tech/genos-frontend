@@ -13,6 +13,7 @@ export const SCHEDULE_VIEWS: readonly ScheduleViewDef[] = [
     {
         id: "workload",
         label: "Workload",
+        ownSummary: true,
         Component: lazyScreen(() => import("./WorkloadView"), PanelLoadFailed),
     },
 ];
