@@ -525,7 +525,18 @@ export function useCollaborativeBlockNote({
             fragment: frag,
             reconnect,
         };
-    }, [documentName, hasAccessToken, seedDocument, generation]);
+        // `generation` is not read above: a bump is how the connection is rebuilt.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [
+        documentName,
+        hasAccessToken,
+        seedDocument,
+        generation,
+        markLoaded,
+        safeSetCollabScope,
+        safeSetConnectionStatus,
+        safeSetOfflineStopped,
+    ]);
 
     // Hand a renewed token to the open connection. genos-collab re-checks access with the token the
     // connection opened with, and that one expires after 30 min: it keeps the connection on the new
