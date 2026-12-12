@@ -83,6 +83,7 @@ A dashed circle is an estimated date. The names under the map explain each mark,
 - Lines with the fewest spare days come first. 12 are drawn, or more when needed to reach the whole thick line. A button under the map draws the rest.
 - On a phone the map is a list from top to bottom.
 - To change a due date, drag a circle left or right. On a touch screen, press and hold it, then drag. With the keyboard, use Shift with Left or Right, then Enter to save or Escape to cancel. Nothing is saved until you drop it, and **Undo** puts the old date back. A task with a "~" date gets its first due date this way.
+- The **Due** line of the milestone moves the same way: drag the line or its date, or focus the date and use Shift with Left or Right. On a phone, press and hold the **Due** row at the top of the list. A sprint's end cannot be moved here, nor can the date of a closed milestone.
 - To mark one task as blocked by another, rest the mouse on the circle of the task that must finish first, then drag the small handle onto the task it blocks. On a phone, press and hold the blocked task and lift your finger, then use **Add to Blocked by**. With the keyboard, move to the blocked task and press **+**. A link that would make a loop is refused. To remove a link, press the × on its arrow or in the task's details; a link set on a parent task is removed there. **Undo** reverses it.
 
 ### Workload
@@ -109,7 +110,7 @@ Open tasks ranked by how many working days each can slip. The line above says wh
 **Open milestone graph** (above the sprint board, the task table and the dashboard; on a phone, in the project's **⋮** menu) draws every milestone of a project. It has four views:
 
 - **Graph:** milestones as cards, joined by blocker lines.
-- **Line map:** the open milestones that block each other, on their due dates. The arrow points to the blocked one. Press a milestone to open its own task graph on Line map.
+- **Line map:** the open milestones that block each other, on their due dates. The arrow points to the blocked one. Press a milestone to open its own task graph on Line map. On the wide map (not a phone's list), drag its circle left or right, or use Shift with Left or Right, to change its due date.
 - **Workload:** who carries what across the open milestones and the tasks in no milestone, in effort points. **By person** lists each person's milestones and **By due window** draws them as blocks. Colour and **Weight** are the milestone's, not its tasks'. Press a title to open that milestone's Workload.
 - **Runway:** a verdict for each open milestone: **Late**, **Will miss its date**, **Only waiting**, **On track**, **No due date** or **No open tasks**. Its **Earliest finish** is a "~" date that assumes tasks can run side by side, so the real date can be later. Press a title to open that milestone's Runway.
 

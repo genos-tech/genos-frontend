@@ -14,6 +14,7 @@ import { isoOfDay } from "../../utils/lineMapGeometry";
 import { previewSchedule } from "../../utils/previewSchedule";
 import { ScheduleKey } from "../ScheduleKey";
 import type { TaskGraphViewProps } from "../taskGraphViews";
+import { DueRow } from "./DueRow";
 import { useLineMapModel } from "./lineMapModel";
 import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
@@ -84,6 +85,31 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         },
     });
     const { move } = mover;
+    // The due date line is dragged the same way (MIP-3178): the milestone's own date, or the
+    // root task's. A sprint's end is not ours to move, and a closed milestone is history.
+    const rootId = data.graph?.rootTaskId;
+    const root = data.graph?.tasks.find((r) => Number(r.id) === rootId);
+    const dueIso = model.deadline?.kind === "due" ? model.deadline.iso : null;
+    const dueEditable =
+        dueIso != null &&
+        model.map.axis === "epochDay" &&
+        !readOnly &&
+        !!root &&
+        !["closed", "rejected", "deleted"].includes((root.status ?? "").toLowerCase()) &&
+        !archived.some((p) => String(p.projectId) === String(root.projectId));
+    const dueMover = useDotMove({
+        dayOf: () => (dueIso ? dayNumber(dueIso) : null),
+        dueOf: () => dueIso,
+        canMove: () => dueEditable,
+        onChange: (id, patch) => {
+            data.setError?.(null);
+            return data.changeTask(id, patch);
+        },
+        minDay: dayNumber(model.todayIso) - 1,
+    });
+    const due = dueEditable && rootId != null ? { taskId: rootId, mover: dueMover } : null;
+    const cancelDue = dueMover.cancel;
+    useEffect(() => cancelDue, [upright, cancelDue]);
     // While a dot moves, the chain around it is drawn as it would be. Nothing is saved.
     const moving = move?.taskId ?? null;
     const movingDay = move?.day ?? null;
@@ -294,7 +320,11 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 <Box component="span" role="status" sx={visuallyHidden}>
                     {move?.by === "keys"
                         ? fmt(text.moving, { date: mover.dateText(isoOfDay(move.day)) })
-                        : ""}
+                        : dueMover.move?.by === "keys"
+                          ? fmt(text.moving, {
+                                date: mover.dateText(isoOfDay(dueMover.move.day)),
+                            })
+                          : ""}
                 </Box>
                 {/* Why a save was refused. */}
                 {data.error && (
@@ -312,6 +342,16 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     }}
                     data-linemap-scroll
                 >
+                    {upright && due && (
+                        <DueRow
+                            day={dayNumber(dueIso!)}
+                            hintId={hintId}
+                            mover={due.mover}
+                            rtl={rtl}
+                            taskId={due.taskId}
+                            workingDays={schedule.workingDays}
+                        />
+                    )}
                     {upright ? (
                         <LineMapRows
                             canLink={canLink}
@@ -328,6 +368,8 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         <LineMapSvg
                             canLink={canLink}
                             canMove={canMove}
+                            due={due}
+                            dueMover={dueMover}
                             hintId={hintId}
                             links={links}
                             model={shown}

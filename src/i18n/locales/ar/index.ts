@@ -6079,6 +6079,7 @@ export const ar: DeepPartial<FullMessages> = {
                 sprintMark: "نهاية السبرنت {date}",
                 dueSet: "حُدِّد تاريخ الاستحقاق: {date}",
                 dueMoved: "نُقل تاريخ الاستحقاق إلى {date}",
+                dueDrag: "اسحب لتغيير تاريخ الاستحقاق",
                 linkHandle: "اسحب إلى المهمة المحظورة بواسطة «{first}»",
                 linkHint: "أفلت فوق المهمة المحظورة بواسطة {first}",
                 linkPreview: "ستصبح {waiting} محظورة بواسطة {first}",

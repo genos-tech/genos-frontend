@@ -2525,6 +2525,7 @@ export const tasks = {
             sprintMark: "Sprint ends {date}",
             dueSet: "Due date set to {date}",
             dueMoved: "Due date moved to {date}",
+            dueDrag: "Drag to change the due date",
             linkHandle: "Drag onto the task blocked by “{first}”",
             linkHint: "Drop on the task blocked by {first}",
             linkPreview: "{waiting} will be blocked by {first}",

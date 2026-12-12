@@ -8856,6 +8856,7 @@ export const zh: DeepPartial<FullMessages> = {
                 sprintMark: "冲刺结束 {date}",
                 dueSet: "截止日期已设为 {date}",
                 dueMoved: "截止日期已改为 {date}",
+                dueDrag: "拖动以更改截止日期",
                 linkHandle: "拖到被“{first}”阻止的任务上",
                 linkHint: "放到被 {first} 阻止的任务上",
                 linkPreview: "{waiting} 将被 {first} 阻止",

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Alert, Box, IconButton } from "@mui/joy";
 
@@ -9,8 +9,12 @@ import { withTasks } from "../../../../i18n/sections/tasks";
 import { localeDirection } from "../../../../i18n/types";
 import { g, type } from "../../../../theme/tokens";
 import { todayCalendarIso } from "../../../../utils/calendarDate";
+import { useArchiveState } from "../../../archive/archiveState";
+import { useProjectReadOnly } from "../../../archive/useProjectReadOnly";
+import { isoOfDay } from "../utils/lineMapGeometry";
 import { closedMilestones, projectStandings, VERDICT_ORDER } from "../utils/milestoneVerdict";
 import { projectLineMap } from "../utils/projectLineMap";
+import { useDotMove } from "./lineMap/useDotMove";
 import { useStopCard } from "./lineMap/useStopCard";
 import { useWidth } from "./lineMap/useWidth";
 import { ProjectDoneList } from "./ProjectDoneList";
@@ -61,6 +65,52 @@ const ProjectLineMapView = ({
 
     // The one hover card of the view: of a stop on the map or of a title in the lists.
     const card = useStopCard();
+
+    // Moving a milestone's dot changes its due date (MIP-3178), as a task's dot does. Not for
+    // an archived project, and a closed milestone is not on the map.
+    const readOnly = useProjectReadOnly();
+    const archived = useArchiveState().archivedProjects;
+    const canMove = (id: number) =>
+        !readOnly &&
+        model?.map.axis === "epochDay" &&
+        model.map.stopByTaskId.has(id) &&
+        !archived.some((p) => String(p.projectId) === model.projectIds.get(id));
+    // A saved key move can draw the dots in another order: the moved one gets the focus back.
+    const [focusId, setFocusId] = useState<number | null>(null);
+    const mover = useDotMove({
+        dayOf: (id) => model?.map.stopByTaskId.get(id)?.day ?? null,
+        // A dot on its sprint's end has no date of its own yet: Undo takes the new one away.
+        dueOf: (id) => {
+            const row = model?.rowById.get(id);
+            return row?.dueFrom === "due" ? row.due : null;
+        },
+        canMove,
+        onChange: (id, patch) => {
+            data.setError?.(null);
+            return data.changeTask(id, patch);
+        },
+        minDay: Math.round(Date.parse(`${today}T00:00:00Z`) / 86_400_000) - 1,
+        onKeysSaved: (id) => {
+            const at = document.activeElement;
+            if (at === document.body || at?.getAttribute("data-stop") === String(id))
+                setFocusId(id);
+        },
+    });
+    useEffect(() => {
+        if (focusId == null) return;
+        document
+            .querySelector<SVGGElement>(`[data-project-map-scroll] [data-stop="${focusId}"]`)
+            ?.focus({ preventScroll: true });
+        setFocusId(null);
+    }, [focusId]);
+    const hintId = useId();
+    const { cancel } = mover;
+    useEffect(() => cancel, [upright, cancel]);
+    // Closed or unlinked under the pointer: there is nothing left to move.
+    const movingId = mover.move?.taskId ?? null;
+    useEffect(() => {
+        if (movingId != null && model && !model.map.stopByTaskId.has(movingId)) cancel();
+    }, [movingId, model, cancel]);
 
     const done = useMemo(
         () => (graph && !hideClosed ? closedMilestones(graph) : []),
@@ -177,6 +227,16 @@ const ProjectLineMapView = ({
                     {error}
                 </Alert>
             )}
+            <Box component="span" id={hintId} sx={visuallyHidden}>
+                {t.tasks.diagram.lineMap.moveHint}
+            </Box>
+            <Box component="span" role="status" sx={visuallyHidden}>
+                {mover.move?.by === "keys"
+                    ? fmt(t.tasks.diagram.lineMap.moving, {
+                          date: mover.dateText(isoOfDay(mover.move.day)),
+                      })
+                    : ""}
+            </Box>
             {rows.length === 0 && done.length === 0 ? (
                 <EmptyState body={runway.emptyHint} size="sm" title={runway.noMilestones} />
             ) : (
@@ -249,7 +309,10 @@ const ProjectLineMapView = ({
                                 <ProjectLineMapRows model={model} rtl={rtl} shared={shared} />
                             ) : (
                                 <ProjectLineMapSvg
+                                    canMove={canMove}
+                                    hintId={hintId}
                                     model={model}
+                                    mover={mover}
                                     rtl={rtl}
                                     shared={shared}
                                     todayIso={today}
@@ -293,6 +356,15 @@ const ProjectLineMapView = ({
         </Box>
     );
 };
+
+const visuallyHidden = {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+} as const;
 
 const KEY = { display: "inline-flex", alignItems: "center", gap: 0.75 } as const;
 
