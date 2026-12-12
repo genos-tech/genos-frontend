@@ -27,6 +27,7 @@ settings: [shortcuts, notifications.master, notifications.quietHours]
 - Paste a Genos link into a message, and clicking it opens a preview over the page, so you never lose your place.
 - In a thread, **New task linked to this thread** turns a "we should do this" conversation into tracked work. A thread can have one task.
 - The sprint board, the task table and the task graph are three views of the same tasks. Use the one that fits the moment.
+- In the task graph, press **Open this first** to have it open on the view you use most.
 
 ## When something seems off
 
