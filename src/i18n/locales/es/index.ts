@@ -6018,6 +6018,72 @@ export const es: DeepPartial<FullMessages> = {
                 allDone: "Todas las tareas están hechas",
                 saveFailed: "No se guardó; la fila volvió a como estaba.",
             },
+            // TODO(copy): MIP-3116 native reader.
+            lineMap: {
+                ariaLabel:
+                    "Mapa de líneas del hito: cada línea es una cadena de tareas que dependen unas de otras",
+                empty: "No hay tareas abiertas que dibujar",
+                today: "Hoy",
+                stopName: "{id}, {title}, {date}, {spare}",
+                dateWorkedOut: "{date}, calculada",
+                spare: "{count, plural, one {# día de margen} other {# días de margen}}",
+                noSpare: "sin días de margen",
+                over: "{count, plural, one {# día de retraso} other {# días de retraso}}",
+                late: "Atrasada",
+                legendWork: "Días de trabajo",
+                legendWait: "Espera",
+                legendSlack: "Hasta cuándo puede terminar",
+                legendWorkedOut: "Fecha calculada",
+                legendLate: "Atrasada",
+                legendCritical: "No puede retrasarse",
+                person: "Persona",
+                unassigned: "Sin asignar",
+                finishes: "Termina",
+                canSlip: "Puede retrasarse",
+                waitsOn: "Espera a",
+                holdsUp: "Retiene a",
+                nothing: "Nada",
+                openTask: "Abrir tarea",
+                start: "Empezar",
+                setDate: "Fijar fecha",
+                clearPick: "Quitar selección",
+                showRest: "Mostrar {count, plural, one {# línea más} other {# líneas más}}",
+                showFewer: "Mostrar menos líneas",
+                legendLines: "Líneas y paradas",
+                // What each word, figure and estimated date means.
+                tips: {
+                    lines: "Cada línea es una cadena de tareas que se esperan entre sí. Cada círculo es una tarea, en el día en que se prevé que acabe. Primero van las líneas con menos días de margen.",
+                    work: "La parte continua son los días de trabajo de la tarea, contados hacia atrás desde su final: de 1 a 5 días laborables según su esfuerzo (1 si no tiene).",
+                    wait: "La parte discontinua es tiempo sin trabajo contado: la siguiente tarea de la línea aún no ha empezado.",
+                    slack: "La cola tenue muestra hasta cuándo podría retrasarse la última tarea de la línea sin agotar sus días de margen.",
+                    critical:
+                        "Una línea roja no tiene días de margen: cualquier retraso mueve el final o incumple una fecha límite. Una línea ámbar tiene 1 día de margen.",
+                    late: "Un círculo rojo con «!» indica que la fecha límite ya pasó. Genos prevé la tarea para el siguiente día laborable como pronto.",
+                    showRest:
+                        "{count, plural, one {# línea con más margen está oculta. Pulsa para mostrarla también.} other {# líneas con más margen están ocultas. Pulsa para mostrarlas también.}}",
+                    showFewer: "Vuelve a las {count} líneas con menos días de margen.",
+                    estimatedDate:
+                        "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy, en su fecha de inicio o después de lo que espera (lo que sea más tarde) y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
+                    dueDate: "Final previsto: la fecha límite puesta en esta tarea.",
+                    pushedDate:
+                        "Final previsto. Es posterior a la fecha límite ({due}) por las tareas a las que espera esta tarea.",
+                    lateDate:
+                        "La fecha límite ({due}) ya pasó; este es el primer día en que Genos prevé que acabe la tarea.",
+                    spareDue:
+                        "Días de margen: cuántos días laborables puede retrasarse esta tarea sin pasarse de la fecha límite del hito o la tarea de este gráfico, ni de la de una tarea principal.",
+                    spareSprint:
+                        "Días de margen: cuántos días laborables puede retrasarse esta tarea sin pasarse del fin del sprint ni de la fecha límite de una tarea principal.",
+                    spareLatest:
+                        "Días de margen: cuántos días laborables puede retrasarse esta tarea sin mover el último final previsto ni incumplir la fecha límite de una tarea principal.",
+                    over: "Días de más: cuántos días laborables demasiado tarde se prevé que acabe esta tarea para cumplir la fecha con la que se compara.",
+                    waitsOn:
+                        "Tareas abiertas de este gráfico que deben terminar antes de que esta pueda empezar.",
+                    unlocks:
+                        "Tareas abiertas de este gráfico que no pueden empezar hasta que esta termine.",
+                    start: "Pone esta tarea en WIP (en curso).",
+                },
+                inProgress: "En curso",
+            },
             errors: {
                 load: "No se pudo cargar el gráfico de tareas.",
                 update: "La actualización falló.",

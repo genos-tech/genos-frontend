@@ -9030,6 +9030,71 @@ export const ja: DeepPartial<FullMessages> = {
                 allDone: "すべてのタスクが完了しました",
                 saveFailed: "保存できませんでした。行は元に戻りました。",
             },
+            // TODO(copy): MIP-3116 native reader.
+            lineMap: {
+                ariaLabel: "マイルストーンのラインマップ。各ラインは互いに待つタスクの連なりです",
+                empty: "描画する未完了タスクはありません",
+                today: "今日",
+                stopName: "{id}、{title}、{date}、{spare}",
+                dateWorkedOut: "{date}(算出)",
+                spare: "余裕{count, plural, other {#日}}",
+                noSpare: "余裕日なし",
+                over: "{count, plural, other {#日}}超過",
+                late: "遅延",
+                legendWork: "作業日数",
+                legendWait: "待ち",
+                legendSlack: "遅れてよい範囲",
+                legendWorkedOut: "算出した日付",
+                legendLate: "遅延",
+                legendCritical: "遅らせられない",
+                person: "担当者",
+                unassigned: "未割り当て",
+                finishes: "完了予定",
+                canSlip: "遅らせられる日数",
+                waitsOn: "待っているタスク",
+                holdsUp: "待たせているタスク",
+                nothing: "なし",
+                openTask: "タスクを開く",
+                start: "開始",
+                setDate: "日付を設定",
+                clearPick: "選択を解除",
+                showRest: "残り{count, plural, other {#本}}のラインを表示",
+                showFewer: "表示するラインを減らす",
+                legendLines: "ラインと停車点",
+                // What each word, figure and estimated date means.
+                tips: {
+                    lines: "各ラインは、互いに待ち合うタスクの連なりです。丸はそれぞれ 1 つのタスクで、完了予定日の位置にあります。余裕日数が少ないラインから順に並びます。",
+                    work: "実線はタスクの作業日数で、完了予定日から数えて表示します。Effort レベルに応じて 1〜5 稼働日です（未設定は 1 日）。",
+                    wait: "破線は作業を数えていない期間です。ラインの次のタスクはまだ始まっていません。",
+                    slack: "薄い延長線は、ラインの最後のタスクが余裕日数を使い切らずに、どこまで遅れて完了できるかを示します。",
+                    critical:
+                        "赤いラインは余裕日がありません。少しでも遅れると全体の完了が遅れるか、期限を過ぎます。黄色のラインは余裕が 1 日です。",
+                    late: "「!」の付いた赤い丸は、期限を過ぎたタスクです。Genos は早くても次の稼働日に完了すると見込みます。",
+                    showRest:
+                        "{count, plural, other {余裕日数が多い # 本のラインを非表示にしています。押すと表示します。}}",
+                    showFewer: "余裕日数が少ない {count} 本の表示に戻します。",
+                    estimatedDate:
+                        "期限がないため Genos が推定した日付です。今日、開始日、待ち先の完了後のうち最も遅い時点で始まり、Effortレベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
+                    dueDate: "完了予定日です。このタスクに設定された期限です。",
+                    pushedDate:
+                        "完了予定日です。このタスクが待っているものの影響で、期限（{due}）より後になっています。",
+                    lateDate:
+                        "期限（{due}）を過ぎています。これは Genos が見込む最も早い完了日です。",
+                    spareDue:
+                        "余裕日数：このタスクが何稼働日まで遅れても、このグラフのマイルストーンまたはタスクの期限や親タスクの期限に間に合うかを示します。",
+                    spareSprint:
+                        "余裕日数：このタスクが何稼働日まで遅れても、スプリント終了日や親タスクの期限に間に合うかを示します。",
+                    spareLatest:
+                        "余裕日数：このタスクが何稼働日まで遅れても、このグラフの最後の完了予定日が変わらず、親タスクの期限にも間に合うかを示します。",
+                    over: "超過日数：基準の日付に間に合わせるには、完了予定が何稼働日遅すぎるかを示します。",
+                    waitsOn:
+                        "このグラフ内の未完了タスクで、これが終わるまでこのタスクは始められません。",
+                    unlocks:
+                        "このグラフ内の未完了タスクで、このタスクが終わるまで始められません。",
+                    start: "このタスクを WIP（進行中）にします。",
+                },
+                inProgress: "進行中",
+            },
             errors: {
                 load: "タスクグラフを読み込めませんでした。",
                 update: "アップデートに失敗しました。",

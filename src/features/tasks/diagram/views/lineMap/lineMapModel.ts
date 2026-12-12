@@ -1,0 +1,162 @@
+// What the Line map draws, worked out once from the schedule and the loaded graph (MIP-3116).
+import { useMemo } from "react";
+
+import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
+import { g } from "../../../../../theme/tokens";
+import { formatMonthDay, todayCalendarIso } from "../../../../../utils/calendarDate";
+import type { TaskGraph } from "../../types";
+import type { Schedule, ScheduledTask, TargetSource } from "../../utils/computeSchedule";
+import { layoutLineMap, type LineMap, type LineMapLine } from "../../utils/layoutLineMap";
+
+export const MAX_LINES = 12;
+
+export type TaskInfo = {
+    taskId: number;
+    displayId: string;
+    title: string;
+    assigneeId: string | null;
+    assigneeName: string | null;
+    status: string;
+    scheduled: ScheduledTask;
+    startDate: string | null;
+    dueDate: string | null;
+};
+
+export type LineMapModel = {
+    map: LineMap;
+    visibleCount: number;
+    info: Map<number, TaskInfo>;
+    /** The tasks a chain reaches from `taskId`: itself, everything it waits on and everything
+     *  that waits on it, step by step. */
+    chainOf: (taskId: number) => Set<number>;
+    todayIso: string;
+    targetSource: TargetSource;
+};
+
+/** Colour of a line: red when it cannot slip, amber with one spare day, else a chart colour. */
+export const lineColor = (line: LineMapLine): string => {
+    if (line.spareDays != null && line.spareDays <= 0) return g.danger.solid;
+    if (line.spareDays === 1) return g.warning.solid;
+    // Not series2: it is amber, which here means "one spare day".
+    const palette = [g.chart.series1, g.chart.series3, g.chart.series4];
+    return palette[line.index % palette.length];
+};
+
+export const useLineMapModel = (
+    schedule: Schedule,
+    graph: TaskGraph | null,
+    showAll: boolean
+): LineMapModel => {
+    const map = useMemo(() => layoutLineMap(schedule, { maxLines: MAX_LINES }), [schedule]);
+    const visibleCount = showAll ? map.lines.length : map.visibleLineCount;
+    const info = useMemo(() => {
+        const rows = new Map<number, NonNullable<TaskGraph["tasks"]>[number]>();
+        for (const r of graph?.tasks ?? []) if (r.id != null) rows.set(Number(r.id), r);
+        const out = new Map<number, TaskInfo>();
+        for (const s of schedule.tasks) {
+            const row = rows.get(s.taskId);
+            out.set(s.taskId, {
+                taskId: s.taskId,
+                displayId: s.displayId ?? `#${s.taskId}`,
+                title: s.title ?? "",
+                assigneeId: s.assigneeId,
+                assigneeName: row?.assigneeName ?? null,
+                status: row?.status ?? "",
+                scheduled: s,
+                startDate: row?.startDate ?? null,
+                dueDate: row?.dueDate ?? null,
+            });
+        }
+        return out;
+    }, [schedule, graph]);
+    const chainOf = useMemo(() => {
+        const down = new Map<number, number[]>();
+        for (const s of schedule.tasks)
+            for (const p of s.waitingOn) {
+                const list = down.get(p);
+                if (list) list.push(s.taskId);
+                else down.set(p, [s.taskId]);
+            }
+        return (taskId: number): Set<number> => {
+            const seen = new Set<number>([taskId]);
+            const walk = (start: number, next: (id: number) => readonly number[]) => {
+                const stack = [start];
+                while (stack.length) {
+                    const cur = stack.pop() as number;
+                    for (const n of next(cur)) {
+                        if (seen.has(n)) continue;
+                        seen.add(n);
+                        stack.push(n);
+                    }
+                }
+            };
+            walk(taskId, (id) => schedule.byId.get(id)?.waitingOn ?? []);
+            walk(taskId, (id) => down.get(id) ?? []);
+            return seen;
+        };
+    }, [schedule]);
+    const { targetSource } = schedule;
+    return { map, visibleCount, info, chainOf, targetSource, todayIso: todayCalendarIso() };
+};
+
+/** The words of a task's spare days ("2 days spare", "no spare day", "1 day over"). */
+export const useLineMapText = () => {
+    const { t, locale } = useTranslation(withTasks);
+    const text = t.tasks.diagram.lineMap;
+    const dateText = (iso: string | null): string =>
+        iso == null ? "" : (formatMonthDay(iso, locale) ?? iso);
+    const spareText = (spare: number | null): string => {
+        if (spare == null) return "";
+        if (spare < 0) return fmt(text.over, { count: -spare });
+        if (spare === 0) return text.noSpare;
+        return fmt(text.spare, { count: spare });
+    };
+    const dateOf = (task: TaskInfo): string => {
+        const d = dateText(task.scheduled.end);
+        return task.scheduled.estimated ? `~${d}` : d;
+    };
+    /** The accessible name of a stop: id, title, date and spare days (late says so). */
+    const nameOf = (task: TaskInfo): string => {
+        const d = dateText(task.scheduled.end);
+        const date = task.scheduled.estimated ? fmt(text.dateWorkedOut, { date: d }) : d;
+        const base = fmt(text.stopName, {
+            id: task.displayId,
+            title: task.title,
+            date,
+            spare: spareText(task.scheduled.spareDays),
+        });
+        return task.scheduled.late ? `${base}, ${text.late}` : base;
+    };
+    /** Where a task's finish date comes from: estimated, past due, moved by a blocker, or set. */
+    const dateTip = (task: TaskInfo): string => {
+        const s = task.scheduled;
+        if (s.estimated) return text.tips.estimatedDate;
+        const due = dateText(task.dueDate);
+        if (s.late) return fmt(text.tips.lateDate, { due });
+        if (due && due !== dateText(s.end)) return fmt(text.tips.pushedDate, { due });
+        return text.tips.dueDate;
+    };
+    /** What "spare" counts here, which depends on the date the map is measured against. */
+    const spareTip = (target: TargetSource, spare: number | null): string => {
+        if (spare != null && spare < 0) return text.tips.over;
+        if (target === "rootDue") return text.tips.spareDue;
+        if (target === "sprintEnd") return text.tips.spareSprint;
+        return text.tips.spareLatest;
+    };
+    /** A stop's tooltip: the task, its date and spare days, then what each of the two means. */
+    const stopTip = (task: TaskInfo, target: TargetSource): string => {
+        const s = task.scheduled;
+        const spare = spareText(s.spareDays);
+        const facts = [dateOf(task), s.late ? text.late : "", spare].filter(Boolean).join(" · ");
+        return [
+            `${task.displayId} ${task.title}`,
+            facts,
+            dateTip(task),
+            spare ? spareTip(target, s.spareDays) : "",
+        ]
+            .filter(Boolean)
+            .join("\n");
+    };
+    return { text, dateText, spareText, dateOf, nameOf, dateTip, spareTip, stopTip };
+};

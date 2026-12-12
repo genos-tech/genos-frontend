@@ -2339,6 +2339,71 @@ export const tasks = {
             allDone: "Every task is done",
             saveFailed: "Not saved, the row is back as it was.",
         },
+        // The Line map view (MIP-3116).
+        lineMap: {
+            ariaLabel:
+                "Line map of the milestone: each line is a chain of tasks that wait on each other",
+            empty: "No open tasks to draw",
+            today: "Today",
+            stopName: "{id}, {title}, {date}, {spare}",
+            dateWorkedOut: "{date}, worked out",
+            spare: "{count, plural, one {# day spare} other {# days spare}}",
+            noSpare: "no spare day",
+            over: "{count, plural, one {# day over} other {# days over}}",
+            late: "Late",
+            legendWork: "Days of work",
+            legendWait: "Waiting",
+            legendSlack: "How late it may end",
+            legendWorkedOut: "Date worked out",
+            legendLate: "Late",
+            legendCritical: "Cannot slip",
+            person: "Person",
+            unassigned: "Unassigned",
+            finishes: "Finishes",
+            canSlip: "Can slip",
+            waitsOn: "Waits on",
+            holdsUp: "Holds up",
+            nothing: "Nothing",
+            openTask: "Open task",
+            start: "Start",
+            setDate: "Set date",
+            clearPick: "Clear",
+            showRest: "Show {count, plural, one {# more line} other {# more lines}}",
+            showFewer: "Show fewer lines",
+            legendLines: "Lines and stops",
+            // What each word, figure and estimated date means.
+            tips: {
+                lines: "Each line is a chain of tasks that wait on each other. Each circle is one task, on the day it is expected to finish. The lines with the fewest spare days come first.",
+                work: "The solid part is the task’s days of work, counted back from its finish: 1 to 5 working days by its effort level (1 if none).",
+                wait: "The dashed part is time with no work counted: the next task on the line has not started yet.",
+                slack: "The faint tail shows how much later the last task on the line could finish without using up its spare days.",
+                critical:
+                    "A red line has no spare day left: any delay on it moves the finish or misses a due date. An amber line has 1 spare day.",
+                late: "A red ring with “!” means the due date has passed. Genos expects the task on the next working day at the earliest.",
+                showRest:
+                    "{count, plural, one {# line with more spare days is hidden. Press to draw it too.} other {# lines with more spare days are hidden. Press to draw them too.}}",
+                showFewer: "Goes back to the {count} lines with the fewest spare days.",
+                estimatedDate:
+                    "Estimated by Genos, because this task has no due date: it starts today, on its start date or after what it waits on (whichever is latest), and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
+                dueDate: "Expected finish: the due date set on this task.",
+                pushedDate:
+                    "Expected finish. It is later than the due date ({due}) because of what this task waits on.",
+                lateDate:
+                    "The due date ({due}) has passed, so this is the earliest day Genos expects the task to finish.",
+                spareDue:
+                    "Spare days: how many working days this task can slip before it pushes past the due date of this graph’s milestone or task, or a parent task’s due date.",
+                spareSprint:
+                    "Spare days: how many working days this task can slip before it pushes past the sprint end, or a parent task’s due date.",
+                spareLatest:
+                    "Spare days: how many working days this task can slip before the last expected finish here moves, or a parent task’s due date is missed.",
+                over: "Days over: how many working days too late this task is expected to finish, to still meet the date it is measured against.",
+                waitsOn:
+                    "Open tasks in this graph that must be finished before this one can start.",
+                unlocks: "Open tasks in this graph that cannot start until this one is finished.",
+                start: "Sets this task to WIP (in progress).",
+            },
+            inProgress: "In progress",
+        },
         errors: {
             load: "Couldn't load the task graph.",
             update: "Update failed.",

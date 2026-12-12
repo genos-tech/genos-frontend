@@ -9195,6 +9195,73 @@ export const fr: DeepPartial<FullMessages> = {
                 allDone: "Toutes les tâches sont terminées",
                 saveFailed: "Non enregistré, la ligne est revenue comme avant.",
             },
+            // TODO(copy): MIP-3116 native reader.
+            lineMap: {
+                ariaLabel:
+                    "Plan en lignes du jalon : chaque ligne est une chaîne de tâches qui s'attendent les unes les autres",
+                empty: "Aucune tâche ouverte à dessiner",
+                today: "Aujourd'hui",
+                stopName: "{id}, {title}, {date}, {spare}",
+                dateWorkedOut: "{date}, calculée",
+                spare: "{count, plural, one {# jour de marge} other {# jours de marge}}",
+                noSpare: "aucun jour de marge",
+                over: "{count, plural, one {# jour de retard} other {# jours de retard}}",
+                late: "En retard",
+                legendWork: "Jours de travail",
+                legendWait: "Attente",
+                legendSlack: "Fin au plus tard",
+                legendWorkedOut: "Date calculée",
+                legendLate: "En retard",
+                legendCritical: "Ne peut pas glisser",
+                person: "Personne",
+                unassigned: "Non assignée",
+                finishes: "Se termine",
+                canSlip: "Peut glisser",
+                waitsOn: "Attend",
+                holdsUp: "Retient",
+                nothing: "Rien",
+                openTask: "Ouvrir la tâche",
+                start: "Démarrer",
+                setDate: "Fixer la date",
+                clearPick: "Désélectionner",
+                showRest:
+                    "Afficher {count, plural, one {# ligne de plus} other {# lignes de plus}}",
+                showFewer: "Afficher moins de lignes",
+                legendLines: "Lignes et arrêts",
+                // What each word, figure and estimated date means.
+                tips: {
+                    lines: "Chaque ligne est une chaîne de tâches qui s’attendent. Chaque cercle est une tâche, au jour prévu de sa fin. Les lignes avec le moins de jours de marge viennent d’abord.",
+                    work: "Le trait plein représente les jours de travail, comptés à rebours depuis la fin : 1 à 5 jours ouvrés selon l’effort (1 sinon).",
+                    wait: "Le trait en pointillé est un temps sans travail compté : la tâche suivante de la ligne n’a pas encore commencé.",
+                    slack: "La traîne pâle montre jusqu’où la dernière tâche de la ligne pourrait finir plus tard sans épuiser ses jours de marge.",
+                    critical:
+                        "Une ligne rouge n’a plus de marge : tout retard déplace la fin ou manque une échéance. Une ligne ambre a 1 jour de marge.",
+                    late: "Un cercle rouge avec « ! » signale une échéance passée. Genos prévoit la tâche au plus tôt le jour ouvré suivant.",
+                    showRest:
+                        "{count, plural, one {# ligne avec plus de marge est masquée. Appuyez pour l’afficher aussi.} other {# lignes avec plus de marge sont masquées. Appuyez pour les afficher aussi.}}",
+                    showFewer: "Revient aux {count} lignes avec le moins de jours de marge.",
+                    estimatedDate:
+                        "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qu’elle attend (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
+                    dueDate: "Fin prévue : l’échéance fixée sur cette tâche.",
+                    pushedDate:
+                        "Fin prévue. Elle dépasse l’échéance ({due}) à cause de ce que cette tâche attend.",
+                    lateDate:
+                        "L’échéance ({due}) est passée ; c’est le premier jour où Genos prévoit la fin de la tâche.",
+                    spareDue:
+                        "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans dépasser l’échéance du jalon ou de la tâche de ce graphe, ni celle d’une tâche parente.",
+                    spareSprint:
+                        "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans dépasser la fin du sprint ni l’échéance d’une tâche parente.",
+                    spareLatest:
+                        "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans déplacer la dernière fin prévue ni manquer l’échéance d’une tâche parente.",
+                    over: "Jours de dépassement : de combien de jours ouvrés la fin prévue est trop tardive pour tenir la date de référence.",
+                    waitsOn:
+                        "Tâches ouvertes de ce graphe qui doivent être terminées avant que celle-ci puisse commencer.",
+                    unlocks:
+                        "Tâches ouvertes de ce graphe qui ne peuvent pas commencer avant la fin de celle-ci.",
+                    start: "Passe cette tâche en WIP (en cours).",
+                },
+                inProgress: "En cours",
+            },
             errors: {
                 load: "Impossible de charger le graphique des tâches.",
                 update: "La mise à jour a échoué.",
