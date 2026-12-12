@@ -60,7 +60,6 @@ export const Clickable = forwardRef<HTMLElement, ClickableProps>(function Clicka
             ref={ref}
             aria-disabled={onActivate && disabled ? true : undefined}
             aria-label={label}
-            component={as}
             sx={[
                 active && {
                     cursor: "pointer",
@@ -88,6 +87,9 @@ export const Clickable = forwardRef<HTMLElement, ClickableProps>(function Clicka
             }}
             {...(onActivate ? { role, tabIndex: disabled ? -1 : 0 } : {})}
             {...rest}
+            // After the spread: a Joy Tooltip around this passes \`component: undefined\`
+            // to its child, which would turn a \`span\` into a \`div\` (MIP-3196).
+            component={as}
         />
     );
 });

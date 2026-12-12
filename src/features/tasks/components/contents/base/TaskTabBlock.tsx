@@ -1043,7 +1043,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                         >
                                             <PlainButton
                                                 disabled={isUploading}
-                                                sx={{ display: "block" }}
+                                                sx={{ display: "block", width: "100%" }}
                                                 aria-label={fmt(t.tasks.tabs.downloadFileTooltip, {
                                                     name,
                                                 })}
