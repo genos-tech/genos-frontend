@@ -25,10 +25,14 @@ type Press = {
     /** The task at a point of the map, or null on empty space. */
     taskAt: (x: number, y: number) => number | null;
     onDrop: (from: number, to: number) => void;
+    /** A drag ended, by a drop or a cancel. Not called for a press that never moved. */
+    onEnd: () => void;
 };
 
 export const useLinkDrag = () => {
     const [drag, setDrag] = useState<LinkDrag | null>(null);
+    /** The task whose handle is down, from the press to the release. */
+    const [held, setHeld] = useState<number | null>(null);
     const release = useRef<() => void>(() => {});
 
     const cancel = useCallback(() => {
@@ -37,7 +41,7 @@ export const useLinkDrag = () => {
     }, []);
 
     const press = useCallback(
-        (e: React.PointerEvent, from: number, { surface, taskAt, onDrop }: Press) => {
+        (e: React.PointerEvent, from: number, { surface, taskAt, onDrop, onEnd }: Press) => {
             release.current();
             if (e.button !== 0) return;
             // No text is selected under the drag.
@@ -109,6 +113,8 @@ export const useLinkDrag = () => {
                 window.removeEventListener("blur", cancel);
                 window.removeEventListener("keydown", onKey, true);
                 release.current = () => {};
+                setHeld(null);
+                if (started) onEnd();
             };
             // Captured, as in useDotMove: the dialog keeps its pointer events from the window.
             window.addEventListener("pointermove", onMove, true);
@@ -117,11 +123,12 @@ export const useLinkDrag = () => {
             window.addEventListener("blur", cancel);
             window.addEventListener("keydown", onKey, true);
             release.current = done;
+            setHeld(from);
         },
         [cancel]
     );
 
     useEffect(() => () => release.current(), []);
 
-    return { drag, press, cancel };
+    return { drag, held, press, cancel };
 };

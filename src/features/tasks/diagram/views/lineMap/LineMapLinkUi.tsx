@@ -8,12 +8,16 @@ import { PlainButton } from "../../../../../components/ui/PlainButton";
 import { g, type } from "../../../../../theme/tokens";
 import { labelWidth } from "../../utils/lineMapGeometry";
 
+/** Half the size of the box that takes the press. */
+export const HANDLE_R = 11;
+
 /** The small dot beside a task's dot: drag it onto the task that waits on this one. */
 export const LinkHandle = ({
     x,
     y,
     taskId,
     label,
+    held,
     onPress,
     onEnter,
     onLeave,
@@ -22,11 +26,13 @@ export const LinkHandle = ({
     y: number;
     taskId: number;
     label: string;
+    /** Pressed or carried: it grows, and its tooltip is out of the way. */
+    held: boolean;
     onPress: (e: React.PointerEvent) => void;
     onEnter: () => void;
     onLeave: () => void;
 }) => (
-    <AppTooltip maxWidth={280} title={label}>
+    <AppTooltip maxWidth={280} suppressed={held} title={label}>
         {/* Not a tab stop: the keyboard and the phone use "Add a task it waits on". */}
         <PlainButton
             aria-label={label}
@@ -34,17 +40,18 @@ export const LinkHandle = ({
             tabIndex={-1}
             sx={{
                 position: "absolute",
-                left: x - 11,
-                top: y - 11,
-                width: 22,
-                height: 22,
+                width: HANDLE_R * 2,
+                height: HANDLE_R * 2,
                 display: "grid",
                 placeItems: "center",
                 borderRadius: "50%",
                 cursor: "crosshair",
                 touchAction: "none",
                 "&:hover > span": { transform: "scale(1.3)" },
+                ...(held ? { "& > span": { transform: "scale(1.3)" } } : {}),
             }}
+            // Not in `sx`: it changes with every pixel of a drag.
+            style={{ left: x - HANDLE_R, top: y - HANDLE_R }}
             onPointerDown={onPress}
             onPointerEnter={onEnter}
             onPointerLeave={onLeave}
