@@ -592,7 +592,7 @@ export const LineMapSvg = ({
                     })}
                     {/* A title pushed a level away is tied to its stop. */}
                     {[...labels.entries()].map(([id, p]) => {
-                        if (p.level === 0) return null;
+                        if (p.level === 0 || move?.taskId === id) return null;
                         const y = yOf(p.i.row);
                         const up = p.side === "above";
                         const stopDay = map.stopByTaskId.get(id)!.day;
@@ -740,7 +740,8 @@ export const LineMapSvg = ({
                                                 strokeWidth={1.5}
                                             />
                                         )}
-                                        {place && (
+                                        {/* The date chip takes the title's place while it moves. */}
+                                        {place && move?.taskId !== s.taskId && (
                                             <text
                                                 fontSize={11}
                                                 fontWeight={sel || onChain ? 600 : 400}
@@ -841,7 +842,10 @@ const MoveMark = ({
     height: number;
 }) => {
     const w = labelWidth(date) + 12;
-    const mid = Math.max(w / 2 + 1, Math.min(x, width - w / 2 - 1));
+    // Once moved, the chip trails back towards where the dot came from, so it stays in sight
+    // when the dot is held at the edge of the map.
+    const trail = moved ? Math.sign(x - fromX) * Math.max(0, w / 2 - 14) : 0;
+    const mid = Math.max(w / 2 + 1, Math.min(x - trail, width - w / 2 - 1));
     return (
         <g pointerEvents="none">
             <line
