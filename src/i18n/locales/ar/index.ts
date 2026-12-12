@@ -5741,6 +5741,8 @@ export const ar: DeepPartial<FullMessages> = {
             untitled: "بدون عنوان",
             newTask: "مهمة جديدة",
             newSubTask: "مهمة فرعية جديدة",
+            parentRemoved: "لم يعد {child} تابعًا لـ {parent}",
+            linesRemoved: "الروابط المحذوفة: {count}",
             setDates: "+ تحديد التواريخ",
             noDates: "لا تواريخ",
             external: "خارجي",
@@ -7934,6 +7936,10 @@ export const ar: DeepPartial<FullMessages> = {
             codeInvalid: "استخدم من 2 إلى 6 أحرف أو أرقام، بدءًا بحرف.",
             codeSaveFailed: "تعذر حفظ الكود ({status}).",
             codeNetworkError: "خطأ في الشبكة. يرجى المحاولة مرة أخرى.",
+            workingDays: "أيام العمل",
+            workingDaysTip:
+                "تحسب طرق عرض الجدول هذه الأيام فقط. يمكن أن يكون تاريخ الاستحقاق في أي يوم.",
+            workingDaysLast: "يوم واحد على الأقل",
         },
         serviceErrors: {
             requestFailed: "تعذّر إكمال الطلب. يرجى المحاولة مرة أخرى.",

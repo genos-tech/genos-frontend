@@ -248,6 +248,7 @@ export const buildNodesAndEdges = (
                     ? {
                           tasks: graph.milestoneWork.tasksByMilestone.get(taskId) ?? [],
                           dependencyEdges: graph.milestoneWork.dependencyEdges,
+                          workingDays: graph.workingDays,
                       }
                     : undefined,
             isExternal,

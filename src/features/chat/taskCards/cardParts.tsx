@@ -222,3 +222,31 @@ export const CardFooter = ({
         </Row>
     );
 };
+
+/** Under the title until the live task arrives: a line each for the excerpt, the facts, the
+ *  tags and the footer, as tall as theirs, so the card does not grow when it does (MIP-3184). */
+export const CardPlaceholder = ({ label }: { label: string }) => {
+    const line = (height: number, widths: (number | string)[], sx?: object) => (
+        <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", height, ...sx }}>
+            {widths.map((width) => (
+                <Box
+                    key={width}
+                    sx={{ width, height: 10, borderRadius: g.radius.xs, bgcolor: g.hover }}
+                />
+            ))}
+        </Box>
+    );
+    return (
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75 }} title={label}>
+            {line(18, ["80%"])}
+            {line(24, [96, 64, 80])}
+            {line(20, [56])}
+            {line(21, [112], {
+                borderTop: "1px solid",
+                borderColor: g.border.subtle,
+                mt: 0.25,
+                pt: 0.75,
+            })}
+        </Box>
+    );
+};

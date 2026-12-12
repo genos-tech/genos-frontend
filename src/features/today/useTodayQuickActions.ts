@@ -5,7 +5,7 @@ import { runUndoable, useUndoHidden } from "../../hooks/common/useUndoableAction
 import type { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../i18n";
 import { withTasks } from "../../i18n/sections/tasks";
-import { TaskTableProps } from "../../types/tasks";
+import { ProjectProps, TaskTableProps } from "../../types/tasks";
 import { parseCalendarDate } from "../../utils/calendarDate";
 import { patchTaskFields } from "../tasks/diagram/services/patchTaskFields";
 import { STATUS_CLOSED } from "../tasks/meta/taskStatuses";
@@ -122,21 +122,24 @@ type Deps = {
     useTM: TaskManagementState;
     /** The member's today, for "tomorrow". */
     localDate: string | undefined;
+    /** The team's projects: "tomorrow" is the next working day of the task's own. */
+    projects?: readonly Pick<ProjectProps, "projectId" | "workingDays">[];
     /** The loaded briefing (not the one with actions applied): what a committed action is tied to. */
     data: BriefingToday | null;
 };
 
-export const useTodayQuickActions = ({ useTM, localDate, data }: Deps) => {
+export const useTodayQuickActions = ({ useTM, localDate, data, projects }: Deps) => {
     const { accessToken } = useAuth();
     const { t, locale } = useTranslation(withTasks);
-    const latest = useRef({ useTM, accessToken, t, locale, localDate, data });
-    latest.current = { useTM, accessToken, t, locale, localDate, data };
+    const latest = useRef({ useTM, accessToken, t, locale, localDate, data, projects });
+    latest.current = { useTM, accessToken, t, locale, localDate, data, projects };
 
     return useCallback((task: BriefingTask, action: TodayAction, pick?: ClosingPick) => {
         const { t, locale, localDate } = latest.current;
         if (task.isMilestone || task.projectId == null) return;
         const copy = t.tasks.dashboard.today.actions;
-        const due = action === "tomorrow" ? nextWorkingDay(localDate) : null;
+        const project = latest.current.projects?.find((p) => p.projectId === task.projectId);
+        const due = action === "tomorrow" ? nextWorkingDay(localDate, project?.workingDays) : null;
         if (action === "tomorrow" && !due) return;
         // Never pull a deadline earlier: "tomorrow" is for what is due today or already late.
         if (action === "tomorrow" && (task.daysUntilDue == null || task.daysUntilDue > 0)) return;

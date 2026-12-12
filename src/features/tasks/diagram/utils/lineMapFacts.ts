@@ -77,7 +77,7 @@ export const tasksInLoops = (schedule: Schedule): ScheduledTask[] => {
 export const sharedPersonCount = (schedule: Schedule): number => {
     const byPerson = new Map<string, { id: number; from: number; to: number }[]>();
     for (const t of schedule.tasks) {
-        const span = t.assigneeId ? workSpan(t) : null;
+        const span = t.assigneeId ? workSpan(t, schedule.workingDays) : null;
         if (!span) continue;
         const item = { id: t.taskId, from: span[0], to: span[1] };
         const list = byPerson.get(t.assigneeId as string);

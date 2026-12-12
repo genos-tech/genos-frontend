@@ -51,9 +51,10 @@ The eye button shows or hides closed and rejected tasks in every view. They are 
 
 ### Words and numbers
 
-- **Dates with "~"** are estimated by Genos for an open task with no due date. It starts today, on its start date or after what it is blocked by (whichever is latest) and takes 1 to 5 working days by its effort level: Minimal 1, Low 1, Moderate 2, High 3, Extensive 5, and 1 if none is set. Working days are Monday to Friday. Nothing is saved until you set a date. A Line map draws these dashed.
+- **Dates with "~"** are estimated by Genos for an open task with no due date. It starts today, on its start date or after what it is blocked by (whichever is latest) and takes 1 to 5 working days by its effort level: Minimal 1, Low 1, Moderate 2, High 3, Extensive 5, and 1 if none is set. Only the project's working days count (see **Working days** below). Nothing is saved until you set a date. A Line map draws these dashed.
 - **Spare days** are how many working days a task can slip before it pushes past the due date of this milestone or task, or a parent task's due date. Without a due date it is measured against the sprint end, or else against the last expected finish.
 - **Over** means how many working days too late a task is expected to finish. A task past its own due date is over.
+- **Working days** are Monday to Friday unless the project says otherwise. The project's owner or an editor picks any days of the week in the project profile, under **Working days**. The schedule views count only those days and shade the others. A due date can be on any day: one on a day off is drawn on that day and counts to the end of it.
 - **Effort points** say how big a task is, from its effort level: Minimal 1, Low 2, Moderate 3, High 4, Extensive 5. A task without one counts 1.
 - **Weight** is Task Weight, 1 to 25: priority times how soon the task must start. Without a due date it is only the priority. The highest should be started first.
 - **Too much** marks a person with at least 1.5 times an even share and at least 3 points more than it. An even share is the points that have an assignee, divided by the number of people with open tasks here. With one person there is nobody to compare with.
@@ -62,7 +63,7 @@ Rest on, focus or tap a word, figure or estimated date in these views to read wh
 
 ### Graph
 
-Tasks as cards, joined by parent and blocker lines. You can rename a task, set its dates and status, add a sub-task and link tasks from here.
+Tasks as cards, joined by parent and blocker lines. You can rename a task, set its dates and status, add a sub-task and link tasks from here. To remove a line, click it (or press **L** on a card to pick one), then press Delete or Backspace. **Undo** brings it back. A line to a card of another project, or to a dimmed card, cannot be removed here.
 
 ### Line map
 

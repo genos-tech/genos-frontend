@@ -58,6 +58,7 @@ import { overlayGraphDeletes } from "../../utils/pendingTaskDelete";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { useDiagramZIndex } from "../diagramZIndex";
 import { useHoverLineage } from "../hooks/useHoverLineage";
+import { useLineRemoval } from "../hooks/useLineRemoval";
 import { useTaskGraphData, type TaskGraphData } from "../hooks/useTaskGraphData";
 import { patchTaskFields } from "../services/patchTaskFields";
 import {
@@ -92,6 +93,7 @@ import {
     parentMapOf,
 } from "../utils/lineage";
 import { markPickedLine, PICKED_END_CLASS, PICKED_LINE_CLASS } from "../utils/pickedLine";
+import { lockReadOnlyLines } from "../utils/readOnlyLines";
 import { listenForTouchLineMove } from "../utils/touchLineMove";
 import { BandLabelNode } from "./BandLabelNode";
 import { DependencyEdge } from "./DependencyEdge";
@@ -319,7 +321,7 @@ const CanvasInner = ({
                 usePM.currentProject?.projectId === projectId
                     ? (usePM.currentProject.projectName ?? null)
                     : null;
-            const { nodes: rawNodes, edges: rawEdges } = buildNodesAndEdges(
+            const { nodes: rawNodes, edges: builtEdges } = buildNodesAndEdges(
                 graph,
                 // Snapshot the preview-pane target at assemble time so
                 // the "you are here" highlight lands on the right card.
@@ -340,6 +342,7 @@ const CanvasInner = ({
                 newTaskIdsRef.current,
                 t.tasks.diagram.untitled
             );
+            const rawEdges = lockReadOnlyLines(rawNodes, builtEdges, projectId);
             // Cards placed, and the parent-child lines to the later rows of a group routed
             // through the gaps between rows (MIP-1682).
             const rank = orderRankRef.current;
@@ -527,7 +530,7 @@ const CanvasInner = ({
             }),
         [nodes, namedCopies, t]
     );
-    const namedEdges = useMemo(() => {
+    const allNamedEdges = useMemo(() => {
         const words = {
             blocks: t.tasks.diagram.tooltips.dependencyBlocks,
             parentChild: t.tasks.diagram.tooltips.parentChild,
@@ -542,6 +545,32 @@ const CanvasInner = ({
             return edge;
         });
     }, [edges, namedCopies, t]);
+    // A line that did not go through: draw what the server has, then say why
+    // (in that order, because `refresh` clears the message).
+    const refused = useCallback(
+        async (reason: string) => {
+            await refresh({ fit: false });
+            setError(reason);
+            void useTM.loadUpdatedTask(projectId);
+        },
+        [refresh, setError, useTM, projectId]
+    );
+
+    // Removing a line waits behind an Undo toast (MIP-3190): it is off the canvas meanwhile.
+    const { removedIds, removeLines, settle } = useLineRemoval({
+        data,
+        refused,
+        onRemoved: (ids) => setEdges((prev) => prev.filter((e) => !ids.has(e.id))),
+        reload: () => void useTM.loadUpdatedTask(projectId),
+    });
+    const namedEdges = useMemo(
+        () =>
+            removedIds.size === 0
+                ? allNamedEdges
+                : allNamedEdges.filter((e) => !removedIds.has(e.id)),
+        [allNamedEdges, removedIds]
+    );
+
     // Dragging a new line across other cards would flash the highlight at every card
     // it passes, so no card is lit while React Flow is drawing a connection (its own
     // state, so it can't be left stale by a drag that ends off the canvas).
@@ -615,6 +644,25 @@ const CanvasInner = ({
         []
     );
 
+    const onEdgesChange = useCallback(
+        (changes: EdgeChange[]) => {
+            // A removal is not applied here: the line is hidden while its Undo is offered, and
+            // every other change (selection, position) flows through React Flow unchanged.
+            const gone = new Set(changes.flatMap((c) => (c.type === "remove" ? [c.id] : [])));
+            const rest = changes.filter((c) => c.type !== "remove");
+            if (gone.size > 0) {
+                removeLines(edges.filter((e) => gone.has(e.id)));
+                // Not selected any more: brought back by Undo, a second Delete must not
+                // remove it unseen.
+                rest.push(
+                    ...[...gone].map((id) => ({ id, type: "select" as const, selected: false }))
+                );
+            }
+            setEdges((prev) => applyEdgeChanges(rest, prev));
+        },
+        [edges, removeLines]
+    );
+
     // Backspace/Delete removes the selection. React Flow has ONE `deleteKeyCode` for
     // nodes and edges, and `onNodesChange` only mirrors a removal locally, so a deleted
     // card would vanish from the canvas while the task stayed on the server (MIP-1320).
@@ -644,7 +692,9 @@ const CanvasInner = ({
             if (event.defaultPrevented) return;
             const target = event.target as HTMLElement | null;
             if (target?.closest?.("input, textarea, select, [contenteditable='true']")) return;
-            const selected = getEdges().filter((edge) => edge.selected);
+            const selected = getEdges().filter(
+                (edge) => edge.selected && edge.deletable !== false
+            );
             if (selected.length === 0) return;
             event.preventDefault();
             setPicked(null);
@@ -714,49 +764,6 @@ const CanvasInner = ({
         [getNode, getNodes, getEdges, namedEdges, picked, selectLine, dropPick]
     );
 
-    const onEdgesChange = useCallback(
-        (changes: EdgeChange[]) => {
-            // Intercept *removes* — every other change (selection,
-            // position) flows through React Flow unchanged.
-            for (const change of changes) {
-                if (change.type !== "remove") continue;
-                const edge = edges.find((e) => e.id === change.id);
-                if (!edge) continue;
-                const data = edge.data as unknown as
-                    | StructureEdgeData
-                    | DependencyEdgeData
-                    | undefined;
-                if (!data) continue;
-                if (data.kind === "dependency") {
-                    void deleteTaskDependency(data.dependencyId, accessToken);
-                } else if (data.kind === "structure") {
-                    // Removing a parent-child edge means orphaning
-                    // the child (sets parent_task_id to null).
-                    void patchTaskFields(
-                        data.childTaskId,
-                        { parent_task_id: null, milestone: null },
-                        accessToken
-                    );
-                }
-            }
-            setEdges((prev) => applyEdgeChanges(changes, prev));
-            // Refresh once the dust settles so server state aligns.
-            setTimeout(() => void useTM.loadUpdatedTask(projectId), 400);
-        },
-        [edges, accessToken, useTM, projectId]
-    );
-
-    // A line that did not go through: draw what the server has, then say why
-    // (in that order, because `refresh` clears the message).
-    const refused = useCallback(
-        async (reason: string) => {
-            await refresh({ fit: false });
-            setError(reason);
-            void useTM.loadUpdatedTask(projectId);
-        },
-        [refresh, setError, useTM, projectId]
-    );
-
     // New connection (drag from a handle to another node's handle).
     // Source handle disambiguates: structure (top/bottom) → parent-child,
     // dependency (left/right) → blocking edge.
@@ -766,6 +773,7 @@ const CanvasInner = ({
             if (connection.source === connection.target) return;
             const sourceTaskId = Number(connection.source);
             const targetTaskId = Number(connection.target);
+            await settle();
 
             if (
                 isStructureHandle(connection.sourceHandle) ||
@@ -794,7 +802,7 @@ const CanvasInner = ({
             await refresh({ fit: false });
             void useTM.loadUpdatedTask(projectId);
         },
-        [accessToken, refresh, refused, useTM, projectId, t.tasks.diagram.errors.reparent]
+        [accessToken, refresh, refused, settle, useTM, projectId, t.tasks.diagram.errors.reparent]
     );
 
     // Reconnect — user dragged an existing edge's endpoint elsewhere.
@@ -805,6 +813,7 @@ const CanvasInner = ({
                 | DependencyEdgeData
                 | undefined;
             if (!data || !newConnection.source || !newConnection.target) return;
+            await settle();
 
             if (data.kind === "structure") {
                 // Reconnecting a parent-child edge means re-parenting
@@ -863,7 +872,7 @@ const CanvasInner = ({
             await refresh({ fit: false });
             void useTM.loadUpdatedTask(projectId);
         },
-        [accessToken, refresh, refused, useTM, projectId, t.tasks.diagram.errors]
+        [accessToken, refresh, refused, settle, useTM, projectId, t.tasks.diagram.errors]
     );
 
     const onConnectFresh = useCallback(

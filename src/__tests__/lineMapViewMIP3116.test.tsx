@@ -15,7 +15,7 @@ import { tasksInLoops } from "../features/tasks/diagram/utils/lineMapFacts";
 import {
     buildAxis,
     fitLabel,
-    isWeekend,
+    LABEL_GROWN_MAX_PX,
     labelWidth,
     mondayOf,
     placeLabels,
@@ -23,6 +23,7 @@ import {
     workStartDay,
     xOfDay,
 } from "../features/tasks/diagram/utils/lineMapGeometry";
+import { isWorkingDay } from "../features/tasks/diagram/utils/workingDays";
 import { useLineMapModel } from "../features/tasks/diagram/views/lineMap/lineMapModel";
 import { LineMapRows } from "../features/tasks/diagram/views/lineMap/LineMapRows";
 import LineMapView from "../features/tasks/diagram/views/lineMap/LineMapView";
@@ -197,8 +198,8 @@ describe("the axis", () => {
     it("knows Mondays and weekends (epoch day 4 is a Monday)", () => {
         expect(mondayOf(4)).toBe(4);
         expect(mondayOf(10)).toBe(4);
-        expect(isWeekend(9)).toBe(true);
-        expect(isWeekend(8)).toBe(false);
+        expect(isWorkingDay(9)).toBe(false);
+        expect(isWorkingDay(8)).toBe(true);
     });
 });
 
@@ -557,7 +558,8 @@ describe("complex dependencies", () => {
         const graph = shape([{ id: 10, title: long }], []);
         const { container } = renderView(computeSchedule(graph, TODAY), graph);
         const label = container.querySelector('[data-stop="10"] text:last-of-type')?.textContent;
-        expect(label).toBe(fitLabel(long));
+        // A lone title has the room beside it, up to the widest a title gets (MIP-3155).
+        expect(label).toBe(fitLabel(long, LABEL_GROWN_MAX_PX));
         // The mark after it keeps the "…" at the end of a name read in the other direction.
         expect(label?.endsWith("…\u200e")).toBe(true);
         expect(fitLabel("مراجعة شاشات تسجيل الدخول في التطبيق الجديد قبل الإصدار")).toMatch(

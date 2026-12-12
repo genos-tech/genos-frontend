@@ -125,7 +125,13 @@ export const useTaskGraphData = ({
     // The snapshot every mutation handler reads and every re-layout rebuilds from. A ref, so a
     // handler sees the write of the one before it without waiting for a render.
     const graphRef = useRef<TaskGraph | null>(null);
-    const commitGraph = useCallback((graph: TaskGraph | null) => {
+    // The project's working days go with the graph, so every view that reads it counts in them
+    // (MIP-3182). Read through a ref: the loaders below are not rebuilt when the list loads.
+    const workingDays = usePM.teamProjects?.find((p) => p.projectId === projectId)?.workingDays;
+    const workingDaysRef = useRef(workingDays);
+    workingDaysRef.current = workingDays;
+    const commitGraph = useCallback((loaded: TaskGraph | null) => {
+        const graph = loaded && { ...loaded, workingDays: workingDaysRef.current };
         graphRef.current = graph;
         setLoadedGraph(graph);
     }, []);
@@ -133,6 +139,16 @@ export const useTaskGraphData = ({
         setLayoutRequest((prev) => ({ id: prev.id + 1, fit }));
     }, []);
     const getGraph = useCallback(() => graphRef.current, []);
+
+    // The days can arrive after the graph (the project list still loading) or change while it
+    // is open: stamp the graph again, and lay the canvas out so its cards count in them too.
+    const workingDaysKey = workingDays?.join();
+    useEffect(() => {
+        const current = graphRef.current;
+        if (!current || current.workingDays?.join() === workingDaysKey) return;
+        commitGraph(current);
+        requestLayout(false);
+    }, [workingDaysKey, commitGraph, requestLayout]);
 
     // Task ids created during THIS session (a card's add-subtask button): their cards get the
     // "newly created" accent. A ref that only grows, so it lasts until the diagram is closed.
@@ -160,6 +176,10 @@ export const useTaskGraphData = ({
         [withOverview, useSM, projectId]
     );
 
+    // A write that waited behind an Undo toast can read the graph after the dialog closed.
+    const enabledRef = useRef(enabled);
+    enabledRef.current = enabled;
+
     const refresh = useCallback(
         async (opts?: { fit?: boolean; layout?: boolean }): Promise<TaskGraph | null> => {
             setError(null);
@@ -172,6 +192,8 @@ export const useTaskGraphData = ({
                 setLoading(false);
                 return null;
             }
+            // Closed: hand the graph to the caller and keep nothing for the next open.
+            if (!enabledRef.current) return graph;
             commitGraph(graph);
             // Drawn, but some dependency lines could not be loaded (MIP-1416): say so
             // rather than show those cards as unconnected.

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
@@ -9,6 +9,7 @@ import {
     buildAxis,
     dayAtPointer,
     fitLabel,
+    growLabels,
     isoOfDay,
     LABEL_LINE_PX,
     labelWidth,
@@ -19,6 +20,7 @@ import {
 } from "../../utils/lineMapGeometry";
 import type { MilestoneRow } from "../../utils/milestoneVerdict";
 import { MoveMark } from "../lineMap/MoveMark";
+import { NameGaps, type NameAt } from "../lineMap/NameGaps";
 import { StopCard } from "../lineMap/StopCard";
 import { useDotAt, type DotMoveApi, type DragTrack } from "../lineMap/useDotMove";
 import type { ProjectMapModel, ProjectMapShared } from "./projectMapText";
@@ -129,20 +131,27 @@ export const ProjectLineMapSvg = ({
                     if (map.lines[s.line].row === lower && s.day > a && s.day < b)
                         under.add(s.taskId);
         }
-        const inputs = map.stops.map((s) => ({
-            taskId: s.taskId,
-            row: map.lines[s.line].row,
-            x: xOfDay(axis, s.day),
-            text: fitLabel(
-                rowById.get(s.taskId)?.title || rowById.get(s.taskId)?.displayId || "",
-                TITLE_MAX_PX
-            ),
-            prefer: under.has(s.taskId) ? ("below" as const) : ("above" as const),
-        }));
+        const inputs = map.stops.map((s) => {
+            const full = rowById.get(s.taskId)?.title || rowById.get(s.taskId)?.displayId || "";
+            return {
+                taskId: s.taskId,
+                row: map.lines[s.line].row,
+                x: xOfDay(axis, s.day),
+                text: fitLabel(full, TITLE_MAX_PX),
+                full,
+                prefer: under.has(s.taskId) ? ("below" as const) : ("above" as const),
+            };
+        });
         const placed = placeLabels(inputs, axis.width);
         const bands = rowBands(map.rowCount, inputs, placed);
+        const grown = growLabels(inputs, placed, axis.width);
         return {
-            labels: new Map(inputs.map((i) => [i.taskId, { ...placed.get(i.taskId)!, i }])),
+            labels: new Map(
+                inputs.map((i) => {
+                    const p = grown.get(i.taskId)!;
+                    return [i.taskId, { ...p, i: { ...i, text: p.text } }];
+                })
+            ),
             ...bands,
         };
     }, [map, links, axis, rowById]);
@@ -185,6 +194,22 @@ export const ProjectLineMapSvg = ({
             head: `M${x2},${tip} L${x2 - 4.5},${tip - down * 8} L${x2 + 4.5},${tip - down * 8} Z`,
         };
     });
+
+    // The links and the Today line leave a gap where a title stands.
+    const gapsId = `projectmap-gaps-${useId().replace(/\W/g, "")}`;
+    const names: NameAt[] = [...labels.entries()].flatMap(([id, p]) =>
+        move?.taskId === id
+            ? []
+            : [
+                  {
+                      key: id,
+                      x: p.x + xOfTask(id) - xOfDay(axis, map.stopByTaskId.get(id)!.day),
+                      y: labelY(yOfTask(id), p.side, p.level),
+                      text: p.i.text,
+                  },
+              ]
+    );
+    const gaps = `url(#${gapsId})`;
 
     // Mondays, thinned where their dates would run into each other.
     const ticks: number[] = [];
@@ -329,20 +354,27 @@ export const ProjectLineMapSvg = ({
                         "& text": { fontFamily: "inherit" },
                     }}
                 >
+                    <NameGaps height={height} id={gapsId} names={names} width={view.width} />
                     <g aria-hidden="true">
-                        {ticks.map((d) => (
-                            <g key={d}>
+                        <g mask={gaps}>
+                            {ticks.map((d) => (
                                 <line
+                                    key={d}
                                     stroke={g.border.subtle}
                                     x1={x(d)}
                                     x2={x(d)}
                                     y1={AXIS_HEIGHT - 6}
                                     y2={height}
                                 />
-                                {Math.abs(d - todayDay) * axis.dayPx >
+                            ))}
+                        </g>
+                        {ticks.map(
+                            (d) =>
+                                Math.abs(d - todayDay) * axis.dayPx >
                                     (labelWidth(today) + labelWidth(words.date(isoOfDay(d)))) /
                                         2 && (
                                     <text
+                                        key={d}
                                         fill={g.text.secondary}
                                         fontSize={11}
                                         textAnchor="middle"
@@ -351,18 +383,19 @@ export const ProjectLineMapSvg = ({
                                     >
                                         {words.date(isoOfDay(d))}
                                     </text>
-                                )}
-                            </g>
-                        ))}
-                        <line
-                            stroke={g.accent.solid}
-                            strokeDasharray="4 3"
-                            strokeWidth={1.5}
-                            x1={x(todayDay)}
-                            x2={x(todayDay)}
-                            y1={AXIS_HEIGHT - 6}
-                            y2={height}
-                        />
+                                )
+                        )}
+                        <g mask={gaps}>
+                            <line
+                                stroke={g.accent.solid}
+                                strokeDasharray="4 3"
+                                strokeWidth={1.5}
+                                x1={x(todayDay)}
+                                x2={x(todayDay)}
+                                y1={AXIS_HEIGHT - 6}
+                                y2={height}
+                            />
+                        </g>
                         <text
                             data-testid="project-line-map-today"
                             fill={g.accent.text}
@@ -374,17 +407,19 @@ export const ProjectLineMapSvg = ({
                         >
                             {today}
                         </text>
-                        {paths.map((p) => (
-                            <path
-                                key={p.key}
-                                d={p.d}
-                                data-link={p.key}
-                                fill="none"
-                                stroke={p.color}
-                                strokeLinecap="round"
-                                strokeWidth={p.width}
-                            />
-                        ))}
+                        <g mask={gaps}>
+                            {paths.map((p) => (
+                                <path
+                                    key={p.key}
+                                    d={p.d}
+                                    data-link={p.key}
+                                    fill="none"
+                                    stroke={p.color}
+                                    strokeLinecap="round"
+                                    strokeWidth={p.width}
+                                />
+                            ))}
+                        </g>
                     </g>
                     {move && map.stopByTaskId.has(move.taskId) && (
                         <MoveMark

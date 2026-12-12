@@ -529,6 +529,9 @@ export const zh: DeepPartial<FullMessages> = {
             codeInvalid: "使用 2-6 个字母或数字，以字母开头。",
             codeSaveFailed: "无法保存代码（{status}）。",
             codeNetworkError: "网络错误。请再试一次。",
+            workingDays: "工作日",
+            workingDaysTip: "日程视图只计算这些日子。截止日期可以是任何一天。",
+            workingDaysLast: "至少保留一天",
         },
         serviceErrors: {
             requestFailed: "无法完成请求，请重试。",
@@ -8526,6 +8529,8 @@ export const zh: DeepPartial<FullMessages> = {
             untitled: "无题",
             newTask: "新任务",
             newSubTask: "新的子任务",
+            parentRemoved: "{child}不再属于{parent}",
+            linesRemoved: "已删除 {count} 个链接",
             setDates: "+ 设置日期",
             noDates: "没有日期",
             external: "外部",

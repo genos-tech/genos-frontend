@@ -185,6 +185,8 @@ export type ProjectProfileProps = {
     projectMembers: UserProps[];
     isPrivate: boolean;
     isHidden?: boolean;
+    /** The weekdays the project works, 1 = Monday ... 7 = Sunday (MIP-3182). */
+    workingDays?: number[];
     tsCreatedAt: string;
     // Short uppercase code shown as the prefix in human-readable task
     // display IDs (the "GEN" in "GEN-42"). Editable from the project

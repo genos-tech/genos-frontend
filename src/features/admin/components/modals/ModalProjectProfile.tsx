@@ -71,6 +71,7 @@ import { updateProjectProfile } from "../../services/updateProjectProfile";
 import { ModalManageProjectLabels } from "../projectLabels/ModalManageProjectLabels";
 import { ProjectLabelChips } from "../projectLabels/ProjectLabelChips";
 import { ObjectSharesSection } from "../team/ObjectSharesSection";
+import { WorkingDaysField } from "../WorkingDaysField";
 import { ModalInviteMembers } from "./ModalInviteMembers";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
@@ -309,6 +310,20 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
             setProjectProfile({ ...projectProfile, ...next });
         }
         setPrivacyBusy(false);
+    };
+
+    const handleWorkingDaysSave = async (days: number[], onError: (message: string) => void) => {
+        if (!projectProfile) return false;
+        const ok = await updateProjectProfile(
+            accessToken,
+            pmChatIdLegacy,
+            { workingDays: days },
+            onError
+        );
+        if (ok) {
+            setProjectProfile({ ...projectProfile, workingDays: days });
+        }
+        return ok;
     };
 
     const handleTransferConfirm = async (newOwnerId: string) => {
@@ -925,6 +940,14 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                             </Box>
                                         )}
                                     </FormControl>
+
+                                    {projectProfile && (
+                                        <WorkingDaysField
+                                            canEdit={canManage}
+                                            value={projectProfile.workingDays}
+                                            onSave={handleWorkingDaysSave}
+                                        />
+                                    )}
 
                                     {/* The member list is a SIBLING of the FormControl,
                                                 not a child. Joy allows only one control component

@@ -569,6 +569,9 @@ export const admin = {
         codeInvalid: "Use 2–6 letters or digits, starting with a letter.",
         codeSaveFailed: "Could not save the code ({status}).",
         codeNetworkError: "Network error. Please try again.",
+        workingDays: "Working days",
+        workingDaysTip: "Schedule views count only these days. A due date can be on any day.",
+        workingDaysLast: "At least one day",
     },
     serviceErrors: {
         requestFailed: "Couldn't complete the request. Please try again.",

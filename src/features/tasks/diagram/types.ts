@@ -1,4 +1,5 @@
 import { ScheduleHealth } from "./utils/scheduleStatus";
+import type { WorkingDays } from "./utils/workingDays";
 
 import { TaskDependencyRef, TaskTableProps } from "../../../types/tasks";
 import { Sprint } from "../sprint-milestone/types";
@@ -66,7 +67,11 @@ export type TaskNodeData = {
      *  it has no "add a task" button (the graph holds milestones only). */
     milestoneGraph?: boolean;
     /** A milestone card in a milestone graph: what its verdict is worked out from. */
-    milestoneWork?: { tasks: TaskTableProps[]; dependencyEdges: TaskGraph["dependencyEdges"] };
+    milestoneWork?: {
+        tasks: TaskTableProps[];
+        dependencyEdges: TaskGraph["dependencyEdges"];
+        workingDays?: WorkingDays;
+    };
     /** Mirrors `task.isMilestone`, surfaced for fast lookups during render. */
     isMilestone: boolean;
     /**
@@ -180,6 +185,8 @@ export type TaskGraph = {
     /** The tasks under each milestone and the links between them: what a milestone's verdict is
      *  worked out from (MIP-3136). Nothing here is drawn as a card. `kind: "milestones"` only. */
     milestoneWork?: MilestoneWork;
+    /** The project's working days (MIP-3182); Monday to Friday when absent. */
+    workingDays?: WorkingDays;
     /** Every task in the descendant tree, including the root. */
     tasks: TaskTableProps[];
     /**

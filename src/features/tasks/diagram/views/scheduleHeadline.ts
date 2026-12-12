@@ -56,7 +56,7 @@ export const scheduleHeadline = (schedule: Schedule): ScheduleHeadline => {
         // Measured against each other, some task always has no spare day: no warning.
         return { kind: "lands", finish, days: 0, against: null, ...counts, noSpare: 0 };
     }
-    const spare = workdaysBetweenIso(finish, schedule.target) ?? 0;
+    const spare = workdaysBetweenIso(finish, schedule.target, schedule.workingDays) ?? 0;
     if (spare === 0) return { kind: "onTarget", finish, days: 0, against, ...counts };
     return {
         kind: spare > 0 ? "before" : "after",

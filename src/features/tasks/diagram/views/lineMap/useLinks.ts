@@ -129,7 +129,9 @@ export const useLinks = (options: Options) => {
                 const graph = data.getGraph?.() ?? data.graph;
                 if (!graph) return null;
                 const verdict = linkCheck(
-                    computeSchedule(graph, schedule.today ?? ""),
+                    computeSchedule(graph, schedule.today ?? "", {
+                        workingDays: schedule.workingDays,
+                    }),
                     graph,
                     first,
                     waiting

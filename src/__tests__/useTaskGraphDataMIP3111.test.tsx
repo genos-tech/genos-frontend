@@ -193,4 +193,21 @@ describe("useTaskGraphData", () => {
         });
         expect(result.current.overview?.closed).toBe(before + 1);
     });
+
+    it("stamps the graph again when the project's working days arrive late (MIP-3182)", async () => {
+        loadTaskGraph.mockImplementation(async () => graph());
+        const usePM = { teamProjects: [] as { projectId: number; workingDays: number[] }[] };
+        const { result, rerender } = setup({ usePM: usePM as never });
+        await waitFor(() => expect(result.current.graph).not.toBeNull());
+        expect(result.current.getGraph()?.workingDays).toBeUndefined();
+        const layout = result.current.layoutRequest.id;
+
+        usePM.teamProjects = [{ projectId: 1, workingDays: [6, 7] }];
+        rerender();
+
+        // The canvas reads `getGraph` and redraws on a new layout request.
+        await waitFor(() => expect(result.current.getGraph()?.workingDays).toEqual([6, 7]));
+        expect(result.current.graph?.workingDays).toEqual([6, 7]);
+        expect(result.current.layoutRequest).toEqual({ id: layout + 1, fit: false });
+    });
 });

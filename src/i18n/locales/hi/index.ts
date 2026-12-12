@@ -5802,6 +5802,8 @@ export const hi: DeepPartial<FullMessages> = {
             untitled: "शीर्षकहीन",
             newTask: "नया कार्य",
             newSubTask: "नया उप-कार्य",
+            parentRemoved: "{child} अब {parent} के अंतर्गत नहीं है",
+            linesRemoved: "{count} लिंक हटाए गए",
             setDates: "+ तिथियां निर्धारित करें",
             noDates: "कोई तारीख़ नहीं",
             external: "बाहरी",
@@ -8592,6 +8594,10 @@ export const hi: DeepPartial<FullMessages> = {
             codeInvalid: "एक अक्षर से शुरू करते हुए 2-6 अक्षरों या अंकों का प्रयोग करें।",
             codeSaveFailed: "कोड ({status}) सहेजा नहीं जा सका।",
             codeNetworkError: "नेटवर्क त्रुटि। कृपया पुन: प्रयास करें।",
+            workingDays: "कार्य दिवस",
+            workingDaysTip:
+                "शेड्यूल दृश्य केवल इन दिनों को गिनते हैं। नियत तारीख किसी भी दिन हो सकती है।",
+            workingDaysLast: "कम से कम एक दिन",
         },
         serviceErrors: {
             requestFailed: "अनुरोध पूरा नहीं हो सका। कृपया फिर से कोशिश करें।",

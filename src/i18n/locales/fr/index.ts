@@ -581,6 +581,10 @@ export const fr: DeepPartial<FullMessages> = {
             codeInvalid: "Utilisez 2 à 6 lettres ou chiffres, en commençant par une lettre.",
             codeSaveFailed: "Impossible d'enregistrer le code ({status}).",
             codeNetworkError: "Erreur réseau. Veuillez réessayer.",
+            workingDays: "Jours ouvrés",
+            workingDaysTip:
+                "Les vues de planification ne comptent que ces jours. Une échéance peut tomber n’importe quel jour.",
+            workingDaysLast: "Au moins un jour",
         },
         serviceErrors: {
             requestFailed: "Impossible de terminer la requête. Veuillez réessayer.",
@@ -9027,6 +9031,8 @@ export const fr: DeepPartial<FullMessages> = {
             untitled: "Sans titre",
             newTask: "Nouvelle tâche",
             newSubTask: "Nouvelle sous-tâche",
+            parentRemoved: "{child} n’est plus sous {parent}",
+            linesRemoved: "Liens supprimés : {count}",
             setDates: "+ Définir les dates",
             noDates: "Aucune date",
             external: "Externe",
