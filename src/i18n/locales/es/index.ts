@@ -6229,6 +6229,12 @@ export const es: DeepPartial<FullMessages> = {
                 showFewer: "Mostrar menos líneas",
                 dueMark: "Vence el {date}",
                 sprintMark: "Fin del sprint: {date}",
+                dueSet: "Fecha límite fijada: {date}",
+                dueMoved: "Fecha límite cambiada a {date}",
+                moving: "Vence {date}. Pulsa Intro para guardar o Esc para cancelar.",
+                moveHint: "Mayús con la flecha izquierda o derecha cambia la fecha límite.",
+                cannotMove:
+                    "Este proyecto está archivado, así que sus fechas no se pueden cambiar.",
                 legendLink: "También espera",
                 legendOutsideMilestone: "Otro hito",
                 legendOutsideTask: "Fuera de este gráfico",

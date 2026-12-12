@@ -14,6 +14,7 @@ import {
     LABEL_LINE_PX,
     labelWidth,
     mondayOf,
+    PAD_X,
     placeLabels,
     placeMarks,
     rowBands,
@@ -22,6 +23,7 @@ import {
 } from "../../utils/lineMapGeometry";
 import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { StopCard } from "./StopCard";
+import type { DotMoveApi } from "./useDotMove";
 import { useStopCard } from "./useStopCard";
 
 const R = 7;
@@ -33,6 +35,12 @@ type Props = {
     selectedId: number | null;
     chain: Set<number> | null;
     onPick: (taskId: number | null) => void;
+    mover: DotMoveApi;
+    canMove: (taskId: number) => boolean;
+    /** What the chip over a moving dot says. */
+    moveText: string;
+    /** The id of the sentence that says how a date is changed from the keyboard. */
+    hintId: string;
 };
 
 const epochOf = (iso: string): number => {
@@ -47,9 +55,20 @@ const FROM_MAX_PX = 120;
 /**
  * The map: one horizontal line per chain of tasks, time left to right (right to left in `ar`).
  * Solid = days of work, dashed = waiting, faint tail = how late the line may end. Plain SVG with
- * design tokens; nothing is dragged.
+ * design tokens. A dot can be dragged to another day, which sets its due date (MIP-3147).
  */
-export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Props) => {
+export const LineMapSvg = ({
+    model,
+    width,
+    rtl,
+    selectedId,
+    chain,
+    onPick,
+    mover,
+    canMove,
+    moveText,
+    hintId,
+}: Props) => {
     const { locale } = useTranslation(withTasks);
     const { text, nameOf, waitsText } = useLineMapText();
     const { map, visibleCount, info, critical, criticalLinks } = model;
@@ -61,7 +80,26 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
     );
     const lines = map.lines.slice(0, visibleCount);
     const rowCount = lines.reduce((m, l) => Math.max(m, l.row + 1), 1);
-    const x = (day: number) => xOfDay(axis, day);
+    // While a dot moves, stops are drawn where the preview puts them, and the map grows to the
+    // later side when one goes past its end. Rows and titles stay where they were.
+    const { move } = mover;
+    const dayFor = (taskId: number, day: number) => {
+        if (!move) return day;
+        const end = info.get(taskId)?.scheduled.end;
+        return end ? epochOf(end) : day;
+    };
+    const lastDay = move
+        ? Math.max(axis.lastDay, ...map.stops.map((s) => dayFor(s.taskId, s.day) + 2))
+        : axis.lastDay;
+    const view =
+        lastDay === axis.lastDay
+            ? axis
+            : {
+                  ...axis,
+                  lastDay,
+                  width: Math.ceil((lastDay - axis.firstDay) * axis.dayPx + PAD_X * 2),
+              };
+    const x = (day: number) => xOfDay(view, day);
     const dim = (id: number) => (chain && !chain.has(id) ? DIM : 1);
     const dateLabel = (day: number) => formatMonthDay(isoOfDay(day), locale) ?? "";
 
@@ -129,8 +167,8 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
             const a = map.stopByTaskId.get(l.fromTaskId);
             const b = map.stopByTaskId.get(l.toTaskId);
             if (!a || !b) return [];
-            const x1 = x(a.day);
-            const x2 = x(b.day);
+            const x1 = x(dayFor(a.taskId, a.day));
+            const x2 = x(dayFor(b.taskId, b.day));
             const y1 = yOf(map.lines[a.line].row);
             const y2 = yOf(map.lines[b.line].row);
             // 1 when the curve comes down onto the task, -1 when it comes up.
@@ -180,6 +218,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
     const touched = useRef(false);
     // The box the card stands beside: the dot and its title together.
     const cardBox = () => {
+        if (move) return null;
         if (!cardStop || cardStop.line >= visibleCount) return null;
         const y = yOf(map.lines[cardStop.line].row);
         const place = labels.get(cardStop.taskId);
@@ -204,7 +243,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
             ? placeMarks(
                   { x: x(todayDay), width: labelWidth(text.today) },
                   { x: x(dueDay), width: labelWidth(dueText) },
-                  axis.width,
+                  view.width,
                   rtl
               )
             : null;
@@ -214,7 +253,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
         () => map.stops.filter((s) => s.line < visibleCount),
         [map.stops, visibleCount]
     );
-    const move = (from: number, key: string): number | null => {
+    const walk = (from: number, key: string): number | null => {
         const cur = map.stopByTaskId.get(from);
         if (!cur) return null;
         const line = map.lines[cur.line];
@@ -237,6 +276,10 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
         return best;
     };
     const onKeyDown = (e: React.KeyboardEvent<SVGGElement>, id: number) => {
+        if (mover.onKey(e, id, rtl)) {
+            hide();
+            return;
+        }
         if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             onPick(id === selectedId ? null : id);
@@ -247,7 +290,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
             if (cardId != null) hide();
             else onPick(null);
         } else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
-            const next = move(id, e.key);
+            const next = walk(id, e.key);
             e.preventDefault();
             if (next != null)
                 (
@@ -263,7 +306,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
 
     // Axis ticks.
     const ticks: Array<{ day: number; label: string; major: boolean }> = [];
-    for (let d = axis.firstDay; d <= axis.lastDay; d++) {
+    for (let d = axis.firstDay; d <= view.lastDay; d++) {
         if (map.axis !== "epochDay") break;
         const monday = d === mondayOf(d);
         if (axis.weekly) {
@@ -294,8 +337,8 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
             <Box
                 aria-hidden="true"
                 component="svg"
-                style={{ width: axis.width, height: AXIS_HEIGHT, marginBottom: -AXIS_HEIGHT }}
-                viewBox={`0 0 ${axis.width} ${AXIS_HEIGHT}`}
+                style={{ width: view.width, height: AXIS_HEIGHT, marginBottom: -AXIS_HEIGHT }}
+                viewBox={`0 0 ${view.width} ${AXIS_HEIGHT}`}
                 sx={{
                     display: "block",
                     position: "sticky",
@@ -321,7 +364,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                 <line
                     stroke={g.border.default}
                     x1={0}
-                    x2={axis.width}
+                    x2={view.width}
                     y1={AXIS_HEIGHT - 2}
                     y2={AXIS_HEIGHT - 2}
                 />
@@ -351,14 +394,14 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                     </text>
                 )}
             </Box>
-            <Box sx={{ position: "relative", width: "max-content" }}>
+            <Box ref={mover.keepStill} sx={{ position: "relative", width: "max-content" }}>
                 <Box
                     ref={svgRef}
                     aria-label={text.ariaLabel}
                     component="svg"
                     role="group"
-                    style={{ width: axis.width, height }}
-                    viewBox={`0 0 ${axis.width} ${height}`}
+                    style={{ width: view.width, height }}
+                    viewBox={`0 0 ${view.width} ${height}`}
                     sx={{
                         display: "block",
                         flexShrink: 0,
@@ -368,6 +411,10 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                             // Kept clear of the sticky dates when scrolled to.
                             scrollMarginTop: `${AXIS_HEIGHT + 8}px`,
                         },
+                        // No text selection or touch menu under a drag.
+                        userSelect: "none",
+                        WebkitTouchCallout: "none",
+                        ...(move ? { cursor: "ew-resize" } : {}),
                         "& g[data-stop]:focus-visible .ring": {
                             stroke: g.focus,
                             strokeWidth: 3,
@@ -379,7 +426,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                     {map.axis === "epochDay" &&
                         !axis.weekly &&
                         Array.from(
-                            { length: axis.lastDay - axis.firstDay + 1 },
+                            { length: view.lastDay - view.firstDay + 1 },
                             (_, i) => axis.firstDay + i
                         )
                             .filter(isWeekend)
@@ -397,8 +444,10 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                     <rect
                         fill="transparent"
                         height={height}
-                        width={axis.width}
-                        onClick={() => onPick(null)}
+                        width={view.width}
+                        onClick={() => {
+                            if (!mover.swallowed()) onPick(null);
+                        }}
                     />
                     {todayDay != null && (
                         <g aria-hidden="true">
@@ -460,7 +509,10 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                         workStartDay(
                                             endDay,
                                             s.effortDays,
-                                            epochOf(s.start ?? s.end ?? model.todayIso)
+                                            Math.min(
+                                                epochOf(s.start ?? s.end ?? model.todayIso),
+                                                endDay
+                                            )
                                         )
                                     );
                                     const ex = x(epochOf(s.end ?? model.todayIso));
@@ -522,11 +574,18 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                                 stroke={chainColor(critical.has(last.taskId))}
                                                 strokeLinecap="round"
                                                 strokeWidth={5}
-                                                x2={x(line.endDay)}
                                                 y1={y}
                                                 y2={y}
                                                 x1={x(
                                                     epochOf(last.scheduled.end ?? model.todayIso)
+                                                )}
+                                                x2={x(
+                                                    Math.max(
+                                                        line.endDay,
+                                                        epochOf(
+                                                            last.scheduled.end ?? model.todayIso
+                                                        )
+                                                    )
                                                 )}
                                             />
                                         );
@@ -536,16 +595,18 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                     })}
                     {/* A title pushed a level away is tied to its stop. */}
                     {[...labels.entries()].map(([id, p]) => {
-                        if (p.level === 0) return null;
+                        if (p.level === 0 || move?.taskId === id) return null;
                         const y = yOf(p.i.row);
                         const up = p.side === "above";
+                        const stopDay = map.stopByTaskId.get(id)!.day;
+                        const shift = x(dayFor(id, stopDay)) - xOfDay(axis, stopDay);
                         return (
                             <line
                                 key={id}
                                 opacity={dim(id) * 0.6}
                                 stroke={g.border.strong}
-                                x1={p.i.x}
-                                x2={p.x}
+                                x1={p.i.x + shift}
+                                x2={p.x + shift}
                                 y1={up ? y - R : y + R}
                                 y2={labelY(y, p.side, p.level) + (up ? 4 : -10)}
                             />
@@ -558,29 +619,41 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                 const task = info.get(s.taskId);
                                 if (!task) return null;
                                 const y = yOf(line.row);
-                                const cx = x(s.day);
+                                const cx = x(dayFor(s.taskId, s.day));
+                                const shift = cx - xOfDay(axis, s.day);
+                                const movable = canMove(s.taskId);
                                 const onChain = critical.has(s.taskId);
                                 const place = labels.get(s.taskId);
                                 const sel = s.taskId === selectedId;
                                 return (
                                     <g
                                         key={s.taskId}
+                                        aria-describedby={movable ? hintId : undefined}
                                         aria-pressed={sel}
                                         data-stop={s.taskId}
                                         opacity={dim(s.taskId)}
                                         role="button"
                                         tabIndex={s.taskId === tabStop ? 0 : -1}
+                                        aria-keyshortcuts={
+                                            movable
+                                                ? "Shift+ArrowLeft Shift+ArrowRight"
+                                                : undefined
+                                        }
                                         aria-label={[
                                             nameOf(task),
                                             waitsText(task, info, model.isMilestone),
                                         ]
                                             .filter(Boolean)
                                             .join(", ")}
-                                        onBlur={hide}
                                         onFocus={() => show(s.taskId)}
                                         onKeyDown={(e) => onKeyDown(e, s.taskId)}
+                                        onBlur={() => {
+                                            hide();
+                                            mover.onBlur();
+                                        }}
                                         onClick={(e) => {
                                             e.stopPropagation();
+                                            if (mover.swallowed()) return;
                                             // A tap shows the card. After a mouse click the
                                             // panel explains the picked task.
                                             if (touched.current && !sel) show(s.taskId);
@@ -592,7 +665,8 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                             touched.current = e.pointerType !== "mouse";
                                         }}
                                         onPointerEnter={(e) => {
-                                            if (e.pointerType === "mouse") hover(s.taskId);
+                                            if (e.pointerType === "mouse" && !move)
+                                                hover(s.taskId);
                                         }}
                                         // A lifted finger "leaves" too: its card stays.
                                         onPointerLeave={(e) => {
@@ -609,39 +683,57 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                             stroke={g.accent.solid}
                                             strokeWidth={2.5}
                                         />
-                                        <circle
-                                            cx={cx}
-                                            cy={y}
-                                            fill="transparent"
-                                            r={Math.min(R + 8, Math.max(R, axis.dayPx / 2))}
-                                        />
-                                        <circle
-                                            cx={cx}
-                                            cy={y}
-                                            fill={g.surface.default}
-                                            r={R}
-                                            strokeWidth={task.scheduled.late ? 3 : 2.5}
-                                            stroke={
-                                                task.scheduled.late
-                                                    ? g.danger.solid
-                                                    : chainColor(onChain)
-                                            }
-                                            strokeDasharray={
-                                                task.scheduled.estimated ? "3 2" : undefined
-                                            }
-                                        />
-                                        {task.scheduled.late && (
-                                            <text
-                                                fill={g.danger.text}
-                                                fontSize={10}
-                                                fontWeight={600}
-                                                textAnchor="middle"
-                                                x={cx}
-                                                y={y + 3.5}
-                                            >
-                                                !
-                                            </text>
-                                        )}
+                                        {/* The dot: what is dragged to change the date. */}
+                                        <g
+                                            cursor={movable ? "ew-resize" : undefined}
+                                            data-dot={s.taskId}
+                                            onPointerDown={(e: React.PointerEvent) => {
+                                                if (!movable || !svgRef.current) return;
+                                                hide();
+                                                mover.press(e, s.taskId, {
+                                                    surface: svgRef.current,
+                                                    pxPerDay: axis.dayPx,
+                                                    rtl,
+                                                });
+                                            }}
+                                        >
+                                            {!movable && map.axis === "epochDay" && (
+                                                <title>{text.cannotMove}</title>
+                                            )}
+                                            <circle
+                                                cx={cx}
+                                                cy={y}
+                                                fill="transparent"
+                                                r={Math.min(R + 8, Math.max(R, axis.dayPx / 2))}
+                                            />
+                                            <circle
+                                                cx={cx}
+                                                cy={y}
+                                                fill={g.surface.default}
+                                                r={R}
+                                                strokeWidth={task.scheduled.late ? 3 : 2.5}
+                                                stroke={
+                                                    task.scheduled.late
+                                                        ? g.danger.solid
+                                                        : chainColor(onChain)
+                                                }
+                                                strokeDasharray={
+                                                    task.scheduled.estimated ? "3 2" : undefined
+                                                }
+                                            />
+                                            {task.scheduled.late && (
+                                                <text
+                                                    fill={g.danger.text}
+                                                    fontSize={10}
+                                                    fontWeight={600}
+                                                    textAnchor="middle"
+                                                    x={cx}
+                                                    y={y + 3.5}
+                                                >
+                                                    !
+                                                </text>
+                                            )}
+                                        </g>
                                         {task.outsideWaits.length > 0 && (
                                             <path
                                                 d={`M${cx - (rtl ? -1 : 1) * (R + 7)},${y - 5} l5,5 l-5,5 l-5,-5 Z`}
@@ -651,7 +743,8 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                                 strokeWidth={1.5}
                                             />
                                         )}
-                                        {place && (
+                                        {/* The date chip takes the title's place while it moves. */}
+                                        {place && move?.taskId !== s.taskId && (
                                             <text
                                                 fontSize={11}
                                                 fontWeight={sel || onChain ? 600 : 400}
@@ -660,7 +753,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                                 strokeLinejoin="round"
                                                 strokeWidth={3}
                                                 textAnchor="middle"
-                                                x={place.x}
+                                                x={place.x + shift}
                                                 y={labelY(y, place.side, place.level)}
                                                 fill={
                                                     sel || onChain
@@ -675,6 +768,19 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                 );
                             })
                     )}
+                    {move && (
+                        <MoveMark
+                            date={moveText}
+                            fromX={x(move.from)}
+                            height={height}
+                            moved={move.day !== move.from}
+                            width={view.width}
+                            x={x(move.day)}
+                            y={yOf(
+                                map.lines[map.stopByTaskId.get(move.taskId)?.line ?? 0]?.row ?? 0
+                            )}
+                        />
+                    )}
                     <g aria-hidden="true" pointerEvents="none">
                         {froms.map((p) => (
                             <text
@@ -687,8 +793,14 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                 stroke={g.surface.default}
                                 strokeWidth={3}
                                 textAnchor="middle"
-                                x={p.x}
                                 y={labelY(yOf(p.i.row), p.side, p.level)}
+                                x={
+                                    p.x +
+                                    x(
+                                        dayFor(-p.i.taskId, map.stopByTaskId.get(-p.i.taskId)!.day)
+                                    ) -
+                                    xOfDay(axis, map.stopByTaskId.get(-p.i.taskId)!.day)
+                                }
                             >
                                 {p.i.text}
                             </text>
@@ -709,5 +821,74 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                 )}
             </Box>
         </>
+    );
+};
+
+/** What shows while a dot moves: where it was, a line up to the dates, and the new date. */
+const MoveMark = ({
+    x,
+    y,
+    fromX,
+    moved,
+    date,
+    width,
+    height,
+}: {
+    x: number;
+    y: number;
+    fromX: number;
+    moved: boolean;
+    date: string;
+    width: number;
+    height: number;
+}) => {
+    const w = labelWidth(date) + 12;
+    // Once moved, the chip trails back towards where the dot came from, so it stays in sight
+    // when the dot is held at the edge of the map.
+    const trail = moved ? Math.sign(x - fromX) * Math.max(0, w / 2 - 14) : 0;
+    const mid = Math.max(w / 2 + 1, Math.min(x - trail, width - w / 2 - 1));
+    return (
+        <g pointerEvents="none">
+            <line
+                stroke={g.accent.solid}
+                strokeDasharray="2 3"
+                x1={x}
+                x2={x}
+                y1={AXIS_HEIGHT - 2}
+                y2={height}
+            />
+            {moved && (
+                <circle
+                    cx={fromX}
+                    cy={y}
+                    fill="none"
+                    r={R}
+                    stroke={g.text.tertiary}
+                    strokeDasharray="2 2"
+                    strokeWidth={1.5}
+                />
+            )}
+            <circle cx={x} cy={y} fill="none" r={R + 5} stroke={g.accent.solid} strokeWidth={2} />
+            <rect
+                fill={g.surface.raised}
+                height={22}
+                rx={6}
+                stroke={g.accent.solid}
+                width={w}
+                x={mid - w / 2}
+                y={y - 40}
+            />
+            <text
+                data-testid="line-map-move"
+                fill={g.text.primary}
+                fontSize={11.5}
+                fontWeight={600}
+                textAnchor="middle"
+                x={mid}
+                y={y - 25}
+            >
+                {date}
+            </text>
+        </g>
     );
 };
