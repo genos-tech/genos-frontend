@@ -26,6 +26,9 @@ type Props = {
     canMove: (taskId: number) => boolean;
     moveText: string;
     hintId: string;
+    canLink: (taskId: number) => boolean;
+    /** Opens the picker of what a task waits on. */
+    onAddWait: (taskId: number) => void;
 };
 
 /**
@@ -43,6 +46,8 @@ export const LineMapRows = ({
     canMove,
     moveText,
     hintId,
+    canLink,
+    onAddWait,
 }: Props) => {
     const { move } = mover;
     const { map, visibleCount, info, critical, criticalLinks } = model;
@@ -381,6 +386,14 @@ export const LineMapRows = ({
                     key={cardId}
                     box={{ left: 0, top: rowOf.get(cardId)! * rowH, width: "100%", height: rowH }}
                     task={info.get(cardId)!}
+                    onAddWait={
+                        canLink(cardId)
+                            ? () => {
+                                  hide();
+                                  onAddWait(cardId);
+                              }
+                            : undefined
+                    }
                     onEnter={keep}
                     onLeave={leave}
                 />

@@ -64,6 +64,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
         count: 1,
         why: "Escape cancels a dot being dragged on the Line map (MIP-3147): a gesture with its own state, listening in the capture phase so the dialog stays open, and only while the pointer is down",
     },
+    "features/tasks/diagram/views/lineMap/useLinkDrag.ts": {
+        count: 1,
+        why: "Escape cancels a link being dragged between two tasks on the Line map (MIP-3148): a gesture with its own state, listening in the capture phase so the dialog stays open, and only while the pointer is down",
+    },
     "lp/kit/LpShell.tsx": { count: 1, why: "Escape on the marketing site, a separate surface" },
 };
 

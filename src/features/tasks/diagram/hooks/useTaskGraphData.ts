@@ -76,6 +76,10 @@ export type TaskGraphData = {
     /** Save an edit and mirror it into every cache. True once saved, false when refused. */
     changeTask: (taskId: number, patch: EditableFields, failureText?: string) => Promise<boolean>;
     addSubtask: (parentTaskId: number) => Promise<void>;
+    /** Save "`blocked` waits on `blocker`". The new link's id, or null when it was refused. */
+    addLink: (blockerTaskId: number, blockedTaskId: number) => Promise<number | null>;
+    /** Remove a saved link. True once removed. */
+    removeLink: (dependencyId: number, blockedTaskId: number) => Promise<boolean>;
     deleteTask: (taskId: number) => void;
     openPreview: (taskId: number) => void;
     /** The last-loaded graph, raw (pending deletes not applied), always current. */
@@ -456,6 +460,62 @@ export const useTaskGraphData = ({
         ]
     );
 
+    // A link between two tasks, saved as the task preview saves one (MIP-3148). The server
+    // may flip the waiting task to or from Blocked: the statuses and the graph are read again.
+    const afterLinkChange = useCallback(
+        async (taskIds: number[]) => {
+            const rows = graphRef.current?.tasks ?? [];
+            const ghosts = graphRef.current?.externalTasks ?? [];
+            try {
+                await useTM.refreshTaskStatuses(
+                    taskIds.map((taskId) => {
+                        const row = [...rows, ...ghosts].find((r) => Number(r.id) === taskId);
+                        return { taskId, projectId: row?.projectId ?? projectId };
+                    })
+                );
+            } catch {
+                // The link is saved: a status that could not be read again must not lose its Undo.
+            }
+            await refresh({ fit: false });
+            void useTM.loadUpdatedTask(projectId);
+        },
+        [useTM, projectId, refresh]
+    );
+
+    const addLink = useCallback(
+        async (blockerTaskId: number, blockedTaskId: number): Promise<number | null> => {
+            const res = await useTM.addTaskDependency({
+                blockerTaskId,
+                blockedTaskId,
+                focusedTaskId: blockedTaskId,
+            });
+            if (!res.ok) {
+                setError(res.error);
+                return null;
+            }
+            await afterLinkChange([blockerTaskId, blockedTaskId]);
+            return res.ref.dependencyId;
+        },
+        [useTM, afterLinkChange]
+    );
+
+    const removeLink = useCallback(
+        async (dependencyId: number, blockedTaskId: number): Promise<boolean> => {
+            const edge = graphRef.current?.dependencyEdges.find(
+                (e) => e.dependencyId === dependencyId
+            );
+            if (!(await useTM.removeTaskDependency(dependencyId, blockedTaskId))) {
+                setError(t.tasks.diagram.errors.update);
+                return false;
+            }
+            await afterLinkChange(
+                edge ? [edge.blockerTaskId, edge.blockedTaskId] : [blockedTaskId]
+            );
+            return true;
+        },
+        [useTM, afterLinkChange, t.tasks.diagram.errors.update]
+    );
+
     // Delete a card (its status menu's "Deleted"): hidden behind an Undo toast, written when the
     // toast is gone (MIP-1303), the same as in the table and the preview. The card leaves the
     // canvas at once because the overlay shows a pending task as Deleted; Undo, or a refused
@@ -540,6 +600,8 @@ export const useTaskGraphData = ({
         refresh,
         changeTask,
         addSubtask,
+        addLink,
+        removeLink,
         deleteTask,
         openPreview,
         getGraph,
