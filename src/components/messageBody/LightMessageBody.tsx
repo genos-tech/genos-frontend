@@ -564,6 +564,12 @@ const LightImageBlock = ({
                         tabIndex={0}
                         onClick={() => src && onImageZoom(src)}
                         onError={() => (blank ? setBoxedUrl(props.url) : setFailedUrl(props.url))}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                if (src) onImageZoom(src);
+                            }
+                        }}
                         onLoad={(event) => {
                             if (isSizePlaceholder(event.currentTarget.getAttribute("src") ?? "")) {
                                 setBoxedUrl(props.url);
@@ -572,12 +578,6 @@ const LightImageBlock = ({
                             const { naturalWidth, naturalHeight } = event.currentTarget;
                             rememberImageSize(props.url, naturalWidth, naturalHeight);
                             setLoaded(true);
-                        }}
-                        onKeyDown={(event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                if (src) onImageZoom(src);
-                            }
                         }}
                     />
                 )}
