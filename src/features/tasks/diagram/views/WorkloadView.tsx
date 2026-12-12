@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import { Alert, Box, Typography } from "@mui/joy";
 
+import { SegmentedChips } from "../../../../components/ui/dashboard/SegmentedChips";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
+import { useWorkloadViewPreference } from "../../../../hooks/common/useWorkloadViewPreference";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
@@ -19,8 +21,10 @@ import { EFFORT_NAMES, toneCss, toneSolid } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { MAX_TASK_WEIGHT, weightBand, type DueBucket } from "../../utils/taskWeight";
+import { BucketDot } from "./bucketDot";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import { ViewHint } from "./ViewHint";
+import { WorkloadBoard } from "./WorkloadBoard";
 import {
     buildWorkload,
     UNASSIGNED,
@@ -32,24 +36,11 @@ import {
 const NARROW = "@container (max-width: 699px)";
 const PX = { px: "18px", [NARROW]: { px: "14px" } } as const;
 
-const dot = (bucket: DueBucket) => (
-    <Box
-        aria-hidden="true"
-        component="span"
-        sx={{
-            width: 8,
-            height: 8,
-            flexShrink: 0,
-            borderRadius: "50%",
-            background: toneSolid(BUCKET_TONE[bucket]).bg,
-        }}
-    />
-);
-
 /**
  * The Workload view (MIP-3133): "Who carries what". One sentence on top, then each person with
  * their effort points (the dashboard's "Team Capacity" currency and due windows) and their open
- * tasks by title, highest Task Weight first. No calendar and no days of work.
+ * tasks by title, highest Task Weight first. No calendar and no days of work. The same numbers
+ * also come as a board by due window (MIP-3134, `WorkloadBoard`), behind a switch.
  */
 const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
@@ -57,6 +48,8 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
     const capacity = t.tasks.dashboard.capacity;
     const rows = data.graph?.tasks;
     const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+    const [grouping, setGrouping] = useWorkloadViewPreference();
+    const board = grouping === "window";
 
     const todayIso = schedule.today ?? todayCalendarIso();
     const work = useMemo(
@@ -537,6 +530,17 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                     borderBottom: `1px solid ${g.border.subtle}`,
                 }}
             >
+                <Box sx={{ display: "flex", mb: 1 }}>
+                    <SegmentedChips
+                        ariaLabel={text.groupLabel}
+                        value={grouping}
+                        options={[
+                            { value: "person", label: text.byPerson, hint: text.byPersonHint },
+                            { value: "window", label: text.byWindow, hint: text.byWindowHint },
+                        ]}
+                        onChange={setGrouping}
+                    />
+                </Box>
                 <Typography level="title-md" sx={{ color: g.text.primary }}>
                     <ViewHint hint={hintPoints}>{sentence}</ViewHint>
                 </Typography>
@@ -576,15 +580,22 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                                 taskMetaLabel(name, t.tasks.filters),
                             ])
                         )
-                    )
+                    ) + (board ? ` ${text.tallBlock}` : "")
                 )}
                 {term(text.weightTitle, text.hintWeightWord, text.howWeight)}
-                {work.persons > 1 && (
-                    <>
-                        {term(text.markTitle, text.hintShare, text.howMark)}
-                        {term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch)}
-                    </>
-                )}
+                {work.persons > 1 &&
+                    (board ? (
+                        term(
+                            text.tooMuchTitle,
+                            text.hintTooMuch,
+                            fmt(text.howTooMuchShare, { share: share ?? "" })
+                        )
+                    ) : (
+                        <>
+                            {term(text.markTitle, text.hintShare, text.howMark)}
+                            {term(text.tooMuchTitle, text.hintTooMuch, text.howTooMuch)}
+                        </>
+                    ))}
                 {work.persons === 1 &&
                     term(text.tooMuchTitle, text.hintTooMuch, text.howOnePerson)}
                 <Box
@@ -603,7 +614,7 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                             hint={text.hintBucket[b]}
                             sx={{ display: "inline-flex", alignItems: "center", gap: 0.625 }}
                         >
-                            {dot(b)}
+                            <BucketDot bucket={b} />
                             {b === "week"
                                 ? fmt(text.weekRange, { week: bucketName(b) })
                                 : bucketName(b)}
@@ -611,7 +622,11 @@ const WorkloadView = ({ data, schedule }: TaskGraphViewProps) => {
                     ))}
                 </Box>
             </Box>
-            {work.people.map(section)}
+            {board ? (
+                <WorkloadBoard openTask={data.openPreview} todayIso={todayIso} work={work} />
+            ) : (
+                work.people.map(section)
+            )}
             <Box
                 data-testid="workload-sure"
                 sx={{

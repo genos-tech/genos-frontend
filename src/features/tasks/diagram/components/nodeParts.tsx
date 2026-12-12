@@ -13,7 +13,16 @@
 import { ReactNode, useState } from "react";
 import BlockRoundedIcon from "@mui/icons-material/BlockRounded";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
-import { Box, Button, FormControl, FormLabel, IconButton, Input, Stack } from "@mui/joy";
+import {
+    Box,
+    Button,
+    FormControl,
+    FormLabel,
+    IconButton,
+    Input,
+    Stack,
+    Typography,
+} from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Handle, Position } from "@xyflow/react";
 
@@ -245,12 +254,15 @@ export const NodeDateEditor = ({
     startDate,
     dueDate,
     zIndex,
+    note,
     onClose,
     onSave,
 }: {
     startDate: string | null | undefined;
     dueDate: string | null | undefined;
     zIndex: number;
+    /** A line over the fields: where the filled-in date comes from. */
+    note?: string;
     onClose: () => void;
     onSave: (patch: { startDate: string | null; dueDate: string | null }) => void;
 }) => {
@@ -294,6 +306,11 @@ export const NodeDateEditor = ({
             onClose={onClose}
         >
             <Stack spacing={1.5}>
+                {note && (
+                    <Typography level="body-sm" sx={{ color: g.text.secondary }}>
+                        {note}
+                    </Typography>
+                )}
                 <FormControl size="sm">
                     <FormLabel sx={labelSx}>{t.tasks.fields.startDate}</FormLabel>
                     <Input

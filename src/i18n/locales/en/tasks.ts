@@ -2184,6 +2184,22 @@ export const tasks = {
         blockedCount: "{count} blocked",
         // The Workload view (MIP-3133).
         workload: {
+            groupLabel: "Group the work",
+            byPerson: "By person",
+            byPersonHint: "Each person with their open tasks, the highest Task Weight first.",
+            byWindow: "By due window",
+            byWindowHint: "A board of the same work, split by when it is due.",
+            tallBlock: "A taller block is a bigger task.",
+            howTooMuchShare: "1.5 times an even share of about {share} points, or more.",
+            colOverdue: "due before {date}",
+            colWeek: "{from} to {to}",
+            colLater: "from {date}",
+            colNone: "nobody set one",
+            colEmpty: "nothing",
+            noDateWhy: "Tasks without a due date land here. Set one on a task to move it.",
+            hintCell: "Effort points of {person}'s open tasks in this due window.",
+            hintCellNobody: "Effort points of the open tasks with no assignee in this due window.",
+            hintWindowTotal: "Effort points of all open tasks in this due window.",
             noOne: "No one",
             sayNobody:
                 "Nobody has the open work yet: {points} effort points in {count, plural, one {# task} other {# tasks}}.",
@@ -2321,7 +2337,6 @@ export const tasks = {
             unlocks: "Holds up {tasks}",
             markBlocks: "Blocks the picked task",
             markHeldUp: "Held up by the picked task",
-            workedOut: "Worked out, not set by anyone. Press to set it.",
             workedOutAria: "Worked-out date {date}. Set date",
             openTask: "Open task",
             setDate: "Set date",
@@ -2411,6 +2426,57 @@ export const tasks = {
             reparent: "Re-parent failed.",
             dependenciesPartial:
                 "Some dependency lines could not be loaded. Reopen the diagram to try again.",
+        },
+        // What the schedule views' words and numbers mean (MIP-3132).
+        tips: {
+            lands: "“Lands” is the day Genos expects the last open task here to finish, from due and start dates, effort levels and which tasks wait on which.",
+            landsDue:
+                "“Lands” is the day Genos expects the last open task here to finish. It is compared, in working days (Monday to Friday), with the due date of this graph’s milestone or task.",
+            landsSprint:
+                "“Lands” is the day Genos expects the last open task here to finish. There is no due date, so it is compared, in working days, with the sprint end.",
+            late: "Open tasks whose due date has passed. Genos expects each to finish on the next working day at the earliest.",
+            noSpare:
+                "Tasks with 0 spare days. If one finishes even a day later than expected, the finish moves back or a due date is missed.",
+            estimated:
+                "Tasks with no due date. Genos estimated their dates; nothing is saved until you set a date.",
+            groupNow:
+                "Tasks with nothing to wait for: not Pending or Blocked, and no open task before them. Includes those already in progress. Fewest spare days first.",
+            groupWaiting:
+                "Tasks that are Pending or Blocked, or wait on a task that is still open. Fewest spare days first.",
+            groupDone: "Finished tasks. They are listed while closed tasks are shown.",
+            estimatedDate:
+                "Estimated by Genos, because this task has no due date: it starts today, on its start date or after what it waits on (whichever is latest), and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
+            dueDate: "Expected finish: the due date set on this task.",
+            pushedDate:
+                "Expected finish. It is later than the due date ({due}) because of what this task waits on.",
+            lateDate:
+                "The due date ({due}) has passed, so this is the earliest day Genos expects the task to finish.",
+            doneDate: "The due date of this finished task.",
+            spareDue:
+                "Spare days: how many working days this task can slip before it pushes past the due date of this graph’s milestone or task, or a parent task’s due date.",
+            spareSprint:
+                "Spare days: how many working days this task can slip before it pushes past the sprint end, or a parent task’s due date.",
+            spareLatest:
+                "Spare days: how many working days this task can slip before the last expected finish here moves, or a parent task’s due date is missed.",
+            over: "Days over: how many working days too late this task is expected to finish, to still meet the date it is measured against. Once its own due date has passed, that is the date.",
+            bar: "The bar is full at 10 days or more. Red: none left or over. Amber: 1 day.",
+            barDashed: "Dashed: the date is estimated.",
+            waitsOn: "Open tasks in this graph that must be finished before this one can start.",
+            waitsOutside:
+                "Open blockers outside this graph. They hold the task back but add no days to the schedule.",
+            unlocks: "Open tasks in this graph that cannot start until this one is finished.",
+            markBlocks: "The task you picked waits on this one.",
+            markHeldUp: "This task waits on the one you picked.",
+            finish: "The day Genos expects this task to finish. A ~ means the date is estimated.",
+            noDueLatest:
+                "This graph has no due date, so spare days are counted back from the latest expected finish.",
+            noDueSprint:
+                "This graph has no due date, so spare days are counted back from the sprint end.",
+            start: "Sets this task to WIP (in progress).",
+            viewGraph: "Tasks as cards, joined by parent and blocker lines.",
+            viewRunway: "Open tasks ranked by how many working days each can slip.",
+            viewLineMap: "Each line is a chain of tasks that wait on each other.",
+            viewWorkload: "Who carries what: each person’s open tasks, in effort points.",
         },
         schedule: {
             closed: "Closed",

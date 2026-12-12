@@ -106,6 +106,7 @@ export const SYNCED_PREFERENCES: SyncedPreference[] = [
     ),
     text("genos-calendar-view-preference", "calendarView", "month"),
     text("genos-task-diagram-view", "taskDiagramView", "graph"),
+    text("genos-task-workload-view", "taskWorkloadView", "person"),
     list("genos-calendar-selected-sources", "calendarSources", []),
     text("genos.currency", "currency"),
 ];

@@ -8536,6 +8536,22 @@ export const zh: DeepPartial<FullMessages> = {
             blockedCount: "{count} 已阻塞",
             // TODO(copy): MIP-3133 native reader.
             workload: {
+                groupLabel: "工作分组方式",
+                byPerson: "按人员",
+                byPersonHint: "每个人的未完成任务，任务权重最高的排在最前。",
+                byWindow: "按截止时段",
+                byWindowHint: "同样的工作，按截止时间分列的看板。",
+                tallBlock: "卡片越高，任务越大。",
+                howTooMuchShare: "达到平均值（约 {share} 点）的 1.5 倍或更多。",
+                colOverdue: "{date} 之前到期",
+                colWeek: "{from} 至 {to}",
+                colLater: "{date} 起",
+                colNone: "尚未设定",
+                colEmpty: "无",
+                noDateWhy: "没有截止日期的任务会归到这里。给任务设定日期即可移出。",
+                hintCell: "{person} 在该截止时段内未完成任务的工作量点数。",
+                hintCellNobody: "该截止时段内无人负责的未完成任务的工作量点数。",
+                hintWindowTotal: "该截止时段内全部未完成任务的工作量点数。",
                 noOne: "无人负责",
                 sayNobody:
                     "未完成的工作还没有负责人：{count, plural, other {# 个任务}}，共 {points} 分。",
@@ -8660,7 +8676,6 @@ export const zh: DeepPartial<FullMessages> = {
                 unlocks: "拖住 {tasks}",
                 markBlocks: "阻塞所选任务",
                 markHeldUp: "被所选任务拖住",
-                workedOut: "推算出的日期，没有人设置。点击可设置。",
                 workedOutAria: "推算日期 {date}。设置日期",
                 openTask: "打开任务",
                 setDate: "设置日期",
@@ -8745,6 +8760,51 @@ export const zh: DeepPartial<FullMessages> = {
                 delete: "删除失败。",
                 reparent: "重新设置父级失败。",
                 dependenciesPartial: "部分依赖关系连线无法加载。重新打开图表即可重试。",
+            },
+            tips: {
+                lands: "“预计 … 完成”是 Genos 推算的本图最后一个未完成任务的完成日，依据截止日期、开始日期、工作量级别和任务之间的等待关系。",
+                landsDue:
+                    "Genos 推算的本图最后一个未完成任务的完成日，按工作日（周一至周五）与本图里程碑或任务的截止日期比较。",
+                landsSprint:
+                    "Genos 推算的本图最后一个未完成任务的完成日。没有截止日期，因此按工作日与冲刺结束日比较。",
+                late: "截止日期已过的未完成任务。Genos 预计最早在下一个工作日完成。",
+                noSpare:
+                    "余量为 0 天的任务。只要比预计晚一天完成，整体完成日就会后移，或错过某个截止日期。",
+                estimated:
+                    "没有截止日期的任务。日期由 Genos 估算，在你设置日期之前不会保存任何内容。",
+                groupNow:
+                    "没有需要等待事项的任务：不是 Pending 或 Blocked，也没有在等待未完成的任务。包括进行中的任务。余量少的排在前面。",
+                groupWaiting:
+                    "处于 Pending 或 Blocked，或在等待未完成任务的任务。余量少的排在前面。",
+                groupDone: "已结束的任务。仅在显示已关闭任务时列出。",
+                estimatedDate:
+                    "因为该任务没有截止日期，由 Genos 估算：从今天、开始日期、等待的任务完成后三者中最晚的时间开始，按工作量级别占用 1 到 5 个工作日（未设置则为 1 天）。在你设置日期之前不会保存。",
+                dueDate: "预计完成日：即该任务设置的截止日期。",
+                pushedDate: "预计完成日。受该任务所等待事项的影响，晚于截止日期（{due}）。",
+                lateDate: "截止日期（{due}）已过，这是 Genos 预计最早能完成的日期。",
+                doneDate: "该已结束任务的截止日期。",
+                spareDue:
+                    "余量天数：该任务最多可延后多少个工作日，而不超过本图里程碑或任务的截止日期，或父任务的截止日期。",
+                spareSprint:
+                    "余量天数：该任务最多可延后多少个工作日，而不超过冲刺结束日，或父任务的截止日期。",
+                spareLatest:
+                    "余量天数：该任务最多可延后多少个工作日，而不会推迟本图最后的预计完成日，也不会错过父任务的截止日期。",
+                over: "超出天数：要赶上作为基准的日期，该任务的预计完成日晚了多少个工作日。如果任务自身的截止日期已过，则以该日期为基准。",
+                bar: "进度条在 10 天及以上时为满格。红色：没有余量或已超出。橙色：1 天。",
+                barDashed: "虚线：日期为估算值。",
+                waitsOn: "本图中必须先完成、该任务才能开始的未完成任务。",
+                waitsOutside: "本图之外的未完成阻塞项。它们会拖住该任务，但不会在排期中增加天数。",
+                unlocks: "本图中要等该任务完成后才能开始的未完成任务。",
+                markBlocks: "你选中的任务正在等待该任务。",
+                markHeldUp: "该任务正在等待你选中的任务。",
+                finish: "Genos 预计该任务完成的日期。“~”表示日期为估算值。",
+                noDueLatest: "本图没有截止日期，因此从最晚的预计完成日倒推计算余量。",
+                noDueSprint: "本图没有截止日期，因此从冲刺结束日倒推计算余量。",
+                start: "将该任务设为 WIP（进行中）。",
+                viewGraph: "任务以卡片显示，用父子关系和依赖连线连接。",
+                viewRunway: "按可延后的工作日数排列未完成任务。",
+                viewLineMap: "每条线是一串依次等待的任务。",
+                viewWorkload: "谁承担了什么：按工作量点数显示每个人的未完成任务。",
             },
             schedule: {
                 closed: "已关闭",

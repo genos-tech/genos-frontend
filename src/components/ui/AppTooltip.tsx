@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useState } from "react";
+import { ReactElement, ReactNode, useMemo, useState } from "react";
 import { Tooltip } from "@mui/joy";
 
 import { purplePalette } from "../../theme/purplePalette";
@@ -56,6 +56,11 @@ export type AppTooltipProps = {
     describeChild?: boolean;
     /** Skip the hover listener entirely (useful when `title` may be empty). */
     disableHoverListener?: boolean;
+    /** Joy's focus and touch listeners; turn off when the caller drives `open` itself. */
+    disableFocusListener?: boolean;
+    disableTouchListener?: boolean;
+    /** Joy's hover (or other) listener asks to open or close: for a caller that drives `open`. */
+    onOpenChange?: (open: boolean) => void;
     /**
      * Cap the width so a long sentence wraps instead of spanning the
      * viewport. A real layout decision, which is why it is a prop and not
@@ -112,6 +117,9 @@ export const AppTooltip = ({
     enterDelay,
     disableHoverListener,
     describeChild,
+    disableFocusListener,
+    disableTouchListener,
+    onOpenChange,
     maxWidth,
     surface = "chip",
     arrowColor,
@@ -157,26 +165,29 @@ export const AppTooltip = ({
         ...(arrowColor ? { "--Tooltip-arrowColor": arrowColor } : {}),
     };
 
-    const slotProps = {
-        root: {
-            sx: surfaceSx,
-            ...(viewportPadding !== undefined
-                ? {
-                      modifiers: [
-                          { name: "preventOverflow", options: { padding: viewportPadding } },
-                          { name: "flip", options: { padding: viewportPadding } },
-                      ],
-                  }
-                : {}),
-        } as never,
-    };
+    // Given to the Tooltip's own `modifiers` prop: Joy APPENDS these to its arrow
+    // and offset modifiers (Popper merges by name), while a list on
+    // `slotProps.root` replaces them (MIP-3139).
+    const modifiers = useMemo(
+        () =>
+            viewportPadding === undefined
+                ? undefined
+                : [
+                      { name: "preventOverflow", options: { padding: viewportPadding } },
+                      { name: "flip", options: { padding: viewportPadding } },
+                  ],
+        [viewportPadding]
+    );
 
     return (
         <Tooltip
             arrow={showArrow}
             describeChild={describeChild}
+            disableFocusListener={disableFocusListener}
             disableHoverListener={disableHoverListener}
+            disableTouchListener={disableTouchListener}
             enterDelay={enterDelay}
+            modifiers={modifiers}
             open={resolvedOpen}
             placement={placement}
             size={size}
@@ -187,11 +198,17 @@ export const AppTooltip = ({
             // radius (the boxed pin in the chat row, MIP-1127); a child WITH an
             // `sx` silently dropped them. Slot props reach only the popper.
             // (Joy types `slotProps.root` as the whole PopperProps, `open` included.)
-            slotProps={slotProps}
+            slotProps={{ root: { sx: surfaceSx } as never }}
             title={title}
             variant={painted ? "outlined" : "plain"}
-            onClose={() => setHoverOpen(false)}
-            onOpen={() => setHoverOpen(true)}
+            onClose={() => {
+                setHoverOpen(false);
+                onOpenChange?.(false);
+            }}
+            onOpen={() => {
+                setHoverOpen(true);
+                onOpenChange?.(true);
+            }}
         >
             {children}
         </Tooltip>

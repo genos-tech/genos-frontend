@@ -5864,6 +5864,24 @@ export const es: DeepPartial<FullMessages> = {
             blockedCount: "{count} bloqueado",
             // TODO(copy): MIP-3133 native reader.
             workload: {
+                groupLabel: "Agrupar el trabajo",
+                byPerson: "Por persona",
+                byPersonHint: "Cada persona con sus tareas abiertas, primero las de mayor peso.",
+                byWindow: "Por plazo",
+                byWindowHint: "Un tablero con el mismo trabajo, repartido según cuándo vence.",
+                tallBlock: "Una tarjeta más alta es una tarea más grande.",
+                howTooMuchShare: "1,5 veces un reparto igual de unos {share} puntos, o más.",
+                colOverdue: "vencían antes del {date}",
+                colWeek: "del {from} al {to}",
+                colLater: "desde el {date}",
+                colNone: "nadie puso una",
+                colEmpty: "nada",
+                noDateWhy:
+                    "Las tareas sin fecha límite caen aquí. Ponle una a la tarea para moverla.",
+                hintCell: "Puntos de esfuerzo de las tareas abiertas de {person} en este plazo.",
+                hintCellNobody:
+                    "Puntos de esfuerzo de las tareas abiertas sin asignar en este plazo.",
+                hintWindowTotal: "Puntos de esfuerzo de todas las tareas abiertas en este plazo.",
                 noOne: "Sin asignar",
                 sayNobody:
                     "Nadie tiene aún el trabajo pendiente: {points} puntos de esfuerzo en {count, plural, one {# tarea} other {# tareas}}.",
@@ -6000,7 +6018,6 @@ export const es: DeepPartial<FullMessages> = {
                 unlocks: "Retiene a {tasks}",
                 markBlocks: "Bloquea la tarea elegida",
                 markHeldUp: "La tarea elegida la retiene",
-                workedOut: "Fecha calculada, nadie la fijó. Pulsa para fijarla.",
                 workedOutAria: "Fecha calculada {date}. Fijar fecha",
                 openTask: "Abrir tarea",
                 setDate: "Fijar fecha",
@@ -6091,6 +6108,60 @@ export const es: DeepPartial<FullMessages> = {
                 reparent: "No se pudo cambiar la tarea padre.",
                 dependenciesPartial:
                     "No se pudieron cargar algunas líneas de dependencia. Vuelve a abrir el diagrama para intentarlo de nuevo.",
+            },
+            tips: {
+                lands: "«Termina» es el día en que Genos prevé que acabe la última tarea abierta, según las fechas límite y de inicio, el esfuerzo y qué tareas esperan a cuáles.",
+                landsDue:
+                    "El día en que Genos prevé que acabe la última tarea abierta. Se compara, en días laborables (lunes a viernes), con la fecha límite del hito o la tarea de este gráfico.",
+                landsSprint:
+                    "El día en que Genos prevé que acabe la última tarea abierta. No hay fecha límite, así que se compara, en días laborables, con el fin del sprint.",
+                late: "Tareas abiertas con la fecha límite vencida. Genos prevé que acaben, como pronto, el siguiente día laborable.",
+                noSpare:
+                    "Tareas con 0 días de margen. Si una acaba un día más tarde de lo previsto, el final se retrasa o se incumple una fecha límite.",
+                estimated:
+                    "Tareas sin fecha límite. Genos ha estimado sus fechas; no se guarda nada hasta que pongas una fecha.",
+                groupNow:
+                    "Tareas sin nada que esperar: no están Pending ni Blocked y no esperan a ninguna tarea abierta. Incluye las que ya están en curso. Primero las de menos margen.",
+                groupWaiting:
+                    "Tareas en Pending o Blocked, o que esperan a una tarea aún abierta. Primero las de menos margen.",
+                groupDone: "Tareas terminadas. Aparecen mientras se muestran las tareas cerradas.",
+                estimatedDate:
+                    "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy, en su fecha de inicio o después de lo que espera (lo que sea más tarde) y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
+                dueDate: "Final previsto: la fecha límite puesta en esta tarea.",
+                pushedDate:
+                    "Final previsto. Es posterior a la fecha límite ({due}) por las tareas a las que espera esta tarea.",
+                lateDate:
+                    "La fecha límite ({due}) ya pasó; este es el primer día en que Genos prevé que acabe la tarea.",
+                doneDate: "La fecha límite de esta tarea terminada.",
+                spareDue:
+                    "Días de margen: cuántos días laborables puede retrasarse esta tarea sin pasarse de la fecha límite del hito o la tarea de este gráfico, ni de la de una tarea principal.",
+                spareSprint:
+                    "Días de margen: cuántos días laborables puede retrasarse esta tarea sin pasarse del fin del sprint ni de la fecha límite de una tarea principal.",
+                spareLatest:
+                    "Días de margen: cuántos días laborables puede retrasarse esta tarea sin mover el último final previsto ni incumplir la fecha límite de una tarea principal.",
+                over: "Días de más: cuántos días laborables demasiado tarde se prevé que acabe esta tarea para cumplir la fecha con la que se compara. Si su propia fecha límite ya ha pasado, se compara con esa.",
+                bar: "La barra se llena con 10 días o más. Rojo: sin margen o pasada. Ámbar: 1 día.",
+                barDashed: "Discontinua: la fecha es estimada.",
+                waitsOn:
+                    "Tareas abiertas de este gráfico que deben terminar antes de que esta pueda empezar.",
+                waitsOutside:
+                    "Bloqueos abiertos fuera de este gráfico. Frenan la tarea, pero no suman días al calendario.",
+                unlocks:
+                    "Tareas abiertas de este gráfico que no pueden empezar hasta que esta termine.",
+                markBlocks: "La tarea que elegiste espera a esta.",
+                markHeldUp: "Esta tarea espera a la que elegiste.",
+                finish: "El día en que Genos prevé que acabe esta tarea. ~ indica una fecha estimada.",
+                noDueLatest:
+                    "Este gráfico no tiene fecha límite, así que el margen se cuenta hacia atrás desde el último final previsto.",
+                noDueSprint:
+                    "Este gráfico no tiene fecha límite, así que el margen se cuenta hacia atrás desde el fin del sprint.",
+                start: "Pone esta tarea en WIP (en curso).",
+                viewGraph: "Las tareas como tarjetas, unidas por líneas de jerarquía y bloqueo.",
+                viewRunway:
+                    "Las tareas abiertas ordenadas por los días laborables que pueden retrasarse.",
+                viewLineMap: "Cada línea es una cadena de tareas que esperan unas a otras.",
+                viewWorkload:
+                    "Quién lleva qué: las tareas abiertas de cada persona, en puntos de esfuerzo.",
             },
             schedule: {
                 closed: "Cerrado",
