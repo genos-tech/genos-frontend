@@ -2835,7 +2835,7 @@ export const ja: DeepPartial<FullMessages> = {
                         "テーブル、カンバン スプリント ボード、ダッシュボード ビュー",
                         "依存関係、サブタスク、スプリント、マイルストーン",
                         "タグとプロジェクトですべてを整理",
-                        "仕事のつながりを視覚的に示すタスク図",
+                        "仕事のつながりを視覚的に示すタスクグラフ",
                     ],
                 },
                 notes: {
@@ -2964,7 +2964,7 @@ export const ja: DeepPartial<FullMessages> = {
                     label: "Toggle 最近開いたアイテムの履歴",
                 },
                 {
-                    label: "現在のタスクのタスク図を開きます",
+                    label: "現在のタスクのタスクグラフを開きます",
                 },
                 {
                     label: "To-Doリストを開く",
@@ -6420,7 +6420,7 @@ export const ja: DeepPartial<FullMessages> = {
                     calendar: "オープンコンパクトカレンダー",
                     meetClipboard: "新しい Meet リンクをクリップボードにコピーします",
                     openHistory: "履歴を開く",
-                    openTaskDiagram: "プレビューされたタスクのタスク図を開く",
+                    openTaskDiagram: "プレビューされたタスクのタスクグラフを開く",
                     openTodo: "To-Doリストを開く",
                     cycle: "サービスを順に切り替え",
                     undo: "削除を元に戻す（「元に戻す」の通知が出ている間）",
@@ -6989,7 +6989,7 @@ export const ja: DeepPartial<FullMessages> = {
                 "サブタスクは親タスクのプロジェクトに属します。移動するには親のトップレベルタスクを移動してください。",
             openTaskGraph: "タスクグラフを開く",
             openMilestoneGraph: "マイルストーングラフを開く",
-            openTaskGraphWithShortcut: "タスク図を開く ({shortcut})",
+            openTaskGraphWithShortcut: "タスクグラフを開く ({shortcut})",
         },
         buttons: {
             create: "作成",
@@ -8224,9 +8224,9 @@ export const ja: DeepPartial<FullMessages> = {
                 updatedAt: "最終更新",
                 lastProgressAt: "最終進捗",
                 createdDate: "作成日",
-                weight: "重さ",
+                weight: "重み",
             },
-            weightTooltip: "タスクの重要度 {weight}/{max}",
+            weightTooltip: "タスクの重み {weight}/{max}",
             weightBands: {
                 low: "低い",
                 medium: "中くらい",
@@ -8258,11 +8258,11 @@ export const ja: DeepPartial<FullMessages> = {
             emptyBacklogSubtitle: "スプリント未割り当てのタスクがここに表示されます",
             emptyCreateTask: "新しいタスク",
             upNext: {
-                byWeight: "重要度順",
+                byWeight: "重み順",
                 byUrgency: "緊急度順",
                 help: {
                     title: "タスクの並び順",
-                    body: "「重要度順」では、着手の必要性が高いタスクを先に表示します。重要度（1〜25）は、優先度と期限までの余裕、Effortレベルから算出されます。Effortレベルの大きいタスクは早めに順位が上がるため、手遅れになる前に着手できます。「緊急度順」では、期限超過、優先度、期限の順で並べます。",
+                    body: "「重み順」では、着手の必要性が高いタスクを先に表示します。重み（1〜25）は、優先度と期限までの余裕、Effortレベルから算出されます。Effortレベルの大きいタスクは早めに順位が上がるため、手遅れになる前に着手できます。「緊急度順」では、期限超過、優先度、期限の順で並べます。",
                 },
                 title: "次にやること",
                 allClosed:
@@ -8270,10 +8270,10 @@ export const ja: DeepPartial<FullMessages> = {
             },
             assignedMilestones: {
                 title: "割り当てられたマイルストーン",
-                help: "自分が担当しているか、自分の担当タスクを含む進行中のマイルストーンです。カードをクリックするとタスク図が開き、自分のタスクとサブタスクが強調表示されます。",
+                help: "自分が担当しているか、自分の担当タスクを含む進行中のマイルストーンです。カードをクリックするとタスクグラフが開き、自分のタスクとサブタスクが強調表示されます。",
                 empty: "このプロジェクトには、自分が担当する進行中のマイルストーンがありません。",
                 progress: "{closed}/{total} 完了",
-                openDiagram: "タスク図を開く",
+                openDiagram: "タスクグラフを開く",
                 lastProgress: "最終進捗 {when}",
             },
             memberTasks: {
@@ -8283,7 +8283,7 @@ export const ja: DeepPartial<FullMessages> = {
                 milestonesEmpty:
                     "このプロジェクトの進行中のマイルストーンはこのメンバーに割り当てられていません。",
                 milestonesHelp:
-                    "このメンバーが割り当てられている、またはタスクが割り当てられている、このプロジェクト内で進行中のマイルストーン。カードをクリックしてタスク図を開きます。このメンバーのタスクとサブタスクが強調表示されます。",
+                    "このメンバーが割り当てられている、またはタスクが割り当てられている、このプロジェクト内で進行中のマイルストーン。カードをクリックしてタスクグラフを開きます。このメンバーのタスクとサブタスクが強調表示されます。",
             },
             capacity: {
                 title: "チームの稼働状況",
@@ -8304,10 +8304,10 @@ export const ja: DeepPartial<FullMessages> = {
                 },
             },
             topWeight: {
-                title: "重要度の高いタスク",
+                title: "重みの大きいタスク",
                 subtitle: "着手を優先すべきタスク",
                 help: {
-                    title: "タスクの重要度とは？",
+                    title: "タスクの重みとは？",
                     body: "今すぐ着手すべき度合いを 1〜25 で表したスコアです。優先度、期限までの余裕、Effortレベルから算出されます。Effortレベルの大きいタスクほど早い段階からスコアが上がり、対応時間を確保しやすくなります。数値が大きいほど、早めの着手が必要です。",
                 },
             },
@@ -8960,7 +8960,7 @@ export const ja: DeepPartial<FullMessages> = {
                 hintPoints:
                     "作業量ポイントは作業量レベルから決まるタスクの大きさです。未設定は1です。ダッシュボードの「{card}」も同じポイントを使います。",
                 hintWeightWord:
-                    "優先度 × 着手の緊急度です。ダッシュボードの「重みの上位」と同じ数値です。",
+                    "優先度 × 着手の緊急度です。ダッシュボードの「重みの大きいタスク」と同じ数値です。",
                 hintWeight:
                     "タスクの重み {weight}/{max}：優先度 × 着手の緊急度。期限がない場合は優先度だけで決まります。",
                 hintEffort:
