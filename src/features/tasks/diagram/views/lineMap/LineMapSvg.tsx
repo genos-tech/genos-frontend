@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
@@ -10,6 +10,7 @@ import {
     buildAxis,
     dayAtPointer,
     fitLabel,
+    growLabels,
     isoOfDay,
     isWeekend,
     LABEL_LINE_PX,
@@ -27,6 +28,7 @@ import { ArrowAction, HANDLE_R, LinkHandle, LinkPreview } from "./LineMapLinkUi"
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { plainPlus } from "./linkRules";
 import { MoveMark } from "./MoveMark";
+import { NameGaps, type NameAt } from "./NameGaps";
 import { FinishFlag, StatusDot } from "./StatusDot";
 import {
     gapWidth,
@@ -189,15 +191,17 @@ export const LineMapSvg = ({
         const inputs = lines.flatMap((line) =>
             map.stops
                 .filter((s) => s.line === line.index)
-                .map((s) => ({
-                    taskId: s.taskId,
-                    row: line.row,
-                    x: xOfDay(axis, s.day),
-                    text: fitLabel(
-                        info.get(s.taskId)?.title || info.get(s.taskId)?.displayId || ""
-                    ),
-                    prefer: s.labelSide,
-                }))
+                .map((s) => {
+                    const full = info.get(s.taskId)?.title || info.get(s.taskId)?.displayId || "";
+                    return {
+                        taskId: s.taskId,
+                        row: line.row,
+                        x: xOfDay(axis, s.day),
+                        text: fitLabel(full),
+                        full,
+                        prefer: s.labelSide,
+                    };
+                })
         );
         // Where an outside blocker sits, under the stop: placed like a title (keyed by the
         // negative task id), so it never covers one.
@@ -225,8 +229,14 @@ export const LineMapSvg = ({
         const all = [...inputs, ...outside];
         const placed = placeLabels(all, axis.width);
         const bands = rowBands(rowCount, all, placed);
+        const grown = growLabels(all, placed, axis.width);
         return {
-            labels: new Map(inputs.map((i) => [i.taskId, { ...placed.get(i.taskId)!, i }])),
+            labels: new Map(
+                inputs.map((i) => {
+                    const p = grown.get(i.taskId)!;
+                    return [i.taskId, { ...p, i: { ...i, text: p.text } }];
+                })
+            ),
             froms: outside.map((i) => ({ ...placed.get(i.taskId)!, i })),
             lineY: bands.lineY,
             height: bands.height,
@@ -236,6 +246,35 @@ export const LineMapSvg = ({
     const yOf = (row: number) => lineY[row];
     const labelY = (y: number, side: "above" | "below", level: number) =>
         side === "above" ? y - 19 - level * LABEL_LINE_PX : y + 27 + level * LABEL_LINE_PX;
+
+    // Where the names stand now: the lines behind them leave a gap there. A name moves with its
+    // dot, and the one of the dot in hand is not drawn.
+    const gapsId = `linemap-gaps-${useId().replace(/\W/g, "")}`;
+    const shiftOf = (taskId: number) => {
+        const day = map.stopByTaskId.get(taskId)!.day;
+        return x(dayFor(taskId, day)) - xOfDay(axis, day);
+    };
+    const names: NameAt[] = [
+        ...[...labels.entries()].flatMap(([id, p]) =>
+            move?.taskId === id
+                ? []
+                : [
+                      {
+                          key: id,
+                          x: p.x + shiftOf(id),
+                          y: labelY(yOf(p.i.row), p.side, p.level),
+                          text: p.i.text,
+                      },
+                  ]
+        ),
+        ...froms.map((p) => ({
+            key: p.i.taskId,
+            x: p.x + shiftOf(-p.i.taskId),
+            y: labelY(yOf(p.i.row), p.side, p.level),
+            text: p.i.text,
+        })),
+    ];
+    const gaps = `url(#${gapsId})`;
 
     // The links between lines, each as a curve that arrives from above or below its task, so it
     // never lies along the line it leaves or the one it joins. Thicker on the chain that sets the
@@ -709,6 +748,7 @@ export const LineMapSvg = ({
                         "& text": { fontFamily: "inherit" },
                     }}
                 >
+                    <NameGaps height={height} id={gapsId} names={names} width={view.width} />
                     {map.axis === "epochDay" &&
                         !axis.weekly &&
                         Array.from(
@@ -736,56 +776,60 @@ export const LineMapSvg = ({
                                 x={x(todayDay) - 1}
                                 y={0}
                             />
+                            <g mask={gaps}>
+                                <line
+                                    stroke={g.accent.solid}
+                                    strokeDasharray="4 3"
+                                    strokeWidth={1.5}
+                                    x1={x(todayDay)}
+                                    x2={x(todayDay)}
+                                    y1={AXIS_HEIGHT - 2}
+                                    y2={height}
+                                />
+                            </g>
+                        </g>
+                    )}
+                    <g mask={gaps}>
+                        {dueDay != null && (
                             <line
-                                stroke={g.accent.solid}
+                                aria-hidden="true"
+                                data-testid="due-mark"
+                                stroke={g.text.primary}
                                 strokeDasharray="4 3"
+                                // On the same day as Today the two colours take turns.
+                                strokeDashoffset={dueDay === todayDay ? 3.5 : 0}
                                 strokeWidth={1.5}
-                                x1={x(todayDay)}
-                                x2={x(todayDay)}
+                                x1={x(dueShown!)}
+                                x2={x(dueShown!)}
                                 y1={AXIS_HEIGHT - 2}
                                 y2={height}
                             />
-                        </g>
-                    )}
-                    {dueDay != null && (
-                        <line
-                            aria-hidden="true"
-                            data-testid="due-mark"
-                            stroke={g.text.primary}
-                            strokeDasharray="4 3"
-                            // On the same day as Today the two colours take turns.
-                            strokeDashoffset={dueDay === todayDay ? 3.5 : 0}
-                            strokeWidth={1.5}
-                            x1={x(dueShown!)}
-                            x2={x(dueShown!)}
-                            y1={AXIS_HEIGHT - 2}
-                            y2={height}
-                        />
-                    )}
-                    {/* Where a drop would put it. */}
-                    {dueMove && (
-                        <line
-                            data-testid="due-landing"
-                            pointerEvents="none"
-                            stroke={g.accent.solid}
-                            strokeWidth={1.5}
-                            x1={x(dueMove.day)}
-                            x2={x(dueMove.day)}
-                            y1={AXIS_HEIGHT - 2}
-                            y2={height}
-                        />
-                    )}
-                    {links.map((l) => (
-                        <path
-                            key={l.key}
-                            d={l.d}
-                            data-link={l.key}
-                            fill="none"
-                            opacity={l.opacity}
-                            stroke={l.color}
-                            strokeWidth={l.width}
-                        />
-                    ))}
+                        )}
+                        {/* Where a drop would put it. */}
+                        {dueMove && (
+                            <line
+                                data-testid="due-landing"
+                                pointerEvents="none"
+                                stroke={g.accent.solid}
+                                strokeWidth={1.5}
+                                x1={x(dueMove.day)}
+                                x2={x(dueMove.day)}
+                                y1={AXIS_HEIGHT - 2}
+                                y2={height}
+                            />
+                        )}
+                        {links.map((l) => (
+                            <path
+                                key={l.key}
+                                d={l.d}
+                                data-link={l.key}
+                                fill="none"
+                                opacity={l.opacity}
+                                stroke={l.color}
+                                strokeWidth={l.width}
+                            />
+                        ))}
+                    </g>
                     {lines.map((line) => {
                         const y = yOf(line.row);
                         const tasks = line.taskIds.map((id) => info.get(id)).filter((o) => !!o);
@@ -942,14 +986,16 @@ export const LineMapSvg = ({
                         />
                     ))}
                     {hotArrow && (
-                        <path
-                            d={hotArrow.d}
-                            fill="none"
-                            opacity={0.5}
-                            pointerEvents="none"
-                            stroke={g.accent.solid}
-                            strokeWidth={5}
-                        />
+                        <g mask={gaps}>
+                            <path
+                                d={hotArrow.d}
+                                fill="none"
+                                opacity={0.5}
+                                pointerEvents="none"
+                                stroke={g.accent.solid}
+                                strokeWidth={5}
+                            />
+                        </g>
                     )}
                     {/* Under the stops, so the dot in hand lies over the ring it lands in. */}
                     {move && (
@@ -967,24 +1013,26 @@ export const LineMapSvg = ({
                         />
                     )}
                     {/* A title pushed a level away is tied to its stop. */}
-                    {[...labels.entries()].map(([id, p]) => {
-                        if (p.level === 0 || move?.taskId === id) return null;
-                        const y = yOf(p.i.row);
-                        const up = p.side === "above";
-                        const stopDay = map.stopByTaskId.get(id)!.day;
-                        const shift = x(dayFor(id, stopDay)) - xOfDay(axis, stopDay);
-                        return (
-                            <line
-                                key={id}
-                                opacity={dim(id) * 0.6}
-                                stroke={g.border.strong}
-                                x1={p.i.x + shift}
-                                x2={p.x + shift}
-                                y1={up ? y - R : y + R}
-                                y2={labelY(y, p.side, p.level) + (up ? 4 : -10)}
-                            />
-                        );
-                    })}
+                    <g mask={gaps}>
+                        {[...labels.entries()].map(([id, p]) => {
+                            if (p.level === 0 || move?.taskId === id) return null;
+                            const y = yOf(p.i.row);
+                            const up = p.side === "above";
+                            const stopDay = map.stopByTaskId.get(id)!.day;
+                            const shift = x(dayFor(id, stopDay)) - xOfDay(axis, stopDay);
+                            return (
+                                <line
+                                    key={id}
+                                    opacity={dim(id) * 0.6}
+                                    stroke={g.border.strong}
+                                    x1={p.i.x + shift}
+                                    x2={p.x + shift}
+                                    y1={up ? y - R : y + R}
+                                    y2={labelY(y, p.side, p.level) + (up ? 4 : -10)}
+                                />
+                            );
+                        })}
+                    </g>
                     {lines.map((line) =>
                         map.stops
                             .filter((s) => s.line === line.index)
