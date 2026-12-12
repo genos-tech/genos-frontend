@@ -1,7 +1,7 @@
 import { workdaysBetweenIso, type Schedule } from "../utils/computeSchedule";
 
-// The headline over the schedule views (MIP-3113): when the work lands against its target, then
-// how many tasks are late, have no spare day, or have a date worked out. Pure, so every view
+// The headline over the schedule views (MIP-3113): when the work finishes against its target, then
+// how many tasks are past their due date, over, have no spare day, or have a date worked out. Pure, so every view
 // and its tests read the same sentence.
 
 export type HeadlineKind =
@@ -23,20 +23,24 @@ export type ScheduleHeadline = {
     /** What the finish is compared with: the due date, or the end of the sprint. */
     against: "due" | "sprint" | null;
     late: number;
+    /** Tasks whose row says "over" (spare days below zero): late ones are among them. */
+    over: number;
     noSpare: number;
     estimated: number;
 };
 
 export const scheduleHeadline = (schedule: Schedule): ScheduleHeadline => {
     let late = 0;
+    let over = 0;
     let noSpare = 0;
     let estimated = 0;
     for (const task of schedule.tasks) {
         if (task.late) late += 1;
+        if (task.spareDays != null && task.spareDays < 0) over += 1;
         if (task.spareDays === 0) noSpare += 1;
         if (task.estimated) estimated += 1;
     }
-    const counts = { late, noSpare, estimated };
+    const counts = { late, over, noSpare, estimated };
     const finish = schedule.expectedFinish;
     if (finish == null) return { kind: "none", finish: null, days: 0, against: null, ...counts };
 

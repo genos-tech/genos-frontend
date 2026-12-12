@@ -9162,19 +9162,19 @@ export const fr: DeepPartial<FullMessages> = {
                 opensFirstHint: "{view} s'ouvre en premier",
             },
             headline: {
-                none: "Plus rien à planifier",
                 lands: "Fin prévue le {date}",
                 onDue: "Fin prévue le {date}, pile à l'échéance, aucun jour de marge",
                 onSprint: "Fin prévue le {date}, pile à la fin du sprint, aucun jour de marge",
                 beforeDue:
-                    "Fin prévue le {date}, {count, plural, one {# jour} other {# jours}} avant l'échéance",
+                    "Fin prévue le {date}, {count, plural, one {# jour ouvré} other {# jours ouvrés}} avant l'échéance",
                 beforeSprint:
-                    "Fin prévue le {date}, {count, plural, one {# jour} other {# jours}} avant la fin du sprint",
+                    "Fin prévue le {date}, {count, plural, one {# jour ouvré} other {# jours ouvrés}} avant la fin du sprint",
                 afterDue:
-                    "Fin prévue le {date}, {count, plural, one {# jour} other {# jours}} après l'échéance",
+                    "Fin prévue le {date}, {count, plural, one {# jour ouvré} other {# jours ouvrés}} après l'échéance",
                 afterSprint:
-                    "Fin prévue le {date}, {count, plural, one {# jour} other {# jours}} après la fin du sprint",
-                late: "{count} en retard",
+                    "Fin prévue le {date}, {count, plural, one {# jour ouvré} other {# jours ouvrés}} après la fin du sprint",
+                late: "{count, plural, one {# tâche à l'échéance dépassée} other {# tâches à l'échéance dépassée}}",
+                over: "{count, plural, one {# tâche en dépassement} other {# tâches en dépassement}}",
                 noSpare: "{count} sans jour de marge",
                 estimated: "{count} avec date calculée",
             },
@@ -9206,11 +9206,15 @@ export const fr: DeepPartial<FullMessages> = {
                 waitsOnHeading: "Attend",
                 unlocksHeading: "Retient",
                 nothing: "Rien",
-                pickPrompt:
-                    "Choisissez une tâche pour voir ce qu'elle attend et ce qu'elle retient.",
                 noDueLatest: "Aucune échéance, mesuré jusqu'à la dernière tâche",
                 noDueSprint: "Aucune échéance, mesuré jusqu'à la fin du sprint",
-                noTasks: "Aucune tâche à planifier pour l'instant",
+                colSpare: "Jours de marge",
+                noSpare: "Aucun jour de marge",
+                spareLong:
+                    "{count, plural, one {# jour ouvré de marge} other {# jours ouvrés de marge}}",
+                overLong:
+                    "{count, plural, one {# jour ouvré de retard} other {# jours ouvrés de retard}}",
+                noTasks: "Pas encore de tâches. Ajoutez-en une dans Graphe.",
                 allDone: "Toutes les tâches sont terminées",
                 saveFailed: "Non enregistré, la ligne est revenue comme avant.",
             },
@@ -9451,6 +9455,8 @@ export const fr: DeepPartial<FullMessages> = {
                     "Certaines lignes de dépendance n'ont pas pu être chargées. Rouvrez le diagramme pour réessayer.",
             },
             tips: {
+                overCount:
+                    "Tâches marquées en retard dans la liste : leur fin est prévue après le dernier jour possible. Celles dont l’échéance est passée sont comptées aussi.",
                 lands: "« Fin prévue » est le jour où Genos prévoit la fin de la dernière tâche ouverte, d’après les échéances, les dates de début, l’effort et les tâches qui en attendent d’autres.",
                 landsDue:
                     "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés (lundi à vendredi), à l’échéance du jalon ou de la tâche de ce graphe.",

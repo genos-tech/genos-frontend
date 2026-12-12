@@ -2304,19 +2304,19 @@ export const tasks = {
             opensFirstHint: "{view} opens first",
         },
         headline: {
-            none: "Nothing left to schedule",
-            lands: "Lands {date}",
-            onDue: "Lands {date}, on the due date, no spare day",
-            onSprint: "Lands {date}, on the sprint end, no spare day",
+            lands: "Finishes {date}",
+            onDue: "Finishes {date}, on the due date, no spare day",
+            onSprint: "Finishes {date}, on the sprint end, no spare day",
             beforeDue:
-                "Lands {date}, {count, plural, one {# day} other {# days}} before the due date",
+                "Finishes {date}, {count, plural, one {# working day} other {# working days}} before the due date",
             beforeSprint:
-                "Lands {date}, {count, plural, one {# day} other {# days}} before the sprint end",
+                "Finishes {date}, {count, plural, one {# working day} other {# working days}} before the sprint end",
             afterDue:
-                "Lands {date}, {count, plural, one {# day} other {# days}} after the due date",
+                "Finishes {date}, {count, plural, one {# working day} other {# working days}} after the due date",
             afterSprint:
-                "Lands {date}, {count, plural, one {# day} other {# days}} after the sprint end",
-            late: "{count} late",
+                "Finishes {date}, {count, plural, one {# working day} other {# working days}} after the sprint end",
+            late: "{count, plural, one {# task past its due date} other {# tasks past their due date}}",
+            over: "{count, plural, one {# task over} other {# tasks over}}",
             noSpare: "{count} with no spare day",
             estimated: "{count} worked out",
         },
@@ -2347,10 +2347,13 @@ export const tasks = {
             waitsOnHeading: "Waits on",
             unlocksHeading: "Holds up",
             nothing: "Nothing",
-            pickPrompt: "Pick a task to see what it waits on and what it holds up.",
             noDueLatest: "No due date set, measured to the latest task",
             noDueSprint: "No due date set, measured to the sprint end",
-            noTasks: "No tasks to schedule yet",
+            colSpare: "Spare days",
+            noSpare: "No spare day",
+            spareLong: "{count, plural, one {# working day spare} other {# working days spare}}",
+            overLong: "{count, plural, one {# working day over} other {# working days over}}",
+            noTasks: "No tasks yet. Add one in Graph.",
             allDone: "Every task is done",
             saveFailed: "Not saved, the row is back as it was.",
         },
@@ -2584,11 +2587,13 @@ export const tasks = {
         },
         // What the schedule views' words and numbers mean (MIP-3132).
         tips: {
-            lands: "“Lands” is the day Genos expects the last open task here to finish, from due and start dates, effort levels and which tasks wait on which.",
+            overCount:
+                "Tasks marked “over” in the list: they are expected to finish after the latest day they can. Tasks past their own due date are counted here too.",
+            lands: "“Finishes” is the day Genos expects the last open task here to finish, from due and start dates, effort levels and which tasks wait on which.",
             landsDue:
-                "“Lands” is the day Genos expects the last open task here to finish. It is compared, in working days (Monday to Friday), with the due date of this graph’s milestone or task.",
+                "“Finishes” is the day Genos expects the last open task here to finish. It is compared, in working days (Monday to Friday), with the due date of this graph’s milestone or task.",
             landsSprint:
-                "“Lands” is the day Genos expects the last open task here to finish. There is no due date, so it is compared, in working days, with the sprint end.",
+                "“Finishes” is the day Genos expects the last open task here to finish. There is no due date, so it is compared, in working days, with the sprint end.",
             late: "Open tasks whose due date has passed. Genos expects each to finish on the next working day at the earliest.",
             noSpare:
                 "Tasks with 0 spare days. If one finishes even a day later than expected, the finish moves back or a due date is missed.",
