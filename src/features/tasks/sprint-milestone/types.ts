@@ -75,7 +75,9 @@ export type Milestone = {
     // extra team-member lookup. Optional for backwards compat.
     reporter?: MilestoneAssignee | null;
     title: string;
-    description: unknown | null;
+    /** Left out of the milestone list (MIP-3076): absent means "not read yet", `null` means
+     *  the milestone has none. Never read an absent one as empty. */
+    description?: unknown | null;
     status: MilestoneStatus | string;
     statusCode: number | null;
     customStatusId?: number | null;

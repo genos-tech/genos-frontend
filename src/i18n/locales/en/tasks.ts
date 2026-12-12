@@ -531,6 +531,8 @@ export const tasks = {
         description: "Description",
         milestoneDetails: "Milestone Details",
         loadingMilestone: "Loading milestone…",
+        loadingDescription: "Loading description…",
+        descriptionLoadFailed: "Couldn't load the description",
         loadingTask: "Loading task…",
         linkUnavailable: {
             notMember: {

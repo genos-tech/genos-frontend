@@ -4162,6 +4162,8 @@ export const hi: DeepPartial<FullMessages> = {
             description: "विवरण",
             milestoneDetails: "माइलस्टोन का विवरण",
             loadingMilestone: "माइलस्टोन लोड हो रहा है…",
+            loadingDescription: "विवरण लोड हो रहा है…",
+            descriptionLoadFailed: "विवरण लोड नहीं हो सका",
             loadingTask: "कार्य लोड हो रहा है...",
             linkUnavailable: {
                 notMember: {

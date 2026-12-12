@@ -38,6 +38,7 @@ const repairs = vi.hoisted(
 );
 /** What the preview hands the body block. */
 type BodyProps = {
+    body: { text: string }[] | null;
     setBody: (body: unknown[]) => void;
     setTaskBodyEdited: (value: boolean) => void;
     setTaskBodySaved: (value: boolean) => void;
@@ -276,14 +277,29 @@ const host: {
     showMilestone: () => void;
     openMilestone: (id: number) => void;
     renew: () => void;
+    reloadList: () => void;
 } = {
     open: () => undefined,
     request: () => undefined,
     showMilestone: () => undefined,
     openMilestone: () => undefined,
     renew: () => undefined,
+    reloadList: () => undefined,
 };
 let renewed = 0;
+
+/** The milestone list as the server sends it since MIP-3076 (`lean`): no description. Each
+ *  read of one milestone waits for the test to answer it. */
+const server = {
+    lean: false,
+    reads: [] as { id: number; ok: (description?: unknown) => void; fail: () => void }[],
+};
+type Row = Omit<ReturnType<typeof makeMilestone>, "description"> & { description?: unknown };
+const listRow = (milestoneId: number, tsUpdatedAt?: string): Row => {
+    const row: Row = makeMilestone(milestoneId);
+    if (server.lean) delete row.description;
+    return tsUpdatedAt ? { ...row, tsUpdatedAt } : row;
+};
 
 const patches: { milestoneId: number; text: string; ok: () => void; fail: () => void }[] = [];
 const updateExistingMilestone = (
@@ -315,6 +331,24 @@ const Host = ({ milestone, chat }: { milestone: boolean; chat: boolean }) => {
     );
     const [milestoneId, setMilestoneId] = useState(1);
     const [token, setToken] = useState(0);
+    const [rows, setRows] = useState(() => [listRow(1), listRow(2)]);
+    host.reloadList = () => {
+        setRows([1, 2].map((id) => listRow(id, "2026-11-02 10:00:00")));
+    };
+    const refreshMilestone = (id: number) => {
+        if (!server.lean) return Promise.resolve(null);
+        return new Promise((resolve) => {
+            server.reads.push({
+                id,
+                ok: (description = doc(`milestone ${id}`)) => {
+                    const full = { ...makeMilestone(id), description };
+                    setRows((all) => all.map((m) => (m.milestoneId === id ? full : m)));
+                    resolve(full);
+                },
+                fail: () => resolve(null),
+            });
+        });
+    };
     host.open = setTask;
     host.renew = () => setToken(1);
     host.openMilestone = setMilestoneId;
@@ -332,7 +366,8 @@ const Host = ({ milestone, chat }: { milestone: boolean; chat: boolean }) => {
         loadTaskDependenciesFor: () => new Promise(() => undefined),
     });
     const useSM = stubBag({
-        projectMilestones: { [PROJECT.projectId]: [makeMilestone(1), makeMilestone(2)] },
+        projectMilestones: { [PROJECT.projectId]: rows },
+        refreshMilestone,
         convertedMilestones: {},
         projectSprints: {},
         updateExistingMilestone: (...args: Parameters<typeof updateExistingMilestone>) => {
@@ -392,6 +427,8 @@ beforeEach(() => {
     vi.mocked(loadSpecificTask).mockImplementation(() => new Promise(() => undefined));
     net.puts.length = 0;
     patches.length = 0;
+    server.lean = false;
+    server.reads.length = 0;
     renewed = 0;
     editor.pending = false;
     editor.props = null;
@@ -531,6 +568,81 @@ describe("milestone description autosave", () => {
         await act(async () => host.openMilestone(2));
         await pass(6000);
         expect(patched()).toEqual([[1, "typed just before switching"]]);
+    });
+});
+
+describe("a description the list did not send (MIP-3076)", () => {
+    const open = async () => {
+        server.lean = true;
+        return mount({ milestone: true });
+    };
+    const opened = () => (editor.props as BodyProps | null)?.body?.[0]?.text ?? null;
+
+    it("opens no editor and saves nothing while it is on its way", async () => {
+        const view = await open();
+        await pass(30000);
+        expect(editor.props).toBeNull();
+        expect(view.getByText("Loading description…")).toBeTruthy();
+        expect(patches).toHaveLength(0);
+        view.unmount();
+        expect(patches).toHaveLength(0);
+    });
+
+    it("opens the editor on the description once it is here", async () => {
+        const view = await open();
+        await answer(() => server.reads[0].ok());
+        expect(opened()).toBe("milestone 1");
+        expect(view.queryByText("Loading description…")).toBeNull();
+        await pass(12000);
+        expect(patches).toHaveLength(0);
+    });
+
+    it("opens an empty editor only for a milestone that has none", async () => {
+        await open();
+        await answer(() => server.reads[0].ok(null));
+        expect((editor.props as BodyProps).body).toEqual([]);
+        await pass(12000);
+        expect(patches).toHaveLength(0);
+    });
+
+    it("says a failed load and offers a retry, with no editor to type into", async () => {
+        const view = await open();
+        await answer(server.reads[0].fail);
+        await pass(30000);
+        expect(editor.props).toBeNull();
+        expect(view.getByText("Couldn't load the description")).toBeTruthy();
+        expect(patches).toHaveLength(0);
+
+        await act(async () => view.getByRole("button", { name: /retry/i }).click());
+        expect(view.getByText("Loading description…")).toBeTruthy();
+        await answer(() => server.reads[1].ok());
+        expect(opened()).toBe("milestone 1");
+        await type("and a line");
+        await pause();
+        await pass(3000);
+        expect(patched()).toEqual([[1, "and a line"]]);
+    });
+
+    it("keeps the editor and its words when the list is read again without it", async () => {
+        await open();
+        await answer(() => server.reads[0].ok());
+        await type("typed before the list came back");
+        await pause();
+        await act(async () => host.reloadList());
+        expect(opened()).toBe("milestone 1");
+        await pass(3000);
+        expect(patched()).toEqual([[1, "typed before the list came back"]]);
+    });
+
+    it("saves nothing into a milestone left before its description arrived", async () => {
+        await open();
+        await act(async () => host.openMilestone(2));
+        await answer(() => server.reads[0].ok());
+        await pass(12000);
+        expect(editor.props).toBeNull();
+        await answer(() => server.reads[1].ok());
+        expect(opened()).toBe("milestone 2");
+        expect(patches).toHaveLength(0);
     });
 });
 

@@ -6950,6 +6950,8 @@ export const zh: DeepPartial<FullMessages> = {
             description: "描述",
             milestoneDetails: "里程碑详情",
             loadingMilestone: "正在加载里程碑…",
+            loadingDescription: "正在加载描述…",
+            descriptionLoadFailed: "无法加载描述",
             loadingTask: "正在加载任务…",
             linkUnavailable: {
                 notMember: {
