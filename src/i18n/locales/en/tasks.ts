@@ -2180,6 +2180,36 @@ export const tasks = {
         overdueCount: "{count} overdue",
         dueSoonCount: "{count} due soon",
         blockedCount: "{count} blocked",
+        // The switch between the task graph's views and the headline over the schedule views
+        // (MIP-3113).
+        views: {
+            ariaLabel: "Task graph views",
+            graph: "Graph",
+            runway: "Runway",
+            lineMap: "Line map",
+            workload: "Workload",
+            openFirst: "Open this first",
+            opensFirst: "Opens first",
+            openFirstHint: "Open {view} first every time you open a task graph",
+            opensFirstHint: "{view} opens first",
+        },
+        headline: {
+            none: "Nothing left to schedule",
+            lands: "Lands {date}",
+            onDue: "Lands {date}, on the due date, no spare day",
+            onSprint: "Lands {date}, on the sprint end, no spare day",
+            beforeDue:
+                "Lands {date}, {count, plural, one {# day} other {# days}} before the due date",
+            beforeSprint:
+                "Lands {date}, {count, plural, one {# day} other {# days}} before the sprint end",
+            afterDue:
+                "Lands {date}, {count, plural, one {# day} other {# days}} after the due date",
+            afterSprint:
+                "Lands {date}, {count, plural, one {# day} other {# days}} after the sprint end",
+            late: "{count} late",
+            noSpare: "{count} with no spare day",
+            estimated: "{count} worked out",
+        },
         errors: {
             load: "Couldn't load the task graph.",
             update: "Update failed.",

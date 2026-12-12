@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import AccountTreeRoundedIcon from "@mui/icons-material/AccountTreeRounded";
 import BlockRoundedIcon from "@mui/icons-material/BlockRounded";
 import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
@@ -10,20 +10,27 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { Box, Chip, IconButton, LinearProgress, Stack, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
+import { useTaskDiagramViewPreference } from "../../../../hooks/common/useTaskDiagramViewPreference";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation, type Locale } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
-import { formatMonthDay } from "../../../../utils/calendarDate";
+import { formatMonthDay, todayCalendarIso } from "../../../../utils/calendarDate";
 import { ToneLabel } from "../../components/meta/ToneLabel";
 import { DIAGRAM_DEFAULT_Z_INDEX, DiagramZIndexProvider } from "../diagramZIndex";
 import { useTaskGraphData } from "../hooks/useTaskGraphData";
 import { TaskGraphKind, TaskGraphScope } from "../types";
+import { computeSchedule } from "../utils/computeSchedule";
 import { HEALTH_TONE } from "../utils/scheduleStatus";
+import { ScheduleHeadlineLine } from "../views/ScheduleHeadlineLine";
+import { SCHEDULE_VIEWS } from "../views/scheduleViews";
+import { TaskGraphViewFrame, type ViewOption } from "../views/TaskGraphViewFrame";
+import { initialTaskGraphView, type TaskGraphViewId } from "../views/taskGraphViews";
 import { HEALTH_COLOR } from "./nodeTone";
 import { TaskFlowCanvasView } from "./TaskFlowCanvas";
 
@@ -129,6 +136,36 @@ export const ModalTaskDiagram = ({
     // preference.
     const [hideClosed, setHideClosed] = useState(true);
 
+    // The views (MIP-3113). The project milestone graph has none but Graph in this version. The
+    // view a person opens first is their own choice ("Open this first"); a view that is not
+    // built falls back to Graph. Switching only changes what is drawn from the data above:
+    // no new request, and the hide-closed choice stays.
+    const [preferredView, setPreferredView] = useTaskDiagramViewPreference();
+    const scheduleViews = graphKind === "milestones" ? [] : SCHEDULE_VIEWS;
+    const [chosenView, setChosenView] = useState<TaskGraphViewId | null>(null);
+    const registered: TaskGraphViewId[] = scheduleViews.map((v) => v.id);
+    const view =
+        chosenView != null && registered.includes(chosenView)
+            ? chosenView
+            : initialTaskGraphView(preferredView, registered);
+    const activeScheduleView = scheduleViews.find((v) => v.id === view) ?? null;
+    const viewOptions: ViewOption[] = [
+        { id: "graph", label: t.tasks.diagram.views.graph },
+        ...scheduleViews.map((v) => ({ id: v.id, label: v.label })),
+    ];
+    // Worked out only while a schedule view is on screen.
+    const sprintEnd = overview?.sprint?.endDate ?? null;
+    const schedule = useMemo(
+        () =>
+            activeScheduleView && data.graph
+                ? computeSchedule(data.graph, todayCalendarIso(), { sprintEnd })
+                : null,
+        [activeScheduleView, data.graph, sprintEnd]
+    );
+    // The On track / At risk chip and the overdue and due-soon counts belong to Graph; the
+    // schedule views have the headline, so two verdicts never disagree.
+    const graphVerdicts = activeScheduleView == null;
+
     const rawSpanLabel = (() => {
         if (!overview) return null;
         const start = fmtDateLabel(overview.spanStart, locale);
@@ -169,7 +206,7 @@ export const ModalTaskDiagram = ({
                         the whole tree. Tooltip explains the maths so a
                         "Behind" verdict isn't mysterious. Hidden when
                         no window is available. */}
-            {overview?.health && (
+            {graphVerdicts && overview?.health && (
                 <AppTooltip
                     placement="bottom"
                     title={fmt(t.tasks.diagram.tooltips.healthSummary, {
@@ -258,8 +295,8 @@ export const ModalTaskDiagram = ({
                         </Stack>
                     )}
                     {overview &&
-                        (overview.overdueCount > 0 ||
-                            overview.dueSoonCount > 0 ||
+                        ((graphVerdicts &&
+                            (overview.overdueCount > 0 || overview.dueSoonCount > 0)) ||
                             overview.blockedCount > 0) && (
                             <Stack
                                 alignItems="center"
@@ -267,7 +304,7 @@ export const ModalTaskDiagram = ({
                                 spacing={0.5}
                                 sx={{ flexWrap: "wrap", rowGap: 0.5 }}
                             >
-                                {overview.overdueCount > 0 && (
+                                {graphVerdicts && overview.overdueCount > 0 && (
                                     <ToneLabel
                                         icon={<WarningAmberRoundedIcon sx={{ fontSize: 12 }} />}
                                         tone="danger"
@@ -277,7 +314,7 @@ export const ModalTaskDiagram = ({
                                         })}
                                     </ToneLabel>
                                 )}
-                                {overview.dueSoonCount > 0 && (
+                                {graphVerdicts && overview.dueSoonCount > 0 && (
                                     <ToneLabel
                                         icon={<ScheduleRoundedIcon sx={{ fontSize: 12 }} />}
                                         tone="warning"
@@ -451,16 +488,35 @@ export const ModalTaskDiagram = ({
                 {/* Canvas fills the rest of the dialog */}
                 <Box sx={{ flex: 1, display: "flex", minHeight: 0 }}>
                     {open && (
-                        <TaskFlowCanvasView
-                            data={data}
-                            graphKind={graphKind}
-                            hideClosed={hideClosed}
-                            highlightAssigneeId={highlightAssigneeId}
-                            projectId={projectId}
-                            usePM={usePM}
-                            useSM={useSM}
-                            useTM={useTM}
-                        />
+                        <TaskGraphViewFrame
+                            active={view}
+                            defaultView={preferredView}
+                            headline={schedule && <ScheduleHeadlineLine schedule={schedule} />}
+                            views={viewOptions}
+                            onSelect={setChosenView}
+                            onSetDefault={setPreferredView}
+                        >
+                            {activeScheduleView && schedule ? (
+                                <Suspense fallback={<Spinner />}>
+                                    <activeScheduleView.Component
+                                        data={data}
+                                        hideClosed={hideClosed}
+                                        schedule={schedule}
+                                    />
+                                </Suspense>
+                            ) : (
+                                <TaskFlowCanvasView
+                                    data={data}
+                                    graphKind={graphKind}
+                                    hideClosed={hideClosed}
+                                    highlightAssigneeId={highlightAssigneeId}
+                                    projectId={projectId}
+                                    usePM={usePM}
+                                    useSM={useSM}
+                                    useTM={useTM}
+                                />
+                            )}
+                        </TaskGraphViewFrame>
                     )}
                 </Box>
             </DiagramZIndexProvider>

@@ -5857,6 +5857,35 @@ export const es: DeepPartial<FullMessages> = {
             overdueCount: "{count} vencido",
             dueSoonCount: "{count} vence pronto",
             blockedCount: "{count} bloqueado",
+            // TODO(copy): MIP-3113 native reader.
+            views: {
+                ariaLabel: "Vistas del gráfico de tareas",
+                graph: "Gráfico",
+                runway: "Pista",
+                lineMap: "Mapa de líneas",
+                workload: "Carga",
+                openFirst: "Abrir primero",
+                opensFirst: "Se abre primero",
+                openFirstHint: "Abrir {view} primero cada vez que abras un gráfico de tareas",
+                opensFirstHint: "{view} se abre primero",
+            },
+            headline: {
+                none: "No queda trabajo por planificar",
+                lands: "Termina el {date}",
+                onDue: "Termina el {date}, justo en la fecha límite, sin día de margen",
+                onSprint: "Termina el {date}, justo al final del sprint, sin día de margen",
+                beforeDue:
+                    "Termina el {date}, {count, plural, one {# día} other {# días}} antes de la fecha límite",
+                beforeSprint:
+                    "Termina el {date}, {count, plural, one {# día} other {# días}} antes del final del sprint",
+                afterDue:
+                    "Termina el {date}, {count, plural, one {# día} other {# días}} después de la fecha límite",
+                afterSprint:
+                    "Termina el {date}, {count, plural, one {# día} other {# días}} después del final del sprint",
+                late: "{count} con retraso",
+                noSpare: "{count} sin día de margen",
+                estimated: "{count} con fecha calculada",
+            },
             errors: {
                 load: "No se pudo cargar el gráfico de tareas.",
                 update: "La actualización falló.",

@@ -58,6 +58,7 @@ import {
 } from "./samples";
 import { TailwindSample } from "./TailwindSample";
 import { TaskCardSamples } from "./TaskCardSamples";
+import { TaskGraphViewSamples } from "./TaskGraphViewSamples";
 
 /** The accent each theme renders with. It doesn't depend on mode, and the
  *  picker would otherwise rebuild every theme's roles on each click. */
@@ -1026,6 +1027,13 @@ const Components = () => (
             title="Task card and task row"
         >
             <TaskCardSamples />
+        </Labelled>
+
+        <Labelled
+            note="The switch between the task graph's views, with Open this first, and the headline over the schedule views. Placeholder bodies: the real views arrive one by one (MIP-2961). The switch shows only when two or more views exist."
+            title="Task graph views"
+        >
+            <TaskGraphViewSamples />
         </Labelled>
 
         <Labelled

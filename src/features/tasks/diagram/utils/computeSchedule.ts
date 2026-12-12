@@ -390,3 +390,11 @@ export const computeSchedule = (
         load,
     };
 };
+
+/** Working days (Monday to Friday) from day `a` to day `b`, both YYYY-MM-DD; negative when `b`
+ *  is the earlier. Null when either is not a date. The same count `spareDays` uses. */
+export const workdaysBetweenIso = (a: string | null, b: string | null): number | null => {
+    const from = dayNumber(a);
+    const to = dayNumber(b);
+    return from == null || to == null ? null : workdaysBetween(from, to);
+};
