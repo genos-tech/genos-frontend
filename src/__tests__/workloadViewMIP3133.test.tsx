@@ -213,6 +213,15 @@ describe("WorkloadView", () => {
         expect(page()).toContain("This milestone was due yesterday, Fri, Dec 11.");
         expect(page()).toContain("one person, so there is nobody to compare with here.");
         expect(screen.queryByTestId("even-share")).toBeNull();
+        expect(screen.queryByTestId("even-share-key")).toBeNull();
+    });
+
+    it("names the even-share line in the key (MIP-3186)", () => {
+        mount(graphOf(TEAM));
+        expect(screen.getAllByTestId("even-share").length).toBeGreaterThan(0);
+        expect(screen.getAllByTestId("even-share-key")[0].parentElement?.textContent).toBe(
+            "Even share"
+        );
     });
 
     it("keeps the key at the bottom, under the people", () => {

@@ -89,7 +89,7 @@ A dashed circle is an estimated date. The names under the map explain each mark,
 
 Who carries what, counting the open tasks of this milestone or task only, in effort points. The sentence at the top says whether one person carries too much. Choose how to read it; the choice is remembered.
 
-- **By person:** each person's open tasks, the highest Task Weight first. The mark across a bar is an even share. Each task shows its effort as a small bar with its points (dashed when no effort level is set), and its priority, **Weight** and status in the colours the task table uses.
+- **By person:** each person's open tasks, the highest Task Weight first. The thin line across a bar is an even share. Each task shows its effort as a small bar with its points (dashed when no effort level is set), and its priority, **Weight** and status in the colours the task table uses.
 - **A bar's colour is its due date:** red is overdue only. The rest are greys, darkest for today, then this week and later; no date is hollow.
 - **By due window:** the same work as a board: **Overdue**, **Today**, **This week**, **Later** and **No date**. A taller block is a bigger task. A task with no due date stays in **No date**; no date is guessed here.
 

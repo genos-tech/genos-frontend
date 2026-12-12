@@ -1,5 +1,6 @@
 import { TaskTableProps } from "../../../types/tasks";
 import { calendarDaysUntil } from "../../../utils/calendarDate";
+import type { Tone } from "../meta/taskTone";
 import { EFFORT_RANK, PRIORITY_RANK } from "./sortTask";
 
 /**
@@ -128,14 +129,13 @@ export const computeTaskWeight = (task: TaskTableProps, now: Date = new Date()):
 
 export type WeightBand = "low" | "medium" | "high" | "critical";
 
-// Heat bands over the 1..25 range (~quartiles). Colors reuse the
-// priority/effort chip palette so Weight reads as the same visual language:
-// gray (calm) → blue → amber → red (fire).
-export const weightBand = (weight: number): { band: WeightBand; color: string; label: string } => {
-    if (weight >= 18) return { band: "critical", color: "#EF4444", label: "Critical" };
-    if (weight >= 12) return { band: "high", color: "#F59E0B", label: "High" };
-    if (weight >= 6) return { band: "medium", color: "#3B82F6", label: "Medium" };
-    return { band: "low", color: "#9CA3AF", label: "Low" };
+// Heat bands over the 1..25 range (~quartiles). The tones are the priority/effort ones, so
+// Weight reads as the same visual language: gray (calm) → blue → amber → red (fire).
+export const weightBand = (weight: number): { band: WeightBand; tone: Tone; label: string } => {
+    if (weight >= 18) return { band: "critical", tone: "danger", label: "Critical" };
+    if (weight >= 12) return { band: "high", tone: "warning", label: "High" };
+    if (weight >= 6) return { band: "medium", tone: "info", label: "Medium" };
+    return { band: "low", tone: "neutral", label: "Low" };
 };
 
 export type DueBucket = "overdue" | "today" | "week" | "later" | "none";
