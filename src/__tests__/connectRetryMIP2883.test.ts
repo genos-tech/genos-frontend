@@ -8,6 +8,8 @@ import {
     CONNECT_RETRY_BASE_MS,
     CONNECT_RETRY_MAX_MS,
     retryRefusedConnect,
+    SERVER_CLOSE_ATTEMPTS,
+    SERVER_CLOSE_SETTLED_MS,
     stopConnectRetry,
 } from "../services/connectRetry";
 
@@ -81,6 +83,65 @@ describe("retryRefusedConnect", () => {
         socket.fire("connect_error", busy());
         stopConnectRetry(socket as unknown as Socket);
         socket.fire("connect_error", busy());
+        vi.runAllTimers();
+        expect(socket.connect).not.toHaveBeenCalled();
+    });
+});
+
+describe("a connection the server closed", () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.spyOn(Math, "random").mockReturnValue(0.5);
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
+
+    const close = (socket: ReturnType<typeof fakeSocket>) => {
+        socket.fire("disconnect", "io server disconnect");
+        vi.advanceTimersByTime(CONNECT_RETRY_BASE_MS * 2);
+    };
+
+    it("is opened again, so a session that is still signed in keeps live updates", () => {
+        const socket = fakeSocket();
+        socket.fire("connect");
+        close(socket);
+        expect(socket.connect).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves a close socket.io handles itself, and one we asked for, alone", () => {
+        const socket = fakeSocket();
+        for (const reason of ["transport close", "ping timeout", "io client disconnect"]) {
+            socket.fire("disconnect", reason);
+        }
+        vi.runAllTimers();
+        expect(socket.connect).not.toHaveBeenCalled();
+    });
+
+    it("stops after a few closes in a row, even when each connect succeeds first", () => {
+        const socket = fakeSocket();
+        for (let i = 0; i < SERVER_CLOSE_ATTEMPTS + 3; i += 1) {
+            socket.fire("connect");
+            close(socket);
+        }
+        expect(socket.connect).toHaveBeenCalledTimes(SERVER_CLOSE_ATTEMPTS);
+    });
+
+    it("counts afresh after a connection that lasted", () => {
+        const socket = fakeSocket();
+        for (let i = 0; i < SERVER_CLOSE_ATTEMPTS + 3; i += 1) {
+            socket.fire("connect");
+            vi.advanceTimersByTime(SERVER_CLOSE_SETTLED_MS);
+            close(socket);
+        }
+        expect(socket.connect).toHaveBeenCalledTimes(SERVER_CLOSE_ATTEMPTS + 3);
+    });
+
+    it("stays closed once the socket is thrown away", () => {
+        const socket = fakeSocket();
+        socket.fire("disconnect", "io server disconnect");
+        stopConnectRetry(socket as unknown as Socket);
         vi.runAllTimers();
         expect(socket.connect).not.toHaveBeenCalled();
     });
