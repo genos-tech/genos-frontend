@@ -71,6 +71,10 @@ type MessageBubbleProps = {
     ) => void;
 };
 
+// One object: a new [] from the effect below rendered every row, and its card, a second time
+// as it mounted (MIP-3184).
+const NO_REACTIONS: ReactionProps[] = [];
+
 const MessageBubbleImpl = (props: MessageBubbleProps) => {
     const {
         chat,
@@ -288,7 +292,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
     const bubbleRef = useRef<HTMLDivElement>(null);
     const { showUnderBarOption, isMoreMenuOpen, setIsMoreMenuOpen, consumedTap, rowHandlers } =
         useBubbleToolbar(bubbleRef);
-    const [reactions, setReactions] = useState<ReactionProps[]>([]);
+    const [reactions, setReactions] = useState<ReactionProps[]>(message.reactions ?? NO_REACTIONS);
     const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false);
     const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
     const [uniqueReactionEmojiCount, setUniqueReactionEmojiCount] = useState<number>(0);
@@ -352,7 +356,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
     }, [showEmojiPicker]);
 
     useEffect(() => {
-        setReactions(message.reactions || []);
+        setReactions(message.reactions ?? NO_REACTIONS);
     }, [message]);
 
     // Runs once per picked emoji; the rest is only read, as it stands at the pick.

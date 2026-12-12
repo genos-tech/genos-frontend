@@ -65,7 +65,9 @@ const load = async (ids: number[], token: string) => {
         if (cards === null) {
             // Keep what is on screen; the next signal or mount tries again.
             meta.set(id, { fetchedAt: 0, stamp: meta.get(id)?.stamp ?? 0 });
-            if (!held?.data) put(id, { status: "error" });
+            // A row that was only read ahead asks again as it mounts, and shows that it loads.
+            if (!held?.data && !listeners.has(id)) entries.delete(id);
+            else if (!held?.data) put(id, { status: "error" });
         } else {
             const data = byId.get(id);
             meta.set(id, { fetchedAt: Date.now(), stamp: meta.get(id)?.stamp ?? 0 });
@@ -140,30 +142,46 @@ const setViewer = (next: TaskCardViewer) => {
  */
 export const updateTaskCardViewer = (next: TaskCardViewer): void => setViewer(next);
 
+/** Keep the message's stamp; true when the message was rewritten since the one last seen. */
+const noteStamp = (taskId: number, messageStamp: string): boolean => {
+    const stamp = Date.parse(messageStamp) || 0;
+    const seen = meta.get(taskId);
+    meta.set(taskId, {
+        fetchedAt: seen?.fetchedAt ?? 0,
+        stamp: Math.max(stamp, seen?.stamp ?? 0),
+    });
+    // No stamp yet: nothing to compare with, so nothing was rewritten.
+    return seen !== undefined && seen.stamp > 0 && stamp > seen.stamp;
+};
+
 /**
  * Have the card of `taskId` read, unless what is held is fresh. `messageStamp` is the chat
  * message's `tsUpdated`: a later one than last seen means the message was rewritten.
  */
 export const ensureTaskCard = (taskId: number, messageStamp: string, who: TaskCardViewer) => {
     setViewer(who);
-    const stamp = Date.parse(messageStamp) || 0;
-    const seen = meta.get(taskId);
-    // No stamp yet (read ahead): nothing to compare with, so nothing was rewritten.
-    const rewritten = seen !== undefined && seen.stamp > 0 && stamp > seen.stamp;
-    meta.set(taskId, {
-        fetchedAt: seen?.fetchedAt ?? 0,
-        stamp: Math.max(stamp, seen?.stamp ?? 0),
-    });
+    const fetchedAt = meta.get(taskId)?.fetchedAt ?? 0;
     const pending = queue.has(taskId) || inFlight.has(taskId);
-    if (rewritten) request(taskId);
-    else if (!pending && Date.now() - (seen?.fetchedAt ?? 0) >= FRESH_MS) request(taskId);
+    if (noteStamp(taskId, messageStamp)) request(taskId);
+    else if (!pending && Date.now() - fetchedAt >= FRESH_MS) request(taskId);
 };
 
-/** Read ahead the cards a chat is about to show, so most of them paint complete. */
-export const prefetchTaskCards = (taskIds: number[], who: TaskCardViewer): void => {
+/** A card's message: which task, and when it was last rewritten. */
+export type TaskCardMessage = { taskId: number; tsUpdated: string };
+
+/**
+ * Read ahead the cards a chat is about to show, so they paint complete. One that is a minute
+ * old is read again too: here it shares a request, on its own mount it would send one. One
+ * whose last read failed is left to its mount, or a scroll would ask for it on every step.
+ */
+export const prefetchTaskCards = (messages: TaskCardMessage[], who: TaskCardViewer): void => {
     setViewer(who);
-    for (const id of taskIds) {
-        if (!entries.has(id)) request(id);
+    const now = Date.now();
+    for (const { taskId, tsUpdated } of messages) {
+        const fetchedAt = meta.get(taskId)?.fetchedAt;
+        const pending = queue.has(taskId) || inFlight.has(taskId);
+        const stale = fetchedAt === undefined || (fetchedAt > 0 && now - fetchedAt >= FRESH_MS);
+        if (noteStamp(taskId, tsUpdated) || (!pending && stale)) request(taskId);
     }
 };
 
