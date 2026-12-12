@@ -95,7 +95,7 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
     tasks: { default: "クイックタスク作成、PR マージ時の自動クローズ、Google カレンダーの同期" },
     "tasks.quickAddRequiredFields": { name: "クイックタスク作成: 必須項目", default: "オフ" },
     "tasks.autoCloseOnPrMerge": { name: "PRがマージされたら担当タスクをClose", default: "オン" },
-    "tasks.autoSyncCalendar": { name: "タスクの締切を自動同期する", default: "オフ" },
+    "tasks.autoSyncCalendar": { name: "タスクの期限を自動同期する", default: "オフ" },
     notifications: {
         default: "マスタースイッチ、一時停止、ブラウザーの許可、グループ、メール、ミュート",
     },
