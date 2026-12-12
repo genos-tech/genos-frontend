@@ -2,14 +2,15 @@ import { useState } from "react";
 import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
-import { rulerDay, type Ruler } from "../../utils/lineMapGeometry";
+import type { Ruler } from "../../utils/lineMapGeometry";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { plainPlus } from "./linkRules";
 import { RowRuler } from "./RowRuler";
+import { rulerTrack } from "./rulerTrack";
 import { FlagIcon, StatusDot } from "./StatusDot";
 import { LATE_COLOR, lineDash, lineOpacity, LOOK_COLOR, lookOf } from "./statusLook";
 import { StopCard, StopFacts } from "./StopCard";
-import type { DotMoveApi, DragTrack } from "./useDotMove";
+import type { DotMoveApi } from "./useDotMove";
 import { useStopCard } from "./useStopCard";
 
 const ROW_H = 56;
@@ -59,27 +60,8 @@ export const LineMapRows = ({
     const chain = cardId != null && info.has(cardId) ? model.chainOf(cardId) : null;
     // The ruler of days over the row in hand, laid so that its day is under the finger.
     const [ruler, setRuler] = useState<Ruler | null>(null);
-    const trackOf = (surface: HTMLElement, id: number, clientX: number): DragTrack => {
-        const box = () => surface.getBoundingClientRect();
-        let now: Ruler = {
-            day: map.stopByTaskId.get(id)?.day ?? 0,
-            x: clientX - box().left,
-            width: box().width,
-            slid: 0,
-        };
-        setRuler(now);
-        return {
-            dayAt: (at) => (surface.isConnected ? rulerDay(now, at - box().left, rtl) : null),
-            view: () => {
-                const { left, right, width } = box();
-                return width > 0 ? { left, right } : { left: -Infinity, right: Infinity };
-            },
-            scrollBy: (px) => {
-                now = { ...now, slid: now.slid + px };
-                setRuler(now);
-            },
-        };
-    };
+    const trackOf = (surface: HTMLElement, id: number, clientX: number) =>
+        rulerTrack(surface, map.stopByTaskId.get(id)?.day ?? 0, clientX, rtl, setRuler);
     const ids = map.finishOrder.filter(
         (id) => (map.stopByTaskId.get(id)?.line ?? Infinity) < visibleCount && info.has(id)
     );
