@@ -8559,7 +8559,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "只有 {person} 有未完成的工作：剩余 {left} 分中的 {points} 分。其余无人负责。",
                 sayTooMuch:
                     "{person} 的工作过多：剩余 {left} 分中占 {points} 分。平均分配约为 {share} 分。",
-                saySpread: "工作分配均衡：没有人远超平均值（约 {share} 分）。",
+                saySpread: "工作分配均衡：没有人远超平均值（约 {share}）。",
                 todayIs: "今天是 {date}。",
                 milestone: {
                     dueIn: "此里程碑的截止日期是 {date}，还有 {count, plural, other {# 天}}。",
@@ -8621,7 +8621,8 @@ export const zh: DeepPartial<FullMessages> = {
                 hintNobodyTotal: "这里无人负责的未完成任务的分值与数量。",
                 hintMark: "竖线是平均分配的量，约 {share} 分。",
                 hintShare: "已分配的分值除以这里有未完成任务的人数。",
-                hintTooMuch: "当某人达到平均值的 1.5 倍或更多时显示。只有一个人时无法比较。",
+                hintTooMuch:
+                    "当某人达到平均值的 1.5 倍或更多，且至少多出 3 分时显示。只有一个人时无法比较。",
                 hintLeft:
                     "未完成任务的分值，以及包括已完成在内的总分值。已否决和已删除的任务不计入。",
                 hintSure: "这些数字依据任务上设置的工作量级别和截止日期。",
@@ -8698,7 +8699,7 @@ export const zh: DeepPartial<FullMessages> = {
                 late: "{count, plural, other {# 项已过截止日}}",
                 over: "{count, plural, other {# 项超出}}",
                 noSpare: "{count} 项没有余量",
-                estimated: "{count} 项为推算日期",
+                estimated: "{count} 项为估算日期",
             },
             // TODO(copy): MIP-3114 native reader.
             runway: {
@@ -8711,13 +8712,12 @@ export const zh: DeepPartial<FullMessages> = {
                 late: "已逾期",
                 start: "开始",
                 startLabel: "开始 {task}",
-                inProgress: "进行中",
                 waitsOn: "等待 {tasks}",
                 waitsOutside: "正在等待此图之外的{count, plural, other { # 个任务}}",
                 unlocks: "拖住 {tasks}",
                 markBlocks: "阻塞所选任务",
                 markHeldUp: "被所选任务拖住",
-                workedOutAria: "推算日期 {date}。设置日期",
+                workedOutAria: "估算日期 {date}。设置日期",
                 openTask: "打开任务",
                 setDate: "设置日期",
                 person: "负责人",
@@ -8802,7 +8802,7 @@ export const zh: DeepPartial<FullMessages> = {
                 due: "截止 {date}",
                 sprintEnds: "Sprint 结束 {date}",
                 noDate: "无日期",
-                footer: "带“~”的日期由 Genos 推算，不会保存。",
+                footer: "带“~”的日期由 Genos 估算，不会保存。",
                 openGraph: "打开“{title}”的任务图",
                 tips: {
                     bar: "竖线是里程碑的截止日期。线后的红色：最早完成日超出的工作日。线前的灰色：余量天数。10 天为满格。",
@@ -8811,7 +8811,7 @@ export const zh: DeepPartial<FullMessages> = {
                     head: "统计本项目所有未完成的里程碑，不含已完成的。每个里程碑只有一个判定，依据其截止日期和未完成任务得出。",
                     late: "截止日期已过，里程碑仍有未完成任务。",
                     miss: "即使从今天起所有任务并行推进，完成时间也晚于截止日期。依据未完成任务的工作量、日期和阻塞关系推算。",
-                    wait: "所有未完成任务都是 Pending 或 Blocked，或在等待其他未完成任务，目前无人能推进。",
+                    wait: "所有未完成任务都是 Pending 或 Blocked，或在等待其他未完成任务，目前无人能推进。或者，另一个里程碑阻塞了整个里程碑。",
                     ok: "最早完成日期不晚于截止日期，且至少有一个任务现在可以处理。",
                     noDate: "没有可比较的日期。设置截止日期后即可判定。",
                     empty: "里程碑未完成，但没有未完成任务，暂时无从判定。",
@@ -8835,7 +8835,7 @@ export const zh: DeepPartial<FullMessages> = {
             },
             // TODO(copy): MIP-3116 native reader.
             lineMap: {
-                ariaLabel: "里程碑线路图:每条线是一串相互等待的任务",
+                ariaLabel: "线路图：每条线是一串任务，前一个阻塞后一个",
                 empty: "没有可绘制的未完成任务",
                 today: "今天",
                 stopName: "{id},{title},{date},{spare}",
@@ -8844,10 +8844,9 @@ export const zh: DeepPartial<FullMessages> = {
                 noSpare: "没有富余天数",
                 over: "超出{count, plural, other {#天}}",
                 late: "已延期",
-                legendWork: "工作",
                 legendWait: "等待",
                 legendSlack: "余量",
-                legendWorkedOut: "推算日期",
+                legendWorkedOut: "估算",
                 legendLate: "逾期",
                 legendCritical: "决定结束日期",
                 person: "负责人",
@@ -8884,28 +8883,12 @@ export const zh: DeepPartial<FullMessages> = {
                 moving: "截止日期 {date}。按 Enter 保存，按 Esc 取消。",
                 moveHint: "按住 Shift 再按左右方向键可更改截止日期。",
                 cannotMove: "此项目已归档，无法更改日期。",
-                legendLink: "另外等待",
                 legendOutsideMilestone: "其他里程碑",
                 legendOutsideTask: "此图之外",
                 summary: {
-                    chains: "这些是相互等待的任务链。",
-                    noChains: "这里没有任何未完成任务在等另一个任务，所以每条线只有一个任务。",
-                    milestone: {
-                        red: "以“{task}”结尾的红色任务链决定此里程碑何时结束：{date}。",
-                    },
-                    task: {
-                        red: "以“{task}”结尾的红色任务链决定此任务何时结束：{date}。",
-                    },
-                    afterDue: "{count, plural, other {比截止日期晚 # 个工作日。}}",
-                    beforeDue: "{count, plural, other {比截止日期早 # 个工作日。}}",
-                    onDue: "正好是截止日期，没有余量。",
-                    afterSprint: "{count, plural, other {比冲刺结束晚 # 个工作日。}}",
-                    beforeSprint: "{count, plural, other {比冲刺结束早 # 个工作日。}}",
-                    onSprint: "正好是冲刺结束日，没有余量。",
-                    noTarget: "没有设置可比较的截止日期。",
-                    lateTasks: "{count, plural, other {# 个任务已过截止日期。}}",
                     dueAfterParent: "{count, plural, other {有 # 个任务的截止日期晚于其父任务。}}",
                     hint: "根据任务之间的依赖关系推算。任务在截止日期完成；若它等待的任务完成得更晚，则顺延；没有截止日期时按工作量级别推算。工作日为周一至周五。",
+                    decides: "以“{task}”结尾的粗线决定这个日期。",
                 },
                 sure: {
                     title: "这有多准确？",
@@ -8914,7 +8897,6 @@ export const zh: DeepPartial<FullMessages> = {
                     estimated:
                         "{total} 个中有 {count} 个完成日期是按工作量推算的，因为没有设置截止日期。",
                     noEffort: "{total} 个任务中有 {count} 个没有工作量级别，按 1 天计算。",
-                    allLinked: "所有未完成任务都与其他任务有关联。",
                     noLinks:
                         "{count, plural, other {# 个任务没有任何关联：如果它需要等别的任务，这个视图无法知道。}}",
                     outsideMilestone:
@@ -8922,6 +8904,11 @@ export const zh: DeepPartial<FullMessages> = {
                     outsideTask:
                         "{count, plural, other {# 个任务在等此图之外的工作。这些工作不计天数，所以结束时间可能更晚。}}",
                     loop: "{tasks} 相互循环等待，无法排出正确顺序。请删除其中一个依赖关系。",
+                    estimatedShort: "{total} 个中 {count} 个为估算",
+                    noEffortShort: "{count} 个没有工作量",
+                    noLinksShort: "{count} 个没有关联",
+                    outsideShort: "{count} 个被外部阻塞",
+                    dueAfterParentShort: "{count} 个晚于父任务",
                 },
                 outside: {
                     milestone: "在此里程碑之外",
@@ -8931,13 +8918,11 @@ export const zh: DeepPartial<FullMessages> = {
                 },
                 // What each word, figure and estimated date means.
                 tips: {
-                    lines: "每条线路是一串相互等待的任务。每个圆点代表一个任务，位于其预计完成日。余量天数最少的线路排在前面。",
-                    work: "实线部分是任务的工作天数，从预计完成日往前计算：按工作量级别为 1 到 5 个工作日（未设置则为 1 天）。",
-                    wait: "虚线部分是不计工作的时间：线路上的下一个任务尚未开始。",
+                    lines: "每条线是一串任务，前一个阻塞后一个。每个圆点代表一个任务，位于其预计完成日。粗的部分是工作日，细的部分是中间的时间。余量天数最少的线排在前面。",
+                    wait: "处于 Pending 或 Blocked，或被未完成的任务阻塞。",
                     slack: "浅色尾线表示线路上最后一个任务在不用完余量天数的前提下，最晚可以延后到何时完成。",
-                    critical:
-                        "红色链最后结束，因此决定整体何时结束：它一旦延误，结束日期可能后移。其他链都是灰色。",
-                    late: "带“!”的红圈表示截止日期已过。Genos 预计该任务最早在下一个工作日完成。",
+                    critical: "粗线最后结束，因此决定整体何时结束：它一旦延误，结束日期可能后移。",
+                    late: "“!”表示截止日期已过。Genos 预计该任务最早在下一个工作日完成。线上的红色是超过截止日期的部分。",
                     showRest:
                         "{count, plural, other {已隐藏 # 条余量较多的线路。点击即可一并显示。}}",
                     showFewer: "返回到余量天数最少的 {count} 条线路。",
@@ -8955,12 +8940,15 @@ export const zh: DeepPartial<FullMessages> = {
                     over: "超出天数：要赶上作为基准的日期，该任务的预计完成日晚了多少个工作日。",
                     waitsOn: "本图中必须先完成、该任务才能开始的未完成任务。",
                     unlocks: "本图中要等该任务完成后才能开始的未完成任务。",
-                    link: "箭头从一个任务指向要等它完成才能开始的任务。在红色链上为红色；箭头较多时其余会变淡。点按圆圈可沿链查看。",
+                    link: "箭头从一个任务指向它所阻塞的任务。点按圆圈可沿链查看。",
                     outside:
                         "此任务还在等待不在本图中的未完成任务，其所属写在下方。点按圆圈查看是哪一个。不计它的天数。",
                     start: "将该任务设为 WIP（进行中）。",
+                    todo: "未完成，且没有任何阻碍。",
+                    doing: "有人正在处理（WIP）。",
                 },
                 inProgress: "进行中",
+                legendTodo: "未开始",
             },
             errors: {
                 load: "无法加载任务图。",
@@ -9003,6 +8991,8 @@ export const zh: DeepPartial<FullMessages> = {
                 bar: "竖线是必须完成的日期。线后的红色：超出天数。线前的灰色：余量天数。10 天为满格。",
                 barDashed: "虚线：日期为估算值。",
                 waitsOn: "本图中必须先完成、该任务才能开始的未完成任务。",
+                rootBlockers:
+                    "整体被外部尚未完成的工作阻塞。这部分不计天数，因此实际完成可能晚于所示日期。",
                 waitsOutside: "本图之外的未完成阻塞项。它们会拖住该任务，但不会在排期中增加天数。",
                 unlocks: "本图中要等该任务完成后才能开始的未完成任务。",
                 markBlocks: "你选中的任务正在等待该任务。",

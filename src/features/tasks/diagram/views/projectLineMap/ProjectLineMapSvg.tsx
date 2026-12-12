@@ -18,8 +18,8 @@ import {
 } from "../../utils/lineMapGeometry";
 import type { MilestoneRow } from "../../utils/milestoneVerdict";
 import { StopCard } from "../lineMap/StopCard";
-import { EDGE } from "../verdictColors";
 import type { ProjectMapModel, ProjectMapShared } from "./projectMapText";
+import { VerdictDot } from "./VerdictDot";
 
 const R = 8;
 /** A project spans months: a week is at least this many pixels a day. */
@@ -91,7 +91,7 @@ export const ProjectLineMapSvg = ({
         const x2 = xOfTask(link.to);
         const y1 = yOfTask(link.from);
         const y2 = yOfTask(link.to);
-        const color = link.early ? g.danger.solid : g.accent.solid;
+        const color = link.early ? g.danger.solid : g.text.tertiary;
         const key = `${link.from}-${link.to}`;
         // Two stops in a row of one line: the line itself, pointing forward.
         if (from.line === to.line && to.position === from.position + 1) {
@@ -200,15 +200,12 @@ export const ProjectLineMapSvg = ({
                     strokeWidth={3}
                 />
                 <circle cx={cx} cy={cy} fill="transparent" r={R + 8} />
-                <circle
+                <VerdictDot
                     cx={cx}
                     cy={cy}
-                    data-verdict={row.verdict}
-                    fill={g.surface.default}
+                    dashed={row.dueFrom === "sprint"}
                     r={R}
-                    stroke={EDGE[row.verdict]}
-                    strokeDasharray={row.dueFrom === "sprint" ? "3 2" : undefined}
-                    strokeWidth={3.5}
+                    verdict={row.verdict}
                 />
                 {place && (
                     <text

@@ -15,8 +15,13 @@ import {
     type DueBucket,
 } from "../../utils/taskWeight";
 
-/** A person at or over this many even shares carries too much. */
-export const TOO_MUCH = 1.5;
+/** A person at or over this many even shares carries too much, */
+const TOO_MUCH = 1.5;
+/** when that is also this many points more: one Moderate task. Two small tasks are no overload. */
+const TOO_MUCH_POINTS = 3;
+
+export const carriesTooMuch = (points: number, evenShare: number): boolean =>
+    points >= TOO_MUCH * evenShare && points - evenShare >= TOO_MUCH_POINTS;
 
 /** The id `buildCapacityMap` gives the tasks nobody has. */
 export const UNASSIGNED = "__unassigned__";
@@ -131,7 +136,7 @@ export const buildWorkload = (
                 e.id !== UNASSIGNED &&
                 owned.length > 1 &&
                 evenShare != null &&
-                e.total >= TOO_MUCH * evenShare,
+                carriesTooMuch(e.total, evenShare),
         }))
         .sort(byLoad);
 

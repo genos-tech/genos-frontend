@@ -11,7 +11,7 @@ import { computeTaskWeight, dueBucket, effortPoints } from "../../utils/taskWeig
 import type { TaskGraph } from "../types";
 import {
     byLoad,
-    TOO_MUCH,
+    carriesTooMuch,
     UNASSIGNED,
     type Workload,
     type WorkloadPerson,
@@ -162,7 +162,7 @@ export const buildProjectWorkload = (
                     p.id !== UNASSIGNED &&
                     owned.length > 1 &&
                     evenShare != null &&
-                    p.points >= TOO_MUCH * evenShare,
+                    carriesTooMuch(p.points, evenShare),
             }))
             .sort(byLoad),
         persons: owned.length,
