@@ -9065,7 +9065,7 @@ export const fr: DeepPartial<FullMessages> = {
                 sayTooMuch:
                     "{person} en porte trop : {points} des {left} points d'effort restants. Une part égale serait d'environ {share}.",
                 saySpread:
-                    "Le travail est réparti : personne ne dépasse nettement la part égale, environ {share} points.",
+                    "Le travail est réparti : personne ne dépasse nettement la part égale, environ {share}.",
                 todayIs: "Nous sommes le {date}.",
                 milestone: {
                     dueIn: "Ce jalon est attendu le {date}, dans {count, plural, one {# jour} other {# jours}}.",
@@ -9135,7 +9135,7 @@ export const fr: DeepPartial<FullMessages> = {
                 hintShare:
                     "Les points attribués, divisés par le nombre de personnes ayant des tâches restantes ici.",
                 hintTooMuch:
-                    "Affiché pour une personne à 1,5 fois la part égale ou plus. Avec une seule personne, pas de comparaison.",
+                    "Affiché pour une personne à 1,5 fois la part égale ou plus, avec au moins 3 points de plus. Avec une seule personne, pas de comparaison.",
                 hintLeft:
                     "Points des tâches non terminées sur le total des tâches restantes et terminées. Les tâches rejetées ou supprimées ne comptent pas.",
                 hintSure:
@@ -9227,7 +9227,7 @@ export const fr: DeepPartial<FullMessages> = {
                 late: "{count, plural, one {# tâche à l'échéance dépassée} other {# tâches à l'échéance dépassée}}",
                 over: "{count, plural, one {# tâche en dépassement} other {# tâches en dépassement}}",
                 noSpare: "{count} sans jour de marge",
-                estimated: "{count} avec date calculée",
+                estimated: "{count} avec date estimée",
             },
             // TODO(copy): MIP-3114 native reader.
             runway: {
@@ -9240,14 +9240,13 @@ export const fr: DeepPartial<FullMessages> = {
                 late: "En retard",
                 start: "Démarrer",
                 startLabel: "Démarrer {task}",
-                inProgress: "En cours",
                 waitsOn: "Attend {tasks}",
                 waitsOutside:
                     "Attend {count, plural, one {# tâche} other {# tâches}} hors de ce graphe",
                 unlocks: "Retient {tasks}",
                 markBlocks: "Bloque la tâche choisie",
                 markHeldUp: "Retenue par la tâche choisie",
-                workedOutAria: "Date calculée {date}. Fixer la date",
+                workedOutAria: "Date estimée {date}. Fixer la date",
                 openTask: "Ouvrir la tâche",
                 setDate: "Fixer la date",
                 person: "Personne",
@@ -9338,7 +9337,7 @@ export const fr: DeepPartial<FullMessages> = {
                 due: "Échéance {date}",
                 sprintEnds: "Fin du sprint {date}",
                 noDate: "Sans date",
-                footer: "Les dates avec « ~ » sont calculées par Genos et jamais enregistrées.",
+                footer: "Les dates avec « ~ » sont estimées par Genos et jamais enregistrées.",
                 openGraph: "Ouvrir le graphe des tâches de {title}",
                 tips: {
                     bar: "La ligne est l’échéance du jalon. En rouge au-delà : jours ouvrés de retard de la fin au plus tôt. En gris avant : jours de marge. Pleine à 10 jours.",
@@ -9348,7 +9347,7 @@ export const fr: DeepPartial<FullMessages> = {
                     head: "Compte tous les jalons ouverts de ce projet, sans les fermés. Chacun a un verdict, calculé à partir de son échéance et de ses tâches ouvertes.",
                     late: "L’échéance est passée et le jalon a encore des tâches ouvertes.",
                     miss: "Même si ses tâches avancent en parallèle dès aujourd’hui, le travail finit après l’échéance. Calculé avec l’effort, les dates et les blocages de ses tâches ouvertes.",
-                    wait: "Toutes les tâches ouvertes sont Pending ou Blocked, ou attendent une tâche ouverte : personne ne peut y travailler maintenant.",
+                    wait: "Toutes les tâches ouvertes sont Pending ou Blocked, ou attendent une tâche ouverte : personne ne peut y travailler maintenant. Ou bien un autre jalon bloque celui-ci en entier.",
                     ok: "La fin au plus tôt ne dépasse pas l’échéance et au moins une tâche peut être traitée maintenant.",
                     noDate: "Aucune date à comparer. Définissez une échéance pour obtenir un verdict.",
                     empty: "Le jalon est ouvert mais sans tâche ouverte : il n’y a encore rien à juger.",
@@ -9562,6 +9561,8 @@ export const fr: DeepPartial<FullMessages> = {
                 barDashed: "Pointillés : la date est estimée.",
                 waitsOn:
                     "Tâches ouvertes de ce graphe qui doivent être terminées avant que celle-ci puisse commencer.",
+                rootBlockers:
+                    "L’ensemble est bloqué par un travail extérieur encore ouvert. Aucun jour n’est compté pour cela : la fin peut être plus tardive qu’affiché.",
                 waitsOutside:
                     "Blocages ouverts hors de ce graphe. Ils retiennent la tâche sans ajouter de jours au planning.",
                 unlocks:

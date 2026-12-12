@@ -180,7 +180,7 @@ describe("RunwayView", () => {
 
     it("focus returns to the row after a date is saved", async () => {
         renderView(graphOf(tasksA));
-        fireEvent.click(screen.getAllByRole("button", { name: /Worked-out date/ })[0]);
+        fireEvent.click(screen.getAllByRole("button", { name: /Estimated date/ })[0]);
         const dialog = await screen.findByRole("dialog");
         fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
         await waitFor(() =>
@@ -190,7 +190,7 @@ describe("RunwayView", () => {
 
     it("a worked-out date opens the picker filled in and saves what is picked", async () => {
         const data = renderView(graphOf(tasksA));
-        fireEvent.click(screen.getAllByRole("button", { name: /Worked-out date/ })[0]);
+        fireEvent.click(screen.getAllByRole("button", { name: /Estimated date/ })[0]);
         const dialog = await screen.findByRole("dialog");
         const [start, due] = dialog.querySelectorAll<HTMLInputElement>('input[type="date"]');
         expect(start.value).toBe("");
