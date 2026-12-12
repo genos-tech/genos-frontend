@@ -458,7 +458,7 @@ describe("complex dependencies", () => {
         expect(tasksInLoops(schedule).map((t) => t.taskId)).toEqual([10, 11, 12]);
         renderView(schedule, graph);
         expect(screen.getByTestId("line-map-sure").textContent).toContain(
-            "T-10, T-11, T-12 wait on each other in a loop"
+            "T-10, T-11, T-12 block each other in a loop"
         );
         expect(screen.getAllByRole("button", { name: /Task number/ })).toHaveLength(4);
     });
@@ -541,7 +541,7 @@ describe("complex dependencies", () => {
             </CssVarsProvider>
         );
         expect(container.querySelectorAll("path[data-link]").length).toBeGreaterThan(0);
-        expect(container.textContent).toContain("Waits on T-11, T-12, T-13");
+        expect(container.textContent).toContain("Blocked by T-11, T-12, T-13");
     });
 });
 
@@ -585,7 +585,7 @@ describe("what the words may claim", () => {
         expect(schedule.byId.get(11)?.outsideBlockerIds).toEqual([900]);
         renderView(schedule, graph);
         expect(screen.getByTestId("line-map-sure").textContent).not.toContain("without links");
-        expect(screen.getByRole("button", { name: /T-11,.*Waits on T-900/ })).toBeTruthy();
+        expect(screen.getByRole("button", { name: /T-11,.*Blocked by T-900/ })).toBeTruthy();
     });
 
     it("says so when some links could not be loaded", () => {

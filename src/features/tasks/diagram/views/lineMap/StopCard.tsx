@@ -2,7 +2,7 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
-import { useTranslation } from "../../../../../i18n";
+import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import { TaskMentionHoverCard } from "../../../components/TaskMentionHoverCard";
@@ -27,7 +27,7 @@ export const StopCard = ({
     /** The mouse is on the card, or has left it. */
     onEnter: () => void;
     onLeave: () => void;
-    /** "Add a task it waits on" (MIP-3148); absent where links cannot change. */
+    /** "Add to Blocked by" (MIP-3148); absent where links cannot change. */
     onAddWait?: () => void;
 }) => {
     const { t } = useTranslation(withTasks);
@@ -59,7 +59,9 @@ export const StopCard = ({
                                     variant="plain"
                                     onClick={onAddWait}
                                 >
-                                    {t.tasks.diagram.lineMap.addWait}
+                                    {fmt(t.tasks.dependencies.addRowTooltip, {
+                                        label: t.tasks.dependencies.blockedByLabel,
+                                    })}
                                 </Button>
                             )
                         }
