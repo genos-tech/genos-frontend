@@ -28,11 +28,11 @@ import {
 /** Task ids written in a tile before "+n". */
 const IDS_PER_TILE = 3;
 const PHONE_QUERY = "(max-width: 599.95px)";
-const NAME_COLUMN = 172;
+const NAME_COLUMN = 180;
 const DAY_COLUMN = 84;
-const PHONE_DAY_COLUMN = 64;
+const PHONE_DAY_COLUMN = 72;
 const PHONE_PERSON_COLUMN = 140;
-const HEADER_ROW = 56;
+const HEADER_ROW = 64;
 
 const matches = () =>
     typeof window !== "undefined" &&
@@ -221,6 +221,7 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                             {parts.length > IDS_PER_TILE && (
                                 <Box
                                     component="span"
+                                    dir="ltr"
                                     sx={{ ...type("body-xs"), color: g.text.secondary }}
                                 >
                                     +{parts.length - IDS_PER_TILE}
@@ -248,6 +249,7 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                 />
                 <Box sx={{ minWidth: 0, textAlign: "start" }}>
                     <Box
+                        title={personName(person)}
                         sx={{
                             ...type("body-sm"),
                             fontWeight: 500,
@@ -305,6 +307,7 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                 borderCollapse: "separate",
                 borderSpacing: 0,
                 tableLayout: "fixed",
+                fontVariantNumeric: "tabular-nums",
                 width: firstColumn + colCount * otherColumn,
                 // Few columns still fill the width.
                 minWidth: "100%",
@@ -347,7 +350,12 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                         <Box
                             component="th"
                             scope="row"
-                            sx={{ ...headCell, zIndex: 1, insetInlineStart: 0 }}
+                            sx={{
+                                ...headCell,
+                                zIndex: 1,
+                                insetInlineStart: 0,
+                                paddingInlineStart: 1,
+                            }}
                         >
                             {"cells" in item ? personHead(item) : columnHead(item)}
                         </Box>
@@ -660,8 +668,10 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                                 flex: 1,
                                 minHeight: 0,
                                 overflow: "auto",
-                                px: 1,
+                                // No side padding: scrolled content would show through it beside
+                                // the fixed column, which carries the space itself.
                                 pb: 1,
+                                overscrollBehavior: "contain",
                                 // A tile focused by keyboard stops clear of the fixed row and column.
                                 scrollPaddingTop: HEADER_ROW,
                                 scrollPaddingInlineStart: firstColumn,
@@ -689,6 +699,7 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                         // Below `md` the panel is there only once a tile is picked.
                         display: { xs: pickedPerson ? "block" : "none", md: "block" },
                         overflowY: "auto",
+                        overscrollBehavior: "contain",
                         borderTop: { xs: `1px solid ${g.border.default}`, md: "none" },
                         borderInlineStart: { md: `1px solid ${g.border.default}` },
                         background: g.surface.default,
@@ -728,6 +739,7 @@ const srOnly = {
 const TaskChip = ({ task }: { task: ScheduledTask }) => (
     <Box
         component="span"
+        translate="no"
         sx={{
             fontFamily: "monospace",
             fontSize: 10.5,

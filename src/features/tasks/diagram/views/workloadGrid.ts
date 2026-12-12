@@ -121,8 +121,9 @@ export const buildWorkloadGrid = (
             let cell = person.cells.get(column.key);
             if (!cell) person.cells.set(column.key, (cell = { amount: 0, parts: [] }));
             cell.amount += perDay;
-            const part = cell.parts.find((p) => p.task.taskId === task.taskId);
-            if (part) part.amount += perDay;
+            // Tasks are added one at a time, so this task's part, if any, is the last one.
+            const part = cell.parts[cell.parts.length - 1];
+            if (part?.task === task) part.amount += perDay;
             else cell.parts.push({ task, amount: perDay });
         }
     }
