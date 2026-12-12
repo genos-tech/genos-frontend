@@ -2327,8 +2327,8 @@ export const tasks = {
             groupNow: "Start now",
             groupWaiting: "Waiting",
             groupDone: "Done",
-            spare: "{count}d spare",
-            over: "{count}d over",
+            spare: "{count, plural, one {# day spare} other {# days spare}}",
+            over: "{count, plural, one {# day over} other {# days over}}",
             late: "Late",
             start: "Start",
             startLabel: "Start {task}",
@@ -2429,6 +2429,7 @@ export const tasks = {
             footer: "Dates with “~” are worked out by Genos and never saved.",
             openGraph: "Open the task graph of {title}",
             tips: {
+                bar: "The line is the milestone’s due date. Red past it: working days the earliest finish is over. Grey before it: spare days. Full at 10 days.",
                 viewGraph: "Milestones as cards, joined by blocker lines.",
                 viewRunway: "Each open milestone with a verdict: will it make its date?",
                 head: "Counts every open milestone of this project; closed ones are left out. Each has one verdict, worked out from its due date and its open tasks.",
@@ -2620,7 +2621,7 @@ export const tasks = {
             spareLatest:
                 "Spare days: how many working days this task can slip before the last expected finish here moves, or a parent task’s due date is missed.",
             over: "Days over: how many working days too late this task is expected to finish, to still meet the date it is measured against. Once its own due date has passed, that is the date.",
-            bar: "The bar is full at 10 days or more. Red: none left or over. Amber: 1 day.",
+            bar: "The line is the date it must finish by. Red past it: days over. Grey before it: spare days. Full at 10 days.",
             barDashed: "Dashed: the date is estimated.",
             waitsOn: "Open tasks in this graph that must be finished before this one can start.",
             waitsOutside:

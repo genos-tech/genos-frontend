@@ -134,7 +134,7 @@ describe("Runway tooltips", () => {
         view();
         // T-6 was due Dec 2 and the milestone is not due until Dec 18.
         expect(rowOf(6).textContent).toContain(en.tasks.diagram.runway.late);
-        expect(rowOf(6).textContent).toMatch(/\dd over/);
+        expect(rowOf(6).textContent).toMatch(/\d days? over/);
         expect(rowOf(6).textContent).not.toMatch(/spare/);
     });
 
@@ -166,11 +166,11 @@ describe("Runway tooltips", () => {
 
     it("says what spare days, days over and the bar mean", async () => {
         view();
-        const spare = await tipOn(term(rowOf(3), /d spare/));
+        const spare = await tipOn(term(rowOf(3), /days? spare/));
         expect(spare).toContain(tips.spareDue);
         expect(spare).toContain(tips.bar);
         expect(spare).toContain(tips.barDashed);
-        const dated = await tipOn(term(rowOf(2), /d spare/));
+        const dated = await tipOn(term(rowOf(2), /days? spare/));
         expect(dated).not.toContain(tips.barDashed);
     });
 
@@ -205,7 +205,9 @@ describe("Runway tooltips", () => {
         view(null);
         const line = en.tasks.diagram.runway.noDueLatest;
         expect(await tipOn(term(document.body, line))).toBe(tips.noDueLatest);
-        expect(await tipOn(term(rowOf(3), /d spare|No spare day/))).toContain(tips.spareLatest);
+        expect(await tipOn(term(rowOf(3), /days? spare|No spare day/))).toContain(
+            tips.spareLatest
+        );
     });
 
     it("puts only the focused row's explanations in the Tab order", () => {
@@ -223,15 +225,15 @@ describe("Runway tooltips", () => {
     it("picks the row on a tap or a mouse click, and not on Enter", async () => {
         view();
         const press = (pointerType: string, id: number) => {
-            const spare = term(rowOf(id), /d (spare|over)/);
+            const spare = term(rowOf(id), /days? (spare|over)/);
             const down = new MouseEvent("pointerdown", { bubbles: true });
             Object.defineProperty(down, "pointerType", { value: pointerType });
             fireEvent(spare, down);
             fireEvent.click(spare, { detail: 1 });
         };
-        fireEvent.keyDown(term(rowOf(3), /d spare/), { key: "Enter" });
+        fireEvent.keyDown(term(rowOf(3), /days? spare/), { key: "Enter" });
         expect(rowOf(3).getAttribute("aria-current")).toBeNull();
-        fireEvent.keyDown(term(rowOf(3), /d spare/), { key: "Escape" });
+        fireEvent.keyDown(term(rowOf(3), /days? spare/), { key: "Escape" });
         press("touch", 3);
         expect(rowOf(3).getAttribute("aria-current")).toBe("true");
         const popup = await screen.findByRole("tooltip");
@@ -242,7 +244,7 @@ describe("Runway tooltips", () => {
 
     it("leaves the row alone on a click inside a tooltip", async () => {
         view();
-        fireEvent.click(term(rowOf(3), /d spare/));
+        fireEvent.click(term(rowOf(3), /days? spare/));
         fireEvent.click(await screen.findByRole("tooltip"));
         expect(rowOf(3).getAttribute("aria-current")).toBeNull();
     });
@@ -250,7 +252,7 @@ describe("Runway tooltips", () => {
     it("moves between rows with the arrows from an explained word", () => {
         view();
         const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-runway-row]"));
-        fireEvent.keyDown(term(rows[0], /d (spare|over)/), { key: "ArrowDown" });
+        fireEvent.keyDown(term(rows[0], /days? (spare|over)/), { key: "ArrowDown" });
         expect(document.activeElement).toBe(rows[1]);
     });
 });

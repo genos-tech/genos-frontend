@@ -9,12 +9,15 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { formatMonthDay, todayCalendarIso } from "../../../../utils/calendarDate";
+import { spareDaysOf } from "../utils/milestoneSpare";
 import {
     projectStandings,
     VERDICT_ORDER,
     type MilestoneRow,
     type MilestoneVerdict,
 } from "../utils/milestoneVerdict";
+import { SpareBar } from "./SpareBar";
+import { SPARE_GRID, spareColor } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import { EDGE, WORD } from "./verdictColors";
 
@@ -37,6 +40,9 @@ const swatch = (
         : { background: verdict === "empty" ? g.border.strong : EDGE[verdict] };
 
 const CANNOT: readonly MilestoneVerdict[] = ["noDate", "empty"];
+
+/** One grid for a milestone and for the column name over the rows. */
+const ROW_GRID = "minmax(0,1fr) minmax(170px,26%) minmax(220px,34%)";
 
 /** Items joined by " · ", each kept as its own node. */
 const Dotted = ({ items }: { items: React.ReactNode[] }) => (
@@ -104,42 +110,56 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
         const links: React.ReactNode[] = [];
         if (row.waitsOn.length > 0)
             links.push(
-                <InfoTip title={tips.waitsOn}>
+                <InfoTip title={tips.waitsOn} underline={false}>
                     {fmt(text.waitsOn, { names: row.waitsOn.join(", ") })}
                 </InfoTip>
             );
         if (row.holdsUp.length > 0)
             links.push(
-                <InfoTip title={tips.holdsUp}>
+                <InfoTip title={tips.holdsUp} underline={false}>
                     {fmt(text.holdsUp, { names: row.holdsUp.join(", ") })}
                 </InfoTip>
             );
         if (row.dueAfter > 0)
             links.push(
-                <InfoTip title={tips.dueAfter}>
+                <InfoTip title={tips.dueAfter} underline={false}>
                     {fmt(text.dueAfter, { count: row.dueAfter })}
                 </InfoTip>
             );
         if (row.overdue > 0)
             links.push(
-                <InfoTip title={tips.overdue}>{fmt(text.overdue, { count: row.overdue })}</InfoTip>
+                <InfoTip title={tips.overdue} underline={false}>
+                    {fmt(text.overdue, { count: row.overdue })}
+                </InfoTip>
             );
 
         const why: React.ReactNode[] = [];
         if (row.finish != null && row.verdict !== "wait")
             why.push(
-                <InfoTip title={tips.finish}>
+                <InfoTip title={tips.finish} underline={false}>
                     {fmt(text.finish, { date: date(row.finish) })}
                 </InfoTip>
             );
         if (row.waiting > 0 && row.verdict !== "empty")
             why.push(
-                <InfoTip title={tips.waits}>
+                <InfoTip title={tips.waits} underline={false}>
                     {row.waiting === row.open
                         ? text.allWait
                         : fmt(text.someWait, { wait: row.waiting, total: row.open })}
                 </InfoTip>
             );
+
+        const spare = spareDaysOf(row);
+        const spareText =
+            spare == null
+                ? null
+                : spare < 0
+                  ? fmt(t.tasks.diagram.runway.over, { count: -spare })
+                  : spare === 0
+                    ? t.tasks.diagram.runway.noSpare
+                    : fmt(t.tasks.diagram.runway.spare, { count: spare });
+        // A milestone that is judged has its line, also when there is no figure for it.
+        const hasLine = row.verdict === "late" || row.verdict === "miss" || row.verdict === "ok";
 
         return (
             <Box
@@ -148,15 +168,12 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                 role="listitem"
                 sx={{
                     display: "grid",
-                    gridTemplateColumns: {
-                        xs: "minmax(0,1fr) auto",
-                        md: "minmax(0,1fr) 150px 120px minmax(180px,28%)",
-                    },
+                    gridTemplateColumns: { xs: "minmax(0,1fr)", md: ROW_GRID },
                     gridTemplateAreas: {
-                        xs: `"main main" "status status" "progress due"`,
-                        md: `"main progress due status"`,
+                        xs: `"main" "status" "bar"`,
+                        md: `"main status bar"`,
                     },
-                    alignItems: { xs: "end", md: "center" },
+                    alignItems: "center",
                     columnGap: 2,
                     rowGap: 0.5,
                     px: 2,
@@ -206,65 +223,86 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                         </Box>
                     )}
                 </Box>
-                <Box sx={{ gridArea: "progress", minWidth: 0, ...type("body-xs") }}>
-                    {row.total > 0 ? (
-                        <>
-                            <Box
-                                aria-hidden="true"
-                                sx={{
-                                    height: 6,
-                                    mb: 0.5,
-                                    maxWidth: 200,
-                                    borderRadius: g.radius.full,
-                                    background: g.border.subtle,
-                                    overflow: "hidden",
-                                }}
-                            >
-                                <Box
-                                    sx={{
-                                        height: "100%",
-                                        width: `${(row.closed / row.total) * 100}%`,
-                                        background: g.accent.solid,
-                                    }}
-                                />
-                            </Box>
-                            <Box component="span" sx={{ color: g.text.secondary }}>
-                                <InfoTip title={tips.progress}>
-                                    {fmt(text.progress, { closed: row.closed, total: row.total })}
-                                </InfoTip>
-                            </Box>
-                        </>
-                    ) : (
-                        <Box component="span" sx={{ color: g.text.secondary }}>
-                            {text.noTasks}
-                        </Box>
-                    )}
+                <Box sx={{ gridArea: "status", minWidth: 0 }}>
+                    <Box sx={{ ...type("body-sm"), fontWeight: 600, color: WORD[row.verdict] }}>
+                        <InfoTip title={tips[row.verdict]} underline={false}>
+                            {text.verdicts[row.verdict]}
+                        </InfoTip>
+                    </Box>
+                    <Box sx={{ ...type("body-xs"), color: g.text.secondary }}>
+                        <Dotted
+                            items={[
+                                row.due == null ? (
+                                    text.noDate
+                                ) : row.dueFrom === "sprint" ? (
+                                    <InfoTip title={tips.sprintEnds} underline={false}>
+                                        {fmt(text.sprintEnds, { date: date(row.due) })}
+                                    </InfoTip>
+                                ) : (
+                                    fmt(text.due, { date: date(row.due) })
+                                ),
+                                ...why,
+                                row.total > 0 ? (
+                                    <InfoTip title={tips.progress} underline={false}>
+                                        {fmt(text.progress, {
+                                            closed: row.closed,
+                                            total: row.total,
+                                        })}
+                                    </InfoTip>
+                                ) : (
+                                    text.noTasks
+                                ),
+                            ]}
+                        />
+                    </Box>
                 </Box>
                 <Box
                     sx={{
-                        gridArea: "due",
-                        ...type("body-xs"),
-                        color: g.text.secondary,
-                        justifySelf: { xs: "end", md: "start" },
+                        gridArea: "bar",
+                        minWidth: 0,
+                        alignSelf: { md: "stretch" },
+                        mt: { md: "-9px" },
+                        mb: { md: -1 },
+                        display: hasLine ? "block" : { xs: "none", md: "block" },
                     }}
                 >
-                    {row.due == null ? (
-                        text.noDate
-                    ) : row.dueFrom === "sprint" ? (
-                        <InfoTip title={tips.sprintEnds}>
-                            {fmt(text.sprintEnds, { date: date(row.due) })}
+                    {/* The column name explains the line to the keyboard: no stop per row. */}
+                    {hasLine && spare != null && (
+                        <InfoTip
+                            tabIndex={-1}
+                            title={tips.bar}
+                            underline={false}
+                            sx={{
+                                display: "grid",
+                                gridTemplateColumns: SPARE_GRID,
+                                alignItems: "center",
+                                columnGap: 1,
+                                height: "100%",
+                            }}
+                        >
+                            <SpareBar spare={spare} />
+                            <Box
+                                component="span"
+                                sx={{
+                                    ...type("body-xs"),
+                                    color: spareColor(spare),
+                                    fontWeight: spare < 0 ? 600 : 500,
+                                }}
+                            >
+                                {spareText}
+                            </Box>
                         </InfoTip>
-                    ) : (
-                        fmt(text.due, { date: date(row.due) })
                     )}
-                </Box>
-                <Box sx={{ gridArea: "status", minWidth: 0 }}>
-                    <Box sx={{ ...type("body-sm"), fontWeight: 600, color: WORD[row.verdict] }}>
-                        <InfoTip title={tips[row.verdict]}>{text.verdicts[row.verdict]}</InfoTip>
-                    </Box>
-                    {why.length > 0 && (
-                        <Box sx={{ ...type("body-xs"), color: g.text.secondary }}>
-                            <Dotted items={why} />
+                    {hasLine && spare == null && (
+                        <Box
+                            sx={{
+                                display: "grid",
+                                gridTemplateColumns: SPARE_GRID,
+                                columnGap: 1,
+                                height: "100%",
+                            }}
+                        >
+                            <SpareBar spare={null} />
                         </Box>
                     )}
                 </Box>
@@ -466,6 +504,36 @@ const ProjectRunwayView = ({ data, sprintEndByTaskId, onOpenMilestone }: TaskGra
                                         }
                                     />
                                 </Box>
+                                {open && inGroup.some((r) => spareDaysOf(r) != null) && (
+                                    <Box
+                                        data-testid="project-spare-column"
+                                        sx={{
+                                            display: { xs: "none", md: "grid" },
+                                            gridTemplateColumns: ROW_GRID,
+                                            columnGap: 2,
+                                            px: 2,
+                                            pb: 0.5,
+                                            borderInlineStart: "3px solid transparent",
+                                            ...type("body-xs"),
+                                            color: g.text.secondary,
+                                        }}
+                                    >
+                                        <Box
+                                            sx={{
+                                                gridColumn: 3,
+                                                display: "grid",
+                                                gridTemplateColumns: SPARE_GRID,
+                                                columnGap: 1,
+                                            }}
+                                        >
+                                            <Box sx={{ gridColumn: 2 }}>
+                                                <InfoTip title={tips.bar}>
+                                                    {t.tasks.diagram.runway.colSpare}
+                                                </InfoTip>
+                                            </Box>
+                                        </Box>
+                                    </Box>
+                                )}
                                 {open && (
                                     <Box aria-label={text.listLabel} role="list">
                                         {inGroup.map(renderRow)}

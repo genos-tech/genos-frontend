@@ -6008,8 +6008,8 @@ export const es: DeepPartial<FullMessages> = {
                 groupNow: "Empezar ya",
                 groupWaiting: "En espera",
                 groupDone: "Hechas",
-                spare: "{count} d de margen",
-                over: "{count} d de retraso",
+                spare: "{count, plural, one {# día de margen} other {# días de margen}}",
+                over: "{count, plural, one {# día de retraso} other {# días de retraso}}",
                 late: "Atrasada",
                 start: "Empezar",
                 startLabel: "Empezar {task}",
@@ -6113,6 +6113,7 @@ export const es: DeepPartial<FullMessages> = {
                 footer: "Las fechas con “~” las calcula Genos y nunca se guardan.",
                 openGraph: "Abrir el gráfico de tareas de {title}",
                 tips: {
+                    bar: "La línea es la fecha límite del hito. En rojo, pasada la línea: días laborables que el fin más temprano se retrasa. En gris, antes: días de margen. Se llena con 10 días.",
                     viewGraph: "Los hitos como tarjetas, unidos por líneas de bloqueo.",
                     viewRunway: "Cada hito abierto con una valoración: ¿llegará a su fecha?",
                     head: "Cuenta todos los hitos abiertos de este proyecto; los cerrados no. Cada uno tiene una valoración, calculada con su fecha límite y sus tareas abiertas.",
@@ -6307,7 +6308,7 @@ export const es: DeepPartial<FullMessages> = {
                 spareLatest:
                     "Días de margen: cuántos días laborables puede retrasarse esta tarea sin mover el último final previsto ni incumplir la fecha límite de una tarea principal.",
                 over: "Días de más: cuántos días laborables demasiado tarde se prevé que acabe esta tarea para cumplir la fecha con la que se compara. Si su propia fecha límite ya ha pasado, se compara con esa.",
-                bar: "La barra se llena con 10 días o más. Rojo: sin margen o pasada. Ámbar: 1 día.",
+                bar: "La línea es la fecha límite para terminar. En rojo, pasada la línea: días de retraso. En gris, antes: días de margen. Se llena con 10 días.",
                 barDashed: "Discontinua: la fecha es estimada.",
                 waitsOn:
                     "Tareas abiertas de este gráfico que deben terminar antes de que esta pueda empezar.",

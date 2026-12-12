@@ -159,7 +159,7 @@ describe("RunwayView", () => {
         renderView(graphOf(tasksA, [[3, 5]]));
         expect(screen.getByText("Start now")).toBeTruthy();
         expect(screen.getByText("Waiting")).toBeTruthy();
-        expect(screen.getAllByText(/\d+d (spare|over)/).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/\d+ days? (spare|over)/).length).toBeGreaterThan(0);
     });
 
     it("Start sets WIP through changeTask", async () => {
