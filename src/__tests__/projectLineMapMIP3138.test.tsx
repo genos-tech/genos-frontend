@@ -171,7 +171,7 @@ describe("what goes on the project's Line map", () => {
 
 describe("the project's Line map view", () => {
     it("comes before Runway among the project's views", () => {
-        expect(PROJECT_SCHEDULE_VIEWS.map((v) => v.id)).toEqual(["lineMap", "runway"]);
+        expect(PROJECT_SCHEDULE_VIEWS.map((v) => v.id)).toEqual(["lineMap", "workload", "runway"]);
     });
 
     it("says in one line how many are linked, and names the dates that cannot both hold", () => {

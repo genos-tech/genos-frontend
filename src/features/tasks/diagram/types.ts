@@ -156,6 +156,9 @@ export type MilestoneProgress = { total: number; closed: number };
 export type MilestoneWork = {
     /** By milestone-backing task id: every task under it (not the milestone's own row). */
     tasksByMilestone: ReadonlyMap<number, TaskTableProps[]>;
+    /** Every row of the project, deleted ones too: the project's Workload reads statuses over
+     *  all of them, as the dashboard does (MIP-3137). */
+    projectTasks?: TaskTableProps[];
     /** Links of the milestones and of their open tasks, each once. */
     dependencyEdges: TaskGraph["dependencyEdges"];
 };

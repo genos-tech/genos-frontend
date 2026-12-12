@@ -88,10 +88,11 @@ Who carries what, counting the open tasks of this milestone or task only, in eff
 
 ### A project's milestones
 
-**Open milestone graph** (above the sprint board, the task table and the dashboard) draws every milestone of a project. It has three views:
+**Open milestone graph** (above the sprint board, the task table and the dashboard) draws every milestone of a project. It has four views:
 
 - **Graph:** milestones as cards, joined by blocker lines.
 - **Line map:** the open milestones that wait on each other, on their due dates. The arrow points to the one that waits. Press a milestone to open its own task graph on Line map.
+- **Workload:** who carries what across the open milestones and the tasks in no milestone, in effort points. **By person** lists each person's milestones and **By due window** draws them as blocks. Colour and **Weight** are the milestone's, not its tasks'. Press a title to open that milestone's Workload.
 - **Runway:** a verdict for each open milestone: **Late**, **Will miss its date**, **Only waiting**, **On track**, **No due date** or **No open tasks**. Its **Earliest finish** is a "~" date that assumes tasks can run side by side, so the real date can be later. Press a title to open that milestone's Runway.
 
 ## Milestones, sprints and views

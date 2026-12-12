@@ -168,9 +168,11 @@ export const ModalTaskDiagram = ({
             label: t.tasks.diagram.views[v.id],
             hint: !isProject
                 ? undefined
-                : v.id === "lineMap"
-                  ? t.tasks.diagram.projectLineMap.tips.view
-                  : t.tasks.diagram.projectRunway.tips.viewRunway,
+                : v.id === "workload"
+                  ? t.tasks.diagram.workload.project.tabHint
+                  : v.id === "lineMap"
+                    ? t.tasks.diagram.projectLineMap.tips.view
+                    : t.tasks.diagram.projectRunway.tips.viewRunway,
         })),
     ];
     const sprintEndByTaskId = useMemo(() => {

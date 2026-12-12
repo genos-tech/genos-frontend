@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Box } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
@@ -36,6 +37,16 @@ type Props = {
     work: Workload;
     todayIso: string;
     openTask: (taskId: number) => void;
+    /** A project's board (MIP-3137): its rows are milestones, drawn and explained its own way. */
+    project?: {
+        renderBlock: (task: WorkloadTask) => ReactNode;
+        noDateWhy: string;
+        hintBucket: Record<DueBucket, string>;
+        hintWindowTotal: string;
+        hintCellNobody: string;
+        /** With `{person}`. */
+        hintCell: string;
+    };
 };
 
 /**
@@ -43,10 +54,11 @@ type Props = {
  * each task a block as tall as its effort points. The same numbers as "By person": both read
  * `buildWorkload`. One set of elements serves the wide board and the narrow stack.
  */
-export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
+export const WorkloadBoard = ({ work, todayIso, openTask, project }: Props) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.workload;
     const capacity = t.tasks.dashboard.capacity;
+    const words = project ?? text;
 
     const today = parseCalendarDate(todayIso) ?? new Date();
     const dayFrom = (days: number) => {
@@ -339,7 +351,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                             }}
                         >
                             <ViewHint
-                                hint={text.hintBucket[b]}
+                                hint={words.hintBucket[b]}
                                 sx={{
                                     ...type(empty ? "body-xs" : "title-sm"),
                                     display: "inline-flex",
@@ -359,7 +371,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                         sx={{ display: "none", [NARROW]: { display: "inline" } }}
                                     >
                                         {" · "}
-                                        <ViewHint hint={text.hintWindowTotal} underline>
+                                        <ViewHint hint={words.hintWindowTotal} underline>
                                             {fmt(text.points, { count: inWindow[b] })}
                                         </ViewHint>
                                     </Box>
@@ -367,7 +379,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                             </Box>
                             {b === "none" && !empty && (
                                 <Box data-testid="no-date-why" sx={{ mt: 0.5 }}>
-                                    {text.noDateWhy}
+                                    {words.noDateWhy}
                                 </Box>
                             )}
                         </Box>
@@ -436,8 +448,8 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                                 <ViewHint
                                                     hint={
                                                         person.id === UNASSIGNED
-                                                            ? text.hintCellNobody
-                                                            : fmt(text.hintCell, {
+                                                            ? words.hintCellNobody
+                                                            : fmt(words.hintCell, {
                                                                   person: person.name,
                                                               })
                                                     }
@@ -450,7 +462,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                                 >
                                                     {fmt(text.points, { count: points })}
                                                 </ViewHint>
-                                                {tasks.map(block)}
+                                                {tasks.map(project?.renderBlock ?? block)}
                                             </Box>
                                         </>
                                     )}

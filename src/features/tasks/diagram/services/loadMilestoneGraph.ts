@@ -131,6 +131,7 @@ export const loadMilestoneGraph = async (
         milestoneProgress: progressByBackingTask(list?.milestones ?? []),
         milestoneWork: {
             tasksByMilestone: under,
+            projectTasks: allTasks,
             dependencyEdges: withBlockerStatus(
                 assembleDependencies(lookupIds, new Set(lookupIds), batch?.byTask).dependencyEdges,
                 allTasks

@@ -22,11 +22,14 @@ export const TOO_MUCH = 1.5;
 export const UNASSIGNED = "__unassigned__";
 
 export type WorkloadTask = {
+    /** A project's rows: the milestone's backing task, or `NO_MILESTONE`. */
     taskId: number;
     row: EffectiveTask;
     weight: number;
     points: number;
     bucket: DueBucket;
+    /** A project's rows only (MIP-3137): the row is one person's share of a milestone. */
+    share?: { count: number; due: string | null; dueFrom: "due" | "sprint" | null };
 };
 
 export type WorkloadPerson = {
@@ -58,6 +61,14 @@ export type Workload = {
     noEffort: number;
     noDue: number;
 };
+
+const rank = (id: string): number => (id === UNASSIGNED ? 1 : 0);
+
+/** Most points first; the tasks nobody has, last. */
+export const byLoad = (
+    a: Pick<WorkloadPerson, "id" | "name" | "points">,
+    b: Pick<WorkloadPerson, "id" | "name" | "points">
+): number => rank(a.id) - rank(b.id) || b.points - a.points || compareText(a.name, b.name);
 
 export const buildWorkload = (
     rows: readonly TaskTableProps[],
@@ -101,7 +112,6 @@ export const buildWorkload = (
     const daysLeft = (task: WorkloadTask): number =>
         (task.row.dueDate ? calendarDaysUntil(task.row.dueDate, now) : null) ??
         Number.MAX_SAFE_INTEGER;
-    const rank = (id: string) => (id === UNASSIGNED ? 1 : 0);
     const people = entries
         .map((e) => ({
             id: e.id,
@@ -123,9 +133,7 @@ export const buildWorkload = (
                 evenShare != null &&
                 e.total >= TOO_MUCH * evenShare,
         }))
-        .sort(
-            (a, b) => rank(a.id) - rank(b.id) || b.points - a.points || compareText(a.name, b.name)
-        );
+        .sort(byLoad);
 
     return {
         people,
