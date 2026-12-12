@@ -151,7 +151,7 @@ export const ModalTaskDiagram = ({
     const activeScheduleView = scheduleViews.find((v) => v.id === view) ?? null;
     const viewOptions: ViewOption[] = [
         { id: "graph", label: t.tasks.diagram.views.graph },
-        ...scheduleViews.map((v) => ({ id: v.id, label: v.label })),
+        ...scheduleViews.map((v) => ({ id: v.id, label: t.tasks.diagram.views[v.id] })),
     ];
     // Worked out only while a schedule view is on screen.
     const sprintEnd = overview?.sprint?.endDate ?? null;
