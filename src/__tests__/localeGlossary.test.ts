@@ -173,6 +173,11 @@ describe("the rail never shows one word on two buttons", () => {
 });
 
 describe("ja / es / fr", () => {
+    it("ja: Task Weight is タスクの重み and the graph button says タスクグラフ (MIP-3156)", () => {
+        expect(L.ja["tasks.table.columns.weight"]).toBe("重み");
+        expect(using("ja", /タスク(の)?重要度|重要度順|重要度の高い|重さ/)).toEqual([]);
+        expect(using("ja", /タスク図/)).toEqual([]);
+    });
     it("ja: a note is ノート (the sidebar's word) and the inbox is 受信箱", () => {
         expect(L.ja["sidebar.nav.notes"]).toBe("ノート");
         expect(using("ja", /受信トレイ/)).toEqual([]);
