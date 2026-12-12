@@ -8559,7 +8559,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "只有 {person} 有未完成的工作：剩余 {left} 分中的 {points} 分。其余无人负责。",
                 sayTooMuch:
                     "{person} 的工作过多：剩余 {left} 分中占 {points} 分。平均分配约为 {share} 分。",
-                saySpread: "工作分配均衡：没有人远超平均值（约 {share} 分）。",
+                saySpread: "工作分配均衡：没有人远超平均值（约 {share}）。",
                 todayIs: "今天是 {date}。",
                 milestone: {
                     dueIn: "此里程碑的截止日期是 {date}，还有 {count, plural, other {# 天}}。",
@@ -8621,7 +8621,8 @@ export const zh: DeepPartial<FullMessages> = {
                 hintNobodyTotal: "这里无人负责的未完成任务的分值与数量。",
                 hintMark: "竖线是平均分配的量，约 {share} 分。",
                 hintShare: "已分配的分值除以这里有未完成任务的人数。",
-                hintTooMuch: "当某人达到平均值的 1.5 倍或更多时显示。只有一个人时无法比较。",
+                hintTooMuch:
+                    "当某人达到平均值的 1.5 倍或更多，且至少多出 3 分时显示。只有一个人时无法比较。",
                 hintLeft:
                     "未完成任务的分值，以及包括已完成在内的总分值。已否决和已删除的任务不计入。",
                 hintSure: "这些数字依据任务上设置的工作量级别和截止日期。",

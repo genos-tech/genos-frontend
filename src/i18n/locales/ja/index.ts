@@ -8905,7 +8905,7 @@ export const ja: DeepPartial<FullMessages> = {
                 sayTooMuch:
                     "{person}さんの負担が大きすぎます：残り{left}ポイントのうち{points}ポイント。均等に分けると約{share}ポイントです。",
                 saySpread:
-                    "作業は分散しています。均等割り（約{share}ポイント）を大きく超える人はいません。",
+                    "作業は分散しています。均等割り（約{share}）を大きく超える人はいません。",
                 todayIs: "今日は{date}です。",
                 milestone: {
                     dueIn: "このマイルストーンの期限は{date}で、あと{count, plural, other {#日}}です。",
@@ -8972,7 +8972,7 @@ export const ja: DeepPartial<FullMessages> = {
                 hintMark: "縦線は均等割りの量（約{share}ポイント）です。",
                 hintShare: "担当者のいるポイントを、未完了タスクを持つ人数で割った値です。",
                 hintTooMuch:
-                    "均等割りの1.5倍以上を持つ人に表示します。担当者が1人のときは比べる相手がいません。",
+                    "均等割りの1.5倍以上で、かつ3ポイント以上多い人に表示します。担当者が1人のときは比べる相手がいません。",
                 hintLeft:
                     "未完了タスクのポイントと、完了分を含めた合計です。却下と削除したタスクは数えません。",
                 hintSure: "これらの数値は、タスクに設定された作業量レベルと期限にもとづきます。",

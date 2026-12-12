@@ -5890,7 +5890,7 @@ export const es: DeepPartial<FullMessages> = {
                 sayTooMuch:
                     "{person} lleva demasiado: {points} de los {left} puntos de esfuerzo que quedan. Un reparto igual sería de unos {share}.",
                 saySpread:
-                    "El trabajo está repartido: nadie supera mucho el reparto igual, de unos {share} puntos.",
+                    "El trabajo está repartido: nadie supera mucho el reparto igual, en torno a {share}.",
                 todayIs: "Hoy es {date}.",
                 milestone: {
                     dueIn: "Este hito vence el {date}, dentro de {count, plural, one {# día} other {# días}}.",
@@ -5957,7 +5957,7 @@ export const es: DeepPartial<FullMessages> = {
                 hintShare:
                     "Los puntos con responsable divididos entre las personas con tareas pendientes aquí.",
                 hintTooMuch:
-                    "Aparece en quien tiene 1,5 veces el reparto igual o más. Con una sola persona no hay comparación.",
+                    "Aparece en quien tiene 1,5 veces el reparto igual o más, y al menos 3 puntos por encima. Con una sola persona no hay comparación.",
                 hintLeft:
                     "Puntos de las tareas sin terminar sobre el total de pendientes y terminadas. No cuentan las rechazadas ni las eliminadas.",
                 hintSure:
