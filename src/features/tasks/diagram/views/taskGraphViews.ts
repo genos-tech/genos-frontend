@@ -31,6 +31,9 @@ export type ScheduleViewDef = {
     id: Exclude<TaskGraphViewId, "graph">;
     /** The tab's name, from the catalog (`t.tasks.diagram.views`). */
     label: string;
+    /** The view says its own verdict: the shared schedule headline is not drawn over it, and
+     *  "hide closed" is not offered, because it changes nothing there. */
+    ownSummary?: boolean;
     /** Wrap the view's module in `lazyScreen`, so its code is fetched when it is first shown. */
     Component: ComponentType<TaskGraphViewProps>;
 };

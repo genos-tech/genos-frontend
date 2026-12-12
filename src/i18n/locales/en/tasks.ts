@@ -2182,44 +2182,97 @@ export const tasks = {
         overdueCount: "{count} overdue",
         dueSoonCount: "{count} due soon",
         blockedCount: "{count} blocked",
-        // The Workload view (MIP-3115).
+        // The Workload view (MIP-3133).
         workload: {
-            gridLabel: "Days of work per person per day",
-            gridLabelWeek: "Days of work per person per week",
-            legendDay: "Each tile: days of work that fall on that day",
-            legendWeek: "Each tile: days of work that fall in that week",
-            upTo: "up to {count}",
-            over: "over {count}",
-            legendEstimated: "Dashed: date worked out",
-            person: "Person",
-            day: "Day",
-            week: "Week",
-            today: "Today",
-            weekOf: "Week of {date}",
             noOne: "No one",
-            amount: "{count}d",
-            totalOfDays: "{work}d of work in {count, plural, one {# day} other {# days}}",
-            total: "{work}d of work",
-            free: "free",
-            tileLabel: "{person}, {day}: {count, plural, one {# day} other {# days}} of work",
-            tileFree: "{person}, {day}: no work",
-            panelLabel: "What fills this tile",
-            pickPrompt: "Pick a tile to see what fills it.",
-            nothing: "No work here.",
-            part: "{part}d of {total}d",
-            spare: "{count}d spare",
-            spareOver: "{count}d over",
-            late: "Late",
-            start: "Start",
-            startLabel: "Start {task}",
-            inProgress: "In progress",
-            workedOut: "Worked out, not set by anyone. Press to set it.",
-            workedOutAria: "Worked-out date {date}. Set date",
-            noDueLatest: "No due date set, measured to the latest task",
-            noDueSprint: "No due date set, measured to the sprint end",
+            sayNobody:
+                "Nobody has the open work yet: {points} effort points in {count, plural, one {# task} other {# tasks}}.",
+            sayOne: "{person} carries all the open work: {points} effort points in {count, plural, one {# task} other {# tasks}}.",
+            sayOneAndNobody:
+                "{person} is the only person with open work: {points} of the {left} effort points left. The rest has no assignee.",
+            sayTooMuch:
+                "{person} carries too much: {points} of the {left} effort points left. An even share is about {share}.",
+            saySpread:
+                "The work is spread: nobody is far above an even share, about {share} points.",
+            todayIs: "Today is {date}.",
+            milestone: {
+                dueIn: "This milestone is due {date}, in {count, plural, one {# day} other {# days}}.",
+                dueToday: "This milestone is due today, {date}.",
+                dueYesterday: "This milestone was due yesterday, {date}.",
+                duePast: "This milestone was due {date}.",
+                scope: "This counts this milestone only. {card} on the dashboard counts every project.",
+            },
+            task: {
+                dueIn: "This task is due {date}, in {count, plural, one {# day} other {# days}}.",
+                dueToday: "This task is due today, {date}.",
+                dueYesterday: "This task was due yesterday, {date}.",
+                duePast: "This task was due {date}.",
+                scope: "This counts this task and what is under it. {card} on the dashboard counts every project.",
+            },
+            noDue: "No due date is set.",
+            noDueSprint: "No due date is set. The sprint ends {date}.",
+            left: "{left} of {count, plural, one {# effort point is} other {# effort points are}} left.",
+            effortTitle: "Effort points",
+            howEffort:
+                "how big a task is. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
+            weightTitle: "Coloured number",
+            howWeight: "Task Weight, 1 to 25. The highest should be started first.",
+            markTitle: "Mark across a bar",
+            howMark: "an even share.",
+            tooMuchTitle: "Too much",
+            howTooMuch: "1.5 times that, or more.",
+            howOnePerson: "one person, so there is nobody to compare with here.",
+            colourIsDue: "Colour = due:",
+            weekRange: "{week} (next 7 days)",
+            points: "{count, plural, one {# point} other {# points}}",
+            tasks: "{count, plural, one {# task} other {# tasks}}",
+            flag: "Too much: {count, plural, one {# point} other {# points}} above an even share",
+            effortValue: "{level}, {points}",
+            effortUnset: "Not set, {points}",
+            priority: "{priority} priority",
+            whenOverdue: "Overdue, {date}",
+            whenToday: "Due today, {date}",
+            whenDue: "Due {date}",
+            whenNone: "No due date",
+            sureTitle: "How sure is this?",
+            sureNoEffort:
+                "Without an effort level: {count} of {total, plural, one {# task} other {# tasks}}. Each counts as 1 point.",
+            sureAllEffort: "Every open task has an effort level.",
+            sureAllDue: "Every open task has a due date.",
+            sureNoneDue: "None has a due date, so their Weight is only their priority.",
+            sureSomeDue:
+                "Without a due date: {count} of {total}. Their Weight is only their priority.",
+            hintPoints:
+                "Effort points say how big a task is, from its effort level; a task without one counts 1. {card} on the dashboard uses the same points.",
+            hintWeightWord:
+                "Priority times how soon the task must start. Top by Weight on the dashboard uses the same number.",
+            hintWeight:
+                "Task Weight {weight} of {max}: priority times how soon the task must start. Without a due date it is only the priority.",
+            hintEffort:
+                "From the effort level {level} set on the task. It counts {points} in its person's total.",
+            hintEffortUnset: "No effort level is set on this task, so it counts as 1 point.",
+            hintTotal:
+                "Effort points and number of this person's open tasks here. {card} on the dashboard counts every project, so its numbers can be higher.",
+            hintNobodyTotal:
+                "Effort points and number of the open tasks here that have no assignee.",
+            hintMark: "The mark is an even share, about {share} points.",
+            hintShare:
+                "The points that have an assignee, divided by the number of people with open tasks here.",
+            hintTooMuch:
+                "Shown for a person with at least 1.5 times an even share. With one person there is nobody to compare with.",
+            hintLeft:
+                "Points of the tasks not done yet, out of the open and done ones together. Rejected and deleted tasks are not counted.",
+            hintSure:
+                "What these numbers rest on: the effort levels and due dates set on the tasks.",
+            hintBucket: {
+                overdue: "The task's due date has passed.",
+                today: "The task is due today.",
+                week: "The task is due in the next 7 days.",
+                later: "The task is due more than 7 days from now.",
+                none: "No due date is set on the task, and none is guessed here.",
+            },
             noTasks: "No tasks to schedule yet",
             allDone: "Every task is done",
-            saveFailed: "Not saved, nothing was changed.",
         },
         // The switch between the task graph's views and the headline over the schedule views
         // (MIP-3113).
@@ -2342,7 +2395,7 @@ export const tasks = {
             viewGraph: "Tasks as cards, joined by parent and blocker lines.",
             viewRunway: "Open tasks ranked by how many working days each can slip.",
             viewLineMap: "Each line is a chain of tasks that wait on each other.",
-            viewWorkload: "Days of work for each person on each working day.",
+            viewWorkload: "Who carries what: each person’s open tasks, in effort points.",
         },
         schedule: {
             closed: "Closed",

@@ -9,8 +9,9 @@ import { SkeletonLines } from "../../../../../components/ui/feedback/Skeleton";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../../theme/tokens";
-import { toneSolid, type Tone } from "../../../meta/taskTone";
+import { toneSolid } from "../../../meta/taskTone";
 import type { DueBucket } from "../../../utils/taskWeight";
+import { BUCKET_TONE, BUCKETS } from "../capacityBuckets";
 import type { TaskHomeData } from "../useTaskHomeData";
 
 type Props = Pick<TaskHomeData, "teamCapacity" | "maxCapacityTotal" | "assigneeWorkload"> & {
@@ -19,17 +20,6 @@ type Props = Pick<TaskHomeData, "teamCapacity" | "maxCapacityTotal" | "assigneeW
     open: boolean;
     onToggle: (open: boolean) => void;
 };
-
-// Soonest first, so a bar reads left to right as overdue, then later: the same red, amber, blue,
-// grey order as the old Team Capacity bars, now from the tone maps instead of hex.
-const BUCKET_TONE: Record<DueBucket, Tone> = {
-    overdue: "danger",
-    today: "warning",
-    week: "info",
-    later: "neutral",
-    none: "muted",
-};
-const BUCKETS: DueBucket[] = ["overdue", "today", "week", "later", "none"];
 
 /**
  * "Team load" on the People tab (MIP-1963): Team Capacity and Assignee Workload in one card. One

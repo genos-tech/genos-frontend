@@ -52,6 +52,8 @@ export type AppTooltipProps = {
     suppressed?: boolean;
     /** ms before the tooltip opens on hover. Forwarded to Joy. */
     enterDelay?: number;
+    /** Keep the trigger's own accessible name: the text describes it instead of replacing it. */
+    describeChild?: boolean;
     /** Skip the hover listener entirely (useful when `title` may be empty). */
     disableHoverListener?: boolean;
     /**
@@ -76,8 +78,6 @@ export type AppTooltipProps = {
      * the edge when the anchor is near one). Default: Popper's own 0.
      */
     viewportPadding?: number;
-    /** The title describes the child instead of replacing its accessible name. */
-    describeChild?: boolean;
     /** Joy's focus and touch listeners; turn off when the caller drives `open` itself. */
     disableFocusListener?: boolean;
     disableTouchListener?: boolean;
@@ -116,11 +116,11 @@ export const AppTooltip = ({
     suppressed,
     enterDelay,
     disableHoverListener,
+    describeChild,
     maxWidth,
     surface = "chip",
     arrowColor,
     viewportPadding,
-    describeChild,
     disableFocusListener,
     disableTouchListener,
     onOpenChange,
