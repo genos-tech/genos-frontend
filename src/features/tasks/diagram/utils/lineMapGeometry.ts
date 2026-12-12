@@ -173,9 +173,9 @@ export const rowBands = (
     let top = AXIS_HEIGHT;
     const lineY: number[] = [];
     for (let row = 0; row < rowCount; row++) {
-        const y = top + Math.max(ROW_HALF, 18 + above[row] * LABEL_LINE_PX);
+        const y = top + Math.max(ROW_HALF, 23 + above[row] * LABEL_LINE_PX);
         lineY.push(y);
-        top = y + Math.max(ROW_HALF, 16 + below[row] * LABEL_LINE_PX);
+        top = y + Math.max(ROW_HALF, 21 + below[row] * LABEL_LINE_PX);
     }
     return { lineY, height: top };
 };

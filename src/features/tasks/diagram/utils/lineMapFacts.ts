@@ -77,7 +77,12 @@ export const lineMapFacts = (
         if (t.late) late += 1;
         if (t.estimated) estimated += 1;
         if (!((effort.get(t.taskId) ?? "") in DEFAULT_SCHEDULE_OPTIONS.effortDays)) noEffort += 1;
-        if (t.waitingOn.length === 0 && !held.has(t.taskId) && t.outsideBlockers === 0)
+        if (
+            t.waitingOn.length === 0 &&
+            !held.has(t.taskId) &&
+            t.outsideBlockers === 0 &&
+            !t.outsideHeldUpIds?.length
+        )
             noLinks += 1;
         if (t.outsideBlockers > 0) waitingOutside += 1;
         if (t.end == null) continue;

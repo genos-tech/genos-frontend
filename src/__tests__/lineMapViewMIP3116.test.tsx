@@ -4,7 +4,7 @@
  * light and dark, `ja` and `ar`) is checked by screenshot, not here: jsdom has no layout.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { TaskGraphData } from "../features/tasks/diagram/hooks/useTaskGraphData";
@@ -324,7 +324,7 @@ describe("complex dependencies", () => {
         fireEvent.click(screen.getByRole("button", { name: /T-10,/ }));
         const panel = screen.getByTestId("line-map-panel");
         expect(panel.textContent).toContain("T-900 Outside 900 · outside this milestone");
-        fireEvent.click(screen.getByRole("button", { name: /T-900/ }));
+        fireEvent.click(within(panel).getByRole("button", { name: /T-900/ }));
         expect(data.openPreview).toHaveBeenCalledWith(900);
     });
 
@@ -403,5 +403,58 @@ describe("complex dependencies", () => {
         );
         expect(container.querySelectorAll("path[data-link]").length).toBeGreaterThan(0);
         expect(container.textContent).toContain("Waits on T-11, T-12, T-13");
+    });
+});
+
+describe("what the words may claim", () => {
+    it("does not call the chain red when the task that ends it can still slip", () => {
+        const graph = shape(
+            [
+                { id: 10, due: "2026-12-04" },
+                { id: 11, due: "2026-12-11" },
+            ],
+            [[10, 11]],
+            "2026-12-18"
+        );
+        renderView(computeSchedule(graph, TODAY), graph);
+        const text = screen.getByTestId("line-map-summary").textContent;
+        expect(text).toContain("ends last");
+        expect(text).not.toContain("red chain");
+    });
+
+    it("draws the chain it names, also past the first twelve lines", () => {
+        // Twelve late tasks are the tightest lines; the one that ends last is a thirteenth.
+        const specs: Spec[] = Array.from({ length: 12 }, (_, i) => ({
+            id: 10 + i,
+            due: "2026-12-04",
+        }));
+        specs.push({ id: 40, due: "2026-12-16", title: "Ends last" });
+        const graph = shape(specs, [], "2026-12-30");
+        renderView(computeSchedule(graph, TODAY), graph);
+        expect(screen.getByRole("button", { name: /T-40,/ })).toBeTruthy();
+        expect(screen.queryByRole("button", { name: /more line/ })).toBeNull();
+    });
+
+    it("counts an outside link as a link, and lists an outside blocker once", () => {
+        const graph = shape(ids(10, 11), [
+            [10, 901],
+            [900, 11],
+        ]);
+        graph.tasks.push({ ...graph.tasks[1], id: "12", parentTaskId: null });
+        graph.tasks[2] = { ...graph.tasks[2], parentTaskId: "12" } as TaskTableProps;
+        graph.dependencyEdges.push({ ...graph.dependencyEdges[1], blockedTaskId: 12 });
+        const schedule = computeSchedule(graph, TODAY);
+        expect(schedule.byId.get(11)?.outsideBlockerIds).toEqual([900]);
+        renderView(schedule, graph);
+        expect(screen.getByTestId("line-map-sure").textContent).not.toContain("no links");
+        expect(screen.getByRole("button", { name: /T-11,.*Waits on T-900/ })).toBeTruthy();
+    });
+
+    it("says so when some links could not be loaded", () => {
+        const graph = { ...shape(ids(10), []), dependenciesIncomplete: true };
+        renderView(computeSchedule(graph, TODAY), graph);
+        expect(screen.getByTestId("line-map-sure").textContent).toContain(
+            "Some dependency lines could not be loaded"
+        );
     });
 });

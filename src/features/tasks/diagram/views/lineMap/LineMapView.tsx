@@ -9,7 +9,7 @@ import { localeDirection } from "../../../../../i18n/types";
 import { g, type } from "../../../../../theme/tokens";
 import type { TaskGraphViewProps } from "../taskGraphViews";
 import { ViewHint } from "../ViewHint";
-import { MAX_LINES, useLineMapModel } from "./lineMapModel";
+import { useLineMapModel } from "./lineMapModel";
 import { LineMapPanel } from "./LineMapPanel";
 import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
@@ -50,7 +50,7 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
     const { el: box, ref, width } = useWidth();
     const { ref: scrollRef, width: mapWidth } = useWidth();
     const upright = width > 0 && width < UPRIGHT_BELOW;
-    const hidden = model.map.lines.length - model.map.visibleLineCount;
+    const hidden = model.map.lines.length - model.firstCount;
     const selected = selectedId != null ? (model.info.get(selectedId) ?? null) : null;
     const chain = selected ? model.chainOf(selected.taskId) : null;
     const panelW = upright ? width : PANEL_W;
@@ -130,7 +130,7 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                     maxWidth={300}
                     title={
                         showAll
-                            ? fmt(text.tips.showFewer, { count: MAX_LINES })
+                            ? fmt(text.tips.showFewer, { count: model.firstCount })
                             : fmt(text.tips.showRest, { count: hidden })
                     }
                     describeChild

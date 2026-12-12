@@ -9062,7 +9062,7 @@ export const ja: DeepPartial<FullMessages> = {
                 legendSlack: "薄い線：ここまで遅れて終わっても間に合う",
                 legendWorkedOut: "破線の丸：期限がないため推定した日付",
                 legendLate: "赤い「!」：期限切れ",
-                legendCritical: "赤：遅れられない。少しの遅れで終了日が延びます",
+                legendCritical: "赤：遅れられない。余裕の日がありません",
                 person: "担当者",
                 unassigned: "未割り当て",
                 finishes: "完了予定",

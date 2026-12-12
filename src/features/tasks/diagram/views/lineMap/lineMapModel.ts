@@ -32,6 +32,10 @@ export type OutsideTask = { taskId: number; displayId: string; title: string };
 export type LineMapModel = {
     map: LineMap;
     visibleCount: number;
+    /** How many lines are drawn before "show the rest". */
+    firstCount: number;
+    /** True when some links could not be loaded. */
+    linksMissing: boolean;
     info: Map<number, TaskInfo>;
     /** The tasks a chain reaches from `taskId`: itself, everything it waits on and everything
      *  that waits on it, step by step. */
@@ -59,7 +63,6 @@ export const useLineMapModel = (
     showAll: boolean
 ): LineMapModel => {
     const map = useMemo(() => layoutLineMap(schedule, { maxLines: MAX_LINES }), [schedule]);
-    const visibleCount = showAll ? map.lines.length : map.visibleLineCount;
     const info = useMemo(() => {
         const rows = new Map<number, NonNullable<TaskGraph["tasks"]>[number]>();
         for (const r of graph?.tasks ?? []) if (r.id != null) rows.set(Number(r.id), r);
@@ -117,12 +120,17 @@ export const useLineMapModel = (
         };
     }, [schedule]);
     const facts = useMemo(() => lineMapFacts(schedule, map, graph), [schedule, map, graph]);
+    // The chain the summary names is always drawn, also when it is not among the tightest.
+    const firstCount = Math.max(map.visibleLineCount, (facts.deciding?.line.index ?? -1) + 1);
+    const visibleCount = showAll ? map.lines.length : firstCount;
     const isMilestone =
         graph?.tasks.find((r) => String(r.id) === String(graph.rootTaskId))?.isMilestone === true;
     const { targetSource } = schedule;
     return {
         map,
         visibleCount,
+        firstCount,
+        linksMissing: graph?.dependenciesIncomplete === true,
         info,
         chainOf,
         targetSource,

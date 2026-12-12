@@ -6052,7 +6052,7 @@ export const es: DeepPartial<FullMessages> = {
                 legendSlack: "Cola tenue: hasta cuándo puede terminar",
                 legendWorkedOut: "Círculo discontinuo: fecha calculada, sin fecha límite",
                 legendLate: "“!” en rojo: pasó su fecha límite",
-                legendCritical: "Rojo: no puede retrasarse; cualquier retraso mueve el final",
+                legendCritical: "Rojo: no puede retrasarse, no queda margen",
                 person: "Persona",
                 unassigned: "Sin asignar",
                 finishes: "Termina",

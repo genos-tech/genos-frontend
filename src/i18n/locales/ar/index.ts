@@ -5930,7 +5930,7 @@ export const ar: DeepPartial<FullMessages> = {
                 legendSlack: "الذيل الباهت: آخر موعد يمكن أن تنتهي فيه",
                 legendWorkedOut: "دائرة متقطعة: تاريخ محسوب لعدم وجود تاريخ استحقاق",
                 legendLate: "«!» حمراء: تجاوزت تاريخ الاستحقاق",
-                legendCritical: "الأحمر: لا يمكن تأخيرها، وأي تأخر يؤخر النهاية",
+                legendCritical: "الأحمر: لا يمكن تأخيرها، لا يوجد أي هامش",
                 person: "الشخص",
                 unassigned: "غير مسندة",
                 finishes: "تنتهي",

@@ -8709,7 +8709,7 @@ export const zh: DeepPartial<FullMessages> = {
                 legendSlack: "浅色尾线：最晚可以到何时完成",
                 legendWorkedOut: "虚线圆圈：没有截止日期，完成日期为推算",
                 legendLate: "红色“!”：已过截止日期",
-                legendCritical: "红色：不能延后，任何延误都会推迟结束时间",
+                legendCritical: "红色：不能延后，没有任何余量",
                 person: "负责人",
                 unassigned: "未分配",
                 finishes: "完成日期",

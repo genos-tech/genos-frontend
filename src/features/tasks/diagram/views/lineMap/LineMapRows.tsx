@@ -96,6 +96,9 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                     const x2 = colX(l.toLine);
                     const mid = (yOf(a) + yOf(b)) / 2;
                     const picked = chain?.has(l.fromTaskId) && chain.has(l.toTaskId);
+                    // Two lines in one column: bow out sideways, or the link would lie along
+                    // the column and read as part of a line.
+                    const bow = x1 === x2 ? (rtl ? -1 : 1) * colW * 1.5 : 0;
                     // 1 when the curve comes down onto the task, -1 when it comes up.
                     const down = b >= a ? 1 : -1;
                     const tip = yOf(b) - down * (R + 1);
@@ -106,7 +109,7 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                             opacity={chain ? (picked ? 1 : 0.15) : 0.6}
                         >
                             <path
-                                d={`M${x1},${yOf(a)} C${x1},${mid} ${x2},${mid} ${x2},${tip}`}
+                                d={`M${x1},${yOf(a)} C${x1 + bow},${mid} ${x2 + bow},${mid} ${x2},${tip}`}
                                 data-link={`${l.fromTaskId}-${l.toTaskId}`}
                                 fill="none"
                                 stroke={color}
@@ -157,7 +160,7 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                 return (
                     <Box
                         key={id}
-                        aria-label={nameOf(task)}
+                        aria-label={[nameOf(task), waits.get(id)].filter(Boolean).join(", ")}
                         aria-pressed={sel}
                         component="button"
                         data-row={id}

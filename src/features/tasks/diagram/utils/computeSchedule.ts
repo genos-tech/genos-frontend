@@ -217,13 +217,16 @@ export const computeSchedule = (
     const outside: number[][] = Array.from({ length: n }, () => []);
     const outsideDown: number[][] = Array.from({ length: n }, () => []);
     const edgeSeen = new Set<number>();
+    const addOnce = (list: number[], id: number) => {
+        if (!list.includes(id)) list.push(id);
+    };
     for (const e of graph.dependencyEdges) {
         const blockedKey = String(e.blockedTaskId);
         const blockerKey = String(e.blockerTaskId);
         if (!rows.has(blockedKey)) {
             // The blocked side is a ghost: nothing to schedule, only noted on its blockers.
             if (rows.has(blockerKey) && isOpenBlockerStatus(e.otherStatus?.status))
-                for (const a of leavesOf(blockerKey)) outsideDown[a].push(Number(blockedKey));
+                for (const a of leavesOf(blockerKey)) addOnce(outsideDown[a], Number(blockedKey));
             continue;
         }
         const blocked = leavesOf(blockedKey);
@@ -242,7 +245,7 @@ export const computeSchedule = (
         } else {
             const status = e.blockerStatus ?? e.otherStatus?.status;
             if (isOpenBlockerStatus(status))
-                for (const b of blocked) outside[b].push(Number(blockerKey));
+                for (const b of blocked) addOnce(outside[b], Number(blockerKey));
         }
     }
 

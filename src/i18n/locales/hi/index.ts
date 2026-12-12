@@ -5997,7 +5997,7 @@ export const hi: DeepPartial<FullMessages> = {
                 legendSlack: "हल्की पूँछ: कितनी देर से पूरा हो सकता है",
                 legendWorkedOut: "टूटा गोला: देय तारीख़ नहीं, तारीख़ का अनुमान",
                 legendLate: "लाल “!”: देय तारीख़ निकल चुकी",
-                legendCritical: "लाल: टल नहीं सकता, कोई भी देरी अंत को आगे बढ़ाती है",
+                legendCritical: "लाल: टल नहीं सकता, कोई अतिरिक्त दिन नहीं",
                 person: "व्यक्ति",
                 unassigned: "असाइन नहीं",
                 finishes: "खत्म होगा",

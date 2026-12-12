@@ -2,7 +2,8 @@
 // the work ends, and "How sure is this?" under the map saying what the dates rest on.
 import { Box, Typography } from "@mui/joy";
 
-import { fmt } from "../../../../../i18n";
+import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import type { Schedule } from "../../utils/computeSchedule";
 import { scheduleHeadline } from "../scheduleHeadline";
@@ -25,7 +26,7 @@ export const LineMapSummary = ({
     const h = scheduleHeadline(schedule);
     const deciding = facts.deciding;
     const scope = isMilestone ? words.milestone : words.task;
-    const spare = deciding?.line.spareDays;
+    const spare = deciding?.task.spareDays;
     const decides = deciding
         ? fmt(spare != null && spare <= 0 ? scope.red : scope.last, {
               task: info.get(deciding.task.taskId)?.title || deciding.task.displayId || "",
@@ -75,13 +76,19 @@ export const LineMapSure = ({ model }: { model: LineMapModel }) => {
     const { text, gap } = useLineMapText();
     const words = text.sure;
     const { facts, isMilestone } = model;
+    const { t } = useTranslation(withTasks);
     const count = { total: facts.total };
     const sentences = [
         facts.estimated > 0
             ? fmt(words.estimated, { ...count, count: facts.estimated })
             : words.allDue,
         facts.noEffort > 0 ? fmt(words.noEffort, { ...count, count: facts.noEffort }) : "",
-        facts.noLinks > 0 ? fmt(words.noLinks, { count: facts.noLinks }) : words.allLinked,
+        // With some links not loaded, nothing can be said about who has none.
+        model.linksMissing
+            ? t.tasks.diagram.errors.dependenciesPartial
+            : facts.noLinks > 0
+              ? fmt(words.noLinks, { count: facts.noLinks })
+              : words.allLinked,
         facts.waitingOutside > 0
             ? fmt(isMilestone ? words.outsideMilestone : words.outsideTask, {
                   count: facts.waitingOutside,

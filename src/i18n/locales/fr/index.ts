@@ -9231,7 +9231,7 @@ export const fr: DeepPartial<FullMessages> = {
                 legendSlack: "Traîne pâle : jusqu’à quand elle peut finir",
                 legendWorkedOut: "Cercle en pointillés : date calculée, sans échéance",
                 legendLate: "« ! » rouge : échéance dépassée",
-                legendCritical: "Rouge : ne peut pas glisser, tout retard déplace la fin",
+                legendCritical: "Rouge : ne peut pas glisser, aucune marge",
                 person: "Personne",
                 unassigned: "Non assignée",
                 finishes: "Se termine",

@@ -2371,7 +2371,7 @@ export const tasks = {
             legendSlack: "Faint tail: how late it may end",
             legendWorkedOut: "Dashed circle: finish date worked out, no due date set",
             legendLate: "Red “!”: past its due date",
-            legendCritical: "Red: cannot slip, any delay moves the end",
+            legendCritical: "Red: cannot slip, no spare day left",
             person: "Person",
             unassigned: "Unassigned",
             finishes: "Finishes",

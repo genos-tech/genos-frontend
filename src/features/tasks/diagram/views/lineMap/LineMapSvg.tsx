@@ -47,7 +47,7 @@ const DIM = 0.2;
  */
 export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Props) => {
     const { locale } = useTranslation(withTasks);
-    const { text, nameOf, stopTip } = useLineMapText();
+    const { text, nameOf, stopTip, waitsText } = useLineMapText();
     const { map, visibleCount, info } = model;
     const todayDay = map.axis === "epochDay" ? epochOf(model.todayIso) : null;
     const axis = useMemo(
@@ -87,7 +87,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
     }, [map, visibleCount, axis, info]);
     const yOf = (row: number) => lineY[row];
     const labelY = (y: number, side: "above" | "below", level: number) =>
-        side === "above" ? y - 14 - level * LABEL_LINE_PX : y + 22 + level * LABEL_LINE_PX;
+        side === "above" ? y - 19 - level * LABEL_LINE_PX : y + 27 + level * LABEL_LINE_PX;
 
     // The links between lines, each as a curve that arrives from above or below its task, so it
     // never lies along the line it leaves or the one it joins. Inside the picked task's chain it
@@ -111,7 +111,7 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                 {
                     key: `${l.fromTaskId}-${l.toTaskId}`,
                     d: `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${tip}`,
-                    head: `M${x2},${tip} L${x2 - 4},${tip - down * 7} L${x2 + 4},${tip - down * 7} Z`,
+                    head: `M${x2},${tip} L${x2 - 3.5},${tip - down * 6} L${x2 + 3.5},${tip - down * 6} Z`,
                     color: picked ? g.accent.solid : g.text.secondary,
                     width: picked ? 2 : 1.25,
                     opacity: chain ? (picked ? 1 : DIM) : 0.75,
@@ -465,7 +465,12 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                 return (
                                     <g
                                         key={s.taskId}
-                                        aria-label={nameOf(task)}
+                                        aria-label={[
+                                            nameOf(task),
+                                            waitsText(task, info, model.isMilestone),
+                                        ]
+                                            .filter(Boolean)
+                                            .join(", ")}
                                         aria-pressed={sel}
                                         data-stop={s.taskId}
                                         opacity={dim(s.taskId)}
