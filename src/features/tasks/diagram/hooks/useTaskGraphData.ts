@@ -317,6 +317,8 @@ export const useTaskGraphData = ({
                         Number(r.id) === taskId ? buildMergedTask(r) : r
                     ),
                 });
+                // The header pill counts from this graph (MIP-3123): a status edit moves it.
+                publishOverview(graphRef.current);
             }
 
             // Mirror into useTM.allTasks (the project table / sidebar) and the IDB cache (it
@@ -360,6 +362,7 @@ export const useTaskGraphData = ({
             useSM,
             graphKind,
             commitGraph,
+            publishOverview,
             t.tasks.diagram.errors.update,
         ]
     );
@@ -428,13 +431,25 @@ export const useTaskGraphData = ({
                 };
                 commitGraph({ ...current, tasks: [...current.tasks, optimistic] });
                 requestLayout(false);
+                // The header pill counts from this graph (MIP-3123): the new task moves it.
+                publishOverview(graphRef.current ?? current);
             } else {
                 // No cached graph or parent to splice into: reload, still without re-fitting.
                 await refresh({ fit: false });
             }
             void useTM.loadUpdatedTask(projectId);
         },
-        [myself, projectId, accessToken, useTM, refresh, commitGraph, requestLayout, t]
+        [
+            myself,
+            projectId,
+            accessToken,
+            useTM,
+            refresh,
+            commitGraph,
+            requestLayout,
+            publishOverview,
+            t,
+        ]
     );
 
     // Delete a card (its status menu's "Deleted"): hidden behind an Undo toast, written when the
