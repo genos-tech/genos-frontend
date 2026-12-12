@@ -5775,7 +5775,7 @@ export const ar: DeepPartial<FullMessages> = {
                     "{person} هو الوحيد الذي لديه عمل متبقٍ: {points} من أصل {left} من نقاط الجهد المتبقية. الباقي غير مسند.",
                 sayTooMuch:
                     "{person} يحمل أكثر من اللازم: {points} من أصل {left} من نقاط الجهد المتبقية. الحصة المتساوية نحو {share}.",
-                saySpread: "العمل موزع: لا أحد يتجاوز الحصة المتساوية (نحو {share} نقطة) بكثير.",
+                saySpread: "العمل موزع: لا أحد يتجاوز الحصة المتساوية (نحو {share}) بكثير.",
                 todayIs: "اليوم {date}.",
                 milestone: {
                     dueIn: "يستحق هذا المعلم في {date}، بعد {count, plural, one {يوم واحد} two {يومين} few {# أيام} other {# يومًا}}.",

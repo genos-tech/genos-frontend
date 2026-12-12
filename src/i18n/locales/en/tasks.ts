@@ -2208,8 +2208,7 @@ export const tasks = {
                 "{person} is the only person with open work: {points} of the {left} effort points left. The rest has no assignee.",
             sayTooMuch:
                 "{person} carries too much: {points} of the {left} effort points left. An even share is about {share}.",
-            saySpread:
-                "The work is spread: nobody is far above an even share, about {share, plural, one {# point} other {# points}}.",
+            saySpread: "The work is spread: nobody is far above an even share, about {share}.",
             todayIs: "Today is {date}.",
             milestone: {
                 dueIn: "This milestone is due {date}, in {count, plural, one {# day} other {# days}}.",

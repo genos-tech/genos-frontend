@@ -8905,7 +8905,7 @@ export const ja: DeepPartial<FullMessages> = {
                 sayTooMuch:
                     "{person}さんの負担が大きすぎます：残り{left}ポイントのうち{points}ポイント。均等に分けると約{share}ポイントです。",
                 saySpread:
-                    "作業は分散しています。均等割り（約{share}ポイント）を大きく超える人はいません。",
+                    "作業は分散しています。均等割り（約{share}）を大きく超える人はいません。",
                 todayIs: "今日は{date}です。",
                 milestone: {
                     dueIn: "このマイルストーンの期限は{date}で、あと{count, plural, other {#日}}です。",

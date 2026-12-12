@@ -5890,7 +5890,7 @@ export const es: DeepPartial<FullMessages> = {
                 sayTooMuch:
                     "{person} lleva demasiado: {points} de los {left} puntos de esfuerzo que quedan. Un reparto igual sería de unos {share}.",
                 saySpread:
-                    "El trabajo está repartido: nadie supera mucho el reparto igual, de {share, plural, one {# punto} other {unos # puntos}}.",
+                    "El trabajo está repartido: nadie supera mucho el reparto igual, en torno a {share}.",
                 todayIs: "Hoy es {date}.",
                 milestone: {
                     dueIn: "Este hito vence el {date}, dentro de {count, plural, one {# día} other {# días}}.",

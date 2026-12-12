@@ -182,7 +182,9 @@ const WorkloadView = ({
                   left: work.openPoints,
                   share: share ?? "",
               })
-            : fmt(text.saySpread, { share: Math.round(work.evenShare ?? 0) });
+            : fmt(text.saySpread, {
+                  share: fmt(text.points, { count: Math.round(work.evenShare ?? 0) }),
+              });
     })();
 
     const due = (() => {

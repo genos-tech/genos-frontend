@@ -5837,7 +5837,7 @@ export const hi: DeepPartial<FullMessages> = {
                 sayTooMuch:
                     "{person} पर बहुत ज़्यादा काम है: बचे {left} प्रयास अंकों में से {points}। बराबर हिस्सा लगभग {share} है।",
                 saySpread:
-                    "काम बँटा हुआ है: कोई भी बराबर हिस्से (लगभग {share} अंक) से बहुत ऊपर नहीं है।",
+                    "काम बँटा हुआ है: कोई भी बराबर हिस्से (लगभग {share}) से बहुत ऊपर नहीं है।",
                 todayIs: "आज {date} है।",
                 milestone: {
                     dueIn: "यह माइलस्टोन {date} को देय है, {count, plural, one {# दिन} other {# दिन}} में।",

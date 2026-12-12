@@ -8559,7 +8559,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "只有 {person} 有未完成的工作：剩余 {left} 分中的 {points} 分。其余无人负责。",
                 sayTooMuch:
                     "{person} 的工作过多：剩余 {left} 分中占 {points} 分。平均分配约为 {share} 分。",
-                saySpread: "工作分配均衡：没有人远超平均值（约 {share} 分）。",
+                saySpread: "工作分配均衡：没有人远超平均值（约 {share}）。",
                 todayIs: "今天是 {date}。",
                 milestone: {
                     dueIn: "此里程碑的截止日期是 {date}，还有 {count, plural, other {# 天}}。",
