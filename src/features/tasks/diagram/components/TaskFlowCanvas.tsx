@@ -638,8 +638,13 @@ const CanvasInner = ({
                     if (!removed.ok) return fail(removed.error ?? t.tasks.diagram.errors.update);
                     const res = await create();
                     if (!res.ok) {
-                        await createTaskDependency(blockerTaskId, blockedTaskId, accessToken);
-                        return fail(res.error);
+                        const restored = await createTaskDependency(
+                            blockerTaskId,
+                            blockedTaskId,
+                            accessToken
+                        );
+                        // Not restored: that reason matters more, the old link is not back.
+                        return fail(restored.ok ? res.error : restored.error);
                     }
                 } else {
                     // New link first, so a refused move leaves the old one saved (MIP-3161).

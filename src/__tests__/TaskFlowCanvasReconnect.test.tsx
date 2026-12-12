@@ -63,7 +63,7 @@ const renderCanvas = async () => {
             <TaskFlowCanvas
                 hideClosed={false}
                 myself={{ userId: "u1", teamId: "t1" } as never}
-                projectId={1}
+                projectId={9}
                 rootTaskId={5}
                 usePM={{} as never}
                 useTM={{ currentPreviewTaskId: -1, loadUpdatedTask } as never}
@@ -72,6 +72,7 @@ const renderCanvas = async () => {
         </CssVarsProvider>
     );
     await waitFor(() => expect(loadTaskGraph).toHaveBeenCalledTimes(1));
+    expect(flow.onReconnect).toBeDefined();
 };
 
 const move = (source: number, target: number) =>
@@ -102,6 +103,7 @@ const writes = () =>
 describe("TaskFlowCanvas: moving a dependency line", () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        flow.onReconnect = undefined;
         loadTaskGraph.mockResolvedValue({
             tasks: [],
             structureEdges: [],
@@ -120,7 +122,7 @@ describe("TaskFlowCanvas: moving a dependency line", () => {
 
         expect(writes()).toEqual(["create 1>3", "delete 7"]);
         expect(loadTaskGraph).toHaveBeenCalledTimes(2);
-        expect(loadUpdatedTask).toHaveBeenCalledWith(1);
+        expect(loadUpdatedTask).toHaveBeenCalledWith(9);
         expect(screen.queryByRole("alert")).toBeNull();
     });
 
@@ -171,6 +173,18 @@ describe("TaskFlowCanvas: moving a dependency line", () => {
 
         expect(writes()).toEqual(["delete 7", "create 2>1", "create 1>2"]);
         expect(screen.getByRole("alert").textContent).toContain(LOOP);
+    });
+
+    it("says why when the old link cannot be put back", async () => {
+        createTaskDependency
+            .mockResolvedValueOnce({ ok: false, error: LOOP })
+            .mockResolvedValueOnce({ ok: false, error: "Not restored." });
+        await renderCanvas();
+
+        await move(2, 1);
+
+        expect(loadTaskGraph).toHaveBeenCalledTimes(2);
+        expect(screen.getByRole("alert").textContent).toContain("Not restored.");
     });
 
     it("creates nothing when the link to turn round cannot be removed", async () => {
