@@ -365,10 +365,10 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         />
                     ) : (
                         <LineMapSvg
-                            due={due}
-                            dueMover={dueMover}
                             canLink={canLink}
                             canMove={canMove}
+                            due={due}
+                            dueMover={dueMover}
                             hintId={hintId}
                             links={links}
                             model={shown}

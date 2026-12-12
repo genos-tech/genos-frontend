@@ -654,10 +654,10 @@ export const LineMapSvg = ({
                         tip={text.dueDrag}
                         x={marks?.due ?? x(dueShown!)}
                         onBlur={dueMover.onBlur}
+                        onPress={pressDue}
                         onKeyDown={(e) => {
                             if (due) due.mover.onKey(e, due.taskId, rtl);
                         }}
-                        onPress={pressDue}
                     />
                 )}
             </Box>

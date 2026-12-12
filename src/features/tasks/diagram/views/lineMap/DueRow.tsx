@@ -42,7 +42,8 @@ export const DueRow = ({
                 aria-describedby={hintId}
                 aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
                 component="button"
-                data-due-row
+                title={text.dueDrag}
+                type="button"
                 sx={{
                     display: "flex",
                     alignItems: "center",
@@ -64,8 +65,7 @@ export const DueRow = ({
                     WebkitTouchCallout: "none",
                     "&:focus-visible": { outline: `2px solid ${g.focus}`, outlineOffset: -2 },
                 }}
-                title={text.dueDrag}
-                type="button"
+                data-due-row
                 onBlur={mover.onBlur}
                 onKeyDown={(e: React.KeyboardEvent) => void mover.onKey(e, taskId, rtl)}
                 onPointerDown={(e: React.PointerEvent) => {

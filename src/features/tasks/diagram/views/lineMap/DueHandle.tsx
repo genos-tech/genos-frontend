@@ -51,9 +51,9 @@ export const DueLabel = ({
             aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
             aria-label={text}
             cursor="ew-resize"
-            data-due-handle
             role="button"
             tabIndex={0}
+            data-due-handle
             onBlur={onBlur}
             onKeyDown={onKeyDown}
             onPointerDown={onPress}
