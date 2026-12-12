@@ -1,7 +1,7 @@
 import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
 
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PartialBlock } from "@blocknote/core";
 import { BlockNoteView } from "@blocknote/mantine";
 import { Box, Stack } from "@mui/joy";
@@ -20,6 +20,12 @@ import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { UserProps } from "../../types/admin";
 import { downloadFile } from "../../utils/downloadUtils";
+import {
+    holdImageBoxes,
+    imageBlockUrls,
+    isSizePlaceholder,
+    rememberImageSize,
+} from "../../utils/imageSize";
 import { ImageZoomModal } from "../messageBody/ImageZoomModal";
 import { useBlockNoteDictionary } from "./blockNoteI18n";
 import { useGenosSchema } from "./genos/genosSchema";
@@ -100,6 +106,19 @@ export const BnChatPreview = (props: BnChatPreviewProps) => {
     const editorBoxRef = useRef<HTMLDivElement>(null);
     useAnchorClickIntercept(editorBoxRef, urlLinkModal);
 
+    // Images hold their box before they load (MIP-3198).
+    const imageUrls = useMemo(() => imageBlockUrls(content), [content]);
+    useLayoutEffect(() => {
+        if (imageUrls.size && editorBoxRef.current) {
+            holdImageBoxes(editorBoxRef.current, imageUrls);
+        }
+    }, [imageUrls]);
+    const handleMediaLoad = (e: React.SyntheticEvent) => {
+        const img = e.target as HTMLImageElement;
+        const id = img.closest("[data-id]")?.getAttribute("data-id");
+        if (id) rememberImageSize(imageUrls.get(id), img.naturalWidth, img.naturalHeight);
+    };
+
     // Custom click handler
     const handleImageClick = (src: string) => {
         setSelectedImage(src);
@@ -116,7 +135,8 @@ export const BnChatPreview = (props: BnChatPreviewProps) => {
         if (target.tagName === "IMG" && !target.hasAttribute("data-custom-emoji")) {
             // (custom emoji are inline <img>s, not
             // zoomable/downloadable image blocks)
-            handleImageClick((target as HTMLImageElement).src);
+            const { src } = target as HTMLImageElement;
+            if (!isSizePlaceholder(src)) handleImageClick(src);
             return;
         }
 
@@ -140,7 +160,12 @@ export const BnChatPreview = (props: BnChatPreviewProps) => {
         // callers that render something ALONGSIDE a preview (the inbox card's
         // chips) can line up with the body text instead of guessing at the
         // padding between them. See `--inbox-preview-indent` in App.css.
-        <Box ref={editorBoxRef} className={bnBoxClassName} sx={{ px: "var(--bn-preview-box-px)" }}>
+        <Box
+            ref={editorBoxRef}
+            className={bnBoxClassName}
+            sx={{ px: "var(--bn-preview-box-px)" }}
+            onLoadCapture={handleMediaLoad}
+        >
             <BlockNoteView
                 className="bn-box"
                 editable={false}

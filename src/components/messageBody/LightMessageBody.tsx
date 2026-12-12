@@ -50,6 +50,12 @@ import { getMessages, useTranslation } from "../../i18n";
 import { UserProps } from "../../types/admin";
 import { downloadFile } from "../../utils/downloadUtils";
 import { entityRefToHref, HashEntityRef } from "../../utils/entityHref";
+import {
+    isSizePlaceholder,
+    knownImageSize,
+    rememberImageSize,
+    sizePlaceholder,
+} from "../../utils/imageSize";
 import { CustomEmojiImg } from "../editors/CustomEmojiImg";
 import { hashMentionTextSx } from "../editors/hashMentionHelpers";
 import { mentionChipSx } from "../editors/mentionHelpers";
@@ -476,8 +482,10 @@ const FileNameWithIcon = ({ url, name }: { url?: string; name?: string }) => (
  *    resolve synchronously, so they never flicker).
  *  - reserved vertical space until decode, so the row doesn't grow on
  *    first scroll and make Virtuoso re-measure (the "first scroll janky,
- *    second smooth" report). `data-media-loaded` drops the reservation on
- *    load — see the `.bn-visual-media-wrapper` rule in App.css.
+ *    second smooth" report). With a known size (`utils/imageSize`) the empty
+ *    image already has its final box (a blank picture of
+ *    that size stands in for `src`); without one, `data-media-loaded` holds
+ *    a fixed height until load — see `.bn-visual-media-wrapper` in App.css.
  */
 const LightImageBlock = ({
     block,
@@ -490,10 +498,20 @@ const LightImageBlock = ({
     const src = useProtectedMediaSrc(props.url);
     const { t } = useTranslation();
     const [loaded, setLoaded] = useState(false);
+    // Read once per URL: what this load measures is for the next mount.
+    const size = useMemo(() => knownImageSize(props.url), [props.url]);
     const showPreview = props.showPreview !== false;
+    // The blank picture has to be IN the element before the real URL goes in:
+    // the browser then keeps its box until the new picture has dimensions.
+    // Without this a public URL (a GIF), which is there from the first render,
+    // would collapse the box to nothing while it loads.
+    const [boxedUrl, setBoxedUrl] = useState<string>();
+    // A picture that will not load keeps the fixed reservation, as without a size.
+    const [failedUrl, setFailedUrl] = useState<string>();
+    const blank = size && (boxedUrl !== props.url || !src) ? sizePlaceholder(size) : undefined;
 
-    // A resized image stores its width; height stays unknown, so the CSS
-    // reservation carries the height. `fit-content` matches the editor's
+    // A resized image stores its width; the height follows the image's ratio.
+    // `fit-content` matches the editor's
     // default so an un-resized image is sized by its intrinsic width
     // (clamped by `.bn-editor img`).
     const wrapperWidth =
@@ -514,32 +532,49 @@ const LightImageBlock = ({
 
     return (
         <div className="bn-file-block-content-wrapper" style={{ width: wrapperWidth }}>
-            <div className="bn-visual-media-wrapper" data-media-loaded={loaded ? "true" : "false"}>
-                {src && (
+            <div
+                className="bn-visual-media-wrapper"
+                data-media-loaded={loaded || (size && failedUrl !== props.url) ? "true" : "false"}
+            >
+                {/* With a known size the element is there before `src` is (a
+                    protected URL resolves to a blob first), as a blank picture
+                    of that size. */}
+                {(src || size) && (
                     <img
+                        // A new URL starts again: the same blank `src` would fire no `load`.
+                        key={props.url}
                         alt={props.name || props.caption || t.common.editor.blockNoteImage}
                         className="bn-visual-media"
                         contentEditable={false}
                         // Decode off the main thread and only fetch as the row
                         // nears the viewport, so flinging past images never
                         // blocks a scroll frame on decode. The space is already
-                        // reserved by the `.bn-visual-media-wrapper` min-height
-                        // (released on load), so a late-arriving image fills its
-                        // held slot instead of growing the row — no reflow, and
+                        // reserved (by the blank picture, or the wrapper's min-height),
+                        // so a late-arriving image fills its held slot instead
+                        // of growing the row — no reflow, and
                         // nothing for the iOS scroll-correction to overshoot on
                         // (see the defaultItemHeight note in MessageListRenderer).
                         decoding="async"
                         draggable={false}
                         loading="lazy"
                         role="button"
-                        src={src}
+                        src={blank ?? src}
                         tabIndex={0}
-                        onClick={() => onImageZoom(src)}
-                        onLoad={() => setLoaded(true)}
+                        onClick={() => src && onImageZoom(src)}
+                        onError={() => (blank ? setBoxedUrl(props.url) : setFailedUrl(props.url))}
+                        onLoad={(event) => {
+                            if (isSizePlaceholder(event.currentTarget.getAttribute("src") ?? "")) {
+                                setBoxedUrl(props.url);
+                                return;
+                            }
+                            const { naturalWidth, naturalHeight } = event.currentTarget;
+                            rememberImageSize(props.url, naturalWidth, naturalHeight);
+                            setLoaded(true);
+                        }}
                         onKeyDown={(event) => {
                             if (event.key === "Enter" || event.key === " ") {
                                 event.preventDefault();
-                                onImageZoom(src);
+                                if (src) onImageZoom(src);
                             }
                         }}
                     />

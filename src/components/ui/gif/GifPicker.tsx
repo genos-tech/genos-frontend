@@ -7,6 +7,7 @@ import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { GifResult, searchGifs } from "../../../services/gifApi";
 import { g } from "../../../theme/tokens";
+import { withImageSize } from "../../../utils/imageSize";
 import { SearchField } from "../fields/SearchField";
 import { PlainButton } from "../PlainButton";
 
@@ -166,7 +167,10 @@ export const GifPicker = ({
                                     "&:hover": { outline: `2px solid ${g.accent.solid}` },
                                 }}
                                 onClick={() => {
-                                    onSelect({ url: gif.url, title: gif.title });
+                                    onSelect({
+                                        url: withImageSize(gif.url, gif),
+                                        title: gif.title,
+                                    });
                                     setShowGifPicker(false);
                                 }}
                             >

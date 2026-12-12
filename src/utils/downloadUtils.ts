@@ -72,7 +72,7 @@ export const downloadFile = async (rawUrl: string, filename?: string): Promise<v
         // Extract proper filename from URL if not provided
         let finalFilename = filename;
         if (!finalFilename) {
-            const urlParts = url.split("/");
+            const urlParts = url.split("#")[0].split("/");
             const urlFilename = urlParts[urlParts.length - 1];
             if (urlFilename && urlFilename.includes(".")) {
                 finalFilename = decodeURIComponent(urlFilename);
