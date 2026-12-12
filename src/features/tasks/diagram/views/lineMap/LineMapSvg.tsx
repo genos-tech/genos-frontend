@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
@@ -8,6 +8,7 @@ import { formatMonthDay } from "../../../../../utils/calendarDate";
 import {
     AXIS_HEIGHT,
     buildAxis,
+    dayAtPointer,
     fitLabel,
     isoOfDay,
     isWeekend,
@@ -23,8 +24,9 @@ import {
 } from "../../utils/lineMapGeometry";
 import { ArrowAction, LinkHandle, LinkPreview } from "./LineMapLinkUi";
 import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
+import { MoveMark } from "./MoveMark";
 import { StopCard } from "./StopCard";
-import type { DotMoveApi } from "./useDotMove";
+import { useDotAt, type DotMoveApi, type DragTrack } from "./useDotMove";
 import { useHotArrow } from "./useHotArrow";
 import { useLinkDrag } from "./useLinkDrag";
 import type { LinksApi } from "./useLinks";
@@ -99,14 +101,23 @@ export const LineMapSvg = ({
     // While a dot moves, stops are drawn where the preview puts them, and the map grows to the
     // later side when one goes past its end. Rows and titles stay where they were.
     const { move } = mover;
+    const at = useDotAt(mover);
     const dayFor = (taskId: number, day: number) => {
         if (!move) return day;
+        // The dot in hand is drawn under the pointer, between two days if it is there.
+        if (taskId === move.taskId) return at ?? move.day;
         const end = info.get(taskId)?.scheduled.end;
         return end ? epochOf(end) : day;
     };
-    const lastDay = move
-        ? Math.max(axis.lastDay, ...map.stops.map((s) => dayFor(s.taskId, s.day) + 2))
-        : axis.lastDay;
+    // It does not shrink again before the drop: that would pull the map from under the pointer.
+    const grownTo = useRef(0);
+    grownTo.current = move
+        ? Math.max(
+              grownTo.current,
+              ...map.stops.map((s) => Math.ceil(dayFor(s.taskId, s.day)) + 2)
+          )
+        : 0;
+    const lastDay = Math.max(axis.lastDay, grownTo.current);
     const view =
         lastDay === axis.lastDay
             ? axis
@@ -116,6 +127,12 @@ export const LineMapSvg = ({
                   width: Math.ceil((lastDay - axis.firstDay) * axis.dayPx + PAD_X * 2),
               };
     const x = (day: number) => xOfDay(view, day);
+    // What a held dot is measured against is what is on the screen now. A map drawn anew under
+    // the pointer (it grew, the window or the data changed) has the dot follow again.
+    const viewRef = useRef(view);
+    viewRef.current = view;
+    const { refollow } = mover;
+    useLayoutEffect(() => refollow(), [refollow, axis, view.width]);
     const dim = (id: number) => (chain && !chain.has(id) ? DIM : 1);
     const dateLabel = (day: number) => formatMonthDay(isoOfDay(day), locale) ?? "";
 
@@ -230,6 +247,31 @@ export const LineMapSvg = ({
             ?.querySelector(`[data-stop="${selectedId}"]`)
             ?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
     }, [selectedId, visibleCount]);
+
+    const trackOf = (svg: SVGSVGElement): DragTrack => {
+        const scroller = svg.closest<HTMLElement>("[data-linemap-scroll]");
+        // `scrollLeft` may keep whole pixels only: the rest is carried to the next step.
+        let rest = 0;
+        return {
+            dayAt: (clientX) =>
+                svg.isConnected
+                    ? dayAtPointer(viewRef.current, svg.getBoundingClientRect(), clientX)
+                    : null,
+            view: () => {
+                const box = scroller?.getBoundingClientRect();
+                return box && box.width > 0
+                    ? { left: box.left, right: box.left + (scroller?.clientWidth || box.width) }
+                    : { left: -Infinity, right: Infinity };
+            },
+            scrollBy: (px) => {
+                if (!scroller) return;
+                const was = scroller.scrollLeft;
+                scroller.scrollLeft = was + px + rest;
+                const left = px + rest - (scroller.scrollLeft - was);
+                rest = Math.abs(left) < 1 ? left : 0;
+            },
+        };
+    };
 
     // The stop whose card shows: the one under the pointer, the keyboard focus or a finger.
     const { cardId, show, hover, leave, keep, hide } = useStopCard();
@@ -574,7 +616,10 @@ export const LineMapSvg = ({
                         // No text selection or touch menu under a drag.
                         userSelect: "none",
                         WebkitTouchCallout: "none",
-                        ...(move ? { cursor: "ew-resize" } : {}),
+                        // One cursor for the whole drag, also over the other stops.
+                        ...(move?.by === "pointer"
+                            ? { "&, & g[data-stop], & [data-dot]": { cursor: "ew-resize" } }
+                            : {}),
                         "& g[data-stop]:focus-visible .ring": {
                             stroke: g.focus,
                             strokeWidth: 3,
@@ -665,20 +710,31 @@ export const LineMapSvg = ({
                                     if (!task || map.axis !== "epochDay") return null;
                                     const s = task.scheduled;
                                     const endDay = epochOf(s.end ?? model.todayIso);
-                                    const sx = x(
+                                    const workStart = (end: number) =>
                                         workStartDay(
-                                            endDay,
+                                            end,
                                             s.effortDays,
                                             Math.min(
                                                 epochOf(s.start ?? s.end ?? model.todayIso),
-                                                endDay
+                                                end
                                             )
-                                        )
+                                        );
+                                    // Between two days, the work starts between their starts.
+                                    const end = dayFor(task.taskId, endDay);
+                                    const before = workStart(Math.floor(end));
+                                    const after = workStart(Math.ceil(end));
+                                    const sx = x(
+                                        before + (after - before) * (end - Math.floor(end))
                                     );
-                                    const ex = x(epochOf(s.end ?? model.todayIso));
+                                    const ex = x(end);
                                     const prev = i > 0 ? tasks[i - 1] : null;
                                     const px = prev
-                                        ? x(epochOf(prev.scheduled.end ?? model.todayIso))
+                                        ? x(
+                                              dayFor(
+                                                  prev.taskId,
+                                                  epochOf(prev.scheduled.end ?? model.todayIso)
+                                              )
+                                          )
                                         : null;
                                     const color = chainColor(critical.has(task.taskId));
                                     return (
@@ -732,25 +788,20 @@ export const LineMapSvg = ({
                                     (() => {
                                         const last = tasks[tasks.length - 1];
                                         if (!last) return null;
+                                        const end = dayFor(
+                                            last.taskId,
+                                            epochOf(last.scheduled.end ?? model.todayIso)
+                                        );
                                         return (
                                             <line
                                                 opacity={0.28 * dim(last.taskId)}
                                                 stroke={chainColor(critical.has(last.taskId))}
                                                 strokeLinecap="round"
                                                 strokeWidth={5}
+                                                x1={x(end)}
+                                                x2={x(Math.max(line.endDay, end))}
                                                 y1={y}
                                                 y2={y}
-                                                x1={x(
-                                                    epochOf(last.scheduled.end ?? model.todayIso)
-                                                )}
-                                                x2={x(
-                                                    Math.max(
-                                                        line.endDay,
-                                                        epochOf(
-                                                            last.scheduled.end ?? model.todayIso
-                                                        )
-                                                    )
-                                                )}
                                             />
                                         );
                                     })()}
@@ -779,6 +830,21 @@ export const LineMapSvg = ({
                             pointerEvents="none"
                             stroke={g.accent.solid}
                             strokeWidth={5}
+                        />
+                    )}
+                    {/* Under the stops, so the dot in hand lies over the ring it lands in. */}
+                    {move && (
+                        <MoveMark
+                            date={moveText}
+                            fromX={x(move.from)}
+                            height={height}
+                            landX={x(move.day)}
+                            r={R}
+                            width={view.width}
+                            x={x(dayFor(move.taskId, move.day))}
+                            y={yOf(
+                                map.lines[map.stopByTaskId.get(move.taskId)?.line ?? 0]?.row ?? 0
+                            )}
                         />
                     )}
                     {/* A title pushed a level away is tied to its stop. */}
@@ -886,11 +952,7 @@ export const LineMapSvg = ({
                                             onPointerDown={(e: React.PointerEvent) => {
                                                 if (!movable || !svgRef.current) return;
                                                 hide();
-                                                mover.press(e, s.taskId, {
-                                                    surface: svgRef.current,
-                                                    pxPerDay: axis.dayPx,
-                                                    rtl,
-                                                });
+                                                mover.press(e, s.taskId, trackOf(svgRef.current));
                                             }}
                                         >
                                             {!movable && !task.done && map.axis === "epochDay" && (
@@ -968,19 +1030,6 @@ export const LineMapSvg = ({
                                 );
                             })
                     )}
-                    {move && (
-                        <MoveMark
-                            date={moveText}
-                            fromX={x(move.from)}
-                            height={height}
-                            moved={move.day !== move.from}
-                            width={view.width}
-                            x={x(move.day)}
-                            y={yOf(
-                                map.lines[map.stopByTaskId.get(move.taskId)?.line ?? 0]?.row ?? 0
-                            )}
-                        />
-                    )}
                     {preview()}
                     <g aria-hidden="true" pointerEvents="none">
                         {froms.map((p) => (
@@ -1049,74 +1098,5 @@ export const LineMapSvg = ({
                 )}
             </Box>
         </>
-    );
-};
-
-/** What shows while a dot moves: where it was, a line up to the dates, and the new date. */
-const MoveMark = ({
-    x,
-    y,
-    fromX,
-    moved,
-    date,
-    width,
-    height,
-}: {
-    x: number;
-    y: number;
-    fromX: number;
-    moved: boolean;
-    date: string;
-    width: number;
-    height: number;
-}) => {
-    const w = labelWidth(date) + 12;
-    // Once moved, the chip trails back towards where the dot came from, so it stays in sight
-    // when the dot is held at the edge of the map.
-    const trail = moved ? Math.sign(x - fromX) * Math.max(0, w / 2 - 14) : 0;
-    const mid = Math.max(w / 2 + 1, Math.min(x - trail, width - w / 2 - 1));
-    return (
-        <g pointerEvents="none">
-            <line
-                stroke={g.accent.solid}
-                strokeDasharray="2 3"
-                x1={x}
-                x2={x}
-                y1={AXIS_HEIGHT - 2}
-                y2={height}
-            />
-            {moved && (
-                <circle
-                    cx={fromX}
-                    cy={y}
-                    fill="none"
-                    r={R}
-                    stroke={g.text.tertiary}
-                    strokeDasharray="2 2"
-                    strokeWidth={1.5}
-                />
-            )}
-            <circle cx={x} cy={y} fill="none" r={R + 5} stroke={g.accent.solid} strokeWidth={2} />
-            <rect
-                fill={g.surface.raised}
-                height={22}
-                rx={6}
-                stroke={g.accent.solid}
-                width={w}
-                x={mid - w / 2}
-                y={y - 40}
-            />
-            <text
-                data-testid="line-map-move"
-                fill={g.text.primary}
-                fontSize={11.5}
-                fontWeight={600}
-                textAnchor="middle"
-                x={mid}
-                y={y - 25}
-            >
-                {date}
-            </text>
-        </g>
     );
 };

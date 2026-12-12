@@ -1,10 +1,12 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
+import { rulerDay, type Ruler } from "../../utils/lineMapGeometry";
 import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
+import { RowRuler } from "./RowRuler";
 import { StopCard } from "./StopCard";
-import type { DotMoveApi } from "./useDotMove";
+import type { DotMoveApi, DragTrack } from "./useDotMove";
 import { useStopCard } from "./useStopCard";
 
 const ROW_H = 56;
@@ -13,8 +15,6 @@ const COL_W = 14;
 const COLS_MAX_W = 150;
 const PAD = 12;
 const R = 5.5;
-/** The list has no time axis: a row dragged sideways moves a day every so far. */
-const DAY_DRAG_PX = 24;
 
 type Props = {
     model: LineMapModel;
@@ -55,6 +55,29 @@ export const LineMapRows = ({
     // The row whose card shows: the one under the mouse, the keyboard focus or a finger.
     const { cardId, show, hover, leave, keep, hide } = useStopCard();
     const touched = useRef(false);
+    // The ruler of days over the row in hand, laid so that its day is under the finger.
+    const [ruler, setRuler] = useState<Ruler | null>(null);
+    const trackOf = (surface: HTMLElement, id: number, clientX: number): DragTrack => {
+        const box = () => surface.getBoundingClientRect();
+        let now: Ruler = {
+            day: map.stopByTaskId.get(id)?.day ?? 0,
+            x: clientX - box().left,
+            width: box().width,
+            slid: 0,
+        };
+        setRuler(now);
+        return {
+            dayAt: (at) => (surface.isConnected ? rulerDay(now, at - box().left, rtl) : null),
+            view: () => {
+                const { left, right, width } = box();
+                return width > 0 ? { left, right } : { left: -Infinity, right: Infinity };
+            },
+            scrollBy: (px) => {
+                now = { ...now, slid: now.slid + px };
+                setRuler(now);
+            },
+        };
+    };
     const ids = map.finishOrder.filter(
         (id) => (map.stopByTaskId.get(id)?.line ?? Infinity) < visibleCount && info.has(id)
     );
@@ -291,8 +314,7 @@ export const LineMapRows = ({
                         onPointerDown={(e: React.PointerEvent) => {
                             touched.current = e.pointerType !== "mouse";
                             const surface = e.currentTarget.parentElement;
-                            if (surface)
-                                mover.press(e, id, { surface, pxPerDay: DAY_DRAG_PX, rtl });
+                            if (surface) mover.press(e, id, trackOf(surface, id, e.clientX));
                         }}
                         onPointerEnter={(e: React.PointerEvent) => {
                             if (e.pointerType === "mouse" && !move) hover(id);
@@ -359,7 +381,23 @@ export const LineMapRows = ({
                     </Box>
                 );
             })}
-            {move && rowOf.has(move.taskId) && (
+            {move && move.by !== "keys" && ruler && rowOf.has(move.taskId) && (
+                <RowRuler
+                    height={rowH}
+                    move={move}
+                    mover={mover}
+                    rtl={rtl}
+                    ruler={ruler}
+                    text={moveText}
+                    top={rowOf.get(move.taskId)! * rowH}
+                    color={
+                        info.get(move.taskId)?.scheduled.late
+                            ? g.danger.solid
+                            : chainColor(critical.has(move.taskId))
+                    }
+                />
+            )}
+            {move?.by === "keys" && rowOf.has(move.taskId) && (
                 <Box
                     data-testid="line-map-move"
                     sx={{

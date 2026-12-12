@@ -88,26 +88,29 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     });
     const { move } = mover;
     // While a dot moves, the chain around it is drawn as it would be. Nothing is saved.
+    const moving = move?.taskId ?? null;
+    const movingDay = move?.day ?? null;
     const { shown, finishIso } = useMemo(() => {
-        if (!move || !data.graph) return { shown: model, finishIso: null };
-        const next = previewSchedule(data.graph, schedule, move.taskId, isoOfDay(move.day));
+        if (moving == null || movingDay == null || !data.graph)
+            return { shown: model, finishIso: null };
+        const next = previewSchedule(data.graph, schedule, moving, isoOfDay(movingDay));
         const info = new Map(model.info);
         // Where it would really finish, when that is another day than the one it is held on.
-        const held = isoOfDay(move.day);
-        const real = next.byId.get(move.taskId)?.end ?? null;
+        const held = isoOfDay(movingDay);
+        const real = next.byId.get(moving)?.end ?? null;
         for (const [id, task] of model.info) {
             const scheduled = next.byId.get(id) ?? task.scheduled;
-            if (id !== move.taskId) {
+            if (id !== moving) {
                 info.set(id, { ...task, scheduled });
                 continue;
             }
             // The moved dot is where the person holds it, also before what it waits on.
-            const end = isoOfDay(move.day);
+            const end = isoOfDay(movingDay);
             const start = scheduled.start && scheduled.start < end ? scheduled.start : end;
             info.set(id, { ...task, scheduled: { ...scheduled, start, end, estimated: false } });
         }
         return { shown: { ...model, info }, finishIso: real === held ? null : real };
-    }, [model, move, data.graph, schedule]);
+    }, [model, moving, movingDay, data.graph, schedule]);
     // What the chip over a moving dot says.
     const moveText = move
         ? [
