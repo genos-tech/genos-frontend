@@ -53,7 +53,8 @@ describe("GifPicker", () => {
 
         fireEvent.click(await screen.findByTestId("gif-picker-item-a"));
         expect(onSelect).toHaveBeenCalledWith({
-            url: "https://media.giphy.com/a/giphy.gif",
+            // The size the search returned rides in the fragment (MIP-3198).
+            url: "https://media.giphy.com/a/giphy.gif#size=480x270",
             title: "GIF a",
         });
         expect(setShowGifPicker).toHaveBeenCalledWith(false);
