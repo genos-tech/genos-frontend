@@ -1,9 +1,7 @@
 import { useRef } from "react";
 import { Box } from "@mui/joy";
 
-import { fmt } from "../../../../../i18n";
 import { g, type } from "../../../../../theme/tokens";
-import { isoOfDay } from "../../utils/lineMapGeometry";
 import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { StopCard } from "./StopCard";
 import type { DotMoveApi } from "./useDotMove";
@@ -26,6 +24,7 @@ type Props = {
     onPick: (taskId: number | null) => void;
     mover: DotMoveApi;
     canMove: (taskId: number) => boolean;
+    moveText: string;
     hintId: string;
 };
 
@@ -42,6 +41,7 @@ export const LineMapRows = ({
     onPick,
     mover,
     canMove,
+    moveText,
     hintId,
 }: Props) => {
     const { move } = mover;
@@ -78,6 +78,7 @@ export const LineMapRows = ({
 
     return (
         <Box
+            ref={mover.keepStill}
             aria-label={text.ariaLabel}
             role="group"
             sx={{ position: "relative", height: ids.length * rowH, minWidth: 0 }}
@@ -364,7 +365,7 @@ export const LineMapRows = ({
                         pointerEvents: "none",
                     }}
                 >
-                    {fmt(text.dueMark, { date: mover.dateText(isoOfDay(move.day)) })}
+                    {moveText}
                 </Box>
             )}
             {!move && cardId != null && info.has(cardId) && rowOf.has(cardId) && (

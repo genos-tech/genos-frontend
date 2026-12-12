@@ -67,16 +67,22 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                 dayNumber(model.todayIso),
                 ...model.map.lines.slice(0, model.visibleCount).map((l) => l.startDay)
             ) - 1,
+        // The stop may be drawn on another line now: focus it again, unless the person left it.
         onKeysSaved: (id) => {
-            if (document.activeElement === document.body) setFocusId(id);
+            const at = document.activeElement;
+            const own = at?.getAttribute("data-stop") ?? at?.getAttribute("data-row");
+            if (at === document.body || own === String(id)) setFocusId(id);
         },
     });
     const { move } = mover;
     // While a dot moves, the chain around it is drawn as it would be. Nothing is saved.
-    const shown = useMemo(() => {
-        if (!move || !data.graph) return model;
+    const { shown, finishIso } = useMemo(() => {
+        if (!move || !data.graph) return { shown: model, finishIso: null };
         const next = previewSchedule(data.graph, schedule, move.taskId, isoOfDay(move.day));
         const info = new Map(model.info);
+        // Where it would really finish, when that is another day than the one it is held on.
+        const held = isoOfDay(move.day);
+        const real = next.byId.get(move.taskId)?.end ?? null;
         for (const [id, task] of model.info) {
             const scheduled = next.byId.get(id) ?? task.scheduled;
             if (id !== move.taskId) {
@@ -88,13 +94,24 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
             const start = scheduled.start && scheduled.start < end ? scheduled.start : end;
             info.set(id, { ...task, scheduled: { ...scheduled, start, end, estimated: false } });
         }
-        return { ...model, info };
+        return { shown: { ...model, info }, finishIso: real === held ? null : real };
     }, [model, move, data.graph, schedule]);
+    // What the chip over a moving dot says.
+    const moveText = move
+        ? [
+              fmt(text.dueMark, { date: mover.dateText(isoOfDay(move.day)) }),
+              finishIso && `${text.finishes} ${mover.dateText(finishIso)}`,
+          ]
+              .filter(Boolean)
+              .join(" · ")
+        : "";
     const hintId = useId();
     const { cancel } = mover;
     useEffect(() => {
         if (move && !model.info.has(move.taskId)) cancel();
     }, [move, model.info, cancel]);
+    // Turned upright or back mid-move: the dot under the pointer is another one now.
+    useEffect(() => cancel, [upright, cancel]);
 
     // A pick that left the schedule (closed, deleted) clears itself.
     useEffect(() => {
@@ -292,6 +309,7 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                             hintId={hintId}
                             model={shown}
                             mover={mover}
+                            moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
                             onPick={setSelectedId}
@@ -303,6 +321,7 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
                             hintId={hintId}
                             model={shown}
                             mover={mover}
+                            moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
                             width={mapWidth}

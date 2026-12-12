@@ -512,6 +512,7 @@ describe("complex dependencies", () => {
                     mover={{ move: null } as never}
                     canMove={() => false}
                     hintId="hint"
+                    moveText=""
                 />
             );
         };

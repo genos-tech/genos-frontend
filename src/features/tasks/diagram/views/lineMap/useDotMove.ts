@@ -134,6 +134,8 @@ export const useDotMove = (options: Options) => {
             const follow = () => {
                 const m = moveRef.current;
                 if (!m || m.by !== "pointer") return;
+                // The map was swapped under the pointer (a phone turned): nothing to measure.
+                if (!surface.isConnected) return cancel();
                 const day = Math.max(
                     Math.min(m.from, latest.current.minDay),
                     m.from + Math.round((along(lastX) - origin) / pxPerDay)
@@ -175,7 +177,10 @@ export const useDotMove = (options: Options) => {
             const onUp = () => {
                 done();
                 if (!started) return;
-                swallowNextClick();
+                if (!surface.isConnected) return cancel();
+                // A click that slipped a few pixels stays a click.
+                const m = moveRef.current;
+                if (m && m.day !== m.from) swallowNextClick();
                 void save();
             };
             const onCancel = () => {
@@ -194,7 +199,7 @@ export const useDotMove = (options: Options) => {
                 });
                 onCancel();
             };
-            // Once a finger drags, the page must not scroll or open a menu under it.
+            // Once a finger drags, no menu opens under it (`keepStill` holds the scroll).
             const hold = (ev: Event) => {
                 if (started) ev.preventDefault();
             };
@@ -206,7 +211,6 @@ export const useDotMove = (options: Options) => {
                 window.removeEventListener("pointercancel", onCancel);
                 window.removeEventListener("blur", onCancel);
                 window.removeEventListener("keydown", onKey, true);
-                window.removeEventListener("touchmove", hold);
                 window.removeEventListener("contextmenu", hold, true);
                 release.current = () => {};
             };
@@ -215,7 +219,6 @@ export const useDotMove = (options: Options) => {
             window.addEventListener("pointercancel", onCancel);
             window.addEventListener("blur", onCancel);
             window.addEventListener("keydown", onKey, true);
-            window.addEventListener("touchmove", hold, { passive: false });
             window.addEventListener("contextmenu", hold, true);
             release.current = done;
             if (touch) timer = window.setTimeout(start, LONG_PRESS_MS);
@@ -276,9 +279,22 @@ export const useDotMove = (options: Options) => {
         return was;
     }, []);
 
+    /**
+     * For the box the dots are in. The browser decides when a finger lands whether its moves can
+     * be stopped, so this listener is there beforehand: a drag then does not scroll the page.
+     */
+    const keepStill = useCallback((el: Element | null) => {
+        if (!el) return;
+        const hold = (ev: Event) => {
+            if (moveRef.current?.by === "pointer") ev.preventDefault();
+        };
+        el.addEventListener("touchmove", hold, { passive: false });
+        return () => el.removeEventListener("touchmove", hold);
+    }, []);
+
     useEffect(() => () => release.current(), []);
 
-    return { move, press, onKey, onBlur, cancel, swallowed, dateText };
+    return { move, press, onKey, onBlur, cancel, swallowed, dateText, keepStill };
 };
 
 export type DotMoveApi = ReturnType<typeof useDotMove>;

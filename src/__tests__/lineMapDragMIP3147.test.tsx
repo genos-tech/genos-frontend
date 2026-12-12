@@ -259,6 +259,60 @@ describe("dragging a dot", () => {
     });
 });
 
+describe("what the preview promises", () => {
+    it("says where a task held before its blocker would really finish", () => {
+        const graph = graphOf();
+        graph.tasks[2] = { ...graph.tasks[2], dueDate: "2026-12-15" };
+        const { container } = renderView(dataOf(graph));
+        pointer(dot(container, 11), "down", 500);
+        pointer(window, "move", 500 - 7 * DAY);
+        // Due Dec 8, but it waits on a task that ends Dec 9.
+        expect(screen.getByTestId("line-map-move").textContent).toBe(
+            "Due Dec 8 · Finishes Dec 10"
+        );
+    });
+
+    it("keeps a click that slipped a few pixels a click", async () => {
+        const { container, changeTask } = renderView();
+        pointer(dot(container, 10), "down", 200);
+        pointer(window, "move", 206);
+        pointer(window, "up", 206);
+        fireEvent.click(stop(container, 10));
+        await flush();
+        expect(changeTask).not.toHaveBeenCalled();
+        expect(screen.getByTestId("line-map-panel")).toBeTruthy();
+    });
+
+    it("drops a move when the map turns upright under it", async () => {
+        const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get");
+        width.mockReturnValue(900);
+        let turn: () => void = () => {};
+        vi.stubGlobal(
+            "ResizeObserver",
+            class {
+                constructor(private cb: (entries: unknown[]) => void) {}
+                observe(el: Element) {
+                    const before = turn;
+                    turn = () => {
+                        before();
+                        if (el.isConnected) this.cb([{ contentRect: { width: 390 } }]);
+                    };
+                }
+                disconnect() {}
+            }
+        );
+        const { container, changeTask } = renderView();
+        pointer(dot(container, 10), "down", 200);
+        pointer(window, "move", 200 + 2 * DAY);
+        act(() => turn());
+        expect(screen.queryByTestId("line-map-move")).toBeNull();
+        pointer(window, "up", 200 + 2 * DAY);
+        await flush();
+        expect(changeTask).not.toHaveBeenCalled();
+        vi.unstubAllGlobals();
+    });
+});
+
 describe("the keyboard", () => {
     it("moves a day with Shift and an arrow, then arrows, and Enter saves once", async () => {
         const { container, changeTask } = renderView();

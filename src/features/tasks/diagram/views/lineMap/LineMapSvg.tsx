@@ -37,6 +37,8 @@ type Props = {
     onPick: (taskId: number | null) => void;
     mover: DotMoveApi;
     canMove: (taskId: number) => boolean;
+    /** What the chip over a moving dot says. */
+    moveText: string;
     /** The id of the sentence that says how a date is changed from the keyboard. */
     hintId: string;
 };
@@ -64,6 +66,7 @@ export const LineMapSvg = ({
     onPick,
     mover,
     canMove,
+    moveText,
     hintId,
 }: Props) => {
     const { locale } = useTranslation(withTasks);
@@ -391,7 +394,7 @@ export const LineMapSvg = ({
                     </text>
                 )}
             </Box>
-            <Box sx={{ position: "relative", width: "max-content" }}>
+            <Box ref={mover.keepStill} sx={{ position: "relative", width: "max-content" }}>
                 <Box
                     ref={svgRef}
                     aria-label={text.ariaLabel}
@@ -767,14 +770,12 @@ export const LineMapSvg = ({
                     )}
                     {move && (
                         <MoveMark
+                            date={moveText}
                             fromX={x(move.from)}
                             height={height}
                             moved={move.day !== move.from}
                             width={view.width}
                             x={x(move.day)}
-                            date={fmt(text.dueMark, {
-                                date: mover.dateText(isoOfDay(move.day)),
-                            })}
                             y={yOf(
                                 map.lines[map.stopByTaskId.get(move.taskId)?.line ?? 0]?.row ?? 0
                             )}
