@@ -1,5 +1,5 @@
 // Schedule maths for the task graph (MIP-3110, plan MIP-2961): the numbers the schedule views
-// (Runway, Line map, Workload) draw, worked out from a loaded `TaskGraph`. Pure: no React, no
+// (Runway, Line map) draw, worked out from a loaded `TaskGraph`. Pure: no React, no
 // network, nothing saved. Worked-out dates are only ever drawn, never written to a task.
 //
 // Rules, in short:
@@ -18,9 +18,6 @@ import { parseCalendarDate } from "../../../../utils/calendarDate";
 import { isOpenBlockerStatus } from "../../utils/blockerStatus";
 import { effectiveStatusOf, selectAncestorVerdicts } from "../../utils/closedByAncestor";
 import type { TaskGraph } from "../types";
-
-/** The key of tasks without an assignee in `Schedule.load`. */
-export const NO_ASSIGNEE = "";
 
 export type ScheduleOptions = {
     /** Days of work per effort level (`Minimal` ... `Extensive`). */
@@ -80,8 +77,6 @@ export type Schedule = {
     targetSource: TargetSource;
     /** The latest expected finish over all work items. */
     expectedFinish: string | null;
-    /** Per assignee (`NO_ASSIGNEE` for none): working day (YYYY-MM-DD) -> days of work that day. */
-    load: Map<string, Map<string, number>>;
 };
 
 // ---- working-day arithmetic on epoch day numbers (days since 1970-01-01, UTC, no time zone) ----
@@ -126,40 +121,6 @@ const isoOf = (n: number): string => {
     return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
 };
 
-/** The Monday of the week of a YYYY-MM-DD day; the input itself when it is not a date. */
-export const weekStartIso = (iso: string): string => {
-    const n = dayNumber(iso);
-    return n == null ? iso : isoOf(weekOf(n) * 7 - 3);
-};
-
-/** The working days (YYYY-MM-DD) from `a` to `b`, both included; empty when `b` is before `a`. */
-export const workdaysFromIso = (a: string, b: string): string[] => {
-    const from = dayNumber(a);
-    const to = dayNumber(b);
-    const out: string[] = [];
-    if (from == null || to == null) return out;
-    for (let d = from; d <= to; d++) if (isWorkday(d)) out.push(isoOf(d));
-    return out;
-};
-
-/** How one work item's days of work are spread: the working days it may occupy and the share of
- *  each. An undated task is spread from its earliest start to its latest end; a late one counts
- *  one day. Null when the task has no dates. `Schedule.load` is the sum of these. */
-export const workloadSpread = (
-    task: Pick<ScheduledTask, "start" | "end" | "estimated" | "late" | "latestEnd" | "effortDays">
-): { days: string[]; perDay: number } | null => {
-    const from = dayNumber(task.start);
-    const end = dayNumber(task.end);
-    if (from == null || end == null) return null;
-    const latest = dayNumber(task.latestEnd);
-    const last = task.estimated && latest != null ? Math.max(latest, end) : end;
-    const days: string[] = [];
-    for (let d = from; d <= last; d++) if (isWorkday(d)) days.push(isoOf(d));
-    // A due date on a weekend can fall before the first working day: the work goes on that day.
-    if (days.length === 0) days.push(isoOf(nextWorkday(Math.max(from, last))));
-    return { days, perDay: (task.late ? 1 : task.effortDays) / days.length };
-};
-
 // ---- the schedule ----
 
 const OPEN_WAITING = new Set(["pending", "blocked"]);
@@ -176,7 +137,6 @@ export const computeSchedule = (
         target: null,
         targetSource: "none",
         expectedFinish: null,
-        load: new Map(),
     };
     const today = dayNumber(todayIso);
     if (today == null) return empty;
@@ -397,17 +357,6 @@ export const computeSchedule = (
         byId.set(out.taskId, out);
     }
 
-    // 7. Load: each task's days of work on the working days it may occupy (`workloadSpread`).
-    const load = new Map<string, Map<string, number>>();
-    for (const task of tasks) {
-        const spread = workloadSpread(task);
-        if (!spread) continue;
-        const key = task.assigneeId ?? NO_ASSIGNEE;
-        let perDay = load.get(key);
-        if (!perDay) load.set(key, (perDay = new Map()));
-        for (const d of spread.days) perDay.set(d, (perDay.get(d) ?? 0) + spread.perDay);
-    }
-
     return {
         today: todayIso,
         tasks,
@@ -415,7 +364,6 @@ export const computeSchedule = (
         target: target == null ? null : isoOf(target),
         targetSource,
         expectedFinish: expected == null ? null : isoOf(expected),
-        load,
     };
 };
 

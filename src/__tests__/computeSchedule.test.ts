@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { TaskGraph } from "../features/tasks/diagram/types";
-import {
-    computeSchedule,
-    NO_ASSIGNEE,
-    type Schedule,
-} from "../features/tasks/diagram/utils/computeSchedule";
+import { computeSchedule, type Schedule } from "../features/tasks/diagram/utils/computeSchedule";
 import type { TaskTableProps } from "../types/tasks";
 
 // MIP-3110. Today is Monday 2026-12-07 in most tests; the milestone is due Friday 2026-12-18.
@@ -273,36 +269,6 @@ describe("computeSchedule: the 12-task drawing", () => {
             },
         });
     });
-
-    it("load per person, dated", () => {
-        const s = computeSchedule(example(false), TODAY);
-        const ben = s.load.get("ben");
-        const aiko = s.load.get("aiko");
-        expect(ben?.get("2026-12-07")).toBeCloseTo(0.75);
-        expect(ben?.get("2026-12-11")).toBeCloseTo(2);
-        expect(ben?.get("2026-12-14")).toBeCloseTo(1);
-        expect(ben?.get("2026-12-16")).toBeCloseTo(0.5);
-        expect(ben?.has("2026-12-17")).toBe(false);
-        expect(aiko?.get("2026-12-09")).toBeCloseTo(1.1);
-        expect(aiko?.get("2026-12-15")).toBeCloseTo(1.2666667);
-        expect(aiko?.get("2026-12-18")).toBeCloseTo(1.1);
-        // Work is conserved: the sum of a person's days is the sum of their tasks' days.
-        const sum = (m?: Map<string, number>) =>
-            [...(m?.values() ?? [])].reduce((a, b) => a + b, 0);
-        expect(sum(ben)).toBeCloseTo(7); // 45, 46, 47, 48: 3 + 2 + 1 + 1
-        // 43 is late (due Dec 4), so it counts one day: 1 + 2 (44) + 1 (49) + 2 (50) + 1 (51) + 1 (52)
-        expect(sum(aiko)).toBeCloseTo(8);
-    });
-
-    it("load per person, almost no dates (an undated task spreads to its latest end)", () => {
-        const s = computeSchedule(example(true), TODAY);
-        const aiko = s.load.get("aiko");
-        const ben = s.load.get("ben");
-        expect(aiko?.get("2026-12-07")).toBeCloseTo(0.7111111);
-        expect(aiko?.get("2026-12-17")).toBeCloseTo(1.3777778);
-        expect(ben?.get("2026-12-11")).toBeCloseTo(1.5166667);
-        expect(ben?.get("2026-12-17")).toBeCloseTo(0.3333333);
-    });
 });
 
 describe("computeSchedule: single rules", () => {
@@ -530,18 +496,6 @@ describe("computeSchedule: single rules", () => {
             expect(t.end).not.toBeNull();
             expect(t.spareDays).not.toBeNull();
         }
-    });
-
-    it("no assignee: the load goes under NO_ASSIGNEE", () => {
-        const s = computeSchedule(
-            graph([
-                root(),
-                { id: 2, parent: 1, who: null, effort: "Moderate", due: "2026-12-08" },
-            ]),
-            TODAY
-        );
-        expect(s.load.get(NO_ASSIGNEE)?.get("2026-12-07")).toBeCloseTo(1);
-        expect(s.load.get(NO_ASSIGNEE)?.get("2026-12-08")).toBeCloseTo(1);
     });
 
     it("effort days and undated estimates are options", () => {

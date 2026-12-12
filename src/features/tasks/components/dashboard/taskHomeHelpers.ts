@@ -6,14 +6,19 @@ import { EffectiveTask } from "../../utils/effectiveTasks";
 import { dueBucket, DueBucket, effortPoints } from "../../utils/taskWeight";
 import type { CapacityEntry } from "./taskHomeTypes";
 
+/** A task that is part of someone's load: not done (its own status or an ancestor's), and not a
+ *  milestone's row (its tasks carry the effort). */
+export const isCapacityTask = (t: EffectiveTask): boolean =>
+    t.effectiveStatus !== "Closed" && t.isMilestone !== true;
+
 export const buildCapacityMap = (
     tasks: EffectiveTask[],
-    unassignedLabel: string
+    unassignedLabel: string,
+    now?: Date
 ): Map<string, CapacityEntry> => {
     const map = new Map<string, CapacityEntry>();
     for (const t of tasks) {
-        if (t.effectiveStatus === "Closed") continue;
-        if (t.isMilestone === true) continue;
+        if (!isCapacityTask(t)) continue;
         const id = t.assigneeId || "__unassigned__";
         const entry = map.get(id) || {
             id,
@@ -28,7 +33,7 @@ export const buildCapacityMap = (
             count: 0,
         };
         const pts = effortPoints(t.effortLevel);
-        const bucket = dueBucket(t.dueDate);
+        const bucket = dueBucket(t.dueDate, now);
         entry.buckets[bucket] += pts;
         entry.total += pts;
         entry.count += 1;

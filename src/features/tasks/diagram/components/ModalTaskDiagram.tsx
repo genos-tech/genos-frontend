@@ -408,7 +408,7 @@ export const ModalTaskDiagram = ({
                         otherwise-clean tree would be a no-op and the
                         button would be confusing. */}
             {/* Not in Workload: closed tasks have no work left to draw there. */}
-            {(overview?.closed ?? 0) > 0 && view !== "workload" && (
+            {(overview?.closed ?? 0) > 0 && !activeScheduleView?.ownSummary && (
                 <AppTooltip
                     placement="bottom"
                     title={
@@ -492,8 +492,13 @@ export const ModalTaskDiagram = ({
                         <TaskGraphViewFrame
                             active={view}
                             defaultView={preferredView}
-                            headline={schedule && <ScheduleHeadlineLine schedule={schedule} />}
                             views={viewOptions}
+                            headline={
+                                schedule &&
+                                !activeScheduleView?.ownSummary && (
+                                    <ScheduleHeadlineLine schedule={schedule} />
+                                )
+                            }
                             onSelect={setChosenView}
                             onSetDefault={setPreferredView}
                         >
