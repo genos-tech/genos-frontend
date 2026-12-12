@@ -2579,6 +2579,9 @@ export const tasks = {
                 noLinksShort: "{count} without links",
                 outsideShort: "{count} blocked from outside",
                 dueAfterParentShort: "{count} due after their parent",
+                sharedShort:
+                    "{count, plural, one {# task shares a person; dates may be early} other {# tasks share a person; dates may be early}}",
+                shared: "Genos lets one person work on several tasks at once. {count, plural, one {# task is} other {# tasks are}} planned on the same days as another of the same person, so the work can finish later.",
             },
             outside: {
                 milestone: "outside this milestone",

@@ -1,7 +1,12 @@
 // What the Line map says in words (MIP-3116): which chain decides when the work ends, and how
 // much the dates can be trusted. Pure: reads the schedule and the layout.
 import type { TaskGraph } from "../types";
-import { DEFAULT_SCHEDULE_OPTIONS, type Schedule, type ScheduledTask } from "./computeSchedule";
+import {
+    DEFAULT_SCHEDULE_OPTIONS,
+    workSpan,
+    type Schedule,
+    type ScheduledTask,
+} from "./computeSchedule";
 import type { LineMap, LineMapLine } from "./layoutLineMap";
 
 export type LineMapFacts = {
@@ -25,6 +30,8 @@ export type LineMapFacts = {
     anyLink: boolean;
     /** Tasks that wait on something outside this graph. */
     waitingOutside: number;
+    /** Tasks planned on the same days as another task of the same person. */
+    sharedPerson: number;
     /** Tasks that wait on each other in a loop. */
     loop: ScheduledTask[];
 };
@@ -60,6 +67,34 @@ export const tasksInLoops = (schedule: Schedule): ScheduledTask[] => {
     };
     for (const t of schedule.tasks) if (!index.has(t.taskId)) visit(t.taskId);
     return out.sort((a, b) => a.taskId - b.taskId);
+};
+
+/**
+ * How many tasks are planned for one person on the same days as another of theirs. The schedule
+ * lets them run at once, so its finish can be early (MIP-3160). Tasks that queue on a link do
+ * not share days.
+ */
+export const sharedPersonCount = (schedule: Schedule): number => {
+    const byPerson = new Map<string, { id: number; from: number; to: number }[]>();
+    for (const t of schedule.tasks) {
+        const span = t.assigneeId ? workSpan(t) : null;
+        if (!span) continue;
+        const item = { id: t.taskId, from: span[0], to: span[1] };
+        const list = byPerson.get(t.assigneeId as string);
+        if (list) list.push(item);
+        else byPerson.set(t.assigneeId as string, [item]);
+    }
+    const shared = new Set<number>();
+    for (const list of byPerson.values()) {
+        list.sort((a, b) => a.from - b.from);
+        // The task seen so far that ends last: an overlap with any earlier one is one with it.
+        let last = list[0];
+        for (const item of list.slice(1)) {
+            if (item.from <= last.to) shared.add(last.id).add(item.id);
+            if (item.to > last.to) last = item;
+        }
+    }
+    return shared.size;
 };
 
 /** From `taskId` back through what it waits on, the tightest blocker each step (least spare,
@@ -155,6 +190,7 @@ export const lineMapFacts = (
         noLinks,
         anyLink: held.size > 0,
         waitingOutside,
+        sharedPerson: sharedPersonCount(schedule),
         loop: tasksInLoops(schedule),
     };
 };

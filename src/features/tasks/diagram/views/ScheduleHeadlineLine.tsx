@@ -93,7 +93,7 @@ export const ScheduleHeadlineLine = ({ schedule }: { schedule: Schedule }) => {
             )}
             {h.noSpare > 0 && (
                 <InfoTip placement="bottom" sx={countSx} title={tips.noSpare}>
-                    <ToneLabel tone="warning">{fmt(text.noSpare, { count: h.noSpare })}</ToneLabel>
+                    <ToneLabel tone="neutral">{fmt(text.noSpare, { count: h.noSpare })}</ToneLabel>
                 </InfoTip>
             )}
             {h.estimated > 0 && (

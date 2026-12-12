@@ -9275,6 +9275,9 @@ export const ja: DeepPartial<FullMessages> = {
                     noLinksShort: "リンクなし {count} 件",
                     outsideShort: "外部によるブロック {count} 件",
                     dueAfterParentShort: "親より期限が遅い {count} 件",
+                    sharedShort:
+                        "{count, plural, other {担当者が重なるタスク # 件：日付は早めの可能性}}",
+                    shared: "Genos は 1 人が複数のタスクを同時に進められる前提で計算します。{count, plural, other {# 件}}が同じ担当者の別のタスクと同じ日に予定されているため、完了はもっと遅くなることがあります。",
                 },
                 outside: {
                     milestone: "このマイルストーンの外",

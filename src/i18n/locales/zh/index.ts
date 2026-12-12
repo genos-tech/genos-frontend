@@ -8904,6 +8904,8 @@ export const zh: DeepPartial<FullMessages> = {
                     noLinksShort: "{count} 个没有关联",
                     outsideShort: "{count} 个被外部阻止",
                     dueAfterParentShort: "{count} 个晚于父任务",
+                    sharedShort: "{count, plural, other {# 个任务负责人重叠，日期可能偏早}}",
+                    shared: "Genos 按一个人可以同时处理多个任务来计算。有 {count, plural, other {# 个任务}}与同一负责人的其他任务排在相同的日子，实际完成可能更晚。",
                 },
                 outside: {
                     milestone: "在此里程碑之外",

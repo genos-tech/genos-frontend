@@ -9,11 +9,11 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { formatMonthDay } from "../../../../utils/calendarDate";
-import { BUCKET_TONE } from "../../components/dashboard/capacityBuckets";
 import { TaskMentionHoverCard } from "../../components/TaskMentionHoverCard";
-import { toneCss, toneSolid } from "../../meta/taskTone";
+import { toneCss } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { MAX_TASK_WEIGHT } from "../../utils/taskWeight";
+import { dueStripe } from "./dueColors";
 import { PointsBar } from "./PointsBar";
 import { MAX_BLOCK_POINTS, NO_MILESTONE } from "./projectWorkloadModel";
 import { ViewHint } from "./ViewHint";
@@ -221,7 +221,7 @@ export const ProjectWorkloadRow = ({
                         bucket === "overdue"
                             ? toneCss("danger").text
                             : bucket === "today"
-                              ? toneCss("warning").text
+                              ? g.text.primary
                               : g.text.secondary,
                     fontWeight: bucket === "overdue" || bucket === "today" ? 600 : 400,
                     "@container (max-width: 699px)": { gridColumn: 2, gridRow: 2 },
@@ -265,7 +265,7 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                 px: "8px",
                 overflow: "hidden",
                 border: `1px solid ${g.border.default}`,
-                borderInlineStart: `4px solid ${toneSolid(BUCKET_TONE[bucket]).bg}`,
+                borderInlineStart: dueStripe(bucket),
                 borderRadius: g.radius.sm,
                 background: g.bg.subtle,
             }}

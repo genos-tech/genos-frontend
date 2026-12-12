@@ -17,16 +17,17 @@ import {
     todayCalendarIso,
 } from "../../../../utils/calendarDate";
 import { AssigneeAvatar } from "../../components/card";
-import { BUCKET_TONE, BUCKETS } from "../../components/dashboard/capacityBuckets";
+import { BUCKETS } from "../../components/dashboard/capacityBuckets";
 import { PriorityIcon } from "../../components/meta/PriorityIcon";
 import { StatusLabel } from "../../components/meta/StatusLabel";
-import { EFFORT_NAMES, toneCss, toneSolid } from "../../meta/taskTone";
+import { EFFORT_NAMES, toneCss } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
 import { effortPoints, MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
 import { finishedTasks } from "../utils/finishedTasks";
 import { closedMilestones } from "../utils/milestoneVerdict";
 import { BucketDot } from "./bucketDot";
+import { dueFill } from "./dueColors";
 import { PointsBar } from "./PointsBar";
 import { ProjectDoneList } from "./ProjectDoneList";
 import {
@@ -259,7 +260,7 @@ const WorkloadView = ({
                         sx={{
                             flex: `${person.buckets[b]} 1 0`,
                             minWidth: 2,
-                            background: toneSolid(BUCKET_TONE[b]).bg,
+                            ...dueFill(b),
                         }}
                     />
                 ))}
@@ -412,7 +413,7 @@ const WorkloadView = ({
                             bucket === "overdue"
                                 ? toneCss("danger").text
                                 : bucket === "today"
-                                  ? toneCss("warning").text
+                                  ? g.text.primary
                                   : g.text.secondary,
                         fontWeight: bucket === "overdue" || bucket === "today" ? 600 : 400,
                         [NARROW]: { gridColumn: 2, gridRow: 2 },

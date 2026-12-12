@@ -401,6 +401,17 @@ export const computeSchedule = (
     };
 };
 
+/** The days a task is worked on, as day numbers: its days of work up to its finish, and not
+ *  before it can start. Null without dates. */
+export const workSpan = (task: ScheduledTask): [number, number] | null => {
+    const start = dayNumber(task.start);
+    const end = dayNumber(task.end);
+    if (start == null || end == null) return null;
+    // A due date can fall on a weekend: that day is not one of the days of work.
+    const first = addWorkdays(end, isWorkday(end) ? 1 - task.effortDays : -task.effortDays);
+    return [Math.min(end, Math.max(start, first)), end];
+};
+
 /** Working days (Monday to Friday) from day `a` to day `b`, both YYYY-MM-DD; negative when `b`
  *  is the earlier. Null when either is not a date. The same count `spareDays` uses. */
 export const workdaysBetweenIso = (a: string | null, b: string | null): number | null => {
