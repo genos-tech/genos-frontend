@@ -8536,6 +8536,22 @@ export const zh: DeepPartial<FullMessages> = {
             blockedCount: "{count} 已阻塞",
             // TODO(copy): MIP-3133 native reader.
             workload: {
+                groupLabel: "工作分组方式",
+                byPerson: "按人员",
+                byPersonHint: "每个人的未完成任务，任务权重最高的排在最前。",
+                byWindow: "按截止时段",
+                byWindowHint: "同样的工作，按截止时间分列的看板。",
+                tallBlock: "卡片越高，任务越大。",
+                howTooMuchShare: "达到平均值（约 {share} 点）的 1.5 倍或更多。",
+                colOverdue: "{date} 之前到期",
+                colWeek: "{from} 至 {to}",
+                colLater: "{date} 起",
+                colNone: "尚未设定",
+                colEmpty: "无",
+                noDateWhy: "没有截止日期的任务会归到这里。给任务设定日期即可移出。",
+                hintCell: "{person} 在该截止时段内未完成任务的工作量点数。",
+                hintCellNobody: "该截止时段内无人负责的未完成任务的工作量点数。",
+                hintWindowTotal: "该截止时段内全部未完成任务的工作量点数。",
                 noOne: "无人负责",
                 sayNobody:
                     "未完成的工作还没有负责人：{count, plural, other {# 个任务}}，共 {points} 分。",

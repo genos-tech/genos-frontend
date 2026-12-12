@@ -8880,6 +8880,23 @@ export const ja: DeepPartial<FullMessages> = {
             blockedCount: "{count} がブロックされました",
             // The Workload view (MIP-3133).
             workload: {
+                groupLabel: "作業の分け方",
+                byPerson: "担当者別",
+                byPersonHint: "担当者ごとの未完了タスク。タスクの重みが大きい順です。",
+                byWindow: "期限別",
+                byWindowHint: "同じ作業を期限の区分で分けたボードです。",
+                tallBlock: "ブロックが高いほど大きいタスクです。",
+                howTooMuchShare: "均等割り（約{share}ポイント）の1.5倍以上。",
+                colOverdue: "{date}より前が期限",
+                colWeek: "{from}～{to}",
+                colLater: "{date}以降",
+                colNone: "未設定",
+                colEmpty: "なし",
+                noDateWhy: "期限のないタスクはここに入ります。期限を設定すると移動します。",
+                hintCell: "この期限区分にある{person}さんの未完了タスクの作業量ポイントです。",
+                hintCellNobody:
+                    "この期限区分にある、担当者のいない未完了タスクの作業量ポイントです。",
+                hintWindowTotal: "この期限区分にある未完了タスク全体の作業量ポイントです。",
                 noOne: "担当者なし",
                 sayNobody:
                     "未完了の作業にはまだ担当者がいません：{count, plural, other {#件}}で{points}ポイント。",

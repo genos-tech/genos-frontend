@@ -9037,6 +9037,26 @@ export const fr: DeepPartial<FullMessages> = {
             blockedCount: "{count} bloqué",
             // TODO(copy): MIP-3133 native reader.
             workload: {
+                groupLabel: "Regrouper le travail",
+                byPerson: "Par personne",
+                byPersonHint:
+                    "Chaque personne avec ses tâches ouvertes, le poids le plus élevé d'abord.",
+                byWindow: "Par échéance",
+                byWindowHint: "Un tableau du même travail, réparti selon l'échéance.",
+                tallBlock: "Plus la carte est haute, plus la tâche est grosse.",
+                howTooMuchShare: "1,5 fois une part égale d'environ {share} points, ou plus.",
+                colOverdue: "échéance avant le {date}",
+                colWeek: "du {from} au {to}",
+                colLater: "à partir du {date}",
+                colNone: "personne n'en a fixé",
+                colEmpty: "rien",
+                noDateWhy:
+                    "Les tâches sans échéance arrivent ici. Ajoutez-en une pour les déplacer.",
+                hintCell: "Points d'effort des tâches ouvertes de {person} pour cette échéance.",
+                hintCellNobody:
+                    "Points d'effort des tâches ouvertes sans responsable pour cette échéance.",
+                hintWindowTotal:
+                    "Points d'effort de toutes les tâches ouvertes pour cette échéance.",
                 noOne: "Personne",
                 sayNobody:
                     "Personne n'a encore le travail restant : {points} points d'effort sur {count, plural, one {# tâche} other {# tâches}}.",

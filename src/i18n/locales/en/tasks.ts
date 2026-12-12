@@ -2184,6 +2184,22 @@ export const tasks = {
         blockedCount: "{count} blocked",
         // The Workload view (MIP-3133).
         workload: {
+            groupLabel: "Group the work",
+            byPerson: "By person",
+            byPersonHint: "Each person with their open tasks, the highest Task Weight first.",
+            byWindow: "By due window",
+            byWindowHint: "A board of the same work, split by when it is due.",
+            tallBlock: "A taller block is a bigger task.",
+            howTooMuchShare: "1.5 times an even share of about {share} points, or more.",
+            colOverdue: "due before {date}",
+            colWeek: "{from} to {to}",
+            colLater: "from {date}",
+            colNone: "nobody set one",
+            colEmpty: "nothing",
+            noDateWhy: "Tasks without a due date land here. Set one on a task to move it.",
+            hintCell: "Effort points of {person}'s open tasks in this due window.",
+            hintCellNobody: "Effort points of the open tasks with no assignee in this due window.",
+            hintWindowTotal: "Effort points of all open tasks in this due window.",
             noOne: "No one",
             sayNobody:
                 "Nobody has the open work yet: {points} effort points in {count, plural, one {# task} other {# tasks}}.",

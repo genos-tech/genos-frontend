@@ -1,0 +1,460 @@
+import { Box } from "@mui/joy";
+
+import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { fmt, useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
+import { g, type } from "../../../../theme/tokens";
+import {
+    formatMonthDay,
+    localCalendarIso,
+    parseCalendarDate,
+} from "../../../../utils/calendarDate";
+import { AssigneeAvatar } from "../../components/card";
+import { BUCKET_TONE, BUCKETS } from "../../components/dashboard/capacityBuckets";
+import { toneCss, toneSolid } from "../../meta/taskTone";
+import { formatTaskDisplayId } from "../../utils/taskDisplayId";
+import { taskMetaLabel } from "../../utils/taskMeta";
+import { MAX_TASK_WEIGHT, weightBand, type DueBucket } from "../../utils/taskWeight";
+import { BucketDot } from "./bucketDot";
+import { ViewHint } from "./ViewHint";
+import {
+    UNASSIGNED,
+    type Workload,
+    type WorkloadPerson,
+    type WorkloadTask,
+} from "./workloadModel";
+
+/** Below this width of the view itself the windows stack, each with its people under it: five
+ *  columns beside the names are too narrow for a title. */
+const NARROW = "@container (max-width: 899px)";
+
+/** A block is this many pixels per effort point, so a tall stack is a heavy one. */
+export const POINT_HEIGHT = 22;
+const LINE = 17;
+
+type Props = {
+    work: Workload;
+    todayIso: string;
+    openTask: (taskId: number) => void;
+};
+
+/**
+ * The Workload view's board (MIP-3134): the dashboard's due windows as columns, a row per person,
+ * each task a block as tall as its effort points. The same numbers as "By person": both read
+ * `buildWorkload`. One set of elements serves the wide board and the narrow stack.
+ */
+export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
+    const { t, locale } = useTranslation(withTasks);
+    const text = t.tasks.diagram.workload;
+    const capacity = t.tasks.dashboard.capacity;
+
+    const today = parseCalendarDate(todayIso) ?? new Date();
+    const dayFrom = (days: number) => {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+        const iso = localCalendarIso(d);
+        return formatMonthDay(iso, locale) ?? iso;
+    };
+    const rangeOf: Record<DueBucket, string> = {
+        overdue: fmt(text.colOverdue, { date: dayFrom(0) }),
+        today: dayFrom(0),
+        // `dueBucket`: this week is the next 7 days, later is after them.
+        week: fmt(text.colWeek, { from: dayFrom(1), to: dayFrom(7) }),
+        later: fmt(text.colLater, { date: dayFrom(8) }),
+        none: text.colNone,
+    };
+
+    const inWindow: Record<DueBucket, number> = {
+        overdue: 0,
+        today: 0,
+        week: 0,
+        later: 0,
+        none: 0,
+    };
+    for (const person of work.people)
+        for (const b of BUCKETS) inWindow[b] += person.buckets[b] ?? 0;
+
+    const columns = `150px ${BUCKETS.map((b) =>
+        inWindow[b] > 0 ? "minmax(0, 1fr)" : "74px"
+    ).join(" ")}`;
+
+    const block = (task: WorkloadTask) => {
+        const { row, bucket, points, weight } = task;
+        const id = formatTaskDisplayId(row);
+        const title = row.title || t.tasks.diagram.untitled;
+        const priority = taskMetaLabel(row.priority, t.tasks.filters);
+        const level = taskMetaLabel(row.effortLevel, t.tasks.filters);
+        const date = row.dueDate ? (formatMonthDay(row.dueDate, locale) ?? row.dueDate) : "";
+        const facts = [
+            id,
+            priority && fmt(text.priority, { priority }),
+            row.effortLevel
+                ? fmt(text.effortValue, { level, points: fmt(text.points, { count: points }) })
+                : fmt(text.effortUnset, { points: fmt(text.points, { count: points }) }),
+            bucket === "none"
+                ? text.whenNone
+                : fmt(
+                      bucket === "overdue"
+                          ? text.whenOverdue
+                          : bucket === "today"
+                            ? text.whenToday
+                            : text.whenDue,
+                      { date }
+                  ),
+        ]
+            .filter(Boolean)
+            .join(" · ");
+        const oneLine = points === 1;
+        const meta = (
+            <ViewHint
+                hint={
+                    row.effortLevel
+                        ? fmt(text.hintEffort, { level, points })
+                        : text.hintEffortUnset
+                }
+                sx={{
+                    ...type("body-xs"),
+                    display: "block",
+                    flexShrink: 0,
+                    width: "fit-content",
+                    maxWidth: "100%",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    lineHeight: `${LINE}px`,
+                    whiteSpace: "nowrap",
+                    color: g.text.secondary,
+                }}
+            >
+                {!oneLine && id && (
+                    <>
+                        <bdi dir="ltr">{id}</bdi>
+                        {" · "}
+                    </>
+                )}
+                {fmt(text.points, { count: points })}
+            </ViewHint>
+        );
+        return (
+            <Box
+                key={task.taskId}
+                data-points={points}
+                data-testid="board-block"
+                sx={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "7px",
+                    height: points * POINT_HEIGHT,
+                    mb: 0.5,
+                    px: "6px",
+                    overflow: "hidden",
+                    border: `1px solid ${g.border.default}`,
+                    borderInlineStart: `4px solid ${toneSolid(BUCKET_TONE[bucket]).bg}`,
+                    borderRadius: g.radius.sm,
+                    background: g.bg.subtle,
+                }}
+            >
+                <ViewHint
+                    hint={fmt(text.hintWeight, { weight, max: MAX_TASK_WEIGHT })}
+                    label={fmt(t.tasks.table.weightTooltip, { weight, max: MAX_TASK_WEIGHT })}
+                    sx={{
+                        ...type("body-xs"),
+                        flexShrink: 0,
+                        width: 19,
+                        height: 18,
+                        mt: "1px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontWeight: 600,
+                        color: "white",
+                        backgroundColor: weightBand(weight).color,
+                    }}
+                >
+                    {weight}
+                </ViewHint>
+                <Box
+                    sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        pt: "1px",
+                        display: "flex",
+                        flexDirection: oneLine ? "row" : "column",
+                        gap: oneLine ? 0.75 : 0,
+                    }}
+                >
+                    <AppTooltip maxWidth={280} title={`${title} · ${facts}`} describeChild>
+                        <Box
+                            component="button"
+                            type="button"
+                            sx={{
+                                display: "block",
+                                flex: oneLine ? "1 1 0" : "0 0 auto",
+                                minWidth: 0,
+                                p: 0,
+                                border: 0,
+                                background: "none",
+                                font: "inherit",
+                                color: g.text.primary,
+                                textAlign: "start",
+                                cursor: "pointer",
+                                "&:hover": { textDecoration: "underline" },
+                                "&:focus-visible": {
+                                    outline: `2px solid ${g.focus}`,
+                                    outlineOffset: -2,
+                                },
+                            }}
+                            onClick={() => openTask(task.taskId)}
+                        >
+                            {/* Clamped on a span: a button does not clamp in every browser. */}
+                            <Box
+                                component="span"
+                                sx={{
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    // As many lines as the height holds, one of them for the points.
+                                    WebkitLineClamp: Math.max(1, points - 1),
+                                    overflow: "hidden",
+                                    ...type("body-xs"),
+                                    lineHeight: `${LINE}px`,
+                                    fontWeight: 500,
+                                    overflowWrap: "anywhere",
+                                }}
+                            >
+                                <bdi>{title}</bdi>
+                            </Box>
+                        </Box>
+                    </AppTooltip>
+                    {meta}
+                </Box>
+            </Box>
+        );
+    };
+
+    const nameOf = (person: WorkloadPerson) => {
+        const unassigned = person.id === UNASSIGNED;
+        return (
+            <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start", minWidth: 0 }}>
+                <AssigneeAvatar
+                    name={unassigned ? null : person.name}
+                    size="xs"
+                    userId={unassigned ? null : person.id}
+                />
+                <Box sx={{ minWidth: 0 }}>
+                    <Box sx={{ ...type("title-sm"), overflowWrap: "anywhere" }}>
+                        <bdi>{person.name}</bdi>
+                    </Box>
+                    <ViewHint
+                        sx={{ ...type("body-xs"), color: g.text.secondary }}
+                        hint={fmt(unassigned ? text.hintNobodyTotal : text.hintTotal, {
+                            card: capacity.title,
+                        })}
+                        underline
+                    >
+                        {fmt(text.points, { count: person.points })}
+                    </ViewHint>
+                </Box>
+            </Box>
+        );
+    };
+
+    const flag = (person: WorkloadPerson) =>
+        person.tooMuch && (
+            <ViewHint
+                hint={`${fmt(text.flag, {
+                    count: person.points - Math.round(work.evenShare ?? 0),
+                })}. ${text.hintTooMuch}`}
+                sx={{
+                    ...type("body-xs"),
+                    display: "inline-block",
+                    mt: 0.75,
+                    px: 1,
+                    py: 0.25,
+                    border: `1px solid ${toneCss("warning").text}`,
+                    color: toneCss("warning").text,
+                }}
+            >
+                {text.tooMuchTitle}
+            </ViewHint>
+        );
+
+    return (
+        <Box
+            data-testid="workload-board"
+            sx={{
+                display: "grid",
+                gridTemplateColumns: columns,
+                [NARROW]: { display: "flex", flexDirection: "column" },
+            }}
+        >
+            {/* The row labels of the wide board. */}
+            {work.people.map((person, p) => (
+                <Box
+                    key={person.id}
+                    data-person={person.id}
+                    sx={{
+                        gridColumn: 1,
+                        gridRow: p + 2,
+                        minWidth: 0,
+                        py: 1.25,
+                        paddingInlineStart: "18px",
+                        paddingInlineEnd: 1,
+                        borderTop: `1px solid ${g.border.subtle}`,
+                        [NARROW]: { display: "none" },
+                    }}
+                >
+                    {nameOf(person)}
+                    {flag(person)}
+                </Box>
+            ))}
+            {BUCKETS.map((b, i) => {
+                const empty = inWindow[b] === 0;
+                return (
+                    <Box
+                        key={b}
+                        aria-label={capacity[b]}
+                        component="section"
+                        data-bucket={b}
+                        sx={{ display: "contents" }}
+                    >
+                        <Box
+                            sx={{
+                                gridColumn: i + 2,
+                                gridRow: 1,
+                                minWidth: 0,
+                                p: empty ? "8px 5px" : 1,
+                                ...type("body-xs"),
+                                color: g.text.secondary,
+                                borderInlineStart: `1px solid ${g.border.subtle}`,
+                                [NARROW]: {
+                                    px: "14px",
+                                    pt: empty ? 0.75 : 1.25,
+                                    pb: empty ? 0.75 : 0,
+                                    border: 0,
+                                    borderTop: `1px solid ${g.border.subtle}`,
+                                },
+                            }}
+                        >
+                            <ViewHint
+                                hint={text.hintBucket[b]}
+                                sx={{
+                                    ...type(empty ? "body-xs" : "title-sm"),
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 0.75,
+                                    color: empty ? g.text.secondary : g.text.primary,
+                                }}
+                            >
+                                <BucketDot bucket={b} />
+                                {capacity[b]}
+                            </ViewHint>
+                            <Box sx={{ [NARROW]: { display: "inline", marginInlineStart: 1 } }}>
+                                {empty ? text.colEmpty : rangeOf[b]}
+                                {!empty && (
+                                    <Box
+                                        component="span"
+                                        sx={{ display: "none", [NARROW]: { display: "inline" } }}
+                                    >
+                                        {" · "}
+                                        <ViewHint hint={text.hintWindowTotal} underline>
+                                            {fmt(text.points, { count: inWindow[b] })}
+                                        </ViewHint>
+                                    </Box>
+                                )}
+                            </Box>
+                            {b === "none" && !empty && (
+                                <Box data-testid="no-date-why" sx={{ mt: 0.5 }}>
+                                    {text.noDateWhy}
+                                </Box>
+                            )}
+                        </Box>
+                        {work.people.map((person, p) => {
+                            const points = person.buckets[b] ?? 0;
+                            const tasks = person.tasks.filter((task) => task.bucket === b);
+                            return (
+                                <Box
+                                    key={person.id}
+                                    aria-label={`${person.name}, ${capacity[b]}`}
+                                    data-cell={`${person.id}:${b}`}
+                                    role="group"
+                                    sx={{
+                                        gridColumn: i + 2,
+                                        gridRow: p + 2,
+                                        minWidth: 0,
+                                        p: points > 0 ? 1 : 0,
+                                        borderTop: `1px solid ${g.border.subtle}`,
+                                        borderInlineStart: `1px solid ${g.border.subtle}`,
+                                        [NARROW]:
+                                            points > 0
+                                                ? {
+                                                      display: "grid",
+                                                      gridTemplateColumns: "92px minmax(0, 1fr)",
+                                                      columnGap: 1,
+                                                      px: "14px",
+                                                      py: 0.75,
+                                                      border: 0,
+                                                  }
+                                                : { display: "none" },
+                                    }}
+                                >
+                                    {points > 0 && (
+                                        <>
+                                            <Box
+                                                sx={{
+                                                    display: "none",
+                                                    minWidth: 0,
+                                                    [NARROW]: { display: "block" },
+                                                }}
+                                            >
+                                                <AssigneeAvatar
+                                                    size="xs"
+                                                    name={
+                                                        person.id === UNASSIGNED
+                                                            ? null
+                                                            : person.name
+                                                    }
+                                                    userId={
+                                                        person.id === UNASSIGNED ? null : person.id
+                                                    }
+                                                />
+                                                <Box
+                                                    sx={{
+                                                        ...type("body-xs"),
+                                                        overflowWrap: "anywhere",
+                                                    }}
+                                                >
+                                                    <bdi>{person.name}</bdi>
+                                                </Box>
+                                                {/* Once per person in the narrow stack. */}
+                                                {BUCKETS.find((x) => person.buckets[x] > 0) ===
+                                                    b && flag(person)}
+                                            </Box>
+                                            <Box sx={{ minWidth: 0 }}>
+                                                <ViewHint
+                                                    hint={
+                                                        person.id === UNASSIGNED
+                                                            ? text.hintCellNobody
+                                                            : fmt(text.hintCell, {
+                                                                  person: person.name,
+                                                              })
+                                                    }
+                                                    sx={{
+                                                        ...type("title-sm"),
+                                                        display: "block",
+                                                        width: "fit-content",
+                                                        mb: 0.625,
+                                                    }}
+                                                >
+                                                    {fmt(text.points, { count: points })}
+                                                </ViewHint>
+                                                {tasks.map(block)}
+                                            </Box>
+                                        </>
+                                    )}
+                                </Box>
+                            );
+                        })}
+                    </Box>
+                );
+            })}
+        </Box>
+    );
+};
