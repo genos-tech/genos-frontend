@@ -5,7 +5,8 @@
 // Rules, in short:
 // - A WORK ITEM is an open task with no open sub-task. A parent is a heading: a link to or from
 //   it applies to its open work items, and its due date caps how late they may end.
-// - Days are Monday to Friday. Days of work come from the effort level (`effortDays`).
+// - Days are the project's working days (`workingDays.ts`); a due date may fall on any day.
+//   Days of work come from the effort level (`effortDays`).
 // - Forward pass: a dated task ends on its due date, or later when a blocker ends late; a late
 //   task is expected the next working day at the earliest; an undated task (`estimateUndated`)
 //   starts today or after its last blocker and takes its days of work.
@@ -22,6 +23,7 @@ import { parseCalendarDate } from "../../../../utils/calendarDate";
 import { isOpenBlockerStatus } from "../../utils/blockerStatus";
 import { effectiveStatusOf, selectAncestorVerdicts } from "../../utils/closedByAncestor";
 import type { TaskGraph } from "../types";
+import { cleanWorkingDays, workCalendar, type WorkingDays } from "./workingDays";
 
 export type ScheduleOptions = {
     /** Days of work per effort level (`Minimal` ... `Extensive`). */
@@ -32,6 +34,8 @@ export type ScheduleOptions = {
     estimateUndated: boolean;
     /** End of the root's sprint (YYYY-MM-DD): the target when the root has no due date. */
     sprintEnd?: string | null;
+    /** The project's working days; the graph's own when not given (MIP-3182). */
+    workingDays?: WorkingDays;
 };
 
 export const DEFAULT_SCHEDULE_OPTIONS: ScheduleOptions = {
@@ -81,6 +85,8 @@ export type ScheduledTask = {
 export type Schedule = {
     /** The day the schedule was worked out for (YYYY-MM-DD). */
     today?: string;
+    /** The working days it was worked out in. */
+    workingDays?: WorkingDays;
     /** Open work items in dependency order (blockers first). */
     tasks: ScheduledTask[];
     byId: Map<number, ScheduledTask>;
@@ -93,32 +99,8 @@ export type Schedule = {
     rootBlockerIds?: number[];
 };
 
-// ---- working-day arithmetic on epoch day numbers (days since 1970-01-01, UTC, no time zone) ----
-
-const floorDiv = (a: number, b: number): number => Math.floor(a / b);
-
-// Epoch day 4 is a Monday: `(n + 3) mod 7` is 0 for Monday ... 6 for Sunday.
-const weekOf = (n: number): number => floorDiv(n + 3, 7);
-const dayInWeek = (n: number): number => n + 3 - weekOf(n) * 7;
-const isWorkday = (n: number): boolean => dayInWeek(n) < 5;
-/** Working days up to and including day n, counted from the epoch. */
-const workdaysUpTo = (n: number): number => weekOf(n) * 5 + Math.min(dayInWeek(n) + 1, 5);
-const nthWorkday = (count: number): number => {
-    const w = floorDiv(count - 1, 5);
-    return w * 7 - 3 + (count - 1 - w * 5);
-};
-
-/** `k` working days after day `n` (before it for negative `k`); `k` = 0 is `n` itself. */
-const addWorkdays = (n: number, k: number): number => {
-    if (k === 0) return n;
-    if (k > 0) return nthWorkday(workdaysUpTo(n) + k);
-    return nthWorkday(workdaysUpTo(n) - (isWorkday(n) ? 1 : 0) + k + 1);
-};
-
-/** Working days from `a` to `b` (negative when `b` is before `a`). */
-const workdaysBetween = (a: number, b: number): number => workdaysUpTo(b) - workdaysUpTo(a);
-
-const nextWorkday = (n: number): number => (isWorkday(n) ? n : addWorkdays(n, 1));
+// ---- epoch day numbers (days since 1970-01-01, UTC, no time zone); the working-day
+// arithmetic on them is in `workingDays.ts` ----
 
 const dayNumber = (iso: string | null | undefined): number | null => {
     const d = parseCalendarDate(iso);
@@ -154,6 +136,8 @@ export const computeSchedule = (
     };
     const today = dayNumber(todayIso);
     if (today == null) return empty;
+    const workingDays = cleanWorkingDays(opts.workingDays ?? graph.workingDays);
+    const calendar = workCalendar(workingDays);
 
     // 1. Which tasks are open. "Done" is what the closed-ancestor rule reads, as the blocker badge does.
     const verdicts = selectAncestorVerdicts(graph.tasks);
@@ -288,7 +272,7 @@ export const computeSchedule = (
     const from = new Array<number>(n);
     const end = new Array<number | null>(n).fill(null);
     const late = new Array<boolean>(n).fill(false);
-    const nextDay = addWorkdays(today, 1);
+    const nextDay = calendar.add(today, 1);
     for (const i of order) {
         const t = rows.get(workItems[i]);
         const level = t?.effortLevel ?? "";
@@ -299,15 +283,15 @@ export const computeSchedule = (
         for (const p of preds[i]) {
             const pe = end[p];
             if (pe == null || pos[p] > pos[i]) continue; // unscheduled, or a back edge of a cycle
-            start = Math.max(start, addWorkdays(pe, 1));
-            least = Math.max(least, addWorkdays(pe, dur[i]));
+            start = Math.max(start, calendar.add(pe, 1));
+            least = Math.max(least, calendar.add(pe, dur[i]));
         }
         const startDate = dayNumber(t?.startDate);
         if (startDate != null) start = Math.max(start, startDate);
-        from[i] = nextWorkday(start);
+        from[i] = calendar.next(start);
         const d = due[i];
         if (d == null) {
-            end[i] = opts.estimateUndated ? addWorkdays(from[i], dur[i] - 1) : null;
+            end[i] = opts.estimateUndated ? calendar.add(from[i], dur[i] - 1) : null;
         } else if (d < today) {
             late[i] = true;
             end[i] = Math.max(nextDay, least);
@@ -346,7 +330,9 @@ export const computeSchedule = (
             for (const s of succs[i]) {
                 const sl = latest[s];
                 if (sl == null || pos[s] < pos[i]) continue;
-                l = Math.min(l, addWorkdays(sl, -dur[s]));
+                // Its days of work are working days: a successor due on a day off does the
+                // last of them on the working day before.
+                l = Math.min(l, calendar.add(calendar.previous(sl), -dur[s]));
             }
             latest[i] = l;
         }
@@ -376,7 +362,7 @@ export const computeSchedule = (
             estimated: due[i] == null,
             late: late[i],
             latestEnd: l == null ? null : isoOf(l),
-            spareDays: scheduled && l != null ? workdaysBetween(e, l) : null,
+            spareDays: scheduled && l != null ? calendar.spare(e, l) : null,
             group:
                 OPEN_WAITING.has(status) || waitingOn.length > 0 || outside[i].length > 0
                     ? "waiting"
@@ -392,6 +378,7 @@ export const computeSchedule = (
 
     return {
         today: todayIso,
+        workingDays,
         tasks,
         byId,
         target: target == null ? null : isoOf(target),
@@ -403,19 +390,30 @@ export const computeSchedule = (
 
 /** The days a task is worked on, as day numbers: its days of work up to its finish, and not
  *  before it can start. Null without dates. */
-export const workSpan = (task: ScheduledTask): [number, number] | null => {
+export const workSpan = (
+    task: ScheduledTask,
+    workingDays?: WorkingDays
+): [number, number] | null => {
     const start = dayNumber(task.start);
     const end = dayNumber(task.end);
     if (start == null || end == null) return null;
-    // A due date can fall on a weekend: that day is not one of the days of work.
-    const first = addWorkdays(end, isWorkday(end) ? 1 - task.effortDays : -task.effortDays);
+    // A due date can fall on a day off: that day is not one of the days of work.
+    const calendar = workCalendar(workingDays);
+    const first = calendar.add(
+        end,
+        calendar.isWorkday(end) ? 1 - task.effortDays : -task.effortDays
+    );
     return [Math.min(end, Math.max(start, first)), end];
 };
 
-/** Working days (Monday to Friday) from day `a` to day `b`, both YYYY-MM-DD; negative when `b`
- *  is the earlier. Null when either is not a date. The same count `spareDays` uses. */
-export const workdaysBetweenIso = (a: string | null, b: string | null): number | null => {
+/** Working days from day `a` to day `b`, both YYYY-MM-DD; negative when `b` is the earlier.
+ *  Null when either is not a date. The same count `spareDays` uses. */
+export const workdaysBetweenIso = (
+    a: string | null,
+    b: string | null,
+    workingDays?: WorkingDays
+): number | null => {
     const from = dayNumber(a);
     const to = dayNumber(b);
-    return from == null || to == null ? null : workdaysBetween(from, to);
+    return from == null || to == null ? null : workCalendar(workingDays).spare(from, to);
 };

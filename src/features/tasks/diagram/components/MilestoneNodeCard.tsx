@@ -116,7 +116,8 @@ export const MilestoneNodeView = ({
                       milestoneWork.tasks,
                       milestoneWork.dependencyEdges,
                       todayCalendarIso(),
-                      sprint?.endDate ?? null
+                      sprint?.endDate ?? null,
+                      milestoneWork.workingDays
                   ).verdict
                 : null,
         [milestoneWork, task, sprint?.endDate]

@@ -16,7 +16,8 @@
  * Back so Forward can restore it; a new push, or a close, cuts off what lay ahead.
  */
 
-type Entry = { owner: string; value: unknown };
+// `dead`: its dialog went away while another page sat on top of it; Back and Forward step over it.
+type Entry = { owner: string; value: unknown; dead?: boolean };
 type Listener = (value: unknown | null) => void;
 
 /** The `history.state` key that carries how many entries of the stack are active. */
@@ -49,11 +50,22 @@ const topFor = (owner: string): unknown | null => {
 let settleCallbacks: Array<() => void> = [];
 // Owners that are closing themselves: the pop they asked for is not news to them.
 const quietOwners = new Set<string>();
+// A close asked the browser to go back and the pop has not arrived yet: `history.state` still
+// shows the old place, so a second close has to wait for it.
+let popping = false;
 
 const onPopState = (event: PopStateEvent) => {
     // A marker with no stack behind it (left over from before a reload, or from a modal that was
     // closed) counts only as far as the stack goes: it never opens anything.
-    depth = Math.min(depthOf(event.state), stack.length);
+    popping = false;
+    const next = Math.min(depthOf(event.state), stack.length);
+    if (stack[next - 1]?.dead) {
+        popping = true;
+        // On the way it was going; a dead entry with nothing ahead of it goes back.
+        window.history.go(next > depth && next < stack.length ? 1 : -1);
+        return;
+    }
+    depth = next;
     for (const [owner, listener] of Array.from(listeners)) {
         if (!quietOwners.has(owner)) listener(topFor(owner));
     }
@@ -105,6 +117,11 @@ export const pushModalPage = (owner: string, value: unknown): void => {
  * pop. Without entries it calls `then` at once.
  */
 export const closeModalPages = (owner: string, then?: () => void): void => {
+    // Two layers closing at once: take this one out after the other's pop.
+    if (popping) {
+        settleCallbacks.push(() => closeModalPages(owner, then));
+        return;
+    }
     let first = -1;
     for (let i = 0; i < Math.min(depth, stack.length); i++) {
         if (stack[i].owner === owner) {
@@ -133,7 +150,24 @@ export const closeModalPages = (owner: string, then?: () => void): void => {
         stack = stack.slice(0, first);
         then?.();
     });
+    popping = true;
     window.history.go(-steps);
+};
+
+/**
+ * For a dialog that records one entry and may be unmounted by what was opened over it: goes back
+ * only when that entry is on top. With another page above it, going back would take that page off
+ * too, so the entry is left in place and skipped later.
+ */
+export const releaseModalPage = (owner: string): void => {
+    if (popping) {
+        settleCallbacks.push(() => releaseModalPage(owner));
+        return;
+    }
+    const at = stack.slice(0, depth).findIndex((entry) => entry.owner === owner);
+    if (at < 0) return;
+    if (at === depth - 1) closeModalPages(owner);
+    else stack[at] = { ...stack[at], dead: true };
 };
 
 /** The number of active modal entries (for tests). */
@@ -146,6 +180,7 @@ export const resetModalHistoryForTests = (): void => {
     listeners.clear();
     quietOwners.clear();
     settleCallbacks = [];
+    popping = false;
     if (attached) window.removeEventListener("popstate", onPopState);
     attached = false;
 };

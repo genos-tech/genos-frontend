@@ -10,10 +10,11 @@ export const spareDaysOf = ({
     verdict,
     due,
     finish,
-}: Pick<MilestoneStanding, "verdict" | "due" | "finish">): number | null => {
+    workingDays,
+}: Pick<MilestoneStanding, "verdict" | "due" | "finish" | "workingDays">): number | null => {
     if (verdict !== "late" && verdict !== "miss" && verdict !== "ok") return null;
-    const spare = workdaysBetweenIso(finish, due);
+    const spare = workdaysBetweenIso(finish, due, workingDays);
     if (spare == null) return null;
-    // A date on a weekend can count no working day: late or missing is still over.
+    // A date on a day off can count no working day: late or missing is still over.
     return verdict === "ok" ? Math.max(spare, 0) : Math.min(spare, -1);
 };

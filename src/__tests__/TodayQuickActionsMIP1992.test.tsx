@@ -70,6 +70,13 @@ describe("nextWorkingDay", () => {
         expect(nextWorkingDay("soon")).toBeNull();
         expect(nextWorkingDay(undefined)).toBeNull();
     });
+
+    it("follows the project's working days (MIP-3182)", () => {
+        const everyDay = [1, 2, 3, 4, 5, 6, 7];
+        expect(nextWorkingDay("2026-11-20", everyDay)).toBe("2026-11-21"); // Fri -> Sat
+        expect(nextWorkingDay("2026-11-21", [6, 7])).toBe("2026-11-22"); // Sat -> Sun
+        expect(nextWorkingDay("2026-11-22", [6, 7])).toBe("2026-11-28"); // Sun -> Sat
+    });
 });
 
 describe("applyTodayAction", () => {

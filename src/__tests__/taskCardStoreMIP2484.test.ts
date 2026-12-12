@@ -22,6 +22,7 @@ const who = { accessToken: "tok", userId: "u1" };
 const T1 = "2026-11-28T10:00:00Z";
 const T2 = "2026-11-28T10:05:00Z";
 const cardOf = (taskId: number, kind = "task", title = `t${taskId}`) => ({ taskId, kind, title });
+const messageOf = (taskId: number, tsUpdated = T1) => ({ taskId, tsUpdated });
 const asked = () => api.fetch.mock.calls.map((c) => c[1] as number[]);
 
 let offs: (() => void)[] = [];
@@ -60,7 +61,7 @@ describe("task card store", () => {
 
     it("splits more than the server takes", async () => {
         prefetchTaskCards(
-            Array.from({ length: 60 }, (_, i) => i + 1),
+            Array.from({ length: 60 }, (_, i) => messageOf(i + 1)),
             who
         );
         await settle();
@@ -68,11 +69,31 @@ describe("task card store", () => {
     });
 
     it("does not read a prefetched card again when it mounts", async () => {
-        prefetchTaskCards([1], who);
+        prefetchTaskCards([messageOf(1)], who);
         await settle();
         mount(1);
         await settle();
         expect(asked()).toEqual([[1]]);
+    });
+
+    it("reads a prefetched card again when its message was rewritten before it mounted", async () => {
+        prefetchTaskCards([messageOf(1)], who);
+        await settle();
+        mount(1, T2);
+        await settle();
+        expect(asked()).toEqual([[1], [1]]);
+    });
+
+    it("leaves a card loading, not failed, when only its read-ahead failed", async () => {
+        api.fetch.mockRejectedValueOnce(new Error("offline"));
+        vi.spyOn(console, "warn").mockImplementationOnce(() => {});
+        prefetchTaskCards([messageOf(1)], who);
+        await settle();
+        expect(getTaskCard(1)).toBeUndefined();
+        mount(1);
+        expect(getTaskCard(1)).toEqual({ status: "loading" });
+        await settle();
+        expect(getTaskCard(1)).toMatchObject({ status: "ready" });
     });
 
     it("reads a card again when its message was rewritten, and not otherwise", async () => {
@@ -121,9 +142,9 @@ describe("task card store", () => {
     });
 
     it("holds one viewer's answers only", async () => {
-        prefetchTaskCards([1], who);
+        prefetchTaskCards([messageOf(1)], who);
         await settle();
-        prefetchTaskCards([2], { accessToken: "tok2", userId: "u2" });
+        prefetchTaskCards([messageOf(2)], { accessToken: "tok2", userId: "u2" });
         expect(getTaskCard(1)).toBeUndefined();
     });
 

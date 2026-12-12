@@ -18,5 +18,8 @@ export const previewSchedule = (
         },
         current.today ?? dueIso,
         // The sprint end is only known from the schedule when it is the date in use.
-        { sprintEnd: current.targetSource === "sprintEnd" ? current.target : null }
+        {
+            sprintEnd: current.targetSource === "sprintEnd" ? current.target : null,
+            workingDays: current.workingDays,
+        }
     );

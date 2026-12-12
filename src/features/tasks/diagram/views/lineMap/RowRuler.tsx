@@ -2,13 +2,13 @@ import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
 import {
-    isWeekend,
     labelWidth,
     RULER_DAY_PX,
     rulerDay,
     rulerX,
     type Ruler,
 } from "../../utils/lineMapGeometry";
+import { isWorkingDay, type WorkingDays } from "../../utils/workingDays";
 import { useDotAt, type DotMove, type DotMoveApi } from "./useDotMove";
 
 const R = 9;
@@ -25,6 +25,8 @@ type Props = {
     color: string;
     /** The new date, over the finger. */
     text: string;
+    /** The project's working days: the others are shaded. */
+    workingDays?: WorkingDays;
 };
 
 /**
@@ -32,7 +34,17 @@ type Props = {
  * along it under the finger and the ring marks the day it lands on. The date stands above the
  * row, clear of the finger.
  */
-export const RowRuler = ({ ruler, move, mover, rtl, top, height, color, text }: Props) => {
+export const RowRuler = ({
+    ruler,
+    move,
+    mover,
+    rtl,
+    top,
+    height,
+    color,
+    text,
+    workingDays,
+}: Props) => {
     const at = useDotAt(mover);
     const x = (day: number) => rulerX(ruler, day, rtl);
     const y = height - 22;
@@ -65,7 +77,7 @@ export const RowRuler = ({ ruler, move, mover, rtl, top, height, color, text }: 
             >
                 {days.map((d) => (
                     <g key={d}>
-                        {isWeekend(d) && (
+                        {!isWorkingDay(d, workingDays) && (
                             <rect
                                 fill={g.hover}
                                 height={height}

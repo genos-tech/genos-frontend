@@ -7,6 +7,7 @@ import { Panel } from "@xyflow/react";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { touchTargetSx } from "../../../../components/ui/touchTargets";
+import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { purplePalette } from "../../../../theme/purplePalette";
@@ -22,7 +23,11 @@ export const DiagramLegend = () => {
     const { t } = useTranslation(withTasks);
     const isDark = mode === "dark";
     const P = isDark ? purplePalette.dark : purplePalette.light;
-    const [open, setOpen] = useState(true);
+    // Closed to start on a phone, where an open legend covers the cards (MIP-3174). What the
+    // person chose wins over that.
+    const isMobile = useIsMobile();
+    const [choice, setOpen] = useState<boolean | null>(null);
+    const open = choice ?? !isMobile;
 
     return (
         <Panel position="bottom-left" style={{ marginBottom: 12, marginLeft: 12 }}>
@@ -54,7 +59,7 @@ export const DiagramLegend = () => {
                         background: open ? "transparent" : P.hoverBg,
                         "&:hover": { background: P.hoverBg },
                     }}
-                    onActivate={() => setOpen((v) => !v)}
+                    onActivate={() => setOpen(!open)}
                 >
                     <HelpOutlineRoundedIcon sx={{ fontSize: 14, color: P.textMuted }} />
                     <Typography

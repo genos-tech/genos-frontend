@@ -6,6 +6,7 @@ import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
 import { formatMonthDay } from "../../../../../utils/calendarDate";
 import { isoOfDay, type Ruler } from "../../utils/lineMapGeometry";
+import type { WorkingDays } from "../../utils/workingDays";
 import { RowRuler } from "./RowRuler";
 import { rulerTrack } from "./rulerTrack";
 import { DATE_ARROWS, type DotMoveApi } from "./useDotMove";
@@ -22,6 +23,7 @@ export const DueRow = ({
     rtl,
     mover,
     hintId,
+    workingDays,
 }: {
     /** The milestone's backing task, or the task at the root of the graph. */
     taskId: number;
@@ -29,6 +31,8 @@ export const DueRow = ({
     rtl: boolean;
     mover: DotMoveApi;
     hintId: string;
+    /** The project's working days: the others are shaded on the ruler. */
+    workingDays?: WorkingDays;
 }) => {
     const { t, locale } = useTranslation(withTasks);
     const text = t.tasks.diagram.lineMap;
@@ -92,6 +96,7 @@ export const DueRow = ({
                     ruler={ruler}
                     text={label}
                     top={0}
+                    workingDays={workingDays}
                 />
             )}
         </Box>

@@ -16,7 +16,7 @@ import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
 import { formatTaskDisplayId } from "../../tasks/utils/taskDisplayId";
 import type { ViaApp } from "../../tasks/utils/viaSource";
-import { CardFooter, CardHeader, CardTitle } from "./cardParts";
+import { CardFooter, CardHeader, CardPlaceholder, CardTitle } from "./cardParts";
 import { MilestoneCardContent } from "./MilestoneCardContent";
 import { TaskCardContent } from "./TaskCardContent";
 import type { LiveCard } from "./taskCardTypes";
@@ -112,23 +112,7 @@ const TaskMessageCardImpl = (props: TaskMessageCardProps) => {
                         />
                     </>
                 ) : (
-                    // The facts row's own height, so little moves when they arrive.
-                    <Box
-                        sx={{ display: "flex", gap: 1.5, alignItems: "center", height: 24 }}
-                        title={t.chat.taskCard.loading}
-                    >
-                        {[96, 64, 80].map((width) => (
-                            <Box
-                                key={width}
-                                sx={{
-                                    width,
-                                    height: 10,
-                                    borderRadius: g.radius.xs,
-                                    bgcolor: g.hover,
-                                }}
-                            />
-                        ))}
-                    </Box>
+                    <CardPlaceholder label={t.chat.taskCard.loading} />
                 )}
             </Box>
         </Clickable>
