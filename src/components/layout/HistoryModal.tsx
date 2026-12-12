@@ -83,6 +83,25 @@ const formatRelative = (ts: number, messages: Messages["history"]["relative"]): 
 
 // Pill-style active state replacing Joy's default left-bar indicator
 // on the modal's horizontal tab bar. Lifted from SettingsModal.
+/** The card's height on a screen tall enough for it; shorter screens fill (MIP-3121). */
+const HISTORY_HEIGHT = 760;
+
+/**
+ * The list is the only part that scrolls: the card is a fixed height whatever the item count
+ * or the tab, so the header and tabs stay put (same idea as the Settings modal, MIP-3120).
+ */
+const PANEL_SX = {
+    px: 0,
+    py: 0.5,
+    minWidth: 0,
+    minHeight: 0,
+    flex: "1 1 auto",
+    overflowX: "hidden",
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    scrollbarGutter: "stable",
+} as const;
+
 const TAB_SX = {
     justifyContent: "center",
     gap: 1,
@@ -707,6 +726,8 @@ export const HistoryModal = ({
             icon={<HistoryRoundedIcon />}
             open={open}
             size="lg"
+            height={HISTORY_HEIGHT}
+            fillBody
             title={t.history.title}
             // Where Joy's own modals sit (this dialog never set a layer).
             zIndex={theme.zIndex.modal}
@@ -719,13 +740,13 @@ export const HistoryModal = ({
             onClose={onClose}
         >
             <Tabs
-                sx={{ bgcolor: "transparent" }}
+                sx={{ bgcolor: "transparent", flex: "1 1 auto", minHeight: 0 }}
                 value={tab}
                 onChange={(_e, v) => {
                     if (typeof v === "string") setTab(v as HistoryTabKey);
                 }}
             >
-                <TabList sx={{ gap: 0.5, mb: 1.5 }}>
+                <TabList sx={{ gap: 0.5, mb: 1.5, flexShrink: 0 }}>
                     <Tab sx={TAB_SX} value="chats">
                         <ChatBubbleOutlineRoundedIcon sx={TAB_ICON_SX} />
                         {t.history.tabs.chats}
@@ -740,7 +761,7 @@ export const HistoryModal = ({
                     </Tab>
                 </TabList>
 
-                <TabPanel sx={{ px: 0, py: 0.5 }} value="chats">
+                <TabPanel sx={PANEL_SX} value="chats">
                     <Stack spacing={0.25}>
                         {chatsEntries.length === 0 ? (
                             <EmptyState
@@ -754,7 +775,7 @@ export const HistoryModal = ({
                         )}
                     </Stack>
                 </TabPanel>
-                <TabPanel sx={{ px: 0, py: 0.5 }} value="tasks">
+                <TabPanel sx={PANEL_SX} value="tasks">
                     <Stack spacing={0.25}>
                         {tasksEntries.length === 0 ? (
                             <EmptyState
@@ -768,7 +789,7 @@ export const HistoryModal = ({
                         )}
                     </Stack>
                 </TabPanel>
-                <TabPanel sx={{ px: 0, py: 0.5 }} value="notes">
+                <TabPanel sx={PANEL_SX} value="notes">
                     <Stack spacing={0.25}>
                         {notesEntries.length === 0 ? (
                             <EmptyState
