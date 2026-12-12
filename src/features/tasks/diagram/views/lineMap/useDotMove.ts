@@ -207,7 +207,7 @@ export const useDotMove = (options: Options) => {
                 window.clearTimeout(timer);
                 window.clearInterval(edge);
                 window.removeEventListener("pointermove", onMove);
-                window.removeEventListener("pointerup", onUp);
+                window.removeEventListener("pointerup", onUp, true);
                 window.removeEventListener("pointercancel", onCancel);
                 window.removeEventListener("blur", onCancel);
                 window.removeEventListener("keydown", onKey, true);
@@ -215,7 +215,9 @@ export const useDotMove = (options: Options) => {
                 release.current = () => {};
             };
             window.addEventListener("pointermove", onMove);
-            window.addEventListener("pointerup", onUp);
+            // Capture: the dialog stops pointerup at its root (ModalFrame), so a bubbling
+            // listener on the window never hears the release.
+            window.addEventListener("pointerup", onUp, true);
             window.addEventListener("pointercancel", onCancel);
             window.addEventListener("blur", onCancel);
             window.addEventListener("keydown", onKey, true);

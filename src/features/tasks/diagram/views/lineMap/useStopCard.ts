@@ -34,8 +34,9 @@ export const useStopCard = () => {
             const own = `[data-stop="${cardId}"], [data-row="${cardId}"], [role="tooltip"]`;
             if (!(event.target as Element).closest?.(own)) hide();
         };
-        document.addEventListener("pointerdown", away);
-        return () => document.removeEventListener("pointerdown", away);
+        // Capture: the dialog stops pointerdown at its root (ModalFrame).
+        document.addEventListener("pointerdown", away, true);
+        return () => document.removeEventListener("pointerdown", away, true);
     }, [cardId, hide]);
 
     return { cardId, show, hover, leave, keep, hide };

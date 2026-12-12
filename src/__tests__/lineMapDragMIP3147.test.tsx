@@ -126,6 +126,20 @@ describe("previewSchedule", () => {
 });
 
 describe("dragging a dot", () => {
+    it("saves when the release does not bubble past the dialog, as in the app", async () => {
+        const { container, changeTask } = renderView();
+        // ModalFrame stops pointer events at its root.
+        container.addEventListener("pointerup", (e) => e.stopPropagation());
+
+        pointer(dot(container, 10), "down", 200);
+        pointer(window, "move", 200 + 2 * DAY);
+        pointer(dot(container, 10), "up", 200 + 2 * DAY);
+        await flush();
+
+        expect(changeTask).toHaveBeenCalledTimes(1);
+        expect(changeTask).toHaveBeenLastCalledWith(10, { dueDate: "2026-12-11" });
+    });
+
     it("sends nothing while dragging, one update on drop, and Undo restores", async () => {
         const { container, changeTask } = renderView();
         const start = cx(container, 10);

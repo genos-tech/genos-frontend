@@ -167,6 +167,21 @@ describe("the link rules", () => {
     });
 });
 
+describe("dropping a link inside the dialog", () => {
+    it("saves when the release does not bubble past the dialog, as in the app", async () => {
+        const { container, add } = renderView();
+        // ModalFrame stops pointer events at its root.
+        container.addEventListener("pointerup", (e) => e.stopPropagation());
+
+        drag(container, 12, at(container, 10));
+        pointer(stop(container, 10), "up", at(container, 10));
+        await flush();
+
+        expect(add).toHaveBeenCalledTimes(1);
+        expect(add).toHaveBeenLastCalledWith(12, 10);
+    });
+});
+
 describe("dragging the handle", () => {
     it("sends nothing while dragging, one write on drop, and Undo removes it", async () => {
         const { container, add, remove } = renderView();
