@@ -76,6 +76,13 @@ export type AppTooltipProps = {
      * the edge when the anchor is near one). Default: Popper's own 0.
      */
     viewportPadding?: number;
+    /** The title describes the child instead of replacing its accessible name. */
+    describeChild?: boolean;
+    /** Joy's focus and touch listeners; turn off when the caller drives `open` itself. */
+    disableFocusListener?: boolean;
+    disableTouchListener?: boolean;
+    /** Joy's hover (or other) listener asks to open or close: for a caller that drives `open`. */
+    onOpenChange?: (open: boolean) => void;
 };
 
 const LIGHT = purplePalette.light;
@@ -113,6 +120,10 @@ export const AppTooltip = ({
     surface = "chip",
     arrowColor,
     viewportPadding,
+    describeChild,
+    disableFocusListener,
+    disableTouchListener,
+    onOpenChange,
 }: AppTooltipProps) => {
     // Hover state is only tracked when the caller opted into
     // suppression; otherwise Joy manages its own and this stays unused.
@@ -154,25 +165,26 @@ export const AppTooltip = ({
         ...(arrowColor ? { "--Tooltip-arrowColor": arrowColor } : {}),
     };
 
-    const slotProps = {
-        root: {
-            sx: surfaceSx,
-            ...(viewportPadding !== undefined
-                ? {
-                      modifiers: [
-                          { name: "preventOverflow", options: { padding: viewportPadding } },
-                          { name: "flip", options: { padding: viewportPadding } },
-                      ],
-                  }
-                : {}),
-        } as never,
-    };
+    const slotProps = { root: { sx: surfaceSx } as never };
+    // The Tooltip's own `modifiers` are added to Joy's; on `slotProps.root` they would replace
+    // them, and the arrow would no longer be placed.
+    const modifiers =
+        viewportPadding !== undefined
+            ? [
+                  { name: "preventOverflow", options: { padding: viewportPadding } },
+                  { name: "flip", options: { padding: viewportPadding } },
+              ]
+            : undefined;
 
     return (
         <Tooltip
             arrow={showArrow}
+            describeChild={describeChild}
+            disableFocusListener={disableFocusListener}
             disableHoverListener={disableHoverListener}
+            disableTouchListener={disableTouchListener}
             enterDelay={enterDelay}
+            modifiers={modifiers}
             open={resolvedOpen}
             placement={placement}
             size={size}
@@ -186,8 +198,14 @@ export const AppTooltip = ({
             slotProps={slotProps}
             title={title}
             variant={painted ? "outlined" : "plain"}
-            onClose={() => setHoverOpen(false)}
-            onOpen={() => setHoverOpen(true)}
+            onClose={() => {
+                setHoverOpen(false);
+                onOpenChange?.(false);
+            }}
+            onOpen={() => {
+                setHoverOpen(true);
+                onOpenChange?.(true);
+            }}
         >
             {children}
         </Tooltip>

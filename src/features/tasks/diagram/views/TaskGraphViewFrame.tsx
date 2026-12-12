@@ -3,8 +3,8 @@ import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import PushPinRoundedIcon from "@mui/icons-material/PushPinRounded";
 import { Box, Button } from "@mui/joy";
 
-import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { TabStrip, type TabItem } from "../../../../components/ui/feedback/TabStrip";
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
@@ -45,6 +45,7 @@ export const TaskGraphViewFrame = ({
 }: Props) => {
     const { t } = useTranslation(withTasks);
     const text = t.tasks.diagram.views;
+    const tips = t.tasks.diagram.tips;
     const showRow = views.length >= 2;
 
     const items = useMemo<TabItem[]>(
@@ -52,6 +53,14 @@ export const TaskGraphViewFrame = ({
             views.map((v) => ({
                 id: v.id,
                 label: v.label,
+                // What the view shows, and on the pinned one what the pin means.
+                title: {
+                    graph: tips.viewGraph,
+                    runway: tips.viewRunway,
+                    lineMap: tips.viewLineMap,
+                    workload: tips.viewWorkload,
+                }[v.id],
+                hint: v.id === defaultView ? text.opensFirst : undefined,
                 badge:
                     v.id === defaultView ? (
                         <Box
@@ -64,7 +73,7 @@ export const TaskGraphViewFrame = ({
                         </Box>
                     ) : undefined,
             })),
-        [views, defaultView, text.opensFirst]
+        [views, defaultView, text.opensFirst, tips]
     );
 
     if (!showRow) return <>{children}</>;
@@ -92,44 +101,48 @@ export const TaskGraphViewFrame = ({
                         size="sm"
                         tabs={items}
                         value={active}
+                        appHints
                         onChange={(id) => onSelect(id as TaskGraphViewId)}
                     />
                 </Box>
-                <AppTooltip
+                <InfoTip
                     placement="bottom"
+                    control={
+                        <Button
+                            aria-label={buttonLabel}
+                            aria-pressed={isDefault}
+                            color="neutral"
+                            size="sm"
+                            variant="plain"
+                            startDecorator={
+                                isDefault ? (
+                                    <PushPinRoundedIcon
+                                        sx={{ fontSize: 16, color: g.accent.text }}
+                                    />
+                                ) : (
+                                    <PushPinOutlinedIcon sx={{ fontSize: 16 }} />
+                                )
+                            }
+                            sx={{
+                                flexShrink: 0,
+                                color: isDefault ? g.text.primary : g.text.secondary,
+                                // The words go on a phone: the pin and its name stay.
+                                "--Button-gap": { xs: "0px", sm: "0.5rem" },
+                                px: { xs: 1, sm: 1.25 },
+                            }}
+                            onClick={() => {
+                                if (!isDefault) onSetDefault(active);
+                            }}
+                        >
+                            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                                {buttonLabel}
+                            </Box>
+                        </Button>
+                    }
                     title={fmt(isDefault ? text.opensFirstHint : text.openFirstHint, {
                         view: activeLabel,
                     })}
-                >
-                    <Button
-                        aria-label={buttonLabel}
-                        aria-pressed={isDefault}
-                        color="neutral"
-                        size="sm"
-                        variant="plain"
-                        startDecorator={
-                            isDefault ? (
-                                <PushPinRoundedIcon sx={{ fontSize: 16, color: g.accent.text }} />
-                            ) : (
-                                <PushPinOutlinedIcon sx={{ fontSize: 16 }} />
-                            )
-                        }
-                        sx={{
-                            flexShrink: 0,
-                            color: isDefault ? g.text.primary : g.text.secondary,
-                            // The words go on a phone: the pin and its name stay.
-                            "--Button-gap": { xs: "0px", sm: "0.5rem" },
-                            px: { xs: 1, sm: 1.25 },
-                        }}
-                        onClick={() => {
-                            if (!isDefault) onSetDefault(active);
-                        }}
-                    >
-                        <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-                            {buttonLabel}
-                        </Box>
-                    </Button>
-                </AppTooltip>
+                />
             </Box>
             {active !== "graph" && headline}
             <Box sx={{ flex: 1, display: "flex", minHeight: 0, minWidth: 0 }}>{children}</Box>

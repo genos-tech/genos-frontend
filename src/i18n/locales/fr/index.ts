@@ -9124,7 +9124,6 @@ export const fr: DeepPartial<FullMessages> = {
                 unlocks: "Retient {tasks}",
                 markBlocks: "Bloque la tâche choisie",
                 markHeldUp: "Retenue par la tâche choisie",
-                workedOut: "Date calculée, fixée par personne. Appuyez pour la fixer.",
                 workedOutAria: "Date calculée {date}. Fixer la date",
                 openTask: "Ouvrir la tâche",
                 setDate: "Fixer la date",
@@ -9150,6 +9149,61 @@ export const fr: DeepPartial<FullMessages> = {
                 reparent: "Échec du changement de parent.",
                 dependenciesPartial:
                     "Certaines lignes de dépendance n'ont pas pu être chargées. Rouvrez le diagramme pour réessayer.",
+            },
+            tips: {
+                lands: "« Fin prévue » est le jour où Genos prévoit la fin de la dernière tâche ouverte, d’après les échéances, l’effort et les tâches qui en attendent d’autres.",
+                landsDue:
+                    "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés (lundi à vendredi), à l’échéance du jalon ou de la tâche de ce graphe.",
+                landsSprint:
+                    "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Sans échéance, il est comparé, en jours ouvrés, à la fin du sprint.",
+                late: "Tâches ouvertes dont l’échéance est passée. Genos prévoit leur fin au plus tôt le prochain jour ouvré.",
+                noSpare:
+                    "Tâches avec 0 jour de marge. Si l’une finit un jour plus tard que prévu, la fin recule ou une échéance est manquée.",
+                estimated:
+                    "Tâches sans échéance. Genos a estimé leurs dates ; rien n’est enregistré tant que vous n’avez pas fixé de date.",
+                groupNow:
+                    "Tâches à démarrer maintenant : ni Pending ni Blocked, et sans tâche encore ouverte à attendre. Les moins de marge en premier.",
+                groupWaiting:
+                    "Tâches en Pending ou Blocked, ou qui attendent une tâche encore ouverte. Les moins de marge en premier.",
+                groupDone:
+                    "Tâches terminées. Elles sont listées tant que les tâches fermées sont affichées.",
+                estimatedDate:
+                    "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui ou après ce qu’elle attend, et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
+                dueDate: "Fin prévue : l’échéance fixée sur cette tâche.",
+                pushedDate:
+                    "Fin prévue. Elle dépasse l’échéance ({due}) à cause de ce que cette tâche attend.",
+                lateDate:
+                    "L’échéance ({due}) est passée ; c’est le premier jour où Genos prévoit la fin de la tâche.",
+                doneDate: "L’échéance de cette tâche terminée.",
+                spareDue:
+                    "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans dépasser l’échéance du jalon ou de la tâche de ce graphe, ni celle d’une tâche parente.",
+                spareSprint:
+                    "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans dépasser la fin du sprint ni l’échéance d’une tâche parente.",
+                spareLatest:
+                    "Jours de marge : de combien de jours ouvrés cette tâche peut glisser sans déplacer la dernière fin prévue ni manquer l’échéance d’une tâche parente.",
+                over: "Jours de dépassement : de combien de jours ouvrés la fin prévue est trop tardive pour tenir la date de référence.",
+                bar: "La barre est pleine à partir de 10 jours. Rouge : plus de marge ou dépassement. Orange : 1 jour.",
+                barDashed: "Pointillés : la date est estimée.",
+                waitsOn:
+                    "Tâches ouvertes de ce graphe qui doivent être terminées avant que celle-ci puisse commencer.",
+                waitsOutside:
+                    "Blocages ouverts hors de ce graphe. Ils retiennent la tâche sans ajouter de jours au planning.",
+                unlocks:
+                    "Tâches ouvertes de ce graphe qui ne peuvent pas commencer avant la fin de celle-ci.",
+                markBlocks: "La tâche choisie attend celle-ci.",
+                markHeldUp: "Cette tâche attend la tâche choisie.",
+                finish: "Le jour où Genos prévoit la fin de cette tâche. ~ indique une date estimée.",
+                noDueLatest:
+                    "Ce graphe n’a pas d’échéance : la marge est comptée à rebours depuis la dernière fin prévue.",
+                noDueSprint:
+                    "Ce graphe n’a pas d’échéance : la marge est comptée à rebours depuis la fin du sprint.",
+                start: "Passe cette tâche en WIP (en cours).",
+                viewGraph:
+                    "Les tâches en cartes, reliées par les liens de hiérarchie et de blocage.",
+                viewRunway:
+                    "Les tâches ouvertes classées selon les jours ouvrés dont chacune peut glisser.",
+                viewLineMap: "Chaque ligne est une chaîne de tâches qui s’attendent.",
+                viewWorkload: "Les jours de travail de chaque personne, par jour ouvré.",
             },
             schedule: {
                 closed: "Fermé",
