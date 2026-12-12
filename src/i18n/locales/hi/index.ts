@@ -5848,7 +5848,7 @@ export const hi: DeepPartial<FullMessages> = {
                 inProgress: "जारी है",
                 waitsOn: "{tasks} का इंतज़ार",
                 waitsOutside:
-                    "{count, plural, one {इस ग्राफ़ के बाहर # टास्क का इंतज़ार} other {इस ग्राफ़ के बाहर # टास्क का इंतज़ार}}",
+                    "इस ग्राफ़ के बाहर {count, plural, one {# टास्क} other {# टास्क}} का इंतज़ार",
                 unlocks: "{tasks} को रोक रहा है",
                 markBlocks: "चुने गए टास्क को रोकता है",
                 markHeldUp: "चुने गए टास्क ने रोका है",

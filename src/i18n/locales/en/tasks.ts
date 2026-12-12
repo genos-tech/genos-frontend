@@ -2225,7 +2225,7 @@ export const tasks = {
             inProgress: "In progress",
             waitsOn: "Waits on {tasks}",
             waitsOutside:
-                "{count, plural, one {Waits on # task outside this graph} other {Waits on # tasks outside this graph}}",
+                "Waits on {count, plural, one {# task} other {# tasks}} outside this graph",
             unlocks: "Holds up {tasks}",
             markBlocks: "Blocks the picked task",
             markHeldUp: "Held up by the picked task",

@@ -5902,7 +5902,7 @@ export const es: DeepPartial<FullMessages> = {
                 inProgress: "En curso",
                 waitsOn: "Espera a {tasks}",
                 waitsOutside:
-                    "{count, plural, one {Espera a # tarea fuera de este gráfico} other {Espera a # tareas fuera de este gráfico}}",
+                    "Espera a {count, plural, one {# tarea} other {# tareas}} fuera de este gráfico",
                 unlocks: "Retiene a {tasks}",
                 markBlocks: "Bloquea la tarea elegida",
                 markHeldUp: "La tarea elegida la retiene",

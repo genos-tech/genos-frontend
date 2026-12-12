@@ -9075,7 +9075,7 @@ export const fr: DeepPartial<FullMessages> = {
                 inProgress: "En cours",
                 waitsOn: "Attend {tasks}",
                 waitsOutside:
-                    "{count, plural, one {Attend # tâche hors de ce graphe} other {Attend # tâches hors de ce graphe}}",
+                    "Attend {count, plural, one {# tâche} other {# tâches}} hors de ce graphe",
                 unlocks: "Retient {tasks}",
                 markBlocks: "Bloque la tâche choisie",
                 markHeldUp: "Retenue par la tâche choisie",

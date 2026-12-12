@@ -65,7 +65,7 @@ const wrap = (ui: React.ReactElement) => render(<CssVarsProvider>{ui}</CssVarsPr
 const facts = () => {
     const dialog = screen.getByRole("dialog");
     const title = document.getElementById(dialog.getAttribute("aria-labelledby")!)!.textContent;
-    const root = screen.getByRole("presentation");
+    const root = dialog.closest('[role="presentation"]')!;
     const css = cssOf(dialog);
     return {
         title,
@@ -251,7 +251,7 @@ describe("task graph dialog", () => {
         wrap(diagram(10035));
         // Joy's own root carries a sibling rule at its default layer; the frame must not add its
         // own at the dialog's layer + 10 (10045 here).
-        expect(cssOf(screen.getByRole("presentation"))).not.toMatch(
+        expect(cssOf(screen.getByRole("dialog").closest('[role="presentation"]')!)).not.toMatch(
             /~\s*\[role="listbox"\]\s*\{[^}]*10045/
         );
     });

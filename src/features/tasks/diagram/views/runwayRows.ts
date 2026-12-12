@@ -1,6 +1,7 @@
 // What the Runway view draws (MIP-3114, plan MIP-2961): the open work items from the schedule,
 // ranked inside three groups, plus the finished tasks when they are shown. Pure: no React.
 
+import { compareText } from "../../../../i18n/collate";
 import type { TaskTableProps } from "../../../../types/tasks";
 import { isFinishedStatus } from "../../meta/taskStatuses";
 import { effectiveStatusOf, selectAncestorVerdicts } from "../../utils/closedByAncestor";
@@ -55,7 +56,7 @@ const bySpare = (a: RunwayRow, b: RunwayRow): number => {
         if (b.end == null) return -1;
         return a.end < b.end ? -1 : 1;
     }
-    return (a.displayId ?? "").localeCompare(b.displayId ?? "", undefined, { numeric: true });
+    return compareText(a.displayId ?? "", b.displayId ?? "");
 };
 
 const rowOfOpen = (

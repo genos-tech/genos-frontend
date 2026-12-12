@@ -3,6 +3,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Alert, Box, Button, IconButton, Typography } from "@mui/joy";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
+import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
@@ -258,13 +259,11 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             height: "100%",
                             width: `${Math.max(share * 100, 6)}%`,
                             borderRadius: g.radius.full,
-                            background: toneFill(tone),
-                            // Dashed look for a worked-out date, as in the drawing.
+                            boxSizing: "border-box",
+                            // A worked-out date is drawn dashed, as in the drawing.
                             ...(row.estimated
-                                ? {
-                                      background: `repeating-linear-gradient(135deg, ${toneFill(tone)} 0 4px, transparent 4px 7px)`,
-                                  }
-                                : {}),
+                                ? { border: `1.5px dashed ${toneFill(tone)}` }
+                                : { background: toneFill(tone) }),
                         }}
                     />
                 </Box>
@@ -631,11 +630,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const hasAnyTask = (graph?.tasks.length ?? 0) > 1;
     const empty =
         rows.length === 0 ? (
-            <Box sx={{ p: 4, textAlign: "center", color: g.text.secondary }}>
-                <Typography level="title-sm">
-                    {hasAnyTask ? text.allDone : text.noTasks}
-                </Typography>
-            </Box>
+            <EmptyState size="sm" title={hasAnyTask ? text.allDone : text.noTasks} />
         ) : null;
 
     const dateRow = dateFor != null ? (rowById.get(dateFor) ?? null) : null;

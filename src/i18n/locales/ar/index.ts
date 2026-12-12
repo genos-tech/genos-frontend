@@ -5786,8 +5786,7 @@ export const ar: DeepPartial<FullMessages> = {
                 startLabel: "ابدأ {task}",
                 inProgress: "قيد التنفيذ",
                 waitsOn: "تنتظر {tasks}",
-                waitsOutside:
-                    "{count, plural, one {تنتظر مهمة # خارج هذا الرسم} other {تنتظر # مهام خارج هذا الرسم}}",
+                waitsOutside: "تنتظر {count, plural, one {# مهمة} other {# مهام}} خارج هذا الرسم",
                 unlocks: "تعطّل {tasks}",
                 markBlocks: "تعطّل المهمة المحددة",
                 markHeldUp: "تعطّلها المهمة المحددة",
