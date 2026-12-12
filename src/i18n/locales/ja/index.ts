@@ -9007,8 +9007,8 @@ export const ja: DeepPartial<FullMessages> = {
                 afterDue: "{date}に完了の見込み、期限の{count, plural, other {#稼働日}}後",
                 afterSprint:
                     "{date}に完了の見込み、スプリント終了の{count, plural, other {#稼働日}}後",
-                late: "{count} 件が期限切れ",
-                over: "{count} 件が超過",
+                late: "{count, plural, other {# 件が期限切れ}}",
+                over: "{count, plural, other {# 件が超過}}",
                 noSpare: "{count} 件は余裕日なし",
                 estimated: "{count} 件は日付を算出",
             },

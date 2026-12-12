@@ -5875,8 +5875,8 @@ export const ar: DeepPartial<FullMessages> = {
                 afterDue: "ينتهي في {date}، بعد الاستحقاق بـ {count, plural, other {# يوم عمل}}",
                 afterSprint:
                     "ينتهي في {date}، بعد نهاية السبرنت بـ {count, plural, other {# يوم عمل}}",
-                late: "{count} فات استحقاقها",
-                over: "{count} متجاوزة",
+                late: "{count, plural, other {# فات استحقاقها}}",
+                over: "{count, plural, other {# متجاوزة}}",
                 noSpare: "{count} بلا يوم احتياطي",
                 estimated: "{count} بتاريخ محسوب",
             },

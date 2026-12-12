@@ -37,7 +37,9 @@ const EDGE: Record<MilestoneVerdict, string> = {
 
 /** How a verdict is painted in the bar and its key. "Will miss" is outlined, so it is not
  *  told from "Late" by a word alone; the two that cannot be judged are one grey. */
-const swatch = (verdict: MilestoneVerdict) =>
+const swatch = (
+    verdict: MilestoneVerdict
+): { background?: string; border?: string; boxSizing?: "border-box" } =>
     verdict === "miss"
         ? { boxSizing: "border-box", border: `2px solid ${g.danger.solid}` }
         : { background: verdict === "empty" ? g.border.strong : EDGE[verdict] };

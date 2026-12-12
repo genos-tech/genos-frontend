@@ -193,9 +193,18 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         setFocusId(id);
     };
 
+    // A picked row that is gone is forgotten, so the panel does not reopen if it comes back.
+    if (pickedId != null && picked == null && graph) setPickedId(null);
+
     // The panel takes room from the list, so the picked row may need to be scrolled back into view.
     const panelOpen = picked != null;
+    const hadPanel = useRef(false);
     useEffect(() => {
+        const closed = hadPanel.current && !panelOpen;
+        hadPanel.current = panelOpen;
+        // The panel went away with the focus in it: give the focus back to the list.
+        if (closed && document.activeElement === document.body && focusTarget != null)
+            focusRow(focusTarget);
         if (!panelOpen || pickedId == null) return;
         // After the list has its new height, or the row still counts as visible.
         const frame = requestAnimationFrame(() =>

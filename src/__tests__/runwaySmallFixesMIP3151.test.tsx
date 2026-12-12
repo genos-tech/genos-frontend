@@ -4,7 +4,7 @@
  * and a side panel only after a pick. Layout is checked in a browser, not here.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { TaskGraphData } from "../features/tasks/diagram/hooks/useTaskGraphData";
@@ -180,6 +180,34 @@ describe("the side panel", () => {
         const side = screen.getByTestId("runway-side");
         expect(side.textContent).toMatch(/\d+ working days? over|No spare day/);
         fireEvent.click(within(side).getByRole("button", { name: "Close" }));
+        expect(screen.queryByTestId("runway-side")).toBeNull();
+    });
+
+    it("is gone for good when its row is closed, and the focus stays in the list", async () => {
+        const open = lateGraph();
+        const closed = {
+            ...open,
+            tasks: open.tasks.map((x) => (x.id === "3" ? { ...x, status: "Closed" } : x)),
+        } as TaskGraph;
+        const ui = (graph: TaskGraph) => (
+            <CssVarsProvider theme={theme}>
+                <RunwayView
+                    data={{ graph, error: null, setError: vi.fn() } as unknown as TaskGraphData}
+                    schedule={computeSchedule(graph, TODAY)}
+                    hideClosed
+                />
+            </CssVarsProvider>
+        );
+        const { rerender } = render(ui(open));
+        const row = document.querySelector<HTMLElement>('[data-runway-row="3"]')!;
+        fireEvent.keyDown(row, { key: "Enter" });
+        within(screen.getByTestId("runway-side")).getByRole("button", { name: "Close" }).focus();
+        rerender(ui(closed));
+        expect(screen.queryByTestId("runway-side")).toBeNull();
+        await waitFor(() =>
+            expect(document.activeElement?.hasAttribute("data-runway-row")).toBe(true)
+        );
+        rerender(ui(open));
         expect(screen.queryByTestId("runway-side")).toBeNull();
     });
 });

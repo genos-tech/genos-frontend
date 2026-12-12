@@ -5941,8 +5941,8 @@ export const hi: DeepPartial<FullMessages> = {
                     "{date} को पूरा होगा, नियत तिथि के {count, plural, other {# कार्य दिवस}} बाद",
                 afterSprint:
                     "{date} को पूरा होगा, स्प्रिंट के अंत के {count, plural, other {# कार्य दिवस}} बाद",
-                late: "{count} की नियत तिथि निकल चुकी",
-                over: "{count} टास्क समय से ऊपर",
+                late: "{count, plural, other {# की नियत तिथि निकल चुकी}}",
+                over: "{count, plural, other {# टास्क समय से ऊपर}}",
                 noSpare: "{count} में कोई अतिरिक्त दिन नहीं",
                 estimated: "{count} की तिथि अनुमानित",
             },
