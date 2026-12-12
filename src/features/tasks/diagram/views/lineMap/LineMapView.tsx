@@ -19,7 +19,9 @@ import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
 import { LineMapSvg } from "./LineMapSvg";
 import { useDotMove } from "./useDotMove";
+import { useLinks } from "./useLinks";
 import { useWidth } from "./useWidth";
+import { WaitPicker } from "./WaitPicker";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
 const UPRIGHT_BELOW = 640;
@@ -50,11 +52,14 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     // closed task is history.
     const readOnly = useProjectReadOnly();
     const archived = useArchiveState().archivedProjects;
-    const canMove = (id: number) =>
+    const canLink = (id: number) =>
         !readOnly &&
         !model.info.get(id)?.done &&
-        model.map.axis === "epochDay" &&
         !archived.some((p) => String(p.projectId) === model.info.get(id)?.projectId);
+    const canMove = (id: number) => model.map.axis === "epochDay" && canLink(id);
+    // Linking tasks (MIP-3148): `waitFor` is the task whose picker is open.
+    const links = useLinks({ data, schedule, info: model.info, canLink });
+    const [waitFor, setWaitFor] = useState<number | null>(null);
     const [focusId, setFocusId] = useState<number | null>(null);
     const mover = useDotMove({
         dayOf: (id) => model.map.stopByTaskId.get(id)?.day ?? null,
@@ -83,26 +88,29 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     });
     const { move } = mover;
     // While a dot moves, the chain around it is drawn as it would be. Nothing is saved.
+    const moving = move?.taskId ?? null;
+    const movingDay = move?.day ?? null;
     const { shown, finishIso } = useMemo(() => {
-        if (!move || !data.graph) return { shown: model, finishIso: null };
-        const next = previewSchedule(data.graph, schedule, move.taskId, isoOfDay(move.day));
+        if (moving == null || movingDay == null || !data.graph)
+            return { shown: model, finishIso: null };
+        const next = previewSchedule(data.graph, schedule, moving, isoOfDay(movingDay));
         const info = new Map(model.info);
         // Where it would really finish, when that is another day than the one it is held on.
-        const held = isoOfDay(move.day);
-        const real = next.byId.get(move.taskId)?.end ?? null;
+        const held = isoOfDay(movingDay);
+        const real = next.byId.get(moving)?.end ?? null;
         for (const [id, task] of model.info) {
             const scheduled = next.byId.get(id) ?? task.scheduled;
-            if (id !== move.taskId) {
+            if (id !== moving) {
                 info.set(id, { ...task, scheduled });
                 continue;
             }
             // The moved dot is where the person holds it, also before what it waits on.
-            const end = isoOfDay(move.day);
+            const end = isoOfDay(movingDay);
             const start = scheduled.start && scheduled.start < end ? scheduled.start : end;
             info.set(id, { ...task, scheduled: { ...scheduled, start, end, estimated: false } });
         }
         return { shown: { ...model, info }, finishIso: real === held ? null : real };
-    }, [model, move, data.graph, schedule]);
+    }, [model, moving, movingDay, data.graph, schedule]);
     // What the chip over a moving dot says.
     const moveText = move
         ? [
@@ -257,12 +265,16 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             <LineMapPanel
                 info={model.info}
                 isMilestone={model.isMilestone}
+                links={links}
                 targetSource={model.targetSource}
                 task={selected}
                 onChange={data.changeTask}
                 onClear={clear}
                 onOpenTask={data.openPreview}
                 onPick={pickFromPanel}
+                onAddWait={
+                    canLink(selected.taskId) ? () => setWaitFor(selected.taskId) : undefined
+                }
             />
         </Box>
     );
@@ -314,6 +326,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 >
                     {upright ? (
                         <LineMapRows
+                            canLink={canLink}
                             canMove={canMove}
                             chain={chain}
                             hintId={hintId}
@@ -322,19 +335,23 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
+                            onAddWait={setWaitFor}
                             onPick={setSelectedId}
                         />
                     ) : (
                         <LineMapSvg
+                            canLink={canLink}
                             canMove={canMove}
                             chain={chain}
                             hintId={hintId}
+                            links={links}
                             model={shown}
                             mover={mover}
                             moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
                             width={mapWidth}
+                            onAddWait={setWaitFor}
                             onPick={setSelectedId}
                         />
                     )}
@@ -370,6 +387,14 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 <LineMapSure model={model} />
             </Box>
             {panel}
+            {waitFor != null && model.info.has(waitFor) && (
+                <WaitPicker
+                    links={links}
+                    model={model}
+                    taskId={waitFor}
+                    onClose={() => setWaitFor(null)}
+                />
+            )}
         </Box>
     );
 };

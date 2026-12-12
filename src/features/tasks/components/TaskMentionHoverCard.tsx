@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Box, Stack, Typography } from "@mui/joy";
 
 import { UserAvatar } from "../../../components/ui/avatars/UserAvatar";
@@ -25,6 +25,8 @@ interface Props {
     // the fallback header while the live data loads or if the fetch fails).
     displayId: string;
     title: string;
+    /** What the surface showing the card adds under it (the Line map's link button). */
+    footer?: ReactNode;
 }
 
 type CardVM = {
@@ -103,7 +105,7 @@ const dueColor = (daysLeft: number | null | undefined): string => {
 // covers cross-project references. A spinner shows only while nothing is
 // available yet. Mirrors `LinkedPrCard` + `PrHoverDetails`. The pieces are the task
 // family's (MIP-1124): status, priority, effort and tags read as on every card.
-export const TaskMentionHoverCard = ({ projectId, taskId, displayId, title }: Props) => {
+export const TaskMentionHoverCard = ({ projectId, taskId, displayId, title, footer }: Props) => {
     const { t, locale } = useTranslation(withTasks);
     const { accessToken } = useAuth();
     const { myself, tasks, projects } = useHashMentionData();
@@ -277,6 +279,7 @@ export const TaskMentionHoverCard = ({ projectId, taskId, displayId, title }: Pr
                     {vm.tags.length > 0 && <TagStrip max={6} tags={vm.tags} />}
                 </>
             )}
+            {footer}
         </Stack>
     );
 };
