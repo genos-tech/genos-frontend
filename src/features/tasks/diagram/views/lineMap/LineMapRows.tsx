@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Box } from "@mui/joy";
 
 import { g, type } from "../../../../../theme/tokens";
@@ -213,8 +213,8 @@ export const LineMapRows = ({
                     <Box
                         key={id}
                         aria-describedby={canMove(id) ? hintId : undefined}
-                        aria-label={[nameOf(task), waits.get(id)].filter(Boolean).join(", ")}
                         aria-haspopup="dialog"
+                        aria-label={[nameOf(task), waits.get(id)].filter(Boolean).join(", ")}
                         component="button"
                         data-row={id}
                         aria-keyshortcuts={

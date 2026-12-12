@@ -115,7 +115,7 @@ export const useUrlLinkModalState = ({
                 setZIndex(page.zIndex);
                 setFullPage(page.fullPage);
             }),
-        [reset]
+        [reset, historyOwner]
     );
 
     // Closes at once and removes the modal's history entries; `then` runs after the browser has
@@ -125,16 +125,19 @@ export const useUrlLinkModalState = ({
             reset();
             closeModalPages(historyOwner, then);
         },
-        [reset]
+        [reset, historyOwner]
     );
     const closeModal = useCallback(() => closeThen(), [closeThen]);
 
-    const openPage = useCallback((page: LinkPage) => {
-        setZIndex(page.zIndex);
-        setFullPage(page.fullPage);
-        setTarget(page.target);
-        pushModalPage(historyOwner, page);
-    }, []);
+    const openPage = useCallback(
+        (page: LinkPage) => {
+            setZIndex(page.zIndex);
+            setFullPage(page.fullPage);
+            setTarget(page.target);
+            pushModalPage(historyOwner, page);
+        },
+        [historyOwner]
+    );
 
     const openModalByHref = useCallback(
         (href: string, opts?: OpenModalByHrefOptions): "opened" | "navigated" | "external" => {

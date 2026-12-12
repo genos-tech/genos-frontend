@@ -574,15 +574,13 @@ describe("complex dependencies", () => {
                 <LineMapRows
                     canLink={() => false}
                     canMove={() => false}
-                    chain={null}
                     hintId="hint"
                     model={model}
                     mover={{ move: null } as never}
                     moveText=""
                     rtl={false}
-                    selectedId={null}
                     onAddWait={() => {}}
-                    onPick={() => {}}
+                    onOpen={() => {}}
                 />
             );
         };

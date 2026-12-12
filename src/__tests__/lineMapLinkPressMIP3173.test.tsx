@@ -82,7 +82,7 @@ const renderInDialog = () => {
             </I18nProvider>
         </CssVarsProvider>
     );
-    return data as unknown as Record<"addLink" | "changeTask", Mock>;
+    return data as unknown as Record<"addLink" | "changeTask" | "openPreview", Mock>;
 };
 type Mock = ReturnType<typeof vi.fn>;
 

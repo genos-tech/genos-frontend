@@ -1122,8 +1122,8 @@ export const LineMapSvg = ({
                     <StopCard
                         key={cardTask.taskId}
                         box={card}
-                        task={cardTask}
                         facts={<StopFacts targetSource={model.targetSource} task={cardTask} />}
+                        task={cardTask}
                         onEnter={keep}
                         onLeave={leave}
                         onAddWait={
