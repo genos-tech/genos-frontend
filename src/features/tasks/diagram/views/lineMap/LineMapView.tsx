@@ -181,9 +181,9 @@ const LineMapView = ({ data, schedule }: TaskGraphViewProps) => {
         >
             <LineMapPanel
                 info={model.info}
+                isMilestone={model.isMilestone}
                 targetSource={model.targetSource}
                 task={selected}
-                isMilestone={model.isMilestone}
                 onChange={data.changeTask}
                 onClear={clear}
                 onOpenTask={data.openPreview}

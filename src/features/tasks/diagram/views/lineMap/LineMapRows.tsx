@@ -279,14 +279,14 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                 <Box sx={{ position: "absolute", top: 0, insetInlineStart: 0, width: stripW }}>
                     <StopTip
                         key={tipId}
+                        x={colX(map.stopByTaskId.get(tipId)!.line)}
+                        y={yOf(rowOf.get(tipId)!)}
                         title={stopTip(
                             info.get(tipId)!,
                             model.targetSource,
                             info,
                             model.isMilestone
                         )}
-                        x={colX(map.stopByTaskId.get(tipId)!.line)}
-                        y={yOf(rowOf.get(tipId)!)}
                     />
                 </Box>
             )}

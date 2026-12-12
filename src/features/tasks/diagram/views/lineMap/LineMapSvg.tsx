@@ -465,17 +465,17 @@ export const LineMapSvg = ({ model, width, rtl, selectedId, chain, onPick }: Pro
                                 return (
                                     <g
                                         key={s.taskId}
+                                        aria-pressed={sel}
+                                        data-stop={s.taskId}
+                                        opacity={dim(s.taskId)}
+                                        role="button"
+                                        tabIndex={s.taskId === tabStop ? 0 : -1}
                                         aria-label={[
                                             nameOf(task),
                                             waitsText(task, info, model.isMilestone),
                                         ]
                                             .filter(Boolean)
                                             .join(", ")}
-                                        aria-pressed={sel}
-                                        data-stop={s.taskId}
-                                        opacity={dim(s.taskId)}
-                                        role="button"
-                                        tabIndex={s.taskId === tabStop ? 0 : -1}
                                         onBlur={() => setTipId(null)}
                                         onFocus={() => setTipId(s.taskId)}
                                         onKeyDown={(e) => onKeyDown(e, s.taskId)}
