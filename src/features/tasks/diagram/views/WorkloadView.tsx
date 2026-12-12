@@ -69,7 +69,9 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
     const zIndex = useDiagramZIndex();
     const phone = useSyncExternalStore(subscribe, matches, () => false);
     const { graph, changeTask, openPreview, error, setError } = data;
-    const today = todayCalendarIso();
+    // The day the schedule was worked out for, so the columns and its numbers never disagree
+    // (a dialog left open past midnight).
+    const today = schedule.today ?? todayCalendarIso();
 
     const grid = useMemo(
         () => (graph ? buildWorkloadGrid(graph, schedule, today, myUserId) : null),
@@ -125,6 +127,10 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
         Math.min(focus[0], Math.max(rowCount - 1, 0)),
         Math.min(focus[1], Math.max(colCount - 1, 0)),
     ];
+
+    // Read after a save, when the grid may have changed shape.
+    const atRef = useRef(at);
+    atRef.current = at;
 
     const tileElement = (row: number, col: number) =>
         scroller.current?.querySelector<HTMLElement>(`[data-tile="${row}-${col}"]`) ?? null;
@@ -428,7 +434,7 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
             return next;
         });
         requestAnimationFrame(() => {
-            if (document.activeElement === document.body) tileElement(...at)?.focus();
+            if (document.activeElement === document.body) tileElement(...atRef.current)?.focus();
         });
     };
 
@@ -697,7 +703,10 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                         width: { md: 300 },
                         maxHeight: { xs: "48%", md: "none" },
                         // Below `md` the panel is there only once a tile is picked.
-                        display: { xs: pickedPerson ? "block" : "none", md: "block" },
+                        display: {
+                            xs: pickedPerson && pickedColumn ? "block" : "none",
+                            md: "block",
+                        },
                         overflowY: "auto",
                         overscrollBehavior: "contain",
                         borderTop: { xs: `1px solid ${g.border.default}`, md: "none" },
@@ -711,7 +720,8 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
             )}
             {dateRow && (
                 <NodeDateEditor
-                    dueDate={dateRow.dueDate}
+                    // A worked-out date opens filled in: saving sets the date that was shown.
+                    dueDate={dateRow.dueDate ?? schedule.byId.get(Number(dateRow.id))?.end ?? null}
                     startDate={dateRow.startDate}
                     zIndex={zIndex + 1}
                     onClose={() => setDateFor(null)}

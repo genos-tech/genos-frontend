@@ -70,6 +70,8 @@ export type ScheduledTask = {
 };
 
 export type Schedule = {
+    /** The day the schedule was worked out for (YYYY-MM-DD). */
+    today?: string;
     /** Open work items in dependency order (blockers first). */
     tasks: ScheduledTask[];
     byId: Map<number, ScheduledTask>;
@@ -147,7 +149,8 @@ export const workloadSpread = (
     const last = task.estimated && latest != null ? Math.max(latest, end) : end;
     const days: string[] = [];
     for (let d = from; d <= last; d++) if (isWorkday(d)) days.push(isoOf(d));
-    if (days.length === 0) days.push(isoOf(last));
+    // A due date on a weekend can fall before the first working day: the work goes on that day.
+    if (days.length === 0) days.push(isoOf(nextWorkday(Math.max(from, last))));
     return { days, perDay: (task.late ? 1 : task.effortDays) / days.length };
 };
 
@@ -400,6 +403,7 @@ export const computeSchedule = (
     }
 
     return {
+        today: todayIso,
         tasks,
         byId,
         target: target == null ? null : isoOf(target),

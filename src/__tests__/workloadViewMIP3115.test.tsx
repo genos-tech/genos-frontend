@@ -91,6 +91,14 @@ describe("workload grid", () => {
         expect(grid.people.map((p) => p.totalDays.toFixed(2))).toEqual(["8.00", "3.00", "1.00"]);
     });
 
+    it("keeps the work of a task whose due date falls on a weekend", () => {
+        const saturday = "2026-12-12";
+        const graph = graphOf([{ id: 2, effort: "High", due: "2026-12-13" }]);
+        const grid = buildWorkloadGrid(graph, computeSchedule(graph, saturday), saturday, "u1");
+        const total = [...grid.people[0].cells.values()].reduce((a, c) => a + c.amount, 0);
+        expect(total).toBeCloseTo(3);
+    });
+
     it("puts the signed-in person first, the others by name, nobody last", () => {
         const graph = graphOf([
             { id: 2, who: null },
@@ -205,6 +213,7 @@ describe("WorkloadView", () => {
         mount(graphOf([{ id: 2 }]));
         fireEvent.click(screen.getByRole("button", { name: /^Zed, Mon Dec 7/ }));
         fireEvent.click(screen.getByRole("button", { name: /^Worked-out date/ }));
-        expect(screen.getByRole("dialog")).toBeTruthy();
+        // Opens with the date that was shown, so saving sets that one.
+        expect(within(screen.getByRole("dialog")).getByDisplayValue("2026-12-07")).toBeTruthy();
     });
 });
