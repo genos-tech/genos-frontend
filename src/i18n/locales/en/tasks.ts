@@ -2511,8 +2511,7 @@ export const tasks = {
         },
         // The Line map view (MIP-3116).
         lineMap: {
-            ariaLabel:
-                "Line map of the milestone: each line is a chain of tasks that wait on each other",
+            ariaLabel: "Line map: each line is a chain of tasks, where one blocks the next",
             empty: "No open tasks to draw",
             today: "Today",
             stopName: "{id}, {title}, {date}, {spare}",
@@ -2521,10 +2520,9 @@ export const tasks = {
             noSpare: "no spare day",
             over: "{count, plural, one {# day over} other {# days over}}",
             late: "Late",
-            legendWork: "Work",
             legendWait: "Waiting",
             legendSlack: "Spare time",
-            legendWorkedOut: "Estimated date",
+            legendWorkedOut: "Estimated",
             legendLate: "Late",
             legendCritical: "Sets the end date",
             person: "Person",
@@ -2561,34 +2559,13 @@ export const tasks = {
             moving: "Due {date}. Press Enter to save or Escape to cancel.",
             moveHint: "Shift with the left or right arrow changes the due date.",
             cannotMove: "This project is archived, so its dates cannot change.",
-            legendLink: "Also waits on",
             legendOutsideMilestone: "Other milestone",
             legendOutsideTask: "Outside this graph",
             summary: {
-                chains: "These are chains of tasks that wait on each other.",
-                noChains: "No open task here waits on another, so each line is a single task.",
-                milestone: {
-                    red: "The red chain ending with “{task}” decides when this milestone ends: {date}.",
-                },
-                task: {
-                    red: "The red chain ending with “{task}” decides when this task ends: {date}.",
-                },
-                afterDue:
-                    "That is {count, plural, one {# working day} other {# working days}} after its due date.",
-                beforeDue:
-                    "That is {count, plural, one {# working day} other {# working days}} before its due date.",
-                onDue: "That is its due date, with no spare day.",
-                afterSprint:
-                    "That is {count, plural, one {# working day} other {# working days}} after the sprint ends.",
-                beforeSprint:
-                    "That is {count, plural, one {# working day} other {# working days}} before the sprint ends.",
-                onSprint: "That is the day the sprint ends, with no spare day.",
-                noTarget: "No due date is set to compare it with.",
-                lateTasks:
-                    "{count, plural, one {# task is past its due date.} other {# tasks are past their due date.}}",
                 dueAfterParent:
                     "{count, plural, one {# task is due after its parent task.} other {# tasks are due after their parent task.}}",
                 hint: "Genos works this out from the links between tasks. A task finishes on its due date, later if what it waits on finishes later, or on a date worked out from its effort level. Working days are Monday to Friday.",
+                decides: "The thick line ending with “{task}” sets this date.",
             },
             sure: {
                 title: "How sure is this?",
@@ -2597,7 +2574,6 @@ export const tasks = {
                 estimated:
                     "Finish dates worked out from effort, because no due date is set: {count} of {total}.",
                 noEffort: "Tasks with no effort level, each counted as 1 day: {count} of {total}.",
-                allLinked: "Every open task is linked to another.",
                 noLinks:
                     "{count, plural, one {# task has no links: if it has to wait for another, this view cannot know.} other {# tasks have no links: if one has to wait for another, this view cannot know.}}",
                 outsideMilestone:
@@ -2605,6 +2581,11 @@ export const tasks = {
                 outsideTask:
                     "{count, plural, one {# task waits on work outside this graph. No days are counted for that work, so the end can be later.} other {# tasks wait on work outside this graph. No days are counted for that work, so the end can be later.}}",
                 loop: "{tasks} wait on each other in a loop, so no order is right for them. Remove one of the links.",
+                estimatedShort: "{count} of {total} estimated",
+                noEffortShort: "{count} without effort",
+                noLinksShort: "{count} without links",
+                outsideShort: "{count} blocked from outside",
+                dueAfterParentShort: "{count} due after their parent",
             },
             outside: {
                 milestone: "outside this milestone",
@@ -2614,13 +2595,12 @@ export const tasks = {
             },
             // What each word, figure and estimated date means.
             tips: {
-                lines: "Each line is a chain of tasks that wait on each other. Each circle is one task, on the day it is expected to finish. The lines with the fewest spare days come first.",
-                work: "The solid part is the task’s days of work, counted back from its finish: 1 to 5 working days by its effort level (1 if none).",
-                wait: "The dashed part is time with no work counted: the next task on the line has not started yet.",
+                lines: "Each line is a chain of tasks, where one blocks the next. Each circle is one task, on the day it is expected to finish. Thick is days of work, thin is time in between. The lines with the fewest spare days come first.",
+                wait: "Pending, Blocked, or blocked by a task that is still open.",
                 slack: "The faint tail shows how much later the last task on the line could finish without using up its spare days.",
                 critical:
-                    "The red chain ends last, so it sets when all of this ends: a delay on it can move that date. Every other chain is grey.",
-                late: "A red ring with “!” means the due date has passed. Genos expects the task on the next working day at the earliest.",
+                    "The thick line ends last, so it sets when all of this ends: a delay on it can move that date.",
+                late: "“!” means the due date has passed. Genos expects the task on the next working day at the earliest. On a line, red is the part past a due date.",
                 showRest:
                     "{count, plural, one {# line with more spare days is hidden. Press to draw it too.} other {# lines with more spare days are hidden. Press to draw them too.}}",
                 showFewer: "Goes back to the {count} lines with the fewest spare days.",
@@ -2641,12 +2621,15 @@ export const tasks = {
                 waitsOn:
                     "Open tasks in this graph that must be finished before this one can start.",
                 unlocks: "Open tasks in this graph that cannot start until this one is finished.",
-                link: "An arrow goes from a task to one that cannot start until it is done. It is red on the red chain; others fade when there are many. Press a circle to follow its chain.",
+                link: "An arrow goes from a task to one it blocks. Press a circle to follow its chain.",
                 outside:
                     "This task also waits on an open task that is not in this graph; where it sits is written under it. Press the circle to see which one. No days are counted for it.",
                 start: "Sets this task to WIP (in progress).",
+                todo: "Open, with nothing in its way.",
+                doing: "Somebody is working on it (WIP).",
             },
             inProgress: "In progress",
+            legendTodo: "Not started",
         },
         errors: {
             load: "Couldn't load the task graph.",

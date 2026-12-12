@@ -8,7 +8,7 @@ export type LineMapFacts = {
     /** The last task of the chain that ends last, and that chain. Null without dates. */
     deciding: { task: ScheduledTask; line: LineMapLine } | null;
     /** The chain that sets the end date, first task first and ending with `deciding.task`: the
-     *  only thing the map draws in red. Empty without dates. */
+     *  line the map draws thicker. Empty without dates. */
     chain: number[];
     /** Tasks due after a task they sit under (the graph's own root aside: the end date in words
      *  already covers that). */

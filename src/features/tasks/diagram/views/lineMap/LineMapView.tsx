@@ -18,6 +18,7 @@ import { LineMapPanel } from "./LineMapPanel";
 import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
 import { LineMapSvg } from "./LineMapSvg";
+import { FinishFlag, StatusDot, StatusKey } from "./StatusDot";
 import { useDotMove } from "./useDotMove";
 import { useLinks } from "./useLinks";
 import { useWidth } from "./useWidth";
@@ -29,8 +30,9 @@ const PANEL_W = 280;
 
 /**
  * The Line map (MIP-3116, plan MIP-2961): each line is a chain of tasks that wait on each other,
- * each stop a task on the day it should finish. The red chain sets the end date. Picking a stop fades
- * everything outside its chain and fills the side panel.
+ * each stop a task on the day it should finish, its status shown by colour and shape (MIP-3159).
+ * The thick line sets the end date. Picking a stop fades everything outside its chain and fills the
+ * side panel.
  */
 const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const { t, locale } = useTranslation(withTasks);
@@ -162,33 +164,62 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         );
     }
 
-    const anyOutside = [...model.info.values()].some((o) => o.outsideWaits.length > 0);
-    // Short names; what each means is in its tooltip.
+    // One or two words each, and only what is on the map; what each means is in its tooltip.
+    const tasks = [...model.info.values()];
+    const anyOutside = tasks.some((o) => o.outsideWaits.length > 0);
     const legend = [
-        { label: text.legendCritical, tip: text.tips.critical, node: <Swatch /> },
-        ...(upright
-            ? []
-            : [
+        { label: text.legendTodo, tip: text.tips.todo, node: <StatusKey look="todo" rtl={rtl} /> },
+        {
+            label: text.inProgress,
+            tip: text.tips.doing,
+            node: <StatusKey look="doing" rtl={rtl} />,
+        },
+        {
+            label: text.legendWait,
+            tip: text.tips.wait,
+            node: <StatusKey look="waiting" rtl={rtl} />,
+        },
+        ...(tasks.some((o) => o.done)
+            ? [
                   {
-                      label: text.legendWork,
-                      tip: text.tips.work,
-                      node: <Swatch color={g.text.tertiary} />,
+                      label: doneText,
+                      tip: t.tasks.diagram.tips.doneDate,
+                      node: <StatusKey look="done" rtl={rtl} />,
                   },
+              ]
+            : []),
+        {
+            label: text.legendLate,
+            tip: text.tips.late,
+            node: <StatusKey look="todo" rtl={rtl} late />,
+        },
+        ...(model.facts.chain.length > 0
+            ? [
                   {
-                      label: text.legendWait,
-                      tip: text.tips.wait,
-                      node: <Swatch color={g.text.tertiary} dashed />,
+                      label: text.legendCritical,
+                      tip: text.tips.critical,
+                      node: <ThickFlag rtl={rtl} />,
                   },
+              ]
+            : []),
+        ...(tasks.some((o) => o.scheduled.estimated)
+            ? [
                   {
-                      label: text.legendSlack,
-                      tip: text.tips.slack,
-                      node: <Swatch color={g.text.tertiary} faint />,
+                      label: text.legendWorkedOut,
+                      tip: text.tips.estimatedDate,
+                      node: <DashedRing />,
                   },
-              ]),
-        { label: text.legendWorkedOut, tip: text.tips.estimatedDate, node: <Ring dashed /> },
-        { label: text.legendLate, tip: text.tips.late, node: <Ring late /> },
+              ]
+            : []),
+        ...(upright ? [] : [{ label: text.legendSlack, tip: text.tips.slack, node: <Tail /> }]),
         ...(model.map.links.length > 0
-            ? [{ label: text.legendLink, tip: text.tips.link, node: <Arrow /> }]
+            ? [
+                  {
+                      label: t.tasks.dependencies.blockingLabel,
+                      tip: text.tips.link,
+                      node: <Arrow rtl={rtl} />,
+                  },
+              ]
             : []),
         ...(anyOutside && !upright
             ? [
@@ -200,9 +231,6 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                       node: <Diamond />,
                   },
               ]
-            : []),
-        ...([...model.info.values()].some((o) => o.done)
-            ? [{ label: doneText, tip: t.tasks.diagram.tips.doneDate, node: <Ring done /> }]
             : []),
     ];
 
@@ -376,10 +404,12 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         <ViewHint
                             key={l.label}
                             hint={l.tip}
-                            sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+                            sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
                             underline
                         >
-                            {l.node && <span aria-hidden="true">{l.node}</span>}
+                            <Box aria-hidden="true" component="span" sx={{ display: "flex" }}>
+                                {l.node}
+                            </Box>
                             {l.label}
                         </ViewHint>
                     ))}
@@ -413,30 +443,47 @@ const visuallyHidden = {
     whiteSpace: "nowrap",
 } as const;
 
-const Swatch = ({
-    dashed,
-    faint,
-    color = g.danger.solid,
-}: {
-    dashed?: boolean;
-    faint?: boolean;
-    color?: string;
-}) => (
-    <Box
-        component="span"
-        sx={{
-            display: "inline-block",
-            width: 22,
-            height: 0,
-            borderTop: `${dashed ? 3 : 5}px ${dashed ? "dotted" : "solid"} ${color}`,
-            borderRadius: dashed ? 0 : 3,
-            opacity: faint ? 0.3 : 1,
-        }}
-    />
+/** Mirrors a drawing whose direction is the way time runs. */
+const mirror = (rtl: boolean) => (rtl ? { transform: "scaleX(-1)" } : undefined);
+
+const ThickFlag = ({ rtl }: { rtl: boolean }) => (
+    <svg height="16" style={mirror(rtl)} viewBox="0 0 36 16" width="36">
+        <line
+            stroke={g.text.tertiary}
+            strokeLinecap="round"
+            strokeWidth="8"
+            x1="5"
+            x2="16"
+            y1="8"
+            y2="8"
+        />
+        <FinishFlag x={25} y={5} />
+    </svg>
 );
 
-const Arrow = () => (
-    <svg height="10" viewBox="0 0 20 10" width="20">
+const Tail = () => (
+    <svg height="8" viewBox="0 0 24 8" width="24">
+        <line
+            opacity="0.3"
+            stroke={g.text.tertiary}
+            strokeLinecap="round"
+            strokeWidth="5"
+            x1="3"
+            x2="21"
+            y1="4"
+            y2="4"
+        />
+    </svg>
+);
+
+const DashedRing = () => (
+    <svg height="16" viewBox="0 0 16 16" width="16">
+        <StatusDot cx={8} cy={8} look="todo" r={6.5} dashed />
+    </svg>
+);
+
+const Arrow = ({ rtl }: { rtl: boolean }) => (
+    <svg height="10" style={mirror(rtl)} viewBox="0 0 20 10" width="20">
         <path d="M0,5 H13" fill="none" stroke={g.text.secondary} strokeWidth="1.5" />
         <path d="M19,5 L12,1.5 L12,8.5 Z" fill={g.text.secondary} />
     </svg>
@@ -451,28 +498,6 @@ const Diamond = () => (
             strokeWidth="1.5"
         />
     </svg>
-);
-
-const Ring = ({ dashed, late, done }: { dashed?: boolean; late?: boolean; done?: boolean }) => (
-    <Box
-        component="span"
-        sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 14,
-            height: 14,
-            borderRadius: "50%",
-            border: `2px ${dashed ? "dashed" : "solid"} ${
-                late ? g.danger.solid : done ? g.border.strong : g.text.tertiary
-            }`,
-            color: g.danger.text,
-            fontSize: 9,
-            fontWeight: 600,
-        }}
-    >
-        {late ? "!" : null}
-    </Box>
 );
 
 export default LineMapView;

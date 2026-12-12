@@ -1,7 +1,6 @@
 /**
- * The dense Line map (MIP-3145): red is only for the chain that sets the end date, arrows fade
- * when there are many, an outside blocker shows where it sits, and the sentence on top counts a
- * sub-task due after its parent.
+ * The dense Line map (MIP-3145): the chain that sets the end date, arrows fade when there are
+ * many, an outside blocker shows where it sits, and a sub-task due after its parent is counted.
  */
 import { describe, expect, it } from "vitest";
 

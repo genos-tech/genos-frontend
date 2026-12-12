@@ -14,6 +14,8 @@ import type { EditableFields } from "../../types";
 import type { TargetSource } from "../../utils/computeSchedule";
 import { ViewHint } from "../ViewHint";
 import { useLineMapText, type TaskInfo } from "./lineMapModel";
+import { StatusIcon } from "./StatusDot";
+import { lookOf } from "./statusLook";
 import type { LinksApi } from "./useLinks";
 
 type Props = {
@@ -78,14 +80,13 @@ export const LineMapPanel = ({
     links,
     onAddWait,
 }: Props) => {
-    const { text, dateOf, spareText, dateTip, spareTip } = useLineMapText();
+    const { text, dateOf, spareText, lookText, dateTip, spareTip } = useLineMapText();
     const [dateOpen, setDateOpen] = useState(false);
     const zIndex = useDiagramZIndex() + 1;
     const s = task.scheduled;
     const down = [...info.values()].filter((o) => o.scheduled.waitingOn.includes(task.taskId));
     // As in Runway: no Start while it still waits on another task.
     const canStart = task.status.toLowerCase() === "open" && s.group === "now";
-    const inProgress = task.status.toLowerCase() === "wip";
     /** `waits`: the list of what this task waits on, where a link can be removed (MIP-3148). */
     const list = (items: TaskInfo[], outside: TaskInfo["outsideWaits"], waits?: boolean) =>
         items.length === 0 && outside.length === 0 ? (
@@ -164,12 +165,18 @@ export const LineMapPanel = ({
         >
             <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography
-                        level="body-xs"
-                        sx={{ color: g.text.tertiary, fontFamily: "monospace" }}
-                    >
-                        {task.displayId}
-                    </Typography>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.25 }}>
+                        <StatusIcon look={lookOf(task)} />
+                        <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                            {lookText(task)}
+                        </Typography>
+                        <Typography
+                            level="body-xs"
+                            sx={{ color: g.text.secondary, fontFamily: "monospace" }}
+                        >
+                            {task.displayId}
+                        </Typography>
+                    </Box>
                     <Typography level="title-sm" sx={{ overflowWrap: "anywhere" }}>
                         {task.title}
                     </Typography>
@@ -262,14 +269,6 @@ export const LineMapPanel = ({
                             {text.start}
                         </Button>
                     </AppTooltip>
-                )}
-                {inProgress && (
-                    <Typography
-                        level="body-sm"
-                        sx={{ alignSelf: "center", color: g.text.secondary }}
-                    >
-                        {text.inProgress}
-                    </Typography>
                 )}
                 {!task.done && (
                     <Button
