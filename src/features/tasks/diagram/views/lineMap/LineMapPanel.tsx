@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { Box, Button, Typography } from "@mui/joy";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import { Box, Button, IconButton, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../../components/ui/Clickable";
+import { fmt } from "../../../../../i18n";
 import { g, type } from "../../../../../theme/tokens";
 import { AssigneeAvatar } from "../../../components/card/parts";
 import { NodeDateEditor } from "../../components/nodeParts";
@@ -11,6 +14,7 @@ import type { EditableFields } from "../../types";
 import type { TargetSource } from "../../utils/computeSchedule";
 import { ViewHint } from "../ViewHint";
 import { useLineMapText, type TaskInfo } from "./lineMapModel";
+import type { LinksApi } from "./useLinks";
 
 type Props = {
     task: TaskInfo;
@@ -23,6 +27,9 @@ type Props = {
     onClear: () => void;
     onOpenTask: (taskId: number) => void;
     onChange: (taskId: number, patch: EditableFields) => Promise<boolean>;
+    links: LinksApi;
+    /** Opens the picker of what this task waits on; absent where links cannot change. */
+    onAddWait?: () => void;
 };
 
 const Row = ({
@@ -68,6 +75,8 @@ export const LineMapPanel = ({
     onClear,
     onOpenTask,
     onChange,
+    links,
+    onAddWait,
 }: Props) => {
     const { text, dateOf, spareText, dateTip, spareTip } = useLineMapText();
     const [dateOpen, setDateOpen] = useState(false);
@@ -77,7 +86,8 @@ export const LineMapPanel = ({
     // As in Runway: no Start while it still waits on another task.
     const canStart = task.status.toLowerCase() === "open" && s.group === "now";
     const inProgress = task.status.toLowerCase() === "wip";
-    const list = (items: TaskInfo[], outside: TaskInfo["outsideWaits"]) =>
+    /** `waits`: the list of what this task waits on, where a link can be removed (MIP-3148). */
+    const list = (items: TaskInfo[], outside: TaskInfo["outsideWaits"], waits?: boolean) =>
         items.length === 0 && outside.length === 0 ? (
             <Box component="span" sx={{ ...type("body-sm"), color: g.text.tertiary }}>
                 {text.nothing}
@@ -85,11 +95,13 @@ export const LineMapPanel = ({
         ) : (
             <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
                 {items.map((o) => (
-                    <li key={o.taskId}>
+                    <Box key={o.taskId} component="li" sx={{ display: "flex", gap: 0.5 }}>
                         <Clickable
                             as="span"
                             sx={{
                                 ...type("body-sm"),
+                                flex: 1,
+                                minWidth: 0,
                                 color: g.accent.text,
                                 textAlign: "start",
                                 py: 0.25,
@@ -100,7 +112,24 @@ export const LineMapPanel = ({
                         >
                             {o.displayId} {o.title}
                         </Clickable>
-                    </li>
+                        {waits && links.removable(o.taskId, task.taskId) != null && (
+                            <AppTooltip title={text.removeLink}>
+                                <IconButton
+                                    color="neutral"
+                                    size="sm"
+                                    sx={{ "--IconButton-size": "28px", flexShrink: 0 }}
+                                    variant="plain"
+                                    aria-label={fmt(
+                                        text.removeLinkOf,
+                                        links.names(o.taskId, task.taskId)
+                                    )}
+                                    onClick={() => void links.remove(o.taskId, task.taskId)}
+                                >
+                                    <CloseRoundedIcon sx={{ fontSize: 16 }} />
+                                </IconButton>
+                            </AppTooltip>
+                        )}
+                    </Box>
                 ))}
                 {outside.map((o) => (
                     <li key={o.taskId}>
@@ -191,9 +220,25 @@ export const LineMapPanel = ({
                 <Row label={text.waitsOn} tip={text.tips.waitsOn}>
                     {list(
                         s.waitingOn.map((id) => info.get(id)).filter((o): o is TaskInfo => !!o),
-                        task.outsideWaits
+                        task.outsideWaits,
+                        true
                     )}
                 </Row>
+                {/* A row of its own: its words do not fit the narrow value column. */}
+                {onAddWait && (
+                    <Box component="dd" sx={{ gridColumn: "1 / -1", m: 0 }}>
+                        <Button
+                            color="neutral"
+                            size="sm"
+                            startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
+                            sx={{ px: 0.5, color: g.accent.text, textAlign: "start" }}
+                            variant="plain"
+                            onClick={onAddWait}
+                        >
+                            {text.addWait}
+                        </Button>
+                    </Box>
+                )}
                 <Row label={text.holdsUp} tip={text.tips.unlocks}>
                     {list(down, task.outsideHolds)}
                 </Row>

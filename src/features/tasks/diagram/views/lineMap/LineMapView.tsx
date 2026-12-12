@@ -19,7 +19,9 @@ import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
 import { LineMapSvg } from "./LineMapSvg";
 import { useDotMove } from "./useDotMove";
+import { useLinks } from "./useLinks";
 import { useWidth } from "./useWidth";
+import { WaitPicker } from "./WaitPicker";
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
 const UPRIGHT_BELOW = 640;
@@ -50,11 +52,14 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     // closed task is history.
     const readOnly = useProjectReadOnly();
     const archived = useArchiveState().archivedProjects;
-    const canMove = (id: number) =>
+    const canLink = (id: number) =>
         !readOnly &&
         !model.info.get(id)?.done &&
-        model.map.axis === "epochDay" &&
         !archived.some((p) => String(p.projectId) === model.info.get(id)?.projectId);
+    const canMove = (id: number) => model.map.axis === "epochDay" && canLink(id);
+    // Linking tasks (MIP-3148): `waitFor` is the task whose picker is open.
+    const links = useLinks({ data, schedule, info: model.info, canLink });
+    const [waitFor, setWaitFor] = useState<number | null>(null);
     const [focusId, setFocusId] = useState<number | null>(null);
     const mover = useDotMove({
         dayOf: (id) => model.map.stopByTaskId.get(id)?.day ?? null,
@@ -257,12 +262,16 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             <LineMapPanel
                 info={model.info}
                 isMilestone={model.isMilestone}
+                links={links}
                 targetSource={model.targetSource}
                 task={selected}
                 onChange={data.changeTask}
                 onClear={clear}
                 onOpenTask={data.openPreview}
                 onPick={pickFromPanel}
+                onAddWait={
+                    canLink(selected.taskId) ? () => setWaitFor(selected.taskId) : undefined
+                }
             />
         </Box>
     );
@@ -314,6 +323,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 >
                     {upright ? (
                         <LineMapRows
+                            canLink={canLink}
                             canMove={canMove}
                             chain={chain}
                             hintId={hintId}
@@ -322,19 +332,23 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
+                            onAddWait={setWaitFor}
                             onPick={setSelectedId}
                         />
                     ) : (
                         <LineMapSvg
+                            canLink={canLink}
                             canMove={canMove}
                             chain={chain}
                             hintId={hintId}
+                            links={links}
                             model={shown}
                             mover={mover}
                             moveText={moveText}
                             rtl={rtl}
                             selectedId={selectedId}
                             width={mapWidth}
+                            onAddWait={setWaitFor}
                             onPick={setSelectedId}
                         />
                     )}
@@ -370,6 +384,14 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 <LineMapSure model={model} />
             </Box>
             {panel}
+            {waitFor != null && model.info.has(waitFor) && (
+                <WaitPicker
+                    links={links}
+                    model={model}
+                    taskId={waitFor}
+                    onClose={() => setWaitFor(null)}
+                />
+            )}
         </Box>
     );
 };

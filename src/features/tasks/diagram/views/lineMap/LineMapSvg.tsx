@@ -21,12 +21,21 @@ import {
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
+import { ArrowAction, LinkHandle, LinkPreview } from "./LineMapLinkUi";
 import { chainColor, DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { StopCard } from "./StopCard";
 import type { DotMoveApi } from "./useDotMove";
+import { useHotArrow } from "./useHotArrow";
+import { useLinkDrag } from "./useLinkDrag";
+import type { LinksApi } from "./useLinks";
 import { useStopCard } from "./useStopCard";
 
 const R = 7;
+/** The handle sits beside the dot and above the line, clear of the next dot on it. */
+const HANDLE_DX = 13;
+const HANDLE_DY = 12;
+/** A drag snaps to a dot this close. */
+const SNAP = 18;
 
 type Props = {
     model: LineMapModel;
@@ -41,6 +50,10 @@ type Props = {
     moveText: string;
     /** The id of the sentence that says how a date is changed from the keyboard. */
     hintId: string;
+    links: LinksApi;
+    canLink: (taskId: number) => boolean;
+    /** Opens the picker of what a task waits on. */
+    onAddWait: (taskId: number) => void;
 };
 
 const epochOf = (iso: string): number => {
@@ -68,6 +81,9 @@ export const LineMapSvg = ({
     canMove,
     moveText,
     hintId,
+    links: linking,
+    canLink,
+    onAddWait,
 }: Props) => {
     const { locale } = useTranslation(withTasks);
     const { text, nameOf, waitsText } = useLineMapText();
@@ -181,6 +197,10 @@ export const LineMapSvg = ({
             return [
                 {
                     key,
+                    first: l.fromTaskId,
+                    waiting: l.toTaskId,
+                    // The middle of the curve.
+                    at: { x: (x1 + x2) / 2, y: (y1 + 6 * mid + tip) / 8 },
                     d: `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${tip}`,
                     head: `M${x2},${tip} L${x2 - 3.5},${tip - down * 6} L${x2 + 3.5},${tip - down * 6} Z`,
                     color: picked ? g.accent.solid : chainColor(red),
@@ -216,19 +236,159 @@ export const LineMapSvg = ({
     const cardStop = cardId != null ? map.stopByTaskId.get(cardId) : undefined;
     const cardTask = cardId != null ? info.get(cardId) : undefined;
     const touched = useRef(false);
-    // The box the card stands beside: the dot and its title together.
+    // Linking two tasks (MIP-3148): the handle of the stop under the pointer or the focus, the
+    // line dragged from it, and the × of the arrow under the pointer.
+    const handle = useStopCard();
+    const { drag, press: pressLink, cancel: cancelLink } = useLinkDrag();
+    const arrow = useHotArrow();
+    const pointOf = (taskId: number) => {
+        const stop = map.stopByTaskId.get(taskId);
+        if (!stop || stop.line >= visibleCount) return null;
+        return { x: x(dayFor(taskId, stop.day)), y: yOf(map.lines[stop.line].row) };
+    };
+    /** The task whose dot or title is at a point of the map. */
+    const taskAt = (px: number, py: number): number | null => {
+        let best: number | null = null;
+        let bestDist = SNAP;
+        for (const s of map.stops) {
+            const at = pointOf(s.taskId);
+            if (!at) continue;
+            const d = Math.hypot(at.x - px, at.y - py);
+            if (d <= bestDist) {
+                best = s.taskId;
+                bestDist = d;
+            }
+        }
+        if (best != null) return best;
+        for (const [id, p] of labels) {
+            const half = labelWidth(p.i.text) / 2;
+            const ly = labelY(yOf(p.i.row), p.side, p.level) - 4;
+            if (Math.abs(px - p.x) <= half && Math.abs(py - ly) <= LABEL_LINE_PX / 2) return id;
+        }
+        return null;
+    };
+    // A save landing mid-drag lays the map out again: the drag asks the map as it is now.
+    const taskAtNow = useRef(taskAt);
+    taskAtNow.current = taskAt;
+    const startLink = (e: React.PointerEvent, from: number) => {
+        if (!svgRef.current) return;
+        hide();
+        // The handle is gone while the line is dragged, so its "pointer left" never comes.
+        handle.hide();
+        pressLink(e, from, {
+            surface: svgRef.current,
+            taskAt: (px, py) => taskAtNow.current(px, py),
+            onDrop: (first, waiting) => void linking.add(first, waiting),
+        });
+    };
+    useEffect(() => {
+        if (drag && !info.has(drag.from)) cancelLink();
+    }, [drag, info, cancelLink]);
+    const handleId = !drag && !move && handle.cardId != null ? handle.cardId : null;
+    const handleAt = handleId != null && canLink(handleId) ? pointOf(handleId) : null;
+
+    /** The preview line of the drag in hand. */
+    const preview = () => {
+        if (!drag) return null;
+        const start = pointOf(drag.from);
+        if (!start) return null;
+        const to = drag.to != null && canLink(drag.to) ? drag.to : null;
+        const target = to != null ? pointOf(to) : null;
+        const why = to != null ? linking.reason(drag.from, to) : "";
+        const label =
+            why ||
+            (to != null
+                ? fmt(text.linkPreview, linking.names(drag.from, to))
+                : fmt(text.linkHint, { first: linking.names(drag.from, drag.from).first }));
+        return (
+            <LinkPreview
+                from={start}
+                height={height}
+                label={label}
+                r={R}
+                refused={!!why}
+                width={view.width}
+                to={
+                    target
+                        ? { ...target, snapped: true }
+                        : { x: drag.x, y: drag.y, snapped: false }
+                }
+            />
+        );
+    };
+
+    // Every arrow and every step of a line, to hover: (first) -> (waiting) and where its × goes.
+    const arrows = [
+        ...links.map((l) => ({
+            key: l.key,
+            first: l.first,
+            waiting: l.waiting,
+            d: l.d,
+            at: l.at,
+        })),
+        ...(map.axis === "epochDay" ? lines : []).flatMap((line) =>
+            line.taskIds.slice(1).flatMap((waiting, i) => {
+                const first = line.taskIds[i];
+                const a = pointOf(first);
+                const b = pointOf(waiting);
+                if (!a || !b) return [];
+                // Close dots leave no room on the line: the × stands above it.
+                const lift = Math.abs(b.x - a.x) < 44 ? 14 : 0;
+                return [
+                    {
+                        key: `${first}-${waiting}`,
+                        first,
+                        waiting,
+                        d: `M${a.x},${a.y} L${b.x},${b.y}`,
+                        at: { x: (a.x + b.x) / 2, y: a.y - lift },
+                    },
+                ];
+            })
+        ),
+    ];
+    // Nothing shows on an archived project's arrow.
+    const hotArrow =
+        !drag && !move
+            ? arrows.find((a) => a.key === arrow.hot && canLink(a.first) && canLink(a.waiting))
+            : undefined;
+    const hotAction = () => {
+        if (!hotArrow) return null;
+        const { first, waiting } = hotArrow;
+        const direct = linking.removable(first, waiting) != null;
+        return (
+            <ArrowAction
+                ariaLabel={fmt(text.removeLinkOf, linking.names(first, waiting))}
+                tip={direct ? text.removeLink : text.linkInherited}
+                x={hotArrow.at.x}
+                y={hotArrow.at.y}
+                onEnter={arrow.keep}
+                onLeave={arrow.leave}
+                onRemove={
+                    direct
+                        ? () => {
+                              // The × leaves with its arrow, so no "pointer left" follows.
+                              arrow.clear();
+                              void linking.remove(first, waiting);
+                          }
+                        : undefined
+                }
+            />
+        );
+    };
+
+    // The box the card stands beside: the dot, its handle and its title together.
     const cardBox = () => {
-        if (move) return null;
+        if (move || drag) return null;
         if (!cardStop || cardStop.line >= visibleCount) return null;
         const y = yOf(map.lines[cardStop.line].row);
         const place = labels.get(cardStop.taskId);
         const ly = place ? labelY(y, place.side, place.level) : y;
         const top = Math.min(y - 12, ly - 11);
         return {
-            left: x(cardStop.day) - 12,
-            top,
-            width: 24,
-            height: Math.max(y + 12, ly + 4) - top,
+            left: x(cardStop.day) - HANDLE_DX - 11,
+            top: Math.min(top, y - HANDLE_DY - 11),
+            width: (HANDLE_DX + 11) * 2,
+            height: Math.max(y + 12, ly + 4) - Math.min(top, y - HANDLE_DY - 11),
         };
     };
     const card = cardBox();
@@ -597,6 +757,30 @@ export const LineMapSvg = ({
                             </g>
                         );
                     })}
+                    {/* What the pointer can land on to remove a link. */}
+                    {arrows.map((a) => (
+                        <path
+                            key={a.key}
+                            d={a.d}
+                            data-arrow={a.key}
+                            fill="none"
+                            pointerEvents="stroke"
+                            stroke="transparent"
+                            strokeWidth={14}
+                            onPointerEnter={() => arrow.enter(a.key)}
+                            onPointerLeave={arrow.leave}
+                        />
+                    ))}
+                    {hotArrow && (
+                        <path
+                            d={hotArrow.d}
+                            fill="none"
+                            opacity={0.5}
+                            pointerEvents="none"
+                            stroke={g.accent.solid}
+                            strokeWidth={5}
+                        />
+                    )}
                     {/* A title pushed a level away is tied to its stop. */}
                     {[...labels.entries()].map(([id, p]) => {
                         if (p.level === 0 || move?.taskId === id) return null;
@@ -649,10 +833,10 @@ export const LineMapSvg = ({
                                         ]
                                             .filter(Boolean)
                                             .join(", ")}
-                                        onFocus={() => show(s.taskId)}
                                         onKeyDown={(e) => onKeyDown(e, s.taskId)}
                                         onBlur={() => {
                                             hide();
+                                            handle.leave();
                                             mover.onBlur();
                                         }}
                                         onClick={(e) => {
@@ -665,16 +849,24 @@ export const LineMapSvg = ({
                                             touched.current = false;
                                             onPick(sel ? null : s.taskId);
                                         }}
+                                        onFocus={() => {
+                                            show(s.taskId);
+                                            handle.show(s.taskId);
+                                        }}
                                         onPointerDown={(e) => {
                                             touched.current = e.pointerType !== "mouse";
                                         }}
                                         onPointerEnter={(e) => {
-                                            if (e.pointerType === "mouse" && !move)
+                                            if (e.pointerType === "mouse" && !move && !drag) {
                                                 hover(s.taskId);
+                                                handle.show(s.taskId);
+                                            }
                                         }}
                                         // A lifted finger "leaves" too: its card stays.
                                         onPointerLeave={(e) => {
-                                            if (e.pointerType === "mouse") leave();
+                                            if (e.pointerType !== "mouse") return;
+                                            leave();
+                                            handle.leave();
                                         }}
                                     >
                                         <circle
@@ -789,6 +981,7 @@ export const LineMapSvg = ({
                             )}
                         />
                     )}
+                    {preview()}
                     <g aria-hidden="true" pointerEvents="none">
                         {froms.map((p) => (
                             <text
@@ -818,6 +1011,25 @@ export const LineMapSvg = ({
                         ))}
                     </g>
                 </Box>
+                {hotAction()}
+                {handleAt && (
+                    <LinkHandle
+                        key={`handle-${handleId}`}
+                        taskId={handleId!}
+                        x={handleAt.x + (rtl ? -HANDLE_DX : HANDLE_DX)}
+                        y={handleAt.y - HANDLE_DY}
+                        label={fmt(text.linkHandle, {
+                            first: linking.names(handleId!, handleId!).first,
+                        })}
+                        onLeave={handle.leave}
+                        onPress={(e) => startLink(e, handleId!)}
+                        onEnter={() => {
+                            // Its own tooltip takes the card's place.
+                            handle.keep();
+                            hide();
+                        }}
+                    />
+                )}
                 {card && cardTask && (
                     <StopCard
                         key={cardTask.taskId}
@@ -825,6 +1037,14 @@ export const LineMapSvg = ({
                         task={cardTask}
                         onEnter={keep}
                         onLeave={leave}
+                        onAddWait={
+                            canLink(cardTask.taskId)
+                                ? () => {
+                                      hide();
+                                      onAddWait(cardTask.taskId);
+                                  }
+                                : undefined
+                        }
                     />
                 )}
             </Box>

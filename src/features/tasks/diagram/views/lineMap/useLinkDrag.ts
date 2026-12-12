@@ -1,0 +1,126 @@
+// Dragging from a dot's handle onto the task that waits on it (MIP-3148). Only the drop saves:
+// nothing is sent while the line is drawn, and Escape or a drop on empty space ends it.
+import { useCallback, useEffect, useRef, useState } from "react";
+
+/** A press that travels this far is a drag. */
+const DRAG_PX = 4;
+/** Near an edge of the scrolled map, it scrolls on by this much. */
+const EDGE_PX = 40;
+const EDGE_STEP_PX = 12;
+const EDGE_EVERY_MS = 50;
+
+export type LinkDrag = {
+    /** The task that must finish first. */
+    from: number;
+    /** The pointer, in the map's own coordinates. */
+    x: number;
+    y: number;
+    /** The task under it, which would wait. */
+    to: number | null;
+};
+
+type Press = {
+    /** What the pointer is measured against; it may scroll while dragging. */
+    surface: Element;
+    /** The task at a point of the map, or null on empty space. */
+    taskAt: (x: number, y: number) => number | null;
+    onDrop: (from: number, to: number) => void;
+};
+
+export const useLinkDrag = () => {
+    const [drag, setDrag] = useState<LinkDrag | null>(null);
+    const release = useRef<() => void>(() => {});
+
+    const cancel = useCallback(() => {
+        release.current();
+        setDrag(null);
+    }, []);
+
+    const press = useCallback(
+        (e: React.PointerEvent, from: number, { surface, taskAt, onDrop }: Press) => {
+            release.current();
+            if (e.button !== 0) return;
+            // No text is selected under the drag.
+            e.preventDefault();
+            const x0 = e.clientX;
+            const y0 = e.clientY;
+            let lastX = x0;
+            let lastY = y0;
+            let started = false;
+            let edge: number | undefined;
+            const at = (): LinkDrag => {
+                const box = surface.getBoundingClientRect();
+                const x = lastX - box.left;
+                const y = lastY - box.top;
+                const to = taskAt(x, y);
+                return { from, x, y, to: to === from ? null : to };
+            };
+            const follow = () => {
+                if (!surface.isConnected) return cancel();
+                setDrag(at());
+            };
+            const scroller = surface.closest<HTMLElement>("[data-linemap-scroll]");
+            const toEdge = (pos: number, low: number, high: number) =>
+                pos > high - EDGE_PX ? EDGE_STEP_PX : pos < low + EDGE_PX ? -EDGE_STEP_PX : 0;
+            const start = () => {
+                started = true;
+                edge = window.setInterval(() => {
+                    const box = scroller?.getBoundingClientRect();
+                    if (!scroller || !box || box.width === 0) return;
+                    const dx = toEdge(lastX, box.left, box.right);
+                    const dy = toEdge(lastY, box.top, box.bottom);
+                    if (!dx && !dy) return;
+                    scroller.scrollLeft += dx;
+                    scroller.scrollTop += dy;
+                    follow();
+                }, EDGE_EVERY_MS);
+            };
+            const onMove = (ev: PointerEvent) => {
+                lastX = ev.clientX;
+                lastY = ev.clientY;
+                if (!started) {
+                    if (Math.hypot(lastX - x0, lastY - y0) <= DRAG_PX) return;
+                    start();
+                }
+                follow();
+            };
+            const onUp = (ev: PointerEvent) => {
+                // Where it was let go, over the map as it is laid out now.
+                lastX = ev.clientX;
+                lastY = ev.clientY;
+                done();
+                setDrag(null);
+                if (!started || !surface.isConnected) return;
+                const { to } = at();
+                if (to != null) onDrop(from, to);
+            };
+            const onKey = (ev: KeyboardEvent) => {
+                if (ev.key !== "Escape" || !started) return;
+                // The dialog around the map stays open.
+                ev.preventDefault();
+                ev.stopPropagation();
+                cancel();
+            };
+            const done = () => {
+                window.clearInterval(edge);
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+                window.removeEventListener("pointercancel", cancel);
+                window.removeEventListener("blur", cancel);
+                window.removeEventListener("keydown", onKey, true);
+                release.current = () => {};
+            };
+            window.addEventListener("pointermove", onMove);
+            window.addEventListener("pointerup", onUp);
+            window.addEventListener("pointercancel", cancel);
+            window.addEventListener("blur", cancel);
+            window.addEventListener("keydown", onKey, true);
+            release.current = done;
+        },
+        [cancel]
+    );
+
+    useEffect(() => () => release.current(), []);
+
+    return { drag, press, cancel };
+};
