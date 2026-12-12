@@ -126,7 +126,7 @@ describe("an edited approve", () => {
         expect(screen.getByText("編集済み")).toBeTruthy();
         expect(screen.getByText("タイトル: 新しいタイトル")).toBeTruthy();
         expect(screen.getByText(/^優先度: /)).toBeTruthy();
-        expect(screen.getByText("締切: なし")).toBeTruthy();
+        expect(screen.getByText("期限: なし")).toBeTruthy();
         expect(screen.queryByText("Edited")).toBeNull();
     });
 });
