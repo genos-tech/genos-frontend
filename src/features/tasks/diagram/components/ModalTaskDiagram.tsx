@@ -407,7 +407,8 @@ export const ModalTaskDiagram = ({
                         least one closed descendant — toggling on an
                         otherwise-clean tree would be a no-op and the
                         button would be confusing. */}
-            {(overview?.closed ?? 0) > 0 && (
+            {/* Not in Workload: closed tasks have no work left to draw there. */}
+            {(overview?.closed ?? 0) > 0 && view !== "workload" && (
                 <AppTooltip
                     placement="bottom"
                     title={
@@ -501,6 +502,7 @@ export const ModalTaskDiagram = ({
                                     <activeScheduleView.Component
                                         data={data}
                                         hideClosed={hideClosed}
+                                        myUserId={myself.userId}
                                         schedule={schedule}
                                     />
                                 </Suspense>

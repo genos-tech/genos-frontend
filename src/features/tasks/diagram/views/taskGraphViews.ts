@@ -23,6 +23,8 @@ export type TaskGraphViewProps = {
     data: TaskGraphData;
     schedule: Schedule;
     hideClosed: boolean;
+    /** The signed-in person, so a view can put their row first. */
+    myUserId?: string;
 };
 
 export type ScheduleViewDef = {
