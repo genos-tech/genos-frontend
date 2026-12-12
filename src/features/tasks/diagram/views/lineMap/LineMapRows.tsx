@@ -151,13 +151,13 @@ export const LineMapRows = ({ model, rtl, selectedId, chain, onPick }: Props) =>
                                 cy={cy}
                                 fill={g.surface.default}
                                 r={R}
+                                strokeDasharray={task.scheduled.estimated ? "2.5 2" : undefined}
+                                strokeWidth={task.scheduled.late ? 2.5 : 2}
                                 stroke={
                                     task.scheduled.late
                                         ? g.danger.solid
                                         : chainColor(critical.has(id))
                                 }
-                                strokeDasharray={task.scheduled.estimated ? "2.5 2" : undefined}
-                                strokeWidth={task.scheduled.late ? 2.5 : 2}
                             />
                             {task.scheduled.late && (
                                 <text
