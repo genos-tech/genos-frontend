@@ -35,9 +35,10 @@ vi.mock("../features/tasks/diagram/components/LazyTaskDiagram", () => ({
 }));
 
 const screenAt = (path: string, projectId: number, isActiveRoute = true) => (
-    <MemoryRouter initialEntries={[path]} key={path}>
+    <MemoryRouter key={path} initialEntries={[path]}>
         <CssVarsProvider>
             <MobileTaskHome
+                isActiveRoute={isActiveRoute}
                 myself={{ userId: "viewer", teamId: "t1" } as never}
                 setMyself={vi.fn()}
                 setOpenJoinProject={vi.fn()}
@@ -60,7 +61,6 @@ const screenAt = (path: string, projectId: number, isActiveRoute = true) => (
                         setIsCreatingTask: vi.fn(),
                     } as never
                 }
-                isActiveRoute={isActiveRoute}
                 onCloseTaskHome={vi.fn()}
             />
         </CssVarsProvider>
@@ -85,19 +85,17 @@ describe("phone project menu: Open milestone graph (MIP-3166)", () => {
         expect(screen.queryByTestId("milestone-graph")).toBeNull();
     });
 
-    it("closes the graph when the screen moves to another project", () => {
-        const view = render(screenAt("/workspace/tasks/project/7", 7));
+    it.each([
+        ["the screen moves to another project", 8, true],
+        ["another home takes the screen", 7, false],
+    ])("closes the graph for good when %s", (_, projectId, isActiveRoute) => {
+        const path = "/workspace/tasks/project/7";
+        const view = render(screenAt(path, 7));
         openMenu();
         fireEvent.click(entry()!);
-        view.rerender(screenAt("/workspace/tasks/project/7", 8));
+        view.rerender(screenAt(path, projectId, isActiveRoute));
         expect(screen.queryByTestId("milestone-graph")).toBeNull();
-    });
-
-    it("hides the graph while another home is on screen", () => {
-        const view = render(screenAt("/workspace/tasks/project/7", 7));
-        openMenu();
-        fireEvent.click(entry()!);
-        view.rerender(screenAt("/workspace/tasks/project/7", 7, false));
+        view.rerender(screenAt(path, 7));
         expect(screen.queryByTestId("milestone-graph")).toBeNull();
     });
 });

@@ -207,9 +207,16 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     const [archiveBusy, setArchiveBusy] = useState(false);
     const [openStatuses, setOpenStatuses] = useState(false);
     // The project milestone graph (MIP-3166), the dialog the desktop header opens. Held as the
-    // project it was opened for, so leaving that project closes it.
+    // project it was opened for: leaving that project or this screen (the phone's Back) closes it
+    // for good, so it does not come back by itself.
     const [graphProjectId, setGraphProjectId] = useState<number | null>(null);
     const graphProject = hasProject ? usePM.currentProject : null;
+    if (
+        graphProjectId !== null &&
+        (!isActiveRoute || graphProjectId !== graphProject?.projectId)
+    ) {
+        setGraphProjectId(null);
+    }
     const canManageStatuses = canCustomizeFields && !archived;
 
     // Archive the open project, or put an archived one back. The list moves at once; a refusal
@@ -637,13 +644,13 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 <LazyTaskDiagram
                     graphKind="milestones"
                     myself={myself}
-                    open={isActiveRoute}
                     projectId={graphProject.projectId}
                     rootLabel={graphProject.projectName}
                     rootTaskId={NO_ROOT_TASK_ID}
                     usePM={usePM}
                     useSM={useSM}
                     useTM={useTM}
+                    open
                     onClose={() => setGraphProjectId(null)}
                 />
             )}
