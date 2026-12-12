@@ -67,8 +67,11 @@ export const ProjectLineMapSvg = ({
     const at = useDotAt(mover);
     const dayFor = (taskId: number) =>
         move?.taskId === taskId ? (at ?? move.day) : map.stopByTaskId.get(taskId)!.day;
+    const moving = move && map.stopByTaskId.has(move.taskId) ? move : null;
     const grownTo = useRef(0);
-    grownTo.current = move ? Math.max(grownTo.current, Math.ceil(dayFor(move.taskId)) + 14) : 0;
+    grownTo.current = moving
+        ? Math.max(grownTo.current, Math.ceil(dayFor(moving.taskId)) + 14)
+        : 0;
     const lastDay = Math.max(axis.lastDay, grownTo.current);
     const view =
         lastDay === axis.lastDay
@@ -186,7 +189,7 @@ export const ProjectLineMapSvg = ({
     // Mondays, thinned where their dates would run into each other.
     const ticks: number[] = [];
     let last = -Infinity;
-    for (let d = mondayOf(axis.firstDay + 6); d <= axis.lastDay; d += 7) {
+    for (let d = mondayOf(axis.firstDay + 6); d <= view.lastDay; d += 7) {
         const need = labelWidth(words.date(isoOfDay(d))) + 4;
         if ((d - last) * axis.dayPx < need) continue;
         ticks.push(d);
@@ -258,7 +261,6 @@ export const ProjectLineMapSvg = ({
                 onPointerDown={(e) => {
                     touched.current = e.pointerType !== "mouse";
                     if (!movable || !svgRef.current) return;
-                    card.hide();
                     mover.press(e, id, trackOf(svgRef.current), () => card.show(id));
                 }}
                 onPointerEnter={(e) => {
@@ -384,7 +386,7 @@ export const ProjectLineMapSvg = ({
                             />
                         ))}
                     </g>
-                    {move && (
+                    {move && map.stopByTaskId.has(move.taskId) && (
                         <MoveMark
                             fromX={x(move.from)}
                             height={height}

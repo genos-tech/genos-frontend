@@ -109,7 +109,7 @@ Open tasks ranked by how many working days each can slip. The line above says wh
 **Open milestone graph** (above the sprint board, the task table and the dashboard; on a phone, in the project's **⋮** menu) draws every milestone of a project. It has four views:
 
 - **Graph:** milestones as cards, joined by blocker lines.
-- **Line map:** the open milestones that block each other, on their due dates. The arrow points to the blocked one. Press a milestone to open its own task graph on Line map. Drag its circle left or right (or use Shift with Left or Right) to change its due date.
+- **Line map:** the open milestones that block each other, on their due dates. The arrow points to the blocked one. Press a milestone to open its own task graph on Line map. On the wide map (not a phone's list), drag its circle left or right, or use Shift with Left or Right, to change its due date.
 - **Workload:** who carries what across the open milestones and the tasks in no milestone, in effort points. **By person** lists each person's milestones and **By due window** draws them as blocks. Colour and **Weight** are the milestone's, not its tasks'. Press a title to open that milestone's Workload.
 - **Runway:** a verdict for each open milestone: **Late**, **Will miss its date**, **Only waiting**, **On track**, **No due date** or **No open tasks**. Its **Earliest finish** is a "~" date that assumes tasks can run side by side, so the real date can be later. Press a title to open that milestone's Runway.
 

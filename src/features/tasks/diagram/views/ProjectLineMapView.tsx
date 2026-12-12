@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Alert, Box, IconButton } from "@mui/joy";
 
@@ -75,6 +75,8 @@ const ProjectLineMapView = ({
         model?.map.axis === "epochDay" &&
         model.map.stopByTaskId.has(id) &&
         !archived.some((p) => String(p.projectId) === model.projectIds.get(id));
+    // A saved key move can draw the dots in another order: the moved one gets the focus back.
+    const [focusId, setFocusId] = useState<number | null>(null);
     const mover = useDotMove({
         dayOf: (id) => model?.map.stopByTaskId.get(id)?.day ?? null,
         // A dot on its sprint's end has no date of its own yet: Undo takes the new one away.
@@ -88,10 +90,27 @@ const ProjectLineMapView = ({
             return data.changeTask(id, patch);
         },
         minDay: Math.round(Date.parse(`${today}T00:00:00Z`) / 86_400_000) - 1,
+        onKeysSaved: (id) => {
+            const at = document.activeElement;
+            if (at === document.body || at?.getAttribute("data-stop") === String(id))
+                setFocusId(id);
+        },
     });
+    useEffect(() => {
+        if (focusId == null) return;
+        document
+            .querySelector<SVGGElement>(`[data-project-map-scroll] [data-stop="${focusId}"]`)
+            ?.focus({ preventScroll: true });
+        setFocusId(null);
+    }, [focusId]);
     const hintId = useId();
     const { cancel } = mover;
     useEffect(() => cancel, [upright, cancel]);
+    // Closed or unlinked under the pointer: there is nothing left to move.
+    const movingId = mover.move?.taskId ?? null;
+    useEffect(() => {
+        if (movingId != null && model && !model.map.stopByTaskId.has(movingId)) cancel();
+    }, [movingId, model, cancel]);
 
     const done = useMemo(
         () => (graph && !hideClosed ? closedMilestones(graph) : []),

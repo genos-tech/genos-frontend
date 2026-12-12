@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
@@ -132,6 +132,20 @@ export const LineMapSvg = ({
     };
     // It does not shrink again before the drop: that would pull the map from under the pointer.
     const dueAt = useDotAt(dueMover);
+    // Both drags of the map hold the page still under a finger.
+    const keepDots = mover.keepStill;
+    const keepDue = dueMover.keepStill;
+    const keepStill = useCallback(
+        (el: Element | null) => {
+            const dots = keepDots(el);
+            const line = keepDue(el);
+            return () => {
+                dots?.();
+                line?.();
+            };
+        },
+        [keepDots, keepDue]
+    );
     const grownTo = useRef(0);
     grownTo.current =
         move || dueMover.move
@@ -593,7 +607,7 @@ export const LineMapSvg = ({
     return (
         <>
             <Box
-                aria-hidden={due ? undefined : "true"}
+                ref={keepDue}
                 component="svg"
                 style={{ width: view.width, height: AXIS_HEIGHT, marginBottom: -AXIS_HEIGHT }}
                 viewBox={`0 0 ${view.width} ${AXIS_HEIGHT}`}
@@ -613,38 +627,40 @@ export const LineMapSvg = ({
                     },
                 }}
             >
-                {shownTicks.map((tk) => (
-                    <text
-                        key={tk.day}
-                        fill={g.text.secondary}
-                        fontSize={11}
-                        fontWeight={tk.major ? 600 : 400}
-                        textAnchor="middle"
-                        x={x(tk.day)}
-                        y={AXIS_HEIGHT - 12}
-                    >
-                        {tk.label}
-                    </text>
-                ))}
-                <line
-                    stroke={g.border.default}
-                    x1={0}
-                    x2={view.width}
-                    y1={AXIS_HEIGHT - 2}
-                    y2={AXIS_HEIGHT - 2}
-                />
-                {todayDay != null && (
-                    <text
-                        fill={g.accent.text}
-                        fontSize={10.5}
-                        fontWeight={600}
-                        textAnchor="middle"
-                        x={marks?.today ?? x(todayDay)}
-                        y={11}
-                    >
-                        {text.today}
-                    </text>
-                )}
+                <g aria-hidden="true">
+                    {shownTicks.map((tk) => (
+                        <text
+                            key={tk.day}
+                            fill={g.text.secondary}
+                            fontSize={11}
+                            fontWeight={tk.major ? 600 : 400}
+                            textAnchor="middle"
+                            x={x(tk.day)}
+                            y={AXIS_HEIGHT - 12}
+                        >
+                            {tk.label}
+                        </text>
+                    ))}
+                    <line
+                        stroke={g.border.default}
+                        x1={0}
+                        x2={view.width}
+                        y1={AXIS_HEIGHT - 2}
+                        y2={AXIS_HEIGHT - 2}
+                    />
+                    {todayDay != null && (
+                        <text
+                            fill={g.accent.text}
+                            fontSize={10.5}
+                            fontWeight={600}
+                            textAnchor="middle"
+                            x={marks?.today ?? x(todayDay)}
+                            y={11}
+                        >
+                            {text.today}
+                        </text>
+                    )}
+                </g>
                 {dueDay != null && (
                     <DueLabel
                         editable={!!due}
@@ -661,7 +677,7 @@ export const LineMapSvg = ({
                     />
                 )}
             </Box>
-            <Box ref={mover.keepStill} sx={{ position: "relative", width: "max-content" }}>
+            <Box ref={keepStill} sx={{ position: "relative", width: "max-content" }}>
                 <Box
                     ref={svgRef}
                     aria-label={text.ariaLabel}

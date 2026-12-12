@@ -27,7 +27,9 @@ export const MoveMark = ({ r, x, landX, fromX, y, date, width, height }: Props) 
     useLayoutEffect(() => {
         const el = chip.current;
         const map = el?.ownerSVGElement?.getBoundingClientRect();
-        const view = el?.closest("[data-linemap-scroll]")?.getBoundingClientRect();
+        const view = el
+            ?.closest("[data-linemap-scroll], [data-project-map-scroll]")
+            ?.getBoundingClientRect();
         const left = map && view && view.width > 0 ? view.left - map.left : 0;
         const right = map && view && view.width > 0 ? left + view.width : width;
         const half = w / 2 + 2;
