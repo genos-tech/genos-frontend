@@ -1626,11 +1626,12 @@ const MilestonePreviewInner = ({
 
     // Pull the latest copy from the server when this milestone is
     // first opened so child-task aggregates and assignees are fresh.
+    const sprintsRef = useLatestRef(useSM);
     useEffect(() => {
         if (milestoneId !== -1) {
-            useSM.refreshMilestone(milestoneId);
+            sprintsRef.current.refreshMilestone(milestoneId);
         }
-    }, [milestoneId]);
+    }, [milestoneId, sprintsRef]);
 
     // An old link to a milestone that became a task (MIP-1042) follows the answer
     // to the task it became (or to the milestone it became again).
@@ -1818,7 +1819,9 @@ const MilestonePreviewInner = ({
     // legitimately move (the task table renames milestones inline), so
     // `useAdoptableTitleDraft` owns both its identity reset and its adoption
     // of external renames. It applies the same unsaved-edit guard.
+    const bodyResetRef = useLatestRef({ milestone, bodyEdited });
     useEffect(() => {
+        const { milestone, bodyEdited } = bodyResetRef.current;
         if (!milestone) return;
         // Land any deferred sync still pending for the PREVIOUS milestone
         // before this one takes over the draft state (the pending payload
@@ -1828,7 +1831,7 @@ const MilestonePreviewInner = ({
             setBodyDraft((milestone.description as PartialBlock[]) ?? []);
             bodyDraftRef.current = (milestone.description as PartialBlock[]) ?? [];
         }
-    }, [milestone?.milestoneId]);
+    }, [milestone?.milestoneId, bodyResetRef]);
 
     // Sync the derived UI state (assignee / reporter / task-shaped
     // mirror used by the shared sub-blocks, plus attachments + tab
@@ -1851,11 +1854,13 @@ const MilestonePreviewInner = ({
                 .join("|"),
         [useTEM.teamMembers]
     );
+    const syncRef = useLatestRef({ milestone, milestoneProject, teamMembers: useTEM.teamMembers });
     useEffect(() => {
+        const { milestone, milestoneProject, teamMembers } = syncRef.current;
         if (!milestone) return;
-        const firstAssignee = milestoneFirstAssignee(milestone, useTEM.teamMembers);
+        const firstAssignee = milestoneFirstAssignee(milestone, teamMembers);
         setAssignee(firstAssignee);
-        const resolvedReporter = milestoneReporterToUserProps(milestone, useTEM.teamMembers);
+        const resolvedReporter = milestoneReporterToUserProps(milestone, teamMembers);
         setReporter(resolvedReporter);
         setTaskContentLike(
             milestoneToTaskProps(
@@ -1864,7 +1869,7 @@ const MilestonePreviewInner = ({
                 backingTask?.attachments ?? [],
                 firstAssignee,
                 resolvedReporter,
-                milestoneCollaboratorsToUserProps(milestone, useTEM.teamMembers)
+                milestoneCollaboratorsToUserProps(milestone, teamMembers)
             )
         );
         setUploadedFiles(backingTask?.attachments ?? []);
@@ -1878,6 +1883,7 @@ const MilestonePreviewInner = ({
         teamMembersSyncKey,
         backingTask?.id,
         backingTask?.attachments,
+        syncRef,
     ]);
 
     // Comments + notes for the backing task (not the milestone id).

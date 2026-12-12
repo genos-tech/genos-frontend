@@ -701,7 +701,6 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             setTaskBodyEdited,
             setStartIntervalUpdatingTask,
             onStoredTaskRestored,
-            taskEditState,
         ]
     );
 
