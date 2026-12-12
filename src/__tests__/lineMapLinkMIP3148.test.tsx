@@ -340,6 +340,22 @@ describe("the × on an arrow", () => {
     });
 });
 
+describe("a closed task, shown on the map", () => {
+    it("is history: no handle, not offered in the picker, no × on its link", () => {
+        const graph = graphOf();
+        graph.tasks[1] = row(10, "2026-12-03", { status: "Closed" });
+        const { container } = renderView(dataOf(graph));
+        expect(stop(container, 10)).toBeTruthy();
+        expect(handleOf(container, 10)).toBeNull();
+        pointer(container.querySelector('[data-arrow="10-11"]')!, "over", EMPTY);
+        expect(screen.queryByTestId("line-map-arrow-action")).toBeNull();
+        act(() => (stop(container, 12) as SVGGElement).focus());
+        fireEvent.click(screen.getByRole("button", { name: "Add a task it waits on" }));
+        expect(screen.queryByRole("button", { name: /T-10/ })).toBeNull();
+        expect(screen.getByRole("button", { name: /T-11/ })).toBeTruthy();
+    });
+});
+
 describe("without dragging", () => {
     it("adds what a task waits on from its card, refusing a loop there too", async () => {
         const { container, add } = renderView();
