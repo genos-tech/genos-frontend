@@ -89,6 +89,48 @@ export const xOfDay = (axis: Axis, day: number): number => {
     return axis.rtl ? axis.width - ltr : ltr;
 };
 
+/** The day at an x of the drawing, with its fraction: the inverse of `xOfDay`. */
+export const dayAtX = (axis: Axis, x: number): number =>
+    axis.firstDay + ((axis.rtl ? axis.width - x : x) - PAD_X) / axis.dayPx;
+
+/**
+ * The day under the pointer, with its fraction. `box` is where the drawing is on the screen now,
+ * so scrolling and the dialog's place are in it; its width gives the scale it is drawn at.
+ */
+export const dayAtPointer = (
+    axis: Axis,
+    box: { left: number; width: number },
+    clientX: number
+): number => {
+    const scale = box.width > 0 ? box.width / axis.width : 1;
+    return dayAtX(axis, (clientX - box.left) / scale);
+};
+
+/** This near the edge of what is in view, the map scrolls under a held dot. */
+const EDGE_PX = 40;
+/** A dot picked up at the very edge still has this far to go before full speed. */
+const EDGE_MIN_PX = 12;
+
+/**
+ * How hard a held dot pushes at the edge of the view: 0 away from it, up to 1 (right) or -1
+ * (left) on it. It starts gently, and a dot picked up inside the zone pushes only once it is
+ * pulled further out than where it was picked up.
+ */
+export const edgePush = (
+    x: number,
+    startX: number,
+    view: { left: number; right: number }
+): number => {
+    const push = (gap: number, startGap: number) => {
+        const zone = Math.min(EDGE_PX, startGap);
+        if (gap >= zone) return 0;
+        return Math.min(1, (zone - gap) / Math.max(EDGE_MIN_PX, zone)) ** 2;
+    };
+    const right = push(view.right - x, view.right - startX);
+    const left = push(x - view.left, startX - view.left);
+    return right > 0 ? right : left > 0 ? -left : 0;
+};
+
 /**
  * Where the two words over the Today and due-date lines sit (their centres). Apart, each sits on
  * its line. Too close, they stand side by side around the middle, each on its own line's side.
@@ -240,3 +282,15 @@ export const workStartDay = (endDay: number, days: number, notBefore: number): n
     }
     return Math.max(day, notBefore);
 };
+
+/** The width of a day on the ruler a held row of the phone list turns into. */
+export const RULER_DAY_PX = 24;
+
+/** Where a ruler was laid: the x a day had when the finger came down, and the px slid since. */
+export type Ruler = { day: number; x: number; width: number; slid: number };
+
+/** The x of a day on the ruler, and the day at an x: time runs right to left in `ar`. */
+export const rulerX = (r: Ruler, day: number, rtl: boolean): number =>
+    r.x - r.slid + (rtl ? -1 : 1) * (day - r.day) * RULER_DAY_PX;
+export const rulerDay = (r: Ruler, x: number, rtl: boolean): number =>
+    r.day + ((rtl ? -1 : 1) * (x - r.x + r.slid)) / RULER_DAY_PX;
