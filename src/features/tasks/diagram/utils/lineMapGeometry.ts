@@ -168,6 +168,9 @@ export const labelWidth = (text: string): number => {
     return Math.ceil(w);
 };
 
+/** The first letter is of a script written right to left. */
+const RTL_FIRST = /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+
 /** `text`, cut with "…" when it is wider than `max` px. */
 export const fitLabel = (text: string, max: number = LABEL_MAX_PX): string => {
     if (labelWidth(text) <= max) return text;
@@ -178,7 +181,9 @@ export const fitLabel = (text: string, max: number = LABEL_MAX_PX): string => {
         if (w > max) break;
         out += c;
     }
-    return `${out.trimEnd()}…`;
+    // The mark keeps the "…" at the end of the words: an English name in a right-to-left page
+    // would show it in front.
+    return `${out.trimEnd()}…${RTL_FIRST.test(text) ? "\u200f" : "\u200e"}`;
 };
 
 export type LabelPlace = { side: LabelSide; level: number; x: number };

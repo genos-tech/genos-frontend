@@ -90,7 +90,7 @@ export const LineMapPanel = ({
     /** `waits`: the list of what this task waits on, where a link can be removed (MIP-3148). */
     const list = (items: TaskInfo[], outside: TaskInfo["outsideWaits"], waits?: boolean) =>
         items.length === 0 && outside.length === 0 ? (
-            <Box component="span" sx={{ ...type("body-sm"), color: g.text.tertiary }}>
+            <Box component="span" sx={{ ...type("body-sm"), color: g.text.secondary }}>
                 {text.nothing}
             </Box>
         ) : (

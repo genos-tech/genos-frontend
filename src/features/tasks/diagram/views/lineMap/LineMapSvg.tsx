@@ -564,7 +564,7 @@ export const LineMapSvg = ({
                 {shownTicks.map((tk) => (
                     <text
                         key={tk.day}
-                        fill={tk.major ? g.text.secondary : g.text.tertiary}
+                        fill={g.text.secondary}
                         fontSize={11}
                         fontWeight={tk.major ? 600 : 400}
                         textAnchor="middle"

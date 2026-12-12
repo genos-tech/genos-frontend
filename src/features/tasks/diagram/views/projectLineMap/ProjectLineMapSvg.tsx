@@ -61,6 +61,16 @@ export const ProjectLineMapSvg = ({
         for (const link of links) {
             if (rowOf(link.to) > rowOf(link.from)) under.add(link.to);
             if (rowOf(link.to) < rowOf(link.from)) under.add(link.from);
+            // It crosses just over the lower of its two rows, through the titles that stand
+            // above their stops there.
+            const lower = Math.max(rowOf(link.from), rowOf(link.to));
+            const [a, b] = [link.from, link.to]
+                .map((id) => map.stopByTaskId.get(id)!.day)
+                .sort((p, q) => p - q);
+            if (rowOf(link.from) !== rowOf(link.to))
+                for (const s of map.stops)
+                    if (map.lines[s.line].row === lower && s.day > a && s.day < b)
+                        under.add(s.taskId);
         }
         const inputs = map.stops.map((s) => ({
             taskId: s.taskId,
