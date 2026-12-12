@@ -5862,46 +5862,96 @@ export const es: DeepPartial<FullMessages> = {
             overdueCount: "{count} vencido",
             dueSoonCount: "{count} vence pronto",
             blockedCount: "{count} bloqueado",
-            // The Workload view (MIP-3115).
-            // TODO(copy): MIP-3115 native reader.
+            // TODO(copy): MIP-3133 native reader.
             workload: {
-                gridLabel: "Días de trabajo por persona y día",
-                gridLabelWeek: "Días de trabajo por persona y semana",
-                legendDay: "Cada casilla: días de trabajo que caen en ese día",
-                legendWeek: "Cada casilla: días de trabajo que caen en esa semana",
-                upTo: "hasta {count}",
-                over: "más de {count}",
-                legendEstimated: "Línea discontinua: fecha calculada",
-                person: "Persona",
-                day: "Día",
-                week: "Semana",
-                today: "Hoy",
-                weekOf: "Semana del {date}",
                 noOne: "Sin asignar",
-                amount: "{count} d",
-                totalOfDays: "{work} d de trabajo en {count, plural, one {# día} other {# días}}",
-                total: "{work} d de trabajo",
-                free: "libre",
-                tileLabel:
-                    "{person}, {day}: {count, plural, one {# día} other {# días}} de trabajo",
-                tileFree: "{person}, {day}: sin trabajo",
-                panelLabel: "Contenido de esta casilla",
-                pickPrompt: "Elige una casilla para ver su contenido.",
-                nothing: "No hay trabajo aquí.",
-                part: "{part} d de {total} d",
-                spare: "{count} d de margen",
-                spareOver: "{count} d de exceso",
-                late: "Atrasada",
-                start: "Empezar",
-                startLabel: "Empezar {task}",
-                inProgress: "En curso",
-                workedOut: "Fecha calculada, nadie la ha fijado. Púlsala para fijarla.",
-                workedOutAria: "Fecha calculada {date}. Fijar fecha",
-                noDueLatest: "Sin fecha límite: se mide hasta la última tarea",
-                noDueSprint: "Sin fecha límite: se mide hasta el final del sprint",
+                sayNobody:
+                    "Nadie tiene aún el trabajo pendiente: {points} puntos de esfuerzo en {count, plural, one {# tarea} other {# tareas}}.",
+                sayOne: "{person} lleva todo el trabajo pendiente: {points} puntos de esfuerzo en {count, plural, one {# tarea} other {# tareas}}.",
+                sayOneAndNobody:
+                    "{person} es la única persona con trabajo pendiente: {points} de los {left} puntos de esfuerzo que quedan. El resto no tiene responsable.",
+                sayTooMuch:
+                    "{person} lleva demasiado: {points} de los {left} puntos de esfuerzo que quedan. Un reparto igual sería de unos {share}.",
+                saySpread:
+                    "El trabajo está repartido: nadie supera mucho el reparto igual, de unos {share} puntos.",
+                todayIs: "Hoy es {date}.",
+                milestone: {
+                    dueIn: "Este hito vence el {date}, dentro de {count, plural, one {# día} other {# días}}.",
+                    dueToday: "Este hito vence hoy, {date}.",
+                    dueYesterday: "Este hito venció ayer, {date}.",
+                    duePast: "Este hito venció el {date}.",
+                    scope: "Solo cuenta este hito. «{card}» en el panel cuenta todos los proyectos.",
+                },
+                task: {
+                    dueIn: "Esta tarea vence el {date}, dentro de {count, plural, one {# día} other {# días}}.",
+                    dueToday: "Esta tarea vence hoy, {date}.",
+                    dueYesterday: "Esta tarea venció ayer, {date}.",
+                    duePast: "Esta tarea venció el {date}.",
+                    scope: "Solo cuenta esta tarea y lo que tiene debajo. «{card}» en el panel cuenta todos los proyectos.",
+                },
+                noDue: "No hay fecha límite.",
+                noDueSprint: "No hay fecha límite. El sprint termina el {date}.",
+                left: "Quedan {left} de {count, plural, one {# punto de esfuerzo} other {# puntos de esfuerzo}}.",
+                effortTitle: "Puntos de esfuerzo",
+                howEffort:
+                    "lo grande que es una tarea. Mínimo 1, Bajo 2, Moderado 3, Alto 4, Extenso 5.",
+                weightTitle: "Número con color",
+                howWeight: "peso de la tarea, de 1 a 25. La más alta se debería empezar primero.",
+                markTitle: "Marca en la barra",
+                howMark: "un reparto igual.",
+                tooMuchTitle: "Demasiado",
+                howTooMuch: "1,5 veces eso o más.",
+                howOnePerson: "una sola persona, así que no hay con quién comparar.",
+                colourIsDue: "Color = vencimiento:",
+                weekRange: "{week} (próximos 7 días)",
+                points: "{count, plural, one {# punto} other {# puntos}}",
+                tasks: "{count, plural, one {# tarea} other {# tareas}}",
+                flag: "Demasiado: {count, plural, one {# punto} other {# puntos}} por encima del reparto igual",
+                effortValue: "{level}, {points}",
+                effortUnset: "Sin definir, {points}",
+                priority: "Prioridad: {priority}",
+                whenOverdue: "Atrasada, {date}",
+                whenToday: "Vence hoy, {date}",
+                whenDue: "Vence {date}",
+                whenNone: "Sin fecha límite",
+                sureTitle: "¿Qué tan fiable es?",
+                sureNoEffort:
+                    "Sin nivel de esfuerzo: {count} de {total} tareas. Cada una cuenta 1 punto.",
+                sureAllEffort: "Todas las tareas pendientes tienen nivel de esfuerzo.",
+                sureAllDue: "Todas las tareas pendientes tienen fecha límite.",
+                sureNoneDue: "Ninguna tiene fecha límite, así que su peso es solo su prioridad.",
+                sureSomeDue: "Sin fecha límite: {count} de {total}. Su peso es solo su prioridad.",
+                hintPoints:
+                    "Los puntos de esfuerzo indican lo grande que es una tarea según su nivel de esfuerzo; sin nivel cuenta 1. «{card}» en el panel usa los mismos puntos.",
+                hintWeightWord:
+                    "Prioridad por la urgencia de empezar. El panel usa el mismo número en su lista por peso.",
+                hintWeight:
+                    "Peso de la tarea {weight} de {max}: prioridad por la urgencia de empezar. Sin fecha límite es solo la prioridad.",
+                hintEffort:
+                    "Del nivel de esfuerzo {level} de la tarea. Suma {points} al total de su responsable.",
+                hintEffortUnset: "Esta tarea no tiene nivel de esfuerzo, así que cuenta 1 punto.",
+                hintTotal:
+                    "Puntos de esfuerzo y número de tareas pendientes de esta persona aquí. «{card}» en el panel cuenta todos los proyectos, así que sus cifras pueden ser mayores.",
+                hintNobodyTotal:
+                    "Puntos de esfuerzo y número de tareas pendientes sin responsable aquí.",
+                hintMark: "La marca es un reparto igual, de unos {share} puntos.",
+                hintShare:
+                    "Los puntos con responsable divididos entre las personas con tareas pendientes aquí.",
+                hintTooMuch:
+                    "Aparece en quien tiene 1,5 veces el reparto igual o más. Con una sola persona no hay comparación.",
+                hintLeft:
+                    "Puntos de las tareas sin terminar sobre el total de pendientes y terminadas. No cuentan las rechazadas ni las eliminadas.",
+                hintSure:
+                    "En qué se basan estas cifras: los niveles de esfuerzo y las fechas límite de las tareas.",
+                hintBucket: {
+                    overdue: "La fecha límite de la tarea ya pasó.",
+                    today: "La tarea vence hoy.",
+                    week: "La tarea vence en los próximos 7 días.",
+                    later: "La tarea vence dentro de más de 7 días.",
+                    none: "La tarea no tiene fecha límite y aquí no se calcula ninguna.",
+                },
                 noTasks: "Aún no hay tareas que planificar",
-                allDone: "Todas las tareas están hechas",
-                saveFailed: "No se ha guardado, no se ha cambiado nada.",
+                allDone: "Todas las tareas están terminadas",
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

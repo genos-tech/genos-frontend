@@ -44,7 +44,6 @@ const schedule = (
     target,
     targetSource,
     expectedFinish: finish,
-    load: new Map(),
 });
 
 const SCHEDULES: { name: string; value: Schedule }[] = [

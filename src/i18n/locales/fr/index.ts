@@ -9035,47 +9035,99 @@ export const fr: DeepPartial<FullMessages> = {
             overdueCount: "{count} en retard",
             dueSoonCount: "{count} bientôt à échéance",
             blockedCount: "{count} bloqué",
-            // The Workload view (MIP-3115).
-            // TODO(copy): MIP-3115 native reader.
+            // TODO(copy): MIP-3133 native reader.
             workload: {
-                gridLabel: "Jours de travail par personne et par jour",
-                gridLabelWeek: "Jours de travail par personne et par semaine",
-                legendDay: "Chaque case : jours de travail qui tombent ce jour-là",
-                legendWeek: "Chaque case : jours de travail qui tombent cette semaine-là",
-                upTo: "jusqu’à {count}",
-                over: "plus de {count}",
-                legendEstimated: "Pointillés : date calculée",
-                person: "Personne",
-                day: "Jour",
-                week: "Semaine",
-                today: "Aujourd’hui",
-                weekOf: "Semaine du {date}",
-                noOne: "Personne assignée : aucune",
-                amount: "{count} j",
-                totalOfDays:
-                    "{work} j de travail en {count, plural, one {# jour} other {# jours}}",
-                total: "{work} j de travail",
-                free: "libre",
-                tileLabel:
-                    "{person}, {day} : {count, plural, one {# jour} other {# jours}} de travail",
-                tileFree: "{person}, {day} : aucun travail",
-                panelLabel: "Contenu de cette case",
-                pickPrompt: "Choisissez une case pour voir son contenu.",
-                nothing: "Aucun travail ici.",
-                part: "{part} j sur {total} j",
-                spare: "{count} j de marge",
-                spareOver: "{count} j de dépassement",
-                late: "En retard",
-                start: "Démarrer",
-                startLabel: "Démarrer {task}",
-                inProgress: "En cours",
-                workedOut: "Date calculée, que personne n’a fixée. Appuyez pour la fixer.",
-                workedOutAria: "Date calculée {date}. Fixer la date",
-                noDueLatest: "Pas d’échéance : mesuré jusqu’à la dernière tâche",
-                noDueSprint: "Pas d’échéance : mesuré jusqu’à la fin du sprint",
-                noTasks: "Pas encore de tâches à planifier",
+                noOne: "Personne",
+                sayNobody:
+                    "Personne n'a encore le travail restant : {points} points d'effort sur {count, plural, one {# tâche} other {# tâches}}.",
+                sayOne: "{person} porte tout le travail restant : {points} points d'effort sur {count, plural, one {# tâche} other {# tâches}}.",
+                sayOneAndNobody:
+                    "{person} est la seule personne avec du travail restant : {points} des {left} points d'effort restants. Le reste n'est attribué à personne.",
+                sayTooMuch:
+                    "{person} en porte trop : {points} des {left} points d'effort restants. Une part égale serait d'environ {share}.",
+                saySpread:
+                    "Le travail est réparti : personne ne dépasse nettement la part égale, environ {share} points.",
+                todayIs: "Nous sommes le {date}.",
+                milestone: {
+                    dueIn: "Ce jalon est attendu le {date}, dans {count, plural, one {# jour} other {# jours}}.",
+                    dueToday: "Ce jalon est attendu aujourd'hui, {date}.",
+                    dueYesterday: "Ce jalon était attendu hier, {date}.",
+                    duePast: "Ce jalon était attendu le {date}.",
+                    scope: "Seul ce jalon est compté. « {card} » du tableau de bord compte tous les projets.",
+                },
+                task: {
+                    dueIn: "Cette tâche est attendue le {date}, dans {count, plural, one {# jour} other {# jours}}.",
+                    dueToday: "Cette tâche est attendue aujourd'hui, {date}.",
+                    dueYesterday: "Cette tâche était attendue hier, {date}.",
+                    duePast: "Cette tâche était attendue le {date}.",
+                    scope: "Seule cette tâche et ses sous-tâches sont comptées. « {card} » du tableau de bord compte tous les projets.",
+                },
+                noDue: "Aucune échéance n'est définie.",
+                noDueSprint: "Aucune échéance n'est définie. Le sprint se termine le {date}.",
+                left: "Il reste {left} sur {count, plural, one {# point d'effort} other {# points d'effort}}.",
+                effortTitle: "Points d'effort",
+                howEffort:
+                    "la taille d'une tâche. Minimal 1, Faible 2, Modérée 3, Élevée 4, Étendu 5.",
+                weightTitle: "Nombre en couleur",
+                howWeight:
+                    "poids de la tâche, de 1 à 25. La plus élevée est à commencer en premier.",
+                markTitle: "Repère sur la barre",
+                howMark: "une part égale.",
+                tooMuchTitle: "Trop",
+                howTooMuch: "1,5 fois cela ou plus.",
+                howOnePerson: "une seule personne, donc personne à comparer ici.",
+                colourIsDue: "Couleur = échéance :",
+                weekRange: "{week} (7 prochains jours)",
+                points: "{count, plural, one {# point} other {# points}}",
+                tasks: "{count, plural, one {# tâche} other {# tâches}}",
+                flag: "Trop : {count, plural, one {# point} other {# points}} au-dessus d'une part égale",
+                effortValue: "{level}, {points}",
+                effortUnset: "Non défini, {points}",
+                priority: "Priorité : {priority}",
+                whenOverdue: "En retard, {date}",
+                whenToday: "Attendue aujourd'hui, {date}",
+                whenDue: "Échéance {date}",
+                whenNone: "Sans échéance",
+                sureTitle: "Est-ce fiable ?",
+                sureNoEffort:
+                    "Sans niveau d'effort : {count} sur {total} tâches. Chacune compte pour 1 point.",
+                sureAllEffort: "Toutes les tâches restantes ont un niveau d'effort.",
+                sureAllDue: "Toutes les tâches restantes ont une échéance.",
+                sureNoneDue: "Aucune n'a d'échéance, leur poids n'est donc que leur priorité.",
+                sureSomeDue:
+                    "Sans échéance : {count} sur {total}. Leur poids n'est que leur priorité.",
+                hintPoints:
+                    "Les points d'effort indiquent la taille d'une tâche selon son niveau d'effort ; sans niveau, elle compte 1. « {card} » du tableau de bord utilise les mêmes points.",
+                hintWeightWord:
+                    "Priorité multipliée par l'urgence de commencer. Le tableau de bord utilise le même nombre dans son classement par poids.",
+                hintWeight:
+                    "Poids de la tâche {weight} sur {max} : priorité × urgence de commencer. Sans échéance, seulement la priorité.",
+                hintEffort:
+                    "D'après le niveau d'effort {level} de la tâche. Elle ajoute {points} au total de son responsable.",
+                hintEffortUnset:
+                    "Cette tâche n'a pas de niveau d'effort, elle compte donc pour 1 point.",
+                hintTotal:
+                    "Points d'effort et nombre de tâches restantes de cette personne ici. « {card} » du tableau de bord compte tous les projets, ses chiffres peuvent donc être plus élevés.",
+                hintNobodyTotal:
+                    "Points d'effort et nombre de tâches restantes sans responsable ici.",
+                hintMark: "Le repère est une part égale, environ {share} points.",
+                hintShare:
+                    "Les points attribués, divisés par le nombre de personnes ayant des tâches restantes ici.",
+                hintTooMuch:
+                    "Affiché pour une personne à 1,5 fois la part égale ou plus. Avec une seule personne, pas de comparaison.",
+                hintLeft:
+                    "Points des tâches non terminées sur le total des tâches restantes et terminées. Les tâches rejetées ou supprimées ne comptent pas.",
+                hintSure:
+                    "Sur quoi reposent ces chiffres : les niveaux d'effort et les échéances définis sur les tâches.",
+                hintBucket: {
+                    overdue: "L'échéance de la tâche est passée.",
+                    today: "La tâche est attendue aujourd'hui.",
+                    week: "La tâche est attendue dans les 7 prochains jours.",
+                    later: "La tâche est attendue dans plus de 7 jours.",
+                    none: "La tâche n'a pas d'échéance, et aucune n'est devinée ici.",
+                },
+                noTasks: "Aucune tâche à planifier pour le moment",
                 allDone: "Toutes les tâches sont terminées",
-                saveFailed: "Non enregistré, rien n’a été modifié.",
             },
             // TODO(copy): MIP-3113 native reader.
             views: {

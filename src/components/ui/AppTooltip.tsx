@@ -52,6 +52,12 @@ export type AppTooltipProps = {
     suppressed?: boolean;
     /** ms before the tooltip opens on hover. Forwarded to Joy. */
     enterDelay?: number;
+    /** Keep the trigger's own accessible name: the text describes it instead of replacing it. */
+    describeChild?: boolean;
+    /** ms a touch is held before the tooltip opens; 0 opens it on a tap. */
+    enterTouchDelay?: number;
+    /** ms the tooltip stays after the finger is lifted. */
+    leaveTouchDelay?: number;
     /** Skip the hover listener entirely (useful when `title` may be empty). */
     disableHoverListener?: boolean;
     /**
@@ -109,6 +115,9 @@ export const AppTooltip = ({
     suppressed,
     enterDelay,
     disableHoverListener,
+    describeChild,
+    enterTouchDelay,
+    leaveTouchDelay,
     maxWidth,
     surface = "chip",
     arrowColor,
@@ -171,8 +180,11 @@ export const AppTooltip = ({
     return (
         <Tooltip
             arrow={showArrow}
+            describeChild={describeChild}
             disableHoverListener={disableHoverListener}
             enterDelay={enterDelay}
+            enterTouchDelay={enterTouchDelay}
+            leaveTouchDelay={leaveTouchDelay}
             open={resolvedOpen}
             placement={placement}
             size={size}
