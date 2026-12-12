@@ -159,11 +159,18 @@ export const ensureTaskCard = (taskId: number, messageStamp: string, who: TaskCa
     else if (!pending && Date.now() - (seen?.fetchedAt ?? 0) >= FRESH_MS) request(taskId);
 };
 
-/** Read ahead the cards a chat is about to show, so most of them paint complete. */
+/**
+ * Read ahead the cards a chat is about to show, so they paint complete. One that is a minute
+ * old is read again too: here it shares a request, on its own mount it would send one. One
+ * whose last read failed is left to its mount, or a scroll would ask for it on every step.
+ */
 export const prefetchTaskCards = (taskIds: number[], who: TaskCardViewer): void => {
     setViewer(who);
+    const now = Date.now();
     for (const id of taskIds) {
-        if (!entries.has(id)) request(id);
+        if (queue.has(id) || inFlight.has(id)) continue;
+        const fetchedAt = meta.get(id)?.fetchedAt ?? 0;
+        if (!entries.has(id) || (fetchedAt > 0 && now - fetchedAt >= FRESH_MS)) request(id);
     }
 };
 

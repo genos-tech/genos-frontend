@@ -4,12 +4,10 @@ import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { Socket } from "socket.io-client";
 
 import { FAB_CLEARANCE_COMPONENTS } from "../../../../components/layout/fabClearanceComponents";
-import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../hooks/common/bubbleStylePreferenceState";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
-import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
@@ -17,14 +15,13 @@ import { channelService } from "../../../../services/channel/channelService";
 import { UserProps } from "../../../../types/admin";
 import { ChatProps, MessageProps, ThreadMessageProps, ThreadProps } from "../../../../types/chat";
 import { TaskCommentProps } from "../../../../types/tasks";
-import { isRealTaskId } from "../../../tasks/utils/taskPreviewPaneVisibility";
 import { useScrollToBottomOnChatChange } from "../../hooks/messageBubbleHooks";
 import { useFollowOwnOutput } from "../../hooks/useFollowOwnOutput";
 import { useReactionSeenClear } from "../../hooks/useReactionSeenClear";
 import { useScrollIndicator } from "../../hooks/useScrollIndicator";
 import { VisibleRange } from "../../hooks/useScrollManagement";
 import { handleAtTop } from "../../services/handleBubblePositionAction";
-import { prefetchTaskCards, updateTaskCardViewer } from "../../taskCards/taskCardStore";
+import { useTaskCardReadAhead } from "../../taskCards/useTaskCardReadAhead";
 import { computeMessageItemMetas } from "../../utils/messageItemMetas";
 import { MessageBubble } from "../bubbles/MessageBubble";
 import { RuleMoveNoticeRow } from "../bubbles/RuleMoveNoticeRow";
@@ -129,10 +126,9 @@ const OVERSCAN_PX = 600;
 // media-heavy chat's true median likely runs higher than the full value here.
 const ESTIMATED_ITEM_HEIGHT_COMPACT_PX = 48;
 const ESTIMATED_ITEM_HEIGHT_FULL_PX = 80;
-// A project chat is all task cards, in either style (MIP-2484).
-const ESTIMATED_TASK_CARD_HEIGHT_PX = 160;
-// How many of the newest cards are read as the chat opens.
-const PREFETCHED_TASK_CARDS = 30;
+// A project chat is all task cards, in either style (MIP-2484). The median of 80 measured
+// rows was 192 on a desktop and 202 on a phone (MIP-3184).
+const ESTIMATED_TASK_CARD_HEIGHT_PX = 200;
 
 // Upper bound on how long the cold-load skeleton may stay up. The normal
 // exit is messages arriving; this only catches a sync that fails, or one
@@ -332,23 +328,23 @@ export const MessageListRenderer = ({
         // the runtime value is the channel UUID string.
         channelService.isSyncingChannel(String(chat.chatId));
 
+    const isTaskCardList = !isThread && chat.chatType === 3;
+    const readCardsAhead = useTaskCardReadAhead({
+        enabled: isTaskCardList,
+        landingIndex: firstUnreadIndex ?? messages.length - 1,
+        messages: messages as MessageProps[],
+        viewerId: myself.userId,
+    });
+    const handleRangeChanged = useCallback(
+        (range: VisibleRange) => {
+            readCardsAhead(range);
+            onRangeChanged(range);
+        },
+        [onRangeChanged, readCardsAhead]
+    );
+
     // Every per-row datum, pre-computed in one O(N) pass — see the util
     // for why this must not happen inside `itemContent`.
-    // Read the newest cards together, so most are complete when their rows mount.
-    const { accessToken } = useAuth();
-    const { getToken, sessionKey } = useTokenSession(accessToken);
-    useEffect(() => {
-        updateTaskCardViewer({ accessToken, userId: myself.userId });
-    }, [accessToken, myself.userId]);
-    useEffect(() => {
-        if (isThread || chat.chatType !== 3) return;
-        const ids = (messages as MessageProps[])
-            .slice(-PREFETCHED_TASK_CARDS)
-            .map((m) => m.taskId)
-            .filter((id): id is number => isRealTaskId(id));
-        prefetchTaskCards(ids, { accessToken: getToken(), userId: myself.userId });
-    }, [getToken, sessionKey, chat.chatType, isThread, messages, myself.userId]);
-
     const itemMetas = useMemo(
         () => computeMessageItemMetas(messages, isThread, chat.chatType),
         [messages, isThread, chat.chatType]
@@ -633,12 +629,17 @@ export const MessageListRenderer = ({
                 increaseViewportBy={{ bottom: OVERSCAN_PX, top: OVERSCAN_PX }}
                 isScrolling={handleIsScrolling}
                 itemContent={itemContent}
-                rangeChanged={onRangeChanged}
+                rangeChanged={handleRangeChanged}
                 scrollerRef={handleScrollerRef}
+                // A row above the screen that measures other than estimated moves the list, and
+                // Virtuoso moves it back. By default it does so a frame later, after the wrong
+                // place was painted: that is a flicker on every card scrolled up to (MIP-3184).
+                // Task cards only: they are nothing but tall rows.
+                skipAnimationFrameInResizeObserver={isTaskCardList}
                 style={virtuosoStyle}
                 totalCount={messages.length}
                 defaultItemHeight={
-                    !isThread && chat.chatType === 3
+                    isTaskCardList
                         ? ESTIMATED_TASK_CARD_HEIGHT_PX
                         : isCompact
                           ? ESTIMATED_ITEM_HEIGHT_COMPACT_PX
