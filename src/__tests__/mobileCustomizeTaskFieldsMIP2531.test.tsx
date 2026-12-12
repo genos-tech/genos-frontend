@@ -32,7 +32,7 @@ const openMenu = (userId: string, taskFieldRules: Rules | null) => {
                     setMyself={vi.fn()}
                     setOpenJoinProject={vi.fn()}
                     socket={null}
-                    useCM={{} as never}
+                    useCM={{ allChats: [] } as never}
                     useNM={{ tabItems: [], selectedTabIndex: 0 } as never}
                     useSM={{} as never}
                     useTEM={{} as never}

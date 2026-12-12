@@ -105,7 +105,7 @@ const Page = () => {
                     setMyself={() => {}}
                     setOpenJoinProject={() => {}}
                     socket={null}
-                    useCM={none}
+                    useCM={{ allChats: [] } as never}
                     useNM={useNM}
                     usePM={usePM}
                     useSM={none}
