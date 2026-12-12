@@ -1,4 +1,4 @@
-import { ReactNode, useId, useRef, useState } from "react";
+import { ReactNode, SyntheticEvent, useId, useRef, useState } from "react";
 import { keyframes } from "@emotion/react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Box, IconButton, Modal, ModalDialog } from "@mui/joy";
@@ -32,9 +32,20 @@ import { useCoveredOverlay } from "./overlayStack";
  * opened it. The frame therefore stops click, double-click, key, mouse,
  * pointer and touch events at its own root (see FENCE). Escape is handled by
  * Joy's Modal before it gets there.
+ *
+ * Releases and finger moves are stopped for React only: the browser's own
+ * event goes on to `document` and `window`, where drags listen (graph lines,
+ * editor table columns). Without them a drag never ends (MIP-3162).
  */
 
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+
+/** No React ancestor hears it, `document` and `window` listeners still do.
+ *  React asks `isPropagationStopped` before each next handler; its own
+ *  `stopPropagation` sets the same answer and also stops the browser's event. */
+const stopInReact = (e: SyntheticEvent) => {
+    e.isPropagationStopped = () => true;
+};
 
 /** Bubble-phase events kept inside the portal. Touch and press events too: a
  *  chat bubble's long-press (`useLongPress`) would otherwise count a finger
@@ -46,13 +57,13 @@ const FENCE = {
     onDoubleClick: stop,
     onKeyDown: stop,
     onMouseDown: stop,
-    onMouseUp: stop,
+    onMouseUp: stopInReact,
     onPointerDown: stop,
-    onPointerUp: stop,
+    onPointerUp: stopInReact,
     onTouchStart: stop,
-    onTouchMove: stop,
-    onTouchEnd: stop,
-    onTouchCancel: stop,
+    onTouchMove: stopInReact,
+    onTouchEnd: stopInReact,
+    onTouchCancel: stopInReact,
 } as const;
 
 /**

@@ -11,13 +11,19 @@ import type * as XYFlow from "@xyflow/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskFlowCanvas } from "../features/tasks/diagram/components/TaskFlowCanvas";
+import { HANDLE } from "../features/tasks/diagram/types";
 
-const flow: { onReconnect?: XYFlow.OnReconnect } = {};
+const flow: { onReconnect?: XYFlow.OnReconnect; onConnect?: XYFlow.OnConnect } = {};
 vi.mock("@xyflow/react", async (importActual) => ({
     ...(await importActual<typeof XYFlow>()),
-    ReactFlow: (props: { onReconnect?: XYFlow.OnReconnect }) => {
+    ReactFlow: (props: {
+        edges: XYFlow.Edge[];
+        onConnect?: XYFlow.OnConnect;
+        onReconnect?: XYFlow.OnReconnect;
+    }) => {
         flow.onReconnect = props.onReconnect;
-        return null;
+        flow.onConnect = props.onConnect;
+        return <div data-testid="lines">{props.edges.length}</div>;
     },
 }));
 
@@ -195,5 +201,52 @@ describe("TaskFlowCanvas: moving a dependency line", () => {
 
         expect(writes()).toEqual(["delete 7"]);
         expect(screen.getByRole("alert").textContent).toContain("Not removed.");
+    });
+});
+
+/** A line drawn from one card's right dot to another's left dot. */
+const draw = (source: number, target: number) =>
+    act(async () => {
+        flow.onConnect?.({
+            source: String(source),
+            target: String(target),
+            sourceHandle: HANDLE.dependencyRight,
+            targetHandle: HANDLE.dependencyLeft,
+        });
+    });
+
+describe("TaskFlowCanvas: drawing a dependency line", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        loadTaskGraph.mockResolvedValue({
+            tasks: [],
+            structureEdges: [],
+            dependencyEdges: [],
+            externalTasks: [],
+        });
+        createTaskDependency.mockResolvedValue({ ok: true, ref: {} });
+    });
+
+    it("takes a refused line off the canvas and says why, once", async () => {
+        createTaskDependency.mockResolvedValue({ ok: false, error: LOOP });
+        await renderCanvas();
+
+        await draw(1, 3);
+
+        // The canvas words the reason itself, so the generic toast is turned off.
+        expect(createTaskDependency).toHaveBeenCalledWith(1, 3, "tok", {
+            suppressErrorToast: true,
+        });
+        expect(screen.getByTestId("lines").textContent).toBe("0");
+        expect(screen.getByRole("alert").textContent).toContain(LOOP);
+    });
+
+    it("draws nothing for a line from a card back to itself", async () => {
+        await renderCanvas();
+
+        await draw(1, 1);
+
+        expect(createTaskDependency).not.toHaveBeenCalled();
+        expect(screen.getByTestId("lines").textContent).toBe("0");
     });
 });

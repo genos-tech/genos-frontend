@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type AxiosRequestConfig } from "axios";
 
 import { authApi } from "../../../../services/api";
 import { TaskProps } from "../../../../types/tasks";
@@ -32,12 +32,13 @@ export type TaskPatchPayload = {
 export const patchTaskFields = async (
     taskId: number,
     patch: TaskPatchPayload,
-    accessToken: string | null
+    accessToken: string | null,
+    config?: AxiosRequestConfig
 ): Promise<{ ok: boolean; error?: string; status?: number }> => {
     try {
         const api = authApi(accessToken);
         if (!api) return { ok: false, error: "Unauthorized." };
-        await api.put("/task/", { task_id: taskId, ...patch });
+        await api.put("/task/", { task_id: taskId, ...patch }, config);
         return { ok: true };
     } catch (error: unknown) {
         if (axios.isAxiosError(error)) {
