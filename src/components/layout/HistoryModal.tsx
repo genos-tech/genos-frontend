@@ -723,11 +723,10 @@ export const HistoryModal = ({
     return (
         <ModalFrame
             closeLabel={t.history.close}
+            height={HISTORY_HEIGHT}
             icon={<HistoryRoundedIcon />}
             open={open}
             size="lg"
-            height={HISTORY_HEIGHT}
-            fillBody
             title={t.history.title}
             // Where Joy's own modals sit (this dialog never set a layer).
             zIndex={theme.zIndex.modal}
@@ -736,6 +735,7 @@ export const HistoryModal = ({
                     {t.history.clear}
                 </Button>
             }
+            fillBody
             headerDivider
             onClose={onClose}
         >
