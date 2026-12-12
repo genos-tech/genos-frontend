@@ -88,14 +88,15 @@ A dashed circle is an estimated date. The names under the map explain each mark,
 
 Who carries what, counting the open tasks of this milestone or task only, in effort points. The sentence at the top says whether one person carries too much. Choose how to read it; the choice is remembered.
 
-- **By person:** each person's open tasks, the highest Task Weight first. The mark across a bar is an even share. Each task shows its effort as a small bar with its points (dashed when no effort level is set) and its priority as an icon.
-- **Colour is the due date:** red is overdue only. The rest are greys, darkest for today, then this week and later; no date is hollow.
+- **By person:** each person's open tasks, the highest Task Weight first. The mark across a bar is an even share. Each task shows its effort as a small bar with its points (dashed when no effort level is set), and its priority, **Weight** and status in the colours the task table uses.
+- **A bar's colour is its due date:** red is overdue only. The rest are greys, darkest for today, then this week and later; no date is hollow.
 - **By due window:** the same work as a board: **Overdue**, **Today**, **This week**, **Later** and **No date**. A taller block is a bigger task. A task with no due date stays in **No date**; no date is guessed here.
 
 ### Runway
 
 Open tasks ranked by how many working days each can slip. The line above says when the work finishes and how many tasks are past their due date, over, have no spare day or have an estimated date. Tasks are grouped into **Start now** (nothing blocks them), **Waiting** and, when closed tasks are shown, **Done**.
 
+- The line with a flag is the date to finish by. Red bars past it are days over, grey bars before it are spare days, and a dashed bar is an estimate. The key under the list names each mark.
 - A task is under **Waiting** only for what blocks the task itself. What blocks the whole milestone is said once, in a **Blocked by** line above the views, and its tasks can still be under **Start now**.
 - Showing closed tasks moves the list to **Done**.
 - When tasks share a person, **How sure is this?** under the list says so: the dates may be early.

@@ -227,10 +227,11 @@ describe("the project's Workload", () => {
         expect(open).toHaveBeenCalledWith(10);
     });
 
-    it("writes a milestone's Weight as words, and stops once per row on the Tab key", () => {
+    it("draws a milestone's Weight as the chip, and stops once per row on the Tab key", () => {
         mount();
         const [first] = screen.getAllByTestId("project-workload-row");
-        expect(first.textContent).toMatch(/weight \d+/);
+        const chip = first.querySelector("[data-weight-chip]")!;
+        expect(chip.getAttribute("aria-label")).toMatch(/^weight \d+$/);
         // The title, which is read with what the row's marks say.
         const stops = first.querySelectorAll('button, [tabindex="0"]');
         expect(stops).toHaveLength(1);

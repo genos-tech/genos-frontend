@@ -9,6 +9,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { formatMonthDay } from "../../../../utils/calendarDate";
+import { WeightChip } from "../../components/meta/WeightChip";
 import { TaskMentionHoverCard } from "../../components/TaskMentionHoverCard";
 import { toneCss } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
@@ -143,6 +144,8 @@ export const ProjectWorkloadRow = ({
               ? { words: fmt(runway.due, { date }), hint: text.hintDue }
               : { words: runway.noDate, hint: text.hintBucket.none };
     const weight = { weight: task.weight, max: MAX_TASK_WEIGHT };
+    // As in the task table: no chip where nothing sets a weight.
+    const weighed = !none && (task.row.priority || task.row.dueDate);
     // The row's one explanation on the Tab key: it says what the other marks of the row would.
     const rowHint = [
         none ? text.noMilestoneHint : fmt(text.hintWeight, weight),
@@ -187,9 +190,17 @@ export const ProjectWorkloadRow = ({
                     }}
                 >
                     {id && <bdi dir="ltr">{id}</bdi>}
-                    {!none && (
-                        <ViewHint hint={fmt(text.hintWeight, weight)} skipTab>
-                            {fmt(workload.weightValue, weight)}
+                    {weighed && (
+                        <ViewHint
+                            hint={fmt(text.hintWeight, weight)}
+                            sx={{ display: "inline-flex" }}
+                            skipTab
+                        >
+                            <WeightChip
+                                label={fmt(workload.weightValue, weight)}
+                                size="sm"
+                                weight={task.weight}
+                            />
                         </ViewHint>
                     )}
                     <ViewHint hint={text.hintRowTasks} skipTab underline>
@@ -246,7 +257,13 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
     const none = task.taskId === NO_MILESTONE;
     const id = none ? "" : formatTaskDisplayId(task.row);
     const weight = { weight: task.weight, max: MAX_TASK_WEIGHT };
-    const weightWords = none ? "" : fmt(t.tasks.diagram.workload.weightValue, weight);
+    const chip = !none && (task.row.priority || task.row.dueDate) && (
+        <WeightChip
+            label={fmt(t.tasks.diagram.workload.weightValue, weight)}
+            size="sm"
+            weight={task.weight}
+        />
+    );
     const pointWords = fmt(t.tasks.diagram.workload.points, { count: points });
     // The block's one explanation: the weight, then what its height comes from.
     const hint = [none ? "" : fmt(text.hintWeight, weight), text.hintRowPoints]
@@ -306,17 +323,15 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                     skipTab
                 >
                     {oneLine ? (
-                        weightWords || pointWords
+                        chip || pointWords
                     ) : (
                         <>
                             {id && (
                                 <>
-                                    <bdi dir="ltr">{id}</bdi>
-                                    {" · "}
+                                    <bdi dir="ltr">{id}</bdi>{" "}
                                 </>
                             )}
-                            {weightWords && `${weightWords} · `}
-                            {pointWords}
+                            {chip} {pointWords}
                         </>
                     )}
                 </ViewHint>

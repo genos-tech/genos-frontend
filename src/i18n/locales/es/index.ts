@@ -5865,9 +5865,7 @@ export const es: DeepPartial<FullMessages> = {
             workload: {
                 groupLabel: "Agrupar el trabajo",
                 byPerson: "Por persona",
-                byPersonHint: "Cada persona con sus tareas abiertas, primero las de mayor peso.",
                 byWindow: "Por plazo",
-                byWindowHint: "Un tablero con el mismo trabajo, repartido según cuándo vence.",
                 tallBlock: "Una tarjeta más alta es una tarea más grande.",
                 howTooMuchShare: "1,5 veces un reparto igual de unos {share} puntos, o más.",
                 colOverdue: "vencían antes del {date}",
@@ -5921,7 +5919,7 @@ export const es: DeepPartial<FullMessages> = {
                 tooMuchTitle: "Demasiado",
                 howTooMuch: "1,5 veces eso o más.",
                 howOnePerson: "una sola persona, así que no hay con quién comparar.",
-                colourIsDue: "Color = vencimiento:",
+                colourIsDue: "Vencimiento:",
                 weekRange: "{week} (próximos 7 días)",
                 points: "{count, plural, one {# punto} other {# puntos}}",
                 tasks: "{count, plural, one {# tarea} other {# tareas}}",
@@ -5972,8 +5970,6 @@ export const es: DeepPartial<FullMessages> = {
                 noTasks: "Aún no hay tareas. Añade una en Gráfico.",
                 allDone: "Todas las tareas están terminadas",
                 project: {
-                    byPersonHint:
-                        "Cada persona con los hitos en los que tiene trabajo abierto, primero los de mayor peso.",
                     noMilestone: "Sin hito",
                     noMilestoneHint:
                         "Tareas abiertas de este proyecto que no están en ningún hito.",
@@ -5996,7 +5992,7 @@ export const es: DeepPartial<FullMessages> = {
                         "Peso de tarea del hito, de 1 a 25. Conviene empezar por el más alto.",
                     hintWeightWord:
                         "La prioridad del hito por la urgencia de empezarlo. El mismo número que en su tarjeta.",
-                    colourIsDue: "Color = fecha del hito:",
+                    colourIsDue: "Fecha del hito:",
                     colourNote:
                         "El color es la fecha límite del hito, no las fechas de sus tareas, por eso {card} del panel puede colorear los mismos puntos de otra forma.",
                     tallBlock:
@@ -6079,6 +6075,10 @@ export const es: DeepPartial<FullMessages> = {
                 noDueLatest: "Sin fecha límite, medido hasta la última tarea",
                 noDueSprint: "Sin fecha límite, medido hasta el fin del sprint",
                 colSpare: "Días de margen",
+                keyOver: "Días de más",
+                keyDue: "Fecha límite",
+                keySprintEnd: "Fin del sprint",
+                keyLatest: "Última tarea",
                 noSpare: "Sin día de margen",
                 spareLong:
                     "{count, plural, one {# día laborable de margen} other {# días laborables de margen}}",
@@ -6159,6 +6159,10 @@ export const es: DeepPartial<FullMessages> = {
                 footer: "Las fechas con “~” las estima Genos y nunca se guardan.",
                 openGraph: "Abrir el gráfico de tareas de {title}",
                 tips: {
+                    keyOver:
+                        "Días laborables que la finalización más temprana supera la fecha límite.",
+                    keySpare:
+                        "Días laborables entre la finalización más temprana y la fecha límite.",
                     bar: "La línea es la fecha límite del hito. En rojo, pasada la línea: días laborables que el fin más temprano se retrasa. En gris, antes: días de margen. Se llena con 10 días.",
                     head: "Cuenta todos los hitos abiertos de este proyecto; los cerrados no. Cada uno tiene una valoración, calculada con su fecha límite y sus tareas abiertas.",
                     late: "La fecha límite pasó y el hito aún tiene tareas abiertas.",
@@ -6388,9 +6392,7 @@ export const es: DeepPartial<FullMessages> = {
                 tasksRemaining: "Quedan {remaining} de {total} tareas",
                 cardAriaLabel: "{id} {title}, {status}",
                 cardAriaHint:
-                    "Pulsa Intro o Espacio para abrir la vista previa. Las flechas llevan a una tarea enlazada.",
-                edgeAriaHint:
-                    "Pulsa Intro o Espacio para seleccionar un enlace y Supr para quitarlo. Esc cancela.",
+                    "Pulsa Intro o Espacio para abrir la vista previa. Las flechas llevan a una tarea enlazada. L elige un enlace; Supr lo quita.",
                 canvasControls: "Controles de zoom",
                 canvasMinimap: "Mapa general",
                 healthSummary: "Cerrado {actualPct}% · Esperado {expectedPct}%",

@@ -7,6 +7,7 @@ import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { localeDirection } from "../../../../i18n/types";
 import { g, type } from "../../../../theme/tokens";
 import { formatMonthDay } from "../../../../utils/calendarDate";
 import { AssigneeAvatar } from "../../components/card";
@@ -23,6 +24,7 @@ import {
 } from "./runwayRows";
 import { SharedPersonNote } from "./SharedPersonNote";
 import { SpareBar } from "./SpareBar";
+import { SpareKey } from "./SpareKey";
 import { SPARE_GRID, spareColor } from "./spareStyle";
 import type { TaskGraphViewProps } from "./taskGraphViews";
 import { ViewHint } from "./ViewHint";
@@ -94,6 +96,15 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
 
     const waitsOn = useMemo(() => new Set(picked?.waitsOn ?? []), [picked]);
     const unlocks = useMemo(() => new Set(picked?.unlocks ?? []), [picked]);
+
+    const rtl = localeDirection(locale) === "rtl";
+
+    // The key names the marks of the bars in the list; the line is the date they are measured to.
+    const marks = rows.flatMap((r) =>
+        r.group === "done" || r.spareDays == null
+            ? []
+            : [{ spare: r.spareDays, estimated: r.estimated }]
+    );
 
     const dateText = useCallback(
         (iso: string | null) => (iso == null ? null : (formatMonthDay(iso, locale) ?? iso)),
@@ -374,7 +385,6 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     customStatusId={row.customStatusId}
                     projectId={row.projectId}
                     status={row.status}
-                    neutral
                 />
             );
         if (row.group !== "now") return <Box component="span" />;
@@ -586,8 +596,10 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
 
     const renderItem = (_index: number, item: RunwayItem) =>
         item.kind === "header" ? (
+            // A list may hold only list items, so a group's heading row is one too. The rows
+            // carry their own position and count, which leave the headings out.
             <Box
-                role="presentation"
+                role="listitem"
                 sx={{
                     display: "grid",
                     gridTemplateColumns: { xs: "minmax(0,1fr)", md: ROW_GRID },
@@ -644,11 +656,12 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             columnGap: 1,
                             alignSelf: "stretch",
                             alignItems: "end",
-                            mt: -1,
+                            // Over the header's padding, so the line runs on between the groups.
+                            mt: item === columnsOn ? -1 : -2,
                             mb: "-6px",
                         }}
                     >
-                        <SpareBar spare={null} />
+                        <SpareBar cap={item === columnsOn} rtl={rtl} spare={null} />
                         {item === columnsOn && (
                             <Box
                                 data-testid="runway-spare-column"
@@ -948,6 +961,24 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             }
                         />
                     </Box>
+                )}
+                {/* The line is drawn only over open work, and only when there is a date. */}
+                {rows.some((r) => r.group !== "done") && schedule.targetSource !== "none" && (
+                    <SpareKey
+                        marks={marks}
+                        overTip={tips.over}
+                        rtl={rtl}
+                        spareTip={spareTip}
+                        line={{
+                            label:
+                                schedule.targetSource === "rootDue"
+                                    ? text.keyDue
+                                    : schedule.targetSource === "sprintEnd"
+                                      ? text.keySprintEnd
+                                      : text.keyLatest,
+                            tip: tips.bar,
+                        }}
+                    />
                 )}
                 {!empty && shared > 0 && (
                     <Box

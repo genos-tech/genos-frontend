@@ -8537,9 +8537,7 @@ export const zh: DeepPartial<FullMessages> = {
             workload: {
                 groupLabel: "工作分组方式",
                 byPerson: "按人员",
-                byPersonHint: "每个人的未完成任务，任务权重最高的排在最前。",
                 byWindow: "按截止时段",
-                byWindowHint: "同样的工作，按截止时间分列的看板。",
                 tallBlock: "卡片越高，任务越大。",
                 howTooMuchShare: "达到平均值（约 {share} 点）的 1.5 倍或更多。",
                 colOverdue: "{date} 之前到期",
@@ -8590,7 +8588,7 @@ export const zh: DeepPartial<FullMessages> = {
                 tooMuchTitle: "过多",
                 howTooMuch: "达到平均值的 1.5 倍或更多。",
                 howOnePerson: "只有一个人，无法比较。",
-                colourIsDue: "颜色 = 截止时间：",
+                colourIsDue: "截止时间：",
                 weekRange: "{week}（未来 7 天）",
                 points: "{count, plural, other {# 分}}",
                 tasks: "{count, plural, other {# 个任务}}",
@@ -8636,7 +8634,6 @@ export const zh: DeepPartial<FullMessages> = {
                 noTasks: "还没有任务。请在“图”中添加。",
                 allDone: "所有任务均已完成",
                 project: {
-                    byPersonHint: "每个人及其有未完成工作的里程碑，任务权重最高的排在前面。",
                     noMilestone: "无里程碑",
                     noMilestoneHint: "本项目中不属于任何里程碑的未完成任务。",
                     across: "{count, plural, other {涵盖 # 个未完成的里程碑。}}",
@@ -8652,7 +8649,7 @@ export const zh: DeepPartial<FullMessages> = {
                     showFewer: "收起",
                     howWeight: "里程碑的任务权重，1 到 25。数值最高的应最先开始。",
                     hintWeightWord: "里程碑的优先级乘以开始的紧迫程度，与其卡片上的数字相同。",
-                    colourIsDue: "颜色＝里程碑截止：",
+                    colourIsDue: "里程碑截止：",
                     colourNote:
                         "颜色表示里程碑的截止日期，而不是各任务自己的日期，因此仪表板上的“{card}”对同样的点数可能显示不同颜色。",
                     tallBlock: "卡片越高，点数越多。超过 {max} 点后高度不再增加。",
@@ -8727,6 +8724,10 @@ export const zh: DeepPartial<FullMessages> = {
                 noDueLatest: "未设置截止日期，以最晚的任务为准",
                 noDueSprint: "未设置截止日期，以冲刺结束日为准",
                 colSpare: "余量天数",
+                keyOver: "超出天数",
+                keyDue: "截止日期",
+                keySprintEnd: "冲刺结束",
+                keyLatest: "最晚任务",
                 noSpare: "没有余量",
                 spareLong: "余量 {count, plural, other {# 个工作日}}",
                 overLong: "超出 {count, plural, other {# 个工作日}}",
@@ -8801,6 +8802,8 @@ export const zh: DeepPartial<FullMessages> = {
                 footer: "带“~”的日期由 Genos 估算，不会保存。",
                 openGraph: "打开“{title}”的任务图",
                 tips: {
+                    keyOver: "最早完成日超过截止日期的工作日数。",
+                    keySpare: "最早完成日到截止日期之间剩余的工作日数。",
                     bar: "竖线是里程碑的截止日期。线后的红色：最早完成日超出的工作日。线前的灰色：余量天数。10 天为满格。",
                     head: "统计本项目所有未完成的里程碑，不含已完成的。每个里程碑只有一个判定，依据其截止日期和未完成任务得出。",
                     late: "截止日期已过，里程碑仍有未完成任务。",
@@ -9010,8 +9013,8 @@ export const zh: DeepPartial<FullMessages> = {
             tooltips: {
                 tasksRemaining: "剩余任务 {remaining}（共 {total}）",
                 cardAriaLabel: "{id} {title}，{status}",
-                cardAriaHint: "按 Enter 或空格键打开预览。方向键可移动到相关联的任务。",
-                edgeAriaHint: "按 Enter 或空格键选中连线，再按 Delete 删除。按 Esc 取消。",
+                cardAriaHint:
+                    "按 Enter 或空格键打开预览。方向键可移动到相关联的任务。按 L 选择连线，按 Delete 删除。",
                 canvasControls: "缩放控件",
                 canvasMinimap: "缩略图",
                 healthSummary: "已关闭 {actualPct}% · 预期 {expectedPct}%",

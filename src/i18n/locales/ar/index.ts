@@ -5752,9 +5752,7 @@ export const ar: DeepPartial<FullMessages> = {
             workload: {
                 groupLabel: "تجميع العمل",
                 byPerson: "حسب الشخص",
-                byPersonHint: "كل شخص ومهامه المفتوحة، الأعلى وزنًا أولًا.",
                 byWindow: "حسب موعد الاستحقاق",
-                byWindowHint: "لوحة للعمل نفسه مقسّمة حسب وقت استحقاقه.",
                 tallBlock: "البطاقة الأطول تعني مهمة أكبر.",
                 howTooMuchShare: "1.5 ضعف الحصة المتساوية (نحو {share} نقاط) أو أكثر.",
                 colOverdue: "استحقت قبل {date}",
@@ -5806,7 +5804,7 @@ export const ar: DeepPartial<FullMessages> = {
                 tooMuchTitle: "أكثر من اللازم",
                 howTooMuch: "1.5 ضعف ذلك أو أكثر.",
                 howOnePerson: "شخص واحد، فلا أحد للمقارنة هنا.",
-                colourIsDue: "اللون = موعد الاستحقاق:",
+                colourIsDue: "موعد الاستحقاق:",
                 weekRange: "{week} (الأيام السبعة القادمة)",
                 points: "{count, plural, one {نقطة واحدة} two {نقطتين} few {# نقاط} other {# نقطة}}",
                 tasks: "{count, plural, one {مهمة واحدة} two {مهمتان} few {# مهام} other {# مهمة}}",
@@ -5854,7 +5852,6 @@ export const ar: DeepPartial<FullMessages> = {
                 noTasks: "لا توجد مهام بعد. أضف مهمة في الرسم البياني.",
                 allDone: "اكتملت كل المهام",
                 project: {
-                    byPersonHint: "كل شخص مع المعالم التي له فيها عمل مفتوح، الأعلى وزنًا أولًا.",
                     noMilestone: "بلا معلم",
                     noMilestoneHint: "مهام مفتوحة في هذا المشروع لا تنتمي إلى أي معلم.",
                     across: "{count, plural, one {عبر معلم مفتوح واحد.} two {عبر معلمين مفتوحين.} few {عبر # معالم مفتوحة.} many {عبر # معلمًا مفتوحًا.} other {عبر # معلم مفتوح.}}",
@@ -5870,7 +5867,7 @@ export const ar: DeepPartial<FullMessages> = {
                     howWeight: "وزن المعلم من 1 إلى 25. يُبدأ بالأعلى أولًا.",
                     hintWeightWord:
                         "أولوية المعلم مضروبة في مدى إلحاح بدئه. الرقم نفسه الظاهر على بطاقته.",
-                    colourIsDue: "اللون = استحقاق المعلم:",
+                    colourIsDue: "استحقاق المعلم:",
                     colourNote:
                         "اللون هو تاريخ استحقاق المعلم لا تواريخ مهامه، لذا قد تلوّن «{card}» في لوحة المعلومات النقاط نفسها بشكل مختلف.",
                     tallBlock:
@@ -5951,6 +5948,10 @@ export const ar: DeepPartial<FullMessages> = {
                 noDueLatest: "لا يوجد تاريخ استحقاق، القياس إلى آخر مهمة",
                 noDueSprint: "لا يوجد تاريخ استحقاق، القياس إلى نهاية السبرنت",
                 colSpare: "أيام الاحتياطي",
+                keyOver: "أيام التأخر",
+                keyDue: "تاريخ الاستحقاق",
+                keySprintEnd: "نهاية السبرنت",
+                keyLatest: "آخر مهمة",
                 noSpare: "بلا يوم احتياطي",
                 spareLong: "الاحتياطي: {count, plural, other {# يوم عمل}}",
                 overLong: "التجاوز: {count, plural, other {# يوم عمل}}",
@@ -6026,6 +6027,8 @@ export const ar: DeepPartial<FullMessages> = {
                 footer: "التواريخ التي تحمل «~» يقدّرها Genos ولا تُحفظ أبدًا.",
                 openGraph: "فتح مخطط مهام {title}",
                 tips: {
+                    keyOver: "أيام العمل التي يتجاوز بها أبكر انتهاء تاريخ الاستحقاق.",
+                    keySpare: "أيام العمل المتبقية بين أبكر انتهاء وتاريخ الاستحقاق.",
                     bar: "الخط هو تاريخ استحقاق المعلم. الأحمر بعده: أيام العمل التي يتأخر بها أبكر انتهاء. الرمادي قبله: أيام الاحتياطي. يمتلئ عند 10 أيام.",
                     head: "يشمل كل المعالم المفتوحة في هذا المشروع دون المغلقة. لكل معلم تقييم واحد يُحسب من موعده ومهامه المفتوحة.",
                     late: "انقضى الموعد وما زالت في المعلم مهام مفتوحة.",
@@ -6249,8 +6252,7 @@ export const ar: DeepPartial<FullMessages> = {
                 tasksRemaining: "متبقٍ {remaining} من أصل {total} مهمة",
                 cardAriaLabel: "{id} {title}، {status}",
                 cardAriaHint:
-                    "اضغط Enter أو المسافة لفتح المعاينة. مفاتيح الأسهم تنقل إلى مهمة مرتبطة.",
-                edgeAriaHint: "اضغط Enter أو المسافة لتحديد رابط، ثم Delete لإزالته. Esc للإلغاء.",
+                    "اضغط Enter أو المسافة لفتح المعاينة. مفاتيح الأسهم تنقل إلى مهمة مرتبطة. L يختار رابطًا، وDelete يزيله.",
                 canvasControls: "عناصر التحكم في التكبير",
                 canvasMinimap: "خريطة عامة",
                 healthSummary: "مغلق {actualPct}% · المتوقع {expectedPct}%",

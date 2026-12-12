@@ -7,13 +7,13 @@ import { onNextInput, onUrlLinkModalClosed } from "../../../../../hooks/common/u
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { localeDirection } from "../../../../../i18n/types";
-import { g, type } from "../../../../../theme/tokens";
+import { g } from "../../../../../theme/tokens";
 import { useArchiveState } from "../../../../archive/archiveState";
 import { useProjectReadOnly } from "../../../../archive/useProjectReadOnly";
 import { isoOfDay } from "../../utils/lineMapGeometry";
 import { previewSchedule } from "../../utils/previewSchedule";
+import { ScheduleKey } from "../ScheduleKey";
 import type { TaskGraphViewProps } from "../taskGraphViews";
-import { ViewHint } from "../ViewHint";
 import { useLineMapModel } from "./lineMapModel";
 import { LineMapRows } from "./LineMapRows";
 import { LineMapSummary, LineMapSure } from "./LineMapSummary";
@@ -341,35 +341,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     )}
                     {more}
                 </Box>
-                <Box
-                    data-testid="line-map-key"
-                    sx={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: 0.75,
-                        columnGap: 2,
-                        px: 2,
-                        py: 1,
-                        color: g.text.secondary,
-                        ...type("body-xs"),
-                        flexShrink: 0,
-                        borderTop: `1px solid ${g.border.subtle}`,
-                    }}
-                >
-                    {legend.map((l) => (
-                        <ViewHint
-                            key={l.label}
-                            hint={l.tip}
-                            sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
-                            underline
-                        >
-                            <Box aria-hidden="true" component="span" sx={{ display: "flex" }}>
-                                {l.node}
-                            </Box>
-                            {l.label}
-                        </ViewHint>
-                    ))}
-                </Box>
+                <ScheduleKey items={legend} testId="line-map-key" />
                 <LineMapSure model={model} />
             </Box>
             {waitFor != null && model.info.has(waitFor) && (

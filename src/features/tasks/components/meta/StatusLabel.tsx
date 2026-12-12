@@ -18,8 +18,6 @@ type StatusLabelProps = {
     /** The icon alone, with the status as its accessible name. */
     iconOnly?: boolean;
     iconSize?: number;
-    /** The icon in the text colour, for a view that keeps colour for something else. */
-    neutral?: boolean;
     /** With the project, the chip says what that project calls the status (MIP-2493).
      *  `status` stays the system value (the category): it picks the icon's shape. */
     projectId?: number | null;
@@ -42,7 +40,6 @@ export const StatusLabel = ({
     status,
     iconOnly = false,
     iconSize = 14,
-    neutral = false,
     projectId,
     customStatusId,
     row: givenRow,
@@ -57,8 +54,7 @@ export const StatusLabel = ({
         | ProjectStatusDef
         | undefined;
     const label = row ? statusRowName(row, t.tasks) : taskMetaLabel(name, t.tasks.filters) || name;
-    const toned = row ? rowColorCss(row) : toneCss(statusTone(name)).text;
-    const color = neutral ? "var(--g-text-secondary)" : toned;
+    const color = row ? rowColorCss(row) : toneCss(statusTone(name)).text;
     return (
         <span
             style={{

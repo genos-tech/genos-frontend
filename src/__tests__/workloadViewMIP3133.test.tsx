@@ -235,7 +235,7 @@ describe("WorkloadView", () => {
     it("explains a number on a tap, and not when a finger only scrolls past", async () => {
         mount(graphOf(TEAM));
         vi.useRealTimers();
-        const weight = screen.getByText("weight 20");
+        const weight = screen.getByRole("img", { name: "weight 20" });
         fireEvent.touchStart(weight);
         fireEvent.touchMove(weight);
         fireEvent.touchEnd(weight);
@@ -247,11 +247,11 @@ describe("WorkloadView", () => {
         await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
     });
 
-    it("shows the weight as a plain number and keeps colour for the due date", () => {
+    it("draws the weight as the task table's chip", () => {
         mount(graphOf(TEAM));
-        const weight = screen.getByText("weight 20");
-        expect(weight.textContent).toBe("weight 20");
-        expect(getComputedStyle(weight).backgroundColor).not.toMatch(/rgb\(2/);
+        const weight = screen.getByRole("img", { name: "weight 20" });
+        expect(weight.textContent).toBe("20");
+        expect(weight.getAttribute("data-weight-chip")).toBe("20");
     });
 
     it("gives a task's row one explanation on the Tab key, which says all three", async () => {
