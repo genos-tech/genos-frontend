@@ -74,10 +74,11 @@ describe("call sites, by source", () => {
         expect(text).toContain('...(dateEditable ? tallHitAreaSx("&") : null)');
     });
 
-    it("graph legend: the header toggle is 44 high and its +/- button is 44 on a touch screen", () => {
+    it("graph legend: the header, which is the whole toggle, is 44 high", () => {
         const text = source("features/tasks/diagram/components/DiagramLegend.tsx");
         expect(text).toContain('...touchTargetSx("&")');
-        expect(text).toMatch(/"@media \(pointer: coarse\)": \{ "--IconButton-size": "44px" \}/);
+        // The +/- is only a sign: a button inside the header button could not be read.
+        expect(text).not.toContain("IconButton");
     });
 
     it("chat list row: only the ANCHORED hit-area helpers (the layout itself is the MIP-1515 real-browser test)", () => {

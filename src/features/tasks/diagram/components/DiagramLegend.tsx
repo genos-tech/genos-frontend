@@ -1,6 +1,6 @@
 import { useState } from "react";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
-import { Box, IconButton, Sheet, Stack, Typography } from "@mui/joy";
+import { Box, Sheet, Stack, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Panel } from "@xyflow/react";
 
@@ -40,6 +40,7 @@ export const DiagramLegend = () => {
                 }}
             >
                 <Clickable
+                    aria-expanded={open}
                     sx={{
                         display: "flex",
                         alignItems: "center",
@@ -77,25 +78,27 @@ export const DiagramLegend = () => {
                                 : t.tasks.diagram.tooltips.expand
                         }
                     >
-                        <IconButton
-                            size="sm"
-                            variant="plain"
+                        {/* Only the sign: the whole header is the button, and a button
+                            may not hold another one. */}
+                        <Box
+                            aria-hidden="true"
+                            component="span"
                             sx={{
-                                "--IconButton-size": "18px",
-                                // The +/- is drawn small and a 44px tap on a touch screen; it
-                                // sits in the header, which is that high (MIP-1455).
-                                "@media (pointer: coarse)": { "--IconButton-size": "44px" },
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                width: 18,
+                                height: 18,
+                                // As high as the header on a touch screen (MIP-1455).
+                                "@media (pointer: coarse)": { width: 44, height: 44 },
                                 color: P.textMuted,
                                 opacity: 0.7,
+                                fontSize: "0.65rem",
+                                lineHeight: 1,
                             }}
                         >
-                            <Typography
-                                level="body-xs"
-                                sx={{ fontSize: "0.65rem", lineHeight: 1 }}
-                            >
-                                {open ? "−" : "+"}
-                            </Typography>
-                        </IconButton>
+                            {open ? "−" : "+"}
+                        </Box>
                     </AppTooltip>
                 </Clickable>
                 {open && (

@@ -162,6 +162,15 @@ describe("RunwayView", () => {
         expect(screen.getAllByText(/\d+ days? (spare|over)/).length).toBeGreaterThan(0);
     });
 
+    it("puts only list items in its list, group headings included", () => {
+        renderView(graphOf(tasksA, [[3, 5]]));
+        const list = screen.getByRole("list", { name: en.tasks.diagram.runway.listLabel });
+        // Each child is the virtual list's own wrapper around one item.
+        const roles = Array.from(list.children, (c) => c.firstElementChild?.getAttribute("role"));
+        expect(roles.length).toBeGreaterThan(2);
+        expect(new Set(roles)).toEqual(new Set(["listitem"]));
+    });
+
     it("Start sets WIP through changeTask", async () => {
         const data = renderView(graphOf(tasksA));
         fireEvent.click(screen.getAllByRole("button", { name: /^Start T-2$/ })[0]);

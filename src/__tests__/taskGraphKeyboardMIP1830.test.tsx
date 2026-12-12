@@ -164,7 +164,8 @@ describe("the task graph by keyboard (canvas)", () => {
         renderCanvas();
         await waitFor(() => expect(wrapperOf(4)).not.toBeNull());
         const card = wrapperOf(4);
-        expect(card.getAttribute("role")).toBe("button");
+        // A group, not a button: the card holds buttons of its own.
+        expect(card.getAttribute("role")).toBe("group");
         expect(card.getAttribute("aria-roledescription")).toBeNull();
     });
 

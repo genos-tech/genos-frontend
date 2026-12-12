@@ -44,9 +44,12 @@ const CopyableId = ({ text, focusable }: { text: string; focusable: boolean }) =
     const { copied, onClick } = useCopyState();
     const { t } = useTranslation();
     const copy = onClick(text);
+    const hint = copied ? t.common.ui.copy.copied : t.common.ui.copy.clickToCopy;
     return (
-        <AppTooltip title={copied ? t.common.ui.copy.copied : t.common.ui.copy.clickToCopy}>
+        <AppTooltip title={hint}>
             <Clickable
+                // The tooltip alone would name it "Click to copy", without the id on screen.
+                aria-label={`${text}, ${hint}`}
                 as="span"
                 sx={{
                     ...idSx,
@@ -62,8 +65,6 @@ const CopyableId = ({ text, focusable }: { text: string; focusable: boolean }) =
                     ? {
                           role: "button",
                           tabIndex: 0,
-                          // The tooltip would otherwise name it "Click to copy".
-                          "aria-label": `${text}, ${t.common.ui.copy.clickToCopy}`,
                           onKeyDown: (e: KeyboardEvent<HTMLSpanElement>) => {
                               if (e.key === "Enter" || e.key === " ") {
                                   e.preventDefault();

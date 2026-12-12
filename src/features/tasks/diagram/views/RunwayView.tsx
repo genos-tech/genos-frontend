@@ -586,8 +586,10 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
 
     const renderItem = (_index: number, item: RunwayItem) =>
         item.kind === "header" ? (
+            // A list may hold only list items, so a group's heading row is one too. The rows
+            // carry their own position and count, which leave the headings out.
             <Box
-                role="presentation"
+                role="listitem"
                 sx={{
                     display: "grid",
                     gridTemplateColumns: { xs: "minmax(0,1fr)", md: ROW_GRID },
