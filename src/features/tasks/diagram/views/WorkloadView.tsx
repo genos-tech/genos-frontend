@@ -109,7 +109,7 @@ const WorkloadView = ({
 
     if (work.taskCount === 0) {
         const anyTask = project
-            ? project.allPoints > 0
+            ? project.anyTask
             : (rows ?? []).some((row) => Number(row.id) !== data.graph?.rootTaskId);
         return (
             <Box sx={{ flex: 1, overflow: "auto" }}>

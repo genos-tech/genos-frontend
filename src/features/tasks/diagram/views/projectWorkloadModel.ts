@@ -31,40 +31,28 @@ export type ProjectWorkload = Workload & {
     undated: number;
     /** The largest share of one person in one milestone: the longest bar of a row. */
     maxShare: number;
+    /** The project has a task at all, open or done: what the empty view says. */
+    anyTask: boolean;
 };
 
-type Group = {
-    id: number;
-    milestone: TaskTableProps | null;
-    tasks: TaskTableProps[];
-};
-
-const groupsOf = (graph: TaskGraph): Group[] => {
-    const under = graph.milestoneWork?.tasksByMilestone;
-    const milestones = graph.tasks.filter((t) => t.id != null && t.isMilestone === true);
-    // A task can name its milestone without hanging under the milestone's row.
-    const byMilestoneId = new Map(
-        milestones.flatMap((m) =>
-            m.milestoneId == null ? [] : [[m.milestoneId, Number(m.id)] as const]
-        )
-    );
-    const named = new Map<number, TaskTableProps[]>();
-    const loose: TaskTableProps[] = [];
-    for (const task of graph.milestoneWork?.otherTasks ?? []) {
-        const owner = task.milestoneId == null ? undefined : byMilestoneId.get(task.milestoneId);
-        if (owner == null) loose.push(task);
-        else named.set(owner, [...(named.get(owner) ?? []), task]);
+/**
+ * The one milestone a task's points count in: the nearest one above it, else the one it (or a
+ * task above it) names without hanging under its row. A task is never counted twice.
+ */
+const ownerOf = (
+    task: TaskTableProps,
+    byId: ReadonlyMap<string, TaskTableProps>,
+    rowByMilestoneId: ReadonlyMap<number, number>
+): number => {
+    const seen = new Set<TaskTableProps>();
+    let named: number | undefined;
+    for (let at: TaskTableProps | undefined = task; at && !seen.has(at); ) {
+        seen.add(at);
+        if (at !== task && at.isMilestone === true) return Number(at.id);
+        if (named == null && at.milestoneId != null) named = rowByMilestoneId.get(at.milestoneId);
+        at = at.parentTaskId == null ? undefined : byId.get(String(at.parentTaskId));
     }
-    return [
-        ...milestones
-            .filter((m) => isOpenBlockerStatus(m.status))
-            .map((m) => ({
-                id: Number(m.id),
-                milestone: m,
-                tasks: [...(under?.get(Number(m.id)) ?? []), ...(named.get(Number(m.id)) ?? [])],
-            })),
-        { id: NO_MILESTONE, milestone: null, tasks: loose },
-    ];
+    return named ?? NO_MILESTONE;
 };
 
 export const buildProjectWorkload = (
@@ -81,32 +69,50 @@ export const buildProjectWorkload = (
     let undated = 0;
     let maxShare = 0;
 
-    for (const group of groupsOf(graph)) {
-        const { milestone } = group;
+    // Statuses once, over every row, exactly as the dashboard reads them: what is under a
+    // deleted, rejected or closed task is that too, wherever its points would have counted.
+    const byId = new Map<string, TaskTableProps>();
+    for (const row of graph.milestoneWork?.projectTasks ?? [])
+        if (row.id) byId.set(String(row.id), row);
+    const rowByMilestoneId = new Map<number, number>();
+    for (const row of byId.values())
+        if (row.isMilestone === true && row.milestoneId != null)
+            rowByMilestoneId.set(row.milestoneId, Number(row.id));
+    const effective = deriveEffectiveTasks(byId);
+    const tasksOf = new Map<number, EffectiveTask[]>();
+    let anyTask = false;
+    for (const row of effective) {
+        if (row.isMilestone === true) continue;
+        anyTask = true;
+        const owner = ownerOf(row, byId, rowByMilestoneId);
+        const list = tasksOf.get(owner);
+        if (list) list.push(row);
+        else tasksOf.set(owner, [row]);
+    }
+    const open = graph.tasks.filter(
+        (t) => t.id != null && t.isMilestone === true && isOpenBlockerStatus(t.status)
+    );
+
+    for (const milestone of [...open, null]) {
+        const id = milestone ? Number(milestone.id) : NO_MILESTONE;
         if (milestone) milestones += 1;
-        const byId = new Map<string, TaskTableProps>();
-        // The milestone's row too: what is under a rejected task reads as rejected.
-        for (const row of milestone ? [milestone, ...group.tasks] : group.tasks)
-            if (row.id) byId.set(String(row.id), row);
-        const effective = deriveEffectiveTasks(byId);
-        for (const row of effective) {
+        const tasks = tasksOf.get(id) ?? [];
+        for (const row of tasks) {
             if (isCapacityTask(row)) noEffort += row.effortLevel ? 0 : 1;
-            else if (row.isMilestone !== true) donePoints += effortPoints(row.effortLevel);
+            else donePoints += effortPoints(row.effortLevel);
         }
-        const capacity = buildCapacityMap(effective, words.unassigned, now);
+        const capacity = buildCapacityMap(tasks, words.unassigned, now);
         if (capacity.size === 0) continue;
 
         const ownDue = milestone?.dueDate?.slice(0, 10) ?? null;
-        const sprintEnd = milestone
-            ? (sprintEndByTaskId.get(group.id)?.slice(0, 10) ?? null)
-            : null;
+        const sprintEnd = milestone ? (sprintEndByTaskId.get(id)?.slice(0, 10) ?? null) : null;
         const due = ownDue ?? sprintEnd;
         const dueFrom = ownDue != null ? "due" : due != null ? "sprint" : null;
         if (milestone) {
             milestonesWithWork += 1;
             if (due == null) undated += 1;
         }
-        const row = (effective.find((r) => r.isMilestone === true) ?? {
+        const row = (milestone ?? {
             id: String(NO_MILESTONE),
             title: words.noMilestone,
         }) as EffectiveTask;
@@ -126,7 +132,7 @@ export const buildProjectWorkload = (
             person.count += entry.count;
             person.buckets[bucket] += entry.total;
             person.tasks.push({
-                taskId: group.id,
+                taskId: id,
                 row,
                 weight,
                 points: entry.total,
@@ -171,5 +177,6 @@ export const buildProjectWorkload = (
         milestonesWithWork,
         undated,
         maxShare,
+        anyTask,
     };
 };

@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildCapacityMap } from "../features/tasks/components/dashboard/taskHomeHelpers";
 import type { TaskGraphData } from "../features/tasks/diagram/hooks/useTaskGraphData";
-import { tasksOutsideMilestones } from "../features/tasks/diagram/services/loadMilestoneGraph";
 import type { TaskGraph } from "../features/tasks/diagram/types";
 import { buildProjectWorkload } from "../features/tasks/diagram/views/projectWorkloadModel";
 import { PROJECT_SCHEDULE_VIEWS } from "../features/tasks/diagram/views/scheduleViews";
@@ -67,50 +66,40 @@ const milestone = (id: number, due: string | null, status = "Open") =>
         isMilestone: true,
     }) as TaskTableProps;
 
-const graphOf = (
-    milestones: TaskTableProps[],
-    under: Record<number, TaskTableProps[]>,
-    otherTasks: TaskTableProps[] = []
-): TaskGraph => ({
+const graphOf = (milestones: TaskTableProps[], tasks: TaskTableProps[]): TaskGraph => ({
     kind: "milestones",
     rootTaskId: -1,
     tasks: milestones,
     externalTasks: [],
     dependencyEdges: [],
     milestoneWork: {
-        tasksByMilestone: new Map(Object.entries(under).map(([k, v]) => [Number(k), v])),
-        otherTasks,
+        tasksByMilestone: new Map(),
+        projectTasks: [...milestones, ...tasks],
         dependencyEdges: [],
     },
 });
 
 // Two dated milestones, one without a date, one closed, and two tasks in no milestone.
-const graph = () =>
-    graphOf(
-        [
-            milestone(10, "2026-12-15"),
-            milestone(20, null),
-            milestone(30, "2027-02-01"),
-            milestone(40, "2026-12-01", "Closed"),
-        ],
-        {
-            10: [
-                task({ id: 11, parent: 10, effort: "Extensive" }),
-                // Its own date is past; the colour follows the milestone's.
-                task({ id: 12, parent: 10, who: "u2", effort: "Low", due: "2026-12-01" }),
-                task({ id: 13, parent: 10, effort: "High", status: "Closed" }),
-                task({ id: 14, parent: 10, effort: "High", status: "Rejected" }),
-            ],
-            20: [task({ id: 21, parent: 20, effort: null })],
-            30: [task({ id: 31, parent: 30, effort: "High" })],
-            40: [task({ id: 41, parent: 40, effort: "Extensive" })],
-        },
-        [
-            // Names its milestone without hanging under the row.
-            task({ id: 51, effort: "Low", milestoneId: 3000 }),
-            task({ id: 52, who: null, effort: "Low" }),
-        ]
-    );
+const TASKS = () => [
+    task({ id: 11, parent: 10, effort: "Extensive" }),
+    // Its own date is past; the colour follows the milestone's.
+    task({ id: 12, parent: 10, who: "u2", effort: "Low", due: "2026-12-01" }),
+    task({ id: 13, parent: 10, effort: "High", status: "Closed" }),
+    task({ id: 14, parent: 10, effort: "High", status: "Rejected" }),
+    task({ id: 21, parent: 20, effort: null }),
+    task({ id: 31, parent: 30, effort: "High" }),
+    task({ id: 41, parent: 40, effort: "Extensive" }),
+    // Names its milestone without hanging under the row.
+    task({ id: 51, effort: "Low", milestoneId: 3000 }),
+    task({ id: 52, who: null, effort: "Low" }),
+];
+const MILESTONES = () => [
+    milestone(10, "2026-12-15"),
+    milestone(20, null),
+    milestone(30, "2027-02-01"),
+    milestone(40, "2026-12-01", "Closed"),
+];
+const graph = () => graphOf(MILESTONES(), TASKS());
 
 describe("a project's workload numbers", () => {
     const now = new Date(`${TODAY}T12:00:00`);
@@ -118,9 +107,7 @@ describe("a project's workload numbers", () => {
 
     it("are the dashboard's effort points for the tasks of the open milestones and none", () => {
         const work = build();
-        const rows = [10, 20, 30]
-            .flatMap((id) => graph().milestoneWork!.tasksByMilestone.get(id)!)
-            .concat(graph().milestoneWork!.otherTasks!);
+        const rows = [...MILESTONES(), ...TASKS()];
         const dashboard = buildCapacityMap(
             deriveEffectiveTasks(new Map(rows.map((r) => [String(r.id), r]))),
             "No one",
@@ -156,13 +143,43 @@ describe("a project's workload numbers", () => {
         ]);
     });
 
-    it("count a task under a deleted milestone nowhere", () => {
-        const all = [
-            milestone(60, null, "Deleted"),
-            task({ id: 61, parent: 60 }),
-            task({ id: 62 }),
-        ];
-        expect(tasksOutsideMilestones(all).map((t) => t.id)).toEqual(["62"]);
+    const points = (milestones: TaskTableProps[], tasks: TaskTableProps[]) =>
+        buildProjectWorkload(graphOf(milestones, tasks), WORDS, new Map(), now).people.flatMap(
+            (p) => p.tasks.map((t) => [t.taskId, t.points])
+        );
+
+    it("count nothing under a deleted or closed task, or of a deleted milestone", () => {
+        expect(
+            points(
+                [milestone(10, null), milestone(60, null, "Deleted")],
+                [
+                    task({ id: 61, parent: 10, status: "Deleted" }),
+                    task({ id: 62, parent: 61 }),
+                    task({ id: 63, milestoneId: 1000, status: "Closed" }),
+                    task({ id: 64, parent: 63 }),
+                    task({ id: 65, parent: 60 }),
+                    task({ id: 66, milestoneId: 6000 }),
+                ]
+            )
+        ).toEqual([]);
+    });
+
+    it("count a task once: in the nearest milestone above it", () => {
+        const inner = { ...milestone(20, null), parentTaskId: "10" };
+        expect(
+            points(
+                [milestone(10, null), inner],
+                // And one under a task that only names its milestone.
+                [
+                    task({ id: 21, parent: 20 }),
+                    task({ id: 22, milestoneId: 1000 }),
+                    task({ id: 23, parent: 22 }),
+                ]
+            )
+        ).toEqual([
+            [10, 6],
+            [20, 3],
+        ]);
     });
 });
 
@@ -215,7 +232,7 @@ describe("the project's Workload", () => {
         mount(
             graphOf(
                 ids.map((id) => milestone(id, null)),
-                Object.fromEntries(ids.map((id) => [id, [task({ id: 100 + id, parent: id })]]))
+                ids.map((id) => task({ id: 100 + id, parent: id }))
             )
         );
         expect(screen.getAllByTestId("project-workload-row")).toHaveLength(6);

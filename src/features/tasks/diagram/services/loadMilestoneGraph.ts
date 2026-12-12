@@ -57,19 +57,6 @@ export const tasksByMilestone = (
     return out;
 };
 
-/** The tasks in no milestone's tree. A deleted milestone's tree is not "no milestone". */
-export const tasksOutsideMilestones = (allTasks: TaskTableProps[]): TaskTableProps[] => {
-    const milestones = allTasks.filter((t) => t.id != null && t.isMilestone === true);
-    const inside = new Set(
-        [...tasksByMilestone(allTasks, milestones).values()].flatMap((tasks) =>
-            tasks.map((t) => Number(t.id))
-        )
-    );
-    return allTasks.filter(
-        (t) => t.isMilestone !== true && t.status !== "Deleted" && !inside.has(Number(t.id))
-    );
-};
-
 /**
  * Each link with its blocker's own status, from the rows where the lookup did not say. A link
  * read from the blocker's side carries the BLOCKED task's status, and one milestone's schedule
@@ -144,7 +131,7 @@ export const loadMilestoneGraph = async (
         milestoneProgress: progressByBackingTask(list?.milestones ?? []),
         milestoneWork: {
             tasksByMilestone: under,
-            otherTasks: tasksOutsideMilestones(allTasks),
+            projectTasks: allTasks,
             dependencyEdges: withBlockerStatus(
                 assembleDependencies(lookupIds, new Set(lookupIds), batch?.byTask).dependencyEdges,
                 allTasks
