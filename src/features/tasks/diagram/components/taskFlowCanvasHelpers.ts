@@ -234,6 +234,13 @@ export const buildNodesAndEdges = (
                 String(task.assigneeId) !== String(highlightAssigneeId),
             isMilestone,
             milestoneGraph: graph.kind === "milestones" ? true : undefined,
+            milestoneWork:
+                isMilestone && graph.milestoneWork
+                    ? {
+                          tasks: graph.milestoneWork.tasksByMilestone.get(taskId) ?? [],
+                          dependencyEdges: graph.milestoneWork.dependencyEdges,
+                      }
+                    : undefined,
             isExternal,
             openBlockerCount: openBlockerCountByTask.get(taskId) ?? 0,
             closedDescendantCount: counts.closed,

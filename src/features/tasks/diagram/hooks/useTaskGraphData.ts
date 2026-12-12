@@ -267,7 +267,11 @@ export const useTaskGraphData = ({
         return onTaskTouched(({ taskId, kind }) => {
             if (kind === "comment") return;
             const inGraph =
-                graphRef.current?.tasks.some((row) => Number(row.id) === taskId) ?? false;
+                (graphRef.current?.tasks.some((row) => Number(row.id) === taskId) ||
+                    [...(graphRef.current?.milestoneWork?.tasksByMilestone.values() ?? [])].some(
+                        (tasks) => tasks.some((row) => Number(row.id) === taskId)
+                    )) ??
+                false;
             if (!inGraph) return;
             void refresh({ fit: false });
         });

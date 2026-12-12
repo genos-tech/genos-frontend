@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
@@ -10,7 +10,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { fmt, useTranslation, type Locale } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
-import { formatMonthDay } from "../../../../utils/calendarDate";
+import { formatMonthDay, todayCalendarIso } from "../../../../utils/calendarDate";
 import {
     DueText,
     MilestoneFlag,
@@ -19,9 +19,11 @@ import {
     TaskTitle,
 } from "../../components/card";
 import { StatusLabel } from "../../components/meta/StatusLabel";
+import { isOpenBlockerStatus } from "../../utils/blockerStatus";
 import { useDiagramZIndex } from "../diagramZIndex";
 import { TaskNodeData } from "../types";
 import { NODE_WIDTH } from "../utils/layoutDiagram";
+import { milestoneStanding, VERDICT_TONE } from "../utils/milestoneVerdict";
 import { computeHealth, getMilestoneWindow, getScheduleStatus } from "../utils/scheduleStatus";
 import { DurationText, HealthLabel, NodeBadge, NodeHandles, NodeIconButton } from "./nodeParts";
 import { NodeStatusPicker } from "./NodeStatusPicker";
@@ -66,6 +68,7 @@ export const MilestoneNodeView = ({
         totalDescendantCount,
         sprint,
         milestoneGraph,
+        milestoneWork,
         onChange,
         onAddSubtask,
         onOpenPreview,
@@ -83,16 +86,19 @@ export const MilestoneNodeView = ({
     // Per-milestone health verdict — same maths as the modal header but scoped
     // to *this* milestone's own descendants and window. When a tree contains
     // multiple milestones the user sees a verdict per milestone without opening
-    // each.
-    const health = computeHealth(
-        getMilestoneWindow({
-            sprint: sprint ? { startDate: sprint.startDate, endDate: sprint.endDate } : null,
-            spanStart: task.startDate ?? null,
-            spanEnd: task.dueDate ?? null,
-        }),
-        total,
-        closed
-    );
+    // each. Not in a milestone graph: there the verdict below is the one Runway
+    // gives (MIP-3136), and a second rule beside it could disagree.
+    const health = milestoneGraph
+        ? null
+        : computeHealth(
+              getMilestoneWindow({
+                  sprint: sprint ? { startDate: sprint.startDate, endDate: sprint.endDate } : null,
+                  spanStart: task.startDate ?? null,
+                  spanEnd: task.dueDate ?? null,
+              }),
+              total,
+              closed
+          );
     const healthLabel = health
         ? health.tone === "on-track"
             ? t.tasks.diagram.schedule.onTrack
@@ -100,6 +106,20 @@ export const MilestoneNodeView = ({
               ? t.tasks.diagram.schedule.atRisk
               : t.tasks.diagram.schedule.behind
         : null;
+    const verdict = useMemo(
+        () =>
+            milestoneWork && isOpenBlockerStatus(task.status)
+                ? milestoneStanding(
+                      task,
+                      milestoneWork.tasks,
+                      milestoneWork.dependencyEdges,
+                      todayCalendarIso(),
+                      sprint?.endDate ?? null
+                  ).verdict
+                : null,
+        [milestoneWork, task, sprint?.endDate]
+    );
+    const verdictTone = verdict ? VERDICT_TONE[verdict] : null;
 
     const dateText = scheduleDateText(schedule);
 
@@ -286,6 +306,14 @@ export const MilestoneNodeView = ({
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
                 <NodeBadge>{t.tasks.titleBlock.milestoneBadge}</NodeBadge>
                 <Box sx={{ flex: 1 }} />
+                {/* Down here, not beside the status: the longer verdicts do not fit there. */}
+                {verdict && verdictTone && (
+                    <HealthLabel
+                        label={t.tasks.diagram.projectRunway.verdicts[verdict]}
+                        tone={verdictTone}
+                        tooltip={t.tasks.diagram.projectRunway.tips[verdict]}
+                    />
+                )}
                 {/* A milestone graph holds milestones only: a task added here would not appear. */}
                 {!milestoneGraph && (
                     <AppTooltip title={t.tasks.diagram.tooltips.addTaskToMilestone}>

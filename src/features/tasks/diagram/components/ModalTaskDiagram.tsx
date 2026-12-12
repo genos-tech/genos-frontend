@@ -22,17 +22,18 @@ import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { formatMonthDay, todayCalendarIso } from "../../../../utils/calendarDate";
 import { ToneLabel } from "../../components/meta/ToneLabel";
-import { DIAGRAM_DEFAULT_Z_INDEX, DiagramZIndexProvider } from "../diagramZIndex";
+import { DIAGRAM_DEFAULT_Z_INDEX, DIAGRAM_LIFT, DiagramZIndexProvider } from "../diagramZIndex";
 import { useTaskGraphData } from "../hooks/useTaskGraphData";
 import { TaskGraphKind, TaskGraphScope } from "../types";
 import { computeSchedule } from "../utils/computeSchedule";
 import { HEALTH_TONE } from "../utils/scheduleStatus";
 import { ScheduleHeadlineLine } from "../views/ScheduleHeadlineLine";
-import { SCHEDULE_VIEWS } from "../views/scheduleViews";
+import { PROJECT_SCHEDULE_VIEWS, SCHEDULE_VIEWS } from "../views/scheduleViews";
 import { TaskGraphViewFrame, type ViewOption } from "../views/TaskGraphViewFrame";
 import { initialTaskGraphView, type TaskGraphViewId } from "../views/taskGraphViews";
 import { HEALTH_COLOR } from "./nodeTone";
 import { TaskFlowCanvasView } from "./TaskFlowCanvas";
+import { buildSprintLookup } from "./taskFlowCanvasHelpers";
 
 // Exported so LazyTaskDiagram can mirror this signature without a value
 // import (a value import there would defeat the whole point).
@@ -75,6 +76,9 @@ export type ModalTaskDiagramProps = {
      *  tree. Opt-in — only the dashboard's "Assigned Milestones" section
      *  passes it; every other opener leaves the graph un-highlighted. */
     highlightAssigneeId?: number | string | null;
+    /** The view to open with, over the person's "Open this first" (MIP-3136: going down from a
+     *  project's Runway lands on the milestone's Runway). */
+    initialView?: TaskGraphViewId;
 };
 
 // Full-screen diagram modal. Substantially larger than every other
@@ -101,6 +105,7 @@ export const ModalTaskDiagram = ({
     useSM,
     zIndex,
     highlightAssigneeId,
+    initialView,
 }: ModalTaskDiagramProps) => {
     const { t, locale } = useTranslation(withTasks);
     const effectiveZIndex = zIndex ?? DIAGRAM_DEFAULT_Z_INDEX;
@@ -136,13 +141,16 @@ export const ModalTaskDiagram = ({
     // preference.
     const [hideClosed, setHideClosed] = useState(true);
 
-    // The views (MIP-3113). The project milestone graph has none but Graph in this version. The
+    // The views (MIP-3113); the project milestone graph has its own (MIP-3136). The
     // view a person opens first is their own choice ("Open this first"); a view that is not
     // built falls back to Graph. Switching only changes what is drawn from the data above:
     // no new request, and the hide-closed choice stays.
     const [preferredView, setPreferredView] = useTaskDiagramViewPreference();
-    const scheduleViews = graphKind === "milestones" ? [] : SCHEDULE_VIEWS;
-    const [chosenView, setChosenView] = useState<TaskGraphViewId | null>(null);
+    const isProject = graphKind === "milestones";
+    const scheduleViews = isProject ? PROJECT_SCHEDULE_VIEWS : SCHEDULE_VIEWS;
+    const [chosenView, setChosenView] = useState<TaskGraphViewId | null>(initialView ?? null);
+    // The milestone opened from the project's Runway, one level down, over this dialog.
+    const [openMilestone, setOpenMilestone] = useState<number | null>(null);
     const registered: TaskGraphViewId[] = scheduleViews.map((v) => v.id);
     const view =
         chosenView != null && registered.includes(chosenView)
@@ -150,9 +158,29 @@ export const ModalTaskDiagram = ({
             : initialTaskGraphView(preferredView, registered);
     const activeScheduleView = scheduleViews.find((v) => v.id === view) ?? null;
     const viewOptions: ViewOption[] = [
-        { id: "graph", label: t.tasks.diagram.views.graph },
-        ...scheduleViews.map((v) => ({ id: v.id, label: t.tasks.diagram.views[v.id] })),
+        {
+            id: "graph",
+            label: t.tasks.diagram.views.graph,
+            hint: isProject ? t.tasks.diagram.projectRunway.tips.viewGraph : undefined,
+        },
+        ...scheduleViews.map((v) => ({
+            id: v.id,
+            label: t.tasks.diagram.views[v.id],
+            hint: isProject ? t.tasks.diagram.projectRunway.tips.viewRunway : undefined,
+        })),
     ];
+    const sprintEndByTaskId = useMemo(() => {
+        if (!isProject || !data.graph) return undefined;
+        const lookup = buildSprintLookup(data.graph, useSM, projectId);
+        return new Map([...lookup].map(([id, sprint]) => [id, sprint.endDate]));
+    }, [isProject, data.graph, useSM, projectId]);
+    const milestoneRow =
+        openMilestone == null
+            ? null
+            : (data.graph?.tasks.find((r) => Number(r.id) === openMilestone) ?? null);
+    const openMilestoneLabel = [milestoneRow?.displayId, milestoneRow?.title]
+        .filter(Boolean)
+        .join(" · ");
     // Worked out only while a schedule view is on screen.
     const sprintEnd = overview?.sprint?.endDate ?? null;
     const schedule = useMemo(
@@ -163,8 +191,10 @@ export const ModalTaskDiagram = ({
         [activeScheduleView, data.graph, sprintEnd]
     );
     // The On track / At risk chip and the overdue and due-soon counts belong to Graph; the
-    // schedule views have the headline, so two verdicts never disagree.
+    // schedule views have the headline, so two verdicts never disagree. A project's milestones
+    // are judged one by one (MIP-3136), so its header gives no verdict of its own either.
     const graphVerdicts = activeScheduleView == null;
+    const headerHealth = isProject ? null : overview?.health;
 
     const rawSpanLabel = (() => {
         if (!overview) return null;
@@ -206,17 +236,17 @@ export const ModalTaskDiagram = ({
                         the whole tree. Tooltip explains the maths so a
                         "Behind" verdict isn't mysterious. Hidden when
                         no window is available. */}
-            {graphVerdicts && overview?.health && (
+            {graphVerdicts && headerHealth && (
                 <AppTooltip
                     placement="bottom"
                     title={fmt(t.tasks.diagram.tooltips.healthSummary, {
-                        actualPct: Math.round(overview.health.actualPct),
-                        expectedPct: Math.round(overview.health.expectedPct),
+                        actualPct: Math.round(headerHealth.actualPct),
+                        expectedPct: Math.round(headerHealth.expectedPct),
                     })}
                 >
                     {/* A plain element for the tooltip to anchor on: ToneLabel is not a ref target. */}
                     <Box component="span" sx={{ display: "inline-flex", cursor: "help" }}>
-                        <ToneLabel size="sm" tone={HEALTH_TONE[overview.health.tone]} dot>
+                        <ToneLabel size="sm" tone={HEALTH_TONE[headerHealth.tone]} dot>
                             {healthLabel}
                         </ToneLabel>
                     </Box>
@@ -356,10 +386,10 @@ export const ModalTaskDiagram = ({
                                     value={progressPct}
                                     determinate
                                 />
-                                {overview.health && overview.total > 0 && (
+                                {headerHealth && overview.total > 0 && (
                                     <AppTooltip
                                         title={fmt(t.tasks.diagram.tooltips.expectedByToday, {
-                                            expectedPct: Math.round(overview.health.expectedPct),
+                                            expectedPct: Math.round(headerHealth.expectedPct),
                                         })}
                                     >
                                         <Box
@@ -367,9 +397,9 @@ export const ModalTaskDiagram = ({
                                                 position: "absolute",
                                                 top: -2,
                                                 bottom: -2,
-                                                left: `${overview.health.expectedPct}%`,
+                                                left: `${headerHealth.expectedPct}%`,
                                                 width: "2px",
-                                                background: HEALTH_COLOR[overview.health.tone],
+                                                background: HEALTH_COLOR[headerHealth.tone],
                                                 borderRadius: "1px",
                                                 boxShadow: `0 0 0 1px ${g.surface.raised}`,
                                                 cursor: "help",
@@ -445,90 +475,116 @@ export const ModalTaskDiagram = ({
     } as const;
 
     return (
-        <ModalFrame
-            closeLabel={t.tasks.diagram.tooltips.close}
-            description={rootLabel}
-            icon={<AccountTreeRoundedIcon sx={{ color: g.accent.text }} />}
-            open={open}
-            size="canvas"
-            zIndex={effectiveZIndex}
-            headerAccessory={
-                <Box
-                    sx={{
-                        ...accessorySx,
-                        display: { xs: "none", sm: "flex" },
-                        maxWidth: "min(760px, 62vw)",
-                    }}
-                >
-                    {accessoryItems}
-                </Box>
-            }
-            title={
-                graphKind === "milestones" ? t.tasks.diagram.milestoneTitle : t.tasks.diagram.title
-            }
-            fillBody
-            flush
-            headerDivider
-            onClose={onClose}
-        >
-            {/* Everything inside re-derives its own stacking layer
+        <>
+            <ModalFrame
+                closeLabel={t.tasks.diagram.tooltips.close}
+                description={rootLabel}
+                icon={<AccountTreeRoundedIcon sx={{ color: g.accent.text }} />}
+                open={open}
+                size="canvas"
+                zIndex={effectiveZIndex}
+                headerAccessory={
+                    <Box
+                        sx={{
+                            ...accessorySx,
+                            display: { xs: "none", sm: "flex" },
+                            maxWidth: "min(760px, 62vw)",
+                        }}
+                    >
+                        {accessoryItems}
+                    </Box>
+                }
+                title={
+                    graphKind === "milestones"
+                        ? t.tasks.diagram.milestoneTitle
+                        : t.tasks.diagram.title
+                }
+                fillBody
+                flush
+                headerDivider
+                onClose={onClose}
+            >
+                {/* Everything inside re-derives its own stacking layer
                 (node-card popups, canvas-node preview opens) from
                 the dialog's effective z, see diagramZIndex.ts. */}
-            <DiagramZIndexProvider value={effectiveZIndex}>
-                <Box
-                    sx={{
-                        ...accessorySx,
-                        display: { xs: "flex", sm: "none" },
-                        justifyContent: "flex-start",
-                        flexShrink: 0,
-                        px: 2.5,
-                        py: 1,
-                        borderBottom: `1px solid ${g.border.subtle}`,
-                    }}
-                >
-                    {accessoryItems}
-                </Box>
-                {/* Canvas fills the rest of the dialog */}
-                <Box sx={{ flex: 1, display: "flex", minHeight: 0 }}>
-                    {open && (
-                        <TaskGraphViewFrame
-                            active={view}
-                            defaultView={preferredView}
-                            views={viewOptions}
-                            headline={
-                                schedule &&
-                                !activeScheduleView?.ownSummary && (
-                                    <ScheduleHeadlineLine schedule={schedule} />
-                                )
-                            }
-                            onSelect={setChosenView}
-                            onSetDefault={setPreferredView}
-                        >
-                            {activeScheduleView && schedule ? (
-                                <Suspense fallback={<Spinner />}>
-                                    <activeScheduleView.Component
+                <DiagramZIndexProvider value={effectiveZIndex}>
+                    <Box
+                        sx={{
+                            ...accessorySx,
+                            display: { xs: "flex", sm: "none" },
+                            justifyContent: "flex-start",
+                            flexShrink: 0,
+                            px: 2.5,
+                            py: 1,
+                            borderBottom: `1px solid ${g.border.subtle}`,
+                        }}
+                    >
+                        {accessoryItems}
+                    </Box>
+                    {/* Canvas fills the rest of the dialog */}
+                    <Box sx={{ flex: 1, display: "flex", minHeight: 0 }}>
+                        {open && (
+                            <TaskGraphViewFrame
+                                active={view}
+                                defaultView={preferredView}
+                                views={viewOptions}
+                                headline={
+                                    schedule &&
+                                    !activeScheduleView?.ownSummary && (
+                                        <ScheduleHeadlineLine schedule={schedule} />
+                                    )
+                                }
+                                onSelect={setChosenView}
+                                onSetDefault={setPreferredView}
+                            >
+                                {activeScheduleView && schedule ? (
+                                    <Suspense fallback={<Spinner />}>
+                                        <activeScheduleView.Component
+                                            data={data}
+                                            hideClosed={hideClosed}
+                                            myUserId={myself.userId}
+                                            schedule={schedule}
+                                            sprintEndByTaskId={sprintEndByTaskId}
+                                            onOpenMilestone={setOpenMilestone}
+                                        />
+                                    </Suspense>
+                                ) : (
+                                    <TaskFlowCanvasView
                                         data={data}
+                                        graphKind={graphKind}
                                         hideClosed={hideClosed}
-                                        myUserId={myself.userId}
-                                        schedule={schedule}
+                                        highlightAssigneeId={highlightAssigneeId}
+                                        projectId={projectId}
+                                        usePM={usePM}
+                                        useSM={useSM}
+                                        useTM={useTM}
                                     />
-                                </Suspense>
-                            ) : (
-                                <TaskFlowCanvasView
-                                    data={data}
-                                    graphKind={graphKind}
-                                    hideClosed={hideClosed}
-                                    highlightAssigneeId={highlightAssigneeId}
-                                    projectId={projectId}
-                                    usePM={usePM}
-                                    useSM={useSM}
-                                    useTM={useTM}
-                                />
-                            )}
-                        </TaskGraphViewFrame>
-                    )}
-                </Box>
-            </DiagramZIndexProvider>
-        </ModalFrame>
+                                )}
+                            </TaskGraphViewFrame>
+                        )}
+                    </Box>
+                </DiagramZIndexProvider>
+            </ModalFrame>
+            {/* Beside the dialog, not in it: its keys and clicks must not reach this one. */}
+            {openMilestone != null && (
+                <ModalTaskDiagram
+                    initialView="runway"
+                    myself={myself}
+                    projectId={projectId}
+                    rootLabel={openMilestoneLabel}
+                    rootTaskId={openMilestone}
+                    usePM={usePM}
+                    useSM={useSM}
+                    useTM={useTM}
+                    zIndex={effectiveZIndex + DIAGRAM_LIFT}
+                    open
+                    onClose={() => {
+                        setOpenMilestone(null);
+                        // What was changed down there changes the verdicts up here.
+                        void data.refresh({ layout: false });
+                    }}
+                />
+            )}
+        </>
     );
 };

@@ -2354,6 +2354,78 @@ export const tasks = {
             allDone: "Every task is done",
             saveFailed: "Not saved, the row is back as it was.",
         },
+        // Runway of a project's milestones (MIP-3136).
+        projectRunway: {
+            listLabel: "Open milestones and whether each will make its date",
+            headline: "{ok} of {total, plural, one {# milestone} other {# milestones}} on track",
+            headlineLate: "{count} late",
+            headlineMiss:
+                "{count, plural, one {# will miss its date} other {# will miss their date}}",
+            join: ", ",
+            noMilestones: "No open milestones",
+            emptyHint: "Open a milestone to see whether it will make its date.",
+            barLabel: "One segment per milestone, coloured by its verdict",
+            closedOf: "{closed} of {total} tasks closed",
+            nextDue: "Next due: {date} ({count, plural, one {# milestone} other {# milestones}})",
+            verdicts: {
+                late: "Late",
+                miss: "Will miss its date",
+                wait: "Only waiting",
+                ok: "On track",
+                noDate: "No due date",
+                empty: "No open tasks",
+            },
+            groups: {
+                attention: "Needs attention",
+                wait: "Only waiting",
+                ok: "On track",
+                cannot: "Can’t judge yet",
+            },
+            finish: "Earliest finish ~{date}",
+            allWait: "Every open task waits",
+            someWait: "{wait} of {total} tasks wait",
+            dueAfter:
+                "{count, plural, one {# task is due after the milestone} other {# tasks are due after the milestone}}",
+            overdue: "{count, plural, one {# task overdue} other {# tasks overdue}}",
+            waitsOn: "Waits on {names}",
+            holdsUp: "Holds up {names}",
+            progress: "{closed} of {total} closed",
+            noTasks: "No tasks yet",
+            due: "Due {date}",
+            sprintEnds: "Sprint ends {date}",
+            noDate: "No date",
+            footer: "Dates with “~” are worked out by Genos and never saved.",
+            openGraph: "Open the task graph of {title}",
+            tips: {
+                viewGraph: "Milestones as cards, joined by blocker lines.",
+                viewRunway: "Each open milestone with a verdict: will it make its date?",
+                head: "Counts every open milestone of this project; closed ones are left out. Each has one verdict, worked out from its due date and its open tasks.",
+                late: "The due date has passed and the milestone still has open tasks.",
+                miss: "Even if its tasks run side by side from today, the work ends after the due date. Worked out from the effort levels, dates and blocking links of its open tasks.",
+                wait: "Every open task is Pending or Blocked, or waits on an open task, so nobody can work on it now.",
+                ok: "The earliest finish is on or before the due date, and at least one task can be worked on now.",
+                noDate: "There is no date to compare with. Set a due date to get a verdict.",
+                empty: "The milestone is open but has no open task, so there is nothing to judge yet.",
+                attention: "Late, or will miss its date.",
+                cannot: "No due date, or no open tasks: there is nothing to judge.",
+                finish: "A date Genos worked out, not one anyone set: from task due dates where there are any, else effort level and what blocks each task, Monday to Friday. Tasks can run side by side, so the real date can be later.",
+                closedOf:
+                    "Closed tasks out of all tasks, over the open milestones. Rejected and deleted tasks are left out.",
+                progress:
+                    "Closed tasks out of all tasks in the milestone. Rejected and deleted tasks are left out. The same count as in the milestone list.",
+                nextDue:
+                    "The nearest due date, today or later, of a milestone that still has open tasks.",
+                waits: "Open tasks that are Pending, Blocked or have an open blocker. A task with open sub-tasks is not counted; its sub-tasks are.",
+                dueAfter:
+                    "These tasks have their own due date later than the milestone’s, so they are left out of the earliest finish. Move the tasks or the milestone’s date.",
+                overdue: "Open tasks in this milestone whose own due date has passed.",
+                waitsOn: "A task in this milestone is blocked by an open task in that milestone.",
+                holdsUp: "An open task in this milestone blocks a task in that milestone.",
+                sprintEnds:
+                    "This milestone has no due date, so it is judged against the end of its sprint.",
+                openGraph: "Opens this milestone’s own task graph, on Runway.",
+            },
+        },
         // The Line map view (MIP-3116).
         lineMap: {
             ariaLabel:

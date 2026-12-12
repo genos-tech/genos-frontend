@@ -9214,6 +9214,81 @@ export const fr: DeepPartial<FullMessages> = {
                 allDone: "Toutes les tâches sont terminées",
                 saveFailed: "Non enregistré, la ligne est revenue comme avant.",
             },
+            // Runway of a project's milestones (MIP-3136).
+            projectRunway: {
+                listLabel: "Jalons ouverts et s’ils tiendront leur échéance",
+                headline: "{ok} jalons sur {total, plural, other {#}} dans les temps",
+                headlineLate: "{count} en retard",
+                headlineMiss:
+                    "{count, plural, one {# manquera son échéance} other {# manqueront leur échéance}}",
+                join: ", ",
+                noMilestones: "Aucun jalon ouvert",
+                emptyHint: "Créez un jalon pour voir s’il tiendra son échéance.",
+                barLabel: "Un segment par jalon, coloré selon son verdict",
+                closedOf: "{closed} tâches fermées sur {total}",
+                nextDue:
+                    "Prochaine échéance : {date} ({count, plural, one {# jalon} other {# jalons}})",
+                verdicts: {
+                    late: "En retard",
+                    miss: "Manquera son échéance",
+                    wait: "En attente seulement",
+                    ok: "Dans les temps",
+                    noDate: "Sans échéance",
+                    empty: "Aucune tâche ouverte",
+                },
+                groups: {
+                    attention: "À surveiller",
+                    wait: "En attente seulement",
+                    ok: "Dans les temps",
+                    cannot: "Pas encore évaluable",
+                },
+                finish: "Fin au plus tôt ~{date}",
+                allWait: "Toutes les tâches ouvertes attendent",
+                someWait: "{wait} tâches sur {total} en attente",
+                dueAfter:
+                    "{count, plural, one {# tâche arrive à échéance après le jalon} other {# tâches arrivent à échéance après le jalon}}",
+                overdue: "{count, plural, one {# tâche en retard} other {# tâches en retard}}",
+                waitsOn: "Attend {names}",
+                holdsUp: "Retient {names}",
+                progress: "{closed} fermées sur {total}",
+                noTasks: "Pas encore de tâches",
+                due: "Échéance {date}",
+                sprintEnds: "Fin du sprint {date}",
+                noDate: "Sans date",
+                footer: "Les dates avec « ~ » sont calculées par Genos et jamais enregistrées.",
+                openGraph: "Ouvrir le graphe des tâches de {title}",
+                tips: {
+                    viewGraph: "Les jalons en cartes, reliés par les lignes de blocage.",
+                    viewRunway:
+                        "Chaque jalon ouvert avec un verdict : tiendra-t-il son échéance ?",
+                    head: "Compte tous les jalons ouverts de ce projet, sans les fermés. Chacun a un verdict, calculé à partir de son échéance et de ses tâches ouvertes.",
+                    late: "L’échéance est passée et le jalon a encore des tâches ouvertes.",
+                    miss: "Même si ses tâches avancent en parallèle dès aujourd’hui, le travail finit après l’échéance. Calculé avec l’effort, les dates et les blocages de ses tâches ouvertes.",
+                    wait: "Toutes les tâches ouvertes sont Pending ou Blocked, ou attendent une tâche ouverte : personne ne peut y travailler maintenant.",
+                    ok: "La fin au plus tôt ne dépasse pas l’échéance et au moins une tâche peut être traitée maintenant.",
+                    noDate: "Aucune date à comparer. Définissez une échéance pour obtenir un verdict.",
+                    empty: "Le jalon est ouvert mais sans tâche ouverte : il n’y a encore rien à juger.",
+                    attention: "En retard, ou manquera son échéance.",
+                    cannot: "Sans échéance ou sans tâche ouverte : rien à juger.",
+                    finish: "Date calculée par Genos, que personne n’a saisie : d’après les échéances des tâches quand elles existent, sinon l’effort et les blocages, du lundi au vendredi. Les tâches peuvent avancer en parallèle, la date réelle peut donc être plus tardive.",
+                    closedOf:
+                        "Tâches fermées sur l’ensemble, pour les jalons ouverts. Les tâches rejetées et supprimées sont exclues.",
+                    progress:
+                        "Tâches fermées sur toutes les tâches du jalon. Les tâches rejetées et supprimées sont exclues. Même décompte que la liste des jalons.",
+                    nextDue:
+                        "L’échéance la plus proche, à partir d’aujourd’hui, d’un jalon qui a encore des tâches ouvertes.",
+                    waits: "Tâches ouvertes Pending, Blocked ou avec un blocage ouvert. Une tâche avec des sous-tâches ouvertes ne compte pas ; ses sous-tâches comptent.",
+                    dueAfter:
+                        "Ces tâches ont une échéance postérieure à celle du jalon : elles sont exclues de la fin au plus tôt. Déplacez les tâches ou la date du jalon.",
+                    overdue: "Tâches ouvertes de ce jalon dont l’échéance propre est passée.",
+                    waitsOn:
+                        "Une tâche de ce jalon est bloquée par une tâche ouverte de ce jalon-là.",
+                    holdsUp: "Une tâche ouverte de ce jalon bloque une tâche de ce jalon-là.",
+                    sprintEnds:
+                        "Ce jalon n’a pas d’échéance : il est jugé par rapport à la fin de son sprint.",
+                    openGraph: "Ouvre le graphe des tâches de ce jalon, dans la vue Piste.",
+                },
+            },
             // TODO(copy): MIP-3116 native reader.
             lineMap: {
                 ariaLabel:

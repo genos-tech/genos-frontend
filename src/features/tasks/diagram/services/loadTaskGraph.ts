@@ -48,7 +48,7 @@ const resolveChainTop = (anchorTaskId: number, byId: Map<number, TaskTableProps>
     return current;
 };
 
-const indexById = (allTasks: TaskTableProps[]): Map<number, TaskTableProps> => {
+export const indexById = (allTasks: TaskTableProps[]): Map<number, TaskTableProps> => {
     const byId = new Map<number, TaskTableProps>();
     for (const t of allTasks) {
         if (t.id != null) byId.set(Number(t.id), t);
@@ -57,7 +57,7 @@ const indexById = (allTasks: TaskTableProps[]): Map<number, TaskTableProps> => {
 };
 
 /** Collect the root + every descendant via BFS over parent_task_id. */
-const collectDescendantTree = (
+export const collectDescendantTree = (
     rootTaskId: number,
     allTasks: TaskTableProps[],
     byId: Map<number, TaskTableProps>
