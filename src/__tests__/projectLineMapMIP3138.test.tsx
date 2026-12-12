@@ -180,7 +180,7 @@ describe("the project's Line map view", () => {
             "4 of 6 open milestones are linked to another one"
         );
         expect(screen.getByTestId("project-line-map-early").textContent).toBe(
-            "T-40 is due Dec 27, before T-30 that it waits on (due Jan 10)."
+            "T-40 is due Dec 27, before T-30 that blocks it (due Jan 10)."
         );
     });
 

@@ -6066,12 +6066,12 @@ export const es: DeepPartial<FullMessages> = {
                 start: "Empezar",
                 startLabel: "Empezar {task}",
                 inProgress: "En curso",
-                waitsOn: "Espera a {tasks}",
+                waitsOn: "Bloqueada por {tasks}",
                 waitsOutside:
-                    "Espera a {count, plural, one {# tarea} other {# tareas}} fuera de este gráfico",
-                unlocks: "Retiene a {tasks}",
+                    "Bloqueada por {count, plural, one {# tarea} other {# tareas}} fuera de este gráfico",
+                unlocks: "Bloquea {tasks}",
                 markBlocks: "Bloquea la tarea elegida",
-                markHeldUp: "La tarea elegida la retiene",
+                markHeldUp: "Bloqueada por la tarea elegida",
                 workedOutAria: "Fecha calculada {date}. Fijar fecha",
                 openTask: "Abrir tarea",
                 setDate: "Fijar fecha",
@@ -6079,8 +6079,6 @@ export const es: DeepPartial<FullMessages> = {
                 unassigned: "Sin asignar",
                 finish: "Fin",
                 canSlip: "Puede retrasarse",
-                waitsOnHeading: "Espera a",
-                unlocksHeading: "Retiene a",
                 nothing: "Nada",
                 noDueLatest: "Sin fecha límite, medido hasta la última tarea",
                 noDueSprint: "Sin fecha límite, medido hasta el fin del sprint",
@@ -6100,27 +6098,27 @@ export const es: DeepPartial<FullMessages> = {
                 headline: "{linked} de {total} hitos abiertos están enlazados con otro",
                 headlineNone: "Ningún hito abierto está enlazado con otro",
                 explain:
-                    "Dos hitos están enlazados cuando una tarea de uno bloquea una tarea del otro. La flecha apunta al que espera.",
+                    "Dos hitos están enlazados cuando una tarea de uno bloquea una tarea del otro. La flecha apunta al bloqueado.",
                 explainNone:
                     "Los hitos se enlazan cuando una tarea de uno bloquea una tarea de otro. Hoy no hay ninguno, así que no hay mapa que dibujar.",
-                early: "{waiter} vence el {date}, antes que {blocker}, del que depende (vence el {blockerDate}).",
+                early: "{waiter} vence el {date}, antes que {blocker}, que lo bloquea (vence el {blockerDate}).",
                 mapLabel: "Hitos enlazados en sus fechas",
                 noDateTitle: "Enlazados, pero sin fecha, por lo que no están en el mapa",
                 unlinkedTitle: "Sin enlace con otro hito",
                 legendLink: "Uno bloquea al otro",
-                legendEarly: "Vence antes de lo que espera",
+                legendEarly: "Vence antes que su bloqueo",
                 legendSprint: "Anillo discontinuo: fin del sprint",
                 footer: "Los hitos cerrados no se muestran. Pulsa un hito para abrir su propio gráfico de tareas.",
                 footerAll: "Pulsa un hito para abrir su propio gráfico de tareas.",
                 tips: {
-                    view: "Los hitos abiertos que se esperan entre sí, en sus fechas de vencimiento.",
+                    view: "Los hitos abiertos que se bloquean entre sí, en sus fechas de vencimiento.",
                     head: "Cuenta solo hitos abiertos. Un hito está enlazado cuando una de sus tareas abiertas bloquea una tarea abierta de otro hito abierto de este proyecto, o está bloqueada por ella.",
                     link: "Al menos una tarea abierta del primer hito bloquea una tarea abierta del segundo. La flecha apunta al segundo.",
-                    early: "El hito que espera vence antes que aquel del que depende. Cambia una de las dos fechas o quita el bloqueo entre sus tareas.",
+                    early: "El hito bloqueado vence antes que el que lo bloquea. Cambia una de las dos fechas o quita el bloqueo entre sus tareas.",
                     today: "La fecha de hoy en este dispositivo.",
                     noDate: "No tienen fecha de vencimiento ni fin de sprint, así que no hay día donde colocarlos. Pon una fecha para verlos en el mapa.",
                     unlinked:
-                        "Ninguna tarea abierta de estos bloquea ni espera una tarea de otro hito abierto.",
+                        "Ninguna tarea abierta de estos bloquea una tarea de otro hito abierto ni está bloqueada por una.",
                 },
             },
             projectRunway: {
@@ -6156,8 +6154,8 @@ export const es: DeepPartial<FullMessages> = {
                 dueAfter:
                     "{count, plural, one {# tarea vence después del hito} other {# tareas vencen después del hito}}",
                 overdue: "{count, plural, one {# tarea vencida} other {# tareas vencidas}}",
-                waitsOn: "Espera a {names}",
-                holdsUp: "Frena a {names}",
+                waitsOn: "Bloqueado por {names}",
+                holdsUp: "Bloquea {names}",
                 progress: "{closed} de {total} cerradas",
                 noTasks: "Aún sin tareas",
                 due: "Vence {date}",
@@ -6172,7 +6170,7 @@ export const es: DeepPartial<FullMessages> = {
                     head: "Cuenta todos los hitos abiertos de este proyecto; los cerrados no. Cada uno tiene una valoración, calculada con su fecha límite y sus tareas abiertas.",
                     late: "La fecha límite pasó y el hito aún tiene tareas abiertas.",
                     miss: "Aunque sus tareas avancen en paralelo desde hoy, el trabajo termina después de la fecha límite. Se calcula con el esfuerzo, las fechas y los bloqueos de sus tareas abiertas.",
-                    wait: "Todas las tareas abiertas están en Pending o Blocked, o esperan a una tarea abierta: nadie puede trabajar en ellas ahora.",
+                    wait: "Todas las tareas abiertas están en Pending o Blocked, o bloqueadas por una tarea abierta: nadie puede trabajar en ellas ahora.",
                     ok: "El fin más temprano no pasa de la fecha límite y al menos una tarea se puede trabajar ahora.",
                     noDate: "No hay fecha con la que comparar. Pon una fecha límite para obtener una valoración.",
                     empty: "El hito está abierto pero no tiene tareas abiertas, así que aún no hay nada que valorar.",
@@ -6218,8 +6216,6 @@ export const es: DeepPartial<FullMessages> = {
                 unassigned: "Sin asignar",
                 finishes: "Termina",
                 canSlip: "Puede retrasarse",
-                waitsOn: "Espera a",
-                holdsUp: "Retiene a",
                 nothing: "Nada",
                 openTask: "Abrir tarea",
                 start: "Empezar",
@@ -6231,18 +6227,17 @@ export const es: DeepPartial<FullMessages> = {
                 sprintMark: "Fin del sprint: {date}",
                 dueSet: "Fecha límite fijada: {date}",
                 dueMoved: "Fecha límite cambiada a {date}",
-                linkHandle: "Arrastra a la tarea que espera a «{first}»",
-                linkHint: "Suelta sobre la tarea que espera a {first}",
-                linkPreview: "{waiting} esperará a {first}",
-                linkLoop: "Se formaría un bucle: {first} ya espera a {waiting}.",
-                linkAlready: "{waiting} ya espera a {first}.",
-                linkAdded: "{waiting} ahora espera a {first}",
-                linkRemoved: "{waiting} ya no espera a {first}",
+                linkHandle: "Arrastra a la tarea bloqueada por «{first}»",
+                linkHint: "Suelta sobre la tarea bloqueada por {first}",
+                linkPreview: "{waiting} quedará bloqueada por {first}",
+                linkLoop: "Se formaría un bucle: {first} ya está bloqueada por {waiting}.",
+                linkAlready: "{waiting} ya está bloqueada por {first}.",
+                linkAdded: "{waiting} ahora está bloqueada por {first}",
+                linkRemoved: "{waiting} ya no está bloqueada por {first}",
                 removeLink: "Quitar este enlace",
-                removeLinkOf: "Quitar el enlace: {waiting} espera a {first}",
+                removeLinkOf: "Quitar el enlace: {waiting} está bloqueada por {first}",
                 linkInherited: "Está definido en una tarea principal. Quítalo allí.",
-                addWait: "Añadir una tarea que espera",
-                pickerTitle: "¿A qué espera «{title}»?",
+                pickerTitle: "¿Por qué tarea está bloqueada «{title}»?",
                 pickerSearch: "Buscar tareas",
                 pickerNone: "Ninguna tarea coincide",
                 moving: "Vence {date}. Pulsa Intro para guardar o Esc para cancelar.",
@@ -6254,7 +6249,7 @@ export const es: DeepPartial<FullMessages> = {
                 summary: {
                     dueAfterParent:
                         "{count, plural, one {# tarea vence después que su tarea principal.} other {# tareas vencen después que su tarea principal.}}",
-                    hint: "Genos lo calcula con los enlaces entre tareas. Una tarea termina en su fecha límite, más tarde si lo que espera termina después, o en una fecha calculada según su nivel de esfuerzo. Los días laborables son de lunes a viernes.",
+                    hint: "Genos lo calcula con los enlaces entre tareas. Una tarea termina en su fecha límite, más tarde si lo que la bloquea termina después, o en una fecha calculada según su nivel de esfuerzo. Los días laborables son de lunes a viernes.",
                     decides: "La línea gruesa que termina en «{task}» marca esta fecha.",
                 },
                 sure: {
@@ -6266,12 +6261,12 @@ export const es: DeepPartial<FullMessages> = {
                     noEffort:
                         "Tareas sin nivel de esfuerzo, que cuentan como 1 día: {count} de {total}.",
                     noLinks:
-                        "{count, plural, one {# tarea no tiene enlaces: si debe esperar a otra, esta vista no puede saberlo.} other {# tareas no tienen enlaces: si alguna debe esperar a otra, esta vista no puede saberlo.}}",
+                        "{count, plural, one {# tarea no tiene enlaces: si otra la bloquea, esta vista no puede saberlo.} other {# tareas no tienen enlaces: si una bloquea a otra, esta vista no puede saberlo.}}",
                     outsideMilestone:
-                        "{count, plural, one {# tarea espera trabajo fuera de este hito. No se cuentan días para ese trabajo, así que el final puede ser más tarde.} other {# tareas esperan trabajo fuera de este hito. No se cuentan días para ese trabajo, así que el final puede ser más tarde.}}",
+                        "{count, plural, one {# tarea está bloqueada por trabajo fuera de este hito. No se cuentan días para ese trabajo, así que el final puede ser más tarde.} other {# tareas están bloqueadas por trabajo fuera de este hito. No se cuentan días para ese trabajo, así que el final puede ser más tarde.}}",
                     outsideTask:
-                        "{count, plural, one {# tarea espera trabajo fuera de este gráfico. No se cuentan días para ese trabajo, así que el final puede ser más tarde.} other {# tareas esperan trabajo fuera de este gráfico. No se cuentan días para ese trabajo, así que el final puede ser más tarde.}}",
-                    loop: "{tasks} se esperan entre sí en un bucle, así que ningún orden es correcto. Quita uno de los enlaces.",
+                        "{count, plural, one {# tarea está bloqueada por trabajo fuera de este gráfico. No se cuentan días para ese trabajo, así que el final puede ser más tarde.} other {# tareas están bloqueadas por trabajo fuera de este gráfico. No se cuentan días para ese trabajo, así que el final puede ser más tarde.}}",
+                    loop: "{tasks} se bloquean entre sí en un bucle, así que ningún orden es correcto. Quita uno de los enlaces.",
                     estimatedShort: "{count} de {total} estimadas",
                     noEffortShort: "{count} sin esfuerzo",
                     noLinksShort: "{count} sin enlaces",
@@ -6281,8 +6276,8 @@ export const es: DeepPartial<FullMessages> = {
                 outside: {
                     milestone: "fuera de este hito",
                     task: "fuera de este gráfico",
-                    waits: "Espera a {tasks}",
-                    holds: "Frena a {tasks}",
+                    waits: "Bloqueada por {tasks}",
+                    holds: "Bloquea {tasks}",
                 },
                 // What each word, figure and estimated date means.
                 tips: {
@@ -6296,10 +6291,10 @@ export const es: DeepPartial<FullMessages> = {
                         "{count, plural, one {# línea con más margen está oculta. Pulsa para mostrarla también.} other {# líneas con más margen están ocultas. Pulsa para mostrarlas también.}}",
                     showFewer: "Vuelve a las {count} líneas con menos días de margen.",
                     estimatedDate:
-                        "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy, en su fecha de inicio o después de lo que espera (lo que sea más tarde) y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
+                        "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy, en su fecha de inicio o después de lo que la bloquea (lo que sea más tarde) y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
                     dueDate: "Final previsto: la fecha límite puesta en esta tarea.",
                     pushedDate:
-                        "Final previsto. Es posterior a la fecha límite ({due}) por las tareas a las que espera esta tarea.",
+                        "Final previsto. Es posterior a la fecha límite ({due}) por las tareas que bloquean esta tarea.",
                     lateDate:
                         "La fecha límite ({due}) ya pasó; este es el primer día en que Genos prevé que acabe la tarea.",
                     spareDue:
@@ -6315,7 +6310,7 @@ export const es: DeepPartial<FullMessages> = {
                         "Tareas abiertas de este gráfico que no pueden empezar hasta que esta termine.",
                     link: "Una flecha va de una tarea a otra a la que bloquea. Pulsa un círculo para seguir su cadena.",
                     outside:
-                        "Esta tarea también espera una tarea abierta que no está en este gráfico; debajo se indica dónde está. Pulsa el círculo para ver cuál. No se cuentan sus días.",
+                        "Esta tarea también está bloqueada por una tarea abierta que no está en este gráfico; debajo se indica dónde está. Pulsa el círculo para ver cuál. No se cuentan sus días.",
                     start: "Pone esta tarea en WIP (en curso).",
                     todo: "Abierta y sin nada que la frene.",
                     doing: "Alguien está trabajando en ella (WIP).",
@@ -6334,7 +6329,7 @@ export const es: DeepPartial<FullMessages> = {
             tips: {
                 overCount:
                     "Tareas marcadas con retraso en la lista: se prevé que acaben después del último día posible. Incluye las que ya pasaron su propia fecha límite.",
-                lands: "«Termina» es el día en que Genos prevé que acabe la última tarea abierta, según las fechas límite y de inicio, el esfuerzo y qué tareas esperan a cuáles.",
+                lands: "«Termina» es el día en que Genos prevé que acabe la última tarea abierta, según las fechas límite y de inicio, el esfuerzo y qué tareas bloquean a cuáles.",
                 landsDue:
                     "El día en que Genos prevé que acabe la última tarea abierta. Se compara, en días laborables (lunes a viernes), con la fecha límite del hito o la tarea de este gráfico.",
                 landsSprint:
@@ -6345,15 +6340,15 @@ export const es: DeepPartial<FullMessages> = {
                 estimated:
                     "Tareas sin fecha límite. Genos ha estimado sus fechas; no se guarda nada hasta que pongas una fecha.",
                 groupNow:
-                    "Tareas sin nada que esperar: no están Pending ni Blocked y no esperan a ninguna tarea abierta. Incluye las que ya están en curso. Primero las de menos margen.",
+                    "Tareas que nada bloquea: no están Pending ni Blocked y no tienen delante ninguna tarea abierta. Incluye las que ya están en curso. Primero las de menos margen.",
                 groupWaiting:
-                    "Tareas en Pending o Blocked, o que esperan a una tarea aún abierta. Primero las de menos margen.",
+                    "Tareas en Pending o Blocked, o bloqueadas por una tarea aún abierta. Primero las de menos margen.",
                 groupDone: "Tareas terminadas. Aparecen mientras se muestran las tareas cerradas.",
                 estimatedDate:
-                    "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy, en su fecha de inicio o después de lo que espera (lo que sea más tarde) y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
+                    "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy, en su fecha de inicio o después de lo que la bloquea (lo que sea más tarde) y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
                 dueDate: "Final previsto: la fecha límite puesta en esta tarea.",
                 pushedDate:
-                    "Final previsto. Es posterior a la fecha límite ({due}) por las tareas a las que espera esta tarea.",
+                    "Final previsto. Es posterior a la fecha límite ({due}) por las tareas que bloquean esta tarea.",
                 lateDate:
                     "La fecha límite ({due}) ya pasó; este es el primer día en que Genos prevé que acabe la tarea.",
                 doneDate: "La fecha límite de esta tarea terminada.",
@@ -6372,8 +6367,8 @@ export const es: DeepPartial<FullMessages> = {
                     "Bloqueos abiertos fuera de este gráfico. Frenan la tarea, pero no suman días al calendario.",
                 unlocks:
                     "Tareas abiertas de este gráfico que no pueden empezar hasta que esta termine.",
-                markBlocks: "La tarea que elegiste espera a esta.",
-                markHeldUp: "Esta tarea espera a la que elegiste.",
+                markBlocks: "Esta tarea bloquea la que elegiste.",
+                markHeldUp: "Esta tarea está bloqueada por la que elegiste.",
                 finish: "El día en que Genos prevé que acabe esta tarea. ~ indica una fecha estimada.",
                 noDueLatest:
                     "Este gráfico no tiene fecha límite, así que el margen se cuenta hacia atrás desde el último final previsto.",
@@ -6383,7 +6378,8 @@ export const es: DeepPartial<FullMessages> = {
                 viewGraph: "Las tareas como tarjetas, unidas por líneas de jerarquía y bloqueo.",
                 viewRunway:
                     "Las tareas abiertas ordenadas por los días laborables que pueden retrasarse.",
-                viewLineMap: "Cada línea es una cadena de tareas que esperan unas a otras.",
+                viewLineMap:
+                    "Cada línea es una cadena de tareas en la que una bloquea a la siguiente.",
                 viewWorkload:
                     "Quién lleva qué: las tareas abiertas de cada persona, en puntos de esfuerzo.",
             },
