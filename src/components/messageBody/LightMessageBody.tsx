@@ -556,7 +556,9 @@ const LightImageBlock = ({
                         // (see the defaultItemHeight note in MessageListRenderer).
                         decoding="async"
                         draggable={false}
-                        loading="lazy"
+                        // The blank costs no request, and off screen it must not
+                        // wait: a `lazy` one is 0 px tall until it loads.
+                        loading={blank ? "eager" : "lazy"}
                         role="button"
                         src={blank ?? src}
                         tabIndex={0}

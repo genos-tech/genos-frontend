@@ -89,7 +89,10 @@ describe("a bubble's image", () => {
         // Not swapped before the blank picture is in: its box would be lost.
         await Promise.resolve();
         expect(isSizePlaceholder(img.getAttribute("src")!)).toBe(true);
+        // The blank does not wait to be on screen; the real picture still does.
+        expect(img.getAttribute("loading")).toBe("eager");
         fireEvent.load(img);
+        expect(img.getAttribute("loading")).toBe("lazy");
         await waitFor(() => expect(img.getAttribute("src")).toBe("blob:one"));
     });
 
