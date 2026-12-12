@@ -8134,6 +8134,7 @@ export const ja: DeepPartial<FullMessages> = {
             attachments: "添付ファイル",
             activity: "アクティビティ",
             downloadFileTooltip: "「{name}」をダウンロード",
+            deleteFileLabel: "「{name}」を削除",
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "コメントはまだありません",
             dropFilesHere: "ファイルをここにドラッグ＆ドロップ",

@@ -5064,6 +5064,7 @@ export const hi: DeepPartial<FullMessages> = {
             attachments: "अटैचमेंट",
             activity: "गतिविधि",
             downloadFileTooltip: '"{name}" डाउनलोड करें',
+            deleteFileLabel: '"{name}" हटाएँ',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "अभी तक कोई टिप्पणी नहीं",
             dropFilesHere: "फ़ाइलें यहाँ खींचकर छोड़ें",

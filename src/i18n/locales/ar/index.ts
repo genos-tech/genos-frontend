@@ -4360,6 +4360,7 @@ export const ar: DeepPartial<FullMessages> = {
             attachments: "المرفقات",
             activity: "النشاط",
             downloadFileTooltip: 'تنزيل "{name}"',
+            deleteFileLabel: 'حذف "{name}"',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "لا توجد تعليقات بعد",
             dropFilesHere: "اسحب الملفات وأفلتها هنا",

@@ -214,6 +214,7 @@ export const TaskCreateAttachmentBlock = (props: TaskCreateAttachmentBlockProps)
                             }}
                         >
                             <IconButton
+                                aria-label={fmt(t.tasks.tabs.deleteFileLabel, { name })}
                                 disabled={isUploading}
                                 size="sm"
                                 variant="plain"
@@ -293,6 +294,7 @@ export const TaskCreateAttachmentBlock = (props: TaskCreateAttachmentBlockProps)
                             }}
                         >
                             <IconButton
+                                aria-label={fmt(t.tasks.tabs.deleteFileLabel, { name })}
                                 disabled={isUploading}
                                 size="sm"
                                 variant="plain"
