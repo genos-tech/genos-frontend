@@ -5863,7 +5863,7 @@ export const hi: DeepPartial<FullMessages> = {
                 howWeight: "टास्क वेट, 1 से 25। सबसे ऊँचा पहले शुरू करना चाहिए।",
                 keyShare: "बराबर हिस्सा",
                 tooMuchTitle: "बहुत ज़्यादा",
-                howTooMuch: "उसका 1.5 गुना या अधिक।",
+                howTooMuch: "बराबर हिस्से का 1.5 गुना या अधिक।",
                 howOnePerson: "एक ही व्यक्ति है, इसलिए तुलना के लिए कोई नहीं।",
                 colourIsDue: "देय समय:",
                 weekRange: "{week} (अगले 7 दिन)",

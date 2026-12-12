@@ -5801,7 +5801,7 @@ export const ar: DeepPartial<FullMessages> = {
                 howWeight: "وزن المهمة، من 1 إلى 25. يُبدأ بالأعلى أولًا.",
                 keyShare: "الحصة المتساوية",
                 tooMuchTitle: "أكثر من اللازم",
-                howTooMuch: "1.5 ضعف ذلك أو أكثر.",
+                howTooMuch: "1.5 ضعف الحصة المتساوية أو أكثر.",
                 howOnePerson: "شخص واحد، فلا أحد للمقارنة هنا.",
                 colourIsDue: "موعد الاستحقاق:",
                 weekRange: "{week} (الأيام السبعة القادمة)",

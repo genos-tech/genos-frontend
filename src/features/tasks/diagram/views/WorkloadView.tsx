@@ -740,7 +740,14 @@ const WorkloadView = ({
             {!board && work.persons > 1 && (
                 <ViewHint
                     hint={text.hintShare}
-                    sx={{ display: "inline-flex", alignItems: "center", gap: 0.625 }}
+                    // Apart from the due colours: it is not one of them.
+                    sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.625,
+                        marginInlineStart: "auto",
+                        [NARROW]: { flexBasis: "100%", marginInlineStart: 0 },
+                    }}
                 >
                     <Box
                         aria-hidden="true"

@@ -2234,7 +2234,7 @@ export const tasks = {
             howWeight: "Task Weight, 1 to 25. The highest should be started first.",
             keyShare: "Even share",
             tooMuchTitle: "Too much",
-            howTooMuch: "1.5 times that, or more.",
+            howTooMuch: "1.5 times an even share, or more.",
             howOnePerson: "one person, so there is nobody to compare with here.",
             colourIsDue: "Due:",
             weekRange: "{week} (next 7 days)",
