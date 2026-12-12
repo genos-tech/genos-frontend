@@ -50,8 +50,11 @@ vi.mock("../hooks/common/useInstallPrompt", () => ({
     useInstallPrompt: () => ({ canPrompt: false, promptInstall: vi.fn() }),
 }));
 // The canvas is its own big surface; here it only reports the layer it was handed.
+vi.mock("../features/tasks/diagram/hooks/useTaskGraphData", () => ({
+    useTaskGraphData: () => ({ overview: null }),
+}));
 vi.mock("../features/tasks/diagram/components/TaskFlowCanvas", () => ({
-    TaskFlowCanvas: () => {
+    TaskFlowCanvasView: () => {
         const z = useDiagramZIndex();
         return <div data-testid="canvas" data-z={z} />;
     },

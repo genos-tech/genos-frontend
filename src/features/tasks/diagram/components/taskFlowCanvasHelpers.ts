@@ -1,5 +1,6 @@
 import { Edge, MarkerType, Node } from "@xyflow/react";
 
+import type { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskTableProps } from "../../../../types/tasks";
 import { parseCalendarDate } from "../../../../utils/calendarDate";
 import { isFinishedStatus, isUncountedStatus } from "../../meta/taskStatuses";
@@ -507,4 +508,30 @@ export const computeDescendantCounts = (
         walk(Number(t.id));
     }
     return counts;
+};
+
+/** Build `taskId → Sprint` for every milestone-backing task in the
+ *  visible set that has a `sprintId`. Empty map when `useSM` isn't
+ *  available (e.g. diagram opened from a surface that doesn't carry
+ *  the sprint hook). */
+export const buildSprintLookup = (
+    graph: TaskGraph,
+    useSM: SprintMilestoneManagementState | undefined,
+    projectId: number
+): Map<number, Sprint> => {
+    const out = new Map<number, Sprint>();
+    if (!useSM) return out;
+    const sprintsForProject = useSM.projectSprints[projectId] ?? [];
+    if (sprintsForProject.length === 0) return out;
+    const sprintById = new Map(sprintsForProject.map((s) => [s.sprintId, s]));
+    for (const t of graph.tasks) {
+        if (!t.isMilestone) continue;
+        const sprintId = t.sprintId ?? null;
+        if (sprintId == null) continue;
+        const taskId = t.id == null ? null : Number(t.id);
+        if (taskId == null) continue;
+        const sprint = sprintById.get(sprintId);
+        if (sprint) out.set(taskId, sprint);
+    }
+    return out;
 };

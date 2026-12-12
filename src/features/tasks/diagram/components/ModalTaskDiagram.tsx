@@ -21,10 +21,11 @@ import { UserProps } from "../../../../types/admin";
 import { formatMonthDay } from "../../../../utils/calendarDate";
 import { ToneLabel } from "../../components/meta/ToneLabel";
 import { DIAGRAM_DEFAULT_Z_INDEX, DiagramZIndexProvider } from "../diagramZIndex";
-import { ScheduleOverview, TaskGraphKind, TaskGraphScope } from "../types";
+import { useTaskGraphData } from "../hooks/useTaskGraphData";
+import { TaskGraphKind, TaskGraphScope } from "../types";
 import { HEALTH_TONE } from "../utils/scheduleStatus";
 import { HEALTH_COLOR } from "./nodeTone";
-import { TaskFlowCanvas } from "./TaskFlowCanvas";
+import { TaskFlowCanvasView } from "./TaskFlowCanvas";
 
 // Exported so LazyTaskDiagram can mirror this signature without a value
 // import (a value import there would defeat the whole point).
@@ -97,9 +98,23 @@ export const ModalTaskDiagram = ({
     const { t, locale } = useTranslation(withTasks);
     const effectiveZIndex = zIndex ?? DIAGRAM_DEFAULT_Z_INDEX;
 
-    // Schedule rollup published by the canvas after each graph load.
-    // Null while the first load is in flight.
-    const [overview, setOverview] = useState<ScheduleOverview | null>(null);
+    // The graph's data (loading, edits, refresh) lives here, so another view can draw the same
+    // graph; the schedule rollup for the header comes with it. Null while the first load is in
+    // flight. The hook sits above the dialog's z-index provider, so it gets the z-index directly.
+    const data = useTaskGraphData({
+        myself,
+        projectId,
+        rootTaskId,
+        scope,
+        graphKind,
+        useTM,
+        usePM,
+        useSM,
+        onCloseModal: onClose,
+        diagramZIndex: effectiveZIndex,
+        enabled: open,
+    });
+    const overview = data.overview;
 
     // When on, the canvas collapses every Closed branch — a Closed task
     // and its WHOLE subtree (open descendants included) drop out, then
@@ -436,19 +451,15 @@ export const ModalTaskDiagram = ({
                 {/* Canvas fills the rest of the dialog */}
                 <Box sx={{ flex: 1, display: "flex", minHeight: 0 }}>
                     {open && (
-                        <TaskFlowCanvas
+                        <TaskFlowCanvasView
+                            data={data}
                             graphKind={graphKind}
                             hideClosed={hideClosed}
                             highlightAssigneeId={highlightAssigneeId}
-                            myself={myself}
                             projectId={projectId}
-                            rootTaskId={rootTaskId}
-                            scope={scope}
                             usePM={usePM}
                             useSM={useSM}
                             useTM={useTM}
-                            onCloseModal={onClose}
-                            onOverviewChange={setOverview}
                         />
                     )}
                 </Box>

@@ -10,17 +10,17 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ModalTaskDiagram } from "../features/tasks/diagram/components/ModalTaskDiagram";
 
-type CanvasProps = { rootTaskId: number; scope?: string; projectId: number };
-vi.mock("../features/tasks/diagram/components/TaskFlowCanvas", () => ({
-    TaskFlowCanvas: (props: CanvasProps) => (
-        <div
-            data-project={props.projectId}
-            data-root={props.rootTaskId}
-            data-scope={props.scope ?? ""}
-            data-testid="canvas"
-        />
-    ),
+// Since MIP-3111 the modal owns the graph's data, so scope and root reach the data hook (which
+// loads the graph); the canvas only draws what the hook holds.
+type HookOptions = { rootTaskId: number; scope?: string; projectId: number };
+const useTaskGraphData = vi.fn((_options: HookOptions) => ({ overview: null }));
+vi.mock("../features/tasks/diagram/hooks/useTaskGraphData", () => ({
+    useTaskGraphData: (options: HookOptions) => useTaskGraphData(options),
 }));
+vi.mock("../features/tasks/diagram/components/TaskFlowCanvas", () => ({
+    TaskFlowCanvasView: () => <div data-testid="canvas" />,
+}));
+const lastOptions = () => useTaskGraphData.mock.calls.at(-1)![0];
 
 const renderModal = (scope?: "tree" | "task") =>
     render(
@@ -43,20 +43,20 @@ describe("ModalTaskDiagram scope", () => {
     it("passes the task scope to the canvas", () => {
         renderModal("task");
 
-        const canvas = screen.getByTestId("canvas");
-        expect(canvas.getAttribute("data-scope")).toBe("task");
-        expect(canvas.getAttribute("data-root")).toBe("5");
+        expect(screen.getByTestId("canvas")).toBeTruthy();
+        expect(lastOptions().scope).toBe("task");
+        expect(lastOptions().rootTaskId).toBe(5);
     });
 
     it("passes the tree scope to the canvas", () => {
         renderModal("tree");
 
-        expect(screen.getByTestId("canvas").getAttribute("data-scope")).toBe("tree");
+        expect(lastOptions().scope).toBe("tree");
     });
 
     it("leaves the scope unset when the opener gives none, so the canvas keeps its default", () => {
         renderModal();
 
-        expect(screen.getByTestId("canvas").getAttribute("data-scope")).toBe("");
+        expect(lastOptions().scope).toBeUndefined();
     });
 });

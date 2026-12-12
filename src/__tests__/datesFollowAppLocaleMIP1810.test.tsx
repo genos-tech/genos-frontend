@@ -14,7 +14,6 @@
  * "Now" is frozen (Date only: timers stay real) so a 10-day-old value is always past the
  * week where the relative wording turns into a date.
  */
-import { useEffect } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,21 +57,22 @@ vi.mock("../features/notes/common/services/loadNoteVersion", () => ({
     })),
 }));
 vi.mock("../hooks/common/useIsMobile", () => ({ useIsMobile: () => false }));
+// The data hook publishes the overview the modal header reads (it is the modal's, since MIP-3111).
+vi.mock("../features/tasks/diagram/hooks/useTaskGraphData", () => ({
+    useTaskGraphData: () => ({
+        overview: {
+            spanStart: "2026-12-02",
+            spanEnd: "2026-12-20",
+            spanDays: 19,
+            total: 4,
+            closed: 1,
+            sprint: { name: "S1", startDate: "2026-12-02", endDate: "2026-12-16" },
+            health: null,
+        },
+    }),
+}));
 vi.mock("../features/tasks/diagram/components/TaskFlowCanvas", () => ({
-    TaskFlowCanvas: ({ onOverviewChange }: { onOverviewChange?: (o: unknown) => void }) => {
-        useEffect(() => {
-            onOverviewChange?.({
-                spanStart: "2026-12-02",
-                spanEnd: "2026-12-20",
-                spanDays: 19,
-                total: 4,
-                closed: 1,
-                sprint: { name: "S1", startDate: "2026-12-02", endDate: "2026-12-16" },
-                health: null,
-            });
-        }, [onOverviewChange]);
-        return <div data-testid="canvas" />;
-    },
+    TaskFlowCanvasView: () => <div data-testid="canvas" />,
 }));
 vi.mock("@xyflow/react", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@xyflow/react")>()),
