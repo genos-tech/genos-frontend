@@ -9,7 +9,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { TaskGraphViewSamples } from "../features/designSystem/TaskGraphViewSamples";
 import { scheduleHeadline } from "../features/tasks/diagram/views/scheduleHeadline";
-import { SCHEDULE_VIEWS } from "../features/tasks/diagram/views/scheduleViews";
 import { TaskGraphViewFrame } from "../features/tasks/diagram/views/TaskGraphViewFrame";
 import {
     initialTaskGraphView,
@@ -42,10 +41,9 @@ describe("views: which one opens", () => {
         expect(initialTaskGraphView("runway", ["graph", "runway"])).toBe("runway");
     });
 
-    it("is synced with the account, and no schedule view is registered yet", () => {
+    it("is synced with the account", () => {
         const entry = SYNCED_PREFERENCES.find((p) => p.localKey === "genos-task-diagram-view");
         expect(entry).toBeDefined();
-        expect(SCHEDULE_VIEWS).toHaveLength(0);
     });
 });
 
