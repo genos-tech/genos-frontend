@@ -116,6 +116,27 @@ export const useProjectManagement = (
         return gone;
     };
 
+    // Retry of a failed project-list load: 2 s, 4 s, 8 s ... capped at 30 s. One timer at a time, and
+    // it dies with the hook. The load itself schedules the next try, so a list that answers stops it.
+    const listRetryCount = useRef(0);
+    const listRetryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const loadProjectsAndTasksRef = useRef<(target: number) => Promise<void>>(async () => {});
+    const scheduleListRetry = (targetProjectId: number) => {
+        if (listRetryTimer.current) clearTimeout(listRetryTimer.current);
+        const wait = Math.min(2_000 * 2 ** listRetryCount.current, 30_000);
+        listRetryCount.current += 1;
+        listRetryTimer.current = setTimeout(() => {
+            listRetryTimer.current = undefined;
+            void loadProjectsAndTasksRef.current(targetProjectId);
+        }, wait);
+    };
+    useEffect(
+        () => () => {
+            if (listRetryTimer.current) clearTimeout(listRetryTimer.current);
+        },
+        []
+    );
+
     const loadProjectsAndTasks = async (targetProjectId: number = -1) => {
         // Load the latest project as initial process
         // One read for both sections (MIP-1853): the list with the archived rows, each of which says it
@@ -138,9 +159,13 @@ export const useProjectManagement = (
             // project selected" for a workspace that was never read (MIP-1298).
             if (accessToken && myself.teamId && myself.userId) {
                 syncStatus.report("projects", false);
+                // A task link opened during an API outage must end on the task once the API is
+                // back, without a reload: keep asking, with a growing wait (MIP-3119).
+                scheduleListRetry(targetProjectId);
             }
             return;
         }
+        listRetryCount.current = 0;
         syncStatus.report("projects", true);
         // The archived projects sit in their own section (MIP-1693), taken from the same read.
         setArchivedProjects(archivedJoinedProjects(allTeamProjects ?? []));
@@ -247,6 +272,8 @@ export const useProjectManagement = (
             }
         }
     };
+
+    loadProjectsAndTasksRef.current = loadProjectsAndTasks;
 
     const refreshProjectTasks = async (projectId: number, opts?: { joinBoot?: boolean }) => {
         const load = opts?.joinBoot ? loadProjectTasksAtBoot : loadProjectTasks;

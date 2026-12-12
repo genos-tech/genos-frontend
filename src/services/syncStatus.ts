@@ -319,6 +319,9 @@ export const useSyncFailure = (...scopes: SyncScope[]) => {
         failed: answers[0] === "1",
         loading: answers[1] === "1",
         retrying: answers[2] === "1",
+        // At least one of the scopes has loaded since the cache was (re)built: an empty list is
+        // then "nothing here". Before that it is "not read yet" (MIP-3119).
+        answered: answers[3] === "1",
         retry: syncStatus.retry,
     };
 };
@@ -328,14 +331,16 @@ const answersFor = (snap: SyncStatusSnapshot, scopes: readonly SyncScope[]): str
     let failed = false;
     let inFlight = false;
     let unanswered = false;
+    let answered = false;
     for (const scope of scopes) {
+        if (snap.answered.includes(scope)) answered = true;
         if (snap.failed.includes(scope)) failed = true;
         if (snap.inFlight.includes(scope)) {
             inFlight = true;
             if (!snap.answered.includes(scope)) unanswered = true;
         }
     }
-    return `${failed ? 1 : 0}${unanswered ? 1 : 0}${failed && (snap.syncing || inFlight) ? 1 : 0}`;
+    return `${failed ? 1 : 0}${unanswered ? 1 : 0}${failed && (snap.syncing || inFlight) ? 1 : 0}${answered ? 1 : 0}`;
 };
 
 /**
