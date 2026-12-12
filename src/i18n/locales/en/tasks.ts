@@ -2231,7 +2231,8 @@ export const tasks = {
             effortTitle: "Effort points",
             howEffort:
                 "how big a task is. {minimal} 1, {low} 2, {moderate} 3, {high} 4, {extensive} 5.",
-            weightTitle: "Coloured number",
+            weightTitle: "Weight",
+            weightValue: "weight {weight}",
             howWeight: "Task Weight, 1 to 25. The highest should be started first.",
             markTitle: "Mark across a bar",
             howMark: "an even share.",
@@ -2287,7 +2288,7 @@ export const tasks = {
                 later: "The task is due more than 7 days from now.",
                 none: "No due date is set on the task, and none is guessed here.",
             },
-            noTasks: "No tasks to schedule yet",
+            noTasks: "No tasks yet. Add one in Graph.",
             allDone: "Every task is done",
         },
         // The switch between the task graph's views and the headline over the schedule views

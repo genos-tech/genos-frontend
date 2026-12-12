@@ -141,6 +141,16 @@ describe("Workload board by due window", () => {
         expect(data.openPreview).toHaveBeenCalledWith(3);
     });
 
+    it("writes the weight as words on the block, with no coloured mark", () => {
+        mount();
+        fireEvent.click(radio("By due window"));
+        const blocks = screen.getAllByTestId("board-block");
+        for (const block of blocks) {
+            expect(block.textContent).toMatch(/weight \d+/);
+            expect(block.querySelector('[role="img"]')).toBeNull();
+        }
+    });
+
     it("names each window's dates and says why tasks are under No date", () => {
         mount();
         fireEvent.click(radio("By due window"));

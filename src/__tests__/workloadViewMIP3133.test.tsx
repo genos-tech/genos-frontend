@@ -240,6 +240,35 @@ describe("WorkloadView", () => {
         await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
     });
 
+    it("shows the weight as a plain number and keeps colour for the due date", () => {
+        mount(graphOf(TEAM));
+        const weight = screen.getByRole("img", { name: "Task Weight 20/25" });
+        expect(weight.textContent).toBe("weight 20");
+        expect(getComputedStyle(weight).backgroundColor).not.toMatch(/rgb\(2/);
+    });
+
+    it("gives a task's row one explanation on the Tab key, which says all three", async () => {
+        mount(graphOf(TEAM));
+        vi.useRealTimers();
+        const row = screen.getAllByTestId("workload-task")[0];
+        const marks = [...row.querySelectorAll<HTMLElement>("[data-hint]")];
+        expect(marks.map((mark) => mark.tabIndex)).toEqual([0, -1, -1]);
+        // jsdom has no keyboard focus ring of its own.
+        const matches = marks[0].matches.bind(marks[0]);
+        marks[0].matches = (selector: string) =>
+            selector === ":focus-visible" || matches(selector);
+        fireEvent.focus(marks[0]);
+        const tip = await screen.findByRole("tooltip");
+        expect(tip.textContent).toContain("priority times how soon the task must start");
+        expect(tip.textContent).toContain("effort level High");
+        expect(tip.textContent).toContain("due date has passed");
+    });
+
+    it("says where to add a first task", () => {
+        mount(graphOf([]));
+        expect(screen.getByText("No tasks yet. Add one in Graph.")).toBeTruthy();
+    });
+
     it("says nothing about one person when nobody is assigned", () => {
         mount(graphOf([{ id: 2, who: null }]));
         expect(page()).toContain("Nobody has the open work yet");

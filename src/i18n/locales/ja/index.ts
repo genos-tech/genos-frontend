@@ -8928,7 +8928,8 @@ export const ja: DeepPartial<FullMessages> = {
                 effortTitle: "作業量ポイント",
                 howEffort:
                     "タスクの大きさです。{minimal} 1、{low} 2、{moderate} 3、{high} 4、{extensive} 5。",
-                weightTitle: "色付きの数字",
+                weightTitle: "重み",
+                weightValue: "重み {weight}",
                 howWeight: "タスクの重み（1〜25）。大きいものから着手します。",
                 markTitle: "バーの縦線",
                 howMark: "均等に分けた場合の量です。",
@@ -8982,7 +8983,7 @@ export const ja: DeepPartial<FullMessages> = {
                     later: "タスクの期限は8日以上先です。",
                     none: "タスクに期限が設定されていません。ここでは推定もしません。",
                 },
-                noTasks: "予定を組むタスクはまだありません",
+                noTasks: "タスクはまだありません。「グラフ」で追加してください。",
                 allDone: "すべてのタスクが完了しています",
             },
             // TODO(copy): MIP-3113 native reader.

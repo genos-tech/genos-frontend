@@ -11,10 +11,10 @@ import {
 } from "../../../../utils/calendarDate";
 import { AssigneeAvatar } from "../../components/card";
 import { BUCKET_TONE, BUCKETS } from "../../components/dashboard/capacityBuckets";
-import { toneCss, toneSolid } from "../../meta/taskTone";
+import { toneSolid } from "../../meta/taskTone";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { taskMetaLabel } from "../../utils/taskMeta";
-import { MAX_TASK_WEIGHT, weightBand, type DueBucket } from "../../utils/taskWeight";
+import { MAX_TASK_WEIGHT, type DueBucket } from "../../utils/taskWeight";
 import { BucketDot } from "./bucketDot";
 import { ViewHint } from "./ViewHint";
 import {
@@ -86,6 +86,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
         const date = row.dueDate ? (formatMonthDay(row.dueDate, locale) ?? row.dueDate) : "";
         const facts = [
             id,
+            fmt(text.weightValue, { weight }),
             priority && fmt(text.priority, { priority }),
             row.effortLevel
                 ? fmt(text.effortValue, { level, points: fmt(text.points, { count: points }) })
@@ -104,13 +105,16 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
             .filter(Boolean)
             .join(" · ");
         const oneLine = points === 1;
+        const weightWords = fmt(text.weightValue, { weight });
+        // The block's one explanation: the weight, then what its height comes from.
         const meta = (
             <ViewHint
-                hint={
+                hint={[
+                    fmt(text.hintWeight, { weight, max: MAX_TASK_WEIGHT }),
                     row.effortLevel
                         ? fmt(text.hintEffort, { level, points })
-                        : text.hintEffortUnset
-                }
+                        : text.hintEffortUnset,
+                ].join(" ")}
                 sx={{
                     ...type("body-xs"),
                     display: "block",
@@ -124,13 +128,21 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                     color: g.text.secondary,
                 }}
             >
-                {!oneLine && id && (
+                {oneLine ? (
+                    weightWords
+                ) : (
                     <>
-                        <bdi dir="ltr">{id}</bdi>
+                        {id && (
+                            <>
+                                <bdi dir="ltr">{id}</bdi>
+                                {" · "}
+                            </>
+                        )}
+                        {weightWords}
                         {" · "}
+                        {fmt(text.points, { count: points })}
                     </>
                 )}
-                {fmt(text.points, { count: points })}
             </ViewHint>
         );
         return (
@@ -144,7 +156,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                     gap: "7px",
                     height: points * POINT_HEIGHT,
                     mb: 0.5,
-                    px: "6px",
+                    px: "8px",
                     overflow: "hidden",
                     border: `1px solid ${g.border.default}`,
                     borderInlineStart: `4px solid ${toneSolid(BUCKET_TONE[bucket]).bg}`,
@@ -152,25 +164,6 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                     background: g.bg.subtle,
                 }}
             >
-                <ViewHint
-                    hint={fmt(text.hintWeight, { weight, max: MAX_TASK_WEIGHT })}
-                    label={fmt(t.tasks.table.weightTooltip, { weight, max: MAX_TASK_WEIGHT })}
-                    sx={{
-                        ...type("body-xs"),
-                        flexShrink: 0,
-                        width: 19,
-                        height: 18,
-                        mt: "1px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontWeight: 600,
-                        color: "white",
-                        backgroundColor: weightBand(weight).color,
-                    }}
-                >
-                    {weight}
-                </ViewHint>
                 <Box
                     sx={{
                         flex: 1,
@@ -229,6 +222,15 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
         );
     };
 
+    const totalHint = (person: WorkloadPerson) =>
+        fmt(person.id === UNASSIGNED ? text.hintNobodyTotal : text.hintTotal, {
+            card: capacity.title,
+        });
+    const flagHint = (person: WorkloadPerson) =>
+        `${fmt(text.flag, {
+            count: person.points - Math.round(work.evenShare ?? 0),
+        })}. ${text.hintTooMuch}`;
+
     const nameOf = (person: WorkloadPerson) => {
         const unassigned = person.id === UNASSIGNED;
         return (
@@ -243,10 +245,11 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                         <bdi>{person.name}</bdi>
                     </Box>
                     <ViewHint
+                        hint={totalHint(person)}
                         sx={{ ...type("body-xs"), color: g.text.secondary }}
-                        hint={fmt(unassigned ? text.hintNobodyTotal : text.hintTotal, {
-                            card: capacity.title,
-                        })}
+                        focusHint={
+                            person.tooMuch ? `${totalHint(person)} ${flagHint(person)}` : undefined
+                        }
                         underline
                     >
                         {fmt(text.points, { count: person.points })}
@@ -259,18 +262,18 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
     const flag = (person: WorkloadPerson) =>
         person.tooMuch && (
             <ViewHint
-                hint={`${fmt(text.flag, {
-                    count: person.points - Math.round(work.evenShare ?? 0),
-                })}. ${text.hintTooMuch}`}
+                hint={flagHint(person)}
                 sx={{
                     ...type("body-xs"),
                     display: "inline-block",
                     mt: 0.75,
                     px: 1,
                     py: 0.25,
-                    border: `1px solid ${toneCss("warning").text}`,
-                    color: toneCss("warning").text,
+                    border: `1px solid ${g.border.strong}`,
+                    color: g.text.primary,
+                    fontWeight: 600,
                 }}
+                skipTab
             >
                 {text.tooMuchTitle}
             </ViewHint>
@@ -295,7 +298,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                         gridRow: p + 2,
                         minWidth: 0,
                         py: 1.25,
-                        paddingInlineStart: "18px",
+                        paddingInlineStart: "20px",
                         paddingInlineEnd: 1,
                         borderTop: `1px solid ${g.border.subtle}`,
                         [NARROW]: { display: "none" },
@@ -325,7 +328,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                 color: g.text.secondary,
                                 borderInlineStart: `1px solid ${g.border.subtle}`,
                                 [NARROW]: {
-                                    px: "14px",
+                                    px: "20px",
                                     pt: empty ? 0.75 : 1.25,
                                     pb: empty ? 0.75 : 0,
                                     border: 0,
@@ -388,7 +391,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                                       display: "grid",
                                                       gridTemplateColumns: "92px minmax(0, 1fr)",
                                                       columnGap: 1,
-                                                      px: "14px",
+                                                      px: "20px",
                                                       py: 0.75,
                                                       border: 0,
                                                   }
@@ -442,6 +445,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask }: Props) => {
                                                         width: "fit-content",
                                                         mb: 0.625,
                                                     }}
+                                                    skipTab
                                                 >
                                                     {fmt(text.points, { count: points })}
                                                 </ViewHint>
