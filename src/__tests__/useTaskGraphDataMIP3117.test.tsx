@@ -185,4 +185,33 @@ describe("an edit that waits behind Undo", () => {
         act(() => flushUndoables("exit"));
         expect(putTaskFieldsOnExit).toHaveBeenCalledWith(6, { assignee: "u2" }, "tok");
     });
+
+    it("leaves nothing waiting when the page only seemed to close", async () => {
+        const hook = await setup();
+        give(hook);
+        act(() => flushUndoables("exit"));
+        expect(holder(hook)).toBe("u2");
+        await act(async () => void (await hook.result.current.changeTask(6, { status: "WIP" })));
+        expect(patchTaskFields.mock.calls.map((c) => c[1])).toEqual([{ status: "WIP" }]);
+    });
+
+    it("keeps the new value in a diagram opened again during the wait", async () => {
+        const first = await setup();
+        give(first);
+        first.unmount();
+        const again = await setup();
+        await gone();
+        expect(patchTaskFields).toHaveBeenCalledTimes(1);
+        expect(holder(again)).toBe("u2");
+    });
+
+    it("does not write over a change only a reopened diagram saw", async () => {
+        const first = await setup();
+        give(first);
+        first.unmount();
+        loadTaskGraph.mockImplementation(async () => graph({ assigneeId: "u3" }));
+        await setup();
+        await gone();
+        expect(patchTaskFields).not.toHaveBeenCalled();
+    });
 });

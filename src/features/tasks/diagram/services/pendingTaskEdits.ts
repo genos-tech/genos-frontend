@@ -13,6 +13,8 @@ export type PendingTaskEdit = {
     patch: EditableFields;
     /** The same fields as they were when the edit was picked. */
     from: EditableFields;
+    /** A later load showed the task changed some other way: nothing is written over it. */
+    stale?: boolean;
 };
 
 export type PendingTaskEdits = ReadonlyMap<number, PendingTaskEdit>;
@@ -42,7 +44,36 @@ export const usePendingTaskEdits = (): PendingTaskEdits =>
 export const addPendingTaskEdit = (taskId: number, edit: PendingTaskEdit): void =>
     publish(new Map(edits).set(taskId, edit));
 
-/** Written, undone or refused. */
+const writtenListeners = new Set<(taskId: number, patch: EditableFields) => void>();
+/** Told when a waiting edit has been sent, so every open graph can take it into its rows: the
+ *  diagram that picked it may be closed, and another one open in its place. */
+export const onTaskEditWritten = (
+    listener: (taskId: number, patch: EditableFields) => void
+): (() => void) => {
+    writtenListeners.add(listener);
+    return () => {
+        writtenListeners.delete(listener);
+    };
+};
+
+/** Sent to the server: the graphs take it first, so the old value never shows in between. */
+export const settleWrittenTaskEdit = (taskId: number): void => {
+    const edit = edits.get(taskId);
+    if (!edit) return;
+    writtenListeners.forEach((listener) => listener(taskId, edit.patch));
+    removePendingTaskEdit(taskId);
+};
+
+/** Every load is looked at, whichever diagram made it. */
+export const noteLoadedRows = (rows: readonly TaskTableProps[]): void => {
+    if (edits.size === 0) return;
+    for (const row of rows) {
+        const edit = edits.get(Number(row.id));
+        if (edit) edit.stale = changedElsewhere(row, edit);
+    }
+};
+
+/** Undone or refused. */
 export const removePendingTaskEdit = (taskId: number): void => {
     if (!edits.has(taskId)) return;
     const next = new Map(edits);

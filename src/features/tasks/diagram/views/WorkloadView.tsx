@@ -153,6 +153,8 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
     // Read after a save, when the grid may have changed shape.
     const atRef = useRef(at);
     atRef.current = at;
+    const gridRef = useRef(grid);
+    gridRef.current = grid;
 
     const tileElement = (row: number, col: number) =>
         scroller.current?.querySelector<HTMLElement>(`[data-tile="${row}-${col}"]`) ?? null;
@@ -481,8 +483,23 @@ const WorkloadView = ({ data, schedule, myUserId }: TaskGraphViewProps) => {
                     label: id,
                 }
             );
-            // The button goes with the change: focus returns to the tile.
-            requestAnimationFrame(() => tileElement(...atRef.current)?.focus());
+            // The button goes with the change: focus returns to the tile, found again by
+            // person and day, as a person given work for the first time adds a row above.
+            const at = picked;
+            requestAnimationFrame(() => {
+                const person =
+                    gridRef.current?.people.findIndex((p) => p.id === at?.personId) ?? -1;
+                const column =
+                    gridRef.current?.columns.findIndex((c) => c.key === at?.columnKey) ?? -1;
+                const next: [number, number] =
+                    person < 0 || column < 0
+                        ? atRef.current
+                        : phone
+                          ? [column, person]
+                          : [person, column];
+                setFocus(next);
+                tileElement(...next)?.focus();
+            });
         };
         return (
             <Box key={`${suggestion.kind}-${suggestion.taskId}`} component="li">

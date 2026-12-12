@@ -41,10 +41,12 @@ import { loadTaskGraph } from "../services/loadTaskGraph";
 import { patchTaskFields, putTaskFieldsOnExit } from "../services/patchTaskFields";
 import {
     addPendingTaskEdit,
-    changedElsewhere,
     getPendingTaskEdits,
+    noteLoadedRows,
+    onTaskEditWritten,
     overlayGraphEdits,
     removePendingTaskEdit,
+    settleWrittenTaskEdit,
     taskEditKey,
     usePendingTaskEdits,
     whenTaskEditSettled,
@@ -210,6 +212,7 @@ export const useTaskGraphData = ({
                 setLoading(false);
                 return null;
             }
+            noteLoadedRows(graph.tasks);
             commitGraph(graph);
             // Drawn, but some dependency lines could not be loaded (MIP-1416): say so
             // rather than show those cards as unconnected.
@@ -303,6 +306,23 @@ export const useTaskGraphData = ({
         publishOverview(graphRef.current);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pendingDeletes, pendingEdits]);
+
+    // A waiting edit was sent, perhaps by a diagram that is closed now: take it into the rows
+    // this one loaded before the write.
+    useEffect(
+        () =>
+            onTaskEditWritten((taskId, patch) => {
+                const current = graphRef.current;
+                if (!current) return;
+                commitGraph({
+                    ...current,
+                    tasks: current.tasks.map((r) =>
+                        Number(r.id) === taskId ? applyTaskEdit(r, patch) : r
+                    ),
+                });
+            }),
+        [commitGraph]
+    );
 
     // Keep the graph fresh while the URL-link overlay is open on top of it: edits made in that
     // modal emit "update", its quick-add emits "children". "comment" changes nothing a card
@@ -474,8 +494,7 @@ export const useTaskGraphData = ({
                 keepOnNavigate: true,
                 releaseOnCommit: true,
                 commit: async () => {
-                    const current = graphRef.current?.tasks.find((r) => Number(r.id) === taskId);
-                    if (current && changedElsewhere(current, edit)) {
+                    if (getPendingTaskEdits().get(taskId)?.stale) {
                         refusal = { changed: true };
                         throw new Error("task changed before the write");
                     }
@@ -488,12 +507,20 @@ export const useTaskGraphData = ({
                     if (!ok) throw new Error("task update refused");
                 },
                 onCommitted: () => {
-                    removePendingTaskEdit(taskId);
+                    settleWrittenTaskEdit(taskId);
                     emitTaskMetadataSaved();
                     emitTasksBulkChanged(latest.current.projectId);
                 },
-                onExit: () =>
-                    putTaskFieldsOnExit(taskId, taskPatchOf(patch), latest.current.accessToken),
+                // The page is going away, or only seemed to (a back-navigation can bring it
+                // back): the edit is settled either way, or a later one would wait for good.
+                onExit: () => {
+                    if (getPendingTaskEdits().get(taskId)?.stale) {
+                        removePendingTaskEdit(taskId);
+                        return;
+                    }
+                    putTaskFieldsOnExit(taskId, taskPatchOf(patch), latest.current.accessToken);
+                    settleWrittenTaskEdit(taskId);
+                },
                 onRestore: () => removePendingTaskEdit(taskId),
             });
         },
