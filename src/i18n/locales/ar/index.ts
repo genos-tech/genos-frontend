@@ -5751,6 +5751,22 @@ export const ar: DeepPartial<FullMessages> = {
             blockedCount: "{count} محظور",
             // TODO(copy): MIP-3133 native reader.
             workload: {
+                groupLabel: "تجميع العمل",
+                byPerson: "حسب الشخص",
+                byPersonHint: "كل شخص ومهامه المفتوحة، الأعلى وزنًا أولًا.",
+                byWindow: "حسب موعد الاستحقاق",
+                byWindowHint: "لوحة للعمل نفسه مقسّمة حسب وقت استحقاقه.",
+                tallBlock: "الكتلة الأطول تعني مهمة أكبر.",
+                howTooMuchShare: "1.5 ضعف الحصة المتساوية (نحو {share} نقاط) أو أكثر.",
+                colOverdue: "استحقت قبل {date}",
+                colWeek: "من {from} إلى {to}",
+                colLater: "ابتداءً من {date}",
+                colNone: "لم يحدده أحد",
+                colEmpty: "لا شيء",
+                noDateWhy:
+                    "تظهر هنا المهام التي ليس لها تاريخ استحقاق. حدّد تاريخًا للمهمة لنقلها.",
+                hintCell: "نقاط الجهد لمهام {person} المفتوحة في هذه الفترة.",
+                hintWindowTotal: "نقاط الجهد لكل المهام المفتوحة في هذه الفترة.",
                 noOne: "غير مسندة",
                 sayNobody:
                     "لم يُسند العمل المتبقي إلى أحد بعد: {points} من نقاط الجهد في {count, plural, one {مهمة واحدة} two {مهمتين} few {# مهام} other {# مهمة}}.",

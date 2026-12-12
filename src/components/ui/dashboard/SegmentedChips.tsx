@@ -2,13 +2,19 @@ import { KeyboardEvent, useRef } from "react";
 import { Box, Chip } from "@mui/joy";
 
 import { focusRing, g } from "../../../theme/tokens";
+import { AppTooltip } from "../AppTooltip";
 
 /**
  * The one 2-3 way switch (Day/Week, By weight/By urgency, ...): a radio group where the
  * selected chip is solid primary and the rest soft neutral, 28 px high. Arrow keys move
  * and select (mirrored in right-to-left), Home / End jump.
  */
-export type SegmentedOption<T extends string> = { value: T; label: string };
+export type SegmentedOption<T extends string> = {
+    value: T;
+    label: string;
+    /** What choosing it shows, as a tooltip. */
+    hint?: string;
+};
 
 export const SegmentedChips = <T extends string>({
     options,
@@ -46,7 +52,7 @@ export const SegmentedChips = <T extends string>({
         <Box aria-label={ariaLabel} role="radiogroup" sx={{ display: "flex", gap: 0.5 }}>
             {options.map((o, i) => {
                 const selected = o.value === value;
-                return (
+                const chip = (
                     <Chip
                         key={o.value}
                         color={selected ? "primary" : "neutral"}
@@ -73,6 +79,13 @@ export const SegmentedChips = <T extends string>({
                     >
                         {o.label}
                     </Chip>
+                );
+                return o.hint ? (
+                    <AppTooltip key={o.value} maxWidth={280} title={o.hint} describeChild>
+                        {chip}
+                    </AppTooltip>
+                ) : (
+                    chip
                 );
             })}
         </Box>
