@@ -29,6 +29,11 @@ A dashed circle is an estimated date. The names under the map explain each mark,
 - Rest the mouse on a circle to see the task and light its chain. Press it to open the task over the map; close it and you are back on the map, which shows what you changed.
 - Lines with the fewest spare days come first. 12 are drawn, or more when needed to reach the whole thick line. A button under the map draws the rest.
 - On a phone the map is a list from top to bottom.
+
+## Change dates and links on the Line map
+
+On the Line map you can plan by dragging:
+
 - To change a due date, drag a circle left or right. On a touch screen, press and hold it, then drag. With the keyboard, use Shift with Left or Right, then Enter to save or Escape to cancel. Nothing is saved until you drop it, and **Undo** puts the old date back. A task with a "~" date gets its first due date this way.
 - The **Due** line of the milestone moves the same way: drag the line or its date, or focus the date and use Shift with Left or Right. On a phone, press and hold the **Due** row at the top of the list. A sprint's end cannot be moved here, nor can the date of a closed milestone.
 - To mark one task as blocked by another, rest the mouse on the circle of the task that must finish first, then drag the small handle onto the task it blocks. On a phone, press and hold the blocked task and lift your finger, then use **Add to Blocked by**. With the keyboard, move to the blocked task and press **+**. A link that would make a loop is refused. To remove a link, press the × on its arrow or in the task's details; a link set on a parent task is removed there. **Undo** reverses it.
