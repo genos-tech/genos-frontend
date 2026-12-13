@@ -83,12 +83,13 @@ const noteHref = (n: HashNoteEntry): string | undefined => {
                 noteId: String(n.noteId),
             });
         case "task":
-            if (n.projectId == null || n.taskId == null) return undefined;
+            // A note of no task has no task id; its address leaves that part out.
+            if (n.projectId == null) return undefined;
             return entityRefToHref({
                 entityType: "note",
                 noteKind: "task",
                 projectId: String(n.projectId),
-                taskId: String(n.taskId),
+                taskId: n.taskId == null ? "" : String(n.taskId),
                 noteId: String(n.noteId),
             });
         case "chat":
