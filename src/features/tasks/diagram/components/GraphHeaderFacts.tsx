@@ -181,8 +181,8 @@ export const GraphHeaderFacts = ({
                             <BoltRoundedIcon sx={{ fontSize: 16, color: g.accent.text }} />
                             {/* A long name is cut short, never the dates. */}
                             <Typography
-                                level="body-sm"
                                 dir="auto"
+                                level="body-sm"
                                 title={overview.sprint.name}
                                 sx={{
                                     color: g.text.primary,
