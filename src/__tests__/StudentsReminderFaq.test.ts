@@ -44,6 +44,6 @@ describe("students FAQ: reminders", () => {
         expect(ja()).toMatch(/プッシュ通知/);
         expect(ja()).toMatch(/受信箱/);
         expect(ja()).toMatch(/メールは送られません/);
-        expect(ja()).toMatch(/タスクの期限にはリマインダーは付きません/);
+        expect(ja()).toMatch(/タスクの締切にはリマインダーは付きません/);
     });
 });
