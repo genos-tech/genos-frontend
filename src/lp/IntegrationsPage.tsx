@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { mcpCoreUrl, mcpServerUrl } from "../utils/mcpConnect";
 import { INTEGRATIONS_COPY, type Integration, type IntegrationsCopy } from "./copy/integrations";
+import { Clip } from "./kit/Clip";
 import { LpShell } from "./kit/LpShell";
 import type { Lang } from "./lpLang";
 import { INTEGRATIONS_META } from "./seo/pageMeta";
@@ -62,7 +63,7 @@ function Inline({ text }: { text: string }): ReactNode {
     );
 }
 
-function Entry({ item, c }: { item: Integration; c: IntegrationsCopy }) {
+function Entry({ item, c, lang }: { item: Integration; c: IntegrationsCopy; lang: Lang }) {
     return (
         <section id={item.id}>
             <h2>{item.name}</h2>
@@ -76,6 +77,13 @@ function Entry({ item, c }: { item: Integration; c: IntegrationsCopy }) {
             <p>
                 <Inline text={item.summary} />
             </p>
+            {item.id === "claude" && (
+                <Clip
+                    lang={lang}
+                    name="claude-one-request"
+                    sizes="(max-width: 840px) 100vw, 792px"
+                />
+            )}
             {item.steps && (
                 <ol>
                     {item.steps.map((s) => (
@@ -123,7 +131,7 @@ function IntegrationsBody({ lang }: { lang: Lang }) {
             <div className="lp-container lp-container--narrow lp-pagebody">
                 <article className="lp-prose">
                     {c.items.map((item) => (
-                        <Entry key={item.id} c={c} item={item} />
+                        <Entry key={item.id} c={c} item={item} lang={lang} />
                     ))}
 
                     <section id="import">

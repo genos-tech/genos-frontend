@@ -1,11 +1,14 @@
+import { useState } from "react";
 import type React from "react";
 import {
     ArrowRight,
     Bell,
     Bot,
     CalendarDays,
+    ChartNoAxesGantt,
     Code2,
     FileText,
+    Flag,
     Inbox,
     ListChecks,
     MessageSquareText,
@@ -13,6 +16,8 @@ import {
     Search,
     Sparkles,
     Wand2,
+    Waypoints,
+    Workflow,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -20,10 +25,12 @@ import { I18nProvider, useTranslation } from "../i18n";
 import { withDemoPage } from "../i18n/sections/demoPage";
 import { withFeaturesPage } from "../i18n/sections/featuresPage";
 import { withSettings } from "../i18n/sections/settings";
+import { GRAPH_VIEWS_COPY } from "./copy/graphViews";
+import { Clip, ClipStill } from "./kit/Clip";
+import type { ClipName } from "./kit/clips";
 import { DEMO_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
-import { Shot } from "./kit/Shot";
-import { SHOT_ALT } from "./kit/shotAlts";
+import { TabPanel, Tabs } from "./kit/Tabs";
 import { useSyncAppLocale } from "./kit/useSyncAppLocale";
 import type { Lang } from "./lpLang";
 import { FEATURES_META } from "./seo/pageHeads";
@@ -69,6 +76,71 @@ const FEATURE_ICONS: Record<(typeof FEATURE_ORDER)[number], React.ComponentType>
     mcp: Wand2,
 };
 
+/**
+ * The clip on a feature's card. A card is too narrow to read a clip in, so it shows the still, which
+ * opens the clip large. `plan`: the film shows something this plan adds, and the card does not say so.
+ */
+const FEATURE_CLIPS: Partial<Record<(typeof FEATURE_ORDER)[number], ClipName>> = {
+    chat: "thread-to-task",
+    tasks: "line-map",
+    notes: "write-together",
+    inbox: "day-ready",
+    notifications: "message-back",
+    spotlight: "find-anything",
+    genos: "answer-check",
+    agent: "thread-to-plan",
+    mcp: "you-choose",
+};
+const CLIP_PLAN: Partial<Record<ClipName, string>> = { "thread-to-plan": "Pro" };
+
+const GRAPH_VIEWS = [
+    { key: "lineMap", clip: "line-map", Icon: Waypoints },
+    { key: "runway", clip: "runway", Icon: Flag },
+    { key: "workload", clip: "workload", Icon: ChartNoAxesGantt },
+    { key: "graph", clip: "graph-links", Icon: Workflow },
+] as const;
+
+/** The task graph's four views, one film each (Ken's yes on MIP-3213). */
+function GraphViews({ lang }: { lang: Lang }) {
+    const copy = GRAPH_VIEWS_COPY[lang];
+    const [active, setActive] = useState<(typeof GRAPH_VIEWS)[number]["key"]>("lineMap");
+    const view = GRAPH_VIEWS.find((v) => v.key === active) ?? GRAPH_VIEWS[0];
+    return (
+        <section className="lp-section" id="task-graph">
+            <div className="lp-container lp-stack-l">
+                <div className="lp-head">
+                    <p className="lp-kicker">{copy.kicker}</p>
+                    <h2 className="lp-h2">{copy.title}</h2>
+                </div>
+                <Tabs
+                    active={view.key}
+                    idPrefix="lp-graph"
+                    label={copy.kicker}
+                    tabs={GRAPH_VIEWS.map(({ key, Icon }) => ({
+                        key,
+                        label: copy.views[key].label,
+                        Icon,
+                    }))}
+                    onChange={setActive}
+                />
+                <TabPanel className="lp-stack-m lp-graph-view" idPrefix="lp-graph" tab={view.key}>
+                    <p className="lp-lead">{copy.views[view.key].line}</p>
+                    <Clip
+                        key={view.key}
+                        lang={lang}
+                        name={view.clip}
+                        sizes="(max-width: 960px) 100vw, 960px"
+                    />
+                </TabPanel>
+                <Link className="lp-link" to="/docs/task-graph">
+                    {copy.link}
+                    <ArrowRight size={16} aria-hidden />
+                </Link>
+            </div>
+        </section>
+    );
+}
+
 function FeaturesBody({ lang, appHref }: { lang: Lang; appHref: (url: string) => string }) {
     const { t } = useTranslation(withSettings, withFeaturesPage, withDemoPage);
     const copy = t.featuresPage;
@@ -105,7 +177,12 @@ function FeaturesBody({ lang, appHref }: { lang: Lang; appHref: (url: string) =>
                         </div>
                     </div>
                     <div style={{ marginTop: 48, maxWidth: 960 }}>
-                        <Shot alt={SHOT_ALT[lang].tasks} lang={lang} name="tasks" priority />
+                        <Clip
+                            lang={lang}
+                            name="table-or-board"
+                            sizes="(max-width: 960px) 100vw, 960px"
+                            priority
+                        />
                     </div>
                 </div>
             </section>
@@ -133,6 +210,8 @@ function FeaturesBody({ lang, appHref }: { lang: Lang; appHref: (url: string) =>
                 </div>
             </section>
 
+            <GraphViews lang={lang} />
+
             <section className="lp-section lp-section--subtle" id="features">
                 <div className="lp-container lp-stack-l">
                     <div className="lp-head">
@@ -144,8 +223,9 @@ function FeaturesBody({ lang, appHref }: { lang: Lang; appHref: (url: string) =>
                         {FEATURE_ORDER.map((key) => {
                             const item = copy.features.items[key];
                             const Icon = FEATURE_ICONS[key];
+                            const clip = FEATURE_CLIPS[key];
                             return (
-                                <div key={key} className="lp-item">
+                                <div key={key} className="lp-item lp-item--clip">
                                     <span className="lp-item__icon" aria-hidden>
                                         <Icon />
                                     </span>
@@ -156,6 +236,13 @@ function FeaturesBody({ lang, appHref }: { lang: Lang; appHref: (url: string) =>
                                             <li key={bullet}>{bullet}</li>
                                         ))}
                                     </ul>
+                                    {clip && (
+                                        <ClipStill
+                                            badge={CLIP_PLAN[clip]}
+                                            lang={lang}
+                                            name={clip}
+                                        />
+                                    )}
                                 </div>
                             );
                         })}

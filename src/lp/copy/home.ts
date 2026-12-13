@@ -81,7 +81,6 @@ export type HomeCopy = {
         label: string;
         items: Array<{ kind: LineKind; tag: string; what: string; where: string }>;
     };
-    heroAlt: string;
     idea: {
         kicker: string;
         tiles: Array<{ key: IdeaKey; title: string; body: string }>;
@@ -120,7 +119,6 @@ export type HomeCopy = {
             label: string;
             title: string;
             points: string[];
-            alt: string;
         }>;
     };
     receipts: {
@@ -128,8 +126,6 @@ export type HomeCopy = {
         title: string;
         sub: string;
         points: string[];
-        askAlt: string;
-        approvalAlt: string;
     };
     mcp: {
         kicker: string;
@@ -137,14 +133,6 @@ export type HomeCopy = {
         sub: string;
         points: string[];
         clients: Array<{ name: string; state: string; coming?: boolean }>;
-        transcript: {
-            you: string;
-            tool: string;
-            ai: string;
-            approve: string;
-            approveBtn: string;
-            label: string;
-        };
         link: string;
     };
     secretary: {
@@ -153,7 +141,6 @@ export type HomeCopy = {
         sub: string;
         points: Point[];
         privacy: string;
-        alt: string;
     };
     audiences: { title: string; items: Array<{ to: string; title: string; body: string }> };
     trust: { title: string; items: string[] };
@@ -271,8 +258,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 },
             ],
         },
-        heroAlt:
-            "Genosの回答画面。「ホームページの作り直しを止めているものは何ですか？」に、リンクつきのタスクと出典チップを添えて答えている",
         works: {
             label: "連携",
             agents: [
@@ -338,7 +323,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                         "スレッドからタスクを作成。タスクには元のスレッドへのリンクが残ります",
                         "チャットのピン留め、メッセージのフラグ、検索で過去の決定を見つけられます",
                     ],
-                    alt: "Genosのチャット画面。チャンネルの会話とスレッドが開いている",
                 },
                 {
                     key: "tasks",
@@ -349,7 +333,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                         "依存関係、プロジェクトごとのカスタム項目、保存できるフィルター",
                         "変更はタスクの履歴に残り、ブランチ名にタスクIDを含むGitHubのPRは自動でひも付きます",
                     ],
-                    alt: "Genosのタスク一覧。ステータス・担当・優先度・スプリントが並ぶテーブル",
                 },
                 {
                     key: "note",
@@ -360,7 +343,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                         "タスクノートとチャットノートが、説明している仕事のすぐ隣に",
                         "Markdownの取り込みと書き出し",
                     ],
-                    alt: "Genosのノート画面。見出し・チェックリスト・表を含む仕様メモ",
                 },
             ],
         },
@@ -373,8 +355,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 "提案して、待つ。変更はCoreから、複数タスクの計画はProから。承認後にだけ実行されます",
                 "Genos AIは表示言語で回答します。別の言語を指定すれば、その言語で答えます。画面は7言語に対応しています",
             ],
-            askAlt: "Genosの回答。出典のチャット・ノート・タスクがチップで並んでいる",
-            approvalAlt: "Genosが提案した変更の承認カード。承認と却下のボタンがある",
         },
         mcp: {
             kicker: "MCPで接続",
@@ -389,14 +369,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 { name: "Claude", state: "コネクタとして利用可能" },
                 { name: "ChatGPT", state: "対応予定", coming: true },
             ],
-            transcript: {
-                label: "AIアシスタントとの会話の例",
-                you: "Webサイトリニューアルの状況を教えて。",
-                tool: "get_my_briefing",
-                ai: "火曜以降の動きです。framer-motion のスパイク調査は完了し、CSS のみで行く決定になりました。アクセシビリティ監査は Hero と FeatureGrid の完成待ち、モバイル Safari の読み込み遅延は調査中です。次の2件を今日のTo-Doに追加しますか？",
-                approve: "今日のTo-Doに2件を追加",
-                approveBtn: "承認",
-            },
             link: "すべてのツールを見る",
         },
         secretary: {
@@ -417,7 +389,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             ],
             privacy:
                 "AIアプリがどの項目に触れたかというGenosの記録は、あなただけが見られます。オフにすれば削除されます。",
-            alt: "Genosの受信箱。今日やることのレポートが、プロジェクトごとにチップつきで並んでいる",
         },
         audiences: {
             title: "あなたの仕事のかたちに合わせて",
@@ -613,8 +584,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 },
             ],
         },
-        heroAlt:
-            'A Genos answer to "What\'s blocking the homepage rebuild?", with linked tasks and source chips underneath',
         works: {
             // TODO(copy: Ken's final English; Ken to review)
             label: "Integrations",
@@ -691,7 +660,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                         "Create a task from a thread; the task keeps a link back",
                         "Pin chats, flag messages and search to find old decisions",
                     ],
-                    alt: "The Genos chat screen with a channel conversation and a thread open",
                 },
                 {
                     key: "tasks",
@@ -702,7 +670,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                         "Dependencies, per-project custom fields and saved filters",
                         "Task changes are kept in its history; a GitHub PR whose branch name includes the task id links to it automatically",
                     ],
-                    alt: "The Genos task table with status, assignee, priority and sprint columns",
                 },
                 {
                     key: "note",
@@ -713,7 +680,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                         "Task notes and chat notes sit next to the work they explain",
                         "Import and export Markdown",
                     ],
-                    alt: "A Genos note: a spec with headings, a checklist and a table",
                 },
             ],
         },
@@ -726,9 +692,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 "It proposes, then waits: changes start on Core, multi-task plans on Pro, and nothing is saved until you approve",
                 "Genos AI answers in your interface language, or in another language if you ask. The app comes in 7 languages",
             ],
-            askAlt: "A Genos answer with its source chat, note and task shown as chips",
-            approvalAlt:
-                "An approval card for a change Genos proposed, with Approve and Decline buttons",
         },
         mcp: {
             kicker: "Works over MCP",
@@ -743,14 +706,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 { name: "Claude", state: "Available as a connector" },
                 { name: "ChatGPT", state: "Planned", coming: true },
             ],
-            transcript: {
-                label: "An example conversation with an AI assistant",
-                you: "Catch me up on the website redesign.",
-                tool: "get_my_briefing",
-                ai: "Since Tuesday: the framer-motion spike is closed, and the call is CSS-only. The accessibility audit is waiting on the hero and feature grid, and the slow mobile Safari load is still being investigated. Want me to put the next two on today's to-do list?",
-                approve: "Add 2 items to today's to-do list",
-                approveBtn: "Approve",
-            },
             link: "See every tool",
         },
         secretary: {
@@ -773,7 +728,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             ],
             privacy:
                 "The record of which items your AI apps touched is visible only to you. Turn it off and it's deleted.",
-            alt: "The Genos Inbox with a report of today's work, grouped by project with status chips",
         },
         audiences: {
             title: "Made for how you work",

@@ -27,7 +27,10 @@ describe("docs visual guides", () => {
             for (const lang of LANGS) {
                 const text = step[lang];
                 expect(text.title).toBeTruthy();
-                expect(step.shot || step.lpShot || text.flow, text.title).toBeTruthy();
+                expect(
+                    step.shot || step.lpShot || step.clip || text.flow,
+                    text.title
+                ).toBeTruthy();
                 if (step.lpShot) {
                     expect(existsSync(file(`lp/shots/${lang}/${step.lpShot}.webp`))).toBe(true);
                 }
