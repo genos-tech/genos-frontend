@@ -33,12 +33,16 @@ const inFlight = new Map<string, { promise: Promise<ThreadMessageProps[]>; need:
  * them. Left out, it is what the project's table shows on opening (its stored filter, else
  * the ongoing statuses). The store never holds less than it already did: a project that has
  * had Closed loaded keeps being refreshed with Closed (the worker keeps the wider set).
+ *
+ * `fresh` is for a caller that reacts to a write (MIP-3231): a load already running may have
+ * asked before it, so this one does not share it and runs after it.
  */
 export const loadProjectTasks = (
     myself: UserProps,
     projectId: number,
     accessToken: string | null,
-    statuses?: StatusScope
+    statuses?: StatusScope,
+    { fresh = false }: { fresh?: boolean } = {}
 ): Promise<ThreadMessageProps[]> => {
     if (!accessToken) {
         return Promise.resolve([]);
@@ -56,7 +60,7 @@ export const loadProjectTasks = (
           : statuses;
     const key = `${myself.teamId}:${projectId}`;
     const existing = inFlight.get(key);
-    if (existing && scopeCovers(existing.need, need)) return existing.promise;
+    if (!fresh && existing && scopeCovers(existing.need, need)) return existing.promise;
 
     // The tasks-channel worker writes the result into IDB and replies with
     // what it now holds; callers historically typed the return as
@@ -92,7 +96,9 @@ export const loadProjectTasks = (
                   .catch(() => [] as ThreadMessageProps[])
                   // The run just before may have left the store holding enough already.
                   .then((rows) =>
-                      scopeCovers(getProjectScope(projectId).loaded, need) ? rows : start()
+                      !fresh && scopeCovers(getProjectScope(projectId).loaded, need)
+                          ? rows
+                          : start()
                   )
             : start()
         ).finally(() => {

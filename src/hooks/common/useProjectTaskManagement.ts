@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
+import { followTaskCards } from "../../features/tasks/services/followTaskCards";
 import { onTasksBulkChanged } from "../../features/tasks/services/taskEvents";
 import { MILESTONE_LIST_STATUSES } from "../../features/tasks/sprint-milestone/utils/sortMilestones";
 import { useSprintMilestoneManagement } from "../tasks/useSprintMilestoneManagement";
@@ -230,37 +231,59 @@ export const useProjectTaskManagement = ({
         return () => clearInterval(id);
     }, [usePM.currentProject?.projectId, extrasWanted, useSM.loadSprintsForProject, latestRef]);
 
-    // Agent bulk-write invalidator. The agent's approved task writes
-    // (create_task_plan, update_tasks_bulk, ...) mutate tasks AND
-    // milestones outside every UI flow above, so without this the table
-    // / diagram / milestone list show stale data until a reload or
-    // focus cycle. Re-run the same network refresh the focus handler
-    // uses, plus the milestone slice (a plan can create a milestone;
-    // a bulk update changes the rollup counts) and the open milestone
-    // preview if any.
-    useEffect(() => {
-        const { usePM, useTM, useSM } = latestRef.current;
-        return onTasksBulkChanged((detail) => {
-            const projectId = detail.projectId ?? usePM.currentProject?.projectId;
-            if (!projectId) return;
-            void usePM.refreshProjectTasks(projectId);
+    // Read one project's rows again after writes made outside every UI flow above
+    // (Genos AI, an AI app, a teammate): the same network refresh the focus handler
+    // uses, plus the milestone slice (a plan can create a milestone; a bulk update
+    // changes the rollup counts) and the open milestone preview if any.
+    const refetchProject = useCallback(
+        (projectId: number) => {
+            const { usePM, useTM, useSM } = latestRef.current;
+            const reads: unknown[] = [usePM.refreshProjectTasks(projectId, { fresh: true })];
             // Neither wanted nor held: read fresh when something first shows them. The chat filter
             // loads this list without saying so, hence "held". Asked at the time of the event:
-            // this listener may be older than the answer.
+            // a listener may be older than the answer.
             const latest = latestRef.current.useSM;
             if (
                 latest.projectExtrasDemanded ||
                 latest.projectMilestones[projectId] !== undefined
             ) {
-                void useSM.loadMilestonesForProject(projectId, {
-                    statuses: MILESTONE_LIST_STATUSES,
-                });
+                reads.push(
+                    useSM.loadMilestonesForProject(projectId, {
+                        statuses: MILESTONE_LIST_STATUSES,
+                    })
+                );
             }
             if (useTM.currentPreviewMilestoneId !== -1) {
-                void useSM.refreshMilestone(useTM.currentPreviewMilestoneId);
+                reads.push(useSM.refreshMilestone(useTM.currentPreviewMilestoneId));
             }
-        });
-    }, [usePM.currentProject, useTM.currentPreviewMilestoneId, latestRef]);
+            return Promise.all(reads);
+        },
+        [latestRef]
+    );
+
+    // Agent bulk-write invalidator. The agent's approved task writes
+    // (create_task_plan, update_tasks_bulk, ...) mutate tasks AND
+    // milestones, so without this the table / diagram / milestone list show
+    // stale data until a reload or focus cycle.
+    useEffect(
+        () =>
+            onTasksBulkChanged((detail) => {
+                const projectId =
+                    detail.projectId ?? latestRef.current.usePM.currentProject?.projectId;
+                if (projectId) void refetchProject(projectId);
+            }),
+        [latestRef, refetchProject]
+    );
+
+    // A task card posted or rewritten in the open project's chat (MIP-3231).
+    useEffect(
+        () =>
+            followTaskCards({
+                openProjectId: () => latestRef.current.usePM.currentProject?.projectId,
+                refresh: refetchProject,
+            }),
+        [latestRef, refetchProject]
+    );
 
     // (B) — re-run loadUpdatedTask whenever the row in `allTasks` for
     // the currently-previewed task has a newer `updatedAt` than what

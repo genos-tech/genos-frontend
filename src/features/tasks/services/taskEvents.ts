@@ -104,6 +104,23 @@ export const onTasksBulkChanged = (cb: (detail: TasksBulkChangedDetail) => void)
     return () => window.removeEventListener(BULK_EVENT_NAME, handler);
 };
 
+// "A task card was posted or rewritten in a project chat": a task there was made or
+// changed, by anyone, an AI app included. Carries the chat, which names the project.
+
+const TASK_CARD_EVENT = "genos:task-card-pushed";
+
+export const emitTaskCardPushed = (channelId: string): void => {
+    window.dispatchEvent(
+        new CustomEvent<{ channelId: string }>(TASK_CARD_EVENT, { detail: { channelId } })
+    );
+};
+
+export const onTaskCardPushed = (cb: (channelId: string) => void): (() => void) => {
+    const handler = (e: Event) => cb((e as CustomEvent<{ channelId: string }>).detail.channelId);
+    window.addEventListener(TASK_CARD_EVENT, handler);
+    return () => window.removeEventListener(TASK_CARD_EVENT, handler);
+};
+
 // "The live connection came back, or the tab was left for a while: anything
 // announced in the meantime was missed." A comment broadcast while the socket
 // is down is never replayed, so the open task's comments and activity have to
