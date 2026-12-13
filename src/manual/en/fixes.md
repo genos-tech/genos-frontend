@@ -35,7 +35,8 @@ settings:
 ## "Your plan doesn't include…"
 
 - **Connecting an AI app shows "Not on your plan"**: connecting AI apps starts at Core. See Settings > **Plan & Usage**.
-- **A connected app shows "Paused"**: your plan does not include connected apps right now. It stays in the list and works again on Core or above.
+- **A connected app shows "Paused"**: if it has a **Re-enable** button, Genos paused it after unusual activity. Press the button if you know why it happened; otherwise revoke the app. If the line under it says your plan doesn't include connected apps, it stays in the list and works again on Core or above.
+- **An API key shows "Paused"**: Genos paused it after unusual activity. See "A paused key or app" in "API keys and webhooks, step by step".
 - **A schedule says it is paused because of your plan**: scheduled reports start at Core. Your schedules are kept and resume when you upgrade.
 - **"Webhooks aren't included in your team's plan"**: webhooks start at Core. The team's plan or the team owner's plan counts.
 - **An HTML page won't import**: HTML pages start at Core. A page over your plan's size limit is refused too, and so is a page that would take you past your HTML storage.
