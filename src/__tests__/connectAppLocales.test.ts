@@ -23,6 +23,7 @@ const OTHERS = { ja, zh, es, fr, hi, ar } as const;
 const NAMES = Object.keys(OTHERS) as Array<keyof typeof OTHERS>;
 const EN = en.settings.connectedApps.connect;
 const KEYS = Object.keys(EN) as Array<keyof typeof EN>;
+const PRODUCT_NAMES = new Set(["Claude Code"]);
 
 describe("Connect an AI app has every string in every locale", () => {
     it.each(NAMES)("%s defines every key English has, and none it does not", (name) => {
@@ -59,6 +60,19 @@ describe("Connect an AI app has every string in every locale", () => {
             expect(text).toContain("17");
         }
         expect(own?.connectedApps?.connectAi?.keyNote).toContain("claude mcp remove genos");
+    });
+
+    it.each(NAMES)("%s leaves no English sentence or label in place (MIP-3243)", (name) => {
+        const own = OTHERS[name].settings?.connectedApps?.connect;
+        // A single word ("Claude", "ChatGPT") or a product name reads the same in every language.
+        const untranslated = KEYS.filter((key) => {
+            const english = [EN[key]].flat() as string[];
+            const local = [own?.[key]].flat() as string[];
+            return english.some(
+                (text, i) => text.includes(" ") && !PRODUCT_NAMES.has(text) && local[i] === text
+            );
+        });
+        expect({ name, untranslated }).toEqual({ name, untranslated: [] });
     });
 
     it.each(NAMES)("%s never bakes the address or the command into the catalog", (name) => {

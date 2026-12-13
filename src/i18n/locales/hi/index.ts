@@ -994,12 +994,12 @@ export const hi: DeepPartial<FullMessages> = {
                 pluginTitle: "claude.ai और Claude Desktop में वैकल्पिक: Genos प्लगइन",
                 pluginIntro:
                     "प्लगइन Genos की ऐसी स्किल जोड़ता है जिन्हें आप नाम से बुलाते हैं, जैसे /genos:catchup। Claude Code को यह ऊपर के चरणों में मिल जाता है। कनेक्शन इसके बिना भी काम करता है।",
-                pluginCopyAria: "Copy the plugin commands",
+                pluginCopyAria: "प्लगइन के कमांड कॉपी करें",
                 pluginDesktopLabel:
                     "claude.ai या Claude Desktop: zip डाउनलोड करें, Plugins (या Customize, फिर Plugins) खोलें, Add दबाएँ, फिर Upload plugin चुनें।",
-                pluginRepoLink: "Plugin page on GitHub",
-                pluginZipLink: "Download the zip",
-                pluginNote: "The plugin needs the same plan as the connector: Core or above.",
+                pluginRepoLink: "GitHub पर प्लगइन पेज",
+                pluginZipLink: "zip डाउनलोड करें",
+                pluginNote: "प्लगइन के लिए कनेक्टर वाला ही प्लान चाहिए: Core या उससे ऊपर।",
                 menuNote:
                     "दूसरे ऐप में मेनू के नाम बदलते रहते हैं: कनेक्टर या कस्टम MCP सर्वर देखें।",
             },
