@@ -1,5 +1,7 @@
 import { ArrowRight, CheckCircle2, Plus } from "lucide-react";
 
+import { Clip } from "./kit/Clip";
+import type { ClipName } from "./kit/clips";
 import { DEMO_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { Shot } from "./kit/Shot";
@@ -21,15 +23,21 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * Copy lives in `segments/<key>.ts`; nothing here is audience-specific.
  */
 
-/** Which real screenshot illustrates which part of each audience's page. */
+/** A real screenshot, or a clip of the app. */
+type Picture = ShotName | { clip: ClipName };
+
+/** Which picture illustrates which part of each audience's page. */
 const SEGMENT_SHOTS: Record<
     SegmentKey,
-    { hero: ShotName; features: [ShotName, ShotName, ShotName] }
+    { hero: ShotName; features: [Picture, Picture, Picture] }
 > = {
     research: { hero: "note", features: ["note", "ask", "tasks"] },
-    teams: { hero: "tasks", features: ["note", "approval", "tasks"] },
-    projects: { hero: "board", features: ["chat", "task", "tasks"] },
-    students: { hero: "todo", features: ["note", "todo", "ask"] },
+    teams: { hero: "tasks", features: ["note", "approval", { clip: "workload" }] },
+    projects: {
+        hero: "board",
+        features: ["chat", { clip: "graph-links" }, { clip: "all-milestones" }],
+    },
+    students: { hero: "todo", features: ["note", { clip: "plan-today" }, "ask"] },
 };
 
 function SegmentBody({
@@ -136,35 +144,40 @@ function SegmentBody({
                 </div>
             </section>
 
-            {t.features.map((feature, index) => (
-                <section
-                    key={feature.title}
-                    className={index % 2 === 1 ? "lp-section lp-section--subtle" : "lp-section"}
-                >
-                    <div
-                        className={`lp-container lp-split${index % 2 === 1 ? " lp-split--flip" : ""}`}
+            {t.features.map((feature, index) => {
+                const picture = shots.features[index];
+                return (
+                    <section
+                        key={feature.title}
+                        className={
+                            index % 2 === 1 ? "lp-section lp-section--subtle" : "lp-section"
+                        }
                     >
-                        <div className="lp-stack-m">
-                            {index === 0 && <p className="lp-kicker">{labels.features}</p>}
-                            <h2 className="lp-h2">{feature.title}</h2>
-                            <p className="lp-lead">{feature.subtitle}</p>
-                            <ul className="lp-points">
-                                {feature.bullets.map((bullet) => (
-                                    <li key={bullet}>
-                                        <CheckCircle2 aria-hidden />
-                                        <span>{bullet}</span>
-                                    </li>
-                                ))}
-                            </ul>
+                        <div
+                            className={`lp-container lp-split${index % 2 === 1 ? " lp-split--flip" : ""}`}
+                        >
+                            <div className="lp-stack-m">
+                                {index === 0 && <p className="lp-kicker">{labels.features}</p>}
+                                <h2 className="lp-h2">{feature.title}</h2>
+                                <p className="lp-lead">{feature.subtitle}</p>
+                                <ul className="lp-points">
+                                    {feature.bullets.map((bullet) => (
+                                        <li key={bullet}>
+                                            <CheckCircle2 aria-hidden />
+                                            <span>{bullet}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            {typeof picture === "string" ? (
+                                <Shot alt={alt[picture]} lang={lang} name={picture} />
+                            ) : (
+                                <Clip lang={lang} name={picture.clip} />
+                            )}
                         </div>
-                        <Shot
-                            alt={alt[shots.features[index]]}
-                            lang={lang}
-                            name={shots.features[index]}
-                        />
-                    </div>
-                </section>
-            ))}
+                    </section>
+                );
+            })}
 
             <section className="lp-section" id="ask">
                 <div className="lp-container lp-split" style={{ alignItems: "start" }}>

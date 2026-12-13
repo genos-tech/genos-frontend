@@ -20,6 +20,8 @@ import {
 } from "./copy/quickStart";
 import { Flow } from "./guides/Flow";
 import { GUIDE_SHOTS } from "./guides/guideShots";
+import { Clip } from "./kit/Clip";
+import type { ClipName } from "./kit/clips";
 import { LpShell } from "./kit/LpShell";
 import type { Lang } from "./lpLang";
 import { QuickStartDiagram } from "./quickstart/QuickStartDiagram";
@@ -41,6 +43,12 @@ import { useDocumentMeta } from "./useDocumentMeta";
 
 const SIZES = shotSizes as unknown as Record<string, [number, number]>;
 const APPS: readonly QuickStartApp[] = ["claudeCode", "claude", "chatgpt"];
+/** The whole of a tab's steps in one film, above them. */
+const APP_CLIP: Partial<Record<QuickStartApp, ClipName>> = {
+    claudeCode: "claude-connect",
+    claude: "claude-add-connector",
+};
+const CLIP_SIZES = "(max-width: 960px) 100vw, 912px";
 const SECTIONS = ["connect", "setup", "work", "skills", "trouble"] as const;
 
 const TOKEN = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/;
@@ -310,6 +318,7 @@ function Connect({ c, lang }: { c: QuickStartCopy; lang: Lang }) {
     const [app, setApp] = useState<QuickStartApp>("claudeCode");
     const refs = useRef<Partial<Record<QuickStartApp, HTMLButtonElement | null>>>({});
     const tab = c.connect.tabs[app];
+    const clip = APP_CLIP[app];
 
     // Arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation).
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -354,6 +363,7 @@ function Connect({ c, lang }: { c: QuickStartCopy; lang: Lang }) {
                 id={`${id}-panel`}
                 role="tabpanel"
             >
+                {clip && <Clip lang={lang} name={clip} sizes={CLIP_SIZES} />}
                 <Steps c={c} lang={lang} steps={tab.steps} />
                 {tab.after && (
                     <p className="lp-small lp-qs-after">
@@ -485,6 +495,7 @@ function QuickStartBody({ lang }: { lang: Lang }) {
                 </Section>
 
                 <Section heading={c.setup.heading} id="setup" lead={c.setup.lead}>
+                    <Clip lang={lang} name="claude-setup" sizes={CLIP_SIZES} />
                     <Steps c={c} lang={lang} steps={c.setup.steps} />
                     <details className="lp-qs-rules">
                         <summary>{c.setup.rulesSummary}</summary>
@@ -508,11 +519,13 @@ function QuickStartBody({ lang }: { lang: Lang }) {
                 </Section>
 
                 <Section heading={c.work.heading} id="work" lead={c.work.lead}>
+                    <Clip lang={lang} name="claude-bug" sizes={CLIP_SIZES} />
                     <Steps c={c} lang={lang} steps={c.work.steps} />
                     <p className="lp-caption">{c.work.source}</p>
                 </Section>
 
                 <Section heading={c.skills.heading} id="skills" lead={c.skills.lead}>
+                    <Clip lang={lang} name="claude-plan" sizes={CLIP_SIZES} />
                     <Skills c={c.skills} />
                 </Section>
 

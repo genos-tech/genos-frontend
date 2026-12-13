@@ -1,3 +1,4 @@
+import type { ClipName } from "../kit/clips";
 import type { ShotName } from "../kit/shots";
 import type { Lang } from "../lpLang";
 
@@ -25,6 +26,11 @@ export type GuideStep = Record<Lang, GuideText> & {
     shot?: string;
     /** A picture the home page already uses, under `public/lp/shots/<lang>/`. */
     lpShot?: ShotName;
+    /**
+     * A film of the step (`kit/clips.ts`), in place of a picture. It comes first: a step may still
+     * have a picture under it that shows more of the screen, with numbered words.
+     */
+    clip?: ClipName;
     /** The boxes under `flow` are alternatives, not steps: draw no arrows. */
     set?: boolean;
 };
@@ -92,22 +98,21 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
         },
         {
-            shot: "message-menu",
+            clip: "message-back",
             en: {
                 title: "Point at a message, then “…”",
-                line: "Reply in thread, flag for later, add to To-Do, or ask Genos about it.",
-                pins: ["Remind me: it comes back at a time you pick"],
+                line: "Remind me brings it back at a time you pick. You can also reply in thread, flag it, add it to To-Do, or ask Genos about it.",
             },
             ja: {
                 title: "メッセージの「…」から",
-                line: "スレッドで返信、フラグ、To-Doに追加、Genosに質問ができます。",
-                pins: ["リマインド：指定した時刻にもう一度お知らせ"],
+                line: "「リマインド」で、指定した時刻にもう一度お知らせ。スレッドで返信、フラグ、To-Doに追加、Genosに質問もできます。",
             },
         },
     ],
     tasks: [
         {
             shot: "tasks",
+            clip: "howto-first-project",
             en: {
                 title: "A project is a table of tasks",
                 pins: ["New task", "Filters", "Status", "A milestone and its tasks"],
@@ -175,16 +180,16 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
         },
         {
-            shot: "line-map-link",
+            clip: "howto-link",
             en: {
                 title: "Drag to link two tasks",
                 line: "Undo takes it back.",
-                pins: ["Drag the handle of the first task", "Drop it on the task it blocks"],
+                flow: ["Drag the handle of the first task", "Drop it on the task it blocks"],
             },
             ja: {
                 title: "ドラッグでタスクをつなぐ",
                 line: "「元に戻す」で取り消せます。",
-                pins: ["先に終わるタスクのハンドルをドラッグ", "ブロックされるタスクの上で離す"],
+                flow: ["先に終わるタスクのハンドルをドラッグ", "ブロックされるタスクの上で離す"],
             },
         },
         {
@@ -212,16 +217,14 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
         },
         {
-            shot: "working-days",
+            clip: "working-days",
             en: {
                 title: "Choose the days your project works",
-                line: "In the project profile. The views count these days and shade the others.",
-                pins: ["The owner or an editor turns days on and off"],
+                line: "In the project profile. The owner or an editor turns days on and off; the views count these days and shade the others.",
             },
             ja: {
                 title: "プロジェクトの稼働日を選ぶ",
-                line: "プロジェクトのプロフィールで設定します。ビューは稼働日だけを数え、ほかの曜日を網かけにします。",
-                pins: ["オーナーか編集者が曜日をオン・オフ"],
+                line: "プロジェクトのプロフィールで、オーナーか編集者が曜日をオン・オフします。ビューは稼働日だけを数え、ほかの曜日を網かけにします。",
             },
         },
         {
@@ -302,33 +305,31 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
         },
         {
-            shot: "skills",
+            clip: "howto-skill",
             en: {
                 title: "Type / to run a skill",
                 line: "A skill is a note of written steps with a name.",
-                pins: ["Type /", "Pick the skill"],
+                flow: ["Type /", "Pick the skill"],
             },
             ja: {
                 title: "「/」でスキルを実行",
                 line: "スキルは、手順を書いて名前を付けたノートです。",
-                pins: ["「/」を入力", "スキルを選ぶ"],
+                flow: ["「/」を入力", "スキルを選ぶ"],
             },
         },
         {
-            shot: "schedules",
+            clip: "howto-report",
             en: {
                 title: "Reports on a schedule",
-                line: "Settings → Genos. Most reports use no AI. Core and above.",
-                pins: ["Run now, or let it run on time"],
+                line: "Settings → Genos. Run one now, or let it run on time. Most reports use no AI. Core and above.",
             },
             ja: {
                 title: "定期レポート",
-                line: "設定 → Genos。多くのレポートはAIを使いません。Core以上。",
-                pins: ["「今すぐ実行」も、定時実行も"],
+                line: "設定 → Genos。「今すぐ実行」も、定時実行もできます。多くのレポートはAIを使いません。Core以上。",
             },
         },
         {
-            shot: "dashboard",
+            clip: "dashboard-updates",
             en: {
                 title: "A dashboard page that updates itself",
                 line: "Each run replaces the page with new numbers. Core and above.",
@@ -342,6 +343,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
     searching: [
         {
             shot: "ask",
+            clip: "howto-ask",
             en: {
                 title: "One box: search and ask",
                 pins: [
@@ -423,6 +425,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
     ],
     teams: [
         {
+            clip: "howto-invite",
             en: {
                 title: "Bring people in",
                 line: "Team menu → Show Team Profile. Invite links last 7 days.",
@@ -458,6 +461,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
     ],
     "cross-team": [
         {
+            clip: "howto-share",
             en: {
                 title: "Share one thing with another company",
                 line: "They see only what you shared: one chat, project or note folder.",
@@ -589,6 +593,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
     connecting: [
         {
             shot: "connect",
+            clip: "claude-add-connector",
             en: {
                 title: "Connect Claude, no API key",
                 line: "Connect once. Settings → Developer, Core and above.",
@@ -601,7 +606,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
         },
         {
-            lpShot: "record",
+            clip: "who-wrote-what",
             en: {
                 title: "Then you can see who wrote what",
                 line: "Entries made through a connected app are marked. Entries you type in Genos do not.",

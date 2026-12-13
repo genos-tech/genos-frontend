@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useState, type CSSProperties } from "react";
 import {
     ArrowRight,
     CheckCircle2,
@@ -18,11 +18,14 @@ import { Link } from "react-router-dom";
 
 import claudeMark from "../assets/ai-apps/claude.svg";
 import { HOME_COPY, type HomeCopy, type IdeaKey, type LineKind } from "./copy/home";
+import { Clip } from "./kit/Clip";
+import type { ClipName } from "./kit/clips";
 import { DEMO_URL, SIGNUP_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { Shot } from "./kit/Shot";
 import { SHOT_ALT } from "./kit/shotAlts";
 import { shotRect } from "./kit/shots";
+import { TabPanel, Tabs } from "./kit/Tabs";
 import type { Lang } from "./lpLang";
 import { mcpToolFloor } from "./mcpTools";
 import { useDocumentMeta } from "./useDocumentMeta";
@@ -39,8 +42,9 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * Genos, MCP, the secretary, audiences, trust and plans, the other FAQ),
  * reordered and not rewritten.
  *
- * Every picture is a real screenshot of the demo workspace (`kit/Shot`), so the
- * page shows exactly what "Try the demo" opens.
+ * Every picture is a real screenshot of the demo workspace (`kit/Shot`) or a short film of the
+ * real app and the real Claude (`kit/Clip`, MIP-3219), so the page shows what "Try the demo" opens.
+ * The first screen stays a still picture: nothing above the fold waits for a film.
  */
 
 const LINE_ICON: Record<LineKind, typeof MessageSquareText> = {
@@ -143,14 +147,14 @@ function Hero({ t, lang, appHref }: { t: HomeCopy; lang: Lang; appHref: (u: stri
                             {t.hero.secondary}
                         </a>
                     </div>
-                    {/* TODO(recording): "Watch a real session" goes here, as a third button
-                        or a link under the note, once a real recording exists (Ken, 2026-11-20:
-                        the hero shows only the product screenshot until then). Nothing is
-                        drawn for it now: no chat card, no placeholder button. */}
                     <p className="lp-small">{t.hero.note}</p>
                 </div>
 
                 <div className="lp-hero__panel">
+                    {/* The slot of the 60 s film (MIP-3218), once Ken has said yes to it: its muted
+                        16 s loop takes the place of HeroProof as a `Clip` with `priority` (the still
+                        stays the first paint), and the enlarge button opens the full film, with the
+                        music credit under it. */}
                     {/* The marks in the picture are the app's own, drawn from rows the demo workspace
                         stamped (genos-api, MIP-1740). The two labels over it are HTML (HeroProof). */}
                     <HeroProof lang={lang} t={t} />
@@ -161,7 +165,10 @@ function Hero({ t, lang, appHref }: { t: HomeCopy; lang: Lang; appHref: (u: stri
     );
 }
 
-function Idea({ t }: { t: HomeCopy }) {
+/** A clip as wide as the page's content. */
+const WIDE_CLIP = "(max-width: 1200px) 100vw, 1152px";
+
+function Idea({ t, lang }: { t: HomeCopy; lang: Lang }) {
     return (
         <section className="lp-section lp-section--flush lp-section--tight" id="idea">
             <div className="lp-container lp-stack-l">
@@ -185,12 +192,13 @@ function Idea({ t }: { t: HomeCopy }) {
                         );
                     })}
                 </ol>
+                <Clip lang={lang} name="next-session" sizes={WIDE_CLIP} />
             </div>
         </section>
     );
 }
 
-function HowItWorks({ t }: { t: HomeCopy }) {
+function HowItWorks({ t, lang }: { t: HomeCopy; lang: Lang }) {
     return (
         <section className="lp-section" id="how">
             <div className="lp-container lp-stack-l">
@@ -215,6 +223,7 @@ function HowItWorks({ t }: { t: HomeCopy }) {
                         );
                     })}
                 </ol>
+                <Clip lang={lang} name="claude-records" sizes={WIDE_CLIP} />
                 <p className="lp-small">
                     {t.how.plan}{" "}
                     <Link className="lp-link" to={CONNECT_PATH}>
@@ -244,7 +253,7 @@ function AgentRecord({ t, lang }: { t: HomeCopy; lang: Lang }) {
                         lang={lang}
                         name="tasks"
                     />
-                    <Shot alt={alt.note} caption={t.record.noteCaption} lang={lang} name="note" />
+                    <Clip caption={t.record.noteCaption} lang={lang} name="decision-reason" />
                 </div>
                 <ul className="lp-points lp-points--cols">
                     {t.record.points.map((point) => (
@@ -262,14 +271,15 @@ function AgentRecord({ t, lang }: { t: HomeCopy; lang: Lang }) {
 }
 
 /** The same record with a team: who else can read it, and what stays private. */
-function WithTeam({ t }: { t: HomeCopy }) {
+function WithTeam({ t, lang }: { t: HomeCopy; lang: Lang }) {
     return (
         <section className="lp-section lp-section--tight" id="team">
-            <div className="lp-container">
+            <div className="lp-container lp-split">
                 <div className="lp-head">
                     <h2 className="lp-h2">{t.team.title}</h2>
                     <p className="lp-lead">{t.team.body}</p>
                 </div>
+                <Clip lang={lang} name="teammate-finds" />
             </div>
         </section>
     );
@@ -341,7 +351,11 @@ function DecisionLine({ t, lang }: { t: HomeCopy; lang: Lang }) {
                             );
                         })}
                     </ol>
-                    <Shot alt={t.heroAlt} lang={lang} name="ask" />
+                    <Clip
+                        lang={lang}
+                        name="answer-check"
+                        sizes="(max-width: 980px) 100vw, 860px"
+                    />
                 </div>
             </div>
         </section>
@@ -349,23 +363,16 @@ function DecisionLine({ t, lang }: { t: HomeCopy; lang: Lang }) {
 }
 
 const TAB_ICON = { chat: MessageSquareText, tasks: ClipboardCheck, note: FileText } as const;
-const TAB_SHOT = { chat: "chat", tasks: "tasks", note: "note" } as const;
+const TAB_CLIP: Record<keyof typeof TAB_ICON, ClipName> = {
+    chat: "thread-to-task",
+    tasks: "line-map",
+    note: "write-together",
+};
 
 function Workspace({ t, lang }: { t: HomeCopy; lang: Lang }) {
-    const [active, setActive] = useState(0);
-    const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const tabs = t.workspace.tabs;
-    const tab = tabs[active];
-
-    // Arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation).
-    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-        if (!delta) return;
-        event.preventDefault();
-        const next = (active + delta + tabs.length) % tabs.length;
-        setActive(next);
-        tabRefs.current[next]?.focus();
-    };
+    const [active, setActive] = useState(tabs[0].key);
+    const tab = tabs.find((item) => item.key === active) ?? tabs[0];
 
     return (
         <section className="lp-section" id="workspace">
@@ -375,40 +382,14 @@ function Workspace({ t, lang }: { t: HomeCopy; lang: Lang }) {
                     <h2 className="lp-h2">{t.workspace.title}</h2>
                     <p className="lp-lead">{t.workspace.sub}</p>
                 </div>
-                <div
-                    aria-label={t.workspace.kicker}
-                    className="lp-tabs"
-                    role="tablist"
-                    onKeyDown={onKeyDown}
-                >
-                    {tabs.map((item, index) => {
-                        const Icon = TAB_ICON[item.key];
-                        return (
-                            <button
-                                key={item.key}
-                                ref={(el) => {
-                                    tabRefs.current[index] = el;
-                                }}
-                                aria-controls={`lp-tab-panel-${item.key}`}
-                                aria-selected={index === active}
-                                id={`lp-tab-${item.key}`}
-                                role="tab"
-                                tabIndex={index === active ? 0 : -1}
-                                type="button"
-                                onClick={() => setActive(index)}
-                            >
-                                <Icon aria-hidden />
-                                {item.label}
-                            </button>
-                        );
-                    })}
-                </div>
-                <div
-                    aria-labelledby={`lp-tab-${tab.key}`}
-                    className="lp-split"
-                    id={`lp-tab-panel-${tab.key}`}
-                    role="tabpanel"
-                >
+                <Tabs
+                    active={tab.key}
+                    idPrefix="lp-tab"
+                    label={t.workspace.kicker}
+                    tabs={tabs.map(({ key, label }) => ({ key, label, Icon: TAB_ICON[key] }))}
+                    onChange={setActive}
+                />
+                <TabPanel className="lp-split" idPrefix="lp-tab" tab={tab.key}>
                     <div className="lp-stack-m">
                         <h3 className="lp-h3">{tab.title}</h3>
                         <ul className="lp-points">
@@ -420,8 +401,9 @@ function Workspace({ t, lang }: { t: HomeCopy; lang: Lang }) {
                             ))}
                         </ul>
                     </div>
-                    <Shot alt={tab.alt} lang={lang} name={TAB_SHOT[tab.key]} />
-                </div>
+                    {/* One per tab, so another tab starts its clip from the beginning. */}
+                    <Clip key={tab.key} lang={lang} name={TAB_CLIP[tab.key]} />
+                </TabPanel>
             </div>
         </section>
     );
@@ -444,14 +426,13 @@ function Receipts({ t, lang }: { t: HomeCopy; lang: Lang }) {
                         ))}
                     </ul>
                 </div>
-                <Shot alt={t.receipts.approvalAlt} lang={lang} name="approval" />
+                <Clip lang={lang} name="asks-first" />
             </div>
         </section>
     );
 }
 
-function Mcp({ t }: { t: HomeCopy }) {
-    const tr = t.mcp.transcript;
+function Mcp({ t, lang }: { t: HomeCopy; lang: Lang }) {
     return (
         <section className="lp-section" id="mcp">
             <div className="lp-container lp-split">
@@ -486,22 +467,7 @@ function Mcp({ t }: { t: HomeCopy }) {
                         <ArrowRight size={16} aria-hidden />
                     </Link>
                 </div>
-                {/* Our own style on purpose: an illustration of the flow, not a
-                    copy of any assistant's interface. */}
-                <figure aria-label={tr.label} className="lp-transcript" style={{ margin: 0 }}>
-                    <p className="lp-msg lp-msg--you">{tr.you}</p>
-                    <p className="lp-tool" translate="no">
-                        {tr.tool}
-                    </p>
-                    <p className="lp-msg lp-msg--ai">{tr.ai}</p>
-                    <div className="lp-approve">
-                        <ShieldCheck size={16} aria-hidden />
-                        <span>{tr.approve}</span>
-                        <span className="lp-btn lp-btn--primary lp-btn--sm" aria-hidden>
-                            {tr.approveBtn}
-                        </span>
-                    </div>
-                </figure>
+                <Clip lang={lang} name="claude-catchup" />
             </div>
         </section>
     );
@@ -528,7 +494,7 @@ function Secretary({ t, lang }: { t: HomeCopy; lang: Lang }) {
                     </ul>
                     <p className="lp-small">{t.secretary.privacy}</p>
                 </div>
-                <Shot alt={t.secretary.alt} lang={lang} name="inbox" />
+                <Clip lang={lang} name="day-ready" />
             </div>
         </section>
     );
@@ -659,17 +625,17 @@ function HomeBody({ lang, appHref }: { lang: Lang; appHref: (u: string) => strin
     return (
         <>
             <Hero appHref={appHref} lang={lang} t={t} />
-            <HowItWorks t={t} />
-            <Idea t={t} />
+            <HowItWorks lang={lang} t={t} />
+            <Idea lang={lang} t={t} />
             <AgentRecord lang={lang} t={t} />
-            <WithTeam t={t} />
+            <WithTeam lang={lang} t={t} />
             <WorksWith t={t} />
             <Faq id="questions" items={t.questions.items} title={t.questions.title} />
             {/* From here down is the earlier page, reordered and not rewritten (MIP-1611). */}
             <DecisionLine lang={lang} t={t} />
             <Workspace lang={lang} t={t} />
             <Receipts lang={lang} t={t} />
-            <Mcp t={t} />
+            <Mcp lang={lang} t={t} />
             <Secretary lang={lang} t={t} />
             <Audiences t={t} />
             <TrustAndPlans t={t} />

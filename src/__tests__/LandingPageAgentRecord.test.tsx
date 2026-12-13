@@ -381,7 +381,7 @@ describe("the team section (MIP-1738)", () => {
     });
 
     it.each(LANGS)(
-        "%s: one heading and one paragraph, after the one-person story, nothing to click",
+        "%s: one heading and one paragraph, after the one-person story, no link away",
         (lang) => {
             const { container } = renderHome(lang);
             const section = container.querySelector("#team") as HTMLElement;
@@ -389,7 +389,9 @@ describe("the team section (MIP-1738)", () => {
             expect(section.querySelector("h2")?.textContent).toBe(HOME_COPY[lang].team.title);
             expect(section.querySelector("p")?.textContent).toBe(HOME_COPY[lang].team.body);
             expect(section.querySelectorAll("h2, p")).toHaveLength(2);
-            expect(section.querySelectorAll("a, button")).toHaveLength(0);
+            // Only the clip's own two tools (pause, enlarge): nothing leads away from the page.
+            expect(section.querySelectorAll("a")).toHaveLength(0);
+            expect(section.querySelectorAll("button:not(.lp-clip button)")).toHaveLength(0);
         }
     );
 

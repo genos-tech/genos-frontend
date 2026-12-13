@@ -53,6 +53,7 @@ const TYPES = {
     ".webp": "image/webp",
     ".gif": "image/gif",
     ".ico": "image/x-icon",
+    ".mp4": "video/mp4",
     ".woff": "font/woff",
     ".woff2": "font/woff2",
     ".ttf": "font/ttf",
@@ -200,6 +201,20 @@ const loadLocaleChunks = (dist) => {
         : null;
 };
 
+/**
+ * The part of a file a `Range` header asks for: `{ start, end }` (both included), "bad" when it lies
+ * outside the file, or null for no range or a form we answer with the whole file (several parts).
+ */
+export const parseRange = (header, size) => {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(String(header ?? "").trim());
+    if (!match || (match[1] === "" && match[2] === "")) return null;
+    const last = size - 1;
+    // `bytes=-500`: the last 500 bytes.
+    const start = match[1] === "" ? Math.max(0, size - Number(match[2])) : Number(match[1]);
+    const end = match[1] === "" || match[2] === "" ? last : Math.min(Number(match[2]), last);
+    return start > last || start > end ? "bad" : { start, end };
+};
+
 export const createSpaServer = (distDir) => {
     const dist = resolve(distDir);
     const rules = loadHeaderRules(dist);
@@ -241,6 +256,23 @@ export const createSpaServer = (distDir) => {
             if (req.headers["if-none-match"] === etag) {
                 res.statusCode = 304;
                 return res.end();
+            }
+        }
+        // Safari plays a film only from a server that answers byte ranges (MIP-3219).
+        if (status === 200 && type.startsWith("video/")) {
+            res.setHeader("Accept-Ranges", "bytes");
+            const ifRange = req.headers["if-range"];
+            const range =
+                ifRange && ifRange !== etag ? null : parseRange(req.headers.range, body.length);
+            if (range === "bad") {
+                res.statusCode = 416;
+                res.setHeader("Content-Range", `bytes */${body.length}`);
+                return res.end();
+            }
+            if (range) {
+                res.setHeader("Content-Range", `bytes ${range.start}-${range.end}/${body.length}`);
+                status = 206;
+                body = body.subarray(range.start, range.end + 1);
             }
         }
         const encodedAlready = extra["Content-Encoding"] === "br";
