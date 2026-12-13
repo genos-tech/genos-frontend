@@ -2485,7 +2485,7 @@ export const tasks = {
                 empty: "The milestone is open but has no open task, so there is nothing to judge yet.",
                 attention: "Late, or will miss its date.",
                 cannot: "No due date, or no open tasks: there is nothing to judge.",
-                finish: "A date Genos worked out, not one anyone set: from task due dates where there are any, else effort level and what blocks each task, Monday to Friday. Tasks can run side by side, so the real date can be later.",
+                finish: "A date Genos worked out, not one anyone set: from task due dates where there are any, else effort level and what blocks each task, on the project's working days. Tasks can run side by side, so the real date can be later.",
                 closedOf:
                     "Closed tasks out of all tasks, over the open milestones. Rejected and deleted tasks are left out.",
                 progress:
@@ -2560,7 +2560,7 @@ export const tasks = {
             summary: {
                 dueAfterParent:
                     "{count, plural, one {# task is due after its parent task.} other {# tasks are due after their parent task.}}",
-                hint: "Genos works this out from the links between tasks. A task finishes on its due date, later if its blocker finishes later, or on a date worked out from its effort level. Working days are Monday to Friday.",
+                hint: "Genos works this out from the links between tasks. A task finishes on its due date, later if its blocker finishes later, or on a date worked out from its effort level. Only the project's working days are counted.",
                 decides: "The thick line ending with “{task}” sets this date.",
             },
             sure: {
@@ -2644,7 +2644,7 @@ export const tasks = {
                 "Tasks marked “over” in the list: they are expected to finish after the latest day they can. Tasks past their own due date are counted here too.",
             lands: "“Finishes” is the day Genos expects the last open task here to finish, from due and start dates, effort levels and which tasks block which.",
             landsDue:
-                "“Finishes” is the day Genos expects the last open task here to finish. It is compared, in working days (Monday to Friday), with the due date of this graph’s milestone or task.",
+                "“Finishes” is the day Genos expects the last open task here to finish. It is compared, in the project's working days, with the due date of this graph’s milestone or task.",
             landsSprint:
                 "“Finishes” is the day Genos expects the last open task here to finish. There is no due date, so it is compared, in working days, with the sprint end.",
             late: "Open tasks that cannot finish by their due date: it has passed, what blocks them ends too late, or they start after it.",
