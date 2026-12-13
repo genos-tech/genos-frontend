@@ -448,27 +448,6 @@ export const ProjectLineMapSvg = ({
                             ))}
                         </g>
                     </g>
-                    {/* From a milestone's start to its date: its span, only where one is set. */}
-                    {model.onMap.map((row) => {
-                        const inHand = startMove?.taskId === row.taskId;
-                        if (!row.savedStart && !inHand) return null;
-                        const from = inHand ? (startAt ?? startMove.day) : startDayOfRow(row)!;
-                        const to = dayFor(row.taskId);
-                        if (from >= to) return null;
-                        return (
-                            <line
-                                key={row.taskId}
-                                data-span={row.taskId}
-                                stroke={g.text.tertiary}
-                                strokeLinecap="round"
-                                strokeWidth={3}
-                                x1={x(from)}
-                                x2={x(to)}
-                                y1={yOfTask(row.taskId)}
-                                y2={yOfTask(row.taskId)}
-                            />
-                        );
-                    })}
                     {startMove && map.stopByTaskId.has(startMove.taskId) && (
                         <MoveMark
                             fromX={x(startMove.from)}
@@ -497,6 +476,30 @@ export const ProjectLineMapSvg = ({
                             })}
                         />
                     )}
+                    {/* From a milestone's start to its date: its span, only where one is set. A
+                        broad soft band, so it is not read as a link. */}
+                    {model.onMap.map((row) => {
+                        const inHand = startMove?.taskId === row.taskId;
+                        if (!row.savedStart && !inHand) return null;
+                        const from = inHand ? (startAt ?? startMove.day) : startDayOfRow(row)!;
+                        const to = dayFor(row.taskId);
+                        if (from >= to) return null;
+                        return (
+                            <line
+                                key={row.taskId}
+                                data-span={row.taskId}
+                                opacity={0.3}
+                                pointerEvents="none"
+                                stroke={g.text.tertiary}
+                                strokeLinecap="round"
+                                strokeWidth={10}
+                                x1={x(from)}
+                                x2={x(to)}
+                                y1={yOfTask(row.taskId)}
+                                y2={yOfTask(row.taskId)}
+                            />
+                        );
+                    })}
                     {model.onMap.map(stop)}
                     {model.onMap.map((row) => {
                         const inHand = startMove?.taskId === row.taskId;

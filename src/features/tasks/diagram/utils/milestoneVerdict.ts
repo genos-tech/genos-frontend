@@ -9,6 +9,7 @@ import { effectiveStatusOf, selectAncestorVerdicts } from "../../utils/closedByA
 import { computeTaskWeight } from "../../utils/taskWeight";
 import type { TaskGraph } from "../types";
 import { computeSchedule } from "./computeSchedule";
+import { drawnStartDay, isoOfDay } from "./lineMapGeometry";
 import type { ScheduleHealthTone } from "./scheduleStatus";
 import type { WorkingDays } from "./workingDays";
 
@@ -50,7 +51,7 @@ export type MilestoneStanding = {
     overdue: number;
     /** The milestone's own saved start date (MIP-3227). */
     savedStart?: string | null;
-    /** The earliest day one of its open tasks starts: the estimate where none is saved. */
+    /** Where the first of its open tasks' lines starts: the estimate where none is saved. */
     start?: string | null;
     /** The working days the finish was worked out in. */
     workingDays?: WorkingDays;
@@ -124,11 +125,12 @@ export const milestoneStanding = (
     return {
         verdict,
         savedStart: day(milestone.startDate),
-        start: schedule.tasks.reduce<string | null>(
-            (first, t) =>
-                t.start != null && (first == null || t.start < first) ? t.start : first,
-            null
-        ),
+        start: schedule.tasks.reduce<string | null>((first, t) => {
+            // Where its own map draws the line's start: days of work back from the finish.
+            const day = drawnStartDay(t, workingDays);
+            const iso = day == null ? null : isoOfDay(day);
+            return iso != null && (first == null || iso < first) ? iso : first;
+        }, null),
         due,
         dueFrom: ownDue != null ? "due" : due != null ? "sprint" : null,
         finish,

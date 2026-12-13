@@ -355,7 +355,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                   },
               ]
             : []),
-        ...(upright || model.map.axis !== "epochDay"
+        ...(model.map.axis !== "epochDay"
             ? []
             : [{ label: text.legendStart, tip: text.tips.start, node: <StartDots /> }]),
         ...(upright ? [] : [{ label: text.legendSlack, tip: text.tips.slack, node: <Tail /> }]),
@@ -467,6 +467,9 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                     }}
                     data-linemap-scroll
                 >
+                    {upright && rootStart && (
+                        <StartRow iso={rootStartIso} onOpen={() => setDateFor(rootStart.taskId)} />
+                    )}
                     {upright && due && (
                         <DueRow
                             day={dayNumber(dueIso!)}
@@ -476,9 +479,6 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             taskId={due.taskId}
                             workingDays={schedule.workingDays}
                         />
-                    )}
-                    {upright && rootStart && (
-                        <StartRow iso={rootStartIso} onOpen={() => setDateFor(rootStart.taskId)} />
                     )}
                     {upright ? (
                         <LineMapRows

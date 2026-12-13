@@ -110,7 +110,8 @@ export type LineMapInput = {
         Pick<
             ScheduledTask,
             "taskId" | "start" | "end" | "latestEnd" | "spareDays" | "waitingOn" | "done"
-        >
+        > &
+            Partial<Pick<ScheduledTask, "overlapping">>
     >;
 };
 
@@ -167,6 +168,12 @@ export const layoutLineMap = (
         }
     }
 
+    // A line runs forward in time: a task that starts before its blocker ends (the person's own
+    // dates, MIP-3227) goes on another line, joined by a link.
+    const runs = sorted.map((t) => new Set((t.overlapping ?? []).map((id) => idx.get(id))));
+    const chainPreds = preds.map((list, i) => list.filter((p) => !runs[i].has(p)));
+    const chainSuccs = succs.map((list, i) => list.filter((s) => !runs[s].has(i)));
+
     // Tightest first: least spare days (none = last), then earliest finish, then id.
     const spare = (i: number): number => sorted[i].spareDays ?? Infinity;
     const tighter = (a: number, b: number): boolean => {
@@ -198,13 +205,13 @@ export const layoutLineMap = (
         const line = chains.length;
         lineOf[seed] = line;
         const back: number[] = [];
-        for (let cur = tightest(preds[seed]); cur >= 0; cur = tightest(preds[cur])) {
+        for (let cur = tightest(chainPreds[seed]); cur >= 0; cur = tightest(chainPreds[cur])) {
             lineOf[cur] = line;
             back.push(cur);
         }
         const chain = back.reverse();
         chain.push(seed);
-        for (let cur = tightest(succs[seed]); cur >= 0; cur = tightest(succs[cur])) {
+        for (let cur = tightest(chainSuccs[seed]); cur >= 0; cur = tightest(chainSuccs[cur])) {
             lineOf[cur] = line;
             chain.push(cur);
         }

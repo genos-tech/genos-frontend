@@ -12,6 +12,7 @@ import { resetArchiveStateForTests } from "../features/archive/archiveState";
 import type { TaskGraphData } from "../features/tasks/diagram/hooks/useTaskGraphData";
 import type { TaskGraph } from "../features/tasks/diagram/types";
 import { computeSchedule, workSpan } from "../features/tasks/diagram/utils/computeSchedule";
+import { layoutLineMap, layoutLineMap } from "../features/tasks/diagram/utils/layoutLineMap";
 import {
     drawnStartDay,
     START_CLEAR_PX,
@@ -319,5 +320,20 @@ describe("the start handle", () => {
         fireEvent.keyDown(words, { key: "Enter" });
         await flush();
         expect(changeTask.mock.calls).toEqual([[1, { startDate: "2026-12-10" }]]);
+    });
+});
+
+describe("a task that runs beside what it waits on", () => {
+    it("is drawn on another line, joined by a link", () => {
+        const graph = graphOf(
+            [
+                row(10, { dueDate: "2026-12-11" }),
+                row(11, { startDate: "2026-12-10", dueDate: "2026-12-16" }),
+            ],
+            [[10, 11]]
+        );
+        const map = layoutLineMap(computeSchedule(graph, TODAY));
+        expect(map.stopByTaskId.get(10)!.line).not.toBe(map.stopByTaskId.get(11)!.line);
+        expect(map.links).toEqual([expect.objectContaining({ fromTaskId: 10, toTaskId: 11 })]);
     });
 });

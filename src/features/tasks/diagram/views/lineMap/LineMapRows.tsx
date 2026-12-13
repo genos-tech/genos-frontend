@@ -362,7 +362,13 @@ export const LineMapRows = ({
                                 component="span"
                                 sx={{
                                     ...type("body-xs"),
-                                    color: g.text.secondary,
+                                    // Orange: it starts while what it waits on still runs; red
+                                    // when that pushes it past its due date (MIP-3227).
+                                    color: !task.overlapWith?.length
+                                        ? g.text.secondary
+                                        : task.scheduled.pushed
+                                          ? g.danger.text
+                                          : g.warning.text,
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
                                     whiteSpace: "nowrap",
