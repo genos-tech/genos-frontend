@@ -292,6 +292,7 @@ describe("the files stay on the shared pieces", () => {
 
     it.each([
         "features/tasks/diagram/components/ModalTaskDiagram.tsx",
+        "features/tasks/diagram/components/GraphHeaderFacts.tsx",
         "features/tasks/diagram/components/BurndownSparkline.tsx",
         "features/tasks/components/contents/base/TaskMainBlock.tsx",
         "features/tasks/components/modals/ModalManageDependencies.tsx",
@@ -353,7 +354,7 @@ describe("the files stay on the shared pieces", () => {
     });
 
     it("the graph header and sprint picker draw their verdicts with ToneLabel", () => {
-        expect(source("features/tasks/diagram/components/ModalTaskDiagram.tsx")).toContain(
+        expect(source("features/tasks/diagram/components/GraphHeaderFacts.tsx")).toContain(
             "<ToneLabel"
         );
         expect(
