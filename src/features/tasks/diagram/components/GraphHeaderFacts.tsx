@@ -6,7 +6,7 @@ import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { Box, Chip, LinearProgress, Stack, Typography } from "@mui/joy";
 
-import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation, type Locale } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
@@ -54,6 +54,40 @@ const placementSx = {
         borderBottom: `1px solid ${g.border.subtle}`,
     },
 } as const;
+
+/** The marker is 2px wide and 10px tall; what takes a tap or the focus is this large. */
+const MARKER_HIT = 24;
+
+/** "Expected by today" on the progress bar: the line stays where it was, inside a wider target. */
+const ExpectedMarker = ({ color, pct, text }: { color: string; pct: number; text: string }) => (
+    <InfoTip
+        label={text}
+        placement="bottom"
+        title={text}
+        sx={{
+            position: "absolute",
+            top: "50%",
+            left: `calc(${pct}% + 1px)`,
+            width: MARKER_HIT,
+            height: MARKER_HIT,
+            transform: "translate(-50%, -50%)",
+        }}
+    >
+        <Box
+            data-testid="expected-marker"
+            sx={{
+                position: "absolute",
+                top: 7,
+                bottom: 7,
+                left: MARKER_HIT / 2 - 1,
+                width: "2px",
+                background: color,
+                borderRadius: "1px",
+                boxShadow: `0 0 0 1px ${g.surface.raised}`,
+            }}
+        />
+    </InfoTip>
+);
 
 type GraphHeaderFactsProps = {
     placement: keyof typeof placementSx;
@@ -118,33 +152,29 @@ export const GraphHeaderFacts = ({
                         "Behind" verdict isn't mysterious. Hidden when
                         no window is available. */}
             {graphVerdicts && headerHealth && (
-                <AppTooltip
+                <InfoTip
                     placement="bottom"
                     title={fmt(t.tasks.diagram.tooltips.healthSummary, {
                         actualPct: Math.round(headerHealth.actualPct),
                         expectedPct: Math.round(headerHealth.expectedPct),
                     })}
+                    // The coloured dot already sets it apart from the plain text.
+                    underline={false}
+                    sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        flexShrink: 0,
+                        height: LINE_HEIGHT,
+                        gridColumn: 2,
+                        gridRow: 2,
+                        justifySelf: "end",
+                        whiteSpace: "nowrap",
+                    }}
                 >
-                    {/* A plain element for the tooltip to anchor on: ToneLabel is not a ref target. */}
-                    <Box
-                        component="span"
-                        sx={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            flexShrink: 0,
-                            height: LINE_HEIGHT,
-                            gridColumn: 2,
-                            gridRow: 2,
-                            justifySelf: "end",
-                            whiteSpace: "nowrap",
-                            cursor: "help",
-                        }}
-                    >
-                        <ToneLabel size="sm" tone={HEALTH_TONE[headerHealth.tone]} dot>
-                            {healthLabel}
-                        </ToneLabel>
-                    </Box>
-                </AppTooltip>
+                    <ToneLabel size="sm" tone={HEALTH_TONE[headerHealth.tone]} dot>
+                        {healthLabel}
+                    </ToneLabel>
+                </InfoTip>
             )}
 
             {/* Schedule overview pill — only renders when at
@@ -323,26 +353,13 @@ export const GraphHeaderFacts = ({
                                     determinate
                                 />
                                 {headerHealth && overview.total > 0 && (
-                                    <AppTooltip
-                                        title={fmt(t.tasks.diagram.tooltips.expectedByToday, {
+                                    <ExpectedMarker
+                                        color={HEALTH_COLOR[headerHealth.tone]}
+                                        pct={headerHealth.expectedPct}
+                                        text={fmt(t.tasks.diagram.tooltips.expectedByToday, {
                                             expectedPct: Math.round(headerHealth.expectedPct),
                                         })}
-                                    >
-                                        <Box
-                                            role="img"
-                                            sx={{
-                                                position: "absolute",
-                                                top: -2,
-                                                bottom: -2,
-                                                left: `${headerHealth.expectedPct}%`,
-                                                width: "2px",
-                                                background: HEALTH_COLOR[headerHealth.tone],
-                                                borderRadius: "1px",
-                                                boxShadow: `0 0 0 1px ${g.surface.raised}`,
-                                                cursor: "help",
-                                            }}
-                                        />
-                                    </AppTooltip>
+                                    />
                                 )}
                             </Box>
                             <Typography
