@@ -85,7 +85,9 @@ describe("migrated modals (batch 2)", () => {
         });
 
         it("the project labels dialog sits one above the profile modal that opens it", () => {
-            expect(code(MIGRATED[4])).toMatch(/zIndex=\{PROFILE_MODAL_Z_INDEX \+ 1\}/);
+            // The default; a profile lifted over a graph passes its own (MIP-3201).
+            expect(code(MIGRATED[4])).toMatch(/zIndex = PROFILE_MODAL_Z_INDEX \+ 1,/);
+            expect(code(MIGRATED[4])).toMatch(/zIndex=\{zIndex\}/);
         });
 
         it("the editor-hosting dialogs stay on Joy's modal layer (BlockNote menus are lifted for it)", () => {

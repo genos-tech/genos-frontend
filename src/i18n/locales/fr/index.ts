@@ -9588,6 +9588,7 @@ export const fr: DeepPartial<FullMessages> = {
                 openMilestone: "Ouvrir le jalon",
                 addTaskToMilestone: "Ajouter une tâche sous ce jalon",
                 hideClosed: "Masquer les tâches fermées et rejetées",
+                changeWorkingDays: "Modifier les jours ouvrés",
                 showClosed: "Afficher les tâches fermées et rejetées",
                 close: "Fermer",
                 collapse: "Réduire",

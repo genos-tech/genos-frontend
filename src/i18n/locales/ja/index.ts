@@ -9416,6 +9416,7 @@ export const ja: DeepPartial<FullMessages> = {
                 openMilestone: "マイルストーンを開く",
                 addTaskToMilestone: "このマイルストーンの下にタスクを追加します",
                 hideClosed: "完了済みと却下されたタスクを非表示にする",
+                changeWorkingDays: "稼働日を変更",
                 showClosed: "完了済みと却下されたタスクを表示する",
                 close: "閉じる",
                 collapse: "非表示にする",

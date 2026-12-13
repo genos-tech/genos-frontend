@@ -48,8 +48,12 @@ describe("migrated modals (batch 1)", () => {
     }
 
     it("the profile modals sit at the shared profile layer, not a literal", () => {
+        // The project and user profiles take a raised layer over a graph (MIP-3201); without
+        // one it is the shared layer.
         for (const file of MIGRATED.slice(0, 3)) {
-            expect(code(file)).toMatch(/zIndex=\{PROFILE_MODAL_Z_INDEX\}/);
+            expect(code(file)).toMatch(
+                /zIndex=\{PROFILE_MODAL_Z_INDEX\}|layer = props\.zIndex \?\? PROFILE_MODAL_Z_INDEX/
+            );
         }
     });
 

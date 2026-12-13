@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box, FormLabel, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
@@ -14,6 +14,8 @@ type Props = {
     canEdit: boolean;
     /** Saves the days. Resolves false when refused; `onError` then has the reason. */
     onSave: (days: number[], onError: (message: string) => void) => Promise<boolean>;
+    /** Scroll here, focus the week and ring it for a moment: the person came for this row. */
+    spotlight?: boolean;
 };
 
 /** A Monday, so day `i` of the week is this plus `i`. */
@@ -24,7 +26,7 @@ const DAY_MS = 86_400_000;
  * The project's working days as a week of seven toggles (MIP-3182): filled days are worked,
  * dashed ones are off. Each press saves. The last day left cannot be turned off.
  */
-export const WorkingDaysField = ({ value, canEdit, onSave }: Props) => {
+export const WorkingDaysField = ({ value, canEdit, onSave, spotlight }: Props) => {
     const { t, locale } = useTranslation();
     const text = t.admin.projectProfile;
     const saved = cleanWorkingDays(value);
@@ -34,6 +36,13 @@ export const WorkingDaysField = ({ value, canEdit, onSave }: Props) => {
         new Intl.DateTimeFormat(locale, { weekday, timeZone: "UTC" }).format(
             MONDAY + (day - 1) * DAY_MS
         );
+
+    const rowRef = useRef<HTMLDivElement | null>(null);
+    useEffect(() => {
+        if (!spotlight) return;
+        rowRef.current?.querySelector("button")?.focus({ preventScroll: true });
+        rowRef.current?.scrollIntoView?.({ block: "center" });
+    }, [spotlight]);
 
     const toggle = async (day: number) => {
         const next = saved.includes(day)
@@ -46,7 +55,30 @@ export const WorkingDaysField = ({ value, canEdit, onSave }: Props) => {
     };
 
     return (
-        <Box sx={{ mb: 2 }}>
+        <Box
+            ref={rowRef}
+            data-spotlight={spotlight || undefined}
+            sx={{
+                mb: 2,
+                ...(spotlight && {
+                    position: "relative",
+                    // The ring fades; with reduced motion it stays, still.
+                    "&::after": {
+                        content: '""',
+                        position: "absolute",
+                        inset: -8,
+                        border: `2px solid ${g.accent.border}`,
+                        borderRadius: g.radius.md,
+                        pointerEvents: "none",
+                        animation: "workingDaysRing 3s ease-in forwards",
+                    },
+                    "@keyframes workingDaysRing": { "70%": { opacity: 1 }, to: { opacity: 0 } },
+                    "@media (prefers-reduced-motion: reduce)": {
+                        "&::after": { animation: "none" },
+                    },
+                }),
+            }}
+        >
             <FormLabel
                 id="project-working-days"
                 sx={{

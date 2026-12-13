@@ -63,6 +63,7 @@ import { UndoableRouteFlush } from "./components/ui/feedback/UndoableRouteFlush"
 import { InitialLoad } from "./components/ui/misc/InitialLoad";
 import { RouteLoadingFallback } from "./components/ui/misc/RouteLoadingFallback";
 import { SwitchingTeamScreen } from "./components/ui/misc/SwitchingTeamScreen";
+import { ProjectProfileHost } from "./features/admin/components/modals/ProjectProfileHost";
 import {
     calendarEventRefFromSource,
     requestOpenCalendarEvent,
@@ -1881,6 +1882,26 @@ const AppBody = () => {
                                                                                                     }
                                                                                                 />
                                                                                                 <CalendarEventLinkHost />
+                                                                                                <ProjectProfileHost
+                                                                                                    myself={
+                                                                                                        myself
+                                                                                                    }
+                                                                                                    setMyself={
+                                                                                                        setMyself
+                                                                                                    }
+                                                                                                    socket={
+                                                                                                        socketInstance
+                                                                                                    }
+                                                                                                    useCM={
+                                                                                                        useCM
+                                                                                                    }
+                                                                                                    useTEM={
+                                                                                                        useTEM
+                                                                                                    }
+                                                                                                    useUISM={
+                                                                                                        useUISM
+                                                                                                    }
+                                                                                                />
                                                                                                 <TaskAskHost
                                                                                                     projects={
                                                                                                         usePM.teamProjects
