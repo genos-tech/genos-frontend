@@ -503,8 +503,8 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                     <TaskSearchBar
                         accessToken={accessToken}
                         myself={myself}
-                        projectId={usePM.currentProject?.projectId}
                         openTask={openSearchedTask}
+                        projectId={usePM.currentProject?.projectId}
                     />
                 </Box>
             )}
