@@ -154,10 +154,6 @@ export const GraphHeaderFacts = ({
             {graphVerdicts && headerHealth && (
                 <InfoTip
                     placement="bottom"
-                    title={fmt(t.tasks.diagram.tooltips.healthSummary, {
-                        actualPct: Math.round(headerHealth.actualPct),
-                        expectedPct: Math.round(headerHealth.expectedPct),
-                    })}
                     // The coloured dot already sets it apart from the plain text.
                     underline={false}
                     sx={{
@@ -170,6 +166,10 @@ export const GraphHeaderFacts = ({
                         justifySelf: "end",
                         whiteSpace: "nowrap",
                     }}
+                    title={fmt(t.tasks.diagram.tooltips.healthSummary, {
+                        actualPct: Math.round(headerHealth.actualPct),
+                        expectedPct: Math.round(headerHealth.expectedPct),
+                    })}
                 >
                     <ToneLabel size="sm" tone={HEALTH_TONE[headerHealth.tone]} dot>
                         {healthLabel}
