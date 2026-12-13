@@ -520,12 +520,13 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                     ...pageHeaderFrameSx,
                     alignItems: "center",
                     alignContent: "center",
-                    flexWrap: "wrap",
                     columnGap: 1,
                     rowGap: 0.75,
                     // In a preview modal the dialog's own buttons float over this corner.
                     ...modalChromeEndPadding({ xs: "16px", md: "24px" }),
                     [THREAD_HEADER_NARROW]: {
+                        // Only here: a wrapping row wraps before it shrinks anything.
+                        flexWrap: "wrap",
                         columnGap: 0.5,
                         py: 1,
                         paddingInlineStart: "12px",
