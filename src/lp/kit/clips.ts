@@ -12,6 +12,11 @@ import type { Lang } from "../lpLang";
  * view, so it must be true of the film: check it when a clip is filmed again.
  */
 export const CLIPS = {
+    // The top of the home page: the first 16 seconds of the film below (MIP-3218).
+    "hero-loop": {
+        en: "Claude Code plans a launch, the tasks appear in Genos, and a plan page opens on a laptop and a phone",
+        ja: "Claude Codeがローンチを計画すると、タスクがGenosに現れ、計画のページがパソコンとスマホで開く",
+    },
     // Claude and Genos
     "claude-records": {
         en: "Claude Code plans a launch, and the tasks appear in Genos with Claude's mark",
@@ -177,5 +182,42 @@ export const CLIP_NAMES = Object.keys(CLIPS) as ClipName[];
 
 /** Every clip is filmed at this shape; the still is half as wide at 1x. */
 export const CLIP_SIZE = { width: 1600, height: 900 } as const;
+
+/** A film with sound that a clip leads to. It plays in the large view, only when asked. */
+export type Film = {
+    src: string;
+    poster: string;
+    /** As shown on its button. */
+    length: string;
+    title: Record<Lang, string>;
+    /** The music's licence (CC BY 4.0) asks for this wherever the film plays. */
+    music: {
+        work: string;
+        by: string;
+        site: string;
+        siteUrl: string;
+        licence: string;
+        licenceUrl: string;
+    };
+};
+
+/** The home hero's film (MIP-3218). The files come from `scripts/lp-clips.mjs --hero`. */
+export const HERO_FILM: Film = {
+    src: "/lp/film/hero.mp4",
+    poster: "/lp/film/hero.webp",
+    length: "1:10",
+    title: {
+        en: "Claude, Genos and Genos AI at work",
+        ja: "Claude、Genos、Genos AIの仕事ぶり",
+    },
+    music: {
+        work: "Inspired",
+        by: "Kevin MacLeod",
+        site: "incompetech.com",
+        siteUrl: "https://incompetech.com",
+        licence: "CC BY 4.0",
+        licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    },
+};
 
 export const clipBase = (name: ClipName) => `/lp/clips/${name}`;

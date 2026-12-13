@@ -657,6 +657,77 @@ body.lp-body {
     height: 16px;
 }
 
+/* A clip that leads to a film (the home hero): the picture and the pill under it open the film. */
+.lp-clip__open {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* A hair smaller than its still, so the browser does not count the film's first frame as a new,
+   later "largest paint": rounding can otherwise make it a few pixels bigger than the picture. */
+.lp-clip:has(.lp-clip__open) .lp-clip__film {
+    transform: scale(0.998);
+}
+
+.lp-film-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    margin: 14px auto 0;
+    padding: 6px 16px 6px 6px;
+    min-height: 44px;
+    border: 1px solid var(--lp-border-strong);
+    border-radius: 999px;
+    background: var(--lp-surface);
+    color: var(--lp-text);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: var(--lp-shadow-sm);
+}
+
+.lp-film-btn:hover {
+    border-color: var(--lp-accent-border);
+    color: var(--lp-accent-text);
+}
+
+.lp-film-btn__icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: var(--lp-accent);
+    color: var(--lp-accent-fg);
+}
+
+.lp-film-btn__icon svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    margin-left: 2px;
+}
+
+.lp-film-btn__length {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 400;
+    color: var(--lp-text-secondary);
+}
+
+.lp-film-btn__length svg {
+    width: 15px;
+    height: 15px;
+}
+
 /* A feature card's still: one button that opens the clip large. */
 .lp-clip--still {
     display: block;
@@ -768,6 +839,24 @@ html:has(.lp-clip-dialog[open]) {
     max-height: calc(100dvh - 120px);
     object-fit: contain;
     border-radius: 0 0 16px 16px;
+}
+
+.lp-clip-dialog--film video {
+    /* Room for the music's credit under the film. */
+    max-height: calc(100dvh - 160px);
+    border-radius: 0;
+}
+
+.lp-clip-dialog__credit {
+    margin: 0;
+    padding: 10px 20px;
+    font-size: 0.8125rem;
+    color: var(--lp-text-secondary);
+}
+
+.lp-clip-dialog__credit a {
+    color: inherit;
+    text-decoration: underline;
 }
 
 .lp-caption {
@@ -2310,13 +2399,6 @@ a.lp-row:hover .lp-row__arrow {
     box-shadow: var(--lp-shadow-md);
 }
 
-.lp-hero__legend {
-    font-size: 0.875rem;
-    line-height: 1.6;
-    color: var(--lp-text-secondary);
-    text-align: center;
-}
-
 @media (max-width: 980px) {
     .lp-hero--record {
         padding-block: 40px 48px;
@@ -2335,9 +2417,7 @@ a.lp-row:hover .lp-row__arrow {
     }
 }
 
-/* The hero's proof (MIP-1611): the screenshot, with a label at the agent's mark and one at a row
-   without it. Placed by fractions of the picture (`--x`, `--y` from shots.json `callouts`), so they
-   follow its scale. The dark picture takes the light one's place under `data-mode="dark"`. */
+/* A picture with a dark copy: the dark one takes the light one's place under `data-mode="dark"`. */
 .lp-shot__light,
 .lp-shot__dark {
     display: block;
@@ -2355,111 +2435,14 @@ a.lp-row:hover .lp-row__arrow {
     display: block;
 }
 
-.lp-proof {
-    position: relative;
-}
-
-.lp-proof__tags {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.lp-proof__tag {
-    position: absolute;
-    left: calc(var(--x) * 100% + 12px);
-    top: calc(var(--y) * 100%);
-    transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--lp-border-strong);
-    background: var(--lp-surface);
-    color: var(--lp-text);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.4;
-    white-space: nowrap;
-    box-shadow: var(--lp-shadow-sm);
-}
-
-/* The little arrow back at the thing the label is about. */
-.lp-proof__tag::before {
-    content: "";
-    position: absolute;
-    left: -6px;
-    top: 50%;
-    width: 10px;
-    height: 10px;
-    transform: translateY(-50%) rotate(45deg);
-    border-left: 1px solid var(--lp-border-strong);
-    border-bottom: 1px solid var(--lp-border-strong);
-    background: var(--lp-surface);
-}
-
-.lp-proof__tag--claude {
-    border-color: var(--lp-accent-border);
-    background: var(--lp-accent-subtle);
-    color: var(--lp-accent-text);
-}
-
-.lp-proof__tag--claude::before {
-    border-color: var(--lp-accent-border);
-    background: var(--lp-accent-subtle);
-}
-
-/* Over the picture the arrow does the pointing; the icons only help once the labels stack. */
-.lp-proof__icon {
-    display: none;
-}
-
-.lp-proof__icon--you {
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 1px solid var(--lp-border-strong);
-    color: var(--lp-text-secondary);
-}
-
 .lp-points strong {
     font-weight: 600;
 }
 
-/* A phone: the narrow crop (Shot's <source>) replaces the wide one, and the labels leave the picture
-   and stack under it, each beside a larger copy of the thing it names. */
+/* A phone: the narrow crop (Shot's <source>) replaces the wide one. */
 @media (max-width: 640px) {
     .lp-shot img[data-narrow] {
         aspect-ratio: var(--lp-narrow-ratio);
-    }
-
-    .lp-proof__tags {
-        display: grid;
-        gap: 8px;
-        margin-top: 12px;
-    }
-
-    .lp-proof__tag {
-        position: static;
-        transform: none;
-        justify-self: start;
-        padding: 4px 12px 4px 6px;
-        font-size: 0.875rem;
-    }
-
-    .lp-proof__tag::before {
-        display: none;
-    }
-
-    .lp-proof__icon {
-        display: inline-grid;
-        flex: none;
-    }
-
-    .lp-proof__icon--you {
-        display: inline-grid;
     }
 }
 

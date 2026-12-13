@@ -69,12 +69,6 @@ export type HomeCopy = {
         primary: string;
         secondary: string;
         note: string;
-        /** One line under the screenshot: what the agent's mark means. */
-        legend: string;
-        /** The labels drawn over the screenshot: one at the agent's mark, one at a row without it. */
-        callouts: { claude: string; you: string };
-        /** Alt text of the hero screenshot (`record`). */
-        alt: string;
     };
     /** The old hero (the decision's line and the Genos answer), moved below the new top. */
     line: {
@@ -162,13 +156,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             primary: "Claudeを接続する",
             secondary: "デモを試す",
             note: "現在はClaudeに対応。ChatGPTは対応予定です。一度つなぐだけで使えます。",
-            legend: "Claudeなど接続したアプリ経由の作成・更新には、タスクの履歴・コメント・ノートの履歴で印が付きます。Genosで直接入力した内容には付きません。",
-            alt: "Genosのタスクのアクティビティ画面。Claudeが作成したコメントにはClaudeのマークが表示され、ユーザーが変更した優先度やコメントにはマークが付いていない。",
-            // TODO(copy): draft wording of mine, not Ken's; the callouts drawn over the hero picture.
-            callouts: {
-                claude: "Claudeが書いた",
-                you: "あなたが書いた",
-            },
         },
         idea: {
             kicker: "なぜGenos？",
@@ -454,16 +441,6 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             secondary: "Try the demo",
             // TODO(copy: Ken's final English; Ken to review)
             note: "Works with Claude today. ChatGPT is planned. Connect once to start.",
-            // TODO(copy: Ken's final English; Ken to review)
-            // SOFTENED from Ken's draft by the lead (listed in the PR body).
-            legend: "Changes made through Claude or another connected app are marked in task history, comments and note history; changes you type in Genos carry no mark.",
-            // TODO(copy: Ken's final English; Ken to review)
-            alt: "The Activity view of a task in Genos. The comment Claude created shows Claude's mark; the priority change and the comment made by the user have no mark.",
-            // TODO(copy): draft wording of mine, not Ken's; the callouts drawn over the hero picture.
-            callouts: {
-                claude: "by Claude",
-                you: "by you",
-            },
         },
         idea: {
             // TODO(copy: Ken's final English; Ken to review)
