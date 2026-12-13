@@ -1572,6 +1572,7 @@ const AppBody = () => {
                                                                 ask={spotlight.ask}
                                                                 error={spotlight.error}
                                                                 historyMode={spotlight.historyMode}
+                                                                isIndexing={spotlight.isIndexing}
                                                                 isLoading={spotlight.isLoading}
                                                                 isOpen={spotlight.isOpen}
                                                                 noteScopes={noteScopes}
