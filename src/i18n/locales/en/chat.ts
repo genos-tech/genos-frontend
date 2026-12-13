@@ -454,8 +454,6 @@ export const chat = {
         close: "Close",
         thread: "Thread",
         openTask: "Open Task",
-        newTaskTooltip: "New task linked to this thread",
-        newTaskAria: "Create a new task linked to this thread",
         // Short labels for the thread header's ⋮ (More) menu items.
         threadTaskMenuItem: "Thread task",
         threadNoteMenuItem: "Thread note",

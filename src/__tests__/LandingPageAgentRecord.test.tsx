@@ -425,7 +425,7 @@ describe("the lines the first wording pass left (MIP-1753 follow-up)", () => {
         }
         expect(read("src/lp/DevelopersPage.tsx")).toContain("Connect Claude to it and it can");
         expect(read("src/i18n/locales/en/featuresPage.ts")).toContain(
-            "Connect Claude Code with one address and a key"
+            "Connect Claude Code and sign in with your Genos account: no keys to copy"
         );
     });
 });
