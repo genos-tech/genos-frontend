@@ -214,9 +214,9 @@ export const layoutLineMap = (
     // 2. Rows: line 1 on row 0, the others on the first row from 1 where their span is free.
     const rows: Array<Array<[number, number]>> = [];
     const lines: LineMapLine[] = chains.map((chain, index) => {
-        const first = chain[0];
         const last = chain[chain.length - 1];
-        const startDay = startD[first];
+        // A start a person set can reach back before the first task of the chain.
+        const startDay = Math.min(...chain.map((i) => startD[i]));
         const endDay = tailD[last];
         let least = Infinity;
         for (const i of chain) least = Math.min(least, spare(i));

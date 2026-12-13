@@ -32,6 +32,10 @@ export type TaskInfo = {
     /** Open tasks outside this graph that this one waits on, and that wait on it. */
     outsideWaits: OutsideTask[];
     outsideHolds: OutsideTask[];
+    /** What still runs when its start date comes, by display id (MIP-3227). */
+    overlapWith?: string[];
+    /** Its start date is before its milestone's. */
+    beforeMilestone?: boolean;
 };
 
 /** `from`: the milestone (or else the project) an outside task sits in, when known. */
@@ -96,6 +100,7 @@ export const useLineMapModel = (
                 from: outsideName(ghosts.get(id)),
             }));
         const out = new Map<number, TaskInfo>();
+        const rootIsMilestone = rows.get(Number(graph?.rootTaskId))?.isMilestone === true;
         for (const d of drawn.schedule.tasks) {
             // What a stop says comes from the open schedule: nothing waits on a closed task.
             const s = schedule.byId.get(d.taskId) ?? { ...d, waitingOn: [] };
@@ -114,6 +119,14 @@ export const useLineMapModel = (
                 done: drawn.finished.has(s.taskId),
                 outsideWaits: outside(s.outsideBlockerIds),
                 outsideHolds: outside(s.outsideHeldUpIds),
+                overlapWith: (s.overlapping ?? []).map(
+                    (id) => schedule.byId.get(id)?.displayId ?? `#${id}`
+                ),
+                beforeMilestone:
+                    rootIsMilestone &&
+                    !!s.savedStart &&
+                    !!schedule.rootStart &&
+                    s.savedStart < schedule.rootStart,
             });
         }
         return out;
@@ -232,6 +245,8 @@ export const useLineMapText = () => {
         const s = task.scheduled;
         if (s.estimated) return text.tips.estimatedDate;
         const due = dateText(task.dueDate);
+        if (s.startsAfterDue) return fmt(text.tips.startAfterDue, { due });
+        if (s.pushed) return fmt(text.tips.pushedDate, { due });
         if (s.late) return fmt(text.tips.lateDate, { due });
         if (due && due !== dateText(s.end)) return fmt(text.tips.pushedDate, { due });
         return text.tips.dueDate;

@@ -79,7 +79,7 @@ const ProjectLineMapView = ({
     const mover = useDotMove({
         dayOf: (id) => model?.map.stopByTaskId.get(id)?.day ?? null,
         // A dot on its sprint's end has no date of its own yet: Undo takes the new one away.
-        dueOf: (id) => {
+        savedOf: (id) => {
             const row = model?.rowById.get(id);
             return row?.dueFrom === "due" ? row.due : null;
         },

@@ -1,5 +1,6 @@
 import { forwardRef, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import { Alert, Box, Button, IconButton, Typography } from "@mui/joy";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
@@ -274,6 +275,9 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         if (row.group === "done") return tips.doneDate;
         if (row.estimated) return tips.estimatedDate;
         const due = dateText(row.dueDate);
+        const map = t.tasks.diagram.lineMap.tips;
+        if (row.startsAfterDue) return fmt(map.startAfterDue, { due: due ?? "" });
+        if (row.pushed) return fmt(tips.pushedDate, { due: due ?? "" });
         if (row.late) return fmt(tips.lateDate, { due: due ?? "" });
         if (due != null && due !== dateText(row.end)) return fmt(tips.pushedDate, { due });
         return tips.dueDate;
@@ -425,7 +429,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
               : heldUp
                 ? g.accent.border
                 : "transparent";
-        const meta: Array<{ key: string; label: string; tip: string }> = [];
+        const meta: Array<{ key: string; label: string; tip: string; color?: string }> = [];
         if (row.waitsOn.length > 0)
             meta.push({
                 key: "waitsOn",
@@ -443,6 +447,13 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                 key: "unlocks",
                 label: fmt(text.unlocks, { tasks: names(row.unlocks) }),
                 tip: tips.unlocks,
+            });
+        if (row.shouldHaveStarted)
+            meta.unshift({
+                key: "shouldStart",
+                label: text.shouldStart,
+                tip: tips.shouldStart,
+                color: g.warning.text,
             });
         const mark = blocksPicked ? text.markBlocks : heldUp ? text.markHeldUp : null;
         return (
@@ -553,10 +564,25 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                                 <Fragment key={part.key}>
                                     {i > 0 ? " · " : ""}
                                     <InfoTip
+                                        sx={
+                                            part.color
+                                                ? { color: part.color, fontWeight: 600 }
+                                                : undefined
+                                        }
                                         tabIndex={tabIn(row)}
                                         title={part.tip}
                                         underline={false}
                                     >
+                                        {part.color && (
+                                            <ScheduleRoundedIcon
+                                                aria-hidden="true"
+                                                sx={{
+                                                    fontSize: 13,
+                                                    verticalAlign: "-2px",
+                                                    marginInlineEnd: 0.5,
+                                                }}
+                                            />
+                                        )}
                                         {part.label}
                                     </InfoTip>
                                 </Fragment>

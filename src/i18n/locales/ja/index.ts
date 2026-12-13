@@ -9057,7 +9057,7 @@ export const ja: DeepPartial<FullMessages> = {
                 afterDue: "{date}に完了の見込み、締切の{count, plural, other {#稼働日}}後",
                 afterSprint:
                     "{date}に完了の見込み、スプリント終了の{count, plural, other {#稼働日}}後",
-                late: "{count, plural, other {# 件が締切超過}}",
+                late: "{count, plural, other {# 件が遅れ}}",
                 over: "{count, plural, other {# 件が超過}}",
                 noSpare: "{count} 件は余裕日なし",
                 estimated: "{count} 件は推定日",
@@ -9073,6 +9073,7 @@ export const ja: DeepPartial<FullMessages> = {
                 late: "遅延",
                 start: "開始",
                 startLabel: "{task}を開始",
+                shouldStart: "開始予定日を過ぎています",
                 waitsOn: "ブロック元: {tasks}",
                 waitsOutside: "ブロック元: このグラフ外の{count, plural, other {#件}}",
                 unlocks: "ブロック先: {tasks}",
@@ -9226,6 +9227,16 @@ export const ja: DeepPartial<FullMessages> = {
                 dueSet: "締切を{date}に設定しました",
                 dueMoved: "締切を{date}に変更しました",
                 dueDrag: "ドラッグで締切を変更",
+                startDrag: "ドラッグで開始日を設定",
+                startMark: "開始 {date}",
+                startSet: "開始日を{date}に設定しました",
+                startMoved: "開始日を{date}に変更しました",
+                setStart: "開始日を設定",
+                editDates: "{id}の日付を編集",
+                datesSaved: "日付を保存しました",
+                legendStart: "開始",
+                waitsOn: "{tasks}を待機",
+                beforeMilestone: "マイルストーンより前に開始",
                 linkHandle: "「{first}」がブロックするタスクへドラッグ",
                 linkHint: "{first}がブロックするタスクの上で離してください",
                 linkPreview: "{waiting}は{first}にブロックされるようになります",
@@ -9241,6 +9252,8 @@ export const ja: DeepPartial<FullMessages> = {
                 pickerNone: "該当するタスクはありません",
                 moving: "締切 {date}。Enterで保存、エスケープキーで取り消します。",
                 moveHint: "シフトキーを押しながら左右の矢印キーで締切を変更します。",
+                movingStart: "開始 {date}。Enterで保存、エスケープキーで取り消します。",
+                startHint: "シフトキーを押しながら左右の矢印キーで開始日を変更します。",
                 cannotMove: "このプロジェクトはアーカイブ済みのため、日付は変更できません。",
                 legendOutsideMilestone: "別のマイルストーン",
                 legendOutsideTask: "このグラフの外",
@@ -9287,7 +9300,11 @@ export const ja: DeepPartial<FullMessages> = {
                     slack: "薄い延長線は、ラインの最後のタスクが余裕日数を使い切らずに、どこまで遅れて完了できるかを示します。",
                     critical:
                         "太いラインは最後に終わるため、全体の終了日を決めます。ここが遅れると終了日が動くことがあります。",
-                    late: "「!」は締切を過ぎたタスクです。Genos は早くても次の稼働日に完了すると見込みます。ラインの赤い部分は、締切を過ぎた部分です。",
+                    late: "「!」は締切に間に合わないことを示します。締切を過ぎた、ブロック元の完了が遅すぎる、または開始日が締切より後です。ライン上の赤は締切を超える部分です。",
+                    start: "タスクの開始位置。塗りつぶし: 開始日が設定済み。中抜き: Genosの推定。ドラッグで開始日を設定します。",
+                    startAfterDue: "開始日が締切（{due}）より後です。",
+                    overlap: "このタスクの開始日になってもまだ完了していません。",
+                    beforeMilestone: "開始日がマイルストーンの開始日より前です。",
                     showRest:
                         "{count, plural, other {余裕日数が多い # 本のラインを非表示にしています。押すと表示します。}}",
                     showFewer: "余裕日数が少ない {count} 本の表示に戻します。",
@@ -9330,7 +9347,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "Genos が、このグラフの未完了タスクがすべて終わると見込む日です。このグラフのマイルストーンまたはタスクの締切と、稼働日（月〜金）で比べています。",
                 landsSprint:
                     "Genos が、このグラフの未完了タスクがすべて終わると見込む日です。締切がないため、スプリント終了日と稼働日で比べています。",
-                late: "締切を過ぎた未完了タスクです。Genos は早くても次の稼働日に完了すると見込みます。",
+                late: "締切に間に合わない未完了タスク: 締切を過ぎた、ブロック元の完了が遅すぎる、または開始日が締切より後です。",
                 noSpare:
                     "余裕が 0 日のタスクです。1 日でも遅れると、完了予定日が後ろにずれるか、締切に間に合わなくなります。",
                 estimated:
@@ -9341,6 +9358,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "Pending や Blocked のタスク、または未完了のタスクにブロックされているタスクです。余裕の少ない順に並びます。",
                 groupDone:
                     "終わったタスクです。クローズ済みのタスクを表示している間だけ並びます。",
+                shouldStart: "開始日を過ぎても、タスクは未着手（Open）のままです。",
                 estimatedDate:
                     "締切がないため Genos が推定した日付です。今日、開始日、ブロック元の完了後のうち最も遅い時点で始まり、Effortレベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
                 dueDate: "完了予定日です。このタスクに設定された締切です。",

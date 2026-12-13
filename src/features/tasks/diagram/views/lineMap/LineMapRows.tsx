@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Box } from "@mui/joy";
 
+import { fmt } from "../../../../../i18n";
 import { g, type } from "../../../../../theme/tokens";
-import type { Ruler } from "../../utils/lineMapGeometry";
+import { START_R, type Ruler } from "../../utils/lineMapGeometry";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { plainPlus } from "./linkRules";
 import { RowRuler } from "./RowRuler";
@@ -19,6 +20,8 @@ const COL_W = 14;
 const COLS_MAX_W = 150;
 const PAD = 12;
 const R = 6.5;
+/** How far above a task's dot its start stands. */
+const START_DY = 15;
 
 type Props = {
     model: LineMapModel;
@@ -32,6 +35,8 @@ type Props = {
     canLink: (taskId: number) => boolean;
     /** Opens the picker of what a task waits on. */
     onAddWait: (taskId: number) => void;
+    /** Opens the picker of a task's start and due dates: what a tap on its dots does. */
+    onDates: (taskId: number) => void;
 };
 
 /**
@@ -49,6 +54,7 @@ export const LineMapRows = ({
     hintId,
     canLink,
     onAddWait,
+    onDates,
 }: Props) => {
     const { move } = mover;
     const { map, visibleCount, info, critical, criticalLinks } = model;
@@ -176,6 +182,27 @@ export const LineMapRows = ({
                     const cy = yOf(rowOf.get(id) as number);
                     return (
                         <g key={id} opacity={dim(id)}>
+                            {!task.done && (canMove(id) || task.scheduled.savedStart) && (
+                                // The start, above the task's dot: filled when set.
+                                <circle
+                                    cx={cx}
+                                    cy={cy - START_DY}
+                                    data-saved={task.scheduled.savedStart ? "true" : "false"}
+                                    data-start={id}
+                                    fill={
+                                        task.scheduled.savedStart
+                                            ? g.text.primary
+                                            : g.surface.default
+                                    }
+                                    r={task.scheduled.savedStart ? START_R : START_R - 0.5}
+                                    stroke={
+                                        task.scheduled.savedStart
+                                            ? g.surface.default
+                                            : g.text.secondary
+                                    }
+                                    strokeWidth={1.5}
+                                />
+                            )}
                             <StatusDot
                                 cx={cx}
                                 cy={cy}
@@ -347,6 +374,45 @@ export const LineMapRows = ({
                     </Box>
                 );
             })}
+            {/* The dots of a row take the tap for themselves. */}
+            <Box
+                sx={{
+                    position: "absolute",
+                    top: 0,
+                    insetInlineStart: 0,
+                    width: stripW,
+                    height: 0,
+                }}
+            >
+                {ids.map((id, i) => {
+                    const stop = map.stopByTaskId.get(id);
+                    const task = info.get(id);
+                    if (!stop || !task || task.done || !canMove(id)) return null;
+                    return (
+                        <Box
+                            key={id}
+                            aria-label={fmt(text.editDates, { id: task.displayId })}
+                            component="button"
+                            data-dates={id}
+                            title={fmt(text.editDates, { id: task.displayId })}
+                            type="button"
+                            style={{ left: colX(stop.line) - 16, top: i * rowH + rowH / 2 - 26 }}
+                            sx={{
+                                position: "absolute",
+                                width: 32,
+                                height: 40,
+                                p: 0,
+                                border: 0,
+                                background: "transparent",
+                                cursor: "pointer",
+                                borderRadius: "sm",
+                                "&:focus-visible": { outline: `2px solid ${g.focus}` },
+                            }}
+                            onClick={() => onDates(id)}
+                        />
+                    );
+                })}
+            </Box>
             {move && move.by !== "keys" && ruler && rowOf.has(move.taskId) && (
                 <RowRuler
                     height={rowH}

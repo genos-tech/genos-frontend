@@ -326,7 +326,7 @@ describe("headline and view row tooltips", () => {
         inTheme(<ScheduleHeadlineLine schedule={computeSchedule(graph, TODAY)} />);
         const line = screen.getByTestId("schedule-headline");
         expect(await tipOn(term(line, /^Finishes/))).toBe(tips.landsDue);
-        expect(await tipOn(term(line, "1 task past its due date"))).toBe(tips.late);
+        expect(await tipOn(term(line, "1 task late"))).toBe(tips.late);
         expect(await tipOn(term(line, /tasks? over/))).toBe(tips.overCount);
         expect(await tipOn(term(line, /estimated/))).toBe(tips.estimated);
     });

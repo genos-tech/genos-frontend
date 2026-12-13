@@ -102,3 +102,52 @@ export const DueRow = ({
         </Box>
     );
 };
+
+/** The start date of the same milestone or task on the narrow map: a tap opens the date picker. */
+export const StartRow = ({ iso, onOpen }: { iso: string | null; onOpen: () => void }) => {
+    const { t, locale } = useTranslation(withTasks);
+    const text = t.tasks.diagram.lineMap;
+    return (
+        <Box
+            component="button"
+            type="button"
+            data-start-row
+            sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                width: "100%",
+                height: ROW_H,
+                px: 2,
+                border: 0,
+                borderBottom: `1px solid ${g.border.subtle}`,
+                background: "transparent",
+                color: g.text.primary,
+                font: "inherit",
+                ...type("body-sm"),
+                fontWeight: 600,
+                textAlign: "start",
+                cursor: "pointer",
+                "&:focus-visible": { outline: `2px solid ${g.focus}`, outlineOffset: -2 },
+            }}
+            onClick={onOpen}
+        >
+            <Box
+                aria-hidden="true"
+                component="span"
+                sx={{
+                    width: 8,
+                    height: 8,
+                    flexShrink: 0,
+                    borderRadius: "50%",
+                    boxSizing: "border-box",
+                    background: iso ? g.text.primary : "transparent",
+                    border: iso ? 0 : `1.5px solid ${g.text.secondary}`,
+                }}
+            />
+            {iso
+                ? fmt(text.startMark, { date: formatMonthDay(iso, locale) ?? iso })
+                : text.setStart}
+        </Box>
+    );
+};

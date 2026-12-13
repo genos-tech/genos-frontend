@@ -85,7 +85,7 @@ export const milestoneStanding = (
     // Another milestone blocks this one as a whole: seen from the project it waits, also when
     // some of its tasks have nothing of their own to wait for.
     const held = (schedule.rootBlockerIds?.length ?? 0) > 0;
-    const overdue = schedule.tasks.filter((t) => t.late).length;
+    const overdue = schedule.tasks.filter((t) => t.overdue).length;
 
     // A task due later than the milestone is left out of the finish: one far-off date (a yearly
     // renewal) would otherwise decide everything.

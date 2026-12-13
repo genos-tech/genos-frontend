@@ -6,10 +6,14 @@
 // - A WORK ITEM is an open task with no open sub-task. A parent is a heading: a link to or from
 //   it applies to its open work items, and its due date caps how late they may end.
 // - Days are the project's working days (`workingDays.ts`); a due date may fall on any day.
-//   Days of work come from the effort level (`effortDays`).
+//   Days of work come from the effort level (`effortDays`), except where a person set both a
+//   start and a due date (MIP-3227): the working days between them are then the task's span.
 // - Forward pass: a dated task ends on its due date, or later when a blocker ends late; a late
 //   task is expected the next working day at the earliest; an undated task (`estimateUndated`)
 //   starts today or after its last blocker and takes its days of work.
+// - A span keeps the dates the person set: a blocker that ends inside it is an overlap, and only
+//   one that leaves no working day before the due date pushes the finish.
+// - Late: the due date has passed, a blocker pushes the finish past it, or the start is after it.
 // - Backward pass: from the target (the root's due date, else the sprint end, else the latest
 //   expected date). Spare days = latest end - expected end, in working days.
 // - A late task has no spare days: its latest end is also no later than its own due date, so it
@@ -53,16 +57,32 @@ export type ScheduledTask = {
     displayId: string | null;
     title: string | null;
     assigneeId: string | null;
+    /** Days of work: from the effort level, or the working days of the span a person set. */
     effortDays: number;
-    /** Earliest day the work can start (YYYY-MM-DD). Null when undated and `estimateUndated` is off. */
+    /** The saved start date, else the earliest day the work can start (YYYY-MM-DD). Null when
+     *  undated and `estimateUndated` is off. */
     start: string | null;
+    /** The start date a person set (YYYY-MM-DD), null when none. */
+    savedStart?: string | null;
+    /** Start and due are both set, in order: they are the work span, not an estimate. */
+    span?: boolean;
+    /** Ids of the work items that still end on or after the span's start. */
+    overlapping?: number[];
+    /** The last day one of them ends (YYYY-MM-DD). */
+    overlapUntil?: string | null;
+    /** What it waits on finishes too late for the due date. */
+    pushed?: boolean;
+    /** The saved start date is after the due date. */
+    startsAfterDue?: boolean;
     /** Expected finish (YYYY-MM-DD). Null when undated and `estimateUndated` is off. */
     end: string | null;
     /** No due date: `start` and `end` are worked out, not set by anyone. */
     estimated: boolean;
-    /** Due date already passed: expected the next working day at the earliest, and `spareDays`
-     *  is below zero. */
+    /** It cannot finish by its due date: the date has passed, `pushed`, or `startsAfterDue`.
+     *  `spareDays` is then below zero. */
     late: boolean;
+    /** The due date itself has passed. */
+    overdue?: boolean;
     /** Latest end that still meets the target (a late task: and its own due date). Null when
      *  there is neither. */
     latestEnd: string | null;
@@ -97,6 +117,8 @@ export type Schedule = {
     expectedFinish: string | null;
     /** Open blockers of the root itself, outside this graph. */
     rootBlockerIds?: number[];
+    /** The root's own saved start date (YYYY-MM-DD): a milestone's, or the graph's top task's. */
+    rootStart?: string | null;
 };
 
 // ---- epoch day numbers (days since 1970-01-01, UTC, no time zone); the working-day
@@ -272,31 +294,49 @@ export const computeSchedule = (
     const from = new Array<number>(n);
     const end = new Array<number | null>(n).fill(null);
     const late = new Array<boolean>(n).fill(false);
+    // The working days a task still needs after what it waits on: all of them, but for a span
+    // the person set, one (the rest may run beside its blocker; only they know).
+    const need = new Array<number>(n);
+    const saved = new Array<number | null>(n).fill(null);
+    const span = new Array<boolean>(n).fill(false);
+    const pushed = new Array<boolean>(n).fill(false);
+    const inverted = new Array<boolean>(n).fill(false);
     const nextDay = calendar.add(today, 1);
     for (const i of order) {
         const t = rows.get(workItems[i]);
         const level = t?.effortLevel ?? "";
-        dur[i] = Math.max(1, opts.effortDays[level] ?? opts.defaultEffortDays);
-        due[i] = dayNumber(t?.dueDate);
+        const s = dayNumber(t?.startDate);
+        const d = dayNumber(t?.dueDate);
+        due[i] = d;
+        saved[i] = s;
+        span[i] = s != null && d != null && s <= d;
+        inverted[i] = s != null && d != null && s > d;
+        dur[i] = span[i]
+            ? Math.max(1, calendar.spare(calendar.add(s!, -1), d!))
+            : Math.max(1, opts.effortDays[level] ?? opts.defaultEffortDays);
+        need[i] = span[i] ? 1 : dur[i];
         let start = today;
         let least = -Infinity;
         for (const p of preds[i]) {
             const pe = end[p];
             if (pe == null || pos[p] > pos[i]) continue; // unscheduled, or a back edge of a cycle
             start = Math.max(start, calendar.add(pe, 1));
-            least = Math.max(least, calendar.add(pe, dur[i]));
+            least = Math.max(least, calendar.add(pe, need[i]));
         }
-        const startDate = dayNumber(t?.startDate);
-        if (startDate != null) start = Math.max(start, startDate);
+        if (s != null) start = Math.max(start, s);
         from[i] = calendar.next(start);
-        const d = due[i];
         if (d == null) {
             end[i] = opts.estimateUndated ? calendar.add(from[i], dur[i] - 1) : null;
+        } else if (inverted[i]) {
+            late[i] = true;
+            end[i] = Math.max(calendar.add(from[i], dur[i] - 1), least);
         } else if (d < today) {
             late[i] = true;
             end[i] = Math.max(nextDay, least);
         } else {
             end[i] = Math.max(d, least);
+            pushed[i] = least > d;
+            late[i] = pushed[i];
         }
     }
 
@@ -332,7 +372,7 @@ export const computeSchedule = (
                 if (sl == null || pos[s] < pos[i]) continue;
                 // Its days of work are working days: a successor due on a day off does the
                 // last of them on the working day before.
-                l = Math.min(l, calendar.add(calendar.previous(sl), -dur[s]));
+                l = Math.min(l, calendar.add(calendar.previous(sl), -need[s]));
             }
             latest[i] = l;
         }
@@ -351,16 +391,29 @@ export const computeSchedule = (
         const waitingOn = preds[i].map((p) => Number(workItems[p]));
         const status = (row?.status ?? "").toLowerCase();
         const scheduled = e != null;
+        // The start a person set is the start shown, also in the past.
+        const first = !scheduled ? null : saved[i] != null && saved[i]! <= e ? saved[i]! : from[i];
+        const overlapping = span[i]
+            ? preds[i].filter((p) => pos[p] < pos[i] && (end[p] ?? -Infinity) >= saved[i]!)
+            : [];
+        const overlapEnd = Math.max(...overlapping.map((p) => end[p]!));
         const out: ScheduledTask = {
             taskId: Number(workItems[i]),
             displayId: row?.displayId ?? null,
             title: row?.title ?? null,
             assigneeId: row?.assigneeId ?? null,
             effortDays: dur[i],
-            start: scheduled ? isoOf(from[i]) : null,
+            start: first == null ? null : isoOf(first),
+            savedStart: saved[i] == null ? null : isoOf(saved[i]!),
+            span: span[i],
+            overlapping: overlapping.map((p) => Number(workItems[p])),
+            overlapUntil: overlapping.length ? isoOf(overlapEnd) : null,
+            pushed: pushed[i],
+            startsAfterDue: inverted[i],
             end: scheduled ? isoOf(e) : null,
             estimated: due[i] == null,
             late: late[i],
+            overdue: due[i] != null && due[i]! < today,
             latestEnd: l == null ? null : isoOf(l),
             spareDays: scheduled && l != null ? calendar.spare(e, l) : null,
             group:
@@ -385,6 +438,7 @@ export const computeSchedule = (
         targetSource,
         expectedFinish: expected == null ? null : isoOf(expected),
         rootBlockerIds: rootBlockers,
+        rootStart: rootRow?.startDate ? rootRow.startDate.slice(0, 10) : null,
     };
 };
 
@@ -397,6 +451,7 @@ export const workSpan = (
     const start = dayNumber(task.start);
     const end = dayNumber(task.end);
     if (start == null || end == null) return null;
+    if (task.span) return [start, end];
     // A due date can fall on a day off: that day is not one of the days of work.
     const calendar = workCalendar(workingDays);
     const first = calendar.add(
