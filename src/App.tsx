@@ -124,6 +124,7 @@ import { useWakeRefresh } from "./hooks/common/useWakeRefresh";
 import { useWebSocket } from "./hooks/common/useWebSocket";
 import { useWindowSize } from "./hooks/common/useWindowSize";
 import { useInboxResync } from "./hooks/inbox/useInboxResync";
+import { useShareAcceptedRefresh } from "./hooks/inbox/useShareAcceptedRefresh";
 import type { NoteListName } from "./hooks/notes/useNoteManagement";
 import { useTodoGroups } from "./hooks/useTodoGroups";
 import { analytics } from "./services/analytics";
@@ -393,6 +394,22 @@ const AppBody = () => {
     // the token be recorded, and the first reader loads the list fresh.
     const ifNoteListWanted = (name: NoteListName, load: () => Promise<boolean>) =>
         useNM.noteListWanted(name) ? load() : Promise.resolve(true);
+    const loadProjectList = async () => {
+        const projects = await loadTeamProjects(myself, accessToken);
+        if (!Array.isArray(projects)) return false;
+        usePM.setTeamProjects([...projects]);
+        return true;
+    };
+    // A share accepted in the Inbox is in the person's lists at once (MIP-3240).
+    useShareAcceptedRefresh({
+        projects: loadProjectList,
+        chats: () => channelService.refreshChannels(),
+        noteFolders: () =>
+            Promise.all([
+                ifNoteListWanted("teamFolders", useNM.getTeamNoteFolders),
+                ifNoteListWanted("team", useNM.getTeamNoteMeta),
+            ]),
+    });
     // The open task preview reads its notes again when this list moves, so a teammate's
     // new note on it still shows up while the list has no other reader.
     const ifTaskNotesWanted = (load: () => Promise<boolean>) =>
@@ -415,12 +432,7 @@ const AppBody = () => {
                     getTeamNoteFolders: () =>
                         ifNoteListWanted("teamFolders", useNM.getTeamNoteFolders),
                     getTeamNoteMeta: () => ifNoteListWanted("team", useNM.getTeamNoteMeta),
-                    loadProjects: async () => {
-                        const projects = await loadTeamProjects(myself, accessToken);
-                        if (!Array.isArray(projects)) return false;
-                        usePM.setTeamProjects([...projects]);
-                        return true;
-                    },
+                    loadProjects: loadProjectList,
                     // The `since=` delta of the open project's tasks (it rejects when
                     // the request failed) and its sprints. A sprint's status is derived
                     // from today's date on the server, so a bump never announces a
