@@ -9,6 +9,7 @@ import { useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { useSyncFailure } from "../../../../../services/syncStatus";
 import { g } from "../../../../../theme/tokens";
+import { projectRowSx } from "../../../../admin/components/projectLabels/projectRow";
 import { ProjectIdentityRow } from "../../ProjectIdentityRow";
 import { Toggler } from "../common";
 import { distinctProjectLabels, filterAndSortProjects } from "../projectSidebarOrder";
@@ -126,6 +127,7 @@ export const JoinProjectListItem = (props: JoinProjectListItemProps) => {
                                         alignItems: "center",
                                         gap: 1,
                                         minWidth: 0,
+                                        ...projectRowSx,
                                     }}
                                 >
                                     <ProjectIdentityRow

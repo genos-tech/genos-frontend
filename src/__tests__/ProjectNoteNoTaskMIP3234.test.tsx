@@ -3,9 +3,11 @@
  * task for it. Nothing may stand between the project and the note, and no address may name a task.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { render } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { HashMentionDataProvider, type HashMentionData } from "../context/HashMentionDataContext";
+import { useAgentMentionSources } from "../features/agentQA/mentions/useAgentMentionSources";
 import { ChildNoteCreator } from "../features/notes/chat-notes/components/ChildNoteCreator";
 import {
     notePathForOpenNote,
@@ -121,5 +123,26 @@ describe("its address", () => {
             taskId: null,
             noteId: 7,
         });
+    });
+});
+
+describe("the Genos AI mention list (MIP-3249)", () => {
+    it("links a project note", () => {
+        const data = {
+            tasks: [],
+            notes: [{ kind: "task", noteId: 7, title: "Decision", projectId: 15, taskId: null }],
+            chats: [],
+            allChats: [],
+            projects: [],
+            todoGroups: [],
+            myself: { teamId: "t" },
+            refresh: () => {},
+        } as unknown as HashMentionData;
+        const { result } = renderHook(() => useAgentMentionSources({ membersOverride: [] }), {
+            wrapper: ({ children }: { children: React.ReactNode }) => (
+                <HashMentionDataProvider value={data}>{children}</HashMentionDataProvider>
+            ),
+        });
+        expect(JSON.stringify(result.current)).toContain(PATH);
     });
 });

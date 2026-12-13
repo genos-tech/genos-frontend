@@ -14,6 +14,7 @@ import { useSyncFailure } from "../../../../services/syncStatus";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { buildAvatarSrc } from "../../../../utils/avatarSrc";
+import { projectRowSx } from "../../../admin/components/projectLabels/projectRow";
 import { ProjectIdentityRow } from "../ProjectIdentityRow";
 import { Toggler } from "./common";
 import { JoinProjectListItem } from "./projects_subs/JoinProjectListItem";
@@ -225,6 +226,7 @@ export const ProjectsListItem = memo(function ProjectsListItem(props: ProjectsLi
                                                         alignItems: "center",
                                                         gap: 1,
                                                         minWidth: 0,
+                                                        ...projectRowSx,
                                                     }}
                                                 >
                                                     <ProjectIdentityRow

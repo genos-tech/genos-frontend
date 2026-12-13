@@ -6,12 +6,14 @@ import { renderHook } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
+import { emitTaskCardPushed } from "../../features/tasks/services/taskEvents";
 import { useProjectTaskManagement } from "../../hooks/common/useProjectTaskManagement";
 
 const calls: string[] = [];
 let render = 0;
 const project = { projectId: 7 };
 const state: Record<string, unknown> = {
+    projectMilestones: {},
     currentProject: project,
     teamProjects: [],
     allTasks: [],
@@ -89,5 +91,28 @@ describe("useProjectTaskManagement effects", () => {
         hook.rerender({ currentTeamId: "t2" });
         expect(calls).toContain(`setTeamProjects@${render}`);
         expect(count("setTeamProjects")).toBe(2);
+    });
+
+    it("reads the open project's tasks again when a task card arrives (MIP-3231)", async () => {
+        vi.useFakeTimers();
+        const hook = renderHook(
+            () =>
+                useProjectTaskManagement({
+                    myself: { userId: "u1", teamId: "t1" },
+                    accessToken: "tok",
+                    currentTeamId: "t1",
+                }),
+            {
+                wrapper: ({ children }: { children: ReactNode }) => (
+                    <MemoryRouter initialEntries={["/workspace/tasks"]}>{children}</MemoryRouter>
+                ),
+            }
+        );
+        const before = count("refreshProjectTasks");
+        emitTaskCardPushed("a-chat-not-loaded-yet");
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(count("refreshProjectTasks")).toBe(before + 1);
+        hook.unmount();
+        vi.useRealTimers();
     });
 });

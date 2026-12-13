@@ -121,6 +121,9 @@ export interface SpotlightResult {
 export interface SearchResponse {
     query: string;
     results: SpotlightResult[];
+    // The team's search index is still being built (a fresh demo workspace): an empty answer
+    // does not mean there is nothing to find (MIP-3244).
+    indexing?: boolean;
 }
 
 export interface SearchRequest {

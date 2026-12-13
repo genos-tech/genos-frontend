@@ -156,7 +156,7 @@ export const inbox = {
         acceptedIn: {
             channel: "It’s in your chat list now.",
             project: "It’s in your project list now.",
-            note_folder: "It’s in your Team Notes now.",
+            note_folder: "It’s in “Shared with me” now.",
         },
         // Fallback chip label when the offered object has no name to show.
         objectKinds: {
