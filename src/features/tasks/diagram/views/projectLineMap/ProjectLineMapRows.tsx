@@ -1,6 +1,9 @@
 import { Box } from "@mui/joy";
 
+import { fmt, useTranslation } from "../../../../../i18n";
+import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
+import { START_R } from "../../utils/lineMapGeometry";
 import { WORD } from "../verdictColors";
 import { MilestoneTitle } from "./MilestoneTitle";
 import type { ProjectMapModel, ProjectMapShared } from "./projectMapText";
@@ -19,11 +22,19 @@ export const ProjectLineMapRows = ({
     model,
     rtl,
     shared,
+    canMove = () => false,
+    onDates,
 }: {
     model: ProjectMapModel;
     rtl: boolean;
     shared: ProjectMapShared;
+    /** Whose dates can change from here; none where not given. */
+    canMove?: (taskId: number) => boolean;
+    /** Opens the picker of a milestone's start and due dates: what a tap on its dots does. */
+    onDates?: (taskId: number) => void;
 }) => {
+    const { t } = useTranslation(withTasks);
+    const lineMap = t.tasks.diagram.lineMap;
     const { onMap, links } = model;
     const { words } = shared;
     const rowOf = new Map(onMap.map((r, i) => [r.taskId, i]));
@@ -63,15 +74,71 @@ export const ProjectLineMapRows = ({
                     );
                 })}
                 {onMap.map((row, i) => (
-                    <VerdictDot
-                        key={row.taskId}
-                        cx={x(DOT_X)}
-                        cy={y(i)}
-                        dashed={row.dueFrom === "sprint"}
-                        r={R}
-                        verdict={row.verdict}
-                    />
+                    <g key={row.taskId}>
+                        {(canMove(row.taskId) || row.savedStart) && (
+                            // The start, above the date's dot: filled when set.
+                            <circle
+                                cx={x(DOT_X)}
+                                cy={y(i) - 13}
+                                data-saved={row.savedStart ? "true" : "false"}
+                                data-start={row.taskId}
+                                fill={row.savedStart ? g.text.primary : g.surface.default}
+                                r={row.savedStart ? START_R : START_R - 0.5}
+                                stroke={row.savedStart ? g.surface.default : g.text.secondary}
+                                strokeWidth={1.5}
+                            />
+                        )}
+                        <VerdictDot
+                            cx={x(DOT_X)}
+                            cy={y(i)}
+                            dashed={row.dueFrom === "sprint"}
+                            r={R}
+                            verdict={row.verdict}
+                        />
+                    </g>
                 ))}
+            </Box>
+            {/* The dots of a row take the tap for themselves. */}
+            <Box
+                sx={{
+                    position: "absolute",
+                    top: 0,
+                    insetInlineStart: 4,
+                    width: RAIL_W,
+                    height: 0,
+                    zIndex: 1,
+                }}
+            >
+                {onMap.map(
+                    (row, i) =>
+                        canMove(row.taskId) && (
+                            <Box
+                                key={row.taskId}
+                                aria-label={fmt(lineMap.editDates, {
+                                    id: row.displayId ?? row.title ?? "",
+                                })}
+                                component="button"
+                                data-dates={row.taskId}
+                                style={{ left: x(DOT_X) - 16, top: y(i) - 20 }}
+                                title={fmt(lineMap.editDates, {
+                                    id: row.displayId ?? row.title ?? "",
+                                })}
+                                type="button"
+                                sx={{
+                                    position: "absolute",
+                                    width: 32,
+                                    height: 36,
+                                    p: 0,
+                                    border: 0,
+                                    background: "transparent",
+                                    cursor: "pointer",
+                                    borderRadius: "sm",
+                                    "&:focus-visible": { outline: `2px solid ${g.focus}` },
+                                }}
+                                onClick={() => onDates?.(row.taskId)}
+                            />
+                        )
+                )}
             </Box>
             <Box aria-label={words.text.mapLabel} role="list">
                 {onMap.map((row) => (

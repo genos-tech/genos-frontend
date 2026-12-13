@@ -61,7 +61,8 @@ export const projectLineMap = (rows: readonly MilestoneRow[]): ProjectLineMap =>
                 const due = r.due as string;
                 return {
                     taskId: r.taskId,
-                    start: due,
+                    // A start a person set is part of its span, so rows do not overlap it.
+                    start: r.savedStart && r.savedStart < due ? r.savedStart : due,
                     end: due,
                     latestEnd: due,
                     // The tightest chain goes on the top row.

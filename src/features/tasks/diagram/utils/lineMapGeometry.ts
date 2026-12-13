@@ -396,3 +396,16 @@ export const drawnStartDay = (
     const notBefore = Math.min(dayNumberOfIso(task.start ?? task.end), end);
     return workStartDay(end, task.effortDays, notBefore, workingDays);
 };
+
+/** The day a milestone's start handle stands on: its saved start, else the day its first open
+ *  task starts, never after the day it is drawn on. Null with neither. */
+export const startDayOfRow = (row: {
+    savedStart?: string | null;
+    start?: string | null;
+    due: string | null;
+}): number | null => {
+    const iso = row.savedStart ?? row.start ?? row.due;
+    if (!iso) return null;
+    const day = dayNumberOfIso(iso);
+    return !row.savedStart && row.due ? Math.min(day, dayNumberOfIso(row.due)) : day;
+};

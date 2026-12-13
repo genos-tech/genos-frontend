@@ -16,11 +16,14 @@ import {
     mondayOf,
     placeLabels,
     rowBands,
+    startDayOfRow,
+    startHandleX,
     xOfDay,
 } from "../../utils/lineMapGeometry";
 import type { MilestoneRow } from "../../utils/milestoneVerdict";
 import { MoveMark } from "../lineMap/MoveMark";
 import { NameGaps, type NameAt } from "../lineMap/NameGaps";
+import { StartHandle } from "../lineMap/StartHandle";
 import { StopCard } from "../lineMap/StopCard";
 import { useDotAt, type DotMoveApi, type DragTrack } from "../lineMap/useDotMove";
 import type { ProjectMapModel, ProjectMapShared } from "./projectMapText";
@@ -43,6 +46,7 @@ export const ProjectLineMapSvg = ({
     todayIso,
     shared,
     mover,
+    startMover,
     canMove,
     hintId,
 }: {
@@ -52,6 +56,8 @@ export const ProjectLineMapSvg = ({
     todayIso: string;
     shared: ProjectMapShared;
     mover: DotMoveApi;
+    /** Moves a milestone's start handle (MIP-3227). */
+    startMover: DotMoveApi;
     canMove: (taskId: number) => boolean;
     /** The id of the sentence that says how a date is changed from the keyboard. */
     hintId: string;
@@ -86,7 +92,13 @@ export const ProjectLineMapSvg = ({
     const x = (day: number) => xOfDay(view, day);
     const viewRef = useRef(view);
     viewRef.current = view;
-    useLayoutEffect(() => refollow(), [refollow, axis, view.width]);
+    const startMove = startMover.move;
+    const startAt = useDotAt(startMover);
+    const refollowStart = startMover.refollow;
+    useLayoutEffect(() => {
+        refollow();
+        refollowStart();
+    }, [refollow, refollowStart, axis, view.width]);
     const svgRef = useRef<SVGSVGElement | null>(null);
     const trackOf = (svg: SVGSVGElement): DragTrack => {
         const scroller = svg.closest<HTMLElement>("[data-project-map-scroll]");
@@ -226,7 +238,7 @@ export const ProjectLineMapSvg = ({
     const touched = useRef(false);
     const cardRow = card.cardId != null ? rowById.get(card.cardId) : undefined;
     const cardBox = () => {
-        if (move || !cardRow || !map.stopByTaskId.has(cardRow.taskId)) return null;
+        if (move || startMove || !cardRow || !map.stopByTaskId.has(cardRow.taskId)) return null;
         const y = yOfTask(cardRow.taskId);
         const place = labels.get(cardRow.taskId);
         const ly = place ? labelY(y, place.side, place.level) : y;
@@ -334,7 +346,17 @@ export const ProjectLineMapSvg = ({
 
     return (
         <Box sx={{ overflowX: "auto", overflowY: "hidden" }} data-project-map-scroll>
-            <Box ref={mover.keepStill} sx={{ position: "relative", width: "max-content" }}>
+            <Box
+                ref={(el: HTMLDivElement | null) => {
+                    const dots = mover.keepStill(el);
+                    const starts = startMover.keepStill(el);
+                    return () => {
+                        dots?.();
+                        starts?.();
+                    };
+                }}
+                sx={{ position: "relative", width: "max-content" }}
+            >
                 <Box
                     ref={svgRef}
                     aria-label={words.text.mapLabel}
@@ -351,6 +373,11 @@ export const ProjectLineMapSvg = ({
                             ? { "&, & g[data-stop]": { cursor: "ew-resize" } }
                             : {}),
                         "& g[data-stop]:focus-visible .ring": { stroke: g.focus, opacity: 1 },
+                        "& [data-start-handle]": { outline: "none" },
+                        "& [data-start-handle]:focus-visible .start-hit": {
+                            stroke: g.focus,
+                            strokeWidth: 2,
+                        },
                         "& text": { fontFamily: "inherit" },
                     }}
                 >
@@ -421,6 +448,41 @@ export const ProjectLineMapSvg = ({
                             ))}
                         </g>
                     </g>
+                    {/* From a milestone's start to its date: its span, only where one is set. */}
+                    {model.onMap.map((row) => {
+                        const inHand = startMove?.taskId === row.taskId;
+                        if (!row.savedStart && !inHand) return null;
+                        const from = inHand ? (startAt ?? startMove.day) : startDayOfRow(row)!;
+                        const to = dayFor(row.taskId);
+                        if (from >= to) return null;
+                        return (
+                            <line
+                                key={row.taskId}
+                                data-span={row.taskId}
+                                stroke={g.text.tertiary}
+                                strokeLinecap="round"
+                                strokeWidth={3}
+                                x1={x(from)}
+                                x2={x(to)}
+                                y1={yOfTask(row.taskId)}
+                                y2={yOfTask(row.taskId)}
+                            />
+                        );
+                    })}
+                    {startMove && map.stopByTaskId.has(startMove.taskId) && (
+                        <MoveMark
+                            fromX={x(startMove.from)}
+                            height={height}
+                            landX={x(startMove.day)}
+                            r={R}
+                            width={view.width}
+                            x={x(startAt ?? startMove.day)}
+                            y={yOfTask(startMove.taskId)}
+                            date={fmt(t.tasks.diagram.lineMap.startMark, {
+                                date: words.date(isoOfDay(startMove.day)),
+                            })}
+                        />
+                    )}
                     {move && map.stopByTaskId.has(move.taskId) && (
                         <MoveMark
                             fromX={x(move.from)}
@@ -436,6 +498,42 @@ export const ProjectLineMapSvg = ({
                         />
                     )}
                     {model.onMap.map(stop)}
+                    {model.onMap.map((row) => {
+                        const inHand = startMove?.taskId === row.taskId;
+                        const day = inHand ? (startAt ?? startMove.day) : startDayOfRow(row);
+                        const saved = !!row.savedStart || inHand;
+                        const movable = canMove(row.taskId);
+                        if (day == null || (!movable && !saved)) return null;
+                        return (
+                            <StartHandle
+                                key={row.taskId}
+                                hintId={`${hintId}-start`}
+                                label={`${fmt(t.tasks.diagram.lineMap.startMark, {
+                                    date: words.date(isoOfDay(Math.round(day))),
+                                })}, ${row.displayId ?? row.title ?? ""}`}
+                                saved={saved}
+                                taskId={row.taskId}
+                                tip={t.tasks.diagram.lineMap.startDrag}
+                                x={startHandleX(x(day), xOfTask(row.taskId), rtl)}
+                                y={yOfTask(row.taskId)}
+                                onBlur={startMover.onBlur}
+                                onKeyDown={(e) => void startMover.onKey(e, row.taskId, rtl)}
+                                onPress={
+                                    movable
+                                        ? (e) => {
+                                              if (!svgRef.current) return;
+                                              card.hide();
+                                              startMover.press(
+                                                  e,
+                                                  row.taskId,
+                                                  trackOf(svgRef.current)
+                                              );
+                                          }
+                                        : undefined
+                                }
+                            />
+                        );
+                    })}
                     <g aria-hidden="true" pointerEvents="none">
                         {paths.map((p) => (
                             <path key={p.key} d={p.head} fill={p.color} />

@@ -48,6 +48,10 @@ export type MilestoneStanding = {
     dueAfter: number;
     /** Open work items whose own due date has passed. */
     overdue: number;
+    /** The milestone's own saved start date (MIP-3227). */
+    savedStart?: string | null;
+    /** The earliest day one of its open tasks starts: the estimate where none is saved. */
+    start?: string | null;
     /** The working days the finish was worked out in. */
     workingDays?: WorkingDays;
 };
@@ -119,6 +123,12 @@ export const milestoneStanding = (
 
     return {
         verdict,
+        savedStart: day(milestone.startDate),
+        start: schedule.tasks.reduce<string | null>(
+            (first, t) =>
+                t.start != null && (first == null || t.start < first) ? t.start : first,
+            null
+        ),
         due,
         dueFrom: ownDue != null ? "due" : due != null ? "sprint" : null,
         finish,
