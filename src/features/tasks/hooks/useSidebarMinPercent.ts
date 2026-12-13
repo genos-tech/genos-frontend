@@ -1,5 +1,4 @@
 import { useLayoutEffect, useState } from "react";
-import { getPanelGroupElement } from "react-resizable-panels";
 
 /** The narrowest the Tasks sidebar gets: a project row still shows its name. */
 export const SIDEBAR_MIN_PX = 210;
@@ -21,7 +20,7 @@ export const sidebarMinPercent = (groupWidth: number): number =>
 export const useSidebarMinPercent = (groupId: string): number => {
     const [percent, setPercent] = useState(MIN_PERCENT);
     useLayoutEffect(() => {
-        const group = getPanelGroupElement(groupId);
+        const group = document.querySelector<HTMLElement>(`[data-panel-group-id="${groupId}"]`);
         if (!group) return;
         const measure = () => {
             // A hidden keep-alive Home measures 0: keep what it had.
