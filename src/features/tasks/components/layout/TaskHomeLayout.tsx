@@ -26,6 +26,7 @@ import { useIsProjectArchived } from "../../../archive/archiveState";
 import { ChatNoteMain } from "../../../notes/chat-notes/components/ChatNoteMain";
 import { MyNoteMain } from "../../../notes/my-notes/components/MyNoteMain";
 import { TaskNoteMain } from "../../../notes/task-notes/components/TaskNoteMain";
+import { useSidebarMinPercent } from "../../hooks/useSidebarMinPercent";
 import { SprintBoard } from "../board";
 import { CreateTaskForm } from "../contents/CreateTaskForm";
 import { TaskPreview } from "../contents/TaskPreview";
@@ -33,6 +34,8 @@ import { TaskDashboard } from "../dashboard/TaskDashboard";
 import { TaskHeader } from "../header/TaskHeader";
 import { TaskSidebar } from "../sidebar/TaskSidebarMain";
 import { DraggableTaskTable } from "../table/DraggableTaskTable";
+
+const PANEL_GROUP_ID = "tasks-home-panels";
 
 interface TaskHomeLayoutProps {
     // Management states
@@ -126,6 +129,14 @@ export const TaskHomeLayout = ({
     const createPanelShown = useTM.isCreatingTask.flag && isActiveRoute && !archived;
     const soloCreate = useSoloCreatePane(createPanelShown, previewPanelShown);
 
+    const sidebarMin = useSidebarMinPercent(PANEL_GROUP_ID);
+    // With the preview AND the create form open, three 30% minimums left the sidebar exactly
+    // 10%. The two forms give way so that all the minimums still add up to 100 at most.
+    const sidePaneMin =
+        createPanelShown && !soloCreate && previewPanelShown
+            ? Math.min(30, Math.floor((100 - 30 - sidebarMin) / 2))
+            : 30;
+
     const renderMainContent = () => (
         <Box className="MainContent" sx={mainPanelSx}>
             {useTM.isTaskDashboardVisible && (
@@ -213,7 +224,7 @@ export const TaskHomeLayout = ({
     const renderCreateTaskPanel = () => (
         <>
             <ResizeHandle />
-            <Panel id={"4"} maxSize={80} minSize={30} order={4}>
+            <Panel id={"4"} maxSize={80} minSize={sidePaneMin} order={4}>
                 <Box sx={ls.mainPanel}>{renderCreateTaskForm()}</Box>
             </Panel>
         </>
@@ -225,7 +236,7 @@ export const TaskHomeLayout = ({
     const renderTaskPreviewPanel = () => (
         <>
             <ResizeHandle />
-            <Panel defaultSize={50} id={"3"} maxSize={80} minSize={30} order={3}>
+            <Panel defaultSize={50} id={"3"} maxSize={80} minSize={sidePaneMin} order={3}>
                 <Box sx={ls.mainPanel}>
                     {soloCreate ? (
                         renderCreateTaskForm()
@@ -358,8 +369,13 @@ export const TaskHomeLayout = ({
     };
 
     return (
-        <PanelGroup autoSaveId="conditional" direction="horizontal" style={{ flex: 1 }}>
-            <Panel defaultSize={10} id={"1"} maxSize={30} minSize={10} order={1}>
+        <PanelGroup
+            autoSaveId="conditional"
+            direction="horizontal"
+            id={PANEL_GROUP_ID}
+            style={{ flex: 1 }}
+        >
+            <Panel defaultSize={sidebarMin} id={"1"} maxSize={30} minSize={sidebarMin} order={1}>
                 <Box sx={ls.sidebarPanel}>
                     <TaskSidebar
                         myself={myself}
