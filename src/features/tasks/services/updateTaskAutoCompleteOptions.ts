@@ -1,6 +1,6 @@
-import { usersChannel } from "../../../db/workers/channels";
 import { UserProps } from "../../../types/admin";
 import { ProjectProps, TagListProps } from "../../../types/tasks";
+import { requestTeamRoster } from "../../admin/services/requestTeamRoster";
 import { loadProjectTags } from "../services/loadProjectTags";
 import { loadTeamProjects } from "../services/loadTeamProjects";
 
@@ -14,7 +14,7 @@ export const updateTeamMembersOptions = async (props: UpdateTeamMembersOptions) 
     const { myself, accessToken, setTeamMembers } = props;
     if (!accessToken) return;
     try {
-        const members = await usersChannel.request("loadTeamMembers", { myself, accessToken });
+        const members = await requestTeamRoster(myself, accessToken);
         if (members?.length) {
             setTeamMembers(members);
         }
