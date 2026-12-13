@@ -80,6 +80,22 @@ export const rememberImageSize = (url: unknown, width: number, height: number): 
 };
 
 /**
+ * Remember a picture that has just loaded. An SVG with no size of its own
+ * reports a default one (150 x 150) but fills a box that a caption widens, so
+ * there the drawn size is the one to hold next time (MIP-3199). Only in a box
+ * nobody resized: every other picture draws no wider than its own size.
+ */
+export const rememberDrawnImage = (url: unknown, img: HTMLImageElement): void => {
+    const box = img.closest<HTMLElement>(".bn-file-block-content-wrapper");
+    const stretched = box?.style.width === "fit-content" && img.clientWidth > img.naturalWidth;
+    rememberImageSize(
+        url,
+        stretched ? img.clientWidth : img.naturalWidth,
+        stretched ? img.clientHeight : img.naturalHeight
+    );
+};
+
+/**
  * The size of an image file about to be uploaded, `undefined` for anything
  * the browser cannot decode this way. Never rejects: a missing size only
  * means the row is sized when the image loads, as before.
