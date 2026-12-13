@@ -20,7 +20,10 @@ import { useNavigate } from "react-router-dom";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useResolvedUserName } from "../../../../components/ui/avatars/AvatarContext";
 import { MDMAvatarButton } from "../../../../components/ui/avatars/MDMAvatarButton";
-import { modalChromeEndPadding } from "../../../../components/ui/modal/modalChrome";
+import {
+    MODAL_CHROME_CLEARANCE,
+    modalChromeEndPadding,
+} from "../../../../components/ui/modal/modalChrome";
 import { MenuRow, MenuSurface, MoreMenu } from "../../../../components/ui/MoreMenu";
 import { pageHeaderFrameSx } from "../../../../components/ui/page/pageHeaderFrame";
 import { ThreadChatPaneHeaderStyles } from "../../../../components/ui/styles/commonStyle";
@@ -46,6 +49,10 @@ import { ExternalChatChip } from "../shared/ExternalChatChip";
 // chatType → URL segment for building a thread deep-link
 // (/workspace/chat/{path}/{chatId}/thread/{threadId}).
 const THREAD_LINK_TYPE_PATH: Record<number, string> = { 1: "dm", 2: "gm", 3: "pm", 4: "mdm" };
+
+/** The header's own width, not the window's: the pane is resized and shares the row with the
+ *  chat and the task panel. Below this the task chip takes a second line (MIP-3228). */
+export const THREAD_HEADER_NARROW = "@container thread-header (max-width: 639px)";
 
 type ThreadChatPaneHeaderProps = {
     myself: UserProps;
@@ -505,116 +512,137 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
     }
 
     return (
-        <Stack
-            direction="row"
-            sx={{
-                ...pageHeaderFrameSx,
-                justifyContent: "space-between",
-                alignItems: "center",
-                // In a preview modal the dialog's own buttons float over this corner.
-                ...modalChromeEndPadding({ xs: "16px", md: "24px" }),
-            }}
-        >
-            {/* Left section: Thread badge + Avatar + Name */}
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
-                {/* Thread badge */}
-                <Box
+        // The wrapper is what the header's container queries measure.
+        <Box sx={{ containerType: "inline-size", containerName: "thread-header", flexShrink: 0 }}>
+            <Stack
+                direction="row"
+                sx={{
+                    ...pageHeaderFrameSx,
+                    alignItems: "center",
+                    alignContent: "center",
+                    flexWrap: "wrap",
+                    columnGap: 1,
+                    rowGap: 0.75,
+                    // In a preview modal the dialog's own buttons float over this corner.
+                    ...modalChromeEndPadding({ xs: "16px", md: "24px" }),
+                    [THREAD_HEADER_NARROW]: {
+                        columnGap: 0.5,
+                        py: 1,
+                        paddingInlineStart: "12px",
+                        paddingInlineEnd: `max(12px, ${MODAL_CHROME_CLEARANCE})`,
+                    },
+                }}
+            >
+                {/* Left section: Thread badge + Avatar + Name */}
+                <Stack
+                    direction="row"
+                    spacing={1.5}
                     sx={{
-                        display: "flex",
                         alignItems: "center",
-                        gap: 0.5,
-                        px: 1.25,
-                        py: 0.5,
-                        borderRadius: "10px",
-                        background: styles.threadBadgeBg,
-                        boxShadow: `0 2px 8px ${styles.glowColor}`,
-                        flexShrink: 0,
+                        flex: "1 1 auto",
+                        minWidth: 160,
+                        overflow: "hidden",
+                        [THREAD_HEADER_NARROW]: { flexBasis: 0, minWidth: 0 },
                     }}
                 >
-                    <ReplyRoundedIcon sx={{ fontSize: 16, color: "#fff" }} />
-                    <Typography
-                        level="body-sm"
-                        sx={{ fontWeight: 700, color: "#fff", letterSpacing: "-0.01em" }}
+                    {/* Thread badge */}
+                    <Box
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                            px: 1.25,
+                            py: 0.5,
+                            borderRadius: "10px",
+                            background: styles.threadBadgeBg,
+                            boxShadow: `0 2px 8px ${styles.glowColor}`,
+                            flexShrink: 0,
+                        }}
                     >
-                        Thread
-                    </Typography>
-                </Box>
-
-                {/* MDM Avatar */}
-                {useCM.currentThreadChat?.chatType === 4 && (
-                    <Box sx={{ flexShrink: 0 }}>
-                        <MDMAvatarButton
-                            chat={useCM.allChats.find(
-                                (c) =>
-                                    // v3 string vs ThreadProps numeric — `String()` bridges.
-                                    c.chatId === String(useCM.currentThreadChat?.chatId) &&
-                                    c.chatType === 4
-                            )}
-                            hostZIndex={hostZIndex}
-                            size="sm"
-                        />
+                        <ReplyRoundedIcon sx={{ fontSize: 16, color: "#fff" }} />
+                        <Typography
+                            level="body-sm"
+                            sx={{ fontWeight: 700, color: "#fff", letterSpacing: "-0.01em" }}
+                        >
+                            Thread
+                        </Typography>
                     </Box>
-                )}
 
-                {/* Chat name */}
-                {useCM.currentThreadChat?.chatType === 4 ? (
-                    <AppTooltip
-                        title={
-                            useCM.allChats
-                                .find(
+                    {/* MDM Avatar */}
+                    {useCM.currentThreadChat?.chatType === 4 && (
+                        <Box sx={{ flexShrink: 0 }}>
+                            <MDMAvatarButton
+                                chat={useCM.allChats.find(
                                     (c) =>
                                         // v3 string vs ThreadProps numeric — `String()` bridges.
                                         c.chatId === String(useCM.currentThreadChat?.chatId) &&
                                         c.chatType === 4
-                                )
-                                ?.mdmMembers?.map((m) => m.userName)
-                                .join(", ") || useCM.currentThreadChat?.chatName
-                        }
-                        placement="bottom"
-                        arrow
-                    >
+                                )}
+                                hostZIndex={hostZIndex}
+                                size="sm"
+                            />
+                        </Box>
+                    )}
+
+                    {/* Chat name */}
+                    {useCM.currentThreadChat?.chatType === 4 ? (
+                        <AppTooltip
+                            title={
+                                useCM.allChats
+                                    .find(
+                                        (c) =>
+                                            // v3 string vs ThreadProps numeric — `String()` bridges.
+                                            c.chatId === String(useCM.currentThreadChat?.chatId) &&
+                                            c.chatType === 4
+                                    )
+                                    ?.mdmMembers?.map((m) => m.userName)
+                                    .join(", ") || useCM.currentThreadChat?.chatName
+                            }
+                            placement="bottom"
+                            arrow
+                        >
+                            <Typography
+                                level="title-md"
+                                sx={{
+                                    fontWeight: 600,
+                                    color: styles.textColor,
+                                    letterSpacing: "-0.01em",
+                                    maxWidth: 200,
+                                    cursor: "default",
+                                }}
+                                noWrap
+                            >
+                                {useCM.currentThreadChat?.chatName}
+                            </Typography>
+                        </AppTooltip>
+                    ) : (
                         <Typography
                             level="title-md"
                             sx={{
                                 fontWeight: 600,
                                 color: styles.textColor,
                                 letterSpacing: "-0.01em",
-                                maxWidth: 200,
-                                cursor: "default",
                             }}
                             noWrap
                         >
-                            {useCM.currentThreadChat?.chatName}
+                            {/* The name is its own bidi island; the "(you)" stays outside it (MIP-1180). */}
+                            <bdi className="g-bidi-island">{dmDisplayName}</bdi>
+                            {isYou ? ` ${t.chat.sidebar.youSuffix}` : ""}
                         </Typography>
-                    </AppTooltip>
-                ) : (
-                    <Typography
-                        level="title-md"
-                        sx={{
-                            fontWeight: 600,
-                            color: styles.textColor,
-                            letterSpacing: "-0.01em",
-                        }}
-                        noWrap
-                    >
-                        {/* The name is its own bidi island; the "(you)" stays outside it (MIP-1180). */}
-                        <bdi className="g-bidi-island">{dmDisplayName}</bdi>
-                        {isYou ? ` ${t.chat.sidebar.youSuffix}` : ""}
-                    </Typography>
-                )}
+                    )}
 
-                {/* A thread inherits its parent chat's audience, so the
+                    {/* A thread inherits its parent chat's audience, so the
                     same warning belongs here — a reply is as visible to
                     the other team as the message it hangs off. */}
-                <ExternalChatChip
-                    allChats={useCM.allChats}
-                    chatId={useCM.currentThreadChat?.chatId}
-                    chatType={useCM.currentThreadChat?.chatType}
-                />
-            </Stack>
+                    <ExternalChatChip
+                        allChats={useCM.allChats}
+                        chatId={useCM.currentThreadChat?.chatId}
+                        chatType={useCM.currentThreadChat?.chatType}
+                    />
+                </Stack>
 
-            {/* Right section: Task info + Actions */}
-            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                {/* Right section: Task info + Actions. Siblings of the left section, so the
+                task chip can wrap under the title on a narrow pane. */}
                 {/* Thread-scoped mute: silences replies/mentions for THIS
                     thread only (the whole-chat mute lives on the main chat
                     header). Keyed on the thread id; matches notification
@@ -636,7 +664,17 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                     thread, PM always (a PM thread IS a task thread).
                     Clicking opens the task preview. */}
                 {threadTaskMeta && currentThreadTaskId !== -1 && canOpenTask && (
-                    <TaskInfoPill task={threadTaskMeta} onOpen={openTaskFromMeta} />
+                    <Box
+                        data-testid="thread-header-task"
+                        sx={{
+                            display: "flex",
+                            flex: "0 1 auto",
+                            minWidth: 0,
+                            [THREAD_HEADER_NARROW]: { order: 1, flexBasis: "100%" },
+                        }}
+                    >
+                        <TaskInfoPill task={threadTaskMeta} onOpen={openTaskFromMeta} />
+                    </Box>
                 )}
 
                 {/* Ask about this thread — opens the AI Q&A modal. Always
@@ -738,18 +776,18 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                         </IconButton>
                     </AppTooltip>
                 )}
-            </Stack>
 
-            {/* Thread Q&A modal — mounted once per header instance so
+                {/* Thread Q&A modal — mounted once per header instance so
                 state lives for the lifetime of this thread view. */}
-            <ThreadAskModal
-                state={threadAsk}
-                myself={myself}
-                accessToken={accessToken}
-                chatName={useCM.currentThreadChat?.chatName || ""}
-                zIndex={popupZIndex}
-                onSelectSource={onCitationSelect}
-            />
-        </Stack>
+                <ThreadAskModal
+                    state={threadAsk}
+                    myself={myself}
+                    accessToken={accessToken}
+                    chatName={useCM.currentThreadChat?.chatName || ""}
+                    zIndex={popupZIndex}
+                    onSelectSource={onCitationSelect}
+                />
+            </Stack>
+        </Box>
     );
 };
