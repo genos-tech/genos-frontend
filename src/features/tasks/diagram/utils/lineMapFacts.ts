@@ -118,6 +118,20 @@ export const drivingChain = (schedule: Schedule, taskId: number): number[] => {
     return out.reverse();
 };
 
+/** The one of the two that finishes later; on the same day, the one with less spare. The stop
+ *  with the finish flag is the latest of all. */
+export const laterFinish = (
+    last: ScheduledTask | null,
+    t: ScheduledTask
+): ScheduledTask | null => {
+    if (t.end == null) return last;
+    const later =
+        !last ||
+        t.end > (last.end as string) ||
+        (t.end === last.end && (t.spareDays ?? Infinity) < (last.spareDays ?? Infinity));
+    return later ? t : last;
+};
+
 /** Open tasks due later than a parent task (not the root) says the whole of it is due. */
 export const dueAfterParentCount = (schedule: Schedule, graph: TaskGraph | null): number => {
     const rows = new Map((graph?.tasks ?? []).map((r) => [Number(r.id), r]));
@@ -169,14 +183,7 @@ export const lineMapFacts = (
         )
             noLinks += 1;
         if (t.outsideBlockers > 0) waitingOutside += 1;
-        if (t.end == null) continue;
-        // The latest finish; of two on that day, the one with less spare.
-        if (
-            !last ||
-            t.end > (last.end as string) ||
-            (t.end === last.end && (t.spareDays ?? Infinity) < (last.spareDays ?? Infinity))
-        )
-            last = t;
+        last = laterFinish(last, t);
     }
     const stop = last ? map.stopByTaskId.get(last.taskId) : undefined;
     return {
