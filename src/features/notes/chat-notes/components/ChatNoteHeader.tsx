@@ -40,6 +40,7 @@ import { useTranslation } from "../../../../i18n";
 import { useNotificationsContext } from "../../../../services/notifications/notificationsContextState";
 import { UserProps } from "../../../../types/admin";
 import { AllChatProps } from "../../../../types/chat";
+import { taskNotePath } from "../../../../utils/note";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { SpotlightResult } from "../../../spotlight/types";
 import { ModalDeleteChatNote } from "../../chat-notes/modals/ModalDeleteChatNote";
@@ -233,11 +234,8 @@ export const ChatNoteHeader = ({
                 navigate(`/workspace/notes/my/${r.note_id}`);
                 return;
             }
-            if (r.note_type === "task" && r.project_id && r.task_id) {
-                navigate(
-                    `/workspace/notes/task/project/${r.project_id}` +
-                        `/task/${r.task_id}/note/${r.note_id}`
-                );
+            if (r.note_type === "task" && r.project_id) {
+                navigate(taskNotePath(r.project_id, r.task_id, r.note_id));
                 return;
             }
             if (r.note_type === "chat" && r.chat_type && r.chat_id && r.thread_id) {

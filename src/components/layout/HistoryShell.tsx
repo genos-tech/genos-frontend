@@ -14,6 +14,7 @@ import { ProjectManagementState } from "../../hooks/common/useProjectManagement"
 import { NoteManagementState } from "../../hooks/notes/useNoteManagement";
 import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
+import { taskNotePath } from "../../utils/note";
 import { preloadWhenIdle } from "../../utils/preloadableLazy";
 import { HistoryDialog } from "./historyDialog";
 
@@ -134,11 +135,8 @@ export const HistoryShell = ({ open, onClose, useCM, useTM, useSM, useNM, usePM 
             // call sites in FavoriteNoteItem, RecentNoteItem, etc.).
             if (entry.noteType === 1) {
                 navigate(`/workspace/notes/my/${entry.noteId}`);
-            } else if (entry.noteType === 2 && entry.projectId != null && entry.taskId != null) {
-                navigate(
-                    `/workspace/notes/task/project/${entry.projectId}` +
-                        `/task/${entry.taskId}/note/${entry.noteId}`
-                );
+            } else if (entry.noteType === 2 && entry.projectId != null) {
+                navigate(taskNotePath(entry.projectId, entry.taskId, entry.noteId));
             } else if (
                 entry.noteType === 3 &&
                 entry.chatType != null &&

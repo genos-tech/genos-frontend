@@ -16,6 +16,7 @@
 // migration — the same way the `@` mention stores a userId rather than a
 // profile URL. Ids interpolate straight into the path; `parseInternalUrl`
 // re-coerces them with `toInt` / `toV3Id` on the way back in.
+import { taskNotePath } from "./note";
 
 export type HashEntityRef =
     | { entityType: "task"; projectId: string; taskId: string }
@@ -62,7 +63,7 @@ export const entityRefToHref = (ref: HashEntityRef): string => {
                 case "team":
                     return `/workspace/notes/team/${ref.noteId}`;
                 case "task":
-                    return `/workspace/notes/task/project/${ref.projectId}/task/${ref.taskId}/note/${ref.noteId}`;
+                    return taskNotePath(ref.projectId, ref.taskId, ref.noteId);
                 case "chat":
                     // `threadId` falls back to the "0" sentinel for notes that
                     // live on the parent chat rather than a thread within it.

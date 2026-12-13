@@ -53,6 +53,7 @@ import {
     TaskProps,
 } from "../../../../../types/tasks";
 import { downloadFile } from "../../../../../utils/downloadUtils";
+import { taskNotePath } from "../../../../../utils/note";
 import { AttachmentActionsMenu } from "../../../../notes/common/components/AttachmentActionsMenu";
 import { HtmlNoteChipFor } from "../../../../notes/common/components/HtmlNoteChip";
 import { LazyModalImportMarkdown } from "../../../../notes/common/components/LazyModalImportMarkdown";
@@ -742,7 +743,11 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                 // note view instead.
                                                 if (isModalHosted && urlLinkModal) {
                                                     urlLinkModal.openModalByHref(
-                                                        `/workspace/notes/task/project/${taskNote.projectId}/task/${taskNote.taskId}/note/${taskNote.noteId}`
+                                                        taskNotePath(
+                                                            taskNote.projectId,
+                                                            taskNote.taskId,
+                                                            taskNote.noteId
+                                                        )
                                                     );
                                                     return;
                                                 }

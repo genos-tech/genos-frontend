@@ -19,7 +19,7 @@ export const BnTaskNoteEditor = ({ currentTaskNote, ...rest }: BnTaskNoteEditorP
             uploadPath: "/note/task/attachment/",
             commentHost: {
                 surfaceType: 7,
-                taskId: currentTaskNote.taskId,
+                taskId: currentTaskNote.taskId ?? undefined,
                 projectId: currentTaskNote.projectId,
             },
             imageFilenameStem: "task-note-image",

@@ -35,7 +35,7 @@ export type NoteBucket = "my" | "shared" | "team";
 
 export type NoteRef =
     | { kind: "my"; noteType: 1; noteId: number; bucket?: NoteBucket }
-    | { kind: "task"; noteType: 2; noteId: number; projectId: number; taskId: number }
+    | { kind: "task"; noteType: 2; noteId: number; projectId: number; taskId: number | null }
     | {
           kind: "chat";
           noteType: 3;
@@ -534,7 +534,7 @@ export const noteToTab = (
         title: string;
         bodyFormat?: string | null;
         projectId?: number;
-        taskId?: number;
+        taskId?: number | null;
         chatType?: number;
         chatId?: number;
         isThread?: boolean;
@@ -563,7 +563,7 @@ export const noteToTab = (
             noteType: 2,
             noteId: note.noteId,
             projectId: note.projectId ?? 0,
-            taskId: note.taskId ?? 0,
+            taskId: note.taskId ?? null,
             id: tabIdFor("task", note.noteId),
             title: note.title,
             bodyFormat: note.bodyFormat,

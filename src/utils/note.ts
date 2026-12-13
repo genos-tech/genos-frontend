@@ -135,6 +135,17 @@ export function buildFolderCrumbChain(
         });
 }
 
+/**
+ * A task note's own page. A project note belongs to no task (Claude saves one in a project that has
+ * no task for it), and its address has no task segment.
+ */
+export const taskNotePath = (
+    projectId: number | string,
+    taskId: number | string | null | undefined,
+    noteId: number | string
+): string =>
+    `/workspace/notes/task/project/${projectId}${taskId ? `/task/${taskId}` : ""}/note/${noteId}`;
+
 export type TaskNoteCrumbKind = "project" | "milestone" | "task";
 
 export interface TaskNoteCrumb {
@@ -159,6 +170,8 @@ export function buildTaskNoteContextCrumbs(
             kind: "project",
         },
     ];
+    // A project note that belongs to no task: the project is all there is above it.
+    if (root.taskId == null) return crumbs;
     // A note from an API that sends `ancestors` (MIP-1667): the crumbs ARE the sidebar's folders,
     // project › every task above (the milestone's backing task first, drawn as the milestone) › the
     // task, at any depth. The milestone's OWN note keeps the rule below (it stops at the milestone).

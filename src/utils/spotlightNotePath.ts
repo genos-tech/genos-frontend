@@ -1,4 +1,5 @@
 import type { SpotlightResult } from "../features/spotlight/types";
+import { taskNotePath } from "./note";
 
 /** The route that opens a folder result in the notes sidebar (MIP-841),
  *  or null when the result has no folder id. */
@@ -37,8 +38,9 @@ export const spotlightNotePath = (
                 }
             }
         }
-        if (projectId && taskId) {
-            return `/workspace/notes/task/project/${projectId}/task/${taskId}/note/${r.note_id}`;
+        // With no task id at all it is a project note that belongs to no task.
+        if (projectId && r.note_id) {
+            return taskNotePath(projectId, taskId, r.note_id);
         }
     }
     if (r.note_type === "chat") {
