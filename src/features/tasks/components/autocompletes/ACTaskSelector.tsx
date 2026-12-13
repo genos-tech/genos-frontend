@@ -21,6 +21,7 @@ import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../types/admin";
 import { ProjectProps, TaskStatusProps, TaskTableProps } from "../../../../types/tasks";
+import { projectRowSx } from "../../../admin/components/projectLabels/projectRow";
 import { loadProjectTasksFromApi } from "../../services/loadProjectTasksFromApi";
 import { selectDependencyCandidates } from "../../utils/dependencyCandidates";
 import { projectAvatarSrc } from "../../utils/projectAvatar";
@@ -260,7 +261,13 @@ export const ACTaskSelector = ({
                             <AutocompleteOption
                                 {...optionProps}
                                 key={opt.projectId}
-                                sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 1,
+                                    minWidth: 0,
+                                    ...projectRowSx,
+                                }}
                             >
                                 <ProjectIdentityRow
                                     avatarSrc={projectAvatarSrc(opt.projectId, useCM?.allChats)}
