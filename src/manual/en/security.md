@@ -54,7 +54,7 @@ If you have lost your recovery codes too, email genos.support@genosai.dev. Suppo
 
 ## Your password is asked again
 
-Before you add an API key or a webhook, connect an AI app, or give a connected app more access, Genos asks you to confirm it's you with your password, or with a passkey if you have one. After that it does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password: where passkeys are available they use a passkey or sign in again, and otherwise they are not asked.
+Before you add an API key or a webhook, connect an AI app, give a connected app more access, or re-enable a paused key or app, Genos asks you to confirm it's you with your password, or with a passkey if you have one. After that it does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password: where passkeys are available they use a passkey or sign in again, and otherwise they are not asked.
 
 Genos also emails the address you signed up with whenever an API key, a webhook or an AI-app connection is created on your account.
 
