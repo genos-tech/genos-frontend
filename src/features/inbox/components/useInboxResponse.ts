@@ -11,7 +11,9 @@ import {
     respondToExternalShare,
     respondToTeamConnection,
 } from "../../admin/services/teamConnections";
+import { announceShareAccepted } from "../shareAcceptedEvent";
 import {
+    EXTERNAL_SHARE,
     HTTP_ANSWERED,
     OWNERSHIP_CLAIM,
     TEAM_CONNECTION,
@@ -85,6 +87,10 @@ export const useInboxResponse = (
         if (!(await answerOverHttp(accept))) return;
         const next = accept ? "approved" : "rejected";
         setLocalStatus(next);
+        // The card says the thing is in their list now, so read that list.
+        if (accept && inboxItem.itemType === EXTERNAL_SHARE) {
+            announceShareAccepted(inboxItem.itemOptionals?.object_type);
+        }
         // PERSIST IT, don't just flip local state. These rows render inside a Virtuoso list, so
         // component state dies whenever a row is recycled, and the stored item still said
         // "pending": the card came back with Approve/Reject live on an answered request. Types
