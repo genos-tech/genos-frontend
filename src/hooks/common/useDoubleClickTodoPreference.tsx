@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
     DoubleClickTodoPreference,
@@ -31,8 +31,10 @@ export const DoubleClickTodoPreferenceProvider = ({ children }: { children: Reac
         setPrefs((p) => ({ ...p, enabled: v }));
     }, []);
 
+    const value = useMemo(() => ({ ...prefs, setEnabled }), [prefs, setEnabled]);
+
     return (
-        <DoubleClickTodoPreferenceContext.Provider value={{ ...prefs, setEnabled }}>
+        <DoubleClickTodoPreferenceContext.Provider value={value}>
             {children}
         </DoubleClickTodoPreferenceContext.Provider>
     );

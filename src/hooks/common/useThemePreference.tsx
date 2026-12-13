@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useColorScheme } from "@mui/joy/styles";
 
 import { ThemePreference, ThemePreferenceContext } from "./themePreferenceContext";
@@ -108,8 +108,10 @@ export const ThemePreferenceProvider = ({ children }: { children: ReactNode }) =
         [set]
     );
 
+    const value = useMemo(() => ({ preference, setPreference }), [preference, setPreference]);
+
     return (
-        <ThemePreferenceContext.Provider value={{ preference, setPreference }}>
+        <ThemePreferenceContext.Provider value={value}>
             {/* Row density rides on the same app-root slot (no App.tsx re-indent). */}
             <DensityPreferenceProvider>{children}</DensityPreferenceProvider>
         </ThemePreferenceContext.Provider>
