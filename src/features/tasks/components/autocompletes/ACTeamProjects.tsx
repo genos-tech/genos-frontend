@@ -5,6 +5,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { g, type } from "../../../../theme/tokens";
 import { ProjectProps, TaskProps } from "../../../../types/tasks";
+import { projectRowSx } from "../../../admin/components/projectLabels/projectRow";
 import { projectAvatarSrc } from "../../utils/projectAvatar";
 import { ProjectIdentityDecorator, ProjectIdentityRow } from "../ProjectIdentityRow";
 import { PickerField, pickerInputProps } from "./pickerField";
@@ -103,7 +104,13 @@ export const ACTeamProjects = (props: ACTeamProjectsProps) => {
                 <AutocompleteOption
                     {...optionProps}
                     key={option.projectId}
-                    sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        minWidth: 0,
+                        ...projectRowSx,
+                    }}
                 >
                     <ProjectIdentityRow
                         avatarSrc={projectAvatarSrc(option.projectId, useCM?.allChats)}
