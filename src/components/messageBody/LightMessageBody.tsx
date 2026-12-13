@@ -53,7 +53,7 @@ import { entityRefToHref, HashEntityRef } from "../../utils/entityHref";
 import {
     isSizePlaceholder,
     knownImageSize,
-    rememberImageSize,
+    rememberDrawnImage,
     sizePlaceholder,
 } from "../../utils/imageSize";
 import { CustomEmojiImg } from "../editors/CustomEmojiImg";
@@ -575,8 +575,7 @@ const LightImageBlock = ({
                                 setBoxedUrl(props.url);
                                 return;
                             }
-                            const { naturalWidth, naturalHeight } = event.currentTarget;
-                            rememberImageSize(props.url, naturalWidth, naturalHeight);
+                            rememberDrawnImage(props.url, event.currentTarget);
                             setLoaded(true);
                         }}
                     />

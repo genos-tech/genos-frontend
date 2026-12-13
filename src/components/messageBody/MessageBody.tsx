@@ -97,7 +97,7 @@ export const MessageBody = (props: MessageBodyProps) => {
           : `bn-message-bubble-box-${mode}`;
 
     return (
-        <Box className={boxClassName} sx={{ px: "var(--bn-preview-box-px)" }}>
+        <Box className={`${boxClassName} gp-message-body`} sx={{ px: "var(--bn-preview-box-px)" }}>
             <div
                 className={`bn-root bn-container ${mode === "dark" ? "dark" : "light"} bn-mantine bn-box`}
                 data-color-scheme={mode === "dark" ? "dark" : "light"}
