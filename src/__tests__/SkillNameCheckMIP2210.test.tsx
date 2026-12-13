@@ -7,14 +7,15 @@
 
 import { useState } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SkillDetailsForm } from "../features/genos/skills/SkillDetailsForm";
 import { draftFrom, type SkillDraft } from "../features/genos/skills/skillDraft";
 import * as api from "../features/genos/skills/skillsApi";
 import type { SkillRow } from "../features/genos/skills/skillsApi";
+import { NAME_CHECK_DELAY_MS } from "../features/genos/skills/useSkillNameCheck";
 import { I18nProvider } from "../i18n";
 
 vi.mock("../context/authState", () => ({
@@ -102,6 +103,20 @@ const typeName = async (value: string) => {
 
 const SLOW = { timeout: 3000 };
 
+/**
+ * For the tests that count the questions. The typing pause is run on a fake clock and each value is
+ * put in the field whole: typed for real, a gap between two keys that is longer than the pause (a
+ * loaded machine) asks about the half-typed name, which is a good name to ask about.
+ */
+const putName = (value: string) =>
+    fireEvent.change(screen.getByLabelText(/^Name to type/), { target: { value } });
+
+const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
 beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(api.fetchEffortLevels).mockResolvedValue({ ok: true, data: [] });
@@ -129,9 +144,15 @@ describe("the live name check", () => {
             ok: true,
             data: { slug: "planner", available: true, message: "" },
         });
+        vi.useFakeTimers();
         renderForm(skill({ visibility: "team" }));
-        await typeName("planner");
-        await waitFor(() => expect(api.fetchNameCheck).toHaveBeenCalledTimes(1), SLOW);
+        for (const value of ["pl", "plan", "planner"]) {
+            putName(value);
+            await pass(NAME_CHECK_DELAY_MS - 1);
+        }
+        expect(api.fetchNameCheck).not.toHaveBeenCalled();
+        await pass(1);
+        expect(api.fetchNameCheck).toHaveBeenCalledTimes(1);
         expect(api.fetchNameCheck).toHaveBeenCalledWith("tok", {
             teamId: "team-1",
             skillId: "s1",
@@ -139,22 +160,34 @@ describe("the live name check", () => {
             visibility: "team",
         });
         // A free name keeps the usual preview, no error.
-        expect(await screen.findByText("Runs as /planner")).toBeInTheDocument();
+        expect(screen.getByText("Runs as /planner")).toBeInTheDocument();
     });
 
     it("does not ask for the saved name, a badly formed name or a locked field", async () => {
+        vi.mocked(api.fetchNameCheck).mockResolvedValue({
+            ok: true,
+            data: { slug: "planner", available: true, message: "" },
+        });
+        vi.useFakeTimers();
         renderForm();
-        await typeName("Has Space");
-        await typeName("a");
-        await typeName("help");
-        await typeName("weekly-update");
-        await new Promise((r) => setTimeout(r, 700));
-        expect(api.fetchNameCheck).not.toHaveBeenCalled();
+        // Each name sits for the whole pause, so none is excused by the one typed after it.
+        for (const value of ["Has Space", "a", "help", "weekly-update"]) {
+            putName(value);
+            await pass(NAME_CHECK_DELAY_MS * 2);
+            expect(api.fetchNameCheck, value).not.toHaveBeenCalled();
+        }
+        // The same steps do ask about a name that should be asked about.
+        putName("planner");
+        await pass(NAME_CHECK_DELAY_MS);
+        expect(api.fetchNameCheck).toHaveBeenCalledTimes(1);
     });
 
     it("does not ask on a field only the owner may change", async () => {
+        vi.useFakeTimers();
         renderForm(skill(), true);
-        await new Promise((r) => setTimeout(r, 700));
+        // The field is disabled; a change that arrives anyway is still not asked about.
+        putName("planner");
+        await pass(NAME_CHECK_DELAY_MS * 2);
         expect(api.fetchNameCheck).not.toHaveBeenCalled();
     });
 

@@ -7065,7 +7065,7 @@ export const ar: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "إنه موجود في قائمة الدردشة الخاصة بك الآن.",
                 project: "إنه في قائمة مشروعك الآن.",
-                note_folder: "إنها موجودة في ملاحظات فريقك الآن.",
+                note_folder: "إنه موجود الآن في «تمت مشاركتها معي».",
             },
             objectKinds: {
                 channel: "محادثة",

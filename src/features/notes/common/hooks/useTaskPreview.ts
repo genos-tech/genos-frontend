@@ -10,7 +10,7 @@ import { loadSpecificTask } from "../../../tasks/services/loadSpecificTask";
 import { revalidateCachedTask } from "../../../tasks/services/revalidateCachedTask";
 
 interface UseTaskPreviewProps {
-    currentTaskNote: { projectId: number; taskId: number } | null;
+    currentTaskNote: { projectId: number; taskId: number | null } | null;
     myself: UserProps;
     accessToken: string;
     // A state setter: it takes an updater too, so a reload that returns an equal task can keep the
@@ -97,7 +97,7 @@ export const useTaskPreview = ({
         // `pathname` re-runs the load once the route catches up;
         // `sessionKey` does the same if the JWT resolves late, and unlike the token
         // string it does not change on a renewal (MIP-2894).
-        if (!currentTaskNote || !onNotesRoute) {
+        if (!currentTaskNote || currentTaskNote.taskId == null || !onNotesRoute) {
             return;
         }
         let cancelled = false;
@@ -112,7 +112,8 @@ export const useTaskPreview = ({
     }, [currentTaskNote, onNotesRoute, sessionKey, setPreviewTaskRef]);
 
     return {
-        currentTask,
+        // A note of no task has none; the last note's task must not stay in its header.
+        currentTask: currentTaskNote && currentTaskNote.taskId == null ? undefined : currentTask,
         setPreviewTask,
     };
 };

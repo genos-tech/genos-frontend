@@ -1437,9 +1437,9 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         groupedTaskNotes.map((projectGroup) => {
             const activeNoteId = useNM.currentTaskNote?.noteId;
             const projectKey = `project-${projectGroup.projectId}`;
-            const holdsActiveNote = projectGroup.folders.some((folder) =>
-                folderHoldsNote(folder, activeNoteId)
-            );
+            const holdsActiveNote =
+                projectGroup.notes.some((note) => note.noteId === activeNoteId) ||
+                projectGroup.folders.some((folder) => folderHoldsNote(folder, activeNoteId));
             return (
                 <GroupedNoteSection
                     key={projectKey}
@@ -1451,6 +1451,25 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                     // as it does in the task-note header.
                     leadingIcon={renderProjectLeadingIcon(projectGroup.projectId)}
                 >
+                    {/* Notes of no task sit in the project itself. They can be dragged onto a
+                        task; nothing can be dropped back here. */}
+                    {projectGroup.notes.length > 0 && (
+                        <DroppableNoteList
+                            containerId={`project-notes-${projectGroup.projectId}`}
+                            kind={2}
+                        >
+                            {projectGroup.notes.map((note, index) => (
+                                <DraggableNoteRow
+                                    key={`task-note-${note.noteId}`}
+                                    index={index}
+                                    kind={2}
+                                    noteId={note.noteId}
+                                >
+                                    {renderTaskNoteTreeItem(note)}
+                                </DraggableNoteRow>
+                            ))}
+                        </DroppableNoteList>
+                    )}
                     {/* project › the task tree › notes (MIP-1667): a sub-task's folder is inside
                         its parent's, and a milestone's tasks are inside the milestone's. */}
                     {projectGroup.folders.map((folder) =>

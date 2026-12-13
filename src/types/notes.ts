@@ -164,7 +164,7 @@ export type TaskNoteMetaProps = {
     noteId: number;
     parentNoteId: number | null;
     projectId: number;
-    taskId: number;
+    taskId: number | null;
     projectName?: string;
     taskTitle?: string;
     // Human-readable id of the note's task ("GEN-42"). Used as the
@@ -204,7 +204,7 @@ export type TaskNoteProps = {
     noteId: number;
     parentNoteId: number | null;
     projectId: number;
-    taskId: number;
+    taskId: number | null;
     title: string;
     body: PartialBlock[];
     tsCreated: string;

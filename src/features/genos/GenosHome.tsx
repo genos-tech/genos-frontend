@@ -382,6 +382,7 @@ export const GenosHome = ({
                         historyMode={spotlight.historyMode}
                         historySessions={spotlight.historySessions}
                         isDemoUser={isDemoUser}
+                        isIndexing={spotlight.isIndexing}
                         isLoading={spotlight.isLoading}
                         mentionGroups={mentionGroups}
                         mentionMembers={mentionMembers}

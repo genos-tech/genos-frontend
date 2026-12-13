@@ -14,6 +14,7 @@
 // into a small store, and the editor of THAT note consumes it once it can be shown
 // (`useNoteDeepLink`). It expires, so a target for a note that never opens cannot fire later.
 
+import { taskNotePath } from "../../../../utils/note";
 import { parseNoteRoute } from "../hooks/useNoteRouting";
 
 export const BLOCK_PARAM = "block";
@@ -172,8 +173,8 @@ export const notePathFor = (note: NoteHost, pathname: string): string | null => 
     const host = note.commentHost;
     if (note.noteType === 1) return `/workspace/notes/my/${note.noteId}`;
     if (note.noteType === 2) {
-        if (!host.projectId || !host.taskId) return null;
-        return `/workspace/notes/task/project/${host.projectId}/task/${host.taskId}/note/${note.noteId}`;
+        if (!host.projectId) return null;
+        return taskNotePath(host.projectId, host.taskId, note.noteId);
     }
     const slug = host.chatType !== undefined ? CHAT_SLUG[host.chatType] : undefined;
     if (!slug || host.chatId === undefined || host.chatId === null) return null;

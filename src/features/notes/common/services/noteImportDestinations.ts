@@ -57,6 +57,8 @@ export const buildTaskNoteDestinations = (
     const byKey = new Map<string, TaskNoteDestination>();
 
     for (const note of meta) {
+        // A note of no task is no destination.
+        if (note.taskId == null) continue;
         const key = taskDestinationKey(note.projectId, note.taskId);
         if (byKey.has(key)) continue;
 

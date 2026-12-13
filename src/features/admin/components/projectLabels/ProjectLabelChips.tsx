@@ -2,6 +2,7 @@ import { Box, Chip } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { ProjectLabelProps } from "../../../../types/tasks";
+import { PROJECT_ROW_NARROW } from "./projectRow";
 
 type ProjectLabelChipsProps = {
     labels: ProjectLabelProps[];
@@ -32,6 +33,16 @@ const chipSx = (label: ProjectLabelProps, size: "sm" | "md") => ({
         overflow: "hidden",
         textOverflow: "ellipsis",
         whiteSpace: "nowrap",
+    },
+    [PROJECT_ROW_NARROW]: {
+        width: 8,
+        height: 8,
+        minHeight: 8,
+        borderRadius: "50%",
+        overflow: "hidden",
+        fontSize: 0,
+        "--Chip-paddingInline": "0px",
+        "--Chip-minHeight": "8px",
     },
 });
 
@@ -74,6 +85,8 @@ export const ProjectLabelChips = ({
                             flexShrink: 0,
                             "--Chip-paddingInline": "5px",
                             "--Chip-minHeight": size === "sm" ? "16px" : "20px",
+                            // The count of the other labels stays in the tooltip.
+                            [PROJECT_ROW_NARROW]: { display: "none" },
                         }}
                     >
                         {`+${overflow}`}
