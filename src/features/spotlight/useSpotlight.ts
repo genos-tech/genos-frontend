@@ -115,6 +115,8 @@ const DEBOUNCE_MS = 400;
 // write debounce (MIP-2899). A pause shorter than that costs no embedding.
 const HYBRID_DEBOUNCE_MS = 650;
 const RESULT_LIMIT = 20;
+// While the api says the index is still being built, ask the same words again this often.
+const INDEXING_RETRY_MS = 5000;
 // Typeahead relevance thresholds passed explicitly to the search view so
 // the *relative* floor drives result cutoff, not the absolute one.
 //
@@ -189,6 +191,8 @@ export interface UseSpotlightReturn {
     searchNow: (text: string) => void;
     results: SpotlightResult[];
     isLoading: boolean;
+    // The search index is still being built, so no results is not yet "no matches".
+    isIndexing: boolean;
     error: string | null;
     // ----- Search-mode service filter (chips under the input box) -----
     // Empty = no filter (backend default: everything). Toggling while
@@ -280,6 +284,8 @@ export const useSpotlight = ({
     const [attachedSelection, setAttachedSelection] = useState<AskSelection | null>(null);
     const [results, setResults] = useState<SpotlightResult[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [isIndexing, setIsIndexing] = useState(false);
+    const [indexingRetry, setIndexingRetry] = useState(0);
     const [error, setError] = useState<string | null>(null);
     // Service filter chips (search mode only). Empty = all services.
     const [filterServices, setFilterServices] = useState<SpotlightFilterService[]>([]);
@@ -566,6 +572,7 @@ export const useSpotlight = ({
         // misrepresent the index. The next open re-runs the search from
         // the surviving query.
         setResults([]);
+        setIsIndexing(false);
         setIsLoading(false);
         setError(null);
         // Filter chips are transient like the query — a fresh open
@@ -659,6 +666,7 @@ export const useSpotlight = ({
             abortRef.current = null;
             lastSearchedQueryRef.current = null;
             setResults([]);
+            setIsIndexing(false);
             setIsLoading(false);
             setError(null);
             return;
@@ -734,6 +742,7 @@ export const useSpotlight = ({
                     keywordLanded = true;
                     const rows = data.results || [];
                     setResults(rows);
+                    if (data.indexing) setIsIndexing(true);
                     // No keyword match is not yet "no matches": the
                     // hybrid pass is still to come.
                     if (rows.length > 0) setIsLoading(false);
@@ -770,6 +779,7 @@ export const useSpotlight = ({
                 if (controller.signal.aborted) return;
                 hybridLanded = true;
                 setResults(data.results || []);
+                setIsIndexing(Boolean(data.indexing));
             } catch (err) {
                 if (err instanceof CanceledError) return;
                 if (axios.isCancel(err)) return;
@@ -778,6 +788,7 @@ export const useSpotlight = ({
                 // banner — keep them and log; surface the error only
                 // when the user would otherwise stare at nothing.
                 if (!keywordLanded) setError(getMessages().spotlight.errors.searchFailed);
+                setIsIndexing(false);
             } finally {
                 if (!controller.signal.aborted) setIsLoading(false);
             }
@@ -814,7 +825,16 @@ export const useSpotlight = ({
         sessionKey,
         filterServices,
         filterProjectIds,
+        indexingRetry,
     ]);
+
+    // An empty answer from an index still being built is asked again by itself (MIP-3244).
+    useEffect(() => {
+        if (!isOpen && !isPageActive) return;
+        if (!isIndexing || isLoading || results.length > 0 || !searchText) return;
+        const timer = window.setTimeout(() => setIndexingRetry((n) => n + 1), INDEXING_RETRY_MS);
+        return () => window.clearTimeout(timer);
+    }, [isOpen, isPageActive, isIndexing, isLoading, results, searchText, indexingRetry]);
 
     const searchNow = useCallback((text: string) => {
         setQuery(text);
@@ -1124,6 +1144,7 @@ export const useSpotlight = ({
         searchNow,
         results: visibleResults,
         isLoading,
+        isIndexing,
         error,
         filterServices,
         onToggleFilterService,
