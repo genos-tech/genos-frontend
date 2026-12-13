@@ -150,7 +150,7 @@ export const StopFacts = ({
                     title={text.tips.overlap}
                 >
                     <HourglassTopRoundedIcon sx={{ fontSize: 14 }} />
-                    {fmt(text.waitsOn, { tasks: overlap.join(", ") })}
+                    {fmt(text.outside.waits, { tasks: overlap.join(", ") })}
                 </Box>
             )}
             {task.beforeMilestone && (

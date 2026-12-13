@@ -114,16 +114,13 @@ export const ProjectLineMapRows = ({
                         canMove(row.taskId) && (
                             <Box
                                 key={row.taskId}
-                                aria-label={fmt(lineMap.editDates, {
-                                    id: row.displayId ?? row.title ?? "",
-                                })}
                                 component="button"
                                 data-dates={row.taskId}
                                 style={{ left: x(DOT_X) - 16, top: y(i) - 20 }}
-                                title={fmt(lineMap.editDates, {
+                                type="button"
+                                aria-label={fmt(lineMap.editDates, {
                                     id: row.displayId ?? row.title ?? "",
                                 })}
-                                type="button"
                                 sx={{
                                     position: "absolute",
                                     width: 32,
@@ -135,6 +132,9 @@ export const ProjectLineMapRows = ({
                                     borderRadius: "sm",
                                     "&:focus-visible": { outline: `2px solid ${g.focus}` },
                                 }}
+                                title={fmt(lineMap.editDates, {
+                                    id: row.displayId ?? row.title ?? "",
+                                })}
                                 onClick={() => onDates?.(row.taskId)}
                             />
                         )

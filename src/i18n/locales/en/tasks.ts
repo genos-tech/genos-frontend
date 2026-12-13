@@ -2536,7 +2536,6 @@ export const tasks = {
             editDates: "Edit dates of {id}",
             datesSaved: "Dates saved",
             legendStart: "Start",
-            waitsOn: "Waits on {tasks}",
             beforeMilestone: "Starts before the milestone",
             linkHandle: "Drag onto the task blocked by “{first}”",
             linkHint: "Drop on the task blocked by {first}",

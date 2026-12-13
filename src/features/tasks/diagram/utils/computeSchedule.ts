@@ -333,6 +333,7 @@ export const computeSchedule = (
         } else if (d < today) {
             late[i] = true;
             end[i] = Math.max(nextDay, least);
+            pushed[i] = least > d;
         } else {
             end[i] = Math.max(d, least);
             pushed[i] = least > d;
@@ -393,9 +394,10 @@ export const computeSchedule = (
         const scheduled = e != null;
         // The start a person set is the start shown, also in the past.
         const first = !scheduled ? null : saved[i] != null && saved[i]! <= e ? saved[i]! : from[i];
-        const overlapping = span[i]
-            ? preds[i].filter((p) => pos[p] < pos[i] && (end[p] ?? -Infinity) >= saved[i]!)
-            : [];
+        const overlapping =
+            saved[i] != null && !inverted[i]
+                ? preds[i].filter((p) => pos[p] < pos[i] && (end[p] ?? -Infinity) >= saved[i]!)
+                : [];
         const overlapEnd = Math.max(...overlapping.map((p) => end[p]!));
         const out: ScheduledTask = {
             taskId: Number(workItems[i]),

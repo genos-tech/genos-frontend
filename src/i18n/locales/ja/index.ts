@@ -9235,7 +9235,6 @@ export const ja: DeepPartial<FullMessages> = {
                 editDates: "{id}の日付を編集",
                 datesSaved: "日付を保存しました",
                 legendStart: "開始",
-                waitsOn: "{tasks}を待機",
                 beforeMilestone: "マイルストーンより前に開始",
                 linkHandle: "「{first}」がブロックするタスクへドラッグ",
                 linkHint: "{first}がブロックするタスクの上で離してください",

@@ -392,9 +392,9 @@ const ProjectLineMapView = ({
                                     hintId={hintId}
                                     model={model}
                                     mover={mover}
-                                    startMover={startMover}
                                     rtl={rtl}
                                     shared={shared}
+                                    startMover={startMover}
                                     todayIso={today}
                                     width={width}
                                 />

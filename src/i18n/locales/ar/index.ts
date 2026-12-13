@@ -6090,7 +6090,6 @@ export const ar: DeepPartial<FullMessages> = {
                 editDates: "تعديل تواريخ {id}",
                 datesSaved: "حُفظت التواريخ",
                 legendStart: "البدء",
-                waitsOn: "تنتظر {tasks}",
                 beforeMilestone: "تبدأ قبل المعلم",
                 linkHandle: "اسحب إلى المهمة المحظورة بواسطة «{first}»",
                 linkHint: "أفلت فوق المهمة المحظورة بواسطة {first}",

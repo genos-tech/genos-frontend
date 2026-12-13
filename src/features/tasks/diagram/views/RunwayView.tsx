@@ -277,7 +277,7 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
         const due = dateText(row.dueDate);
         const map = t.tasks.diagram.lineMap.tips;
         if (row.startsAfterDue) return fmt(map.startAfterDue, { due: due ?? "" });
-        if (row.pushed) return fmt(tips.pushedDate, { due: due ?? "" });
+        if (row.pushed && !row.overdue) return fmt(tips.pushedDate, { due: due ?? "" });
         if (row.late) return fmt(tips.lateDate, { due: due ?? "" });
         if (due != null && due !== dateText(row.end)) return fmt(tips.pushedDate, { due });
         return tips.dueDate;
@@ -564,14 +564,14 @@ const RunwayView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                                 <Fragment key={part.key}>
                                     {i > 0 ? " · " : ""}
                                     <InfoTip
+                                        tabIndex={tabIn(row)}
+                                        title={part.tip}
+                                        underline={false}
                                         sx={
                                             part.color
                                                 ? { color: part.color, fontWeight: 600 }
                                                 : undefined
                                         }
-                                        tabIndex={tabIn(row)}
-                                        title={part.tip}
-                                        underline={false}
                                     >
                                         {part.color && (
                                             <ScheduleRoundedIcon

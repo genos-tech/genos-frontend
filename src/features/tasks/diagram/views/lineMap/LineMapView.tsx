@@ -499,16 +499,16 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                             canMove={canMove}
                             due={due}
                             dueMover={dueMover}
-                            startMover={startMover}
-                            rootStart={rootStart}
-                            rootStartMover={rootStartMover}
-                            rootStartDay={rootStartDay}
                             hintId={hintId}
                             links={links}
                             model={shown}
                             mover={mover}
                             moveText={moveText}
+                            rootStart={rootStart}
+                            rootStartDay={rootStartDay}
+                            rootStartMover={rootStartMover}
                             rtl={rtl}
+                            startMover={startMover}
                             width={mapWidth}
                             onAddWait={setWaitFor}
                             onOpen={openTask}
@@ -521,9 +521,9 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             </Box>
             {dateFor != null && (
                 <DateEditorFor
-                    taskId={dateFor}
                     row={data.graph?.tasks.find((r) => Number(r.id) === dateFor)}
                     save={save}
+                    taskId={dateFor}
                     zIndex={zIndex + 1}
                     onClose={() => setDateFor(null)}
                 />

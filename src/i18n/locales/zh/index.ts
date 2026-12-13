@@ -8867,7 +8867,6 @@ export const zh: DeepPartial<FullMessages> = {
                 editDates: "编辑 {id} 的日期",
                 datesSaved: "日期已保存",
                 legendStart: "开始",
-                waitsOn: "等待 {tasks}",
                 beforeMilestone: "早于里程碑开始",
                 linkHandle: "拖到被“{first}”阻止的任务上",
                 linkHint: "放到被 {first} 阻止的任务上",

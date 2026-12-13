@@ -409,3 +409,8 @@ export const startDayOfRow = (row: {
     const day = dayNumberOfIso(iso);
     return !row.savedStart && row.due ? Math.min(day, dayNumberOfIso(row.due)) : day;
 };
+
+/** The reach of a start handle `gap` px from the nearest task's dot: wide enough to take,
+ *  narrow enough to leave that dot its own, and 24 px at most. */
+export const startReach = (gap: number): number =>
+    Math.min(12, Math.max(START_CLEAR_PX - 8, gap - 8));

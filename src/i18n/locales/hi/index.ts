@@ -6161,7 +6161,6 @@ export const hi: DeepPartial<FullMessages> = {
                 editDates: "{id} की तारीख़ें बदलें",
                 datesSaved: "तारीख़ें सहेजी गईं",
                 legendStart: "शुरुआत",
-                waitsOn: "{tasks} का इंतज़ार",
                 beforeMilestone: "माइलस्टोन से पहले शुरू",
                 linkHandle: "“{first}” द्वारा अवरोधित टास्क पर खींचें",
                 linkHint: "{first} द्वारा अवरोधित टास्क पर छोड़ें",

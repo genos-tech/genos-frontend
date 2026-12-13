@@ -37,6 +37,8 @@ export type RunwayRow = {
     outsideBlockers: number;
     /** Finish pushed past the due date by what it waits on, or a start after the due date. */
     pushed?: boolean;
+    /** The due date itself has passed. */
+    overdue?: boolean;
     startsAfterDue?: boolean;
     /** Its start date has passed and it is still Open (MIP-3227). */
     shouldHaveStarted?: boolean;
@@ -73,6 +75,7 @@ const rowOfOpen = (
     today: string | undefined
 ): RunwayRow => ({
     pushed: s.pushed,
+    overdue: s.overdue,
     startsAfterDue: s.startsAfterDue,
     shouldHaveStarted:
         !!s.savedStart &&

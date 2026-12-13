@@ -12,7 +12,7 @@ import { resetArchiveStateForTests } from "../features/archive/archiveState";
 import type { TaskGraphData } from "../features/tasks/diagram/hooks/useTaskGraphData";
 import type { TaskGraph } from "../features/tasks/diagram/types";
 import { computeSchedule, workSpan } from "../features/tasks/diagram/utils/computeSchedule";
-import { layoutLineMap, layoutLineMap } from "../features/tasks/diagram/utils/layoutLineMap";
+import { layoutLineMap } from "../features/tasks/diagram/utils/layoutLineMap";
 import {
     drawnStartDay,
     START_CLEAR_PX,
@@ -137,6 +137,28 @@ describe("late, and waiting on others", () => {
         expect(t.spareDays).toBeLessThan(0);
     });
 
+    it("shows the overlap for a start date alone, too", () => {
+        const t = task(
+            graphOf([blocker("2026-12-18"), row(11, { startDate: "2026-12-10" })], [[10, 11]]),
+            11
+        );
+        expect(t).toMatchObject({ start: "2026-12-10", overlapping: [10], late: false });
+    });
+
+    it("counts a blocker as pushing a task whose due date has passed", () => {
+        const t = task(
+            graphOf(
+                [
+                    blocker("2026-12-18"),
+                    row(11, { startDate: "2026-12-01", dueDate: "2026-12-04" }),
+                ],
+                [[10, 11]]
+            ),
+            11
+        );
+        expect(t).toMatchObject({ pushed: true, late: true, overdue: true });
+    });
+
     it("is late when the start date is after the due date", () => {
         const t = task(graphOf([row(10, { startDate: "2026-12-16", dueDate: "2026-12-10" })]), 10);
         expect(t).toMatchObject({ startsAfterDue: true, late: true, span: false });
@@ -206,7 +228,7 @@ const renderView = (graph = viewGraph()) => {
     const view = render(
         <CssVarsProvider theme={buildJoyTheme("purple")}>
             <I18nProvider>
-                <LineMapView data={data} hideClosed schedule={computeSchedule(graph, TODAY)} />
+                <LineMapView data={data} schedule={computeSchedule(graph, TODAY)} hideClosed />
                 <ToastHost />
             </I18nProvider>
         </CssVarsProvider>

@@ -4,7 +4,6 @@ import { DATE_ARROWS } from "./useDotMove";
 
 /** Wide enough to take, narrow enough to leave the task's dot its own. */
 const HIT_R = START_CLEAR_PX - 8;
-
 /**
  * The start of a task's (or milestone's) line (MIP-3227): a filled dot where a start date is
  * set, a hollow one where Genos estimates it. Dragged, or moved with Shift and an arrow, it sets
@@ -19,6 +18,7 @@ export const StartHandle = ({
     label,
     hintId,
     tabIndex = 0,
+    reach = HIT_R,
     onPress,
     onKeyDown,
     onBlur,
@@ -32,6 +32,8 @@ export const StartHandle = ({
     label: string;
     hintId: string;
     tabIndex?: number;
+    /** How far from its centre it can be taken: more where no task's dot is close. */
+    reach?: number;
     onPress?: (e: React.PointerEvent) => void;
     onKeyDown?: (e: React.KeyboardEvent) => void;
     onBlur?: () => void;
@@ -65,7 +67,7 @@ export const StartHandle = ({
             onPointerDown={onPress}
         >
             <title>{tip}</title>
-            <circle className="start-hit" cx={x} cy={y} fill="transparent" r={HIT_R} />
+            <circle className="start-hit" cx={x} cy={y} fill="transparent" r={reach} />
             {dot}
         </g>
     );

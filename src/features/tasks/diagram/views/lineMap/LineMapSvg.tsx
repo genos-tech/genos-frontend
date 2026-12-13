@@ -21,6 +21,7 @@ import {
     placeMarks,
     rowBands,
     startHandleX,
+    startReach,
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
@@ -1042,15 +1043,15 @@ export const LineMapSvg = ({
                                                 <line
                                                     data-overlap={task.taskId}
                                                     opacity={0.35}
-                                                    stroke={
-                                                        s.pushed ? LATE_COLOR : LOOK_COLOR.waiting
-                                                    }
                                                     strokeLinecap="round"
                                                     strokeWidth={w + 9}
                                                     x1={x(from)}
                                                     x2={x(overlap)}
                                                     y1={y}
                                                     y2={y}
+                                                    stroke={
+                                                        s.pushed ? LATE_COLOR : LOOK_COLOR.waiting
+                                                    }
                                                 />
                                             )}
                                             {(
@@ -1386,15 +1387,24 @@ export const LineMapSvg = ({
                                         <g key={s.taskId} opacity={dim(s.taskId)}>
                                             <StartHandle
                                                 hintId={`${hintId}-start`}
-                                                label={`${fmt(text.startMark, {
-                                                    date: dateLabel(Math.round(day)),
-                                                })}, ${task.displayId}`}
                                                 saved={saved}
                                                 tabIndex={s.taskId === tabStop ? 0 : -1}
                                                 taskId={s.taskId}
                                                 tip={text.startDrag}
                                                 x={startHandleX(x(day), endX, rtl)}
                                                 y={yOf(line.row)}
+                                                label={`${fmt(text.startMark, {
+                                                    date: dateLabel(Math.round(day)),
+                                                })}, ${task.displayId}`}
+                                                reach={startReach(
+                                                    Math.min(
+                                                        Math.abs(
+                                                            endX - startHandleX(x(day), endX, rtl)
+                                                        ),
+                                                        // The dot before it on the line.
+                                                        s.position > 0 ? view.dayPx : Infinity
+                                                    )
+                                                )}
                                                 onBlur={startMover.onBlur}
                                                 onKeyDown={(e) =>
                                                     void startMover.onKey(e, s.taskId, rtl)

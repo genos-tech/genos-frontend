@@ -246,7 +246,7 @@ export const useLineMapText = () => {
         if (s.estimated) return text.tips.estimatedDate;
         const due = dateText(task.dueDate);
         if (s.startsAfterDue) return fmt(text.tips.startAfterDue, { due });
-        if (s.pushed) return fmt(text.tips.pushedDate, { due });
+        if (s.pushed && !s.overdue) return fmt(text.tips.pushedDate, { due });
         if (s.late) return fmt(text.tips.lateDate, { due });
         if (due && due !== dateText(s.end)) return fmt(text.tips.pushedDate, { due });
         return text.tips.dueDate;

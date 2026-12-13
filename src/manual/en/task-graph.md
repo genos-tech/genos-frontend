@@ -22,7 +22,7 @@ The colour of a line and the shape of its circle both show the task's status:
 - **In progress:** blue, a half-filled circle.
 - **Waiting:** amber dots, a pause mark. The task is Pending or Blocked, or blocked by a task that is still open.
 - **Done:** green, a check mark.
-- **Late:** a red "!". Red on a line is the part past a due date.
+- **Late:** a red "!". The task cannot finish by its due date: the date has passed, what blocks it ends too late, or its start date is after it. Red on a line is the part past a due date.
 
 A dashed circle is an estimated date. The names under the map explain each mark, and **How sure is this?** counts what the dates rest on. It also says when tasks share a person: Genos lets one person work on several tasks at once, so dates may be early.
 
@@ -34,6 +34,8 @@ A dashed circle is an estimated date. The names under the map explain each mark,
 
 On the Line map you can plan by dragging:
 
+- A line starts at a small dot: **filled** where a start date is set, **hollow** where Genos estimates it. Drag it to set the start date, the same way as a circle. A start stops at the due date, and a due date at the start. Milestones have one too, also on a project's Line map; moving a milestone's start moves no task. On a phone, tap a row's dots to pick the dates.
+- When a task has both a start and a due date, the working days between them are its span, and its effort level is not used for the schedule. If something it is blocked by is still open on its start date, an amber band shows the overlap. It turns red only when that leaves no working day before the due date.
 - To change a due date, drag a circle left or right. On a touch screen, press and hold it, then drag. With the keyboard, use Shift with Left or Right, then Enter to save or Escape to cancel. Nothing is saved until you drop it, and **Undo** puts the old date back. A task with a "~" date gets its first due date this way.
 - The **Due** line of the milestone moves the same way: drag the line or its date, or focus the date and use Shift with Left or Right. On a phone, press and hold the **Due** row at the top of the list. A sprint's end cannot be moved here, nor can the date of a closed milestone.
 - To mark one task as blocked by another, rest the mouse on the circle of the task that must finish first, then drag the small handle onto the task it blocks. On a phone, press and hold the blocked task and lift your finger, then use **Add to Blocked by**. With the keyboard, move to the blocked task and press **+**. A link that would make a loop is refused. To remove a link, press the × on its arrow or in the task's details; a link set on a parent task is removed there. **Undo** reverses it.
@@ -48,9 +50,10 @@ Who carries what, counting the open tasks of this milestone or task only, in eff
 
 ## Runway
 
-Open tasks ranked by how many working days each can slip. The line above says when the work finishes and how many tasks are past their due date, over, have no spare day or have an estimated date. Tasks are grouped into **Start now** (nothing blocks them), **Waiting** and, when closed tasks are shown, **Done**.
+Open tasks ranked by how many working days each can slip. The line above says when the work finishes and how many tasks are late, over, have no spare day or have an estimated date. Tasks are grouped into **Start now** (nothing blocks them), **Waiting** and, when closed tasks are shown, **Done**.
 
 - The line with a flag is the date to finish by. Red bars past it are days over, grey bars before it are spare days, and a dashed bar is an estimate. The key under the list names each mark.
+- **Should have started** marks an Open task whose start date has passed.
 - A task is under **Waiting** only for what blocks the task itself. What blocks the whole milestone is said once, in a **Blocked by** line above the views, and its tasks can still be under **Start now**.
 - Showing closed tasks moves the list to **Done**.
 - When tasks share a person, **How sure is this?** under the list says so: the dates may be early.
@@ -85,7 +88,7 @@ Press the pin beside the views to open every task graph on the view you are look
 
 ## Words and numbers
 
-- **Dates with "~"** are estimated by Genos for an open task with no due date. It starts today, on its start date or after what it is blocked by (whichever is latest) and takes 1 to 5 working days by its effort level: Minimal 1, Low 1, Moderate 2, High 3, Extensive 5, and 1 if none is set. Only the project's working days count (see **Working days** above). Nothing is saved until you set a date. A Line map draws these dashed.
+- **Dates with "~"** are estimated by Genos for an open task with no due date. It starts today, on its start date or after what it is blocked by (whichever is latest; a task with both a start and a due date keeps them) and takes 1 to 5 working days by its effort level: Minimal 1, Low 1, Moderate 2, High 3, Extensive 5, and 1 if none is set. Only the project's working days count (see **Working days** above). Nothing is saved until you set a date. A Line map draws these dashed.
 - **Spare days** are how many working days a task can slip before it pushes past the due date of this milestone or task, or a parent task's due date. Without a due date it is measured against the sprint end, or else against the last expected finish.
 - **Over** means how many working days too late a task is expected to finish. A task past its own due date is over.
 - **Effort points** say how big a task is, from its effort level: Minimal 1, Low 2, Moderate 3, High 4, Extensive 5. A task without one counts 1.

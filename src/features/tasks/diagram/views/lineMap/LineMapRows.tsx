@@ -36,7 +36,7 @@ type Props = {
     /** Opens the picker of what a task waits on. */
     onAddWait: (taskId: number) => void;
     /** Opens the picker of a task's start and due dates: what a tap on its dots does. */
-    onDates: (taskId: number) => void;
+    onDates?: (taskId: number) => void;
 };
 
 /**
@@ -189,18 +189,18 @@ export const LineMapRows = ({
                                     cy={cy - START_DY}
                                     data-saved={task.scheduled.savedStart ? "true" : "false"}
                                     data-start={id}
+                                    r={task.scheduled.savedStart ? START_R : START_R - 0.5}
+                                    strokeWidth={1.5}
                                     fill={
                                         task.scheduled.savedStart
                                             ? g.text.primary
                                             : g.surface.default
                                     }
-                                    r={task.scheduled.savedStart ? START_R : START_R - 0.5}
                                     stroke={
                                         task.scheduled.savedStart
                                             ? g.surface.default
                                             : g.text.secondary
                                     }
-                                    strokeWidth={1.5}
                                 />
                             )}
                             <StatusDot
@@ -400,9 +400,9 @@ export const LineMapRows = ({
                             aria-label={fmt(text.editDates, { id: task.displayId })}
                             component="button"
                             data-dates={id}
+                            style={{ left: colX(stop.line) - 16, top: i * rowH + rowH / 2 - 26 }}
                             title={fmt(text.editDates, { id: task.displayId })}
                             type="button"
-                            style={{ left: colX(stop.line) - 16, top: i * rowH + rowH / 2 - 26 }}
                             sx={{
                                 position: "absolute",
                                 width: 32,
@@ -414,7 +414,7 @@ export const LineMapRows = ({
                                 borderRadius: "sm",
                                 "&:focus-visible": { outline: `2px solid ${g.focus}` },
                             }}
-                            onClick={() => onDates(id)}
+                            onClick={() => onDates?.(id)}
                         />
                     );
                 })}

@@ -111,7 +111,6 @@ export const StartRow = ({ iso, onOpen }: { iso: string | null; onOpen: () => vo
         <Box
             component="button"
             type="button"
-            data-start-row
             sx={{
                 display: "flex",
                 alignItems: "center",
@@ -130,6 +129,7 @@ export const StartRow = ({ iso, onOpen }: { iso: string | null; onOpen: () => vo
                 cursor: "pointer",
                 "&:focus-visible": { outline: `2px solid ${g.focus}`, outlineOffset: -2 },
             }}
+            data-start-row
             onClick={onOpen}
         >
             <Box

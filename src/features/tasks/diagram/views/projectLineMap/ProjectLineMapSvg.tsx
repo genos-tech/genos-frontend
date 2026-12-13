@@ -18,6 +18,7 @@ import {
     rowBands,
     startDayOfRow,
     startHandleX,
+    startReach,
     xOfDay,
 } from "../../utils/lineMapGeometry";
 import type { MilestoneRow } from "../../utils/milestoneVerdict";
@@ -511,14 +512,20 @@ export const ProjectLineMapSvg = ({
                             <StartHandle
                                 key={row.taskId}
                                 hintId={`${hintId}-start`}
-                                label={`${fmt(t.tasks.diagram.lineMap.startMark, {
-                                    date: words.date(isoOfDay(Math.round(day))),
-                                })}, ${row.displayId ?? row.title ?? ""}`}
                                 saved={saved}
                                 taskId={row.taskId}
                                 tip={t.tasks.diagram.lineMap.startDrag}
                                 x={startHandleX(x(day), xOfTask(row.taskId), rtl)}
                                 y={yOfTask(row.taskId)}
+                                label={`${fmt(t.tasks.diagram.lineMap.startMark, {
+                                    date: words.date(isoOfDay(Math.round(day))),
+                                })}, ${row.displayId ?? row.title ?? ""}`}
+                                reach={startReach(
+                                    Math.abs(
+                                        xOfTask(row.taskId) -
+                                            startHandleX(x(day), xOfTask(row.taskId), rtl)
+                                    )
+                                )}
                                 onBlur={startMover.onBlur}
                                 onKeyDown={(e) => void startMover.onKey(e, row.taskId, rtl)}
                                 onPress={

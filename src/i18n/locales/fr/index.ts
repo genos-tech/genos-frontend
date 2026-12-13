@@ -9405,7 +9405,6 @@ export const fr: DeepPartial<FullMessages> = {
                 editDates: "Modifier les dates de {id}",
                 datesSaved: "Dates enregistrées",
                 legendStart: "Début",
-                waitsOn: "Attend {tasks}",
                 beforeMilestone: "Commence avant le jalon",
                 linkHandle: "Faites glisser sur la tâche bloquée par « {first} »",
                 linkHint: "Déposez sur la tâche bloquée par {first}",
