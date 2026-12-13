@@ -11,7 +11,7 @@ Click Settings in the left sidebar. On a phone, tap More, then Settings. Setting
 ## General
 
 - **Appearance:** Theme (Light, Dark or System; System follows your device and changes with it), Color theme (the accent color), and Density (row height in lists and tables).
-- **Language:** English, 日本語, Español, Français, 中文 or हिन्दी. Genos also answers you in this language. Text that is not translated yet appears in English.
+- **Language:** English, 日本語, Español, Français, 中文, हिन्दी or العربية. Genos also answers you in this language. Text that is not translated yet appears in English.
 - **Sidebar:** show or hide Inbox, Chats, Tasks, Notes and To-Do in the left sidebar. Genos is always shown. This syncs across your devices.
 - **Privacy & analytics:** Share usage data. It is off until you accept.
 
