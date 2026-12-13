@@ -35,6 +35,7 @@ import { archiveProject, unarchiveProject } from "../../../archive/archiveApi";
 import { ArchivedBanner } from "../../../archive/ArchivedBanner";
 import { useArchiveState } from "../../../archive/archiveState";
 import { canCustomizeTaskFields, isOwnerOfProject } from "../../../archive/projectOwner";
+import { useOpenSearchedTask } from "../../hooks/useOpenSearchedTask";
 import { ModalCustomizeTaskFields } from "../modals/ModalCustomizeTaskFields";
 import { ModalImportTasksCsv } from "../modals/ModalImportTasksCsv";
 import { ModalProjectStatuses } from "../statuses/ModalProjectStatuses";
@@ -142,10 +143,7 @@ export const TaskHeader = ({
 
     const currentProjectId = usePM.currentProject?.projectId;
     // A search result opens in the task preview, whichever project it belongs to.
-    const openSearchedTask = (taskId: number) => {
-        useTM.setCurrentPreviewTaskId(taskId);
-        useTM.setIsTaskPreviewVisible(true);
-    };
+    const openSearchedTask = useOpenSearchedTask(usePM, useTM);
 
     // Find the PM chat that mirrors the focused project so its avatar can
     // render in the header. Post v3-migration `chat.chatId` is the Channel
