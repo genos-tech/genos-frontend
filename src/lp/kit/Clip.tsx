@@ -293,10 +293,10 @@ export function Clip({
                     use the named button under it. */}
                 {film && (
                     <button
-                        aria-hidden
                         className="lp-clip__open"
                         tabIndex={-1}
                         type="button"
+                        aria-hidden
                         onClick={() => setLarge(true)}
                     />
                 )}
