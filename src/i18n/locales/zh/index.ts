@@ -3048,7 +3048,7 @@ export const zh: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "它现在在你的聊天列表中。",
                 project: "它现在在你的项目列表中。",
-                note_folder: "现在它在你的团队笔记中。",
+                note_folder: "现在它在“与我共享”中。",
             },
             objectKinds: {
                 channel: "聊天",

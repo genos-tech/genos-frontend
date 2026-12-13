@@ -7108,7 +7108,7 @@ export const hi: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "यह अब आपकी चैट सूची में है।",
                 project: "यह अब आपकी प्रोजेक्ट सूची में है।",
-                note_folder: "यह अब आपके टीम नोट्स में है।",
+                note_folder: "यह अब “मेरे साथ शेयर किए गए” में है।",
             },
             objectKinds: {
                 channel: "चैट",

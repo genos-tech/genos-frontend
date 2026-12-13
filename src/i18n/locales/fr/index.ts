@@ -3221,7 +3221,7 @@ export const fr: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "Il est maintenant dans votre liste de discussion.",
                 project: "Il est maintenant dans votre liste de projets.",
-                note_folder: "C'est maintenant dans vos notes d'équipe.",
+                note_folder: "C'est maintenant dans « Partagé avec moi ».",
             },
             objectKinds: {
                 channel: "Chat",

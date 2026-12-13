@@ -3179,7 +3179,7 @@ export const ja: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "今あなたのチャットリストにあります。",
                 project: "これはあなたのプロジェクトリストにあります。",
-                note_folder: "これはチームノートにあります。",
+                note_folder: "「自分と共有」にあります。",
             },
             objectKinds: {
                 channel: "チャット",
