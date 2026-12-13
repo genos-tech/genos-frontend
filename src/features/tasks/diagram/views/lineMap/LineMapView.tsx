@@ -10,6 +10,7 @@ import { localeDirection } from "../../../../../i18n/types";
 import { g } from "../../../../../theme/tokens";
 import { useArchiveState } from "../../../../archive/archiveState";
 import { useProjectReadOnly } from "../../../../archive/useProjectReadOnly";
+import { laterFinish } from "../../utils/lineMapFacts";
 import { isoOfDay } from "../../utils/lineMapGeometry";
 import { previewSchedule } from "../../utils/previewSchedule";
 import { ScheduleKey } from "../ScheduleKey";
@@ -113,9 +114,9 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     // While a dot moves, the chain around it is drawn as it would be. Nothing is saved.
     const moving = move?.taskId ?? null;
     const movingDay = move?.day ?? null;
-    const { shown, finishIso } = useMemo(() => {
+    const { shown, finishIso, preview } = useMemo(() => {
         if (moving == null || movingDay == null || !data.graph)
-            return { shown: model, finishIso: null };
+            return { shown: model, finishIso: null, preview: null };
         const next = previewSchedule(data.graph, schedule, moving, isoOfDay(movingDay));
         const info = new Map(model.info);
         // Where it would really finish, when that is another day than the one it is held on.
@@ -132,8 +133,28 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
             const start = scheduled.start && scheduled.start < end ? scheduled.start : end;
             info.set(id, { ...task, scheduled: { ...scheduled, start, end, estimated: false } });
         }
-        return { shown: { ...model, info }, finishIso: real === held ? null : real };
+        // The finish flag goes where the headline's date comes from.
+        const last = next.tasks.reduce(laterFinish, null);
+        const line = last && model.map.stopByTaskId.get(last.taskId)?.line;
+        const facts =
+            last && line != null
+                ? { ...model.facts, deciding: { task: last, line: model.map.lines[line] } }
+                : model.facts;
+        return {
+            shown: { ...model, info, facts },
+            finishIso: real === held ? null : real,
+            preview: next,
+        };
     }, [model, moving, movingDay, data.graph, schedule]);
+    // The due date line in hand changes what the finish is compared with.
+    const dueDay = dueMover.move?.day ?? null;
+    const duePreview = useMemo(
+        () =>
+            dueDay == null || rootId == null || !data.graph
+                ? null
+                : previewSchedule(data.graph, schedule, rootId, isoOfDay(dueDay)),
+        [dueDay, rootId, data.graph, schedule]
+    );
     // What the chip over a moving dot says.
     const moveText = move
         ? [
@@ -332,7 +353,11 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
                         {data.error}
                     </Alert>
                 )}
-                <LineMapSummary model={model} schedule={schedule} />
+                <LineMapSummary
+                    model={model}
+                    preview={preview ?? duePreview}
+                    schedule={schedule}
+                />
                 <Box
                     ref={scrollRef}
                     sx={{
