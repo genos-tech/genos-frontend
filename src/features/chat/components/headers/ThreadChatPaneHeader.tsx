@@ -565,7 +565,7 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                             level="body-sm"
                             sx={{ fontWeight: 700, color: "#fff", letterSpacing: "-0.01em" }}
                         >
-                            Thread
+                            {t.chat.headers.thread}
                         </Typography>
                     </Box>
 
