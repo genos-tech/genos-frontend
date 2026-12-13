@@ -33,7 +33,10 @@ export interface ProjectManagementState {
     loadProjectsAndTasks: (targetProjectId: number) => Promise<void>;
     // `joinBoot`: the rows were just asked for by the boot or wake refresh, so
     // join that load (see `loadProjectTasksAtBoot`) and only announce the rows.
-    refreshProjectTasks: (projectId: number, opts?: { joinBoot?: boolean }) => Promise<void>;
+    refreshProjectTasks: (
+        projectId: number,
+        opts?: { joinBoot?: boolean; fresh?: boolean }
+    ) => Promise<void>;
     // Open a project the user picked (sidebar, milestone of another project,
     // dashboard picker). The project is the open one in the same render as
     // the click, and its rows are refreshed from the server in the background.
@@ -279,9 +282,14 @@ export const useProjectManagement = (
 
     loadProjectsAndTasksRef.current = loadProjectsAndTasks;
 
-    const refreshProjectTasks = async (projectId: number, opts?: { joinBoot?: boolean }) => {
-        const load = opts?.joinBoot ? loadProjectTasksAtBoot : loadProjectTasks;
-        await load(myself, projectId, accessToken);
+    const refreshProjectTasks = async (
+        projectId: number,
+        opts?: { joinBoot?: boolean; fresh?: boolean }
+    ) => {
+        if (opts?.joinBoot) await loadProjectTasksAtBoot(myself, projectId, accessToken);
+        else if (opts?.fresh)
+            await loadProjectTasks(myself, projectId, accessToken, undefined, { fresh: true });
+        else await loadProjectTasks(myself, projectId, accessToken);
         setTsTasksLoadedToIDB({
             ts: Date.now(),
             projectId: projectId,

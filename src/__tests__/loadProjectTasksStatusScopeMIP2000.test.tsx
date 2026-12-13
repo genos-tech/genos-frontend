@@ -110,6 +110,18 @@ describe("loadProjectTasks", () => {
         expect(getProjectScope(7).loaded).toBeNull();
     });
 
+    it("a fresh load runs after the running one instead of sharing it (MIP-3231)", async () => {
+        const worker = controlledWorker();
+        const first = loadProjectTasks(me, 11, "tok");
+        const second = loadProjectTasks(me, 11, "tok", undefined, { fresh: true });
+        expect(request).toHaveBeenCalledTimes(1);
+        worker.answerNext();
+        await first;
+        await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+        worker.answerNext();
+        await second;
+    });
+
     it("does not run a second request when the first already left the store holding enough", async () => {
         const worker = controlledWorker();
         // The worker holds every status already (an earlier session loaded Closed): the
