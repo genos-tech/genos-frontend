@@ -1,14 +1,28 @@
-import { useEffect, useRef, useState } from "react";
-import { Maximize2, Pause, Play, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Maximize2, Pause, Play, Volume2, X } from "lucide-react";
 
 import { prefersReducedMotion } from "../../utils/motion";
 import type { Lang } from "../lpLang";
-import { CLIP_SIZE, clipBase, CLIPS, type ClipName } from "./clips";
+import { CLIP_SIZE, clipBase, CLIPS, type ClipName, type Film } from "./clips";
 import { holdTurns, joinTurns, wantTurn } from "./clipTurns";
 
 const LABELS = {
-    en: { play: "Play", pause: "Pause", enlarge: "Enlarge", close: "Close" },
-    ja: { play: "再生", pause: "一時停止", enlarge: "拡大", close: "閉じる" },
+    en: {
+        play: "Play",
+        pause: "Pause",
+        enlarge: "Enlarge",
+        close: "Close",
+        film: "Full film",
+        sound: "With music",
+    },
+    ja: {
+        play: "再生",
+        pause: "一時停止",
+        enlarge: "拡大",
+        close: "閉じる",
+        film: "全編を見る",
+        sound: "音楽つき",
+    },
 } satisfies Record<Lang, Record<string, string>>;
 
 /** A clip starts by itself unless the visitor asked for less motion or less data. */
@@ -70,8 +84,20 @@ function Still({
     );
 }
 
-/** The clip in a large window, with the browser's own player controls (full screen, speed, seek). */
-function ClipDialog({ name, lang, onClose }: { name: ClipName; lang: Lang; onClose: () => void }) {
+/** A large window over the page. While it is open, no clip on the page plays. */
+function LargeView({
+    title,
+    lang,
+    className = "",
+    onClose,
+    children,
+}: {
+    title: string;
+    lang: Lang;
+    className?: string;
+    onClose: () => void;
+    children: ReactNode;
+}) {
     const ref = useRef<HTMLDialogElement>(null);
     // `showModal` keeps the focus inside, closes on Escape and gives the focus back on close.
     useEffect(() => {
@@ -84,13 +110,12 @@ function ClipDialog({ name, lang, onClose }: { name: ClipName; lang: Lang; onClo
         if (ref.current?.open) ref.current.close();
         else onClose();
     };
-    const base = clipBase(name);
     return (
         // A click beside the picture closes it; the keyboard has Escape and the Close button.
         <dialog
             ref={ref}
-            aria-label={CLIPS[name][lang]}
-            className="lp-clip-dialog"
+            aria-label={title}
+            className={`lp-clip-dialog ${className}`.trim()}
             onClose={onClose}
             onClick={(event) => {
                 if (event.target === event.currentTarget) close();
@@ -98,7 +123,7 @@ function ClipDialog({ name, lang, onClose }: { name: ClipName; lang: Lang; onClo
         >
             <div className="lp-clip-dialog__box">
                 <div className="lp-clip-dialog__head">
-                    <p>{CLIPS[name][lang]}</p>
+                    <p>{title}</p>
                     <button
                         aria-label={LABELS[lang].close}
                         className="lp-btn lp-btn--secondary lp-icon-btn"
@@ -108,19 +133,62 @@ function ClipDialog({ name, lang, onClose }: { name: ClipName; lang: Lang; onClo
                         <X size={18} aria-hidden />
                     </button>
                 </div>
-                <video
-                    autoPlay={!prefersReducedMotion()}
-                    height={CLIP_SIZE.height}
-                    poster={`${base}@2x.webp`}
-                    src={`${base}.mp4`}
-                    width={CLIP_SIZE.width}
-                    controls
-                    loop
-                    muted
-                    playsInline
-                />
+                {children}
             </div>
         </dialog>
+    );
+}
+
+/** The clip in a large window, with the browser's own player controls (full screen, speed, seek). */
+function ClipDialog({ name, lang, onClose }: { name: ClipName; lang: Lang; onClose: () => void }) {
+    const base = clipBase(name);
+    return (
+        <LargeView lang={lang} title={CLIPS[name][lang]} onClose={onClose}>
+            <video
+                autoPlay={!prefersReducedMotion()}
+                height={CLIP_SIZE.height}
+                poster={`${base}@2x.webp`}
+                src={`${base}.mp4`}
+                width={CLIP_SIZE.width}
+                controls
+                loop
+                muted
+                playsInline
+            />
+        </LargeView>
+    );
+}
+
+/** The whole film, with its sound and the music's credit. The visitor asked, so it starts. */
+function FilmDialog({ film, lang, onClose }: { film: Film; lang: Lang; onClose: () => void }) {
+    const { music } = film;
+    return (
+        <LargeView
+            className="lp-clip-dialog--film"
+            lang={lang}
+            title={film.title[lang]}
+            onClose={onClose}
+        >
+            <video
+                height={CLIP_SIZE.height}
+                poster={film.poster}
+                src={film.src}
+                width={CLIP_SIZE.width}
+                autoPlay
+                controls
+                playsInline
+            />
+            <p className="lp-clip-dialog__credit" lang="en" translate="no">
+                Music: &quot;{music.work}&quot; {music.by} (
+                <a href={music.siteUrl} rel="noreferrer" target="_blank">
+                    {music.site}
+                </a>
+                ),{" "}
+                <a href={music.licenceUrl} rel="noreferrer" target="_blank">
+                    {music.licence}
+                </a>
+            </p>
+        </LargeView>
     );
 }
 
@@ -136,6 +204,7 @@ export function Clip({
     caption,
     priority = false,
     sizes = "(max-width: 980px) 100vw, 700px",
+    film,
 }: {
     name: ClipName;
     lang: Lang;
@@ -144,6 +213,8 @@ export function Clip({
     priority?: boolean;
     /** How wide the clip is drawn, for the browser's choice of still. */
     sizes?: string;
+    /** The clip is the start of this film: a button under it (or a click on it) plays the film. */
+    film?: Film;
 }) {
     const frame = useRef<HTMLDivElement>(null);
     const video = useRef<HTMLVideoElement>(null);
@@ -218,6 +289,17 @@ export function Clip({
                         onPlaying={() => setStarted(true)}
                     />
                 )}
+                {/* The whole picture opens the film, for a pointer. The keyboard and screen readers
+                    use the named button under it. */}
+                {film && (
+                    <button
+                        aria-hidden
+                        className="lp-clip__open"
+                        tabIndex={-1}
+                        type="button"
+                        onClick={() => setLarge(true)}
+                    />
+                )}
                 <div className="lp-clip__tools">
                     <button
                         aria-label={`${playing ? t.pause : t.play}: ${CLIPS[name][lang]}`}
@@ -227,18 +309,42 @@ export function Clip({
                     >
                         {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
                     </button>
-                    <button
-                        aria-label={`${t.enlarge}: ${CLIPS[name][lang]}`}
-                        title={t.enlarge}
-                        type="button"
-                        onClick={() => setLarge(true)}
-                    >
-                        <Maximize2 aria-hidden />
-                    </button>
+                    {!film && (
+                        <button
+                            aria-label={`${t.enlarge}: ${CLIPS[name][lang]}`}
+                            title={t.enlarge}
+                            type="button"
+                            onClick={() => setLarge(true)}
+                        >
+                            <Maximize2 aria-hidden />
+                        </button>
+                    )}
                 </div>
             </div>
             {caption && <figcaption className="lp-caption">{caption}</figcaption>}
-            {large && <ClipDialog lang={lang} name={name} onClose={() => setLarge(false)} />}
+            {film && (
+                <button
+                    className="lp-film-btn"
+                    title={t.sound}
+                    type="button"
+                    onClick={() => setLarge(true)}
+                >
+                    <span className="lp-film-btn__icon" aria-hidden>
+                        <Play />
+                    </span>
+                    {t.film}
+                    <span className="lp-film-btn__length lp-num">
+                        <Volume2 aria-hidden />
+                        {film.length}
+                    </span>
+                </button>
+            )}
+            {large &&
+                (film ? (
+                    <FilmDialog film={film} lang={lang} onClose={() => setLarge(false)} />
+                ) : (
+                    <ClipDialog lang={lang} name={name} onClose={() => setLarge(false)} />
+                ))}
         </figure>
     );
 }

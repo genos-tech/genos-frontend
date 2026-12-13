@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FeaturesPage from "../lp/FeaturesPage";
 import { GUIDES } from "../lp/guides/guides";
 import { Clip, ClipStill } from "../lp/kit/Clip";
-import { CLIP_NAMES, CLIPS } from "../lp/kit/clips";
+import { CLIP_NAMES, CLIPS, HERO_FILM } from "../lp/kit/clips";
 
 const ROOT = join(process.cwd(), "public", "lp", "clips");
 
@@ -28,6 +28,12 @@ describe("clip files", () => {
                 statSync(join(ROOT, `${n}.webp`)).size > 60_000
         );
         expect(heavy).toEqual([]);
+    });
+
+    it("the hero's film and its still are there and light", () => {
+        const size = (path: string) => statSync(join(process.cwd(), "public", path)).size;
+        expect(size(HERO_FILM.src)).toBeLessThanOrEqual(6_000_000);
+        expect(size(HERO_FILM.poster)).toBeLessThanOrEqual(150_000);
     });
 
     it("every clip is described in both languages", () => {
@@ -236,6 +242,35 @@ describe("the large view", () => {
         render(<Clip lang="ja" name="runway" />);
         fireEvent.click(screen.getByRole("button", { name: /^拡大/ }));
         expect(document.querySelector("dialog video")).toBeTruthy();
+    });
+});
+
+describe("a clip that leads to a film", () => {
+    const open = () => document.querySelector("dialog video");
+    const hero = () => render(<Clip film={HERO_FILM} lang="en" name="hero-loop" />);
+
+    it("plays the whole film with sound, once, under the music's credit", () => {
+        hero();
+        expect(screen.queryByRole("button", { name: /^Enlarge/ })).toBeNull();
+        expect(open()).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: /^Full film/ }));
+        const video = open() as HTMLVideoElement;
+        expect(video.getAttribute("src")).toBe(HERO_FILM.src);
+        expect([video.muted, video.loop, video.autoplay]).toEqual([false, false, true]);
+        const credit = document.querySelector("dialog .lp-clip-dialog__credit");
+        expect(credit?.textContent).toBe(
+            'Music: "Inspired" Kevin MacLeod (incompetech.com), CC BY 4.0'
+        );
+        fireEvent.click(document.querySelector("dialog button")!);
+        expect(open()).toBeNull();
+    });
+
+    it("opens from a click on the picture, but not from its pause button", () => {
+        hero();
+        fireEvent.click(screen.getByRole("button", { name: /^(Pause|Play)/ }));
+        expect(open()).toBeNull();
+        fireEvent.click(document.querySelector(".lp-clip__open")!);
+        expect(open()).toBeTruthy();
     });
 });
 

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import {
     ArrowRight,
     CheckCircle2,
@@ -12,19 +12,16 @@ import {
     Plus,
     ShieldCheck,
     TrendingUp,
-    User,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import claudeMark from "../assets/ai-apps/claude.svg";
 import { HOME_COPY, type HomeCopy, type IdeaKey, type LineKind } from "./copy/home";
 import { Clip } from "./kit/Clip";
-import type { ClipName } from "./kit/clips";
+import { HERO_FILM, type ClipName } from "./kit/clips";
 import { DEMO_URL, SIGNUP_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { Shot } from "./kit/Shot";
 import { SHOT_ALT } from "./kit/shotAlts";
-import { shotRect } from "./kit/shots";
 import { TabPanel, Tabs } from "./kit/Tabs";
 import type { Lang } from "./lpLang";
 import { mcpToolFloor } from "./mcpTools";
@@ -34,8 +31,8 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * /home, rebuilt from zero for MIP-1232, with a new top for MIP-1611.
  *
  * The top of the page is the agent record: the work your AI agent did, kept as
- * tasks and notes you can open. Hero (layout A of the design boards, with a
- * real product screenshot on its right), the idea in three lines, three steps,
+ * tasks and notes you can open. Hero (layout A of the design boards, with the
+ * film of MIP-3218 on its right), the idea in three lines, three steps,
  * "why not just the AI's own memory?" answered by showing, the same record with a
  * team (MIP-1738), what it works with, and a short FAQ. Everything below that is
  * the earlier page (the decision's line and Genos's answer, the workspace, Ask
@@ -44,7 +41,7 @@ import { useDocumentMeta } from "./useDocumentMeta";
  *
  * Every picture is a real screenshot of the demo workspace (`kit/Shot`) or a short film of the
  * real app and the real Claude (`kit/Clip`, MIP-3219), so the page shows what "Try the demo" opens.
- * The first screen stays a still picture: nothing above the fold waits for a film.
+ * The first paint is always a still picture: nothing above the fold waits for a film.
  */
 
 const LINE_ICON: Record<LineKind, typeof MessageSquareText> = {
@@ -68,53 +65,6 @@ const withTools = (text: string) => text.replace("{tools}", String(mcpToolFloor(
 
 function ComingBadge({ label }: { label: string }) {
     return <span className="lp-badge lp-badge--coming">{label}</span>;
-}
-
-/**
- * The hero's proof: the real screenshot of a task's Activity (title and rows), with two labels drawn
- * over it in HTML, so the claim does not rest on a 16 px icon. They are real text (screen readers
- * read them), translated, and follow the picture's own scale because they are placed by fractions
- * (`callouts` in shots.json, checked on every retake). On a narrow window the picture is the phone
- * crop and the labels stack under it, each with a larger copy of the mark.
- */
-function HeroProof({ t, lang }: { t: HomeCopy; lang: Lang }) {
-    const points = shotRect("record", lang).callouts;
-    const at = (key: "claude" | "you") =>
-        points ? ({ "--x": points[key].x, "--y": points[key].y } as CSSProperties) : undefined;
-    return (
-        <div className="lp-proof">
-            <Shot
-                alt={t.hero.alt}
-                lang={lang}
-                name="record"
-                variants={{
-                    dark: "record-dark",
-                    narrow: "record-phone",
-                    narrowDark: "record-phone-dark",
-                }}
-                priority
-            />
-            <ul className="lp-proof__tags">
-                <li className="lp-proof__tag lp-proof__tag--claude" style={at("claude")}>
-                    <img
-                        alt=""
-                        className="lp-proof__icon"
-                        height={20}
-                        src={claudeMark}
-                        width={20}
-                        aria-hidden
-                    />
-                    <span>{t.hero.callouts.claude}</span>
-                </li>
-                <li className="lp-proof__tag lp-proof__tag--you" style={at("you")}>
-                    <span className="lp-proof__icon lp-proof__icon--you" aria-hidden>
-                        <User size={14} />
-                    </span>
-                    <span>{t.hero.callouts.you}</span>
-                </li>
-            </ul>
-        </div>
-    );
 }
 
 function Hero({ t, lang, appHref }: { t: HomeCopy; lang: Lang; appHref: (u: string) => string }) {
@@ -150,15 +100,16 @@ function Hero({ t, lang, appHref }: { t: HomeCopy; lang: Lang; appHref: (u: stri
                     <p className="lp-small">{t.hero.note}</p>
                 </div>
 
+                {/* The film (MIP-3218): its first 16 s loop here without sound, and the whole film,
+                    with music, opens on a click. The still is the first paint. */}
                 <div className="lp-hero__panel">
-                    {/* The slot of the 60 s film (MIP-3218), once Ken has said yes to it: its muted
-                        16 s loop takes the place of HeroProof as a `Clip` with `priority` (the still
-                        stays the first paint), and the enlarge button opens the full film, with the
-                        music credit under it. */}
-                    {/* The marks in the picture are the app's own, drawn from rows the demo workspace
-                        stamped (genos-api, MIP-1740). The two labels over it are HTML (HeroProof). */}
-                    <HeroProof lang={lang} t={t} />
-                    <p className="lp-hero__legend">{t.hero.legend}</p>
+                    <Clip
+                        film={HERO_FILM}
+                        lang={lang}
+                        name="hero-loop"
+                        sizes="(max-width: 980px) 100vw, 640px"
+                        priority
+                    />
                 </div>
             </div>
         </section>
