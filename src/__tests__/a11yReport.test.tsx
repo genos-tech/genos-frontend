@@ -22,6 +22,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterAll, describe, it, vi } from "vitest";
 
 import { SignInForm } from "../features/admin/components/SignInForm";
+import AboutPage from "../lp/AboutPage";
 import AccessibilityPage from "../lp/AccessibilityPage";
 import BlogPage from "../lp/BlogPage";
 import ChangelogPage from "../lp/ChangelogPage";
@@ -70,6 +71,7 @@ const PAGES: [string, ReactElement][] = [
     ["/migrate", <MigratePage key="p" />],
     ["/integrations", <IntegrationsPage key="p" />],
     ["/use-cases", <UseCasesPage key="p" />],
+    ["/about", <AboutPage key="p" />],
     ["/compare", <ComparePage key="p" />],
     ["/docs", <DocsPage key="p" />],
     ["/docs/quick-start", <QuickStartPage key="p" />],

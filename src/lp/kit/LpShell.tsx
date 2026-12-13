@@ -61,6 +61,8 @@ const SHELL = {
             terms: "利用規約",
             legalNotice: "特定商取引法に基づく表記",
             signup: "無料で始める",
+            about: "Genosについて",
+            press: "プレス・ブランド素材",
             contact: "お問い合わせ",
         },
         rights: "Genos. All rights reserved.",
@@ -113,6 +115,8 @@ const SHELL = {
             terms: "Terms of Service",
             legalNotice: "Legal notice",
             signup: "Start free",
+            about: "About",
+            press: "Press and brand",
             contact: "Contact",
         },
         rights: "Genos. All rights reserved.",
@@ -475,6 +479,12 @@ export function LpShell({
                                     <a data-cta="footer_signup" href={appHref(SIGNUP_URL)}>
                                         {t.links.signup}
                                     </a>
+                                </li>
+                                <li>
+                                    <Link to="/about">{t.links.about}</Link>
+                                </li>
+                                <li>
+                                    <Link to="/about#press">{t.links.press}</Link>
                                 </li>
                                 <li>
                                     <Link to="/contact">{t.links.contact}</Link>
