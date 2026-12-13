@@ -1,18 +1,26 @@
-import { useEffect, useState } from "react";
+import { ComponentProps, useEffect, useState } from "react";
 import { Socket } from "socket.io-client";
 
+import { DialogLoadFailed } from "../../../../components/ui/modal/DialogLoadFailed";
 import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonStyle";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useCloseOnBack } from "../../../../hooks/common/useCloseOnBack";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { UserProps } from "../../../../types/admin";
+import { screenWhenLoaded } from "../../../../utils/preloadableLazy";
 import {
     onProjectProfileRequest,
     ProjectProfileRequest,
     publishOpenableProjects,
 } from "../../services/projectProfileLink";
-import { ProjectProfileDialogs } from "./ProjectProfileDialogs";
+import type { ProjectProfileDialogs } from "./ProjectProfileDialogs";
+
+// The dialog is large and this host is in the entry chunk: its code comes when first asked for.
+const Dialogs = screenWhenLoaded<ComponentProps<typeof ProjectProfileDialogs>>(
+    () => import("./ProjectProfileDialogs").then((m) => m.ProjectProfileDialogs),
+    ({ open, setOpen }) => <DialogLoadFailed open={open} onClose={() => setOpen(false)} />
+);
 
 type Props = {
     socket: Socket | null;
@@ -51,7 +59,7 @@ export const ProjectProfileHost = (props: Props) => {
 
     if (!request || !pmChat) return null;
     return (
-        <ProjectProfileDialogs
+        <Dialogs
             key={pmChat.chatId}
             focusSection={request.focusSection}
             myself={props.myself}

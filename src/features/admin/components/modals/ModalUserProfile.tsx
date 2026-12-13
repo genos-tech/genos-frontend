@@ -490,8 +490,8 @@ export const UserProfile = (props: UserProfileProps) => {
                                 }}
                             >
                                 <UserProfileStatus
-                                    layer={layer}
                                     isYou={isYou}
+                                    layer={layer}
                                     myself={myself}
                                     selectedEmoji={selectedEmoji}
                                     setMyself={setMyself}

@@ -62,10 +62,11 @@ afterEach(() => {
 });
 
 describe("task graph working-days chip", () => {
-    it("opens this project's profile at the Working days row, and closes it again", () => {
+    it("opens this project's profile at the Working days row, and closes it again", async () => {
         render(show());
         fireEvent.click(chip()!);
-        expect(profile()!.textContent).toBe("pm-7");
+        // Its code is fetched on the first opening.
+        expect((await screen.findByTestId("project-profile")).textContent).toBe("pm-7");
         expect(profile()!.dataset.focus).toBe("workingDays");
         fireEvent.click(profile()!);
         expect(profile()).toBeNull();
@@ -74,10 +75,10 @@ describe("task graph working-days chip", () => {
     it.each([
         [9999, "10001"],
         [10035, "10037"],
-    ])("opens the profile above a graph on layer %s", (graphLayer, layer) => {
+    ])("opens the profile above a graph on layer %s", async (graphLayer, layer) => {
         render(show(undefined, graphLayer));
         fireEvent.click(chip()!);
-        expect(profile()!.dataset.z).toBe(layer);
+        expect((await screen.findByTestId("project-profile")).dataset.z).toBe(layer);
     });
 
     it("is not offered when the project has no chat to open the profile from", () => {
@@ -85,9 +86,10 @@ describe("task graph working-days chip", () => {
         expect(chip()).toBeNull();
     });
 
-    it("forgets the request when the project leaves, instead of reopening later", () => {
+    it("forgets the request when the project leaves, instead of reopening later", async () => {
         const view = render(show());
         fireEvent.click(chip()!);
+        await screen.findByTestId("project-profile");
         act(() => view.rerender(show(undefined, 9999, [])));
         expect(profile()).toBeNull();
         view.rerender(show());
