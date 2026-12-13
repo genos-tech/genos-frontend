@@ -76,6 +76,7 @@ describe("Connect an AI app has every string in every locale", () => {
 
     it.each(NAMES)("%s keeps the other app's own menu names in English", (name) => {
         const steps = OTHERS[name].settings?.connectedApps?.connect?.claudeSteps ?? [];
+        expect(steps[0]).toContain("Plugins");
         expect(steps[0]).toContain("Customize");
         expect(steps[0]).toContain("Connectors");
         expect(steps[0]).toContain("Add custom connector");
@@ -174,6 +175,7 @@ describe("Connect your AI has every string in every locale", () => {
 
     it.each(NAMES)("%s keeps the other app's own menu names in English", (name) => {
         const steps = own(name)?.claudeDesktopSteps ?? [];
+        expect(steps[0]).toContain("Plugins");
         expect(steps[0]).toContain("Customize");
         expect(steps[0]).toContain("Connectors");
         expect(steps[0]).toContain("Add custom connector");

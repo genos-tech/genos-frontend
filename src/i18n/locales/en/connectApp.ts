@@ -7,7 +7,7 @@
  * so the two cannot drift and the marketing bundle does not pull in the catalog.
  *
  * Every sentence says what genos-docs `operations/MCP_OAUTH_CLIENTS.md` and
- * `OAuthConsentPage` do. Vendor menu names (Customize, Connectors, Add custom
+ * `OAuthConsentPage` do. Vendor menu names (Plugins, Customize, Connectors, Add custom
  * connector) are the ones that doc records as documented by Anthropic; they were not
  * clicked through, and they stay in English in every locale.
  */
@@ -23,7 +23,7 @@ export const connectApp = {
     copyCommandAria: "Copy the command",
     claudeTitle: "claude.ai and Claude Desktop",
     claudeSteps: [
-        "In Claude, open Customize, then Connectors, choose Add custom connector and paste the address above.",
+        "In Claude, open Plugins (or Customize, then Connectors). Press Add, then Add custom connector. Paste the address above, press Continue, then Add.",
         "Sign in to Genos when Claude asks, choose the team and what the app may do (read, make changes, and deleting, which starts unticked), then press Allow.",
     ],
     claudeCodeTitle: "Claude Code",
@@ -46,7 +46,7 @@ export const connectApp = {
         "The plugin adds Genos skills you call by name, such as /genos:catchup. Claude Code gets it in the steps above. The connection works without it.",
     pluginCopyAria: "Copy the plugin commands",
     pluginDesktopLabel:
-        "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
+        "claude.ai or Claude Desktop: download the zip, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.",
     pluginRepoLink: "Plugin page on GitHub",
     pluginZipLink: "Download the zip",
     pluginNote: "The plugin needs the same plan as the connector: Core or above.",

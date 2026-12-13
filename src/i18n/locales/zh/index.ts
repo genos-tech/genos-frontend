@@ -4394,7 +4394,7 @@ export const zh: DeepPartial<FullMessages> = {
             defaultFor: "将 {team} 设为默认团队",
             removeTeam: "移除",
             removeTeamNamed: "从此应用中移除 {team}",
-            // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "连接 AI 应用",
                 intro: "无需 API 密钥。只需连接一次：把 Genos 添加到应用中，在提示时登录，然后选择应用可以做什么。",
@@ -4407,7 +4407,7 @@ export const zh: DeepPartial<FullMessages> = {
                 copyCommandAria: "复制命令",
                 claudeTitle: "claude.ai 和 Claude Desktop",
                 claudeSteps: [
-                    "在 Claude 中打开 Customize，然后打开 Connectors，选择 Add custom connector 并粘贴上面的地址。",
+                    "在 Claude 中打开 Plugins（或 Customize 中的 Connectors）。点击 Add，再点击 Add custom connector，粘贴上面的地址，依次点击 Continue 和 Add。",
                     "Claude 提示时登录 Genos，选择团队以及应用可以做什么（读取、进行更改和删除，删除默认不勾选），然后点击“允许”。",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -4430,7 +4430,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "插件会添加可按名称调用的 Genos 技能，例如 /genos:catchup。Claude Code 在上面的步骤中已经安装。没有插件，连接同样可用。",
                 pluginCopyAria: "Copy the plugin commands",
                 pluginDesktopLabel:
-                    "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
+                    "claude.ai 或 Claude Desktop：下载 zip，打开 Plugins（或 Customize 中的 Plugins），点击 Add，再点击 Upload plugin。",
                 pluginRepoLink: "Plugin page on GitHub",
                 pluginZipLink: "Download the zip",
                 pluginNote: "The plugin needs the same plan as the connector: Core or above.",
@@ -4469,7 +4469,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "改用 API 密钥连接时，可使用 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 17 个 /genos: 技能。密钥适用于脚本、CI 和没有浏览器的智能体。请勿同时连接两种方式：用 claude mcp remove genos 移除密钥连接。",
                 keyNoteLink: "密钥还是登录：手册",
                 claudeDesktopSteps: [
-                    "在 Claude 中依次打开 Customize、Connectors。从目录中添加 Genos；如果还没有上架，请选择 Add custom connector 并粘贴下面的地址。",
+                    "在 Claude 中打开 Plugins（或 Customize 中的 Connectors）。从目录中添加 Genos；如果还没有上架，请点击 Add，再点击 Add custom connector，粘贴下面的地址，依次点击 Continue 和 Add。",
                     "Claude 提示时登录 Genos，选择团队以及 Claude 可以做什么，然后点击“允许”。这样就完成了。Genos 可能会先再次要求输入密码。",
                 ],
                 claudeDesktopAddressLabel: "自定义连接器的地址",

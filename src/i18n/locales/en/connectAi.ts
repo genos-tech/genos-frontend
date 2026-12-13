@@ -6,7 +6,7 @@
  * unlike that file it is not shared with the marketing bundle. The address and the
  * commands are built in code (`utils/mcpConnect.ts`), never written here.
  *
- * Vendor menu names (Customize, Connectors, Add custom connector, Settings → Profile)
+ * Vendor menu names (Plugins, Customize, Connectors, Add custom connector, Settings → Profile)
  * are the other app's own labels and stay as that app shows them in every locale.
  * ChatGPT's steps follow genos-docs `operations/MCP_OAUTH_CLIENTS.md` §3: the path is
  * documented by OpenAI but was never run against Genos, and the directory listing is
@@ -50,7 +50,7 @@ export const connectAi = {
         "Connecting with an API key instead? A key gives all Genos tools and the 3 commands the Genos server offers, but not the 17 /genos: skills. Keys are for scripts, CI and agents with no browser. Never connect both: remove the key connection with claude mcp remove genos.",
     keyNoteLink: "Key or sign-in: the manual",
     claudeDesktopSteps: [
-        "In Claude, open Customize, then Connectors. Add Genos from the directory; if it is not listed yet, choose Add custom connector and paste the address below.",
+        "In Claude, open Plugins (or Customize, then Connectors). Add Genos from the directory. If it is not listed yet, press Add, then Add custom connector, paste the address below, press Continue, then Add.",
         "Sign in to Genos when Claude asks, choose the team and what Claude may do, then press Allow. That is all. Genos may ask for your password again first.",
     ],
     claudeDesktopAddressLabel: "Address for the custom connector",

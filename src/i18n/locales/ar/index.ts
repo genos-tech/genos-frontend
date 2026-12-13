@@ -2408,7 +2408,7 @@ export const ar: DeepPartial<FullMessages> = {
             defaultFor: "جعل {team} الفريق الافتراضي",
             removeTeam: "إزالة",
             removeTeamNamed: "إزالة {team} من هذا التطبيق",
-            // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "ربط تطبيق ذكاء اصطناعي",
                 intro: "لا حاجة إلى مفتاح API. تتصل مرة واحدة: أضف Genos إلى تطبيقك، وسجّل الدخول عندما يُطلب منك، ثم اختر ما يمكن للتطبيق فعله.",
@@ -2421,7 +2421,7 @@ export const ar: DeepPartial<FullMessages> = {
                 copyCommandAria: "نسخ الأمر",
                 claudeTitle: "claude.ai و Claude Desktop",
                 claudeSteps: [
-                    "في Claude، افتح Customize ثم Connectors، واختر Add custom connector والصق العنوان أعلاه.",
+                    "في Claude، افتح Plugins (أو Customize ثم Connectors). اضغط Add ثم Add custom connector، والصق العنوان أعلاه، ثم اضغط Continue ثم Add.",
                     "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يمكن للتطبيق فعله (القراءة وإجراء التغييرات والحذف، وهو غير محدد في البداية)، ثم اضغط «سماح».",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -2444,7 +2444,7 @@ export const ar: DeepPartial<FullMessages> = {
                     "تضيف الإضافة مهارات Genos تستدعيها بالاسم، مثل \u2066/genos:catchup\u2069. يحصل عليها Claude Code في الخطوات أعلاه. يعمل الاتصال من دونها.",
                 pluginCopyAria: "نسخ أوامر الإضافة",
                 pluginDesktopLabel:
-                    "claude.ai أو Claude Desktop: نزّل ملف zip ثم ارفعه من Customize ثم Plugins.",
+                    "claude.ai أو Claude Desktop: نزّل ملف zip، وافتح Plugins (أو Customize ثم Plugins)، واضغط Add ثم Upload plugin.",
                 pluginRepoLink: "صفحة الإضافة على GitHub",
                 pluginZipLink: "تنزيل ملف zip",
                 pluginNote: "تحتاج الإضافة إلى الخطة نفسها التي يحتاجها الاتصال: Core أو أعلى.",
@@ -2485,7 +2485,7 @@ export const ar: DeepPartial<FullMessages> = {
                     "هل تتصل بمفتاح API؟ يمنح المفتاح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 \u2066/genos:\u2069. المفاتيح مخصصة للسكربتات وCI والوكلاء بلا متصفح. لا تربط الطريقتين معًا: أزل الاتصال بالمفتاح بالأمر claude mcp remove genos.",
                 keyNoteLink: "مفتاح أم تسجيل دخول: الدليل",
                 claudeDesktopSteps: [
-                    "في Claude افتح Customize ثم Connectors. أضف Genos من الدليل؛ وإن لم يكن مدرجًا بعد فاختر Add custom connector والصق العنوان أدناه.",
+                    "في Claude، افتح Plugins (أو Customize ثم Connectors). أضف Genos من الدليل؛ وإن لم يكن مدرجًا بعد فاضغط Add ثم Add custom connector، والصق العنوان أدناه، ثم اضغط Continue ثم Add.",
                     "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يُسمح لـ Claude بفعله، ثم اضغط «سماح». هذا كل شيء. قد يطلب Genos كلمة المرور مرة أخرى أولًا.",
                 ],
                 claudeDesktopAddressLabel: "عنوان الموصّل المخصص",

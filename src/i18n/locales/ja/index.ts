@@ -4578,7 +4578,7 @@ export const ja: DeepPartial<FullMessages> = {
             defaultFor: "{team} を既定のチームにする",
             removeTeam: "外す",
             removeTeamNamed: "{team} をこのアプリから外す",
-            // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "AI アプリを接続する",
                 intro: "API キーは不要です。接続は一度だけ。アプリに Genos を追加し、求められたらサインインして、アプリに許可する内容を選びます。",
@@ -4592,7 +4592,7 @@ export const ja: DeepPartial<FullMessages> = {
                 copyCommandAria: "コマンドをコピー",
                 claudeTitle: "claude.ai と Claude Desktop",
                 claudeSteps: [
-                    "Claude で Customize、Connectors の順に開き、Add custom connector を選んで、上のアドレスを貼り付けます。",
+                    "Claude で Plugins を開きます（または Customize の Connectors）。Add、Add custom connector の順に押し、上のアドレスを貼り付けて、Continue、Add の順に押します。",
                     "Claude から求められたら Genos にサインインし、チームと、アプリに許可する内容（読み取り、変更、削除。削除は最初はオフ）を選んで「許可」を押します。",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -4615,14 +4615,14 @@ export const ja: DeepPartial<FullMessages> = {
                     "プラグインは、/genos:catchup のように名前で呼び出せる Genos のスキルを追加します。Claude Code では上の手順で入ります。プラグインがなくても接続は使えます。",
                 pluginCopyAria: "プラグインのコマンドをコピー",
                 pluginDesktopLabel:
-                    "claude.ai または Claude Desktop: zip をダウンロードし、Customize の Plugins からアップロードします。",
+                    "claude.ai または Claude Desktop: zip をダウンロードし、Plugins（または Customize の Plugins）を開いて、Add、Upload plugin の順に押します。",
                 pluginRepoLink: "GitHub のプラグインページ",
                 pluginZipLink: "zip をダウンロード",
                 pluginNote: "プラグインも接続と同じプランが必要です: Core 以上。",
                 menuNote:
                     "他のアプリのメニュー名は変わることがあります。コネクタ、またはカスタム MCP サーバーの項目を探してください。",
             },
-            // Connect your AI (MIP-2020). Menu names (Customize, Connectors, Add custom connector, Settings → Profile) stay English: they are the other app's own labels.
+            // Connect your AI (MIP-2020). Menu names (Plugins, Customize, Connectors, Add custom connector, Settings → Profile) stay English: they are the other app's own labels.
             connectAi: {
                 title: "AI を接続する",
                 intro: "API キーは不要です。使うアプリを選んで手順に沿ってください。一度接続すれば完了です。",
@@ -4655,7 +4655,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "API キーで接続する場合は、Genos のすべてのツールと、Genos サーバーが用意する 3 つのコマンドが使えますが、17 個の /genos: スキルは付きません。キーはスクリプト、CI、ブラウザのないエージェント向けです。両方を接続しないでください。キーでの接続は claude mcp remove genos で外します。",
                 keyNoteLink: "キーかサインインか: マニュアル",
                 claudeDesktopSteps: [
-                    "Claude で Customize、Connectors の順に開きます。ディレクトリから Genos を追加します。まだ掲載されていない場合は Add custom connector を選び、下のアドレスを貼り付けます。",
+                    "Claude で Plugins を開きます（または Customize の Connectors）。ディレクトリから Genos を追加します。まだ掲載されていない場合は Add、Add custom connector の順に押し、下のアドレスを貼り付けて、Continue、Add の順に押します。",
                     "Claude から求められたら Genos にサインインし、チームと Claude に許可する内容を選んで「許可」を押します。これで完了です。先にパスワードをもう一度求められることがあります。",
                 ],
                 claudeDesktopAddressLabel: "カスタムコネクタ用のアドレス",

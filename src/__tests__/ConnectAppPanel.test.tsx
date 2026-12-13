@@ -146,7 +146,9 @@ describe("Connect your AI panel", () => {
         // The address trap sits where the address is pasted.
         expect(screen.getByText(c.trap)).toBeTruthy();
         // Another app's own menu names stay as it shows them.
-        expect(ai.claudeDesktopSteps[0]).toMatch(/Customize.*Connectors.*Add custom connector/);
+        expect(ai.claudeDesktopSteps[0]).toMatch(
+            /Plugins.*Customize.*Connectors.*Add custom connector/
+        );
         const zip = screen.getByRole("link", { name: c.pluginZipLink });
         expect(zip.getAttribute("href")).toBe(PLUGIN_ZIP_URL);
         expect(zip.getAttribute("target")).toBe("_blank");
