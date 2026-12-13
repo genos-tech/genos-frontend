@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import ArrowBackIosNewRoundedIcon from "@mui/icons-material/ArrowBackIosNewRounded";
 import { Box, IconButton, Stack } from "@mui/joy";
 import { Socket } from "socket.io-client";
@@ -84,6 +84,13 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
         accessToken: accessToken || "",
         setCurrentPreviewTask: useTM.setCurrentPreviewTask,
     });
+
+    // A note of no task has no task to show: the last note's panel must not stay beside it.
+    const openNoteHasNoTask = !!useNM.currentTaskNote && useNM.currentTaskNote.taskId == null;
+    const { setIsTaskVisibleInNote } = useNM;
+    useEffect(() => {
+        if (openNoteHasNoTask) setIsTaskVisibleInNote(false);
+    }, [openNoteHasNoTask, setIsTaskVisibleInNote]);
 
     // The notes-home tab strip mixes all kinds (my/task/chat). Look up
     // the tab by index in `tabsApi.tabs` so we close the right one,
