@@ -4428,12 +4428,12 @@ export const zh: DeepPartial<FullMessages> = {
                 pluginTitle: "claude.ai 和 Claude Desktop 可选：Genos 插件",
                 pluginIntro:
                     "插件会添加可按名称调用的 Genos 技能，例如 /genos:catchup。Claude Code 在上面的步骤中已经安装。没有插件，连接同样可用。",
-                pluginCopyAria: "Copy the plugin commands",
+                pluginCopyAria: "复制插件命令",
                 pluginDesktopLabel:
                     "claude.ai 或 Claude Desktop：下载 zip，打开 Plugins（或 Customize 中的 Plugins），点击 Add，再点击 Upload plugin。",
-                pluginRepoLink: "Plugin page on GitHub",
-                pluginZipLink: "Download the zip",
-                pluginNote: "The plugin needs the same plan as the connector: Core or above.",
+                pluginRepoLink: "GitHub 上的插件页面",
+                pluginZipLink: "下载 zip",
+                pluginNote: "插件与连接器需要相同的套餐：Core 或更高。",
                 menuNote: "其他应用的菜单名称会变化：请找“连接器”或自定义 MCP 服务器。",
             },
             // TODO(copy): MIP-2020 draft wording for a native reader (Connect your AI).

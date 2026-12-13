@@ -2500,12 +2500,12 @@ export const es: DeepPartial<FullMessages> = {
                 pluginTitle: "Opcional en claude.ai y Claude Desktop: el plugin de Genos",
                 pluginIntro:
                     "El plugin añade habilidades de Genos que llamas por su nombre, como /genos:catchup. Claude Code lo recibe en los pasos de arriba. La conexión funciona sin él.",
-                pluginCopyAria: "Copy the plugin commands",
+                pluginCopyAria: "Copiar los comandos del plugin",
                 pluginDesktopLabel:
                     "claude.ai o Claude Desktop: descarga el zip, abre Plugins (o Customize y luego Plugins), pulsa Add y después Upload plugin.",
-                pluginRepoLink: "Plugin page on GitHub",
-                pluginZipLink: "Download the zip",
-                pluginNote: "The plugin needs the same plan as the connector: Core or above.",
+                pluginRepoLink: "Página del plugin en GitHub",
+                pluginZipLink: "Descargar el zip",
+                pluginNote: "El plugin requiere el mismo plan que el conector: Core o superior.",
                 menuNote:
                     "Los nombres de menú de otras apps cambian: busca conectores o servidores MCP personalizados.",
             },
