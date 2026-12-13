@@ -18,8 +18,8 @@ type TaskSearchBarProps = {
     accessToken?: string | null;
     /** The project in view: its open tasks fill the starting list. */
     projectId: number | undefined;
-    /** What the task manager needs to open a task in the preview. */
-    openTask: (taskId: number) => void;
+    /** Opens the picked task; `projectId` is the task's own, not always the one in view. */
+    openTask: (taskId: number, projectId: number) => void;
 };
 
 /** Load the next page when the highlighted row is this close to the end of the list. */
@@ -241,7 +241,7 @@ export const TaskSearchBar = memo(function TaskSearchBar({
             onChange={(_event, value) => {
                 if (!value || !bar.current) return;
                 setQuery("");
-                openTask(value.taskId);
+                openTask(value.taskId, value.projectId);
             }}
             onHighlightChange={(_event, option) => {
                 if (!option) return;
