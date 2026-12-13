@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
@@ -43,6 +43,7 @@ import {
 import { purplePalette } from "../../../theme/purplePalette";
 import { g } from "../../../theme/tokens";
 import type { SignInResponse } from "../../../types/admin";
+import { hasDemoIntent, takeDemoIntent } from "../../../utils/demoIntent";
 import { takeReturn } from "../../../utils/pendingReturn";
 import { OAUTH_INTEGRATIONS_ENABLED } from "../../integrations/featureFlags";
 import { rememberOAuthProvider } from "../../integrations/oauthProvider";
@@ -54,6 +55,7 @@ import { resendVerificationEmail } from "../services/emailVerification";
 import { requestPasswordReset } from "../services/passwordReset";
 import { signIn } from "../services/signin";
 import { turnstileSiteKey } from "../utils/turnstile";
+import { DemoStarting } from "./DemoStarting";
 import { GoogleIcon } from "./icons/GoogleIcon";
 import { LanguageSwitchButton } from "./LanguageSwitchButton";
 import { SignInCodeStep } from "./SignInCodeStep";
@@ -79,7 +81,9 @@ export const SignInForm = () => {
     const [forgotSubmitting, setForgotSubmitting] = useState<boolean>(false);
     const [forgotSucceeded, setForgotSucceeded] = useState<boolean>(false);
     const [forgotError, setForgotError] = useState<string | null>(null);
-    const [demoLoading, setDemoLoading] = useState<boolean>(false);
+    // Came from a press on "Try the demo": the demo starts by itself (MIP-3256).
+    const [oneClick] = useState(hasDemoIntent);
+    const [demoLoading, setDemoLoading] = useState<boolean>(oneClick);
     const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
     const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent">("idle");
     // On from the click until the next screen is on screen, or the attempt fails (MIP-2773).
@@ -307,6 +311,13 @@ export const SignInForm = () => {
         }
     };
 
+    // The same request as the button below, so the same server-side limits apply.
+    useEffect(() => {
+        if (takeDemoIntent()) void _demoSignin();
+        // Once, on arrival: the mark is gone after the first run.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     // Input style
     const inputStyle = {
         "--Input-focusedThickness": "2px",
@@ -353,409 +364,432 @@ export const SignInForm = () => {
                         position: "relative",
                     }}
                 >
-                    <Box sx={{ position: "absolute", top: 14, right: 14 }}>
-                        <LanguageSwitchButton color={styles.subtitleColor} />
-                    </Box>
-                    <Stack sx={{ gap: 3, mb: 3 }}>
-                        <Stack sx={{ gap: 1 }}>
-                            <Typography
-                                component="h1"
-                                level="h2"
-                                sx={{
-                                    background: styles.titleGradient,
-                                    backgroundClip: "text",
-                                    WebkitBackgroundClip: "text",
-                                    WebkitTextFillColor: "transparent",
-                                    fontWeight: 700,
-                                    letterSpacing: "-0.02em",
-                                }}
-                            >
-                                {t.admin.auth.signIn.title}
-                            </Typography>
-                            <Typography level="body-sm" sx={{ color: styles.subtitleColor }}>
-                                {t.admin.auth.signIn.newMemberPrompt}{" "}
-                                <Link
-                                    component="button"
-                                    level="title-sm"
-                                    type="button"
-                                    sx={{
-                                        ...tallHitAreaSx(),
-                                        color: styles.linkColor,
-                                        fontWeight: 600,
-                                        transition: "all 0.2s ease",
-                                        "&:hover": {
-                                            color: styles.linkHover,
-                                        },
-                                    }}
-                                    onClick={() => navigate("/signup")}
-                                >
-                                    {t.admin.auth.signIn.createAccountLink}
-                                </Link>
-                            </Typography>
-                        </Stack>
-
-                        {errorMessage && (
-                            <Alert
-                                color="danger"
-                                sx={{
-                                    borderRadius: "12px",
-                                    border: `1px solid ${palette.dangerTintBorder}`,
-                                }}
-                            >
-                                {errorMessage}
-                            </Alert>
-                        )}
-
-                        {unverifiedEmail && (
-                            <Alert
-                                color="warning"
-                                sx={{
-                                    borderRadius: "12px",
-                                    flexDirection: "column",
-                                    alignItems: "stretch",
-                                    gap: 1,
-                                }}
-                            >
-                                <Typography level="body-sm">
-                                    {resendStatus === "sent"
-                                        ? t.admin.auth.signIn.emailNotVerified.resendSent
-                                        : t.admin.auth.signIn.emailNotVerified.message}
-                                </Typography>
-                                {resendStatus !== "sent" && (
-                                    <Button
-                                        color="warning"
-                                        disabled={resendStatus === "sending"}
-                                        size="sm"
-                                        sx={{ alignSelf: "flex-start" }}
-                                        variant="soft"
-                                        onClick={_resendVerification}
-                                    >
-                                        {resendStatus === "sending"
-                                            ? t.admin.auth.signIn.emailNotVerified.resending
-                                            : t.admin.auth.signIn.emailNotVerified.resendButton}
-                                    </Button>
-                                )}
-                            </Alert>
-                        )}
-                    </Stack>
-
-                    {mfa ? (
-                        <SignInCodeStep
-                            methods={mfa.methods}
-                            palette={palette}
-                            styles={styles}
-                            token={mfa.token}
-                            onSignedIn={_finishSignIn}
-                            onBack={(expired) => {
-                                setMfa(null);
-                                setErrorMessage(expired ? t.security.signIn.expired : null);
-                            }}
-                        />
+                    {oneClick && demoLoading ? (
+                        <DemoStarting />
                     ) : (
                         <>
-                            {OAUTH_INTEGRATIONS_ENABLED && (
-                                <>
-                                    <Stack sx={{ gap: 1.25, mb: 2.5 }}>
-                                        <Button
-                                            startDecorator={<GoogleIcon />}
-                                            variant="outlined"
-                                            sx={{
-                                                py: 1.25,
-                                                borderRadius: "12px",
-                                                fontWeight: 600,
-                                                fontSize: "15px",
-                                                borderColor: styles.inputBorder,
-                                                color: styles.labelColor,
-                                                background: styles.inputBg,
-                                                "&:hover": {
-                                                    borderColor: styles.accentColor,
-                                                    background: `rgba(${styles.accentColorRgb}, 0.063)`,
-                                                },
-                                            }}
-                                            fullWidth
-                                            onClick={() => {
-                                                rememberOAuthProvider("google");
-                                                redirectToOAuthLogin("google");
-                                            }}
-                                        >
-                                            {t.admin.auth.signIn.continueWithGoogle}
-                                        </Button>
-                                        <Button
-                                            startDecorator={<GitHubIcon sx={{ fontSize: 20 }} />}
-                                            variant="outlined"
-                                            sx={{
-                                                py: 1.25,
-                                                borderRadius: "12px",
-                                                fontWeight: 600,
-                                                fontSize: "15px",
-                                                borderColor: styles.inputBorder,
-                                                color: styles.labelColor,
-                                                background: styles.inputBg,
-                                                "&:hover": {
-                                                    borderColor: styles.accentColor,
-                                                    background: `rgba(${styles.accentColorRgb}, 0.063)`,
-                                                },
-                                            }}
-                                            fullWidth
-                                            onClick={() => {
-                                                rememberOAuthProvider("github");
-                                                redirectToOAuthLogin("github");
-                                            }}
-                                        >
-                                            {t.admin.auth.signIn.continueWithGithub}
-                                        </Button>
-                                    </Stack>
-
-                                    <Divider sx={{ mb: 2.5, color: styles.subtitleColor }}>
-                                        {t.admin.auth.signIn.orDivider}
-                                    </Divider>
-                                </>
-                            )}
-
-                            <form
-                                aria-busy={submitting}
-                                onSubmit={(event: React.SubmitEvent<SignInFormElement>) => {
-                                    event.preventDefault();
-                                    const formElements = event.currentTarget.elements;
-                                    const email = formElements.email.value;
-                                    const password = formElements.password.value;
-
-                                    if (!email || !password || demoLoading) {
-                                        return;
-                                    }
-
-                                    _signin(email, password);
-
-                                    if (rememberEmail) {
-                                        localStorage.setItem("signInEmail", email);
-                                    }
-                                }}
-                            >
-                                <Stack sx={{ gap: 2.5 }}>
-                                    <FormControl required>
-                                        <FormLabel
-                                            sx={{
-                                                color: styles.labelColor,
-                                                fontSize: "0.8rem",
-                                                fontWeight: 600,
-                                                textTransform: "uppercase",
-                                                letterSpacing: "0.05em",
-                                                mb: 0.75,
-                                            }}
-                                        >
-                                            {t.admin.auth.signIn.emailLabel}
-                                        </FormLabel>
-                                        <Input
-                                            // "webauthn" lets the browser offer passkeys here.
-                                            autoComplete="username webauthn"
-                                            name="email"
-                                            placeholder={t.admin.auth.signIn.emailPlaceholder}
-                                            sx={inputStyle}
-                                            type="email"
-                                            defaultValue={
-                                                localStorage.getItem("signInEmail") || ""
-                                            }
-                                            startDecorator={
-                                                <EmailRoundedIcon
-                                                    sx={{
-                                                        color: styles.accentColor,
-                                                        fontSize: 20,
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                    </FormControl>
-
-                                    <FormControl required>
-                                        <FormLabel
-                                            sx={{
-                                                color: styles.labelColor,
-                                                fontSize: "0.8rem",
-                                                fontWeight: 600,
-                                                textTransform: "uppercase",
-                                                letterSpacing: "0.05em",
-                                                mb: 0.75,
-                                            }}
-                                        >
-                                            {t.admin.auth.signIn.passwordLabel}
-                                        </FormLabel>
-                                        <Input
-                                            name="password"
-                                            placeholder={t.admin.auth.signIn.passwordPlaceholder}
-                                            sx={inputStyle}
-                                            type="password"
-                                            startDecorator={
-                                                <LockRoundedIcon
-                                                    sx={{
-                                                        color: styles.accentColor,
-                                                        fontSize: 20,
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                    </FormControl>
-
-                                    <Box
+                            <Box sx={{ position: "absolute", top: 14, right: 14 }}>
+                                <LanguageSwitchButton color={styles.subtitleColor} />
+                            </Box>
+                            <Stack sx={{ gap: 3, mb: 3 }}>
+                                <Stack sx={{ gap: 1 }}>
+                                    <Typography
+                                        component="h1"
+                                        level="h2"
                                         sx={{
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
+                                            background: styles.titleGradient,
+                                            backgroundClip: "text",
+                                            WebkitBackgroundClip: "text",
+                                            WebkitTextFillColor: "transparent",
+                                            fontWeight: 700,
+                                            letterSpacing: "-0.02em",
                                         }}
                                     >
-                                        <Checkbox
-                                            label={t.admin.auth.signIn.rememberMe}
-                                            name="persistent"
-                                            size="sm"
-                                            sx={{
-                                                "& .MuiCheckbox-checkbox": {
-                                                    borderRadius: "6px",
-                                                },
-                                                // A finger: the box and its label are a 44px-high target
-                                                // (invisible, nothing moves).
-                                                "@media (pointer: coarse)": {
-                                                    "& .MuiCheckbox-action": {
-                                                        inset: "-13px -6px",
-                                                    },
-                                                    "& .MuiCheckbox-label": {
-                                                        position: "relative",
-                                                    },
-                                                    "& .MuiCheckbox-label::after": {
-                                                        content: '""',
-                                                        position: "absolute",
-                                                        top: "50%",
-                                                        left: 0,
-                                                        width: "100%",
-                                                        height: TOUCH_TARGET,
-                                                        transform: "translateY(-50%)",
-                                                    },
-                                                },
-                                            }}
-                                            onChange={(event) => {
-                                                if (event.target.checked) {
-                                                    setRememberEmail(true);
-                                                }
-                                            }}
-                                        />
+                                        {t.admin.auth.signIn.title}
+                                    </Typography>
+                                    <Typography
+                                        level="body-sm"
+                                        sx={{ color: styles.subtitleColor }}
+                                    >
+                                        {t.admin.auth.signIn.newMemberPrompt}{" "}
                                         <Link
                                             component="button"
-                                            level="body-sm"
+                                            level="title-sm"
                                             type="button"
                                             sx={{
                                                 ...tallHitAreaSx(),
                                                 color: styles.linkColor,
-                                                fontWeight: 500,
+                                                fontWeight: 600,
                                                 transition: "all 0.2s ease",
                                                 "&:hover": {
                                                     color: styles.linkHover,
                                                 },
                                             }}
-                                            onClick={() => {
-                                                // Seed the modal email from the
-                                                // "Remember me" localStorage so
-                                                // returning users don't retype.
-                                                setForgotEmail(
-                                                    localStorage.getItem("signInEmail") || ""
-                                                );
-                                                forgotAttemptRef.current += 1;
-                                                setForgotSubmitting(false);
-                                                setForgotSucceeded(false);
-                                                setForgotError(null);
-                                                setOpenForgotPassword(true);
-                                            }}
+                                            onClick={() => navigate("/signup")}
                                         >
-                                            {t.admin.auth.signIn.forgotPassword}
+                                            {t.admin.auth.signIn.createAccountLink}
                                         </Link>
-                                    </Box>
-
-                                    <TurnstileCheck ref={signInCheck} />
-
-                                    <Button
-                                        disabled={demoLoading || passkey.busy}
-                                        loading={submitting}
-                                        loadingPosition="start"
-                                        size="lg"
-                                        startDecorator={<LoginRoundedIcon />}
-                                        sx={{ mt: 1 }}
-                                        type="submit"
-                                        fullWidth
-                                    >
-                                        {t.admin.auth.signIn.submit}
-                                    </Button>
-
-                                    {passkey.offered && (
-                                        <Button
-                                            color="neutral"
-                                            disabled={demoLoading || submitting}
-                                            loading={passkey.busy}
-                                            loadingPosition="start"
-                                            size="lg"
-                                            startDecorator={<KeyRoundedIcon />}
-                                            sx={{ mt: -1 }}
-                                            type="button"
-                                            variant="outlined"
-                                            fullWidth
-                                            onClick={() => void passkey.signIn()}
-                                        >
-                                            {t.admin.auth.signIn.passkeyButton}
-                                        </Button>
-                                    )}
-                                </Stack>
-                            </form>
-
-                            <Divider sx={{ my: 2.5, color: styles.subtitleColor }}>
-                                {t.admin.auth.signIn.orDivider}
-                            </Divider>
-
-                            <Stack sx={{ gap: 0.75 }}>
-                                <Button
-                                    disabled={submitting || passkey.busy}
-                                    loading={demoLoading}
-                                    loadingPosition="start"
-                                    startDecorator={<ScienceRoundedIcon />}
-                                    variant="outlined"
-                                    sx={{
-                                        py: 1.5,
-                                        borderRadius: "12px",
-                                        fontWeight: 600,
-                                        fontSize: "15px",
-                                        borderColor: styles.accentColor,
-                                        color: styles.linkColor,
-                                        transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                                        "&:hover": {
-                                            background: `rgba(${styles.accentColorRgb}, 0.082)`,
-                                            borderColor: styles.accentColor,
-                                            transform: "translateY(-2px)",
-                                        },
-                                    }}
-                                    fullWidth
-                                    onClick={_demoSignin}
-                                >
-                                    {demoLoading
-                                        ? t.admin.auth.signIn.demoLoading
-                                        : t.admin.auth.signIn.demoButton}
-                                </Button>
-                                <Stack sx={{ gap: 0.25, mt: 0.5 }}>
-                                    <Typography
-                                        level="body-xs"
-                                        sx={{
-                                            textAlign: "center",
-                                            color: styles.subtitleColor,
-                                        }}
-                                    >
-                                        {t.admin.auth.signIn.demoHint}
-                                    </Typography>
-                                    <Typography
-                                        level="body-xs"
-                                        sx={{
-                                            textAlign: "center",
-                                            fontWeight: 600,
-                                            color: styles.accentColor,
-                                        }}
-                                    >
-                                        {t.admin.auth.signIn.demoWarning}
                                     </Typography>
                                 </Stack>
+
+                                {errorMessage && (
+                                    <Alert
+                                        color="danger"
+                                        sx={{
+                                            borderRadius: "12px",
+                                            border: `1px solid ${palette.dangerTintBorder}`,
+                                        }}
+                                    >
+                                        {errorMessage}
+                                    </Alert>
+                                )}
+
+                                {unverifiedEmail && (
+                                    <Alert
+                                        color="warning"
+                                        sx={{
+                                            borderRadius: "12px",
+                                            flexDirection: "column",
+                                            alignItems: "stretch",
+                                            gap: 1,
+                                        }}
+                                    >
+                                        <Typography level="body-sm">
+                                            {resendStatus === "sent"
+                                                ? t.admin.auth.signIn.emailNotVerified.resendSent
+                                                : t.admin.auth.signIn.emailNotVerified.message}
+                                        </Typography>
+                                        {resendStatus !== "sent" && (
+                                            <Button
+                                                color="warning"
+                                                disabled={resendStatus === "sending"}
+                                                size="sm"
+                                                sx={{ alignSelf: "flex-start" }}
+                                                variant="soft"
+                                                onClick={_resendVerification}
+                                            >
+                                                {resendStatus === "sending"
+                                                    ? t.admin.auth.signIn.emailNotVerified
+                                                          .resending
+                                                    : t.admin.auth.signIn.emailNotVerified
+                                                          .resendButton}
+                                            </Button>
+                                        )}
+                                    </Alert>
+                                )}
                             </Stack>
+
+                            {mfa ? (
+                                <SignInCodeStep
+                                    methods={mfa.methods}
+                                    palette={palette}
+                                    styles={styles}
+                                    token={mfa.token}
+                                    onSignedIn={_finishSignIn}
+                                    onBack={(expired) => {
+                                        setMfa(null);
+                                        setErrorMessage(
+                                            expired ? t.security.signIn.expired : null
+                                        );
+                                    }}
+                                />
+                            ) : (
+                                <>
+                                    {OAUTH_INTEGRATIONS_ENABLED && (
+                                        <>
+                                            <Stack sx={{ gap: 1.25, mb: 2.5 }}>
+                                                <Button
+                                                    startDecorator={<GoogleIcon />}
+                                                    variant="outlined"
+                                                    sx={{
+                                                        py: 1.25,
+                                                        borderRadius: "12px",
+                                                        fontWeight: 600,
+                                                        fontSize: "15px",
+                                                        borderColor: styles.inputBorder,
+                                                        color: styles.labelColor,
+                                                        background: styles.inputBg,
+                                                        "&:hover": {
+                                                            borderColor: styles.accentColor,
+                                                            background: `rgba(${styles.accentColorRgb}, 0.063)`,
+                                                        },
+                                                    }}
+                                                    fullWidth
+                                                    onClick={() => {
+                                                        rememberOAuthProvider("google");
+                                                        redirectToOAuthLogin("google");
+                                                    }}
+                                                >
+                                                    {t.admin.auth.signIn.continueWithGoogle}
+                                                </Button>
+                                                <Button
+                                                    variant="outlined"
+                                                    startDecorator={
+                                                        <GitHubIcon sx={{ fontSize: 20 }} />
+                                                    }
+                                                    sx={{
+                                                        py: 1.25,
+                                                        borderRadius: "12px",
+                                                        fontWeight: 600,
+                                                        fontSize: "15px",
+                                                        borderColor: styles.inputBorder,
+                                                        color: styles.labelColor,
+                                                        background: styles.inputBg,
+                                                        "&:hover": {
+                                                            borderColor: styles.accentColor,
+                                                            background: `rgba(${styles.accentColorRgb}, 0.063)`,
+                                                        },
+                                                    }}
+                                                    fullWidth
+                                                    onClick={() => {
+                                                        rememberOAuthProvider("github");
+                                                        redirectToOAuthLogin("github");
+                                                    }}
+                                                >
+                                                    {t.admin.auth.signIn.continueWithGithub}
+                                                </Button>
+                                            </Stack>
+
+                                            <Divider sx={{ mb: 2.5, color: styles.subtitleColor }}>
+                                                {t.admin.auth.signIn.orDivider}
+                                            </Divider>
+                                        </>
+                                    )}
+
+                                    <form
+                                        aria-busy={submitting}
+                                        onSubmit={(
+                                            event: React.SubmitEvent<SignInFormElement>
+                                        ) => {
+                                            event.preventDefault();
+                                            const formElements = event.currentTarget.elements;
+                                            const email = formElements.email.value;
+                                            const password = formElements.password.value;
+
+                                            if (!email || !password || demoLoading) {
+                                                return;
+                                            }
+
+                                            _signin(email, password);
+
+                                            if (rememberEmail) {
+                                                localStorage.setItem("signInEmail", email);
+                                            }
+                                        }}
+                                    >
+                                        <Stack sx={{ gap: 2.5 }}>
+                                            <FormControl required>
+                                                <FormLabel
+                                                    sx={{
+                                                        color: styles.labelColor,
+                                                        fontSize: "0.8rem",
+                                                        fontWeight: 600,
+                                                        textTransform: "uppercase",
+                                                        letterSpacing: "0.05em",
+                                                        mb: 0.75,
+                                                    }}
+                                                >
+                                                    {t.admin.auth.signIn.emailLabel}
+                                                </FormLabel>
+                                                <Input
+                                                    // "webauthn" lets the browser offer passkeys here.
+                                                    autoComplete="username webauthn"
+                                                    name="email"
+                                                    sx={inputStyle}
+                                                    type="email"
+                                                    defaultValue={
+                                                        localStorage.getItem("signInEmail") || ""
+                                                    }
+                                                    placeholder={
+                                                        t.admin.auth.signIn.emailPlaceholder
+                                                    }
+                                                    startDecorator={
+                                                        <EmailRoundedIcon
+                                                            sx={{
+                                                                color: styles.accentColor,
+                                                                fontSize: 20,
+                                                            }}
+                                                        />
+                                                    }
+                                                />
+                                            </FormControl>
+
+                                            <FormControl required>
+                                                <FormLabel
+                                                    sx={{
+                                                        color: styles.labelColor,
+                                                        fontSize: "0.8rem",
+                                                        fontWeight: 600,
+                                                        textTransform: "uppercase",
+                                                        letterSpacing: "0.05em",
+                                                        mb: 0.75,
+                                                    }}
+                                                >
+                                                    {t.admin.auth.signIn.passwordLabel}
+                                                </FormLabel>
+                                                <Input
+                                                    name="password"
+                                                    sx={inputStyle}
+                                                    type="password"
+                                                    placeholder={
+                                                        t.admin.auth.signIn.passwordPlaceholder
+                                                    }
+                                                    startDecorator={
+                                                        <LockRoundedIcon
+                                                            sx={{
+                                                                color: styles.accentColor,
+                                                                fontSize: 20,
+                                                            }}
+                                                        />
+                                                    }
+                                                />
+                                            </FormControl>
+
+                                            <Box
+                                                sx={{
+                                                    display: "flex",
+                                                    justifyContent: "space-between",
+                                                    alignItems: "center",
+                                                }}
+                                            >
+                                                <Checkbox
+                                                    label={t.admin.auth.signIn.rememberMe}
+                                                    name="persistent"
+                                                    size="sm"
+                                                    sx={{
+                                                        "& .MuiCheckbox-checkbox": {
+                                                            borderRadius: "6px",
+                                                        },
+                                                        // A finger: the box and its label are a 44px-high target
+                                                        // (invisible, nothing moves).
+                                                        "@media (pointer: coarse)": {
+                                                            "& .MuiCheckbox-action": {
+                                                                inset: "-13px -6px",
+                                                            },
+                                                            "& .MuiCheckbox-label": {
+                                                                position: "relative",
+                                                            },
+                                                            "& .MuiCheckbox-label::after": {
+                                                                content: '""',
+                                                                position: "absolute",
+                                                                top: "50%",
+                                                                left: 0,
+                                                                width: "100%",
+                                                                height: TOUCH_TARGET,
+                                                                transform: "translateY(-50%)",
+                                                            },
+                                                        },
+                                                    }}
+                                                    onChange={(event) => {
+                                                        if (event.target.checked) {
+                                                            setRememberEmail(true);
+                                                        }
+                                                    }}
+                                                />
+                                                <Link
+                                                    component="button"
+                                                    level="body-sm"
+                                                    type="button"
+                                                    sx={{
+                                                        ...tallHitAreaSx(),
+                                                        color: styles.linkColor,
+                                                        fontWeight: 500,
+                                                        transition: "all 0.2s ease",
+                                                        "&:hover": {
+                                                            color: styles.linkHover,
+                                                        },
+                                                    }}
+                                                    onClick={() => {
+                                                        // Seed the modal email from the
+                                                        // "Remember me" localStorage so
+                                                        // returning users don't retype.
+                                                        setForgotEmail(
+                                                            localStorage.getItem("signInEmail") ||
+                                                                ""
+                                                        );
+                                                        forgotAttemptRef.current += 1;
+                                                        setForgotSubmitting(false);
+                                                        setForgotSucceeded(false);
+                                                        setForgotError(null);
+                                                        setOpenForgotPassword(true);
+                                                    }}
+                                                >
+                                                    {t.admin.auth.signIn.forgotPassword}
+                                                </Link>
+                                            </Box>
+
+                                            <TurnstileCheck ref={signInCheck} />
+
+                                            <Button
+                                                disabled={demoLoading || passkey.busy}
+                                                loading={submitting}
+                                                loadingPosition="start"
+                                                size="lg"
+                                                startDecorator={<LoginRoundedIcon />}
+                                                sx={{ mt: 1 }}
+                                                type="submit"
+                                                fullWidth
+                                            >
+                                                {t.admin.auth.signIn.submit}
+                                            </Button>
+
+                                            {passkey.offered && (
+                                                <Button
+                                                    color="neutral"
+                                                    disabled={demoLoading || submitting}
+                                                    loading={passkey.busy}
+                                                    loadingPosition="start"
+                                                    size="lg"
+                                                    startDecorator={<KeyRoundedIcon />}
+                                                    sx={{ mt: -1 }}
+                                                    type="button"
+                                                    variant="outlined"
+                                                    fullWidth
+                                                    onClick={() => void passkey.signIn()}
+                                                >
+                                                    {t.admin.auth.signIn.passkeyButton}
+                                                </Button>
+                                            )}
+                                        </Stack>
+                                    </form>
+
+                                    <Divider sx={{ my: 2.5, color: styles.subtitleColor }}>
+                                        {t.admin.auth.signIn.orDivider}
+                                    </Divider>
+
+                                    <Stack sx={{ gap: 0.75 }}>
+                                        <Button
+                                            disabled={submitting || passkey.busy}
+                                            loading={demoLoading}
+                                            loadingPosition="start"
+                                            startDecorator={<ScienceRoundedIcon />}
+                                            variant="outlined"
+                                            sx={{
+                                                py: 1.5,
+                                                borderRadius: "12px",
+                                                fontWeight: 600,
+                                                fontSize: "15px",
+                                                borderColor: styles.accentColor,
+                                                color: styles.linkColor,
+                                                transition:
+                                                    "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+                                                "&:hover": {
+                                                    background: `rgba(${styles.accentColorRgb}, 0.082)`,
+                                                    borderColor: styles.accentColor,
+                                                    transform: "translateY(-2px)",
+                                                },
+                                            }}
+                                            fullWidth
+                                            onClick={_demoSignin}
+                                        >
+                                            {demoLoading
+                                                ? t.admin.auth.signIn.demoLoading
+                                                : t.admin.auth.signIn.demoButton}
+                                        </Button>
+                                        <Stack sx={{ gap: 0.25, mt: 0.5 }}>
+                                            <Typography
+                                                level="body-xs"
+                                                sx={{
+                                                    textAlign: "center",
+                                                    color: styles.subtitleColor,
+                                                }}
+                                            >
+                                                {t.admin.auth.signIn.demoHint}
+                                            </Typography>
+                                            <Typography
+                                                level="body-xs"
+                                                sx={{
+                                                    textAlign: "center",
+                                                    fontWeight: 600,
+                                                    color: styles.accentColor,
+                                                }}
+                                            >
+                                                {t.admin.auth.signIn.demoWarning}
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                </>
+                            )}
                         </>
                     )}
                 </Box>

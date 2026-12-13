@@ -25,11 +25,7 @@ export const demoPage = {
         lead: "You can explore the whole app without creating an account. It takes about a minute.",
         steps: [
             {
-                title: "Open Genos",
-                body: "Genos runs in your browser — nothing to install. Opening Genos takes you to the sign-in page.",
-            },
-            {
-                title: "Click “Try with Demo User”",
+                title: "Click “Try the demo”",
                 body: "No signup, no password. Genos creates a private demo team just for you and drops you straight into the workspace.",
             },
             {
@@ -38,7 +34,7 @@ export const demoPage = {
             },
         ],
         note: "Your demo account is automatically deleted after 24 hours (or when you sign out). Create an account any time to keep your work permanently.",
-        cta: "Open Genos",
+        cta: "Try the demo",
     },
     data: {
         eyebrow: "What's inside",
@@ -152,7 +148,7 @@ export const demoPage = {
     },
     footerCta: {
         title: "Ready to try it yourself?",
-        body: "Open Genos, click Try with Demo User, and paste in any prompt above.",
-        button: "Open Genos",
+        body: "Click “Try the demo”, then paste in any prompt above.",
+        button: "Try the demo",
     },
 } as const;
