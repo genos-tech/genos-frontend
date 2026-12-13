@@ -182,7 +182,7 @@ export const NoteHeaderActions = ({
     // task / chat elsewhere.
     const importContext: ImportMarkdownContext | null = isPersonalNoteBucket(noteType)
         ? { kind: "my" }
-        : noteType === 2 && useNM.currentTaskNote?.taskId != null
+        : noteType === 2 && useNM.currentTaskNote
           ? {
                 kind: "task",
                 projectId: useNM.currentTaskNote.projectId,
@@ -631,10 +631,7 @@ export const NoteHeaderActions = ({
                         label: t.notes.header.childNote,
                         icon: <AddIcon sx={{ fontSize: 18 }} />,
                         // Adding under a Team Notes note takes Editor on the folder (MIP-2881).
-                        // Nor under a note of no task: a sub-note is filed on its parent's task.
-                        visible:
-                            !isTeamViewer &&
-                            !(noteType === 2 && useNM.currentTaskNote?.taskId == null),
+                        visible: !isTeamViewer,
                         onClick: onCreateChildNote,
                     },
                     {

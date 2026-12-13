@@ -3,7 +3,7 @@
  * task for it. Nothing may stand between the project and the note, and no address may name a task.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { render, renderHook } from "@testing-library/react";
+import { fireEvent, render, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { HashMentionDataProvider, type HashMentionData } from "../context/HashMentionDataContext";
@@ -13,7 +13,10 @@ import {
     notePathForOpenNote,
     parseNoteRoute,
 } from "../features/notes/common/hooks/useNoteRouting";
-import { buildTaskNoteDestinations } from "../features/notes/common/services/noteImportDestinations";
+import {
+    buildTaskNoteDestinations,
+    projectNoteDestination,
+} from "../features/notes/common/services/noteImportDestinations";
 import type { TaskNoteMetaTreeNode } from "../features/notes/common/types/noteTypes";
 import { notePathFor } from "../features/notes/common/utils/noteTarget";
 import { buildTaskFolders } from "../features/notes/common/utils/taskNoteFolders";
@@ -59,20 +62,31 @@ describe("the sidebar", () => {
         expect(project.folders).toEqual([]);
     });
 
-    it("offers no sub-note under it, which the API refuses without a task", () => {
-        const { container } = render(
+    it("offers a sub-note under it, filed in the project with no task", () => {
+        const create = vi.fn();
+        const { getByText } = render(
             <CssVarsProvider>
                 <ChildNoteCreator
                     node={{ ...projectNote, children: [] } as TaskNoteMetaTreeNode}
-                    useNM={{ handleCreateNewTaskNote: vi.fn() } as never}
+                    useNM={{ handleCreateNewTaskNote: create } as never}
                 />
             </CssVarsProvider>
         );
-        expect(container.querySelector("li")).toBeNull();
+        fireEvent.click(getByText(getMessages().notes.sidebar.addSubNote));
+        expect(create).toHaveBeenCalledWith(7, 15, null);
     });
 
     it("is no destination for moving or importing a note", () => {
         expect(buildTaskNoteDestinations([projectNote], getMessages())).toEqual([]);
+    });
+
+    it("lets an import that starts on it file beside it, in the project", () => {
+        expect(projectNoteDestination(15, [projectNote], getMessages())).toEqual({
+            key: "15-null",
+            projectId: 15,
+            taskId: null,
+            label: "Billing launch",
+        });
     });
 });
 

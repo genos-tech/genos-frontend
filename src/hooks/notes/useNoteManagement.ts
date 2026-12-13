@@ -442,7 +442,7 @@ export interface NoteManagementState {
     handleCreateNewTaskNote: (
         parentNoteId: number | null,
         projectId: number,
-        taskId: number,
+        taskId: number | null,
         title?: string,
         opts?: NoteCreateOverrides
     ) => Promise<TaskNoteProps | null>;
@@ -951,7 +951,7 @@ export const useNoteManagement = (
     const handleCreateNewTaskNote = async (
         parentNoteId: number | null,
         projectId: number,
-        taskId: number,
+        taskId: number | null,
         title?: string,
         opts?: NoteCreateOverrides
     ): Promise<TaskNoteProps | null> => {

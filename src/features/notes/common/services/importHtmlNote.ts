@@ -15,7 +15,7 @@ export type HtmlImportWarning = {
 export type HtmlImportTarget =
     | { kind: "personal"; folderId?: number | null }
     | { kind: "team"; folderId: number }
-    | { kind: "task"; projectId: number; taskId: number }
+    | { kind: "task"; projectId: number; taskId: number | null }
     | { kind: "chat"; chatId: string; threadId?: string | null };
 
 export type HtmlImportResult =
@@ -42,7 +42,11 @@ const targetFields = (target: HtmlImportTarget): Record<string, unknown> => {
         case "team":
             return { note_type: "team", folder_id: target.folderId };
         case "task":
-            return { note_type: "task", project_id: target.projectId, task_id: target.taskId };
+            return {
+                note_type: "task",
+                project_id: target.projectId,
+                ...(target.taskId != null ? { task_id: target.taskId } : {}),
+            };
         case "chat":
             return {
                 note_type: "chat",
