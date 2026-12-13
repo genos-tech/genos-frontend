@@ -32,6 +32,15 @@ A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 
 - Revoking a key stops it on its very next request, and a revoked key cannot be turned back on. This is the right response to a key you think has leaked.
 - Keys made before every key had to expire say "Never expires — replace it with a new key". Replace them.
 
+## A paused key or app
+
+Genos can pause an API key or a connected app by itself, after many refused requests or an unusually large amount of reading in a short time. While it is paused, Genos refuses its requests. Nothing is deleted.
+
+- It shows **Paused** in Settings → Developer, under API keys or Connected apps. Genos also emails you, and the email says why.
+- If you know why it happened, press **Re-enable** next to it. Genos asks you to confirm it's you, as it does before adding a key ("Security and sign-in" says how).
+- If you don't recognize the activity, press Revoke instead. If your account has a password, reset it too.
+- Only the person who made a key or connected an app can re-enable it.
+
 ## Team API keys
 
 A team key is tied to one team instead of to you. Only a team owner or editor can create one, through the API. Owners and editors see every live team key under Team API keys, with who made it. The owner can revoke any team key. An editor can revoke a viewer's key or their own. A team key also stops working when its creator leaves the team.

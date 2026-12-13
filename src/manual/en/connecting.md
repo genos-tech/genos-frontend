@@ -38,7 +38,7 @@ Genos is being listed in ChatGPT's directory. Until it is listed, on a ChatGPT p
 
 **What to know**
 
-- Connecting an AI app needs the Core plan or above. On Free, the approval page says it is not on your plan. An app you connected earlier shows as Paused, and it works again once you are on Core or above.
+- Connecting an AI app needs the Core plan or above. On Free, the approval page says it is not on your plan. An app you connected earlier shows as Paused, and it works again once you are on Core or above. Genos can also pause a key or app after unusual activity; that one has a **Re-enable** button (see "API keys and webhooks, step by step").
 - Before you approve an app, Genos asks for your password again ("Confirm it's you"). It does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password, so they are not asked. Genos also emails you when a new app is connected to your account.
 - Manage your apps under Settings → Developer → Connected apps. For each app you can change what it may do, add or remove teams, pick the default team, or press Revoke. A revoked app stops working on its next request.
 - The app only sees what you can see in the teams you chose.

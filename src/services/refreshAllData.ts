@@ -1,4 +1,5 @@
-import { activityChannel, inboxChannel, usersChannel } from "../db/workers/channels";
+import { activityChannel, inboxChannel } from "../db/workers/channels";
+import { requestTeamRoster } from "../features/admin/services/requestTeamRoster";
 import { markInboxSyncing } from "../features/inbox/inboxResyncEvent";
 import { loadProjectTasksAtBoot } from "../features/tasks/services/loadProjectTasks";
 import { UserProps } from "../types/admin";
@@ -90,10 +91,7 @@ export const refreshAllData = async ({
             activityChannel.request("loadActivityHistory", { myself, accessToken }),
             "loadActivityHistory"
         ),
-        withTimeout(
-            usersChannel.request("loadTeamMembers", { myself, accessToken }),
-            "loadTeamMembers"
-        ),
+        withTimeout(requestTeamRoster(myself, accessToken), "loadTeamMembers"),
     ];
     if (currentProjectId != null && currentProjectId > 0) {
         scopes.push(null);
