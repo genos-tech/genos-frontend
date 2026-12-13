@@ -75,11 +75,17 @@ export const TaskPill = forwardRef<HTMLButtonElement, TaskPillProps>(function Ta
             {task.status ? (
                 <>
                     <Divider />
-                    <StatusLabel
-                        customStatusId={task.customStatusId}
-                        projectId={task.projectId}
-                        status={task.status}
-                    />
+                    {/* In a narrow header the title gives way, not the status. */}
+                    <Box
+                        component="span"
+                        sx={{ display: "flex", flexShrink: 0, maxWidth: 140, minWidth: 0 }}
+                    >
+                        <StatusLabel
+                            customStatusId={task.customStatusId}
+                            projectId={task.projectId}
+                            status={task.status}
+                        />
+                    </Box>
                 </>
             ) : null}
         </Box>

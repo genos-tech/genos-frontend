@@ -669,9 +669,11 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                         data-testid="thread-header-task"
                         sx={{
                             display: "flex",
-                            flex: "0 1 auto",
-                            minWidth: 0,
-                            [THREAD_HEADER_NARROW]: { order: 1, flexBasis: "100%" },
+                            // Gives way before the chat name, down to id, status and a
+                            // little of the title.
+                            flex: "0 4 auto",
+                            minWidth: 200,
+                            [THREAD_HEADER_NARROW]: { order: 1, flexBasis: "100%", minWidth: 0 },
                         }}
                     >
                         <TaskInfoPill task={threadTaskMeta} onOpen={openTaskFromMeta} />
