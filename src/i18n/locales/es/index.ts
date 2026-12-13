@@ -9567,11 +9567,7 @@ export const es: DeepPartial<FullMessages> = {
             lead: "Puedes explorar toda la aplicación sin crear una cuenta. Tarda aproximadamente un minuto.",
             steps: [
                 {
-                    title: "Abrir Genos",
-                    body: "Genos se ejecuta en su navegador: no hay nada que instalar. Al abrir Genos accederá a la página de inicio de sesión.",
-                },
-                {
-                    title: 'Haz clic en "Probar con usuario de demostración"',
+                    title: 'Haz clic en "Probar demo"',
                     body: "Sin registro, sin contraseña. Genos crea un equipo de demostración privado solo para usted y lo lleva directamente al espacio de trabajo.",
                 },
                 {
@@ -9580,7 +9576,7 @@ export const es: DeepPartial<FullMessages> = {
                 },
             ],
             note: "Tu cuenta de demostración se elimina automáticamente después de 24 horas (o cuando cierra sesión). Crea una cuenta en cualquier momento para conservar tu trabajo de forma permanente.",
-            cta: "Abrir Genos",
+            cta: "Probar demo",
         },
         data: {
             eyebrow: "¿Qué hay dentro?",
@@ -9714,8 +9710,8 @@ export const es: DeepPartial<FullMessages> = {
         },
         footerCta: {
             title: "¿Listo para probarlo tú mismo?",
-            body: "Abre Genos, haga clic en Probar con usuario de demostración y pegue cualquier mensaje anterior.",
-            button: "Abrir Genos",
+            body: 'Haz clic en "Probar demo" y pega cualquier mensaje anterior.',
+            button: "Probar demo",
         },
     },
 };

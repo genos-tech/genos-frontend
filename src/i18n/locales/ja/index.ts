@@ -2626,11 +2626,7 @@ export const ja: DeepPartial<FullMessages> = {
             lead: "アカウントを作らなくても、アプリ全体を見て回れます。かかる時間は約1分です。",
             steps: [
                 {
-                    title: "Genosを開く",
-                    body: "Genosはブラウザで動くので、インストールは不要です。Genosを開くと、サインインページが表示されます。",
-                },
-                {
-                    title: "「デモユーザーで試す」をクリック",
+                    title: "「デモを試す」をクリック",
                     body: "登録もパスワードも不要です。あなた専用のデモチームが作られ、そのままワークスペースに入れます。",
                 },
                 {
@@ -2639,7 +2635,7 @@ export const ja: DeepPartial<FullMessages> = {
                 },
             ],
             note: "デモアカウントは24時間後（またはサインアウト時）に自動で削除されます。作業内容を残したいときは、いつでもアカウントを作成できます。",
-            cta: "Genosを開く",
+            cta: "デモを試す",
         },
         data: {
             eyebrow: "デモの中身",
@@ -2777,8 +2773,8 @@ export const ja: DeepPartial<FullMessages> = {
         },
         footerCta: {
             title: "試してみませんか？",
-            body: "Genosを開いて「デモユーザーで試す」をクリックし、上のプロンプトを貼り付けてください。",
-            button: "Genosを開く",
+            body: "「デモを試す」をクリックして、上のプロンプトを貼り付けてください。",
+            button: "デモを試す",
         },
     },
     featuresPage: {

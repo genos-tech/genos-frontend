@@ -33,4 +33,14 @@ describe("marketing demo links", () => {
             .filter((file) => /appHref\(\s*APP_URL\s*\)/.test(readFileSync(file, "utf8")));
         expect(offenders).toEqual([]);
     });
+
+    it("every demo link is named `*_try_demo`, which is what starts the demo in one press", () => {
+        const unnamed = sources(lpDir).flatMap((file) =>
+            [...readFileSync(file, "utf8").matchAll(/<a\b[^<]*?\(DEMO_URL\)[^<]*?>/g)]
+                // A new tab would not get the mark, so the demo would not start there.
+                .filter(([tag]) => !/data-cta=\S*try_demo/.test(tag) || /target=/.test(tag))
+                .map(() => file)
+        );
+        expect(unnamed).toEqual([]);
+    });
 });

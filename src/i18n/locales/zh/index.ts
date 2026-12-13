@@ -2510,11 +2510,7 @@ export const zh: DeepPartial<FullMessages> = {
             lead: "你无需创建账号即可探索整个应用。大约需要一分钟。",
             steps: [
                 {
-                    title: "打开Genos",
-                    body: "Genos 在你的浏览器中运行 - 无需安装。打开 Genos 会将你带到登录页面。",
-                },
-                {
-                    title: "点击“使用演示用户尝试”",
+                    title: "点击“尝试演示”",
                     body: "无需注册，无需密码。 Genos 专门为你创建一个私人演示团队，并将你直接带入工作区。",
                 },
                 {
@@ -2523,7 +2519,7 @@ export const zh: DeepPartial<FullMessages> = {
                 },
             ],
             note: "你的模拟账号将在 24 小时后（或当你退出时）自动删除。随时创建账号以永久保留你的作品。",
-            cta: "打开Genos",
+            cta: "尝试演示",
         },
         data: {
             eyebrow: "里面有什么",
@@ -2654,8 +2650,8 @@ export const zh: DeepPartial<FullMessages> = {
         },
         footerCta: {
             title: "准备好亲自尝试一下吗？",
-            body: "打开 Genos，点击“尝试使用演示用户”，然后粘贴上面的任何提示。",
-            button: "打开Genos",
+            body: "点击“尝试演示”，然后粘贴上面的任何提示。",
+            button: "尝试演示",
         },
     },
     featuresPage: {
