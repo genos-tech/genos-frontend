@@ -40,6 +40,7 @@ import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TaskProps } from "../../../../types/tasks";
+import { taskNotePath } from "../../../../utils/note";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
@@ -181,7 +182,7 @@ export const NoteHeaderActions = ({
     // task / chat elsewhere.
     const importContext: ImportMarkdownContext | null = isPersonalNoteBucket(noteType)
         ? { kind: "my" }
-        : noteType === 2 && useNM.currentTaskNote
+        : noteType === 2 && useNM.currentTaskNote?.taskId != null
           ? {
                 kind: "task",
                 projectId: useNM.currentTaskNote.projectId,
@@ -268,11 +269,8 @@ export const NoteHeaderActions = ({
                 navigate(`/workspace/notes/my/${r.note_id}`);
                 return;
             }
-            if (r.note_type === "task" && r.project_id && r.task_id) {
-                navigate(
-                    `/workspace/notes/task/project/${r.project_id}` +
-                        `/task/${r.task_id}/note/${r.note_id}`
-                );
+            if (r.note_type === "task" && r.project_id) {
+                navigate(taskNotePath(r.project_id, r.task_id, r.note_id));
                 return;
             }
             if (r.note_type === "chat" && r.chat_type && r.chat_id && r.thread_id) {
@@ -633,7 +631,10 @@ export const NoteHeaderActions = ({
                         label: t.notes.header.childNote,
                         icon: <AddIcon sx={{ fontSize: 18 }} />,
                         // Adding under a Team Notes note takes Editor on the folder (MIP-2881).
-                        visible: !isTeamViewer,
+                        // Nor under a note of no task: a sub-note is filed on its parent's task.
+                        visible:
+                            !isTeamViewer &&
+                            !(noteType === 2 && useNM.currentTaskNote?.taskId == null),
                         onClick: onCreateChildNote,
                     },
                     {

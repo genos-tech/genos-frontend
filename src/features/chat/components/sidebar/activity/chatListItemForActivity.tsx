@@ -38,6 +38,7 @@ import {
 import { ChatNoteProps, MyNoteProps, TaskNoteProps } from "../../../../../types/notes";
 import { ProjectProps, TaskProps } from "../../../../../types/tasks";
 import { getLocalCurrentTimestamp } from "../../../../../utils/dateUtils";
+import { taskNotePath } from "../../../../../utils/note";
 import { toggleMessagesPane } from "../../../../../utils/sidebarUtils";
 import { NoteAccessRequestPanel } from "../../../../notes/common/components/NoteAccessRequestPanel";
 import { loadSpecificNote } from "../../../../notes/common/services/loadSpecificNote";
@@ -678,11 +679,8 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
             const note = fetched as TaskNoteProps;
             useNM.setCurrentNoteType(2);
             useNM.setCurrentTaskNote(note);
-            if (note.projectId && note.taskId) {
-                navigate(
-                    `/workspace/notes/task/project/${note.projectId}` +
-                        `/task/${note.taskId}/note/${noteId}`
-                );
+            if (note.projectId) {
+                navigate(taskNotePath(note.projectId, note.taskId, noteId));
             } else {
                 navigate("/workspace/notes");
             }

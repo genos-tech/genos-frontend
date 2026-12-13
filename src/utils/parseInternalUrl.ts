@@ -62,7 +62,7 @@ export type ChatNoteTarget = {
 export type TaskNoteTarget = {
     kind: "taskNote";
     projectId: number;
-    taskId: number;
+    taskId: number | null;
     noteId: number;
 };
 
@@ -263,6 +263,14 @@ export const parseInternalUrl = (href: string): UrlClassification => {
             const noteId = toInt(parts[8]);
             if (projectId && taskId && noteId) {
                 return { kind: "taskNote", noteId, projectId, taskId };
+            }
+        }
+        // A project note that belongs to no task: …/task/project/:projectId/note/:noteId
+        if (parts[2] === "task" && parts[3] === "project" && parts[5] === "note") {
+            const projectId = toInt(parts[4]);
+            const noteId = toInt(parts[6]);
+            if (projectId && noteId) {
+                return { kind: "taskNote", noteId, projectId, taskId: null };
             }
         }
         // /workspace/notes/chat/{dm|gm|pm|mdm}/:chatId/thread/:threadId/note/:noteId

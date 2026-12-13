@@ -16,6 +16,7 @@ import type { NoteTab } from "../../../../hooks/notes/useNoteTabs";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
+import { taskNotePath } from "../../../../utils/note";
 import { NoteHeaderActions } from "../../common/components/NoteHeaderActions";
 import { NoteTabStrip } from "../../common/components/NoteTabStrip";
 import { useTaskPreview } from "../../common/hooks/useTaskPreview";
@@ -107,7 +108,7 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     );
 
     const handleCreateChildNote = useCallback(() => {
-        if (useNM.currentTaskNote) {
+        if (useNM.currentTaskNote && useNM.currentTaskNote.taskId != null) {
             useNM.handleCreateNewTaskNote(
                 useNM.currentTaskNote.noteId,
                 useNM.currentTaskNote.projectId,
@@ -147,14 +148,15 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     // panel is already in the task's project, so nothing changes there.
     const handleOpenTask = useCallback(() => {
         const note = useNM.currentTaskNote;
-        if (note) {
+        // A note of no task has no "Open task" to click.
+        if (note && note.taskId != null) {
             selectNoteProject(usePM, note.projectId, currentTask);
             useTM.setCurrentPreviewTaskId(note.taskId);
         }
         if (currentTask) {
             useTM.setCurrentPreviewTask(currentTask);
         }
-        if (note) {
+        if (note && note.taskId != null) {
             void setPreviewTask(note.projectId, note.taskId);
         }
         useNM.setIsTaskVisibleInNote(true);
@@ -184,7 +186,7 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     const handleCopyNoteLink = useCallback(async () => {
         if (useNM.currentTaskNote) {
             const note = useNM.currentTaskNote;
-            const noteUrl = `${window.location.origin}/workspace/notes/task/project/${note.projectId}/task/${note.taskId}/note/${note.noteId}`;
+            const noteUrl = `${window.location.origin}${taskNotePath(note.projectId, note.taskId, note.noteId)}`;
             try {
                 await navigator.clipboard.writeText(noteUrl);
             } catch (err) {

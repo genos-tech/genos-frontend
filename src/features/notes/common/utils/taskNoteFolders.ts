@@ -1,5 +1,5 @@
 /**
- * The folders the Task Notes family shows (MIP-1667): project › the task tree › notes.
+ * The folders the Task Notes family shows (MIP-1667): project › the task tree › notes, and the project's own notes.
  *
  * A sub-task's folder sits INSIDE its parent task's folder, at any depth, and a milestone's tasks sit
  * inside the milestone's folder (its backing task is their parent). Until MIP-1667 the sidebar knew
@@ -33,6 +33,8 @@ export interface TaskFolder {
 export interface ProjectFolders {
     projectId: number;
     projectName: string;
+    // The project's own notes, which belong to no task.
+    notes: TaskNoteMetaTreeNode[];
     // The project's top folders: milestones first, then the tasks that have no parent.
     folders: TaskFolder[];
 }
@@ -66,6 +68,7 @@ export const buildTaskFolders = (
 ): ProjectFolders[] => {
     interface Entry {
         projectName: string;
+        notes: TaskNoteMetaTreeNode[];
         // task id -> folder, in the order the tasks were first met
         folders: Map<number, TaskFolder>;
         // task id -> its parent's task id, from the first note that says so
@@ -78,6 +81,7 @@ export const buildTaskFolders = (
         if (!entry) {
             entry = {
                 projectName: note.projectName || labels.project(note.projectId),
+                notes: [],
                 folders: new Map(),
                 parentOf: new Map(),
             };
@@ -127,6 +131,10 @@ export const buildTaskFolders = (
 
     for (const note of notes) {
         const entry = entryOf(note);
+        if (note.taskId == null) {
+            entry.notes.push(note);
+            continue;
+        }
         let aboveId: number | null = null;
         for (const ancestor of ancestorsOf(note)) {
             folderOf(
@@ -158,7 +166,7 @@ export const buildTaskFolders = (
         }
         // Milestones first (a stable sort keeps the order the rest were met in).
         roots.sort((a, b) => Number(b.isMilestone) - Number(a.isMilestone));
-        return { projectId, projectName: entry.projectName, folders: roots };
+        return { projectId, projectName: entry.projectName, notes: entry.notes, folders: roots };
     });
 };
 
