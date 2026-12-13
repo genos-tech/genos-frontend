@@ -159,6 +159,47 @@ describe("playing", () => {
         expect(played).toHaveBeenLastCalledWith("/lp/clips/runway.mp4");
     });
 
+    it("a clip the visitor starts keeps playing beside one that shows more", async () => {
+        const { first, second } = await renderTwo();
+        show(first, 1);
+        show(second, 0.5);
+        fireEvent.click(screen.getByRole("button", { name: /^Play/ }));
+        expect(played).toHaveBeenLastCalledWith("/lp/clips/workload.mp4");
+        show(first, 0.75);
+        show(first, 1);
+        expect(played).toHaveBeenLastCalledWith("/lp/clips/workload.mp4");
+        show(second, 0);
+        expect(played).toHaveBeenLastCalledWith("/lp/clips/runway.mp4");
+    });
+
+    it("the play button works on a clip that shows only its top", async () => {
+        const { first } = await renderTwo();
+        show(first, 0.25);
+        expect(played).not.toHaveBeenCalled();
+        fireEvent.click(screen.getAllByRole("button", { name: /^Play/ })[0]);
+        expect(played).toHaveBeenLastCalledWith("/lp/clips/runway.mp4");
+    });
+
+    it("plays nothing on the page while a clip is open large", async () => {
+        const { first, second } = await renderTwo();
+        show(first, 1);
+        show(second, 1);
+        played.mockClear();
+        fireEvent.click(screen.getAllByRole("button", { name: /^Enlarge/ })[0]);
+        expect(paused).toHaveBeenLastCalledWith("/lp/clips/runway.mp4");
+        expect(played).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole("button", { name: "Close", hidden: true }));
+        expect(played).toHaveBeenLastCalledWith("/lp/clips/runway.mp4");
+    });
+
+    it("a film that does not load gives its turn to the next clip", async () => {
+        const { container, first, second } = await renderTwo();
+        show(first, 1);
+        show(second, 1);
+        fireEvent.error(container.querySelector("video")!);
+        expect(played).toHaveBeenLastCalledWith("/lp/clips/workload.mp4");
+    });
+
     it("starts nothing by itself under reduced motion; the play button does", async () => {
         lessMotion();
         const { container, first } = await renderTwo();

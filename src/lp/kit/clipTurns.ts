@@ -1,11 +1,13 @@
 /**
  * Whose turn it is to play: one clip at a time on a page, and only one the visitor can see
  * (MIP-3219). The clip that shows most has the turn. The one that has it keeps it until another
- * shows clearly more, so two clips on one tall screen do not swap back and forth.
+ * shows clearly more, so two clips on one tall screen do not swap back and forth. A clip the visitor
+ * started goes before all others until it is paused or has left the window, and nothing plays while
+ * a clip is open in the large view.
  */
 type Entry = { shown: number; wants: boolean; onTurn: (mine: boolean) => void };
 
-/** The part of a clip that must be in the window for it to play. */
+/** The part of a clip that must be in the window for it to start by itself. */
 const ENOUGH = 0.5;
 
 /** How much more of another clip must show for it to take the turn from the one that has it. */
@@ -13,6 +15,10 @@ const CLEARLY = 0.25;
 
 const entries = new Map<Element, Entry>();
 let current: Element | null = null;
+/** The clip the visitor pressed play on. */
+let chosen: Element | null = null;
+/** How many large views are open. */
+let holds = 0;
 let observer: IntersectionObserver | null = null;
 
 /** How much of a clip shows, or 0 when it may not play. */
@@ -22,6 +28,10 @@ const part = (el: Element | null): number => {
 };
 
 const pick = (): Element | null => {
+    if (holds > 0) return null;
+    const started = chosen && entries.get(chosen);
+    if (started && started.wants && started.shown > 0) return chosen;
+    chosen = null;
     let best = part(current) ? current : null;
     let toBeat = part(best) + (best ? CLEARLY : 0);
     for (const el of entries.keys()) {
@@ -34,8 +44,8 @@ const pick = (): Element | null => {
     return best;
 };
 
-const settle = (preferred?: Element) => {
-    const next = preferred && part(preferred) ? preferred : pick();
+const settle = () => {
+    const next = pick();
     if (next === current) return;
     const previous = current;
     current = next;
@@ -67,10 +77,21 @@ export const joinTurns = (el: Element, onTurn: (mine: boolean) => void): (() => 
     };
 };
 
-/** The clip wants to play (or no longer does). `now`: the visitor pressed play, so it goes first. */
-export const wantTurn = (el: Element, wants: boolean, now = false) => {
+/** The clip wants to play, or no longer does. `pressed`: the visitor said so, with its button. */
+export const wantTurn = (el: Element, wants: boolean, pressed = false) => {
     const entry = entries.get(el);
     if (!entry) return;
     entry.wants = wants;
-    settle(now ? el : undefined);
+    if (wants && pressed) chosen = el;
+    settle();
+};
+
+/** Nothing on the page plays until the returned function is called. */
+export const holdTurns = (): (() => void) => {
+    holds += 1;
+    settle();
+    return () => {
+        holds -= 1;
+        settle();
+    };
 };

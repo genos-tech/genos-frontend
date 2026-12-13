@@ -91,7 +91,10 @@ const FEATURE_CLIPS: Partial<Record<(typeof FEATURE_ORDER)[number], ClipName>> =
     agent: "thread-to-plan",
     mcp: "you-choose",
 };
-const CLIP_PLAN: Partial<Record<ClipName, string>> = { "thread-to-plan": "Pro" };
+const CLIP_PLAN: Partial<Record<ClipName, string>> = {
+    "day-ready": "Core",
+    "thread-to-plan": "Pro",
+};
 
 const GRAPH_VIEWS = [
     { key: "lineMap", clip: "line-map", Icon: Waypoints },

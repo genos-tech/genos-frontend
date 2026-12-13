@@ -4,7 +4,7 @@ import { Maximize2, Pause, Play, X } from "lucide-react";
 import { prefersReducedMotion } from "../../utils/motion";
 import type { Lang } from "../lpLang";
 import { CLIP_SIZE, clipBase, CLIPS, type ClipName } from "./clips";
-import { joinTurns, wantTurn } from "./clipTurns";
+import { holdTurns, joinTurns, wantTurn } from "./clipTurns";
 
 const LABELS = {
     en: { play: "Play", pause: "Pause", enlarge: "Enlarge", close: "Close" },
@@ -75,10 +75,15 @@ function ClipDialog({ name, lang, onClose }: { name: ClipName; lang: Lang; onClo
     const ref = useRef<HTMLDialogElement>(null);
     // `showModal` keeps the focus inside, closes on Escape and gives the focus back on close.
     useEffect(() => {
-        const dialog = ref.current;
-        dialog?.showModal?.();
-        return () => dialog?.close?.();
+        ref.current?.showModal?.();
+        return holdTurns();
     }, []);
+    // The browser gives the focus back only when it closes the dialog itself, so every way out goes
+    // through `close()`, and the `close` event takes the dialog off the page.
+    const close = () => {
+        if (ref.current?.open) ref.current.close();
+        else onClose();
+    };
     const base = clipBase(name);
     return (
         // A click beside the picture closes it; the keyboard has Escape and the Close button.
@@ -88,7 +93,7 @@ function ClipDialog({ name, lang, onClose }: { name: ClipName; lang: Lang; onClo
             className="lp-clip-dialog"
             onClose={onClose}
             onClick={(event) => {
-                if (event.target === event.currentTarget) onClose();
+                if (event.target === event.currentTarget) close();
             }}
         >
             <div className="lp-clip-dialog__box">
@@ -98,7 +103,7 @@ function ClipDialog({ name, lang, onClose }: { name: ClipName; lang: Lang; onClo
                         aria-label={LABELS[lang].close}
                         className="lp-btn lp-btn--secondary lp-icon-btn"
                         type="button"
-                        onClick={onClose}
+                        onClick={close}
                     >
                         <X size={18} aria-hidden />
                     </button>
@@ -163,8 +168,8 @@ export function Clip({
     }, [ready]);
 
     useEffect(() => {
-        if (frame.current) wantTurn(frame.current, wants && !large);
-    }, [wants, large, ready]);
+        if (frame.current) wantTurn(frame.current, wants);
+    }, [wants, ready]);
 
     useEffect(() => {
         const el = video.current;
@@ -173,10 +178,11 @@ export function Clip({
             el.pause();
             return;
         }
-        // Refused (a phone in low-power mode): back to the still with its play button. A pause
-        // that cuts a starting film short rejects too (AbortError), and that is not a refusal.
+        // Refused (a phone in low-power mode) or not loaded: back to the still and its play button,
+        // and the turn goes to the next clip. A pause that cuts a starting film short rejects too
+        // (AbortError), and that is neither.
         el.play()?.catch((error: unknown) => {
-            if ((error as DOMException)?.name === "NotAllowedError") setWants(false);
+            if ((error as DOMException)?.name !== "AbortError") setWants(false);
         });
     }, [turn, loaded]);
 
@@ -208,6 +214,7 @@ export function Clip({
                         loop
                         muted
                         playsInline
+                        onError={() => setWants(false)}
                         onPlaying={() => setStarted(true)}
                     />
                 )}
