@@ -37,13 +37,13 @@ const renderFacts = () => {
             <div onKeyDown={onDialogKey}>
                 <GraphHeaderFacts
                     closedToggle={null}
-                    graphVerdicts
                     headerHealth={health}
                     hostZIndex={1}
                     overview={overview as never}
                     placement="header"
                     projectId={1}
                     workingDays={undefined}
+                    graphVerdicts
                 />
             </div>
         </CssVarsProvider>
