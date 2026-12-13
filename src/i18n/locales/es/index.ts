@@ -6172,7 +6172,7 @@ export const es: DeepPartial<FullMessages> = {
                     empty: "El hito está abierto pero no tiene tareas abiertas, así que aún no hay nada que valorar.",
                     attention: "Retrasado, o no llegará a su fecha.",
                     cannot: "Sin fecha límite o sin tareas abiertas: no hay nada que valorar.",
-                    finish: "Fecha calculada por Genos, no puesta por nadie: usa las fechas límite de las tareas donde las hay; si no, el esfuerzo y los bloqueos, de lunes a viernes. Supone trabajo en paralelo, así que la fecha real puede ser posterior.",
+                    finish: "Fecha calculada por Genos, no puesta por nadie: usa las fechas límite de las tareas donde las hay; si no, el esfuerzo y los bloqueos, en los días laborables del proyecto. Supone trabajo en paralelo, así que la fecha real puede ser posterior.",
                     closedOf:
                         "Tareas cerradas sobre el total, en los hitos abiertos. No cuenta las rechazadas ni las eliminadas.",
                     progress:
@@ -6250,7 +6250,7 @@ export const es: DeepPartial<FullMessages> = {
                 summary: {
                     dueAfterParent:
                         "{count, plural, one {# tarea vence después que su tarea principal.} other {# tareas vencen después que su tarea principal.}}",
-                    hint: "Genos lo calcula con los enlaces entre tareas. Una tarea termina en su fecha límite, más tarde si lo que la bloquea termina después, o en una fecha calculada según su nivel de esfuerzo. Los días laborables son de lunes a viernes.",
+                    hint: "Genos lo calcula con los enlaces entre tareas. Una tarea termina en su fecha límite, más tarde si lo que la bloquea termina después, o en una fecha calculada según su nivel de esfuerzo. Solo cuentan los días laborables del proyecto.",
                     decides: "La línea gruesa que termina en «{task}» marca esta fecha.",
                 },
                 sure: {
@@ -6334,7 +6334,7 @@ export const es: DeepPartial<FullMessages> = {
                     "Tareas marcadas con retraso en la lista: se prevé que acaben después del último día posible. Incluye las que ya pasaron su propia fecha límite.",
                 lands: "«Termina» es el día en que Genos prevé que acabe la última tarea abierta, según las fechas límite y de inicio, el esfuerzo y qué tareas bloquean a cuáles.",
                 landsDue:
-                    "El día en que Genos prevé que acabe la última tarea abierta. Se compara, en días laborables (lunes a viernes), con la fecha límite del hito o la tarea de este gráfico.",
+                    "El día en que Genos prevé que acabe la última tarea abierta. Se compara, en días laborables del proyecto, con la fecha límite del hito o la tarea de este gráfico.",
                 landsSprint:
                     "El día en que Genos prevé que acabe la última tarea abierta. No hay fecha límite, así que se compara, en días laborables, con el fin del sprint.",
                 late: "Tareas abiertas que no pueden terminar en su fecha límite: ha pasado, lo que las bloquea termina demasiado tarde o empiezan después.",

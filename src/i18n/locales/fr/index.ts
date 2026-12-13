@@ -9349,7 +9349,7 @@ export const fr: DeepPartial<FullMessages> = {
                     empty: "Le jalon est ouvert mais sans tâche ouverte : il n’y a encore rien à juger.",
                     attention: "En retard, ou manquera son échéance.",
                     cannot: "Sans échéance ou sans tâche ouverte : rien à juger.",
-                    finish: "Date calculée par Genos, que personne n’a saisie : d’après les échéances des tâches quand elles existent, sinon l’effort et les blocages, du lundi au vendredi. Les tâches peuvent avancer en parallèle, la date réelle peut donc être plus tardive.",
+                    finish: "Date calculée par Genos, que personne n’a saisie : d’après les échéances des tâches quand elles existent, sinon l’effort et les blocages, sur les jours ouvrés du projet. Les tâches peuvent avancer en parallèle, la date réelle peut donc être plus tardive.",
                     closedOf:
                         "Tâches fermées sur l’ensemble, pour les jalons ouverts. Les tâches rejetées et supprimées sont exclues.",
                     progress:
@@ -9427,7 +9427,7 @@ export const fr: DeepPartial<FullMessages> = {
                 summary: {
                     dueAfterParent:
                         "{count, plural, one {# tâche est due après sa tâche parente.} other {# tâches sont dues après leur tâche parente.}}",
-                    hint: "Genos le calcule à partir des liens entre les tâches. Une tâche finit à son échéance, plus tard si ce qui la bloque finit plus tard, ou à une date calculée d’après son niveau d’effort. Les jours ouvrés vont du lundi au vendredi.",
+                    hint: "Genos le calcule à partir des liens entre les tâches. Une tâche finit à son échéance, plus tard si ce qui la bloque finit plus tard, ou à une date calculée d’après son niveau d’effort. Seuls les jours ouvrés du projet sont comptés.",
                     decides: "La ligne épaisse qui finit par « {task} » fixe cette date.",
                 },
                 sure: {
@@ -9511,7 +9511,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Tâches marquées en retard dans la liste : leur fin est prévue après le dernier jour possible. Celles dont l’échéance est passée sont comptées aussi.",
                 lands: "« Fin prévue » est le jour où Genos prévoit la fin de la dernière tâche ouverte, d’après les échéances, les dates de début, l’effort et les tâches qui en bloquent d’autres.",
                 landsDue:
-                    "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés (lundi à vendredi), à l’échéance du jalon ou de la tâche de ce graphe.",
+                    "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés du projet, à l’échéance du jalon ou de la tâche de ce graphe.",
                 landsSprint:
                     "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Sans échéance, il est comparé, en jours ouvrés, à la fin du sprint.",
                 late: "Tâches ouvertes qui ne peuvent pas finir à l’échéance : elle est passée, ce qui les bloque finit trop tard, ou elles commencent après.",
