@@ -99,12 +99,12 @@ describe("what closes under it", () => {
             <CssVarsProvider>
                 <ModalTaskDiagram
                     myself={{ userId: "u1", teamId: "t1" } as never}
-                    open
                     projectId={1}
                     rootLabel="KDS-5"
                     rootTaskId={5}
                     usePM={{} as never}
                     useTM={{} as never}
+                    open
                     onClose={onClose}
                 />
             </CssVarsProvider>
