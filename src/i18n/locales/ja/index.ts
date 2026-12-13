@@ -3770,7 +3770,7 @@ export const ja: DeepPartial<FullMessages> = {
             filterClear: "フィルターをクリア",
             filterResults: "検索結果 ({count})",
             filterNoMatch: "「{query}」に一致するノートはありません",
-            filterMore: "ほかに{count}件あります。さらにフィルターしてください。",
+            filterMore: "ほかに{count}件あります。フィルターの条件を追加してください。",
             recentsMore: "もっと見る",
             recentsMoreAria: "最近のノートをあと{count}件表示",
             recentsLess: "表示を減らす",
@@ -6625,11 +6625,11 @@ export const ja: DeepPartial<FullMessages> = {
             note: "ノート",
             todo: "To-Do",
             answer: "Genosの回答",
-            projectAriaLabel: "結果をプロジェクトごとにフィルタリングする",
+            projectAriaLabel: "結果をプロジェクトでフィルター",
             projectPlaceholder: "すべてのプロジェクト",
             projectScopeLabel: "で",
             projectClear: "{count, plural, one {# プロジェクト ×} other {# プロジェクト ×}}",
-            projectScopeIncompatible: "プロジェクトでフィルタリングする場合は使用できません",
+            projectScopeIncompatible: "プロジェクトでフィルターしているときは使用できません",
         },
         mentions: {
             ariaLabel: "メンション候補",
@@ -7835,7 +7835,7 @@ export const ja: DeepPartial<FullMessages> = {
             },
         },
         filterHelp: {
-            title: "フィルタリングの仕組み",
+            title: "フィルターの仕組み",
             combine:
                 "フィルターを結合します。行は、フィルターをかけたすべてのカテゴリ (ステータス、タグ、優先度、Effortレベル、スプリント、マイルストーン、メンバー) と一致する必要があります。",
             rootRows:
@@ -9444,7 +9444,7 @@ export const ja: DeepPartial<FullMessages> = {
             unassigned: "未割り当て",
             expired: "締切超過",
             due: "締切 {date}",
-            dueWithDays: "締切 {date} · {count}d",
+            dueWithDays: "締切 {date} · {count}日",
             reportedBy: "報告者: {name}",
             started: "{date}を開始しました",
         },

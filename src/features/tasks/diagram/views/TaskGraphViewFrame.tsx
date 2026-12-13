@@ -101,14 +101,15 @@ export const TaskGraphViewFrame = ({
                 </Box>
                 <InfoTip
                     placement="bottom"
+                    title={buttonLabel}
                     control={
                         <IconButton
                             aria-label={buttonLabel}
                             aria-pressed={isDefault}
                             color="neutral"
                             size="sm"
-                            variant="plain"
                             sx={{ flexShrink: 0 }}
+                            variant="plain"
                             onClick={() => {
                                 if (!isDefault) onSetDefault(active);
                             }}
@@ -122,7 +123,6 @@ export const TaskGraphViewFrame = ({
                             )}
                         </IconButton>
                     }
-                    title={buttonLabel}
                 />
             </Box>
             {active !== "graph" && headline}
