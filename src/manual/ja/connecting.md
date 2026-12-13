@@ -27,10 +27,10 @@ Claude や ChatGPT などの AI アプリに、あなたとして Genos で作�
 
 **claude.ai と Claude Desktop**
 
-1. Claude で Customize を開き、Connectors を開きます。ディレクトリから Genos を追加します。まだ載っていない場合は、Add custom connector を選んでアドレスを貼り付けます。
+1. Claude で Plugins を開きます。サイドバーに Customize がある場合は、Customize、Connectors の順に開きます。ディレクトリから Genos を追加します。まだ載っていない場合は、Add、Add custom connector の順に押し、アドレスを貼り付けて、Continue、Add の順に押します。
 2. Claude に求められたら、Genos にサインインします。チームと、Claude に許可する内容を選び、**許可**を押します。これで完了です。
 
-ここではプラグインは任意です。追加するには、パネルから zip をダウンロードし、Customize の Plugins からアップロードします。
+ここではプラグインは任意です。追加するには、パネルから zip をダウンロードし、Plugins（または Customize の Plugins）を開いて、Add、Upload plugin の順に押します。
 
 **ChatGPT**
 

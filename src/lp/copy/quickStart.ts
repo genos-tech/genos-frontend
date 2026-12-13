@@ -192,17 +192,17 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                         },
                         {
                             title: "Add the connector in Claude",
-                            body: "Add Genos from the directory. If it is not listed yet, choose **Add custom connector** and paste the address, the whole of it, with nothing after it.",
+                            body: "Add Genos from the directory. If it is not listed yet, press **Add**, then **Add custom connector**, and paste the address, the whole of it, with nothing after it.",
                             show: [
                                 {
                                     kind: "flow",
                                     steps: [
-                                        "Customize",
-                                        "Connectors",
+                                        "Plugins",
+                                        "Add",
                                         "Add custom connector",
                                         "Paste the address",
                                     ],
-                                    note: "A drawing of the steps, not a screenshot. Claude's menu names can change.",
+                                    note: "A drawing, not a screenshot. Some accounts show Customize, then Connectors.",
                                 },
                             ],
                         },
@@ -216,7 +216,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                             show: [{ kind: "preference" }],
                         },
                     ],
-                    after: "`/genos:setup` writes a rules file only in Claude Code. The skills are optional here: upload the plugin zip under Customize, Plugins. The zip is linked in the Connect your AI panel.",
+                    after: "`/genos:setup` writes a rules file only in Claude Code. The skills are optional here: upload the plugin zip: open Plugins (or Customize, then Plugins), press Add, then Upload plugin. The zip is linked in the Connect your AI panel.",
                 },
                 chatgpt: {
                     label: "ChatGPT",
@@ -599,17 +599,17 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                         },
                         {
                             title: "Claude にコネクタを追加する",
-                            body: "ディレクトリから Genos を追加します。まだ掲載されていない場合は **Add custom connector** を選び、アドレスを全部、後ろに何も付けずに貼り付けます。",
+                            body: "ディレクトリから Genos を追加します。まだ掲載されていない場合は **Add**、**Add custom connector** の順に押し、アドレスを全部、後ろに何も付けずに貼り付けます。",
                             show: [
                                 {
                                     kind: "flow",
                                     steps: [
-                                        "Customize",
-                                        "Connectors",
+                                        "Plugins",
+                                        "Add",
                                         "Add custom connector",
                                         "アドレスを貼り付け",
                                     ],
-                                    note: "画面の写真ではなく、手順の図です。Claude のメニュー名は変わることがあります。",
+                                    note: "画面の写真ではなく、手順の図です。アカウントによっては Customize の Connectors です。",
                                 },
                             ],
                         },
@@ -623,7 +623,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                             show: [{ kind: "preference" }],
                         },
                     ],
-                    after: "`/genos:setup` がルールのファイルを書くのは Claude Code だけです。ここではスキルは任意です。使う場合は、プラグインの zip を Customize の Plugins からアップロードします。zip へのリンクは「AI を接続する」パネルにあります。",
+                    after: "`/genos:setup` がルールのファイルを書くのは Claude Code だけです。ここではスキルは任意です。使う場合は、Plugins（または Customize の Plugins）を開き、Add、Upload plugin の順に押してプラグインの zip をアップロードします。zip へのリンクは「AI を接続する」パネルにあります。",
                 },
                 chatgpt: {
                     label: "ChatGPT",

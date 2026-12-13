@@ -2465,7 +2465,7 @@ export const es: DeepPartial<FullMessages> = {
             defaultFor: "Establecer {team} como equipo predeterminado",
             removeTeam: "Quitar",
             removeTeamNamed: "Quitar {team} de esta app",
-            // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "Conectar una app de IA",
                 intro: "No necesitas clave de API. Conectas una vez: añade Genos a tu app, inicia sesión cuando te lo pida y elige lo que la app puede hacer.",
@@ -2479,7 +2479,7 @@ export const es: DeepPartial<FullMessages> = {
                 copyCommandAria: "Copiar el comando",
                 claudeTitle: "claude.ai y Claude Desktop",
                 claudeSteps: [
-                    "En Claude, abre Customize, luego Connectors, elige Add custom connector y pega la dirección de arriba.",
+                    "En Claude, abre Plugins (o Customize y luego Connectors). Pulsa Add y después Add custom connector, pega la dirección de arriba, pulsa Continue y luego Add.",
                     "Inicia sesión en Genos cuando Claude te lo pida, elige el equipo y lo que la app puede hacer (leer, hacer cambios y eliminar, que empieza sin marcar) y pulsa Permitir.",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -2502,7 +2502,7 @@ export const es: DeepPartial<FullMessages> = {
                     "El plugin añade habilidades de Genos que llamas por su nombre, como /genos:catchup. Claude Code lo recibe en los pasos de arriba. La conexión funciona sin él.",
                 pluginCopyAria: "Copy the plugin commands",
                 pluginDesktopLabel:
-                    "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
+                    "claude.ai o Claude Desktop: descarga el zip, abre Plugins (o Customize y luego Plugins), pulsa Add y después Upload plugin.",
                 pluginRepoLink: "Plugin page on GitHub",
                 pluginZipLink: "Download the zip",
                 pluginNote: "The plugin needs the same plan as the connector: Core or above.",
@@ -2544,7 +2544,7 @@ export const es: DeepPartial<FullMessages> = {
                     "¿Conectas con una clave de API? Una clave da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las 17 habilidades /genos:. Las claves son para scripts, CI y agentes sin navegador. No conectes las dos formas: quita la conexión con clave con claude mcp remove genos.",
                 keyNoteLink: "Clave o inicio de sesión: el manual",
                 claudeDesktopSteps: [
-                    "En Claude, abre Customize y luego Connectors. Añade Genos desde el directorio; si aún no aparece, elige Add custom connector y pega la dirección de abajo.",
+                    "En Claude, abre Plugins (o Customize y luego Connectors). Añade Genos desde el directorio; si aún no aparece, pulsa Add y después Add custom connector, pega la dirección de abajo, pulsa Continue y luego Add.",
                     "Inicia sesión en Genos cuando Claude lo pida, elige el equipo y lo que Claude puede hacer, y pulsa Permitir. Eso es todo. Antes, Genos puede pedirte la contraseña otra vez.",
                 ],
                 claudeDesktopAddressLabel: "Dirección para el conector personalizado",

@@ -27,10 +27,10 @@ If you do not want the plugin, run the one terminal command the panel also shows
 
 **claude.ai and Claude Desktop**
 
-1. In Claude, open Customize, then Connectors. Add Genos from the directory. If it is not listed yet, choose Add custom connector and paste the address.
+1. In Claude, open Plugins. If your sidebar shows Customize instead, open Customize, then Connectors. Add Genos from the directory. If it is not listed yet, press Add, then Add custom connector, paste the address, press Continue, then Add.
 2. Sign in to Genos when Claude asks. Choose the team and what Claude may do, then press Allow. That is all.
 
-The plugin is optional here. To add it, download the zip from the panel and upload it under Customize, Plugins.
+The plugin is optional here. To add it, download the zip from the panel, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.
 
 **ChatGPT**
 

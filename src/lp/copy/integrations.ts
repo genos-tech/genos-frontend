@@ -59,7 +59,7 @@ export const INTEGRATIONS_COPY: Record<Lang, IntegrationsCopy> = {
                 summary:
                     "Connect Claude to Genos and it can work with your tasks, comments, notes, milestones, inbox, mentions, to-dos and calendar events. It works on claude.ai, Claude Desktop and Claude Code. You sign in to Genos; no API key is needed.",
                 steps: [
-                    "In Claude, open **Customize**, then **Connectors**, choose **Add custom connector** and paste this address: `{mcp}`",
+                    "In Claude, open **Plugins** (or **Customize**, then **Connectors**). Press **Add**, then **Add custom connector**. Paste this address: `{mcp}`. Press **Continue**, then **Add**.",
                     "Sign in to Genos when Claude asks. Choose the team and what Claude may do (read, make changes, and deleting, which starts unticked), then press **Allow**.",
                 ],
                 facts: [
@@ -192,7 +192,7 @@ export const INTEGRATIONS_COPY: Record<Lang, IntegrationsCopy> = {
                 summary:
                     "ClaudeをGenosにつなぐと、タスク、コメント、ノート、マイルストーン、受信箱、メンション、To-Do、カレンダーの予定を扱えます。claude.ai、Claude Desktop、Claude Codeで使えます。Genosにサインインして接続するので、API キーは不要です。",
                 steps: [
-                    "Claudeで **Customize**、**Connectors** の順に開き、**Add custom connector** を選んで次のアドレスを貼り付けます: `{mcp}`",
+                    "Claudeで **Plugins** を開きます（または **Customize** の **Connectors**）。**Add**、**Add custom connector** の順に押し、次のアドレスを貼り付けます: `{mcp}`。**Continue**、**Add** の順に押します。",
                     "Claudeに求められたらGenosにサインインします。チームと、Claudeに許可すること（読み取り、変更、削除。削除は最初はオフ）を選び、**許可** を押します。",
                 ],
                 facts: [
