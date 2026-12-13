@@ -138,6 +138,8 @@ export const GUIDES: Record<string, GuideStep[]> = {
             en: { title: "The same tasks as a board", line: "One column per status." },
             ja: { title: "同じタスクをボードで", line: "ステータスごとの列で表示します。" },
         },
+    ],
+    "task-graph": [
         {
             shot: "graph",
             en: {
