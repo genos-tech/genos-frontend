@@ -440,25 +440,50 @@ export const useNotifications = (
     // actions, and the localStorage mirror + heartbeat-sync event.
     const pause = useNotificationPause(manager, myself);
 
-    return {
-        manager,
-        preferences,
-        permission,
-        pushActive,
-        requestPermission,
-        setMasterEnabled,
-        setEmailEnabled,
-        setEmailCategoryEnabled,
-        setGroupEnabled,
-        setSubCategoryEnabled,
-        mute,
-        unmute,
-        isMuted,
-        muteTarget,
-        unmuteTarget,
-        isTargetMutedByKey,
-        setActiveSurface,
-        subscribeToasts,
-        ...pause,
-    };
+    // One object while nothing in it changes: it is the value of a context at the app root, and a
+    // new one on every App render makes React search the whole tree for its readers.
+    return useMemo(
+        () => ({
+            manager,
+            preferences,
+            permission,
+            pushActive,
+            requestPermission,
+            setMasterEnabled,
+            setEmailEnabled,
+            setEmailCategoryEnabled,
+            setGroupEnabled,
+            setSubCategoryEnabled,
+            mute,
+            unmute,
+            isMuted,
+            muteTarget,
+            unmuteTarget,
+            isTargetMutedByKey,
+            setActiveSurface,
+            subscribeToasts,
+            ...pause,
+        }),
+        [
+            manager,
+            preferences,
+            permission,
+            pushActive,
+            requestPermission,
+            setMasterEnabled,
+            setEmailEnabled,
+            setEmailCategoryEnabled,
+            setGroupEnabled,
+            setSubCategoryEnabled,
+            mute,
+            unmute,
+            isMuted,
+            muteTarget,
+            unmuteTarget,
+            isTargetMutedByKey,
+            setActiveSurface,
+            subscribeToasts,
+            pause,
+        ]
+    );
 };

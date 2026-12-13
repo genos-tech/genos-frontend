@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useCallback, useContext, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
 
 // Coordinates the single global "open this mention group" modal mounted
 // at the App root. The BlockNote inline content spec for `mentionGroup`
@@ -22,7 +22,10 @@ export const useMentionGroupModalState = (): MentionGroupModalContextValue => {
     const [openGroupId, setOpenGroupId] = useState<number | null>(null);
     const openGroupModal = useCallback((groupId: number) => setOpenGroupId(groupId), []);
     const closeGroupModal = useCallback(() => setOpenGroupId(null), []);
-    return { openGroupId, openGroupModal, closeGroupModal };
+    return useMemo(
+        () => ({ openGroupId, openGroupModal, closeGroupModal }),
+        [openGroupId, openGroupModal, closeGroupModal]
+    );
 };
 
 export const MentionGroupModalProvider = ({

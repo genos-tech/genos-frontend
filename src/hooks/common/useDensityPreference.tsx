@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 import {
     applyDensity,
@@ -70,8 +70,10 @@ export const DensityPreferenceProvider = ({ children }: { children: ReactNode })
         [set]
     );
 
+    const value = useMemo(() => ({ density, setDensity }), [density, setDensity]);
+
     return (
-        <DensityPreferenceContext.Provider value={{ density, setDensity }}>
+        <DensityPreferenceContext.Provider value={value}>
             {children}
         </DensityPreferenceContext.Provider>
     );

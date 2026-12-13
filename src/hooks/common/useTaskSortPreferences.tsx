@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 import { SortTier } from "../../features/tasks/utils/sortTask";
 import { onPreferenceSynced, pushPreference } from "./syncedPreferences";
@@ -78,17 +78,27 @@ export const TaskSortPreferencesProvider = ({ children }: { children: ReactNode 
         }
     }, []);
 
+    const value = useMemo(
+        () => ({
+            sprintBoardSortTiers,
+            setSprintBoardSortTiers,
+            tableSortTiers,
+            setTableSortTiers,
+            tableSortOverride,
+            setTableSortOverride,
+        }),
+        [
+            sprintBoardSortTiers,
+            setSprintBoardSortTiers,
+            tableSortTiers,
+            setTableSortTiers,
+            tableSortOverride,
+            setTableSortOverride,
+        ]
+    );
+
     return (
-        <TaskSortPreferencesContext.Provider
-            value={{
-                sprintBoardSortTiers,
-                setSprintBoardSortTiers,
-                tableSortTiers,
-                setTableSortTiers,
-                tableSortOverride,
-                setTableSortOverride,
-            }}
-        >
+        <TaskSortPreferencesContext.Provider value={value}>
             {children}
         </TaskSortPreferencesContext.Provider>
     );

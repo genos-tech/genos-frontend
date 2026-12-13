@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
     DEFAULT_QUICK_REACTIONS,
@@ -42,8 +42,10 @@ export const QuickReactionsPreferenceProvider = ({ children }: { children: React
         setEmojis([...DEFAULT_QUICK_REACTIONS]);
     }, []);
 
+    const value = useMemo(() => ({ emojis, setEmojiAt, reset }), [emojis, setEmojiAt, reset]);
+
     return (
-        <QuickReactionsPreferenceContext.Provider value={{ emojis, setEmojiAt, reset }}>
+        <QuickReactionsPreferenceContext.Provider value={value}>
             {children}
         </QuickReactionsPreferenceContext.Provider>
     );
