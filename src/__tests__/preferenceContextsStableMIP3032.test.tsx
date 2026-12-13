@@ -7,9 +7,11 @@
  */
 
 import { memo, ReactNode } from "react";
-import { render } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { useCalendarModalState } from "../context/CalendarModalContext";
+import { useMentionGroupModalState } from "../context/MentionGroupModalContext";
 import { useBubbleActionsPreference } from "../hooks/common/bubbleActionsPreferenceState";
 import { useDensityPreference } from "../hooks/common/densityContext";
 import { useDoubleClickTodoPreference } from "../hooks/common/doubleClickTodoPreferenceState";
@@ -98,5 +100,15 @@ describe("app-root preference providers", () => {
         view.rerender(<Probe tick={2} />);
         expect(seen[seen.length - 1]).toBe(settled);
         view.unmount();
+    });
+
+    it("the calendar and @group pop-up states are the same object while closed", () => {
+        for (const useValue of [useCalendarModalState, useMentionGroupModalState]) {
+            const hook = renderHook(() => useValue());
+            const first = hook.result.current;
+            hook.rerender();
+            expect(hook.result.current).toBe(first);
+            hook.unmount();
+        }
     });
 });

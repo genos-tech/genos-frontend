@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useCallback, useContext, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
 
 // Global compact calendar modal: a single instance lives at the App
 // root and is opened from a chat header IconButton, a global
@@ -24,7 +24,7 @@ export const useCalendarModalState = (): CalendarModalContextValue => {
     const [isOpen, setIsOpen] = useState(false);
     const open = useCallback(() => setIsOpen(true), []);
     const close = useCallback(() => setIsOpen(false), []);
-    return { isOpen, open, close };
+    return useMemo(() => ({ isOpen, open, close }), [isOpen, open, close]);
 };
 
 export const CalendarModalProvider = ({
