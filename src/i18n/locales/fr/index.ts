@@ -9219,7 +9219,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Fin prévue le {date}, {count, plural, one {# jour ouvré} other {# jours ouvrés}} après l'échéance",
                 afterSprint:
                     "Fin prévue le {date}, {count, plural, one {# jour ouvré} other {# jours ouvrés}} après la fin du sprint",
-                late: "{count, plural, one {# tâche à l'échéance dépassée} other {# tâches à l'échéance dépassée}}",
+                late: "{count, plural, one {# tâche en retard} other {# tâches en retard}}",
                 over: "{count, plural, one {# tâche en dépassement} other {# tâches en dépassement}}",
                 noSpare: "{count} sans jour de marge",
                 estimated: "{count} avec date estimée",
@@ -9235,6 +9235,7 @@ export const fr: DeepPartial<FullMessages> = {
                 late: "En retard",
                 start: "Démarrer",
                 startLabel: "Démarrer {task}",
+                shouldStart: "Aurait dû commencer",
                 waitsOn: "Bloquée par {tasks}",
                 waitsOutside:
                     "Bloquée par {count, plural, one {# tâche} other {# tâches}} hors de ce graphe",
@@ -9394,6 +9395,15 @@ export const fr: DeepPartial<FullMessages> = {
                 dueSet: "Échéance fixée au {date}",
                 dueMoved: "Échéance déplacée au {date}",
                 dueDrag: "Glissez pour changer l’échéance",
+                startDrag: "Glissez pour fixer la date de début",
+                startMark: "Début : {date}",
+                startSet: "Date de début fixée au {date}",
+                startMoved: "Date de début déplacée au {date}",
+                setStart: "Fixer la date de début",
+                editDates: "Modifier les dates de {id}",
+                datesSaved: "Dates enregistrées",
+                legendStart: "Début",
+                beforeMilestone: "Commence avant le jalon",
                 linkHandle: "Faites glisser sur la tâche bloquée par « {first} »",
                 linkHint: "Déposez sur la tâche bloquée par {first}",
                 linkPreview: "{waiting} sera bloquée par {first}",
@@ -9409,6 +9419,8 @@ export const fr: DeepPartial<FullMessages> = {
                 pickerNone: "Aucune tâche correspondante",
                 moving: "Échéance {date}. Entrée pour enregistrer, Échap pour annuler.",
                 moveHint: "Maj avec la flèche gauche ou droite change l’échéance.",
+                movingStart: "Début {date}. Entrée pour enregistrer, Échap pour annuler.",
+                startHint: "Maj avec la flèche gauche ou droite change la date de début.",
                 cannotMove: "Ce projet est archivé : ses dates ne peuvent pas être modifiées.",
                 legendOutsideMilestone: "Autre jalon",
                 legendOutsideTask: "Hors de ce graphe",
@@ -9455,7 +9467,11 @@ export const fr: DeepPartial<FullMessages> = {
                     slack: "La traîne pâle montre jusqu’où la dernière tâche de la ligne pourrait finir plus tard sans épuiser ses jours de marge.",
                     critical:
                         "La ligne épaisse finit en dernier : elle fixe la date de fin de l’ensemble, et un retard sur elle peut la repousser.",
-                    late: "« ! » signale une échéance passée. Genos prévoit la tâche au plus tôt le jour ouvré suivant. Sur une ligne, le rouge est la partie qui dépasse une échéance.",
+                    late: "« ! » signifie que la tâche ne peut pas finir à l’échéance : la date est passée, ce qui la bloque finit trop tard, ou elle commence après. Sur une ligne, le rouge est la partie au-delà de l’échéance.",
+                    start: "Le début d’une tâche. Plein : une date de début est fixée. Creux : estimé par Genos. Faites-le glisser pour fixer la date de début.",
+                    startAfterDue: "La date de début est après l’échéance ({due}).",
+                    overlap: "Encore ouverte quand cette tâche doit commencer.",
+                    beforeMilestone: "Sa date de début précède celle du jalon.",
                     showRest:
                         "{count, plural, one {# ligne avec plus de marge est masquée. Appuyez pour l’afficher aussi.} other {# lignes avec plus de marge sont masquées. Appuyez pour les afficher aussi.}}",
                     showFewer: "Revient aux {count} lignes avec le moins de jours de marge.",
@@ -9498,7 +9514,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés (lundi à vendredi), à l’échéance du jalon ou de la tâche de ce graphe.",
                 landsSprint:
                     "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Sans échéance, il est comparé, en jours ouvrés, à la fin du sprint.",
-                late: "Tâches ouvertes dont l’échéance est passée. Genos prévoit leur fin au plus tôt le prochain jour ouvré.",
+                late: "Tâches ouvertes qui ne peuvent pas finir à l’échéance : elle est passée, ce qui les bloque finit trop tard, ou elles commencent après.",
                 noSpare:
                     "Tâches avec 0 jour de marge. Si l’une finit un jour plus tard que prévu, la fin recule ou une échéance est manquée.",
                 estimated:
@@ -9509,6 +9525,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Tâches en Pending ou Blocked, ou bloquées par une tâche encore ouverte. Les moins de marge en premier.",
                 groupDone:
                     "Tâches terminées. Elles sont listées tant que les tâches fermées sont affichées.",
+                shouldStart: "La date de début est passée et la tâche est toujours ouverte.",
                 estimatedDate:
                     "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qui la bloque (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
                 dueDate: "Fin prévue : l’échéance fixée sur cette tâche.",

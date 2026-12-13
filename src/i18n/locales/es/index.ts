@@ -6040,7 +6040,7 @@ export const es: DeepPartial<FullMessages> = {
                     "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} después de la fecha límite",
                 afterSprint:
                     "Termina el {date}, {count, plural, one {# día laborable} other {# días laborables}} después del final del sprint",
-                late: "{count, plural, one {# tarea con la fecha límite vencida} other {# tareas con la fecha límite vencida}}",
+                late: "{count, plural, one {# tarea con retraso} other {# tareas con retraso}}",
                 over: "{count, plural, one {# tarea pasada} other {# tareas pasadas}}",
                 noSpare: "{count} sin día de margen",
                 estimated: "{count} con fecha estimada",
@@ -6056,6 +6056,7 @@ export const es: DeepPartial<FullMessages> = {
                 late: "Atrasada",
                 start: "Empezar",
                 startLabel: "Empezar {task}",
+                shouldStart: "Ya debería haber empezado",
                 waitsOn: "Bloqueada por {tasks}",
                 waitsOutside:
                     "Bloqueada por {count, plural, one {# tarea} other {# tareas}} fuera de este gráfico",
@@ -6216,6 +6217,15 @@ export const es: DeepPartial<FullMessages> = {
                 dueSet: "Fecha límite fijada: {date}",
                 dueMoved: "Fecha límite cambiada a {date}",
                 dueDrag: "Arrastra para cambiar la fecha límite",
+                startDrag: "Arrastra para fijar la fecha de inicio",
+                startMark: "Empieza el {date}",
+                startSet: "Fecha de inicio fijada: {date}",
+                startMoved: "Fecha de inicio cambiada a {date}",
+                setStart: "Fijar fecha de inicio",
+                editDates: "Editar las fechas de {id}",
+                datesSaved: "Fechas guardadas",
+                legendStart: "Inicio",
+                beforeMilestone: "Empieza antes que el hito",
                 linkHandle: "Arrastra a la tarea bloqueada por «{first}»",
                 linkHint: "Suelta sobre la tarea bloqueada por {first}",
                 linkPreview: "{waiting} quedará bloqueada por {first}",
@@ -6231,6 +6241,8 @@ export const es: DeepPartial<FullMessages> = {
                 pickerNone: "Ninguna tarea coincide",
                 moving: "Vence {date}. Pulsa Intro para guardar o Esc para cancelar.",
                 moveHint: "Mayús con la flecha izquierda o derecha cambia la fecha límite.",
+                movingStart: "Inicio {date}. Pulsa Intro para guardar o Esc para cancelar.",
+                startHint: "Mayús con la flecha izquierda o derecha cambia la fecha de inicio.",
                 cannotMove:
                     "Este proyecto está archivado, así que sus fechas no se pueden cambiar.",
                 legendOutsideMilestone: "Otro hito",
@@ -6278,7 +6290,11 @@ export const es: DeepPartial<FullMessages> = {
                     slack: "La cola tenue muestra hasta cuándo podría retrasarse la última tarea de la línea sin agotar sus días de margen.",
                     critical:
                         "La línea gruesa termina la última, así que marca cuándo termina todo: un retraso en ella puede mover esa fecha.",
-                    late: "«!» indica que la fecha límite ya pasó. Genos prevé la tarea para el siguiente día laborable como pronto. En una línea, el rojo es la parte que pasa de una fecha límite.",
+                    late: "«!» significa que la tarea no puede terminar en su fecha límite: la fecha pasó, lo que la bloquea termina demasiado tarde o empieza después. En una línea, el rojo es la parte que pasa de la fecha límite.",
+                    start: "Dónde empieza una tarea. Relleno: tiene fecha de inicio. Hueco: estimado por Genos. Arrástralo para fijar la fecha de inicio.",
+                    startAfterDue: "La fecha de inicio es posterior a la fecha límite ({due}).",
+                    overlap: "Sigue abierta cuando esta tarea debe empezar.",
+                    beforeMilestone: "Su fecha de inicio es anterior a la del hito.",
                     showRest:
                         "{count, plural, one {# línea con más margen está oculta. Pulsa para mostrarla también.} other {# líneas con más margen están ocultas. Pulsa para mostrarlas también.}}",
                     showFewer: "Vuelve a las {count} líneas con menos días de margen.",
@@ -6321,7 +6337,7 @@ export const es: DeepPartial<FullMessages> = {
                     "El día en que Genos prevé que acabe la última tarea abierta. Se compara, en días laborables (lunes a viernes), con la fecha límite del hito o la tarea de este gráfico.",
                 landsSprint:
                     "El día en que Genos prevé que acabe la última tarea abierta. No hay fecha límite, así que se compara, en días laborables, con el fin del sprint.",
-                late: "Tareas abiertas con la fecha límite vencida. Genos prevé que acaben, como pronto, el siguiente día laborable.",
+                late: "Tareas abiertas que no pueden terminar en su fecha límite: ha pasado, lo que las bloquea termina demasiado tarde o empiezan después.",
                 noSpare:
                     "Tareas con 0 días de margen. Si una acaba un día más tarde de lo previsto, el final se retrasa o se incumple una fecha límite.",
                 estimated:
@@ -6331,6 +6347,7 @@ export const es: DeepPartial<FullMessages> = {
                 groupWaiting:
                     "Tareas en Pending o Blocked, o bloqueadas por una tarea aún abierta. Primero las de menos margen.",
                 groupDone: "Tareas terminadas. Aparecen mientras se muestran las tareas cerradas.",
+                shouldStart: "La fecha de inicio ya pasó y la tarea sigue abierta.",
                 estimatedDate:
                     "Estimada por Genos porque la tarea no tiene fecha límite: empieza hoy, en su fecha de inicio o después de lo que la bloquea (lo que sea más tarde) y ocupa de 1 a 5 días laborables según su esfuerzo (1 si no tiene). No se guarda hasta que pongas una fecha.",
                 dueDate: "Final previsto: la fecha límite puesta en esta tarea.",

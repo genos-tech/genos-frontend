@@ -115,13 +115,13 @@ const summary = (s: Schedule) =>
     );
 
 describe("computeSchedule: the 12-task drawing", () => {
-    it("most tasks dated: same numbers as the drawing", () => {
+    it("most tasks dated: the drawing's finishes, with start and due as the span (MIP-3227)", () => {
         const s = computeSchedule(example(false), TODAY);
         expect(s.target).toBe("2026-12-18");
         expect(s.targetSource).toBe("rootDue");
         expect(summary(s)).toEqual({
             43: {
-                start: "2026-12-07",
+                start: "2026-12-02",
                 end: "2026-12-08",
                 // Due 12-04, so late: over its own date, not 1 day spare as first drawn.
                 latest: "2026-12-04",
@@ -129,31 +129,31 @@ describe("computeSchedule: the 12-task drawing", () => {
                 est: false,
             },
             44: {
-                start: "2026-12-09",
+                start: "2026-12-08",
                 end: "2026-12-10",
-                latest: "2026-12-11",
-                spare: 1,
+                latest: "2026-12-15",
+                spare: 3,
                 est: false,
             },
             45: {
                 start: "2026-12-07",
                 end: "2026-12-10",
-                latest: "2026-12-11",
-                spare: 1,
+                latest: "2026-12-15",
+                spare: 3,
                 est: false,
             },
             46: {
-                start: "2026-12-11",
+                start: "2026-12-10",
                 end: "2026-12-14",
-                latest: "2026-12-15",
-                spare: 1,
+                latest: "2026-12-16",
+                spare: 2,
                 est: false,
             },
             47: {
-                start: "2026-12-11",
+                start: "2026-12-10",
                 end: "2026-12-11",
-                latest: "2026-12-15",
-                spare: 2,
+                latest: "2026-12-16",
+                spare: 3,
                 est: false,
             },
             48: {

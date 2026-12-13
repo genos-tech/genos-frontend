@@ -6,9 +6,11 @@ type Press = (e: React.PointerEvent) => void;
 
 /**
  * The due date's words over the map: focused, pressed and dragged like a dot (MIP-3178). Drawn
- * among the dates, which stay at the top while the map scrolls.
+ * among the dates, which stay at the top while the map scrolls. The start date of the same
+ * milestone or task has its own (MIP-3227, `kind="start"`).
  */
 export const DueLabel = ({
+    kind = "due",
     text,
     x,
     moving,
@@ -19,6 +21,7 @@ export const DueLabel = ({
     onKeyDown,
     onBlur,
 }: {
+    kind?: "due" | "start";
     text: string;
     x: number;
     /** It is being dragged or moved by the keys: the words stand in a chip. */
@@ -34,7 +37,7 @@ export const DueLabel = ({
     const w = labelWidth(text) + 14;
     const words = (
         <text
-            data-testid="due-mark-label"
+            data-testid={`${kind}-mark-label`}
             fill={g.text.primary}
             fontSize={10.5}
             fontWeight={600}
@@ -54,7 +57,7 @@ export const DueLabel = ({
             cursor="ew-resize"
             role="button"
             tabIndex={0}
-            data-due-handle
+            {...{ [`data-${kind}-handle`]: true }}
             onBlur={onBlur}
             onKeyDown={onKeyDown}
             onPointerDown={onPress}
@@ -78,17 +81,27 @@ export const DueLabel = ({
 
 /** What a pointer takes hold of along the line itself, with a knob that says it moves. */
 export const DueGrip = ({
+    kind = "due",
+    hollow = false,
     x,
     height,
     tip,
     onPress,
 }: {
+    kind?: "due" | "start";
+    /** The date is an estimate: the knob is a ring, and no line stands under it. */
+    hollow?: boolean;
     x: number;
     height: number;
     tip: string;
     onPress: Press;
 }) => (
-    <g aria-hidden="true" cursor="ew-resize" data-due-grip onPointerDown={onPress}>
+    <g
+        aria-hidden="true"
+        cursor="ew-resize"
+        {...{ [`data-${kind}-grip`]: true }}
+        onPointerDown={onPress}
+    >
         <title>{tip}</title>
         <line
             pointerEvents="stroke"
@@ -97,8 +110,15 @@ export const DueGrip = ({
             x1={x}
             x2={x}
             y1={AXIS_HEIGHT - 2}
-            y2={height}
+            y2={hollow ? AXIS_HEIGHT + 12 : height}
         />
-        <circle cx={x} cy={AXIS_HEIGHT + 3} fill={g.text.primary} r={4.5} />
+        <circle
+            cx={x}
+            cy={AXIS_HEIGHT + 3}
+            fill={hollow ? g.surface.default : g.text.primary}
+            r={hollow ? 4 : 4.5}
+            stroke={hollow ? g.text.secondary : undefined}
+            strokeWidth={hollow ? 1.5 : undefined}
+        />
     </g>
 );

@@ -11,9 +11,11 @@ import { g, type } from "../../../../theme/tokens";
 import { todayCalendarIso } from "../../../../utils/calendarDate";
 import { useArchiveState } from "../../../archive/archiveState";
 import { useProjectReadOnly } from "../../../archive/useProjectReadOnly";
-import { isoOfDay } from "../utils/lineMapGeometry";
+import { useDiagramZIndex } from "../diagramZIndex";
+import { isoOfDay, startDayOfRow } from "../utils/lineMapGeometry";
 import { closedMilestones, projectStandings, VERDICT_ORDER } from "../utils/milestoneVerdict";
 import { projectLineMap } from "../utils/projectLineMap";
+import { DateEditorFor } from "./lineMap/DateEditorFor";
 import { useDotMove } from "./lineMap/useDotMove";
 import { useStopCard } from "./lineMap/useStopCard";
 import { useWidth } from "./lineMap/useWidth";
@@ -24,6 +26,8 @@ import { ProjectLineMapSvg } from "./projectLineMap/ProjectLineMapSvg";
 import { useProjectMapText, type ProjectMapShared } from "./projectLineMap/projectMapText";
 import { VerdictDot } from "./projectLineMap/VerdictDot";
 import type { TaskGraphViewProps } from "./taskGraphViews";
+
+const dayOfIso = (iso: string): number => Math.round(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 
 /** Under this width the map turns upright (a phone, or a narrow dialog). */
 const UPRIGHT_BELOW = 640;
@@ -79,9 +83,13 @@ const ProjectLineMapView = ({
     const mover = useDotMove({
         dayOf: (id) => model?.map.stopByTaskId.get(id)?.day ?? null,
         // A dot on its sprint's end has no date of its own yet: Undo takes the new one away.
-        dueOf: (id) => {
+        savedOf: (id) => {
             const row = model?.rowById.get(id);
             return row?.dueFrom === "due" ? row.due : null;
+        },
+        boundsOf: (id) => {
+            const start = model?.rowById.get(id)?.savedStart;
+            return { min: start ? dayOfIso(start) : null };
         },
         canMove,
         onChange: (id, patch) => {
@@ -95,6 +103,42 @@ const ProjectLineMapView = ({
                 setFocusId(id);
         },
     });
+    // A milestone's start handle (MIP-3227). Moving it moves no task.
+    const [focusStartId, setFocusStartId] = useState<number | null>(null);
+    const startMover = useDotMove({
+        field: "startDate",
+        dayOf: (id) => {
+            const row = model?.rowById.get(id);
+            return row ? startDayOfRow(row) : null;
+        },
+        savedOf: (id) => model?.rowById.get(id)?.savedStart ?? null,
+        boundsOf: (id) => {
+            const due = model?.rowById.get(id)?.due;
+            return { max: due ? dayOfIso(due) : null };
+        },
+        canMove,
+        onChange: (id, patch) => {
+            data.setError?.(null);
+            return data.changeTask(id, patch);
+        },
+        minDay: dayOfIso(today) - 1,
+        onKeysSaved: (id) => {
+            const at = document.activeElement;
+            if (at === document.body || at?.getAttribute("data-start-handle") === String(id))
+                setFocusStartId(id);
+        },
+    });
+    useEffect(() => {
+        if (focusStartId == null) return;
+        document
+            .querySelector<SVGGElement>(
+                `[data-project-map-scroll] [data-start-handle="${focusStartId}"]`
+            )
+            ?.focus({ preventScroll: true });
+        setFocusStartId(null);
+    }, [focusStartId]);
+    const [dateFor, setDateFor] = useState<number | null>(null);
+    const zIndex = useDiagramZIndex();
     useEffect(() => {
         if (focusId == null) return;
         document
@@ -105,6 +149,13 @@ const ProjectLineMapView = ({
     const hintId = useId();
     const { cancel } = mover;
     useEffect(() => cancel, [upright, cancel]);
+    const cancelStart = startMover.cancel;
+    useEffect(() => cancelStart, [upright, cancelStart]);
+    const movingStartId = startMover.move?.taskId ?? null;
+    useEffect(() => {
+        if (movingStartId != null && model && !model.map.stopByTaskId.has(movingStartId))
+            cancelStart();
+    }, [movingStartId, model, cancelStart]);
     // Closed or unlinked under the pointer: there is nothing left to move.
     const movingId = mover.move?.taskId ?? null;
     useEffect(() => {
@@ -162,6 +213,22 @@ const ProjectLineMapView = ({
                 <InfoTip sx={KEY} title={text.tips.early}>
                     <Arrow color={g.danger.solid} />
                     {text.legendEarly}
+                </InfoTip>
+            )}
+            {!upright && (
+                <InfoTip sx={KEY} title={t.tasks.diagram.lineMap.tips.start}>
+                    <svg aria-hidden="true" height="12" viewBox="0 0 24 12" width="24">
+                        <circle cx={6} cy={6} fill={g.text.primary} r={4} />
+                        <circle
+                            cx={18}
+                            cy={6}
+                            fill={g.surface.default}
+                            r={3.5}
+                            stroke={g.text.secondary}
+                            strokeWidth={1.5}
+                        />
+                    </svg>
+                    {t.tasks.diagram.lineMap.legendStart}
                 </InfoTip>
             )}
             {!upright && (
@@ -234,7 +301,14 @@ const ProjectLineMapView = ({
                     ? fmt(t.tasks.diagram.lineMap.moving, {
                           date: mover.dateText(isoOfDay(mover.move.day)),
                       })
-                    : ""}
+                    : startMover.move?.by === "keys"
+                      ? fmt(t.tasks.diagram.lineMap.movingStart, {
+                            date: startMover.dateText(isoOfDay(startMover.move.day)),
+                        })
+                      : ""}
+            </Box>
+            <Box component="span" id={`${hintId}-start`} sx={visuallyHidden}>
+                {t.tasks.diagram.lineMap.startHint}
             </Box>
             {rows.length === 0 && done.length === 0 ? (
                 <EmptyState body={runway.emptyHint} size="sm" title={runway.noMilestones} />
@@ -305,7 +379,13 @@ const ProjectLineMapView = ({
                         )}
                         {onMap.length > 0 &&
                             (upright ? (
-                                <ProjectLineMapRows model={model} rtl={rtl} shared={shared} />
+                                <ProjectLineMapRows
+                                    canMove={canMove}
+                                    model={model}
+                                    rtl={rtl}
+                                    shared={shared}
+                                    onDates={setDateFor}
+                                />
                             ) : (
                                 <ProjectLineMapSvg
                                     canMove={canMove}
@@ -314,6 +394,7 @@ const ProjectLineMapView = ({
                                     mover={mover}
                                     rtl={rtl}
                                     shared={shared}
+                                    startMover={startMover}
                                     todayIso={today}
                                     width={width}
                                 />
@@ -351,6 +432,18 @@ const ProjectLineMapView = ({
                     </Box>
                     {legend}
                 </>
+            )}
+            {dateFor != null && (
+                <DateEditorFor
+                    row={graph?.tasks.find((r) => Number(r.id) === dateFor)}
+                    taskId={dateFor}
+                    zIndex={zIndex + 1}
+                    save={(id, patch) => {
+                        data.setError?.(null);
+                        return data.changeTask(id, patch);
+                    }}
+                    onClose={() => setDateFor(null)}
+                />
             )}
         </Box>
     );
