@@ -19,7 +19,7 @@ Write it up in the task's note
 Ask Genos later
 ```
 
-In a thread, choose **New task linked to this thread**. The "we should do this" conversation becomes tracked work with an owner and a date, and the task keeps the way back to the discussion. On the task, its note holds the plan and the decision, next to its comments and history.
+In a thread, choose **Thread task** from the thread's menu. The "we should do this" conversation becomes tracked work with an owner and a date, and the task keeps the way back to the discussion. On the task, its note holds the plan and the decision, next to its comments and history.
 
 ## What you get
 
