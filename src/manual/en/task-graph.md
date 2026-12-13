@@ -79,9 +79,9 @@ A project's **working days** are Monday to Friday unless the project says otherw
 
 The eye button shows or hides closed and rejected tasks in every view. They are hidden until you ask, and this browser remembers your choice. In **Graph**, hiding a closed task also hides what is under it. When they are shown, **Line map** draws them as a green circle with a check mark, **Workload** lists them without counting them and **Runway** groups them under **Done**. A project's views list closed milestones the same way. The sentences and counts always read open work only.
 
-## Open this first
+## The view that opens first
 
-Press **Open this first** beside the views to open every task graph on the view you are looking at. A pin marks that view. It is one choice for all task graphs and milestone graphs, and it follows your account to other devices. A graph that does not have your view opens on **Graph**.
+Press the pin beside the views to open every task graph on the view you are looking at. A pin marks that view. It is one choice for all task graphs and milestone graphs, and it follows your account to other devices. A graph that does not have your view opens on **Graph**.
 
 ## Words and numbers
 
