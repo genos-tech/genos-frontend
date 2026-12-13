@@ -44,6 +44,7 @@ describe("the desktop thread header badge", () => {
                 chatId: "c1",
                 chatName: "Partner",
                 chatType: 2,
+                dmPartnerUser: { userId: "other" },
                 messages: [],
                 project: { projectId: "p9" },
                 threadId: "t1",
