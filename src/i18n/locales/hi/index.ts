@@ -5969,10 +5969,8 @@ export const hi: DeepPartial<FullMessages> = {
                 runway: "रनवे",
                 lineMap: "लाइन मैप",
                 workload: "कार्यभार",
-                openFirst: "पहले यही खोलें",
+                openFirst: "पहले यह व्यू खोलें",
                 opensFirst: "पहले खुलता है",
-                openFirstHint: "हर बार टास्क ग्राफ़ खोलने पर पहले {view} दिखाएँ",
-                opensFirstHint: "{view} पहले खुलता है",
             },
             headline: {
                 lands: "{date} को पूरा होगा",

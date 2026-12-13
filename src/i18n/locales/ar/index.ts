@@ -5902,10 +5902,8 @@ export const ar: DeepPartial<FullMessages> = {
                 runway: "المدرج",
                 lineMap: "خريطة الخطوط",
                 workload: "حجم العمل",
-                openFirst: "افتح هذا أولًا",
+                openFirst: "افتح هذا العرض أولًا",
                 opensFirst: "يُفتح أولًا",
-                openFirstHint: "افتح {view} أولًا في كل مرة تفتح فيها الرسم البياني للمهام",
-                opensFirstHint: "{view} يُفتح أولًا",
             },
             headline: {
                 lands: "ينتهي في {date}",

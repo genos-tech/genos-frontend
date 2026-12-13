@@ -8684,10 +8684,8 @@ export const zh: DeepPartial<FullMessages> = {
                 runway: "跑道",
                 lineMap: "路线图",
                 workload: "工作量",
-                openFirst: "优先打开",
+                openFirst: "优先打开此视图",
                 opensFirst: "优先打开中",
-                openFirstHint: "每次打开任务图时先显示{view}",
-                opensFirstHint: "{view}优先打开",
             },
             headline: {
                 lands: "预计 {date} 完成",

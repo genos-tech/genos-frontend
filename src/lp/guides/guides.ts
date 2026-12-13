@@ -130,7 +130,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
             ja: {
                 title: "タスクを開いて設定する",
-                pins: ["ステータス", "期限", "リンク（プルリクエストなど）", "依存関係"],
+                pins: ["ステータス", "締切", "リンク（プルリクエストなど）", "依存関係"],
             },
         },
         {
@@ -266,7 +266,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
             ja: {
                 title: "1つの入力欄で検索も質問も",
-                pins: ["入力で検索、Enterで質問", "質問の例", "種類やプロジェクトで絞り込み"],
+                pins: ["入力で検索、Enterで質問", "質問の例", "種類やプロジェクトでフィルター"],
             },
         },
         {

@@ -6,7 +6,7 @@ import {
 } from "../../features/tasks/diagram/views/taskGraphViews";
 import { onPreferenceSynced, pushPreference } from "./syncedPreferences";
 
-// The view the task graph opens first (MIP-3113): the person's own choice, "Open this first".
+// The view the task graph opens first (MIP-3113): the person's own pinned choice.
 // Read from localStorage; the account holds a copy (`syncedPreferences`, MIP-2763), so a second
 // device and a new sign-in open the same view. Same pattern as `useCalendarViewPreference`.
 

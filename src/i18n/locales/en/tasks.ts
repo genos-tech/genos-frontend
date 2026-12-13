@@ -2344,10 +2344,8 @@ export const tasks = {
             runway: "Runway",
             lineMap: "Line map",
             workload: "Workload",
-            openFirst: "Open this first",
+            openFirst: "Open this view first",
             opensFirst: "Opens first",
-            openFirstHint: "Open {view} first every time you open a task graph",
-            opensFirstHint: "{view} opens first",
         },
         headline: {
             lands: "Finishes {date}",

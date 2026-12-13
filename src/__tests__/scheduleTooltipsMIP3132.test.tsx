@@ -340,7 +340,7 @@ describe("headline and view row tooltips", () => {
         expect(line.textContent).not.toContain("no spare day");
     });
 
-    it("explains Open this first and gives the view tabs no tooltip", async () => {
+    it("explains the pin and gives the view tabs no tooltip", async () => {
         const views = en.tasks.diagram.views;
         const onSetDefault = vi.fn();
         inTheme(
@@ -358,7 +358,7 @@ describe("headline and view row tooltips", () => {
             </TaskGraphViewFrame>
         );
         const pin = screen.getByRole("button", { name: views.openFirst });
-        expect(await tipOn(pin)).toBe(views.openFirstHint.replace("{view}", views.runway));
+        expect(await tipOn(pin)).toBe(views.openFirst);
         expect(onSetDefault).toHaveBeenCalledWith("runway");
 
         for (const tab of screen.getAllByRole("tab")) {

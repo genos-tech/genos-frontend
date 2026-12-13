@@ -6027,10 +6027,8 @@ export const es: DeepPartial<FullMessages> = {
                 runway: "Pista",
                 lineMap: "Mapa de líneas",
                 workload: "Carga",
-                openFirst: "Abrir primero",
+                openFirst: "Abrir esta vista primero",
                 opensFirst: "Se abre primero",
-                openFirstHint: "Abrir {view} primero cada vez que abras un gráfico de tareas",
-                opensFirstHint: "{view} se abre primero",
             },
             headline: {
                 lands: "Termina el {date}",
