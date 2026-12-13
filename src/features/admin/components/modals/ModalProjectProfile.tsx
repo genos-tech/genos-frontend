@@ -64,6 +64,7 @@ import { canManageMembers, MemberRole, resolveMyRole } from "../../../../utils/m
 import { withoutDeletedUsers } from "../../../../utils/teamRoster";
 import { ModalAddMembers } from "../../../chat/components/modals/ModalAddMembers";
 import { resolveLegacyChatId } from "../../../chat/utils/channelIdResolvers";
+import { useCloseOnLeaveForChat } from "../../services/leaveForChat";
 import { leaveProject } from "../../services/leaveProject";
 import { loadOpenWork, removeMember } from "../../services/removeMember";
 import { setProjectMemberRole } from "../../services/setProjectMemberRole";
@@ -109,6 +110,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         useUISM,
         focusSection,
     } = props;
+    useCloseOnLeaveForChat(openModalProjectProfile, () => setOpenModalProjectProfile(false));
     const layer = props.zIndex ?? PROFILE_MODAL_Z_INDEX;
     // The invite and transfer dialogs keep their own page layer unless the profile is above it.
     const sideLayer = Math.max(10010, layer + 1);

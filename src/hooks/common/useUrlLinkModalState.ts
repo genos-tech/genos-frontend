@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavigateFunction } from "react-router-dom";
 
+import { useCloseOnLeaveForChat } from "../../features/admin/services/leaveForChat";
 import { captureNoteTargetFromHref } from "../../features/notes/common/utils/noteTarget";
 import { closeModalPages, pushModalPage, subscribeModalHistory } from "../../utils/modalHistory";
 import { ModalTarget, parseInternalUrl } from "../../utils/parseInternalUrl";
@@ -210,6 +211,9 @@ export const useUrlLinkModalState = ({
         },
         [openPage]
     );
+
+    // A preview must not stay over the chat a member profile inside it sent the person to.
+    useCloseOnLeaveForChat(target !== null, closeModal);
 
     const openFullPage = useMemo(
         () => (fullPage === null ? null : () => closeThen(fullPage.run)),
