@@ -29,6 +29,7 @@ type Props = {
      *  team" is the wrong promise to make to an outside collaborator. */
     projectId?: number | null;
     projectName?: string;
+    zIndex?: number;
 };
 
 // Per-status icon + accent colour for the results list.
@@ -40,7 +41,14 @@ const STATUS_META: Record<InviteResultStatus, { color: string; Icon: typeof Info
     failed: { color: g.danger.text, Icon: ErrorOutlineRoundedIcon },
 };
 
-export const ModalInviteMembers = ({ open, teamId, onClose, projectId, projectName }: Props) => {
+export const ModalInviteMembers = ({
+    open,
+    teamId,
+    onClose,
+    projectId,
+    projectName,
+    zIndex = 10010,
+}: Props) => {
     const asGuest = projectId != null;
     const { accessToken } = useAuth();
     const { t } = useTranslation();
@@ -114,7 +122,7 @@ export const ModalInviteMembers = ({ open, teamId, onClose, projectId, projectNa
             icon={<PersonAddAltRoundedIcon sx={{ color: g.accent.text }} />}
             open={open}
             size="md"
-            zIndex={10010}
+            zIndex={zIndex}
             actions={
                 results ? (
                     <>

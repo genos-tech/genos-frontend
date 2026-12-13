@@ -66,6 +66,8 @@ type Props = {
     setMyself: (value: UserProps) => void;
     isYou: boolean;
     user?: UserProps;
+    /** The member profile's layer: the custom-time dialogs open above it. */
+    layer?: number;
     setShowEmojiPicker: (value: boolean) => void;
     selectedEmoji: string | null;
     setSelectedEmoji: (value: string | null) => void;
@@ -79,6 +81,7 @@ export const UserProfileStatus = ({
     setShowEmojiPicker,
     selectedEmoji,
     setSelectedEmoji,
+    layer = 0,
 }: Props) => {
     const { accessToken } = useAuth();
     const { t, locale } = useTranslation();
@@ -802,7 +805,7 @@ export const UserProfileStatus = ({
                 open={expiryCustomOpen}
                 size="sm"
                 title={seT.customTitle}
-                zIndex={10020}
+                zIndex={Math.max(10020, layer + 1)}
                 actions={
                     <>
                         <Button
@@ -834,7 +837,7 @@ export const UserProfileStatus = ({
                 open={pauseCustomOpen}
                 size="sm"
                 title={t.services.notifications.pause.customTitle}
-                zIndex={10020}
+                zIndex={Math.max(10020, layer + 1)}
                 actions={
                     <>
                         <Button

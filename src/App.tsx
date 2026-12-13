@@ -63,6 +63,7 @@ import { UndoableRouteFlush } from "./components/ui/feedback/UndoableRouteFlush"
 import { InitialLoad } from "./components/ui/misc/InitialLoad";
 import { RouteLoadingFallback } from "./components/ui/misc/RouteLoadingFallback";
 import { SwitchingTeamScreen } from "./components/ui/misc/SwitchingTeamScreen";
+import { ProjectProfileHost } from "./features/admin/components/modals/ProjectProfileHost";
 import {
     calendarEventRefFromSource,
     requestOpenCalendarEvent,
@@ -123,6 +124,7 @@ import { useWakeRefresh } from "./hooks/common/useWakeRefresh";
 import { useWebSocket } from "./hooks/common/useWebSocket";
 import { useWindowSize } from "./hooks/common/useWindowSize";
 import { useInboxResync } from "./hooks/inbox/useInboxResync";
+import type { NoteListName } from "./hooks/notes/useNoteManagement";
 import { useTodoGroups } from "./hooks/useTodoGroups";
 import { analytics } from "./services/analytics";
 import {
@@ -389,27 +391,30 @@ const AppBody = () => {
     // out on purpose, the v3 channel service keeps `allChats` live over the socket.
     // A note list nobody has asked for yet is not refreshed either (MIP-2725): "true" lets
     // the token be recorded, and the first reader loads the list fresh.
-    const ifNoteListsWanted = (load: () => Promise<boolean>) =>
-        useNM.noteListsWanted() ? load() : Promise.resolve(true);
+    const ifNoteListWanted = (name: NoteListName, load: () => Promise<boolean>) =>
+        useNM.noteListWanted(name) ? load() : Promise.resolve(true);
     // The open task preview reads its notes again when this list moves, so a teammate's
     // new note on it still shows up while the list has no other reader.
     const ifTaskNotesWanted = (load: () => Promise<boolean>) =>
-        useNM.noteListsWanted() || useTM.isTaskPreviewVisible ? load() : Promise.resolve(true);
+        useNM.noteListWanted("task") || useTM.isTaskPreviewVisible
+            ? load()
+            : Promise.resolve(true);
 
     const refreshChangedData = useChangeRefresher({
         accessToken,
         buildGroups: (projectId) =>
             buildChangeLoaderGroups(
                 {
-                    getChatNoteMeta: () => ifNoteListsWanted(useNM.getChatNoteMeta),
+                    getChatNoteMeta: () => ifNoteListWanted("chat", useNM.getChatNoteMeta),
                     // Team Notes postdate this refresh and were never added, so a
                     // folder someone shared with you, or a note they filed in one
                     // you can already see, stayed missing until a full reload.
-                    getMyNoteMeta: () => ifNoteListsWanted(useNM.getMyNoteMeta),
-                    getSharedNoteMeta: () => ifNoteListsWanted(useNM.getSharedNoteMeta),
+                    getMyNoteMeta: () => ifNoteListWanted("my", useNM.getMyNoteMeta),
+                    getSharedNoteMeta: () => ifNoteListWanted("shared", useNM.getSharedNoteMeta),
                     getTaskNoteMeta: () => ifTaskNotesWanted(useNM.getTaskNoteMeta),
-                    getTeamNoteFolders: () => ifNoteListsWanted(useNM.getTeamNoteFolders),
-                    getTeamNoteMeta: () => ifNoteListsWanted(useNM.getTeamNoteMeta),
+                    getTeamNoteFolders: () =>
+                        ifNoteListWanted("teamFolders", useNM.getTeamNoteFolders),
+                    getTeamNoteMeta: () => ifNoteListWanted("team", useNM.getTeamNoteMeta),
                     loadProjects: async () => {
                         const projects = await loadTeamProjects(myself, accessToken);
                         if (!Array.isArray(projects)) return false;
@@ -450,7 +455,7 @@ const AppBody = () => {
     const hashMentionData = useHashMentionData({
         allChats: useCM.allChats,
         chatNoteMeta: useNM.chatNoteMeta,
-        ensureNotes: ensureNoteLists,
+        ensureNotes: useNM.ensureLinkedNoteList,
         myNoteMeta: useNM.myNoteMeta,
         myself,
         projects: usePM.teamProjects,
@@ -1877,6 +1882,26 @@ const AppBody = () => {
                                                                                                     }
                                                                                                 />
                                                                                                 <CalendarEventLinkHost />
+                                                                                                <ProjectProfileHost
+                                                                                                    myself={
+                                                                                                        myself
+                                                                                                    }
+                                                                                                    setMyself={
+                                                                                                        setMyself
+                                                                                                    }
+                                                                                                    socket={
+                                                                                                        socketInstance
+                                                                                                    }
+                                                                                                    useCM={
+                                                                                                        useCM
+                                                                                                    }
+                                                                                                    useTEM={
+                                                                                                        useTEM
+                                                                                                    }
+                                                                                                    useUISM={
+                                                                                                        useUISM
+                                                                                                    }
+                                                                                                />
                                                                                                 <TaskAskHost
                                                                                                     projects={
                                                                                                         usePM.teamProjects

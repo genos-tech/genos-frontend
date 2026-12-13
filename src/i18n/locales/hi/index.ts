@@ -6341,6 +6341,7 @@ export const hi: DeepPartial<FullMessages> = {
                 openMilestone: "माइलस्टोन खोलें",
                 addTaskToMilestone: "इस माइलस्टोन के अंतर्गत कार्य जोड़ें",
                 hideClosed: "बंद और अस्वीकृत कार्यों को छिपाएँ",
+                changeWorkingDays: "कार्य दिवस बदलें",
                 showClosed: "बंद और अस्वीकृत कार्य दिखाएँ",
                 close: "बंद करना",
                 collapse: "संक्षिप्त करें",

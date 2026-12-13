@@ -23,6 +23,7 @@ type Props = {
     candidates: TransferOwnerCandidate[];
     onConfirm: (newOwnerId: string) => Promise<boolean>;
     onCancel: () => void;
+    zIndex?: number;
 };
 
 export const ModalTransferOwner = ({
@@ -32,6 +33,7 @@ export const ModalTransferOwner = ({
     candidates,
     onConfirm,
     onCancel,
+    zIndex = 10010,
 }: Props) => {
     const { t } = useTranslation();
     const [query, setQuery] = useState("");
@@ -84,7 +86,7 @@ export const ModalTransferOwner = ({
             open={open}
             size="md"
             title={title}
-            zIndex={10010}
+            zIndex={zIndex}
             actions={
                 <>
                     <Button

@@ -6270,6 +6270,7 @@ export const ar: DeepPartial<FullMessages> = {
                 openMilestone: "فتح المعلم",
                 addTaskToMilestone: "أضف مهمة ضمن هذا المعلم",
                 hideClosed: "إخفاء المهام المغلقة والمرفوضة",
+                changeWorkingDays: "تغيير أيام العمل",
                 showClosed: "إظهار المهام المغلقة والمرفوضة",
                 close: "إغلاق",
                 collapse: "طي",

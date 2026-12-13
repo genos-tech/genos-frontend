@@ -11,9 +11,11 @@ type UserProfileRoleProps = {
     myself: UserProps;
     setMyself: (value: UserProps) => void;
     user?: UserProps;
+    /** The member profile's layer: the list opens at it. */
+    layer?: number;
 };
 export const UserProfileRole = (props: UserProfileRoleProps) => {
-    const { myself, setMyself, user } = props;
+    const { myself, setMyself, user, layer = 10001 } = props;
     const { accessToken } = useAuth();
     const { t } = useTranslation();
 
@@ -55,7 +57,7 @@ export const UserProfileRole = (props: UserProfileRoleProps) => {
                             },
                             listbox: {
                                 sx: {
-                                    zIndex: 10001, // Put the autocomplete to the front
+                                    zIndex: layer, // Put the autocomplete to the front
                                 },
                             },
                         }}

@@ -24,7 +24,7 @@ import {
     holdImageBoxes,
     imageBlockUrls,
     isSizePlaceholder,
-    rememberImageSize,
+    rememberDrawnImage,
 } from "../../utils/imageSize";
 import { ImageZoomModal } from "../messageBody/ImageZoomModal";
 import { useBlockNoteDictionary } from "./blockNoteI18n";
@@ -116,7 +116,7 @@ export const BnChatPreview = (props: BnChatPreviewProps) => {
     const handleMediaLoad = (e: React.SyntheticEvent) => {
         const img = e.target as HTMLImageElement;
         const id = img.closest("[data-id]")?.getAttribute("data-id");
-        if (id) rememberImageSize(imageUrls.get(id), img.naturalWidth, img.naturalHeight);
+        if (id) rememberDrawnImage(imageUrls.get(id), img);
     };
 
     // Custom click handler
@@ -162,7 +162,7 @@ export const BnChatPreview = (props: BnChatPreviewProps) => {
         // padding between them. See `--inbox-preview-indent` in App.css.
         <Box
             ref={editorBoxRef}
-            className={bnBoxClassName}
+            className={`${bnBoxClassName} gp-message-body`}
             sx={{ px: "var(--bn-preview-box-px)" }}
             onLoadCapture={handleMediaLoad}
         >
