@@ -6410,6 +6410,7 @@ export const es: DeepPartial<FullMessages> = {
                 openMilestone: "Abrir hito",
                 addTaskToMilestone: "Agregar tarea bajo este hito",
                 hideClosed: "Ocultar tareas cerradas y rechazadas",
+                changeWorkingDays: "Cambiar días laborables",
                 showClosed: "Mostrar tareas cerradas y rechazadas",
                 close: "Cerca",
                 collapse: "Colapsar",

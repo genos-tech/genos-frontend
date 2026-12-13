@@ -88,6 +88,11 @@ type ModalProjectProfileProps = {
     setOpenUserProfile: (value: boolean) => void;
     useCM: ChatManagementState;
     useUISM: UIStateManagementState;
+    /** The layer of the profile, when opened over something above the usual one. Everything it
+     *  opens sits above this. */
+    zIndex?: number;
+    /** A row to scroll to and point out once the profile has loaded. */
+    focusSection?: "workingDays";
 };
 export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
     const {
@@ -102,7 +107,11 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         setOpenUserProfile,
         useCM,
         useUISM,
+        focusSection,
     } = props;
+    const layer = props.zIndex ?? PROFILE_MODAL_Z_INDEX;
+    // The invite and transfer dialogs keep their own page layer unless the profile is above it.
+    const sideLayer = Math.max(10010, layer + 1);
 
     const { accessToken } = useAuth();
     const { t } = useTranslation();
@@ -201,7 +210,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         ownerUserId: projectProfile?.ownerUserId,
         myRole,
         myUserId: myself.userId,
-        zIndex: PROFILE_MODAL_Z_INDEX + 2,
+        zIndex: layer + 2,
         loadOpenWork: (userId) =>
             projectProfile?.projectId
                 ? loadOpenWork(accessToken, "project", projectProfile.projectId, userId)
@@ -589,7 +598,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                     projectName: projectProfile?.projectName ?? pmChat.chatName,
                 })}
                 size="profile"
-                zIndex={PROFILE_MODAL_Z_INDEX}
+                zIndex={layer}
                 flush
                 fullScreenOnMobile
                 onClose={() => setOpenModalProjectProfile(false)}
@@ -944,6 +953,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                     {projectProfile && (
                                         <WorkingDaysField
                                             canEdit={canManage}
+                                            spotlight={focusSection === "workingDays"}
                                             value={projectProfile.workingDays}
                                             onSave={handleWorkingDaysSave}
                                         />
@@ -1096,7 +1106,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                             placeName={
                                                 projectProfile?.projectName ?? pmChat.chatName
                                             }
-                                            zIndex={PROFILE_MODAL_Z_INDEX + 1}
+                                            zIndex={layer + 1}
                                             onChanged={() => {
                                                 void placeLinks.reload();
                                                 void loadProjectProfileData();
@@ -1173,9 +1183,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                                 ownerUserId={
                                                                     projectProfile?.ownerUserId
                                                                 }
-                                                                popupZIndex={
-                                                                    PROFILE_MODAL_Z_INDEX + 2
-                                                                }
+                                                                popupZIndex={layer + 2}
                                                                 userId={member.userId}
                                                                 onChange={handleMemberRoleChange}
                                                             />
@@ -1519,6 +1527,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                 title={t.common.leaveConfirm.projectTitle}
                 description={t.common.leaveConfirm.projectDescription}
                 entityName={pmChat.chatName}
+                hostZIndex={layer}
                 onConfirm={handleLeaveProject}
                 onCancel={() => setOpenLeaveConfirm(false)}
             />
@@ -1530,6 +1539,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                     open={openManageLabels}
                     projectId={projectProfile.projectId}
                     teamId={myself.teamId}
+                    zIndex={layer + 1}
                     onAssignedChange={setProjectLabels}
                     onClose={() => setOpenManageLabels(false)}
                 />
@@ -1539,6 +1549,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                 title={t.common.profileEdit.transferTitle}
                 description={t.common.profileEdit.transferProjectDescription}
                 candidates={transferCandidates}
+                zIndex={sideLayer}
                 onConfirm={handleTransferConfirm}
                 onCancel={() => setOpenTransfer(false)}
             />
@@ -1552,6 +1563,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                 teamId={myself.teamId}
                 projectId={projectProfile?.projectId ?? null}
                 projectName={projectProfile?.projectName}
+                zIndex={sideLayer}
                 onClose={() => setOpenInviteGuests(false)}
             />
             <ModalAddMembers
@@ -1568,7 +1580,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                 // Derived from this modal's own layer, not hardcoded — the
                 // picker's page-level default (10000) is BELOW us and would
                 // open behind the modal that launched it.
-                zIndex={PROFILE_MODAL_Z_INDEX + 1}
+                zIndex={layer + 1}
                 heading={fmt(t.common.addMembers.headingProject, {
                     projectName: projectProfile?.projectName ?? pmChat.chatName,
                 })}

@@ -39,6 +39,7 @@ import { initialTaskGraphView, type TaskGraphViewId } from "../views/taskGraphVi
 import { HEALTH_COLOR } from "./nodeTone";
 import { TaskFlowCanvasView } from "./TaskFlowCanvas";
 import { buildSprintLookup } from "./taskFlowCanvasHelpers";
+import { WorkingDaysChip } from "./WorkingDaysChip";
 
 // Exported so LazyTaskDiagram can mirror this signature without a value
 // import (a value import there would defeat the whole point).
@@ -492,7 +493,17 @@ export const ModalTaskDiagram = ({
                 </Stack>
             )}
 
-            {closedToggle}
+            {/* The two view controls stay side by side when the facts wrap. */}
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.25, flexShrink: 0 }}>
+                {closedToggle}
+                <WorkingDaysChip
+                    hostZIndex={effectiveZIndex}
+                    projectId={projectId}
+                    workingDays={
+                        usePM.teamProjects?.find((p) => p.projectId === projectId)?.workingDays
+                    }
+                />
+            </Box>
         </>
     );
     // The row of schedule facts sits in the header from `sm` up. On a phone it would squeeze

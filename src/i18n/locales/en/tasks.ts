@@ -2730,6 +2730,7 @@ export const tasks = {
             addTaskToMilestone: "Add task under this milestone",
             // ModalTaskDiagram chrome.
             hideClosed: "Hide closed and rejected tasks",
+            changeWorkingDays: "Change working days",
             showClosed: "Show closed and rejected tasks",
             close: "Close",
             // DiagramLegend collapse / expand chevron.

@@ -9035,6 +9035,7 @@ export const zh: DeepPartial<FullMessages> = {
                 openMilestone: "打开里程碑",
                 addTaskToMilestone: "在该里程碑下添加任务",
                 hideClosed: "隐藏已关闭和已拒绝的任务",
+                changeWorkingDays: "更改工作日",
                 showClosed: "显示已关闭和已拒绝的任务",
                 close: "关闭",
                 collapse: "折叠",

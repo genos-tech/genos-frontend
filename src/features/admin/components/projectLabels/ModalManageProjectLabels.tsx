@@ -46,6 +46,7 @@ type ModalManageProjectLabelsProps = {
     assignedLabels: ProjectLabelProps[];
     /** Push the project's new label set back to the host so its chips re-render. */
     onAssignedChange: (labels: ProjectLabelProps[]) => void;
+    zIndex?: number;
 };
 
 /**
@@ -64,6 +65,7 @@ type ModalManageProjectLabelsProps = {
 export const ModalManageProjectLabels = ({
     open,
     onClose,
+    zIndex = PROFILE_MODAL_Z_INDEX + 1,
     teamId,
     projectId,
     assignedLabels,
@@ -255,7 +257,7 @@ export const ModalManageProjectLabels = ({
             title={t.admin.projectLabels.manageHeading}
             // One above the profile modal that launches us: a page-level
             // default would open BEHIND it.
-            zIndex={PROFILE_MODAL_Z_INDEX + 1}
+            zIndex={zIndex}
             onClose={onClose}
         >
             {errorMessage && (

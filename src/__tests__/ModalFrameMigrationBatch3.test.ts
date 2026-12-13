@@ -199,8 +199,14 @@ describe("migrated dialogs (batch 3)", () => {
         });
 
         it("profile dialogs: the user profile is on the profile layer, its time pickers above it", () => {
-            expect(code(FRAMES.userProfile)).toMatch(/zIndex=\{PROFILE_MODAL_Z_INDEX\}/);
-            expect(code(FRAMES.userProfileStatus).match(/zIndex=\{10020\}/g)).toHaveLength(2);
+            // Raised only when the project profile above it was (MIP-3201).
+            expect(code(FRAMES.userProfile)).toMatch(
+                /layer = props\.zIndex \?\? PROFILE_MODAL_Z_INDEX;/
+            );
+            expect(code(FRAMES.userProfile)).toMatch(/zIndex=\{layer\}/);
+            expect(
+                code(FRAMES.userProfileStatus).match(/zIndex=\{Math\.max\(10020, layer \+ 1\)\}/g)
+            ).toHaveLength(2);
         });
     });
 
