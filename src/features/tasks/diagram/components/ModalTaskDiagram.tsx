@@ -74,7 +74,7 @@ export type ModalTaskDiagramProps = {
      *  tree. Opt-in — only the dashboard's "Assigned Milestones" section
      *  passes it; every other opener leaves the graph un-highlighted. */
     highlightAssigneeId?: number | string | null;
-    /** The view to open with, over the person's "Open this first" (MIP-3136: going down from a
+    /** The view to open with, over the person's pinned view (MIP-3136: going down from a
      *  project view lands on the milestone's same view). */
     initialView?: TaskGraphViewId;
 };
@@ -148,7 +148,7 @@ export const ModalTaskDiagram = ({
     const [hideClosed, setHideClosed] = useHideClosedPreference();
 
     // The views (MIP-3113); the project milestone graph has its own (MIP-3136). The
-    // view a person opens first is their own choice ("Open this first"); a view that is not
+    // view a person opens first is their own choice (the pin); a view that is not
     // built falls back to Graph. Switching only changes what is drawn from the data above:
     // no new request, and the hide-closed choice stays.
     const [preferredView, setPreferredView] = useTaskDiagramViewPreference();

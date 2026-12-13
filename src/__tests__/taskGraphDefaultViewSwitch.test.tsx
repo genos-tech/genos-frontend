@@ -1,5 +1,5 @@
 /**
- * With another view pinned by "Open this first", the Graph tab still opens the graph.
+ * With another view pinned to open first, the Graph tab still opens the graph.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
