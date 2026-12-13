@@ -44,6 +44,7 @@ import type { ChatProps } from "../../../../types/chat";
 import { buildAvatarSrc } from "../../../../utils/avatarSrc";
 import { extractYYYYMMDD } from "../../../../utils/dateUtils";
 import { initialOf } from "../../../../utils/initials";
+import { announceLeftForChat } from "../../services/leaveForChat";
 import { loadTeamMemberInfo } from "../../services/loadTeamMemberInfo";
 import { UserProfileAbout } from "./sub/UserProfileAbout";
 import { UserProfileLocalTime } from "./sub/UserProfileLocalTime";
@@ -323,6 +324,7 @@ export const UserProfile = (props: UserProfileProps) => {
             useCM.setIsMainChatVisible(true);
             setOpenUserProfile(false);
             navigate("/workspace/chat");
+            announceLeftForChat();
         });
     };
 

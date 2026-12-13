@@ -18,6 +18,7 @@ import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { todayCalendarIso } from "../../../../utils/calendarDate";
+import { useCloseOnLeaveForChat } from "../../../admin/services/leaveForChat";
 import { DIAGRAM_DEFAULT_Z_INDEX, DIAGRAM_LIFT, DiagramZIndexProvider } from "../diagramZIndex";
 import { useTaskGraphData } from "../hooks/useTaskGraphData";
 import { TaskGraphKind, TaskGraphScope } from "../types";
@@ -121,6 +122,8 @@ export const ModalTaskDiagram = ({
     const effectiveZIndex = zIndex ?? DIAGRAM_DEFAULT_Z_INDEX;
     // Back closes the graph, not the page under it (MIP-3176).
     useCloseOnBack(open, onClose);
+    // "Message" on a member profile opened from here goes to the chat behind (MIP-3203).
+    useCloseOnLeaveForChat(open, onClose);
 
     // The graph's data (loading, edits, refresh) lives here, so another view can draw the same
     // graph; the schedule rollup for the header comes with it. Null while the first load is in
