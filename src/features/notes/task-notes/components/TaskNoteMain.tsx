@@ -115,7 +115,7 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     );
 
     const handleCreateChildNote = useCallback(() => {
-        if (useNM.currentTaskNote && useNM.currentTaskNote.taskId != null) {
+        if (useNM.currentTaskNote) {
             useNM.handleCreateNewTaskNote(
                 useNM.currentTaskNote.noteId,
                 useNM.currentTaskNote.projectId,
