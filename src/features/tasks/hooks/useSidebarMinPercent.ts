@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ImperativePanelHandle } from "react-resizable-panels";
 
-/** The narrowest the Tasks sidebar gets: a project row still shows its name. */
-export const SIDEBAR_MIN_PX = 210;
+/** The narrowest the Tasks sidebar gets: a project row still shows the first word of its name. */
+export const SIDEBAR_MIN_PX = 230;
 // The share the sidebar always allowed, and the most its floor may take of a narrow window
 // (the panel's own maximum is 30).
 const MIN_PERCENT = 10;
@@ -33,4 +34,21 @@ export const useSidebarMinPercent = (groupId: string): number => {
         return () => observer.disconnect();
     }, [groupId]);
     return percent;
+};
+
+/**
+ * For the sidebar `Panel`. Sizes are percentages, so a floor raised by a narrow window would stay
+ * that share when the window widens: a sidebar still sitting at the floor follows it back down.
+ */
+export const useFollowFloor = (minPercent: number) => {
+    const panel = useRef<ImperativePanelHandle>(null);
+    const previous = useRef(minPercent);
+    useEffect(() => {
+        const size = panel.current?.getSize?.();
+        if (size !== undefined && minPercent < previous.current) {
+            if (Math.abs(size - previous.current) < 0.2) panel.current?.resize(minPercent);
+        }
+        previous.current = minPercent;
+    }, [minPercent]);
+    return panel;
 };

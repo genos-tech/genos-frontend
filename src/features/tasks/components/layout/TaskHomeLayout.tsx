@@ -26,7 +26,7 @@ import { useIsProjectArchived } from "../../../archive/archiveState";
 import { ChatNoteMain } from "../../../notes/chat-notes/components/ChatNoteMain";
 import { MyNoteMain } from "../../../notes/my-notes/components/MyNoteMain";
 import { TaskNoteMain } from "../../../notes/task-notes/components/TaskNoteMain";
-import { useSidebarMinPercent } from "../../hooks/useSidebarMinPercent";
+import { useFollowFloor, useSidebarMinPercent } from "../../hooks/useSidebarMinPercent";
 import { SprintBoard } from "../board";
 import { CreateTaskForm } from "../contents/CreateTaskForm";
 import { TaskPreview } from "../contents/TaskPreview";
@@ -130,6 +130,7 @@ export const TaskHomeLayout = ({
     const soloCreate = useSoloCreatePane(createPanelShown, previewPanelShown);
 
     const sidebarMin = useSidebarMinPercent(PANEL_GROUP_ID);
+    const sidebarPanel = useFollowFloor(sidebarMin);
     // With the preview AND the create form open, three 30% minimums left the sidebar exactly
     // 10%. The two forms give way so that all the minimums still add up to 100 at most.
     const sidePaneMin =
@@ -375,7 +376,14 @@ export const TaskHomeLayout = ({
             id={PANEL_GROUP_ID}
             style={{ flex: 1 }}
         >
-            <Panel defaultSize={sidebarMin} id={"1"} maxSize={30} minSize={sidebarMin} order={1}>
+            <Panel
+                ref={sidebarPanel}
+                defaultSize={sidebarMin}
+                id={"1"}
+                maxSize={30}
+                minSize={sidebarMin}
+                order={1}
+            >
                 <Box sx={ls.sidebarPanel}>
                     <TaskSidebar
                         myself={myself}
