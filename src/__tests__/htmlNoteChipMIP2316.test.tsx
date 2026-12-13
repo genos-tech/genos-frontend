@@ -91,6 +91,18 @@ describe("#note link", () => {
         expect(chips()).toHaveLength(1);
     });
 
+    it("asks for the list of the linked note's own kind", () => {
+        const ensureNotes = vi.fn();
+        render(
+            wrap(
+                <HashMentionDataProvider value={{ ...data([]), ensureNotes }}>
+                    <HashNoteHtmlMark noteId={1} noteKind="task" />
+                </HashMentionDataProvider>
+            )
+        );
+        expect(ensureNotes).toHaveBeenCalledWith("task");
+    });
+
     it("does not confuse a task note with a personal note of the same id", () => {
         render(
             wrap(
