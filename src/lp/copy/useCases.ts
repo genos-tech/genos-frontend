@@ -224,7 +224,7 @@ export const USE_CASES_COPY: Record<Lang, UseCasesCopy> = {
                     },
                     {
                         when: "週の半ば",
-                        text: "来週に向けて分かったことを、期限付きのタスクにします。",
+                        text: "来週に向けて分かったことを、締切付きのタスクにします。",
                     },
                     {
                         when: "金曜のレビュー前",
@@ -302,7 +302,7 @@ export const USE_CASES_COPY: Record<Lang, UseCasesCopy> = {
                     },
                     {
                         when: "次の打ち合わせの前",
-                        text: "期限切れ、未完了の作業が多い人、ブロックされているものをGenosに聞きます。",
+                        text: "締切超過、未完了の作業が多い人、ブロックされているものをGenosに聞きます。",
                     },
                 ],
                 shots: [
@@ -330,7 +330,7 @@ export const USE_CASES_COPY: Record<Lang, UseCasesCopy> = {
                     },
                     {
                         when: "学期中",
-                        text: "ノートと課題をまたいで、たとえば今週の締め切りを聞きます。回答の元の記録も開けます。",
+                        text: "ノートと課題をまたいで、たとえば今週の締切を聞きます。回答の元の記録も開けます。",
                     },
                     {
                         when: "試験の前",

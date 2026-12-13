@@ -150,7 +150,7 @@ export const MIGRATE_COPY: Record<Lang, MigrateCopy> = {
             },
             {
                 tool: "Notion",
-                body: "Notion のページは、上記の Markdown 書き出しからノートとして取り込めます。Notion のデータベースは、CSV として書き出し、タスクのインポートで取り込めます(「タスク」を参照)。読み込むのは、タイトル、ステータス、担当者、期限、タグ、優先度、親だけです。",
+                body: "Notion のページは、上記の Markdown 書き出しからノートとして取り込めます。Notion のデータベースは、CSV として書き出し、タスクのインポートで取り込めます(「タスク」を参照)。読み込むのは、タイトル、ステータス、担当者、締切、タグ、優先度、親だけです。",
             },
             {
                 tool: "Jira",
