@@ -2981,8 +2981,9 @@ a.lp-row:hover .lp-row__arrow {
     flex-wrap: wrap;
     gap: 6px 20px;
 }
-.lp-guide__pins li {
+.lp-root .lp-guide__pins li {
     counter-increment: lp-pin;
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 8px;
