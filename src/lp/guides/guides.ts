@@ -143,12 +143,96 @@ export const GUIDES: Record<string, GuideStep[]> = {
         {
             shot: "graph",
             en: {
-                title: "The task graph shows what is waiting",
-                line: "When an open blocker is added, Genos sets the task to Blocked.",
+                title: "One plan, four views",
+                line: "Graph: purple joins a task to its parent, orange points to what it blocks.",
+                pins: ["Switch view", "The view that opens first", "Working days"],
             },
             ja: {
-                title: "タスクグラフで「何待ちか」を確認",
-                line: "未完了のブロッカーを追加すると、GenosがタスクをBlockedにします。",
+                title: "ひとつの計画を、4つのビューで",
+                line: "グラフ：紫は親子、オレンジの矢印はブロック先を示します。",
+                pins: ["ビューの切り替え", "最初に開くビュー", "稼働日"],
+            },
+        },
+        {
+            shot: "line-map",
+            en: {
+                title: "Line map: when it will finish",
+                line: "Each circle is a task on the day it finishes. Press one to open it.",
+                pins: [
+                    "Drag a circle to change its due date",
+                    "Drag the milestone's due date too",
+                    "The flag: where it all ends",
+                ],
+            },
+            ja: {
+                title: "ラインマップ：いつ終わるか",
+                line: "丸は、完了予定日の位置にあるタスクです。押すと開きます。",
+                pins: [
+                    "丸をドラッグして期限を変更",
+                    "マイルストーンの期限もドラッグできる",
+                    "旗：全体が終わる日",
+                ],
+            },
+        },
+        {
+            shot: "line-map-link",
+            en: {
+                title: "Drag to link two tasks",
+                line: "Undo takes it back.",
+                pins: ["Drag the handle of the first task", "Drop it on the task it blocks"],
+            },
+            ja: {
+                title: "ドラッグでタスクをつなぐ",
+                line: "「元に戻す」で取り消せます。",
+                pins: ["先に終わるタスクのハンドルをドラッグ", "ブロックされるタスクの上で離す"],
+            },
+        },
+        {
+            shot: "workload",
+            en: {
+                title: "Workload: who carries what",
+                pins: ["Too much for one person", "An even share", "Bar colour: the due date"],
+            },
+            ja: {
+                title: "作業量：誰が何を持っているか",
+                pins: ["1人に多すぎる", "均等割りの量", "バーの色は期限"],
+            },
+        },
+        {
+            shot: "runway",
+            en: {
+                title: "Runway: what to start now",
+                line: "Grey is days to spare, red is days over.",
+                pins: ["Nothing blocks these", "The date to finish by", "Start the task"],
+            },
+            ja: {
+                title: "ランウェイ：今すぐ着手するもの",
+                line: "灰色は余裕日数、赤は超過日数です。",
+                pins: ["何にもブロックされていない", "完了させる期限の日", "タスクを開始"],
+            },
+        },
+        {
+            shot: "working-days",
+            en: {
+                title: "Choose the days your project works",
+                line: "In the project profile. The views count these days and shade the others.",
+                pins: ["The owner or an editor turns days on and off"],
+            },
+            ja: {
+                title: "プロジェクトの稼働日を選ぶ",
+                line: "プロジェクトのプロフィールで設定します。ビューは稼働日だけを数え、ほかの曜日を網かけにします。",
+                pins: ["オーナーか編集者が曜日をオン・オフ"],
+            },
+        },
+        {
+            shot: "phone-graph",
+            en: {
+                title: "On a phone",
+                pins: ["Project profile, with working days", "All milestones as a graph"],
+            },
+            ja: {
+                title: "スマートフォンでは",
+                pins: ["プロジェクトのプロフィール（稼働日も）", "すべてのマイルストーンのグラフ"],
             },
         },
     ],
@@ -512,7 +596,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
             ja: {
                 title: "APIキー不要でClaudeを接続",
-                line: "接続は一度だけ。設定 → 開発者、Core以上。",
+                line: "接続は一度だけ。設定 → Developer、Core以上。",
                 pins: ["使うアプリを選ぶ", "手順どおりにコピーして貼り付け"],
             },
         },
@@ -537,8 +621,21 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
             ja: {
                 title: "スクリプト用のAPIキー",
-                line: "設定 → 開発者 → APIキー。ClaudeなどのAIアプリには不要です。",
+                line: "設定 → Developer → APIキー。ClaudeなどのAIアプリには不要です。",
                 flow: ["キーを作る", "表示は一度だけ。コピー", "リクエストごとに送る"],
+            },
+        },
+        {
+            shot: "paused-key",
+            en: {
+                title: "If Genos pauses a key",
+                line: "It does this after unusual activity, and emails you. Nothing is deleted.",
+                pins: ["Its requests are refused", "Re-enable it if you know why"],
+            },
+            ja: {
+                title: "Genosがキーを一時停止したら",
+                line: "通常と違う動きがあると停止し、メールでお知らせします。何も削除されません。",
+                pins: ["リクエストは拒否される", "理由がわかれば再有効化"],
             },
         },
     ],
