@@ -86,7 +86,7 @@ const UI = {
         bigTask: /ホームページ読み込み遅延/,
         plan: { project: "Q4 ロードマップ", milestone: "請求とプランの刷新" },
         tooMuch: /^多すぎ[:：]/,
-        noDate: "期限なし",
+        noDate: "締切なし",
         startNow: /^今すぐ着手$/,
         keyName: "夜間レポートのスクリプト",
         paused: /^一時停止中?$/,
@@ -629,7 +629,7 @@ const SCENES = {
             clip: box,
             pins: [
                 { x: tabs.x + tabs.width + 18, y: tabs.y + tabs.height / 2 },
-                { x: pin.x - 44, y: pin.y + pin.height / 2 },
+                { x: pin.x + pin.width / 2, y: pin.y + pin.height + 46 },
                 { x: days.x + days.width / 2, y: days.y + days.height + 8 },
             ],
         };
