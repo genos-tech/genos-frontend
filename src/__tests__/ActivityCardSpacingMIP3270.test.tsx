@@ -1,7 +1,7 @@
 /**
- * MIP-3270: on an activity card the chips touched the avatar. The header spaced its parts
- * with margins, and the chips sit in a `display: contents` box, which has no margin.
- * jsdom lays nothing out, so this asserts HOW the parts are spaced: by the parent's gap.
+ * MIP-3270: on an activity card the chips touched the avatar, because the header spaced its
+ * parts with margins. MIP-3271: beside a title they stacked one per line. The header is now
+ * one grid, spaced by its gaps. jsdom lays nothing out, so this asserts the grid's rules.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -22,12 +22,12 @@ afterEach(cleanup);
 
 const NO_GAP = /^(0(px)?)?$/;
 
-const header = (activity: object) =>
+const header = (activity: object, isYou = false) =>
     render(
         <CssVarsProvider>
             <ActivityHeader
-                chatTypeLookup={{ 2: "GM", 3: "PM" }}
-                isYou={false}
+                chatTypeLookup={{ 1: "DM", 2: "GM", 3: "PM" }}
+                isYou={isYou}
                 myself={{ userId: "me" } as never}
                 setMyself={() => {}}
                 socket={null}
@@ -49,13 +49,25 @@ const header = (activity: object) =>
         </CssVarsProvider>
     );
 
-/** The chips' own row, and the row holding the avatar (the `contents` box is between them). */
+/** The chips' own row, and the header grid that holds it beside the avatar. */
 const rows = (chipText: string) => {
     const chips = screen.getByText(chipText).parentElement!;
-    const left = screen.getByTestId("avatar").parentElement!.parentElement!;
-    expect(left.contains(chips)).toBe(true);
-    return { chips, left };
+    const grid = screen.getByTestId("avatar").parentElement!.parentElement!;
+    expect(grid.contains(chips)).toBe(true);
+    return { chips, grid };
 };
+
+/** A grid placement, without the spaces the CSS may or may not keep around "/". */
+const placed = (el: Element, property: "grid-column" | "grid-row") =>
+    getComputedStyle(el)
+        .getPropertyValue(property)
+        .replace(/\s*\/\s*/, "/");
+
+/** Where the chips' box sits in the header's grid. */
+const cell = (chips: HTMLElement) => ({
+    column: placed(chips.parentElement!, "grid-column"),
+    row: placed(chips.parentElement!, "grid-row"),
+});
 
 describe("activity card header spacing", () => {
     it.each([
@@ -69,8 +81,8 @@ describe("activity card header spacing", () => {
             taskId: 5133,
             ...extra,
         });
-        const { chips, left } = rows("MIP-3269");
-        expect(getComputedStyle(left).gap).not.toMatch(NO_GAP);
+        const { chips, grid } = rows("MIP-3269");
+        expect(getComputedStyle(grid).getPropertyValue("column-gap")).not.toMatch(NO_GAP);
         // Chips that wrap to a second line are spaced from the first too.
         expect(getComputedStyle(chips).gap).not.toMatch(NO_GAP);
     });
@@ -78,18 +90,47 @@ describe("activity card header spacing", () => {
     it("spaces a chat title from its first chip", () => {
         header({ chatType: 2 });
         expect(screen.getByText("Design room")).toBeInTheDocument();
-        const { chips, left } = rows("GM");
-        expect(getComputedStyle(left).gap).not.toMatch(NO_GAP);
+        const { chips, grid } = rows("GM");
+        expect(getComputedStyle(grid).getPropertyValue("column-gap")).not.toMatch(NO_GAP);
         expect(getComputedStyle(chips).gap).not.toMatch(NO_GAP);
     });
 
     it("leaves one gap, not two, when the chat has no name yet", () => {
         header({ chatName: "?", chatType: 2 });
-        const { chips, left } = rows("GM");
+        const { chips, grid } = rows("GM");
         expect(chips.parentElement!.previousElementSibling).toBe(
             screen.getByTestId("avatar").parentElement
         );
-        expect(left.children).toHaveLength(2);
+        // Avatar, chips, time: and the chips stay on the first line.
+        expect(grid.children).toHaveLength(3);
+        expect(cell(chips).row).toBe("1");
+    });
+});
+
+// MIP-3271: beside a title the chips stacked one per line, so they get a line of their own.
+describe("where an activity card puts its chips", () => {
+    it('gives your own DM no title of just "(you)" while its name is unknown', () => {
+        header({ chatName: "?", chatType: 1 }, true);
+        expect(screen.queryByText(/\(you\)/)).toBeNull();
+    });
+
+    it.each([
+        ["a group mention", { chatType: 2 }, "GM"],
+        ["a task body mention", { chatType: 5, displayId: "MIP-3269", taskId: 5133 }, "MIP-3269"],
+    ])("goes under the title and time on %s", (_, activity, chipText) => {
+        header(activity);
+        const { chips } = rows(chipText);
+        expect(cell(chips)).toEqual({ column: "2/-1", row: "2" });
+        // The chips are under the title, so the space between them is the gap between rows.
+        const grid = chips.parentElement!.parentElement!;
+        expect(getComputedStyle(grid).getPropertyValue("row-gap")).not.toMatch(NO_GAP);
+        const avatar = screen.getByTestId("avatar").parentElement!;
+        expect(placed(avatar, "grid-row")).toBe("1/span 2");
+    });
+
+    it("stays beside the avatar on a card with no title", () => {
+        header({ chatType: 3, displayId: "MIP-3269", isTaskComment: true, taskId: 5133 });
+        expect(cell(rows("MIP-3269").chips)).toEqual({ column: "2", row: "1" });
     });
 });
 
