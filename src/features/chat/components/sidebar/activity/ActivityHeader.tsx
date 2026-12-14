@@ -73,69 +73,74 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
           : resolvedChatName;
 
     return (
-        <Stack
-            alignItems="center"
-            direction="row"
-            justifyContent="space-between"
-            spacing={1.5}
-            sx={{ minHeight: 32 }}
+        // One grid for both shapes. A card with a title gives its chips a second line, under
+        // the title and time (MIP-3271): beside a title they stacked one per line.
+        <Box
+            sx={{
+                alignItems: "center",
+                columnGap: 1.25,
+                display: "grid",
+                gridTemplateColumns: "auto minmax(0, 1fr) auto",
+                minHeight: 32,
+                rowGap: 0.5,
+            }}
         >
-            {/* `useFlexGap`: the default spacing is a margin on each child, and the chips'
-                `display: contents` box has none, so they touched the avatar (MIP-3270). */}
-            <Stack
-                alignItems="center"
-                direction="row"
-                spacing={1.25}
-                sx={{ minWidth: 0, flex: 1 }}
-                useFlexGap
+            <Box
+                sx={{
+                    gridColumn: 1,
+                    gridRow: title ? "1 / span 2" : "1",
+                    position: "relative",
+                }}
             >
-                <Box
-                    sx={{
-                        position: "relative",
-                        flexShrink: 0,
-                    }}
-                >
-                    <ActivityAvatar
-                        activity={activity}
-                        isYou={isYou}
-                        myself={myself}
-                        setMyself={setMyself}
-                        socket={socket}
-                        useCM={useCM}
-                        useTEM={useTEM}
-                        useUISM={useUISM}
-                    />
-                </Box>
+                <ActivityAvatar
+                    activity={activity}
+                    isYou={isYou}
+                    myself={myself}
+                    setMyself={setMyself}
+                    socket={socket}
+                    useCM={useCM}
+                    useTEM={useTEM}
+                    useUISM={useUISM}
+                />
+            </Box>
 
-                {/* Surface title. For DM / GM we render the chat name +
+            {/* Surface title. For DM / GM we render the chat name +
                     "(you)" suffix on DMs to your own user. For task-body
                     and note mentions (chat_type 5-8) `chatName` is the
                     task title / note title — render it the same way so
                     the user can scan "Mentioned in: <title>" at a glance.
                     PM (3) and chat_type=4 surfaces self-label via the
                     chips and have no separate human name to show. */}
-                {/* No empty element when there is no name: with a gap it would add a second one. */}
-                {title && (
-                    <Typography
-                        id={ids?.title}
-                        level="title-sm"
-                        sx={{
-                            fontWeight: 600,
-                            fontSize: "0.875rem",
-                            color: isDark ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.85)",
-                            letterSpacing: "-0.01em",
-                            minWidth: 0,
-                        }}
-                        noWrap
-                    >
-                        {title}
-                    </Typography>
-                )}
+            {/* No name, no element: the chips then take the first line. */}
+            {title && (
+                <Typography
+                    id={ids?.title}
+                    level="title-sm"
+                    sx={{
+                        fontWeight: 600,
+                        fontSize: "0.875rem",
+                        color: isDark ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.85)",
+                        letterSpacing: "-0.01em",
+                        minWidth: 0,
+                        gridColumn: 2,
+                        gridRow: 1,
+                    }}
+                    noWrap
+                >
+                    {title}
+                </Typography>
+            )}
 
-                <Box id={ids?.chips} sx={{ display: "contents" }}>
-                    <ActivityTypeChips activity={activity} chatTypeLookup={chatTypeLookup} />
-                </Box>
-            </Stack>
+            <Box
+                id={ids?.chips}
+                sx={{
+                    gridColumn: title ? "2 / -1" : "2",
+                    gridRow: title ? "2" : "1",
+                    minWidth: 0,
+                }}
+            >
+                <ActivityTypeChips activity={activity} chatTypeLookup={chatTypeLookup} />
+            </Box>
 
             {/* Right-aligned timestamp and unread indicator */}
             <Stack
@@ -143,7 +148,7 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
                 direction="row"
                 id={ids?.time}
                 spacing={1}
-                sx={{ flexShrink: 0, ml: 1 }}
+                sx={{ gridColumn: 3, gridRow: 1, ml: 0.25 }}
             >
                 {/* Made through the official Claude / ChatGPT app (MIP-1573): its
                     round mark sits by the time. Only when the API named the family;
@@ -184,6 +189,6 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
                     />
                 )}
             </Stack>
-        </Stack>
+        </Box>
     );
 };

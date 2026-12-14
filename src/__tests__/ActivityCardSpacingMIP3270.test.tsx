@@ -57,6 +57,18 @@ const rows = (chipText: string) => {
     return { chips, left };
 };
 
+/** A grid placement, without the spaces the CSS may or may not keep around "/". */
+const placed = (el: Element, property: "grid-column" | "grid-row") =>
+    getComputedStyle(el)
+        .getPropertyValue(property)
+        .replace(/\s*\/\s*/, "/");
+
+/** Where the chips' box sits in the header's grid. */
+const cell = (chips: HTMLElement) => ({
+    column: placed(chips.parentElement!, "grid-column"),
+    row: placed(chips.parentElement!, "grid-row"),
+});
+
 describe("activity card header spacing", () => {
     it.each([
         ["a task comment made through Claude", { viaApp: "claude" }],
@@ -70,7 +82,7 @@ describe("activity card header spacing", () => {
             ...extra,
         });
         const { chips, left } = rows("MIP-3269");
-        expect(getComputedStyle(left).gap).not.toMatch(NO_GAP);
+        expect(getComputedStyle(left).getPropertyValue("column-gap")).not.toMatch(NO_GAP);
         // Chips that wrap to a second line are spaced from the first too.
         expect(getComputedStyle(chips).gap).not.toMatch(NO_GAP);
     });
@@ -79,7 +91,7 @@ describe("activity card header spacing", () => {
         header({ chatType: 2 });
         expect(screen.getByText("Design room")).toBeInTheDocument();
         const { chips, left } = rows("GM");
-        expect(getComputedStyle(left).gap).not.toMatch(NO_GAP);
+        expect(getComputedStyle(left).getPropertyValue("column-gap")).not.toMatch(NO_GAP);
         expect(getComputedStyle(chips).gap).not.toMatch(NO_GAP);
     });
 
@@ -89,7 +101,28 @@ describe("activity card header spacing", () => {
         expect(chips.parentElement!.previousElementSibling).toBe(
             screen.getByTestId("avatar").parentElement
         );
-        expect(left.children).toHaveLength(2);
+        // Avatar, chips, time: and the chips stay on the first line.
+        expect(left.children).toHaveLength(3);
+        expect(cell(chips).row).toBe("1");
+    });
+});
+
+// MIP-3271: beside a title the chips stacked one per line, so they get a line of their own.
+describe("where an activity card puts its chips", () => {
+    it.each([
+        ["a group mention", { chatType: 2 }, "GM"],
+        ["a task body mention", { chatType: 5, displayId: "MIP-3269", taskId: 5133 }, "MIP-3269"],
+    ])("goes under the title and time on %s", (_, activity, chipText) => {
+        header(activity);
+        const { chips } = rows(chipText);
+        expect(cell(chips)).toEqual({ column: "2/-1", row: "2" });
+        const avatar = screen.getByTestId("avatar").parentElement!;
+        expect(placed(avatar, "grid-row")).toBe("1/span 2");
+    });
+
+    it("stays beside the avatar on a card with no title", () => {
+        header({ chatType: 3, displayId: "MIP-3269", isTaskComment: true, taskId: 5133 });
+        expect(cell(rows("MIP-3269").chips)).toEqual({ column: "2", row: "1" });
     });
 });
 
