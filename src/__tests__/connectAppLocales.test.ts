@@ -105,6 +105,21 @@ describe("Connect an AI app has every string in every locale", () => {
         expect((own?.claudeDirectoryLink ?? "").length).toBeGreaterThan(5);
     });
 
+    it.each(NAMES)(
+        "%s: the skills come from the directory plugin, the zip instead (MIP-3265)",
+        (name) => {
+            const own = OTHERS[name].settings?.connectedApps?.connect;
+            const main = own?.pluginDesktopLabel ?? "";
+            for (const word of ["/genos:", "Add", "Install"]) expect(main).toContain(word);
+            expect(main).not.toMatch(/zip|Upload plugin/i);
+            const fallback = own?.pluginZipFallback ?? "";
+            for (const word of ["zip", "Plugins", "Customize", "Add", "Upload plugin"]) {
+                expect(fallback).toContain(word);
+            }
+            expect((own?.pluginDirectoryLink ?? "").length).toBeGreaterThan(5);
+        }
+    );
+
     it.each(NAMES)("%s: the revoke path uses this locale's own Settings labels", (name) => {
         const cat = OTHERS[name].settings;
         const line = cat?.connectedApps?.connect?.revoke ?? "";

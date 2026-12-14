@@ -4699,7 +4699,10 @@ export const fr: DeepPartial<FullMessages> = {
                     "Le plugin ajoute des compétences Genos que vous appelez par leur nom, comme /genos:catchup. Claude Code l'obtient aux étapes ci-dessus. La connexion fonctionne sans lui.",
                 pluginCopyAria: "Copier les commandes du plugin",
                 pluginDesktopLabel:
-                    "claude.ai ou Claude Desktop : téléchargez le zip, ouvrez Plugins (ou Customize puis Plugins), appuyez sur Add, puis Upload plugin.",
+                    "Pour avoir les compétences /genos:, ouvrez le plugin Genos dans l'annuaire de Claude et appuyez sur Add ou sur Install, selon ce que la page affiche.",
+                pluginDirectoryLink: "Ouvrir le plugin Genos dans l'annuaire",
+                pluginZipFallback:
+                    "Vous ne le trouvez pas, ou votre organisation limite l'annuaire ? Téléchargez plutôt le zip, ouvrez Plugins (ou Customize puis Plugins), appuyez sur Add, puis Upload plugin.",
                 pluginRepoLink: "Page du plugin sur GitHub",
                 pluginZipLink: "Télécharger le zip",
                 pluginNote:

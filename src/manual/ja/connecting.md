@@ -32,7 +32,7 @@ Claude や ChatGPT などの AI アプリに、あなたとして Genos で作�
 
 Genos が見つからない場合や、組織がディレクトリを制限している場合は、アドレスで追加します。Claude で Plugins を開きます。サイドバーに Customize がある場合は、Customize、Connectors の順に開きます。Add、Add custom connector の順に押し、パネルのアドレスを貼り付けて、Continue、Add の順に押します。そのあと手順 2 のようにサインインします。
 
-ここではプラグインは任意です。追加するには、パネルから zip をダウンロードし、Plugins（または Customize の Plugins）を開いて、Add、Upload plugin の順に押します。
+ここではプラグインは任意です。追加するには、[Claude のディレクトリにある Genos プラグイン](https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory) を開き、ページに表示される Add または Install を押します。見つからない場合や、組織がディレクトリを制限している場合は、代わりにパネルから zip をダウンロードし、Plugins（または Customize の Plugins）を開いて、Add、Upload plugin の順に押します。
 
 **ChatGPT**
 
@@ -66,7 +66,7 @@ AI アプリや API キーは、接続した人、または作成した人とし
 | サーバーの 3 つのコマンド(`catch_me_up`、`plan_my_day`、`make_html_note`) | あり                                                | あり                                       |
 | Genos Hub のスキル(言葉で頼みます。例: 「triage スキルを実行して」)       | あり                                                | あり                                       |
 | 17 個の `/genos:` スキルとロールパック                                    | あり                                                | なし                                       |
-| `/genos:setup` のルールとフック                                           | あり                                                | なし                                       |
+| Claude Code での `/genos:setup` のルールとフック                          | あり                                                | なし                                       |
 | 向いている人                                                              | Claude Code、claude.ai、Claude Desktop で作業する人 | スクリプト、CI、ブラウザのないエージェント |
 
 Claude Code、claude.ai、Claude Desktop で作業するなら、サインインを使ってください。`/genos:` スキルが使えるのはこの方法です。キーは、スクリプト、CI、ブラウザのないエージェント向けです。

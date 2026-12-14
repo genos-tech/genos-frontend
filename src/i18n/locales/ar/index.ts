@@ -2447,7 +2447,10 @@ export const ar: DeepPartial<FullMessages> = {
                     "تضيف الإضافة مهارات Genos تستدعيها بالاسم، مثل \u2066/genos:catchup\u2069. يحصل عليها Claude Code في الخطوات أعلاه. يعمل الاتصال من دونها.",
                 pluginCopyAria: "نسخ أوامر الإضافة",
                 pluginDesktopLabel:
-                    "claude.ai أو Claude Desktop: نزّل ملف zip، وافتح Plugins (أو Customize ثم Plugins)، واضغط Add ثم Upload plugin.",
+                    "للحصول على مهارات \u2066/genos:\u2069، افتح إضافة Genos في دليل Claude ثم اضغط Add أو Install، حسب ما تعرضه الصفحة.",
+                pluginDirectoryLink: "افتح إضافة Genos في الدليل",
+                pluginZipFallback:
+                    "لا تجدها، أو تقيّد مؤسستك الدليل؟ نزّل ملف zip بدلًا من ذلك، وافتح Plugins (أو Customize ثم Plugins)، واضغط Add ثم Upload plugin.",
                 pluginRepoLink: "صفحة الإضافة على GitHub",
                 pluginZipLink: "تنزيل ملف zip",
                 pluginNote: "تحتاج الإضافة إلى الخطة نفسها التي يحتاجها الاتصال: Core أو أعلى.",

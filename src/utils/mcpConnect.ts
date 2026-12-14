@@ -60,6 +60,13 @@ export const PLUGIN_ZIP_URL = `${PLUGIN_REPO_URL}/releases/latest/download/genos
  * address, so it lives here in code, never in an i18n catalog (connectAppLocales.test checks that).
  */
 export const CLAUDE_DIRECTORY_URL = "https://claude.ai/directory/connectors/genos";
+/**
+ * The Genos plugin in Claude's plugin directory (listed 2026-12-14, MIP-3265): the link the portal's
+ * "Copy public link" gives. Shown in the claude.ai and Claude Desktop steps, as the way to get the
+ * skills; the release zip above is the fallback. Claude Code steps keep our own marketplace.
+ */
+export const CLAUDE_PLUGIN_DIRECTORY_URL =
+    "https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory";
 /** The two Claude Code commands, one per line, typed in a chat. */
 export const PLUGIN_COMMANDS = [
     "/plugin marketplace add genos-tech/genos-claude-plugin",

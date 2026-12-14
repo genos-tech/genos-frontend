@@ -4429,7 +4429,10 @@ export const zh: DeepPartial<FullMessages> = {
                     "插件会添加可按名称调用的 Genos 技能，例如 /genos:catchup。Claude Code 在上面的步骤中已经安装。没有插件，连接同样可用。",
                 pluginCopyAria: "复制插件命令",
                 pluginDesktopLabel:
-                    "claude.ai 或 Claude Desktop：下载 zip，打开 Plugins（或 Customize 中的 Plugins），点击 Add，再点击 Upload plugin。",
+                    "如需使用 /genos: 技能，请在 Claude 的目录中打开 Genos 插件，然后点击页面上显示的 Add 或 Install。",
+                pluginDirectoryLink: "在目录中打开 Genos 插件",
+                pluginZipFallback:
+                    "找不到该插件，或你的组织限制了目录？请改为下载 zip，打开 Plugins（或 Customize 中的 Plugins），点击 Add，再点击 Upload plugin。",
                 pluginRepoLink: "GitHub 上的插件页面",
                 pluginZipLink: "下载 zip",
                 pluginNote: "插件与连接器需要相同的套餐：Core 或更高。",

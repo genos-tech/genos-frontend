@@ -32,7 +32,7 @@ If you do not want the plugin, run the one terminal command the panel also shows
 
 If you cannot find Genos, or your organization limits the directory, add it by its address instead. In Claude, open Plugins. If your sidebar shows Customize instead, open Customize, then Connectors. Press Add, then Add custom connector, paste the address from the panel, press Continue, then Add. Then sign in as in step 2.
 
-The plugin is optional here. To add it, download the zip from the panel, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.
+The plugin is optional here. To add it, open [the Genos plugin in Claude's directory](https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory) and press Add or Install, whichever the page shows. If you cannot find it, or your organization limits the directory, download the zip from the panel instead, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.
 
 **ChatGPT**
 
@@ -66,7 +66,7 @@ Both ways reach the same Genos. They differ in what comes with them.
 | The 3 server commands (`catch_me_up`, `plan_my_day`, `make_html_note`) | Yes                                                          | Yes                                    |
 | Genos Hub skills (ask in words, for example "run my triage skill")     | Yes                                                          | Yes                                    |
 | The 17 `/genos:` skills and the role packs                             | Yes                                                          | No                                     |
-| `/genos:setup` rules and hooks                                         | Yes                                                          | No                                     |
+| `/genos:setup` rules and hooks, in Claude Code                         | Yes                                                          | No                                     |
 | Made for                                                               | A person working in Claude Code, claude.ai or Claude Desktop | Scripts, CI and agents with no browser |
 
 If you work in Claude Code, claude.ai or Claude Desktop, use sign-in: it is the way to get the `/genos:` skills. Keep keys for scripts, CI and agents with no browser.

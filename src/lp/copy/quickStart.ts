@@ -217,7 +217,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                             show: [{ kind: "preference" }],
                         },
                     ],
-                    after: "`/genos:setup` writes a rules file only in Claude Code. The skills are optional here: upload the plugin zip: open Plugins (or Customize, then Plugins), press Add, then Upload plugin. The zip is linked in the Connect your AI panel.",
+                    after: "`/genos:setup` writes a rules file only in Claude Code. The skills are optional here: open [the Genos plugin in Claude's directory](https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory) and press **Add** or **Install**, whichever the page shows. If you cannot find it, or your organization limits the directory, upload the plugin zip instead: open Plugins (or Customize, then Plugins), press Add, then Upload plugin. The zip is linked in the Connect your AI panel.",
                 },
                 chatgpt: {
                     label: "ChatGPT",
@@ -623,7 +623,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                             show: [{ kind: "preference" }],
                         },
                     ],
-                    after: "`/genos:setup` がルールのファイルを書くのは Claude Code だけです。ここではスキルは任意です。使う場合は、Plugins（または Customize の Plugins）を開き、Add、Upload plugin の順に押してプラグインの zip をアップロードします。zip へのリンクは「AI を接続する」パネルにあります。",
+                    after: "`/genos:setup` がルールのファイルを書くのは Claude Code だけです。ここではスキルは任意です。使う場合は、[Claude のディレクトリにある Genos プラグイン](https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory) を開き、ページに表示される **Add** または **Install** を押します。見つからない場合や、組織がディレクトリを制限している場合は、代わりにプラグインの zip をアップロードします。Plugins（または Customize の Plugins）を開き、Add、Upload plugin の順に押します。zip へのリンクは「AI を接続する」パネルにあります。",
                 },
                 chatgpt: {
                     label: "ChatGPT",

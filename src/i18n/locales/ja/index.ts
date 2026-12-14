@@ -4614,7 +4614,10 @@ export const ja: DeepPartial<FullMessages> = {
                     "プラグインは、/genos:catchup のように名前で呼び出せる Genos のスキルを追加します。Claude Code では上の手順で入ります。プラグインがなくても接続は使えます。",
                 pluginCopyAria: "プラグインのコマンドをコピー",
                 pluginDesktopLabel:
-                    "claude.ai または Claude Desktop: zip をダウンロードし、Plugins（または Customize の Plugins）を開いて、Add、Upload plugin の順に押します。",
+                    "/genos: のスキルを使うには、Claude のディレクトリで Genos プラグインを開き、ページに表示される Add または Install を押します。",
+                pluginDirectoryLink: "ディレクトリで Genos プラグインを開く",
+                pluginZipFallback:
+                    "見つからない場合や、組織がディレクトリを制限している場合は、代わりに zip をダウンロードし、Plugins（または Customize の Plugins）を開いて、Add、Upload plugin の順に押します。",
                 pluginRepoLink: "GitHub のプラグインページ",
                 pluginZipLink: "zip をダウンロード",
                 pluginNote: "プラグインも接続と同じプランが必要です: Core 以上。",

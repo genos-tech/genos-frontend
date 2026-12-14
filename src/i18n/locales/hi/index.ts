@@ -999,7 +999,10 @@ export const hi: DeepPartial<FullMessages> = {
                     "प्लगइन Genos की ऐसी स्किल जोड़ता है जिन्हें आप नाम से बुलाते हैं, जैसे /genos:catchup। Claude Code को यह ऊपर के चरणों में मिल जाता है। कनेक्शन इसके बिना भी काम करता है।",
                 pluginCopyAria: "प्लगइन के कमांड कॉपी करें",
                 pluginDesktopLabel:
-                    "claude.ai या Claude Desktop: zip डाउनलोड करें, Plugins (या Customize, फिर Plugins) खोलें, Add दबाएँ, फिर Upload plugin चुनें।",
+                    "/genos: स्किल पाने के लिए, Claude की डायरेक्टरी में Genos प्लगइन खोलें और पेज पर जो दिखे, वह Add या Install दबाएँ।",
+                pluginDirectoryLink: "डायरेक्टरी में Genos प्लगइन खोलें",
+                pluginZipFallback:
+                    "यह नहीं मिल रहा, या आपका संगठन डायरेक्टरी सीमित करता है? तो इसकी जगह zip डाउनलोड करें, Plugins (या Customize, फिर Plugins) खोलें, Add दबाएँ, फिर Upload plugin चुनें।",
                 pluginRepoLink: "GitHub पर प्लगइन पेज",
                 pluginZipLink: "zip डाउनलोड करें",
                 pluginNote: "प्लगइन के लिए कनेक्टर वाला ही प्लान चाहिए: Core या उससे ऊपर।",

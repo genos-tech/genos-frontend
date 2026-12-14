@@ -5,6 +5,7 @@ import { useLocation } from "react-router-dom";
 import { connectApp } from "../i18n/locales/en/connectApp";
 import {
     CLAUDE_DIRECTORY_URL,
+    CLAUDE_PLUGIN_DIRECTORY_URL,
     claudeCodeAddCommand,
     mcpCoreUrl,
     mcpServerUrl,
@@ -155,7 +156,7 @@ const COMPARE_ROWS: [string, string, string][] = [
     ["The 3 server commands: catch_me_up, plan_my_day, make_html_note", "Yes", "Yes"],
     ["Genos Hub skills, run by asking in words", "Yes", "Yes"],
     ["The 17 /genos: skills and the role packs", "Yes", "No"],
-    ["/genos:setup rules and hooks", "Yes", "No"],
+    ["/genos:setup rules and hooks, in Claude Code", "Yes", "No"],
     [
         "Made for",
         "A person working in Claude Code, claude.ai or Claude Desktop",
@@ -458,11 +459,11 @@ export default function DevelopersPage() {
                                 <p>{connectApp.pluginDesktopLabel}</p>
                                 <p>
                                     <a
-                                        href={PLUGIN_ZIP_URL}
+                                        href={CLAUDE_PLUGIN_DIRECTORY_URL}
                                         rel="noopener noreferrer"
                                         target="_blank"
                                     >
-                                        {connectApp.pluginZipLink}
+                                        {connectApp.pluginDirectoryLink}
                                     </a>
                                     {" · "}
                                     <a
@@ -471,6 +472,16 @@ export default function DevelopersPage() {
                                         target="_blank"
                                     >
                                         {connectApp.pluginRepoLink}
+                                    </a>
+                                </p>
+                                <p className="lp-small">
+                                    {connectApp.pluginZipFallback}{" "}
+                                    <a
+                                        href={PLUGIN_ZIP_URL}
+                                        rel="noopener noreferrer"
+                                        target="_blank"
+                                    >
+                                        {connectApp.pluginZipLink}
                                     </a>
                                 </p>
                                 <p className="lp-small">{connectApp.pluginNote}</p>

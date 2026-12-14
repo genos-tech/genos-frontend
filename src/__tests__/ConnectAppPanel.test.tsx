@@ -24,6 +24,7 @@ import { ConnectedAppsSection } from "../components/layout/ConnectedAppsSection"
 import { enFull as en } from "../i18n/locales/en/full";
 import {
     CLAUDE_DIRECTORY_URL,
+    CLAUDE_PLUGIN_DIRECTORY_URL,
     PLUGIN_COMMANDS,
     PLUGIN_REPO_URL,
     PLUGIN_ZIP_URL,
@@ -163,6 +164,13 @@ describe("Connect your AI panel", () => {
         expect(ai.claudeDesktopFallback).toMatch(
             /Plugins.*Customize.*Connectors.*Add custom connector/
         );
+        // The skills: the plugin in Claude's directory, and the zip only as its fallback (MIP-3265).
+        const plugin = screen.getByRole("link", { name: c.pluginDirectoryLink });
+        expect(plugin.getAttribute("href")).toBe(CLAUDE_PLUGIN_DIRECTORY_URL);
+        expect(plugin.getAttribute("target")).toBe("_blank");
+        expect(plugin.getAttribute("rel")).toContain("noopener");
+        expect(screen.getByText(c.pluginDesktopLabel)).toBeTruthy();
+        expect(screen.getByText(c.pluginZipFallback, { exact: false })).toBeTruthy();
         const zip = screen.getByRole("link", { name: c.pluginZipLink });
         expect(zip.getAttribute("href")).toBe(PLUGIN_ZIP_URL);
         expect(zip.getAttribute("target")).toBe("_blank");
