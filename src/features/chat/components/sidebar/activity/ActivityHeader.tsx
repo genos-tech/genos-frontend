@@ -68,7 +68,7 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
     const hasTitle = activity.chatType === 1 || activity.chatType === 2 || activity.chatType >= 5;
     const title = !hasTitle
         ? ""
-        : activity.chatType === 1 && isYou
+        : activity.chatType === 1 && isYou && resolvedChatName
           ? `${resolvedChatName} ${t.chat.sidebar.youSuffix}`
           : resolvedChatName;
 
