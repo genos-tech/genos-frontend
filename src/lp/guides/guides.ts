@@ -621,7 +621,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
             clip: "who-wrote-what",
             en: {
                 title: "Then you can see who wrote what",
-                line: "Entries made through a connected app are marked. Entries you type in Genos do not.",
+                line: "Entries made through a connected app are marked. Entries you type in Genos are not.",
             },
             ja: {
                 title: "誰が書いたかが分かります",
