@@ -46,7 +46,7 @@ const APPS: readonly QuickStartApp[] = ["claudeCode", "claude", "chatgpt"];
 /** The whole of a tab's steps in one film, above them. */
 const APP_CLIP: Partial<Record<QuickStartApp, ClipName>> = {
     claudeCode: "claude-connect",
-    claude: "claude-add-connector",
+    // The claude.ai film shows the by-address path, so it sits in that step (`kind: "clip"`), not here.
 };
 const CLIP_SIZES = "(max-width: 960px) 100vw, 912px";
 const SECTIONS = ["connect", "setup", "work", "skills", "trouble"] as const;
@@ -271,6 +271,8 @@ function Show({
                     <p className="lp-caption">{item.note}</p>
                 </div>
             );
+        case "clip":
+            return <Clip lang={lang} name={item.name} sizes={CLIP_SIZES} />;
         case "panel": {
             const shot = GUIDE_SHOTS.connect[lang];
             return (

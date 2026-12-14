@@ -14,6 +14,7 @@ import { enFull as en } from "../i18n/locales/en/full";
 import { INTEGRATIONS_COPY } from "../lp/copy/integrations";
 import { QUICK_START_COPY } from "../lp/copy/quickStart";
 import DevelopersPage from "../lp/DevelopersPage";
+import { GUIDES } from "../lp/guides/guides";
 import IntegrationsPage from "../lp/IntegrationsPage";
 import { CLAUDE_DIRECTORY_URL } from "../utils/mcpConnect";
 
@@ -98,4 +99,35 @@ describe("Genos in Claude's connector directory (MIP-3261)", () => {
         expect(link).not.toBeNull();
         expect(link?.getAttribute("target")).toBe("_blank");
     });
+
+    it.each(["en", "ja"] as const)(
+        "%s: the by-address film sits in the by-address step, after the address box (not above the directory step)",
+        (lang) => {
+            const steps = QUICK_START_COPY[lang].connect.tabs.claude.steps;
+            const kindsOf = (i: number) => (steps[i].show ?? []).map((x) => x.kind);
+            expect(kindsOf(0)).toEqual([]);
+            const by = kindsOf(1);
+            expect(by.indexOf("address")).toBe(0);
+            expect(by.indexOf("clip")).toBe(1);
+            expect(steps.flatMap((s) => s.show ?? []).filter((x) => x.kind === "clip")).toEqual([
+                { kind: "clip", name: "claude-add-connector" },
+            ]);
+        }
+    );
+
+    it.each(["en", "ja"] as const)(
+        "%s: on the Connecting guide the by-address film has its own by-address step",
+        (lang) => {
+            const steps = GUIDES.connecting;
+            const withFilm = steps.filter((s) => s.clip === "claude-add-connector");
+            expect(withFilm).toHaveLength(1);
+            expect(withFilm[0].shot).toBeUndefined();
+            expect(steps[0].clip).toBeUndefined();
+            expect(withFilm[0][lang].title).toBe(
+                lang === "en"
+                    ? "Directory limited? Add the address"
+                    : "ディレクトリが使えないときは、アドレスで追加"
+            );
+        }
+    );
 });

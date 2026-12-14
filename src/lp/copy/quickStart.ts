@@ -1,3 +1,4 @@
+import type { ClipName } from "../kit/clips";
 import type { Lang } from "../lpLang";
 
 /**
@@ -25,6 +26,7 @@ export interface QuickStartStep {
         | { kind: "term"; name: string; alt: string }
         | { kind: "shot"; name: string; alt: string }
         | { kind: "panel"; alt: string }
+        | { kind: "clip"; name: ClipName }
         | { kind: "flow"; steps: string[]; note: string }
     >;
 }
@@ -188,6 +190,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                             body: "Skip this if the directory worked. Some organizations limit it. Copy the address, the same one Genos shows under **Settings → Developer → Connect your AI**. In Claude, open **Plugins**, press **Add**, then **Add custom connector**, and paste the address, the whole of it, with nothing after it.",
                             show: [
                                 { kind: "address" },
+                                { kind: "clip", name: "claude-add-connector" },
                                 {
                                     kind: "panel",
                                     alt: "Settings, Developer in Genos: the Connect your AI panel with one tab per app and its steps.",
@@ -593,6 +596,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                             body: "ディレクトリで追加できた場合は、この手順は不要です。組織によっては、ディレクトリが制限されています。Genos の **設定 → Developer → AI を接続する** に表示されるアドレスをコピーします。Claude で **Plugins** を開き、**Add**、**Add custom connector** の順に押し、アドレスを全部、後ろに何も付けずに貼り付けます。",
                             show: [
                                 { kind: "address" },
+                                { kind: "clip", name: "claude-add-connector" },
                                 {
                                     kind: "panel",
                                     alt: "Genos の設定の Developer。アプリごとのタブと手順がある「AI を接続する」パネル。",
