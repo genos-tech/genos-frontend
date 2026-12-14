@@ -89,11 +89,20 @@ describe("Connect an AI app has every string in every locale", () => {
     });
 
     it.each(NAMES)("%s keeps the other app's own menu names in English", (name) => {
-        const steps = OTHERS[name].settings?.connectedApps?.connect?.claudeSteps ?? [];
-        expect(steps[0]).toContain("Plugins");
-        expect(steps[0]).toContain("Customize");
-        expect(steps[0]).toContain("Connectors");
-        expect(steps[0]).toContain("Add custom connector");
+        const own = OTHERS[name].settings?.connectedApps?.connect;
+        // The main path is the directory (MIP-3261): its button names and the Community label.
+        const steps = own?.claudeSteps ?? [];
+        expect(steps[0]).toContain("Connect to Claude");
+        expect(steps[0]).toContain("Add");
+        expect(steps[0]).toContain("Community");
+        expect(steps[0]).not.toContain("Customize");
+        // The fallback is the custom connector, with its menu names.
+        const fallback = own?.claudeFallback ?? "";
+        expect(fallback).toContain("Plugins");
+        expect(fallback).toContain("Customize");
+        expect(fallback).toContain("Connectors");
+        expect(fallback).toContain("Add custom connector");
+        expect((own?.claudeDirectoryLink ?? "").length).toBeGreaterThan(5);
     });
 
     it.each(NAMES)("%s: the revoke path uses this locale's own Settings labels", (name) => {
@@ -189,10 +198,16 @@ describe("Connect your AI has every string in every locale", () => {
 
     it.each(NAMES)("%s keeps the other app's own menu names in English", (name) => {
         const steps = own(name)?.claudeDesktopSteps ?? [];
-        expect(steps[0]).toContain("Plugins");
-        expect(steps[0]).toContain("Customize");
-        expect(steps[0]).toContain("Connectors");
-        expect(steps[0]).toContain("Add custom connector");
+        // The main path is the directory (MIP-3261); the custom connector is the fallback.
+        expect(steps[0]).toContain("Connect to Claude");
+        expect(steps[0]).toContain("Community");
+        expect(steps[0]).not.toContain("Customize");
+        const fallback = own(name)?.claudeDesktopFallback ?? "";
+        expect(fallback).toContain("Plugins");
+        expect(fallback).toContain("Customize");
+        expect(fallback).toContain("Connectors");
+        expect(fallback).toContain("Add custom connector");
+        expect((own(name)?.claudeDirectoryLink ?? "").length).toBeGreaterThan(5);
         expect(own(name)?.prefWhereClaudeDesktop).toContain("Settings → Profile");
     });
 

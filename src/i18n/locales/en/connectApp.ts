@@ -7,9 +7,10 @@
  * so the two cannot drift and the marketing bundle does not pull in the catalog.
  *
  * Every sentence says what genos-docs `operations/MCP_OAUTH_CLIENTS.md` and
- * `OAuthConsentPage` do. Vendor menu names (Plugins, Customize, Connectors, Add custom
- * connector) are the ones that doc records as documented by Anthropic; they were not
- * clicked through, and they stay in English in every locale.
+ * `OAuthConsentPage` do. Vendor menu names (Plugins, Customize, Connectors, Connect to Claude,
+ * Add custom connector) are the ones Anthropic's connector docs name (and the recorded
+ * claude.ai session for the custom path); they stay in English in every locale. Main path:
+ * Genos in Claude's directory (link built in code); the custom address is the fallback.
  */
 export const connectApp = {
     title: "Connect an AI app",
@@ -22,8 +23,12 @@ export const connectApp = {
     codeLabel: "Command to run",
     copyCommandAria: "Copy the command",
     claudeTitle: "claude.ai and Claude Desktop",
+    claudeDirectoryLink: "Open Genos in the directory",
+    // The fallback: for an organization that limits the directory, or a person who cannot find it.
+    claudeFallback:
+        "Can't find Genos, or does your organization limit the directory? Add it by address instead: open Plugins (or Customize, then Connectors), press Add, then Add custom connector. Paste the address above, press Continue, then Add. Then sign in as in step 2.",
     claudeSteps: [
-        "In Claude, open Plugins (or Customize, then Connectors). Press Add, then Add custom connector. Paste the address above, press Continue, then Add.",
+        "Open Genos in Claude's directory (a Community connector) and press Connect to Claude or Add, whichever the page shows.",
         "Sign in to Genos when Claude asks, choose the team and what the app may do (read, make changes, and deleting, which starts unticked), then press Allow.",
     ],
     claudeCodeTitle: "Claude Code",

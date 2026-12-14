@@ -22,7 +22,12 @@ import {
 } from "../components/layout/connectAppPanelHelpers";
 import { ConnectedAppsSection } from "../components/layout/ConnectedAppsSection";
 import { enFull as en } from "../i18n/locales/en/full";
-import { PLUGIN_COMMANDS, PLUGIN_REPO_URL, PLUGIN_ZIP_URL } from "../utils/mcpConnect";
+import {
+    CLAUDE_DIRECTORY_URL,
+    PLUGIN_COMMANDS,
+    PLUGIN_REPO_URL,
+    PLUGIN_ZIP_URL,
+} from "../utils/mcpConnect";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "tok" }),
@@ -137,7 +142,7 @@ describe("Connect your AI panel", () => {
         );
     });
 
-    it("claude.ai and Desktop: two steps, the address, and the zip link", async () => {
+    it("claude.ai and Desktop: two steps, the directory link, the fallback address, and the zip link", async () => {
         render(<ConnectedAppsSection />);
         await screen.findByTestId("mcp-plugin-command");
         await openTab(ai.tabClaudeDesktop);
@@ -145,8 +150,17 @@ describe("Connect your AI panel", () => {
         expect(screen.getAllByRole("listitem")).toHaveLength(ai.claudeDesktopSteps.length);
         // The address trap sits where the address is pasted.
         expect(screen.getByText(c.trap)).toBeTruthy();
+        // The main path is the directory (MIP-3261); the address is the fallback.
+        const directory = screen.getByRole("link", { name: ai.claudeDirectoryLink });
+        expect(directory.getAttribute("href")).toBe(CLAUDE_DIRECTORY_URL);
+        expect(directory.getAttribute("target")).toBe("_blank");
+        expect(directory.getAttribute("rel")).toContain("noopener");
+        expect(ai.claudeDesktopSteps[0]).toContain("Community");
+        expect(ai.claudeDesktopSteps[0]).toContain("Connect to Claude");
+        expect(ai.claudeDesktopSteps[0]).not.toMatch(/not listed|custom connector/i);
+        expect(screen.getByText(ai.claudeDesktopFallback)).toBeTruthy();
         // Another app's own menu names stay as it shows them.
-        expect(ai.claudeDesktopSteps[0]).toMatch(
+        expect(ai.claudeDesktopFallback).toMatch(
             /Plugins.*Customize.*Connectors.*Add custom connector/
         );
         const zip = screen.getByRole("link", { name: c.pluginZipLink });

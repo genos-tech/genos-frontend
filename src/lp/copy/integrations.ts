@@ -59,11 +59,11 @@ export const INTEGRATIONS_COPY: Record<Lang, IntegrationsCopy> = {
                 summary:
                     "Connect Claude to Genos and it can work with your tasks, comments, notes, milestones, inbox, mentions, to-dos and calendar events. It works on claude.ai, Claude Desktop and Claude Code. You sign in to Genos; no API key is needed.",
                 steps: [
-                    "In Claude, open **Plugins** (or **Customize**, then **Connectors**). Press **Add**, then **Add custom connector**. Paste this address: `{mcp}`. Press **Continue**, then **Add**.",
+                    "Open [Genos in the Claude directory](https://claude.ai/directory/connectors/genos). It is a Community connector. Press **Connect to Claude** or **Add**, whichever the page shows.",
                     "Sign in to Genos when Claude asks. Choose the team and what Claude may do (read, make changes, and deleting, which starts unticked), then press **Allow**.",
                 ],
                 facts: [
-                    "Paste the whole address, including the path at the end.",
+                    "Can't find Genos, or does your organization limit the directory? Add it as a custom connector instead: open **Plugins** (or **Customize**, then **Connectors**), press **Add**, then **Add custom connector**. Paste this address: `{mcp}`. Press **Continue**, then **Add**. Paste the whole address, including the path at the end.",
                     "Connecting an AI app needs the Core plan or above.",
                     "To disconnect, revoke the app under **Settings**, **Developer**, **Connected apps**.",
                 ],
@@ -192,11 +192,11 @@ export const INTEGRATIONS_COPY: Record<Lang, IntegrationsCopy> = {
                 summary:
                     "ClaudeをGenosにつなぐと、タスク、コメント、ノート、マイルストーン、受信箱、メンション、To-Do、カレンダーの予定を扱えます。claude.ai、Claude Desktop、Claude Codeで使えます。Genosにサインインして接続するので、API キーは不要です。",
                 steps: [
-                    "Claudeで **Plugins** を開きます（または **Customize** の **Connectors**）。**Add**、**Add custom connector** の順に押し、次のアドレスを貼り付けます: `{mcp}`。**Continue**、**Add** の順に押します。",
+                    "[Claude のディレクトリにある Genos](https://claude.ai/directory/connectors/genos) を開きます。Community コネクタです。ページに表示される **Connect to Claude** または **Add** を押します。",
                     "Claudeに求められたらGenosにサインインします。チームと、Claudeに許可すること（読み取り、変更、削除。削除は最初はオフ）を選び、**許可** を押します。",
                 ],
                 facts: [
-                    "末尾のパスまで含めて、アドレス全体を貼り付けてください。",
+                    "Genos が見つからない、または組織がディレクトリを制限している場合は、カスタムコネクタとして追加します。**Plugins**（または **Customize** の **Connectors**）を開き、**Add**、**Add custom connector** の順に押し、次のアドレスを貼り付けます: `{mcp}`。**Continue**、**Add** の順に押します。末尾のパスまで含めて、アドレス全体を貼り付けてください。",
                     "AIアプリの接続には Core プラン以上が必要です。",
                     "接続を解除するには、**設定**、**Developer**、**接続済みアプリ** でアプリを取り消します。",
                 ],

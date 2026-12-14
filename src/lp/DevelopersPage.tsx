@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 
 import { connectApp } from "../i18n/locales/en/connectApp";
 import {
+    CLAUDE_DIRECTORY_URL,
     claudeCodeAddCommand,
     mcpCoreUrl,
     mcpServerUrl,
@@ -419,10 +420,25 @@ export default function DevelopersPage() {
 
                                 <h4>{connectApp.claudeTitle}</h4>
                                 <ol>
-                                    {connectApp.claudeSteps.map((step) => (
-                                        <li key={step}>{step}</li>
+                                    {connectApp.claudeSteps.map((step, i) => (
+                                        <li key={step}>
+                                            {step}
+                                            {i === 0 && (
+                                                <>
+                                                    {" "}
+                                                    <a
+                                                        href={CLAUDE_DIRECTORY_URL}
+                                                        rel="noopener noreferrer"
+                                                        target="_blank"
+                                                    >
+                                                        {connectApp.claudeDirectoryLink}
+                                                    </a>
+                                                </>
+                                            )}
+                                        </li>
                                     ))}
                                 </ol>
+                                <p className="lp-small">{connectApp.claudeFallback}</p>
 
                                 <h4>{connectApp.claudeCodeTitle}</h4>
                                 <ol>

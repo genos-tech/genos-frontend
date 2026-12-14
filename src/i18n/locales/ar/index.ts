@@ -2408,7 +2408,7 @@ export const ar: DeepPartial<FullMessages> = {
             defaultFor: "جعل {team} الفريق الافتراضي",
             removeTeam: "إزالة",
             removeTeamNamed: "إزالة {team} من هذا التطبيق",
-            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Connect to Claude, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "ربط تطبيق ذكاء اصطناعي",
                 intro: "لا حاجة إلى مفتاح API. تتصل مرة واحدة: أضف Genos إلى تطبيقك، وسجّل الدخول عندما يُطلب منك، ثم اختر ما يمكن للتطبيق فعله.",
@@ -2420,8 +2420,11 @@ export const ar: DeepPartial<FullMessages> = {
                 codeLabel: "الأمر المطلوب تشغيله",
                 copyCommandAria: "نسخ الأمر",
                 claudeTitle: "claude.ai و Claude Desktop",
+                claudeDirectoryLink: "افتح Genos في الدليل",
+                claudeFallback:
+                    "لا تجد Genos، أو تقيّد مؤسستك الدليل؟ أضِفه بالعنوان بدلًا من ذلك: افتح Plugins (أو Customize ثم Connectors)، اضغط Add ثم Add custom connector، والصق العنوان أعلاه، ثم اضغط Continue ثم Add. بعد ذلك سجّل الدخول كما في الخطوة 2.",
                 claudeSteps: [
-                    "في Claude، افتح Plugins (أو Customize ثم Connectors). اضغط Add ثم Add custom connector، والصق العنوان أعلاه، ثم اضغط Continue ثم Add.",
+                    "في Claude، افتح Genos في الدليل (وهو موصّل Community) ثم اضغط Connect to Claude أو Add، حسب ما تعرضه الصفحة.",
                     "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يمكن للتطبيق فعله (القراءة وإجراء التغييرات والحذف، وهو غير محدد في البداية)، ثم اضغط «سماح».",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -2484,8 +2487,11 @@ export const ar: DeepPartial<FullMessages> = {
                 keyNote:
                     "هل تتصل بمفتاح API؟ يمنح المفتاح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 \u2066/genos:\u2069. المفاتيح مخصصة للسكربتات وCI والوكلاء بلا متصفح. لا تربط الطريقتين معًا: أزل الاتصال بالمفتاح بالأمر claude mcp remove genos.",
                 keyNoteLink: "مفتاح أم تسجيل دخول: الدليل",
+                claudeDirectoryLink: "افتح Genos في الدليل",
+                claudeDesktopFallback:
+                    "لا تجد Genos، أو تقيّد مؤسستك الدليل؟ أضِفه بالعنوان بدلًا من ذلك: افتح Plugins (أو Customize ثم Connectors)، اضغط Add ثم Add custom connector، والصق العنوان أدناه، ثم اضغط Continue ثم Add. بعد ذلك سجّل الدخول كما في الخطوة 2.",
                 claudeDesktopSteps: [
-                    "في Claude، افتح Plugins (أو Customize ثم Connectors). أضف Genos من الدليل؛ وإن لم يكن مدرجًا بعد فاضغط Add ثم Add custom connector، والصق العنوان أدناه، ثم اضغط Continue ثم Add.",
+                    "في Claude، افتح Genos في الدليل (وهو موصّل Community) ثم اضغط Connect to Claude أو Add، حسب ما تعرضه الصفحة.",
                     "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يُسمح لـ Claude بفعله، ثم اضغط «سماح». هذا كل شيء. قد يطلب Genos كلمة المرور مرة أخرى أولًا.",
                 ],
                 claudeDesktopAddressLabel: "عنوان الموصّل المخصص",

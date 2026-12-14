@@ -6,8 +6,10 @@
  * unlike that file it is not shared with the marketing bundle. The address and the
  * commands are built in code (`utils/mcpConnect.ts`), never written here.
  *
- * Vendor menu names (Plugins, Customize, Connectors, Add custom connector, Settings → Profile)
- * are the other app's own labels and stay as that app shows them in every locale.
+ * Vendor menu names (Plugins, Customize, Connectors, Connect to Claude, Add custom connector,
+ * Settings → Profile) are the other app's own labels and stay as that app shows them in every
+ * locale. Main path for claude.ai: add Genos from Claude's connector directory (Community label,
+ * link built in code); the custom connector address is the fallback.
  * ChatGPT's steps follow genos-docs `operations/MCP_OAUTH_CLIENTS.md` §3: the path is
  * documented by OpenAI but was never run against Genos, and the directory listing is
  * not published yet, so the text says so.
@@ -49,8 +51,12 @@ export const connectAi = {
     keyNote:
         "Connecting with an API key instead? A key gives all Genos tools and the 3 commands the Genos server offers, but not the 17 /genos: skills. Keys are for scripts, CI and agents with no browser. Never connect both: remove the key connection with claude mcp remove genos.",
     keyNoteLink: "Key or sign-in: the manual",
+    claudeDirectoryLink: "Open Genos in the directory",
+    // The fallback: for an organization that limits the directory, or a person who cannot find it.
+    claudeDesktopFallback:
+        "Can't find Genos, or does your organization limit the directory? Add it by address instead: open Plugins (or Customize, then Connectors), press Add, then Add custom connector, paste the address below, press Continue, then Add. Then sign in as in step 2.",
     claudeDesktopSteps: [
-        "In Claude, open Plugins (or Customize, then Connectors). Add Genos from the directory. If it is not listed yet, press Add, then Add custom connector, paste the address below, press Continue, then Add.",
+        "Open Genos in Claude's directory (a Community connector) and press Connect to Claude or Add, whichever the page shows.",
         "Sign in to Genos when Claude asks, choose the team and what Claude may do, then press Allow. That is all. Genos may ask for your password again first.",
     ],
     claudeDesktopAddressLabel: "Address for the custom connector",

@@ -959,7 +959,7 @@ export const hi: DeepPartial<FullMessages> = {
             defaultFor: "{team} को डिफ़ॉल्ट टीम बनाएँ",
             removeTeam: "हटाएँ",
             removeTeamNamed: "इस ऐप से {team} हटाएँ",
-            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Connect to Claude, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "AI ऐप कनेक्ट करें",
                 intro: "API कुंजी की ज़रूरत नहीं है। एक बार कनेक्ट करें: अपने ऐप में Genos जोड़ें, कहे जाने पर साइन इन करें, फिर चुनें कि ऐप क्या कर सकता है।",
@@ -971,8 +971,11 @@ export const hi: DeepPartial<FullMessages> = {
                 codeLabel: "चलाने के लिए कमांड",
                 copyCommandAria: "कमांड कॉपी करें",
                 claudeTitle: "claude.ai और Claude Desktop",
+                claudeDirectoryLink: "डायरेक्टरी में Genos खोलें",
+                claudeFallback:
+                    "Genos नहीं मिल रहा, या आपका संगठन डायरेक्टरी सीमित करता है? तो पते से जोड़ें: Plugins खोलें (या Customize, फिर Connectors), Add दबाएँ, फिर Add custom connector चुनें, ऊपर दिया गया पता चिपकाएँ, Continue और फिर Add दबाएँ। फिर चरण 2 की तरह साइन इन करें।",
                 claudeSteps: [
-                    "Claude में Plugins खोलें (या Customize, फिर Connectors)। Add दबाएँ, फिर Add custom connector चुनें, ऊपर दिया गया पता चिपकाएँ, Continue और फिर Add दबाएँ।",
+                    "Claude में डायरेक्टरी में Genos खोलें (यह एक Community कनेक्टर है) और पेज पर जो दिखे, वह Connect to Claude या Add दबाएँ।",
                     "Claude के कहने पर Genos में साइन इन करें, टीम चुनें और यह कि ऐप क्या कर सकता है (पढ़ना, बदलाव करना और हटाना, जो शुरू में अनचेक रहता है), फिर “अनुमति दें” दबाएँ।",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -1036,8 +1039,11 @@ export const hi: DeepPartial<FullMessages> = {
                 keyNote:
                     "API कुंजी से कनेक्ट कर रहे हैं? कुंजी से Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन 17 /genos: स्किल नहीं। कुंजियाँ स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट के लिए हैं। दोनों को कनेक्ट न करें: कुंजी वाला कनेक्शन claude mcp remove genos से हटाएँ।",
                 keyNoteLink: "कुंजी या साइन-इन: मैनुअल",
+                claudeDirectoryLink: "डायरेक्टरी में Genos खोलें",
+                claudeDesktopFallback:
+                    "Genos नहीं मिल रहा, या आपका संगठन डायरेक्टरी सीमित करता है? तो पते से जोड़ें: Plugins खोलें (या Customize, फिर Connectors), Add दबाएँ, फिर Add custom connector चुनें, नीचे दिया गया पता चिपकाएँ, Continue और फिर Add दबाएँ। फिर चरण 2 की तरह साइन इन करें।",
                 claudeDesktopSteps: [
-                    "Claude में Plugins खोलें (या Customize, फिर Connectors)। डायरेक्टरी से Genos जोड़ें; अगर वह अभी सूचीबद्ध नहीं है, तो Add दबाएँ, फिर Add custom connector चुनें, नीचे का पता चिपकाएँ, Continue और फिर Add दबाएँ।",
+                    "Claude में डायरेक्टरी में Genos खोलें (यह एक Community कनेक्टर है) और पेज पर जो दिखे, वह Connect to Claude या Add दबाएँ।",
                     "Claude के कहने पर Genos में साइन इन करें, टीम चुनें और यह भी कि Claude क्या कर सकता है, फिर अनुमति दें दबाएँ। बस इतना ही। उससे पहले Genos आपका पासवर्ड दोबारा माँग सकता है।",
                 ],
                 claudeDesktopAddressLabel: "कस्टम कनेक्टर का पता",

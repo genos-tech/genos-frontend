@@ -180,20 +180,18 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                     label: "claude.ai & Desktop",
                     steps: [
                         {
-                            title: "Copy the address",
-                            body: "It is the same one Genos shows under **Settings → Developer → Connect your AI**.",
+                            title: "Add Genos from the directory",
+                            body: "Open [Genos in the Claude directory](https://claude.ai/directory/connectors/genos). It is a Community connector. Press **Connect to Claude** or **Add**, whichever the page shows.",
+                        },
+                        {
+                            title: "Directory limited? Add the address",
+                            body: "Skip this if the directory worked. Some organizations limit it. Copy the address, the same one Genos shows under **Settings → Developer → Connect your AI**. In Claude, open **Plugins**, press **Add**, then **Add custom connector**, and paste the address, the whole of it, with nothing after it.",
                             show: [
                                 { kind: "address" },
                                 {
                                     kind: "panel",
                                     alt: "Settings, Developer in Genos: the Connect your AI panel with one tab per app and its steps.",
                                 },
-                            ],
-                        },
-                        {
-                            title: "Add the connector in Claude",
-                            body: "Add Genos from the directory. If it is not listed yet, press **Add**, then **Add custom connector**, and paste the address, the whole of it, with nothing after it.",
-                            show: [
                                 {
                                     kind: "flow",
                                     steps: [
@@ -587,20 +585,18 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                     label: "claude.ai と Desktop",
                     steps: [
                         {
-                            title: "アドレスをコピーする",
-                            body: "Genos の **設定 → Developer → AI を接続する** に表示されるものと同じです。",
+                            title: "ディレクトリから Genos を追加する",
+                            body: "[Claude のディレクトリにある Genos](https://claude.ai/directory/connectors/genos) を開きます。Community コネクタです。ページに表示される **Connect to Claude** または **Add** を押します。",
+                        },
+                        {
+                            title: "ディレクトリが使えないときは、アドレスで追加",
+                            body: "ディレクトリで追加できた場合は、この手順は不要です。組織によっては、ディレクトリが制限されています。Genos の **設定 → Developer → AI を接続する** に表示されるアドレスをコピーします。Claude で **Plugins** を開き、**Add**、**Add custom connector** の順に押し、アドレスを全部、後ろに何も付けずに貼り付けます。",
                             show: [
                                 { kind: "address" },
                                 {
                                     kind: "panel",
                                     alt: "Genos の設定の Developer。アプリごとのタブと手順がある「AI を接続する」パネル。",
                                 },
-                            ],
-                        },
-                        {
-                            title: "Claude にコネクタを追加する",
-                            body: "ディレクトリから Genos を追加します。まだ掲載されていない場合は **Add**、**Add custom connector** の順に押し、アドレスを全部、後ろに何も付けずに貼り付けます。",
-                            show: [
                                 {
                                     kind: "flow",
                                     steps: [
