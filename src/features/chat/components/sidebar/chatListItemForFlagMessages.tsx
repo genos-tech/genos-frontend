@@ -603,6 +603,8 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                     sx={{
                         fontWeight: 600,
                         lineHeight: 1.3,
+                        maxWidth: "100%",
+                        minWidth: 0,
                     }}
                     noWrap
                 >
@@ -875,7 +877,12 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                         justifyContent="space-between"
                         spacing={1.5}
                     >
-                        <Stack alignItems="center" direction="row" spacing={1}>
+                        <Stack
+                            alignItems="center"
+                            direction="row"
+                            spacing={1}
+                            sx={{ flex: 1, minWidth: 0 }}
+                        >
                             <div>{renderAvatar()}</div>
 
                             <Stack
@@ -884,9 +891,20 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                                 flexWrap="wrap"
                                 id={nameIds.title}
                                 spacing={0.5}
+                                sx={{ minWidth: 0 }}
+                                useFlexGap
                             >
                                 {renderChatNameChip()}
-                                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        flexWrap: "wrap",
+                                        gap: 0.5,
+                                        minWidth: 0,
+                                        // A long project name is cut, not run into the time.
+                                        "& > .MuiChip-root": { maxWidth: "100%", minWidth: 0 },
+                                    }}
+                                >
                                     {renderProjectChips()}
                                     {/* "Task comment" already says PM and thread. */}
                                     {flaggedMessage.taskCommentId == null && renderChatTypeChip()}
@@ -901,7 +919,13 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                         </Stack>
 
                         {/* Right-aligned content */}
-                        <Stack alignItems="center" direction="row" id={nameIds.time} spacing={1}>
+                        <Stack
+                            alignItems="center"
+                            direction="row"
+                            id={nameIds.time}
+                            spacing={1}
+                            sx={{ flexShrink: 0 }}
+                        >
                             <Typography
                                 level="body-xs"
                                 sx={{

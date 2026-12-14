@@ -72,11 +72,14 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
             spacing={1.5}
             sx={{ minHeight: 32 }}
         >
+            {/* `useFlexGap`: the default spacing is a margin on each child, and the chips'
+                `display: contents` box has none, so they touched the avatar (MIP-3270). */}
             <Stack
                 alignItems="center"
                 direction="row"
                 spacing={1.25}
                 sx={{ minWidth: 0, flex: 1 }}
+                useFlexGap
             >
                 <Box
                     sx={{

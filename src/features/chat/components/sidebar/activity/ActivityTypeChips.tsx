@@ -204,6 +204,7 @@ export const ActivityTypeChips: React.FC<ActivityTypeChipsProps> = ({
                 flexWrap: "wrap",
                 alignItems: "center",
             }}
+            useFlexGap
         >
             {showProjectAndTaskChips && (
                 <>
