@@ -38,5 +38,5 @@ Connected AI apps need the Core plan or above.
 ## How to start
 
 1. Connect Claude under **Settings → Developer → Connected apps**.
-2. Add the Genos plugin if you use Claude Code, or upload it on claude.ai.
+2. Add the Genos plugin. In Claude Code, run the two commands shown there. On claude.ai, add it from [Claude's directory](https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory).
 3. At the end of today, run the wrap-up and fix one thing it finds.

@@ -8,8 +8,9 @@
  *
  * Every sentence says what genos-docs `operations/MCP_OAUTH_CLIENTS.md` and
  * `OAuthConsentPage` do. Vendor menu names (Plugins, Customize, Connectors, Connect to Claude,
- * Add custom connector) are the ones Anthropic's connector docs name (and the recorded
- * claude.ai session for the custom path); they stay in English in every locale. Main path:
+ * Add custom connector, Add, Install, Upload plugin) are the ones Anthropic's connector and plugin
+ * docs name (and the recorded claude.ai session for the custom path); they stay in English in every
+ * locale. Main path:
  * Genos in Claude's directory (link built in code); the custom address is the fallback.
  */
 export const connectApp = {
@@ -51,7 +52,11 @@ export const connectApp = {
         "The plugin adds Genos skills you call by name, such as /genos:catchup. Claude Code gets it in the steps above. The connection works without it.",
     pluginCopyAria: "Copy the plugin commands",
     pluginDesktopLabel:
-        "claude.ai or Claude Desktop: download the zip, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.",
+        "To get the /genos: skills, open the Genos plugin in Claude's directory and press Add or Install, whichever the page shows.",
+    pluginDirectoryLink: "Open the Genos plugin in the directory",
+    // The fallback: for an organization that limits the directory, or a person who cannot find it.
+    pluginZipFallback:
+        "Can't find it, or does your organization limit the directory? Download the zip instead, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.",
     pluginRepoLink: "Plugin page on GitHub",
     pluginZipLink: "Download the zip",
     pluginNote: "The plugin needs the same plan as the connector: Core or above.",

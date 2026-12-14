@@ -31,6 +31,7 @@ import { fetchAgentFeatures } from "../../services/agentApi";
 import { g } from "../../theme/tokens";
 import {
     CLAUDE_DIRECTORY_URL,
+    CLAUDE_PLUGIN_DIRECTORY_URL,
     claudeCodeAddCommand,
     PLUGIN_COMMANDS,
     PLUGIN_REPO_URL,
@@ -558,15 +559,35 @@ export const ConnectAppPanel = ({
                                             <Button
                                                 color="neutral"
                                                 component="a"
-                                                href={PLUGIN_ZIP_URL}
+                                                href={CLAUDE_PLUGIN_DIRECTORY_URL}
                                                 rel="noopener noreferrer"
                                                 size="sm"
                                                 target="_blank"
                                                 variant="outlined"
+                                                endDecorator={
+                                                    <OpenInNewRoundedIcon
+                                                        aria-hidden="true"
+                                                        sx={{ fontSize: 16 }}
+                                                    />
+                                                }
                                             >
-                                                {c.pluginZipLink}
+                                                {c.pluginDirectoryLink}
                                             </Button>
                                         </Box>
+                                        {/* The fallback: the release zip, uploaded by hand. */}
+                                        <Typography
+                                            level="body-xs"
+                                            sx={{ color: g.text.secondary }}
+                                        >
+                                            {c.pluginZipFallback}{" "}
+                                            <Link
+                                                href={PLUGIN_ZIP_URL}
+                                                rel="noopener noreferrer"
+                                                target="_blank"
+                                            >
+                                                {c.pluginZipLink}
+                                            </Link>
+                                        </Typography>
                                     </Stack>
                                 </Stack>
                             </TabPanel>
