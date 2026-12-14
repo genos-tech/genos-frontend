@@ -64,6 +64,14 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
     const rawChatName = resolvedFromChatList || activity.chatName;
     const resolvedChatName = rawChatName === "?" ? "" : rawChatName;
 
+    // DM, GM and the task / note surfaces (1, 2, 5-8) have a title of their own.
+    const hasTitle = activity.chatType === 1 || activity.chatType === 2 || activity.chatType >= 5;
+    const title = !hasTitle
+        ? ""
+        : activity.chatType === 1 && isYou
+          ? `${resolvedChatName} ${t.chat.sidebar.youSuffix}`
+          : resolvedChatName;
+
     return (
         <Stack
             alignItems="center"
@@ -106,9 +114,8 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
                     the user can scan "Mentioned in: <title>" at a glance.
                     PM (3) and chat_type=4 surfaces self-label via the
                     chips and have no separate human name to show. */}
-                {(activity.chatType === 1 ||
-                    activity.chatType === 2 ||
-                    activity.chatType >= 5) && (
+                {/* No empty element when there is no name: with a gap it would add a second one. */}
+                {title && (
                     <Typography
                         id={ids?.title}
                         level="title-sm"
@@ -121,9 +128,7 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
                         }}
                         noWrap
                     >
-                        {activity.chatType === 1 && isYou
-                            ? `${resolvedChatName} ${t.chat.sidebar.youSuffix}`
-                            : resolvedChatName}
+                        {title}
                     </Typography>
                 )}
 
