@@ -4,6 +4,7 @@ import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
+import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import {
     Alert,
     Box,
@@ -29,6 +30,7 @@ import { withTasks } from "../../i18n/sections/tasks";
 import { fetchAgentFeatures } from "../../services/agentApi";
 import { g } from "../../theme/tokens";
 import {
+    CLAUDE_DIRECTORY_URL,
     claudeCodeAddCommand,
     PLUGIN_COMMANDS,
     PLUGIN_REPO_URL,
@@ -505,25 +507,46 @@ export const ConnectAppPanel = ({
                                 <Stack spacing={1.5}>
                                     <Steps
                                         items={ai.claudeDesktopSteps}
-                                        after={
-                                            address
-                                                ? {
-                                                      index: 0,
-                                                      node: (
-                                                          <CopyBox
-                                                              label={ai.claudeDesktopAddressLabel}
-                                                              testId="mcp-address"
-                                                              text={address}
-                                                          />
-                                                      ),
-                                                  }
-                                                : undefined
-                                        }
+                                        after={{
+                                            index: 0,
+                                            node: (
+                                                <Button
+                                                    component="a"
+                                                    href={CLAUDE_DIRECTORY_URL}
+                                                    rel="noopener noreferrer"
+                                                    size="sm"
+                                                    target="_blank"
+                                                    endDecorator={
+                                                        <OpenInNewRoundedIcon
+                                                            aria-hidden="true"
+                                                            sx={{ fontSize: 16 }}
+                                                        />
+                                                    }
+                                                >
+                                                    {ai.claudeDirectoryLink}
+                                                </Button>
+                                            ),
+                                        }}
                                     />
-                                    {/* The trap is about the pasted address and names Claude, so only this tab shows it. */}
-                                    <Alert color="warning" size="sm" variant="soft">
-                                        {c.trap}
-                                    </Alert>
+                                    {/* The fallback: add the address by hand. The trap is about that pasted address and names Claude, so only this tab shows it. */}
+                                    <Stack spacing={0.75}>
+                                        <Typography
+                                            level="body-xs"
+                                            sx={{ color: g.text.secondary }}
+                                        >
+                                            {ai.claudeDesktopFallback}
+                                        </Typography>
+                                        {address && (
+                                            <CopyBox
+                                                label={ai.claudeDesktopAddressLabel}
+                                                testId="mcp-address"
+                                                text={address}
+                                            />
+                                        )}
+                                        <Alert color="warning" size="sm" variant="soft">
+                                            {c.trap}
+                                        </Alert>
+                                    </Stack>
                                     <Stack spacing={0.75}>
                                         <Typography
                                             level="body-xs"

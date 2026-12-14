@@ -55,6 +55,11 @@ export const claudeCodeAddCommand = (url: string): string =>
  */
 export const PLUGIN_REPO_URL = "https://github.com/genos-tech/genos-claude-plugin";
 export const PLUGIN_ZIP_URL = `${PLUGIN_REPO_URL}/releases/latest/download/genos-claude-plugin.zip`;
+/**
+ * Genos in Claude's connector directory (a Community connector, published 2026-12-14). A public
+ * address, so it lives here in code, never in an i18n catalog (connectAppLocales.test checks that).
+ */
+export const CLAUDE_DIRECTORY_URL = "https://claude.ai/directory/connectors/genos";
 /** The two Claude Code commands, one per line, typed in a chat. */
 export const PLUGIN_COMMANDS = [
     "/plugin marketplace add genos-tech/genos-claude-plugin",

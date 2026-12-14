@@ -27,8 +27,10 @@ If you do not want the plugin, run the one terminal command the panel also shows
 
 **claude.ai and Claude Desktop**
 
-1. In Claude, open Plugins. If your sidebar shows Customize instead, open Customize, then Connectors. Add Genos from the directory. If it is not listed yet, press Add, then Add custom connector, paste the address, press Continue, then Add.
+1. Open [Genos in the Claude directory](https://claude.ai/directory/connectors/genos). It is a Community connector. Press Connect to Claude or Add, whichever the page shows.
 2. Sign in to Genos when Claude asks. Choose the team and what Claude may do, then press Allow. That is all.
+
+If you cannot find Genos, or your organization limits the directory, add it by its address instead. In Claude, open Plugins. If your sidebar shows Customize instead, open Customize, then Connectors. Press Add, then Add custom connector, paste the address from the panel, press Continue, then Add. Then sign in as in step 2.
 
 The plugin is optional here. To add it, download the zip from the panel, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.
 

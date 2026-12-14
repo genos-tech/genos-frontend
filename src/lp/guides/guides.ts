@@ -593,16 +593,28 @@ export const GUIDES: Record<string, GuideStep[]> = {
     connecting: [
         {
             shot: "connect",
-            clip: "claude-add-connector",
             en: {
                 title: "Connect Claude, no API key",
                 line: "Connect once. Settings → Developer, Core and above.",
-                pins: ["Pick your app", "Follow its steps: copy and paste"],
+                pins: ["Pick your app", "Follow its steps"],
             },
             ja: {
                 title: "APIキー不要でClaudeを接続",
                 line: "接続は一度だけ。設定 → Developer、Core以上。",
-                pins: ["使うアプリを選ぶ", "手順どおりにコピーして貼り付け"],
+                pins: ["使うアプリを選ぶ", "手順どおりに進める"],
+            },
+        },
+        {
+            // The film shows the by-address path (copy the address, Add custom connector, Allow), so it
+            // sits under its own title, next to the manual's by-address paragraph (MIP-3261).
+            clip: "claude-add-connector",
+            en: {
+                title: "Directory limited? Add the address",
+                line: "Copy the address, add it in Claude, and press Allow.",
+            },
+            ja: {
+                title: "ディレクトリが使えないときは、アドレスで追加",
+                line: "アドレスをコピーしてClaudeに追加し、「許可」を押します。",
             },
         },
         {

@@ -14,7 +14,7 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * planned. Public and auth-free, like /migrate and /developers.
  *
  * Copy is in `copy/integrations.ts`; every claim there is checked against code or a document in the
- * findings note on MIP-1253. Inline markup: **bold**, `code`, [label](/path) or [label](/path#anchor).
+ * findings note on MIP-1253. Inline markup: **bold**, `code`, [label](/path), [label](/path#anchor) or [label](https://…) for another site.
  * `{mcp}` and `{mcpKey}` become the live MCP addresses, built by the same functions as /developers
  * and Settings, so they cannot drift. The `TODO(copy)` markers are for Ken's review and never shown.
  */
@@ -51,7 +51,12 @@ function Inline({ text }: { text: string }): ReactNode {
                     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
                     if (link) {
                         const [, label, href] = link;
-                        return (
+                        // An address outside Genos (Claude's directory) is a plain link in a new tab.
+                        return /^https:\/\//.test(href) ? (
+                            <a key={i} href={href} rel="noopener noreferrer" target="_blank">
+                                {label}
+                            </a>
+                        ) : (
                             <Link key={i} to={href}>
                                 {label}
                             </Link>
