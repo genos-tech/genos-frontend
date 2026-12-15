@@ -131,6 +131,10 @@ type TaskCommentBubbleProps = {
     viaApp?: ViaApp | null;
 };
 
+// A virtualized row must include its reaction chips in its first measured
+// render, not grow after mounting. Share the empty value to avoid a second render.
+const NO_REACTIONS: ReactionProps[] = [];
+
 const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
     const {
         socket,
@@ -210,7 +214,7 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
 
     // Reaction handling
     const [showUnderBarOption, setShowUnderBarOption] = useState(false);
-    const [reactions, setReactions] = useState<ReactionProps[]>([]);
+    const [reactions, setReactions] = useState<ReactionProps[]>(comment.reactions ?? NO_REACTIONS);
     const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false);
     const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
     // Per-bubble wrap toggles. Same CSS-class approach as the chat
@@ -244,9 +248,9 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
     );
 
     useEffect(() => {
-        if (comment.reactions) {
-            setReactions(comment.reactions);
-        }
+        // A partial/local comment may omit reactions. Only an authoritative
+        // array (including []) replaces an optimistic pick.
+        if (comment.reactions) setReactions(comment.reactions);
     }, [comment]);
 
     // Toggles the picked emoji. Kept in a ref so only a pick runs it, not a
