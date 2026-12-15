@@ -1088,6 +1088,33 @@ describe("useTodoGroups — a scheduled to-do's day is claimed on the server (MI
         expect(releaseDayMock).not.toHaveBeenCalled();
     });
 
+    // The tests above answer a claim with no `item`, as an api that predates it does: the
+    // client creates the to-do itself. The api now creates it with the claim.
+    it("shows the to-do the server made with the claim, and creates none itself", async () => {
+        claimDayMock.mockResolvedValue({ ...won(), item: created() });
+        // The first read is before the claim (no day yet); the next one has what it made.
+        loadTodoSchedulesMock.mockResolvedValue([mkSchedule()]);
+        loadTodoRemindersMock.mockResolvedValue([]);
+        loadTodoGroupsMock.mockResolvedValueOnce([]);
+        loadTodoGroupsMock.mockResolvedValue([
+            { ...seedGroup(), localDate: today(), items: [created()] },
+        ]);
+        const { result } = renderHook(() => useTodoGroups(myself, "token"));
+        await flush();
+        expect(claimDayMock).toHaveBeenCalledTimes(1);
+        expect(createTodoItemMock).not.toHaveBeenCalled();
+        expect(releaseDayMock).not.toHaveBeenCalled();
+        const todayGroup = result.current.groups.find((g) => g.localDate === today());
+        expect(todayGroup?.items.map((i) => i.title)).toEqual(["Daily standup"]);
+    });
+
+    it("creates nothing when the server says the day already has the to-do", async () => {
+        claimDayMock.mockResolvedValue({ ...won(), item: null });
+        await mount([mkSchedule()]);
+        expect(createTodoItemMock).not.toHaveBeenCalled();
+        expect(releaseDayMock).not.toHaveBeenCalled();
+    });
+
     it("does not ask for a day the cursor says is done, or for a paused rule", async () => {
         await mount([
             mkSchedule({ scheduleId: 1, lastMaterializedDate: today() }),
