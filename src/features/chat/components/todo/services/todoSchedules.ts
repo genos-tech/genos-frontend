@@ -2,7 +2,7 @@ import axios from "axios";
 
 import { authApi } from "../../../../../services/api";
 import { UserProps } from "../../../../../types/admin";
-import { TodoScheduleProps } from "../../../../../types/chat";
+import { TodoItemProps, TodoScheduleProps } from "../../../../../types/chat";
 
 // Mirrors todoItems.ts: thin axios wrappers over /todo/schedules/,
 // mapping the client's camelCase to the server's snake_case request body.
@@ -136,13 +136,17 @@ export const deleteTodoSchedule = async (
 
 // Claiming a day (MIP-3052). A schedule's item for a day is created by whichever client gets here
 // first: two tabs, browsers or devices that opened the app together each saw "not done today" and
-// each created it. The server moves the schedule's cursor to `date` in one conditional update and
-// says whether THIS call moved it; only then does the caller create the item.
+// each created it. The server moves the schedule's cursor to `date` in one conditional update and,
+// in the same transaction, creates the item. A client that claimed and then created in a second
+// request could stop between them (the computer going back to sleep), and the day was lost.
 export interface ClaimTodoScheduleDayResult {
     // True for the one call that got the day.
     claimed: boolean;
     // The schedule as the server holds it now (a client that lost adopts its cursor).
     schedule: TodoScheduleProps;
+    // The to-do the server made with the claim; null when it made none (the claim was lost, or
+    // the day already had it). Absent from an api that predates it: the caller creates the item.
+    item?: TodoItemProps | null;
 }
 
 // Undefined when the request failed (offline, server error): nothing was claimed.
@@ -154,7 +158,10 @@ export const claimTodoScheduleDay = async (
     try {
         const api = authApi(accessToken);
         if (!api) return;
-        const res = await api.post(`/todo/schedules/${scheduleId}/claim/`, { date });
+        const res = await api.post(`/todo/schedules/${scheduleId}/claim/`, {
+            date,
+            create_item: true,
+        });
         return res.data as ClaimTodoScheduleDayResult;
     } catch (error) {
         if (axios.isAxiosError(error)) {
