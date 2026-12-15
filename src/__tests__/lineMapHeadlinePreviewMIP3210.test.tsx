@@ -4,7 +4,7 @@
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastHost } from "../components/ui/feedback/Toast";
 import { __resetToasts } from "../components/ui/feedback/toastStore";
@@ -95,6 +95,14 @@ const drag = (c: HTMLElement, id: number, days: number) => {
     pointer(window, "move", from + days * day);
     return from + days * day;
 };
+
+// The view reads the clock while a date is dragged: give it the day the schedule is built on.
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${TODAY}T12:00:00`) });
+});
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 beforeEach(() => {
     __resetToasts();
