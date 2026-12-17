@@ -118,9 +118,29 @@ export const resetNoteTags = () => {
 const current = (teamId: string | null | undefined): Snapshot =>
     snapshot.teamId === teamId ? snapshot : EMPTY;
 
+/** One array per note while nothing changed, so a memoized row is not re-rendered for nothing. */
+const tagsOfNote = (snap: Snapshot, key: TagKey): NoteTagWithUsage[] => {
+    let cache = resolvedCache.get(snap);
+    if (!cache) resolvedCache.set(snap, (cache = new Map()));
+    let tags = cache.get(key);
+    if (!tags) cache.set(key, (tags = resolve(snap, snap.links.get(key))));
+    return tags;
+};
+
 /** What `tagIds` name, in vocabulary order. */
 const resolve = (snap: Snapshot, tagIds: readonly number[] | undefined): NoteTagWithUsage[] =>
     tagIds?.length ? snap.tags.filter((tag) => tagIds.includes(tag.tagId)) : [];
+
+/**
+ * The tags one note carries, for a row that lists many notes (the sidebar, a task's Notes tab):
+ * each row reads the store itself, so no list has to thread a lookup down to its rows. The store
+ * holds one team at a time and a row only ever shows that team's notes, so it needs no team.
+ * Mounting `useNoteTags` somewhere on the page is what loads the store.
+ */
+export const useNoteRowTags = (noteType: number, noteId: number): readonly NoteTagWithUsage[] => {
+    const snap = useSyncExternalStore(subscribe, getSnapshot);
+    return tagsOfNote(snap, noteTagKey(noteType, noteId));
+};
 
 export interface NoteTagsApi {
     tags: readonly NoteTagWithUsage[];
@@ -160,16 +180,7 @@ export const useNoteTags = (myself: UserProps | null | undefined): NoteTagsApi =
     const reload = useCallback(() => refreshNoteTags(myself, accessToken), [myself, accessToken]);
 
     const tagsOf = useCallback(
-        (noteType: number, noteId: number) => {
-            // One array per note while nothing changed, so a memoized row is not re-rendered
-            // for nothing.
-            let cache = resolvedCache.get(snap);
-            if (!cache) resolvedCache.set(snap, (cache = new Map()));
-            const key = noteTagKey(noteType, noteId);
-            let tags = cache.get(key);
-            if (!tags) cache.set(key, (tags = resolve(snap, snap.links.get(key))));
-            return tags;
-        },
+        (noteType: number, noteId: number) => tagsOfNote(snap, noteTagKey(noteType, noteId)),
         [snap]
     );
     const tagIdsOf = useCallback(

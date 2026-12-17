@@ -214,6 +214,7 @@ export const notes = {
         deleteFailed: "Couldn't delete the tag.",
         atLimit: "A note can have up to {max} tags.",
         filterBy: "Filter by tag",
+        filterByActive: "Filter by tag ({count})",
         filterClear: "Clear tag filter",
         noMatch: "No notes with these tags",
     },

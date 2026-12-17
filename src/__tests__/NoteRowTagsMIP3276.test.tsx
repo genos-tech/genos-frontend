@@ -1,0 +1,147 @@
+/**
+ * MIP-3276: a note's tags in the sidebar's rows (Recents and Unread, Favorites, the tree) and in
+ * a task's Notes tab: the first tag and "+N", never all of them.
+ */
+
+import { List } from "@mui/joy";
+import { CssVarsProvider } from "@mui/joy/styles";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { FavoriteNoteItem } from "../features/notes/common/components/FavoriteNoteItem";
+import { NoteTreeRenderer } from "../features/notes/common/components/NoteTreeRenderer";
+import { RecentNoteItem } from "../features/notes/common/components/RecentNoteItem";
+import { NoteUnreadProvider } from "../features/notes/common/context/NoteUnreadContext";
+import { resetNoteTags, useNoteTags } from "../features/notes/tags/noteTagsStore";
+import type { NoteManagementState } from "../hooks/notes/useNoteManagement";
+import type { UserProps } from "../types/admin";
+import type { NoteTagWithUsage } from "../types/notes";
+
+vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
+
+const api = vi.hoisted(() => ({
+    loadNoteTags: vi.fn(),
+    loadNoteTagLinks: vi.fn(),
+    createNoteTag: vi.fn(),
+    updateNoteTag: vi.fn(),
+    deleteNoteTag: vi.fn(),
+    setNoteTags: vi.fn(),
+}));
+vi.mock("../features/notes/tags/services/noteTags", () => api);
+
+const me = { userId: "u1", teamId: "team-1" } as UserProps;
+const tag = (tagId: number, name: string) =>
+    ({
+        tagId,
+        name,
+        color: "#ffa823",
+        textColor: "#000000",
+        isDefault: false,
+        noteCount: 1,
+    }) as NoteTagWithUsage;
+
+const useNM = {
+    currentNoteType: 1,
+    tabsApi: { activeTab: null },
+    setCurrentNoteType: vi.fn(),
+    loadNote: vi.fn(),
+    isNoteFavorited: () => false,
+    toggleFavorite: vi.fn(),
+    isNodeExpanded: () => false,
+    toggleNodeExpanded: vi.fn(),
+} as unknown as NoteManagementState;
+
+const note = (noteId: number, title: string) => ({
+    noteType: 1,
+    noteId,
+    parentNoteId: null,
+    title,
+    tsUpdated: "",
+});
+
+// Note 1 has three tags, note 2 has one, note 3 none.
+const Loader = () => {
+    useNoteTags(me);
+    return null;
+};
+const page = (rows: React.ReactNode) =>
+    render(
+        <NoteUnreadProvider value={{ isUnread: () => false, markRead: vi.fn(), unreadNotes: [] }}>
+            <CssVarsProvider>
+                <Loader />
+                <List>{rows}</List>
+            </CssVarsProvider>
+        </NoteUnreadProvider>
+    );
+
+const rowOf = (title: string) => screen.getByText(title).closest("li") as HTMLElement;
+const names = (row: HTMLElement) =>
+    Array.from(row.querySelectorAll("[data-note-tag]")).map((n) => n.textContent);
+const more = (row: HTMLElement) => row.querySelector("[data-note-tag-more]")?.textContent ?? null;
+
+beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    resetNoteTags();
+    api.loadNoteTags.mockResolvedValue([tag(1, "Decision"), tag(2, "Plan"), tag(3, "Retro")]);
+    api.loadNoteTagLinks.mockResolvedValue([
+        { noteType: 1, noteId: 1, tagIds: [1, 2, 3] },
+        { noteType: 1, noteId: 2, tagIds: [2] },
+    ]);
+});
+afterEach(cleanup);
+
+describe("a sidebar row's tags", () => {
+    it("a Recents row: the first tag and +2, on its second line", async () => {
+        page(
+            <>
+                <RecentNoteItem
+                    locate={() => "My Notes"}
+                    note={note(1, "Many")}
+                    noteType={1}
+                    useNM={useNM}
+                />
+                <RecentNoteItem
+                    locate={() => "My Notes"}
+                    note={note(2, "One")}
+                    noteType={1}
+                    useNM={useNM}
+                />
+                <RecentNoteItem
+                    locate={() => "My Notes"}
+                    note={note(3, "None")}
+                    noteType={1}
+                    useNM={useNM}
+                />
+            </>
+        );
+        await screen.findAllByText("Decision");
+        expect(names(rowOf("Many"))).toEqual(["Decision"]);
+        expect(more(rowOf("Many"))).toBe("+2");
+        expect(names(rowOf("One"))).toEqual(["Plan"]);
+        expect(more(rowOf("One"))).toBeNull();
+        expect(names(rowOf("None"))).toEqual([]);
+    });
+
+    it("a Favorites row", async () => {
+        page(<FavoriteNoteItem note={note(1, "Many")} noteType={1} useNM={useNM} />);
+        await screen.findByText("Decision");
+        expect(names(rowOf("Many"))).toEqual(["Decision"]);
+        expect(more(rowOf("Many"))).toBe("+2");
+    });
+
+    it("a tree row, in the trailing slot", async () => {
+        page(
+            <NoteTreeRenderer
+                createChildNoteList={() => null}
+                currentChain={[]}
+                node={{ ...note(2, "One"), children: [] }}
+                noteType={8}
+                useNM={useNM}
+            />
+        );
+        await screen.findByText("Plan");
+        const row = rowOf("One");
+        expect(names(row)).toEqual(["Plan"]);
+        expect(row.querySelector(".NavItem-trailing [data-note-tag]")).not.toBeNull();
+    });
+});

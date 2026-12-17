@@ -3645,6 +3645,7 @@ export const zh: DeepPartial<FullMessages> = {
             deleteFailed: "无法删除标签。",
             atLimit: "一篇笔记最多可有 {max} 个标签。",
             filterBy: "按标签筛选",
+            filterByActive: "按标签筛选（{count}）",
             filterClear: "清除标签筛选",
             noMatch: "没有带这些标签的笔记",
         },

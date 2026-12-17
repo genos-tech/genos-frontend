@@ -22,7 +22,7 @@ export const NoteSearchBar = ({
     onNewNote,
     onReopen,
     barRef,
-    below,
+    filterAction,
 }: {
     value: string;
     onChange: (value: string) => void;
@@ -31,8 +31,8 @@ export const NoteSearchBar = ({
     onReopen?: () => void;
     /** The element holding the field and the New note button (see `useNoteFilter`). */
     barRef?: Ref<HTMLDivElement>;
-    /** MIP-3276: the tag filter's row, inside the same "bar" so a click on it is not "outside". */
-    below?: ReactNode;
+    /** MIP-3276: the "Filter by tag" button, between the field and "New note". */
+    filterAction?: ReactNode;
 }) => {
     const { t } = useTranslation();
     const input = useRef<HTMLInputElement | null>(null);
@@ -91,6 +91,7 @@ export const NoteSearchBar = ({
                         else input.current?.blur();
                     }}
                 />
+                {filterAction}
                 <AppTooltip title={t.notes.list.newNote}>
                     <IconButton
                         aria-label={t.notes.list.newNote}
@@ -103,7 +104,6 @@ export const NoteSearchBar = ({
                     </IconButton>
                 </AppTooltip>
             </Box>
-            {below}
         </Box>
     );
 };

@@ -376,14 +376,9 @@ export const NoteHeaderActions = ({
                 <TaskInfoPill task={currentTask} onOpen={onOpenTask} />
             )}
 
-            {/* Tags (MIP-3276). On a phone the ⋮ menu opens the same dialog. */}
+            {/* Tags (MIP-3276): shown here; "Add tag" is in the ⋮ menu. */}
             {!isMobile && activeNoteId != null && (
-                <NoteTagsControl
-                    myself={myself}
-                    noteId={activeNoteId}
-                    noteType={noteType}
-                    onEdit={canTag ? () => setTagsOpen(true) : undefined}
-                />
+                <NoteTagsControl myself={myself} noteId={activeNoteId} noteType={noteType} />
             )}
 
             {/* Member avatar strip + Share button.
@@ -645,10 +640,9 @@ export const NoteHeaderActions = ({
                     {
                         id: "tags",
                         kind: "tags",
-                        label: t.notes.tags.manage,
+                        label: t.notes.tags.add,
                         icon: <SellOutlinedIcon sx={{ fontSize: 18 }} />,
-                        // The strip holds the button on a desktop.
-                        visible: isMobile && canTag,
+                        visible: canTag,
                         onClick: () => setTagsOpen(true),
                     },
                     {

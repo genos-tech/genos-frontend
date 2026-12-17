@@ -72,7 +72,7 @@ import {
 import { ModalDeleteFolder } from "../../my-notes/modals/ModalDeleteFolder";
 import { ModalFolderName } from "../../my-notes/modals/ModalFolderName";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
-import { NoteTagFilterRow } from "../../tags/NoteTagFilterRow";
+import { NoteTagFilterMenu } from "../../tags/NoteTagFilterMenu";
 import { useNoteTags } from "../../tags/noteTagsStore";
 import {
     TeamFolderActionHandlers,
@@ -1954,8 +1954,8 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 <NoteSearchBar
                     barRef={noteFilter.barRef}
                     value={filterQuery}
-                    below={
-                        <NoteTagFilterRow
+                    filterAction={
+                        <NoteTagFilterMenu
                             selected={filterTagIds}
                             tags={noteTags.tags}
                             onClear={noteFilter.clearTags}
@@ -1993,7 +1993,6 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                         locate={locateNote}
                         query={filterQuery}
                         result={filterResult}
-                        tagsOf={noteTags.tagsOf}
                         useNM={rowNM}
                         onKeyDown={noteFilter.onResultsKeyDown}
                         onOpened={noteFilter.onOpened}

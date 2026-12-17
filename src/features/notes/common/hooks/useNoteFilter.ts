@@ -1,5 +1,7 @@
 import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import { NOTE_FILTER_INSIDE_ATTR } from "../../tags/NoteTagFilterMenu";
+
 /**
  * The open/closed state of the notes sidebar's filter results (MIP-1435).
  *
@@ -16,8 +18,9 @@ import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
  *     which also clears the tag filter and puts the focus back in the field instead of dropping
  *     it on the page.
  *
- * Only the field and the results count as "inside", and the results hold no portaled menu (a
- * result's star is a plain button), so a DOM `contains` check is enough.
+ * The field and the results count as "inside", and so does the tag menu (MIP-3276), which is
+ * portaled and so marked with an attribute instead. The results hold no portaled menu (a result's
+ * star is a plain button), so a DOM `contains` check is enough for them.
  */
 export const useNoteFilter = () => {
     const [query, setQueryState] = useState("");
@@ -54,6 +57,8 @@ export const useNoteFilter = () => {
             const target = event.target as Node | null;
             if (!target) return;
             if (barRef.current?.contains(target) || resultsRef.current?.contains(target)) return;
+            // The tag menu is portaled out of the bar, but it is the bar's.
+            if ((target as Element).closest?.(`[${NOTE_FILTER_INSIDE_ATTR}]`)) return;
             setOpen(false);
         };
         document.addEventListener("click", onClick, true);
