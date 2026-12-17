@@ -13,7 +13,8 @@ import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
  *     results for the families, and on a phone the click that finishes the same tap would then
  *     land on whatever row appeared under the finger and open it;
  *   - the words are cleared: Escape in the field (see `NoteSearchBar`), or Escape on a result,
- *     which also puts the focus back in the field instead of dropping it on the page.
+ *     which also clears the tag filter and puts the focus back in the field instead of dropping
+ *     it on the page.
  *
  * Only the field and the results count as "inside", and the results hold no portaled menu (a
  * result's star is a plain button), so a DOM `contains` check is enough.
@@ -21,10 +22,13 @@ import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 export const useNoteFilter = () => {
     const [query, setQueryState] = useState("");
     const [open, setOpen] = useState(true);
+    // MIP-3276: tags picked as a filter. They make the results appear on their own, with or
+    // without words, and they belong to the field's group: a click on a chip is "inside".
+    const [tagIds, setTagIds] = useState<number[]>([]);
     const barRef = useRef<HTMLDivElement | null>(null);
     const resultsRef = useRef<HTMLUListElement | null>(null);
 
-    const active = query.trim().length > 0;
+    const active = query.trim().length > 0 || tagIds.length > 0;
     const visible = active && open;
 
     const setQuery = useCallback((value: string) => {
@@ -32,6 +36,13 @@ export const useNoteFilter = () => {
         setOpen(true);
     }, []);
     const reopen = useCallback(() => setOpen(true), []);
+    const toggleTag = useCallback((tagId: number) => {
+        setTagIds((prev) =>
+            prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId]
+        );
+        setOpen(true);
+    }, []);
+    const clearTags = useCallback(() => setTagIds([]), []);
 
     const focusField = useCallback(() => {
         barRef.current?.querySelector<HTMLInputElement>("input")?.focus();
@@ -66,9 +77,10 @@ export const useNoteFilter = () => {
             if (event.key !== "Escape") return;
             event.stopPropagation();
             setQuery("");
+            clearTags();
             focusField();
         },
-        [focusField, setQuery]
+        [focusField, setQuery, clearTags]
     );
 
     return {
@@ -77,6 +89,9 @@ export const useNoteFilter = () => {
         active,
         visible,
         reopen,
+        tagIds,
+        toggleTag,
+        clearTags,
         barRef,
         resultsRef,
         onOpened,

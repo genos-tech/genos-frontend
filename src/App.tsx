@@ -75,6 +75,7 @@ import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
+import { refreshNoteTagsIfLoaded } from "./features/notes/tags/noteTagsStore";
 import { LazySpotlightSettingsModal } from "./features/spotlight/LazySpotlightSettingsModal";
 import { SpotlightOverlay } from "./features/spotlight/SpotlightOverlay";
 import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
@@ -432,6 +433,9 @@ const AppBody = () => {
                     getTeamNoteFolders: () =>
                         ifNoteListWanted("teamFolders", useNM.getTeamNoteFolders),
                     getTeamNoteMeta: () => ifNoteListWanted("team", useNM.getTeamNoteMeta),
+                    // The tags on notes (MIP-3276): read again only where a note list already
+                    // showed them, so a page that never opened the notes asks for nothing.
+                    refreshNoteTags: () => refreshNoteTagsIfLoaded(myself, accessToken),
                     loadProjects: loadProjectList,
                     // The `since=` delta of the open project's tasks (it rejects when
                     // the request failed) and its sprints. A sprint's status is derived

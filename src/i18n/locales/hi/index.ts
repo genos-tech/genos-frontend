@@ -6661,6 +6661,29 @@ export const hi: DeepPartial<FullMessages> = {
             addSubNote: "सब-नोट जोड़ें",
             unknownOwner: "अज्ञात",
         },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "टैग",
+            ariaLabel: "इस नोट के टैग",
+            add: "टैग जोड़ें",
+            manage: "टैग प्रबंधित करें…",
+            manageTitle: "टैग प्रबंधित करें",
+            manageHint:
+                "टीम के सभी नोट के लिए टैग का एक ही सेट है। Decision, Findings और Plan हर टीम में पहले से होते हैं और हटाए नहीं जा सकते।",
+            defaultBadge: "डिफ़ॉल्ट",
+            usage: "{count} नोट में उपयोग किया गया",
+            newPlaceholder: "नए टैग का नाम",
+            newPreview: "पूर्वावलोकन",
+            saveFailed: "टैग सहेजे नहीं जा सके।",
+            createFailed: "टैग बनाया नहीं जा सका।",
+            editFailed:
+                "टैग अपडेट नहीं हो सका। हो सकता है नाम पहले से मौजूद हो, या इसे केवल बनाने वाला या टीम का स्वामी ही बदल सकता है।",
+            deleteFailed: "टैग हटाया नहीं जा सका।",
+            atLimit: "एक नोट में अधिकतम {max} टैग हो सकते हैं।",
+            filterBy: "टैग से फ़िल्टर करें",
+            filterClear: "टैग फ़िल्टर हटाएँ",
+            noMatch: "इन टैग वाला कोई नोट नहीं",
+        },
         teamNotes: {
             newFolder: "नया टीम फ़ोल्डर",
             emptySpace: "अभी तक कोई टीम फ़ोल्डर नहीं. सभी के साथ नोट्स साझा करने के लिए एक बनाएं।",

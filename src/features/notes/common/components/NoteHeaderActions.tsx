@@ -17,6 +17,7 @@ import NotificationsOffRoundedIcon from "@mui/icons-material/NotificationsOffRou
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import { Box, IconButton, Stack, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { useNavigate } from "react-router-dom";
@@ -45,12 +46,14 @@ import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
+import { ModalNoteTags } from "../../tags/ModalNoteTags";
+import { NoteTagsControl } from "../../tags/NoteTagsControl";
 import { ModalSaveNoteAsTemplate } from "../../templates/ModalSaveNoteAsTemplate";
 import { useNoteEditedAt } from "../hooks/useNoteEditedAt";
 import { exportNoteMarkdown } from "../services/exportNoteMarkdown";
 import { requestHtmlNoteReload } from "../services/htmlNoteReload";
 import { isHtmlNote } from "../utils/htmlNote";
-import { getMyNoteRoleId, NOTE_ROLE_OWNER } from "../utils/noteRoles";
+import { getMyNoteRoleId, NOTE_ROLE_OWNER, NOTE_ROLE_VIEWER } from "../utils/noteRoles";
 import { isPersonalNoteBucket, toBackendNoteType } from "../utils/noteTypeAlias";
 import { isTeamFolderViewer } from "../utils/teamFolderRole";
 import { LazyModalImportMarkdown } from "./LazyModalImportMarkdown";
@@ -165,6 +168,10 @@ export const NoteHeaderActions = ({
     // "Move to folder…" picker for personal notes (keyboard/mobile path
     // — the sidebar row menu is the pointer path).
     const [moveToFolderOpen, setMoveToFolderOpen] = useState(false);
+    // The tag dialog (MIP-3276): opened from the chips in the strip, or the ⋮ menu on a phone.
+    const [tagsOpen, setTagsOpen] = useState(false);
+    // The server refuses a tag on a note the person cannot write, so a reader is not offered one.
+    const canTag = activeNoteId != null && !isTeamViewer && myRoleId !== NOTE_ROLE_VIEWER;
     const openShareModal = () => {
         if (activeNoteId != null) setShareOpen(true);
     };
@@ -367,6 +374,16 @@ export const NoteHeaderActions = ({
             {/* Task Notes: the task's pill. On mobile Open Task is in the ⋮ menu. */}
             {noteType === 2 && !isInTaskPage && !isMobile && currentTask && currentTask.id && (
                 <TaskInfoPill task={currentTask} onOpen={onOpenTask} />
+            )}
+
+            {/* Tags (MIP-3276). On a phone the ⋮ menu opens the same dialog. */}
+            {!isMobile && activeNoteId != null && (
+                <NoteTagsControl
+                    myself={myself}
+                    noteId={activeNoteId}
+                    noteType={noteType}
+                    onEdit={canTag ? () => setTagsOpen(true) : undefined}
+                />
             )}
 
             {/* Member avatar strip + Share button.
@@ -626,6 +643,15 @@ export const NoteHeaderActions = ({
                         onClick: () => setMoveToFolderOpen(true),
                     },
                     {
+                        id: "tags",
+                        kind: "tags",
+                        label: t.notes.tags.manage,
+                        icon: <SellOutlinedIcon sx={{ fontSize: 18 }} />,
+                        // The strip holds the button on a desktop.
+                        visible: isMobile && canTag,
+                        onClick: () => setTagsOpen(true),
+                    },
+                    {
                         id: "childNote",
                         kind: "newChildNote",
                         label: t.notes.header.childNote,
@@ -808,6 +834,15 @@ export const NoteHeaderActions = ({
                             void useNM.moveMyNoteToFolder(activeNoteId, folderId);
                         }
                     }}
+                />
+            )}
+
+            {canTag && activeNoteId != null && (
+                <ModalNoteTags
+                    myself={myself}
+                    note={{ noteType, noteId: activeNoteId }}
+                    open={tagsOpen}
+                    onClose={() => setTagsOpen(false)}
                 />
             )}
 

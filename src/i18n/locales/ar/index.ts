@@ -6736,6 +6736,29 @@ export const ar: DeepPartial<FullMessages> = {
             moveNoteHint:
                 "يؤدي نقل ملاحظة متداخلة إلى فصلها عن الملاحظة الأصلية الخاصة بها؛ وتتحرك معها ملاحظاتها الفرعية.",
         },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "العلامات",
+            ariaLabel: "علامات هذه الملاحظة",
+            add: "إضافة علامة",
+            manage: "إدارة العلامات…",
+            manageTitle: "إدارة العلامات",
+            manageHint:
+                "مجموعة علامات واحدة لجميع ملاحظات فريقك. Decision وFindings وPlan موجودة في كل فريق ولا يمكن حذفها.",
+            defaultBadge: "افتراضية",
+            usage: "مستخدمة في {count} ملاحظة (ملاحظات)",
+            newPlaceholder: "اسم العلامة الجديدة",
+            newPreview: "معاينة",
+            saveFailed: "تعذّر حفظ العلامات.",
+            createFailed: "تعذّر إنشاء العلامة.",
+            editFailed:
+                "تعذّر تحديث العلامة. قد يكون الاسم مستخدمًا، أو يمكن لمنشئها أو لمالك الفريق فقط تغييرها.",
+            deleteFailed: "تعذّر حذف العلامة.",
+            atLimit: "يمكن أن تحمل الملاحظة الواحدة حتى {max} علامات.",
+            filterBy: "التصفية حسب العلامة",
+            filterClear: "مسح تصفية العلامات",
+            noMatch: "لا توجد ملاحظات بهذه العلامات",
+        },
         teamNotes: {
             newFolder: "مجلد الفريق الجديد",
             emptySpace:

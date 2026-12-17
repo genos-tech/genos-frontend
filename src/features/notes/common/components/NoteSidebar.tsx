@@ -72,6 +72,8 @@ import {
 import { ModalDeleteFolder } from "../../my-notes/modals/ModalDeleteFolder";
 import { ModalFolderName } from "../../my-notes/modals/ModalFolderName";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
+import { NoteTagFilterRow } from "../../tags/NoteTagFilterRow";
+import { useNoteTags } from "../../tags/noteTagsStore";
 import {
     TeamFolderActionHandlers,
     TeamNoteFolderTree,
@@ -1760,6 +1762,10 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     // closed (a result opened, a click outside, MIP-1435): the families are shown then.
     const noteFilter = useNoteFilter();
     const { query: filterQuery, active: filterActive, visible: filterVisible } = noteFilter;
+    // MIP-3276: the team's note tags: chips on the result rows and a filter under the field.
+    const noteTags = useNoteTags(myself);
+    const { tagIds: filterTagIds } = noteFilter;
+    const { tagIdsOf } = noteTags;
     const filterResult = useMemo(
         () =>
             filterActive
@@ -1771,12 +1777,16 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                           { noteType: 8, notes: useNM.teamNoteMeta },
                           { noteType: 2, notes: useNM.taskNoteMeta },
                           { noteType: 3, notes: useNM.chatNoteMeta },
-                      ]
+                      ],
+                      undefined,
+                      { tagIds: filterTagIds, tagIdsOf }
                   )
                 : null,
         [
             filterActive,
             filterQuery,
+            filterTagIds,
+            tagIdsOf,
             useNM.myNoteMeta,
             useNM.sharedNoteMeta,
             useNM.teamNoteMeta,
@@ -1944,6 +1954,14 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 <NoteSearchBar
                     barRef={noteFilter.barRef}
                     value={filterQuery}
+                    below={
+                        <NoteTagFilterRow
+                            selected={filterTagIds}
+                            tags={noteTags.tags}
+                            onClear={noteFilter.clearTags}
+                            onToggle={noteFilter.toggleTag}
+                        />
+                    }
                     onChange={noteFilter.setQuery}
                     onNewNote={() => void useNM.handleCreateNewMyNote(null)}
                     onReopen={noteFilter.reopen}
@@ -1975,6 +1993,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                         locate={locateNote}
                         query={filterQuery}
                         result={filterResult}
+                        tagsOf={noteTags.tagsOf}
                         useNM={rowNM}
                         onKeyDown={noteFilter.onResultsKeyDown}
                         onOpened={noteFilter.onOpened}

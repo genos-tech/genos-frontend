@@ -90,6 +90,27 @@ export type NoteFolderTagProps = {
     textColor: string | null;
 };
 
+// MIP-3276: a tag on a NOTE (any family), apart from the folder tags above. The team's one
+// vocabulary: `Decision`, `Findings` and `Plan` come with every team (`isDefault`, which cannot
+// be deleted); anyone can add more.
+export type NoteTagProps = {
+    tagId: number;
+    name: string;
+    color: string | null;
+    textColor: string | null;
+    isDefault: boolean;
+    createdBy?: string | null;
+};
+
+export type NoteTagWithUsage = NoteTagProps & { noteCount: number };
+
+// What the server says one note carries: ids into the vocabulary.
+export type NoteTagLinkProps = {
+    noteType: number;
+    noteId: number;
+    tagIds: number[];
+};
+
 export type TeamNoteFolderProps = MyNoteFolderProps & {
     visibility: NoteFolderVisibility | null;
     effectiveVisibility: NoteFolderVisibility | null;
