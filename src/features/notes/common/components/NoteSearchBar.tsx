@@ -1,4 +1,4 @@
-import { Ref, useRef } from "react";
+import { ReactNode, Ref, useRef } from "react";
 import ClearRoundedIcon from "@mui/icons-material/ClearRounded";
 import NoteAddRoundedIcon from "@mui/icons-material/NoteAddRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
@@ -22,6 +22,7 @@ export const NoteSearchBar = ({
     onNewNote,
     onReopen,
     barRef,
+    below,
 }: {
     value: string;
     onChange: (value: string) => void;
@@ -30,6 +31,8 @@ export const NoteSearchBar = ({
     onReopen?: () => void;
     /** The element holding the field and the New note button (see `useNoteFilter`). */
     barRef?: Ref<HTMLDivElement>;
+    /** MIP-3276: the tag filter's row, inside the same "bar" so a click on it is not "outside". */
+    below?: ReactNode;
 }) => {
     const { t } = useTranslation();
     const input = useRef<HTMLInputElement | null>(null);
@@ -43,58 +46,64 @@ export const NoteSearchBar = ({
     });
 
     return (
-        <Box ref={barRef} sx={{ alignItems: "center", display: "flex", gap: 0.5, minWidth: 0 }}>
-            <Input
-                aria-label={t.notes.sidebar.filterPlaceholder}
-                placeholder={t.notes.sidebar.filterPlaceholder}
-                size="sm"
-                slotProps={{ input: { ref: input, type: "search" } }}
-                value={value}
-                endDecorator={
-                    value ? (
-                        <IconButton
-                            aria-label={t.notes.sidebar.filterClear}
-                            size="sm"
-                            sx={{ minWidth: 20, minHeight: 20, "--IconButton-size": "20px" }}
-                            variant="plain"
-                            onClick={() => {
-                                onChange("");
-                                input.current?.focus();
-                            }}
-                        >
-                            <ClearRoundedIcon sx={{ fontSize: 14 }} />
-                        </IconButton>
-                    ) : undefined
-                }
-                startDecorator={
-                    <SearchRoundedIcon sx={{ fontSize: 16, color: g.text.tertiary }} />
-                }
-                sx={{
-                    flex: 1,
-                    minWidth: 0,
-                    "&:focus-within": focusRing,
-                    "& input::-webkit-search-cancel-button": { display: "none" },
-                }}
-                onChange={(e) => onChange(e.target.value)}
-                onClick={onReopen}
-                onKeyDown={(e) => {
-                    if (e.key === "ArrowDown") onReopen?.();
-                    if (e.key !== "Escape") return;
-                    if (value) onChange("");
-                    else input.current?.blur();
-                }}
-            />
-            <AppTooltip title={t.notes.list.newNote}>
-                <IconButton
-                    aria-label={t.notes.list.newNote}
+        <Box
+            ref={barRef}
+            sx={{ display: "flex", flexDirection: "column", gap: 0.75, minWidth: 0 }}
+        >
+            <Box sx={{ alignItems: "center", display: "flex", gap: 0.5, minWidth: 0 }}>
+                <Input
+                    aria-label={t.notes.sidebar.filterPlaceholder}
+                    placeholder={t.notes.sidebar.filterPlaceholder}
                     size="sm"
-                    sx={{ flexShrink: 0 }}
-                    variant="soft"
-                    onClick={onNewNote}
-                >
-                    <NoteAddRoundedIcon sx={{ fontSize: 18 }} />
-                </IconButton>
-            </AppTooltip>
+                    slotProps={{ input: { ref: input, type: "search" } }}
+                    value={value}
+                    endDecorator={
+                        value ? (
+                            <IconButton
+                                aria-label={t.notes.sidebar.filterClear}
+                                size="sm"
+                                sx={{ minWidth: 20, minHeight: 20, "--IconButton-size": "20px" }}
+                                variant="plain"
+                                onClick={() => {
+                                    onChange("");
+                                    input.current?.focus();
+                                }}
+                            >
+                                <ClearRoundedIcon sx={{ fontSize: 14 }} />
+                            </IconButton>
+                        ) : undefined
+                    }
+                    startDecorator={
+                        <SearchRoundedIcon sx={{ fontSize: 16, color: g.text.tertiary }} />
+                    }
+                    sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        "&:focus-within": focusRing,
+                        "& input::-webkit-search-cancel-button": { display: "none" },
+                    }}
+                    onChange={(e) => onChange(e.target.value)}
+                    onClick={onReopen}
+                    onKeyDown={(e) => {
+                        if (e.key === "ArrowDown") onReopen?.();
+                        if (e.key !== "Escape") return;
+                        if (value) onChange("");
+                        else input.current?.blur();
+                    }}
+                />
+                <AppTooltip title={t.notes.list.newNote}>
+                    <IconButton
+                        aria-label={t.notes.list.newNote}
+                        size="sm"
+                        sx={{ flexShrink: 0 }}
+                        variant="soft"
+                        onClick={onNewNote}
+                    >
+                        <NoteAddRoundedIcon sx={{ fontSize: 18 }} />
+                    </IconButton>
+                </AppTooltip>
+            </Box>
+            {below}
         </Box>
     );
 };

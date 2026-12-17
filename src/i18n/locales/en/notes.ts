@@ -194,6 +194,29 @@ export const notes = {
         addSubNote: "Add sub-note",
         unknownOwner: "Unknown",
     },
+    // MIP-3276: tags on a note (any family).
+    tags: {
+        title: "Tags",
+        ariaLabel: "Tags of this note",
+        add: "Add tag",
+        manage: "Manage tags…",
+        manageTitle: "Manage tags",
+        manageHint:
+            "One set of tags for all your team's notes. Decision, Findings and Plan come with every team and cannot be deleted.",
+        defaultBadge: "Default",
+        usage: "used by {count} note(s)",
+        newPlaceholder: "New tag name",
+        newPreview: "Preview",
+        saveFailed: "Couldn't save the tags.",
+        createFailed: "Couldn't create the tag.",
+        editFailed:
+            "Couldn't update the tag. The name may be taken, or only its creator or a team owner can change it.",
+        deleteFailed: "Couldn't delete the tag.",
+        atLimit: "A note can have up to {max} tags.",
+        filterBy: "Filter by tag",
+        filterClear: "Clear tag filter",
+        noMatch: "No notes with these tags",
+    },
     teamNotes: {
         newFolder: "New team folder",
         emptySpace: "No team folders yet. Create one to share notes with everyone.",

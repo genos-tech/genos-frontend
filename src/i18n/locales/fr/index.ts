@@ -3834,6 +3834,29 @@ export const fr: DeepPartial<FullMessages> = {
             addSubNote: "Ajouter une sous-note",
             unknownOwner: "Inconnu",
         },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "Balises",
+            ariaLabel: "Balises de cette note",
+            add: "Ajouter une balise",
+            manage: "Gérer les balises…",
+            manageTitle: "Gérer les balises",
+            manageHint:
+                "Un seul jeu de balises pour toutes les notes de l'équipe. Decision, Findings et Plan existent dans chaque équipe et ne peuvent pas être supprimées.",
+            defaultBadge: "Par défaut",
+            usage: "utilisée par {count} note(s)",
+            newPlaceholder: "Nom de la nouvelle balise",
+            newPreview: "Aperçu",
+            saveFailed: "Impossible d'enregistrer les balises.",
+            createFailed: "Impossible de créer la balise.",
+            editFailed:
+                "Impossible de modifier la balise. Le nom est peut-être déjà pris, ou seuls son créateur ou un propriétaire de l'équipe peuvent la modifier.",
+            deleteFailed: "Impossible de supprimer la balise.",
+            atLimit: "Une note peut avoir jusqu'à {max} balises.",
+            filterBy: "Filtrer par balise",
+            filterClear: "Effacer le filtre de balises",
+            noMatch: "Aucune note avec ces balises",
+        },
         teamNotes: {
             newFolder: "Nouveau dossier d'équipe",
             emptySpace:

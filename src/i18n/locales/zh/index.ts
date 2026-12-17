@@ -3626,6 +3626,28 @@ export const zh: DeepPartial<FullMessages> = {
             addSubNote: "添加子笔记",
             unknownOwner: "未知",
         },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "标签",
+            ariaLabel: "此笔记的标签",
+            add: "添加标签",
+            manage: "管理标签…",
+            manageTitle: "管理标签",
+            manageHint:
+                "团队的所有笔记共用同一组标签。Decision、Findings 和 Plan 是每个团队自带的，无法删除。",
+            defaultBadge: "默认",
+            usage: "{count} 篇笔记使用",
+            newPlaceholder: "新标签名称",
+            newPreview: "预览",
+            saveFailed: "无法保存标签。",
+            createFailed: "无法创建标签。",
+            editFailed: "无法更新标签。名称可能已被占用，或只有创建者或团队所有者可以修改。",
+            deleteFailed: "无法删除标签。",
+            atLimit: "一篇笔记最多可有 {max} 个标签。",
+            filterBy: "按标签筛选",
+            filterClear: "清除标签筛选",
+            noMatch: "没有带这些标签的笔记",
+        },
         teamNotes: {
             newFolder: "新团队文件夹",
             emptySpace: "还没有团队文件夹。创建一个与所有人分享笔记。",

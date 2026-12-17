@@ -6878,6 +6878,29 @@ export const es: DeepPartial<FullMessages> = {
             moveNoteHint:
                 "Al mover una nota anidada, se separa de su nota principal; sus propias subnotas se mueven con él.",
         },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "Etiquetas",
+            ariaLabel: "Etiquetas de esta nota",
+            add: "Añadir etiqueta",
+            manage: "Gestionar etiquetas…",
+            manageTitle: "Gestionar etiquetas",
+            manageHint:
+                "Un mismo conjunto de etiquetas para todas las notas del equipo. Decision, Findings y Plan vienen con cada equipo y no se pueden eliminar.",
+            defaultBadge: "Predeterminada",
+            usage: "usada en {count} nota(s)",
+            newPlaceholder: "Nombre de la nueva etiqueta",
+            newPreview: "Vista previa",
+            saveFailed: "No se pudieron guardar las etiquetas.",
+            createFailed: "No se pudo crear la etiqueta.",
+            editFailed:
+                "No se pudo actualizar la etiqueta. Puede que el nombre ya exista, o solo su creador o un propietario del equipo puede cambiarla.",
+            deleteFailed: "No se pudo eliminar la etiqueta.",
+            atLimit: "Una nota puede tener hasta {max} etiquetas.",
+            filterBy: "Filtrar por etiqueta",
+            filterClear: "Quitar el filtro de etiquetas",
+            noMatch: "No hay notas con estas etiquetas",
+        },
         teamNotes: {
             newFolder: "Nueva carpeta de equipo",
             emptySpace: "Aún no hay carpetas de equipo. Crea uno para compartir notas con todos.",

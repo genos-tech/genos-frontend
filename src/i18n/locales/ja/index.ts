@@ -3780,6 +3780,29 @@ export const ja: DeepPartial<FullMessages> = {
             addSubNote: "サブノートを追加",
             unknownOwner: "不明",
         },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "タグ",
+            ariaLabel: "このノートのタグ",
+            add: "タグを追加",
+            manage: "タグを管理…",
+            manageTitle: "タグを管理",
+            manageHint:
+                "チームのすべてのノートで共通のタグです。Decision、Findings、Plan はすべてのチームに用意されており、削除できません。",
+            defaultBadge: "既定",
+            usage: "{count} 件のノートで使用",
+            newPlaceholder: "新しいタグ名",
+            newPreview: "プレビュー",
+            saveFailed: "タグを保存できませんでした。",
+            createFailed: "タグを作成できませんでした。",
+            editFailed:
+                "タグを更新できませんでした。名前がすでに使われているか、作成者またはチームのオーナーのみが変更できます。",
+            deleteFailed: "タグを削除できませんでした。",
+            atLimit: "1 つのノートに付けられるタグは最大 {max} 個です。",
+            filterBy: "タグで絞り込む",
+            filterClear: "タグの絞り込みを解除",
+            noMatch: "これらのタグが付いたノートはありません",
+        },
         teamNotes: {
             newFolder: "新しいチームフォルダー",
             emptySpace: "チームフォルダーはまだありません。ノートを作成して全員と共有します。",
