@@ -1,4 +1,4 @@
-import { memo, MouseEvent, PointerEvent, ReactNode, useState } from "react";
+import { memo, MouseEvent, PointerEvent, useState } from "react";
 import { Box, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
@@ -7,14 +7,10 @@ import { NAV_HIDE_ON_ACTIONS_CLASS } from "../../../../components/ui/nav/navStyl
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
-import {
-    ChatNoteMetaProps,
-    MyNoteMetaProps,
-    NoteTagProps,
-    TaskNoteMetaProps,
-} from "../../../../types/notes";
+import { ChatNoteMetaProps, MyNoteMetaProps, TaskNoteMetaProps } from "../../../../types/notes";
 import { extractYYYYMMDDHHMM } from "../../../../utils/dateUtils";
-import { NoteTagChip } from "../../tags/NoteTagChip";
+import { useNoteRowTags } from "../../tags/noteTagsStore";
+import { withNoteTags } from "../../tags/withNoteTags";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import { isHtmlNote } from "../utils/htmlNote";
@@ -35,8 +31,6 @@ interface RecentNoteItemProps {
     openedAt?: string | null;
     /** "Where it lives" for this note (see `noteLocation`); omitted: no second line. */
     locate?: (noteType: number, note: RecentNoteItemProps["note"]) => string | null;
-    /** MIP-3276: the note's tags, as chips on the second line. Omitted: none shown. */
-    tags?: readonly NoteTagProps[];
     /**
      * Called when the row is opened (MIP-1435: the filter results close). `viaKeyboard` is true
      * when the click came from the keyboard (Enter), which has no pointer: `detail` is 0.
@@ -96,35 +90,6 @@ const RowTitle = ({ title, opened }: { title: string; opened: string }) => {
     );
 };
 
-/** The second line with the note's tags after "where it lives" (MIP-3276). */
-const withTags = (line: ReactNode, tags: readonly NoteTagProps[] | undefined): ReactNode => {
-    if (!tags || tags.length === 0) return line;
-    return (
-        <Box
-            component="span"
-            sx={{ alignItems: "center", display: "flex", gap: 0.75, minWidth: 0 }}
-        >
-            {line ? (
-                <Box
-                    component="span"
-                    sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}
-                >
-                    {line}
-                </Box>
-            ) : null}
-            <Box
-                component="span"
-                data-note-row-tags=""
-                sx={{ display: "inline-flex", gap: 0.5, minWidth: 0, overflow: "hidden" }}
-            >
-                {tags.map((tag) => (
-                    <NoteTagChip key={tag.tagId} tag={tag} />
-                ))}
-            </Box>
-        </Box>
-    );
-};
-
 /**
  * One row of Recents: the note's origin icon, its title, where it lives, and when it was
  * opened (MIP-1429). Recents mixes every kind of note in one list, so the icon and the second
@@ -137,12 +102,13 @@ function RecentNoteItemComponent({
     activeTab,
     openedAt,
     locate,
-    tags,
     onOpened,
 }: RecentNoteItemProps) {
     const { t } = useTranslation();
     const { isUnread, markRead } = useNoteUnread();
     const hasUnread = isUnread(noteType, note.noteId);
+    // MIP-3276: the first tag and a "+N", on the second line.
+    const tags = useNoteRowTags(noteType, note.noteId);
 
     const contextTab = useActiveNoteTab();
     const isSelected = isNoteOpen(
@@ -168,7 +134,7 @@ function RecentNoteItemComponent({
     const title = note.title || t.notes.defaults.untitled;
     // The chip has a second line to move to only when the row has one.
     const chipMoves = isHtml && !!subLabel;
-    const hasTags = !!tags && tags.length > 0;
+    const hasTags = tags.length > 0;
 
     return (
         <NavItem
@@ -182,7 +148,7 @@ function RecentNoteItemComponent({
             lines={subLabel || hasTags ? 2 : 1}
             selected={isSelected}
             unread={hasUnread}
-            secondary={withTags(
+            secondary={withNoteTags(
                 chipMoves ? (
                     <Box component="span" sx={{ display: "flex", alignItems: "center" }}>
                         <Box

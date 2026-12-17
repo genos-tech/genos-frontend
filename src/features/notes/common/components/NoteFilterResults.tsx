@@ -5,12 +5,7 @@ import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { SectionHeader } from "../../../../components/ui/nav/SectionHeader";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../i18n";
-import {
-    ChatNoteMetaProps,
-    MyNoteMetaProps,
-    NoteTagProps,
-    TaskNoteMetaProps,
-} from "../../../../types/notes";
+import { ChatNoteMetaProps, MyNoteMetaProps, TaskNoteMetaProps } from "../../../../types/notes";
 import { NoteFilterHit } from "../utils/filterNotes";
 import { isNoteOpen } from "../utils/openNote";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
@@ -29,7 +24,6 @@ export const NoteFilterResults = ({
     useNM,
     activeTab,
     locate,
-    tagsOf,
     listRef,
     onOpened,
     onKeyDown,
@@ -39,8 +33,6 @@ export const NoteFilterResults = ({
     useNM: NoteSidebarRowNM & Partial<Pick<NoteManagementState, "tabsApi">>;
     activeTab?: Parameters<typeof isNoteOpen>[0];
     locate: (noteType: number, note: Meta) => string | null;
-    /** MIP-3276: the tags a result carries, shown on its row. */
-    tagsOf?: (noteType: number, noteId: number) => readonly NoteTagProps[];
     listRef: Ref<HTMLUListElement>;
     onOpened: (viaKeyboard: boolean) => void;
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
@@ -67,7 +59,6 @@ export const NoteFilterResults = ({
                     locate={locate}
                     note={note}
                     noteType={noteType}
-                    tags={tagsOf?.(noteType, note.noteId)}
                     useNM={useNM}
                     onOpened={onOpened}
                 />

@@ -10,15 +10,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useNoteFilter } from "../features/notes/common/hooks/useNoteFilter";
 import { filterNotesByTitle } from "../features/notes/common/utils/filterNotes";
 import { ModalNoteTags } from "../features/notes/tags/ModalNoteTags";
-import { NoteTagFilterRow } from "../features/notes/tags/NoteTagFilterRow";
+import { NoteTagFilterMenu } from "../features/notes/tags/NoteTagFilterMenu";
 import { NoteTagsControl } from "../features/notes/tags/NoteTagsControl";
 import {
     noteTagKey,
     refreshNoteTags,
     refreshNoteTagsIfLoaded,
     resetNoteTags,
+    useNoteRowTags,
     useNoteTags,
 } from "../features/notes/tags/noteTagsStore";
+import { NoteRowTags, NoteTagsSummary } from "../features/notes/tags/NoteTagsSummary";
 import type { UserProps } from "../types/admin";
 import type { NoteTagWithUsage } from "../types/notes";
 
@@ -171,29 +173,89 @@ describe("the tags store", () => {
 });
 
 describe("the header control", () => {
-    it("shows the chips and an edit button", async () => {
-        const onEdit = vi.fn();
-        render(
-            withTheme(<NoteTagsControl myself={me} noteId={10} noteType={1} onEdit={onEdit} />)
-        );
-        await screen.findByText("Decision");
-        fireEvent.click(screen.getByRole("button", { name: "Tags of this note" }));
-        expect(onEdit).toHaveBeenCalledTimes(1);
-    });
-
-    it("a reader sees the chips and no button", async () => {
+    it("shows the chips and no button: adding is the ⋮ menu's", async () => {
         render(withTheme(<NoteTagsControl myself={me} noteId={10} noteType={1} />));
         await screen.findByText("Decision");
-        expect(screen.queryByRole("button", { name: "Tags of this note" })).toBeNull();
+        expect(screen.queryByRole("button")).toBeNull();
     });
 
-    it("a reader of an untagged note sees nothing", async () => {
+    it("an untagged note shows nothing", async () => {
         const { container } = render(
             withTheme(<NoteTagsControl myself={me} noteId={99} noteType={1} />)
         );
         await settle();
         await waitFor(() => expect(api.loadNoteTags).toHaveBeenCalled());
         expect(container.querySelector("[data-note-tag]")).toBeNull();
+    });
+});
+
+describe("a list row's tags", () => {
+    const some = (n: number) => VOCAB.slice(0, n);
+
+    it("one tag shows as itself, with no +N", () => {
+        const { container } = render(withTheme(<NoteTagsSummary tags={some(1)} />));
+        expect(container.querySelectorAll("[data-note-tag]")).toHaveLength(1);
+        expect(container.querySelector("[data-note-tag-more]")).toBeNull();
+    });
+
+    it("two or more show the first and +N for the rest, never all of them", () => {
+        const { container } = render(withTheme(<NoteTagsSummary tags={some(4)} />));
+        expect(
+            Array.from(container.querySelectorAll("[data-note-tag]")).map((n) =>
+                n.getAttribute("data-note-tag")
+            )
+        ).toEqual(["Decision"]);
+        expect(container.querySelector("[data-note-tag-more]")?.textContent).toBe("+3");
+    });
+
+    it("no tags is nothing", () => {
+        const { container } = render(withTheme(<NoteTagsSummary tags={[]} />));
+        expect(container.innerHTML).toBe("");
+    });
+
+    it("a row reads its own note's tags from the store", async () => {
+        api.loadNoteTagLinks.mockResolvedValue([
+            { noteType: 1, noteId: 10, tagIds: [1, 2, 4] },
+            { noteType: 2, noteId: 10, tagIds: [3] },
+        ]);
+        const Loader = () => {
+            useNoteTags(me);
+            return null;
+        };
+        const { container } = render(
+            withTheme(
+                <>
+                    <Loader />
+                    <div data-testid="a">
+                        <NoteRowTags noteId={10} noteType={8} />
+                    </div>
+                    <div data-testid="b">
+                        <NoteRowTags noteId={10} noteType={2} />
+                    </div>
+                    <div data-testid="c">
+                        <NoteRowTags noteId={11} noteType={1} />
+                    </div>
+                </>
+            )
+        );
+        await screen.findAllByText("Decision");
+        const at = (id: string) => container.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+        expect(at("a").querySelector("[data-note-tag]")?.textContent).toBe("Decision");
+        expect(at("a").querySelector("[data-note-tag-more]")?.textContent).toBe("+2");
+        expect(at("b").querySelector("[data-note-tag]")?.textContent).toBe("Plan");
+        expect(at("b").querySelector("[data-note-tag-more]")).toBeNull();
+        expect(at("c").innerHTML).toBe("");
+    });
+
+    it("useNoteRowTags gives the same array while nothing changed", async () => {
+        const { result } = renderHook(() => {
+            useNoteTags(me);
+            return useNoteRowTags(1, 10);
+        });
+        await waitFor(() => expect(result.current).toHaveLength(1));
+        const first = result.current;
+        await settle();
+        expect(result.current).toBe(first);
     });
 });
 
@@ -295,59 +357,72 @@ describe("the tag dialog", () => {
     });
 });
 
-describe("the sidebar tag filter row", () => {
-    it("shows the tags some note carries, and says nothing when none do", () => {
-        const { container, rerender } = render(
-            withTheme(
-                <NoteTagFilterRow
-                    selected={[]}
-                    tags={[tag(1, "Decision")]}
-                    onClear={() => {}}
-                    onToggle={() => {}}
-                />
-            )
-        );
-        expect(container.querySelector("[data-note-tag-filter]")).toBeNull();
-
-        rerender(
-            withTheme(
-                <NoteTagFilterRow
-                    selected={[]}
-                    tags={VOCAB}
-                    onClear={() => {}}
-                    onToggle={() => {}}
-                />
-            )
-        );
-        expect(
-            Array.from(container.querySelectorAll("[data-note-tag-toggle]")).map((n) =>
-                n.getAttribute("data-note-tag-toggle")
-            )
-        ).toEqual(["Decision", "Findings"]);
-    });
-
-    it("toggles a tag and clears them all", () => {
-        const onToggle = vi.fn();
-        const onClear = vi.fn();
+describe("the sidebar's Filter by tag button", () => {
+    const menu = (selected: number[], handlers = {}) =>
         render(
             withTheme(
-                <NoteTagFilterRow
-                    selected={[1]}
+                <NoteTagFilterMenu
+                    selected={selected}
                     tags={VOCAB}
-                    onClear={onClear}
-                    onToggle={onToggle}
+                    onClear={() => {}}
+                    onToggle={() => {}}
+                    {...handlers}
                 />
             )
         );
+
+    it("lists no tag until it is clicked", () => {
+        menu([]);
+        expect(document.querySelector("[data-note-tag-toggle]")).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Filter by tag" }));
+        expect(
+            Array.from(document.querySelectorAll("[data-note-tag-toggle]")).map((n) =>
+                n.getAttribute("data-note-tag-toggle")
+            )
+        ).toEqual(["Decision", "Findings", "Plan", "Retro"]);
+    });
+
+    it("ticks a tag, keeps the menu open, and shows the pick on the button", () => {
+        const onToggle = vi.fn();
+        menu([1], { onToggle });
+        const button = screen.getByRole("button", { name: "Filter by tag (1)" });
+        fireEvent.click(button);
         fireEvent.click(screen.getByText("Findings"));
         expect(onToggle).toHaveBeenCalledWith(2);
-        expect(
-            document
-                .querySelector('[data-note-tag-toggle="Decision"]')
-                ?.getAttribute("aria-pressed")
-        ).toBe("true");
-        fireEvent.click(screen.getByRole("button", { name: "Clear tag filter" }));
+        expect(document.querySelector("[data-note-tag-toggle]")).not.toBeNull();
+    });
+
+    it("offers Clear only while a tag is ticked", () => {
+        const onClear = vi.fn();
+        const { unmount } = menu([], { onClear });
+        fireEvent.click(screen.getByRole("button", { name: "Filter by tag" }));
+        expect(screen.queryByText("Clear tag filter")).toBeNull();
+        unmount();
+
+        menu([1], { onClear });
+        fireEvent.click(screen.getByRole("button", { name: "Filter by tag (1)" }));
+        fireEvent.click(screen.getByText("Clear tag filter"));
         expect(onClear).toHaveBeenCalled();
+    });
+
+    it("a click in the menu is not a click outside the filter", () => {
+        const { result } = renderHook(() => useNoteFilter());
+        act(() => result.current.toggleTag(1));
+        const bar = document.createElement("div");
+        const menuEl = document.createElement("div");
+        menuEl.setAttribute("data-note-filter-inside", "");
+        const row = document.createElement("span");
+        menuEl.appendChild(row);
+        document.body.append(bar, menuEl);
+        (result.current.barRef as { current: HTMLDivElement | null }).current = bar;
+        // The listener was added when `visible` turned true; re-render to be sure it is on.
+        act(() => result.current.reopen());
+        act(() => void row.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+        expect(result.current.visible).toBe(true);
+        act(() => void document.body.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+        expect(result.current.visible).toBe(false);
+        bar.remove();
+        menuEl.remove();
     });
 });
 

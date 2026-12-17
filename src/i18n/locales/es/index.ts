@@ -6898,6 +6898,7 @@ export const es: DeepPartial<FullMessages> = {
             deleteFailed: "No se pudo eliminar la etiqueta.",
             atLimit: "Una nota puede tener hasta {max} etiquetas.",
             filterBy: "Filtrar por etiqueta",
+            filterByActive: "Filtrar por etiqueta ({count})",
             filterClear: "Quitar el filtro de etiquetas",
             noMatch: "No hay notas con estas etiquetas",
         },

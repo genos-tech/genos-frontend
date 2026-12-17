@@ -6681,6 +6681,7 @@ export const hi: DeepPartial<FullMessages> = {
             deleteFailed: "टैग हटाया नहीं जा सका।",
             atLimit: "एक नोट में अधिकतम {max} टैग हो सकते हैं।",
             filterBy: "टैग से फ़िल्टर करें",
+            filterByActive: "टैग से फ़िल्टर करें ({count})",
             filterClear: "टैग फ़िल्टर हटाएँ",
             noMatch: "इन टैग वाला कोई नोट नहीं",
         },

@@ -3800,6 +3800,7 @@ export const ja: DeepPartial<FullMessages> = {
             deleteFailed: "タグを削除できませんでした。",
             atLimit: "1 つのノートに付けられるタグは最大 {max} 個です。",
             filterBy: "タグで絞り込む",
+            filterByActive: "タグで絞り込む（{count}）",
             filterClear: "タグの絞り込みを解除",
             noMatch: "これらのタグが付いたノートはありません",
         },

@@ -3854,6 +3854,7 @@ export const fr: DeepPartial<FullMessages> = {
             deleteFailed: "Impossible de supprimer la balise.",
             atLimit: "Une note peut avoir jusqu'à {max} balises.",
             filterBy: "Filtrer par balise",
+            filterByActive: "Filtrer par balise ({count})",
             filterClear: "Effacer le filtre de balises",
             noMatch: "Aucune note avec ces balises",
         },

@@ -6756,6 +6756,7 @@ export const ar: DeepPartial<FullMessages> = {
             deleteFailed: "تعذّر حذف العلامة.",
             atLimit: "يمكن أن تحمل الملاحظة الواحدة حتى {max} علامات.",
             filterBy: "التصفية حسب العلامة",
+            filterByActive: "التصفية حسب العلامة ({count})",
             filterClear: "مسح تصفية العلامات",
             noMatch: "لا توجد ملاحظات بهذه العلامات",
         },
