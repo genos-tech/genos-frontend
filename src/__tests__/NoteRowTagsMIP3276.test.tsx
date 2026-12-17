@@ -144,4 +144,28 @@ describe("a sidebar row's tags", () => {
         expect(names(row)).toEqual(["Plan"]);
         expect(row.querySelector(".NavItem-trailing [data-note-tag]")).not.toBeNull();
     });
+
+    it("on a narrow row the text beside the tags gives way, not the tag (no cut chip)", async () => {
+        page(
+            <RecentNoteItem
+                locate={() => "KDS-630 · Set `Replace` as the default"}
+                note={note(1, "Many")}
+                noteType={1}
+                useNM={useNM}
+            />
+        );
+        await screen.findByText("Decision");
+        const row = rowOf("Many");
+        const shrink = (el: Element) => getComputedStyle(el).flexShrink;
+        const summary = row.querySelector("[data-note-row-tags]") as HTMLElement;
+        expect(shrink(summary)).toBe("0");
+        // The first chip may shrink by its label only when the summary alone is wider than the row.
+        expect(shrink(summary.querySelector("[data-note-tag]")!)).toBe("1");
+        expect(shrink(summary.querySelector("[data-note-tag-more]")!)).toBe("0");
+        // The location text is the sibling that shrinks and is cut with an ellipsis.
+        const text = summary.previousElementSibling as HTMLElement;
+        expect(text.textContent).toContain("KDS-630");
+        expect(shrink(text)).not.toBe("0");
+        expect(getComputedStyle(text).overflow).toBe("hidden");
+    });
 });

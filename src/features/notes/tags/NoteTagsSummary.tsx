@@ -20,7 +20,18 @@ export const NoteTagsSummary = ({ tags, sx }: { tags: readonly NoteTagProps[]; s
             component="span"
             data-note-row-tags=""
             sx={[
-                { alignItems: "center", display: "inline-flex", gap: 0.5, minWidth: 0 },
+                {
+                    alignItems: "center",
+                    display: "inline-flex",
+                    gap: 0.5,
+                    // In a row's flex line the summary keeps its width and the text beside it
+                    // gives way (`withNoteTags`), so the chip is not cut at the row's end. Only
+                    // a row narrower than the summary itself shrinks the chip, by its label.
+                    flexShrink: 0,
+                    maxWidth: "100%",
+                    minWidth: 0,
+                    "& [data-note-tag]": { flexShrink: 1, minWidth: 0 },
+                },
                 ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
             ]}
         >
