@@ -3864,6 +3864,8 @@ export const fr: DeepPartial<FullMessages> = {
             defaultBadge: "Par défaut",
             usage: "utilisée par {count} note(s)",
             newPlaceholder: "Nom de la nouvelle balise",
+            filterAnyHint: "Notes avec l'une de ces balises",
+            filterRemoveTag: "Retirer {name} du filtre",
             deleteTitle: "Supprimer la balise ?",
             deleteWarning: "Elle est sur {count} note(s). La supprimer la retire de toutes.",
             teamWide:

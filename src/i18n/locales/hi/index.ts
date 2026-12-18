@@ -6685,6 +6685,8 @@ export const hi: DeepPartial<FullMessages> = {
             defaultBadge: "डिफ़ॉल्ट",
             usage: "{count} नोट में उपयोग किया गया",
             newPlaceholder: "नए टैग का नाम",
+            filterAnyHint: "इनमें से किसी भी टैग वाले नोट",
+            filterRemoveTag: "फ़िल्टर से {name} हटाएँ",
             deleteTitle: "टैग हटाएँ?",
             deleteWarning: "यह {count} नोट पर है। हटाने पर यह सभी से हट जाएगा।",
             teamWide: "नाम बदलना, रंग बदलना और हटाना पूरी टीम पर तुरंत लागू होता है।",

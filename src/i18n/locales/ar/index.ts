@@ -6764,6 +6764,8 @@ export const ar: DeepPartial<FullMessages> = {
             defaultBadge: "افتراضية",
             usage: "مستخدمة في {count} ملاحظة (ملاحظات)",
             newPlaceholder: "اسم العلامة الجديدة",
+            filterAnyHint: "ملاحظات عليها أيٌّ من هذه العلامات",
+            filterRemoveTag: "إزالة {name} من التصفية",
             deleteTitle: "حذف العلامة؟",
             deleteWarning: "موجودة على {count} ملاحظة. الحذف يزيلها من جميعها.",
             teamWide: "إعادة التسمية وتغيير اللون والحذف تسري فورًا على فريقك كله.",

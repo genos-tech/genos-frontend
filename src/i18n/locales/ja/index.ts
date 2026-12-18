@@ -3810,6 +3810,8 @@ export const ja: DeepPartial<FullMessages> = {
             defaultBadge: "既定",
             usage: "{count} 件のノートで使用",
             newPlaceholder: "新しいタグ名",
+            filterAnyHint: "これらのタグのいずれかが付いたノート",
+            filterRemoveTag: "フィルターから {name} を外す",
             deleteTitle: "タグを削除しますか？",
             deleteWarning: "{count} 件のノートに付いています。削除するとすべてから外れます。",
             teamWide: "名前・色の変更と削除は、チーム全員にすぐ反映されます。",

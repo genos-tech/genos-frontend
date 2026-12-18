@@ -207,6 +207,8 @@ export const notes = {
         defaultBadge: "Default",
         usage: "used by {count} note(s)",
         newPlaceholder: "New tag name",
+        filterAnyHint: "Notes with any of these tags",
+        filterRemoveTag: "Remove {name} from the filter",
         deleteTitle: "Delete tag?",
         deleteWarning: "It is on {count} note(s). Deleting it removes it from all of them.",
         teamWide: "Rename, colour and delete apply to your whole team at once.",

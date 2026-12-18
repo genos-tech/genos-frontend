@@ -6906,6 +6906,8 @@ export const es: DeepPartial<FullMessages> = {
             defaultBadge: "Predeterminada",
             usage: "usada en {count} nota(s)",
             newPlaceholder: "Nombre de la nueva etiqueta",
+            filterAnyHint: "Notas con cualquiera de estas etiquetas",
+            filterRemoveTag: "Quitar {name} del filtro",
             deleteTitle: "¿Eliminar la etiqueta?",
             deleteWarning: "Está en {count} nota(s). Al eliminarla se quita de todas.",
             teamWide:

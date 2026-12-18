@@ -3656,6 +3656,8 @@ export const zh: DeepPartial<FullMessages> = {
             defaultBadge: "默认",
             usage: "{count} 篇笔记使用",
             newPlaceholder: "新标签名称",
+            filterAnyHint: "带有其中任一标签的笔记",
+            filterRemoveTag: "从筛选中移除 {name}",
             deleteTitle: "删除标签？",
             deleteWarning: "已用于 {count} 篇笔记。删除后将从所有笔记中移除。",
             teamWide: "重命名、改色和删除会立即对整个团队生效。",
