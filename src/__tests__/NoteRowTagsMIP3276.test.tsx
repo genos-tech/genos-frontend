@@ -129,20 +129,74 @@ describe("a sidebar row's tags", () => {
         expect(more(rowOf("Many"))).toBe("+2");
     });
 
-    it("a tree row, in the trailing slot", async () => {
+    it("a tree row: colour dots in the trailing slot, names in the label (MIP-3291)", async () => {
+        page(
+            <>
+                <NoteTreeRenderer
+                    createChildNoteList={() => null}
+                    currentChain={[]}
+                    node={{ ...note(1, "Many"), children: [] }}
+                    noteType={8}
+                    useNM={useNM}
+                />
+                <NoteTreeRenderer
+                    createChildNoteList={() => null}
+                    currentChain={[]}
+                    node={{ ...note(2, "One"), children: [] }}
+                    noteType={8}
+                    useNM={useNM}
+                />
+                <NoteTreeRenderer
+                    createChildNoteList={() => null}
+                    currentChain={[]}
+                    node={{ ...note(3, "None"), children: [] }}
+                    noteType={8}
+                    useNM={useNM}
+                />
+            </>
+        );
+        await screen.findByText("One");
+        const dots = (row: HTMLElement) => row.querySelectorAll("[data-note-tag-dot]").length;
+        await vi.waitFor(() => expect(dots(rowOf("One"))).toBe(1));
+        // No text chip in a tree row: the colour is the mark, the names are the label.
+        expect(names(rowOf("One"))).toEqual([]);
+        expect(
+            rowOf("One").querySelector(".NavItem-trailing [data-note-row-tags]")
+        ).not.toBeNull();
+        expect(
+            rowOf("One").querySelector("[data-note-row-tags]")?.getAttribute("aria-label")
+        ).toBe("Plan");
+        expect(dots(rowOf("Many"))).toBe(3);
+        expect(more(rowOf("Many"))).toBeNull();
+        expect(dots(rowOf("None"))).toBe(0);
+        expect(rowOf("None").querySelector("[data-note-row-tags]")).toBeNull();
+    });
+
+    it("a tree row with more than three tags: three dots and +N", async () => {
+        api.loadNoteTags.mockResolvedValue([
+            tag(1, "A"),
+            tag(2, "B"),
+            tag(3, "C"),
+            tag(4, "D"),
+            tag(5, "E"),
+        ]);
+        api.loadNoteTagLinks.mockResolvedValue([
+            { noteType: 1, noteId: 9, tagIds: [1, 2, 3, 4, 5] },
+        ]);
         page(
             <NoteTreeRenderer
                 createChildNoteList={() => null}
                 currentChain={[]}
-                node={{ ...note(2, "One"), children: [] }}
+                node={{ ...note(9, "Lots"), children: [] }}
                 noteType={8}
                 useNM={useNM}
             />
         );
-        await screen.findByText("Plan");
-        const row = rowOf("One");
-        expect(names(row)).toEqual(["Plan"]);
-        expect(row.querySelector(".NavItem-trailing [data-note-tag]")).not.toBeNull();
+        await vi.waitFor(() => expect(more(rowOf("Lots"))).toBe("+2"));
+        expect(rowOf("Lots").querySelectorAll("[data-note-tag-dot]").length).toBe(3);
+        expect(
+            rowOf("Lots").querySelector("[data-note-row-tags]")?.getAttribute("aria-label")
+        ).toBe("A, B, C, D, E");
     });
 
     it("on a narrow row the text beside the tags gives way, not the tag (no cut chip)", async () => {
