@@ -3792,6 +3792,8 @@ export const ja: DeepPartial<FullMessages> = {
             defaultBadge: "既定",
             usage: "{count} 件のノートで使用",
             newPlaceholder: "新しいタグ名",
+            filterAnyHint: "これらのタグのいずれかが付いたノート",
+            filterRemoveTag: "フィルターから {name} を外す",
             newPreview: "プレビュー",
             saveFailed: "タグを保存できませんでした。",
             createFailed: "タグを作成できませんでした。",

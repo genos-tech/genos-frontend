@@ -1,4 +1,4 @@
-import { Chip } from "@mui/joy";
+import { Chip, ChipDelete } from "@mui/joy";
 
 import { NoteTagProps } from "../../../types/notes";
 import { folderTagChipSx } from "../team-notes/modals/modalTeamFolderTagsHelpers";
@@ -11,11 +11,30 @@ import { folderTagChipSx } from "../team-notes/modals/modalTeamFolderTagsHelpers
 export const NoteTagChip = ({
     tag,
     size = "sm",
+    onRemove,
+    removeLabel,
 }: {
     tag: Pick<NoteTagProps, "name" | "color" | "textColor">;
     size?: "sm" | "md";
+    /** A removable chip (the active filter's): a small × after the name. */
+    onRemove?: () => void;
+    removeLabel?: string;
 }) => (
-    <Chip data-note-tag={tag.name} size="sm" sx={folderTagChipSx(tag, size)} variant="solid">
+    <Chip
+        data-note-tag={tag.name}
+        size="sm"
+        sx={folderTagChipSx(tag, size)}
+        variant="solid"
+        endDecorator={
+            onRemove ? (
+                <ChipDelete
+                    aria-label={removeLabel}
+                    sx={{ color: "inherit", "&:hover": { bgcolor: "transparent", opacity: 0.7 } }}
+                    onDelete={onRemove}
+                />
+            ) : undefined
+        }
+    >
         {tag.name}
     </Chip>
 );

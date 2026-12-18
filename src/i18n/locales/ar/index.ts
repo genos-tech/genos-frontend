@@ -6748,6 +6748,8 @@ export const ar: DeepPartial<FullMessages> = {
             defaultBadge: "افتراضية",
             usage: "مستخدمة في {count} ملاحظة (ملاحظات)",
             newPlaceholder: "اسم العلامة الجديدة",
+            filterAnyHint: "ملاحظات عليها أيٌّ من هذه العلامات",
+            filterRemoveTag: "إزالة {name} من التصفية",
             newPreview: "معاينة",
             saveFailed: "تعذّر حفظ العلامات.",
             createFailed: "تعذّر إنشاء العلامة.",

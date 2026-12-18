@@ -3846,6 +3846,8 @@ export const fr: DeepPartial<FullMessages> = {
             defaultBadge: "Par défaut",
             usage: "utilisée par {count} note(s)",
             newPlaceholder: "Nom de la nouvelle balise",
+            filterAnyHint: "Notes avec l'une de ces balises",
+            filterRemoveTag: "Retirer {name} du filtre",
             newPreview: "Aperçu",
             saveFailed: "Impossible d'enregistrer les balises.",
             createFailed: "Impossible de créer la balise.",

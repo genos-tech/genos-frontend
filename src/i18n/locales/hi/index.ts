@@ -6673,6 +6673,8 @@ export const hi: DeepPartial<FullMessages> = {
             defaultBadge: "डिफ़ॉल्ट",
             usage: "{count} नोट में उपयोग किया गया",
             newPlaceholder: "नए टैग का नाम",
+            filterAnyHint: "इनमें से किसी भी टैग वाले नोट",
+            filterRemoveTag: "फ़िल्टर से {name} हटाएँ",
             newPreview: "पूर्वावलोकन",
             saveFailed: "टैग सहेजे नहीं जा सके।",
             createFailed: "टैग बनाया नहीं जा सका।",

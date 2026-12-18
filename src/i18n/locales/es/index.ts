@@ -6890,6 +6890,8 @@ export const es: DeepPartial<FullMessages> = {
             defaultBadge: "Predeterminada",
             usage: "usada en {count} nota(s)",
             newPlaceholder: "Nombre de la nueva etiqueta",
+            filterAnyHint: "Notas con cualquiera de estas etiquetas",
+            filterRemoveTag: "Quitar {name} del filtro",
             newPreview: "Vista previa",
             saveFailed: "No se pudieron guardar las etiquetas.",
             createFailed: "No se pudo crear la etiqueta.",

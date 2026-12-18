@@ -3638,6 +3638,8 @@ export const zh: DeepPartial<FullMessages> = {
             defaultBadge: "默认",
             usage: "{count} 篇笔记使用",
             newPlaceholder: "新标签名称",
+            filterAnyHint: "带有其中任一标签的笔记",
+            filterRemoveTag: "从筛选中移除 {name}",
             newPreview: "预览",
             saveFailed: "无法保存标签。",
             createFailed: "无法创建标签。",

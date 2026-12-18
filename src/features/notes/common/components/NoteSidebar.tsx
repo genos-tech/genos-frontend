@@ -1993,9 +1993,12 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                         locate={locateNote}
                         query={filterQuery}
                         result={filterResult}
+                        tags={noteTags.tags.filter((tg) => filterTagIds.includes(tg.tagId))}
                         useNM={rowNM}
+                        onClearTags={noteFilter.clearTags}
                         onKeyDown={noteFilter.onResultsKeyDown}
                         onOpened={noteFilter.onOpened}
+                        onRemoveTag={noteFilter.toggleTag}
                     />
                 )}
                 <Box hidden={filterVisible} sx={{ display: filterVisible ? "none" : "block" }}>

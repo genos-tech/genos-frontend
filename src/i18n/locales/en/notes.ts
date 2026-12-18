@@ -206,6 +206,8 @@ export const notes = {
         defaultBadge: "Default",
         usage: "used by {count} note(s)",
         newPlaceholder: "New tag name",
+        filterAnyHint: "Notes with any of these tags",
+        filterRemoveTag: "Remove {name} from the filter",
         newPreview: "Preview",
         saveFailed: "Couldn't save the tags.",
         createFailed: "Couldn't create the tag.",

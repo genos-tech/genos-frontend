@@ -1,11 +1,18 @@
 import { KeyboardEvent, Ref } from "react";
 import { Box, List } from "@mui/joy";
 
+import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { SectionHeader } from "../../../../components/ui/nav/SectionHeader";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../i18n";
-import { ChatNoteMetaProps, MyNoteMetaProps, TaskNoteMetaProps } from "../../../../types/notes";
+import {
+    ChatNoteMetaProps,
+    MyNoteMetaProps,
+    NoteTagWithUsage,
+    TaskNoteMetaProps,
+} from "../../../../types/notes";
+import { NoteTagChip } from "../../tags/NoteTagChip";
 import { NoteFilterHit } from "../utils/filterNotes";
 import { isNoteOpen } from "../utils/openNote";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
@@ -27,6 +34,9 @@ export const NoteFilterResults = ({
     listRef,
     onOpened,
     onKeyDown,
+    tags = [],
+    onRemoveTag,
+    onClearTags,
 }: {
     result: { hits: NoteFilterHit<Meta>[]; total: number };
     query: string;
@@ -36,6 +46,10 @@ export const NoteFilterResults = ({
     listRef: Ref<HTMLUListElement>;
     onOpened: (viaKeyboard: boolean) => void;
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+    /** The tags the filter is on (MIP-3303): shown as removable chips under the count. */
+    tags?: readonly NoteTagWithUsage[];
+    onRemoveTag?: (tagId: number) => void;
+    onClearTags?: () => void;
 }) => {
     const { t } = useTranslation();
     return (
@@ -52,6 +66,27 @@ export const NoteFilterResults = ({
                 as="li"
                 label={fmt(t.notes.sidebar.filterResults, { count: result.total })}
             />
+            {tags.length > 0 && (
+                <Box component="li" sx={{ px: 1.5 }}>
+                    <AppTooltip size="sm" title={t.notes.tags.filterAnyHint}>
+                        <Box
+                            data-note-filter-tags=""
+                            sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, minWidth: 0 }}
+                        >
+                            {tags.map((tag) => (
+                                <NoteTagChip
+                                    key={tag.tagId}
+                                    tag={tag}
+                                    removeLabel={fmt(t.notes.tags.filterRemoveTag, {
+                                        name: tag.name,
+                                    })}
+                                    onRemove={() => onRemoveTag?.(tag.tagId)}
+                                />
+                            ))}
+                        </Box>
+                    </AppTooltip>
+                </Box>
+            )}
             {result.hits.map(({ noteType, note }) => (
                 <RecentNoteItem
                     key={`filter-${noteType}-${note.noteId}`}
@@ -68,6 +103,11 @@ export const NoteFilterResults = ({
                     <EmptyState
                         data-empty="note-filter"
                         size="xs"
+                        action={
+                            !query.trim() && tags.length > 0 && onClearTags
+                                ? { label: t.notes.tags.filterClear, onClick: onClearTags }
+                                : undefined
+                        }
                         body={
                             query.trim()
                                 ? fmt(t.notes.sidebar.filterNoMatch, { query: query.trim() })
