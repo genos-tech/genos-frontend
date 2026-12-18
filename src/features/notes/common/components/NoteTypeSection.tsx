@@ -7,6 +7,7 @@ import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { useTranslation } from "../../../../i18n";
 import { g, type } from "../../../../theme/tokens";
 import { DroppableHeader, type SidebarDndKind } from "../dnd/sidebarNoteDnd";
+import { useRevealNonce, useRevealSpace } from "../utils/sidebarReveal";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
 
 interface NoteTypeSectionProps {
@@ -68,6 +69,14 @@ export function NoteTypeSection({
             setOpen(true);
         }
     }, [isCurrent]);
+
+    // "Show in sidebar" from the note header (MIP-3296): open this space again when it is the one
+    // asked for, even if the user folded it by hand.
+    const revealNonce = useRevealNonce();
+    const revealSpace = useRevealSpace();
+    useEffect(() => {
+        if (revealNonce > 0 && revealSpace === noteType) setOpen(true);
+    }, [revealNonce, revealSpace, noteType]);
 
     const handleClick = () => {
         if (!isDisabled) {

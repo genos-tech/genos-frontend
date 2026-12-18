@@ -1,9 +1,11 @@
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef } from "react";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
-import { Box, Stack, Typography } from "@mui/joy";
+import { Box, Dropdown, MenuButton, Stack, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { MenuRow, MenuSurface } from "../../../../components/ui/menu/MenuParts";
 import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { useTranslation } from "../../../../i18n";
 import { collapseCrumbs, DEFAULT_VISIBLE_TAIL } from "../utils/collapseCrumbs";
@@ -21,6 +23,9 @@ export interface ContextCrumb {
     /** Leading glyph; NoteBreadcrumbs applies the size/tint so callers
      *  pass the bare icon element (e.g. `<FolderRoundedIcon />`). */
     icon?: ReactNode;
+    /** Shows this container in the sidebar (MIP-3296). Set by the header only where a note
+     *  sidebar exists; without it the crumb stays a plain label and its menu row is disabled. */
+    onReveal?: () => void;
 }
 
 interface NoteBreadcrumbsProps {
@@ -119,7 +124,6 @@ export const NoteBreadcrumbs = ({
     const { t } = useTranslation();
     const scheme = colorSchemes[color];
     const scrollContainerRef = useRef<HTMLDivElement>(null);
-    const [expanded, setExpanded] = useState(false);
 
     // Containers and note nodes collapse as ONE sequence — see
     // `TrailItem`. Built here so the collapse maths never has to know
@@ -154,13 +158,6 @@ export const NoteBreadcrumbs = ({
         if (scrollContainerRef.current) {
             scrollContainerRef.current.scrollLeft = scrollContainerRef.current.scrollWidth;
         }
-    }, [noteChain, contextCrumbs, expanded]);
-
-    // Expansion is transient: navigating to another note re-collapses,
-    // so the header doesn't stay permanently long after one peek at an
-    // unrelated deep note.
-    useEffect(() => {
-        setExpanded(false);
     }, [noteChain, contextCrumbs]);
 
     // Hidden on mobile per design — the compact mobile header already
@@ -168,7 +165,7 @@ export const NoteBreadcrumbs = ({
     // desktop chrome that would line-wrap awkwardly at 390px anyway.
     if (isMobile) return null;
 
-    const shown = expanded ? trail : visible;
+    const shown = visible;
     const canExpand = hidden.length > 0;
 
     const truncateTitle = (title: string) => {
@@ -177,6 +174,36 @@ export const NoteBreadcrumbs = ({
         }
         return title;
     };
+
+    const contextCrumbSx = {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 0.5,
+        padding: "4px 10px",
+        borderRadius: "6px",
+        color: "text.tertiary",
+        fontWeight: 500,
+        fontSize: "0.875rem",
+        lineHeight: 1.43,
+        whiteSpace: "nowrap",
+    } as const;
+    const contextCrumbBody = (crumb: ContextCrumb) => (
+        <>
+            {crumb.icon && (
+                <Box
+                    sx={{
+                        display: "inline-flex",
+                        color: scheme.text,
+                        opacity: 0.65,
+                        "& svg": { fontSize: 15 },
+                    }}
+                >
+                    {crumb.icon}
+                </Box>
+            )}
+            <span>{truncateTitle(crumb.label)}</span>
+        </>
+    );
 
     return (
         <Stack
@@ -254,68 +281,112 @@ export const NoteBreadcrumbs = ({
                 </Typography>
             </Box>
 
-            {/* Show-more control, sitting between the root badge and the
-                surviving tail so the trail still reads left-to-right
-                once expanded. Only rendered when it would actually
-                reveal something. */}
-            {canExpand && !expanded && (
+            {/* The "..." control (MIP-3296): a menu of the hidden crumbs, outermost first. A note
+                opens that note; a container is shown in the sidebar (nothing else changes). */}
+            {canExpand && (
                 <Stack alignItems="center" direction="row" spacing={0.5}>
                     <ChevronRightIcon sx={{ fontSize: 16, color: "neutral.400", opacity: 0.7 }} />
-                    <AppTooltip
-                        maxWidth={280}
-                        placement="bottom"
-                        size="sm"
-                        title={
-                            // Names what's behind the control rather than
-                            // just counting it — "Documents / Specs / 2026"
-                            // tells the user whether it's worth opening.
-                            hidden
-                                .map((item) =>
-                                    item.kind === "context" ? item.crumb.label : item.node.title
-                                )
-                                .join("  /  ")
-                        }
-                    >
-                        <Typography
-                            aria-expanded={false}
-                            component="button"
-                            level="body-sm"
-                            aria-label={t.notes.header.showHiddenCrumbs.replace(
-                                "{count}",
-                                String(hidden.length)
-                            )}
+                    <Dropdown>
+                        <AppTooltip placement="bottom" size="sm" title={t.notes.header.showPath}>
+                            <MenuButton
+                                slots={{ root: "button" }}
+                                aria-label={t.notes.header.showHiddenCrumbs.replace(
+                                    "{count}",
+                                    String(hidden.length)
+                                )}
+                                slotProps={{
+                                    root: {
+                                        style: {
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            background: "transparent",
+                                            border: "none",
+                                            padding: "4px 8px",
+                                            borderRadius: 6,
+                                            cursor: "pointer",
+                                            color: "inherit",
+                                        },
+                                        className: "NoteCrumbsMenuButton",
+                                    },
+                                }}
+                                sx={{
+                                    color: "text.tertiary",
+                                    transition:
+                                        "color 0.15s ease-out, background-color 0.15s ease-out",
+                                    "&:hover, &[aria-expanded='true']": {
+                                        color: scheme.text,
+                                        background: `${scheme.hoverBg} !important`,
+                                    },
+                                    "&:focus-visible": {
+                                        outline: `2px solid ${scheme.text}`,
+                                        outlineOffset: "2px",
+                                    },
+                                }}
+                            >
+                                <MoreHorizRoundedIcon sx={{ fontSize: 18 }} />
+                            </MenuButton>
+                        </AppTooltip>
+                        <MenuSurface
+                            aria-label={t.notes.header.hiddenPathMenu}
+                            placement="bottom-start"
                             sx={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 0.25,
-                                background: "transparent",
-                                border: "none",
-                                padding: "4px 8px",
-                                borderRadius: "6px",
-                                cursor: "pointer",
-                                fontWeight: 600,
-                                color: "text.tertiary",
-                                transition: "all 0.15s ease-out",
-                                "&:hover": {
-                                    color: scheme.text,
-                                    background: scheme.hoverBg,
-                                },
-                                "&:focus-visible": {
-                                    outline: `2px solid ${scheme.text}`,
-                                    outlineOffset: "2px",
-                                },
+                                maxHeight: 320,
+                                maxWidth: 320,
+                                minWidth: 200,
+                                overflowY: "auto",
                             }}
-                            onClick={() => setExpanded(true)}
                         >
-                            <MoreHorizRoundedIcon sx={{ fontSize: 16 }} />
-                            <span>{hidden.length}</span>
-                        </Typography>
-                    </AppTooltip>
+                            {hidden.map((item, depth) => {
+                                const isContext = item.kind === "context";
+                                const name = isContext ? item.crumb.label : item.node.title;
+                                const onPick = isContext
+                                    ? item.crumb.onReveal
+                                    : () => onNodeClick(item.node.noteId);
+                                const row = (
+                                    <MenuRow
+                                        key={item.id}
+                                        disabled={!onPick}
+                                        sx={{ pl: `${8 + depth * 12}px` }}
+                                        icon={
+                                            isContext ? (
+                                                (item.crumb.icon ?? <DescriptionRoundedIcon />)
+                                            ) : (
+                                                <DescriptionRoundedIcon />
+                                            )
+                                        }
+                                        onClick={onPick}
+                                    >
+                                        <Box
+                                            component="span"
+                                            sx={{
+                                                minWidth: 0,
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                                whiteSpace: "nowrap",
+                                            }}
+                                        >
+                                            {name}
+                                        </Box>
+                                    </MenuRow>
+                                );
+                                return (
+                                    <AppTooltip
+                                        key={item.id}
+                                        placement="right"
+                                        size="sm"
+                                        title={name}
+                                    >
+                                        <span style={{ display: "block" }}>{row}</span>
+                                    </AppTooltip>
+                                );
+                            })}
+                        </MenuSurface>
+                    </Dropdown>
                 </Stack>
             )}
 
-            {/* The trail itself. Context crumbs are non-interactive
-                container labels; note nodes are clickable. Both come from
+            {/* The trail itself. Context crumbs are labels, or buttons that
+                show the container in the sidebar; note nodes open the note. Both come from
                 one collapsed sequence so the "last two crumbs" rule holds
                 across the boundary between them. */}
             {shown.map((item) => (
@@ -328,34 +399,36 @@ export const NoteBreadcrumbs = ({
                         title={item.kind === "context" ? item.crumb.label : item.node.title}
                     >
                         {item.kind === "context" ? (
-                            <Box
-                                sx={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 0.5,
-                                    padding: "4px 10px",
-                                    borderRadius: "6px",
-                                    color: "text.tertiary",
-                                    fontWeight: 500,
-                                    fontSize: "0.875rem",
-                                    lineHeight: 1.43,
-                                    whiteSpace: "nowrap",
-                                }}
-                            >
-                                {item.crumb.icon && (
-                                    <Box
-                                        sx={{
-                                            display: "inline-flex",
+                            item.crumb.onReveal ? (
+                                <Typography
+                                    aria-label={`${t.notes.header.revealInSidebar}: ${item.crumb.label}`}
+                                    component="button"
+                                    level="body-sm"
+                                    sx={{
+                                        ...contextCrumbSx,
+                                        background: "transparent",
+                                        border: "none",
+                                        fontFamily: "inherit",
+                                        cursor: "pointer",
+                                        transition:
+                                            "color 0.15s ease-out, background-color 0.15s ease-out",
+                                        "&:hover": {
                                             color: scheme.text,
-                                            opacity: 0.65,
-                                            "& svg": { fontSize: 15 },
-                                        }}
-                                    >
-                                        {item.crumb.icon}
-                                    </Box>
-                                )}
-                                <span>{truncateTitle(item.crumb.label)}</span>
-                            </Box>
+                                            background: scheme.hoverBg,
+                                        },
+                                        "&:active": { background: scheme.activeBg },
+                                        "&:focus-visible": {
+                                            outline: `2px solid ${scheme.text}`,
+                                            outlineOffset: "2px",
+                                        },
+                                    }}
+                                    onClick={item.crumb.onReveal}
+                                >
+                                    {contextCrumbBody(item.crumb)}
+                                </Typography>
+                            ) : (
+                                <Box sx={contextCrumbSx}>{contextCrumbBody(item.crumb)}</Box>
+                            )
                         ) : (
                             <Typography
                                 component="button"

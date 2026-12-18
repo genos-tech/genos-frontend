@@ -6787,6 +6787,10 @@ export const hi: DeepPartial<FullMessages> = {
             chatNotesLabel: "चैट नोट",
             threadCrumb: "थ्रेड",
             showHiddenCrumbs: "{count} छुपे हुए ब्रेडक्रंब दिखाएँ",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "पथ दिखाएँ",
+            hiddenPathMenu: "छुपा हुआ पथ",
+            revealInSidebar: "साइडबार में दिखाएँ",
             newNote: "नया नोट",
             share: "शेयर करें",
             shareNoteAria: "नोट शेयर करें",

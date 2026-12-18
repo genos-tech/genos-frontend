@@ -6676,6 +6676,10 @@ export const es: DeepPartial<FullMessages> = {
             exitFocusNote: "Volver a mostrar los demás paneles",
             threadCrumb: "Hilo",
             showHiddenCrumbs: "Mostrar rutas de navegación ocultas {count}",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "Mostrar ruta",
+            hiddenPathMenu: "Ruta oculta",
+            revealInSidebar: "Mostrar en la barra lateral",
             importMarkdown: "Importar Markdown…",
             exportMarkdown: "Exportar como Markdown",
             reloadPage: "Recargar página",

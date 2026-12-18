@@ -3753,6 +3753,10 @@ export const zh: DeepPartial<FullMessages> = {
             chatNotesLabel: "聊天笔记",
             threadCrumb: "话题",
             showHiddenCrumbs: "显示 {count} 隐藏的面包屑",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "显示路径",
+            hiddenPathMenu: "隐藏的路径",
+            revealInSidebar: "在侧边栏中显示",
             newNote: "新建笔记",
             share: "分享",
             shareNoteAria: "分享笔记",

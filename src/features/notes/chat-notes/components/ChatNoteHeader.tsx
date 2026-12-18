@@ -62,6 +62,7 @@ import {
     isTaskNoteFocused,
 } from "../../common/utils/noteFocus";
 import { getMyNoteRoleId, NOTE_ROLE_OWNER } from "../../common/utils/noteRoles";
+import { requestSidebarReveal, useCanRevealInSidebar } from "../../common/utils/sidebarReveal";
 import { ACChatChildNotes } from "./autocompletes/ACChatChildNotes";
 
 /** Backend note type for the notes this header owns. Part of the identity of
@@ -134,22 +135,38 @@ export const ChatNoteHeader = ({
     // prepended to the note breadcrumb. The channel name comes off the
     // chain's root meta (falling back to the resolved `chat`); the Thread
     // crumb only shows when the note is thread-scoped.
+    const canReveal = useCanRevealInSidebar();
     const contextCrumbs = useMemo<ContextCrumb[]>(() => {
         const root = useNM.currentChatNoteChain?.[0];
         if (!root) return [];
+        // The sidebar has a channel folder but no thread level, so the thread crumb shows its
+        // channel's folder too.
+        const onReveal = canReveal
+            ? () =>
+                  requestSidebarReveal({
+                      space: 3,
+                      groupKeys: [`chat-${root.chatType}-${root.chatId}`],
+                  })
+            : undefined;
         const channelLabel = root.chatName || chat?.chatName || `#${root.chatId}`;
         const crumbs: ContextCrumb[] = [
-            { key: `chan-${root.chatId}`, label: channelLabel, icon: <TagRoundedIcon /> },
+            {
+                key: `chan-${root.chatId}`,
+                label: channelLabel,
+                icon: <TagRoundedIcon />,
+                onReveal,
+            },
         ];
         if (root.isThread) {
             crumbs.push({
                 key: `thread-${root.threadId}`,
                 label: t.notes.header.threadCrumb,
                 icon: <ForumRoundedIcon />,
+                onReveal,
             });
         }
         return crumbs;
-    }, [useNM.currentChatNoteChain, chat, t]);
+    }, [useNM.currentChatNoteChain, chat, t, canReveal]);
 
     // Chat type mapping for URL construction
     const CHAT_TYPE_PATH_MAP: Record<number, string> = {

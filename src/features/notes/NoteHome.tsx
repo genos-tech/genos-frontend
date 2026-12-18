@@ -22,6 +22,7 @@ import { NoteUnreadProvider } from "./common/context/NoteUnreadContext";
 import { useCaptureNoteTarget } from "./common/hooks/useCaptureNoteTarget";
 import { useNoteMentionUnread } from "./common/hooks/useNoteMentionUnread";
 import { useNoteRouting } from "./common/hooks/useNoteRouting";
+import { SidebarRevealContext } from "./common/utils/sidebarReveal";
 import { MobileNoteHome } from "./MobileNoteHome";
 import { TaskPreviewPanel } from "./task-notes/components/TaskPreviewPanel";
 
@@ -117,38 +118,40 @@ export const NoteHome = (props: NoteHomeProps) => {
                             useUISM={useUISM}
                         />
                     ) : (
-                        <PanelGroup direction="horizontal" style={{ flex: 1 }}>
-                            <Panel id={"1"} maxSize={25} minSize={10} order={1}>
-                                <Box sx={ls.sidebarPanel}>
-                                    <NoteSidebar
-                                        myself={myself}
-                                        setMyself={setMyself}
-                                        socket={socket}
-                                        useCM={useCM}
-                                        useNM={useNM}
-                                        useTEM={useTEM}
-                                        useUISM={useUISM}
-                                    />
-                                </Box>
-                            </Panel>
+                        <SidebarRevealContext.Provider value>
+                            <PanelGroup direction="horizontal" style={{ flex: 1 }}>
+                                <Panel id={"1"} maxSize={25} minSize={10} order={1}>
+                                    <Box sx={ls.sidebarPanel}>
+                                        <NoteSidebar
+                                            myself={myself}
+                                            setMyself={setMyself}
+                                            socket={socket}
+                                            useCM={useCM}
+                                            useNM={useNM}
+                                            useTEM={useTEM}
+                                            useUISM={useUISM}
+                                        />
+                                    </Box>
+                                </Panel>
 
-                            <ResizeHandle />
+                                <ResizeHandle />
 
-                            {renderMainContent()}
+                                {renderMainContent()}
 
-                            <TaskPreviewPanel
-                                myself={myself}
-                                setMyself={setMyself}
-                                socket={socket}
-                                useCM={useCM}
-                                useNM={useNM}
-                                usePM={usePM}
-                                useSM={useSM}
-                                useTEM={useTEM}
-                                useTM={useTM}
-                                useUISM={useUISM}
-                            />
-                        </PanelGroup>
+                                <TaskPreviewPanel
+                                    myself={myself}
+                                    setMyself={setMyself}
+                                    socket={socket}
+                                    useCM={useCM}
+                                    useNM={useNM}
+                                    usePM={usePM}
+                                    useSM={useSM}
+                                    useTEM={useTEM}
+                                    useTM={useTM}
+                                    useUISM={useUISM}
+                                />
+                            </PanelGroup>
+                        </SidebarRevealContext.Provider>
                     )}
                 </Sheet>
             </Box>

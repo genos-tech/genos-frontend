@@ -152,6 +152,9 @@ export interface TaskNoteCrumb {
     key: string;
     label: string;
     kind: TaskNoteCrumbKind;
+    /** The task whose sidebar folder this crumb is (`project-<p>-task-<id>`), when it has one.
+     *  A milestone crumb from an old API may have none. The project crumb never has one. */
+    folderTaskId?: number;
 }
 
 // Container ancestry for a task note's breadcrumb, mirroring the sidebar's
@@ -189,12 +192,14 @@ export function buildTaskNoteContextCrumbs(
                 key: `${ancestor.isMilestone ? "mile" : "ptask"}-${ancestor.taskId}`,
                 label: ancestor.title || ancestor.displayId || `#${ancestor.taskId}`,
                 kind: ancestor.isMilestone ? "milestone" : "task",
+                folderTaskId: ancestor.taskId,
             });
         }
         crumbs.push({
             key: `task-${root.taskId}`,
             label: root.taskTitle || root.displayId || `#${root.taskId}`,
             kind: "task",
+            folderTaskId: root.taskId,
         });
         return crumbs;
     }
@@ -205,6 +210,13 @@ export function buildTaskNoteContextCrumbs(
             key: `mile-${root.milestoneId}`,
             label: root.milestoneTitle || `#${root.milestoneId}`,
             kind: "milestone",
+            // Its folder is the milestone's backing task, known only when this note says so.
+            folderTaskId:
+                root.parentTaskIsMilestone === true && root.parentTaskId != null
+                    ? root.parentTaskId
+                    : root.isMilestone === true
+                      ? root.taskId
+                      : undefined,
         });
     }
     // A note ON a milestone's backing task sits at the milestone level —
@@ -219,12 +231,14 @@ export function buildTaskNoteContextCrumbs(
             key: `ptask-${root.parentTaskId}`,
             label: root.parentTaskTitle || root.parentTaskDisplayId || `#${root.parentTaskId}`,
             kind: "task",
+            folderTaskId: root.parentTaskId,
         });
     }
     crumbs.push({
         key: `task-${root.taskId}`,
         label: root.taskTitle || root.displayId || `#${root.taskId}`,
         kind: "task",
+        folderTaskId: root.taskId,
     });
     return crumbs;
 }
