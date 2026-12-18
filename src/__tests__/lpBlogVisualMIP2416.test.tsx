@@ -36,10 +36,15 @@ const words = (body: string) =>
 /** Posts whose picture stands in for the flow block. */
 const PICTURE_ONLY = new Set(["two-ai-agents-one-task", "two-ai-agents-one-task-ja"]);
 
+/** Technical how-to posts (MIP-3347): longer, with their own headings, not the feature template. */
+const HOW_TO = new Set(["claude-code-compact-vs-clear", "claude-code-compact-vs-clear-ja"]);
+
 describe("visual blog", () => {
     it.each(listBlogArticles().map((a) => [a.slug, a] as const))("%s", (_slug, article) => {
         expect(article.body).toMatch(/^(!\[[^\]]+\]\(\/lp\/|```flow\n)/);
-        if (article.language === "ja") {
+        if (HOW_TO.has(article.slug)) {
+            expect(article.body).toMatch(/^## .+$/m);
+        } else if (article.language === "ja") {
             expect(characters(article.body)).toBeGreaterThanOrEqual(800);
             expect(characters(article.body)).toBeLessThanOrEqual(2400);
             expect(article.body).toMatch(/^## 何が難しいのか$/m);
