@@ -31,7 +31,7 @@
         "excerpt": "When two AI sessions work on the same task, a small mark shows who was there in the last 30 minutes, and your AI reads what changed since it last looked. A hint, never a lock.",
         "language": "en",
         "translation": "two-ai-agents-one-task-ja",
-        "category": "Connected AI",
+        "category": "Claude連携",
         "publishedAt": "2026-12-18",
         "coverFlow": [
             "Two AI sessions",
