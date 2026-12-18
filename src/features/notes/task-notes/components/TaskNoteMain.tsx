@@ -26,6 +26,7 @@ import {
     isTaskNoteFocused,
 } from "../../common/utils/noteFocus";
 import { selectNoteProject } from "../../common/utils/selectNoteProject";
+import { NoteTagsPhoneLine } from "../../tags/NoteTagsPhoneLine";
 import { ModalDeleteTaskNote } from "../modals/ModalDeleteTaskNote";
 import { ACTaskNotes } from "./autocompletes/ACTaskNotes";
 import { TaskNoteEditorPanel } from "./TaskNoteEditorPanel";
@@ -324,6 +325,9 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
                         />
                     )}
                 </Stack>
+
+                {/* A phone has no room for the tags in the header (MIP-3302). */}
+                <NoteTagsPhoneLine myself={myself} noteType={2} useNM={useNM} />
 
                 {/* Just the tab strip — in notes-home mode the
                         editor body comes from the LRU pool in

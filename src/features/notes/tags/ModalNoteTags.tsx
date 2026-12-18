@@ -183,6 +183,9 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
             ownsListboxPopups
             onClose={onClose}
         >
+            <Typography level="body-xs" sx={{ mb: 0.5, opacity: 0.7 }}>
+                {t.notes.tags.tapHint}
+            </Typography>
             <Stack spacing={0.5} sx={{ maxHeight: 300, overflowY: "auto" }}>
                 {noteTags.tags.map((tag) => {
                     const isOn = selected.has(tag.tagId);

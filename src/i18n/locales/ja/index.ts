@@ -3784,7 +3784,8 @@ export const ja: DeepPartial<FullMessages> = {
         tags: {
             title: "タグ",
             ariaLabel: "このノートのタグ",
-            add: "タグを追加",
+            add: "タグ",
+            tapHint: "タグをタップして、このノートに付けます。",
             manage: "タグを管理…",
             manageTitle: "タグを管理",
             manageHint:

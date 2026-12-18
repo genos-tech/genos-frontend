@@ -198,7 +198,8 @@ export const notes = {
     tags: {
         title: "Tags",
         ariaLabel: "Tags of this note",
-        add: "Add tag",
+        add: "Tags",
+        tapHint: "Tap a tag to add it to this note.",
         manage: "Manage tags…",
         manageTitle: "Manage tags",
         manageHint:

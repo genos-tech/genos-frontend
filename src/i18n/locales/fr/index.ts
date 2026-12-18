@@ -3838,7 +3838,8 @@ export const fr: DeepPartial<FullMessages> = {
         tags: {
             title: "Balises",
             ariaLabel: "Balises de cette note",
-            add: "Ajouter une balise",
+            add: "Balises",
+            tapHint: "Touchez une balise pour l'ajouter à cette note.",
             manage: "Gérer les balises…",
             manageTitle: "Gérer les balises",
             manageHint:

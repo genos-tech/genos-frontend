@@ -376,7 +376,7 @@ export const NoteHeaderActions = ({
                 <TaskInfoPill task={currentTask} onOpen={onOpenTask} />
             )}
 
-            {/* Tags (MIP-3276): shown here; "Add tag" is in the ⋮ menu. */}
+            {/* Tags (MIP-3276): shown here; "Tags" in the ⋮ menu opens the dialog; a phone shows them in NoteTagsPhoneLine. */}
             {!isMobile && activeNoteId != null && (
                 <NoteTagsControl myself={myself} noteId={activeNoteId} noteType={noteType} />
             )}

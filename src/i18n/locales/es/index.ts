@@ -6882,7 +6882,8 @@ export const es: DeepPartial<FullMessages> = {
         tags: {
             title: "Etiquetas",
             ariaLabel: "Etiquetas de esta nota",
-            add: "Añadir etiqueta",
+            add: "Etiquetas",
+            tapHint: "Toca una etiqueta para añadirla a esta nota.",
             manage: "Gestionar etiquetas…",
             manageTitle: "Gestionar etiquetas",
             manageHint:
