@@ -122,7 +122,9 @@ export const useTeamManagement = (
     useEffect(() => rememberTabTeam(myself.teamId), [myself.teamId]);
 
     const initCurrentTeam = async () => {
-        if (!myself.teamId) return;
+        // No token yet (a cold load, the demo sign-in): both lookups below would only log
+        // "token was not found". The token's arrival re-runs this (see `hasToken` below).
+        if (!myself.teamId || !accessToken) return;
         // `/team/exist/` answers "does this team exist and what is it
         // called" for anyone, so it cannot say whether WE belong to it.
         // The my-teams list can, and it is the heartbeat's endpoint —
