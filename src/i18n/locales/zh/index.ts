@@ -1696,7 +1696,7 @@ export const zh: DeepPartial<FullMessages> = {
             wrapCode: "包裹代码块",
         },
         remindMe: {
-            title: "提醒我这条消息",
+            title: "设置提醒",
             description: "你会收到通知，并在收件箱动态中看到它。消息将保持标记状态。",
             descriptionComment: "你会收到通知，并在收件箱动态中看到它。评论将保持标记状态。",
             descriptionTask: "你会收到通知，并在收件箱动态中看到它。只有你能看到。",

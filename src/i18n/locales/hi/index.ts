@@ -3447,7 +3447,7 @@ export const hi: DeepPartial<FullMessages> = {
             wrapCode: "कोड ब्लॉक लपेटें",
         },
         remindMe: {
-            title: "इस मेसेज की याद दिलाएँ",
+            title: "याद दिलाएँ",
             description:
                 "आपको नोटिफिकेशन और इनबॉक्स में एक ऐक्टिविटी मिलेगी। मेसेज फ्लैग किया हुआ रहेगा।",
             descriptionComment:
