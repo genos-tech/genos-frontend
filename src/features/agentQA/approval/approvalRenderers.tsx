@@ -16,6 +16,7 @@
 import type { FC } from "react";
 
 import { AddCommentPreview } from "./AddCommentPreview";
+import { BlockEditPreview } from "./BlockEditPreview";
 import { BulkUpdatePreview } from "./BulkUpdatePreview";
 import { hasCalendarCardFacts } from "./calendarCardFacts";
 import {
@@ -92,6 +93,8 @@ const approvalRenderers: Record<string, FC<ApprovalPreviewProps>> = {
     // of `note_id` in the args (only updates have one).
     create_note: NoteWritePreview,
     update_note: NoteWritePreview,
+    // One block of a note (MIP-3275): the old words beside the new.
+    edit_note_block: BlockEditPreview,
     // Note folders and favorites: a card for the folder tool (it branches on
     // its `action`) and one for starring or unstarring a note or a folder.
     manage_note_folder: ManageNoteFolderPreview,

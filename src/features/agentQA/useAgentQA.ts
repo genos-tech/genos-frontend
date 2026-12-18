@@ -603,6 +603,9 @@ export const useAgentQA = ({
                                   ? { from: selection.from }
                                   : {}),
                               ...(selection.truncated ? { truncated: true } : {}),
+                              ...(wireSelection.selected_blocks
+                                  ? { blocks: wireSelection.selected_blocks }
+                                  : {}),
                           }
                         : undefined,
             });
@@ -656,6 +659,9 @@ export const useAgentQA = ({
                           selectedText: wireSelection.selected_text,
                           ...(wireSelection.selected_from
                               ? { selectedFrom: wireSelection.selected_from }
+                              : {}),
+                          ...(wireSelection.selected_blocks
+                              ? { selectedBlocks: wireSelection.selected_blocks }
                               : {}),
                       }
                     : {}),
