@@ -3119,6 +3119,7 @@ export const fr: DeepPartial<FullMessages> = {
             gmRequest: "Demande de discussion de groupe",
             noteAccessRequest: "Accès à la note",
             ownershipClaim: "Demande de propriété",
+            agentQuestion: "Question",
             digest: "Résumé Genos",
             teamConnection: "Connexion d'équipe",
             externalShare: "Partagé avec votre équipe",
@@ -3227,6 +3228,17 @@ export const fr: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "Répondez avant le {date}, sinon la propriété pourra leur être transférée",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "À propos de cette question",
+            hint: "Répondez ici, dans le chat ou dans votre app d'IA : elle se ferme partout. L'ignorer ne change rien.",
+            due: "Échéance {date}",
+            answered: "Réponse : {answer}",
+            already: "Déjà répondu : {answer}",
+            alreadyWhere: "Déjà répondu dans {where} : {answer}",
+            failed: "Enregistrement impossible. Vous pouvez répondre ailleurs.",
+            recommendedOption: "{option} (recommandée)",
         },
         noteAccess: {
             openNote: "Ouvrir la note",

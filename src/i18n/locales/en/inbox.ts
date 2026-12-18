@@ -42,6 +42,7 @@ export const inbox = {
         gmRequest: "Group chat request",
         noteAccessRequest: "Note access",
         ownershipClaim: "Ownership claim",
+        agentQuestion: "Question",
         digest: "Genos digest",
         teamConnection: "Team connection",
         externalShare: "Shared with your team",
@@ -170,6 +171,16 @@ export const inbox = {
         // because the consequence of ignoring THIS request is losing the
         // team — the one inbox item where doing nothing is the decision.
         respondBy: "Respond by {date}, or they can take ownership",
+    },
+    agentQuestion: {
+        hintLabel: "About this question",
+        hint: "Answer here, in chat or in your AI app: it closes everywhere. Ignoring it changes nothing.",
+        due: "Due {date}",
+        answered: "Answered: {answer}",
+        already: "Already answered: {answer}",
+        alreadyWhere: "Already answered in {where}: {answer}",
+        failed: "Couldn't save. You can answer anywhere else.",
+        recommendedOption: "{option} (recommended)",
     },
     noteAccess: {
         openNote: "Open note",
