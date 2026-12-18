@@ -67,6 +67,7 @@ const UI = {
         dashboard: "Project status",
         dashboardReport: /^Project dashboard: /,
         morning: "Morning plan",
+        remind: "Remind me…",
         skills: [
             ["weekly-update", "Weekly update", "Write this week's update from tasks and notes"],
             ["meeting-to-tasks", "Meeting notes to tasks", "Turn meeting notes into tasks"],
@@ -95,6 +96,7 @@ const UI = {
         dashboard: "プロジェクトの状況",
         dashboardReport: /^(Project dashboard|プロジェクトのダッシュボード)[:：] /,
         morning: "朝の予定",
+        remind: "リマインドする…",
         skills: [
             ["weekly-update", "週次まとめ", "タスクとノートから今週のまとめを書く"],
             ["meeting-to-tasks", "議事録をタスクに", "会議のメモからタスクを作る"],
@@ -106,7 +108,15 @@ const UI = {
 /** Desktop rail items sit at fixed places at 1440x900 (see lp-screenshots.mjs). */
 const RAIL = { genos: 125, inbox: 197, chat: 268, tasks: 340, notes: 411, todo: 573 };
 /** Order of the Settings dialog's tabs. */
-const TAB = { general: 0, genos: 3, notifications: 6, shortcuts: 9, security: 10, developer: 13 };
+const TAB = {
+    general: 0,
+    genos: 3,
+    notifications: 6,
+    mentionGroups: 7,
+    shortcuts: 9,
+    security: 10,
+    developer: 13,
+};
 
 const HIDE = `[role="tooltip"], #genos-toast-region, #genos-banner-region, [data-testid="permission-banner"] { display: none !important; }
 :root { --app-banner-h: 0px !important; }`;
@@ -471,6 +481,27 @@ const SCENES = {
         await page.keyboard.type("Decided: we ship the new header on Thursday.");
         await wait(page, 1500);
         return { clip: rect(68, 0, 1372, 900), pins: [] };
+    },
+    "blog-reminder": async (page, lang, session) => {
+        const project = await projectNamed(session, UI[lang].project);
+        const path = `/task/getProjectTasks/?project_id=${project}&team_id=${session.team_id}`;
+        const { tasks } = (await apiFor(session)("GET", path)).data;
+        const task = tasks.find((t) => UI[lang].bigTask.test(t.title));
+        await go(page, `/workspace/tasks/project/${project}/task/${task.id}`, 6000);
+        // The open task's own "..." menu, then "Remind me...": the picker is the picture.
+        await page.mouse.click(1349, 64);
+        await wait(page, 800);
+        await page.getByRole("menuitem", { name: UI[lang].remind }).click();
+        await wait(page, 1500);
+        const b = await page.getByRole("dialog").filter({ visible: true }).last().boundingBox();
+        return { clip: around(b, 28), pins: [] };
+    },
+    "blog-mention-groups": async (page, lang) => {
+        const dialog = await openSettings(page, lang, "mentionGroups");
+        await dialog.getByText("@design", { exact: true }).first().click();
+        await wait(page, 2500);
+        const b = await dialog.boundingBox();
+        return { clip: rect(b.x, b.y, b.width, Math.min(b.height, 500)), pins: [] };
     },
     overview: async (page, lang) => {
         await go(page, "/workspace/genos");

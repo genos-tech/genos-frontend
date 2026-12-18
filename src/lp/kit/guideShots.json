@@ -459,5 +459,29 @@
                 [0.171, 0.734]
             ]
         }
+    },
+    "blog-reminder": {
+        "en": {
+            "width": 456,
+            "height": 445,
+            "pins": []
+        },
+        "ja": {
+            "width": 456,
+            "height": 445,
+            "pins": []
+        }
+    },
+    "blog-mention-groups": {
+        "en": {
+            "width": 920,
+            "height": 500,
+            "pins": []
+        },
+        "ja": {
+            "width": 920,
+            "height": 500,
+            "pins": []
+        }
     }
 }
