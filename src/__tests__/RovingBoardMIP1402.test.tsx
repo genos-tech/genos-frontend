@@ -13,6 +13,7 @@ import type { TaskTableProps } from "../types/tasks";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "test-token" }),
+    useOptionalAccessToken: () => "test-token",
 }));
 
 // MIP-1402: the REAL board column and card with the board's roving hook. jsdom has no layout

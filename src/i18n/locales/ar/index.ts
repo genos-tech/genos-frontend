@@ -5599,6 +5599,17 @@ export const ar: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "تم باستخدام مفتاح API الخاص بك «{name}»، وليس كتابةً في Genos",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "عبر {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "تطبيق ذكاء اصطناعي",
+                    yours: "وكيلك",
+                    theirs: "وكيل {name}",
+                    teammate: "وكيل زميل",
+                    justNow: "الآن",
+                    minutesAgo: "قبل {count} د",
+                    hint: "تلميح وليس قفلًا. قد يكون قد توقف: اسأل الشخص إن لم تكن متأكدًا.",
+                    aria: "عمل {app} على هذه المهمة {ago}",
+                },
                 appHint: "تم عبر تطبيق ذكاء اصطناعي متصل ({app})، وليس كتابةً في Genos",
                 appHintNamed: "تم عبر تطبيقك المتصل «{name}» ({app})، وليس كتابةً في Genos",
                 // The card opened from the AI app mark on a history row (MIP-2833).
@@ -6967,6 +6978,7 @@ export const ar: DeepPartial<FullMessages> = {
             gmRequest: "طلب محادثة جماعية",
             noteAccessRequest: "الوصول إلى الملاحظة",
             ownershipClaim: "طلب ملكية",
+            agentQuestion: "سؤال",
             messageReminder: "تذكير",
             todoReminder: "تذكير بمهمة",
             digest: "Genos هضم",
@@ -7060,6 +7072,17 @@ export const ar: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "يُرجى الرد قبل {date}، وإلا أصبح بإمكانهم الحصول على الملكية",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "عن هذا السؤال",
+            hint: "أجب هنا أو في المحادثة أو في تطبيق الذكاء الاصطناعي: يُغلق في كل مكان. تجاهله لا يغيّر شيئًا.",
+            due: "الاستحقاق {date}",
+            answered: "تمت الإجابة: {answer}",
+            already: "تمت الإجابة مسبقًا: {answer}",
+            alreadyWhere: "تمت الإجابة مسبقًا في {where}: {answer}",
+            failed: "تعذّر الحفظ. يمكنك الإجابة في مكان آخر.",
+            recommendedOption: "{option} (موصى به)",
         },
         noteAccess: {
             openNote: "فتح الملاحظة",
@@ -8328,6 +8351,11 @@ export const ar: DeepPartial<FullMessages> = {
         chat: "الدردشة",
         thread: "سلسلة الرسائل",
         updateNote: "تحديث الملاحظة: {note}",
+        editNoteBlock: "تغيير جزء من {note}",
+        addNoteBlock: "إضافة إلى {note}",
+        removeNoteBlock: "إزالة من {note}",
+        blockBefore: "قبل",
+        blockAfter: "بعد",
         newTask: "مهمة جديدة",
         updateTask: "تحديث المهمة: {task}",
         commentOn: "تعليق على {task}",

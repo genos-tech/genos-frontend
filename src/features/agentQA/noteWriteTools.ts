@@ -9,6 +9,8 @@ import type { ToolResultNoteFolderRef, ToolResultNoteRef } from "../../services/
 export const NOTE_SIDEBAR_TOOLS: ReadonlySet<string> = new Set([
     "create_note",
     "update_note",
+    // One block of a note changed (MIP-3275).
+    "edit_note_block",
     "manage_note_folder",
     "favorite_note",
     "delete_note",

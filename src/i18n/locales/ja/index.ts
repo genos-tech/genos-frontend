@@ -640,6 +640,11 @@ export const ja: DeepPartial<FullMessages> = {
         chat: "チャット",
         thread: "スレッド",
         updateNote: "ノートを更新: {note}",
+        editNoteBlock: "{note} の一部を変更",
+        addNoteBlock: "{note} に追加",
+        removeNoteBlock: "{note} から削除",
+        blockBefore: "変更前",
+        blockAfter: "変更後",
         newTask: "新しいタスク",
         updateTask: "タスクを更新: {task}",
         commentOn: "{task} にコメント",
@@ -3079,6 +3084,7 @@ export const ja: DeepPartial<FullMessages> = {
             gmRequest: "グループチャットのリクエスト",
             noteAccessRequest: "ノートアクセス",
             ownershipClaim: "オーナー権限リクエスト",
+            agentQuestion: "質問",
             digest: "Genos ダイジェスト",
             teamConnection: "チームのつながり",
             externalShare: "チームと共有",
@@ -3186,6 +3192,17 @@ export const ja: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy:
                 "{date} までに返信してください。返信がない場合、相手がオーナー権限を取得できます",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "この質問について",
+            hint: "ここでも、チャットでも、お使いのAIアプリでも回答できます。どこで答えても全体で完了します。無視しても何も変わりません。",
+            due: "期限 {date}",
+            answered: "回答済み: {answer}",
+            already: "回答済み: {answer}",
+            alreadyWhere: "{where}で回答済み: {answer}",
+            failed: "保存できませんでした。ほかの場所で回答できます。",
+            recommendedOption: "{option}(おすすめ)",
         },
         noteAccess: {
             openNote: "ノートを開く",
@@ -7921,6 +7938,17 @@ export const ja: DeepPartial<FullMessages> = {
                     "あなたの API キー「{name}」から行われた操作です。Genos 上で入力されたものではありません",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "{app} 経由",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "AI アプリ",
+                    yours: "あなたのエージェント",
+                    theirs: "{name} さんのエージェント",
+                    teammate: "チームメンバーのエージェント",
+                    justNow: "たった今",
+                    minutesAgo: "{count} 分前",
+                    hint: "目安であり、ロックではありません。止まっている可能性があります。迷ったら本人に確認してください。",
+                    aria: "{app} が{ago}にこのタスクを操作しました",
+                },
                 appHint:
                     "接続された AI アプリ（{app}）から行われた操作です。Genos 上で入力されたものではありません",
                 appHintNamed:

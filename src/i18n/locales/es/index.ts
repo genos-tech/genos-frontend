@@ -5708,6 +5708,17 @@ export const es: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "Hecho con tu clave de API «{name}», no escrito en Genos",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "vía {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "App de IA",
+                    yours: "tu agente",
+                    theirs: "agente de {name}",
+                    teammate: "agente de un compañero",
+                    justNow: "ahora mismo",
+                    minutesAgo: "hace {count} min",
+                    hint: "Una pista, no un bloqueo. Puede haberse detenido: pregunta a la persona si dudas.",
+                    aria: "{app} trabajó en esto {ago}",
+                },
                 appHint: "Hecho desde una app de IA conectada ({app}), no escrito en Genos",
                 appHintNamed: "Hecho desde tu app conectada «{name}» ({app}), no escrito en Genos",
                 // The card opened from the AI app mark on a history row (MIP-2833).
@@ -7123,6 +7134,7 @@ export const es: DeepPartial<FullMessages> = {
             gmRequest: "Solicitud de chat de grupo",
             noteAccessRequest: "Acceso a nota",
             ownershipClaim: "Solicitud de propiedad",
+            agentQuestion: "Pregunta",
             messageReminder: "Recordatorio",
             todoReminder: "Recordatorio de tarea",
             digest: "Resumen Genos",
@@ -7217,6 +7229,17 @@ export const es: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "Responde antes del {date} o podrán tomar la propiedad",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "Sobre esta pregunta",
+            hint: "Responde aquí, en el chat o en tu app de IA: se cierra en todas partes. Ignorarla no cambia nada.",
+            due: "Vence {date}",
+            answered: "Respondida: {answer}",
+            already: "Ya respondida: {answer}",
+            alreadyWhere: "Ya respondida en {where}: {answer}",
+            failed: "No se pudo guardar. Puedes responder en otro sitio.",
+            recommendedOption: "{option} (recomendada)",
         },
         noteAccess: {
             openNote: "Abrir nota",
@@ -8823,6 +8846,11 @@ export const es: DeepPartial<FullMessages> = {
         chat: "Chat",
         thread: "Hilo",
         updateNote: "Nota de actualización: {note}",
+        editNoteBlock: "Cambiar parte de {note}",
+        addNoteBlock: "Añadir a {note}",
+        removeNoteBlock: "Quitar de {note}",
+        blockBefore: "Antes",
+        blockAfter: "Después",
         newTask: "Nueva tarea",
         updateTask: "Actualizar tarea: {task}",
         commentOn: "Comentar en {task}",

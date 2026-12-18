@@ -5,6 +5,7 @@ import { useResolvedUserName } from "../../../../components/ui/avatars/AvatarCon
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
+import { AgentPresenceChip } from "../AgentPresenceChip";
 import { PriorityIcon } from "../meta/PriorityIcon";
 import { StatusLabel } from "../meta/StatusLabel";
 import { CardStatusMark } from "../statuses/CardStatusMark";
@@ -258,6 +259,7 @@ export const TaskCard = ({
                 {task.isMilestone === true && <MilestoneFlag size={14} />}
                 <TaskIdText task={task} />
                 <Box sx={{ flex: 1 }} />
+                <AgentPresenceChip size={14} taskId={task.taskId} />
                 {showStatus && shownStatus && (
                     <StatusLabel
                         customStatusId={task.customStatusId}

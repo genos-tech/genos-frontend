@@ -656,6 +656,11 @@ export const fr: DeepPartial<FullMessages> = {
         chat: "Discussion",
         thread: "Fil",
         updateNote: "Note de mise à jour : {note}",
+        editNoteBlock: "Modifier une partie de {note}",
+        addNoteBlock: "Ajouter à {note}",
+        removeNoteBlock: "Retirer de {note}",
+        blockBefore: "Avant",
+        blockAfter: "Après",
         newTask: "Nouvelle tâche",
         updateTask: "Mettre à jour la tâche : {task}",
         commentOn: "Commenter {task}",
@@ -3119,6 +3124,7 @@ export const fr: DeepPartial<FullMessages> = {
             gmRequest: "Demande de discussion de groupe",
             noteAccessRequest: "Accès à la note",
             ownershipClaim: "Demande de propriété",
+            agentQuestion: "Question",
             digest: "Résumé Genos",
             teamConnection: "Connexion d'équipe",
             externalShare: "Partagé avec votre équipe",
@@ -3227,6 +3233,17 @@ export const fr: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "Répondez avant le {date}, sinon la propriété pourra leur être transférée",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "À propos de cette question",
+            hint: "Répondez ici, dans le chat ou dans votre app d'IA : elle se ferme partout. L'ignorer ne change rien.",
+            due: "Échéance {date}",
+            answered: "Réponse : {answer}",
+            already: "Déjà répondu : {answer}",
+            alreadyWhere: "Déjà répondu dans {where} : {answer}",
+            failed: "Enregistrement impossible. Vous pouvez répondre ailleurs.",
+            recommendedOption: "{option} (recommandée)",
         },
         noteAccess: {
             openNote: "Ouvrir la note",
@@ -8157,6 +8174,17 @@ export const fr: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "Fait avec votre clé API « {name} », pas saisi dans Genos",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "via {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "App d'IA",
+                    yours: "votre agent",
+                    theirs: "agent de {name}",
+                    teammate: "agent d'un collègue",
+                    justNow: "à l'instant",
+                    minutesAgo: "il y a {count} min",
+                    hint: "Un indice, pas un verrou. Il a peut-être cessé : demandez à la personne en cas de doute.",
+                    aria: "{app} a travaillé dessus {ago}",
+                },
                 appHint: "Fait depuis une app IA connectée ({app}), pas saisi dans Genos",
                 appHintNamed:
                     "Fait depuis votre app connectée « {name} » ({app}), pas saisi dans Genos",

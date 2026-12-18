@@ -1,7 +1,7 @@
 import { Chip, ChipDelete } from "@mui/joy";
 
 import { NoteTagProps } from "../../../types/notes";
-import { folderTagChipSx } from "../team-notes/modals/modalTeamFolderTagsHelpers";
+import { noteTagChipSx } from "./noteTagChipSx";
 
 /**
  * One tag as a coloured chip: the look of a project label and a folder tag. Presentational on
@@ -23,7 +23,7 @@ export const NoteTagChip = ({
     <Chip
         data-note-tag={tag.name}
         size="sm"
-        sx={folderTagChipSx(tag, size)}
+        sx={noteTagChipSx(tag, size)}
         variant="solid"
         endDecorator={
             onRemove ? (

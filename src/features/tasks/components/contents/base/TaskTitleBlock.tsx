@@ -56,6 +56,7 @@ import { shouldFallBackToTable } from "../../../utils/mainPanelVisibility";
 import { keptCustomStatusId } from "../../../utils/projectStatus";
 import { statuses } from "../../../utils/taskMeta";
 import { canConvertTaskToMilestone } from "../../../utils/taskMilestoneConversion";
+import { AgentPresenceChip } from "../../AgentPresenceChip";
 import { StatusLabel } from "../../meta/StatusLabel";
 import { ModalConvertTaskMilestone } from "../../modals/ModalConvertTaskMilestone";
 import { PreviewTaskIdChip } from "../../PreviewTaskIdChip";
@@ -437,6 +438,10 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                             customStatusId={taskContent.customStatusId}
                             projectId={taskContent.project?.projectId}
                             status={taskContent.status.status || "Open"}
+                        />
+                        <AgentPresenceChip
+                            fallback={taskContent.agentsRecentlyOnIt}
+                            taskId={taskContent.id}
                         />
                         {reminder.chip}
                     </Box>

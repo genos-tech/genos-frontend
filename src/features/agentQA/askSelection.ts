@@ -32,7 +32,13 @@ export interface AskSelection {
     /** True when `text` is only the start of what the member selected. Display only: the member is
      *  told so in the composer; it never goes on the wire. */
     truncated?: boolean;
+    /** The ids of the note blocks the passage covers, in order, when it was selected from a note
+     *  (MIP-3275). Sent as `selected_blocks`; the server checks them against the note. */
+    blocks?: string[];
 }
+
+/** The most block ids a selection carries (the server keeps the same number). */
+export const SELECTED_BLOCKS_MAX = 20;
 
 /** Whether a mention of this kind can be where a selection came from: any kind but a person or a
  *  group, which have nothing to read, so the server would drop them as a source. The client never
@@ -54,7 +60,8 @@ export const clipSelectionText = (raw: string): { text: string; truncated: boole
  *  (blank text). `from` is kept only when it names a kind a selection can come from. */
 export const makeAskSelection = (
     rawText: string,
-    from?: AgentMentionRef | null
+    from?: AgentMentionRef | null,
+    blocks?: readonly string[]
 ): AskSelection | null => {
     const { text, truncated } = clipSelectionText(rawText);
     if (!text) return null;
@@ -62,14 +69,28 @@ export const makeAskSelection = (
         text,
         ...(from && canBeSource(from) ? { from } : {}),
         ...(truncated ? { truncated: true } : {}),
+        ...(from?.kind === "note" && cleanBlockIds(blocks).length
+            ? { blocks: cleanBlockIds(blocks) }
+            : {}),
     };
 };
+
+/** Block ids as sent: non-empty strings, no repeats, at most `SELECTED_BLOCKS_MAX`. */
+export const cleanBlockIds = (ids: readonly string[] | undefined): string[] =>
+    Array.from(new Set((ids ?? []).filter((id) => typeof id === "string" && id))).slice(
+        0,
+        SELECTED_BLOCKS_MAX
+    );
 
 /** The two request fields for `selection`, or `{}` when there is nothing to send. The text is cut
  *  again here, so no caller can put more than the server reads on the wire. */
 export const toWireSelection = (
     selection: AskSelection | null | undefined
-): { selected_text?: string; selected_from?: AgentMentionPayload } => {
+): {
+    selected_text?: string;
+    selected_from?: AgentMentionPayload;
+    selected_blocks?: string[];
+} => {
     if (!selection) return {};
     const { text } = clipSelectionText(selection.text);
     if (!text) return {};
@@ -77,5 +98,11 @@ export const toWireSelection = (
         selection.from && canBeSource(selection.from)
             ? toWireMentions([selection.from])[0]
             : undefined;
-    return { selected_text: text, ...(from ? { selected_from: from } : {}) };
+    // The block ids ride only with a note as the source (the server ignores them otherwise).
+    const blocks = selection.from?.kind === "note" && from ? cleanBlockIds(selection.blocks) : [];
+    return {
+        selected_text: text,
+        ...(from ? { selected_from: from } : {}),
+        ...(blocks.length ? { selected_blocks: blocks } : {}),
+    };
 };

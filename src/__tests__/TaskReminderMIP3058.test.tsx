@@ -19,7 +19,10 @@ vi.mock("../services/api", async (original) => ({
     ...(await original<object>()),
     authApi: () => api,
 }));
-vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
+vi.mock("../context/authState", () => ({
+    useAuth: () => ({ accessToken: "t" }),
+    useOptionalAccessToken: () => "t",
+}));
 vi.mock("../services/notifications/notificationsContextState", () => ({
     useNotificationsContext: () => null,
 }));

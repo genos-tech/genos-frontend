@@ -4912,6 +4912,17 @@ export const hi: DeepPartial<FullMessages> = {
                     "आपकी API कुंजी “{name}” से किया गया, Genos में टाइप नहीं किया गया",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "{app} के ज़रिए",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "AI ऐप",
+                    yours: "आपका एजेंट",
+                    theirs: "{name} का एजेंट",
+                    teammate: "साथी का एजेंट",
+                    justNow: "अभी-अभी",
+                    minutesAgo: "{count} मिनट पहले",
+                    hint: "यह संकेत है, ताला नहीं। हो सकता है यह रुक गया हो: संदेह हो तो व्यक्ति से पूछें।",
+                    aria: "{app} ने इस पर {ago} काम किया",
+                },
                 appHint: "कनेक्टेड AI ऐप ({app}) से किया गया, Genos में टाइप नहीं किया गया",
                 appHintNamed:
                     "आपके कनेक्टेड ऐप “{name}” ({app}) से किया गया, Genos में टाइप नहीं किया गया",
@@ -7047,6 +7058,7 @@ export const hi: DeepPartial<FullMessages> = {
             gmRequest: "ग्रुप चैट अनुरोध",
             noteAccessRequest: "नोट एक्सेस",
             ownershipClaim: "स्वामित्व अनुरोध",
+            agentQuestion: "प्रश्न",
             digest: "Genos डाइजेस्ट",
             teamConnection: "टीम कनेक्शन",
             externalShare: "आपकी टीम के साथ साझा किया गया",
@@ -7153,6 +7165,17 @@ export const hi: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "{date} तक उत्तर दें, अन्यथा वे स्वामित्व ले सकते हैं",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "इस प्रश्न के बारे में",
+            hint: "यहीं, चैट में या अपने AI ऐप में जवाब दें: यह हर जगह बंद हो जाता है। अनदेखा करने से कुछ नहीं बदलता।",
+            due: "देय {date}",
+            answered: "उत्तर दिया: {answer}",
+            already: "पहले ही उत्तर दिया गया: {answer}",
+            alreadyWhere: "{where} में पहले ही उत्तर दिया गया: {answer}",
+            failed: "सहेजा नहीं जा सका। आप कहीं और जवाब दे सकते हैं।",
+            recommendedOption: "{option} (सुझाया गया)",
         },
         noteAccess: {
             openNote: "नोट खोलें",
@@ -8719,6 +8742,11 @@ export const hi: DeepPartial<FullMessages> = {
         chat: "चैट",
         thread: "थ्रेड",
         updateNote: "नोट अपडेट करें: {note}",
+        editNoteBlock: "{note} का एक हिस्सा बदलें",
+        addNoteBlock: "{note} में जोड़ें",
+        removeNoteBlock: "{note} से हटाएँ",
+        blockBefore: "पहले",
+        blockAfter: "बाद में",
         newTask: "नया टास्क",
         updateTask: "टास्क अपडेट करें: {task}",
         commentOn: "{task} पर टिप्पणी",

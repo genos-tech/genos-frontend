@@ -2,10 +2,12 @@ import { Box, Sheet } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
+import { AgentQuestionCard } from "./components/AgentQuestionCard";
 import { InboxHeader } from "./components/InboxHeader";
 import { InboxSection } from "./components/InboxSection";
 import { InboxTabHeader } from "./components/InboxTabHeader";
 import { useInboxItems } from "./hooks/useInboxItems";
+import { useOpenAgentQuestions } from "./hooks/useOpenAgentQuestions";
 import { InboxHomeProps } from "./types/inboxTypes";
 
 import { LayoutStyles } from "../../components/ui/styles/commonStyle";
@@ -58,6 +60,9 @@ const RequestsSection = (props: SectionProps) => {
     const { itemId } = useParams<{ itemId?: string }>();
     const { items, useCM, myself, setMyself, socket, useTEM, useUISM } = props;
     const { t } = useTranslation(withInbox);
+    // Open agent questions (MIP-3286): read again whenever the inbox refreshed, so an answer given
+    // in a terminal or a chat clears the card with the rest. Not counted in any badge.
+    const { cards, answer } = useOpenAgentQuestions(myself.teamId, props.useIM.inboxItems);
 
     return (
         <InboxSection
@@ -75,6 +80,20 @@ const RequestsSection = (props: SectionProps) => {
             useCM={useCM}
             useTEM={useTEM}
             useUISM={useUISM}
+            leading={
+                cards.length > 0 ? (
+                    <div data-testid="agent-question-list">
+                        {cards.map(({ question, outcome }) => (
+                            <AgentQuestionCard
+                                key={`${question.taskId}:${question.commentId}`}
+                                outcome={outcome}
+                                question={question}
+                                onAnswer={answer}
+                            />
+                        ))}
+                    </div>
+                ) : undefined
+            }
             selectedItemId={
                 itemId && !Number.isNaN(parseInt(itemId, 10)) ? parseInt(itemId, 10) : undefined
             }

@@ -602,6 +602,11 @@ export const zh: DeepPartial<FullMessages> = {
         chat: "聊天",
         thread: "话题",
         updateNote: "更新说明：{note}",
+        editNoteBlock: "修改 {note} 的一部分",
+        addNoteBlock: "添加到 {note}",
+        removeNoteBlock: "从 {note} 中删除",
+        blockBefore: "之前",
+        blockAfter: "之后",
         newTask: "新建任务",
         updateTask: "更新任务：{task}",
         commentOn: "评论 {task}",
@@ -2949,6 +2954,7 @@ export const zh: DeepPartial<FullMessages> = {
             gmRequest: "群聊申请",
             noteAccessRequest: "笔记访问",
             ownershipClaim: "所有权申请",
+            agentQuestion: "问题",
             digest: "Genos 摘要",
             teamConnection: "团队联系",
             externalShare: "与你的团队共享",
@@ -3054,6 +3060,17 @@ export const zh: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "请在 {date} 前回复，否则对方可以取得所有权",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "关于此问题",
+            hint: "可在此处、聊天或你的 AI 应用中回答,任一处回答后处处关闭。忽略它不会有任何改变。",
+            due: "截止 {date}",
+            answered: "已回答:{answer}",
+            already: "已回答:{answer}",
+            alreadyWhere: "已在{where}回答:{answer}",
+            failed: "无法保存。你可以在其他地方回答。",
+            recommendedOption: "{option}(推荐)",
         },
         noteAccess: {
             openNote: "打开笔记",
@@ -7686,6 +7703,17 @@ export const zh: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "使用你的 API 密钥“{name}”完成，并非在 Genos 中直接输入",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "通过 {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "AI 应用",
+                    yours: "你的智能体",
+                    theirs: "{name} 的智能体",
+                    teammate: "同事的智能体",
+                    justNow: "刚刚",
+                    minutesAgo: "{count} 分钟前",
+                    hint: "仅为提示，不是锁。它可能已停止：不确定时请询问对方。",
+                    aria: "{app} 在{ago}处理过此任务",
+                },
                 appHint: "通过已连接的 AI 应用（{app}）完成，并非在 Genos 中直接输入",
                 appHintNamed: "通过你已连接的应用“{name}”（{app}）完成，并非在 Genos 中直接输入",
                 // The card opened from the AI app mark on a history row (MIP-2833).
