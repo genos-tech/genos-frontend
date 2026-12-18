@@ -380,7 +380,9 @@ export const useProjectManagement = (
     // first valid run is the only run, no wasted call.
     const hasToken = Boolean(accessToken);
     useEffect(() => {
-        if (!myself.teamId || !myself.userId) return;
+        // No token yet: the project list would only log "token was not found" and stamp the
+        // throttle below. The token's arrival is a key of this effect, so it runs again then.
+        if (!myself.teamId || !myself.userId || !accessToken) return;
         const intervalMs: number = 1000;
         const now = Date.now();
         const last = tsLastLoadProjectAndTasks.current;
