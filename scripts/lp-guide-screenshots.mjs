@@ -37,6 +37,7 @@ const MANIFEST = opt(
     "manifest",
     new URL("../src/lp/kit/guideShots.json", import.meta.url).pathname
 );
+const API_CONTAINER = opt("api-container", "");
 const WINDOW = { width: 1440, height: 900 };
 
 if (!process.env.CHROME_PATH) throw new Error("Set CHROME_PATH to a Chrome/Chromium binary.");
@@ -495,6 +496,37 @@ const SCENES = {
         await wait(page, 1500);
         const b = await page.getByRole("dialog").filter({ visible: true }).last().boundingBox();
         return { clip: around(b, 28), pins: [] };
+    },
+    // Agent questions in the Inbox (MIP-3319): two open cards and one answered line, staged as
+    // demo rows in the LOCAL stack's database (`--api-container` names its api container).
+    "blog-agent-questions": async (page, lang, session) => {
+        if (!API_CONTAINER) throw new Error("Pass --api-container (the local stack's api).");
+        const userId = session.user_id ?? session.user?.id ?? session.id;
+        if (!userId) throw new Error(`No user id in the session: ${Object.keys(session)}`);
+        execFileSync(
+            "docker",
+            [
+                "exec",
+                "-i",
+                "-e",
+                `TEAM_ID=${session.team_id}`,
+                "-e",
+                `USER_ID=${userId}`,
+                "-e",
+                `LANG_CODE=${lang}`,
+                API_CONTAINER,
+                "python",
+                "manage.py",
+                "shell",
+            ],
+            {
+                input: readFileSync(new URL("./blog-questions-stage.py", import.meta.url)),
+                stdio: ["pipe", "inherit", "inherit"],
+            }
+        );
+        await go(page, "/workspace/inbox/requests", 6000);
+        await wait(page, 1500);
+        return { clip: rect(68, 0, 1372, 385), pins: [] };
     },
     "blog-mention-groups": async (page, lang) => {
         const dialog = await openSettings(page, lang, "mentionGroups");

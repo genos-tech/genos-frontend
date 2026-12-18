@@ -483,5 +483,17 @@
             "height": 500,
             "pins": []
         }
+    },
+    "blog-agent-questions": {
+        "en": {
+            "width": 1000,
+            "height": 281,
+            "pins": []
+        },
+        "ja": {
+            "width": 1000,
+            "height": 281,
+            "pins": []
+        }
     }
 }

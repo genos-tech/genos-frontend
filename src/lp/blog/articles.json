@@ -52,6 +52,30 @@
         "coverFlow": ["二つの AI が操作", "印で誰がいたか分かる", "AI が変更点を読む"]
     },
     {
+        "slug": "let-your-ai-ask-you-a-question",
+        "source": "blog/let-your-ai-ask-you-a-question.md",
+        "bodyHeading": "## Article body",
+        "title": "Let your AI ask you a question, and answer it anywhere",
+        "excerpt": "Your AI app can ask a question on a task. Answer with one tap in the Inbox, a reply, or in your AI app, and the answer is recorded once, with where and when.",
+        "language": "en",
+        "translation": "let-your-ai-ask-you-a-question-ja",
+        "category": "Connected AI",
+        "publishedAt": "2026-12-18",
+        "cover": "/lp/guide/en/blog-agent-questions.webp"
+    },
+    {
+        "slug": "let-your-ai-ask-you-a-question-ja",
+        "source": "blog/ja/let-your-ai-ask-you-a-question.md",
+        "bodyHeading": "## Article body",
+        "title": "AI からの質問に、どこからでも答える",
+        "excerpt": "AI アプリはタスクで質問できます。受信箱でワンタップ、コメントで返信、AI アプリで返事のどれでも、回答は場所と時刻つきで一つだけ記録されます。",
+        "language": "ja",
+        "translation": "let-your-ai-ask-you-a-question",
+        "category": "Connected AI",
+        "publishedAt": "2026-12-18",
+        "cover": "/lp/guide/ja/blog-agent-questions.webp"
+    },
+    {
         "slug": "install-genos-plugin-claude-code",
         "source": "blog/install-genos-plugin-claude-code.md",
         "bodyHeading": "## Article body",
