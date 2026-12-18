@@ -48,7 +48,7 @@ export const useServiceInitialization = ({
     // slots, its effects and its boot-time `/task/meta/` request only cost
     // renders: every setter in it re-rendered `AppBody`. Removed (MIP-971).
     const useCM = useChatManagement(myself, accessToken);
-    const useIM = useInboxManagement();
+    const useIM = useInboxManagement(currentTeamId);
     // Note: a third `useTeamManagement(myself, accessToken)` used to live
     // here and was destructured-but-unused in `App.tsx`. Its worker
     // effects still ran (a third 60 s interval against the same data),

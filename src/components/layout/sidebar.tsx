@@ -292,7 +292,7 @@ export const Sidebar = (props: SidebarProps) => {
     const getBadgeCount = (serviceId: number): number => {
         switch (serviceId) {
             case 0:
-                return useIM.unReadInboxItemCount;
+                return useIM.unReadInboxItemCount + (useIM.openQuestionCount ?? 0);
             case 1:
                 return useCM.unReadChatAndActivityCounts;
             default:
@@ -420,6 +420,13 @@ export const Sidebar = (props: SidebarProps) => {
                                     hold: cycle.hold,
                                     tap: cycle.tap,
                                 });
+                            }
+                            // Agent questions waiting on the person (MIP-3311): the tooltip says
+                            // what part of the Inbox number they are.
+                            const waiting =
+                                item.labelKey === "inbox" ? (useIM.openQuestionCount ?? 0) : 0;
+                            if (waiting > 0) {
+                                tooltipText = `${fmt(t.sidebar.questionsWaiting, { count: waiting })} · ${tooltipText}`;
                             }
 
                             return (

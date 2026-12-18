@@ -2946,6 +2946,8 @@ export const zh: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "收件箱分区",
             requests: "申请",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} 个问题等待你回答",
             activities: "动态",
         },
         requestTypes: {
@@ -6319,6 +6321,9 @@ export const zh: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "主导航",
         unreadTab: "{label}，{count} 条未读",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} 个问题等待你回答",
+        unreadTabQuestions: "{label}，共 {count} 项，其中 {questions} 个问题等待你回答",
         nav: {
             inbox: "收件箱",
             chats: "聊天",
