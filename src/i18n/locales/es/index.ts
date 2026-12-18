@@ -6890,6 +6890,10 @@ export const es: DeepPartial<FullMessages> = {
             defaultBadge: "Predeterminada",
             usage: "usada en {count} nota(s)",
             newPlaceholder: "Nombre de la nueva etiqueta",
+            deleteTitle: "¿Eliminar la etiqueta?",
+            deleteWarning: "Está en {count} nota(s). Al eliminarla se quita de todas.",
+            teamWide:
+                "Renombrar, cambiar el color y eliminar afecta a todo el equipo al instante.",
             newPreview: "Vista previa",
             saveFailed: "No se pudieron guardar las etiquetas.",
             createFailed: "No se pudo crear la etiqueta.",
@@ -6955,6 +6959,10 @@ export const es: DeepPartial<FullMessages> = {
             tagUsage: "utilizado por la(s) carpeta(s) {count}",
             tagEditFailed:
                 "No se pudo actualizar esa etiqueta. Puede que ya exista o que no sea tuyo para editarlo.",
+            tagDeleteTitle: "¿Eliminar la etiqueta?",
+            tagDeleteWarning: "Está en {count} carpeta(s). Al eliminarla se quita de todas.",
+            tagTeamWide:
+                "Renombrar, cambiar el color y eliminar afecta a todo el equipo al instante.",
             tagDeleteFailed:
                 "No se pudo eliminar esa etiqueta. Sólo su creador o el propietario del equipo pueden hacerlo.",
         },

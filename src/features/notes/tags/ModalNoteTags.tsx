@@ -8,6 +8,7 @@ import { useTheme } from "@mui/joy/styles";
 
 import { useNoteModalHostZIndex } from "../../../components/modals/noteModalHostZIndex";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
+import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { fmt, useTranslation } from "../../../i18n";
@@ -59,6 +60,8 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
     const [editingTagId, setEditingTagId] = useState<number | null>(null);
     const [editName, setEditName] = useState("");
     const [saving, setSaving] = useState(false);
+    // A tag that is on notes asks first (MIP-3301): the delete is team-wide and Cancel cannot undo it.
+    const [pendingDelete, setPendingDelete] = useState<NoteTagWithUsage | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     // Reset once per opened note (and once more when the team's tags arrive, if the dialog was
@@ -132,6 +135,11 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
         const name = editName.trim();
         setEditingTagId(null);
         if (name && name !== tag.name) await patchTag(tag.tagId, { name });
+    };
+
+    const askRemoveTag = (tag: NoteTagWithUsage) => {
+        if (tag.noteCount > 0) setPendingDelete(tag);
+        else void removeTag(tag);
     };
 
     const removeTag = async (tag: NoteTagWithUsage) => {
@@ -259,7 +267,10 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                     })
                                 }
                             />
-                            <AppTooltip size="sm" title={t.notes.folders.rename}>
+                            <AppTooltip
+                                size="sm"
+                                title={`${t.notes.folders.rename} · ${t.notes.tags.teamWide}`}
+                            >
                                 <IconButton
                                     size="sm"
                                     variant="plain"
@@ -276,12 +287,15 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                             </AppTooltip>
                             {/* A default tag stays: the agents and the backfill tag with it. */}
                             {!tag.isDefault && (
-                                <AppTooltip size="sm" title={t.notes.folders.delete}>
+                                <AppTooltip
+                                    size="sm"
+                                    title={`${t.notes.folders.delete} · ${t.notes.tags.teamWide}`}
+                                >
                                     <IconButton
                                         color="danger"
                                         size="sm"
                                         variant="plain"
-                                        onClick={() => void removeTag(tag)}
+                                        onClick={() => askRemoveTag(tag)}
                                     >
                                         <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
                                     </IconButton>
@@ -330,6 +344,23 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                     {t.notes.folders.create}
                 </Button>
             </Stack>
+
+            <ConfirmDialog
+                cancelLabel={t.notes.folders.cancel}
+                confirmLabel={t.notes.folders.delete}
+                entityName={pendingDelete?.name}
+                hostZIndex={hostZIndex}
+                open={pendingDelete != null}
+                title={t.notes.tags.deleteTitle}
+                zIndex={theme.zIndex.modal}
+                description={fmt(t.notes.tags.deleteWarning, {
+                    count: pendingDelete?.noteCount ?? 0,
+                })}
+                closeOnConfirm
+                destructive
+                onClose={() => setPendingDelete(null)}
+                onConfirm={() => (pendingDelete ? removeTag(pendingDelete) : undefined)}
+            />
         </ModalFrame>
     );
 };
