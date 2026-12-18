@@ -3809,6 +3809,9 @@ export const ja: DeepPartial<FullMessages> = {
             defaultBadge: "既定",
             usage: "{count} 件のノートで使用",
             newPlaceholder: "新しいタグ名",
+            deleteTitle: "タグを削除しますか？",
+            deleteWarning: "{count} 件のノートに付いています。削除するとすべてから外れます。",
+            teamWide: "名前・色の変更と削除は、チーム全員にすぐ反映されます。",
             newPreview: "プレビュー",
             saveFailed: "タグを保存できませんでした。",
             createFailed: "タグを作成できませんでした。",
@@ -3872,6 +3875,9 @@ export const ja: DeepPartial<FullMessages> = {
             tagUsage: "{count} フォルダーによって使用されます",
             tagEditFailed:
                 "そのタグを更新できませんでした。すでに存在しているか、編集できない可能性があります。",
+            tagDeleteTitle: "タグを削除しますか？",
+            tagDeleteWarning: "{count} 件のフォルダに付いています。削除するとすべてから外れます。",
+            tagTeamWide: "名前・色の変更と削除は、チーム全員にすぐ反映されます。",
             tagDeleteFailed:
                 "そのタグを削除できませんでした。作成者またはチームオーナーのみが行うことができます。",
         },

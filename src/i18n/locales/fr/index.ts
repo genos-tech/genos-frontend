@@ -3863,6 +3863,10 @@ export const fr: DeepPartial<FullMessages> = {
             defaultBadge: "Par défaut",
             usage: "utilisée par {count} note(s)",
             newPlaceholder: "Nom de la nouvelle balise",
+            deleteTitle: "Supprimer la balise ?",
+            deleteWarning: "Elle est sur {count} note(s). La supprimer la retire de toutes.",
+            teamWide:
+                "Renommer, changer la couleur et supprimer s'appliquent à toute l'équipe immédiatement.",
             newPreview: "Aperçu",
             saveFailed: "Impossible d'enregistrer les balises.",
             createFailed: "Impossible de créer la balise.",
@@ -3928,6 +3932,10 @@ export const fr: DeepPartial<FullMessages> = {
             tagUsage: "utilisé par le(s) dossier(s) {count}",
             tagEditFailed:
                 "Impossible de mettre à jour cette balise. Il se peut qu'il existe déjà ou que vous ne puissiez pas le modifier.",
+            tagDeleteTitle: "Supprimer la balise ?",
+            tagDeleteWarning: "Elle est sur {count} dossier(s). La supprimer la retire de tous.",
+            tagTeamWide:
+                "Renommer, changer la couleur et supprimer s'appliquent à toute l'équipe immédiatement.",
             tagDeleteFailed:
                 "Impossible de supprimer cette balise. Seul son créateur ou le propriétaire de l'équipe le peut.",
         },

@@ -6684,6 +6684,9 @@ export const hi: DeepPartial<FullMessages> = {
             defaultBadge: "डिफ़ॉल्ट",
             usage: "{count} नोट में उपयोग किया गया",
             newPlaceholder: "नए टैग का नाम",
+            deleteTitle: "टैग हटाएँ?",
+            deleteWarning: "यह {count} नोट पर है। हटाने पर यह सभी से हट जाएगा।",
+            teamWide: "नाम बदलना, रंग बदलना और हटाना पूरी टीम पर तुरंत लागू होता है।",
             newPreview: "पूर्वावलोकन",
             saveFailed: "टैग सहेजे नहीं जा सके।",
             createFailed: "टैग बनाया नहीं जा सका।",
@@ -6748,6 +6751,9 @@ export const hi: DeepPartial<FullMessages> = {
             tagUsage: "{count} फ़ोल्डर द्वारा उपयोग किया जाता है",
             tagEditFailed:
                 "उस टैग को अपडेट नहीं किया जा सका. यह पहले से ही मौजूद हो सकता है, या संपादित करने के लिए आपका नहीं हो सकता है।",
+            tagDeleteTitle: "टैग हटाएँ?",
+            tagDeleteWarning: "यह {count} फ़ोल्डर पर है। हटाने पर यह सभी से हट जाएगा।",
+            tagTeamWide: "नाम बदलना, रंग बदलना और हटाना पूरी टीम पर तुरंत लागू होता है।",
             tagDeleteFailed:
                 "वह टैग हटाया नहीं जा सका. केवल इसका निर्माता या टीम स्वामी ही ऐसा कर सकता है।",
         },
