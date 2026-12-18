@@ -313,6 +313,12 @@ export const NoteHeaderActions = ({
                 // scroll and no scrollbar appears.
                 minWidth: 0,
                 maxWidth: "100%",
+                // Room for the focus ring: the strip clips what leaves its box, so the ring of
+                // its first and last button was cut (MIP-3299). The vertical room is taken back
+                // by the negative margin, so the header does not grow.
+                px: "3px",
+                py: "3px",
+                my: "-3px",
                 overflowX: "auto",
                 overflowY: "hidden",
                 scrollbarWidth: "none",
