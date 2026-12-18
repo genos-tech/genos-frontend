@@ -5,8 +5,8 @@ import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { useTranslation } from "../../../../i18n";
+import { NoteTagDots } from "../../tags/NoteTagDots";
 import { useNoteRowTags } from "../../tags/noteTagsStore";
-import { NoteTagsSummary } from "../../tags/NoteTagsSummary";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import { useSubNoteNoDragProps } from "../dnd/subNoteNoDrag";
@@ -50,16 +50,13 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
     const noDragProps = useSubNoteNoDragProps();
     const { isUnread, markRead } = useNoteUnread();
     const hasUnread = isUnread(noteType, node.noteId);
-    // MIP-3276: the first tag and a "+N", before the HTML chip.
+    // MIP-3291: the tags' colours as small dots (up to three and a "+N"), before the HTML chip.
     const tags = useNoteRowTags(noteType, node.noteId);
     // The HTML chip (MIP-2316) sits before the unread dot; the title truncates before both.
     const trailing =
         isHtmlNote(node) || hasUnread || tags.length > 0 ? (
             <>
-                <NoteTagsSummary
-                    sx={{ mr: isHtmlNote(node) || hasUnread ? 0.75 : 0 }}
-                    tags={tags}
-                />
+                <NoteTagDots tags={tags} />
                 <HtmlNoteChipFor note={node} />
                 {hasUnread && <NoteUnreadDot />}
             </>
