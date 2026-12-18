@@ -7121,6 +7121,7 @@ export const es: DeepPartial<FullMessages> = {
             gmRequest: "Solicitud de chat de grupo",
             noteAccessRequest: "Acceso a nota",
             ownershipClaim: "Solicitud de propiedad",
+            agentQuestion: "Pregunta",
             messageReminder: "Recordatorio",
             todoReminder: "Recordatorio de tarea",
             digest: "Resumen Genos",
@@ -7215,6 +7216,17 @@ export const es: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "Responde antes del {date} o podrán tomar la propiedad",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "Sobre esta pregunta",
+            hint: "Responde aquí, en el chat o en tu app de IA: se cierra en todas partes. Ignorarla no cambia nada.",
+            due: "Vence {date}",
+            answered: "Respondida: {answer}",
+            already: "Ya respondida: {answer}",
+            alreadyWhere: "Ya respondida en {where}: {answer}",
+            failed: "No se pudo guardar. Puedes responder en otro sitio.",
+            recommendedOption: "{option} (recomendada)",
         },
         noteAccess: {
             openNote: "Abrir nota",

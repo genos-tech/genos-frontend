@@ -6965,6 +6965,7 @@ export const ar: DeepPartial<FullMessages> = {
             gmRequest: "طلب محادثة جماعية",
             noteAccessRequest: "الوصول إلى الملاحظة",
             ownershipClaim: "طلب ملكية",
+            agentQuestion: "سؤال",
             messageReminder: "تذكير",
             todoReminder: "تذكير بمهمة",
             digest: "Genos هضم",
@@ -7058,6 +7059,17 @@ export const ar: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "يُرجى الرد قبل {date}، وإلا أصبح بإمكانهم الحصول على الملكية",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "عن هذا السؤال",
+            hint: "أجب هنا أو في المحادثة أو في تطبيق الذكاء الاصطناعي: يُغلق في كل مكان. تجاهله لا يغيّر شيئًا.",
+            due: "الاستحقاق {date}",
+            answered: "تمت الإجابة: {answer}",
+            already: "تمت الإجابة مسبقًا: {answer}",
+            alreadyWhere: "تمت الإجابة مسبقًا في {where}: {answer}",
+            failed: "تعذّر الحفظ. يمكنك الإجابة في مكان آخر.",
+            recommendedOption: "{option} (موصى به)",
         },
         noteAccess: {
             openNote: "فتح الملاحظة",

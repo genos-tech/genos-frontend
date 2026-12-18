@@ -1,0 +1,169 @@
+// Open agent questions in the Inbox (MIP-3286). An agent asks a person something on a task
+// (MIP-3285); the person may answer anywhere (terminal, chat, a plain comment), and an answer
+// given there closes the question here too. This file is the whole wire: read the open ones,
+// send a one-tap answer. Nothing here is required of the person: a question nobody taps stays.
+//
+// The read is `GET /api/v2/task/questions/open/?team_id=` (genos-api, MIP-3285). It answers
+// `{questions: [], count: 0}` while the server switch is off, and 404s on a server that predates
+// it: both read as "no questions", so the merge order of the two halves does not matter.
+//
+// The write is `POST /api/v2/task/questions/answer/`.
+// TODO(MIP-3285): the answer endpoint is not published yet; this is the shape requested in the
+// task comment. Until it exists a tap fails calmly (`failed`) and the question stays open.
+
+import axios from "axios";
+
+import { authApi } from "../../../services/api";
+
+/** One open question, as the server lists it (snake_case on the wire, mapped below). */
+export type AgentQuestion = {
+    taskId: number;
+    displayId: string;
+    taskTitle: string;
+    projectId: number | null;
+    /** The task comment that shows the question: with `taskId` it is the question's identity. */
+    commentId: number;
+    question: string;
+    options: string[];
+    /** The asking agent's recommendation: the text of one option, or free words. */
+    recommendation: string;
+    dueDate: string | null;
+    askedBy: { id: string; name: string } | null;
+    askedAt: string;
+    /** App path of the task the question sits on. */
+    path: string;
+};
+
+export const questionKey = (q: Pick<AgentQuestion, "taskId" | "commentId">): string =>
+    `${q.taskId}:${q.commentId}`;
+
+type WireQuestion = {
+    task_id?: number;
+    display_id?: string;
+    task_title?: string;
+    project_id?: number | null;
+    comment_id?: number;
+    question?: string;
+    options?: unknown;
+    recommendation?: string | null;
+    due_date?: string | null;
+    asked_by?: { id?: string; name?: string } | null;
+    asked_at?: string;
+    path?: string;
+};
+
+/** A row that cannot be shown (no task or comment to answer on, no question text) is dropped
+ *  rather than drawn as a card that cannot be answered. */
+export const mapQuestion = (w: WireQuestion): AgentQuestion | null => {
+    if (typeof w.task_id !== "number" || typeof w.comment_id !== "number") return null;
+    const question = (w.question ?? "").trim();
+    if (question === "") return null;
+    const options = Array.isArray(w.options)
+        ? w.options.filter((o): o is string => typeof o === "string" && o.trim() !== "")
+        : [];
+    return {
+        taskId: w.task_id,
+        displayId: w.display_id ?? "",
+        taskTitle: w.task_title ?? "",
+        projectId: w.project_id ?? null,
+        commentId: w.comment_id,
+        question,
+        options,
+        recommendation: (w.recommendation ?? "").trim(),
+        dueDate: w.due_date ?? null,
+        askedBy: w.asked_by?.id ? { id: w.asked_by.id, name: w.asked_by.name ?? "" } : null,
+        askedAt: w.asked_at ?? "",
+        path: w.path ?? "",
+    };
+};
+
+/** The option the asking agent recommends, when its recommendation names one (any letter case). */
+export const recommendedOption = (q: Pick<AgentQuestion, "options" | "recommendation">) => {
+    const wanted = q.recommendation.toLowerCase();
+    if (wanted === "") return null;
+    return q.options.find((o) => o.toLowerCase() === wanted) ?? null;
+};
+
+/** The open questions the caller decides. `null` means the read failed (keep what is shown). */
+export const loadOpenAgentQuestions = async (
+    accessToken: string | null,
+    teamId: string
+): Promise<AgentQuestion[] | null> => {
+    const api = authApi(accessToken);
+    if (!api || !teamId) return null;
+    try {
+        const res = await api.get("/task/questions/open/", {
+            params: { team_id: teamId },
+            suppressErrorToast: true,
+        });
+        const rows: unknown = res.data?.questions;
+        if (!Array.isArray(rows)) return [];
+        return rows
+            .map((row) => mapQuestion(row as WireQuestion))
+            .filter((q): q is AgentQuestion => q !== null);
+    } catch (error) {
+        // A server that predates the endpoint: nothing to show, nothing wrong.
+        if (axios.isAxiosError(error) && error.response?.status === 404) return [];
+        return null;
+    }
+};
+
+/** Who answered, and where, when somebody else got there first. */
+export type AnsweredElsewhere = {
+    answer: string;
+    by: string | null;
+    where: string | null;
+};
+
+export type AnswerResult =
+    | { kind: "saved"; answer: string }
+    | { kind: "already"; elsewhere: AnsweredElsewhere }
+    | { kind: "gone" }
+    | { kind: "failed" };
+
+type AnswerBody = { choice: string } | { answerText: string };
+
+/** Record the answer given on the card. A 409 is not an error: the question was answered
+ *  somewhere else a moment ago, and the card says by whom. */
+export const answerAgentQuestion = async (
+    accessToken: string | null,
+    teamId: string,
+    q: Pick<AgentQuestion, "taskId" | "commentId">,
+    body: AnswerBody
+): Promise<AnswerResult> => {
+    const api = authApi(accessToken);
+    if (!api) return { kind: "failed" };
+    const text = "choice" in body ? body.choice : body.answerText;
+    try {
+        await api.post(
+            "/task/questions/answer/",
+            {
+                team_id: teamId,
+                task_id: q.taskId,
+                comment_id: q.commentId,
+                ...("choice" in body ? { choice: body.choice } : { answer_text: body.answerText }),
+                answered_where: "Genos",
+            },
+            { suppressErrorToast: true }
+        );
+        return { kind: "saved", answer: text };
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            const status = error.response?.status;
+            if (status === 409) {
+                const a = (error.response?.data as { answer?: Record<string, unknown> })?.answer;
+                const shown = String(a?.choice ?? a?.text ?? "");
+                return {
+                    kind: "already",
+                    elsewhere: {
+                        answer: shown,
+                        by: typeof a?.by === "string" ? a.by : null,
+                        where: typeof a?.where === "string" ? a.where : null,
+                    },
+                };
+            }
+            if (status === 404) return { kind: "gone" };
+        }
+        return { kind: "failed" };
+    }
+};

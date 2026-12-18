@@ -7045,6 +7045,7 @@ export const hi: DeepPartial<FullMessages> = {
             gmRequest: "ग्रुप चैट अनुरोध",
             noteAccessRequest: "नोट एक्सेस",
             ownershipClaim: "स्वामित्व अनुरोध",
+            agentQuestion: "प्रश्न",
             digest: "Genos डाइजेस्ट",
             teamConnection: "टीम कनेक्शन",
             externalShare: "आपकी टीम के साथ साझा किया गया",
@@ -7151,6 +7152,17 @@ export const hi: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "{date} तक उत्तर दें, अन्यथा वे स्वामित्व ले सकते हैं",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "इस प्रश्न के बारे में",
+            hint: "यहीं, चैट में या अपने AI ऐप में जवाब दें: यह हर जगह बंद हो जाता है। अनदेखा करने से कुछ नहीं बदलता।",
+            due: "देय {date}",
+            answered: "उत्तर दिया: {answer}",
+            already: "पहले ही उत्तर दिया गया: {answer}",
+            alreadyWhere: "{where} में पहले ही उत्तर दिया गया: {answer}",
+            failed: "सहेजा नहीं जा सका। आप कहीं और जवाब दे सकते हैं।",
+            recommendedOption: "{option} (सुझाया गया)",
         },
         noteAccess: {
             openNote: "नोट खोलें",

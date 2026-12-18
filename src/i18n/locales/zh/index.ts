@@ -2949,6 +2949,7 @@ export const zh: DeepPartial<FullMessages> = {
             gmRequest: "群聊申请",
             noteAccessRequest: "笔记访问",
             ownershipClaim: "所有权申请",
+            agentQuestion: "问题",
             digest: "Genos 摘要",
             teamConnection: "团队联系",
             externalShare: "与你的团队共享",
@@ -3054,6 +3055,17 @@ export const zh: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "请在 {date} 前回复，否则对方可以取得所有权",
+        },
+        // TODO(copy): MIP-3286 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "关于此问题",
+            hint: "可在此处、聊天或你的 AI 应用中回答,任一处回答后处处关闭。忽略它不会有任何改变。",
+            due: "截止 {date}",
+            answered: "已回答:{answer}",
+            already: "已回答:{answer}",
+            alreadyWhere: "已在{where}回答:{answer}",
+            failed: "无法保存。你可以在其他地方回答。",
+            recommendedOption: "{option}(推荐)",
         },
         noteAccess: {
             openNote: "打开笔记",
