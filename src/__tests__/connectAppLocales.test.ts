@@ -57,7 +57,6 @@ describe("Connect an AI app has every string in every locale", () => {
             own?.developer?.keys?.keyVsPlugin,
         ]) {
             expect(text).toContain("/genos:");
-            expect(text).toContain("17");
         }
         expect(own?.connectedApps?.connectAi?.keyNote).toContain("claude mcp remove genos");
     });

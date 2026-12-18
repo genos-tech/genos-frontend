@@ -65,7 +65,7 @@ AI アプリや API キーは、接続した人、または作成した人とし
 | Genos のツール                                                            | すべて(日常の作業用のツールは `/mcp/core`)          | すべて(カタログ全体は `/mcp`)              |
 | サーバーの 3 つのコマンド(`catch_me_up`、`plan_my_day`、`make_html_note`) | あり                                                | あり                                       |
 | Genos Hub のスキル(言葉で頼みます。例: 「triage スキルを実行して」)       | あり                                                | あり                                       |
-| 17 個の `/genos:` スキルとロールパック                                    | あり                                                | なし                                       |
+| `/genos:` スキルとロールパック                                            | あり                                                | なし                                       |
 | Claude Code での `/genos:setup` のルールとフック                          | あり                                                | なし                                       |
 | 向いている人                                                              | Claude Code、claude.ai、Claude Desktop で作業する人 | スクリプト、CI、ブラウザのないエージェント |
 

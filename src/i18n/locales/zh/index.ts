@@ -4525,7 +4525,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "不用插件？改为在终端运行这一条命令，然后运行 /mcp。它只连接 Genos，不带技能。",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
                 keyNote:
-                    "改用 API 密钥连接时，可使用 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 17 个 /genos: 技能。密钥适用于脚本、CI 和没有浏览器的智能体。请勿同时连接两种方式：用 claude mcp remove genos 移除密钥连接。",
+                    "改用 API 密钥连接时，可使用 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 /genos: 技能。密钥适用于脚本、CI 和没有浏览器的智能体。请勿同时连接两种方式：用 claude mcp remove genos 移除密钥连接。",
                 keyNoteLink: "密钥还是登录：手册",
                 claudeDirectoryLink: "在目录中打开 Genos",
                 claudeDesktopFallback:
@@ -4562,7 +4562,7 @@ export const zh: DeepPartial<FullMessages> = {
                 connectPointer: "连接 Claude 或 ChatGPT 不需要密钥：",
                 connectPointerLink: "改为连接应用。",
                 keyVsPlugin:
-                    "密钥用于连接脚本、CI 和没有浏览器的智能体。它提供 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 17 个 /genos: 技能：要在 Claude Code 中使用这些技能，请改用插件登录。请勿同时连接两种方式。",
+                    "密钥用于连接脚本、CI 和没有浏览器的智能体。它提供 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 /genos: 技能：要在 Claude Code 中使用这些技能，请改用插件登录。请勿同时连接两种方式。",
                 keyVsPluginLink: "密钥还是登录：如何选择",
                 blurb: "使用按键从你自己的脚本和工具调用 Genos API。钥匙充当你的角色，因此它只能看到你能看到的内容。",
                 namePlaceholder: "这把钥匙有什么用？例如CI机器人",
