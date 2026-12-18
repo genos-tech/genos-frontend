@@ -49,7 +49,7 @@ export const connectAi = {
     // claude.ai and Claude Desktop.
     // MIP-2978: the key path, said where a person decides how to connect.
     keyNote:
-        "Connecting with an API key instead? A key gives all Genos tools and the 3 commands the Genos server offers, but not the 17 /genos: skills. Keys are for scripts, CI and agents with no browser. Never connect both: remove the key connection with claude mcp remove genos.",
+        "Connecting with an API key instead? A key gives all Genos tools and the 3 commands the Genos server offers, but not the /genos: skills. Keys are for scripts, CI and agents with no browser. Never connect both: remove the key connection with claude mcp remove genos.",
     keyNoteLink: "Key or sign-in: the manual",
     claudeDirectoryLink: "Open Genos in the directory",
     // The fallback: for an organization that limits the directory, or a person who cannot find it.

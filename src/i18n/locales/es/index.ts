@@ -2547,7 +2547,7 @@ export const es: DeepPartial<FullMessages> = {
                     "¿Sin plugin? Ejecuta en su lugar este comando en tu terminal y luego /mcp. Conecta Genos sin las habilidades.",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
                 keyNote:
-                    "¿Conectas con una clave de API? Una clave da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las 17 habilidades /genos:. Las claves son para scripts, CI y agentes sin navegador. No conectes las dos formas: quita la conexión con clave con claude mcp remove genos.",
+                    "¿Conectas con una clave de API? Una clave da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las habilidades /genos:. Las claves son para scripts, CI y agentes sin navegador. No conectes las dos formas: quita la conexión con clave con claude mcp remove genos.",
                 keyNoteLink: "Clave o inicio de sesión: el manual",
                 claudeDirectoryLink: "Abrir Genos en el directorio",
                 claudeDesktopFallback:
@@ -2585,7 +2585,7 @@ export const es: DeepPartial<FullMessages> = {
                 connectPointer: "No hace falta una clave para conectar Claude o ChatGPT:",
                 connectPointerLink: "conecta una app en su lugar.",
                 keyVsPlugin:
-                    "Una clave conecta scripts, CI y agentes sin navegador. Da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las 17 habilidades /genos:: para tenerlas en Claude Code, inicia sesión con el plugin. No conectes las dos formas.",
+                    "Una clave conecta scripts, CI y agentes sin navegador. Da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las habilidades /genos:: para tenerlas en Claude Code, inicia sesión con el plugin. No conectes las dos formas.",
                 keyVsPluginLink: "Clave o inicio de sesión: cuál usar",
                 blurb: "Usa una clave para llamar a la API de Genos desde tus scripts y herramientas. La clave actúa como tú, así que solo puede acceder a lo que tú puedes ver.",
                 namePlaceholder: "¿Para qué sirve? Ej.: bot de CI",

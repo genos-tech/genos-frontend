@@ -65,7 +65,7 @@ Both ways reach the same Genos. They differ in what comes with them.
 | Genos tools                                                            | All, day-to-day tools at `/mcp/core`                         | All, the whole catalog at `/mcp`       |
 | The 3 server commands (`catch_me_up`, `plan_my_day`, `make_html_note`) | Yes                                                          | Yes                                    |
 | Genos Hub skills (ask in words, for example "run my triage skill")     | Yes                                                          | Yes                                    |
-| The 17 `/genos:` skills and the role packs                             | Yes                                                          | No                                     |
+| The `/genos:` skills and the role packs                                | Yes                                                          | No                                     |
 | `/genos:setup` rules and hooks, in Claude Code                         | Yes                                                          | No                                     |
 | Made for                                                               | A person working in Claude Code, claude.ai or Claude Desktop | Scripts, CI and agents with no browser |
 

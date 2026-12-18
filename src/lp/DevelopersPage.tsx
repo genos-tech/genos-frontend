@@ -155,7 +155,7 @@ const COMPARE_ROWS: [string, string, string][] = [
     ["All Genos tools", "Yes (day-to-day tools at /mcp/core)", "Yes (the whole catalog at /mcp)"],
     ["The 3 server commands: catch_me_up, plan_my_day, make_html_note", "Yes", "Yes"],
     ["Genos Hub skills, run by asking in words", "Yes", "Yes"],
-    ["The 17 /genos: skills and the role packs", "Yes", "No"],
+    ["The /genos: skills and the role packs", "Yes", "No"],
     ["/genos:setup rules and hooks, in Claude Code", "Yes", "No"],
     [
         "Made for",
