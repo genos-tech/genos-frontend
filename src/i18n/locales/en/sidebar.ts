@@ -1,6 +1,10 @@
 export const sidebar = {
     navLabel: "Main navigation",
     unreadTab: "{label}, {count} unread",
+    questionsWaiting:
+        "{count, plural, one {# question waiting for your answer} other {# questions waiting for your answer}}",
+    unreadTabQuestions:
+        "{label}, {count} in total, {questions} of them questions waiting for your answer",
     nav: {
         inbox: "Inbox",
         chats: "Chats",

@@ -3076,6 +3076,8 @@ export const ja: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "受信箱のセクション",
             requests: "リクエスト",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "回答待ちの質問 {count} 件",
             activities: "アクティビティ",
         },
         requestTypes: {
@@ -6571,6 +6573,9 @@ export const ja: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "メインナビゲーション",
         unreadTab: "{label}、未読 {count} 件",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "回答待ちの質問 {count} 件",
+        unreadTabQuestions: "{label}、合計 {count} 件、うち回答待ちの質問 {questions} 件",
         nav: {
             inbox: "受信箱",
             chats: "チャット",

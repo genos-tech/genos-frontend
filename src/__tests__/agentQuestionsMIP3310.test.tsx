@@ -25,7 +25,7 @@ import { zh } from "../i18n/locales/zh";
 const get = vi.fn();
 const post = vi.fn();
 vi.mock("../services/api", () => ({ authApi: () => ({ get, post }) }));
-vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
+vi.mock("../context/authState", () => ({ useOptionalAccessToken: () => "tok" }));
 
 const open = {
     task_id: 5231,

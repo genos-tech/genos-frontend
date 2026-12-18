@@ -690,6 +690,10 @@ export const es: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "Navegación principal",
         unreadTab: "{label}, {count} sin leer",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} preguntas esperan tu respuesta",
+        unreadTabQuestions:
+            "{label}, {count} en total, {questions} son preguntas que esperan tu respuesta",
         nav: {
             inbox: "Bandeja",
             chats: "Chats",
@@ -7139,6 +7143,8 @@ export const es: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "Secciones de la bandeja",
             requests: "Solicitudes",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} preguntas esperan tu respuesta",
             activities: "Actividad",
         },
         requestTypes: {

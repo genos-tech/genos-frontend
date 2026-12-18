@@ -680,6 +680,10 @@ export const hi: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "मुख्य नेविगेशन",
         unreadTab: "{label}, {count} अपठित",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} प्रश्न आपके उत्तर की प्रतीक्षा में",
+        unreadTabQuestions:
+            "{label}, कुल {count}, जिनमें {questions} प्रश्न आपके उत्तर की प्रतीक्षा में",
         nav: {
             inbox: "इनबॉक्स",
             chats: "चैट",
@@ -7061,6 +7065,8 @@ export const hi: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "इनबॉक्स के खंड",
             requests: "अनुरोध",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} प्रश्न आपके उत्तर की प्रतीक्षा में",
             activities: "गतिविधियाँ",
         },
         requestTypes: {

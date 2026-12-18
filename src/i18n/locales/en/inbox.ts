@@ -34,6 +34,8 @@ export const inbox = {
     tabs: {
         ariaLabel: "Inbox sections",
         requests: "Requests",
+        questionsWaiting:
+            "{count, plural, one {# question waiting for your answer} other {# questions waiting for your answer}}",
         activities: "Activities",
     },
     requestTypes: {

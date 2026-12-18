@@ -671,6 +671,9 @@ export const ar: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "التنقل الرئيسي",
         unreadTab: "{label}، {count} غير مقروءة",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} أسئلة بانتظار إجابتك",
+        unreadTabQuestions: "{label}، {count} في المجموع، منها {questions} أسئلة بانتظار إجابتك",
         nav: {
             inbox: "الوارد",
             chats: "المحادثات",
@@ -6981,6 +6984,8 @@ export const ar: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "أقسام صندوق الوارد",
             requests: "الطلبات",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} أسئلة بانتظار إجابتك",
             activities: "الأنشطة",
         },
         requestTypes: {

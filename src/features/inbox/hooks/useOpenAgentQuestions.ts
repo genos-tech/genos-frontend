@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useAuth } from "../../../context/authState";
+import { useOptionalAccessToken } from "../../../context/authState";
 import type { QuestionOutcome } from "../components/AgentQuestionCard";
 import {
     answerAgentQuestion,
@@ -24,6 +24,7 @@ export type QuestionCard = { question: AgentQuestion; outcome?: QuestionOutcome 
  * visible. A failed read keeps what is shown, and a slow read can not bring back a question a
  * newer one already dropped.
  *
+ * `openCount` is the number the badges show (MIP-3311).
  * `history` is what was answered in the last 14 days, wherever (this card, a terminal, a chat,
  * another app), for the quiet "Answered" lines below the cards.
  *
@@ -33,7 +34,8 @@ export type QuestionCard = { question: AgentQuestion; outcome?: QuestionOutcome 
  * with nothing to dismiss.
  */
 export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
-    const { accessToken } = useAuth();
+    // Optional: this runs for the whole app now (the badge), including where no one is signed in.
+    const accessToken = useOptionalAccessToken();
     const [questions, setQuestions] = useState<AgentQuestion[]>([]);
     const [answered, setAnswered] = useState<AnsweredQuestion[]>([]);
     const [outcomes, setOutcomes] = useState<Record<string, QuestionOutcome>>({});
@@ -49,6 +51,15 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
         setQuestions(next.open);
         setAnswered(next.answered);
     }, [accessToken, teamId]);
+
+    // Another team: nothing of the last one may stay on screen or in the count.
+    useEffect(() => {
+        latest.current += 1;
+        kept.current.clear();
+        setQuestions([]);
+        setAnswered([]);
+        setOutcomes({});
+    }, [teamId]);
 
     useEffect(() => {
         void refresh();
@@ -120,5 +131,14 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
     // this device is already on screen as a card, so its line waits for it to go.
     const shown = new Set(cards.map((c) => questionKey(c.question)));
     const history = answered.filter((a) => !shown.has(questionKey(a)));
-    return { cards, history, answer, refresh };
+    // What the Inbox icon and the Requests tab count (MIP-3311): the questions still waiting on
+    // the person. One answered or being saved on this device is already off the count, so the
+    // number drops under the finger; a failed save is still waiting.
+    const openCount = questions.filter((q) => {
+        const kind = outcomes[questionKey(q)]?.kind;
+        return kind === undefined || kind === "failed";
+    }).length;
+    return { cards, history, openCount, answer, refresh };
 };
+
+export type AgentQuestionsState = ReturnType<typeof useOpenAgentQuestions>;
