@@ -7684,6 +7684,17 @@ export const zh: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "使用你的 API 密钥“{name}”完成，并非在 Genos 中直接输入",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "通过 {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "AI 应用",
+                    yours: "你的智能体",
+                    theirs: "{name} 的智能体",
+                    teammate: "同事的智能体",
+                    justNow: "刚刚",
+                    minutesAgo: "{count} 分钟前",
+                    hint: "仅为提示，不是锁。它可能已停止：不确定时请询问对方。",
+                    aria: "{app} 在{ago}处理过此任务",
+                },
                 appHint: "通过已连接的 AI 应用（{app}）完成，并非在 Genos 中直接输入",
                 appHintNamed: "通过你已连接的应用“{name}”（{app}）完成，并非在 Genos 中直接输入",
                 // The card opened from the AI app mark on a history row (MIP-2833).

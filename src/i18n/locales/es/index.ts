@@ -5708,6 +5708,17 @@ export const es: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "Hecho con tu clave de API «{name}», no escrito en Genos",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "vía {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "App de IA",
+                    yours: "tu agente",
+                    theirs: "agente de {name}",
+                    teammate: "agente de un compañero",
+                    justNow: "ahora mismo",
+                    minutesAgo: "hace {count} min",
+                    hint: "Una pista, no un bloqueo. Puede haberse detenido: pregunta a la persona si dudas.",
+                    aria: "{app} trabajó en esto {ago}",
+                },
                 appHint: "Hecho desde una app de IA conectada ({app}), no escrito en Genos",
                 appHintNamed: "Hecho desde tu app conectada «{name}» ({app}), no escrito en Genos",
                 // The card opened from the AI app mark on a history row (MIP-2833).

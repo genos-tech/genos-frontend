@@ -51,6 +51,7 @@ import { formatRelativeAge } from "../../utils/relativeAge";
 import { formatTaskDisplayId } from "../../utils/taskDisplayId";
 import { effortLevels, priorities } from "../../utils/taskMeta";
 import { computeTaskWeight, MAX_TASK_WEIGHT, weightBand } from "../../utils/taskWeight";
+import { AgentPresenceChip } from "../AgentPresenceChip";
 import { PriorityIcon } from "../meta/PriorityIcon";
 import { StatusLabel } from "../meta/StatusLabel";
 import { WeightChip } from "../meta/WeightChip";
@@ -945,6 +946,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                         >
                             {task.title}
                         </Typography>
+                        <AgentPresenceChip agents={task.agentsRecentlyOnIt} size={14} />
                     </Clickable>
                 );
 

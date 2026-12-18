@@ -5,6 +5,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g } from "../../../../theme/tokens";
+import { AgentPresenceChip } from "../AgentPresenceChip";
 import { PriorityIcon } from "../meta/PriorityIcon";
 import { StatusLabel } from "../meta/StatusLabel";
 import { SprintChip } from "../SprintChip";
@@ -143,6 +144,7 @@ export const TaskListItem = ({
             <Box sx={{ flex: 1, minWidth: 0, display: "flex" }}>
                 <TaskTitle>{task.title || untitled || t.tasks.dashboard.untitledTask}</TaskTitle>
             </Box>
+            <AgentPresenceChip agents={task.agentsRecentlyOnIt} size={14} />
             {!compact && (
                 <Slot width={SLOT.priority} hideOnXs>
                     <PriorityIcon priority={task.priority} />

@@ -5599,6 +5599,17 @@ export const ar: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "تم باستخدام مفتاح API الخاص بك «{name}»، وليس كتابةً في Genos",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "عبر {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "تطبيق ذكاء اصطناعي",
+                    yours: "وكيلك",
+                    theirs: "وكيل {name}",
+                    teammate: "وكيل زميل",
+                    justNow: "الآن",
+                    minutesAgo: "قبل {count} د",
+                    hint: "تلميح وليس قفلًا. قد يكون قد توقف: اسأل الشخص إن لم تكن متأكدًا.",
+                    aria: "عمل {app} على هذه المهمة {ago}",
+                },
                 appHint: "تم عبر تطبيق ذكاء اصطناعي متصل ({app})، وليس كتابةً في Genos",
                 appHintNamed: "تم عبر تطبيقك المتصل «{name}» ({app})، وليس كتابةً في Genos",
                 // The card opened from the AI app mark on a history row (MIP-2833).

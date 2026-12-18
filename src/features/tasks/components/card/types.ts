@@ -20,4 +20,6 @@ export type TaskCardTask = {
     dueDate?: string | null;
     tags?: TagListProps[] | null;
     isMilestone?: boolean | null;
+    /** AI sessions on it in the last minutes (MIP-3284); a hint, read by the chip. */
+    agentsRecentlyOnIt?: unknown;
 };

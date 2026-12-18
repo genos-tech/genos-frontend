@@ -57,6 +57,16 @@ export const tasksCore = {
             // Brand names are not translated.
             apps: { claude: "Claude", chatgpt: "ChatGPT" },
             viaApp: "via {app}",
+            presence: {
+                otherApp: "AI app",
+                yours: "your agent",
+                theirs: "{name}'s agent",
+                teammate: "a teammate's agent",
+                justNow: "just now",
+                minutesAgo: "{count} min ago",
+                hint: "A hint, not a lock. It may have stopped: ask the person if unsure.",
+                aria: "{app} worked on this {ago}",
+            },
             appHint: "Made through {app}, a connected AI app, not typed in Genos",
             appHintNamed: "Made through {app} (your connected app “{name}”), not typed in Genos",
             // The card opened from the AI app mark on a history row (MIP-2833).
