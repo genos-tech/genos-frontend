@@ -3,6 +3,7 @@ import { useColorScheme } from "@mui/joy/styles";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import { AgentQuestionCard } from "./components/AgentQuestionCard";
+import { AnsweredQuestionLine } from "./components/AnsweredQuestionLine";
 import { InboxHeader } from "./components/InboxHeader";
 import { InboxSection } from "./components/InboxSection";
 import { InboxTabHeader } from "./components/InboxTabHeader";
@@ -62,7 +63,10 @@ const RequestsSection = (props: SectionProps) => {
     const { t } = useTranslation(withInbox);
     // Open agent questions (MIP-3286): read again whenever the inbox refreshed, so an answer given
     // in a terminal or a chat clears the card with the rest. Not counted in any badge.
-    const { cards, answer } = useOpenAgentQuestions(myself.teamId, props.useIM.inboxItems);
+    const { cards, history, answer } = useOpenAgentQuestions(
+        myself.teamId,
+        props.useIM.inboxItems
+    );
 
     return (
         <InboxSection
@@ -81,7 +85,7 @@ const RequestsSection = (props: SectionProps) => {
             useTEM={useTEM}
             useUISM={useUISM}
             leading={
-                cards.length > 0 ? (
+                cards.length > 0 || (history.length > 0 && !props.unreadOnly) ? (
                     <div data-testid="agent-question-list">
                         {cards.map(({ question, outcome }) => (
                             <AgentQuestionCard
@@ -91,6 +95,15 @@ const RequestsSection = (props: SectionProps) => {
                                 onAnswer={answer}
                             />
                         ))}
+                        {/* Answered anywhere in the last 14 days: a record, so it is not an
+                            unread request and goes with that filter. */}
+                        {!props.unreadOnly &&
+                            history.map((q) => (
+                                <AnsweredQuestionLine
+                                    key={`${q.taskId}:${q.commentId}`}
+                                    question={q}
+                                />
+                            ))}
                     </div>
                 ) : undefined
             }

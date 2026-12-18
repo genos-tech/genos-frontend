@@ -3193,7 +3193,7 @@ export const ja: DeepPartial<FullMessages> = {
             respondBy:
                 "{date} までに返信してください。返信がない場合、相手がオーナー権限を取得できます",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "この質問について",
             hint: "ここでも、チャットでも、お使いのAIアプリでも回答できます。どこで答えても全体で完了します。無視しても何も変わりません。",
@@ -3203,6 +3203,8 @@ export const ja: DeepPartial<FullMessages> = {
             alreadyWhere: "{where}で回答済み: {answer}",
             failed: "保存できませんでした。ほかの場所で回答できます。",
             recommendedOption: "{option}(おすすめ)",
+            answerPlaceholder: "回答を入力",
+            send: "回答を送信",
         },
         noteAccess: {
             openNote: "ノートを開く",
