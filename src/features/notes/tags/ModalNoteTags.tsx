@@ -41,6 +41,16 @@ type Props = {
  * not deleted. The list is the whole vocabulary rather than a free-text field, so near-duplicates
  * ("decision", "Decisions") do not pile up and make the filter useless.
  */
+// The name side gives way first: a 40-character name truncates (the chip's label) instead of
+// pushing the buttons off the sheet on a phone (MIP-3298).
+const NAME_BOX_SX = {
+    cursor: "pointer",
+    display: "flex",
+    flexShrink: 1,
+    minWidth: 0,
+    "& .MuiChip-root": { flexShrink: 1, minWidth: 0 },
+};
+
 export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
     const { t } = useTranslation();
     const noteTags = useNoteTags(myself);
@@ -197,13 +207,13 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                             data-note-tag-row={tag.name}
                             direction="row"
                             spacing={1}
-                            sx={{ px: 0.5, py: 0.5 }}
+                            sx={{ px: 0.5, py: 0.5, minWidth: 0 }}
                         >
                             {isEditing ? (
                                 <Input
                                     size="sm"
                                     slotProps={{ input: { maxLength: MAX_NOTE_TAG_NAME } }}
-                                    sx={{ flex: 1 }}
+                                    sx={{ flex: 1, minWidth: 0 }}
                                     value={editName}
                                     autoFocus
                                     onChange={(e) => setEditName(e.target.value)}
@@ -219,8 +229,9 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                         swallows the tag colour (the folder-tag dialog's lesson). */}
                                     <Box
                                         aria-pressed={isOn}
+                                        data-note-tag-name=""
                                         role="button"
-                                        sx={{ cursor: "pointer", display: "flex" }}
+                                        sx={NAME_BOX_SX}
                                         tabIndex={0}
                                         onClick={() => toggle(tag.tagId)}
                                         onKeyDown={(e) => {
@@ -246,50 +257,75 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                             {tag.name}
                                         </Chip>
                                     </Box>
-                                    <Typography level="body-xs" sx={{ flex: 1, opacity: 0.6 }}>
+                                    <Typography
+                                        level="body-xs"
+                                        sx={{
+                                            flex: 1,
+                                            minWidth: 0,
+                                            opacity: 0.6,
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            whiteSpace: "nowrap",
+                                        }}
+                                        data-note-tag-usage
+                                    >
                                         {tag.isDefault ? `${t.notes.tags.defaultBadge} · ` : ""}
                                         {fmt(t.notes.tags.usage, { count: tag.noteCount })}
                                     </Typography>
                                 </>
                             )}
 
-                            <ColorPickerMenu
-                                zIndex={paletteZIndex}
-                                onSelectColor={(c: TagColorOption) =>
-                                    void patchTag(tag.tagId, {
-                                        color: c.value,
-                                        textColor: c.textColor,
-                                    })
-                                }
-                            />
-                            <AppTooltip size="sm" title={t.notes.folders.rename}>
-                                <IconButton
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={() => {
-                                        if (isEditing) void commitRename(tag);
-                                        else {
-                                            setEditName(tag.name);
-                                            setEditingTagId(tag.tagId);
-                                        }
-                                    }}
-                                >
-                                    <DriveFileRenameOutlineRoundedIcon sx={{ fontSize: 16 }} />
-                                </IconButton>
-                            </AppTooltip>
-                            {/* A default tag stays: the agents and the backfill tag with it. */}
-                            {!tag.isDefault && (
-                                <AppTooltip size="sm" title={t.notes.folders.delete}>
+                            {/* The three buttons never shrink: they stay in view whatever the name. */}
+                            <Stack
+                                alignItems="center"
+                                direction="row"
+                                spacing={1}
+                                sx={{
+                                    flexShrink: 0,
+                                    "@media (pointer: coarse)": {
+                                        "& button": { minHeight: 44, minWidth: 44 },
+                                    },
+                                }}
+                                data-note-tag-actions
+                            >
+                                <ColorPickerMenu
+                                    zIndex={paletteZIndex}
+                                    onSelectColor={(c: TagColorOption) =>
+                                        void patchTag(tag.tagId, {
+                                            color: c.value,
+                                            textColor: c.textColor,
+                                        })
+                                    }
+                                />
+                                <AppTooltip size="sm" title={t.notes.folders.rename}>
                                     <IconButton
-                                        color="danger"
                                         size="sm"
                                         variant="plain"
-                                        onClick={() => void removeTag(tag)}
+                                        onClick={() => {
+                                            if (isEditing) void commitRename(tag);
+                                            else {
+                                                setEditName(tag.name);
+                                                setEditingTagId(tag.tagId);
+                                            }
+                                        }}
                                     >
-                                        <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
+                                        <DriveFileRenameOutlineRoundedIcon sx={{ fontSize: 16 }} />
                                     </IconButton>
                                 </AppTooltip>
-                            )}
+                                {/* A default tag stays: the agents and the backfill tag with it. */}
+                                {!tag.isDefault && (
+                                    <AppTooltip size="sm" title={t.notes.folders.delete}>
+                                        <IconButton
+                                            color="danger"
+                                            size="sm"
+                                            variant="plain"
+                                            onClick={() => void removeTag(tag)}
+                                        >
+                                            <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
+                                        </IconButton>
+                                    </AppTooltip>
+                                )}
+                            </Stack>
                         </Stack>
                     );
                 })}
@@ -302,8 +338,12 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
             )}
 
             {/* Create row: the swatch first, so the colour is chosen before the name. */}
-            <Stack alignItems="center" direction="row" spacing={1} sx={{ mt: 2 }}>
-                <Chip size="sm" sx={folderTagChipSx(newColor, "md")} variant="solid">
+            <Stack alignItems="center" direction="row" spacing={1} sx={{ mt: 2, minWidth: 0 }}>
+                <Chip
+                    size="sm"
+                    sx={{ ...folderTagChipSx(newColor, "md"), flexShrink: 1, minWidth: 0 }}
+                    variant="solid"
+                >
                     {trimmed || t.notes.tags.newPreview}
                 </Chip>
                 <ColorPickerMenu
@@ -316,7 +356,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                     placeholder={t.notes.tags.newPlaceholder}
                     size="sm"
                     slotProps={{ input: { maxLength: MAX_NOTE_TAG_NAME } }}
-                    sx={{ flexGrow: 1 }}
+                    sx={{ flexGrow: 1, minWidth: 0 }}
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     onKeyDown={(e) => {
@@ -327,6 +367,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                     disabled={!canCreate}
                     size="sm"
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
+                    sx={{ flexShrink: 0 }}
                     variant="soft"
                     onClick={() => void addNew()}
                 >
