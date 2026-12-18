@@ -1,5 +1,29 @@
 [
     {
+        "slug": "claude-code-compact-vs-clear",
+        "source": "blog/claude-code-compact-vs-clear.md",
+        "bodyHeading": "## Article body",
+        "title": "Claude Code /compact vs /clear vs a new session: what each keeps, and how to hand off",
+        "excerpt": "What survives /compact, /clear and a new Claude Code session, a two-minute test to see it yourself, and a HANDOFF.md skill so the next session picks up where you stopped.",
+        "language": "en",
+        "translation": "claude-code-compact-vs-clear-ja",
+        "category": "With your tools",
+        "publishedAt": "2026-12-18",
+        "coverFlow": ["Context is full", "/compact or /clear?", "HANDOFF.md"]
+    },
+    {
+        "slug": "claude-code-compact-vs-clear-ja",
+        "source": "blog/ja/claude-code-compact-vs-clear.md",
+        "bodyHeading": "## Article body",
+        "title": "Claude Code の /compact・/clear・新しいセッション:何が残るか、どう引き継ぐか",
+        "excerpt": "/compact・/clear・新しいセッションで何が残るかを2分で試せる手順と、次のセッションが続きから始められる HANDOFF.md の作り方。",
+        "language": "ja",
+        "translation": "claude-code-compact-vs-clear",
+        "category": "ツール併用",
+        "publishedAt": "2026-12-18",
+        "coverFlow": ["コンテキストが一杯", "/compact か /clear か", "HANDOFF.md"]
+    },
+    {
         "slug": "remind-me-about-a-task",
         "source": "blog/remind-me-about-a-task.md",
         "bodyHeading": "## Article body",
