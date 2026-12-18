@@ -495,5 +495,17 @@
             "height": 281,
             "pins": []
         }
+    },
+    "blog-two-agents": {
+        "en": {
+            "width": 1000,
+            "height": 562,
+            "pins": []
+        },
+        "ja": {
+            "width": 1000,
+            "height": 562,
+            "pins": []
+        }
     }
 }

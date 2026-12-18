@@ -1,11 +1,6 @@
 <!-- Generated from genos-docs/marketing/blog/ja/two-ai-agents-one-task.md. Run npm run blog:sync; do not edit this copy directly. -->
 
-```flow
-二つの AI が同じタスクを操作
-小さな印で誰がいたかが分かる
-AI が前回からの変更を読む
-人か AI が次を決める
-```
+![Genosのタスク表。1つのタスクにClaudeの印が2つ付き、印に合わせると2つのセッションが「たった今」と表示され、ロックではなく目安だという注記が出る](/lp/guide/ja/blog-two-agents.webp)
 
 Claude に今週のタスクの整理を頼みました。同じタスクの一部には、チームメンバーが ChatGPT でコメントの下書きを作らせています。朝に使った Claude Code も、別のウィンドウで開いたままです。お互いに、相手がいることを知りません。
 
