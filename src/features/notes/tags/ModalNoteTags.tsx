@@ -18,8 +18,8 @@ import { ColorPickerMenu } from "../../tasks/components/contents/base/sub/TagCol
 import {
     DEFAULT_COLOR,
     DEFAULT_TEXT_COLOR,
-    folderTagChipSx,
 } from "../team-notes/modals/modalTeamFolderTagsHelpers";
+import { noteTagChipSx } from "./noteTagChipSx";
 import { MAX_NOTE_TAG_NAME, MAX_TAGS_PER_NOTE } from "./noteTagLimits";
 import { useNoteTags } from "./noteTagsStore";
 
@@ -247,7 +247,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                                 ) : undefined
                                             }
                                             sx={{
-                                                ...folderTagChipSx(tag, "md"),
+                                                ...noteTagChipSx(tag, "md"),
                                                 opacity: isOn ? 1 : 0.45,
                                             }}
                                         >
@@ -338,7 +338,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
             <Stack alignItems="center" direction="row" spacing={1} sx={{ mt: 2, minWidth: 0 }}>
                 <Chip
                     size="sm"
-                    sx={{ ...folderTagChipSx(newColor, "md"), flexShrink: 1, minWidth: 0 }}
+                    sx={{ ...noteTagChipSx(newColor, "md"), flexShrink: 1, minWidth: 0 }}
                     variant="solid"
                 >
                     {trimmed || t.notes.tags.newPreview}
