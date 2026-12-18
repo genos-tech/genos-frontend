@@ -680,6 +680,10 @@ export const hi: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "मुख्य नेविगेशन",
         unreadTab: "{label}, {count} अपठित",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} प्रश्न आपके उत्तर की प्रतीक्षा में",
+        unreadTabQuestions:
+            "{label}, कुल {count}, जिनमें {questions} प्रश्न आपके उत्तर की प्रतीक्षा में",
         nav: {
             inbox: "इनबॉक्स",
             chats: "चैट",
@@ -3447,7 +3451,7 @@ export const hi: DeepPartial<FullMessages> = {
             wrapCode: "कोड ब्लॉक लपेटें",
         },
         remindMe: {
-            title: "इस मेसेज की याद दिलाएँ",
+            title: "याद दिलाएँ",
             description:
                 "आपको नोटिफिकेशन और इनबॉक्स में एक ऐक्टिविटी मिलेगी। मेसेज फ्लैग किया हुआ रहेगा।",
             descriptionComment:
@@ -7061,6 +7065,8 @@ export const hi: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "इनबॉक्स के खंड",
             requests: "अनुरोध",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} प्रश्न आपके उत्तर की प्रतीक्षा में",
             activities: "गतिविधियाँ",
         },
         requestTypes: {
@@ -7177,7 +7183,7 @@ export const hi: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "{date} तक उत्तर दें, अन्यथा वे स्वामित्व ले सकते हैं",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "इस प्रश्न के बारे में",
             hint: "यहीं, चैट में या अपने AI ऐप में जवाब दें: यह हर जगह बंद हो जाता है। अनदेखा करने से कुछ नहीं बदलता।",
@@ -7187,6 +7193,8 @@ export const hi: DeepPartial<FullMessages> = {
             alreadyWhere: "{where} में पहले ही उत्तर दिया गया: {answer}",
             failed: "सहेजा नहीं जा सका। आप कहीं और जवाब दे सकते हैं।",
             recommendedOption: "{option} (सुझाया गया)",
+            answerPlaceholder: "आपका उत्तर",
+            send: "उत्तर भेजें",
         },
         noteAccess: {
             openNote: "नोट खोलें",

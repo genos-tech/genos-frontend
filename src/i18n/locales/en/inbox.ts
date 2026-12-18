@@ -34,6 +34,8 @@ export const inbox = {
     tabs: {
         ariaLabel: "Inbox sections",
         requests: "Requests",
+        questionsWaiting:
+            "{count, plural, one {# question waiting for your answer} other {# questions waiting for your answer}}",
         activities: "Activities",
     },
     requestTypes: {
@@ -181,6 +183,8 @@ export const inbox = {
         alreadyWhere: "Already answered in {where}: {answer}",
         failed: "Couldn't save. You can answer anywhere else.",
         recommendedOption: "{option} (recommended)",
+        answerPlaceholder: "Your answer",
+        send: "Send answer",
     },
     noteAccess: {
         openNote: "Open note",

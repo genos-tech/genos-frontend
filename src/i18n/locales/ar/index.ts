@@ -671,6 +671,9 @@ export const ar: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "التنقل الرئيسي",
         unreadTab: "{label}، {count} غير مقروءة",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} أسئلة بانتظار إجابتك",
+        unreadTabQuestions: "{label}، {count} في المجموع، منها {questions} أسئلة بانتظار إجابتك",
         nav: {
             inbox: "الوارد",
             chats: "المحادثات",
@@ -3391,7 +3394,7 @@ export const ar: DeepPartial<FullMessages> = {
             wrapCode: "التفاف كتل التعليمات البرمجية",
         },
         remindMe: {
-            title: "ذكّرني بهذه الرسالة",
+            title: "ذكّرني بهذا",
             description: "سيصلك إشعار ونشاط في صندوق الوارد. وتبقى الرسالة معلَّمة.",
             descriptionComment: "سيصلك إشعار ونشاط في صندوق الوارد. ويبقى التعليق معلَّمًا.",
             descriptionTask: "سيصلك إشعار ونشاط في صندوق الوارد. ولا يراه أحد غيرك.",
@@ -6981,6 +6984,8 @@ export const ar: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "أقسام صندوق الوارد",
             requests: "الطلبات",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} أسئلة بانتظار إجابتك",
             activities: "الأنشطة",
         },
         requestTypes: {
@@ -7084,7 +7089,7 @@ export const ar: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "يُرجى الرد قبل {date}، وإلا أصبح بإمكانهم الحصول على الملكية",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "عن هذا السؤال",
             hint: "أجب هنا أو في المحادثة أو في تطبيق الذكاء الاصطناعي: يُغلق في كل مكان. تجاهله لا يغيّر شيئًا.",
@@ -7094,6 +7099,8 @@ export const ar: DeepPartial<FullMessages> = {
             alreadyWhere: "تمت الإجابة مسبقًا في {where}: {answer}",
             failed: "تعذّر الحفظ. يمكنك الإجابة في مكان آخر.",
             recommendedOption: "{option} (موصى به)",
+            answerPlaceholder: "إجابتك",
+            send: "إرسال الإجابة",
         },
         noteAccess: {
             openNote: "فتح الملاحظة",

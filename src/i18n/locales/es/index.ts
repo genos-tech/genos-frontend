@@ -690,6 +690,10 @@ export const es: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "Navegación principal",
         unreadTab: "{label}, {count} sin leer",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} preguntas esperan tu respuesta",
+        unreadTabQuestions:
+            "{label}, {count} en total, {questions} son preguntas que esperan tu respuesta",
         nav: {
             inbox: "Bandeja",
             chats: "Chats",
@@ -7139,6 +7143,8 @@ export const es: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "Secciones de la bandeja",
             requests: "Solicitudes",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} preguntas esperan tu respuesta",
             activities: "Actividad",
         },
         requestTypes: {
@@ -7243,7 +7249,7 @@ export const es: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "Responde antes del {date} o podrán tomar la propiedad",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "Sobre esta pregunta",
             hint: "Responde aquí, en el chat o en tu app de IA: se cierra en todas partes. Ignorarla no cambia nada.",
@@ -7253,6 +7259,8 @@ export const es: DeepPartial<FullMessages> = {
             alreadyWhere: "Ya respondida en {where}: {answer}",
             failed: "No se pudo guardar. Puedes responder en otro sitio.",
             recommendedOption: "{option} (recomendada)",
+            answerPlaceholder: "Tu respuesta",
+            send: "Enviar respuesta",
         },
         noteAccess: {
             openNote: "Abrir nota",

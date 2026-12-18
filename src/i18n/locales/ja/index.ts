@@ -1779,7 +1779,7 @@ export const ja: DeepPartial<FullMessages> = {
             wrapCode: "コードブロックをラップする",
         },
         remindMe: {
-            title: "このメッセージをリマインド",
+            title: "リマインドを設定",
             description:
                 "通知と受信箱のアクティビティでお知らせします。メッセージはフラグ付きのままです。",
             descriptionComment:
@@ -3076,6 +3076,8 @@ export const ja: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "受信箱のセクション",
             requests: "リクエスト",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "回答待ちの質問 {count} 件",
             activities: "アクティビティ",
         },
         requestTypes: {
@@ -3193,7 +3195,7 @@ export const ja: DeepPartial<FullMessages> = {
             respondBy:
                 "{date} までに返信してください。返信がない場合、相手がオーナー権限を取得できます",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "この質問について",
             hint: "ここでも、チャットでも、お使いのAIアプリでも回答できます。どこで答えても全体で完了します。無視しても何も変わりません。",
@@ -3203,6 +3205,8 @@ export const ja: DeepPartial<FullMessages> = {
             alreadyWhere: "{where}で回答済み: {answer}",
             failed: "保存できませんでした。ほかの場所で回答できます。",
             recommendedOption: "{option}(おすすめ)",
+            answerPlaceholder: "回答を入力",
+            send: "回答を送信",
         },
         noteAccess: {
             openNote: "ノートを開く",
@@ -6569,6 +6573,9 @@ export const ja: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "メインナビゲーション",
         unreadTab: "{label}、未読 {count} 件",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "回答待ちの質問 {count} 件",
+        unreadTabQuestions: "{label}、合計 {count} 件、うち回答待ちの質問 {questions} 件",
         nav: {
             inbox: "受信箱",
             chats: "チャット",

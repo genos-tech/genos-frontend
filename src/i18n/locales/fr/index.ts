@@ -3116,6 +3116,8 @@ export const fr: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "Sections de la boîte de réception",
             requests: "Demandes",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} questions attendent votre réponse",
             activities: "Activités",
         },
         requestTypes: {
@@ -3234,7 +3236,7 @@ export const fr: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "Répondez avant le {date}, sinon la propriété pourra leur être transférée",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "À propos de cette question",
             hint: "Répondez ici, dans le chat ou dans votre app d'IA : elle se ferme partout. L'ignorer ne change rien.",
@@ -3244,6 +3246,8 @@ export const fr: DeepPartial<FullMessages> = {
             alreadyWhere: "Déjà répondu dans {where} : {answer}",
             failed: "Enregistrement impossible. Vous pouvez répondre ailleurs.",
             recommendedOption: "{option} (recommandée)",
+            answerPlaceholder: "Votre réponse",
+            send: "Envoyer la réponse",
         },
         noteAccess: {
             openNote: "Ouvrir la note",
@@ -6707,6 +6711,10 @@ export const fr: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "Navigation principale",
         unreadTab: "{label}, {count} non lus",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} questions attendent votre réponse",
+        unreadTabQuestions:
+            "{label}, {count} au total, dont {questions} questions en attente de votre réponse",
         nav: {
             inbox: "Réception",
             chats: "Chats",

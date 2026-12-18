@@ -352,7 +352,11 @@ const AppBody = () => {
     // Installed-app icon badge. Same two counts the mobile tab bar
     // badges use, so the home-screen number and the in-app ones can't
     // disagree. No-ops in a normal browser tab.
-    useAppBadge(useIM.unReadInboxItemCount + useCM.unReadChatAndActivityCounts);
+    useAppBadge(
+        useIM.unReadInboxItemCount +
+            (useIM.openQuestionCount ?? 0) +
+            useCM.unReadChatAndActivityCounts
+    );
 
     // Publishes the on-screen keyboard's height as `--keyboard-inset`, so
     // mobile surfaces can keep their composer above it. iOS never resizes

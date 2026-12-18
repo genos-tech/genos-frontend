@@ -84,29 +84,90 @@ export const recommendedOption = (q: Pick<AgentQuestion, "options" | "recommenda
     return q.options.find((o) => o.toLowerCase() === wanted) ?? null;
 };
 
-/** The open questions the caller decides. `null` means the read failed (keep what is shown). */
-export const loadOpenAgentQuestions = async (
+/** A question that is no longer open, as the server lists it for 14 days: the answer, where it
+ *  was given (the card, a terminal, a chat...) and when. Shown as a quiet line, never a card. */
+export type AnsweredQuestion = AgentQuestion & {
+    answer: {
+        /** What was given: the chosen option or the typed text (a choice wins). */
+        text: string;
+        by: string | null;
+        where: string | null;
+        at: string;
+    };
+};
+
+type WireAnswered = WireQuestion & {
+    answer?: {
+        choice?: string | null;
+        text?: string | null;
+        by?: string | null;
+        where?: string | null;
+        at?: string | null;
+    } | null;
+};
+
+/** A row with no answer text, or that cannot be shown as a question, is dropped. */
+export const mapAnswered = (w: WireAnswered): AnsweredQuestion | null => {
+    const q = mapQuestion(w);
+    const a = w.answer;
+    if (!q || !a) return null;
+    const text = (a.choice ?? a.text ?? "").trim();
+    if (text === "") return null;
+    return {
+        ...q,
+        answer: {
+            text,
+            by: a.by ?? null,
+            where: a.where?.trim() || null,
+            at: a.at ?? "",
+        },
+    };
+};
+
+export type AgentQuestions = { open: AgentQuestion[]; answered: AnsweredQuestion[] };
+
+const NONE: AgentQuestions = { open: [], answered: [] };
+
+/** The open questions the caller decides, and those answered in the last 14 days (wherever they
+ *  were answered). `null` means the read failed (keep what is shown). A server that predates
+ *  `include_answered` simply sends no `answered`: no history, nothing wrong. */
+export const loadAgentQuestions = async (
     accessToken: string | null,
     teamId: string
-): Promise<AgentQuestion[] | null> => {
+): Promise<AgentQuestions | null> => {
     const api = authApi(accessToken);
     if (!api || !teamId) return null;
     try {
         const res = await api.get("/task/questions/open/", {
-            params: { team_id: teamId },
+            params: { team_id: teamId, include_answered: 1 },
             suppressErrorToast: true,
         });
         const rows: unknown = res.data?.questions;
-        if (!Array.isArray(rows)) return [];
-        return rows
-            .map((row) => mapQuestion(row as WireQuestion))
-            .filter((q): q is AgentQuestion => q !== null);
+        if (!Array.isArray(rows)) return NONE;
+        const done: unknown = res.data?.answered;
+        return {
+            open: rows
+                .map((row) => mapQuestion(row as WireQuestion))
+                .filter((q): q is AgentQuestion => q !== null),
+            answered: Array.isArray(done)
+                ? done
+                      .map((row) => mapAnswered(row as WireAnswered))
+                      .filter((q): q is AnsweredQuestion => q !== null)
+                : [],
+        };
     } catch (error) {
         // A server that predates the endpoint: nothing to show, nothing wrong.
-        if (axios.isAxiosError(error) && error.response?.status === 404) return [];
+        if (axios.isAxiosError(error) && error.response?.status === 404) return NONE;
         return null;
     }
 };
+
+/** Just the open ones. */
+export const loadOpenAgentQuestions = async (
+    accessToken: string | null,
+    teamId: string
+): Promise<AgentQuestion[] | null> =>
+    (await loadAgentQuestions(accessToken, teamId))?.open ?? null;
 
 /** Who answered, and where, when somebody else got there first. */
 export type AnsweredElsewhere = {

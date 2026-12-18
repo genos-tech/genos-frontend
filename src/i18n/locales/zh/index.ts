@@ -1696,7 +1696,7 @@ export const zh: DeepPartial<FullMessages> = {
             wrapCode: "包裹代码块",
         },
         remindMe: {
-            title: "提醒我这条消息",
+            title: "设置提醒",
             description: "你会收到通知，并在收件箱动态中看到它。消息将保持标记状态。",
             descriptionComment: "你会收到通知，并在收件箱动态中看到它。评论将保持标记状态。",
             descriptionTask: "你会收到通知，并在收件箱动态中看到它。只有你能看到。",
@@ -2946,6 +2946,8 @@ export const zh: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "收件箱分区",
             requests: "申请",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} 个问题等待你回答",
             activities: "动态",
         },
         requestTypes: {
@@ -3061,7 +3063,7 @@ export const zh: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "请在 {date} 前回复，否则对方可以取得所有权",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "关于此问题",
             hint: "可在此处、聊天或你的 AI 应用中回答,任一处回答后处处关闭。忽略它不会有任何改变。",
@@ -3071,6 +3073,8 @@ export const zh: DeepPartial<FullMessages> = {
             alreadyWhere: "已在{where}回答:{answer}",
             failed: "无法保存。你可以在其他地方回答。",
             recommendedOption: "{option}(推荐)",
+            answerPlaceholder: "输入你的回答",
+            send: "发送回答",
         },
         noteAccess: {
             openNote: "打开笔记",
@@ -6317,6 +6321,9 @@ export const zh: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "主导航",
         unreadTab: "{label}，{count} 条未读",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} 个问题等待你回答",
+        unreadTabQuestions: "{label}，共 {count} 项，其中 {questions} 个问题等待你回答",
         nav: {
             inbox: "收件箱",
             chats: "聊天",
