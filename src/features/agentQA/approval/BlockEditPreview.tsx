@@ -30,8 +30,8 @@ const Side = ({
     children: ReactNode;
 }) => (
     <Box
-        role="group"
         aria-label={label}
+        role="group"
         sx={{
             minWidth: 0,
             display: "flex",
@@ -104,18 +104,18 @@ export const BlockEditPreview = ({ args }: ApprovalPreviewProps) => {
             >
                 {showBefore ? (
                     <Side
-                        tone="danger"
-                        label={t.agentApproval.blockBefore}
                         icon={<RemoveRoundedIcon sx={{ fontSize: 16 }} />}
+                        label={t.agentApproval.blockBefore}
+                        tone="danger"
                     >
                         {before || "—"}
                     </Side>
                 ) : null}
                 {showAfter ? (
                     <Side
-                        tone="success"
-                        label={t.agentApproval.blockAfter}
                         icon={<AddRoundedIcon sx={{ fontSize: 16 }} />}
+                        label={t.agentApproval.blockAfter}
+                        tone="success"
                     >
                         {after}
                     </Side>
