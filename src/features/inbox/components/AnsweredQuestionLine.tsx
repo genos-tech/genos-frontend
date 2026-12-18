@@ -1,14 +1,10 @@
-import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
 import { Box, Typography } from "@mui/joy";
 
 import { useUrlLinkModal } from "../../../hooks/common/UrlLinkModalContext";
-import { fmt, useTranslation } from "../../../i18n";
-import { withInbox } from "../../../i18n/sections/inbox";
 import { g, type } from "../../../theme/tokens";
-import { parseServerTime } from "../../tasks/utils/relativeAge";
 import type { AnsweredQuestion } from "../services/agentQuestions";
+import { AnswerStatusMark, AnswerStatusTime } from "./AnswerStatus";
 import { InboxLinkChip } from "./InboxLinkChip";
 
 /**
@@ -21,25 +17,15 @@ import { InboxLinkChip } from "./InboxLinkChip";
  * double-check instead of the green check (green means "answered") and "Closed with the task".
  */
 export const AnsweredQuestionLine = ({ question }: { question: AnsweredQuestion }) => {
-    const { t, locale } = useTranslation(withInbox);
     const urlLinkModal = useUrlLinkModal();
     const { answer, closedWithTask } = question;
-    const ts = parseServerTime(answer.at);
-    const when =
-        ts === null
-            ? ""
-            : new Date(ts).toLocaleString(locale, {
-                  month: "short",
-                  day: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-              });
     const taskLabel = [question.displayId, question.taskTitle].filter(Boolean).join(" ");
-    const meta = closedWithTask ? [when].filter(Boolean) : [answer.where, when].filter(Boolean);
-    const Mark = closedWithTask ? DoneAllRoundedIcon : CheckRoundedIcon;
-    const status = closedWithTask
-        ? t.inbox.agentQuestion.closedWithTask
-        : fmt(t.inbox.agentQuestion.answered, { answer: answer.text });
+    const facts = {
+        closedWithTask: !!closedWithTask,
+        answer: answer.text,
+        where: answer.where,
+        at: answer.at,
+    };
 
     return (
         <Box
@@ -53,15 +39,7 @@ export const AnsweredQuestionLine = ({ question }: { question: AnsweredQuestion 
                 minWidth: 0,
             }}
         >
-            <Mark
-                sx={{
-                    fontSize: 18,
-                    mt: "2px",
-                    color: closedWithTask ? g.text.tertiary : g.success.text,
-                    flexShrink: 0,
-                }}
-                aria-hidden
-            />
+            <AnswerStatusMark closedWithTask={!!closedWithTask} sx={{ mt: "2px" }} />
             <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography
                     component="p"
@@ -87,14 +65,7 @@ export const AnsweredQuestionLine = ({ question }: { question: AnsweredQuestion 
                         minWidth: 0,
                     }}
                 >
-                    <Box
-                        component="time"
-                        dateTime={ts === null ? undefined : new Date(ts).toISOString()}
-                        sx={{ overflowWrap: "anywhere", minWidth: 0 }}
-                        title={answer.at}
-                    >
-                        {[status, ...meta].join(" · ")}
-                    </Box>
+                    <AnswerStatusTime facts={facts} />
                     {taskLabel !== "" && urlLinkModal && question.path !== "" && (
                         <InboxLinkChip
                             Icon={TaskAltRoundedIcon}

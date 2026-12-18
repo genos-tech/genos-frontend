@@ -7099,6 +7099,9 @@ export const ar: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-3348 draft wording for a native reader.
             closedWithTask: "أُغلق مع المهمة",
             alreadyWhere: "تمت الإجابة مسبقًا في {where}: {answer}",
+            // TODO(copy): MIP-3352 draft wording for a native reader.
+            answeredBy: "بواسطة {name}",
+            waitingFor: "بانتظار {name}",
             failed: "تعذّر الحفظ. يمكنك الإجابة في مكان آخر.",
             recommendedOption: "{option} (موصى به)",
             answerPlaceholder: "إجابتك",

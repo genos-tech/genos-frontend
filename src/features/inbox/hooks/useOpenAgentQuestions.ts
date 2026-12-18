@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useOptionalAccessToken } from "../../../context/authState";
-import type { QuestionOutcome } from "../components/AgentQuestionCard";
+import { emitTaskTouched } from "../../tasks/services/taskEvents";
+import { announceQuestionsChanged, onQuestionsChanged } from "../agentQuestionsEvent";
 import {
     answerAgentQuestion,
     loadAgentQuestions,
+    outcomeOf,
     questionKey,
     type AgentQuestion,
     type AnsweredQuestion,
+    type QuestionOutcome,
 } from "../services/agentQuestions";
 
 /** How often an open Requests tab looks again, while the page is visible. An answer given in a
@@ -65,6 +68,15 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
         void refresh();
     }, [refresh, refreshKey]);
 
+    // The same question answered under its task comment (MIP-3352): the card and the count clear now.
+    useEffect(
+        () =>
+            onQuestionsChanged((detail) => {
+                if (detail.source === "task") void refresh();
+            }),
+        [refresh]
+    );
+
     useEffect(() => {
         const look = () => {
             if (document.visibilityState === "visible") void refresh();
@@ -94,23 +106,18 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
                 q,
                 typeof given === "string" ? { choice } : { answerText: choice }
             );
-            if (result.kind === "saved") {
-                set({ kind: "saved", answer: result.answer });
-            } else if (result.kind === "already") {
-                set({
-                    kind: "already",
-                    answer: result.elsewhere.answer || choice,
-                    where: result.elsewhere.where,
-                });
-            } else if (result.kind === "gone") {
-                // Not there for this person any more: let the card go quietly.
+            const outcome = outcomeOf(result, choice);
+            if (result.kind === "failed") {
                 kept.current.delete(key);
-                set(null);
-            } else {
-                kept.current.delete(key);
-                set({ kind: "failed" });
+                set(outcome);
                 return;
             }
+            // Not there for this person any more ("gone"): let the card go quietly.
+            if (outcome === null) kept.current.delete(key);
+            set(outcome);
+            // The open task shows the answer, and the "Answer" comment the server posted (MIP-3352).
+            announceQuestionsChanged({ taskId: q.taskId, source: "inbox" });
+            emitTaskTouched(q.taskId, "comment");
             void refresh();
         },
         [accessToken, teamId, refresh]

@@ -1,12 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import QuestionAnswerRoundedIcon from "@mui/icons-material/QuestionAnswerRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
-import SendRoundedIcon from "@mui/icons-material/SendRounded";
-import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
-import { Box, Button, IconButton, Input, Stack, Typography } from "@mui/joy";
+import { Box, Stack, Typography } from "@mui/joy";
 
 import { Bubble } from "../../../components/ui/bubble";
 import { InfoTip } from "../../../components/ui/InfoTip";
@@ -16,17 +12,12 @@ import { fmt, useTranslation } from "../../../i18n";
 import { withInbox } from "../../../i18n/sections/inbox";
 import { g, type } from "../../../theme/tokens";
 import { extractYYYYMMDD } from "../../../utils/dateUtils";
-import { recommendedOption, type AgentQuestion } from "../services/agentQuestions";
+import type { AgentQuestion, QuestionOutcome } from "../services/agentQuestions";
 import { InboxItemAvatar } from "./InboxItemAvatar";
 import { InboxLinkChip } from "./InboxLinkChip";
+import { QuestionAnswerControls } from "./QuestionAnswerControls";
 
-/** What a tap did, kept by the list so the card keeps showing it after the refresh drops the
- *  question from the open ones. */
-export type QuestionOutcome =
-    | { kind: "saving"; answer: string }
-    | { kind: "saved"; answer: string }
-    | { kind: "already"; answer: string; where: string | null }
-    | { kind: "failed" };
+export type { QuestionOutcome };
 
 type Props = {
     question: AgentQuestion;
@@ -46,23 +37,7 @@ type Props = {
 export const AgentQuestionCard = ({ question, outcome, onAnswer }: Props) => {
     const { t } = useTranslation(withInbox);
     const urlLinkModal = useUrlLinkModal();
-    const recommended = recommendedOption(question);
-    const settled = outcome?.kind === "saved" || outcome?.kind === "already" ? outcome : null;
-    const saving = outcome?.kind === "saving";
-    // A question with no options takes a few words instead (MIP-3310). Optional like the taps.
-    const [typed, setTyped] = useState("");
-    const canSend = typed.trim() !== "" && !saving;
-    const send = () => {
-        if (canSend) onAnswer(question, { text: typed.trim() });
-    };
-    // Answering removes the button that has focus: hand focus to the answer line that replaces it
-    // (only on the change, not for a card that was already settled when it appeared).
-    const answerRef = useRef<HTMLElement>(null);
-    const wasSettled = useRef(settled !== null);
-    useEffect(() => {
-        if (settled && !wasSettled.current) answerRef.current?.focus();
-        wasSettled.current = settled !== null;
-    }, [settled]);
+    const settled = outcome?.kind === "saved" || outcome?.kind === "already";
     const taskLabel = [question.displayId, question.taskTitle].filter(Boolean).join(" ");
 
     return (
@@ -166,131 +141,11 @@ export const AgentQuestionCard = ({ question, outcome, onAnswer }: Props) => {
                 )}
             </Box>
 
-            {/* Answering is not opening a card. */}
-            <Box sx={{ mt: 1 }} onClick={(event) => event.stopPropagation()}>
-                {outcome?.kind === "failed" && (
-                    <Typography color="danger" level="body-xs" role="alert" sx={{ mb: 0.75 }}>
-                        {t.inbox.agentQuestion.failed}
-                    </Typography>
-                )}
-                {settled ? (
-                    <Typography
-                        ref={answerRef}
-                        aria-live="polite"
-                        data-testid="agent-question-answer"
-                        level="body-sm"
-                        tabIndex={-1}
-                        startDecorator={
-                            <CheckRoundedIcon sx={{ fontSize: 16, color: g.success.text }} />
-                        }
-                        sx={{
-                            color: g.text.secondary,
-                            overflowWrap: "anywhere",
-                            "&:focus": { outline: "none" },
-                        }}
-                    >
-                        {settled.kind === "already"
-                            ? fmt(
-                                  settled.where
-                                      ? t.inbox.agentQuestion.alreadyWhere
-                                      : t.inbox.agentQuestion.already,
-                                  { answer: settled.answer, where: settled.where ?? "" }
-                              )
-                            : fmt(t.inbox.agentQuestion.answered, { answer: settled.answer })}
-                    </Typography>
-                ) : (
-                    <Stack
-                        alignItems="center"
-                        direction="row"
-                        sx={{
-                            columnGap: 1,
-                            rowGap: 1,
-                            flexWrap: "wrap",
-                            ...invisibleHitAreaSx("& .MuiButton-root"),
-                        }}
-                    >
-                        {question.options.length === 0 && (
-                            <Input
-                                aria-label={t.inbox.agentQuestion.answerPlaceholder}
-                                disabled={saving}
-                                placeholder={t.inbox.agentQuestion.answerPlaceholder}
-                                size="sm"
-                                sx={{ flex: "1 1 14rem", minWidth: 0 }}
-                                value={typed}
-                                endDecorator={
-                                    <IconButton
-                                        aria-label={t.inbox.agentQuestion.send}
-                                        color="primary"
-                                        disabled={!canSend}
-                                        loading={saving}
-                                        size="sm"
-                                        variant="solid"
-                                        onClick={send}
-                                    >
-                                        <SendRoundedIcon sx={{ fontSize: 16 }} />
-                                    </IconButton>
-                                }
-                                slotProps={{
-                                    input: {
-                                        autoComplete: "off",
-                                        enterKeyHint: "send",
-                                        maxLength: 1000,
-                                        name: "agent-question-answer",
-                                    },
-                                }}
-                                onChange={(event) => setTyped(event.target.value)}
-                                onKeyDown={(event) => {
-                                    // Enter sends; not while an IME is still composing.
-                                    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                                        event.preventDefault();
-                                        send();
-                                    }
-                                }}
-                            />
-                        )}
-                        {question.options.map((option) => {
-                            const isRecommended = option === recommended;
-                            const chosen = saving && outcome.answer === option;
-                            return (
-                                <Button
-                                    key={option}
-                                    color={isRecommended ? "primary" : "neutral"}
-                                    disabled={saving && !chosen}
-                                    loading={chosen}
-                                    size="sm"
-                                    sx={{ maxWidth: "100%", textAlign: "start" }}
-                                    variant={isRecommended ? "solid" : "outlined"}
-                                    aria-label={
-                                        isRecommended
-                                            ? fmt(t.inbox.agentQuestion.recommendedOption, {
-                                                  option,
-                                              })
-                                            : undefined
-                                    }
-                                    startDecorator={
-                                        isRecommended ? (
-                                            <StarRoundedIcon sx={{ fontSize: 16 }} />
-                                        ) : undefined
-                                    }
-                                    onClick={() => onAnswer(question, option)}
-                                >
-                                    {option}
-                                </Button>
-                            );
-                        })}
-                        {/* The agent recommended something that is not one of the options. */}
-                        {question.recommendation !== "" && recommended === null && (
-                            <Typography
-                                level="body-xs"
-                                startDecorator={<StarRoundedIcon sx={{ fontSize: 14 }} />}
-                                sx={{ color: g.text.secondary, overflowWrap: "anywhere" }}
-                            >
-                                {question.recommendation}
-                            </Typography>
-                        )}
-                    </Stack>
-                )}
-            </Box>
+            <QuestionAnswerControls
+                outcome={outcome}
+                question={question}
+                onAnswer={(answer) => onAnswer(question, answer)}
+            />
         </Bubble>
     );
 };

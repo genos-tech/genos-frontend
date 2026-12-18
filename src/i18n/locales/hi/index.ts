@@ -7193,6 +7193,9 @@ export const hi: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-3348 draft wording for a native reader.
             closedWithTask: "कार्य के साथ बंद",
             alreadyWhere: "{where} में पहले ही उत्तर दिया गया: {answer}",
+            // TODO(copy): MIP-3352 draft wording for a native reader.
+            answeredBy: "{name} द्वारा",
+            waitingFor: "{name} के उत्तर की प्रतीक्षा",
             failed: "सहेजा नहीं जा सका। आप कहीं और जवाब दे सकते हैं।",
             recommendedOption: "{option} (सुझाया गया)",
             answerPlaceholder: "आपका उत्तर",

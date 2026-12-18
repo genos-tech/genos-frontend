@@ -182,6 +182,9 @@ export const inbox = {
         already: "Already answered: {answer}",
         closedWithTask: "Closed with the task",
         alreadyWhere: "Already answered in {where}: {answer}",
+        // MIP-3352: the same question under a task comment, read by people who may not answer it.
+        answeredBy: "by {name}",
+        waitingFor: "Waiting for {name}",
         failed: "Couldn't save. You can answer anywhere else.",
         recommendedOption: "{option} (recommended)",
         answerPlaceholder: "Your answer",

@@ -65,13 +65,16 @@ import { useIsMessageFlagged } from "../../../../../chat/hooks/useIsMessageFlagg
 import { useMessageReminder } from "../../../../../chat/hooks/useMessageReminder";
 import { formatReminderTime } from "../../../../../chat/utils/reminderPresets";
 import { reportFlagFailure } from "../../../../../chat/utils/reportFlagFailure";
+import type { QuestionOutcome } from "../../../../../inbox/services/agentQuestions";
 import {
     deleteTaskComment,
     deleteTaskCommentOnExit,
     taskCommentKey,
 } from "../../../../services/deleteTaskComment";
 import { emitTaskTouched } from "../../../../services/taskEvents";
+import type { TaskQuestion } from "../../../../services/taskQuestions";
 import type { ViaApp, ViaKind } from "../../../../utils/viaSource";
+import { TaskQuestionStrip } from "./TaskQuestionStrip";
 
 type BodyBlock = {
     type?: string;
@@ -129,6 +132,12 @@ type TaskCommentBubbleProps = {
     viaName?: string | null;
     /** The official app behind a connected-app comment (MIP-1568); its mark replaces the chip. */
     viaApp?: ViaApp | null;
+    /** The agent's question this comment is (MIP-3352): the decider answers under the text, the
+     *  others read its state. Absent for an ordinary comment, and while the server has none. The
+     *  list keeps the object stable until it changes, so the memo compare below stays exact. */
+    question?: TaskQuestion;
+    questionOutcome?: QuestionOutcome;
+    onAnswerQuestion?: (question: TaskQuestion, answer: string | { text: string }) => void;
 };
 
 // A virtualized row must include its reaction chips in its first measured
@@ -157,6 +166,9 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
         viaKind,
         viaName,
         viaApp,
+        question,
+        questionOutcome,
+        onAnswerQuestion,
     } = props;
 
     const { t, locale } = useTranslation(withTasks);
@@ -741,6 +753,13 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
             onMouseLeave={() => setShowUnderBarOption(false)}
         >
             {commentBody}
+            {question && onAnswerQuestion && (
+                <TaskQuestionStrip
+                    outcome={questionOutcome}
+                    question={question}
+                    onAnswer={onAnswerQuestion}
+                />
+            )}
         </Bubble>
     );
 };
@@ -761,6 +780,9 @@ const areEqual = (prev: TaskCommentBubbleProps, next: TaskCommentBubbleProps): b
     prev.viaKind === next.viaKind &&
     prev.viaName === next.viaName &&
     prev.viaApp === next.viaApp &&
+    prev.question === next.question &&
+    prev.questionOutcome === next.questionOutcome &&
+    prev.onAnswerQuestion === next.onAnswerQuestion &&
     prev.currentProjectId === next.currentProjectId &&
     prev.currentProjectName === next.currentProjectName &&
     prev.currentTaskDisplayId === next.currentTaskDisplayId &&
