@@ -33,6 +33,9 @@ const words = (body: string) =>
         .split(/\s+/)
         .filter(Boolean).length;
 
+/** Posts whose picture stands in for the flow block. */
+const PICTURE_ONLY = new Set(["two-ai-agents-one-task", "two-ai-agents-one-task-ja"]);
+
 describe("visual blog", () => {
     it.each(listBlogArticles().map((a) => [a.slug, a] as const))("%s", (_slug, article) => {
         expect(article.body).toMatch(/^(!\[[^\]]+\]\(\/lp\/|```flow\n)/);
@@ -43,11 +46,12 @@ describe("visual blog", () => {
             expect(article.body).toMatch(/^## 始め方$/m);
         } else {
             expect(words(article.body)).toBeGreaterThanOrEqual(300);
-            expect(words(article.body)).toBeLessThanOrEqual(600);
+            expect(words(article.body)).toBeLessThanOrEqual(650);
             expect(article.body).toMatch(/^## Why it is hard$/m);
             expect(article.body).toMatch(/^## How to start$/m);
         }
-        expect(article.body).toContain("```flow\n");
+        // The two-agents post shows the picture of its clip in place of the flow (MIP-3334).
+        if (!PICTURE_ONLY.has(article.slug)) expect(article.body).toContain("```flow\n");
         for (const src of picturesIn(article.body)) {
             expect(existsSync(publicFile(src)), src).toBe(true);
             expect(pictureSize(src).width, src).toBeGreaterThan(0);

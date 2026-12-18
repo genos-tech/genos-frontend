@@ -459,5 +459,53 @@
                 [0.171, 0.734]
             ]
         }
+    },
+    "blog-reminder": {
+        "en": {
+            "width": 456,
+            "height": 445,
+            "pins": []
+        },
+        "ja": {
+            "width": 456,
+            "height": 445,
+            "pins": []
+        }
+    },
+    "blog-mention-groups": {
+        "en": {
+            "width": 920,
+            "height": 500,
+            "pins": []
+        },
+        "ja": {
+            "width": 920,
+            "height": 500,
+            "pins": []
+        }
+    },
+    "blog-agent-questions": {
+        "en": {
+            "width": 1000,
+            "height": 281,
+            "pins": []
+        },
+        "ja": {
+            "width": 1000,
+            "height": 281,
+            "pins": []
+        }
+    },
+    "blog-two-agents": {
+        "en": {
+            "width": 1000,
+            "height": 562,
+            "pins": []
+        },
+        "ja": {
+            "width": 1000,
+            "height": 562,
+            "pins": []
+        }
     }
 }
