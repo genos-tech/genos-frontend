@@ -1085,6 +1085,15 @@ html:has(.lp-clip-dialog[open]) {
     align-items: center;
 }
 
+/* The team section's second clip, under the first: as wide as the first one is. */
+.lp-team-more {
+    margin-top: 56px;
+}
+.lp-team-more > .lp-clip-wrap {
+    max-width: 700px;
+    margin-inline: auto;
+}
+
 .lp-split--flip > :first-child {
     order: 2;
 }

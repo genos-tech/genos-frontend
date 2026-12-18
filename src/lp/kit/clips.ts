@@ -38,6 +38,10 @@ export const CLIPS = {
         en: "A few minutes later, a teammate's Claude explains the decision you saved",
         ja: "数分後、チームメイトのClaudeが、あなたの保存した決定の理由を答える",
     },
+    "two-agents": {
+        en: "Two Claude Code sessions each write a note on one task, the task shows two marks, and its comments hold both notes in one thread",
+        ja: "2つのClaude Codeセッションが同じタスクにそれぞれメモを書くと、タスクに2つの印が付き、コメントには両方のメモがひとつのスレッドに並ぶ",
+    },
     "you-choose": {
         en: "Choose the teams an app may use, leave deleting off, and end access any time",
         ja: "アプリに使わせるチームを選ぶ。削除は最初からオフで、接続はいつでも解除できる",
