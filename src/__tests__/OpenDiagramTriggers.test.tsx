@@ -27,6 +27,7 @@ import type { TaskTableProps } from "../types/tasks";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "test-token" }),
+    useOptionalAccessToken: () => "test-token",
 }));
 
 const myself = { userId: "u1", teamId: "t1" } as unknown as UserProps;

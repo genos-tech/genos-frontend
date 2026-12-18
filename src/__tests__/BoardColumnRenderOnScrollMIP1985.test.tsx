@@ -18,6 +18,7 @@ import type { TaskTableProps } from "../types/tasks";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "test-token" }),
+    useOptionalAccessToken: () => "test-token",
 }));
 
 // MIP-1985: a board column with ~570 Closed cards drew every card on open. A long column

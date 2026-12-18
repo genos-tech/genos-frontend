@@ -4912,6 +4912,17 @@ export const hi: DeepPartial<FullMessages> = {
                     "आपकी API कुंजी “{name}” से किया गया, Genos में टाइप नहीं किया गया",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "{app} के ज़रिए",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "AI ऐप",
+                    yours: "आपका एजेंट",
+                    theirs: "{name} का एजेंट",
+                    teammate: "साथी का एजेंट",
+                    justNow: "अभी-अभी",
+                    minutesAgo: "{count} मिनट पहले",
+                    hint: "यह संकेत है, ताला नहीं। हो सकता है यह रुक गया हो: संदेह हो तो व्यक्ति से पूछें।",
+                    aria: "{app} ने इस पर {ago} काम किया",
+                },
                 appHint: "कनेक्टेड AI ऐप ({app}) से किया गया, Genos में टाइप नहीं किया गया",
                 appHintNamed:
                     "आपके कनेक्टेड ऐप “{name}” ({app}) से किया गया, Genos में टाइप नहीं किया गया",

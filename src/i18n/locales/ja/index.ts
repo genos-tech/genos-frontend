@@ -7919,6 +7919,17 @@ export const ja: DeepPartial<FullMessages> = {
                     "あなたの API キー「{name}」から行われた操作です。Genos 上で入力されたものではありません",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "{app} 経由",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "AI アプリ",
+                    yours: "あなたのエージェント",
+                    theirs: "{name} さんのエージェント",
+                    teammate: "チームメンバーのエージェント",
+                    justNow: "たった今",
+                    minutesAgo: "{count} 分前",
+                    hint: "目安であり、ロックではありません。止まっている可能性があります。迷ったら本人に確認してください。",
+                    aria: "{app} が{ago}にこのタスクを操作しました",
+                },
                 appHint:
                     "接続された AI アプリ（{app}）から行われた操作です。Genos 上で入力されたものではありません",
                 appHintNamed:

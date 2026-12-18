@@ -23,7 +23,10 @@ import { enFull as en } from "../i18n/locales/en/full";
 import type { UserProps } from "../types/admin";
 import type { TaskTableProps } from "../types/tasks";
 
-vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
+vi.mock("../context/authState", () => ({
+    useAuth: () => ({ accessToken: "tok" }),
+    useOptionalAccessToken: () => "tok",
+}));
 vi.mock("../features/integrations/components/PrStatusCell", () => ({
     PrStatusCell: () => null,
 }));
