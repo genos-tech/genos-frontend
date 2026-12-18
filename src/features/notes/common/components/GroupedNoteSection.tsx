@@ -9,6 +9,8 @@ import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { g, type } from "../../../../theme/tokens";
 import { DroppableHeader, SidebarDndKind } from "../dnd/sidebarNoteDnd";
+import { useIsRevealHighlighted, useIsRevealOpen, useRevealNonce } from "../utils/sidebarReveal";
+import { highlightedFolderSx } from "./folderFavoriteStarHelpers";
 
 interface GroupedNoteSectionProps {
     groupKey: string;
@@ -82,6 +84,14 @@ function GroupedNoteSectionComponent({
     useEffect(() => {
         if (defaultExpanded) setIsExpanded(true);
     }, [defaultExpanded]);
+    // "Show in sidebar" from the note header (MIP-3296): opens this folder again even when the
+    // user folded it by hand, and flashes the last one asked for.
+    const revealNonce = useRevealNonce();
+    const revealOpen = useIsRevealOpen(groupKey);
+    const revealHighlighted = useIsRevealHighlighted(groupKey);
+    useEffect(() => {
+        if (revealNonce > 0 && revealOpen) setIsExpanded(true);
+    }, [revealNonce, revealOpen]);
     // Match MyNoteFolderTree: open-folder icon when expanded, closed when not.
     const FolderIcon = isExpanded ? FolderOpenRoundedIcon : FolderRoundedIcon;
 
@@ -144,14 +154,16 @@ function GroupedNoteSectionComponent({
                           background: g.accent.subtle,
                           outline: `1px dashed ${g.accent.border}`,
                       }
-                    : undefined
+                    : revealHighlighted
+                      ? highlightedFolderSx
+                      : undefined
             }
             onClick={() => setIsExpanded(!isExpanded)}
         />
     );
 
     return (
-        <Box key={groupKey} role="none">
+        <Box key={groupKey} data-note-group-key={groupKey} role="none">
             <ListItem component="li" sx={{ p: 0 }} nested>
                 {droppableId && droppableKind ? (
                     <DroppableHeader containerId={droppableId} kind={droppableKind}>

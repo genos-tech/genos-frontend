@@ -321,9 +321,13 @@ export const notes = {
         // Breadcrumb container crumb for a chat note attached to a thread.
         threadCrumb: "Thread",
         // Accessible name for the control that reveals the breadcrumbs
-        // folded away on a deeply nested note. The visible label is the
-        // count itself, which needs no translation.
+        // folded away on a deeply nested note; the "..." itself shows no number.
         showHiddenCrumbs: "Show {count} hidden breadcrumbs",
+        // Tooltip of the "..." control, name of its menu, and the label of a folder crumb
+        // that shows the folder in the sidebar (MIP-3296).
+        showPath: "Show path",
+        hiddenPathMenu: "Hidden path",
+        revealInSidebar: "Show in sidebar",
         newNote: "New Note",
         share: "Share",
         shareNoteAria: "Share note",

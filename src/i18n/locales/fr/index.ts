@@ -3951,6 +3951,10 @@ export const fr: DeepPartial<FullMessages> = {
             chatNotesLabel: "Notes de conversation",
             threadCrumb: "Fil",
             showHiddenCrumbs: "Afficher le fil d'Ariane caché {count}",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "Afficher le chemin",
+            hiddenPathMenu: "Chemin masqué",
+            revealInSidebar: "Afficher dans la barre latérale",
             newNote: "Nouvelle note",
             share: "Partager",
             shareNoteAria: "Partager la note",

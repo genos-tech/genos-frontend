@@ -3894,6 +3894,10 @@ export const ja: DeepPartial<FullMessages> = {
             chatNotesLabel: "チャットノート",
             threadCrumb: "スレッド",
             showHiddenCrumbs: "{count} の非表示のパンくずリストを表示する",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "パスを表示",
+            hiddenPathMenu: "非表示のパス",
+            revealInSidebar: "サイドバーで表示",
             newNote: "新規ノート",
             share: "共有",
             shareNoteAria: "ノートを共有",

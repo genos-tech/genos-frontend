@@ -11,6 +11,7 @@ import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { useTranslation } from "../../../../i18n";
 import { buildFolderCrumbChain, folderIdOfNote } from "../../../../utils/note";
 import { ContextCrumb, NoteBreadcrumbs } from "../../common/components/NoteBreadcrumbs";
+import { requestSidebarReveal, useCanRevealInSidebar } from "../../common/utils/sidebarReveal";
 
 interface TeamNoteHeaderProps {
     useNM: NoteManagementState;
@@ -30,7 +31,8 @@ interface TeamNoteHeaderProps {
 export const TeamNoteHeader = ({ useNM }: TeamNoteHeaderProps) => {
     const { t } = useTranslation();
     const isMobile = useIsMobile();
-    const { teamNoteFolders, teamNoteMeta, currentMyNote } = useNM;
+    const { teamNoteFolders, teamNoteMeta, currentMyNote, revealFolder } = useNM;
+    const canReveal = useCanRevealInSidebar();
 
     // Team notes ride `currentMyNote` (they're personal notes), so the
     // folder comes from the meta row rather than a chain.
@@ -46,8 +48,15 @@ export const TeamNoteHeader = ({ useNM }: TeamNoteHeaderProps) => {
                 key: `team-folder-${f.folderId}`,
                 label: f.name,
                 icon: <FolderRoundedIcon />,
+                // Shows the folder in the sidebar; the open note stays (MIP-3296).
+                onReveal: canReveal
+                    ? () => {
+                          requestSidebarReveal({ space: 8, groupKeys: [] });
+                          revealFolder(f.folderId, "team");
+                      }
+                    : undefined,
             })),
-        [teamNoteFolders, folderId]
+        [teamNoteFolders, folderId, canReveal, revealFolder]
     );
 
     const folder = folderId != null ? teamNoteFolders.find((f) => f.folderId === folderId) : null;

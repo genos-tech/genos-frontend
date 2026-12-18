@@ -6524,6 +6524,10 @@ export const ar: DeepPartial<FullMessages> = {
             exitFocusNote: "إظهار الأجزاء الأخرى مجددًا",
             threadCrumb: "موضوع",
             showHiddenCrumbs: "إظهار {count} فتات الخبز المخفية",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "إظهار المسار",
+            hiddenPathMenu: "قائمة المسار المخفي",
+            revealInSidebar: "إظهار في الشريط الجانبي",
             importMarkdown: "استيراد تخفيض السعر…",
             exportMarkdown: "تصدير كتخفيض السعر",
             reloadPage: "إعادة تحميل الصفحة",
