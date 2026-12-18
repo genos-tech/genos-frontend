@@ -87,6 +87,9 @@ export const recommendedOption = (q: Pick<AgentQuestion, "options" | "recommenda
 /** A question that is no longer open, as the server lists it for 14 days: the answer, where it
  *  was given (the card, a terminal, a chat...) and when. Shown as a quiet line, never a card. */
 export type AnsweredQuestion = AgentQuestion & {
+    /** Its task closed (MIP-3348): nobody answered, the question just stopped waiting. `at` is
+     *  when the task closed. Reopening the task brings the question back as an open card. */
+    closedWithTask?: { at: string };
     answer: {
         /** What was given: the chosen option or the typed text (a choice wins). */
         text: string;
@@ -97,6 +100,8 @@ export type AnsweredQuestion = AgentQuestion & {
 };
 
 type WireAnswered = WireQuestion & {
+    closed_with_task?: boolean;
+    closed_at?: string | null;
     answer?: {
         choice?: string | null;
         text?: string | null;
@@ -109,6 +114,10 @@ type WireAnswered = WireQuestion & {
 /** A row with no answer text, or that cannot be shown as a question, is dropped. */
 export const mapAnswered = (w: WireAnswered): AnsweredQuestion | null => {
     const q = mapQuestion(w);
+    if (q && w.closed_with_task === true) {
+        const at = w.closed_at ?? "";
+        return { ...q, closedWithTask: { at }, answer: { text: "", by: null, where: null, at } };
+    }
     const a = w.answer;
     if (!q || !a) return null;
     const text = (a.choice ?? a.text ?? "").trim();

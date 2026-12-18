@@ -3202,6 +3202,8 @@ export const ja: DeepPartial<FullMessages> = {
             due: "期限 {date}",
             answered: "回答済み: {answer}",
             already: "回答済み: {answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "タスクと共に終了",
             alreadyWhere: "{where}で回答済み: {answer}",
             failed: "保存できませんでした。ほかの場所で回答できます。",
             recommendedOption: "{option}(おすすめ)",

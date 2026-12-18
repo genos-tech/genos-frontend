@@ -7190,6 +7190,8 @@ export const hi: DeepPartial<FullMessages> = {
             due: "देय {date}",
             answered: "उत्तर दिया: {answer}",
             already: "पहले ही उत्तर दिया गया: {answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "कार्य के साथ बंद",
             alreadyWhere: "{where} में पहले ही उत्तर दिया गया: {answer}",
             failed: "सहेजा नहीं जा सका। आप कहीं और जवाब दे सकते हैं।",
             recommendedOption: "{option} (सुझाया गया)",

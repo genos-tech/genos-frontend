@@ -180,6 +180,7 @@ export const inbox = {
         due: "Due {date}",
         answered: "Answered: {answer}",
         already: "Already answered: {answer}",
+        closedWithTask: "Closed with the task",
         alreadyWhere: "Already answered in {where}: {answer}",
         failed: "Couldn't save. You can answer anywhere else.",
         recommendedOption: "{option} (recommended)",
