@@ -8,6 +8,7 @@ import { useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g } from "../../../../../theme/tokens";
 import type { ProjectLabelProps } from "../../../../../types/tasks";
+import { readableTextColor } from "../../../utils/contrastTextColor";
 
 // The project-label filter button and its menu (MIP-1700): shared by the
 // joined "Projects" header and the "Join Project" list, so both filter the
@@ -89,7 +90,7 @@ export const ProjectLabelFilterMenu = ({
                                         py: 0.15,
                                         borderRadius: "5px",
                                         backgroundColor: label.color,
-                                        color: label.textColor,
+                                        color: readableTextColor(label.color),
                                         fontWeight: 600,
                                         fontSize: "0.7rem",
                                         maxWidth: 110,

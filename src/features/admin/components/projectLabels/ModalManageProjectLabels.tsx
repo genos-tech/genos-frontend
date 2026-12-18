@@ -26,6 +26,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { ProjectLabelProps } from "../../../../types/tasks";
 import { ColorPickerMenu } from "../../../tasks/components/contents/base/sub/TagColorPickerMenu";
+import { readableTextColor } from "../../../tasks/utils/contrastTextColor";
 import {
     assignProjectLabels,
     createProjectLabel,
@@ -284,7 +285,7 @@ export const ModalManageProjectLabels = ({
                     variant="solid"
                     sx={{
                         backgroundColor: newColor.color,
-                        color: newColor.textColor,
+                        color: readableTextColor(newColor.color),
                         borderRadius: "5px",
                         fontWeight: 600,
                         flexShrink: 0,
@@ -369,7 +370,7 @@ export const ModalManageProjectLabels = ({
                                             variant="solid"
                                             sx={{
                                                 backgroundColor: editColor.color,
-                                                color: editColor.textColor,
+                                                color: readableTextColor(editColor.color),
                                                 borderRadius: "5px",
                                                 fontWeight: 600,
                                                 flexShrink: 0,
@@ -438,7 +439,7 @@ export const ModalManageProjectLabels = ({
                                             variant="solid"
                                             sx={{
                                                 backgroundColor: label.color,
-                                                color: label.textColor,
+                                                color: readableTextColor(label.color),
                                                 borderRadius: "5px",
                                                 fontWeight: 600,
                                                 flexShrink: 0,

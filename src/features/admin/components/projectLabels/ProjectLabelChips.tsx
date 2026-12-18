@@ -2,6 +2,7 @@ import { Box, Chip } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { ProjectLabelProps } from "../../../../types/tasks";
+import { readableTextColor } from "../../../tasks/utils/contrastTextColor";
 import { PROJECT_ROW_NARROW } from "./projectRow";
 
 type ProjectLabelChipsProps = {
@@ -19,7 +20,8 @@ type ProjectLabelChipsProps = {
 
 const chipSx = (label: ProjectLabelProps, size: "sm" | "md") => ({
     backgroundColor: label.color,
-    color: label.textColor,
+    // Black or white by contrast against the fill, not the stored `textColor` (MIP-3308).
+    color: readableTextColor(label.color),
     borderRadius: "5px",
     fontWeight: 600,
     fontSize: size === "sm" ? "0.625rem" : "0.7rem",
