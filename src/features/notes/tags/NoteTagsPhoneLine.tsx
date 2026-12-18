@@ -61,6 +61,7 @@ export const NoteTagsPhoneLine = ({ myself, noteType, useNM }: Props) => {
                     display: "flex",
                     gap: 0.5,
                     minHeight: canEdit ? 36 : undefined,
+                    "@media (pointer: coarse)": { minHeight: canEdit ? 44 : undefined },
                     minWidth: 0,
                     overflow: "hidden",
                     px: 0.5,
