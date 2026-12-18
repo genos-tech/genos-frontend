@@ -232,6 +232,9 @@ function WithTeam({ t, lang }: { t: HomeCopy; lang: Lang }) {
                 </div>
                 <Clip lang={lang} name="teammate-finds" />
             </div>
+            <div className="lp-container lp-team-more">
+                <Clip lang={lang} name="two-agents" />
+            </div>
         </section>
     );
 }
