@@ -3243,6 +3243,8 @@ export const fr: DeepPartial<FullMessages> = {
             due: "Échéance {date}",
             answered: "Réponse : {answer}",
             already: "Déjà répondu : {answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "Fermée avec la tâche",
             alreadyWhere: "Déjà répondu dans {where} : {answer}",
             failed: "Enregistrement impossible. Vous pouvez répondre ailleurs.",
             recommendedOption: "{option} (recommandée)",

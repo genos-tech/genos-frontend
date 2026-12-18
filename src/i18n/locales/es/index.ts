@@ -7256,6 +7256,8 @@ export const es: DeepPartial<FullMessages> = {
             due: "Vence {date}",
             answered: "Respondida: {answer}",
             already: "Ya respondida: {answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "Cerrada con la tarea",
             alreadyWhere: "Ya respondida en {where}: {answer}",
             failed: "No se pudo guardar. Puedes responder en otro sitio.",
             recommendedOption: "{option} (recomendada)",

@@ -3070,6 +3070,8 @@ export const zh: DeepPartial<FullMessages> = {
             due: "截止 {date}",
             answered: "已回答:{answer}",
             already: "已回答:{answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "随任务关闭",
             alreadyWhere: "已在{where}回答:{answer}",
             failed: "无法保存。你可以在其他地方回答。",
             recommendedOption: "{option}(推荐)",
