@@ -105,26 +105,28 @@ describe("NoteBreadcrumbs collapsing", () => {
         expect(screen.getByText("My Notes")).toBeTruthy();
     });
 
-    it("reveals the rest when the show-more control is clicked", () => {
+    it("opens a menu of the hidden crumbs, outermost first", () => {
         renderCrumbs({ noteChain: deepChain });
 
         fireEvent.click(screen.getByLabelText(/hidden breadcrumbs/i));
 
-        for (const title of ["Alpha", "Beta", "Gamma", "Delta", "Current"]) {
-            expect(screen.getByText(title)).toBeTruthy();
-        }
+        const rows = screen.getAllByRole("menuitem").map((r) => r.textContent);
+        expect(rows).toEqual(["Alpha", "Beta", "Gamma"]);
     });
 
-    it("labels the control with how many crumbs are hidden", () => {
+    it("labels the control with how many crumbs are hidden, but shows no number", () => {
         renderCrumbs({ noteChain: deepChain });
         // 5 crumbs, 2 kept → 3 hidden.
-        expect(screen.getByLabelText("Show 3 hidden breadcrumbs")).toBeTruthy();
+        const button = screen.getByLabelText("Show 3 hidden breadcrumbs");
+        expect(button.textContent).toBe("");
     });
 
-    it("drops the control once expanded", () => {
+    it("keeps the control after the menu opens (it is a menu, not an unfold)", () => {
         renderCrumbs({ noteChain: deepChain });
         fireEvent.click(screen.getByLabelText(/hidden breadcrumbs/i));
-        expect(screen.queryByLabelText(/hidden breadcrumbs/i)).toBeNull();
+        expect(screen.getByLabelText(/hidden breadcrumbs/i)).toBeTruthy();
+        // The trail itself did not grow.
+        expect(screen.queryAllByText("Alpha")).toHaveLength(1);
     });
 
     it("shows no control when the trail already fits", () => {
@@ -160,13 +162,57 @@ describe("NoteBreadcrumbs collapsing", () => {
         expect(onNodeClick).toHaveBeenCalledWith(4);
     });
 
-    it("opens a crumb that was revealed by expanding", () => {
+    it("opens a hidden NOTE crumb picked from the menu", () => {
         const { onNodeClick } = renderCrumbs({ noteChain: deepChain });
         fireEvent.click(screen.getByLabelText(/hidden breadcrumbs/i));
 
         fireEvent.click(screen.getByText("Beta"));
 
         expect(onNodeClick).toHaveBeenCalledWith(2);
+    });
+
+    it("shows a hidden folder in the sidebar when picked, and opens no note", () => {
+        const onReveal = vi.fn();
+        const { onNodeClick } = renderCrumbs({
+            contextCrumbs: [
+                { ...ctx("f1", "Documents"), onReveal },
+                ctx("f2", "Specs"),
+                ctx("f3", "2026"),
+            ],
+            noteChain: [note(9, "Current")],
+        });
+        fireEvent.click(screen.getByLabelText(/hidden breadcrumbs/i));
+
+        fireEvent.click(screen.getByText("Documents"));
+
+        expect(onReveal).toHaveBeenCalledTimes(1);
+        expect(onNodeClick).not.toHaveBeenCalled();
+    });
+
+    it("disables a hidden folder row that has nowhere to be shown", () => {
+        renderCrumbs({
+            contextCrumbs: [ctx("f1", "Documents"), ctx("f2", "Specs"), ctx("f3", "2026")],
+            noteChain: [note(9, "Current")],
+        });
+        fireEvent.click(screen.getByLabelText(/hidden breadcrumbs/i));
+        const row = screen.getAllByRole("menuitem")[0];
+        expect(row.getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("makes a visible folder crumb a button only when it can be shown", () => {
+        const onReveal = vi.fn();
+        renderCrumbs({
+            contextCrumbs: [{ ...ctx("f2", "Specs"), onReveal }],
+            noteChain: [note(9, "Current")],
+        });
+        fireEvent.click(screen.getByRole("button", { name: /Show in sidebar: Specs/ }));
+        expect(onReveal).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves a visible folder crumb a plain label without a reveal handler", () => {
+        renderCrumbs({ contextCrumbs: [ctx("f2", "Specs")], noteChain: [note(9, "Current")] });
+        expect(screen.queryByRole("button", { name: /Show in sidebar/ })).toBeNull();
+        expect(screen.getByText("Specs")).toBeTruthy();
     });
 
     it("respects a custom visible tail", () => {

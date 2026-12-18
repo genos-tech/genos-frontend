@@ -3855,7 +3855,8 @@ export const fr: DeepPartial<FullMessages> = {
         tags: {
             title: "Balises",
             ariaLabel: "Balises de cette note",
-            add: "Ajouter une balise",
+            add: "Balises",
+            tapHint: "Touchez une balise pour l'ajouter à cette note.",
             manage: "Gérer les balises…",
             manageTitle: "Gérer les balises",
             manageHint:
@@ -3865,6 +3866,10 @@ export const fr: DeepPartial<FullMessages> = {
             newPlaceholder: "Nom de la nouvelle balise",
             filterAnyHint: "Notes avec l'une de ces balises",
             filterRemoveTag: "Retirer {name} du filtre",
+            deleteTitle: "Supprimer la balise ?",
+            deleteWarning: "Elle est sur {count} note(s). La supprimer la retire de toutes.",
+            teamWide:
+                "Renommer, changer la couleur et supprimer s'appliquent à toute l'équipe immédiatement.",
             newPreview: "Aperçu",
             saveFailed: "Impossible d'enregistrer les balises.",
             createFailed: "Impossible de créer la balise.",
@@ -3930,6 +3935,10 @@ export const fr: DeepPartial<FullMessages> = {
             tagUsage: "utilisé par le(s) dossier(s) {count}",
             tagEditFailed:
                 "Impossible de mettre à jour cette balise. Il se peut qu'il existe déjà ou que vous ne puissiez pas le modifier.",
+            tagDeleteTitle: "Supprimer la balise ?",
+            tagDeleteWarning: "Elle est sur {count} dossier(s). La supprimer la retire de tous.",
+            tagTeamWide:
+                "Renommer, changer la couleur et supprimer s'appliquent à toute l'équipe immédiatement.",
             tagDeleteFailed:
                 "Impossible de supprimer cette balise. Seul son créateur ou le propriétaire de l'équipe le peut.",
         },
@@ -3970,6 +3979,10 @@ export const fr: DeepPartial<FullMessages> = {
             chatNotesLabel: "Notes de conversation",
             threadCrumb: "Fil",
             showHiddenCrumbs: "Afficher le fil d'Ariane caché {count}",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "Afficher le chemin",
+            hiddenPathMenu: "Chemin masqué",
+            revealInSidebar: "Afficher dans la barre latérale",
             newNote: "Nouvelle note",
             share: "Partager",
             shareNoteAria: "Partager la note",

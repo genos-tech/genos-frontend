@@ -6535,6 +6535,10 @@ export const ar: DeepPartial<FullMessages> = {
             exitFocusNote: "إظهار الأجزاء الأخرى مجددًا",
             threadCrumb: "موضوع",
             showHiddenCrumbs: "إظهار {count} فتات الخبز المخفية",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "إظهار المسار",
+            hiddenPathMenu: "قائمة المسار المخفي",
+            revealInSidebar: "إظهار في الشريط الجانبي",
             importMarkdown: "استيراد تخفيض السعر…",
             exportMarkdown: "تصدير كتخفيض السعر",
             reloadPage: "إعادة تحميل الصفحة",
@@ -6751,7 +6755,8 @@ export const ar: DeepPartial<FullMessages> = {
         tags: {
             title: "العلامات",
             ariaLabel: "علامات هذه الملاحظة",
-            add: "إضافة علامة",
+            add: "العلامات",
+            tapHint: "اضغط على علامة لإضافتها إلى هذه الملاحظة.",
             manage: "إدارة العلامات…",
             manageTitle: "إدارة العلامات",
             manageHint:
@@ -6761,6 +6766,9 @@ export const ar: DeepPartial<FullMessages> = {
             newPlaceholder: "اسم العلامة الجديدة",
             filterAnyHint: "ملاحظات عليها أيٌّ من هذه العلامات",
             filterRemoveTag: "إزالة {name} من التصفية",
+            deleteTitle: "حذف العلامة؟",
+            deleteWarning: "موجودة على {count} ملاحظة. الحذف يزيلها من جميعها.",
+            teamWide: "إعادة التسمية وتغيير اللون والحذف تسري فورًا على فريقك كله.",
             newPreview: "معاينة",
             saveFailed: "تعذّر حفظ العلامات.",
             createFailed: "تعذّر إنشاء العلامة.",
@@ -6824,6 +6832,9 @@ export const ar: DeepPartial<FullMessages> = {
             newTagPreview: "معاينة",
             tagUsage: "يستخدم بواسطة {count} المجلد (المجلدات)",
             tagEditFailed: "تعذر تحديث هذه العلامة. قد يكون موجودًا بالفعل، أو لا يمكنك تعديله.",
+            tagDeleteTitle: "حذف العلامة؟",
+            tagDeleteWarning: "موجودة على {count} مجلد. الحذف يزيلها من جميعها.",
+            tagTeamWide: "إعادة التسمية وتغيير اللون والحذف تسري فورًا على فريقك كله.",
             tagDeleteFailed: "تعذر حذف هذه العلامة. لا يستطيع ذلك إلا منشئه أو مالك الفريق.",
         },
         // HTML notes (MIP-2215): the page shown in a sandboxed frame.

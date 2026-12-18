@@ -3801,7 +3801,8 @@ export const ja: DeepPartial<FullMessages> = {
         tags: {
             title: "タグ",
             ariaLabel: "このノートのタグ",
-            add: "タグを追加",
+            add: "タグ",
+            tapHint: "タグをタップして、このノートに付けます。",
             manage: "タグを管理…",
             manageTitle: "タグを管理",
             manageHint:
@@ -3811,6 +3812,9 @@ export const ja: DeepPartial<FullMessages> = {
             newPlaceholder: "新しいタグ名",
             filterAnyHint: "これらのタグのいずれかが付いたノート",
             filterRemoveTag: "フィルターから {name} を外す",
+            deleteTitle: "タグを削除しますか？",
+            deleteWarning: "{count} 件のノートに付いています。削除するとすべてから外れます。",
+            teamWide: "名前・色の変更と削除は、チーム全員にすぐ反映されます。",
             newPreview: "プレビュー",
             saveFailed: "タグを保存できませんでした。",
             createFailed: "タグを作成できませんでした。",
@@ -3874,6 +3878,9 @@ export const ja: DeepPartial<FullMessages> = {
             tagUsage: "{count} フォルダーによって使用されます",
             tagEditFailed:
                 "そのタグを更新できませんでした。すでに存在しているか、編集できない可能性があります。",
+            tagDeleteTitle: "タグを削除しますか？",
+            tagDeleteWarning: "{count} 件のフォルダに付いています。削除するとすべてから外れます。",
+            tagTeamWide: "名前・色の変更と削除は、チーム全員にすぐ反映されます。",
             tagDeleteFailed:
                 "そのタグを削除できませんでした。作成者またはチームオーナーのみが行うことができます。",
         },
@@ -3913,6 +3920,10 @@ export const ja: DeepPartial<FullMessages> = {
             chatNotesLabel: "チャットノート",
             threadCrumb: "スレッド",
             showHiddenCrumbs: "{count} の非表示のパンくずリストを表示する",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "パスを表示",
+            hiddenPathMenu: "非表示のパス",
+            revealInSidebar: "サイドバーで表示",
             newNote: "新規ノート",
             share: "共有",
             shareNoteAria: "ノートを共有",

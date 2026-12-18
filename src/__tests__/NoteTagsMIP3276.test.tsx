@@ -319,6 +319,51 @@ describe("the tag dialog", () => {
         ).not.toBeNull();
     });
 
+    // MIP-3301: delete is team-wide and Cancel cannot undo it, so a tag on notes asks first.
+    const trash = (name: string) =>
+        (document.querySelector(`[data-note-tag-row="${name}"]`) as HTMLElement).querySelector(
+            "button svg[data-testid='DeleteOutlineRoundedIcon']"
+        )!.parentElement as HTMLElement;
+
+    it("asks before deleting a tag that is on notes, naming the count", async () => {
+        api.loadNoteTags.mockResolvedValue([...VOCAB, tag(8, "Design", { noteCount: 3 })]);
+        api.deleteNoteTag.mockResolvedValue(true);
+        await act(async () => resetNoteTags());
+        render(
+            withTheme(
+                <ModalNoteTags
+                    myself={me}
+                    note={{ noteType: 1, noteId: 10 }}
+                    open
+                    onClose={vi.fn()}
+                />
+            )
+        );
+        await screen.findByText("Design");
+        fireEvent.click(trash("Design"));
+        await screen.findByText("It is on 3 note(s). Deleting it removes it from all of them.");
+        expect(api.deleteNoteTag).not.toHaveBeenCalled();
+
+        // Cancel keeps the tag.
+        fireEvent.click(screen.getAllByRole("button", { name: "Cancel" }).at(-1)!);
+        await waitFor(() => expect(screen.queryByText(/Deleting it removes it/)).toBeNull());
+        expect(api.deleteNoteTag).not.toHaveBeenCalled();
+
+        // Confirm deletes it.
+        fireEvent.click(trash("Design"));
+        await screen.findByText(/Deleting it removes it/);
+        fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).at(-1)!);
+        await waitFor(() => expect(api.deleteNoteTag).toHaveBeenCalledTimes(1));
+    });
+
+    it("deletes a tag that is on no note at once", async () => {
+        api.deleteNoteTag.mockResolvedValue(true);
+        await open();
+        fireEvent.click(trash("Retro"));
+        await waitFor(() => expect(api.deleteNoteTag).toHaveBeenCalledTimes(1));
+        expect(screen.queryByText(/Deleting it removes it/)).toBeNull();
+    });
+
     it("creates a tag, ticks it, and refuses a name the team has in another case", async () => {
         api.createNoteTag.mockResolvedValue(tag(7, "Spike"));
         await open();

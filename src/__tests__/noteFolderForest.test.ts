@@ -163,6 +163,31 @@ describe("buildTaskNoteContextCrumbs", () => {
         ]);
     });
 
+    it("names the sidebar folder of each task level (MIP-3296)", () => {
+        const crumbs = buildTaskNoteContextCrumbs(
+            meta({
+                milestoneId: 5,
+                milestoneTitle: "M",
+                parentTaskId: 15,
+                parentTaskTitle: "Parent",
+                parentTaskIsMilestone: false,
+            })
+        );
+        expect(crumbs.map((c) => c.folderTaskId)).toEqual([undefined, undefined, 15, 20]);
+    });
+
+    it("uses the milestone's backing task as its folder when the note says which", () => {
+        const crumbs = buildTaskNoteContextCrumbs(
+            meta({
+                milestoneId: 5,
+                milestoneTitle: "M",
+                parentTaskId: 99,
+                parentTaskIsMilestone: true,
+            })
+        );
+        expect(crumbs[1].folderTaskId).toBe(99);
+    });
+
     it("omits the milestone for a loose task", () => {
         expect(labels(buildTaskNoteContextCrumbs(meta({})))).toEqual([
             "project:Q2 Roadmap",

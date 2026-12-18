@@ -3647,7 +3647,8 @@ export const zh: DeepPartial<FullMessages> = {
         tags: {
             title: "标签",
             ariaLabel: "此笔记的标签",
-            add: "添加标签",
+            add: "标签",
+            tapHint: "点按标签即可添加到此笔记。",
             manage: "管理标签…",
             manageTitle: "管理标签",
             manageHint:
@@ -3657,6 +3658,9 @@ export const zh: DeepPartial<FullMessages> = {
             newPlaceholder: "新标签名称",
             filterAnyHint: "带有其中任一标签的笔记",
             filterRemoveTag: "从筛选中移除 {name}",
+            deleteTitle: "删除标签？",
+            deleteWarning: "已用于 {count} 篇笔记。删除后将从所有笔记中移除。",
+            teamWide: "重命名、改色和删除会立即对整个团队生效。",
             newPreview: "预览",
             saveFailed: "无法保存标签。",
             createFailed: "无法创建标签。",
@@ -3717,6 +3721,9 @@ export const zh: DeepPartial<FullMessages> = {
             newTagPreview: "预览",
             tagUsage: "由 {count} 文件夹使用",
             tagEditFailed: "无法更新该标签。它可能已经存在，或者不由你编辑。",
+            tagDeleteTitle: "删除标签？",
+            tagDeleteWarning: "已用于 {count} 个文件夹。删除后将从所有文件夹中移除。",
+            tagTeamWide: "重命名、改色和删除会立即对整个团队生效。",
             tagDeleteFailed: "无法删除该标签。只有它的创建者或团队所有者可以。",
         },
         chatTypes: {
@@ -3755,6 +3762,10 @@ export const zh: DeepPartial<FullMessages> = {
             chatNotesLabel: "聊天笔记",
             threadCrumb: "话题",
             showHiddenCrumbs: "显示 {count} 隐藏的面包屑",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "显示路径",
+            hiddenPathMenu: "隐藏的路径",
+            revealInSidebar: "在侧边栏中显示",
             newNote: "新建笔记",
             share: "分享",
             shareNoteAria: "分享笔记",

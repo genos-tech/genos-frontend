@@ -6676,6 +6676,10 @@ export const es: DeepPartial<FullMessages> = {
             exitFocusNote: "Volver a mostrar los demás paneles",
             threadCrumb: "Hilo",
             showHiddenCrumbs: "Mostrar rutas de navegación ocultas {count}",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "Mostrar ruta",
+            hiddenPathMenu: "Ruta oculta",
+            revealInSidebar: "Mostrar en la barra lateral",
             importMarkdown: "Importar Markdown…",
             exportMarkdown: "Exportar como Markdown",
             reloadPage: "Recargar página",
@@ -6893,7 +6897,8 @@ export const es: DeepPartial<FullMessages> = {
         tags: {
             title: "Etiquetas",
             ariaLabel: "Etiquetas de esta nota",
-            add: "Añadir etiqueta",
+            add: "Etiquetas",
+            tapHint: "Toca una etiqueta para añadirla a esta nota.",
             manage: "Gestionar etiquetas…",
             manageTitle: "Gestionar etiquetas",
             manageHint:
@@ -6903,6 +6908,10 @@ export const es: DeepPartial<FullMessages> = {
             newPlaceholder: "Nombre de la nueva etiqueta",
             filterAnyHint: "Notas con cualquiera de estas etiquetas",
             filterRemoveTag: "Quitar {name} del filtro",
+            deleteTitle: "¿Eliminar la etiqueta?",
+            deleteWarning: "Está en {count} nota(s). Al eliminarla se quita de todas.",
+            teamWide:
+                "Renombrar, cambiar el color y eliminar afecta a todo el equipo al instante.",
             newPreview: "Vista previa",
             saveFailed: "No se pudieron guardar las etiquetas.",
             createFailed: "No se pudo crear la etiqueta.",
@@ -6968,6 +6977,10 @@ export const es: DeepPartial<FullMessages> = {
             tagUsage: "utilizado por la(s) carpeta(s) {count}",
             tagEditFailed:
                 "No se pudo actualizar esa etiqueta. Puede que ya exista o que no sea tuyo para editarlo.",
+            tagDeleteTitle: "¿Eliminar la etiqueta?",
+            tagDeleteWarning: "Está en {count} carpeta(s). Al eliminarla se quita de todas.",
+            tagTeamWide:
+                "Renombrar, cambiar el color y eliminar afecta a todo el equipo al instante.",
             tagDeleteFailed:
                 "No se pudo eliminar esa etiqueta. Sólo su creador o el propietario del equipo pueden hacerlo.",
         },

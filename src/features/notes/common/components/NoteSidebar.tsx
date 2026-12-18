@@ -113,6 +113,7 @@ import { filterNotesByTitle } from "../utils/filterNotes";
 import { chatRows } from "../utils/flattenNoteGroups";
 import { buildLocationSources, noteLocation, type LocationLabels } from "../utils/noteLocation";
 import { isPersonalNoteBucket, toBackendNoteType } from "../utils/noteTypeAlias";
+import { useRevealNonce } from "../utils/sidebarReveal";
 import { buildTaskFolders, folderHoldsNote, type TaskFolder } from "../utils/taskNoteFolders";
 import { FavoriteFolderItem } from "./FavoriteFolderItem";
 import { FavoriteNoteItem } from "./FavoriteNoteItem";
@@ -1762,6 +1763,18 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     // closed (a result opened, a click outside, MIP-1435): the families are shown then.
     const noteFilter = useNoteFilter();
     const { query: filterQuery, active: filterActive, visible: filterVisible } = noteFilter;
+    // "Show in sidebar" from the note header (MIP-3296): a search or tag filter that hides the
+    // tree is cleared, or the reveal would do nothing visible.
+    const revealNonce = useRevealNonce();
+    const { setQuery: setFilterQuery, clearTags: clearFilterTags } = noteFilter;
+    const seenRevealNonce = useRef(revealNonce);
+    useEffect(() => {
+        if (seenRevealNonce.current === revealNonce) return;
+        seenRevealNonce.current = revealNonce;
+        setFilterQuery("");
+        clearFilterTags();
+        setTeamTagFilter((prev) => (prev.size ? new Set() : prev));
+    }, [revealNonce, setFilterQuery, clearFilterTags]);
     // MIP-3276: the team's note tags: chips on the result rows and a filter under the field.
     const noteTags = useNoteTags(myself);
     const { tagIds: filterTagIds } = noteFilter;

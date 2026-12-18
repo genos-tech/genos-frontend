@@ -6676,7 +6676,8 @@ export const hi: DeepPartial<FullMessages> = {
         tags: {
             title: "टैग",
             ariaLabel: "इस नोट के टैग",
-            add: "टैग जोड़ें",
+            add: "टैग",
+            tapHint: "इस नोट में जोड़ने के लिए टैग पर टैप करें।",
             manage: "टैग प्रबंधित करें…",
             manageTitle: "टैग प्रबंधित करें",
             manageHint:
@@ -6686,6 +6687,9 @@ export const hi: DeepPartial<FullMessages> = {
             newPlaceholder: "नए टैग का नाम",
             filterAnyHint: "इनमें से किसी भी टैग वाले नोट",
             filterRemoveTag: "फ़िल्टर से {name} हटाएँ",
+            deleteTitle: "टैग हटाएँ?",
+            deleteWarning: "यह {count} नोट पर है। हटाने पर यह सभी से हट जाएगा।",
+            teamWide: "नाम बदलना, रंग बदलना और हटाना पूरी टीम पर तुरंत लागू होता है।",
             newPreview: "पूर्वावलोकन",
             saveFailed: "टैग सहेजे नहीं जा सके।",
             createFailed: "टैग बनाया नहीं जा सका।",
@@ -6750,6 +6754,9 @@ export const hi: DeepPartial<FullMessages> = {
             tagUsage: "{count} फ़ोल्डर द्वारा उपयोग किया जाता है",
             tagEditFailed:
                 "उस टैग को अपडेट नहीं किया जा सका. यह पहले से ही मौजूद हो सकता है, या संपादित करने के लिए आपका नहीं हो सकता है।",
+            tagDeleteTitle: "टैग हटाएँ?",
+            tagDeleteWarning: "यह {count} फ़ोल्डर पर है। हटाने पर यह सभी से हट जाएगा।",
+            tagTeamWide: "नाम बदलना, रंग बदलना और हटाना पूरी टीम पर तुरंत लागू होता है।",
             tagDeleteFailed:
                 "वह टैग हटाया नहीं जा सका. केवल इसका निर्माता या टीम स्वामी ही ऐसा कर सकता है।",
         },
@@ -6789,6 +6796,10 @@ export const hi: DeepPartial<FullMessages> = {
             chatNotesLabel: "चैट नोट",
             threadCrumb: "थ्रेड",
             showHiddenCrumbs: "{count} छुपे हुए ब्रेडक्रंब दिखाएँ",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "पथ दिखाएँ",
+            hiddenPathMenu: "छुपा हुआ पथ",
+            revealInSidebar: "साइडबार में दिखाएँ",
             newNote: "नया नोट",
             share: "शेयर करें",
             shareNoteAria: "नोट शेयर करें",
