@@ -42,6 +42,7 @@ export const TaskQuestionStrip = ({ question, outcome, onAnswer }: Props) => {
                 onDoubleClick={(event) => event.stopPropagation()}
             >
                 <AnswerStatusLine
+                    focusOnMount={outcome?.kind === "saved" || outcome?.kind === "already"}
                     facts={{
                         closedWithTask: closed,
                         answer: question.answer?.text ?? "",

@@ -227,6 +227,15 @@ describe("the strip under the comment", () => {
         expect(screen.queryByRole("button")).toBeNull();
     });
 
+    it("hands focus to the answer line that replaces the control the person just used", () => {
+        const { unmount } = strip(answeredWire(), { outcome: { kind: "saved", answer: "Yes" } });
+        expect(document.activeElement).toBe(screen.getByTestId("agent-question-status-line"));
+        unmount();
+        // An answer that arrived from elsewhere does not take focus.
+        strip(answeredWire());
+        expect(document.activeElement).not.toBe(screen.getByTestId("agent-question-status-line"));
+    });
+
     it("shows a typed answer as the answer", () => {
         strip(
             answeredWire({

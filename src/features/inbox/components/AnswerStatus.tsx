@@ -1,3 +1,4 @@
+import { Fragment, useEffect, useRef } from "react";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import { Box } from "@mui/joy";
@@ -78,22 +79,54 @@ export const AnswerStatusTime = ({
             sx={{ overflowWrap: "anywhere", minWidth: 0, ...sx }}
             title={facts.at}
         >
-            {[status, ...meta.filter(Boolean)].join(" · ")}
+            {/* Each part is its own bidi island: a name, a place or an answer typed in another
+                script must not reorder the words around it (Arabic around Latin text). */}
+            {[status, ...meta.filter(Boolean)].map((part, i) => (
+                <Fragment key={i}>
+                    {i > 0 && " · "}
+                    <bdi>{part}</bdi>
+                </Fragment>
+            ))}
         </Box>
     );
 };
 
 /** Mark and status on one quiet line, for where the question itself is already on screen (the
- *  comment above it). */
-export const AnswerStatusLine = ({ facts }: { facts: AnswerStatusFacts }) => (
-    <Box
-        data-testid="agent-question-status-line"
-        sx={{ display: "flex", alignItems: "flex-start", gap: 1, minWidth: 0 }}
-    >
-        <AnswerStatusMark closedWithTask={facts.closedWithTask} sx={{ mt: "1px", fontSize: 16 }} />
-        <AnswerStatusTime
-            facts={facts}
-            sx={{ ...type("body-sm"), color: g.text.secondary, whiteSpace: "pre-wrap" }}
-        />
-    </Box>
-);
+ *  comment above it). `focusOnMount`: the person just answered here, and the control that had
+ *  focus is gone, so the line that replaces it takes focus (as the Inbox card's does). */
+export const AnswerStatusLine = ({
+    facts,
+    focusOnMount = false,
+}: {
+    facts: AnswerStatusFacts;
+    focusOnMount?: boolean;
+}) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const focusFirst = useRef(focusOnMount);
+    useEffect(() => {
+        if (focusFirst.current) ref.current?.focus();
+    }, []);
+    return (
+        <Box
+            ref={ref}
+            data-testid="agent-question-status-line"
+            tabIndex={focusOnMount ? -1 : undefined}
+            sx={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 1,
+                minWidth: 0,
+                "&:focus": { outline: "none" },
+            }}
+        >
+            <AnswerStatusMark
+                closedWithTask={facts.closedWithTask}
+                sx={{ mt: "1px", fontSize: 16 }}
+            />
+            <AnswerStatusTime
+                facts={facts}
+                sx={{ ...type("body-sm"), color: g.text.secondary, whiteSpace: "pre-wrap" }}
+            />
+        </Box>
+    );
+};
