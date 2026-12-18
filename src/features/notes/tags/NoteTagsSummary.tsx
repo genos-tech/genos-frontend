@@ -12,9 +12,19 @@ import { useNoteRowTags } from "./noteTagsStore";
  * narrow and a note can carry ten; the header and the tag dialog are where they are all shown
  * (MIP-3276). The "+N" has the others' names as its tooltip.
  */
-export const NoteTagsSummary = ({ tags, sx }: { tags: readonly NoteTagProps[]; sx?: SxProps }) => {
+export const NoteTagsSummary = ({
+    tags,
+    limit = 1,
+    sx,
+}: {
+    tags: readonly NoteTagProps[];
+    /** How many chips show before "+N": one in a list row, three in the note header. */
+    limit?: number;
+    sx?: SxProps;
+}) => {
     if (tags.length === 0) return null;
-    const [first, ...rest] = tags;
+    const shown = tags.slice(0, Math.max(1, limit));
+    const rest = tags.slice(shown.length);
     return (
         <Box
             component="span"
@@ -35,7 +45,9 @@ export const NoteTagsSummary = ({ tags, sx }: { tags: readonly NoteTagProps[]; s
                 ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
             ]}
         >
-            <NoteTagChip tag={first} />
+            {shown.map((tag) => (
+                <NoteTagChip key={tag.tagId} tag={tag} />
+            ))}
             {rest.length > 0 && (
                 <AppTooltip size="sm" title={rest.map((tag) => tag.name).join(", ")}>
                     <Chip
