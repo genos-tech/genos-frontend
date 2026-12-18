@@ -24,6 +24,7 @@ import {
     personalNoteScopes,
     resolvePersonalBucket,
 } from "../../common/utils/noteTypeAlias";
+import { NoteTagsPhoneLine } from "../../tags/NoteTagsPhoneLine";
 import { TeamNoteHeader } from "../../team-notes/components/TeamNoteHeader";
 import { MyNoteHeader } from "../components/MyNoteHeader";
 import { ModalDeleteMyNote } from "../modals/ModalDeleteMyNote";
@@ -276,6 +277,13 @@ export const MyNoteMain = (props: MyNoteMainProps) => {
                         />
                     )}
                 </Stack>
+
+                {/* A phone has no room for the tags in the header (MIP-3302). */}
+                <NoteTagsPhoneLine
+                    myself={myself}
+                    noteType={noteTypeFromBucket(activeBucket)}
+                    useNM={useNM}
+                />
 
                 <NoteTabStrip
                     selectedIndex={useNM.selectedTabIndex}

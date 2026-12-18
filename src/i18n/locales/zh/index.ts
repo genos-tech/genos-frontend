@@ -3647,7 +3647,8 @@ export const zh: DeepPartial<FullMessages> = {
         tags: {
             title: "标签",
             ariaLabel: "此笔记的标签",
-            add: "添加标签",
+            add: "标签",
+            tapHint: "点按标签即可添加到此笔记。",
             manage: "管理标签…",
             manageTitle: "管理标签",
             manageHint:

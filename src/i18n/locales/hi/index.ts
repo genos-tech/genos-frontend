@@ -6676,7 +6676,8 @@ export const hi: DeepPartial<FullMessages> = {
         tags: {
             title: "टैग",
             ariaLabel: "इस नोट के टैग",
-            add: "टैग जोड़ें",
+            add: "टैग",
+            tapHint: "इस नोट में जोड़ने के लिए टैग पर टैप करें।",
             manage: "टैग प्रबंधित करें…",
             manageTitle: "टैग प्रबंधित करें",
             manageHint:

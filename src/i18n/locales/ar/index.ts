@@ -6755,7 +6755,8 @@ export const ar: DeepPartial<FullMessages> = {
         tags: {
             title: "العلامات",
             ariaLabel: "علامات هذه الملاحظة",
-            add: "إضافة علامة",
+            add: "العلامات",
+            tapHint: "اضغط على علامة لإضافتها إلى هذه الملاحظة.",
             manage: "إدارة العلامات…",
             manageTitle: "إدارة العلامات",
             manageHint:
