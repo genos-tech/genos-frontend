@@ -1779,7 +1779,7 @@ export const ja: DeepPartial<FullMessages> = {
             wrapCode: "コードブロックをラップする",
         },
         remindMe: {
-            title: "このメッセージをリマインド",
+            title: "リマインドを設定",
             description:
                 "通知と受信箱のアクティビティでお知らせします。メッセージはフラグ付きのままです。",
             descriptionComment:
