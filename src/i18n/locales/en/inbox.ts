@@ -181,6 +181,8 @@ export const inbox = {
         alreadyWhere: "Already answered in {where}: {answer}",
         failed: "Couldn't save. You can answer anywhere else.",
         recommendedOption: "{option} (recommended)",
+        answerPlaceholder: "Your answer",
+        send: "Send answer",
     },
     noteAccess: {
         openNote: "Open note",

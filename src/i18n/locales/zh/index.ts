@@ -3061,7 +3061,7 @@ export const zh: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "请在 {date} 前回复，否则对方可以取得所有权",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "关于此问题",
             hint: "可在此处、聊天或你的 AI 应用中回答,任一处回答后处处关闭。忽略它不会有任何改变。",
@@ -3071,6 +3071,8 @@ export const zh: DeepPartial<FullMessages> = {
             alreadyWhere: "已在{where}回答:{answer}",
             failed: "无法保存。你可以在其他地方回答。",
             recommendedOption: "{option}(推荐)",
+            answerPlaceholder: "输入你的回答",
+            send: "发送回答",
         },
         noteAccess: {
             openNote: "打开笔记",

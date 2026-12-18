@@ -7177,7 +7177,7 @@ export const hi: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "{date} तक उत्तर दें, अन्यथा वे स्वामित्व ले सकते हैं",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "इस प्रश्न के बारे में",
             hint: "यहीं, चैट में या अपने AI ऐप में जवाब दें: यह हर जगह बंद हो जाता है। अनदेखा करने से कुछ नहीं बदलता।",
@@ -7187,6 +7187,8 @@ export const hi: DeepPartial<FullMessages> = {
             alreadyWhere: "{where} में पहले ही उत्तर दिया गया: {answer}",
             failed: "सहेजा नहीं जा सका। आप कहीं और जवाब दे सकते हैं।",
             recommendedOption: "{option} (सुझाया गया)",
+            answerPlaceholder: "आपका उत्तर",
+            send: "उत्तर भेजें",
         },
         noteAccess: {
             openNote: "नोट खोलें",

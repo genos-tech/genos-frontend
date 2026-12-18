@@ -1,11 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import QuestionAnswerRoundedIcon from "@mui/icons-material/QuestionAnswerRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
+import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
-import { Box, Button, Stack, Typography } from "@mui/joy";
+import { Box, Button, IconButton, Input, Stack, Typography } from "@mui/joy";
 
 import { Bubble } from "../../../components/ui/bubble";
 import { InfoTip } from "../../../components/ui/InfoTip";
@@ -30,7 +31,8 @@ export type QuestionOutcome =
 type Props = {
     question: AgentQuestion;
     outcome?: QuestionOutcome;
-    onAnswer: (question: AgentQuestion, choice: string) => void;
+    /** A tapped option (a string) or the text typed for a question that has no options. */
+    onAnswer: (question: AgentQuestion, answer: string | { text: string }) => void;
 };
 
 /**
@@ -47,6 +49,12 @@ export const AgentQuestionCard = ({ question, outcome, onAnswer }: Props) => {
     const recommended = recommendedOption(question);
     const settled = outcome?.kind === "saved" || outcome?.kind === "already" ? outcome : null;
     const saving = outcome?.kind === "saving";
+    // A question with no options takes a few words instead (MIP-3310). Optional like the taps.
+    const [typed, setTyped] = useState("");
+    const canSend = typed.trim() !== "" && !saving;
+    const send = () => {
+        if (canSend) onAnswer(question, { text: typed.trim() });
+    };
     // Answering removes the button that has focus: hand focus to the answer line that replaces it
     // (only on the change, not for a card that was already settled when it appeared).
     const answerRef = useRef<HTMLElement>(null);
@@ -201,6 +209,45 @@ export const AgentQuestionCard = ({ question, outcome, onAnswer }: Props) => {
                             ...invisibleHitAreaSx("& .MuiButton-root"),
                         }}
                     >
+                        {question.options.length === 0 && (
+                            <Input
+                                aria-label={t.inbox.agentQuestion.answerPlaceholder}
+                                disabled={saving}
+                                placeholder={t.inbox.agentQuestion.answerPlaceholder}
+                                size="sm"
+                                sx={{ flex: "1 1 14rem", minWidth: 0 }}
+                                value={typed}
+                                endDecorator={
+                                    <IconButton
+                                        aria-label={t.inbox.agentQuestion.send}
+                                        color="primary"
+                                        disabled={!canSend}
+                                        loading={saving}
+                                        size="sm"
+                                        variant="solid"
+                                        onClick={send}
+                                    >
+                                        <SendRoundedIcon sx={{ fontSize: 16 }} />
+                                    </IconButton>
+                                }
+                                slotProps={{
+                                    input: {
+                                        autoComplete: "off",
+                                        enterKeyHint: "send",
+                                        maxLength: 1000,
+                                        name: "agent-question-answer",
+                                    },
+                                }}
+                                onChange={(event) => setTyped(event.target.value)}
+                                onKeyDown={(event) => {
+                                    // Enter sends; not while an IME is still composing.
+                                    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                                        event.preventDefault();
+                                        send();
+                                    }
+                                }}
+                            />
+                        )}
                         {question.options.map((option) => {
                             const isRecommended = option === recommended;
                             const chosen = saving && outcome.answer === option;

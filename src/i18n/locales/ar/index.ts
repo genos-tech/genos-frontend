@@ -7084,7 +7084,7 @@ export const ar: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "يُرجى الرد قبل {date}، وإلا أصبح بإمكانهم الحصول على الملكية",
         },
-        // TODO(copy): MIP-3286 draft wording for a native reader.
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
             hintLabel: "عن هذا السؤال",
             hint: "أجب هنا أو في المحادثة أو في تطبيق الذكاء الاصطناعي: يُغلق في كل مكان. تجاهله لا يغيّر شيئًا.",
@@ -7094,6 +7094,8 @@ export const ar: DeepPartial<FullMessages> = {
             alreadyWhere: "تمت الإجابة مسبقًا في {where}: {answer}",
             failed: "تعذّر الحفظ. يمكنك الإجابة في مكان آخر.",
             recommendedOption: "{option} (موصى به)",
+            answerPlaceholder: "إجابتك",
+            send: "إرسال الإجابة",
         },
         noteAccess: {
             openNote: "فتح الملاحظة",
