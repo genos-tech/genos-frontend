@@ -259,7 +259,7 @@ export const TaskCard = ({
                 {task.isMilestone === true && <MilestoneFlag size={14} />}
                 <TaskIdText task={task} />
                 <Box sx={{ flex: 1 }} />
-                <AgentPresenceChip agents={task.agentsRecentlyOnIt} size={14} />
+                <AgentPresenceChip size={14} taskId={task.taskId} />
                 {showStatus && shownStatus && (
                     <StatusLabel
                         customStatusId={task.customStatusId}

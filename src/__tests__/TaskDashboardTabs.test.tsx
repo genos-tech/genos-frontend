@@ -15,6 +15,7 @@ import { TaskTableProps } from "../types/tasks";
 // this project's numbers (all we assert here is the tabs + tag insights).
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "test-token" }),
+    useOptionalAccessToken: () => "test-token",
 }));
 vi.mock("../features/today/briefingToday", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../features/today/briefingToday")>()),

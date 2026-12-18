@@ -946,7 +946,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                         >
                             {task.title}
                         </Typography>
-                        <AgentPresenceChip agents={task.agentsRecentlyOnIt} size={14} />
+                        <AgentPresenceChip size={14} taskId={task.id} />
                     </Clickable>
                 );
 

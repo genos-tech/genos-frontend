@@ -439,7 +439,10 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                             projectId={taskContent.project?.projectId}
                             status={taskContent.status.status || "Open"}
                         />
-                        <AgentPresenceChip agents={taskContent.agentsRecentlyOnIt} />
+                        <AgentPresenceChip
+                            fallback={taskContent.agentsRecentlyOnIt}
+                            taskId={taskContent.id}
+                        />
                         {reminder.chip}
                     </Box>
                 ) : (

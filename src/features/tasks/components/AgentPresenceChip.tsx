@@ -4,14 +4,18 @@ import { Box, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { ViaAppIcon } from "../../../components/ui/misc/ViaAppIcon";
+import { useOptionalAccessToken } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
 import { useAgentPresence } from "../hooks/useAgentPresence";
+import { useTaskAgentPresence } from "../services/agentPresenceStore";
 import { minutesAgo, presenceOpacity, type AgentPresence } from "../utils/agentPresence";
 
 type AgentPresenceChipProps = {
-    /** The task's (or row's) `agentsRecentlyOnIt`, exactly as the API sent it. */
-    agents: unknown;
+    /** The task whose sessions to show: read through one shared batch request per list. */
+    taskId: number | string | null | undefined;
+    /** The task detail's own `agentsRecentlyOnIt`, shown until the batch answer comes. */
+    fallback?: unknown;
     /** Diameter of one app mark. Default 16. */
     size?: number;
 };
@@ -25,10 +29,11 @@ const MAX_SHOWN = 2;
  * the window. Nothing to click or maintain; a tap or hover only explains it. A task done
  * by people alone shows nothing (null). Reuses the round app marks of "via Claude".
  */
-export const AgentPresenceChip = ({ agents: raw, size = 16 }: AgentPresenceChipProps) => {
+export const AgentPresenceChip = ({ taskId, fallback, size = 16 }: AgentPresenceChipProps) => {
     const { t } = useTranslation();
     const p = t.tasks.activity.via.presence;
     const apps = t.tasks.activity.via.apps;
+    const raw = useTaskAgentPresence(Number(taskId), useOptionalAccessToken(), fallback);
     const { agents, nowMs } = useAgentPresence(raw);
     const [open, setOpen] = useState(false);
     if (agents.length === 0) return null;
@@ -57,15 +62,24 @@ export const AgentPresenceChip = ({ agents: raw, size = 16 }: AgentPresenceChipP
         </Box>
     );
 
+    const toggle = (e: { stopPropagation: () => void }) => {
+        // A tap explains the mark; it must not also open the row it sits in.
+        e.stopPropagation();
+        setOpen((o) => !o);
+    };
+
     return (
         <AppTooltip open={open} size="sm" title={tip} onOpenChange={setOpen}>
             <Box
+                aria-expanded={open}
                 aria-label={fmt(p.aria, { app: appName(agents[0]), ago: ago(agents[0]) })}
                 component="span"
                 data-agent-presence={agents.length}
-                role="img"
+                role="button"
                 tabIndex={0}
+                translate="no"
                 sx={{
+                    position: "relative",
                     display: "inline-flex",
                     flex: "none",
                     alignItems: "center",
@@ -73,26 +87,41 @@ export const AgentPresenceChip = ({ agents: raw, size = 16 }: AgentPresenceChipP
                     p: "2px",
                     borderRadius: "999px",
                     backgroundColor: g.info.subtle,
-                    // Fades with the freshest session's age; changes only on the minute tick.
+                    // Steps with the freshest session's age (1 to 0.5); moves on the minute tick.
                     opacity: presenceOpacity(agents[0], nowMs),
                     transition: "opacity 0.6s ease",
+                    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
                     cursor: "default",
+                    touchAction: "manipulation",
+                    // A 36px touch target around a 16-20px mark; it does not move the layout.
+                    "&::after": { content: '""', position: "absolute", inset: "-8px" },
                     "&:focus-visible": { outline: `2px solid ${g.info.text}`, outlineOffset: 1 },
                 }}
-                onClick={() => setOpen((o) => !o)}
-                onKeyDown={(e) => {
+                onClick={toggle}
+                onKeyDown={(e: React.KeyboardEvent) => {
                     if (e.key === "Escape") setOpen(false);
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggle(e);
+                    }
                 }}
             >
                 {shown.map((a, i) =>
                     a.app === "other" ? (
-                        <HubRoundedIcon key={i} sx={{ fontSize: size, color: g.info.text }} />
+                        <HubRoundedIcon
+                            key={i}
+                            aria-hidden="true"
+                            sx={{ fontSize: size, color: g.info.text }}
+                        />
                     ) : (
                         <ViaAppIcon key={i} app={a.app} label={appName(a)} size={size} />
                     )
                 )}
                 {extra > 0 && (
-                    <Typography level="body-xs" sx={{ color: g.info.text, pr: 0.5, fontSize: 10 }}>
+                    <Typography
+                        level="body-xs"
+                        sx={{ color: g.info.text, paddingInlineEnd: 0.5, fontSize: 10 }}
+                    >
                         +{extra}
                     </Typography>
                 )}

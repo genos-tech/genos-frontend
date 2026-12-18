@@ -144,7 +144,7 @@ export const TaskListItem = ({
             <Box sx={{ flex: 1, minWidth: 0, display: "flex" }}>
                 <TaskTitle>{task.title || untitled || t.tasks.dashboard.untitledTask}</TaskTitle>
             </Box>
-            <AgentPresenceChip agents={task.agentsRecentlyOnIt} size={14} />
+            <AgentPresenceChip size={14} taskId={task.taskId} />
             {!compact && (
                 <Slot width={SLOT.priority} hideOnXs>
                     <PriorityIcon priority={task.priority} />
