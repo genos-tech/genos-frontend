@@ -29,7 +29,11 @@ export const NoteTagChip = ({
             onRemove ? (
                 <ChipDelete
                     aria-label={removeLabel}
-                    sx={{ color: "inherit", "&:hover": { bgcolor: "transparent", opacity: 0.7 } }}
+                    sx={{
+                        color: "inherit",
+                        bgcolor: "transparent",
+                        "&:hover": { bgcolor: "transparent", opacity: 0.7 },
+                    }}
                     onDelete={onRemove}
                 />
             ) : undefined
