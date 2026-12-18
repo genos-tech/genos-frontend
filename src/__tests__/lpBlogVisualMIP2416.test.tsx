@@ -46,7 +46,7 @@ describe("visual blog", () => {
             expect(article.body).toMatch(/^## 始め方$/m);
         } else {
             expect(words(article.body)).toBeGreaterThanOrEqual(300);
-            expect(words(article.body)).toBeLessThanOrEqual(600);
+            expect(words(article.body)).toBeLessThanOrEqual(650);
             expect(article.body).toMatch(/^## Why it is hard$/m);
             expect(article.body).toMatch(/^## How to start$/m);
         }

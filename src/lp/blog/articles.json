@@ -31,7 +31,7 @@
         "excerpt": "When two AI sessions work on the same task, a small mark shows who was there in the last 30 minutes, and your AI reads what changed since it last looked. A hint, never a lock.",
         "language": "en",
         "translation": "two-ai-agents-one-task-ja",
-        "category": "Claude連携",
+        "category": "Connected AI",
         "publishedAt": "2026-12-18",
         "coverFlow": [
             "Two AI sessions",
@@ -47,7 +47,7 @@
         "excerpt": "二つの AI が同じタスクを操作しても、直近30分に誰がいたかが小さな印で分かり、AI は前回から変わった点を読んでから動けます。ロックではなく目安です。",
         "language": "ja",
         "translation": "two-ai-agents-one-task",
-        "category": "Connected AI",
+        "category": "Claude連携",
         "publishedAt": "2026-12-18",
         "coverFlow": ["二つの AI が操作", "印で誰がいたか分かる", "AI が変更点を読む"]
     },
