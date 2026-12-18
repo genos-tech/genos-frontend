@@ -22,6 +22,7 @@ import {
     useRevealFocusedComment,
     useScrollToTaskCommentByCommentId,
 } from "../../../../hooks/taskCommentHooks";
+import { useTaskQuestions } from "../../../../hooks/useTaskQuestions";
 import { taskCommentKey } from "../../../../services/deleteTaskComment";
 import { viaSourceOfComment } from "../../../../utils/viaSource";
 import { TaskCommentBubble } from "./TaskCommentBubble";
@@ -136,6 +137,15 @@ export const TaskCommentList = ({
     const { style: bubbleStyle } = useBubbleStylePreference();
     const navigate = useNavigate();
     const { t } = useTranslation(withTasks);
+
+    // The agent questions among these comments (MIP-3352): one read for the task, not one per
+    // bubble. Each question comment gets its own object, the others nothing.
+    const firstTaskId = allTaskComments[0]?.taskId;
+    const questions = useTaskQuestions(
+        myself.teamId,
+        firstTaskId == null ? undefined : Number(firstTaskId),
+        allTaskComments.length
+    );
 
     // A comment being deleted leaves the list at once while its Undo window is
     // open (the real DELETE goes out when it ends). Filtered here, ABOVE the
@@ -273,6 +283,8 @@ export const TaskCommentList = ({
                         hostZIndex={hostZIndex}
                         isFocused={comment.commentId === focusedCommentId}
                         myself={myself}
+                        question={questions.byComment.get(Number(comment.commentId))}
+                        questionOutcome={questions.outcomes[Number(comment.commentId)]}
                         setEditTargetComment={setEditTargetComment}
                         setIsInEdit={setIsInEdit}
                         setMyself={setMyself}
@@ -284,6 +296,7 @@ export const TaskCommentList = ({
                         viaApp={via?.app}
                         viaKind={via?.kind}
                         viaName={via?.name}
+                        onAnswerQuestion={questions.answer}
                         onCommentClick={onCommentClick}
                     />
                 </div>
@@ -307,6 +320,9 @@ export const TaskCommentList = ({
             useTEM,
             useUISM,
             onCommentClick,
+            questions.byComment,
+            questions.outcomes,
+            questions.answer,
         ]
     );
 

@@ -178,6 +178,14 @@ export const loadOpenAgentQuestions = async (
 ): Promise<AgentQuestion[] | null> =>
     (await loadAgentQuestions(accessToken, teamId))?.open ?? null;
 
+/** What a tap did, kept by the list so the card keeps showing it after the refresh drops the
+ *  question from the open ones. */
+export type QuestionOutcome =
+    | { kind: "saving"; answer: string }
+    | { kind: "saved"; answer: string }
+    | { kind: "already"; answer: string; where: string | null }
+    | { kind: "failed" };
+
 /** Who answered, and where, when somebody else got there first. */
 export type AnsweredElsewhere = {
     answer: string;
@@ -236,4 +244,18 @@ export const answerAgentQuestion = async (
         }
         return { kind: "failed" };
     }
+};
+
+/** What the card or the task comment shows after an answer was sent. `null`: the question is not
+ *  there for this person any more, so whatever showed it lets go quietly. */
+export const outcomeOf = (result: AnswerResult, given: string): QuestionOutcome | null => {
+    if (result.kind === "saved") return { kind: "saved", answer: result.answer };
+    if (result.kind === "already") {
+        return {
+            kind: "already",
+            answer: result.elsewhere.answer || given,
+            where: result.elsewhere.where,
+        };
+    }
+    return result.kind === "gone" ? null : { kind: "failed" };
 };
