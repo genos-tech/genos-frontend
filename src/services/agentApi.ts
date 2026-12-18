@@ -425,6 +425,9 @@ export interface AskAgentArgs extends BaseStreamHandlers {
     // before it is sent. With the server flag off they are ignored, no error.
     selectedText?: string;
     selectedFrom?: AgentMentionPayload;
+    // The ids of the note blocks the selection covers (MIP-3275), sent as `selected_blocks` with a note as
+    // `selectedFrom`; the server ignores them otherwise or while its switch is off.
+    selectedBlocks?: string[];
     // Web-search gating is server-side only: the backend reads the user's
     // persisted `spotlight_web_search_enabled` preference (the Settings
     // toggle writes it via PATCH /user/preferences/spotlight-web-search/).
@@ -1329,6 +1332,9 @@ export async function askAgentStream(args: AskAgentArgs): Promise<void> {
                 ? {
                       selected_text: selectedText,
                       ...(args.selectedFrom ? { selected_from: args.selectedFrom } : {}),
+                      ...(args.selectedFrom && args.selectedBlocks?.length
+                          ? { selected_blocks: args.selectedBlocks }
+                          : {}),
                   }
                 : {}),
             ...(args.sessionId ? { session_id: args.sessionId } : {}),
