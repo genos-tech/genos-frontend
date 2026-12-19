@@ -3057,6 +3057,11 @@ export const es: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "Crea la lista de tareas pendientes de mañana",
             tomorrowSuffix: "(Mañana)",
             moveToTomorrow: "Mover a mañana",
+            upcoming: {
+                title: "Próximos",
+                days: "{count, plural, one {# día} other {# días}}",
+                todos: "{count, plural, one {# pendiente} other {# pendientes}}",
+            },
             untitled: "Pendiente sin título",
             addItemPlaceholder: "+ Agregar artículo",
             mentions: {

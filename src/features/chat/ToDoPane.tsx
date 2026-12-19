@@ -18,6 +18,7 @@ import { TodoHostLayerProvider } from "./components/todo/TodoHostLayer";
 import { TODO_MODAL_COMPONENTS, TODO_PAGE_COMPONENTS } from "./components/todo/todoListComponents";
 import { TodoLoadMore } from "./components/todo/TodoLoadMore";
 import { TodoTagFilterBar } from "./components/todo/TodoTagFilterBar";
+import { TodoUpcomingRow } from "./components/todo/TodoUpcomingRow";
 import {
     countCompletedToday,
     isCompletedToday,
@@ -32,6 +33,15 @@ import {
     TagFilterKey,
     writeTagFilter,
 } from "./utils/todoTagFilter";
+import {
+    buildTodoRows,
+    isFutureDay,
+    readUpcomingOpen,
+    TODO_REVEAL_DAY_EVENT,
+    TodoListRow,
+    TodoRevealDayDetail,
+    writeUpcomingOpen,
+} from "./utils/todoUpcoming";
 
 import { AppTooltip } from "../../components/ui/AppTooltip";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
@@ -159,6 +169,20 @@ export const ToDoPane = (props: ToDoPaneProps) => {
 
     const focusTarget = focusTargetProp ?? routedFocusTarget ?? undefined;
 
+    // Every day after today sits behind one "Upcoming" row (MIP-3412). `upcomingOpen` is the
+    // person's own choice, kept on this device. `revealOpen` is the fold held open by something
+    // that sent them to a future day (a link, a move, a start): it lasts until they click the row
+    // or leave the pane, and is not kept, so the next visit starts as they chose.
+    const [upcomingOpen, setUpcomingOpen] = useState(readUpcomingOpen);
+    const [revealOpen, setRevealOpen] = useState(false);
+    const showUpcoming = upcomingOpen || revealOpen;
+    const toggleUpcoming = useCallback(() => {
+        const next = !showUpcoming;
+        setUpcomingOpen(next);
+        writeUpcomingOpen(next);
+        setRevealOpen(false);
+    }, [showUpcoming]);
+
     const {
         groups,
         categories,
@@ -278,12 +302,65 @@ export const ToDoPane = (props: ToDoPaneProps) => {
             .filter((g) => g.items.length > 0 || openDays.has(g.localDate));
     }, [tagFilteredGroups, useCM.showOnlyInCompleteTodos, showCompletedToday]);
 
+    const today = getLocalCurrentDate();
+    const rows = useMemo(
+        () => buildTodoRows(displayGroups, today, showUpcoming),
+        [displayGroups, today, showUpcoming]
+    );
+    const rowKey = useCallback((index: number) => rows[index]?.key ?? index, [rows]);
+
     // Completed to-dos not loaded yet still count (MIP-2918).
     const loadedItems = useMemo(() => groups.reduce((a, g) => a + g.items.length, 0), [groups]);
     const totalItems = loadedItems + (olderItemCount ?? 0);
     const completedItems = totalItems - incompleteCount;
     const completedTodayCount = useMemo(() => countCompletedToday(groups), [groups]);
     const openByTag = useMemo(() => countIncompleteByTag(groups), [groups]);
+
+    // Bring a day into view: open Upcoming if the day is folded in it, scroll to it, ring it for a
+    // moment. The day may not be in the list yet (a to-do just created or moved into it), so the
+    // request waits, a few seconds at most, for the row to appear. This is also what the
+    // `todoRevealDay` window event reaches (`requestTodoDayReveal`).
+    const [reveal, setReveal] = useState<{ localDate: string; nonce: number } | null>(null);
+    const [flashDay, setFlashDay] = useState<string | null>(null);
+    const revealNonceRef = useRef(0);
+    const flashTimerRef = useRef<number | undefined>(undefined);
+    const revealDay = useCallback((localDate: string) => {
+        revealNonceRef.current += 1;
+        setReveal({ localDate, nonce: revealNonceRef.current });
+    }, []);
+    useEffect(() => {
+        const handler = (e: Event) => {
+            const localDate = (e as CustomEvent<TodoRevealDayDetail | null>).detail?.localDate;
+            if (localDate) revealDay(localDate);
+        };
+        window.addEventListener(TODO_REVEAL_DAY_EVENT, handler);
+        return () => window.removeEventListener(TODO_REVEAL_DAY_EVENT, handler);
+    }, [revealDay]);
+    useEffect(() => () => window.clearTimeout(flashTimerRef.current), []);
+    useEffect(() => {
+        if (!reveal) return;
+        const index = rows.findIndex(
+            (r) => r.kind === "day" && r.group.localDate === reveal.localDate
+        );
+        if (index === -1) {
+            // Folded away: open Upcoming once the day is really in the list, not on the request
+            // (a start or move that failed leaves nothing to open). The rows change, this runs again.
+            const folded = displayGroups.some(
+                (g) =>
+                    g.localDate === reveal.localDate &&
+                    g.items.length > 0 &&
+                    isFutureDay(g.localDate, getLocalCurrentDate())
+            );
+            if (folded && !showUpcoming) setRevealOpen(true);
+            const giveUp = window.setTimeout(() => setReveal(null), 5000);
+            return () => window.clearTimeout(giveUp);
+        }
+        virtuosoRef.current?.scrollToIndex({ align: "start", index });
+        setReveal(null);
+        setFlashDay(reveal.localDate);
+        window.clearTimeout(flashTimerRef.current);
+        flashTimerRef.current = window.setTimeout(() => setFlashDay(null), 1800);
+    }, [reveal, rows, displayGroups, showUpcoming]);
 
     const startingRef = useRef(false);
     // An empty "Untitled todo" placeholder for that day, opening the pane for
@@ -293,6 +370,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         startingRef.current = true;
         try {
             await addItem({ localDate, title: t.chat.todoPane.untitled });
+            if (isFutureDay(localDate, getLocalCurrentDate())) revealDay(localDate);
         } finally {
             setTimeout(() => {
                 startingRef.current = false;
@@ -318,7 +396,10 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     const handleCreateTomorrowGroup = () => startDay(getLocalTomorrowDate());
 
     const handleMoveToTomorrow = (itemId: number) => {
-        void moveItem(itemId, getLocalTomorrowDate());
+        const day = getLocalTomorrowDate();
+        void (async () => {
+            if (await moveItem(itemId, day)) revealDay(day);
+        })();
     };
 
     const todayExists = groups.some((g) => g.localDate === getLocalCurrentDate());
@@ -344,14 +425,38 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     // fine-centers the exact row via scrollIntoView.
     const focusGroupIndex = useMemo(() => {
         if (!focusTarget) return -1;
+        const isDay = (r: TodoListRow): r is Extract<TodoListRow, { kind: "day" }> =>
+            r.kind === "day";
         if (focusTarget.itemId != null) {
-            const byItem = displayGroups.findIndex((g) =>
-                g.items.some((i) => i.itemId === focusTarget.itemId)
+            const byItem = rows.findIndex(
+                (r) => isDay(r) && r.group.items.some((i) => i.itemId === focusTarget.itemId)
             );
             if (byItem !== -1) return byItem;
         }
-        return displayGroups.findIndex((g) => g.localDate === focusTarget.localDate);
-    }, [displayGroups, focusTarget]);
+        return rows.findIndex((r) => isDay(r) && r.group.localDate === focusTarget.localDate);
+    }, [rows, focusTarget]);
+
+    // A link, Spotlight or Inbox to a to-do on a future day opens Upcoming first, once per
+    // target (the day is folded away, so there would be nothing to scroll to).
+    const openedForRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (!focusTarget) {
+            openedForRef.current = null;
+            return;
+        }
+        const key = `${focusTarget.localDate}:${focusTarget.itemId}`;
+        if (openedForRef.current === key) return;
+        // The day that holds the to-do wins over the link's date (the to-do may have moved). While
+        // it is not loaded, the link's date is the guess and the check runs again when groups change.
+        const holder =
+            focusTarget.itemId != null
+                ? groups.find((g) => g.items.some((i) => i.itemId === focusTarget.itemId))
+                : undefined;
+        if (holder || focusTarget.itemId == null) openedForRef.current = key;
+        if (isFutureDay(holder?.localDate ?? focusTarget.localDate, getLocalCurrentDate())) {
+            setRevealOpen(true);
+        }
+    }, [focusTarget, groups]);
 
     // Only the All list has older to-dos to show.
     const showsAll = !showCompletedToday && !useCM.showOnlyInCompleteTodos;
@@ -379,14 +484,14 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     // that reveals a completed item still scrolls to it.
     useEffect(() => {
         if (!focusTarget || focusGroupIndex < 0) return;
-        const found = displayGroups[focusGroupIndex]?.items.some(
-            (i) => i.itemId === focusTarget.itemId
-        );
+        const row = rows[focusGroupIndex];
+        const found =
+            row?.kind === "day" && row.group.items.some((i) => i.itemId === focusTarget.itemId);
         const key = `${focusTarget.localDate}:${focusTarget.itemId}:${found}`;
         if (scrolledFocusRef.current === key) return;
         scrolledFocusRef.current = key;
         virtuosoRef.current?.scrollToIndex({ align: "start", index: focusGroupIndex });
-    }, [focusGroupIndex, focusTarget, displayGroups]);
+    }, [focusGroupIndex, focusTarget, rows]);
 
     // A completed target is invisible on the Incomplete tab — flip to
     // All so the highlight can actually be seen. Once per target (the
@@ -762,15 +867,16 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                 below its content, so the `height: 100%` list above would
                 overflow the pane instead of fitting it. */}
                     <Box sx={{ flex: 1, minHeight: 0, py: 0.5, overflow: "hidden" }}>
-                        {displayGroups.length > 0 ? (
+                        {rows.length > 0 ? (
                             <Virtuoso
                                 ref={virtuosoRef}
                                 className={`custom-scrollbar-${isDark ? "dark" : "light"}`}
                                 // In the page the list ends above the tab bar, under
                                 // the floating "Open Genos" button; in a modal it is
                                 // the modal that sits above the button (MIP-1404).
+                                computeItemKey={rowKey}
                                 context={listContext}
-                                totalCount={displayGroups.length}
+                                totalCount={rows.length}
                                 components={
                                     hostedInModal ? TODO_MODAL_COMPONENTS : TODO_PAGE_COMPONENTS
                                 }
@@ -778,11 +884,23 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                     focusGroupIndex >= 0 ? focusGroupIndex : 0
                                 }
                                 itemContent={(index) => {
-                                    const group = displayGroups[index] as TodoGroupProps;
+                                    const row = rows[index];
+                                    if (row.kind === "upcoming") {
+                                        return (
+                                            <TodoUpcomingRow
+                                                days={row.days}
+                                                open={showUpcoming}
+                                                todos={row.todos}
+                                                onToggle={toggleUpcoming}
+                                            />
+                                        );
+                                    }
+                                    const group = row.group as TodoGroupProps;
                                     return (
                                         <TodoGroupCard
-                                            key={`todo-group-${group.groupId}`}
+                                            key={row.key}
                                             categories={categories}
+                                            flash={flashDay === group.localDate}
                                             group={group}
                                             highlightItemId={focusTarget?.itemId}
                                             myself={myself}

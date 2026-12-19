@@ -1360,6 +1360,11 @@ export const fr: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "Créer la liste de tâches de demain",
             tomorrowSuffix: "(Demain)",
             moveToTomorrow: "Déplacer à demain",
+            upcoming: {
+                title: "À venir",
+                days: "{count, plural, one {# jour} other {# jours}}",
+                todos: "{count, plural, one {# tâche} other {# tâches}}",
+            },
             untitled: "Tâche sans titre",
             addItemPlaceholder: "+ Ajouter un élément",
             mentions: {

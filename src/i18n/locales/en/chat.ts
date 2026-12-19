@@ -93,6 +93,12 @@ export const chat = {
         createTomorrowTooltip: "Create tomorrow's to-do list",
         tomorrowSuffix: " (Tomorrow)",
         moveToTomorrow: "Move to tomorrow",
+        // The one folded row for every day after today (MIP-3412).
+        upcoming: {
+            title: "Upcoming",
+            days: "{count, plural, one {# day} other {# days}}",
+            todos: "{count, plural, one {# to-do} other {# to-dos}}",
+        },
         untitled: "Untitled to-do",
         addItemPlaceholder: "+ Add item",
         // Accessible name for the @/# picker that opens over a title field.

@@ -11,6 +11,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../../i18n";
+import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TodoCategoryProps, TodoGroupProps, TodoReminderProps } from "../../../../types/chat";
 import { getLocalCurrentDate, getLocalTomorrowDate } from "../../../../utils/dateUtils";
@@ -51,6 +52,8 @@ const COLORS = {
 
 interface TodoGroupCardProps {
     group: TodoGroupProps;
+    // Rings the card for a moment: the day a to-do was just moved or started into (MIP-3412).
+    flash?: boolean;
     categories: TodoCategoryProps[];
     // The pane's tag filter (MIP-584). Empty / absent = no filter.
     tagFilter?: ReadonlySet<TagFilterKey>;
@@ -81,6 +84,7 @@ interface TodoGroupCardProps {
 export const TodoGroupCard = (props: TodoGroupCardProps) => {
     const {
         group,
+        flash = false,
         categories,
         tagFilter,
         highlightItemId,
@@ -172,13 +176,17 @@ export const TodoGroupCard = (props: TodoGroupCardProps) => {
                         : isDark
                           ? "rgba(255,255,255,0.06)"
                           : "rgba(0,0,0,0.06)",
-                    boxShadow: accent
-                        ? isDark
-                            ? `0 4px 20px rgba(${accent.darkRgb}, 0.08)`
-                            : `0 4px 20px rgba(${accent.lightRgb}, 0.07)`
-                        : isDark
-                          ? "0 2px 8px rgba(0,0,0,0.2)"
-                          : "0 2px 8px rgba(0,0,0,0.04)",
+                    transition: "box-shadow 300ms ease",
+                    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                    boxShadow: flash
+                        ? `0 0 0 2px ${g.focus}`
+                        : accent
+                          ? isDark
+                              ? `0 4px 20px rgba(${accent.darkRgb}, 0.08)`
+                              : `0 4px 20px rgba(${accent.lightRgb}, 0.07)`
+                          : isDark
+                            ? "0 2px 8px rgba(0,0,0,0.2)"
+                            : "0 2px 8px rgba(0,0,0,0.04)",
                 }}
             >
                 {/* Top accent bar — today, and tomorrow in its own hue */}

@@ -99,9 +99,11 @@ describe.each([
         );
     });
 
-    it("is shown once it holds a to-do, with no second Start button", () => {
+    it("is shown once it holds a to-do (behind Upcoming, MIP-3412), with no second Start button", () => {
         renderPane([day(2, getLocalTomorrowDate(), 1)], incompleteTab);
 
+        expect(shownDays()).toEqual([]);
+        fireEvent.click(screen.getByRole("button", { name: /^Upcoming/ }));
         expect(shownDays()).toEqual([getLocalTomorrowDate()]);
         expect(screen.queryByRole("button", { name: "Start tomorrow" })).toBeNull();
     });
