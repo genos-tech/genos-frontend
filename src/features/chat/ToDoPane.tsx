@@ -403,11 +403,11 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         })();
     };
 
-    // HOOK POINT (MIP-3411, wired to the folded Upcoming row by MIP-3412): what "Show" in the
-    // moved toast does. Today it centres the to-do and highlights it through the deep-link
-    // target, which works when its day is on screen; a day folded away behind "Upcoming" must
-    // be opened here first.
+    // What "Show" in the moved toast does (MIP-3411): open Upcoming if the day is folded in it and
+    // ring the day (`revealDay`, MIP-3412), then centre and highlight the to-do itself through the
+    // deep-link target.
     const revealMovedTodo = (localDate: string, itemId: number) => {
+        revealDay(localDate);
         scrolledFocusRef.current = null;
         tabFlipHandledRef.current = null;
         setRoutedFocusTarget(null);
