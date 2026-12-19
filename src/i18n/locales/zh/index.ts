@@ -1275,6 +1275,11 @@ export const zh: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "创建明天的待办事项列表",
             tomorrowSuffix: "（明天）",
             moveToTomorrow: "移至明天",
+            upcoming: {
+                title: "即将到来",
+                days: "{count, plural, one {# 天} other {# 天}}",
+                todos: "{count, plural, one {# 项待办} other {# 项待办}}",
+            },
             untitled: "无标题待办事项",
             addItemPlaceholder: "+ 添加项目",
             mentions: {

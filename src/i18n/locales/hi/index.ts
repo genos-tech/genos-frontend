@@ -3019,6 +3019,11 @@ export const hi: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "कल की कार्य सूची बनाएं",
             tomorrowSuffix: "(कल)",
             moveToTomorrow: "कल पर ले जाएं",
+            upcoming: {
+                title: "आगामी",
+                days: "{count, plural, one {# दिन} other {# दिन}}",
+                todos: "{count, plural, one {# टू-डू} other {# टू-डू}}",
+            },
             untitled: "शीर्षक रहित टू-डू",
             addItemPlaceholder: "+ आइटम जोड़ें",
             mentions: {

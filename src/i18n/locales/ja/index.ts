@@ -1345,6 +1345,11 @@ export const ja: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "明日のやることリストを作成する",
             tomorrowSuffix: "（明日）",
             moveToTomorrow: "明日に移動",
+            upcoming: {
+                title: "今後",
+                days: "{count, plural, one {#日} other {#日}}",
+                todos: "{count, plural, one {#件のTo-Do} other {#件のTo-Do}}",
+            },
             untitled: "無題のTo-Do",
             addItemPlaceholder: "+ アイテムを追加",
             mentions: {

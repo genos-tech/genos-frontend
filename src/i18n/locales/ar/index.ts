@@ -2992,6 +2992,11 @@ export const ar: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "أنشئ قائمة مهام الغد",
             tomorrowSuffix: "(غدًا)",
             moveToTomorrow: "نقل إلى الغد",
+            upcoming: {
+                title: "القادمة",
+                days: "{count, plural, one {يوم} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+                todos: "{count, plural, one {مهمة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}",
+            },
             untitled: "مهمة بلا عنوان",
             addItemPlaceholder: "+ إضافة عنصر",
             mentions: {
