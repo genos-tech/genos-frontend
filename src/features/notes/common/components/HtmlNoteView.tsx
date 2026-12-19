@@ -330,7 +330,7 @@ export const HtmlNoteView = ({
             <AppTooltip maxWidth={320} placement="bottom-start" title={titleClipped ? title : ""}>
                 <Typography
                     data-html-note-title=""
-                    level={fillHeight || isPhone ? "h3" : "h2"}
+                    level={isPhone ? "h3" : "h2"}
                     sx={{
                         visibility: ready ? "visible" : "hidden",
                         color: g.text.primary,
