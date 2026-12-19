@@ -362,6 +362,31 @@ describe("every way into a folded day opens it", () => {
         expect(card?.getAttribute("data-highlight")).toBe("40");
     });
 
+    it("a link whose date is stale opens Upcoming once the day that holds the to-do loads", async () => {
+        const { rerenderGroups } = renderPane([day(2, getLocalCurrentDate(), 1)]);
+        await act(async () => {
+            // The link says yesterday; the to-do (item 40) has since moved three days out.
+            window.dispatchEvent(
+                new CustomEvent("openTodoPane", { detail: { itemId: 40, localDate: inDays(-1) } })
+            );
+            await new Promise<void>((r) => setTimeout(r, 5));
+        });
+        expect(anyUpcomingRow()).toBeNull();
+        await act(async () => {
+            rerenderGroups([day(4, inDays(3), 1), day(2, getLocalCurrentDate(), 1)]);
+        });
+        expect(shownDays()).toContain(inDays(3));
+    });
+
+    it("a start that adds no day leaves Upcoming folded", async () => {
+        renderPane(GROUPS().slice(3), { addItem: vi.fn().mockResolvedValue(undefined) });
+        await act(async () => {
+            fireEvent.click(screen.getByRole("button", { name: "Start tomorrow" }));
+            await new Promise<void>((r) => setTimeout(r, 5));
+        });
+        expect(anyUpcomingRow()).toBeNull();
+    });
+
     it("a link found on a cold load (session handover) opens Upcoming", () => {
         window.sessionStorage.setItem(
             "todoDeepLinkTarget",

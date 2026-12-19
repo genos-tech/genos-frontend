@@ -170,9 +170,9 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     const focusTarget = focusTargetProp ?? routedFocusTarget ?? undefined;
 
     // Every day after today sits behind one "Upcoming" row (MIP-3412). `upcomingOpen` is the
-    // person's own choice, kept on this device. `revealOpen` is the fold held open for the
-    // moment by something that sent them to a future day (a link, a move, a start): it is not
-    // kept, so the next visit starts folded again unless they chose otherwise.
+    // person's own choice, kept on this device. `revealOpen` is the fold held open by something
+    // that sent them to a future day (a link, a move, a start): it lasts until they click the row
+    // or leave the pane, and is not kept, so the next visit starts as they chose.
     const [upcomingOpen, setUpcomingOpen] = useState(readUpcomingOpen);
     const [revealOpen, setRevealOpen] = useState(false);
     const showUpcoming = upcomingOpen || revealOpen;
@@ -325,7 +325,6 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     const revealNonceRef = useRef(0);
     const flashTimerRef = useRef<number | undefined>(undefined);
     const revealDay = useCallback((localDate: string) => {
-        if (isFutureDay(localDate, getLocalCurrentDate())) setRevealOpen(true);
         revealNonceRef.current += 1;
         setReveal({ localDate, nonce: revealNonceRef.current });
     }, []);
@@ -344,6 +343,15 @@ export const ToDoPane = (props: ToDoPaneProps) => {
             (r) => r.kind === "day" && r.group.localDate === reveal.localDate
         );
         if (index === -1) {
+            // Folded away: open Upcoming once the day is really in the list, not on the request
+            // (a start or move that failed leaves nothing to open). The rows change, this runs again.
+            const folded = displayGroups.some(
+                (g) =>
+                    g.localDate === reveal.localDate &&
+                    g.items.length > 0 &&
+                    isFutureDay(g.localDate, getLocalCurrentDate())
+            );
+            if (folded && !showUpcoming) setRevealOpen(true);
             const giveUp = window.setTimeout(() => setReveal(null), 5000);
             return () => window.clearTimeout(giveUp);
         }
@@ -352,7 +360,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         setFlashDay(reveal.localDate);
         window.clearTimeout(flashTimerRef.current);
         flashTimerRef.current = window.setTimeout(() => setFlashDay(null), 1800);
-    }, [reveal, rows]);
+    }, [reveal, rows, displayGroups, showUpcoming]);
 
     const startingRef = useRef(false);
     // An empty "Untitled todo" placeholder for that day, opening the pane for
@@ -438,11 +446,13 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         }
         const key = `${focusTarget.localDate}:${focusTarget.itemId}`;
         if (openedForRef.current === key) return;
-        openedForRef.current = key;
+        // The day that holds the to-do wins over the link's date (the to-do may have moved). While
+        // it is not loaded, the link's date is the guess and the check runs again when groups change.
         const holder =
             focusTarget.itemId != null
                 ? groups.find((g) => g.items.some((i) => i.itemId === focusTarget.itemId))
                 : undefined;
+        if (holder || focusTarget.itemId == null) openedForRef.current = key;
         if (isFutureDay(holder?.localDate ?? focusTarget.localDate, getLocalCurrentDate())) {
             setRevealOpen(true);
         }
