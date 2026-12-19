@@ -1,5 +1,16 @@
 [
     {
+        "slug": "approve-button-is-not-a-lock",
+        "source": "blog/approve-button-is-not-a-lock.md",
+        "bodyHeading": "## Article body",
+        "title": "An Approve button is not a lock: pausing an AI agent before it writes",
+        "excerpt": "One approval of an AI agent's action can run twice when two requests arrive together. A small program that shows it, the fix in one database update, and what else an approval must check.",
+        "language": "en",
+        "category": "Engineering",
+        "publishedAt": "2026-12-22",
+        "coverFlow": ["Agent stops", "Person approves", "Claimed once, run once"]
+    },
+    {
         "slug": "one-failed-cache-write-can-silence-yjs",
         "source": "blog/one-failed-cache-write-can-silence-yjs.md",
         "bodyHeading": "## Article body",
