@@ -1,5 +1,20 @@
 [
     {
+        "slug": "claude-md-vs-memory-vs-skills",
+        "source": "blog/claude-md-vs-memory-vs-skills.md",
+        "bodyHeading": "## Article body",
+        "title": "CLAUDE.md vs auto memory vs rules vs skills: where each instruction goes, and what to keep out",
+        "excerpt": "CLAUDE.md, rules, skills, auto memory or a hook? Six questions that place any Claude Code instruction, and a short script that finds the lines that belong in none of them.",
+        "language": "en",
+        "category": "With your tools",
+        "publishedAt": "2026-12-19",
+        "coverFlow": [
+            "One instruction",
+            "CLAUDE.md, rule, skill or hook?",
+            "State lives elsewhere"
+        ]
+    },
+    {
         "slug": "claude-code-compact-vs-clear",
         "source": "blog/claude-code-compact-vs-clear.md",
         "bodyHeading": "## Article body",
