@@ -119,10 +119,8 @@ export const UrlLinkModal = (props: UrlLinkModalProps) => {
     // it and 20px at each side, on a screen that has none to spare.
     const isMobile = useIsMobile();
     const fullScreen = isMobile && target !== null;
+    // Registered so that an overlay under this preview stops blurring (MIP-2556).
     const covered = useCoveredOverlay(target !== null, effectiveZIndex);
-    // No blur where it cannot be seen (behind a full-screen preview) or where a layer above already
-    // blurs everything (MIP-2556).
-    const blurless = fullScreen || covered;
     // The ✕ (and the full-page button) sit in the dialog's top corner; a full-screen dialog starts
     // under the status bar, so they start below it (MIP-1665).
     const chromeTop = fullScreen
@@ -211,7 +209,11 @@ export const UrlLinkModal = (props: UrlLinkModalProps) => {
             slotProps={{
                 backdrop: {
                     sx: {
-                        backdropFilter: blurless ? "none" : "blur(2px)",
+                        // No blur, and said out loud because Joy's default is one (MIP-3408). Chrome
+                        // blurs the whole screen again on every frame anything behind it moves, and
+                        // an "online" dot pulses all the time: the GPU was fully busy and a third
+                        // of the frames were dropped with a note just lying open.
+                        backdropFilter: "none",
                         backgroundColor: g.scrim,
                     },
                 },
