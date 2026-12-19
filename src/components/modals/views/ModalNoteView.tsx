@@ -7,6 +7,7 @@ import { ChatNoteEditorPanel } from "../../../features/notes/chat-notes/componen
 import { ChatNoteMain } from "../../../features/notes/chat-notes/components/ChatNoteMain";
 import { NoteAccessRequestPanel } from "../../../features/notes/common/components/NoteAccessRequestPanel";
 import { loadSpecificNote } from "../../../features/notes/common/services/loadSpecificNote";
+import { isHtmlNote } from "../../../features/notes/common/utils/htmlNote";
 import {
     useNoteDeleted,
     type NoteDeletedDetail,
@@ -243,6 +244,11 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
             </CenteredMessage>
         );
 
+    // An HTML page scrolls inside its own frame, so the frame takes exactly the room left under the
+    // header (MIP-3408). Sized from the screen, as on the notes page, its end was below the dialog's
+    // edge, where no scroll could reach it. Any other note scrolls with the whole pane.
+    const isPage = isHtmlNote(modalNote);
+
     const wrapper = (children: React.ReactNode) => (
         // Expose the host modal's z to the note's Joy dialogs (Share,
         // Ask, Move-to-folder, History, Delete) so they stack above this
@@ -262,7 +268,9 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
                 // this doesn't touch.
                 sx={{
                     height: "100%",
-                    overflow: "auto",
+                    ...(isPage
+                        ? { display: "flex", flexDirection: "column", overflow: "hidden" }
+                        : { overflow: "auto" }),
                     p: 2,
                     position: "relative",
                     width: "100%",
@@ -344,6 +352,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
                     <MyNoteEditorPanel
                         key={bodyTab.id}
                         accessToken={accessToken}
+                        fillHeight={isPage}
                         myself={myself}
                         setMyself={setMyself}
                         socket={socket}
@@ -430,6 +439,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
                     <TaskNoteEditorPanel
                         key={bodyTab.id}
                         accessToken={accessToken}
+                        fillHeight={isPage}
                         myself={myself}
                         setMyself={setMyself}
                         socket={socket}
@@ -516,6 +526,7 @@ export const ModalNoteView = (props: ModalNoteViewProps) => {
                 <ChatNoteEditorPanel
                     key={bodyTab.id}
                     accessToken={accessToken}
+                    fillHeight={isPage}
                     myself={myself}
                     setMyself={setMyself}
                     socket={socket}
