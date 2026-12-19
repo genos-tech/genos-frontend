@@ -42,6 +42,7 @@ const HOW_TO = new Set([
     "claude-code-compact-vs-clear-ja",
     "claude-md-vs-memory-vs-skills",
     "one-failed-cache-write-can-silence-yjs",
+    "approve-button-is-not-a-lock",
 ]);
 
 describe("visual blog", () => {
