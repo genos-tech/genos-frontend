@@ -17,6 +17,7 @@ import { TodoGroupCard } from "./components/todo/TodoGroupCard";
 import { TodoHostLayerProvider } from "./components/todo/TodoHostLayer";
 import { TODO_MODAL_COMPONENTS, TODO_PAGE_COMPONENTS } from "./components/todo/todoListComponents";
 import { TodoLoadMore } from "./components/todo/TodoLoadMore";
+import { announceMoveToDay } from "./components/todo/todoMoveToDay";
 import { TodoTagFilterBar } from "./components/todo/TodoTagFilterBar";
 import { TodoUpcomingRow } from "./components/todo/TodoUpcomingRow";
 import {
@@ -101,7 +102,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         focusTarget: focusTargetProp,
     } = props;
     const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const isDark = mode === "dark";
     // Below `md`, the app-wide mobile cut-off. Only the header reads it.
     const isMobile = useIsMobile();
@@ -400,6 +401,30 @@ export const ToDoPane = (props: ToDoPaneProps) => {
         void (async () => {
             if (await moveItem(itemId, day)) revealDay(day);
         })();
+    };
+
+    // HOOK POINT (MIP-3411, wired to the folded Upcoming row by MIP-3412): what "Show" in the
+    // moved toast does. Today it centres the to-do and highlights it through the deep-link
+    // target, which works when its day is on screen; a day folded away behind "Upcoming" must
+    // be opened here first.
+    const revealMovedTodo = (localDate: string, itemId: number) => {
+        scrolledFocusRef.current = null;
+        tabFlipHandledRef.current = null;
+        setRoutedFocusTarget(null);
+        // A tick later, so a row that is still highlighted sees it go and come back.
+        window.setTimeout(() => setRoutedFocusTarget({ itemId, localDate }), 0);
+    };
+
+    // "Move to a day…": move, then say where it went, with "Show" (MIP-3411).
+    const handleMoveToDay = async (itemId: number, localDate: string) => {
+        const moved = await moveItem(itemId, localDate).catch(() => false);
+        announceMoveToDay({
+            moved,
+            localDate,
+            locale,
+            strings: t.chat.todoPane.moveToDay,
+            onShow: () => revealMovedTodo(localDate, itemId),
+        });
     };
 
     const todayExists = groups.some((g) => g.localDate === getLocalCurrentDate());
@@ -917,6 +942,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                             onCategoryCreate={addCategory}
                                             onDeleteItem={handleDeleteItem}
                                             onManageTags={openTagsModal}
+                                            onMoveToDay={handleMoveToDay}
                                             onMoveToTomorrow={handleMoveToTomorrow}
                                             onPatchItem={patchItem}
                                             onSetReminder={setItemReminder}

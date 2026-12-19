@@ -27,6 +27,7 @@ import { formatReminderTime } from "../../utils/reminderPresets";
 import { formatCompletedAt } from "../../utils/todoCompletion";
 import { ModalRemindMe } from "../modals/ModalRemindMe";
 import { ModalCreateTaskFromTodo } from "./ModalCreateTaskFromTodo";
+import { ModalTodoMoveToDay } from "./ModalTodoMoveToDay";
 import { resolveTitleMentions, useTodoMentionPool } from "./titleMentionsHelpers";
 import { renderTitleWithLinks } from "./titleRenderLinks";
 import { TodoItemMoreMenu } from "./TodoItemMoreMenu";
@@ -76,6 +77,9 @@ interface TodoItemRowProps {
     // on a to-do already on tomorrow, and on a subitem (whose day is its
     // parent's — see the menu prop).
     onMoveToTomorrow?: (itemId: number) => void;
+    // Move this to a day picked in a calendar (MIP-3411). Absent on surfaces that don't wire it
+    // up, which hides the menu item; the row also hides it on a subitem.
+    onMoveToDay?: (itemId: number, localDate: string) => void;
 }
 
 const NOTES_SAVE_INTERVAL_MS = 2000;
@@ -131,6 +135,7 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
         onManageTags,
         onAddSubitem,
         onMoveToTomorrow,
+        onMoveToDay,
         reminderByItemId,
         onSetReminder,
         onCancelReminder,
@@ -143,6 +148,10 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
     // server refuses a lone child), so the action lives on the parent's row.
     const canMoveToTomorrow =
         Boolean(onMoveToTomorrow) && !isChild && localDate !== getLocalTomorrowDate();
+
+    // Any day but its own: a to-do already on tomorrow can still go further. A subitem's day
+    // is its parent's, so the action lives on the parent's row.
+    const canMoveToDay = Boolean(onMoveToDay) && !isChild;
 
     const { mode } = useColorScheme();
     const { t, locale } = useTranslation();
@@ -178,6 +187,8 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
     const [createTaskOpen, setCreateTaskOpen] = useState(false);
     // "Remind me about this to-do" picker.
     const [remindMeOpen, setRemindMeOpen] = useState(false);
+    // "Move to a day…" calendar.
+    const [moveToDayOpen, setMoveToDayOpen] = useState(false);
     const reminder = reminderByItemId?.get(item.itemId) ?? null;
     // "Reminder: 15:00" — one string for both places that say it (the row's
     // bell tooltip and the ⋮ menu's label), so the two can't disagree about
@@ -549,6 +560,7 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
                     onCreateTask={() => setCreateTaskOpen(true)}
                     onDelete={() => onDelete(item.itemId)}
                     onManageTags={onManageTags}
+                    onMoveToDay={canMoveToDay ? () => setMoveToDayOpen(true) : undefined}
                     onRemindMe={canRemind ? () => setRemindMeOpen(true) : undefined}
                     onSelectCategory={(categoryId) => onCategoryChange(item.itemId, categoryId)}
                     onToggleNotes={isMobile ? handleToggleNotes : undefined}
@@ -559,6 +571,15 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
                         canMoveToTomorrow ? () => onMoveToTomorrow!(item.itemId) : undefined
                     }
                 />
+                {/* Mounted only while open, like the reminder picker. */}
+                {moveToDayOpen && onMoveToDay && (
+                    <ModalTodoMoveToDay
+                        currentDay={localDate}
+                        open={moveToDayOpen}
+                        onClose={() => setMoveToDayOpen(false)}
+                        onPick={(day) => onMoveToDay(item.itemId, day)}
+                    />
+                )}
                 {/* Mounted only while open, like the task modal above. */}
                 {remindMeOpen && onSetReminder && onCancelReminder && (
                     <ModalRemindMe

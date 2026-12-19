@@ -3062,6 +3062,17 @@ export const es: DeepPartial<FullMessages> = {
                 days: "{count, plural, one {# día} other {# días}}",
                 todos: "{count, plural, one {# pendiente} other {# pendientes}}",
             },
+            moveToDay: {
+                menu: "Mover a un día…",
+                title: "Mover a un día",
+                currentDay: "Día actual",
+                today: "Hoy",
+                previousMonth: "Mes anterior",
+                nextMonth: "Mes siguiente",
+                moved: "Movido a {day}",
+                show: "Ver",
+                failed: "No se pudo mover el pendiente",
+            },
             untitled: "Pendiente sin título",
             addItemPlaceholder: "+ Agregar artículo",
             mentions: {

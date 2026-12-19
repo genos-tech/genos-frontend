@@ -3024,6 +3024,17 @@ export const hi: DeepPartial<FullMessages> = {
                 days: "{count, plural, one {# दिन} other {# दिन}}",
                 todos: "{count, plural, one {# टू-डू} other {# टू-डू}}",
             },
+            moveToDay: {
+                menu: "किसी दिन पर ले जाएं…",
+                title: "किसी दिन पर ले जाएं",
+                currentDay: "वर्तमान दिन",
+                today: "आज",
+                previousMonth: "पिछला महीना",
+                nextMonth: "अगला महीना",
+                moved: "{day} पर ले जाया गया",
+                show: "दिखाएं",
+                failed: "टू-डू को ले जाया नहीं जा सका",
+            },
             untitled: "शीर्षक रहित टू-डू",
             addItemPlaceholder: "+ आइटम जोड़ें",
             mentions: {

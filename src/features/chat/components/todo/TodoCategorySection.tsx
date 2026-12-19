@@ -37,6 +37,7 @@ interface TodoCategorySectionProps {
     onAddSubitem: (parentItemId: number, title: string) => Promise<void>;
     // Straight through to the rows, which decide whether to offer it.
     onMoveToTomorrow?: (itemId: number) => void;
+    onMoveToDay?: (itemId: number, localDate: string) => void;
     onPatchItem: (itemId: number, patch: UpdateTodoItemPatch) => void;
     onDeleteItem: (itemId: number) => void;
     onCategoryCreate: (name: string) => Promise<TodoCategoryProps | undefined>;
@@ -66,6 +67,7 @@ export const TodoCategorySection = (props: TodoCategorySectionProps) => {
         onAddItem,
         onAddSubitem,
         onMoveToTomorrow,
+        onMoveToDay,
         onPatchItem,
         onDeleteItem,
         onCategoryCreate,
@@ -212,6 +214,7 @@ export const TodoCategorySection = (props: TodoCategorySectionProps) => {
                             onCategoryCreate={onCategoryCreate}
                             onDelete={onDeleteItem}
                             onManageTags={onManageTags}
+                            onMoveToDay={onMoveToDay}
                             onMoveToTomorrow={onMoveToTomorrow}
                             onSetReminder={onSetReminder}
                             onCategoryChange={(itemId, newCategoryId) =>
