@@ -88,9 +88,11 @@ const newNonce = (): string =>
  * which can read its URL, from handing it to a server of its own to learn the nonce below. So every
  * frame mount asks for a fresh URL: a tab that was left and comes back, and Reload.
  *
- * LOADING (MIP-2468): the frame is mounted at once but stays invisible (`visibility`, so it still
- * loads) under the note loader until its page posts the nonce, or `HTML_NOTE_REVEAL_TIMEOUT_MS`
- * passes. The loader is ONE element from the URL request to that moment, so its delayed dots never
+ * LOADING (MIP-2468): the frame is mounted at once but stays see-through under the note loader until
+ * its page posts the nonce, or `HTML_NOTE_REVEAL_TIMEOUT_MS` passes. `opacity`, NEVER `visibility`:
+ * in WebKit (every browser on an iPhone) a frame that was once `visibility: hidden` does not scroll
+ * after it is shown, so a page could not be read past its first screen (MIP-2948). The loader lies
+ * over the frame and takes the taps meanwhile. The loader is ONE element from the URL request to that moment, so its delayed dots never
  * restart and the caption is announced once.
  *
  * SELF-NAVIGATION: CSP cannot stop a frame from navigating itself, so a page could swap itself for a
@@ -431,9 +433,12 @@ export const HtmlNoteView = ({
                     )}
                     {loading && (
                         <Box
+                            data-html-note-loading=""
                             sx={{
                                 position: "absolute",
                                 inset: 0,
+                                // Over the see-through frame, so nobody taps a page they cannot see.
+                                zIndex: 1,
                                 display: "flex",
                                 flexDirection: "column",
                             }}
@@ -451,10 +456,12 @@ export const HtmlNoteView = ({
                         <iframe
                             key={frameKey}
                             ref={frameRef}
+                            aria-hidden={revealed ? undefined : true}
                             loading="lazy"
                             referrerPolicy="no-referrer"
                             sandbox={HTML_NOTE_SANDBOX}
                             src={page?.url}
+                            tabIndex={revealed ? undefined : -1}
                             title={fmt(t.notes.htmlNote.frameTitle, { title })}
                             style={{
                                 display: "block",
@@ -462,7 +469,7 @@ export const HtmlNoteView = ({
                                 height: "100%",
                                 border: 0,
                                 colorScheme: theme,
-                                visibility: revealed ? "visible" : "hidden",
+                                opacity: revealed ? 1 : 0,
                             }}
                             onLoad={handleFrameLoad}
                         />
