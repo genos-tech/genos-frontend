@@ -1350,6 +1350,17 @@ export const ja: DeepPartial<FullMessages> = {
                 days: "{count, plural, one {#日} other {#日}}",
                 todos: "{count, plural, one {#件のTo-Do} other {#件のTo-Do}}",
             },
+            moveToDay: {
+                menu: "日付を選んで移動…",
+                title: "日付を選んで移動",
+                currentDay: "現在の日",
+                today: "今日",
+                previousMonth: "前の月",
+                nextMonth: "次の月",
+                moved: "{day} に移動しました",
+                show: "表示",
+                failed: "To-Do を移動できませんでした",
+            },
             untitled: "無題のTo-Do",
             addItemPlaceholder: "+ アイテムを追加",
             mentions: {

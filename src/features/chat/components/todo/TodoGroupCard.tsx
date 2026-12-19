@@ -63,6 +63,7 @@ interface TodoGroupCardProps {
     onAddSubitem: (localDate: string, parentItemId: number, title: string) => Promise<void>;
     // Carry a to-do over to tomorrow; forwarded to the rows.
     onMoveToTomorrow?: (itemId: number) => void;
+    onMoveToDay?: (itemId: number, localDate: string) => void;
     onPatchItem: (itemId: number, patch: UpdateTodoItemPatch) => void;
     onDeleteItem: (itemId: number) => void;
     onCategoryCreate: (name: string) => Promise<TodoCategoryProps | undefined>;
@@ -91,6 +92,7 @@ export const TodoGroupCard = (props: TodoGroupCardProps) => {
         onAddItem,
         onAddSubitem,
         onMoveToTomorrow,
+        onMoveToDay,
         onPatchItem,
         onDeleteItem,
         onCategoryCreate,
@@ -286,6 +288,7 @@ export const TodoGroupCard = (props: TodoGroupCardProps) => {
                         onCategoryCreate={onCategoryCreate}
                         onDeleteItem={onDeleteItem}
                         onManageTags={onManageTags}
+                        onMoveToDay={onMoveToDay}
                         onMoveToTomorrow={onMoveToTomorrow}
                         onPatchItem={onPatchItem}
                         onSetReminder={onSetReminder}

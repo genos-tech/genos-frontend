@@ -2997,6 +2997,17 @@ export const ar: DeepPartial<FullMessages> = {
                 days: "{count, plural, one {يوم} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
                 todos: "{count, plural, one {مهمة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}",
             },
+            moveToDay: {
+                menu: "نقل إلى يوم…",
+                title: "نقل إلى يوم",
+                currentDay: "اليوم الحالي",
+                today: "اليوم",
+                previousMonth: "الشهر السابق",
+                nextMonth: "الشهر التالي",
+                moved: "تم النقل إلى {day}",
+                show: "عرض",
+                failed: "تعذّر نقل المهمة",
+            },
             untitled: "مهمة بلا عنوان",
             addItemPlaceholder: "+ إضافة عنصر",
             mentions: {

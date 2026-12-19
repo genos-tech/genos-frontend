@@ -1365,6 +1365,17 @@ export const fr: DeepPartial<FullMessages> = {
                 days: "{count, plural, one {# jour} other {# jours}}",
                 todos: "{count, plural, one {# tâche} other {# tâches}}",
             },
+            moveToDay: {
+                menu: "Déplacer à un jour…",
+                title: "Déplacer à un jour",
+                currentDay: "Jour actuel",
+                today: "Aujourd’hui",
+                previousMonth: "Mois précédent",
+                nextMonth: "Mois suivant",
+                moved: "Tâche déplacée : {day}",
+                show: "Afficher",
+                failed: "Impossible de déplacer la tâche",
+            },
             untitled: "Tâche sans titre",
             addItemPlaceholder: "+ Ajouter un élément",
             mentions: {

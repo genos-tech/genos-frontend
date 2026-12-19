@@ -1,3 +1,4 @@
+import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
@@ -63,6 +64,10 @@ interface TodoItemMoreMenuProps {
     // tomorrow, and a subitem (whose day is its parent's, so the server
     // refuses a lone child — the parent's menu is where this belongs).
     onMoveToTomorrow?: () => void;
+    // Opens the "Move to a day…" calendar (MIP-3411). Absent on a subitem (its day is its
+    // parent's) and where the host does not wire the move up. Unlike Move to tomorrow it is
+    // offered on a to-do that is already on tomorrow: the calendar excludes only its own day.
+    onMoveToDay?: () => void;
 }
 
 // Consolidates the row's secondary actions (copy link, tag picker,
@@ -88,6 +93,7 @@ export const TodoItemMoreMenu = (props: TodoItemMoreMenuProps) => {
         notesExpanded,
         onAddSubitem,
         onMoveToTomorrow,
+        onMoveToDay,
     } = props;
     const { t } = useTranslation();
     // Inside the to-do modal the menu opens above it (MIP-1047).
@@ -160,6 +166,11 @@ export const TodoItemMoreMenu = (props: TodoItemMoreMenuProps) => {
                 {onMoveToTomorrow && (
                     <MenuRow icon={<EventRepeatRoundedIcon />} onClick={onMoveToTomorrow}>
                         {t.chat.todoPane.moveToTomorrow}
+                    </MenuRow>
+                )}
+                {onMoveToDay && (
+                    <MenuRow icon={<CalendarMonthRoundedIcon />} onClick={onMoveToDay}>
+                        {t.chat.todoPane.moveToDay.menu}
                     </MenuRow>
                 )}
                 {!isChild && (

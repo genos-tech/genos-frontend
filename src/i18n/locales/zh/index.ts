@@ -1280,6 +1280,17 @@ export const zh: DeepPartial<FullMessages> = {
                 days: "{count, plural, one {# 天} other {# 天}}",
                 todos: "{count, plural, one {# 项待办} other {# 项待办}}",
             },
+            moveToDay: {
+                menu: "移至指定日期…",
+                title: "移至指定日期",
+                currentDay: "当前日期",
+                today: "今天",
+                previousMonth: "上个月",
+                nextMonth: "下个月",
+                moved: "已移至 {day}",
+                show: "查看",
+                failed: "无法移动待办",
+            },
             untitled: "无标题待办事项",
             addItemPlaceholder: "+ 添加项目",
             mentions: {
