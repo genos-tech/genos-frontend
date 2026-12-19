@@ -1,5 +1,16 @@
 [
     {
+        "slug": "one-failed-cache-write-can-silence-yjs",
+        "source": "blog/one-failed-cache-write-can-silence-yjs.md",
+        "bodyHeading": "## Article body",
+        "title": "One failed cache write can silence a Yjs document",
+        "excerpt": "When a Yjs update listener throws once, later edits stop reaching the server without another error. A small program that shows it, the cause in Yjs, and two fixes for y-indexeddb.",
+        "language": "en",
+        "category": "Engineering",
+        "publishedAt": "2026-12-19",
+        "coverFlow": ["Cache throws once", "Server sync skipped", "Edits stay in the tab"]
+    },
+    {
         "slug": "claude-md-vs-memory-vs-skills",
         "source": "blog/claude-md-vs-memory-vs-skills.md",
         "bodyHeading": "## Article body",

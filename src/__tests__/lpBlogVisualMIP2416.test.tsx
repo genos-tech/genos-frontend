@@ -36,11 +36,12 @@ const words = (body: string) =>
 /** Posts whose picture stands in for the flow block. */
 const PICTURE_ONLY = new Set(["two-ai-agents-one-task", "two-ai-agents-one-task-ja"]);
 
-/** Technical how-to posts (MIP-3347, MIP-3369): longer, with their own headings, not the feature template. */
+/** Technical how-to posts (MIP-3347, MIP-3369, MIP-3404): longer, with their own headings, not the feature template. */
 const HOW_TO = new Set([
     "claude-code-compact-vs-clear",
     "claude-code-compact-vs-clear-ja",
     "claude-md-vs-memory-vs-skills",
+    "one-failed-cache-write-can-silence-yjs",
 ]);
 
 describe("visual blog", () => {
