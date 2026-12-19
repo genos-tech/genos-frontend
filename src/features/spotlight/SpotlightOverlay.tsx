@@ -28,7 +28,7 @@ interface Props extends SpotlightContentProps {
 const SPOTLIGHT_Z_INDEX = 13100;
 
 export const SpotlightOverlay = ({ isOpen, onClose, ...contentProps }: Props) => {
-    // A preview opened from a result sits on top of this overlay: its blur is enough (MIP-2556).
+    // A preview opened from a result covers this overlay: it stops blurring under it (MIP-2556).
     const covered = useCoveredOverlay(isOpen, SPOTLIGHT_Z_INDEX);
     if (!isOpen) return null;
 
