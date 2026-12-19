@@ -202,12 +202,20 @@ describe("the strip under the comment", () => {
     });
 
     it("leaves a person who does not decide with no buttons and a line saying who it waits for", () => {
-        strip(wire({ can_answer: false }));
-        expect(screen.queryByRole("button")).toBeNull();
-        expect(screen.queryByPlaceholderText("Your answer")).toBeNull();
-        const line = screen.getByTestId("task-question-waiting");
-        expect(line.textContent).toContain("Waiting for Ken");
-        expect(line.textContent).toMatch(/Due .*2026/);
+        // The fixture is due 2026-12-20: on that day the line says "Due Today", so the clock is
+        // the day before, whatever day the test runs (MIP-3417). Only Date is faked.
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-12-19T03:00:00Z"));
+        try {
+            strip(wire({ can_answer: false }));
+            expect(screen.queryByRole("button")).toBeNull();
+            expect(screen.queryByPlaceholderText("Your answer")).toBeNull();
+            const line = screen.getByTestId("task-question-waiting");
+            expect(line.textContent).toContain("Waiting for Ken");
+            expect(line.textContent).toMatch(/Due .*2026/);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("says nothing for a question nobody is named on", () => {
