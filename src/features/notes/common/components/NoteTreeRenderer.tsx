@@ -1,4 +1,4 @@
-import { memo, ReactNode, useEffect, useRef, useState } from "react";
+import { memo, ReactNode, useRef, useState } from "react";
 import { Box, List, ListItem } from "@mui/joy";
 
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
@@ -18,6 +18,7 @@ import { NoteFavoriteStar } from "./NoteFavoriteStar";
 import { NoteKindIcon } from "./noteOrigin";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
 import { NoteUnreadDot } from "./NoteUnreadDot";
+import { ScrollToOpenRow } from "./WhenNoteOpens";
 
 interface NoteTreeRendererProps<T extends BaseNoteTreeNode> {
     node: T;
@@ -73,26 +74,7 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
     const contextTab = useActiveNoteTab();
     const isSelected = isNoteOpen(activeTab ?? contextTab, noteType, node.noteId);
 
-    // Bring the row for the newly-opened note into view. The folder rows
-    // above it auto-expand (GroupedNoteSection / the expanded-node set),
-    // but a revealed row can still sit outside the scrolled viewport —
-    // e.g. a note opened from a URL, a tab or the recents list.
-    // `block: "nearest"` scrolls the minimum needed, so a row that is
-    // already visible doesn't move the sidebar under the user.
-    // The scroll is deferred past the folder rows' expand transition
-    // (0.2s of `grid-template-rows`) — measured mid-animation the row is
-    // still collapsed to zero height and lands in the wrong place.
     const rowRef = useRef<HTMLElement | null>(null);
-    const wasSelected = useRef(false);
-    useEffect(() => {
-        const justSelected = isSelected && !wasSelected.current;
-        wasSelected.current = isSelected;
-        if (!justSelected) return;
-        const timer = setTimeout(() => {
-            rowRef.current?.scrollIntoView({ block: "nearest" });
-        }, 260);
-        return () => clearTimeout(timer);
-    }, [isSelected]);
 
     const handleClick = () => {
         useNM.setCurrentNoteType(noteType);
@@ -128,6 +110,7 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
                 position: "relative",
             }}
         >
+            {isSelected && <ScrollToOpenRow rowRef={rowRef} />}
             <ListItem component="li" sx={{ p: 0, m: 0 }} nested>
                 {/* The row is the shared NavItem. It does NOT expand on click:
                     opening a note should reveal the note, not unfold its child

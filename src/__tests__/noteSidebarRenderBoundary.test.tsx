@@ -16,7 +16,7 @@
 
 import { useState } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
-import { act, render } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NoteSidebar } from "../features/notes/common/components/NoteSidebar";
@@ -82,6 +82,8 @@ const NOTES = [noteNode(1), noteNode(2), noteNode(3)];
 const MY_FOREST = { rootFolders: EMPTY, rootNotes: NOTES };
 const TAB_A = { kind: "my", noteId: 1 } as const;
 const TAB_B = { kind: "my", noteId: 2 } as const;
+const TAB_TASK = { kind: "task", noteId: 3 } as const;
+const TAB_CHAT = { kind: "chat", noteId: 4 } as const;
 const CURRENT_A = { noteId: 1 };
 const CURRENT_B = { noteId: 2 };
 const TEAM = { isGuest: false };
@@ -101,7 +103,7 @@ const stable = {
 };
 
 type World = {
-    activeTab: typeof TAB_A | typeof TAB_B;
+    activeTab: typeof TAB_A | typeof TAB_B | typeof TAB_TASK | typeof TAB_CHAT;
     currentMyNote: { noteId: number };
     // Read by other parts of the page, never by the sidebar.
     openingNote: { n: number } | null;
@@ -139,7 +141,7 @@ const Harness = () => {
         ...stable,
         ...world,
         // `tabsApi` is a new object on every render in the real hook; the tab inside it is not.
-        tabsApi: { activeTab: world.activeTab, tabs: [] },
+        tabsApi: { activeTab: world.activeTab, openTick: 0, tabs: [] },
         currentNoteType: 1,
         currentTaskNote: undefined,
         currentChatNote: undefined,
@@ -293,6 +295,27 @@ describe("NoteSidebar render boundary (MIP-2379)", () => {
         expect(counts.sections).toBe(before.sections);
         // Every row sees the new tab once (the memo holds for the rest of the renders).
         expect(counts.rows - before.rows).toBe(NOTES.length);
+    });
+
+    // The boundary once cost this: the sections stopped getting the value they opened on, and no
+    // test on the whole sidebar noticed (MIP-3418).
+    it("opens the section of the note that comes on screen", async () => {
+        await mount();
+        const isOpen = (title: string) =>
+            screen
+                .getAllByText(title)
+                .map((el) => el.closest("[aria-expanded]"))
+                .find(Boolean)!
+                .getAttribute("aria-expanded") === "true";
+        expect(isOpen("My Notes")).toBe(true);
+        expect(isOpen("Task Notes")).toBe(false);
+
+        await act(async () => setWorld((w) => ({ ...w, activeTab: TAB_TASK })));
+        expect(isOpen("Task Notes")).toBe(true);
+        expect(isOpen("Chat Notes")).toBe(false);
+
+        await act(async () => setWorld((w) => ({ ...w, activeTab: TAB_CHAT })));
+        expect(isOpen("Chat Notes")).toBe(true);
     });
 
     it("re-renders the body, and not the rows, when the open note changes", async () => {
