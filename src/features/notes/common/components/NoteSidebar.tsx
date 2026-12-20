@@ -6,6 +6,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useLayoutEffect,
     useMemo,
     useRef,
     useState,
@@ -96,7 +97,11 @@ import {
     type ResolvedTemplate,
     type TemplatePick,
 } from "../../templates/templateMenuItems";
-import { ActiveNoteTabContext } from "../context/ActiveNoteTabContext";
+import {
+    ActiveNoteTabContext,
+    ActiveNoteTabRefContext,
+    NoteOpenTickContext,
+} from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import {
     DraggableNoteRow,
@@ -113,6 +118,7 @@ import { filterNotesByTitle } from "../utils/filterNotes";
 import { chatRows } from "../utils/flattenNoteGroups";
 import { buildLocationSources, noteLocation, type LocationLabels } from "../utils/noteLocation";
 import { isPersonalNoteBucket, toBackendNoteType } from "../utils/noteTypeAlias";
+import { sectionOfTab, type OpenNoteTab } from "../utils/openNote";
 import { useRevealNonce } from "../utils/sidebarReveal";
 import { buildTaskFolders, folderHoldsNote, type TaskFolder } from "../utils/taskNoteFolders";
 import { FavoriteFolderItem } from "./FavoriteFolderItem";
@@ -278,19 +284,28 @@ export const NoteSidebar = (props: NoteSidebarProps) => {
     const { useNM, myself, setMyself, socket, useTEM, useCM, useUISM } = props;
     const slices = useNoteSidebarSlices({ useNM, useCM, useTEM });
     const managers = useMemo(() => ({ useCM, useTEM, useUISM }), [useCM, useTEM, useUISM]);
+    // The open tab for a section's first render (MIP-3418), kept up to date after each commit.
+    const tabRef = useRef(useNM.tabsApi.activeTab);
+    useLayoutEffect(() => {
+        tabRef.current = useNM.tabsApi.activeTab;
+    });
     return (
         <SidebarManagersContext.Provider value={managers}>
             {/* `tabsApi` is a new object on every render, but the tab itself is not. */}
             <ActiveNoteTabContext.Provider value={useNM.tabsApi.activeTab}>
-                <NoteSidebarBody
-                    cm={slices.cm}
-                    myself={myself}
-                    rowNM={slices.rowNM}
-                    setMyself={setMyself}
-                    socket={socket}
-                    tem={slices.tem}
-                    useNM={slices.shellNM}
-                />
+                <NoteOpenTickContext.Provider value={useNM.tabsApi.openTick}>
+                    <ActiveNoteTabRefContext.Provider value={tabRef}>
+                        <NoteSidebarBody
+                            cm={slices.cm}
+                            myself={myself}
+                            rowNM={slices.rowNM}
+                            setMyself={setMyself}
+                            socket={socket}
+                            tem={slices.tem}
+                            useNM={slices.shellNM}
+                        />
+                    </ActiveNoteTabRefContext.Provider>
+                </NoteOpenTickContext.Provider>
             </ActiveNoteTabContext.Provider>
         </SidebarManagersContext.Provider>
     );
@@ -1073,23 +1088,20 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         [useNM.teamNoteFolderForest.rootFolders]
     );
 
-    // The open note sits in a folder another team shared with us, so its
-    // row is under Shared Notes — while the note itself stays a TEAM note
-    // (bucket 8) for the tab, the deep-link reveal and the delete path,
-    // all of which are keyed on the bucket. So the section highlight is
-    // redirected here instead of the note being relabelled, which would
-    // silently collapse the tree it lives in.
-    const openNoteIsInGuestFolder = useMemo(() => {
-        const noteId = useNM.currentMyNote?.noteId;
-        if (useNM.currentNoteType !== 8 || noteId == null) return false;
-        const folderId = folderIdOfNote(useNM.teamNoteMeta, noteId);
-        return folderId != null && isInGuestFolder(useNM.teamNoteFolders, folderId);
-    }, [
-        useNM.currentNoteType,
-        useNM.currentMyNote?.noteId,
-        useNM.teamNoteMeta,
-        useNM.teamNoteFolders,
-    ]);
+    // Which section lists the open tab's note, so that section unfolds (MIP-3418). A note in a
+    // folder another team shared with us is listed under Shared Notes, while the note itself stays
+    // a TEAM note (bucket 8) for the tab, the deep-link reveal and the delete path, all of which
+    // are keyed on the bucket.
+    const { sharedNoteMeta, teamNoteMeta, teamNoteFolders } = useNM;
+    const sectionOf = useCallback(
+        (tab: OpenNoteTab) =>
+            sectionOfTab(tab, {
+                isShared: (noteId) => sharedNoteMeta.some((n) => n.noteId === noteId),
+                isInGuestFolder: (noteId) =>
+                    isInGuestFolder(teamNoteFolders, folderIdOfNote(teamNoteMeta, noteId)),
+            }),
+        [sharedNoteMeta, teamNoteMeta, teamNoteFolders]
+    );
 
     // Same trees either way: a shared folder is still a team folder, with
     // the same rows, actions and role checks. Only which section it hangs
@@ -1281,6 +1293,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 droppableKind={2}
                 groupKey={key}
                 groupLabel={folder.title}
+                holdsTab={(tab) => tab.kind === "task" && folderHoldsNote(folder, tab.noteId)}
                 menuItems={buildTaskFolderMenuItems(projectId, folder.taskId)}
                 tooltip={folder.isMilestone ? t.notes.sidebar.milestoneLabel : undefined}
                 leadingIcon={
@@ -1440,15 +1453,16 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         groupedTaskNotes.map((projectGroup) => {
             const activeNoteId = useNM.currentTaskNote?.noteId;
             const projectKey = `project-${projectGroup.projectId}`;
-            const holdsActiveNote =
-                projectGroup.notes.some((note) => note.noteId === activeNoteId) ||
-                projectGroup.folders.some((folder) => folderHoldsNote(folder, activeNoteId));
+            const holds = (noteId: number | undefined) =>
+                projectGroup.notes.some((note) => note.noteId === noteId) ||
+                projectGroup.folders.some((folder) => folderHoldsNote(folder, noteId));
             return (
                 <GroupedNoteSection
                     key={projectKey}
-                    defaultExpanded={holdsActiveNote}
+                    defaultExpanded={holds(activeNoteId)}
                     groupKey={projectKey}
                     groupLabel={projectGroup.projectName}
+                    holdsTab={(tab) => tab.kind === "task" && holds(tab.noteId)}
                     // The project's own avatar in place of the generic
                     // folder glyph, so a project root reads the same here
                     // as it does in the task-note header.
@@ -1501,6 +1515,9 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                     defaultExpanded={sharer.notes.some(
                         (note) => note.noteId === useNM.currentMyNote?.noteId
                     )}
+                    holdsTab={(tab) =>
+                        sectionOf(tab) === 4 && sharer.notes.some((n) => n.noteId === tab.noteId)
+                    }
                 >
                     {sharer.notes.map((note) => renderSharedNoteTreeItem(note))}
                 </GroupedNoteSection>
@@ -1528,6 +1545,9 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 defaultExpanded={chatGroup.notes.some(
                     (note) => note.noteId === useNM.currentChatNote?.noteId
                 )}
+                holdsTab={(tab) =>
+                    tab.kind === "chat" && chatGroup.notes.some((n) => n.noteId === tab.noteId)
+                }
             >
                 <DroppableNoteList
                     containerId={chatContainerId(chatGroup.chatType, chatGroup.chatId)}
@@ -1897,9 +1917,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
             renderTree: null,
             renderGrouped: renderGroupedSharedNotes,
             isGrouped: true,
-            // Folders lent to us by another team live here, and their
-            // notes are bucket 8 — see `openNoteIsInGuestFolder`.
-            isCurrent: useNM.currentNoteType === 4 || openNoteIsInGuestFolder,
+            // Folders lent to us by another team live here too: see `sectionOf`.
         },
         // Team Notes — the shared "general" space. Sits with the two
         // personal-note buckets it shares storage with (type 8 is the
@@ -1913,7 +1931,6 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
             renderTree: null,
             renderGrouped: renderTeamNotesSection,
             isGrouped: true,
-            isCurrent: useNM.currentNoteType === 8 && !openNoteIsInGuestFolder,
             actions: useTEM.currentTeam.isGuest ? undefined : renderTeamNotesActions,
         },
         {
@@ -2055,8 +2072,8 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                                     actions={config.actions}
                                     dropTarget={config.dropTarget}
                                     icon={config.icon}
-                                    isCurrent={config.isCurrent}
                                     noteType={config.noteType}
+                                    sectionOf={sectionOf}
                                     title={config.title}
                                     useNM={rowNM}
                                 >

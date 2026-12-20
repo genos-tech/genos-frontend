@@ -43,7 +43,6 @@ const SHELL_NM = {
         "teamNoteMetaTree",
         "favoriteNotes",
         "recentNotes",
-        "currentNoteType",
         "currentMyNote",
         "currentTaskNote",
         "currentChatNote",

@@ -1,4 +1,4 @@
-import { memo, ReactNode, useEffect, useState } from "react";
+import { memo, ReactNode, useCallback, useEffect, useState } from "react";
 import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import { Box, List, ListItem } from "@mui/joy";
@@ -9,8 +9,10 @@ import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { g, type } from "../../../../theme/tokens";
 import { DroppableHeader, SidebarDndKind } from "../dnd/sidebarNoteDnd";
+import type { OpenNoteTab } from "../utils/openNote";
 import { useIsRevealHighlighted, useIsRevealOpen, useRevealNonce } from "../utils/sidebarReveal";
 import { highlightedFolderSx } from "./folderFavoriteStarHelpers";
+import { WhenNoteOpens } from "./WhenNoteOpens";
 
 interface GroupedNoteSectionProps {
     groupKey: string;
@@ -23,6 +25,10 @@ interface GroupedNoteSectionProps {
     tooltip?: string;
     children: ReactNode;
     defaultExpanded?: boolean;
+    // Is the open tab's note in here, at any depth? `defaultExpanded` only speaks when the open note
+    // moves IN from elsewhere; this also opens a folder that was folded by hand when another of its
+    // notes is opened (MIP-3418).
+    holdsTab?: (tab: OpenNoteTab) => boolean;
     // Replaces the default open/closed folder glyph for this row. Used
     // by milestone folders to show the same FlagRounded icon the task
     // page uses. Callers that omit it keep the folder icon.
@@ -48,12 +54,14 @@ function GroupedNoteSectionComponent({
     tooltip,
     children,
     defaultExpanded = false,
+    holdsTab,
     droppableId,
     droppableKind,
     leadingIcon,
     menuItems,
 }: GroupedNoteSectionProps) {
     const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+    const unfold = useCallback(() => setIsExpanded(true), []);
     // The rows of a folder nobody has opened are not mounted (MIP-1676). They used to be, behind a
     // collapsed (0fr) grid row, so every row of every closed folder was rendered, and re-rendered
     // on each commit of the app above it: with 720 task notes that was 22,000 DOM nodes and about
@@ -79,8 +87,8 @@ function GroupedNoteSectionComponent({
     //
     // Only ever opens (matching the note-tree rule in `useNoteManagement`):
     // this fires on the false → true transition, so a folder the user
-    // collapses by hand stays collapsed until a different note re-reveals
-    // it.
+    // collapses by hand stays collapsed until a note in it is opened
+    // (`holdsTab`).
     useEffect(() => {
         if (defaultExpanded) setIsExpanded(true);
     }, [defaultExpanded]);
@@ -164,6 +172,7 @@ function GroupedNoteSectionComponent({
 
     return (
         <Box key={groupKey} data-note-group-key={groupKey} role="none">
+            {holdsTab && <WhenNoteOpens holds={holdsTab} onOpens={unfold} />}
             <ListItem component="li" sx={{ p: 0 }} nested>
                 {droppableId && droppableKind ? (
                     <DroppableHeader containerId={droppableId} kind={droppableKind}>

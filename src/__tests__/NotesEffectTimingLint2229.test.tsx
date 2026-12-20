@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ACChatChildNotes } from "../features/notes/chat-notes/components/autocompletes/ACChatChildNotes";
 import { NoteTypeSection } from "../features/notes/common/components/NoteTypeSection";
+import { ActiveNoteTabContext } from "../features/notes/common/context/ActiveNoteTabContext";
 import { ACTaskNotes } from "../features/notes/task-notes/components/autocompletes/ACTaskNotes";
 import { ModalTeamFolderMembers } from "../features/notes/team-notes/modals/ModalTeamFolderMembers";
 import { ModalTeamFolderTags } from "../features/notes/team-notes/modals/ModalTeamFolderTags";
@@ -174,17 +175,18 @@ describe("the team folder dialogs", () => {
 });
 
 describe("a notes sidebar section", () => {
-    const view = (isCurrent: boolean) => (
+    const view = (hasNoteOpen: boolean) => (
         <CssVarsProvider>
-            <NoteTypeSection
-                icon={null}
-                isCurrent={isCurrent}
-                noteType={1}
-                title="My Notes"
-                useNM={{ setCurrentNoteType: vi.fn() } as never}
-            >
-                {null}
-            </NoteTypeSection>
+            <ActiveNoteTabContext.Provider value={hasNoteOpen ? { kind: "my", noteId: 1 } : null}>
+                <NoteTypeSection
+                    icon={null}
+                    noteType={1}
+                    title="My Notes"
+                    useNM={{ setCurrentNoteType: vi.fn() }}
+                >
+                    {null}
+                </NoteTypeSection>
+            </ActiveNoteTabContext.Provider>
         </CssVarsProvider>
     );
     const expanded = () =>

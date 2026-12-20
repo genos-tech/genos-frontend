@@ -54,6 +54,7 @@ import {
     noteTypeFromBucket,
     toBackendNoteType,
 } from "../../features/notes/common/utils/noteTypeAlias";
+import { requestSidebarReveal } from "../../features/notes/common/utils/sidebarReveal";
 import {
     addNoteFavorite,
     FavoriteNotesMetaResponse,
@@ -1961,6 +1962,8 @@ export const useNoteManagement = (
             expandFolder(id);
         }
         setCurrentNoteType(space === "team" ? 8 : 1);
+        // The section itself, which the folders above say nothing about (MIP-3418).
+        requestSidebarReveal({ space: space === "team" ? 8 : 1, groupKeys: [] });
         setHighlightedFolderId(folderId);
         if (highlightTimer.current) clearTimeout(highlightTimer.current);
         highlightTimer.current = setTimeout(() => setHighlightedFolderId(null), 2500);
