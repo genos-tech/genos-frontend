@@ -88,6 +88,8 @@ export interface GithubRepoOwner {
     /** "User" (personal account) or "Organization". */
     type: string;
     repo_count: number;
+    /** App connection: GitHub's install page aimed at THIS account (MIP-3419). */
+    install_url?: string;
 }
 
 /** One account the team's GitHub App is installed on (MIP-3419), with that installation's own

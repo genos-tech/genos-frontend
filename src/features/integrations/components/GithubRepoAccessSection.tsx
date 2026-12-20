@@ -107,7 +107,7 @@ export const GithubRepoAccessSection = ({
     // "Installed" + that installation's own settings page, or "Not installed" + a way to
     // install (an organization's non-owner is told who must act). Short text; the long
     // explanation is the tooltip, so it also works on touch.
-    const accountAction = (login: string, isOrg: boolean) => {
+    const accountAction = (login: string, isOrg: boolean, installUrl?: string) => {
         const inst = installationFor(login);
         const rp = t.integrations.github.repoAccess;
         if (inst) {
@@ -141,7 +141,7 @@ export const GithubRepoAccessSection = ({
                     <IconButton
                         aria-label={fmt(rp.installOnGithubFor, { account: login })}
                         component="a"
-                        href={data?.manage_url ?? undefined}
+                        href={installUrl ?? data?.manage_url ?? undefined}
                         rel="noreferrer"
                         size="sm"
                         target="_blank"
@@ -193,11 +193,6 @@ export const GithubRepoAccessSection = ({
 
                 <DataState
                     error={loadFailed}
-                    hasData={
-                        !loading &&
-                        !!data &&
-                        (data.owners.length > 0 || emptyInstallations.length > 0)
-                    }
                     loading={loading}
                     size="sm"
                     skeleton={<SkeletonRows count={3} />}
@@ -210,6 +205,11 @@ export const GithubRepoAccessSection = ({
                         onRetry: () => void load(),
                         "data-error": "github-repo-access",
                     }}
+                    hasData={
+                        !loading &&
+                        !!data &&
+                        (data.owners.length > 0 || emptyInstallations.length > 0)
+                    }
                 >
                     {data && (data.owners.length > 0 || emptyInstallations.length > 0) && (
                         <Stack spacing={0.5}>
@@ -271,7 +271,8 @@ export const GithubRepoAccessSection = ({
                                             {appMode &&
                                                 accountAction(
                                                     owner.login,
-                                                    owner.type === "Organization"
+                                                    owner.type === "Organization",
+                                                    owner.install_url
                                                 )}
                                         </Stack>
                                         {isOpen && (
