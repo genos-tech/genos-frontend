@@ -3443,6 +3443,8 @@ export const ja: DeepPartial<FullMessages> = {
                 empty: "リポジトリはまだ表示されていません。何らかの期待がある場合は、以下で再認証してください。",
                 org: "組織",
                 repoCount: "{count, plural, one {# リポジトリ} other {# リポジトリ}}",
+                publicRepoCount:
+                    "{count, plural, one {# 公開リポジトリ} other {# 公開リポジトリ}}",
                 truncated: "最近更新された 100 件のリポジトリを表示します。",
                 missingOrg:
                     "組織が見つかりませんか? GitHub で許可します。サードパーティ アプリを制限している組織の場合は、オーナーがリクエストを承認する必要があります。その後、ここで再承認して、新しいアクセスが有効になります。",
