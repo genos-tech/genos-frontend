@@ -68,7 +68,14 @@ describe("Repository access, App connection", () => {
     it("an account without the App says so and offers the install page", async () => {
         vi.mocked(listAccessibleRepos).mockResolvedValue({
             repos: [],
-            owners: [{ login: "other-org", type: "Organization", repo_count: 2 }],
+            owners: [
+                {
+                    login: "other-org",
+                    type: "Organization",
+                    repo_count: 2,
+                    install_url: `${INSTALL}/permissions?target_id=99`,
+                },
+            ],
             truncated: false,
             manage_url: INSTALL,
             installations: [inst(11, "genos-tech", "Organization")],
@@ -76,7 +83,8 @@ describe("Repository access, App connection", () => {
         renderCard();
         expect(await screen.findByText("Not installed")).toBeTruthy();
         const link = screen.getByRole("link", { name: /Install on other-org on GitHub/ });
-        expect(link.getAttribute("href")).toBe(INSTALL);
+        // Aimed at THAT account, not the generic page (which opened the wrong organization).
+        expect(link.getAttribute("href")).toBe(`${INSTALL}/permissions?target_id=99`);
         // An installation that shows no repositories yet still gets its row.
         expect(screen.getByText("genos-tech")).toBeTruthy();
         expect(
