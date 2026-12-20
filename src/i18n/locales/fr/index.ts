@@ -3490,6 +3490,7 @@ export const fr: DeepPartial<FullMessages> = {
                 empty: "Aucun dépôt visible. Si vous en attendez, réautorisez l'accès ci-dessous.",
                 org: "Organisation",
                 repoCount: "{count, plural, one {# dépôt} other {# dépôts}}",
+                publicRepoCount: "{count, plural, one {# dépôt public} other {# dépôts publics}}",
                 truncated: "Affichage des 100 dépôts les plus récemment mis à jour.",
                 missingOrg:
                     "Il manque une organisation ? Accordez-le sur GitHub (pour les organisations qui restreignent les applications tierces, un propriétaire doit approuver la demande), puis réautorisez-le ici pour que le nouvel accès prenne effet.",

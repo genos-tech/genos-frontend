@@ -3,6 +3,7 @@ import axios from "axios";
 import { getMessages } from "../../../i18n";
 import { authApi } from "../../../services/api";
 import { createRequestCache } from "../../../services/requestCache";
+import { activeTeamId } from "./activeTeam";
 
 export interface GithubPullSummary {
     title: string;
@@ -88,8 +89,8 @@ export interface GithubRepoOwner {
     /** "User" (personal account) or "Organization". */
     type: string;
     repo_count: number;
-    /** App connection: GitHub's install page aimed at THIS account (MIP-3419). */
-    install_url?: string;
+    /** GitHub's numeric id, sent back to open the App's install page on it (MIP-3419). */
+    account_id?: number | null;
 }
 
 /** One account the team's GitHub App is installed on (MIP-3419), with that installation's own
@@ -133,9 +134,12 @@ export const listAccessibleRepos = async (
     try {
         const api = authApi(accessToken);
         if (!api) return null;
+        const teamId = activeTeamId();
         const res = await api.get<GithubAccessibleReposResponse>(
             "/github/accessible-repos/",
-            noSharedToast
+            // The installations are the active team's: without it the server cannot tell which
+            // team a person in several means, and every account would read "Not installed".
+            { ...noSharedToast, params: teamId ? { team_id: teamId } : undefined }
         );
         return res.data;
     } catch (error) {

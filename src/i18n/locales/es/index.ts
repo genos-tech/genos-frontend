@@ -8588,6 +8588,7 @@ export const es: DeepPartial<FullMessages> = {
                 empty: "Aún no hay repos visibles. Si falta alguno, vuelve a autorizar el acceso.",
                 org: "Org.",
                 repoCount: "{count, plural, one {# repo} other {# repos}}",
+                publicRepoCount: "{count, plural, one {# repo público} other {# repos públicos}}",
                 truncated: "Mostrando los 100 repos actualizados más recientemente.",
                 missingOrg:
                     "¿Falta una organización? Concédele acceso en GitHub y vuelve a autorizar aquí para aplicar el cambio. Si restringe apps de terceros, un propietario deberá aprobar la solicitud.",

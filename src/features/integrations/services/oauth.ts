@@ -53,12 +53,17 @@ export const redirectToOAuthLogin = (
  * Returns false (and surfaces an error to the callback) if anything
  * fails before the redirect — the caller's UI should re-enable the
  * Connect button so the user can retry.
+ *
+ * `install` (GitHub App, MIP-3419) adds the App to one more account: the server answers with
+ * GitHub's install page, opened on `accountId` when given. It must start here and not from a
+ * plain link, because only this call signs the state the callback needs to link the account.
  */
 export const redirectToOAuthConnect = async (
     provider: "google" | "github",
     accessToken: string,
     next = "/workspace/integrations",
-    setErrorMessage?: (value: string) => void
+    setErrorMessage?: (value: string) => void,
+    install?: { accountId?: number }
 ): Promise<boolean> => {
     const messages = getMessages().integrations.errors;
     const api = authApi(accessToken);
@@ -78,7 +83,13 @@ export const redirectToOAuthConnect = async (
         const teamId = provider === "github" ? activeTeamId() : null;
         const res = await api.post<{ url: string }>(
             `/oauth/${provider}/initiate/`,
-            { intent: "connect", next, ...(teamId ? { team_id: teamId } : {}) },
+            {
+                intent: "connect",
+                next,
+                ...(teamId ? { team_id: teamId } : {}),
+                ...(install ? { install: true } : {}),
+                ...(install?.accountId ? { install_account_id: install.accountId } : {}),
+            },
             { withCredentials: true }
         );
         if (!res.data?.url) {

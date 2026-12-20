@@ -170,6 +170,7 @@ export const integrations = {
             empty: "No repositories are visible yet. If you expect some, re-authorize below.",
             org: "Org",
             repoCount: "{count, plural, one {# repo} other {# repos}}",
+            publicRepoCount: "{count, plural, one {# public repo} other {# public repos}}",
             truncated: "Showing the 100 most recently updated repositories.",
             missingOrg:
                 "Missing an organization? Grant it on GitHub — for orgs that restrict third-party apps an owner has to approve the request — then re-authorize here so the new access takes effect.",

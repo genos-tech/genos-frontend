@@ -23,6 +23,9 @@ import {
 } from "../services/github";
 import { redirectToOAuthConnect } from "../services/oauth";
 
+/** `installing` key of the button that names no account (a GitHub login is never empty). */
+const ANOTHER_ACCOUNT = "";
+
 /**
  * "Repository access" — which GitHub accounts and organizations Genos can
  * currently reach, and how to add one that's missing.
@@ -46,9 +49,9 @@ import { redirectToOAuthConnect } from "../services/oauth";
  * refreshes the token's grants.
  *
  * `appMode` (MIP-2090): the team's connection is the GitHub App, which DOES have a per-repo
- * selection, made on GitHub in the installation's settings. The panel then says so, points
- * `manage_url` there, and drops the re-authorize button (an installation change applies at once
- * and the App's token has no scopes to refresh).
+ * selection, made on GitHub in the installation's settings. The panel then says so, links each
+ * account's own settings or offers to install there (MIP-3419), and drops the re-authorize button
+ * (an installation change applies at once and the App's token has no scopes to refresh).
  */
 export const GithubRepoAccessSection = ({
     accessToken,
@@ -104,15 +107,29 @@ export const GithubRepoAccessSection = ({
         (i) => !ownerLogins.has(i.account_login.toLowerCase())
     );
 
+    // Installing goes through the server's connect call, never a plain link to GitHub: only a
+    // signed state lets the callback link the new installation to this team. The button stays
+    // busy until the browser leaves; it comes back only if the start failed.
+    const [installing, setInstalling] = useState<string | null>(null);
+    const startInstall = async (key: string, accountId?: number | null) => {
+        if (installing !== null) return;
+        setInstalling(key);
+        setError(null);
+        const ok = await redirectToOAuthConnect("github", getToken()!, undefined, setError, {
+            accountId: accountId ?? undefined,
+        });
+        if (!ok) setInstalling(null);
+    };
+
     // "Installed" + that installation's own settings page, or "Not installed" + a way to
     // install (an organization's non-owner is told who must act). Short text; the long
     // explanation is the tooltip, so it also works on touch.
-    const accountAction = (login: string, isOrg: boolean, installUrl?: string) => {
+    const accountAction = (login: string, isOrg: boolean, accountId?: number | null) => {
         const inst = installationFor(login);
         const rp = t.integrations.github.repoAccess;
         if (inst) {
             return (
-                <Stack alignItems="center" direction="row" spacing={0.5}>
+                <Stack alignItems="center" direction="row" spacing={0.5} sx={{ ml: "auto" }}>
                     <Chip color={inst.suspended ? "warning" : "success"} size="sm" variant="soft">
                         {rp.installed}
                     </Chip>
@@ -133,22 +150,21 @@ export const GithubRepoAccessSection = ({
             );
         }
         return (
-            <Stack alignItems="center" direction="row" spacing={0.5}>
+            <Stack alignItems="center" direction="row" spacing={0.5} sx={{ ml: "auto" }}>
                 <Chip color="warning" size="sm" variant="soft">
                     {rp.notInstalled}
                 </Chip>
                 <AppTooltip size="sm" title={isOrg ? rp.askOrgOwner : rp.installOnGithub}>
-                    <IconButton
+                    <Button
                         aria-label={fmt(rp.installOnGithubFor, { account: login })}
-                        component="a"
-                        href={installUrl ?? data?.manage_url ?? undefined}
-                        rel="noreferrer"
+                        disabled={installing !== null && installing !== login}
+                        loading={installing === login}
                         size="sm"
-                        target="_blank"
-                        variant="plain"
+                        variant="outlined"
+                        onClick={() => void startInstall(login, accountId)}
                     >
-                        <OpenInNewRoundedIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
+                        {t.integrations.connections.githubApp.install}
+                    </Button>
                 </AppTooltip>
             </Stack>
         );
@@ -220,10 +236,17 @@ export const GithubRepoAccessSection = ({
                                 );
                                 return (
                                     <Box key={owner.login}>
-                                        <Stack alignItems="center" direction="row" spacing={0.5}>
+                                        {/* On a phone the status and its button drop below the name
+                                            instead of running off the card. */}
+                                        <Stack
+                                            alignItems="center"
+                                            direction="row"
+                                            sx={{ flexWrap: "wrap", columnGap: 0.5 }}
+                                        >
                                             <Clickable
                                                 sx={{
-                                                    flex: 1,
+                                                    flex: "1 1 260px",
+                                                    minWidth: 0,
                                                     display: "flex",
                                                     alignItems: "center",
                                                     flexDirection: "row",
@@ -253,13 +276,21 @@ export const GithubRepoAccessSection = ({
                                                 <Box sx={{ flex: 1 }} />
                                                 <Typography
                                                     level="body-xs"
-                                                    sx={{ color: "text.tertiary" }}
+                                                    sx={{
+                                                        color: "text.tertiary",
+                                                        whiteSpace: "nowrap",
+                                                    }}
                                                 >
+                                                    {/* Without the App on an account GitHub shows
+                                                        only its public repos: say so, or a missing
+                                                        private one looks like a bug. */}
                                                     {fmt(
-                                                        t.integrations.github.repoAccess.repoCount,
-                                                        {
-                                                            count: owner.repo_count,
-                                                        }
+                                                        appMode && !installationFor(owner.login)
+                                                            ? t.integrations.github.repoAccess
+                                                                  .publicRepoCount
+                                                            : t.integrations.github.repoAccess
+                                                                  .repoCount,
+                                                        { count: owner.repo_count }
                                                     )}
                                                 </Typography>
                                                 {isOpen ? (
@@ -272,7 +303,7 @@ export const GithubRepoAccessSection = ({
                                                 accountAction(
                                                     owner.login,
                                                     owner.type === "Organization",
-                                                    owner.install_url
+                                                    owner.account_id
                                                 )}
                                         </Stack>
                                         {isOpen && (
@@ -360,7 +391,18 @@ export const GithubRepoAccessSection = ({
                             : t.integrations.github.repoAccess.missingOrg}
                     </Typography>
                     <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
-                        {data?.manage_url && (
+                        {appMode && (
+                            <Button
+                                disabled={installing !== null && installing !== ANOTHER_ACCOUNT}
+                                loading={installing === ANOTHER_ACCOUNT}
+                                size="sm"
+                                variant="outlined"
+                                onClick={() => void startInstall(ANOTHER_ACCOUNT)}
+                            >
+                                {t.integrations.github.repoAccess.installAnother}
+                            </Button>
+                        )}
+                        {!appMode && data?.manage_url && (
                             <Button
                                 component="a"
                                 endDecorator={<OpenInNewRoundedIcon />}
@@ -370,9 +412,7 @@ export const GithubRepoAccessSection = ({
                                 target="_blank"
                                 variant="outlined"
                             >
-                                {appMode
-                                    ? t.integrations.github.repoAccess.installAnother
-                                    : t.integrations.github.repoAccess.manage}
+                                {t.integrations.github.repoAccess.manage}
                             </Button>
                         )}
                         {!appMode && (

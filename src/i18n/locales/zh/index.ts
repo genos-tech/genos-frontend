@@ -3296,6 +3296,7 @@ export const zh: DeepPartial<FullMessages> = {
                 empty: "尚无可见仓库。若应有仓库，请在下方重新授权。",
                 org: "组织",
                 repoCount: "{count, plural, one {# 个仓库} other {# 个仓库}}",
+                publicRepoCount: "{count, plural, one {# 个公开仓库} other {# 个公开仓库}}",
                 truncated: "显示最近更新的 100 个仓库。",
                 missingOrg:
                     "缺少组织？在 GitHub 上授予权限（对于限制第三方应用的组织，所有者必须批准该请求），然后在此处重新授权，以便新的访问权限生效。",
