@@ -8597,6 +8597,15 @@ export const es: DeepPartial<FullMessages> = {
                     "¿Falta una organización o un repositorio? Instala la app allí o añade el repositorio en los ajustes de la instalación en GitHub y pulsa Actualizar.",
                 manage: "Gestionar acceso en GitHub",
                 reauthorize: "Volver a autorizar GitHub",
+                installed: "Instalada",
+                notInstalled: "No instalada",
+                installationSettings: "Ajustes de la instalación en GitHub",
+                installationSettingsFor: "Ajustes de {account} en GitHub",
+                installOnGithub: "Instalar la app en GitHub",
+                installOnGithubFor: "Instalar en {account} en GitHub",
+                askOrgOwner:
+                    "Pide a un propietario de la organización que instale la app o apruebe la solicitud.",
+                installAnother: "Instalar en otra cuenta",
             },
         },
         locked: {

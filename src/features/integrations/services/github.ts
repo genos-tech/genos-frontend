@@ -90,6 +90,17 @@ export interface GithubRepoOwner {
     repo_count: number;
 }
 
+/** One account the team's GitHub App is installed on (MIP-3419), with that installation's own
+ *  settings page on GitHub. Present on an App connection only. */
+export interface GithubRepoInstallation {
+    installation_id: number;
+    account_login: string;
+    account_type: string;
+    repository_selection: string;
+    suspended: boolean;
+    manage_url: string;
+}
+
 export interface GithubAccessibleReposResponse {
     repos: GithubRepoSummary[];
     owners: GithubRepoOwner[];
@@ -100,6 +111,8 @@ export interface GithubAccessibleReposResponse {
      *  App connection (MIP-2090): the GitHub App's own page, where each installation's
      *  repositories are chosen. */
     manage_url: string | null;
+    /** App connection: one row per installed account. Absent or empty otherwise. */
+    installations?: GithubRepoInstallation[];
 }
 
 /**

@@ -78,7 +78,7 @@ describe("GitHub tab", () => {
         expect(screen.queryByTestId("register-repo")).toBeNull();
         expect(screen.queryByText("Auto-close tasks when their PR is merged")).toBeNull();
         expect(screen.queryByRole("button", { name: "Re-authorize GitHub" })).toBeNull();
-        const manage = await screen.findByRole("link", { name: /Manage access on GitHub/ });
+        const manage = await screen.findByRole("link", { name: /Install on another account/ });
         expect(manage.getAttribute("href")).toBe(
             "https://github.com/apps/genos-test-app/installations/new"
         );
