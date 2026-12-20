@@ -7,7 +7,7 @@ import LockRoundedIcon from "@mui/icons-material/LockRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
-import { Alert, Box, Button, Card, Chip, Divider, Stack, Typography } from "@mui/joy";
+import { Alert, Box, Button, Card, Chip, Divider, IconButton, Stack, Typography } from "@mui/joy";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { Clickable } from "../../../components/ui/Clickable";
@@ -92,6 +92,68 @@ export const GithubRepoAccessSection = ({
         void load();
     }, [load, sessionKey]);
 
+    // App connection (MIP-3419): each installed account has its own settings page; an account
+    // with repos here but no installation, or an installation with no visible repos, still
+    // gets a row, so every account the person belongs to says where to go next.
+    const installationFor = (login: string) =>
+        (data?.installations ?? []).find(
+            (i) => i.account_login.toLowerCase() === login.toLowerCase()
+        );
+    const ownerLogins = new Set((data?.owners ?? []).map((o) => o.login.toLowerCase()));
+    const emptyInstallations = (data?.installations ?? []).filter(
+        (i) => !ownerLogins.has(i.account_login.toLowerCase())
+    );
+
+    // "Installed" + that installation's own settings page, or "Not installed" + a way to
+    // install (an organization's non-owner is told who must act). Short text; the long
+    // explanation is the tooltip, so it also works on touch.
+    const accountAction = (login: string, isOrg: boolean) => {
+        const inst = installationFor(login);
+        const rp = t.integrations.github.repoAccess;
+        if (inst) {
+            return (
+                <Stack alignItems="center" direction="row" spacing={0.5}>
+                    <Chip color={inst.suspended ? "warning" : "success"} size="sm" variant="soft">
+                        {rp.installed}
+                    </Chip>
+                    <AppTooltip size="sm" title={rp.installationSettings}>
+                        <IconButton
+                            aria-label={fmt(rp.installationSettingsFor, { account: login })}
+                            component="a"
+                            href={inst.manage_url}
+                            rel="noreferrer"
+                            size="sm"
+                            target="_blank"
+                            variant="plain"
+                        >
+                            <OpenInNewRoundedIcon sx={{ fontSize: 16 }} />
+                        </IconButton>
+                    </AppTooltip>
+                </Stack>
+            );
+        }
+        return (
+            <Stack alignItems="center" direction="row" spacing={0.5}>
+                <Chip color="warning" size="sm" variant="soft">
+                    {rp.notInstalled}
+                </Chip>
+                <AppTooltip size="sm" title={isOrg ? rp.askOrgOwner : rp.installOnGithub}>
+                    <IconButton
+                        aria-label={fmt(rp.installOnGithubFor, { account: login })}
+                        component="a"
+                        href={data?.manage_url ?? undefined}
+                        rel="noreferrer"
+                        size="sm"
+                        target="_blank"
+                        variant="plain"
+                    >
+                        <OpenInNewRoundedIcon sx={{ fontSize: 16 }} />
+                    </IconButton>
+                </AppTooltip>
+            </Stack>
+        );
+    };
+
     const ownerIcon = (owner: GithubRepoOwner) =>
         owner.type === "Organization" ? (
             <ApartmentRoundedIcon sx={{ fontSize: 18, color: "primary.500" }} />
@@ -131,7 +193,11 @@ export const GithubRepoAccessSection = ({
 
                 <DataState
                     error={loadFailed}
-                    hasData={!loading && !!data && data.owners.length > 0}
+                    hasData={
+                        !loading &&
+                        !!data &&
+                        (data.owners.length > 0 || emptyInstallations.length > 0)
+                    }
                     loading={loading}
                     size="sm"
                     skeleton={<SkeletonRows count={3} />}
@@ -145,7 +211,7 @@ export const GithubRepoAccessSection = ({
                         "data-error": "github-repo-access",
                     }}
                 >
-                    {data && data.owners.length > 0 && (
+                    {data && (data.owners.length > 0 || emptyInstallations.length > 0) && (
                         <Stack spacing={0.5}>
                             {data.owners.map((owner) => {
                                 const isOpen = expandedOwner === owner.login;
@@ -154,46 +220,60 @@ export const GithubRepoAccessSection = ({
                                 );
                                 return (
                                     <Box key={owner.login}>
-                                        <Clickable
-                                            sx={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                flexDirection: "row",
-                                                gap: 1,
-                                                py: 0.75,
-                                                px: 1,
-                                                borderRadius: "sm",
-                                                cursor: "pointer",
-                                                "&:hover": { bgcolor: "background.level1" },
-                                            }}
-                                            onActivate={() =>
-                                                setExpandedOwner(isOpen ? null : owner.login)
-                                            }
-                                        >
-                                            {ownerIcon(owner)}
-                                            <Typography level="body-sm" sx={{ fontWeight: 600 }}>
-                                                {owner.login}
-                                            </Typography>
-                                            {owner.type === "Organization" && (
-                                                <Chip color="primary" size="sm" variant="soft">
-                                                    {t.integrations.github.repoAccess.org}
-                                                </Chip>
-                                            )}
-                                            <Box sx={{ flex: 1 }} />
-                                            <Typography
-                                                level="body-xs"
-                                                sx={{ color: "text.tertiary" }}
+                                        <Stack alignItems="center" direction="row" spacing={0.5}>
+                                            <Clickable
+                                                sx={{
+                                                    flex: 1,
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    flexDirection: "row",
+                                                    gap: 1,
+                                                    py: 0.75,
+                                                    px: 1,
+                                                    borderRadius: "sm",
+                                                    cursor: "pointer",
+                                                    "&:hover": { bgcolor: "background.level1" },
+                                                }}
+                                                onActivate={() =>
+                                                    setExpandedOwner(isOpen ? null : owner.login)
+                                                }
                                             >
-                                                {fmt(t.integrations.github.repoAccess.repoCount, {
-                                                    count: owner.repo_count,
-                                                })}
-                                            </Typography>
-                                            {isOpen ? (
-                                                <ExpandLessRoundedIcon sx={{ fontSize: 18 }} />
-                                            ) : (
-                                                <ExpandMoreRoundedIcon sx={{ fontSize: 18 }} />
-                                            )}
-                                        </Clickable>
+                                                {ownerIcon(owner)}
+                                                <Typography
+                                                    level="body-sm"
+                                                    sx={{ fontWeight: 600 }}
+                                                >
+                                                    {owner.login}
+                                                </Typography>
+                                                {owner.type === "Organization" && (
+                                                    <Chip color="primary" size="sm" variant="soft">
+                                                        {t.integrations.github.repoAccess.org}
+                                                    </Chip>
+                                                )}
+                                                <Box sx={{ flex: 1 }} />
+                                                <Typography
+                                                    level="body-xs"
+                                                    sx={{ color: "text.tertiary" }}
+                                                >
+                                                    {fmt(
+                                                        t.integrations.github.repoAccess.repoCount,
+                                                        {
+                                                            count: owner.repo_count,
+                                                        }
+                                                    )}
+                                                </Typography>
+                                                {isOpen ? (
+                                                    <ExpandLessRoundedIcon sx={{ fontSize: 18 }} />
+                                                ) : (
+                                                    <ExpandMoreRoundedIcon sx={{ fontSize: 18 }} />
+                                                )}
+                                            </Clickable>
+                                            {appMode &&
+                                                accountAction(
+                                                    owner.login,
+                                                    owner.type === "Organization"
+                                                )}
+                                        </Stack>
                                         {isOpen && (
                                             <Stack spacing={0.25} sx={{ pl: 4, pb: 0.75 }}>
                                                 {ownerRepos.map((repo) => (
@@ -234,6 +314,30 @@ export const GithubRepoAccessSection = ({
                                     </Box>
                                 );
                             })}
+                            {appMode &&
+                                emptyInstallations.map((inst) => (
+                                    <Stack
+                                        key={inst.installation_id}
+                                        alignItems="center"
+                                        direction="row"
+                                        spacing={0.5}
+                                        sx={{ py: 0.75, px: 1 }}
+                                    >
+                                        {ownerIcon({
+                                            login: inst.account_login,
+                                            type: inst.account_type,
+                                            repo_count: 0,
+                                        })}
+                                        <Typography level="body-sm" sx={{ fontWeight: 600 }}>
+                                            {inst.account_login}
+                                        </Typography>
+                                        <Box sx={{ flex: 1 }} />
+                                        {accountAction(
+                                            inst.account_login,
+                                            inst.account_type === "Organization"
+                                        )}
+                                    </Stack>
+                                ))}
                             {data.truncated && (
                                 <Typography
                                     level="body-xs"
@@ -265,7 +369,9 @@ export const GithubRepoAccessSection = ({
                                 target="_blank"
                                 variant="outlined"
                             >
-                                {t.integrations.github.repoAccess.manage}
+                                {appMode
+                                    ? t.integrations.github.repoAccess.installAnother
+                                    : t.integrations.github.repoAccess.manage}
                             </Button>
                         )}
                         {!appMode && (

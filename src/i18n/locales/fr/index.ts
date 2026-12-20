@@ -3499,6 +3499,15 @@ export const fr: DeepPartial<FullMessages> = {
                     "Il manque une organisation ou un dépôt ? Installez l'app à cet endroit ou ajoutez le dépôt dans les paramètres de l'installation sur GitHub, puis appuyez sur Actualiser.",
                 manage: "Gérer l'accès sur GitHub",
                 reauthorize: "Réautoriser GitHub",
+                installed: "Installée",
+                notInstalled: "Non installée",
+                installationSettings: "Paramètres de l'installation sur GitHub",
+                installationSettingsFor: "Paramètres de {account} sur GitHub",
+                installOnGithub: "Installer l'application sur GitHub",
+                installOnGithubFor: "Installer sur {account} sur GitHub",
+                askOrgOwner:
+                    "Demandez à un propriétaire de l'organisation d'installer l'application ou d'approuver la demande.",
+                installAnother: "Installer sur un autre compte",
             },
         },
         locked: {
