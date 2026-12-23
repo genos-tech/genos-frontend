@@ -784,6 +784,28 @@ export const hi: DeepPartial<FullMessages> = {
             alreadyHere: "इस डिवाइस पर आपके खाते की पासकी पहले से है।",
             invalidName: "नाम के लिए 1 से 64 अक्षर इस्तेमाल करें।",
         },
+        phones: {
+            title: "साइन इन किए हुए फ़ोन",
+            description: "Genos ऐप में आपके खाते से साइन इन किए हुए फ़ोन।",
+            lost: "फ़ोन खो गया?",
+            lostHelp:
+                "उसे यहाँ साइन आउट करें। फ़ोन अगली बार ऑनलाइन होने पर 30 मिनट के भीतर साइन-इन स्क्रीन दिखाएगा।",
+            none: "कोई फ़ोन साइन इन नहीं है।",
+            iphone: "iPhone ऐप",
+            signedIn: "साइन इन: {when}",
+            lastUsed: "आखिरी उपयोग: {when}",
+            signOut: "साइन आउट करें",
+            signOutAll: "सभी फ़ोन साइन आउट करें",
+            signOutTitle: "इस फ़ोन को साइन आउट करें?",
+            signOutBody: "इस पर दोबारा Genos इस्तेमाल करने के लिए फिर से साइन इन करना होगा।",
+            signOutAllTitle: "सभी फ़ोन साइन आउट करें?",
+            signOutAllBody: "हर फ़ोन पर फिर से साइन इन करना होगा। यह ब्राउज़र साइन इन रहेगा।",
+            signedOut: "फ़ोन साइन आउट हो गया",
+            allSignedOut: "सभी फ़ोन साइन आउट हो गए",
+            confirmDescription:
+                "आपकी सुरक्षा के लिए, फ़ोन को साइन आउट करने से पहले अपना पासवर्ड डालें। कुछ मिनट तक दोबारा नहीं पूछा जाएगा।",
+            loadFailed: "साइन इन किए हुए फ़ोन लोड नहीं हो सके।",
+        },
         twoFactor: {
             title: "दो-चरणीय सत्यापन",
             description:
@@ -1231,6 +1253,9 @@ export const hi: DeepPartial<FullMessages> = {
                     "alert.export": "अलर्ट: डेटा एक्सपोर्ट हुआ",
                     "alert.forbidden_burst": "अलर्ट: कई अनुरोध अस्वीकृत हुए",
                     "session.refresh_reused": "सत्र समाप्त: साइन-इन टोकन दोबारा इस्तेमाल हुआ",
+                    "session.renewals_crossed": "फ़ोन साइन आउट: सत्र एक साथ दो बार नवीनीकृत हुआ",
+                    "session.dropped_token_used": "फ़ोन: पुराना सत्र टोकन इस्तेमाल हुआ",
+                    "session.phone_signed_out": "सेटिंग्स से फ़ोन साइन आउट किया गया",
                     "recent_auth.failed": "पहचान की पुष्टि विफल",
                     "invite.revoked": "आमंत्रण रद्द किया गया",
                     "sample_data.removed": "नमूना डेटा हटाया गया",

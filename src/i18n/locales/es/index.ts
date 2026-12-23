@@ -796,6 +796,29 @@ export const es: DeepPartial<FullMessages> = {
             alreadyHere: "Este dispositivo ya tiene una llave de acceso para tu cuenta.",
             invalidName: "Usa de 1 a 64 caracteres para el nombre.",
         },
+        phones: {
+            title: "Teléfonos con sesión iniciada",
+            description: "Teléfonos con sesión iniciada en tu cuenta en la app de Genos.",
+            lost: "¿Has perdido uno?",
+            lostHelp:
+                "Cierra su sesión aquí. El teléfono mostrará la pantalla de inicio de sesión la próxima vez que se conecte, en un máximo de 30 minutos.",
+            none: "Ningún teléfono tiene la sesión iniciada.",
+            iphone: "App para iPhone",
+            signedIn: "Sesión iniciada: {when}",
+            lastUsed: "Último uso: {when}",
+            signOut: "Cerrar sesión",
+            signOutAll: "Cerrar sesión en todos los teléfonos",
+            signOutTitle: "¿Cerrar la sesión de este teléfono?",
+            signOutBody: "Para volver a usar Genos en él, tendrás que iniciar sesión de nuevo.",
+            signOutAllTitle: "¿Cerrar la sesión de todos los teléfonos?",
+            signOutAllBody:
+                "Habrá que iniciar sesión de nuevo en cada teléfono. Este navegador mantiene la sesión.",
+            signedOut: "Sesión del teléfono cerrada",
+            allSignedOut: "Sesión cerrada en todos los teléfonos",
+            confirmDescription:
+                "Por tu seguridad, escribe tu contraseña antes de cerrar la sesión de un teléfono. No se te volverá a pedir durante unos minutos.",
+            loadFailed: "No se pudieron cargar tus teléfonos con sesión iniciada.",
+        },
         twoFactor: {
             title: "Verificación en dos pasos",
             description:
@@ -2740,6 +2763,10 @@ export const es: DeepPartial<FullMessages> = {
                     "alert.forbidden_burst": "Alerta: muchas solicitudes rechazadas",
                     "session.refresh_reused":
                         "Sesión finalizada: token de inicio de sesión reutilizado",
+                    "session.renewals_crossed":
+                        "Teléfono desconectado: sesión renovada dos veces a la vez",
+                    "session.dropped_token_used": "Teléfono: token de sesión anticuado usado",
+                    "session.phone_signed_out": "Sesión del teléfono cerrada desde Ajustes",
                     "recent_auth.failed": "Error al confirmar la identidad",
                     "invite.revoked": "Invitación revocada",
                     "sample_data.removed": "Datos de muestra eliminados",

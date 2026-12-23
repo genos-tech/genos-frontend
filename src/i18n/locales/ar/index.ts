@@ -773,6 +773,28 @@ export const ar: DeepPartial<FullMessages> = {
             alreadyHere: "يوجد على هذا الجهاز مفتاح مرور لحسابك بالفعل.",
             invalidName: "استخدم من حرف إلى 64 حرفاً للاسم.",
         },
+        phones: {
+            title: "الهواتف المسجّل دخولها",
+            description: "الهواتف المسجّل دخولها إلى حسابك في تطبيق Genos.",
+            lost: "هل فقدت هاتفاً؟",
+            lostHelp:
+                "سجّل خروجه من هنا. سيعرض الهاتف شاشة تسجيل الدخول عند اتصاله بالإنترنت في المرة القادمة، خلال 30 دقيقة.",
+            none: "لا يوجد هاتف مسجّل دخوله.",
+            iphone: "تطبيق iPhone",
+            signedIn: "تسجيل الدخول: {when}",
+            lastUsed: "آخر استخدام: {when}",
+            signOut: "تسجيل الخروج",
+            signOutAll: "تسجيل الخروج من كل الهواتف",
+            signOutTitle: "هل تريد تسجيل خروج هذا الهاتف؟",
+            signOutBody: "لاستخدام Genos عليه من جديد، يجب تسجيل الدخول مرة أخرى.",
+            signOutAllTitle: "هل تريد تسجيل الخروج من كل الهواتف؟",
+            signOutAllBody: "سيحتاج كل هاتف إلى تسجيل دخول جديد. يبقى هذا المتصفح مسجّلاً دخوله.",
+            signedOut: "تم تسجيل خروج الهاتف",
+            allSignedOut: "تم تسجيل الخروج من كل الهواتف",
+            confirmDescription:
+                "حفاظاً على أمانك، أدخل كلمة المرور قبل تسجيل خروج هاتف. لن يُطلب منك ذلك مجدداً لبضع دقائق.",
+            loadFailed: "تعذّر تحميل الهواتف المسجّل دخولها.",
+        },
         twoFactor: {
             title: "التحقق بخطوتين",
             description:
@@ -2677,6 +2699,10 @@ export const ar: DeepPartial<FullMessages> = {
                     "alert.export": "تنبيه: تصدير بيانات",
                     "alert.forbidden_burst": "تنبيه: طلبات كثيرة مرفوضة",
                     "session.refresh_reused": "انتهت الجلسة: رمز مُعاد استخدامه",
+                    "session.renewals_crossed":
+                        "تم تسجيل خروج الهاتف: جُدّدت الجلسة مرتين في آن واحد",
+                    "session.dropped_token_used": "الهاتف: استُخدم رمز جلسة قديم",
+                    "session.phone_signed_out": "تم تسجيل خروج الهاتف من الإعدادات",
                     "recent_auth.failed": "فشل تأكيد الهوية",
                     "invite.revoked": "إبطال دعوة",
                     "sample_data.removed": "حذف البيانات التجريبية",
