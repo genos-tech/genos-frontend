@@ -121,7 +121,7 @@ describe("rail buttons", () => {
             expect(cssOf(screen.getByText(label)), label).toMatch(/white-space:\s*nowrap/);
         }
         // RAIL_BUTTON_PX = 0.5 (4px): Geist's "Sign out" no longer fit at 10px (MIP-1118).
-        expect(cssOf(button("Sign out"))).toMatch(/padding:\s*\d+px 4px/);
+        expect(cssOf(button("Sign out"))).toMatch(/padding:[^;]*(\dpx|\)) 4px;/);
     });
 
     it("selected is medium over a regular rest weight: the cue that is not a colour", () => {
