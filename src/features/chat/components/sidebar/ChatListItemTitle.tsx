@@ -9,6 +9,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { g, type } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { AllChatProps } from "../../../../types/chat";
+import { HuddleListMarker } from "../../../huddle/HuddleListMarker";
 import { mdmChatName } from "../../utils/mdmChatName";
 import { ChatListItemTags } from "./ChatListItemTags";
 
@@ -89,6 +90,7 @@ export const ChatListItemTitle: React.FC<ChatListItemTitleProps> = ({
                         <bdi className="g-bidi-island">{displayName}</bdi>
                         {isYou ? ` ${t.chat.sidebar.youSuffix}` : ""}
                     </Box>
+                    <HuddleListMarker channelId={chat.chatId} />
                     {/* Never a hover-only affordance: people outside the
                         company are in this room, and that has to be
                         visible at a glance before anything is typed.

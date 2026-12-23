@@ -1733,6 +1733,15 @@ export const ja: DeepPartial<FullMessages> = {
             copied: "コピーしました！",
             copyTooltip: "クリックしてコピー",
         },
+        huddle: {
+            start: "ハドルを開始",
+            join: "参加",
+            joinAria: "ハドルに参加（{count, plural, other {#人}}が参加中）",
+            inThis: "このハドルに参加中です",
+            full: "このハドルは満員です（{count, plural, other {#人}}）",
+            live: "ハドル中（{count, plural, other {#人}}）",
+            reload: "Genos が更新されました。ハドルを開くには、ページを再読み込みしてください。",
+        },
         headers: {
             markAllReadAria: "このチャットをすべて既読にする",
             createNewTaskTooltip: "新規タスクを作成",
@@ -3104,6 +3113,111 @@ export const ja: DeepPartial<FullMessages> = {
         emptyTasks: "タスクを開くと、ここに一覧表示されます。",
         emptyNotes: "ノートを開くと、ここに一覧表示されます。",
         clear: "履歴をクリア",
+    },
+    huddle: {
+        region: "{chat} のハドル",
+        controls: {
+            mute: "ミュート",
+            unmute: "ミュートを解除",
+            cameraOn: "カメラをオンにする",
+            cameraOff: "カメラをオフにする",
+            share: "画面を共有",
+            stopShare: "共有を停止",
+            openFull: "全画面で開く",
+            closeFull: "Genos に戻る",
+            leave: "退出",
+        },
+        people: {
+            you: "あなた",
+            someone: "メンバー",
+            muted: "{name}（マイクオフ）",
+            speaking: "{name}さんが話しています",
+            screenOf: "{name}さんの画面",
+            youShare: "画面を共有しています",
+            inHuddle: "{count, plural, other {#人}}がこのハドルに参加中",
+        },
+        messages: {
+            connecting: "接続中…",
+            alone: "参加者はあなただけです。あと{minutes}分で終了します",
+            stay: "続ける",
+            lost: "接続が切れました。再接続しています…",
+            rejoin: "再参加",
+            moved: "このハドルは別の端末に移りました",
+            moveHere: "こちらに移す",
+            soundBlocked: "ブラウザが音声を止めています",
+            soundOn: "音声をオンにする",
+            howToAllow: "許可する方法",
+            tryAgain: "もう一度試す",
+            close: "メッセージを閉じる",
+        },
+        problems: {
+            microphone: {
+                blocked: "Genos がマイクを使用できません",
+                missing: "マイクが見つかりません",
+                busy: "別のアプリがマイクを使用しています",
+                other: "マイクを開始できませんでした",
+            },
+            camera: {
+                blocked: "Genos がカメラを使用できません",
+                missing: "カメラが見つかりません",
+                busy: "別のアプリがカメラを使用しています",
+                other: "カメラを開始できませんでした",
+            },
+            screen: {
+                blocked: "画面を共有できませんでした",
+                missing: "画面を共有できませんでした",
+                busy: "画面を共有できませんでした",
+                other: "画面を共有できませんでした",
+            },
+        },
+        allow: {
+            title: "マイクとカメラを許可する",
+            intro: "相手の声はもう聞こえています。声や映像を届けるには：",
+            done: "完了、もう一度試す",
+            chrome: {
+                open: "アドレスバーの先頭にあるアイコンをクリックします。",
+                allow: "「マイク」と「カメラ」をオンにします。",
+            },
+            firefox: {
+                open: "アドレスバーの、斜線の入ったマイクまたはカメラをクリックします。",
+                allow: "× でブロックを解除します。",
+            },
+            safari: {
+                open: "メニューバーの「Safari」から「このWebサイトでの設定」を開きます。",
+                allow: "「マイク」と「カメラ」を「許可」にします。",
+            },
+            ios: {
+                open: "「設定」アプリで「アプリ」を開き、お使いのブラウザを選びます。",
+                allow: "「マイク」と「カメラ」をオンにします。",
+            },
+            desktop: {
+                open: "Genos のデスクトップアプリは、まだマイクとカメラに対応していません。",
+                allow: "ブラウザで Genos を開いて参加してください。",
+            },
+            system: "まだ使えませんか？パソコンやスマートフォンのプライバシー設定で、ブラウザがブロックされていることがあります。",
+        },
+        over: {
+            ended: "ハドルが終了しました。",
+            removed:
+                "ハドルから外されました。まだこのチャットのメンバーなら、もう一度参加できます。",
+            alone: "10分間ひとりだったため、ハドルが終了しました。",
+        },
+        refused: {
+            huddle_full: "このハドルは満員です。",
+            huddles_unavailable:
+                "現在ハドルを利用できません。1分ほどしてからもう一度お試しください。",
+            huddle_minutes_used:
+                "チームの今月のハドル時間を使い切りました。毎月1日に新しい時間が加わります。",
+            huddle_ended:
+                "このハドルは終了しました。ヘッドセットをクリックすると、新しく始められます。",
+            huddle_demo: "デモではハドルを利用できません。",
+            self_chat: "ハドルには、チャットに自分以外の人が必要です。",
+            archived: "このチャットはアーカイブ済みです。ハドルを始めるには復元してください。",
+            not_in_chat: "このチャットのメンバーではなくなりました。",
+            too_many_tries: "試行回数が多すぎます。1分ほど待ってからもう一度お試しください。",
+            unreachable: "Genos に接続できません。接続を確認して、もう一度お試しください。",
+            failed: "ハドルを開けませんでした。もう一度お試しください。",
+        },
     },
     inbox: {
         title: "受信箱",

@@ -56,6 +56,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
         count: 1,
         why: 'Escape dismisses the "Ask Genos" button next to selected text (MIP-1058); not a shortcut anyone looks up, and the listener exists only while the button is showing',
     },
+    "features/huddle/HuddleFullView.tsx": {
+        count: 1,
+        why: "Escape closes a huddle's full view (MIP-3532): the focus can fall back to the page when a control goes away, so the view's own onKeyDown would miss it; not a shortcut anyone looks up, and the listener exists only while the view is open",
+    },
     "hooks/common/useNoteListsOnDemand.ts": {
         count: 1,
         why: "not a shortcut: any key in a text field loads the note lists the `#` menu reads (MIP-2725); it handles no key and prevents nothing",

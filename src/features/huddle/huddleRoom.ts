@@ -1,0 +1,182 @@
+/**
+ * LiveKit, behind the few words the call needs (MIP-3532). The only file that imports
+ * `livekit-client`; it is fetched when a huddle opens, never before.
+ */
+import {
+    DisconnectReason,
+    MediaDeviceFailure,
+    Room,
+    RoomEvent,
+    setLogLevel,
+    Track,
+    type Participant,
+} from "livekit-client";
+
+import type { CallPerson, DeviceTrouble } from "./types";
+
+setLogLevel("warn");
+
+/** What a closed connection means for the person. */
+export type CloseReason =
+    /** Another tab or device joined with my place. Joining again would throw that one out. */
+    | "moved"
+    /** The server took me out: I left the chat, or my sessions were ended. */
+    | "removed"
+    | "ended"
+    /** Everything else is a connection that broke: the only case that joins again by itself. */
+    | "lost";
+
+export const closeReasonOf = (reason: DisconnectReason | undefined): CloseReason => {
+    switch (reason) {
+        case DisconnectReason.DUPLICATE_IDENTITY:
+            return "moved";
+        case DisconnectReason.PARTICIPANT_REMOVED:
+            return "removed";
+        case DisconnectReason.ROOM_DELETED:
+        case DisconnectReason.ROOM_CLOSED:
+            return "ended";
+        default:
+            return "lost";
+    }
+};
+
+export class DeviceFailed extends Error {
+    constructor(readonly trouble: DeviceTrouble) {
+        super(trouble);
+        this.name = "DeviceFailed";
+    }
+}
+
+const troubleOf = (error: unknown): DeviceTrouble => {
+    switch (MediaDeviceFailure.getFailure(error)) {
+        case MediaDeviceFailure.PermissionDenied:
+            return "blocked";
+        case MediaDeviceFailure.NotFound:
+            return "missing";
+        case MediaDeviceFailure.DeviceInUse:
+            return "busy";
+        default:
+            return "other";
+    }
+};
+
+export type RoomPerson = Omit<CallPerson, "userId">;
+
+export type RoomEvents = {
+    /** Somebody came, left, spoke, or changed their microphone, camera or screen. */
+    onPeople: () => void;
+    onReconnecting: () => void;
+    onReconnected: () => void;
+    /** Not called after `leave()`. */
+    onClosed: (reason: CloseReason) => void;
+    onSoundBlocked: (blocked: boolean) => void;
+};
+
+export type HuddleRoom = {
+    connect: (url: string, token: string) => Promise<void>;
+    people: () => RoomPerson[];
+    /** These three throw `DeviceFailed`. */
+    setMicrophone: (on: boolean) => Promise<void>;
+    setCamera: (on: boolean) => Promise<void>;
+    setScreen: (on: boolean) => Promise<void>;
+    /** Call it from a click: some browsers play nothing before one. */
+    startSound: () => Promise<void>;
+    leave: () => void;
+};
+
+/** A blip that mends itself this fast is not worth a message. */
+const BLIP_MS = 1500;
+
+const picture = (participant: Participant, source: Track.Source) => {
+    const publication = participant.getTrackPublication(source);
+    return publication && !publication.isMuted ? (publication.videoTrack ?? null) : null;
+};
+
+export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
+    // adaptiveStream: a picture nobody looks at is not sent. dynacast: nor made.
+    const room = new Room({ adaptiveStream: true, dynacast: true });
+    const speakers = document.createElement("div");
+    speakers.hidden = true;
+    document.body.append(speakers);
+    let left = false;
+    let blip: ReturnType<typeof setTimeout> | undefined;
+
+    const close = () => {
+        clearTimeout(blip);
+        speakers.remove();
+    };
+    const device = async (change: Promise<unknown>) => {
+        try {
+            await change;
+        } catch (error) {
+            throw new DeviceFailed(troubleOf(error));
+        } finally {
+            if (!left) events.onPeople();
+        }
+    };
+
+    for (const event of [
+        RoomEvent.ParticipantConnected,
+        RoomEvent.ParticipantDisconnected,
+        RoomEvent.ActiveSpeakersChanged,
+        RoomEvent.TrackMuted,
+        RoomEvent.TrackUnmuted,
+        RoomEvent.LocalTrackPublished,
+        RoomEvent.LocalTrackUnpublished,
+        RoomEvent.TrackUnpublished,
+    ] as const) {
+        room.on(event, () => events.onPeople());
+    }
+    room.on(RoomEvent.TrackSubscribed, (track) => {
+        if (track.kind === Track.Kind.Audio) speakers.append(track.attach());
+        events.onPeople();
+    });
+    room.on(RoomEvent.TrackUnsubscribed, (track) => {
+        if (track.kind === Track.Kind.Audio) track.detach().forEach((element) => element.remove());
+        events.onPeople();
+    });
+    room.on(RoomEvent.AudioPlaybackStatusChanged, () =>
+        events.onSoundBlocked(!room.canPlaybackAudio)
+    );
+    room.on(RoomEvent.SignalReconnecting, () => {
+        clearTimeout(blip);
+        blip = setTimeout(events.onReconnecting, BLIP_MS);
+    });
+    room.on(RoomEvent.Reconnecting, () => {
+        clearTimeout(blip);
+        events.onReconnecting();
+    });
+    room.on(RoomEvent.Reconnected, () => {
+        clearTimeout(blip);
+        events.onReconnected();
+    });
+    room.on(RoomEvent.Disconnected, (reason) => {
+        close();
+        // A phone that puts the page to sleep closes the call without `leave()`: that is "lost".
+        if (!left) events.onClosed(closeReasonOf(reason));
+    });
+
+    return {
+        connect: (url, token) => room.connect(url, token),
+        people: () =>
+            [...room.remoteParticipants.values(), room.localParticipant].map((participant) => ({
+                id: participant.identity,
+                isMe: participant.isLocal,
+                speaking: participant.isSpeaking,
+                micOn: participant.isMicrophoneEnabled,
+                camera: picture(participant, Track.Source.Camera),
+                screen: picture(participant, Track.Source.ScreenShare),
+            })),
+        setMicrophone: (on) => device(room.localParticipant.setMicrophoneEnabled(on)),
+        setCamera: (on) => device(room.localParticipant.setCameraEnabled(on)),
+        // Picture only: the join token allows no sound from a shared screen.
+        setScreen: (on) =>
+            device(room.localParticipant.setScreenShareEnabled(on, { audio: false })),
+        startSound: () => room.startAudio(),
+        leave: () => {
+            left = true;
+            close();
+            void room.disconnect();
+        },
+    };
+};

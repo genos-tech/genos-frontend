@@ -1,0 +1,59 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { authApi } from "../../../services/api";
+import { fetchLiveHuddles, requestJoin } from "../huddleApi";
+
+vi.mock("../../../services/api", () => ({ authApi: vi.fn() }));
+
+const get = vi.fn();
+const post = vi.fn();
+const refusal = (status: number, data?: object) => ({ response: { status, data } });
+
+beforeEach(() => {
+    get.mockReset();
+    post.mockReset();
+    vi.mocked(authApi).mockReturnValue({ get, post } as never);
+});
+
+describe("fetchLiveHuddles", () => {
+    it("404 is a server with huddles off, and shows no error", async () => {
+        get.mockRejectedValue(refusal(404));
+        await expect(fetchLiveHuddles("t")).resolves.toBe("off");
+        expect(get.mock.calls[0][0]).toMatch(/\/api\/v3\/huddles\/live\/$/);
+        expect(get.mock.calls[0][1]).toEqual({ suppressErrorToast: true });
+    });
+
+    it("any other failure is not 'off'", async () => {
+        get.mockRejectedValue(refusal(503));
+        await expect(fetchLiveHuddles("t")).rejects.toEqual(refusal(503));
+    });
+});
+
+describe("requestJoin", () => {
+    it.each([
+        ["huddle_full", 409],
+        ["huddles_unavailable", 503],
+        ["huddle_minutes_used", 403],
+        ["huddle_ended", 409],
+        ["huddle_demo", 403],
+        ["self_chat", 400],
+        ["archived", 409],
+    ])("reads the server's code %s", async (code, status) => {
+        post.mockRejectedValue(refusal(status, { code, maxParticipants: 25 }));
+        await expect(requestJoin("t", "c1")).rejects.toMatchObject({ code, maxParticipants: 25 });
+        expect(post.mock.calls[0][0]).toMatch(/\/api\/v3\/channels\/c1\/huddle\/join\/$/);
+        expect(post.mock.calls[0][2]).toEqual({ suppressErrorToast: true });
+    });
+
+    it.each([
+        [refusal(404), "not_in_chat"],
+        [refusal(429), "too_many_tries"],
+        [refusal(502), "unreachable"],
+        [refusal(500), "failed"],
+        [refusal(403, { code: "a_new_code" }), "failed"],
+        [new Error("Network Error"), "unreachable"],
+    ])("without a code we know, by the status (%#)", async (error, code) => {
+        post.mockRejectedValue(error);
+        await expect(requestJoin("t", "c1")).rejects.toMatchObject({ code });
+    });
+});

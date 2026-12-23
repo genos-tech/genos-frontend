@@ -1755,6 +1755,16 @@ export const fr: DeepPartial<FullMessages> = {
             copied: "Copié!",
             copyTooltip: "Cliquez pour copier",
         },
+        huddle: {
+            start: "Démarrer un appel",
+            join: "Rejoindre",
+            joinAria:
+                "Rejoindre l'appel, avec {count, plural, one {# personne} other {# personnes}}",
+            inThis: "Vous êtes dans cet appel",
+            full: "Cet appel est complet ({count, plural, one {# personne} other {# personnes}})",
+            live: "Appel en cours, avec {count, plural, one {# personne} other {# personnes}}",
+            reload: "Genos a été mis à jour. Rechargez la page pour ouvrir un appel.",
+        },
         headers: {
             markAllReadAria: "Tout marquer comme lu dans cette conversation",
             createNewTaskTooltip: "Créer une nouvelle tâche",
@@ -3148,6 +3158,111 @@ export const fr: DeepPartial<FullMessages> = {
         emptyTasks: "Ouvrez une tâche et elle sera listée ici.",
         emptyNotes: "Ouvrez une note et elle sera listée ici.",
         clear: "Effacer l'historique",
+    },
+    huddle: {
+        region: "Appel dans {chat}",
+        controls: {
+            mute: "Couper le micro",
+            unmute: "Activer le micro",
+            cameraOn: "Activer la caméra",
+            cameraOff: "Désactiver la caméra",
+            share: "Partager l'écran",
+            stopShare: "Arrêter le partage",
+            openFull: "Ouvrir la vue complète",
+            closeFull: "Revenir à Genos",
+            leave: "Quitter",
+        },
+        people: {
+            you: "Vous",
+            someone: "Quelqu'un",
+            muted: "{name}, micro coupé",
+            speaking: "{name} parle",
+            screenOf: "Écran de {name}",
+            youShare: "Vous partagez votre écran",
+            inHuddle: "{count, plural, one {# personne} other {# personnes}} dans cet appel",
+        },
+        messages: {
+            connecting: "Connexion…",
+            alone: "Vous êtes la seule personne ici. Fin dans {minutes} min",
+            stay: "Rester",
+            lost: "Connexion perdue. Reconnexion…",
+            rejoin: "Rejoindre à nouveau",
+            moved: "Cet appel est sur votre autre appareil",
+            moveHere: "Le ramener ici",
+            soundBlocked: "Votre navigateur garde le son coupé",
+            soundOn: "Activer le son",
+            howToAllow: "Comment autoriser",
+            tryAgain: "Réessayer",
+            close: "Fermer le message",
+        },
+        problems: {
+            microphone: {
+                blocked: "Genos ne peut pas utiliser votre micro",
+                missing: "Aucun micro trouvé",
+                busy: "Une autre application utilise votre micro",
+                other: "Votre micro n'a pas démarré",
+            },
+            camera: {
+                blocked: "Genos ne peut pas utiliser votre caméra",
+                missing: "Aucune caméra trouvée",
+                busy: "Une autre application utilise votre caméra",
+                other: "Votre caméra n'a pas démarré",
+            },
+            screen: {
+                blocked: "Votre écran n'a pas été partagé",
+                missing: "Votre écran n'a pas été partagé",
+                busy: "Votre écran n'a pas été partagé",
+                other: "Votre écran n'a pas été partagé",
+            },
+        },
+        allow: {
+            title: "Autoriser le micro et la caméra",
+            intro: "Vous entendez déjà les autres. Pour qu'on vous entende ou qu'on vous voie :",
+            done: "C'est fait, réessayer",
+            chrome: {
+                open: "Cliquez sur l'icône au début de la barre d'adresse.",
+                allow: "Activez Micro et Caméra.",
+            },
+            firefox: {
+                open: "Cliquez sur le micro ou la caméra barrés dans la barre d'adresse.",
+                allow: "Retirez le blocage avec le ×.",
+            },
+            safari: {
+                open: "Dans la barre des menus, ouvrez Safari, puis Réglages pour ce site web.",
+                allow: "Réglez Micro et Caméra sur Autoriser.",
+            },
+            ios: {
+                open: "Ouvrez l'app Réglages, puis Apps, puis votre navigateur.",
+                allow: "Activez Micro et Caméra.",
+            },
+            desktop: {
+                open: "L'application de bureau Genos n'a pas encore de micro ni de caméra.",
+                allow: "Ouvrez Genos dans votre navigateur et rejoignez l'appel là-bas.",
+            },
+            system: "Toujours bloqué ? Votre ordinateur ou téléphone peut bloquer le navigateur dans ses propres réglages de confidentialité.",
+        },
+        over: {
+            ended: "L'appel est terminé.",
+            removed:
+                "L'appel s'est terminé pour vous. Si vous êtes toujours dans la discussion, vous pouvez le rejoindre à nouveau.",
+            alone: "L'appel est terminé : personne d'autre n'était là depuis 10 minutes.",
+        },
+        refused: {
+            huddle_full: "Cet appel est complet.",
+            huddles_unavailable:
+                "Les appels ne fonctionnent pas pour le moment. Réessayez dans une minute.",
+            huddle_minutes_used:
+                "Votre équipe a utilisé ses minutes d'appel du mois. De nouvelles minutes arrivent le 1er.",
+            huddle_ended:
+                "Cet appel vient de se terminer. Cliquez sur le casque pour en démarrer un autre.",
+            huddle_demo: "Les appels ne sont pas disponibles dans la démo.",
+            self_chat: "Un appel a besoin de quelqu'un d'autre dans la discussion.",
+            archived: "Cette discussion est archivée. Restaurez-la pour démarrer un appel.",
+            not_in_chat: "Vous n'êtes plus dans cette discussion.",
+            too_many_tries: "Trop de tentatives. Attendez une minute, puis réessayez.",
+            unreachable: "Genos est injoignable. Vérifiez votre connexion, puis réessayez.",
+            failed: "L'appel ne s'est pas ouvert. Réessayez.",
+        },
     },
     inbox: {
         title: "Boîte de réception",

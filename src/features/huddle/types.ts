@@ -1,0 +1,83 @@
+/** What genos-api says about huddles, the calls inside a chat (MIP-3532). */
+
+/** `id` is the person's place in this huddle: LiveKit knows them by it, not by `userId`. */
+export type HuddlePerson = { id: string; userId: string };
+
+/** The part a live marker needs. The socket events carry this much and no more. */
+export type LiveHuddle = {
+    huddleId: string;
+    channelId: string;
+    participants: readonly HuddlePerson[];
+    maxParticipants?: number;
+};
+
+export type JoinAnswer = {
+    huddle: LiveHuddle;
+    /** My own place in the huddle. */
+    participantId: string;
+    url: string;
+    token: string;
+};
+
+/** Why a join was refused: the server's codes, then what we read from the status. */
+export type RefusalCode =
+    | "huddle_full"
+    | "huddles_unavailable"
+    | "huddle_minutes_used"
+    | "huddle_ended"
+    | "huddle_demo"
+    | "self_chat"
+    | "archived"
+    | "not_in_chat"
+    | "too_many_tries"
+    | "unreachable"
+    | "failed";
+
+export type DeviceName = "microphone" | "camera" | "screen";
+export type DeviceTrouble = "blocked" | "missing" | "busy" | "other";
+export type DeviceProblem = { device: DeviceName; trouble: DeviceTrouble };
+
+/** A picture that can be shown in a <video>. LiveKit's tracks fit; so does a test double. */
+export type Picture = {
+    attach: (element: HTMLMediaElement) => unknown;
+    detach: (element: HTMLMediaElement) => unknown;
+};
+
+export type CallPerson = {
+    /** `HuddlePerson.id`. */
+    id: string;
+    /** Null until we know whose place it is. */
+    userId: string | null;
+    isMe: boolean;
+    speaking: boolean;
+    micOn: boolean;
+    camera: Picture | null;
+    screen: Picture | null;
+};
+
+/**
+ * - connecting: until the others can be heard
+ * - connected
+ * - reconnecting: LiveKit mends the connection itself
+ * - lost: it gave up; we join again
+ * - moved: another tab or device took the call over
+ */
+export type CallPhase = "connecting" | "connected" | "reconnecting" | "lost" | "moved";
+
+export type Call = {
+    channelId: string;
+    chatName: string;
+    huddleId: string;
+    phase: CallPhase;
+    /** When I first got in; kept through a reconnect. */
+    joinedAt: number | null;
+    /** When the connection broke. */
+    brokenAt: number | null;
+    /** Since when nobody else is here; "Stay" starts it again. */
+    aloneSince: number | null;
+    people: readonly CallPerson[];
+    problem: DeviceProblem | null;
+    /** The browser wants a click before it plays sound. */
+    soundBlocked: boolean;
+    fullView: boolean;
+};

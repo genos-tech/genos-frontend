@@ -46,6 +46,7 @@ import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { AllChatProps, ChatProps } from "../../../../types/chat";
 import { refuseCreateTaskInArchivedChat } from "../../../archive/createTaskGuard";
+import { HuddleButton } from "../../../huddle/HuddleButton";
 import { createEvent, deleteEvent, getEvent } from "../../../integrations/services/calendar";
 import { redirectToOAuthConnect } from "../../../integrations/services/oauth";
 import { useMarkAllChatActivityRead } from "../../hooks/useMarkAllChatActivityRead";
@@ -374,6 +375,13 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
                 </Stack>
 
                 <Stack direction="row" sx={{ alignItems: "center", gap: 0.25, flexShrink: 0 }}>
+                    <HuddleButton
+                        compact
+                        chat={chat}
+                        chatName={muteLabel ?? ""}
+                        isSelfChat={isYou}
+                    />
+
                     {/* Self-DM: the ToDo toggle is the primary action, so it
                         takes the visible icon slot and mute moves into the
                         overflow menu below. Every other chat keeps mute
@@ -586,6 +594,9 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
             </Stack>
 
             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                {/* Start or join the chat's huddle (MIP-3532) */}
+                <HuddleButton chat={chat} chatName={muteLabel ?? ""} isSelfChat={isYou} />
+
                 {/* Per-chat mute toggle */}
                 <MuteToggleButton
                     chatType={chat.chatType}
