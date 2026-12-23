@@ -9,6 +9,7 @@ import {
     RoomEvent,
     setLogLevel,
     Track,
+    type LocalTrack,
     type Participant,
 } from "livekit-client";
 
@@ -99,6 +100,9 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
     speakers.hidden = true;
     document.body.append(speakers);
     let left = false;
+    /** Cameras and screens the browser gave us that the others do not get yet. */
+    const waiting = new Set<LocalTrack>();
+    const starting = new Map<Track.Source, Promise<void>>();
     let blip: ReturnType<typeof setTimeout> | undefined;
 
     const close = () => {
@@ -113,6 +117,46 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
         } finally {
             if (!left) events.onPeople();
         }
+    };
+
+    /**
+     * Turns a camera or a screen on. The browser may take its time, or ask first; given after
+     * `leave()`, it is let go at once instead of waiting for a connection that will not come.
+     */
+    const start = (
+        source: Track.Source,
+        ask: () => Promise<LocalTrack[]>,
+        again: () => Promise<unknown>
+    ): Promise<void> => {
+        const running = starting.get(source);
+        if (running) return running;
+        const work = async () => {
+            if (room.localParticipant.getTrackPublication(source)) {
+                await again();
+                return;
+            }
+            const tracks = await ask();
+            try {
+                for (const track of tracks) {
+                    waiting.add(track);
+                    if (!left) await room.localParticipant.publishTrack(track);
+                }
+            } catch (error) {
+                tracks.forEach((track) => track.stop());
+                throw error;
+            } finally {
+                tracks.forEach((track) => waiting.delete(track));
+                if (left) tracks.forEach((track) => track.stop());
+            }
+        };
+        const started = work().finally(() => starting.delete(source));
+        starting.set(source, started);
+        return started;
+    };
+    /** Turns it off, also when it is only starting. */
+    const stop = async (source: Track.Source, off: () => Promise<unknown>) => {
+        await starting.get(source)?.catch(() => undefined);
+        await off();
     };
 
     for (const event of [
@@ -168,14 +212,30 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
                 screen: picture(participant, Track.Source.ScreenShare),
             })),
         setMicrophone: (on) => device(room.localParticipant.setMicrophoneEnabled(on)),
-        setCamera: (on) => device(room.localParticipant.setCameraEnabled(on)),
+        setCamera: (on) => {
+            const me = room.localParticipant;
+            const set = () => me.setCameraEnabled(on);
+            const ask = () => me.createTracks({ video: true });
+            return device(
+                on ? start(Track.Source.Camera, ask, set) : stop(Track.Source.Camera, set)
+            );
+        },
         // Picture only: the join token allows no sound from a shared screen.
-        setScreen: (on) =>
-            device(room.localParticipant.setScreenShareEnabled(on, { audio: false })),
+        setScreen: (on) => {
+            const me = room.localParticipant;
+            const set = () => me.setScreenShareEnabled(on, { audio: false });
+            const ask = () => me.createScreenTracks({ audio: false });
+            return device(
+                on
+                    ? start(Track.Source.ScreenShare, ask, set)
+                    : stop(Track.Source.ScreenShare, set)
+            );
+        },
         startSound: () => room.startAudio(),
         leave: () => {
             left = true;
             close();
+            waiting.forEach((track) => track.stop());
             void room.disconnect();
         },
     };
