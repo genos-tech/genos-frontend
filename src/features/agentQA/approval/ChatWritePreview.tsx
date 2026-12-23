@@ -11,7 +11,10 @@ import { InfoTip } from "../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
 import { extractYYYYMMDDHHMM } from "../../../utils/dateUtils";
-import { messageLines, type ChatCardFacts } from "./chatCardFacts";
+import { mentionedIn, messageLines, type ChatCardFacts } from "./chatCardFacts";
+
+/** The most names the server lists (`NAMES_SHOWN`); it sends no total for those not told. */
+const NAMES_SENT = 5;
 
 const secondary = { color: g.text.secondary, overflowWrap: "anywhere" } as const;
 
@@ -100,6 +103,14 @@ export const ChatWritePreview = ({
     const oldWords = message ? messageLines(message.blocks, files) || (message.text ?? "") : "";
     const newWords = messageLines(chat.blocks) || (chat.outOfDate ? "" : (proposed ?? ""));
 
+    // The editor holds the model's markdown, where a mention's label need not be who it
+    // mentions: keep the names the server resolved in sight.
+    const proposedMentions = editing ? mentionedIn(chat.blocks) : [];
+    const { mentionedNotInChat } = chat;
+    const notTold =
+        mentionedNotInChat.join(separator) +
+        (mentionedNotInChat.length >= NAMES_SENT ? `${separator}…` : "");
+
     let told: ReactNode = null;
     if (action === "send" && notifies) {
         const rest = notifies.count - notifies.names.length;
@@ -148,7 +159,7 @@ export const ChatWritePreview = ({
 
             {chat.mentionedNotInChat.length > 0 ? (
                 <Typography level="body-xs" sx={{ ...secondary, color: g.warning.text }}>
-                    {fmt(s.notInChat, { names: chat.mentionedNotInChat.join(separator) })}
+                    {fmt(s.notInChat, { names: notTold })}
                 </Typography>
             ) : null}
 
@@ -223,7 +234,11 @@ export const ChatWritePreview = ({
                 </Typography>
             ) : null}
 
-            {action === "send" && thread && editing ? <Note>{s.addedMention}</Note> : null}
+            {proposedMentions.length > 0 ? (
+                <Note>{fmt(s.proposedMentions, { names: proposedMentions.join(separator) })}</Note>
+            ) : null}
+
+            {editing ? <Note>{s.typedName}</Note> : null}
 
             {chat.outOfDate ? (
                 <Box

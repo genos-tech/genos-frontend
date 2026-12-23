@@ -8,6 +8,7 @@
 // No React in this file.
 
 import { draftPreview } from "../../chat/appDrafts/draftText";
+import { derivePreviewMediaKind } from "../../chat/utils/common";
 
 export const CHAT_ACTIONS = ["send", "edit", "delete"] as const;
 export type ChatAction = (typeof CHAT_ACTIONS)[number];
@@ -89,13 +90,18 @@ export const readChatCard = (value: unknown): ChatCardFacts | null => {
 
 const MEDIA = new Set(["image", "file", "video", "audio"]);
 
+/** Attached files are counted by the card; a GIF from the picker is not one of them. */
 const withoutMedia = (blocks: unknown[]): unknown[] =>
-    blocks
-        .filter((b) => !MEDIA.has(String(object(b)?.type)))
-        .map((b) => {
-            const children = list(object(b)?.children);
-            return children ? { ...(b as Raw), children: withoutMedia(children) } : b;
-        });
+    blocks.flatMap((b) => {
+        const block = object(b);
+        if (!block) return [];
+        if (derivePreviewMediaKind([block]) === "gif") {
+            return [{ type: "paragraph", content: [{ type: "text", text: "GIF" }] }];
+        }
+        if (MEDIA.has(String(block.type))) return [];
+        const children = list(block.children);
+        return [children ? { ...block, children: withoutMedia(children) } : block];
+    });
 
 /**
  * A message as plain lines: every word of it, each link with its full address, mentions by
@@ -103,3 +109,26 @@ const withoutMedia = (blocks: unknown[]): unknown[] =>
  */
 export const messageLines = (blocks: unknown[] | undefined, files = 0): string =>
     draftPreview(files > 0 && blocks ? withoutMedia(blocks) : blocks);
+
+/** Who the blocks mention, people and groups, each once. */
+export const mentionedIn = (blocks: unknown[] | undefined): string[] => {
+    const found = new Set<string>();
+    const walk = (nodes: unknown) => {
+        for (const node of list(nodes) ?? []) {
+            const raw = object(node);
+            if (!raw) continue;
+            const props = object(raw.props);
+            const name =
+                raw.type === "mention"
+                    ? string(props?.userName)
+                    : raw.type === "mentionGroup"
+                      ? string(props?.groupName)
+                      : undefined;
+            if (name) found.add(`@${name}`);
+            walk(raw.content);
+            walk(raw.children);
+        }
+    };
+    walk(blocks);
+    return [...found];
+};

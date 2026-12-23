@@ -184,6 +184,12 @@ describe("send", () => {
     it("names who was mentioned but is not in the chat", () => {
         mount(pendingOf({ ...SEND, mentioned_not_in_chat: ["zed"] }));
         says("Not in this chat, so not told: zed");
+        doesNotSay("zed, …");
+    });
+
+    it("marks a list of names the server may have cut short", () => {
+        mount(pendingOf({ ...SEND, mentioned_not_in_chat: ["a", "b", "c", "d", "e"] }));
+        says("a, b, c, d, e, …");
     });
 
     it("says which thread a reply goes into", () => {
@@ -225,16 +231,29 @@ describe("edit before send", () => {
         expect(onApprove).toHaveBeenCalledWith({ body_text: "Review is Friday." });
     });
 
-    it("warns that a mention added to a reply is told too", () => {
+    it("says that a name typed with @ is not a mention", () => {
+        mount(pendingOf(SEND));
+        doesNotSay("A name typed with @ is not a mention.");
+        fireEvent.click(button("Edit")!);
+        says("A name typed with @ is not a mention.");
+    });
+
+    it("keeps naming who the proposal mentions, whatever the link's label says", () => {
         mount(
             pendingOf({
                 ...SEND,
-                thread: { thread_id: "t1", sender_name: "sam", text: "Launch" },
+                blocks: [
+                    paragraph(mention("bob"), text(" hi "), {
+                        type: "mentionGroup",
+                        props: { groupId: "g", groupName: "design-team" },
+                    }),
+                    { ...paragraph(), children: [paragraph(mention("bob"), mention("cat"))] },
+                ],
             })
         );
-        doesNotSay("A mention you add also notifies that person.");
+        doesNotSay("Proposed mentions");
         fireEvent.click(button("Edit")!);
-        says("A mention you add also notifies that person.");
+        says("Proposed mentions: @bob, @design-team, @cat");
     });
 
     it("an emptied message cannot be sent", () => {
@@ -319,6 +338,37 @@ describe("delete", () => {
         );
         says("1 file attached");
         doesNotSay("private/abc.pdf");
+    });
+
+    it("keeps a GIF in sight beside an attached file", () => {
+        mount(
+            pendingOf({
+                ...DELETE,
+                message: {
+                    ...DELETE.message,
+                    files: 1,
+                    blocks: [
+                        { type: "file", props: { url: "private/abc.pdf" } },
+                        { type: "image", props: { url: "https://media.example.com/a.gif?x=1" } },
+                    ],
+                },
+            })
+        );
+        says("GIF");
+        doesNotSay("abc.pdf");
+    });
+
+    it("keeps a formula in the words that would be lost", () => {
+        mount(
+            pendingOf({
+                ...EDIT,
+                message: {
+                    ...OLD,
+                    blocks: [paragraph(text("Energy: "), { type: "math", content: "E=mc^2" })],
+                },
+            })
+        );
+        says("Energy: E=mc^2");
     });
 });
 
