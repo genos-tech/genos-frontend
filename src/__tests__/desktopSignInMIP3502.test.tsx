@@ -84,7 +84,7 @@ describe("is browser sign-in switched on", () => {
     it("starts no sign-in over a person who is signed in", async () => {
         await expect(answerSignIn("token", { step: "check" })).resolves.toEqual({
             ok: false,
-            reason: "signed-in",
+            reason: "signed_in",
         });
         expect(fetchMock).not.toHaveBeenCalled();
     });
@@ -185,7 +185,7 @@ describe("the bridge", () => {
         expect(onSignIn).toHaveBeenCalledOnce();
         await expect(onSignIn.mock.calls[0]![0]({ step: "check" })).resolves.toEqual({
             ok: false,
-            reason: "signed-in",
+            reason: "signed_in",
         });
         view.unmount();
         expect(remove).toHaveBeenCalledOnce();
@@ -200,7 +200,7 @@ describe("the bridge", () => {
 describe("Connect in the desktop app", () => {
     type Request = (params: Record<string, string>) => Promise<string | null>;
     const params = { client_id: "desktop", code_challenge: "x", state: "s" };
-    const setUp = (outcome?: "opened" | "unavailable") => {
+    const setUp = (outcome?: "opened" | "unavailable" | "failed") => {
         const connectAccount = vi.fn(async (_provider: string, request: Request) => {
             const url = await request(params);
             return outcome ?? (url ? "opened" : "unavailable");
@@ -246,7 +246,8 @@ describe("Connect in the desktop app", () => {
         mocks.post
             .mockRejectedValueOnce(axiosError(404, { detail: "Not found." }))
             .mockResolvedValueOnce({ data: { url: "https://accounts.google.com/x" } });
-        await expect(redirectToOAuthConnect("google", "token")).resolves.toBe(true);
+        // False: the app stops that navigation, so the button must not stay busy.
+        await expect(redirectToOAuthConnect("google", "token")).resolves.toBe(false);
         expect(mocks.post.mock.calls[1]![0]).toBe("/oauth/google/initiate/");
         expect(location.href).toBe("https://accounts.google.com/x");
     });
@@ -262,6 +263,17 @@ describe("Connect in the desktop app", () => {
         expect(onError).toHaveBeenCalledOnce();
         expect(onError.mock.calls[0]![0]).toMatch(/team/i);
         expect(mocks.post).toHaveBeenCalledOnce();
+    });
+
+    it("goes no further when the app could not open the link", async () => {
+        setUp("failed");
+        mocks.post.mockResolvedValue({ data: { url: "https://api.example/start" } });
+        const onError = vi.fn();
+        await expect(redirectToOAuthConnect("google", "token", "/x", onError)).resolves.toBe(
+            false
+        );
+        expect(mocks.post).toHaveBeenCalledOnce();
+        expect(location.href).toBe("https://genosai.dev/workspace");
     });
 
     it("is the web's own flow in a browser", async () => {

@@ -71,6 +71,7 @@ export const redirectToOAuthConnect = async (
         setErrorMessage?.(messages.notSignedIn);
         return false;
     }
+    const desktop = window.genosDesktop;
     try {
         // `withCredentials`: the server pins this connect to this browser with an HttpOnly cookie
         // set on this very response (MIP-2170); without it the browser drops the cookie and the
@@ -87,7 +88,6 @@ export const redirectToOAuthConnect = async (
             ...(install?.accountId ? { install_account_id: install.accountId } : {}),
         };
         // The desktop app goes through the normal browser (MIP-3502). False: this page stays.
-        const desktop = window.genosDesktop;
         if (desktop?.connectAccount) {
             if (await connectInDesktop(desktop.connectAccount, api, provider, extra)) return false;
             // Switched off on the server: go on as a browser does, and the app says what it
@@ -103,7 +103,8 @@ export const redirectToOAuthConnect = async (
             return false;
         }
         window.location.href = res.data.url;
-        return true;
+        // In the desktop app that navigation is stopped and the page stays.
+        return !desktop?.connectAccount;
     } catch (err) {
         console.error("OAuth connect initiate failed:", err);
         setErrorMessage?.(initiateErrorMessage(err, provider));
@@ -111,7 +112,7 @@ export const redirectToOAuthConnect = async (
     }
 };
 
-/** True when the app opened the browser; false while app sign-ins are switched off. */
+/** True when the app has dealt with it; false while app sign-ins are switched off. */
 const connectInDesktop = async (
     connectAccount: NonNullable<NonNullable<Window["genosDesktop"]>["connectAccount"]>,
     api: NonNullable<ReturnType<typeof authApi>>,
@@ -131,7 +132,8 @@ const connectInDesktop = async (
             return null;
         }
     });
-    if (outcome === "opened") return true;
+    // "failed": the app had the link and has said why it did not open.
+    if (outcome !== "unavailable") return true;
     if (failure && !(axios.isAxiosError(failure) && failure.response?.status === 404)) {
         throw failure;
     }

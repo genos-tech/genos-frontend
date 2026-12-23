@@ -13,7 +13,7 @@ declare global {
             connectAccount?(
                 provider: "google" | "github",
                 request: (params: Record<string, string>) => Promise<string | null>
-            ): Promise<"opened" | "unavailable">;
+            ): Promise<"opened" | "unavailable" | "failed">;
         };
     }
 }

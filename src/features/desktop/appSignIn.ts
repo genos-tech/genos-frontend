@@ -62,6 +62,7 @@ const signInTo = async (body: object): Promise<SignInAnswer> => {
         const { access } = (await res.json()) as { access: string };
         const me = await fetch(`${base()}/user/me/`, {
             headers: { Authorization: `Bearer ${access}` },
+            signal: AbortSignal.timeout(5000),
         });
         if (!me.ok) return { ok: true };
         const { username, email } = (await me.json()) as { username?: string; email?: string };
@@ -95,7 +96,7 @@ export const answerSignIn = async (
     try {
         if (question.step === "check") {
             // A sign-in starts from the sign-in page; it never replaces a session by itself.
-            return accessToken ? { ok: false, reason: "signed-in" } : await check();
+            return accessToken ? { ok: false, reason: "signed_in" } : await check();
         }
         if (question.step !== "finish") return failed;
         const body = {
