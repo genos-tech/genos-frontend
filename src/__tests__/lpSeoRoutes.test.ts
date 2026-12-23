@@ -192,6 +192,7 @@ describe("index.html (what a crawler without JavaScript receives)", () => {
         expect(org.logo).toBe(`${SITE_ORIGIN}/genos-logo.png`);
         // The two accounts the footer links, and no other (MIP-1267).
         expect(org.sameAs).toEqual([X_URL, LINKEDIN_URL]);
+        expect(graph.filter((n) => "sameAs" in n)).toEqual([org]);
         // No claims a reader could not check on the site.
         const text = JSON.stringify(data);
         for (const forbidden of ["aggregateRating", "review", "offers", "price", "award"]) {
