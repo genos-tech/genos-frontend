@@ -4612,6 +4612,29 @@ export const fr: DeepPartial<FullMessages> = {
             alreadyHere: "Cet appareil a déjà une clé d'accès pour votre compte.",
             invalidName: "Utilisez de 1 à 64 caractères pour le nom.",
         },
+        phones: {
+            title: "Téléphones connectés",
+            description: "Téléphones connectés à votre compte dans l'application Genos.",
+            lost: "Téléphone perdu ?",
+            lostHelp:
+                "Déconnectez-le ici. Le téléphone affichera l'écran de connexion la prochaine fois qu'il sera en ligne, dans les 30 minutes.",
+            none: "Aucun téléphone n'est connecté.",
+            iphone: "Application iPhone",
+            signedIn: "Connexion : {when}",
+            lastUsed: "Dernière utilisation : {when}",
+            signOut: "Déconnecter",
+            signOutAll: "Déconnecter tous les téléphones",
+            signOutTitle: "Déconnecter ce téléphone ?",
+            signOutBody: "Pour y utiliser Genos à nouveau, il faudra vous reconnecter.",
+            signOutAllTitle: "Déconnecter tous les téléphones ?",
+            signOutAllBody:
+                "Il faudra se reconnecter sur chaque téléphone. Ce navigateur reste connecté.",
+            signedOut: "Téléphone déconnecté",
+            allSignedOut: "Tous les téléphones sont déconnectés",
+            confirmDescription:
+                "Pour votre sécurité, saisissez votre mot de passe avant de déconnecter un téléphone. Il ne vous sera pas redemandé pendant quelques minutes.",
+            loadFailed: "Impossible de charger vos téléphones connectés.",
+        },
         twoFactor: {
             title: "Validation en deux étapes",
             description:
@@ -5068,6 +5091,10 @@ export const fr: DeepPartial<FullMessages> = {
                     "alert.export": "Alerte : données exportées",
                     "alert.forbidden_burst": "Alerte : nombreuses requêtes refusées",
                     "session.refresh_reused": "Session terminée : jeton de connexion réutilisé",
+                    "session.renewals_crossed":
+                        "Téléphone déconnecté : session renouvelée deux fois à la fois",
+                    "session.dropped_token_used": "Téléphone : jeton de session périmé utilisé",
+                    "session.phone_signed_out": "Téléphone déconnecté depuis les paramètres",
                     "recent_auth.failed": "Échec de la confirmation d'identité",
                     "invite.revoked": "Invitation révoquée",
                     "sample_data.removed": "Données d'exemple supprimées",

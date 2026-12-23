@@ -4525,6 +4525,30 @@ export const ja: DeepPartial<FullMessages> = {
             alreadyHere: "このデバイスには、このアカウントのパスキーがすでにあります。",
             invalidName: "名前は 1〜64 文字で入力してください。",
         },
+        phones: {
+            title: "サインイン中のスマートフォン",
+            description:
+                "Genos アプリであなたのアカウントにサインインしているスマートフォンです。",
+            lost: "なくしましたか？",
+            lostHelp:
+                "ここでサインアウトしてください。そのスマートフォンが次にオンラインになると、30 分以内にサインイン画面が表示されます。",
+            none: "サインイン中のスマートフォンはありません。",
+            iphone: "iPhone アプリ",
+            signedIn: "サインイン: {when}",
+            lastUsed: "最終使用: {when}",
+            signOut: "サインアウト",
+            signOutAll: "すべてのスマートフォンをサインアウト",
+            signOutTitle: "このスマートフォンをサインアウトしますか？",
+            signOutBody: "もう一度 Genos を使うには、サインインし直す必要があります。",
+            signOutAllTitle: "すべてのスマートフォンをサインアウトしますか？",
+            signOutAllBody:
+                "どのスマートフォンもサインインし直す必要があります。このブラウザはサインインしたままです。",
+            signedOut: "スマートフォンをサインアウトしました",
+            allSignedOut: "すべてのスマートフォンをサインアウトしました",
+            confirmDescription:
+                "セキュリティのため、スマートフォンをサインアウトする前にパスワードを入力してください。数分間は再入力を求められません。",
+            loadFailed: "サインイン中のスマートフォンを読み込めませんでした。",
+        },
         twoFactor: {
             title: "2段階認証",
             description:
@@ -4970,6 +4994,9 @@ export const ja: DeepPartial<FullMessages> = {
                     "alert.export": "アラート: データのエクスポート",
                     "alert.forbidden_burst": "アラート: 拒否されたリクエストが多数",
                     "session.refresh_reused": "トークン再利用でセッション終了",
+                    "session.renewals_crossed": "スマートフォンのセッション終了: 同時に 2 回更新",
+                    "session.dropped_token_used": "スマートフォン: 古いセッショントークンを使用",
+                    "session.phone_signed_out": "設定からスマートフォンをサインアウト",
                     "recent_auth.failed": "本人確認の失敗",
                     "invite.revoked": "招待の取り消し",
                     "sample_data.removed": "サンプルデータの削除",
