@@ -121,7 +121,9 @@ describe("InboxSection's empty state with the filter on", () => {
 });
 
 describe("InboxHome", () => {
-    const items = [row(4, 0, false), row(3, 0, true), row(2, 1, false), row(1, 1, true)];
+    // A request is done once it is answered (MIP-3439), so the "read" one is approved.
+    const answered = { ...row(1, 1, true), requestStatus: "approved" as const };
+    const items = [row(4, 0, false), row(3, 0, true), row(2, 1, false), answered];
     const useIM = {
         inboxItems: items,
         unReadRequestCount: 1,

@@ -22,7 +22,7 @@ import { InboxItemProps } from "../../../types/common";
 import { extractYYYYMMDD } from "../../../utils/dateUtils";
 import { lazyScreen } from "../../../utils/preloadableLazy";
 import { useMarkReadOnView } from "../hooks/useMarkReadOnView";
-import { isActivityItemType } from "../utils/inboxItemTypes";
+import { isActivityItemType, isUnreadItem } from "../utils/inboxItemTypes";
 import { resolveInboxTarget } from "../utils/resolveInboxTarget";
 import { AiUsageFooter } from "./AiUsageFooter";
 import { DigestHeadline } from "./DigestHeadline";
@@ -200,7 +200,12 @@ export const InboxBubble = (props: InboxBubbleProps) => {
         Array.isArray(itemBody) &&
         itemBody[0]?.content?.length > 0;
 
-    const unread = isActivityCard ? !inboxItem.isRead : !isHandled;
+    // `response.status` also covers an answer given on this card a moment ago.
+    const unread = isUnreadItem({
+        itemType,
+        isRead: inboxItem.isRead,
+        requestStatus: response.status,
+    });
     const meta = (
         <InboxItemMeta
             inboxItem={inboxItem}

@@ -26,6 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
+import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSocketTokenRebind";
 import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
@@ -196,6 +197,9 @@ export function useChannelServiceBootstrap(
             // server count win removes any transient over-count instead of
             // waiting for the next refresh to self-heal it.
             stopResyncRetry();
+            // The Inbox's change notice is not replayed either, so its count stayed behind
+            // (MIP-3439). Not chained to the chat resync: it does not depend on it.
+            void requestInboxResync("reconnect");
             void channelService
                 .triggerResync()
                 .catch((error: unknown) => {

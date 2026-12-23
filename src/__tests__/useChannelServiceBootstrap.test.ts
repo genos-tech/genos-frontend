@@ -15,6 +15,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { INBOX_RESYNC_EVENT } from "../features/inbox/inboxResyncEvent";
 import { channelService } from "../services/channel/channelService";
 import { useChannelServiceBootstrap } from "../services/channel/useChannelServiceBootstrap";
 
@@ -237,6 +238,23 @@ describe("useChannelServiceBootstrap — active flags (MIP-1438)", () => {
         expect(flags).toHaveBeenCalledTimes(1);
         connect(); // a reconnect: flags changed elsewhere in the gap are not buffered
         await vi.waitFor(() => expect(flags).toHaveBeenCalledTimes(2));
+    });
+
+    it("syncs the Inbox after a RECONNECT: its change notice is not replayed (MIP-3439)", async () => {
+        stubReads();
+        const asked: string[] = [];
+        const listen = (event: Event) => {
+            asked.push((event as CustomEvent<{ reason: string }>).detail.reason);
+        };
+        window.addEventListener(INBOX_RESYNC_EVENT, listen);
+        renderHook(() => useChannelServiceBootstrap("tok-1", "user-a", "team-a"));
+        const sock = ioFactory.mock.results[0].value as FakeSocket;
+        const connect = sock.listeners.get("connect")![0];
+        connect(); // the first connect: the boot load covers it
+        expect(asked).toEqual([]);
+        connect();
+        expect(asked).toEqual(["reconnect"]);
+        window.removeEventListener(INBOX_RESYNC_EVENT, listen);
     });
 
     it("a renewed token reads them no more (MIP-2780)", async () => {
