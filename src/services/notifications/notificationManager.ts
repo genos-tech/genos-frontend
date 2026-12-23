@@ -603,24 +603,32 @@ export class NotificationManager {
             if (!isNotificationsApiSupported() || Notification.permission !== "granted") {
                 return "ignored-permission";
             }
+            const open = () => {
+                if (typeof window !== "undefined") {
+                    window.focus();
+                    // A page cannot show the desktop app's hidden window by itself.
+                    window.genosDesktop?.showWindow?.();
+                }
+                this.onOpenIntent?.(intent);
+            };
+            const options = { body: intent.body, icon: intent.icon, tag: intent.id };
             try {
-                const n = new Notification(intent.title, {
-                    body: intent.body,
-                    icon: intent.icon,
-                    tag: intent.id,
-                });
-                n.onclick = () => {
-                    if (typeof window !== "undefined") {
-                        window.focus();
-                        // A page cannot show the desktop app's hidden window by itself.
-                        window.genosDesktop?.showWindow?.();
-                    }
-                    this.onOpenIntent?.(intent);
-                    n.close();
-                };
-                // In the desktop app this is the only copy: it stays in Notification Center.
-                if (!isDesktopApp()) window.setTimeout(() => n.close(), 8000);
-                else if (this.currentUserId) markBrowserNotifyHintDue(this.currentUserId);
+                if (window.genosDesktop?.notify) {
+                    // The desktop app raises it, with the sound the person chose there.
+                    window.genosDesktop.notify({ title: intent.title, ...options }, open);
+                } else {
+                    const n = new Notification(intent.title, options);
+                    n.onclick = () => {
+                        open();
+                        n.close();
+                    };
+                    // In the desktop app this is the only copy: it stays in Notification Center.
+                    if (!isDesktopApp()) window.setTimeout(() => n.close(), 8000);
+                }
+                // Raised in the desktop app, either way: a browser may show it too.
+                if (isDesktopApp() && this.currentUserId) {
+                    markBrowserNotifyHintDue(this.currentUserId);
+                }
                 return "browser";
             } catch (err) {
                 console.warn("[notifications] failed to show browser notification", err);

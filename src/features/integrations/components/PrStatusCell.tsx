@@ -32,11 +32,12 @@ import { PrStateIcon } from "./PrStateIcon";
 
 // Compact PR/CI badge for the task table's PR column.
 //
-// Source of truth: the backend's `pulls-for-task` endpoint, which
+// Source of truth: the backend's `pulls/for-tasks` endpoint, which
 // returns PRs whose head branch matches the task's display ID (e.g.
-// branch `feature/GEN-42-fix` for task `GEN-42`). Auto-linking via
-// the branch naming convention is the single source — manually-pasted
-// PR URLs in `task.links` are intentionally not surfaced here.
+// branch `feature/GEN-42-fix` for task `GEN-42`) and the PRs recorded
+// on the task (its page's Delivery section, which also has PRs that name
+// the task only in their title). Manually-pasted PR URLs in `task.links`
+// are intentionally not surfaced here.
 //
 // Two-layer fetch:
 //   1. `loadLinkedPullsBatched(taskId)` — all cells mounting within
@@ -93,8 +94,14 @@ const ciStateLabel = (state: CiState, t: ReturnType<typeof useTranslation>["t"])
 // So these rows draw from the list and ask for the detail when the chip is
 // hovered or focused (MIP-994). Open and draft PRs still ask at mount: their
 // CI is the live signal the dot exists for.
+//
+// A recorded PR whose state is not known waits too (`waitsForHover`): it is usually an old one,
+// and the task page's Delivery section also asks for it only on hover (MIP-3544).
 const isFinishedPull = (pull: LinkedPull): boolean =>
     pull.merged_at != null || pull.state === "closed";
+
+const waitsForHover = (pull: LinkedPull): boolean =>
+    isFinishedPull(pull) || pull.state === "unknown";
 
 // One badge per PR. We have the URL from the server list but the
 // detailed state (merged/draft/closed) + CI signal need a second fetch
@@ -122,11 +129,12 @@ const SinglePrBadge = ({
     const [detail, setDetail] = useState<PrStatusResult | null>(null);
     const palette = isDark ? purplePalette.dark : purplePalette.light;
     const finished = isFinishedPull(pull);
+    const waits = waitsForHover(pull);
     // Latches on the first hover or focus. Computed from the live `pull` too,
     // so a PR that was finished when the row mounted and is open by the next
     // refresh (reopened) is fetched like any open one.
     const [asked, setAsked] = useState(false);
-    const needsDetail = asked || !finished;
+    const needsDetail = asked || !waits;
 
     const { getToken, sessionKey } = useTokenSession(accessToken);
     useEffect(() => {
@@ -145,9 +153,9 @@ const SinglePrBadge = ({
     // Re-sync (MIP-1409). A click re-asks for any PR whose detail is showing or due; a poll
     // only for one that can still change. The latest values are read through a ref so that
     // a list update or a hover during the request does not cancel it.
-    const latest = useRef({ accessToken, url: pull.html_url, finished, needsDetail });
+    const latest = useRef({ accessToken, url: pull.html_url, waits, needsDetail });
     useEffect(() => {
-        latest.current = { accessToken, url: pull.html_url, finished, needsDetail };
+        latest.current = { accessToken, url: pull.html_url, waits, needsDetail };
     });
     const handledResync = useRef(resync.id);
     useEffect(() => {
@@ -156,7 +164,7 @@ const SinglePrBadge = ({
         const now = latest.current;
         const token = now.accessToken;
         if (!token) return undefined;
-        if (!(resync.reason === "manual" ? now.needsDetail : !now.finished)) return undefined;
+        if (!(resync.reason === "manual" ? now.needsDetail : !now.waits)) return undefined;
         let cancelled = false;
         // A click's Refresh button waits for this (MIP-1411).
         const finishWork = beginPrResyncWork(resync.id);
@@ -200,6 +208,8 @@ const SinglePrBadge = ({
     const detailState = detailPayload ? derivePrState(detailPayload.pull) : null;
     const detailIsStale = finished && (detailState === "open" || detailState === "draft");
     const usableDetail = detailPayload && !detailIsStale ? detailPayload : null;
+    // A recorded link nobody has read: say no state until the detail tells it.
+    const stateUnknown = pull.state === "unknown" && !usableDetail;
     if (usableDetail) {
         prState = derivePrState(usableDetail.pull);
         ci = deriveCiState(usableDetail.combined_status, usableDetail.check_runs);
@@ -223,12 +233,14 @@ const SinglePrBadge = ({
             </Box>
             <Box sx={{ fontSize: 11, color: palette.textMuted }}>{title}</Box>
             <Box sx={{ fontSize: 11, color: palette.textMuted }}>{pull.branch}</Box>
-            <Box sx={{ fontSize: 11 }}>
-                {/* "No CI" would claim something we have not asked about yet. */}
-                {finished
-                    ? prStateLabel(prState, t)
-                    : `${prStateLabel(prState, t)} · ${ciStateLabel(ci, t)}`}
-            </Box>
+            {!stateUnknown && (
+                <Box sx={{ fontSize: 11 }}>
+                    {/* "No CI" would claim something we have not asked about yet. */}
+                    {finished
+                        ? prStateLabel(prState, t)
+                        : `${prStateLabel(prState, t)} · ${ciStateLabel(ci, t)}`}
+                </Box>
+            )}
         </Stack>
     );
 
@@ -277,7 +289,7 @@ const SinglePrBadge = ({
                 onFocus={ask}
                 onMouseEnter={ask}
             >
-                <PrStateIcon state={prState} />
+                {!stateUnknown && <PrStateIcon state={prState} />}
                 {/* Tiny CI dot — easier to scan at row scale than the
                     full octicon. Hidden when there's no CI signal so we
                     don't imply "failing". */}

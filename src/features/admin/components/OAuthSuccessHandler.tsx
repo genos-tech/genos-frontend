@@ -24,6 +24,7 @@ import {
     peekRememberedOAuthProvider,
     signUpPathFor,
 } from "../../integrations/oauthProvider";
+import { signInInstead } from "../services/signInWays";
 
 interface MeResponse {
     id: string;
@@ -53,9 +54,9 @@ const isNewAccount = (createdAt: string | null | undefined): boolean => {
     return Number.isFinite(created) && Math.abs(Date.now() - created) < NEW_ACCOUNT_WINDOW_MS;
 };
 
-// Reasons whose remedy is "use the method this account actually signs in
-// with". The backend sends `primary` alongside them so we can name it
-// instead of leaving the user to guess.
+// Reasons whose remedy is "use a method this account actually signs in
+// with". The backend sends `primary` (and `also`) alongside them so we can name
+// them instead of leaving the user to guess.
 const REMEDY_IS_ANOTHER_METHOD = new Set(["email_in_use", "not_a_login_account"]);
 
 // Reasons whose message points at signing up with email and password, so the
@@ -92,25 +93,27 @@ export const OAuthSuccessHandler = () => {
         // The copy of the language this run was started for (`t` is a dependency).
         const copy = t.admin.auth.oauth;
 
-        const failureMessage = (reason: string, primary: string | null): string => {
+        const failureMessage = (
+            reason: string,
+            primary: string | null,
+            also: string | null
+        ): string => {
             const reasonKey = reason as keyof typeof copy.failureReasons;
             const base = Object.prototype.hasOwnProperty.call(copy.failureReasons, reasonKey)
                 ? copy.failureReasons[reasonKey]
                 : copy.failureReasons.fallback;
             if (!REMEDY_IS_ANOTHER_METHOD.has(reason)) return base;
 
-            const methodKey = primary as keyof typeof copy.methods;
-            const method =
-                primary && Object.prototype.hasOwnProperty.call(copy.methods, methodKey)
-                    ? copy.methods[methodKey]
-                    : copy.methods.fallback;
-            return `${base} ${fmt(copy.useAnotherMethod, { method })}`;
+            const remedy =
+                signInInstead(copy, primary, also) ??
+                fmt(copy.useAnotherMethod, { method: copy.methods.fallback });
+            return `${base} ${remedy}`;
         };
 
         const query = new URLSearchParams(window.location.search);
         const failureFromQuery = query.get("error");
         if (failureFromQuery) {
-            setError(failureMessage(failureFromQuery, query.get("primary")));
+            setError(failureMessage(failureFromQuery, query.get("primary"), query.get("also")));
             setNeedsTerms(failureFromQuery === "terms_required");
             setOffersSignUp(OFFERS_PLAIN_SIGN_UP.has(failureFromQuery));
             // Any other refusal is a dead end for the hint; forget it.

@@ -244,7 +244,7 @@ export const ja: DeepPartial<FullMessages> = {
                 invalidBody: "以下から新しい確認メールをリクエストしてください。",
                 missingTokenTitle: "検証トークンが見つかりません",
                 missingTokenBody: "確認メールのリンクを開いて、もう一度お試しください。",
-                resendLabel: "メールアドレスアドレス",
+                resendLabel: "メールアドレス",
                 resendPlaceholder: "メールアドレスを入力してください",
                 resendButton: "確認メールを再送信する",
                 resending: "送信中…",
@@ -283,7 +283,7 @@ export const ja: DeepPartial<FullMessages> = {
             },
             oauth: {
                 failureReasons: {
-                    email_in_use: "このメールアドレス アドレスのアカウントはすでに存在します。",
+                    email_in_use: "このメールアドレスのアカウントはすでに存在します。",
                     consent_denied: "OAuth 同意が拒否されました。いつでも再試行できます。",
                     bad_callback:
                         "OAuth コールバックの形式が正しくありませんでした。もう一度お試しください。",
@@ -330,6 +330,10 @@ export const ja: DeepPartial<FullMessages> = {
                 },
                 useAnotherMethod:
                     "代わりに {method} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
+                useOneOfTwo:
+                    "代わりに {first} または {second} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
+                useOneOfThree:
+                    "代わりに {first}、{second}、または {third} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
                 apiClientFailed: "API クライアントを初期化できませんでした。",
                 profileFailed: "ユーザープロファイルをロードできませんでした。",
                 title: "サインインに失敗しました",
@@ -474,7 +478,7 @@ export const ja: DeepPartial<FullMessages> = {
                 "このプロジェクトにはゲストのみが参加します。他のプロジェクト、チームのメンバー、またはワークスペース内のその他のものは表示されません。",
             emailPlaceholder: "名前@example.com",
             addHint: "Enter またはカンマを押して各メールを追加します。",
-            invalidEmail: "有効なメールアドレス アドレスではないようです。",
+            invalidEmail: "有効なメールアドレスではないようです。",
             duplicateEmail: "そのメールはすでにリストにあります。",
             send: "招待状を送信する",
             sending: "送信中…",

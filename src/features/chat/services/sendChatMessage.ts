@@ -41,6 +41,7 @@ export const sendChatMessage = async ({
     chat,
     content,
     myself,
+    draftId,
 }: {
     socket: Socket;
     chat: ChatProps;
@@ -50,6 +51,8 @@ export const sendChatMessage = async ({
     myself: UserProps;
     useCM: ChatManagementState;
     setCurrentChat: (chat: ChatProps) => void;
+    /** The connected app's draft the box was filled from (MIP-3520). */
+    draftId?: string;
 }): Promise<boolean> => {
     const bodyText = getFirstLine(content[0]);
     // Fail fast on stale legacy-integer chatIds. A non-UUID chatId
@@ -75,6 +78,7 @@ export const sendChatMessage = async ({
         // (bnChatEditor then restores the composer text).
         await channelService.send(chat.chatId, content, {
             bodyText,
+            ...(draftId ? { metadata: { draftId } } : {}),
             echo: {
                 sender: {
                     avatarImgPath: myself.avatarImgPath || null,

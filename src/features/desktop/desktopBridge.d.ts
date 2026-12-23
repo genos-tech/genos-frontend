@@ -18,6 +18,14 @@ declare global {
             setUnread?(count: number): void;
             /** Brings the app's window forward. */
             showWindow?(): void;
+            /**
+             * Raises a notification with the sound the person chose in the app (`tag` as in a
+             * browser). An app without it leaves that to the page.
+             */
+            notify?(
+                notification: { title: string; body?: string; icon?: string; tag?: string },
+                onClick?: () => void
+            ): void;
         };
     }
 }

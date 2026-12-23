@@ -170,6 +170,31 @@ describe("the hint about a second notification", () => {
         expect(hint()).toBeTruthy();
     });
 
+    it("comes as well after the app raised one with its own sound (MIP-3549)", () => {
+        const notify = vi.fn();
+        window.genosDesktop = { ...bridge(), notify };
+        show();
+        expect(raise()).toBe("browser");
+        expect(notify).toHaveBeenCalledOnce();
+        look();
+        expect(hint()).toBeTruthy();
+    });
+
+    it("does not count a notification the app could not raise", () => {
+        vi.spyOn(console, "warn").mockImplementation(() => {});
+        window.genosDesktop = {
+            ...bridge(),
+            notify: vi.fn(() => {
+                throw new Error("no");
+            }),
+        };
+        show();
+        expect(raise()).toBe("ignored-permission");
+        look();
+        expect(hint()).toBeNull();
+        expect(localStorage.getItem(BROWSER_NOTIFY_HINT_KEY)).toBeNull();
+    });
+
     it("does not count an in-app toast or a notification that was not allowed", () => {
         show();
         look();

@@ -7965,6 +7965,10 @@ export const ar: DeepPartial<FullMessages> = {
                 },
                 useAnotherMethod:
                     "قم بتسجيل الدخول باستخدام {method} بدلاً من ذلك، أو اختر حسابًا مختلفًا على شاشة الموفر.",
+                useOneOfTwo:
+                    "قم بتسجيل الدخول باستخدام {first} أو {second} بدلاً من ذلك، أو اختر حسابًا مختلفًا على شاشة الموفر.",
+                useOneOfThree:
+                    "قم بتسجيل الدخول باستخدام {first} أو {second} أو {third} بدلاً من ذلك، أو اختر حسابًا مختلفًا على شاشة الموفر.",
                 apiClientFailed: "تعذر تهيئة العميل API.",
                 profileFailed: "تعذر تحميل ملف تعريف المستخدم الخاص بك.",
                 title: "فشل تسجيل الدخول",
