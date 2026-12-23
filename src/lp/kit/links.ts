@@ -9,3 +9,6 @@ export const CONTACT_EMAIL = "genos.support@genosai.dev";
 export const FEEDBACK_FORM_URL =
     "https://docs.google.com/forms/d/e/1FAIpQLSeOlcGhTldzM8mhLkKU3h9hw0eKetSPnV9FQ8z4NhJ6Qi3ziw/viewform?usp=publish-editor";
 export const FOUNDER_URL = "https://www.linkedin.com/in/kentaro-kamiya-jp/";
+/** Genos's own accounts (MIP-1267). `index.html` lists the same two as the Organization's `sameAs`. */
+export const X_URL = "https://x.com/genosaidev";
+export const LINKEDIN_URL = "https://www.linkedin.com/company/genosaidev/";
