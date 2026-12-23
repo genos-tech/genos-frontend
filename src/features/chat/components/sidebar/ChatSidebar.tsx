@@ -304,7 +304,6 @@ export const ChatSidebar = (props: ChatSidebarProps) => {
                 />
 
                 <ModalJoinGM
-                    myself={myself}
                     openJoinGM={openJoinGM}
                     setOpenJoinGM={setOpenJoinGM}
                     socket={socket}

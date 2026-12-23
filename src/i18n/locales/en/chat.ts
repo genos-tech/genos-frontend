@@ -706,7 +706,6 @@ export const chat = {
             groupName: "Group name",
         },
         joinGM: {
-            sendInboxError: "Failed to send an inbox message.",
             socketNotFound: "Socket not found.",
             privateGroupLabel: "Private Group",
             requestToJoin: "Request to Join",

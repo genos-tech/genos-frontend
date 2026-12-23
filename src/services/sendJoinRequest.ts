@@ -15,41 +15,32 @@ export type JoinRequestEvent = "join_team_request" | "join_project_request" | "j
  * While disconnected nothing is emitted: socket.io would queue the request and send it after the
  * person had been told it failed.
  *
- * `onSent` runs on the acknowledgement, also one that arrives after the wait ended or after a
- * `request_error` (a refused request gets none, so that error was about something else). It does
- * not run on the acknowledgement that follows `auth_error`.
+ * genos-sockets files the requester's "request sent" notice itself, so the caller files none
+ * (MIP-3480).
  */
 export const sendJoinRequest = (
     socket: Socket,
     event: JoinRequestEvent,
-    payload: Record<string, unknown>,
-    onSent?: () => unknown
+    payload: Record<string, unknown>
 ): Promise<"sent" | "failed"> =>
     new Promise((resolve) => {
         if (!socket.connected) {
             resolve("failed");
             return;
         }
-        let signedOut = false;
         const settle = (result: "sent" | "failed") => {
             clearTimeout(timer);
             socket.off("request_error", onRequestError);
             socket.off("auth_error", onAuthError);
             resolve(result);
         };
-        const onAuthError = () => {
-            signedOut = true;
-            settle("failed");
-        };
+        const onAuthError = () => settle("failed");
         const onRequestError = (data?: { itemId?: number }) => {
             if (data?.itemId === undefined) settle("failed");
         };
         const timer = setTimeout(() => settle("failed"), JOIN_ANSWER_TIMEOUT_MS);
         socket.on("request_error", onRequestError);
         socket.on("auth_error", onAuthError);
-        socket.emit(event, payload, () => {
-            if (signedOut) return;
-            settle("sent");
-            void (async () => onSent?.())().catch((error) => console.error(error));
-        });
+        // An acknowledgement that follows `auth_error` finds the promise already settled.
+        socket.emit(event, payload, () => settle("sent"));
     });

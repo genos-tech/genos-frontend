@@ -21,6 +21,16 @@ import type { Lang } from "../lpLang";
  * Each `TODO(copy)` is a sentence Ken has to read before the page is public. They are listed in the PR.
  */
 
+/**
+ * The line over the pricing table about teams (MIP-3477). A team plan is billed the plan's price
+ * times the team's members (genos-api `stripe_billing.py` `team_seats`).
+ */
+export const TEAM_PRICE_NOTE: Record<Lang, string> = {
+    // Ken approved this wording on 2026-12-23 (MIP-3477).
+    en: "On a team plan, the price is paid for each member.",
+    ja: "チームプランでは、メンバー1人ごとにこの料金がかかります。",
+};
+
 export interface BillingFaqItem {
     id: string;
     q: string;

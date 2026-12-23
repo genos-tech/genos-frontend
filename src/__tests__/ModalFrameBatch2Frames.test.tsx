@@ -145,7 +145,6 @@ describe("join dialogs", () => {
     it("Request to Join (group): a flat frame at 10010 with the group name", () => {
         wrap(
             <ModalJoinGM
-                myself={myself}
                 openJoinGM={{ flag: true, chatId: "c1", chatName: "Design review" }}
                 setOpenJoinGM={vi.fn()}
                 socket={null}

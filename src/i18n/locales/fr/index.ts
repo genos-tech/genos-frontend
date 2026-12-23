@@ -1950,7 +1950,6 @@ export const fr: DeepPartial<FullMessages> = {
                 groupName: "Nom du groupe",
             },
             joinGM: {
-                sendInboxError: "Échec de l'envoi d'un message dans la boîte de réception",
                 socketNotFound: "Socket introuvable.",
                 privateGroupLabel: "Groupe privé",
                 requestToJoin: "Demande à rejoindre",
@@ -7294,7 +7293,6 @@ export const fr: DeepPartial<FullMessages> = {
                 socketNotFound: "Socket introuvable.",
                 requestMessagePrefix: "A envoyé une demande pour rejoindre le projet : ",
                 requestMessageSuffix: ".",
-                sendMessageFailed: "Échec de l'envoi d'un message dans la boîte de réception",
                 joinFailed: "Échec de l'adhésion au projet",
             },
             createTag: {
