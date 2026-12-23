@@ -215,11 +215,12 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                 // ack and removes it on failure (the restore then
                 // puts the text back in the composer).
                 // A failed send throws, which leaves an app's draft in place.
-                await sendWithAppDraft(appDraftKey(channelUuid, threadRootUuid), () =>
+                await sendWithAppDraft(appDraftKey(channelUuid, threadRootUuid), (draftId) =>
                     channelService.send(channelUuid, withTrailingBlank(content), {
                         parentId: threadRootUuid,
                         bodyText,
                         alsoInChannel,
+                        ...(draftId ? { metadata: { draftId } } : {}),
                         echo: {
                             sender: {
                                 avatarImgPath: myself.avatarImgPath || null,
