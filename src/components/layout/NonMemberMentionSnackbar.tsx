@@ -52,8 +52,8 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
     const { accessToken } = useAuth();
     const [pending, setPending] = useState<NonMemberMentionPayload | null>(null);
     const [busy, setBusy] = useState(false);
-    // The prompt whose add or share did not go through (MIP-3476, MIP-3505). A new mention is a new object, so it
-    // starts without the message.
+    // The prompt whose add or share did not go through (MIP-3476, MIP-3505). A new mention is a
+    // new object, so it starts without the message.
     const [failed, setFailed] = useState<NonMemberMentionPayload | null>(null);
 
     useEffect(() => {
@@ -148,7 +148,7 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
             failedIds = memberIds;
         }
         setBusy(false);
-        // What is left to add or share stays on screen; a newer mention that arrived meanwhile wins.
+        // What is left to do stays on screen; a newer mention that arrived meanwhile wins.
         const left =
             failedIds.length > 0
                 ? { ...pending, users: pending.users.filter((u) => failedIds.includes(u.userId)) }
