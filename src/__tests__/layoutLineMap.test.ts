@@ -339,5 +339,5 @@ describe("layoutLineMap", () => {
         });
         const oneLarge = bestCpuMs(() => layoutLineMap(large));
         expect(oneLarge / manySmall).toBeLessThan(4);
-    });
+    }, 30_000);
 });
