@@ -64,7 +64,8 @@ export const INBOX_RESYNC_EVENT = "inbox:resync";
  *  `"schedule-run"` is a "Run now" that succeeded (`runScheduleAndAnnounce`):
  *  the report was filed by the API with no acting browser, so nothing else
  *  announces it. `"manual"` is the Inbox page's Sync button. `"focus"` is the
- *  tab or window coming back after a while (`useInboxResync`). */
+ *  tab or window coming back after a while (`useInboxResync`). `"reconnect"` is the realtime
+ *  socket coming back: an `inbox.changed` sent while it was down is not replayed (MIP-3439). */
 export type InboxResyncReason =
     | "reminder-sweep"
     | "push"
@@ -72,7 +73,8 @@ export type InboxResyncReason =
     | "schedule-run"
     | "manual"
     | "focus"
-    | "server";
+    | "server"
+    | "reconnect";
 
 /** What a resync cycle found. `ok: false` covers both a failed sync and "no one
  *  was listening" (signed out, tests); `added` counts rows the device did not

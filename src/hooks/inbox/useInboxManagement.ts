@@ -5,17 +5,17 @@ import {
     type AgentQuestionsState,
 } from "../../features/inbox/hooks/useOpenAgentQuestions";
 import { popInboxItems } from "../../features/inbox/services/popInboxItems";
-import { isActivityItemType } from "../../features/inbox/utils/inboxItemTypes";
+import { isActivityItemType, isUnreadItem } from "../../features/inbox/utils/inboxItemTypes";
 import { InboxItemProps } from "../../types/common";
 
 export interface InboxManagementState {
     inboxItems: InboxItemProps[];
     setInboxItems: (items: InboxItemProps[]) => void;
-    /** Every unread item, requests and activities: what the sidebar, the bottom bar and the app
-     *  icon show (MIP-1627; they used to count requests only). */
+    /** Every item still waiting (`isUnreadItem`), requests and activities: what the sidebar, the
+     *  bottom bar and the app icon show (MIP-1627; they used to count requests only). */
     unReadInboxItemCount: number;
     setUnReadInboxItemCount: (count: number) => void;
-    /** Unread requests: the Requests tab's count. */
+    /** Requests not answered yet: the Requests tab's count. */
     unReadRequestCount: number;
     /** Unread activities: the Activities tab's count. */
     unReadActivityCount: number;
@@ -24,7 +24,7 @@ export interface InboxManagementState {
      *  Requests tab and the card share one request.  */
     questions?: AgentQuestionsState;
     /** Open questions waiting on the person: counted next to the unread items, never inside
-     *  `unReadInboxItemCount` (that one means unread rows). */
+     *  `unReadInboxItemCount` (that one counts rows). */
     openQuestionCount?: number;
 }
 
@@ -37,14 +37,8 @@ export const useInboxManagement = (teamId: string = ""): InboxManagementState =>
     // and the cards all use it, so the app asks the server once.
     const questions = useOpenAgentQuestions(teamId, inboxItems);
 
-    const countUnReadInboxItem = (inboxItems: InboxItemProps[]): number => {
-        return inboxItems.reduce<number>((acc, item) => {
-            if (item.isRead === false) {
-                acc += 1;
-            }
-            return acc;
-        }, 0);
-    };
+    const countUnReadInboxItem = (inboxItems: InboxItemProps[]): number =>
+        inboxItems.filter(isUnreadItem).length;
 
     const funcSetInboxItems = async () => {
         const inboxItems: InboxItemProps[] = await popInboxItems();

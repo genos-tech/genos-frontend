@@ -6,6 +6,8 @@
 
 import { useCallback, useMemo, useState } from "react";
 
+import { isUnreadItem } from "./utils/inboxItemTypes";
+
 import type { InboxItemProps } from "../../types/common";
 
 const STORAGE_KEY = "genos:inbox:unread-only";
@@ -35,7 +37,7 @@ export const useUnreadOnly = () => {
 
 /**
  * What the list shows with the filter on: the unread items, by the badge's own rule
- * (`isRead === false`, so a waiting request counts), PLUS every item that was unread at any
+ * (`isUnreadItem`, so a waiting request counts), PLUS every item that was unread at any
  * point since this list was opened. A card read under the reader's eyes therefore stays where it
  * is, and goes only when the list is opened again (leaving, switching tab, the filter off and on,
  * a reload). The card the route points at is shown and held too: a link to a read card must open
@@ -49,13 +51,15 @@ export const useUnreadItems = (
     const [kept, setKept] = useState<ReadonlySet<number>>(new Set());
     // Adjusted during render, so a card is held from the first frame that shows it.
     const arrived = unreadOnly
-        ? items.filter((i) => (!i.isRead || i.itemId === selectedItemId) && !kept.has(i.itemId))
+        ? items.filter(
+              (i) => (isUnreadItem(i) || i.itemId === selectedItemId) && !kept.has(i.itemId)
+          )
         : [];
     if (arrived.length > 0) setKept(new Set([...kept, ...arrived.map((i) => i.itemId)]));
 
     // Memoised: the list's scroll position is worked out from a change of this array.
     return useMemo(
-        () => (unreadOnly ? items.filter((i) => !i.isRead || kept.has(i.itemId)) : items),
+        () => (unreadOnly ? items.filter((i) => isUnreadItem(i) || kept.has(i.itemId)) : items),
         [items, unreadOnly, kept]
     );
 };

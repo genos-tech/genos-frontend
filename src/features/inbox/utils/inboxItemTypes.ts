@@ -11,7 +11,21 @@
  * Server-side vocabulary: `origin/models/common/inbox_models.py`.
  */
 
+import type { InboxItemProps } from "../../../types/common";
+
 /** activity notice (0), Genos digest (6), message reminder (9), Genos report (10). */
 export const ACTIVITY_ITEM_TYPES: ReadonlySet<number> = new Set([0, 6, 9, 10]);
 
 export const isActivityItemType = (itemType: number): boolean => ACTIVITY_ITEM_TYPES.has(itemType);
+
+/**
+ * Whether an item still waits for the member: its blue dot, the Unread filter and every count
+ * (both tabs, the Inbox chip, the app icon) use this one rule (MIP-3439). An activity is done
+ * once it is read. A request is done once it is answered, however often it was looked at.
+ */
+export const isUnreadItem = (
+    item: Pick<InboxItemProps, "itemType" | "isRead" | "requestStatus">
+): boolean =>
+    isActivityItemType(item.itemType)
+        ? !item.isRead
+        : item.requestStatus !== "approved" && item.requestStatus !== "rejected";
