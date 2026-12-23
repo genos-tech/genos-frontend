@@ -257,6 +257,35 @@ describe("useChannelServiceBootstrap — active flags (MIP-1438)", () => {
         window.removeEventListener(INBOX_RESYNC_EVENT, listen);
     });
 
+    it("syncs it when a replaced socket connects, and not for another team (MIP-3439)", () => {
+        stubReads();
+        const asked: string[] = [];
+        const listen = (event: Event) => {
+            asked.push((event as CustomEvent<{ reason: string }>).detail.reason);
+        };
+        window.addEventListener(INBOX_RESYNC_EVENT, listen);
+        const { rerender } = renderHook(
+            ({ tok, team }: { tok: string; team: string }) =>
+                useChannelServiceBootstrap(tok, "user-a", team),
+            { initialProps: { tok: "tok-1", team: "team-a" } }
+        );
+        const socket = (n: number) => ioFactory.mock.results[n].value as FakeSocket;
+        const connect = (n: number) => socket(n).listeners.get("connect")![0]();
+        connect(0);
+        socket(0).rebindOk = false; // the server refuses the renewed token: a new socket
+        act(() => {
+            rerender({ tok: "tok-2", team: "team-a" });
+        });
+        connect(1);
+        expect(asked).toEqual(["reconnect"]);
+        act(() => {
+            rerender({ tok: "tok-2", team: "team-b" });
+        });
+        connect(2);
+        expect(asked).toEqual(["reconnect"]);
+        window.removeEventListener(INBOX_RESYNC_EVENT, listen);
+    });
+
     it("a renewed token reads them no more (MIP-2780)", async () => {
         const { flags } = stubReads();
         const jwt = (user: string, n: number) =>

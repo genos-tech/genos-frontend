@@ -24,7 +24,7 @@ export interface InboxManagementState {
      *  Requests tab and the card share one request.  */
     questions?: AgentQuestionsState;
     /** Open questions waiting on the person: counted next to the unread items, never inside
-     *  `unReadInboxItemCount` (that one means unread rows). */
+     *  `unReadInboxItemCount` (that one counts rows). */
     openQuestionCount?: number;
 }
 

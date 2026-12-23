@@ -78,6 +78,9 @@ export function useChannelServiceBootstrap(
     useEffect(() => {
         tokenRef.current = accessToken;
     }, [accessToken]);
+    // The person and team a `/v3` socket last connected for. It outlives the socket, so the one that
+    // replaces a refused one knows it follows a gap.
+    const connectedFor = useRef("");
 
     useEffect(() => {
         const token = tokenRef.current;
@@ -159,6 +162,11 @@ export function useChannelServiceBootstrap(
         const stopResyncRetry = () => cancelResyncRetry?.();
         next.on("disconnect", stopResyncRetry);
         const onConnect = () => {
+            // The Inbox's change notice is not replayed either, so a connect that follows a gap
+            // asks for the delta (MIP-3439). The first connect for a team is covered by its load.
+            const session = `${userId}:${teamId}`;
+            if (connectedFor.current === session) void requestInboxResync("reconnect");
+            connectedFor.current = session;
             if (!hasConnectedBefore) {
                 hasConnectedBefore = true;
                 // Even on first connect, flush any pending messages
@@ -197,9 +205,6 @@ export function useChannelServiceBootstrap(
             // server count win removes any transient over-count instead of
             // waiting for the next refresh to self-heal it.
             stopResyncRetry();
-            // The Inbox's change notice is not replayed either, so its count stayed behind
-            // (MIP-3439). Not chained to the chat resync: it does not depend on it.
-            void requestInboxResync("reconnect");
             void channelService
                 .triggerResync()
                 .catch((error: unknown) => {
