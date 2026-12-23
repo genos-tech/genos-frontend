@@ -33,7 +33,7 @@ export const activityHandlers: HandlerMap<ActivityRequests> = {
         // Boot and wake both come here. A delta, plus the server's lists of the ids it holds
         // and of those still unread, keeps read and deleted rows right across devices; the
         // whole window is fetched only when the last full load is old (MIP-2722).
-        const record = await checkpointRepo.getCheckpointRecord("activity-v7");
+        const record = await checkpointRepo.getCheckpointRecord("activity-v8");
         const fullAt = record?.fullAt;
         // The watermark describes one team's feed.
         const fullDue =
@@ -51,7 +51,10 @@ export const activityHandlers: HandlerMap<ActivityRequests> = {
         let wasFull = fullDue;
         await syncWithCheckpoint({
             forceFull: fullDue,
-            // Bumped to "activity-v7": rows now carry `teamId`, which the
+            // Bumped to "activity-v8": the adapter now stores `taskUrl`
+            // (MIP-3579), and rows already in IDB don't have it.
+            //
+            // Previous bump (activity-v7): rows now carry `teamId`, which the
             // feed filters on. Rows already in IDB don't have it and an
             // incremental sync never re-fetches them, so without the bump
             // a returning user's whole feed would read as "not this
@@ -84,7 +87,7 @@ export const activityHandlers: HandlerMap<ActivityRequests> = {
             //   insufficient alone, the meta was never stored to re-adapt.
             // Previous bump (activity-v3): picked up `mentionedViaGroups`.
             // Previous bump (activity-v2): de-duped live-push vs REST ids.
-            key: "activity-v7",
+            key: "activity-v8",
             fetcher: async (since) => {
                 let response = await loadActivityHistory(myself, accessToken, since);
                 wasFull = since === null;
