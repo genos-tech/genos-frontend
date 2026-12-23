@@ -1,6 +1,8 @@
 /**
  * MIP-3476: a join request or an "Add them" that the server refuses says so where the button was
  * pressed, and a dialog never waits for ever.
+ *
+ * MIP-3480: the "request sent" notice is filed by genos-sockets, so the web app files none.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -107,7 +109,6 @@ const dialogs = [
         send: en.chat.modals.joinGM.sendRequest,
         element: (close: () => void, id: number) => (
             <ModalJoinGM
-                myself={myself}
                 openJoinGM={{ flag: true, chatId: `c${id}`, chatName: "Design" }}
                 setOpenJoinGM={close}
                 socket={socket as never}
@@ -167,7 +168,7 @@ describe.each(dialogs)("the $kind join dialog", ({ send, element }) => {
         expect(socket.listening()).toBe(0);
     });
 
-    it("closes and files the notice when the request is acknowledged", async () => {
+    it("closes on the acknowledgement and files no notice of its own", async () => {
         const close = vi.fn();
         mount(close);
         await click(name);
@@ -176,7 +177,7 @@ describe.each(dialogs)("the $kind join dialog", ({ send, element }) => {
         await act(async () => void socket.emits[0].ack!());
 
         expect(close).toHaveBeenCalledTimes(1);
-        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock).not.toHaveBeenCalled();
         expect(screen.queryByText(SEND_FAILED)).toBeNull();
         expect(socket.listening()).toBe(0);
     });
@@ -218,16 +219,20 @@ describe.each(dialogs)("the $kind join dialog", ({ send, element }) => {
         expect(socket.emits).toHaveLength(0);
     });
 
-    it("files the notice when an acknowledgement follows another flow's error", async () => {
-        mount(vi.fn());
+    it("files no notice for a sign-in refusal that arrives after the wait ended", async () => {
+        vi.useFakeTimers();
+        const close = vi.fn();
+        mount(close);
         await click(name);
+        await act(async () => vi.advanceTimersByTimeAsync(JOIN_ANSWER_TIMEOUT_MS));
 
         await act(async () => {
-            socket.receive("request_error", { message: "something else" });
+            socket.receive("auth_error", { message: "no" });
             socket.emits[0].ack!();
         });
 
-        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(close).not.toHaveBeenCalled();
     });
 
     it("ignores a refusal that names another inbox card", async () => {
@@ -277,6 +282,19 @@ describe("the team join request", () => {
         await act(async () => void socket.emits[0].ack!());
 
         expect(screen.getByText(copy.joinRequestSent)).toBeTruthy();
+    });
+
+    it("does not show the sent notice for a sign-in refusal", async () => {
+        await ask();
+
+        await act(async () => {
+            socket.receive("auth_error", { message: "no" });
+            socket.emits[0].ack!();
+        });
+
+        expect(screen.getByText(SEND_FAILED)).toBeTruthy();
+        expect(screen.queryByText(copy.joinRequestSent)).toBeNull();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("stops waiting when the server answers nothing", async () => {
