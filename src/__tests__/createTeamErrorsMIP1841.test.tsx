@@ -162,7 +162,11 @@ describe("classifyTeamCreateFailure (MIP-1841)", () => {
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "tok", setAccessToken: vi.fn() }),
 }));
-vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
+// Someone who came to choose (MIP-3427): the team page shows its forms.
+vi.mock("react-router-dom", () => ({
+    useNavigate: () => vi.fn(),
+    useLocation: () => ({ state: { choose: true } }),
+}));
 vi.mock("socket.io-client", () => ({
     io: () => ({ on: vi.fn(), off: vi.fn(), emit: vi.fn(), disconnect: vi.fn() }),
 }));
@@ -184,7 +188,7 @@ vi.mock("../services/privateProfileStore", () => ({
 
 const joinCopy = en.admin.joinTeam;
 
-const mountJoin = (failure: TeamCreateFailure | null) => {
+const mountJoin = async (failure: TeamCreateFailure | null) => {
     localStorage.setItem("userId", "u1");
     vi.mocked(createTeam).mockImplementation(async (...args) => {
         if (failure) args[3]?.(failure);
@@ -195,6 +199,8 @@ const mountJoin = (failure: TeamCreateFailure | null) => {
             <JoinTeam />
         </CssVarsProvider>
     );
+    // The forms wait until the team list has loaded (MIP-3427).
+    await screen.findByRole("button", { name: joinCopy.createTeam });
     fireEvent.change(screen.getByPlaceholderText(joinCopy.teamNamePlaceholder), {
         target: { value: "Acme" },
     });
@@ -207,7 +213,7 @@ describe("the first-run create form shows each refusal by its field (MIP-1841)",
     });
 
     it("a taken name: the line is in the team-name field's own wrapper, not an alert", async () => {
-        mountJoin({ field: "teamName", message: copy.duplicateTeamName });
+        await mountJoin({ field: "teamName", message: copy.duplicateTeamName });
 
         const nameInput = screen.getByPlaceholderText(joinCopy.teamNamePlaceholder);
         const message = await screen.findByText(copy.duplicateTeamName);
@@ -217,7 +223,7 @@ describe("the first-run create form shows each refusal by its field (MIP-1841)",
     });
 
     it("a bad department list: the line sits in the departments box's wrapper", async () => {
-        mountJoin({ field: "departments", message: copy.invalidDepartments });
+        await mountJoin({ field: "departments", message: copy.invalidDepartments });
 
         const message = await screen.findByText(copy.invalidDepartments);
         const box = screen.getByPlaceholderText(joinCopy.departmentsPlaceholder);
@@ -226,7 +232,7 @@ describe("the first-run create form shows each refusal by its field (MIP-1841)",
     });
 
     it("a form-level failure (5xx) shows its line in the alert", async () => {
-        mountJoin({ field: "form", message: copy.serverError });
+        await mountJoin({ field: "form", message: copy.serverError });
 
         expect(await screen.findByText(copy.serverError)).toBeTruthy();
         expect(screen.queryByText(copy.duplicateTeamName)).toBeNull();

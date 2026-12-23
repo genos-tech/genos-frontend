@@ -134,7 +134,9 @@ describe("Settings → Account team list", () => {
     it("sends you to the team picker when you leave the team you're in", async () => {
         const { onNavigateAway } = await renderSection();
         await leave("Alpha");
-        await waitFor(() => expect(navigate).toHaveBeenCalledWith("/jointeam"));
+        await waitFor(() =>
+            expect(navigate).toHaveBeenCalledWith("/jointeam", { state: { choose: true } })
+        );
         expect(leaveTeam).toHaveBeenCalledWith("token", "team-a", "me");
         // The workspace must not boot back into a team we just left.
         expect(localStorage.getItem("teamId")).toBeNull();

@@ -8,11 +8,13 @@ settings: [account]
 
 Open the team menu and choose **Show Team Profile**. The Team Profile shows the team name, the Team ID, the owner, the members, pending invites, **Connected teams**, and, for the owner, **Sample data** and **Import from Slack**.
 
+A new person who signed up without an invite gets a workspace of their own, named after them (for example, "Ana's workspace"), and Genos offers to connect an AI app first. Someone who was invited joins that team instead. To rename your workspace, open the Team Profile. To join a colleague's team by its Team ID, or to add another team, open the team menu and choose **Join or Create a Team**.
+
 ## Add people
 
 - **Invite by email.** In the Team Profile, choose **Invite members**, type one or more addresses and choose **Send invites**. Each person gets a link that works only for their own email address. The link expires after 7 days. New members join as Viewers. Only the team owner or an editor can invite.
 - **Pending invites** lists the invites that are not yet accepted, who sent each one and when it expires. An owner or editor can cancel one, and the link stops working at once.
-- **Request to join.** Someone outside the team can open **Team Management**, search by Team ID and choose **Request to Join**. The request goes to the team owner's Inbox, under **Requests**. An owner or editor can approve it.
+- **Request to join.** Someone outside the team can open the team menu, choose **Join or Create a Team**, search by Team ID and choose **Request to Join**. The request goes to the team owner's Inbox, under **Requests**. An owner or editor can approve it.
 - **Guests.** To bring in someone from outside the company for particular projects only, open a project and choose **Invite guests**. A guest sees only the projects they were invited to. Guests do not see your other projects, your member list or anything else in the team. They do not get the team's plan. A project owner or editor can invite guests.
 - Each person's time zone comes from their browser. Each person picks their own language under Settings > **General** > Language.
 

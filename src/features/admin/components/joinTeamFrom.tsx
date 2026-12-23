@@ -21,7 +21,7 @@ import {
     Typography,
 } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { io, Socket } from "socket.io-client";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
@@ -43,8 +43,10 @@ import { createTeam } from "../services/createTeam";
 import { findTeam } from "../services/findTeam";
 import { joinTeam } from "../services/joinTeam";
 import { loadMyTeams, membershipTeams } from "../services/loadMyTeams";
+import { startFirstWorkspace } from "../services/startFirstWorkspace";
 import type { TeamCreateFailure } from "../services/teamCreateFailure";
 import { acceptInvite, previewInvite } from "../services/teamInvite";
+import { firstWorkspaceName, shouldStartFirstWorkspace } from "../utils/firstWorkspace";
 import { LanguageSwitchButton } from "./LanguageSwitchButton";
 import { TeamSetupFields } from "./TeamSetupFields";
 
@@ -71,7 +73,12 @@ type PendingAction = { kind: "team"; teamId: string } | { kind: "create" } | { k
 
 export const JoinTeam = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { t } = useTranslation();
+    // Someone who came here to choose (leaving a team, joining by id, adding another team) is
+    // never given a workspace of their own (MIP-3427). It lives in the history entry, so it
+    // survives a reload.
+    const choose = (location.state as { choose?: boolean } | null)?.choose === true;
     const [searchTeamMessage, setSearchMessage] = useState<string | null>(null);
     const [moveToTeamErrorMessage, setMoveToTeamErrorMessage] = useState<string | null>(null);
     const [searchTeamErrorMessage, setSearchTeamErrorMessage] = useState<string | null>(null);
@@ -91,6 +98,11 @@ export const JoinTeam = () => {
     // because this page stays up until the next one commits; the ref stops a double click.
     const [pending, setPending] = useState<PendingAction | null>(null);
     const pendingRef = useRef(false);
+    // A new person's own workspace is being made (MIP-3427). The team form never shows first.
+    const [startingWorkspace, setStartingWorkspace] = useState(false);
+    // One request per visit, whatever re-runs the effect (a renewed token, StrictMode). The
+    // server makes sure of the rest: one lock per person, so two tabs still make one team.
+    const startedRef = useRef(false);
     const runPending = async (action: PendingAction, run: () => Promise<boolean>) => {
         if (pendingRef.current) return;
         pendingRef.current = true;
@@ -145,7 +157,12 @@ export const JoinTeam = () => {
     };
 
     // True when the app is on its way to the workspace.
-    const moveToTeam = async (teamId: string, teamName: string): Promise<boolean> => {
+    const moveToTeam = async (
+        teamId: string,
+        teamName: string,
+        // Where to go when no Settings link waits; the picker's default is the workspace.
+        destination = "/workspace"
+    ): Promise<boolean> => {
         const userId: string | null = localStorage.getItem("userId");
 
         if (userId) {
@@ -163,7 +180,7 @@ export const JoinTeam = () => {
                 localStorage.setItem("teamId", teamId);
                 localStorage.setItem("teamName", teamName);
                 // A Settings link followed before sign-in lands on its tab (MIP-2323).
-                navigate(takeWorkspaceReturn() ?? "/workspace");
+                navigate(takeWorkspaceReturn() ?? destination);
                 return true;
             }
         }
@@ -253,6 +270,35 @@ export const JoinTeam = () => {
         }
     };
 
+    // The first workspace of a person with no team (MIP-3427): made without a form, then opened,
+    // with the connect panel offered once through the Settings link every other surface uses.
+    // Anything but a made workspace leaves the team page as it always was, with the reason.
+    const startWorkspace = async (token: string | null) => {
+        const name = firstWorkspaceName(
+            localStorage.getItem("userName"),
+            t.admin.joinTeam.firstWorkspaceName,
+            t.admin.joinTeam.firstWorkspaceFallback
+        );
+        const result = await startFirstWorkspace(token, name);
+        if (result.kind === "created") {
+            const leaving = await moveToTeam(
+                result.team.teamId,
+                result.team.teamName,
+                "/workspace?settings=developer"
+            );
+            if (leaving) return;
+            // Made, but the move failed: show it in the list, never a form that makes a second.
+            const userId = localStorage.getItem("userId");
+            const loaded = userId ? await loadMyTeams(token, userId) : undefined;
+            if (Array.isArray(loaded)) setJoinedTeams(membershipTeams(loaded));
+        }
+        if (result.kind !== "refused") {
+            setCreateFailure({ field: "form", message: t.admin.joinTeam.startFailed });
+        }
+        setStartingWorkspace(false);
+        setTeamsLoading(false);
+    };
+
     // A refusal about the departments goes once they are edited (MIP-1841).
     useEffect(() => {
         setCreateFailure(null);
@@ -262,14 +308,34 @@ export const JoinTeam = () => {
         const userId: string | null = localStorage.getItem("userId");
         if (accessToken !== null && userId !== null) {
             (async () => {
+                let starting = false;
                 try {
-                    const loadedTeams: Team[] = await loadMyTeams(accessToken, userId);
-                    setJoinedTeams(membershipTeams(loadedTeams));
+                    // `undefined` is a failed load: nothing is known about the person then.
+                    const loadedTeams: Team[] | undefined = await loadMyTeams(accessToken, userId);
+                    const teams = Array.isArray(loadedTeams) ? membershipTeams(loadedTeams) : null;
+                    if (teams) setJoinedTeams(teams);
+                    if (
+                        !startedRef.current &&
+                        shouldStartFirstWorkspace({
+                            teams,
+                            hasPendingInvite: !!localStorage.getItem("pendingInviteToken"),
+                            choose,
+                        })
+                    ) {
+                        startedRef.current = true;
+                        starting = true;
+                        // Before the list stops loading, so the team form is never painted.
+                        setStartingWorkspace(true);
+                        void startWorkspace(accessToken);
+                    }
                 } finally {
-                    setTeamsLoading(false);
+                    if (!starting) setTeamsLoading(false);
                 }
             })();
         }
+        // `choose` and `startWorkspace` are read when the list has loaded; the load itself runs
+        // when the token changes.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [accessToken]);
 
     // Consume a pending email invite once we're authenticated. This is the
@@ -380,6 +446,9 @@ export const JoinTeam = () => {
 
     // Without a token there is nothing to redeem it with yet, so nothing to wait for.
     const showInviteWait = redeemingInvite && accessToken !== null;
+    // The search and create forms wait until it is known who is here: a new person gets a
+    // workspace instead, and never sees an empty form first (MIP-3427).
+    const holdForms = startingWorkspace || teamsLoading;
 
     return (
         <Box
@@ -400,22 +469,24 @@ export const JoinTeam = () => {
             <Box sx={{ position: "absolute", top: 0, right: 0 }}>
                 <LanguageSwitchButton color={styles.subtitleColor} />
             </Box>
-            {/* Main Title */}
-            <Typography
-                component="h1"
-                level="h2"
-                textAlign="center"
-                sx={{
-                    background: styles.titleGradient,
-                    backgroundClip: "text",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    fontWeight: 700,
-                    letterSpacing: "-0.02em",
-                }}
-            >
-                {t.admin.joinTeam.title}
-            </Typography>
+            {/* Main Title: not while a new person's workspace is made, "Team Management" would be a wrong word for it */}
+            {!startingWorkspace && (
+                <Typography
+                    component="h1"
+                    level="h2"
+                    textAlign="center"
+                    sx={{
+                        background: styles.titleGradient,
+                        backgroundClip: "text",
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                        fontWeight: 700,
+                        letterSpacing: "-0.02em",
+                    }}
+                >
+                    {t.admin.joinTeam.title}
+                </Typography>
+            )}
 
             {showInviteWait && (
                 <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
@@ -423,8 +494,17 @@ export const JoinTeam = () => {
                 </Box>
             )}
 
+            {startingWorkspace && !showInviteWait && (
+                <Box
+                    data-testid="starting-workspace"
+                    sx={{ display: "flex", justifyContent: "center", py: 4 }}
+                >
+                    <LoadingDots label={t.admin.joinTeam.settingUpWorkspace} />
+                </Box>
+            )}
+
             {/* Your Teams Section */}
-            {!showInviteWait && (teamsLoading || joinedTeams.length > 0) && (
+            {!showInviteWait && !startingWorkspace && (teamsLoading || joinedTeams.length > 0) && (
                 <Box
                     sx={{
                         background: styles.cardBg,
@@ -551,7 +631,7 @@ export const JoinTeam = () => {
             )}
 
             {/* Found Team Section */}
-            {!showInviteWait && foundTeamDetails !== undefined && (
+            {!showInviteWait && !holdForms && foundTeamDetails !== undefined && (
                 <Box
                     sx={{
                         background: styles.cardBg,
@@ -645,7 +725,7 @@ export const JoinTeam = () => {
             )}
 
             {/* Search Team Section */}
-            {!showInviteWait && foundTeamDetails === undefined && (
+            {!showInviteWait && !holdForms && foundTeamDetails === undefined && (
                 <Box
                     sx={{
                         background: styles.cardBg,
@@ -757,7 +837,7 @@ export const JoinTeam = () => {
             {/* Create Team Section: hidden, not unmounted, so what was typed survives. */}
             <Box
                 sx={{
-                    display: showInviteWait ? "none" : undefined,
+                    display: showInviteWait || holdForms ? "none" : undefined,
                     background: styles.cardBg,
                     border: `1px solid ${styles.cardBorder}`,
                     borderRadius: "20px",

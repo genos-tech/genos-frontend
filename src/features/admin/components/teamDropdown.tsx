@@ -1,8 +1,10 @@
 import { useState } from "react";
+import GroupAddRoundedIcon from "@mui/icons-material/GroupAddRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import { Box, Dropdown, IconButton, MenuButton, Typography } from "@mui/joy";
+import { useNavigate } from "react-router-dom";
 import { Socket } from "socket.io-client";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
@@ -59,6 +61,7 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
     const [teamProfile, setTeamProfile] = useState<TeamProfileProps | null>(null);
     const [openModalTeamProfile, setOpenModalTeamProfile] = useState<boolean>(false);
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const teamName = (useTEM.currentTeam.teamName || myself.teamName || "").trim();
 
     // The teams are read each time the menu opens. The Dropdown, not this component, owns
@@ -179,6 +182,14 @@ export const TeamDropdown = (props: TeamDropdownProps) => {
                         onClick={() => void profileFetch.open()}
                     >
                         {t.admin.teamDropdown.showTeamProfile}
+                    </MenuRow>
+
+                    {/* The team page: join a colleague's team by its id, or add another (MIP-3427). */}
+                    <MenuRow
+                        icon={<GroupAddRoundedIcon />}
+                        onClick={() => navigate("/jointeam", { state: { choose: true } })}
+                    >
+                        {t.admin.teamDropdown.joinOrCreate}
                     </MenuRow>
 
                     <MenuDivider />

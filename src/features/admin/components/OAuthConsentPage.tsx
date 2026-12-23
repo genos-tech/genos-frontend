@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Box, Button, Checkbox, Radio, Stack, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -31,6 +31,9 @@ import {
     scopesFor,
     toggleTeam,
 } from "../consent/consentLogic";
+import { joinTeam } from "../services/joinTeam";
+import { startFirstWorkspace } from "../services/startFirstWorkspace";
+import { firstWorkspaceName } from "../utils/firstWorkspace";
 
 type Phase =
     | { kind: "loading" }
@@ -71,6 +74,12 @@ export const OAuthConsentPage = () => {
     const [busy, setBusy] = useState<"allow" | "deny" | null>(null);
     const [problem, setProblem] = useState<string | null>(null);
     const [planBlocked, setPlanBlocked] = useState(false);
+    // A person who came from an AI app with no team gets a workspace here, so the consent has a
+    // team to name instead of a dead end (MIP-3427). One try per visit; the server decides and
+    // makes at most one. `reload` asks for the context again once it is made.
+    const [settingUp, setSettingUp] = useState(false);
+    const [reload, setReload] = useState(0);
+    const startedRef = useRef(false);
 
     // Signed out: sign in first, then come back here with the query intact.
     useEffect(() => {
@@ -91,6 +100,44 @@ export const OAuthConsentPage = () => {
             if (cancelled) return;
             if (res.ok) {
                 const { context } = res;
+                if (context.teams.length === 0 && !startedRef.current) {
+                    startedRef.current = true;
+                    setSettingUp(true);
+                    void (async () => {
+                        const made = await startFirstWorkspace(
+                            getToken(),
+                            firstWorkspaceName(
+                                localStorage.getItem("userName"),
+                                t.admin.joinTeam.firstWorkspaceName,
+                                t.admin.joinTeam.firstWorkspaceFallback
+                            )
+                        );
+                        const userId = localStorage.getItem("userId");
+                        // The join is what gives a new team its guide notes, as the team page's does.
+                        const joined =
+                            made.kind === "created" &&
+                            !!userId &&
+                            !!(await joinTeam(
+                                getToken(),
+                                made.team.teamId,
+                                userId,
+                                undefined,
+                                true
+                            ));
+                        // Not skipped when this run was replaced (a renewed token): the team is
+                        // made, and the newer run must read the context again to see it.
+                        if (made.kind === "created" && joined) {
+                            localStorage.setItem("teamId", made.team.teamId);
+                            localStorage.setItem("teamName", made.team.teamName);
+                            setReload((n) => n + 1);
+                            return;
+                        }
+                        // Refused or failed: the page says, as before, that a team is needed.
+                        setSettingUp(false);
+                        setPhase({ kind: "ready", context });
+                    })();
+                    return;
+                }
                 const requested = context.scopes.map((s) => s.name);
                 const choice = initialChoice(requested, context.existing);
                 const team = chooseDefaultTeam(
@@ -117,7 +164,7 @@ export const OAuthConsentPage = () => {
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [signedIn, getToken, sessionKey, params]);
+    }, [signedIn, getToken, sessionKey, params, reload]);
 
     const leave = (url: string) => {
         takeReturn();
@@ -226,7 +273,9 @@ export const OAuthConsentPage = () => {
                                 ? phase.host
                                     ? fmt(c.leaving, { host: phase.host })
                                     : c.leavingNoHost
-                                : c.loading}
+                                : settingUp
+                                  ? t.admin.joinTeam.settingUpWorkspace
+                                  : c.loading}
                         </Typography>
                     </Stack>
                 )}
