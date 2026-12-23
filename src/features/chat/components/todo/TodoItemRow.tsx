@@ -181,9 +181,13 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
         unsavedTitleRef.current = unsaved;
         setTitleUnsaved(unsaved);
     };
+    // Only the latest commit's answer counts.
+    const commitSeqRef = useRef(0);
     const commitTitle = async (next: string) => {
         keepUnsavedTitle(false);
+        const seq = ++commitSeqRef.current;
         if ((await onTitleCommit(item.itemId, next)) !== false) return;
+        if (seq !== commitSeqRef.current) return;
         keepUnsavedTitle(true);
         setTitle(next);
         setIsEditingTitle(true);

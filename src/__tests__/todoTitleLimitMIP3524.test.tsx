@@ -201,3 +201,38 @@ describe("the title editor", () => {
         expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     });
 });
+
+describe("edges", () => {
+    it("leaves a link that would not fit to the browser's own paste", () => {
+        renderSection(vi.fn());
+        const field = screen.getByPlaceholderText(t.addItemPlaceholder) as HTMLInputElement;
+        const typed = "a".repeat(500);
+        type(field, typed);
+        field.setSelectionRange(0, 4);
+        const notPrevented = fireEvent.paste(field, {
+            clipboardData: { getData: () => "https://example.com/a-long-path" },
+        });
+        expect(notPrevented).toBe(true);
+        expect(field.value).toBe(typed);
+    });
+
+    it("drops an older refusal once a newer title was committed", async () => {
+        const answers: ((ok: boolean) => void)[] = [];
+        renderRow({
+            onTitleCommit: () => new Promise<boolean>((resolve) => answers.push(resolve)),
+        });
+        const commit = async (from: string, to: string) => {
+            fireEvent.click(screen.getByText(from));
+            const field = screen.getByDisplayValue(from);
+            type(field, to);
+            await act(async () => {
+                fireEvent.blur(field);
+            });
+        };
+        await commit(item.title, "first try");
+        await commit("first try", "second try");
+        await act(async () => answers[0](false));
+        expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+        expect(screen.getByText("second try")).toBeInTheDocument();
+    });
+});
