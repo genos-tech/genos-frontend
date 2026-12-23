@@ -8509,13 +8509,17 @@ export const hi: DeepPartial<FullMessages> = {
                     fallback: "OAuth प्रवाह विफल रहा.",
                 },
                 methods: {
-                    email: "आपका ईमेल और पासवर्ड",
+                    email: "अपने ईमेल और पासवर्ड",
                     google: "Google",
                     github: "GitHub",
                     fallback: "जिस विधि से आपने मूल रूप से साइन अप किया था",
                 },
                 useAnotherMethod:
                     "इसके बजाय {method} से साइन इन करें, या प्रदाता की स्क्रीन पर एक अलग खाता चुनें।",
+                useOneOfTwo:
+                    "इसके बजाय {first} या {second} से साइन इन करें, या प्रदाता की स्क्रीन पर एक अलग खाता चुनें।",
+                useOneOfThree:
+                    "इसके बजाय {first}, {second} या {third} से साइन इन करें, या प्रदाता की स्क्रीन पर एक अलग खाता चुनें।",
                 apiClientFailed: "API क्लाइंट प्रारंभ नहीं किया जा सका।",
                 profileFailed: "आपकी उपयोगकर्ता प्रोफ़ाइल लोड नहीं हो सकी.",
                 title: "भाग लेना विफल हुआ",
