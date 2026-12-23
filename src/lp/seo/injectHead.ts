@@ -66,15 +66,37 @@ export const injectHead = (indexHtml: string, spec: InjectSpec): string => {
 };
 
 /**
+ * With `behindSplash`, the text is in the page but not painted while the app loads: the splash
+ * fades in over 150 ms, so without this the plain text would flash first. It takes no space, so
+ * there is no scrollbar either. With JavaScript off there is no app to wait for: the text shows
+ * and the splash goes.
+ */
+const BEHIND_SPLASH_STYLE =
+    "<style>[data-page-static]{position:absolute;inset:0;overflow:hidden;visibility:hidden}</style>" +
+    "<noscript><style>#boot-splash{display:none}[data-page-static]{position:static;" +
+    "visibility:visible;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.7}" +
+    "</style></noscript>";
+
+/**
  * Writes a page's static text into `#root` and its structured data into `<head>`. Throws if the
  * template has no empty `#root`: the build must fail rather than ship pages without their text.
  */
-export const injectBody = (html: string, body: string, jsonLd?: string): string => {
-    // Empty, or holding only the boot splash (MIP-2774), which the page's text replaces.
+export const injectBody = (
+    html: string,
+    body: string,
+    jsonLd?: string,
+    { behindSplash = false }: { behindSplash?: boolean } = {}
+): string => {
+    // Empty, or holding only the boot splash (MIP-2774). A blog post replaces the splash.
     const root =
-        /<div id="root">\s*(?:<!-- boot-splash -->[\s\S]*?<!-- \/boot-splash -->\s*)?<\/div>/;
+        /<div id="root">\s*(<!-- boot-splash -->[\s\S]*?<!-- \/boot-splash -->\s*)?<\/div>/;
+    const splash = root.exec(html)?.[1];
     if (!root.test(html)) throw new Error("injectBody: index.html has no empty #root");
-    let out = html.replace(root, () => `<div id="root">${body}</div>`);
+    if (behindSplash && !splash) throw new Error("injectBody: index.html has no boot splash");
+    const content = behindSplash
+        ? `${splash}${BEHIND_SPLASH_STYLE}<div data-page-static>${body}</div>`
+        : body;
+    let out = html.replace(root, () => `<div id="root">${content}</div>`);
     if (jsonLd) {
         out = out.replace(
             "</head>",

@@ -256,6 +256,8 @@ export const buildSeoPages = (
             path: head.path,
             lang: head.lang,
             file: `_seo/${head.lang}${head.path === "/" ? "/index" : head.path}.html`,
-            html: text ? injectBody(html, text.body, text.jsonLd) : html,
+            html: text
+                ? injectBody(html, text.body, text.jsonLd, { behindSplash: text.behindSplash })
+                : html,
         };
     });
