@@ -111,7 +111,7 @@ export const ACCESSIBILITY_META: Record<SeoLang, Meta> = {
 /** What Genos connects to (MIP-1253): only integrations checked against the code; ChatGPT is planned. */
 export const INTEGRATIONS_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "連携 | Genos",
+        title: "連携: Claude・GitHub・Googleカレンダー | Genos",
         description:
             "Genosが今つながるもの: Claude、GitHub、Google カレンダー、REST API、Webhook、MCP。ChatGPT は予定です。",
     },
