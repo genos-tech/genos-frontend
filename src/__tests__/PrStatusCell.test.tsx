@@ -339,7 +339,7 @@ describe("PrStatusCell: a PR whose state is not known", () => {
     const icon = (chip: HTMLElement) => chip.querySelector("svg");
 
     it("draws the number with no state icon or state word while nothing can tell", async () => {
-        mockStatus.mockResolvedValue({ kind: "not_connected" } as PrStatusResult);
+        mockStatus.mockResolvedValue({ kind: "github_not_connected" });
         await mount([unknown]);
 
         const chip = screen.getByRole("link");
