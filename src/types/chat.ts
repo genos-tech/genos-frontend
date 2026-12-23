@@ -179,6 +179,9 @@ export type ActivityMessageProps = {
     // The task comment's own id, from the mirror's `metadata.taskCommentId`: what a click on the
     // notification opens (`/task/<id>/comment/<commentId>`, MIP-1659). Absent when not a comment.
     taskCommentId?: number;
+    // The task's own path (`meta.taskUrl`), set when the row opens the task and not the project
+    // chat it is listed under (MIP-3579). See `activityTaskLink`.
+    taskUrl?: string;
     // True when a SURFACE activity (task body / note, chatType 5/6/7/8) was
     // produced by a BlockNote INLINE COMMENT rather than the body itself —
     // set from `meta.isComment` by the surface adapter. Distinct from

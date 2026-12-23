@@ -1,3 +1,4 @@
+import { activityTaskHref } from "../../features/chat/utils/activityTaskLink";
 import {
     AI_APP_SURFACE,
     aiAppCategory,
@@ -475,7 +476,10 @@ export const buildActivityIntent = (
     // the project chat and its thread, and a click opened the CHAT (MIP-1659). Open the task at the
     // comment instead. The activity has the task but not its project; the project chat it lives in
     // does, and a member of the project has that chat loaded. Without it the chat stays the target.
-    const commentTaskUrl = (() => {
+    // A row the API sends with a task link goes there (`activityTaskHref`).
+    const taskLink = (() => {
+        const linked = activityTaskHref(activity);
+        if (linked) return linked;
         if (!isTaskComment || !activity.taskId) return undefined;
         const projectId =
             activity.projectId ||
@@ -520,7 +524,7 @@ export const buildActivityIntent = (
                 : activity.threadId || undefined,
         },
         title,
-        ...(commentTaskUrl ? { url: commentTaskUrl } : {}),
+        ...(taskLink ? { url: taskLink } : {}),
         // A change made through the official Claude / ChatGPT app (MIP-1608): the toast
         // shows that app's mark instead of the project / sender avatar. The adapter kept
         // only the two exact family strings.
