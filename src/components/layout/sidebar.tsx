@@ -48,6 +48,12 @@ const RAIL_BUTTON_PX = 0.5;
  *  fit the 68px rail on one line. */
 const RAIL_LABEL_SIZE = "0.65rem";
 const RAIL_ICON_SIZE = 20;
+/** In a short window the tiles' padding, then the gap between them, give way so
+ *  the whole column fits and the last tile (Sign out) is not left under the
+ *  avatar (MIP-3526). Full spacing from 814px of `--app-vh`, which already leaves
+ *  out the notifications bar; below about 680px the column scrolls. */
+const RAIL_BUTTON_PY = "clamp(2px, calc((var(--app-vh) - 670px) / 18), 8px)";
+const RAIL_GAP = "clamp(2px, calc((var(--app-vh) - 664px) / 7), 6px)";
 
 // Navigation item configuration. The shortcut each item's tooltip prints comes
 // from the registry (`src/shortcuts`), not from this table.
@@ -162,7 +168,7 @@ const RailButton = ({
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 0.25,
-                    py: 1,
+                    py: RAIL_BUTTON_PY,
                     px: RAIL_BUTTON_PX,
                     borderRadius: "inherit",
                     ...navButtonPlateOffSx,
@@ -374,7 +380,7 @@ export const Sidebar = (props: SidebarProps) => {
                 <List
                     size="sm"
                     sx={{
-                        gap: 0.75,
+                        gap: RAIL_GAP,
                         px: 0.25,
                         width: "100%",
                         boxSizing: "border-box",
@@ -450,7 +456,7 @@ export const Sidebar = (props: SidebarProps) => {
                     sx={{
                         mt: "auto",
                         flexGrow: 0,
-                        gap: 0.75,
+                        gap: RAIL_GAP,
                         px: 0.25,
                         width: "100%",
                         boxSizing: "border-box",
