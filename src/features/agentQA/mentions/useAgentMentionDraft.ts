@@ -109,6 +109,10 @@ export interface UseAgentMentionDraftArgs {
      *  the arrows after the last skill. It is never highlighted by itself when no skill matches, so
      *  Enter still sends a `/word` that is just a question. */
     findSkills?: boolean;
+    /** A task the pool does not hold (another project's, from the server search) goes into the
+     *  text as `#MKT-9`, not its title (MIP-3424). A host that keeps the text as it is (a to-do
+     *  title) can only find that task again by its id; the title would turn to plain words. */
+    pickOutsideTasksById?: boolean;
 }
 
 // The name a skill call starts with: one word at the very start, the server's slug rule.
@@ -226,6 +230,7 @@ export function useAgentMentionDraft({
     searchTasks,
     skills,
     findSkills = false,
+    pickOutsideTasksById = false,
 }: UseAgentMentionDraftArgs): UseAgentMentionDraftReturn {
     const [caret, setCaretPos] = useState(0);
     // Trigger start the user dismissed with Escape — the picker stays
@@ -411,7 +416,9 @@ export function useAgentMentionDraft({
             // resolves the task by id — and the token is matched by label.
             const id = taskDisplayId(c);
             const ref: AgentMentionRef =
-                id && pickedByDisplayId(trigger.query, id, c.ref.label)
+                id &&
+                (pickedByDisplayId(trigger.query, id, c.ref.label) ||
+                    (pickOutsideTasksById && !entities.some((e) => e.key === c.key)))
                     ? { ...c.ref, label: id }
                     : c.ref;
             const inserted = `${trigger.char}${ref.label} `;
@@ -430,7 +437,7 @@ export function useAgentMentionDraft({
             setCaretPos(newCaret);
             return newCaret;
         },
-        [trigger, caret, value, onChange]
+        [trigger, caret, value, onChange, entities, pickOutsideTasksById]
     );
 
     const selectHighlighted = useCallback((): number | null => {
