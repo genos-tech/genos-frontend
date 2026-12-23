@@ -48,7 +48,11 @@ describe("recordTaskOpen", () => {
     it("posts the task id and says it was recorded", async () => {
         post.mockResolvedValue({ data: {} });
         expect(await recordTaskOpen(42, "tok")).toBe(true);
-        expect(post).toHaveBeenCalledWith("/task/recent/open/", { task_id: 42 });
+        expect(post).toHaveBeenCalledWith(
+            "/task/recent/open/",
+            { task_id: 42 },
+            { quietStatuses: [403, 404] }
+        );
     });
 
     it("a 404 (a draft, or a task the user cannot open) is not recorded and not logged", async () => {
