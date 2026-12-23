@@ -3600,14 +3600,11 @@ export const es: DeepPartial<FullMessages> = {
                 groupName: "Nombre del grupo",
             },
             joinGM: {
-                sendInboxError: "No se pudo enviar el mensaje a la bandeja",
                 socketNotFound: "No se encontró el socket.",
                 privateGroupLabel: "Grupo privado",
                 requestToJoin: "Solicitar unirse",
                 cancel: "Cancelar",
                 sendRequest: "Enviar solicitud",
-                joinRequestPrefix: "Ha enviado una solicitud para unirse al GM: ",
-                joinRequestSuffix: ".",
             },
             shareMeetLink: {
                 linkName: "enlace de Meet",
@@ -4045,9 +4042,6 @@ export const es: DeepPartial<FullMessages> = {
                 sendButton: "Enviar",
                 joinButton: "Unirse",
                 socketNotFound: "No se encontró el socket.",
-                requestMessagePrefix: "Ha enviado una solicitud para unirse al proyecto: ",
-                requestMessageSuffix: ".",
-                sendMessageFailed: "No se pudo enviar el mensaje a la bandeja",
                 joinFailed: "No se pudo unir al proyecto",
             },
             createTag: {

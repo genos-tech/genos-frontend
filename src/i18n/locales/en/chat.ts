@@ -706,14 +706,11 @@ export const chat = {
             groupName: "Group name",
         },
         joinGM: {
-            sendInboxError: "Failed to send an inbox message.",
             socketNotFound: "Socket not found.",
             privateGroupLabel: "Private Group",
             requestToJoin: "Request to Join",
             cancel: "Cancel",
             sendRequest: "Send Request",
-            joinRequestPrefix: "You sent a request to join ",
-            joinRequestSuffix: ".",
         },
     },
     // The accessible names of the avatars that open a profile (MIP-2587).

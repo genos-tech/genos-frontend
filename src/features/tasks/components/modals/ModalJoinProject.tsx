@@ -73,72 +73,10 @@ export const ModalJoinProject: React.FC<Props> = ({
                 if (openJoinProject.isPrivate === true) {
                     const opened = openRef.current;
                     setErrorMessage(null);
-                    const result = await sendJoinRequest(
-                        socket,
-                        "join_project_request",
-                        {
-                            joiningProjectId: openJoinProject.projectId,
-                            joiningProjectName: openJoinProject.projectName,
-                        },
-                        async () => {
-                            const item_body = [
-                                {
-                                    type: "paragraph",
-                                    props: {
-                                        textColor: "default",
-                                        textAlignment: "left",
-                                        backgroundColor: "default",
-                                    },
-                                    content: [
-                                        {
-                                            text: t.tasks.modals.joinProject.requestMessagePrefix,
-                                            type: "text",
-                                            styles: {},
-                                        },
-                                        {
-                                            text: openJoinProject.projectName,
-                                            type: "text",
-                                            styles: { bold: true, textColor: "pink" },
-                                        },
-                                        {
-                                            text: t.tasks.modals.joinProject.requestMessageSuffix,
-                                            type: "text",
-                                            styles: {},
-                                        },
-                                    ],
-                                    children: [],
-                                },
-                                {
-                                    type: "paragraph",
-                                    props: {
-                                        textColor: "default",
-                                        textAlignment: "left",
-                                        backgroundColor: "default",
-                                    },
-                                    content: [],
-                                    children: [],
-                                },
-                            ];
-
-                            const sendInboxMessageResponse = await fetch(`${base_url}/inbox/`, {
-                                method: "POST",
-                                headers: {
-                                    "Content-Type": "application/json",
-                                    Authorization: `Bearer ${accessToken}`,
-                                },
-                                body: JSON.stringify({
-                                    team_id: myself.teamId,
-                                    sender_id: myself.userId,
-                                    receiver_id: myself.userId,
-                                    item_body: item_body,
-                                    item_type: 0,
-                                }),
-                            });
-                            if (!sendInboxMessageResponse.ok) {
-                                throw new Error(t.tasks.modals.joinProject.sendMessageFailed);
-                            }
-                        }
-                    );
+                    const result = await sendJoinRequest(socket, "join_project_request", {
+                        joiningProjectId: openJoinProject.projectId,
+                        joiningProjectName: openJoinProject.projectName,
+                    });
                     if (opened !== openRef.current) return;
                     if (result === "failed") {
                         setErrorMessage(t.common.profileEdit.claimError);

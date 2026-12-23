@@ -1922,14 +1922,11 @@ export const ja: DeepPartial<FullMessages> = {
                 groupName: "グループ名",
             },
             joinGM: {
-                sendInboxError: "受信箱メッセージの送信に失敗しました",
                 socketNotFound: "ソケットが見つかりません。",
                 privateGroupLabel: "プライベートグループ",
                 requestToJoin: "参加をリクエスト",
                 cancel: "キャンセル",
                 sendRequest: "リクエストを送信",
-                joinRequestPrefix: "「",
-                joinRequestSuffix: "」への参加をリクエストしました。",
             },
         },
         emptyPane: {
@@ -7147,9 +7144,6 @@ export const ja: DeepPartial<FullMessages> = {
                 sendButton: "送信",
                 joinButton: "参加",
                 socketNotFound: "ソケットが見つかりません。",
-                requestMessagePrefix: "「",
-                requestMessageSuffix: "」への参加をリクエストしました。",
-                sendMessageFailed: "受信箱メッセージの送信に失敗しました",
                 joinFailed: "プロジェクトへの参加に失敗しました",
             },
             createTag: {
