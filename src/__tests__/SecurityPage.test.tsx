@@ -223,3 +223,14 @@ describe("/security copy claims the code backs (MIP-1900)", () => {
         );
     });
 });
+
+describe("/security token lifetimes are the API's (MIP-3546)", () => {
+    it.each([
+        ["en", "an access token valid for 30 minutes and a refresh token (7 days)"],
+        ["ja", "30 分間有効のアクセストークンと、使うたびに更新される 7 日間有効の"],
+    ] as const)("says 30 minutes and 7 days in %s", (lang, words) => {
+        const all = JSON.stringify(SECURITY_COPY[lang]);
+        expect(all).toContain(words);
+        expect(all).not.toMatch(/24 hours|24 時間/);
+    });
+});

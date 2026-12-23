@@ -318,6 +318,9 @@ export type MessageProps = {
     // a person's own message, an API key, any other app and any value this build
     // does not know. Never a name: the server sends kind + family only.
     viaApp?: ViaApp;
+    // AI wrote it and it is neither of those two (MIP-3517): a plain "AI" mark. Never set
+    // next to `viaApp`, unlike the `viaAi` of an activity card: "AI wrote this" is either.
+    viaAi?: boolean;
     // Set on the line a project rule leaves in the old project's chat (MIP-2500).
     ruleMove?: RuleMoveNotice;
     // The chat list shows this message's stored preview text, not its body: a task or
@@ -359,6 +362,9 @@ export type ThreadMessageProps = {
     // a person's own message, an API key, any other app and any value this build
     // does not know. Never a name: the server sends kind + family only.
     viaApp?: ViaApp;
+    // AI wrote it and it is neither of those two (MIP-3517): a plain "AI" mark. Never set
+    // next to `viaApp`, unlike the `viaAi` of an activity card: "AI wrote this" is either.
+    viaAi?: boolean;
     /** Set on the authorless "task is now Closed" line (MIP-2553): the task's display id. */
     closedTaskId?: string;
 };

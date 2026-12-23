@@ -540,6 +540,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             taskStatus={message.taskStatus}
             tsSent={message.tsSent}
             tsUpdated={message.tsUpdated}
+            viaAi={message.viaAi}
             viaApp={message.viaApp}
         />
     );
@@ -638,6 +639,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                     seedTitle={message.contentText}
                     sentAt={dtSent}
                     taskId={cardTaskId as number}
+                    viaAi={message.viaAi}
                     viaApp={message.viaApp}
                     viewerId={myself.userId}
                     fallback={

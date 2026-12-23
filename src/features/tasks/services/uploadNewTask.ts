@@ -3,7 +3,9 @@ import { Socket } from "socket.io-client";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { fmt, getMessages } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
+import { ANALYTICS_EVENTS } from "../../../services/analytics";
 import { channelService } from "../../../services/channel/channelService";
+import { trackProductEvent } from "../../../services/productEvents";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
 import { ASSIGNEE_NOT_ON_DESTINATION } from "../utils/moveRefusal";
@@ -40,6 +42,9 @@ const postCardWithoutWaiting = (sent: Promise<unknown>, errorLabel: string): voi
  *  failure path returns `ok: false` and leaves the reason on screen in the
  *  form's error snackbar via `setTitleError` / `setTitleErrorOpen`. */
 export type UploadNewTaskResult = { ok: true; taskId: number } | { ok: false };
+
+// Rows of this page already counted as a created task (MIP-3333).
+const countedTasks = new Set<unknown>();
 
 /**
  * Finalize the create form's scaffold row into a real task: PUT the user's
@@ -191,6 +196,12 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                         : errMsgs.createTaskFailed
                 );
             } else {
+                // A retry after a failed attachment writes the same row again: one task.
+                if (!countedTasks.has(taskContent.id)) {
+                    countedTasks.add(taskContent.id);
+                    trackProductEvent(ANALYTICS_EVENTS.TASK_CREATED);
+                }
+
                 const newly_mentioned_user_ids: string[] =
                     taskCreateData.newly_mentioned_user_ids ?? [];
                 const all_mentioned_user_ids: string[] =
@@ -356,6 +367,7 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                         channelService.send(String(taskContent.chatId), createTaskMessage, {
                             bodyText: taskContent.title,
                             parentId: String(taskContent.threadId),
+                            automatic: true,
                             metadata: {
                                 taskId: taskCreateData.task.task_id,
                                 displayId: taskCreateData.task.displayId,

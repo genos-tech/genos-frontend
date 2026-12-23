@@ -2,6 +2,7 @@ import { Box, Stack } from "@mui/joy";
 
 import { AuthorName } from "../../../../components/ui/avatars/GenosAuthor";
 import { BubbleAuthor, BubbleMeta } from "../../../../components/ui/bubble";
+import { AiMark } from "../../../../components/ui/misc/AiMark";
 import { ViaChip } from "../../../../components/ui/misc/ViaChip";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
@@ -34,6 +35,8 @@ type BubbleUserNameTypes = {
      * "via MCP" chip on every row would be noise).
      */
     viaApp?: ViaApp;
+    /** AI wrote this message and it is neither Claude nor ChatGPT (MIP-3517). */
+    viaAi?: boolean;
 };
 
 export const BubbleUserName = (props: BubbleUserNameTypes) => {
@@ -50,6 +53,7 @@ export const BubbleUserName = (props: BubbleUserNameTypes) => {
         taskStatus,
         isThread,
         viaApp,
+        viaAi,
     } = props;
 
     const { t } = useTranslation();
@@ -113,6 +117,7 @@ export const BubbleUserName = (props: BubbleUserNameTypes) => {
                             )}
                         </BubbleMeta>
                         {viaApp && <ViaChip source={{ kind: "mcp", name: null, app: viaApp }} />}
+                        {viaAi && <AiMark />}
                     </Stack>
                 )}
 
@@ -139,6 +144,7 @@ export const BubbleUserName = (props: BubbleUserNameTypes) => {
                             {isEdited ? `${dtSent} ${t.chat.bubble.edited}` : dtSent}
                         </BubbleMeta>
                         {viaApp && <ViaChip source={{ kind: "mcp", name: null, app: viaApp }} />}
+                        {viaAi && <AiMark />}
                     </Stack>
                 )}
             </Stack>

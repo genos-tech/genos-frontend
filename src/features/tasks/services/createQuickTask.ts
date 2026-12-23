@@ -1,6 +1,8 @@
 import { fmt, getMessages } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
+import { ANALYTICS_EVENTS } from "../../../services/analytics";
 import { LimitReachedError, parseLimitReached } from "../../../services/limitErrors";
+import { trackProductEvent } from "../../../services/productEvents";
 import { UserProps } from "../../../types/admin";
 import { TagListProps } from "../../../types/tasks";
 import { getTaskContentTemplate } from "../utils/taskTemplates";
@@ -129,6 +131,8 @@ export const createQuickTask = async (
         }
         throw new Error(`Quick task create failed (${res.status})`);
     }
+
+    trackProductEvent(ANALYTICS_EVENTS.TASK_CREATED);
 
     const json = await res.json().catch(() => null);
     const rawId = json?.task?.task_id;

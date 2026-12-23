@@ -143,7 +143,7 @@ describe.each([
         });
         // The page the person is on is counted when they accept.
         expect(pageviews()).toEqual([{ path: "/workspace/chat" }]);
-        expect(choice()).toEqual({ choice: "accepted", v: 1 });
+        expect(choice()).toEqual({ choice: "accepted", v: 2 });
         expect(pref()).toEqual({ enabled: true });
         expect(prompt(m)).toBeNull();
         expect(m.analytics.isEnabled()).toBe(true);
@@ -159,7 +159,7 @@ describe.each([
 
         expect(posthog.init).not.toHaveBeenCalled();
         expect(posthog.identify).not.toHaveBeenCalled();
-        expect(choice()).toEqual({ choice: "rejected", v: 1 });
+        expect(choice()).toEqual({ choice: "rejected", v: 2 });
         expect(pref()).toEqual({ enabled: false });
         expect(phKeys()).toEqual([]);
         expect(prompt(m)).toBeNull();
@@ -327,7 +327,7 @@ describe("the Settings switch", () => {
         await m.analytics.whenReady();
         expect(sw().checked).toBe(true);
         expect(posthog.init).toHaveBeenCalledTimes(1);
-        expect(choice()).toEqual({ choice: "accepted", v: 1 });
+        expect(choice()).toEqual({ choice: "accepted", v: 2 });
         expect(pref()).toEqual({ enabled: true });
     });
 
@@ -343,7 +343,7 @@ describe("the Settings switch", () => {
         await m.analytics.whenReady();
         expect(sw().checked).toBe(false);
         expect(posthog.opt_out_capturing).toHaveBeenCalled();
-        expect(choice()).toEqual({ choice: "rejected", v: 1 });
+        expect(choice()).toEqual({ choice: "rejected", v: 2 });
         expect(pref()).toEqual({ enabled: false });
         expect(phKeys()).toEqual([]);
         expect(m.analytics.isEnabled()).toBe(false);

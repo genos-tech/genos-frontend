@@ -370,6 +370,7 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
             taskStatus={null}
             tsSent={message.tsSent}
             tsUpdated={message.tsUpdated}
+            viaAi={message.viaAi}
             viaApp={message.viaApp}
         />
     );
@@ -442,6 +443,7 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
                 seedTitle={message.contentText}
                 sentAt={dtSent}
                 taskId={message.taskId as number}
+                viaAi={isCardRoot ? message.viaAi : undefined}
                 viaApp={isCardRoot ? message.viaApp : undefined}
                 viewerId={myself.userId}
                 fallback={

@@ -108,10 +108,10 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                 heading: "Passwords and sign-in",
                 body: [
                     // Evidence: settings.py PASSWORD validators; Django default hashers (PBKDF2 first); simplejwt settings
-                    // (ACCESS 24 h, REFRESH 7 d, rotation, blacklist, CHECK_REVOKE_TOKEN, CHECK_USER_IS_ACTIVE default True);
+                    // (ACCESS 30 min by default since MIP-2242, REFRESH 7 d, read 2026-12-24, rotation, blacklist, CHECK_REVOKE_TOKEN, CHECK_USER_IS_ACTIVE default True);
                     // auth_views.py throttles and _record_signin_failed.
                     "Passwords are never stored in readable form. They are hashed with PBKDF2 and a salt. A password must be at least 8 characters, and common or all-numeric passwords are refused.",
-                    "Signing in gives you an access token valid for 24 hours and a refresh token (7 days) that is rotated each time it is used. Signing out revokes your refresh token. Changing or resetting your password signs out existing sessions. A deactivated account is refused on its next request.",
+                    "Signing in gives you an access token valid for 30 minutes and a refresh token (7 days) that is rotated each time it is used. Signing out revokes your refresh token. Changing or resetting your password signs out existing sessions. A deactivated account is refused on its next request.",
                     "Sign-in, sign-up and password-reset requests are rate-limited per network address. Failed sign-in attempts are recorded.",
                 ],
             },
@@ -278,7 +278,7 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                 heading: "パスワードとサインイン",
                 body: [
                     "パスワードは読める形では保存しません。PBKDF2 とソルトでハッシュ化しています。パスワードは 8 文字以上が必要で、よく使われるものや数字だけのものは受け付けません。",
-                    "サインインすると、24 時間有効のアクセストークンと、使うたびに更新される 7 日間有効のリフレッシュトークンが発行されます。サインアウトするとリフレッシュトークンは無効になります。パスワードを変更またはリセットすると、既存のセッションはサインアウトされます。停止されたアカウントは次のリクエストから拒否されます。",
+                    "サインインすると、30 分間有効のアクセストークンと、使うたびに更新される 7 日間有効のリフレッシュトークンが発行されます。サインアウトするとリフレッシュトークンは無効になります。パスワードを変更またはリセットすると、既存のセッションはサインアウトされます。停止されたアカウントは次のリクエストから拒否されます。",
                     "サインイン、新規登録、パスワード再設定のリクエストは、ネットワークアドレスごとに回数を制限しています。失敗したサインインの試行は記録されます。",
                 ],
             },

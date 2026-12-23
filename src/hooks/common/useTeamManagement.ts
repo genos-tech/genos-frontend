@@ -11,6 +11,7 @@ import { findTeam } from "../../features/admin/services/findTeam";
 import { joinTeam } from "../../features/admin/services/joinTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
 import { popTeamMembers } from "../../features/admin/services/popTeamMembers";
+import { setGuestTeam } from "../../services/productEvents";
 import { FindTeamResponse, Team, UserProps } from "../../types/admin";
 import { keepIfEqual } from "../../utils/keepIfEqual";
 
@@ -157,6 +158,11 @@ export const useTeamManagement = (
             setCurrentTeam({ ...findTeamRes.teamDetails, isGuest: mine?.isGuest });
         }
     };
+
+    // No product events from a team the person is only a guest of (MIP-3333).
+    useEffect(() => {
+        setGuestTeam(currentTeam.isGuest === true);
+    }, [currentTeam.isGuest]);
 
     // Update team when myself changes.
     //
