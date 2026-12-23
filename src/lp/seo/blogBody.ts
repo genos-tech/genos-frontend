@@ -31,6 +31,8 @@ export interface StaticBody {
     body: string;
     /** A JSON-LD object for `<head>`, already serialised and safe inside `<script>`. */
     jsonLd?: string;
+    /** Keep the boot splash on screen and the text behind it (see `injectBody`). */
+    behindSplash?: boolean;
 }
 
 // The app's stylesheet is already linked in <head> and resets headings and lists; these keep the
