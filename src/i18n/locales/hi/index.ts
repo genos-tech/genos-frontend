@@ -3590,7 +3590,6 @@ export const hi: DeepPartial<FullMessages> = {
                 groupName: "समूह नाम",
             },
             joinGM: {
-                sendInboxError: "इनबॉक्स मेसेज नहीं भेजा जा सका",
                 socketNotFound: "सॉकेट नहीं मिला।",
                 privateGroupLabel: "प्राइवेट ग्रुप",
                 requestToJoin: "जॉइन करने का अनुरोध",
@@ -4010,7 +4009,6 @@ export const hi: DeepPartial<FullMessages> = {
                 socketNotFound: "सॉकेट नहीं मिला।",
                 requestMessagePrefix: "ने प्रोजेक्ट जॉइन करने का अनुरोध भेजा है: ",
                 requestMessageSuffix: ".",
-                sendMessageFailed: "इनबॉक्स मेसेज नहीं भेजा जा सका",
                 joinFailed: "प्रोजेक्ट को जॉइन नहीं किया जा सका",
             },
             createTag: {

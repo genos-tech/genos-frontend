@@ -29,11 +29,13 @@ import { SkeletonRows, Spinner } from "../../../components/ui/feedback/Skeleton"
 import { LoadingDots } from "../../../components/ui/misc/LoadingIndicator";
 import { JoinTeamFormStyles } from "../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../context/authState";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
 import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { useTeamSetupFields } from "../../../hooks/common/useTeamSetupFields";
 import { wsJoinTeamHook } from "../../../hooks/common/useWebSocket";
 import { useTranslation } from "../../../i18n";
 import { clearPrivateProfile, ensurePrivateProfile } from "../../../services/privateProfileStore";
+import { sendJoinRequest } from "../../../services/sendJoinRequest";
 import { purplePalette } from "../../../theme/purplePalette";
 import { g } from "../../../theme/tokens";
 import { CreateTeamResponse, FindTeamResponse, Team } from "../../../types/admin";
@@ -187,16 +189,38 @@ export const JoinTeam = () => {
         return false;
     };
 
+    const [foundTeamDetails, setFoundTeamDetails] = useState<Team>();
+    const joinRequest = useBusyAction();
+    // The team whose join request was not sent; its card says so.
+    const [joinRequestFailed, setJoinRequestFailed] = useState<string | null>(null);
+
+    // Another card (or none) starts clean, also while a request is still unanswered.
+    const { release: releaseJoinRequest } = joinRequest;
+    const shownTeamId = foundTeamDetails?.teamId;
+    useEffect(() => {
+        setJoinRequestFailed(null);
+        releaseJoinRequest();
+    }, [shownTeamId, releaseJoinRequest]);
+
     const getApproveToJoinTeam = async (targetTeamDetails: Team) => {
         const userId: string | null = localStorage.getItem("userId");
         const userName: string | null = localStorage.getItem("userName");
         if (userId && userName && socketInstance !== null) {
-            socketInstance.emit("join_team_request", {
+            setSearchMessage(null);
+            setJoinRequestFailed(null);
+            const result = await sendJoinRequest(socketInstance, "join_team_request", {
                 joiningTeamId: targetTeamDetails.teamId,
                 joiningTeamName: targetTeamDetails.teamName,
             });
+            if (result === "failed") {
+                setJoinRequestFailed(targetTeamDetails.teamId);
+                return;
+            }
             setSearchMessage(t.admin.joinTeam.joinRequestSent);
-            setFoundTeamDetails(undefined);
+            // Another team may have been searched for while this one was being asked.
+            setFoundTeamDetails((shown) =>
+                shown?.teamId === targetTeamDetails.teamId ? undefined : shown
+            );
         } else {
             console.error("userId is not found in your localStorage");
         }
@@ -242,7 +266,6 @@ export const JoinTeam = () => {
         return true;
     };
 
-    const [foundTeamDetails, setFoundTeamDetails] = useState<Team>();
     const [searching, setSearching] = useState(false);
     const getTeamInfo = async (teamId: string) => {
         if (searching) return;
@@ -680,6 +703,19 @@ export const JoinTeam = () => {
                         </Alert>
                     )}
 
+                    {joinRequestFailed === foundTeamDetails.teamId && (
+                        <Alert
+                            color="danger"
+                            sx={{
+                                mb: 2,
+                                borderRadius: "12px",
+                                border: `1px solid ${palette.dangerTintBorder}`,
+                            }}
+                        >
+                            {t.common.profileEdit.claimError}
+                        </Alert>
+                    )}
+
                     <Box
                         sx={{
                             background: styles.successBg,
@@ -715,8 +751,11 @@ export const JoinTeam = () => {
                             {t.admin.joinTeam.searchAnother}
                         </Button>
                         <Button
+                            loading={joinRequest.busy}
                             startDecorator={<SendRoundedIcon />}
-                            onClick={() => getApproveToJoinTeam(foundTeamDetails)}
+                            onClick={() =>
+                                void joinRequest.run(() => getApproveToJoinTeam(foundTeamDetails))
+                            }
                         >
                             {t.admin.joinTeam.requestToJoin}
                         </Button>

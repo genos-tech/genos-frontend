@@ -11,6 +11,7 @@ import type { FullMessages } from "../i18n/types";
 import { BillingPlans, fetchPublicBillingPlans, PlanTier } from "../services/billingApi";
 import { formatPrice } from "../utils/currency";
 import { BillingFaq } from "./BillingFaq";
+import { TEAM_PRICE_NOTE } from "./copy/billingFaq";
 import { PRICING_SECURITY_LINK } from "./copy/security";
 import { LpShell } from "./kit/LpShell";
 import { useSyncAppLocale } from "./kit/useSyncAppLocale";
@@ -48,6 +49,10 @@ const Cell = ({ cell, p }: { cell: MatrixCell; p: PlanStrings }) => {
         <span className={cell.emphasis ? "lp-cell lp-cell--strong" : "lp-cell"}>{cell.label}</span>
     );
 };
+
+/** A column that shows an amount the reader pays every month. */
+const isPaidMonthly = (tier: PlanTier): boolean =>
+    tier.tier !== "free" && tier.price?.amount != null && tier.price.interval === "month";
 
 function PlansBody({ lang }: { lang: Lang }) {
     const { t, locale } = useTranslation(withSettings, withFeaturesPage);
@@ -158,6 +163,9 @@ function PlansBody({ lang }: { lang: Lang }) {
                                         {p.matrixScrollHint}
                                     </span>
                                 </p>
+                                {plans.tiers.some(isPaidMonthly) && (
+                                    <p className="lp-small">{TEAM_PRICE_NOTE[lang]}</p>
+                                )}
                             </div>
                             <div className="lp-plans">
                                 {/* `tabular-nums`: the numeric rows are read DOWN a column as much as
@@ -205,6 +213,12 @@ function PlansBody({ lang }: { lang: Lang }) {
                                                                       ? p.contactUs
                                                                       : null))}
                                                         </div>
+                                                        {/* Kept in every column, so the buttons under it line up. */}
+                                                        <p className="lp-small lp-plans__period">
+                                                            {isPaidMonthly(tier)
+                                                                ? p.perMonth
+                                                                : null}
+                                                        </p>
                                                         {renderCta(tier)}
                                                     </th>
                                                 );
