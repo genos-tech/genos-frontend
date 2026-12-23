@@ -188,12 +188,29 @@ describe("ensureNoteLists", () => {
         const { hook, setTeam, ensure } = mount("");
         await ensure();
         each([...BOOT_FOUR, ...SHARED], 0);
-        expect(hook.result.current.noteListsWanted()).toBe(false);
+        expect(hook.result.current.noteListWanted("task")).toBe(false);
 
         setTeam("team-1");
         await ensure();
         each([...BOOT_FOUR, ...SHARED], 1);
-        expect(hook.result.current.noteListsWanted()).toBe(true);
+        expect(hook.result.current.noteListWanted("task")).toBe(true);
+    });
+
+    it.each([
+        ["task", [loadTaskNoteMeta]],
+        ["chat", [loadChatNoteMeta]],
+        ["shared", [loadMyNoteMeta, loadSharedNotesMeta, loadTeamNotesMeta]],
+    ])("a link to a %s note loads its own family only (MIP-2999)", async (kind, expected) => {
+        const { hook, ensure } = mount("team-1");
+        await act(async () => hook.result.current.ensureLinkedNoteList(kind));
+        await settle();
+        for (const loader of [...BOOT_FOUR, ...SHARED]) {
+            expect(calls(loader)).toBe((expected as unknown[]).includes(loader) ? 1 : 0);
+        }
+        expect(hook.result.current.noteListWanted("teamFolders")).toBe(false);
+        // A later full reader asks for the rest, and not for these again.
+        await ensure();
+        each([...BOOT_FOUR, ...SHARED], 1);
     });
 
     it("loads once, however many readers ask", async () => {

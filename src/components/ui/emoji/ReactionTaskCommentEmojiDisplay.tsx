@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { Box } from "@mui/joy";
 import { Socket } from "socket.io-client";
 
 import { fmt, useTranslation } from "../../../i18n";
 import { UserProps } from "../../../types/admin";
-import { GroupedReactionProps, ReactionProps } from "../../../types/common";
+import { ReactionProps } from "../../../types/common";
 import { TaskCommentProps } from "../../../types/tasks";
 import { getLocalCurrentTimestamp } from "../../../utils/dateUtils";
 import { AppTooltip } from "../AppTooltip";
@@ -42,16 +42,9 @@ export const ReactionTaskCommentEmojiDisplay = (props: ReactionEmojiProps) => {
         socket,
     } = props;
     const { t } = useTranslation();
-    const [groupedReactions, setGroupedReactions] = useState<GroupedReactionProps[]>(
-        groupEmojis(reactions)
-    );
+    const groupedReactions = useMemo(() => groupEmojis(reactions), [reactions]);
     const displayed = groupedReactions.slice(0, 10);
     const hidden = groupedReactions.slice(10);
-
-    useEffect(() => {
-        const _groupedReactions = groupEmojis(reactions);
-        setGroupedReactions(_groupedReactions);
-    }, [reactions]);
 
     const handleAddReaction = (selectedEmoji: string) => {
         const existingIndex = reactions.findIndex(

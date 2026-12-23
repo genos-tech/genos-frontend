@@ -17,7 +17,10 @@ import { TaskTitleBlock } from "../features/tasks/components/contents/base/TaskT
 import { TaskHeader } from "../features/tasks/components/header/TaskHeader";
 import { enFull as en } from "../i18n/locales/en/full";
 
-vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
+vi.mock("../context/authState", () => ({
+    useAuth: () => ({ accessToken: "t" }),
+    useOptionalAccessToken: () => "t",
+}));
 vi.mock("../services/notifications/notificationsContextState", () => ({
     useNotificationsContext: () => ({
         isTargetMutedByKey: () => false,

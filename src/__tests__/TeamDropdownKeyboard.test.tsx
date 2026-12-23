@@ -7,6 +7,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TeamDropdown } from "../features/admin/components/teamDropdown";
 
 const loadMyTeams = vi.fn();
+const navigate = vi.fn();
+vi.mock("react-router-dom", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("react-router-dom")>()),
+    useNavigate: () => navigate,
+}));
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
 vi.mock("../features/admin/services/loadMyTeams", () => ({
     loadMyTeams: (...a: unknown[]) => loadMyTeams(...a),
@@ -68,5 +73,17 @@ describe("the team menu, by keyboard", () => {
         fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
         await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
         await waitFor(() => expect(document.activeElement).toBe(trigger()));
+    });
+});
+
+// MIP-3427: the way back to the team page from inside the app, for joining a colleague's team by
+// its id or adding another team. The page must not make a workspace for someone who came to choose.
+describe("the team menu's way to the team page", () => {
+    it("has a row that opens the team page as a choice", async () => {
+        navigate.mockReset();
+        mount();
+        fireEvent.click(trigger());
+        fireEvent.click(await screen.findByRole("menuitem", { name: /join or create a team/i }));
+        expect(navigate).toHaveBeenCalledWith("/jointeam", { state: { choose: true } });
     });
 });

@@ -326,7 +326,7 @@ describe("headline and view row tooltips", () => {
         inTheme(<ScheduleHeadlineLine schedule={computeSchedule(graph, TODAY)} />);
         const line = screen.getByTestId("schedule-headline");
         expect(await tipOn(term(line, /^Finishes/))).toBe(tips.landsDue);
-        expect(await tipOn(term(line, "1 task past its due date"))).toBe(tips.late);
+        expect(await tipOn(term(line, "1 task late"))).toBe(tips.late);
         expect(await tipOn(term(line, /tasks? over/))).toBe(tips.overCount);
         expect(await tipOn(term(line, /estimated/))).toBe(tips.estimated);
     });
@@ -340,7 +340,7 @@ describe("headline and view row tooltips", () => {
         expect(line.textContent).not.toContain("no spare day");
     });
 
-    it("explains Open this first and gives the view tabs no tooltip", async () => {
+    it("explains the pin and gives the view tabs no tooltip", async () => {
         const views = en.tasks.diagram.views;
         const onSetDefault = vi.fn();
         inTheme(
@@ -358,7 +358,7 @@ describe("headline and view row tooltips", () => {
             </TaskGraphViewFrame>
         );
         const pin = screen.getByRole("button", { name: views.openFirst });
-        expect(await tipOn(pin)).toBe(views.openFirstHint.replace("{view}", views.runway));
+        expect(await tipOn(pin)).toBe(views.openFirst);
         expect(onSetDefault).toHaveBeenCalledWith("runway");
 
         for (const tab of screen.getAllByRole("tab")) {

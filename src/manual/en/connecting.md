@@ -27,10 +27,12 @@ If you do not want the plugin, run the one terminal command the panel also shows
 
 **claude.ai and Claude Desktop**
 
-1. In Claude, open Customize, then Connectors. Add Genos from the directory. If it is not listed yet, choose Add custom connector and paste the address.
+1. Open [Genos in the Claude directory](https://claude.ai/directory/connectors/genos). It is a Community connector. Press Connect to Claude or Add, whichever the page shows.
 2. Sign in to Genos when Claude asks. Choose the team and what Claude may do, then press Allow. That is all.
 
-The plugin is optional here. To add it, download the zip from the panel and upload it under Customize, Plugins.
+If you cannot find Genos, or your organization limits the directory, add it by its address instead. In Claude, open Plugins. If your sidebar shows Customize instead, open Customize, then Connectors. Press Add, then Add custom connector, paste the address from the panel, press Continue, then Add. Then sign in as in step 2.
+
+The plugin is optional here. To add it, open [the Genos plugin in Claude's directory](https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory) and press Add or Install, whichever the page shows. If you cannot find it, or your organization limits the directory, download the zip from the panel instead, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.
 
 **ChatGPT**
 
@@ -38,7 +40,7 @@ Genos is being listed in ChatGPT's directory. Until it is listed, on a ChatGPT p
 
 **What to know**
 
-- Connecting an AI app needs the Core plan or above. On Free, the approval page says it is not on your plan. An app you connected earlier shows as Paused, and it works again once you are on Core or above.
+- Connecting an AI app needs the Core plan or above. On Free, the approval page says it is not on your plan. An app you connected earlier shows as Paused, and it works again once you are on Core or above. Genos can also pause a key or app after unusual activity; that one has a **Re-enable** button (see "API keys and webhooks, step by step").
 - Before you approve an app, Genos asks for your password again ("Confirm it's you"). It does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password, so they are not asked. Genos also emails you when a new app is connected to your account.
 - Manage your apps under Settings → Developer → Connected apps. For each app you can change what it may do, add or remove teams, pick the default team, or press Revoke. A revoked app stops working on its next request.
 - The app only sees what you can see in the teams you chose.
@@ -63,8 +65,8 @@ Both ways reach the same Genos. They differ in what comes with them.
 | Genos tools                                                            | All, day-to-day tools at `/mcp/core`                         | All, the whole catalog at `/mcp`       |
 | The 3 server commands (`catch_me_up`, `plan_my_day`, `make_html_note`) | Yes                                                          | Yes                                    |
 | Genos Hub skills (ask in words, for example "run my triage skill")     | Yes                                                          | Yes                                    |
-| The 17 `/genos:` skills and the role packs                             | Yes                                                          | No                                     |
-| `/genos:setup` rules and hooks                                         | Yes                                                          | No                                     |
+| The `/genos:` skills and the role packs                                | Yes                                                          | No                                     |
+| `/genos:setup` rules and hooks, in Claude Code                         | Yes                                                          | No                                     |
 | Made for                                                               | A person working in Claude Code, claude.ai or Claude Desktop | Scripts, CI and agents with no browser |
 
 If you work in Claude Code, claude.ai or Claude Desktop, use sign-in: it is the way to get the `/genos:` skills. Keep keys for scripts, CI and agents with no browser.

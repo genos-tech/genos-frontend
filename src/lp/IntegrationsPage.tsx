@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { mcpCoreUrl, mcpServerUrl } from "../utils/mcpConnect";
 import { INTEGRATIONS_COPY, type Integration, type IntegrationsCopy } from "./copy/integrations";
+import { Clip } from "./kit/Clip";
 import { LpShell } from "./kit/LpShell";
 import type { Lang } from "./lpLang";
 import { INTEGRATIONS_META } from "./seo/pageMeta";
@@ -13,7 +14,7 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * planned. Public and auth-free, like /migrate and /developers.
  *
  * Copy is in `copy/integrations.ts`; every claim there is checked against code or a document in the
- * findings note on MIP-1253. Inline markup: **bold**, `code`, [label](/path) or [label](/path#anchor).
+ * findings note on MIP-1253. Inline markup: **bold**, `code`, [label](/path), [label](/path#anchor) or [label](https://…) for another site.
  * `{mcp}` and `{mcpKey}` become the live MCP addresses, built by the same functions as /developers
  * and Settings, so they cannot drift. The `TODO(copy)` markers are for Ken's review and never shown.
  */
@@ -50,7 +51,12 @@ function Inline({ text }: { text: string }): ReactNode {
                     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
                     if (link) {
                         const [, label, href] = link;
-                        return (
+                        // An address outside Genos (Claude's directory) is a plain link in a new tab.
+                        return /^https:\/\//.test(href) ? (
+                            <a key={i} href={href} rel="noopener noreferrer" target="_blank">
+                                {label}
+                            </a>
+                        ) : (
                             <Link key={i} to={href}>
                                 {label}
                             </Link>
@@ -62,7 +68,7 @@ function Inline({ text }: { text: string }): ReactNode {
     );
 }
 
-function Entry({ item, c }: { item: Integration; c: IntegrationsCopy }) {
+function Entry({ item, c, lang }: { item: Integration; c: IntegrationsCopy; lang: Lang }) {
     return (
         <section id={item.id}>
             <h2>{item.name}</h2>
@@ -76,6 +82,13 @@ function Entry({ item, c }: { item: Integration; c: IntegrationsCopy }) {
             <p>
                 <Inline text={item.summary} />
             </p>
+            {item.id === "claude" && (
+                <Clip
+                    lang={lang}
+                    name="claude-one-request"
+                    sizes="(max-width: 840px) 100vw, 792px"
+                />
+            )}
             {item.steps && (
                 <ol>
                     {item.steps.map((s) => (
@@ -123,7 +136,7 @@ function IntegrationsBody({ lang }: { lang: Lang }) {
             <div className="lp-container lp-container--narrow lp-pagebody">
                 <article className="lp-prose">
                     {c.items.map((item) => (
-                        <Entry key={item.id} c={c} item={item} />
+                        <Entry key={item.id} c={c} item={item} lang={lang} />
                     ))}
 
                     <section id="import">

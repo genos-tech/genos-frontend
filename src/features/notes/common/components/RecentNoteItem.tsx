@@ -9,6 +9,8 @@ import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { ChatNoteMetaProps, MyNoteMetaProps, TaskNoteMetaProps } from "../../../../types/notes";
 import { extractYYYYMMDDHHMM } from "../../../../utils/dateUtils";
+import { useNoteRowTags } from "../../tags/noteTagsStore";
+import { withNoteTags } from "../../tags/withNoteTags";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import { isHtmlNote } from "../utils/htmlNote";
@@ -105,6 +107,8 @@ function RecentNoteItemComponent({
     const { t } = useTranslation();
     const { isUnread, markRead } = useNoteUnread();
     const hasUnread = isUnread(noteType, note.noteId);
+    // MIP-3276: the first tag and a "+N", on the second line.
+    const tags = useNoteRowTags(noteType, note.noteId);
 
     const contextTab = useActiveNoteTab();
     const isSelected = isNoteOpen(
@@ -130,6 +134,7 @@ function RecentNoteItemComponent({
     const title = note.title || t.notes.defaults.untitled;
     // The chip has a second line to move to only when the row has one.
     const chipMoves = isHtml && !!subLabel;
+    const hasTags = tags.length > 0;
 
     return (
         <NavItem
@@ -140,10 +145,10 @@ function RecentNoteItemComponent({
             // where it lives, which is what the origin icon was for.
             icon={isHtml ? <NoteKindIcon note={note} /> : <NoteOriginIcon noteType={noteType} />}
             label={<RowTitle opened={opened} title={title} />}
-            lines={subLabel ? 2 : 1}
+            lines={subLabel || hasTags ? 2 : 1}
             selected={isSelected}
             unread={hasUnread}
-            secondary={
+            secondary={withNoteTags(
                 chipMoves ? (
                     <Box component="span" sx={{ display: "flex", alignItems: "center" }}>
                         <Box
@@ -167,8 +172,9 @@ function RecentNoteItemComponent({
                     </Box>
                 ) : (
                     subLabel
-                )
-            }
+                ),
+                tags
+            )}
             sx={{
                 containerType: "inline-size",
                 // An empty trailing slot would still cost the title the row's gap. Narrow, it is

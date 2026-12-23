@@ -2,10 +2,13 @@ import { Box, Sheet } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
+import { AgentQuestionCard } from "./components/AgentQuestionCard";
+import { AnsweredQuestionLine } from "./components/AnsweredQuestionLine";
 import { InboxHeader } from "./components/InboxHeader";
 import { InboxSection } from "./components/InboxSection";
 import { InboxTabHeader } from "./components/InboxTabHeader";
 import { useInboxItems } from "./hooks/useInboxItems";
+import type { AgentQuestionsState } from "./hooks/useOpenAgentQuestions";
 import { InboxHomeProps } from "./types/inboxTypes";
 
 import { LayoutStyles } from "../../components/ui/styles/commonStyle";
@@ -53,11 +56,22 @@ const ActivitiesSection = (props: SectionProps) => {
     );
 };
 
+// No shared read (a test, or a screen mounted without the app shell): nothing to show.
+const NO_QUESTIONS = {
+    cards: [],
+    history: [],
+    answer: () => Promise.resolve(),
+} satisfies Pick<AgentQuestionsState, "cards" | "history" | "answer">;
+
 // Wrapper component for Requests section with item routing
 const RequestsSection = (props: SectionProps) => {
     const { itemId } = useParams<{ itemId?: string }>();
     const { items, useCM, myself, setMyself, socket, useTEM, useUISM } = props;
     const { t } = useTranslation(withInbox);
+    // Open agent questions (MIP-3286): read once for the whole app (MIP-3311, so the Inbox icon
+    // and the Requests tab can count them) and again whenever the inbox refreshed, so an answer
+    // given in a terminal or a chat clears the card with the rest.
+    const { cards, history, answer } = props.useIM.questions ?? NO_QUESTIONS;
 
     return (
         <InboxSection
@@ -75,6 +89,29 @@ const RequestsSection = (props: SectionProps) => {
             useCM={useCM}
             useTEM={useTEM}
             useUISM={useUISM}
+            leading={
+                cards.length > 0 || (history.length > 0 && !props.unreadOnly) ? (
+                    <div data-testid="agent-question-list">
+                        {cards.map(({ question, outcome }) => (
+                            <AgentQuestionCard
+                                key={`${question.taskId}:${question.commentId}`}
+                                outcome={outcome}
+                                question={question}
+                                onAnswer={answer}
+                            />
+                        ))}
+                        {/* Answered anywhere in the last 14 days: a record, so it is not an
+                            unread request and goes with that filter. */}
+                        {!props.unreadOnly &&
+                            history.map((q) => (
+                                <AnsweredQuestionLine
+                                    key={`${q.taskId}:${q.commentId}`}
+                                    question={q}
+                                />
+                            ))}
+                    </div>
+                ) : undefined
+            }
             selectedItemId={
                 itemId && !Number.isNaN(parseInt(itemId, 10)) ? parseInt(itemId, 10) : undefined
             }
@@ -116,11 +153,14 @@ export const InboxHome = (props: InboxHomeProps) => {
 
                 {/* Tab Navigation */}
                 <InboxTabHeader
+                    questionCount={useIM.openQuestionCount}
                     activityCount={
                         useIM.unReadActivityCount > 0 ? useIM.unReadActivityCount : undefined
                     }
                     requestCount={
-                        useIM.unReadRequestCount > 0 ? useIM.unReadRequestCount : undefined
+                        useIM.unReadRequestCount + (useIM.openQuestionCount ?? 0) > 0
+                            ? useIM.unReadRequestCount + (useIM.openQuestionCount ?? 0)
+                            : undefined
                     }
                 />
 

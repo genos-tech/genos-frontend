@@ -18,7 +18,7 @@ describe("audience pages state the plan an AI action needs (MIP-2312)", () => {
         expect(t).toContain(lang === "en" ? "Pro and up" : "Pro以上");
         expect(t).toContain(lang === "en" ? "Google Calendar" : "Googleカレンダー");
         expect(t).not.toContain(
-            lang === "en" ? "todos, deadlines, and calendar events" : "Todo、期限、予定を管理"
+            lang === "en" ? "todos, deadlines, and calendar events" : "Todo、締切、予定を管理"
         );
     });
 

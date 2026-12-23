@@ -38,7 +38,11 @@ vi.mock("../features/tasks/services/taskEvents", async (importActual) => ({
     ...(await importActual<typeof import("../features/tasks/services/taskEvents")>()),
     emitTaskTouched: vi.fn(),
 }));
-vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
+vi.mock("../context/authState", () => ({
+    useAuth: () => ({ accessToken: "tok" }),
+    // The list's question read (MIP-3352) is not what these tests are about: no token, no read.
+    useOptionalAccessToken: () => null,
+}));
 vi.mock("../components/messageBody/MessageBody", () => ({
     MessageBody: () => <div data-testid="message-body" />,
 }));

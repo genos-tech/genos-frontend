@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { NotificationManager } from "../../services/notifications/notificationManager";
 import {
@@ -134,15 +134,29 @@ export const useNotificationPause = (
         [manager]
     );
 
-    return {
-        isPausedNow,
-        snoozeUntil,
-        snoozeSchedule,
-        pauseFor,
-        pauseUntilTomorrow,
-        pauseUntilNextWeek,
-        pauseUntil,
-        resume,
-        setSchedule,
-    };
+    // Stable while nothing changes: `useNotifications` spreads this into a context value.
+    return useMemo(
+        () => ({
+            isPausedNow,
+            snoozeUntil,
+            snoozeSchedule,
+            pauseFor,
+            pauseUntilTomorrow,
+            pauseUntilNextWeek,
+            pauseUntil,
+            resume,
+            setSchedule,
+        }),
+        [
+            isPausedNow,
+            snoozeUntil,
+            snoozeSchedule,
+            pauseFor,
+            pauseUntilTomorrow,
+            pauseUntilNextWeek,
+            pauseUntil,
+            resume,
+            setSchedule,
+        ]
+    );
 };

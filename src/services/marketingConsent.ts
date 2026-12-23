@@ -63,10 +63,9 @@ export const useMarketingConsent = (): {
     /** Accepted and not switched off in Settings, whether or not a key was built in (the switch). */
     enabled: boolean;
 } => {
-    const snapshot = useSyncExternalStore(
-        subscribe,
-        () => `${readConsent() ?? "none"}|${analytics.readStoredEnabled()}`
-    );
+    const read = () => `${readConsent() ?? "none"}|${analytics.readStoredEnabled()}`;
+    // The second `read` is for the build, which renders the public pages to text (MIP-3430).
+    const snapshot = useSyncExternalStore(subscribe, read, read);
     const [choice, stored] = snapshot.split("|");
     return {
         state: choice as ConsentChoice | "none",

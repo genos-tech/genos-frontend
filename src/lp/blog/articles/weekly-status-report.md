@@ -43,4 +43,4 @@ Scheduled reports are on the Core plan and above. The number of schedules depend
 1. Open **Settings → Genos → Genos Assist Schedules**.
 2. Add **Project updates** for one project, weekly, shortly before your usual meeting.
 3. Press **Run now** and read the result.
-4. When it looks right, choose a chat to post it in, and add your own two lines about risks.
+4. When it looks right, choose a chat of the project's members to post it in, and add your own two lines about risks.

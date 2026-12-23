@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import ArrowBackIosNewRoundedIcon from "@mui/icons-material/ArrowBackIosNewRounded";
 import { Box, IconButton, Stack } from "@mui/joy";
 import { Socket } from "socket.io-client";
@@ -16,6 +16,7 @@ import type { NoteTab } from "../../../../hooks/notes/useNoteTabs";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
+import { taskNotePath } from "../../../../utils/note";
 import { NoteHeaderActions } from "../../common/components/NoteHeaderActions";
 import { NoteTabStrip } from "../../common/components/NoteTabStrip";
 import { useTaskPreview } from "../../common/hooks/useTaskPreview";
@@ -25,6 +26,7 @@ import {
     isTaskNoteFocused,
 } from "../../common/utils/noteFocus";
 import { selectNoteProject } from "../../common/utils/selectNoteProject";
+import { NoteTagsPhoneLine } from "../../tags/NoteTagsPhoneLine";
 import { ModalDeleteTaskNote } from "../modals/ModalDeleteTaskNote";
 import { ACTaskNotes } from "./autocompletes/ACTaskNotes";
 import { TaskNoteEditorPanel } from "./TaskNoteEditorPanel";
@@ -83,6 +85,13 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
         accessToken: accessToken || "",
         setCurrentPreviewTask: useTM.setCurrentPreviewTask,
     });
+
+    // A note of no task has no task to show: the last note's panel must not stay beside it.
+    const openNoteHasNoTask = !!useNM.currentTaskNote && useNM.currentTaskNote.taskId == null;
+    const { setIsTaskVisibleInNote } = useNM;
+    useEffect(() => {
+        if (openNoteHasNoTask) setIsTaskVisibleInNote(false);
+    }, [openNoteHasNoTask, setIsTaskVisibleInNote]);
 
     // The notes-home tab strip mixes all kinds (my/task/chat). Look up
     // the tab by index in `tabsApi.tabs` so we close the right one,
@@ -147,14 +156,15 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     // panel is already in the task's project, so nothing changes there.
     const handleOpenTask = useCallback(() => {
         const note = useNM.currentTaskNote;
-        if (note) {
+        // A note of no task has no "Open task" to click.
+        if (note && note.taskId != null) {
             selectNoteProject(usePM, note.projectId, currentTask);
             useTM.setCurrentPreviewTaskId(note.taskId);
         }
         if (currentTask) {
             useTM.setCurrentPreviewTask(currentTask);
         }
-        if (note) {
+        if (note && note.taskId != null) {
             void setPreviewTask(note.projectId, note.taskId);
         }
         useNM.setIsTaskVisibleInNote(true);
@@ -184,7 +194,7 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     const handleCopyNoteLink = useCallback(async () => {
         if (useNM.currentTaskNote) {
             const note = useNM.currentTaskNote;
-            const noteUrl = `${window.location.origin}/workspace/notes/task/project/${note.projectId}/task/${note.taskId}/note/${note.noteId}`;
+            const noteUrl = `${window.location.origin}${taskNotePath(note.projectId, note.taskId, note.noteId)}`;
             try {
                 await navigator.clipboard.writeText(noteUrl);
             } catch (err) {
@@ -315,6 +325,9 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
                         />
                     )}
                 </Stack>
+
+                {/* A phone has no room for the tags in the header (MIP-3302). */}
+                <NoteTagsPhoneLine myself={myself} noteType={2} useNM={useNM} />
 
                 {/* Just the tab strip — in notes-home mode the
                         editor body comes from the LRU pool in

@@ -38,7 +38,7 @@ export const sendUpdatedTaskNote = async (
                     allMentionedUserIds: res.data.all_mentioned_user_ids ?? [],
                     removedUserIds: res.data.removed_user_ids ?? [],
                     projectId: updatedNote.projectId,
-                    taskId: updatedNote.taskId,
+                    taskId: updatedNote.taskId ?? undefined,
                 });
             }
             return res?.data;

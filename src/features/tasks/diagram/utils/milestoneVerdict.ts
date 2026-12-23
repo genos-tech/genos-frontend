@@ -9,6 +9,7 @@ import { effectiveStatusOf, selectAncestorVerdicts } from "../../utils/closedByA
 import { computeTaskWeight } from "../../utils/taskWeight";
 import type { TaskGraph } from "../types";
 import { computeSchedule } from "./computeSchedule";
+import { drawnStartDay, isoOfDay } from "./lineMapGeometry";
 import type { ScheduleHealthTone } from "./scheduleStatus";
 import type { WorkingDays } from "./workingDays";
 
@@ -48,6 +49,10 @@ export type MilestoneStanding = {
     dueAfter: number;
     /** Open work items whose own due date has passed. */
     overdue: number;
+    /** The milestone's own saved start date (MIP-3227). */
+    savedStart?: string | null;
+    /** Where the first of its open tasks' lines starts: the estimate where none is saved. */
+    start?: string | null;
     /** The working days the finish was worked out in. */
     workingDays?: WorkingDays;
 };
@@ -85,7 +90,7 @@ export const milestoneStanding = (
     // Another milestone blocks this one as a whole: seen from the project it waits, also when
     // some of its tasks have nothing of their own to wait for.
     const held = (schedule.rootBlockerIds?.length ?? 0) > 0;
-    const overdue = schedule.tasks.filter((t) => t.late).length;
+    const overdue = schedule.tasks.filter((t) => t.overdue).length;
 
     // A task due later than the milestone is left out of the finish: one far-off date (a yearly
     // renewal) would otherwise decide everything.
@@ -119,6 +124,13 @@ export const milestoneStanding = (
 
     return {
         verdict,
+        savedStart: day(milestone.startDate),
+        start: schedule.tasks.reduce<string | null>((first, t) => {
+            // Where its own map draws the line's start: days of work back from the finish.
+            const day = drawnStartDay(t, workingDays);
+            const iso = day == null ? null : isoOfDay(day);
+            return iso != null && (first == null || iso < first) ? iso : first;
+        }, null),
         due,
         dueFrom: ownDue != null ? "due" : due != null ? "sprint" : null,
         finish,

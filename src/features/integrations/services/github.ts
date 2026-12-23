@@ -3,6 +3,7 @@ import axios from "axios";
 import { getMessages } from "../../../i18n";
 import { authApi } from "../../../services/api";
 import { createRequestCache } from "../../../services/requestCache";
+import { activeTeamId } from "./activeTeam";
 
 export interface GithubPullSummary {
     title: string;
@@ -88,6 +89,19 @@ export interface GithubRepoOwner {
     /** "User" (personal account) or "Organization". */
     type: string;
     repo_count: number;
+    /** GitHub's numeric id, sent back to open the App's install page on it (MIP-3419). */
+    account_id?: number | null;
+}
+
+/** One account the team's GitHub App is installed on (MIP-3419), with that installation's own
+ *  settings page on GitHub. Present on an App connection only. */
+export interface GithubRepoInstallation {
+    installation_id: number;
+    account_login: string;
+    account_type: string;
+    repository_selection: string;
+    suspended: boolean;
+    manage_url: string;
 }
 
 export interface GithubAccessibleReposResponse {
@@ -100,6 +114,8 @@ export interface GithubAccessibleReposResponse {
      *  App connection (MIP-2090): the GitHub App's own page, where each installation's
      *  repositories are chosen. */
     manage_url: string | null;
+    /** App connection: one row per installed account. Absent or empty otherwise. */
+    installations?: GithubRepoInstallation[];
 }
 
 /**
@@ -118,9 +134,12 @@ export const listAccessibleRepos = async (
     try {
         const api = authApi(accessToken);
         if (!api) return null;
+        const teamId = activeTeamId();
         const res = await api.get<GithubAccessibleReposResponse>(
             "/github/accessible-repos/",
-            noSharedToast
+            // The installations are the active team's: without it the server cannot tell which
+            // team a person in several means, and every account would read "Not installed".
+            { ...noSharedToast, params: teamId ? { team_id: teamId } : undefined }
         );
         return res.data;
     } catch (error) {

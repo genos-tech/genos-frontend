@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
     QuickAddRequiredFieldsPreference,
@@ -35,8 +35,10 @@ export const QuickAddRequiredFieldsPreferenceProvider = ({
         setPrefs((p) => ({ ...p, enforce: v }));
     }, []);
 
+    const value = useMemo(() => ({ ...prefs, setEnforce }), [prefs, setEnforce]);
+
     return (
-        <QuickAddRequiredFieldsPreferenceContext.Provider value={{ ...prefs, setEnforce }}>
+        <QuickAddRequiredFieldsPreferenceContext.Provider value={value}>
             {children}
         </QuickAddRequiredFieldsPreferenceContext.Provider>
     );

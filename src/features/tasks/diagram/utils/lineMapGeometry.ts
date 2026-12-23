@@ -49,7 +49,9 @@ export const buildAxis = (
     rtl: boolean,
     dueDay: number | null = null,
     /** The least width of a day when weeks are labelled (a project spans more days). */
-    weekDayPx: number = WEEK_DAY_PX
+    weekDayPx: number = WEEK_DAY_PX,
+    /** A start date's mark, drawn like the due date's (MIP-3227). */
+    startDay: number | null = null
 ): Axis => {
     let first = Infinity;
     let last = -Infinity;
@@ -64,7 +66,7 @@ export const buildAxis = (
         last = 0;
     }
     if (map.axis === "epochDay") {
-        for (const day of [todayDay, dueDay]) {
+        for (const day of [todayDay, dueDay, startDay]) {
             if (day == null) continue;
             first = Math.min(first, day);
             last = Math.max(last, day);
@@ -361,3 +363,54 @@ export const rulerX = (r: Ruler, day: number, rtl: boolean): number =>
     r.x - r.slid + (rtl ? -1 : 1) * (day - r.day) * RULER_DAY_PX;
 export const rulerDay = (r: Ruler, x: number, rtl: boolean): number =>
     r.day + ((rtl ? -1 : 1) * (x - r.x + r.slid)) / RULER_DAY_PX;
+
+/** The day number (days since 1970-01-01) of a YYYY-MM-DD date. */
+export const dayNumberOfIso = (iso: string): number => {
+    const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+    return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
+};
+
+/** The radius of a start handle's dot, and how far from a task's dot its centre stays. */
+export const START_R = 4;
+export const START_CLEAR_PX = 15;
+
+/** The x of a start handle: at the start, but beside the task's dot when the two would meet
+ *  (a task of one day). "Beside" is the earlier side: the right in a right-to-left map. */
+export const startHandleX = (startX: number, endX: number, rtl: boolean): number =>
+    rtl ? Math.max(startX, endX + START_CLEAR_PX) : Math.min(startX, endX - START_CLEAR_PX);
+
+/** The day a task's line starts and its handle stands on: the start a person set, else the
+ *  estimate (its days of work back from its finish). Null without dates. */
+export const drawnStartDay = (
+    task: {
+        start: string | null;
+        end: string | null;
+        savedStart?: string | null;
+        effortDays: number;
+    },
+    workingDays?: WorkingDays
+): number | null => {
+    if (task.end == null) return null;
+    const end = dayNumberOfIso(task.end);
+    if (task.savedStart) return Math.min(dayNumberOfIso(task.savedStart), end);
+    const notBefore = Math.min(dayNumberOfIso(task.start ?? task.end), end);
+    return workStartDay(end, task.effortDays, notBefore, workingDays);
+};
+
+/** The day a milestone's start handle stands on: its saved start, else the day its first open
+ *  task starts, never after the day it is drawn on. Null with neither. */
+export const startDayOfRow = (row: {
+    savedStart?: string | null;
+    start?: string | null;
+    due: string | null;
+}): number | null => {
+    const iso = row.savedStart ?? row.start ?? row.due;
+    if (!iso) return null;
+    const day = dayNumberOfIso(iso);
+    return !row.savedStart && row.due ? Math.min(day, dayNumberOfIso(row.due)) : day;
+};
+
+/** The reach of a start handle `gap` px from the nearest task's dot: wide enough to take,
+ *  narrow enough to leave that dot its own, and 24 px at most. */
+export const startReach = (gap: number): number =>
+    Math.min(12, Math.max(START_CLEAR_PX - 8, gap - 8));

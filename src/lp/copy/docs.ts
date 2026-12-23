@@ -131,6 +131,7 @@ export const DOCS_GROUPS: ReadonlyArray<{ id: DocsGroupId; topics: readonly stri
             "basics",
             "chat",
             "tasks",
+            "task-graph",
             "notes",
             "genos-ai",
             "searching",

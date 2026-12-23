@@ -255,7 +255,8 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
         // the team keys is enough to force a clean re-entry.
         forgetTeam();
         setOpenModalTeamProfile(false);
-        navigate("/jointeam");
+        // Someone who just left chose to; the team page must not make them a workspace (MIP-3427).
+        navigate("/jointeam", { state: { choose: true } });
         return true;
     };
 

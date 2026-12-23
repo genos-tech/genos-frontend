@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import FolderSharedIcon from "@mui/icons-material/FolderShared";
 import LockOutlineIcon from "@mui/icons-material/LockOutline";
 import PublicIcon from "@mui/icons-material/Public";
@@ -12,6 +12,7 @@ import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { sendJoinRequest } from "../../../../services/sendJoinRequest";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 
@@ -54,11 +55,26 @@ export const ModalJoinProject: React.FC<Props> = ({
     const { t } = useTranslation(withTasks);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+    // The dialog the answer belongs to: closing it (or opening another) drops a late answer.
+    const openRef = useRef(0);
+    // One click, one request: the button spins and is disabled until the answer is in
+    // (MIP-2919), so a double click cannot send the join or the request twice.
+    const joinAction = useBusyAction();
+    const { release } = joinAction;
+    useEffect(() => {
+        openRef.current += 1;
+        setErrorMessage(null);
+        release();
+    }, [openJoinProject.flag, openJoinProject.projectId, release]);
+
     async function joinProject(): Promise<void> {
         try {
             if (socket !== null) {
                 if (openJoinProject.isPrivate === true) {
-                    socket.emit(
+                    const opened = openRef.current;
+                    setErrorMessage(null);
+                    const result = await sendJoinRequest(
+                        socket,
                         "join_project_request",
                         {
                             joiningProjectId: openJoinProject.projectId,
@@ -123,6 +139,11 @@ export const ModalJoinProject: React.FC<Props> = ({
                             }
                         }
                     );
+                    if (opened !== openRef.current) return;
+                    if (result === "failed") {
+                        setErrorMessage(t.common.profileEdit.claimError);
+                        return;
+                    }
                 } else {
                     const joinProjectResponse = await fetch(`${base_url}/project/join/`, {
                         method: "POST",
@@ -194,9 +215,6 @@ export const ModalJoinProject: React.FC<Props> = ({
         }
     }
 
-    // One click, one request: the button spins and is disabled until the answer is in
-    // (MIP-2919), so a double click cannot send the join or the request twice.
-    const joinAction = useBusyAction();
     const handleJoinProject = () => {
         void joinAction.run(joinProject);
     };

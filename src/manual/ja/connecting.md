@@ -27,10 +27,12 @@ Claude や ChatGPT などの AI アプリに、あなたとして Genos で作�
 
 **claude.ai と Claude Desktop**
 
-1. Claude で Customize を開き、Connectors を開きます。ディレクトリから Genos を追加します。まだ載っていない場合は、Add custom connector を選んでアドレスを貼り付けます。
+1. [Claude のディレクトリにある Genos](https://claude.ai/directory/connectors/genos) を開きます。Community コネクタです。ページに表示される Connect to Claude または Add を押します。
 2. Claude に求められたら、Genos にサインインします。チームと、Claude に許可する内容を選び、**許可**を押します。これで完了です。
 
-ここではプラグインは任意です。追加するには、パネルから zip をダウンロードし、Customize の Plugins からアップロードします。
+Genos が見つからない場合や、組織がディレクトリを制限している場合は、アドレスで追加します。Claude で Plugins を開きます。サイドバーに Customize がある場合は、Customize、Connectors の順に開きます。Add、Add custom connector の順に押し、パネルのアドレスを貼り付けて、Continue、Add の順に押します。そのあと手順 2 のようにサインインします。
+
+ここではプラグインは任意です。追加するには、[Claude のディレクトリにある Genos プラグイン](https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory) を開き、ページに表示される Add または Install を押します。見つからない場合や、組織がディレクトリを制限している場合は、代わりにパネルから zip をダウンロードし、Plugins（または Customize の Plugins）を開いて、Add、Upload plugin の順に押します。
 
 **ChatGPT**
 
@@ -38,7 +40,7 @@ Genos は ChatGPT のディレクトリに掲載される予定です。掲載�
 
 **知っておくこと**
 
-- AI アプリの接続には、Core プラン以上が必要です。無料プランでは、承認ページに「現在のプランでは利用できません」と表示されます。以前に接続したアプリは「一時停止中」と表示され、Core 以上にすると再び動きます。
+- AI アプリの接続には、Core プラン以上が必要です。無料プランでは、承認ページに「現在のプランでは利用できません」と表示されます。以前に接続したアプリは「一時停止中」と表示され、Core 以上にすると再び動きます。Genos は、通常と異なる利用があったキーやアプリを一時停止することもあります。その場合は**再有効化**ボタンが表示されます(「API キーと Webhook の手順」を参照)。
 - アプリを承認する前に、Genos はパスワードの再入力を求めます(「ご本人確認」)。10 分間は、再度求められません。Google や GitHub でサインインするアカウントにはパスワードがないので、求められません。新しいアプリがアカウントに接続されたときは、Genos からメールも届きます。
 - アプリは、「設定 → Developer → 接続済みアプリ」で管理します。アプリごとに、できることの変更、チームの追加や削除、既定のチームの選択ができ、**取り消す**も押せます。取り消したアプリは、次のリクエストから動かなくなります。
 - アプリに見えるのは、選んだチームの中であなたに見えるものだけです。
@@ -63,8 +65,8 @@ AI アプリや API キーは、接続した人、または作成した人とし
 | Genos のツール                                                            | すべて(日常の作業用のツールは `/mcp/core`)          | すべて(カタログ全体は `/mcp`)              |
 | サーバーの 3 つのコマンド(`catch_me_up`、`plan_my_day`、`make_html_note`) | あり                                                | あり                                       |
 | Genos Hub のスキル(言葉で頼みます。例: 「triage スキルを実行して」)       | あり                                                | あり                                       |
-| 17 個の `/genos:` スキルとロールパック                                    | あり                                                | なし                                       |
-| `/genos:setup` のルールとフック                                           | あり                                                | なし                                       |
+| `/genos:` スキルとロールパック                                            | あり                                                | なし                                       |
+| Claude Code での `/genos:setup` のルールとフック                          | あり                                                | なし                                       |
 | 向いている人                                                              | Claude Code、claude.ai、Claude Desktop で作業する人 | スクリプト、CI、ブラウザのないエージェント |
 
 Claude Code、claude.ai、Claude Desktop で作業するなら、サインインを使ってください。`/genos:` スキルが使えるのはこの方法です。キーは、スクリプト、CI、ブラウザのないエージェント向けです。

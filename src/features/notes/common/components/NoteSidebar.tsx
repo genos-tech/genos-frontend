@@ -6,6 +6,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useLayoutEffect,
     useMemo,
     useRef,
     useState,
@@ -72,6 +73,8 @@ import {
 import { ModalDeleteFolder } from "../../my-notes/modals/ModalDeleteFolder";
 import { ModalFolderName } from "../../my-notes/modals/ModalFolderName";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
+import { NoteTagFilterMenu } from "../../tags/NoteTagFilterMenu";
+import { useNoteTags } from "../../tags/noteTagsStore";
 import {
     TeamFolderActionHandlers,
     TeamNoteFolderTree,
@@ -94,7 +97,11 @@ import {
     type ResolvedTemplate,
     type TemplatePick,
 } from "../../templates/templateMenuItems";
-import { ActiveNoteTabContext } from "../context/ActiveNoteTabContext";
+import {
+    ActiveNoteTabContext,
+    ActiveNoteTabRefContext,
+    NoteOpenTickContext,
+} from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import {
     DraggableNoteRow,
@@ -107,11 +114,23 @@ import { useNoteFilter } from "../hooks/useNoteFilter";
 import { useNoteTreeState } from "../hooks/useNoteTreeState";
 import { exportNoteMarkdown } from "../services/exportNoteMarkdown";
 import { ChatNoteMetaTreeNode, TaskNoteMetaTreeNode } from "../types/noteTypes";
+import {
+    readShowClosedMilestones,
+    writeShowClosedMilestones,
+} from "../utils/closedMilestonesPref";
 import { filterNotesByTitle } from "../utils/filterNotes";
 import { chatRows } from "../utils/flattenNoteGroups";
 import { buildLocationSources, noteLocation, type LocationLabels } from "../utils/noteLocation";
 import { isPersonalNoteBucket, toBackendNoteType } from "../utils/noteTypeAlias";
-import { buildTaskFolders, folderHoldsNote, type TaskFolder } from "../utils/taskNoteFolders";
+import { sectionOfTab, type OpenNoteTab } from "../utils/openNote";
+import { useRevealNonce } from "../utils/sidebarReveal";
+import {
+    buildTaskFolders,
+    folderHoldsNote,
+    hideFinishedMilestoneFolders,
+    type TaskFolder,
+} from "../utils/taskNoteFolders";
+import { ClosedMilestonesToggle } from "./ClosedMilestonesToggle";
 import { FavoriteFolderItem } from "./FavoriteFolderItem";
 import { FavoriteNoteItem } from "./FavoriteNoteItem";
 import { FavoriteNoteSection } from "./FavoriteNoteSection";
@@ -275,19 +294,28 @@ export const NoteSidebar = (props: NoteSidebarProps) => {
     const { useNM, myself, setMyself, socket, useTEM, useCM, useUISM } = props;
     const slices = useNoteSidebarSlices({ useNM, useCM, useTEM });
     const managers = useMemo(() => ({ useCM, useTEM, useUISM }), [useCM, useTEM, useUISM]);
+    // The open tab for a section's first render (MIP-3418), kept up to date after each commit.
+    const tabRef = useRef(useNM.tabsApi.activeTab);
+    useLayoutEffect(() => {
+        tabRef.current = useNM.tabsApi.activeTab;
+    });
     return (
         <SidebarManagersContext.Provider value={managers}>
             {/* `tabsApi` is a new object on every render, but the tab itself is not. */}
             <ActiveNoteTabContext.Provider value={useNM.tabsApi.activeTab}>
-                <NoteSidebarBody
-                    cm={slices.cm}
-                    myself={myself}
-                    rowNM={slices.rowNM}
-                    setMyself={setMyself}
-                    socket={socket}
-                    tem={slices.tem}
-                    useNM={slices.shellNM}
-                />
+                <NoteOpenTickContext.Provider value={useNM.tabsApi.openTick}>
+                    <ActiveNoteTabRefContext.Provider value={tabRef}>
+                        <NoteSidebarBody
+                            cm={slices.cm}
+                            myself={myself}
+                            rowNM={slices.rowNM}
+                            setMyself={setMyself}
+                            socket={socket}
+                            tem={slices.tem}
+                            useNM={slices.shellNM}
+                        />
+                    </ActiveNoteTabRefContext.Provider>
+                </NoteOpenTickContext.Provider>
             </ActiveNoteTabContext.Provider>
         </SidebarManagersContext.Provider>
     );
@@ -1070,23 +1098,20 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         [useNM.teamNoteFolderForest.rootFolders]
     );
 
-    // The open note sits in a folder another team shared with us, so its
-    // row is under Shared Notes — while the note itself stays a TEAM note
-    // (bucket 8) for the tab, the deep-link reveal and the delete path,
-    // all of which are keyed on the bucket. So the section highlight is
-    // redirected here instead of the note being relabelled, which would
-    // silently collapse the tree it lives in.
-    const openNoteIsInGuestFolder = useMemo(() => {
-        const noteId = useNM.currentMyNote?.noteId;
-        if (useNM.currentNoteType !== 8 || noteId == null) return false;
-        const folderId = folderIdOfNote(useNM.teamNoteMeta, noteId);
-        return folderId != null && isInGuestFolder(useNM.teamNoteFolders, folderId);
-    }, [
-        useNM.currentNoteType,
-        useNM.currentMyNote?.noteId,
-        useNM.teamNoteMeta,
-        useNM.teamNoteFolders,
-    ]);
+    // Which section lists the open tab's note, so that section unfolds (MIP-3418). A note in a
+    // folder another team shared with us is listed under Shared Notes, while the note itself stays
+    // a TEAM note (bucket 8) for the tab, the deep-link reveal and the delete path, all of which
+    // are keyed on the bucket.
+    const { sharedNoteMeta, teamNoteMeta, teamNoteFolders } = useNM;
+    const sectionOf = useCallback(
+        (tab: OpenNoteTab) =>
+            sectionOfTab(tab, {
+                isShared: (noteId) => sharedNoteMeta.some((n) => n.noteId === noteId),
+                isInGuestFolder: (noteId) =>
+                    isInGuestFolder(teamNoteFolders, folderIdOfNote(teamNoteMeta, noteId)),
+            }),
+        [sharedNoteMeta, teamNoteMeta, teamNoteFolders]
+    );
 
     // Same trees either way: a shared folder is still a team folder, with
     // the same rows, actions and role checks. Only which section it hangs
@@ -1225,8 +1250,18 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 (chat.project?.projectId === projectId || chat.chatId === String(projectId))
         );
 
+    // Closed and Rejected milestone folders are hidden unless asked for (MIP-3422); the choice
+    // stays on this device.
+    const [showClosedMilestones, setShowClosedMilestones] = useState(readShowClosedMilestones);
+    const toggleClosedMilestones = () =>
+        setShowClosedMilestones((prev) => {
+            writeShowClosedMilestones(!prev);
+            return !prev;
+        });
+    const openTaskNoteId = useNM.currentTaskNote?.noteId;
+
     // Grouped task notes by project and task
-    const groupedTaskNotes = useMemo(
+    const allTaskFolders = useMemo(
         () =>
             buildTaskFolders(taskNoteState.tmpMetaTree as TaskNoteMetaTreeNode[], {
                 project: (projectId) => fmt(t.notes.defaults.projectFallback, { projectId }),
@@ -1234,6 +1269,29 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
             }),
         [taskNoteState.tmpMetaTree, t]
     );
+    const { groupedTaskNotes, finishedMilestoneCount } = useMemo(() => {
+        let finishedMilestoneCount = 0;
+        if (showClosedMilestones) {
+            for (const project of allTaskFolders) {
+                finishedMilestoneCount += hideFinishedMilestoneFolders(
+                    project.folders,
+                    undefined
+                ).finished;
+            }
+            return { groupedTaskNotes: allTaskFolders, finishedMilestoneCount };
+        }
+        const groupedTaskNotes = allTaskFolders.flatMap((project) => {
+            const { folders, finished } = hideFinishedMilestoneFolders(
+                project.folders,
+                openTaskNoteId
+            );
+            finishedMilestoneCount += finished;
+            // A project whose only content was finished milestones is not left as an empty folder.
+            if (finished > 0 && folders.length === 0 && project.notes.length === 0) return [];
+            return [{ ...project, folders }];
+        });
+        return { groupedTaskNotes, finishedMilestoneCount };
+    }, [allTaskFolders, showClosedMilestones, openTaskNoteId]);
 
     // Grouped chat notes by chat type and name
     const groupedChatNotes = useMemo(
@@ -1278,6 +1336,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 droppableKind={2}
                 groupKey={key}
                 groupLabel={folder.title}
+                holdsTab={(tab) => tab.kind === "task" && folderHoldsNote(folder, tab.noteId)}
                 menuItems={buildTaskFolderMenuItems(projectId, folder.taskId)}
                 tooltip={folder.isMilestone ? t.notes.sidebar.milestoneLabel : undefined}
                 leadingIcon={
@@ -1433,24 +1492,60 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         );
     };
 
-    const renderGroupedTaskNotes = () =>
+    const renderGroupedTaskNotes = () => (
+        <>
+            {renderProjectTaskNotes()}
+            {finishedMilestoneCount > 0 && (
+                <ClosedMilestonesToggle
+                    count={finishedMilestoneCount}
+                    hideLabel={t.notes.sidebar.hideClosedMilestones}
+                    label={t.notes.sidebar.closedMilestones}
+                    showLabel={t.notes.sidebar.showClosedMilestones}
+                    shown={showClosedMilestones}
+                    onToggle={toggleClosedMilestones}
+                />
+            )}
+        </>
+    );
+
+    const renderProjectTaskNotes = () =>
         groupedTaskNotes.map((projectGroup) => {
             const activeNoteId = useNM.currentTaskNote?.noteId;
             const projectKey = `project-${projectGroup.projectId}`;
-            const holdsActiveNote = projectGroup.folders.some((folder) =>
-                folderHoldsNote(folder, activeNoteId)
-            );
+            const holds = (noteId: number | undefined) =>
+                projectGroup.notes.some((note) => note.noteId === noteId) ||
+                projectGroup.folders.some((folder) => folderHoldsNote(folder, noteId));
             return (
                 <GroupedNoteSection
                     key={projectKey}
-                    defaultExpanded={holdsActiveNote}
+                    defaultExpanded={holds(activeNoteId)}
                     groupKey={projectKey}
                     groupLabel={projectGroup.projectName}
+                    holdsTab={(tab) => tab.kind === "task" && holds(tab.noteId)}
                     // The project's own avatar in place of the generic
                     // folder glyph, so a project root reads the same here
                     // as it does in the task-note header.
                     leadingIcon={renderProjectLeadingIcon(projectGroup.projectId)}
                 >
+                    {/* Notes of no task sit in the project itself. They can be dragged onto a
+                        task; nothing can be dropped back here. */}
+                    {projectGroup.notes.length > 0 && (
+                        <DroppableNoteList
+                            containerId={`project-notes-${projectGroup.projectId}`}
+                            kind={2}
+                        >
+                            {projectGroup.notes.map((note, index) => (
+                                <DraggableNoteRow
+                                    key={`task-note-${note.noteId}`}
+                                    index={index}
+                                    kind={2}
+                                    noteId={note.noteId}
+                                >
+                                    {renderTaskNoteTreeItem(note)}
+                                </DraggableNoteRow>
+                            ))}
+                        </DroppableNoteList>
+                    )}
                     {/* project › the task tree › notes (MIP-1667): a sub-task's folder is inside
                         its parent's, and a milestone's tasks are inside the milestone's. */}
                     {projectGroup.folders.map((folder) =>
@@ -1479,6 +1574,9 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                     defaultExpanded={sharer.notes.some(
                         (note) => note.noteId === useNM.currentMyNote?.noteId
                     )}
+                    holdsTab={(tab) =>
+                        sectionOf(tab) === 4 && sharer.notes.some((n) => n.noteId === tab.noteId)
+                    }
                 >
                     {sharer.notes.map((note) => renderSharedNoteTreeItem(note))}
                 </GroupedNoteSection>
@@ -1506,6 +1604,9 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 defaultExpanded={chatGroup.notes.some(
                     (note) => note.noteId === useNM.currentChatNote?.noteId
                 )}
+                holdsTab={(tab) =>
+                    tab.kind === "chat" && chatGroup.notes.some((n) => n.noteId === tab.noteId)
+                }
             >
                 <DroppableNoteList
                     containerId={chatContainerId(chatGroup.chatType, chatGroup.chatId)}
@@ -1741,6 +1842,22 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     // closed (a result opened, a click outside, MIP-1435): the families are shown then.
     const noteFilter = useNoteFilter();
     const { query: filterQuery, active: filterActive, visible: filterVisible } = noteFilter;
+    // "Show in sidebar" from the note header (MIP-3296): a search or tag filter that hides the
+    // tree is cleared, or the reveal would do nothing visible.
+    const revealNonce = useRevealNonce();
+    const { setQuery: setFilterQuery, clearTags: clearFilterTags } = noteFilter;
+    const seenRevealNonce = useRef(revealNonce);
+    useEffect(() => {
+        if (seenRevealNonce.current === revealNonce) return;
+        seenRevealNonce.current = revealNonce;
+        setFilterQuery("");
+        clearFilterTags();
+        setTeamTagFilter((prev) => (prev.size ? new Set() : prev));
+    }, [revealNonce, setFilterQuery, clearFilterTags]);
+    // MIP-3276: the team's note tags: chips on the result rows and a filter under the field.
+    const noteTags = useNoteTags(myself);
+    const { tagIds: filterTagIds } = noteFilter;
+    const { tagIdsOf } = noteTags;
     const filterResult = useMemo(
         () =>
             filterActive
@@ -1752,12 +1869,16 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                           { noteType: 8, notes: useNM.teamNoteMeta },
                           { noteType: 2, notes: useNM.taskNoteMeta },
                           { noteType: 3, notes: useNM.chatNoteMeta },
-                      ]
+                      ],
+                      undefined,
+                      { tagIds: filterTagIds, tagIdsOf }
                   )
                 : null,
         [
             filterActive,
             filterQuery,
+            filterTagIds,
+            tagIdsOf,
             useNM.myNoteMeta,
             useNM.sharedNoteMeta,
             useNM.teamNoteMeta,
@@ -1855,9 +1976,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
             renderTree: null,
             renderGrouped: renderGroupedSharedNotes,
             isGrouped: true,
-            // Folders lent to us by another team live here, and their
-            // notes are bucket 8 — see `openNoteIsInGuestFolder`.
-            isCurrent: useNM.currentNoteType === 4 || openNoteIsInGuestFolder,
+            // Folders lent to us by another team live here too: see `sectionOf`.
         },
         // Team Notes — the shared "general" space. Sits with the two
         // personal-note buckets it shares storage with (type 8 is the
@@ -1871,7 +1990,6 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
             renderTree: null,
             renderGrouped: renderTeamNotesSection,
             isGrouped: true,
-            isCurrent: useNM.currentNoteType === 8 && !openNoteIsInGuestFolder,
             actions: useTEM.currentTeam.isGuest ? undefined : renderTeamNotesActions,
         },
         {
@@ -1925,6 +2043,14 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 <NoteSearchBar
                     barRef={noteFilter.barRef}
                     value={filterQuery}
+                    filterAction={
+                        <NoteTagFilterMenu
+                            selected={filterTagIds}
+                            tags={noteTags.tags}
+                            onClear={noteFilter.clearTags}
+                            onToggle={noteFilter.toggleTag}
+                        />
+                    }
                     onChange={noteFilter.setQuery}
                     onNewNote={() => void useNM.handleCreateNewMyNote(null)}
                     onReopen={noteFilter.reopen}
@@ -1956,9 +2082,12 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                         locate={locateNote}
                         query={filterQuery}
                         result={filterResult}
+                        tags={noteTags.tags.filter((tg) => filterTagIds.includes(tg.tagId))}
                         useNM={rowNM}
+                        onClearTags={noteFilter.clearTags}
                         onKeyDown={noteFilter.onResultsKeyDown}
                         onOpened={noteFilter.onOpened}
+                        onRemoveTag={noteFilter.toggleTag}
                     />
                 )}
                 <Box hidden={filterVisible} sx={{ display: filterVisible ? "none" : "block" }}>
@@ -2002,8 +2131,8 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                                     actions={config.actions}
                                     dropTarget={config.dropTarget}
                                     icon={config.icon}
-                                    isCurrent={config.isCurrent}
                                     noteType={config.noteType}
+                                    sectionOf={sectionOf}
                                     title={config.title}
                                     useNM={rowNM}
                                 >

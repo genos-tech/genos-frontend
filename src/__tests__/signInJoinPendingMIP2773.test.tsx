@@ -15,7 +15,11 @@ import { acceptInvite, previewInvite } from "../features/admin/services/teamInvi
 import { enFull as en } from "../i18n/locales/en/full";
 
 const navigate = vi.fn();
-vi.mock("react-router-dom", () => ({ useNavigate: () => navigate }));
+// Someone who came to choose (MIP-3427): no workspace is made for them.
+vi.mock("react-router-dom", () => ({
+    useNavigate: () => navigate,
+    useLocation: () => ({ state: { choose: true } }),
+}));
 vi.mock("../context/authState", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../context/authState")>()),
     useAuth: () => ({ accessToken: "tok", setAccessToken: vi.fn() }),

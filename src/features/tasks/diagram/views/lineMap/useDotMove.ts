@@ -1,4 +1,5 @@
-// Moving a task's dot to change its due date (MIP-3147): a mouse drag, a long press then drag on
+// Moving a task's dot to change its due date (MIP-3147), or its start handle to change the start
+// date (MIP-3227): a mouse drag, a long press then drag on
 // touch, or Shift with an arrow on the keyboard. The place is kept here while it moves and only
 // a drop (or Enter) saves; nothing is sent on the way.
 //
@@ -35,10 +36,18 @@ export type DotMove = {
     by: "pointer" | "keys" | "saving";
 };
 
+/** Which of a task's two dates a mover writes. */
+export type DateField = "dueDate" | "startDate";
+
 type Options = {
-    /** The day the task's dot is on now. */
+    /** The due date unless said otherwise. */
+    field?: DateField;
+    /** The days the other date allows: a start stops at the due date, and the reverse. */
+    boundsOf?: (taskId: number) => { min?: number | null; max?: number | null };
+    /** The day the task's dot or handle is on now. */
     dayOf: (taskId: number) => number | null;
-    dueOf: (taskId: number) => string | null;
+    /** The saved value of the date, null when none is set. */
+    savedOf: (taskId: number) => string | null;
     canMove: (taskId: number) => boolean;
     onChange: (taskId: number, patch: EditableFields) => Promise<boolean>;
     /** The first day the map draws: a dot goes no further back. */
@@ -139,24 +148,39 @@ export const useDotMove = (options: Options) => {
     const save = useCallback(async () => {
         const m = moveRef.current;
         if (!m || m.by === "saving") return;
-        const { dueOf, onChange } = latest.current;
+        const { field = "dueDate", savedOf, onChange } = latest.current;
         const next = isoOfDay(m.day);
-        const before = dueOf(m.taskId) || null;
+        const before = savedOf(m.taskId) || null;
         commitMove({ ...m, by: "saving" });
         // Dropped on the day it has: nothing to send.
         if (m.day === m.from || next === before?.slice(0, 10)) return settle(m.day, endMove);
         settle(m.day);
-        const ok = await onChange(m.taskId, { dueDate: next });
+        const ok = await onChange(m.taskId, { [field]: next });
         endMove();
         if (m.by === "keys") latest.current.onKeysSaved?.(m.taskId);
         // A refused save: the dot is back and the dialog's banner says why.
         if (!ok) return;
+        const words =
+            field === "startDate"
+                ? { set: text.startSet, moved: text.startMoved }
+                : { set: text.dueSet, moved: text.dueMoved };
         toast.undoable(
-            fmt(before ? text.dueMoved : text.dueSet, { date: dateText(next) }),
-            () => void latest.current.onChange(m.taskId, { dueDate: before }),
-            { id: `line-map-due-${m.taskId}` }
+            fmt(before ? words.moved : words.set, { date: dateText(next) }),
+            () => void latest.current.onChange(m.taskId, { [field]: before }),
+            { id: `line-map-${field}-${m.taskId}` }
         );
-    }, [commitMove, dateText, endMove, settle, text.dueMoved, text.dueSet]);
+    }, [commitMove, dateText, endMove, settle, text]);
+
+    /** A day, or a place between days, held inside what the other date allows. A date already
+     *  on the wrong side of it may still move towards the right one. */
+    const clamp = useCallback((m: DotMove, day: number): number => {
+        const { minDay, boundsOf } = latest.current;
+        const { min, max } = boundsOf?.(m.taskId) ?? {};
+        let low = Math.min(m.from, minDay);
+        if (min != null) low = Math.max(low, Math.min(min, m.from));
+        const high = max == null ? Infinity : Math.max(max, m.from);
+        return Math.min(Math.max(day, low), high);
+    }, []);
 
     const cancel = useCallback(() => {
         release.current();
@@ -207,9 +231,11 @@ export const useDotMove = (options: Options) => {
                 const under = track.dayAt(Math.max(left, Math.min(lastX, right)));
                 // The map was swapped under the pointer (a phone turned): nothing to measure.
                 if (under == null) return cancel();
-                setAt(under - grab);
-                const first = Math.min(m.from, latest.current.minDay);
-                const day = Math.max(first, Math.round(under - grab));
+                const held = under - grab;
+                // The handle stops at the other date.
+                const { min, max } = latest.current.boundsOf?.(m.taskId) ?? {};
+                setAt(min != null || max != null ? clamp(m, held) : held);
+                const day = clamp(m, Math.round(held));
                 if (day !== m.day) commitMove({ ...m, day });
             };
             const start = () => {
@@ -312,7 +338,7 @@ export const useDotMove = (options: Options) => {
             release.current = done;
             if (touch) timer = window.setTimeout(start, LONG_PRESS_MS);
         },
-        [begin, cancel, commitMove, save, setAt, swallowNextClick]
+        [begin, cancel, clamp, commitMove, save, setAt, swallowNextClick]
     );
 
     /**
@@ -333,11 +359,7 @@ export const useDotMove = (options: Options) => {
             if (arrow) {
                 e.preventDefault();
                 const later = (e.key === "ArrowRight") !== rtl;
-                const day = m!.day + (later ? 1 : -1);
-                commitMove({
-                    ...m!,
-                    day: Math.max(Math.min(m!.from, latest.current.minDay), day),
-                });
+                commitMove({ ...m!, day: clamp(m!, m!.day + (later ? 1 : -1)) });
             } else if (e.key === "Enter") {
                 e.preventDefault();
                 void save();
@@ -353,7 +375,7 @@ export const useDotMove = (options: Options) => {
             }
             return true;
         },
-        [begin, cancel, commitMove, save]
+        [begin, cancel, clamp, commitMove, save]
     );
 
     /** Leaving the stop ends a keyboard move without saving. */

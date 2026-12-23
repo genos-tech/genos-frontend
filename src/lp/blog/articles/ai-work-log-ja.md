@@ -38,5 +38,5 @@ AI アプリの接続には Core プラン以上が必要です。
 ## 始め方
 
 1. **設定 → Developer → 接続済みアプリ** で Claude を接続します。
-2. Claude Code ならプラグインを追加し、claude.ai ならプラグインをアップロードします。
+2. Genos プラグインを追加します。Claude Code では、そこに表示される 2 つのコマンドを実行します。claude.ai では、[Claude のディレクトリ](https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory)から追加します。
 3. 今日の終わりにまとめを実行し、見つかったことを一つ直します。

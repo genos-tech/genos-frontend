@@ -24,6 +24,7 @@ import { LimitReachedError } from "../../../../services/limitErrors";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ProjectProps } from "../../../../types/tasks";
+import { projectRowSx } from "../../../admin/components/projectLabels/projectRow";
 import { ProjectIdentityRow } from "../../../tasks/components/ProjectIdentityRow";
 import { createQuickTask } from "../../../tasks/services/createQuickTask";
 import { loadTeamProjects } from "../../../tasks/services/loadTeamProjects";
@@ -355,6 +356,7 @@ export const ModalCreateTaskFromTodo = (props: ModalCreateTaskFromTodoProps) => 
                                     alignItems: "center",
                                     gap: 1,
                                     minWidth: 0,
+                                    ...projectRowSx,
                                 }}
                             >
                                 <ProjectIdentityRow

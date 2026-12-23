@@ -21,6 +21,7 @@ import { ModalCustomizeTaskFields } from "./components/modals/ModalCustomizeTask
 import { ModalImportTasksCsv } from "./components/modals/ModalImportTasksCsv";
 import { TaskSidebar } from "./components/sidebar/TaskSidebarMain";
 import { ModalProjectStatuses } from "./components/statuses/ModalProjectStatuses";
+import { useOpenSearchedTask } from "./hooks/useOpenSearchedTask";
 
 import { MobileOverlay } from "../../components/layout/MobileOverlay";
 import { MenuRow, MenuSurface } from "../../components/ui/MoreMenu";
@@ -126,6 +127,8 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     const showDashboard = useTM.isTaskDashboardVisible === true;
     const showList = !showDashboard && hasProject;
     const showSidebar = !showDashboard && !showList;
+
+    const openSearchedTask = useOpenSearchedTask(usePM, useTM);
 
     const handleCloseTaskPreview = () => {
         // Mirror TaskHomeLayout's behavior: clear preview state so the URL
@@ -500,11 +503,8 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                     <TaskSearchBar
                         accessToken={accessToken}
                         myself={myself}
+                        openTask={openSearchedTask}
                         projectId={usePM.currentProject?.projectId}
-                        openTask={(taskId) => {
-                            useTM.setCurrentPreviewTaskId(taskId);
-                            useTM.setIsTaskPreviewVisible(true);
-                        }}
                     />
                 </Box>
             )}

@@ -10,6 +10,7 @@
 import type { HTMLAttributes } from "react";
 import { AutocompleteOption } from "@mui/joy";
 
+import { projectRowSx } from "../../../admin/components/projectLabels/projectRow";
 import { ProjectIdentityRow, type ProjectIdentity } from "../ProjectIdentityRow";
 
 /** The text type-to-filter matches on and the closed field shows. */
@@ -35,7 +36,7 @@ export const renderProjectOption =
         <AutocompleteOption
             {...optionProps}
             key={option.projectId}
-            sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
+            sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, ...projectRowSx }}
         >
             <ProjectIdentityRow
                 avatarSrc={projectAvatars?.get(option.projectId)}

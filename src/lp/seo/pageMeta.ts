@@ -111,12 +111,12 @@ export const ACCESSIBILITY_META: Record<SeoLang, Meta> = {
 /** What Genos connects to (MIP-1253): only integrations checked against the code; ChatGPT is planned. */
 export const INTEGRATIONS_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "連携 | Genos",
+        title: "連携: Claude・GitHub・Googleカレンダー | Genos",
         description:
             "Genosが今つながるもの: Claude、GitHub、Google カレンダー、REST API、Webhook、MCP。ChatGPT は予定です。",
     },
     en: {
-        title: "Integrations | Genos",
+        title: "Integrations: Claude, GitHub, Google Calendar | Genos",
         description:
             "What Genos connects to today: Claude, GitHub, Google Calendar, the REST API, webhooks and MCP. ChatGPT is planned.",
     },
@@ -167,11 +167,11 @@ export const USE_CASES_META: Record<SeoLang, Meta> = {
 /** MIP-1258: who builds Genos, why, how to reach a person, and the press section. */
 export const ABOUT_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "Genosについて | Genos",
+        title: "Genosについて: 開発者・連絡先・プレス素材 | Genos",
         description: "Genosを作る理由と作っている人、連絡先、ロゴ・画面・紹介文などのプレス素材。",
     },
     en: {
-        title: "About | Genos",
+        title: "About: who builds Genos, contact and press kit | Genos",
         description:
             "Why Genos exists, who builds it and how to reach a person, with logos, screenshots and ready-made text for the press.",
     },
@@ -179,7 +179,7 @@ export const ABOUT_META: Record<SeoLang, Meta> = {
 
 /** English-only reference. */
 export const DEVELOPERS_META: Meta = {
-    title: "Developers | Genos",
+    title: "Developers: MCP server, API and webhooks | Genos",
     description:
         "Genos developer reference: the REST API, MCP tools, outbound webhooks and the realtime event stream.",
 };

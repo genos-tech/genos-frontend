@@ -1,3 +1,4 @@
+import { Clip } from "../kit/Clip";
 import { Shot } from "../kit/Shot";
 import { SHOT_ALT } from "../kit/shotAlts";
 import type { Lang } from "../lpLang";
@@ -45,6 +46,9 @@ function Step({ step, lang }: { step: GuideStep; lang: Lang }) {
         <section className="lp-guide__step">
             <h2>{text.title}</h2>
             {text.line && <p className="lp-guide__line">{text.line}</p>}
+            {step.clip && (
+                <Clip lang={lang} name={step.clip} sizes="(max-width: 980px) 100vw, 776px" />
+            )}
             {step.shot && <PinnedShot alt={text.title} lang={lang} name={step.shot} />}
             {step.lpShot && (
                 <Shot alt={SHOT_ALT[lang][step.lpShot]} lang={lang} name={step.lpShot} />

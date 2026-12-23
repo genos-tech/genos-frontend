@@ -90,6 +90,27 @@ export type NoteFolderTagProps = {
     textColor: string | null;
 };
 
+// MIP-3276: a tag on a NOTE (any family), apart from the folder tags above. The team's one
+// vocabulary: `Decision`, `Findings` and `Plan` come with every team (`isDefault`, which cannot
+// be deleted); anyone can add more.
+export type NoteTagProps = {
+    tagId: number;
+    name: string;
+    color: string | null;
+    textColor: string | null;
+    isDefault: boolean;
+    createdBy?: string | null;
+};
+
+export type NoteTagWithUsage = NoteTagProps & { noteCount: number };
+
+// What the server says one note carries: ids into the vocabulary.
+export type NoteTagLinkProps = {
+    noteType: number;
+    noteId: number;
+    tagIds: number[];
+};
+
 export type TeamNoteFolderProps = MyNoteFolderProps & {
     visibility: NoteFolderVisibility | null;
     effectiveVisibility: NoteFolderVisibility | null;
@@ -157,6 +178,8 @@ export type TaskNoteAncestor = {
     title: string | null;
     displayId: string | null;
     isMilestone: boolean;
+    // The task's status ("Closed", "Rejected", ...). Absent from an API that predates MIP-3422.
+    status?: string | null;
 };
 
 export type TaskNoteMetaProps = {
@@ -164,7 +187,7 @@ export type TaskNoteMetaProps = {
     noteId: number;
     parentNoteId: number | null;
     projectId: number;
-    taskId: number;
+    taskId: number | null;
     projectName?: string;
     taskTitle?: string;
     // Human-readable id of the note's task ("GEN-42"). Used as the
@@ -187,6 +210,8 @@ export type TaskNoteMetaProps = {
     // Absent from an API that predates it: the sidebar then has only the parent fields above.
     ancestors?: TaskNoteAncestor[];
     isMilestone?: boolean;
+    // Status of the note's own task (MIP-3422): tells whether a milestone's own folder is Closed.
+    taskStatus?: string | null;
     milestoneId?: number | null;
     milestoneTitle?: string | null;
     title: string;
@@ -204,7 +229,7 @@ export type TaskNoteProps = {
     noteId: number;
     parentNoteId: number | null;
     projectId: number;
-    taskId: number;
+    taskId: number | null;
     title: string;
     body: PartialBlock[];
     tsCreated: string;

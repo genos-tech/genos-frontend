@@ -45,9 +45,16 @@ describe("DevelopersPage", () => {
     it("compares sign-in and a key, and says a key has no /genos: skills (MIP-2978)", () => {
         const { container } = renderPage();
         const table = container.querySelector('[data-testid="connect-compare"]');
-        expect(table?.textContent).toContain("The 17 /genos: skills");
+        expect(table?.textContent).toContain("The /genos: skills");
         expect(table?.textContent).toContain("catch_me_up");
         expect(container.textContent).toContain("claude mcp remove genos");
+    });
+
+    it("links to the Genos page on Glama", () => {
+        renderPage();
+        expect(screen.getByRole("link", { name: "Glama" }).getAttribute("href")).toBe(
+            "https://glama.ai/mcp/connectors/dev.genosai/genos"
+        );
     });
 
     it("documents the ApiKey scheme rather than Bearer", () => {

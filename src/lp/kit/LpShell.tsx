@@ -7,6 +7,7 @@ import { Link, useLocation } from "react-router-dom";
 import { analytics } from "../../services/analytics";
 import { chooseConsent, useMarketingConsent } from "../../services/marketingConsent";
 import { trackCtaClicked, trackMarketingPageview } from "../../services/marketingFunnel";
+import { armDemoLink } from "../../utils/demoIntent";
 import { useLpLang, type Lang } from "../lpLang";
 import { ConsentBanner } from "./ConsentBanner";
 import { APP_URL, CONTACT_EMAIL, DEMO_URL, SIGNUP_URL } from "./links";
@@ -211,6 +212,16 @@ export function LpShell({
         const onClick = (event: MouseEvent) => {
             const target = event.target instanceof Element ? event.target : null;
             const cta = target?.closest("[data-cta]")?.getAttribute("data-cta") ?? null;
+            // "Try the demo" starts the demo on the next page, in this same press (MIP-3256).
+            const demo = target?.closest('a[data-cta$="try_demo"]');
+            // Only a plain press: a new tab does not get this tab's mark.
+            const plain =
+                event.button === 0 &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.shiftKey &&
+                !event.altKey;
+            if (plain && demo instanceof HTMLAnchorElement) armDemoLink(demo);
             // A no-op unless the visitor accepted (checked inside).
             if (cta) trackCtaClicked(cta, latest.current.pathname, latest.current.lang);
         };

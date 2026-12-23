@@ -191,8 +191,41 @@ export const notes = {
         noRecents: "No recent notes yet.",
         soonBadge: "Soon",
         milestoneLabel: "Milestone",
+        closedMilestones: "Closed milestones",
+        showClosedMilestones: "Show closed milestones",
+        hideClosedMilestones: "Hide closed milestones",
         addSubNote: "Add sub-note",
         unknownOwner: "Unknown",
+    },
+    // MIP-3276: tags on a note (any family).
+    tags: {
+        title: "Tags",
+        ariaLabel: "Tags of this note",
+        add: "Tags",
+        tapHint: "Tap a tag to add it to this note.",
+        manage: "Manage tags…",
+        manageTitle: "Manage tags",
+        manageHint:
+            "One set of tags for all your team's notes. Decision, Findings and Plan come with every team and cannot be deleted.",
+        defaultBadge: "Default",
+        usage: "used by {count} note(s)",
+        newPlaceholder: "New tag name",
+        filterAnyHint: "Notes with any of these tags",
+        filterRemoveTag: "Remove {name} from the filter",
+        deleteTitle: "Delete tag?",
+        deleteWarning: "It is on {count} note(s). Deleting it removes it from all of them.",
+        teamWide: "Rename, colour and delete apply to your whole team at once.",
+        newPreview: "Preview",
+        saveFailed: "Couldn't save the tags.",
+        createFailed: "Couldn't create the tag.",
+        editFailed:
+            "Couldn't update the tag. The name may be taken, or only its creator or a team owner can change it.",
+        deleteFailed: "Couldn't delete the tag.",
+        atLimit: "A note can have up to {max} tags.",
+        filterBy: "Filter by tag",
+        filterByActive: "Filter by tag ({count})",
+        filterClear: "Clear tag filter",
+        noMatch: "No notes with these tags",
     },
     teamNotes: {
         newFolder: "New team folder",
@@ -258,6 +291,9 @@ export const notes = {
         newTagPreview: "Preview",
         tagUsage: "used by {count} folder(s)",
         tagEditFailed: "Couldn't update that tag. It may already exist, or not be yours to edit.",
+        tagDeleteTitle: "Delete tag?",
+        tagDeleteWarning: "It is on {count} folder(s). Deleting it removes it from all of them.",
+        tagTeamWide: "Rename, colour and delete apply to your whole team at once.",
         tagDeleteFailed: "Couldn't delete that tag. Only its creator or the team owner can.",
     },
     chatTypes: {
@@ -297,9 +333,13 @@ export const notes = {
         // Breadcrumb container crumb for a chat note attached to a thread.
         threadCrumb: "Thread",
         // Accessible name for the control that reveals the breadcrumbs
-        // folded away on a deeply nested note. The visible label is the
-        // count itself, which needs no translation.
+        // folded away on a deeply nested note; the "..." itself shows no number.
         showHiddenCrumbs: "Show {count} hidden breadcrumbs",
+        // Tooltip of the "..." control, name of its menu, and the label of a folder crumb
+        // that shows the folder in the sidebar (MIP-3296).
+        showPath: "Show path",
+        hiddenPathMenu: "Hidden path",
+        revealInSidebar: "Show in sidebar",
         newNote: "New Note",
         share: "Share",
         shareNoteAria: "Share note",

@@ -6,8 +6,8 @@ import type { Lang } from "../lpLang";
  *
  * TODO(copy): MIP-1258. Every sentence here is a DRAFT for Ken to read before the page is merged.
  * The Japanese is machine-written and needs the same read. `placeholder` strings are shown on the
- * page on purpose: Ken supplies the founder's photo, name and bio, and the page must not be merged
- * while they are still there.
+ * page on purpose: Ken supplies the founder's name and bio, and the page must not be merged while
+ * they are still there. The page has no photo.
  *
  * Truth rules:
  *  - "Built by one person": Ken approved saying so (task 2242, 2026-12-13).
@@ -50,7 +50,6 @@ export interface AboutCopy {
     whoTitle: string;
     whoSub: string;
     placeholder: string;
-    photoPlaceholder: string;
     namePlaceholder: string;
     bioPlaceholder: string;
     reachTitle: string;
@@ -124,7 +123,6 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
         whoTitle: "Who builds it",
         whoSub: "One person designs, builds and runs Genos.",
         placeholder: "Placeholder",
-        photoPlaceholder: "Photo",
         namePlaceholder: "Founder's name",
         bioPlaceholder: "Two or three lines of founder bio.",
         reachTitle: "Reach a person",
@@ -213,7 +211,6 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
         whoTitle: "作っている人",
         whoSub: "設計・開発・運営を一人で行っています。",
         placeholder: "未記入",
-        photoPlaceholder: "写真",
         namePlaceholder: "開発者の名前",
         bioPlaceholder: "開発者の自己紹介を2〜3行。",
         reachTitle: "人に連絡する",

@@ -1,4 +1,5 @@
 import type { SpotlightResult } from "../features/spotlight/types";
+import { taskNotePath } from "./note";
 
 // Build the canonical in-app URL for a SpotlightResult so callers can
 // feed it to UrlLinkModalProvider.openModalByHref (which parses URLs via
@@ -63,11 +64,8 @@ export const canonicalSpotlightHref = (r: SpotlightResult): string | null => {
         if (r.note_type === "personal") {
             return `/workspace/notes/my/${r.note_id}`;
         }
-        if (r.note_type === "task" && r.project_id && r.task_id) {
-            return (
-                `/workspace/notes/task/project/${r.project_id}` +
-                `/task/${r.task_id}/note/${r.note_id}`
-            );
+        if (r.note_type === "task" && r.project_id) {
+            return taskNotePath(r.project_id, r.task_id, r.note_id);
         }
         if (r.note_type === "chat" && r.chat_type && r.chat_id) {
             // Chat notes can live on a thread or on the main channel;

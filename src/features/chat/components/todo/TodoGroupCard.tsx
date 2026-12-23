@@ -11,6 +11,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../../i18n";
+import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TodoCategoryProps, TodoGroupProps, TodoReminderProps } from "../../../../types/chat";
 import { getLocalCurrentDate, getLocalTomorrowDate } from "../../../../utils/dateUtils";
@@ -51,6 +52,8 @@ const COLORS = {
 
 interface TodoGroupCardProps {
     group: TodoGroupProps;
+    // Rings the card for a moment: the day a to-do was just moved or started into (MIP-3412).
+    flash?: boolean;
     categories: TodoCategoryProps[];
     // The pane's tag filter (MIP-584). Empty / absent = no filter.
     tagFilter?: ReadonlySet<TagFilterKey>;
@@ -60,6 +63,7 @@ interface TodoGroupCardProps {
     onAddSubitem: (localDate: string, parentItemId: number, title: string) => Promise<void>;
     // Carry a to-do over to tomorrow; forwarded to the rows.
     onMoveToTomorrow?: (itemId: number) => void;
+    onMoveToDay?: (itemId: number, localDate: string) => void;
     onPatchItem: (itemId: number, patch: UpdateTodoItemPatch) => void;
     onDeleteItem: (itemId: number) => void;
     onCategoryCreate: (name: string) => Promise<TodoCategoryProps | undefined>;
@@ -81,12 +85,14 @@ interface TodoGroupCardProps {
 export const TodoGroupCard = (props: TodoGroupCardProps) => {
     const {
         group,
+        flash = false,
         categories,
         tagFilter,
         highlightItemId,
         onAddItem,
         onAddSubitem,
         onMoveToTomorrow,
+        onMoveToDay,
         onPatchItem,
         onDeleteItem,
         onCategoryCreate,
@@ -172,13 +178,17 @@ export const TodoGroupCard = (props: TodoGroupCardProps) => {
                         : isDark
                           ? "rgba(255,255,255,0.06)"
                           : "rgba(0,0,0,0.06)",
-                    boxShadow: accent
-                        ? isDark
-                            ? `0 4px 20px rgba(${accent.darkRgb}, 0.08)`
-                            : `0 4px 20px rgba(${accent.lightRgb}, 0.07)`
-                        : isDark
-                          ? "0 2px 8px rgba(0,0,0,0.2)"
-                          : "0 2px 8px rgba(0,0,0,0.04)",
+                    transition: "box-shadow 300ms ease",
+                    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                    boxShadow: flash
+                        ? `0 0 0 2px ${g.focus}`
+                        : accent
+                          ? isDark
+                              ? `0 4px 20px rgba(${accent.darkRgb}, 0.08)`
+                              : `0 4px 20px rgba(${accent.lightRgb}, 0.07)`
+                          : isDark
+                            ? "0 2px 8px rgba(0,0,0,0.2)"
+                            : "0 2px 8px rgba(0,0,0,0.04)",
                 }}
             >
                 {/* Top accent bar — today, and tomorrow in its own hue */}
@@ -278,6 +288,7 @@ export const TodoGroupCard = (props: TodoGroupCardProps) => {
                         onCategoryCreate={onCategoryCreate}
                         onDeleteItem={onDeleteItem}
                         onManageTags={onManageTags}
+                        onMoveToDay={onMoveToDay}
                         onMoveToTomorrow={onMoveToTomorrow}
                         onPatchItem={onPatchItem}
                         onSetReminder={onSetReminder}

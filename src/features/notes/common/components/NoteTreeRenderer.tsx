@@ -1,10 +1,12 @@
-import { memo, ReactNode, useEffect, useRef, useState } from "react";
+import { memo, ReactNode, useRef, useState } from "react";
 import { Box, List, ListItem } from "@mui/joy";
 
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { useTranslation } from "../../../../i18n";
+import { NoteTagDots } from "../../tags/NoteTagDots";
+import { useNoteRowTags } from "../../tags/noteTagsStore";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import { useSubNoteNoDragProps } from "../dnd/subNoteNoDrag";
@@ -16,6 +18,7 @@ import { NoteFavoriteStar } from "./NoteFavoriteStar";
 import { NoteKindIcon } from "./noteOrigin";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
 import { NoteUnreadDot } from "./NoteUnreadDot";
+import { ScrollToOpenRow } from "./WhenNoteOpens";
 
 interface NoteTreeRendererProps<T extends BaseNoteTreeNode> {
     node: T;
@@ -48,10 +51,13 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
     const noDragProps = useSubNoteNoDragProps();
     const { isUnread, markRead } = useNoteUnread();
     const hasUnread = isUnread(noteType, node.noteId);
+    // MIP-3291: the tags' colours as small dots (up to three and a "+N"), before the HTML chip.
+    const tags = useNoteRowTags(noteType, node.noteId);
     // The HTML chip (MIP-2316) sits before the unread dot; the title truncates before both.
     const trailing =
-        isHtmlNote(node) || hasUnread ? (
+        isHtmlNote(node) || hasUnread || tags.length > 0 ? (
             <>
+                <NoteTagDots tags={tags} />
                 <HtmlNoteChipFor note={node} />
                 {hasUnread && <NoteUnreadDot />}
             </>
@@ -68,26 +74,7 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
     const contextTab = useActiveNoteTab();
     const isSelected = isNoteOpen(activeTab ?? contextTab, noteType, node.noteId);
 
-    // Bring the row for the newly-opened note into view. The folder rows
-    // above it auto-expand (GroupedNoteSection / the expanded-node set),
-    // but a revealed row can still sit outside the scrolled viewport —
-    // e.g. a note opened from a URL, a tab or the recents list.
-    // `block: "nearest"` scrolls the minimum needed, so a row that is
-    // already visible doesn't move the sidebar under the user.
-    // The scroll is deferred past the folder rows' expand transition
-    // (0.2s of `grid-template-rows`) — measured mid-animation the row is
-    // still collapsed to zero height and lands in the wrong place.
     const rowRef = useRef<HTMLElement | null>(null);
-    const wasSelected = useRef(false);
-    useEffect(() => {
-        const justSelected = isSelected && !wasSelected.current;
-        wasSelected.current = isSelected;
-        if (!justSelected) return;
-        const timer = setTimeout(() => {
-            rowRef.current?.scrollIntoView({ block: "nearest" });
-        }, 260);
-        return () => clearTimeout(timer);
-    }, [isSelected]);
 
     const handleClick = () => {
         useNM.setCurrentNoteType(noteType);
@@ -123,6 +110,7 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
                 position: "relative",
             }}
         >
+            {isSelected && <ScrollToOpenRow rowRef={rowRef} />}
             <ListItem component="li" sx={{ p: 0, m: 0 }} nested>
                 {/* The row is the shared NavItem. It does NOT expand on click:
                     opening a note should reveal the note, not unfold its child

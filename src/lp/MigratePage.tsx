@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { MIGRATE_COPY, type MigrateCopy } from "./copy/migrate";
+import { Clip } from "./kit/Clip";
 import { LpShell } from "./kit/LpShell";
 import type { Lang } from "./lpLang";
 import { MIGRATE_META } from "./seo/pageMeta";
@@ -103,6 +104,11 @@ function MigrateBody({ lang }: { lang: Lang }) {
                         <p>
                             <Inline text={c.tasksBody} />
                         </p>
+                        <Clip
+                            lang={lang}
+                            name="howto-import"
+                            sizes="(max-width: 840px) 100vw, 792px"
+                        />
                     </section>
 
                     <section id="slack">

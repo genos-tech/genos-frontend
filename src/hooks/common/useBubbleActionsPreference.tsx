@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 import {
     BubbleActionsPreferenceContext,
@@ -58,8 +58,10 @@ export const BubbleActionsPreferenceProvider = ({ children }: { children: ReactN
 
     const reset = useCallback(() => commit([]), [commit]);
 
+    const value = useMemo(() => ({ pinned, setPinned, reset }), [pinned, setPinned, reset]);
+
     return (
-        <BubbleActionsPreferenceContext.Provider value={{ pinned, setPinned, reset }}>
+        <BubbleActionsPreferenceContext.Provider value={value}>
             {children}
         </BubbleActionsPreferenceContext.Provider>
     );

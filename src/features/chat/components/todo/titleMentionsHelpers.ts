@@ -37,6 +37,9 @@ export const useTodoTitleMentions = ({
         onChange: setValue,
         members: enabled ? pool.members : NO_CANDIDATES,
         entities: enabled ? pool.entities : NO_CANDIDATES,
+        // Other projects' tasks and milestones (MIP-3424). A disabled field asks nothing.
+        searchTasks: enabled ? pool.searchTasks : undefined,
+        pickOutsideTasksById: true,
     });
 
     // Re-pull on the first `#` in this field so the menu reflects what

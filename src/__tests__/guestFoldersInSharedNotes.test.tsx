@@ -17,11 +17,12 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { NoteTypeSection } from "../features/notes/common/components/NoteTypeSection";
+import { ActiveNoteTabContext } from "../features/notes/common/context/ActiveNoteTabContext";
+import { sectionOfTab } from "../features/notes/common/utils/openNote";
 import {
     isInGuestFolder,
     splitFoldersByOwnership,
 } from "../features/notes/team-notes/utils/guestFolders";
-import type { NoteManagementState } from "../hooks/notes/useNoteManagement";
 
 vi.mock("../i18n", () => ({
     useTranslation: () => ({ t: { notes: { sidebar: { soonBadge: "Soon" } } } }),
@@ -55,24 +56,30 @@ describe("sorting folders by whose they are", () => {
     });
 });
 
-const sectionState = (currentNoteType: number) =>
-    ({
-        currentNoteType,
-        setCurrentNoteType: () => {},
-    }) as unknown as NoteManagementState;
+const GUEST_NOTE = 30;
 
-const showSection = (noteType: number, isCurrent: boolean | undefined, open: number) =>
+/** A section, with a team note open: one in a folder of ours, or one in a folder they lent us. */
+const showSection = (noteType: number, openNoteId: number) =>
     render(
         <CssVarsProvider>
-            <NoteTypeSection
-                icon={null}
-                isCurrent={isCurrent}
-                noteType={noteType}
-                title={noteType === 4 ? "Shared Notes" : "Team Notes"}
-                useNM={sectionState(open)}
+            <ActiveNoteTabContext.Provider
+                value={{ kind: "my", noteId: openNoteId, bucket: "team" }}
             >
-                <div>body</div>
-            </NoteTypeSection>
+                <NoteTypeSection
+                    icon={null}
+                    noteType={noteType}
+                    title={noteType === 4 ? "Shared Notes" : "Team Notes"}
+                    useNM={{ setCurrentNoteType: () => {} }}
+                    sectionOf={(tab) =>
+                        sectionOfTab(tab, {
+                            isShared: () => false,
+                            isInGuestFolder: (id) => id === GUEST_NOTE,
+                        })
+                    }
+                >
+                    <div>body</div>
+                </NoteTypeSection>
+            </ActiveNoteTabContext.Provider>
         </CssVarsProvider>
     );
 
@@ -82,17 +89,17 @@ describe("which section unfolds for the open note", () => {
     it("is Shared Notes when the open team note sits in a folder they lent us", () => {
         // Bucket 8 is open, and Shared Notes is nonetheless the section
         // holding that row.
-        showSection(4, true, 8);
+        showSection(4, GUEST_NOTE);
         expect(header(/shared notes/i).getAttribute("aria-expanded")).toBe("true");
     });
 
     it("is not Team Notes at the same time", () => {
-        showSection(8, false, 8);
+        showSection(8, GUEST_NOTE);
         expect(header(/team notes/i).getAttribute("aria-expanded")).toBe("false");
     });
 
-    it("still follows the bucket when nothing overrides it", () => {
-        showSection(8, undefined, 8);
+    it("still follows the bucket for a folder of ours", () => {
+        showSection(8, 10);
         expect(header(/team notes/i).getAttribute("aria-expanded")).toBe("true");
     });
 });
@@ -101,11 +108,11 @@ describe("a section header is never the selection (MIP-1429)", () => {
     // It used to wear the selected tint whenever the open note's type matched, so a header
     // looked like the current page and, with no note open, one was tinted for nothing.
     it.each([
-        ["the section the open note is in", 8, undefined, 8],
-        ["a section the host forces open", 4, true, 8],
-        ["a section no note is open in", 4, false, 8],
-    ] as const)("%s", (_name, noteType, isCurrent, open) => {
-        showSection(noteType, isCurrent, open);
+        ["the section the open note is in", 8, 10],
+        ["the section a lent folder hangs under", 4, GUEST_NOTE],
+        ["a section no note is open in", 4, 10],
+    ] as const)("%s", (_name, noteType, openNoteId) => {
+        showSection(noteType, openNoteId);
         const button = screen.getByRole("button", { name: /notes/i });
         expect(button.className).not.toMatch(/Mui-selected/);
         expect(button.getAttribute("aria-current")).not.toBe("true");

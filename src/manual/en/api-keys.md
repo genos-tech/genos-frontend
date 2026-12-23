@@ -14,7 +14,7 @@ To end an app's access, open Settings → Developer → Connected apps and press
 
 ## Key or sign-in?
 
-A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 commands the Genos server offers (`catch_me_up`, `plan_my_day`, `make_html_note`) and the Genos Hub skills, which you run by asking in words. It does not give the 17 `/genos:` skills, the role packs, or the `/genos:setup` rules and hooks. If you work in Claude Code, claude.ai or Claude Desktop, use sign-in instead (the section above), and keep keys for scripts, CI and agents with no browser. Never connect both: every Genos tool would appear twice. To switch, run `claude mcp remove genos` first. "Connecting Genos to other tools: API, MCP, and realtime" has a table of the two ways.
+A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 commands the Genos server offers (`catch_me_up`, `plan_my_day`, `make_html_note`) and the Genos Hub skills, which you run by asking in words. It does not give the `/genos:` skills, the role packs, or the `/genos:setup` rules and hooks. If you work in Claude Code, claude.ai or Claude Desktop, use sign-in instead (the section above), and keep keys for scripts, CI and agents with no browser. Never connect both: every Genos tool would appear twice. To switch, run `claude mcp remove genos` first. "Connecting Genos to other tools: API, MCP, and realtime" has a table of the two ways.
 
 ## Making a key
 
@@ -31,6 +31,15 @@ A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 
 - A key acts as you: anything you can see, it can see. Treat it like a password. Never put it in a public repository or in code that runs in a browser.
 - Revoking a key stops it on its very next request, and a revoked key cannot be turned back on. This is the right response to a key you think has leaked.
 - Keys made before every key had to expire say "Never expires — replace it with a new key". Replace them.
+
+## A paused key or app
+
+Genos can pause an API key or a connected app by itself, after many refused requests or an unusually large amount of reading in a short time. While it is paused, Genos refuses its requests. Nothing is deleted.
+
+- It shows **Paused** in Settings → Developer, under API keys or Connected apps. Genos also emails you, and the email says why.
+- If you know why it happened, press **Re-enable** next to it. Genos asks you to confirm it's you, as it does before adding a key ("Security and sign-in" says how).
+- If you don't recognize the activity, press Revoke instead. If your account has a password, reset it too.
+- Only the person who made a key or connected an app can re-enable it.
 
 ## Team API keys
 

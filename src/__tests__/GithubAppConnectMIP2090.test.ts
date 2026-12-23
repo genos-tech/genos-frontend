@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { activeTeamId } from "../features/integrations/services/activeTeam";
 import { listConnections } from "../features/integrations/services/connections";
+import { listAccessibleRepos } from "../features/integrations/services/github";
 import { redirectToOAuthConnect } from "../features/integrations/services/oauth";
 import { authApi } from "../services/api";
 
@@ -41,6 +42,16 @@ describe("the active team", () => {
     });
 });
 
+describe("the repository access list (MIP-3419)", () => {
+    it("names the active team, so a person in several sees that team's installations", async () => {
+        localStorage.setItem("teamId", "team-9");
+        get.mockResolvedValue({ data: {} });
+        await listAccessibleRepos("tok");
+        expect(get.mock.calls[0][0]).toBe("/github/accessible-repos/");
+        expect(get.mock.calls[0][1].params).toEqual({ team_id: "team-9" });
+    });
+});
+
 describe("redirectToOAuthConnect sends team_id", () => {
     it("GitHub: the active team goes in the body, with credentials", async () => {
         localStorage.setItem("teamId", "team-9");
@@ -60,6 +71,21 @@ describe("redirectToOAuthConnect sends team_id", () => {
             intent: "connect",
             next: "/workspace/integrations",
         });
+    });
+
+    it("installing on one more account asks for it and names the account (MIP-3419)", async () => {
+        post.mockResolvedValue({ data: { url: "https://github.com/x" } });
+        await redirectToOAuthConnect("github", "tok", undefined, undefined, { accountId: 99 });
+        await redirectToOAuthConnect("github", "tok", undefined, undefined, {});
+        expect(post.mock.calls.map((c) => c[1])).toEqual([
+            {
+                intent: "connect",
+                next: "/workspace/integrations",
+                install: true,
+                install_account_id: 99,
+            },
+            { intent: "connect", next: "/workspace/integrations", install: true },
+        ]);
     });
 
     it("Google never carries a team", async () => {

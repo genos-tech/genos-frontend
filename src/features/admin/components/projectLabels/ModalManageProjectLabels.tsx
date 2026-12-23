@@ -26,6 +26,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { ProjectLabelProps } from "../../../../types/tasks";
 import { ColorPickerMenu } from "../../../tasks/components/contents/base/sub/TagColorPickerMenu";
+import { readableTextColor } from "../../../tasks/utils/contrastTextColor";
 import {
     assignProjectLabels,
     createProjectLabel,
@@ -46,6 +47,7 @@ type ModalManageProjectLabelsProps = {
     assignedLabels: ProjectLabelProps[];
     /** Push the project's new label set back to the host so its chips re-render. */
     onAssignedChange: (labels: ProjectLabelProps[]) => void;
+    zIndex?: number;
 };
 
 /**
@@ -64,6 +66,7 @@ type ModalManageProjectLabelsProps = {
 export const ModalManageProjectLabels = ({
     open,
     onClose,
+    zIndex = PROFILE_MODAL_Z_INDEX + 1,
     teamId,
     projectId,
     assignedLabels,
@@ -255,7 +258,7 @@ export const ModalManageProjectLabels = ({
             title={t.admin.projectLabels.manageHeading}
             // One above the profile modal that launches us: a page-level
             // default would open BEHIND it.
-            zIndex={PROFILE_MODAL_Z_INDEX + 1}
+            zIndex={zIndex}
             onClose={onClose}
         >
             {errorMessage && (
@@ -282,7 +285,7 @@ export const ModalManageProjectLabels = ({
                     variant="solid"
                     sx={{
                         backgroundColor: newColor.color,
-                        color: newColor.textColor,
+                        color: readableTextColor(newColor.color),
                         borderRadius: "5px",
                         fontWeight: 600,
                         flexShrink: 0,
@@ -367,7 +370,7 @@ export const ModalManageProjectLabels = ({
                                             variant="solid"
                                             sx={{
                                                 backgroundColor: editColor.color,
-                                                color: editColor.textColor,
+                                                color: readableTextColor(editColor.color),
                                                 borderRadius: "5px",
                                                 fontWeight: 600,
                                                 flexShrink: 0,
@@ -436,7 +439,7 @@ export const ModalManageProjectLabels = ({
                                             variant="solid"
                                             sx={{
                                                 backgroundColor: label.color,
-                                                color: label.textColor,
+                                                color: readableTextColor(label.color),
                                                 borderRadius: "5px",
                                                 fontWeight: 600,
                                                 flexShrink: 0,

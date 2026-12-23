@@ -8,6 +8,7 @@ import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { useTranslation } from "../../../../i18n";
 import { buildFolderCrumbChain } from "../../../../utils/note";
 import { ContextCrumb, NoteBreadcrumbs } from "../../common/components/NoteBreadcrumbs";
+import { requestSidebarReveal, useCanRevealInSidebar } from "../../common/utils/sidebarReveal";
 
 interface MyNoteHeaderProps {
     useNM: NoteManagementState;
@@ -22,7 +23,8 @@ export const MyNoteHeader = ({ useNM }: MyNoteHeaderProps) => {
     // (children inherit their root's folder), so resolve it from
     // chain[0]. Folder-less and shared notes yield an empty chain (see
     // buildFolderCrumbChain) — no segments render.
-    const { currentMyNoteChain, myNoteFolders, currentMyNote } = useNM;
+    const { currentMyNoteChain, myNoteFolders, currentMyNote, revealFolder } = useNM;
+    const canReveal = useCanRevealInSidebar();
     const folderCrumbs = useMemo<ContextCrumb[]>(
         () =>
             buildFolderCrumbChain(myNoteFolders, currentMyNoteChain?.[0]?.folderId ?? null).map(
@@ -30,9 +32,16 @@ export const MyNoteHeader = ({ useNM }: MyNoteHeaderProps) => {
                     key: `folder-${f.folderId}`,
                     label: f.name,
                     icon: <FolderRoundedIcon />,
+                    // Shows the folder in the sidebar; the open note stays (MIP-3296).
+                    onReveal: canReveal
+                        ? () => {
+                              requestSidebarReveal({ space: 1, groupKeys: [] });
+                              revealFolder(f.folderId, "my");
+                          }
+                        : undefined,
                 })
             ),
-        [currentMyNoteChain, myNoteFolders]
+        [currentMyNoteChain, myNoteFolders, canReveal, revealFolder]
     );
 
     // Mobile: the breadcrumb trail is hidden (see NoteBreadcrumbs), so

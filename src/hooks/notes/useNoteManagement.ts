@@ -54,6 +54,7 @@ import {
     noteTypeFromBucket,
     toBackendNoteType,
 } from "../../features/notes/common/utils/noteTypeAlias";
+import { requestSidebarReveal } from "../../features/notes/common/utils/sidebarReveal";
 import {
     addNoteFavorite,
     FavoriteNotesMetaResponse,
@@ -196,6 +197,20 @@ export type NoteOpenFailure = {
     retrying: boolean;
 };
 
+/** The lists loaded on demand, one request each. */
+export type NoteListName =
+    | "my"
+    | "myFolders"
+    | "task"
+    | "chat"
+    | "shared"
+    | "teamFolders"
+    | "team";
+const OWN_NOTE_LISTS: readonly NoteListName[] = ["my", "myFolders", "task", "chat"];
+const SHARED_NOTE_LISTS: readonly NoteListName[] = ["shared", "teamFolders", "team"];
+/** A personal note link says "my", "shared" or "team": any of those lists may hold it. */
+const PERSONAL_NOTE_LISTS: readonly NoteListName[] = ["my", "shared", "team"];
+
 /** How long after a failed note-list load the one retry goes out. */
 export const NOTE_LIST_RETRY_MS = 5000;
 
@@ -262,7 +277,9 @@ export interface NoteManagementState {
     /** Open this task's note, or make one when it has none. Asks the server which. */
     openOrCreateTaskNote: (projectId: number, taskId: number, title?: string) => Promise<void>;
     /** The lists were asked for, so the change refresh keeps them current. */
-    noteListsWanted: () => boolean;
+    /** Loads the list(s) a link to a note of this kind is looked up in. */
+    ensureLinkedNoteList: (noteKind: string) => Promise<void>;
+    noteListWanted: (name: NoteListName) => boolean;
     createMyNoteFolder: (name: string, parentFolderId: number | null) => Promise<void>;
     renameMyNoteFolder: (folderId: number, name: string) => Promise<void>;
     // Returns false when the move was rejected (e.g. into own descendant).
@@ -426,7 +443,7 @@ export interface NoteManagementState {
     handleCreateNewTaskNote: (
         parentNoteId: number | null,
         projectId: number,
-        taskId: number,
+        taskId: number | null,
         title?: string,
         opts?: NoteCreateOverrides
     ) => Promise<TaskNoteProps | null>;
@@ -935,7 +952,7 @@ export const useNoteManagement = (
     const handleCreateNewTaskNote = async (
         parentNoteId: number | null,
         projectId: number,
-        taskId: number,
+        taskId: number | null,
         title?: string,
         opts?: NoteCreateOverrides
     ): Promise<TaskNoteProps | null> => {
@@ -1945,6 +1962,8 @@ export const useNoteManagement = (
             expandFolder(id);
         }
         setCurrentNoteType(space === "team" ? 8 : 1);
+        // The section itself, which the folders above say nothing about (MIP-3418).
+        requestSidebarReveal({ space: space === "team" ? 8 : 1, groupKeys: [] });
         setHighlightedFolderId(folderId);
         if (highlightTimer.current) clearTimeout(highlightTimer.current);
         highlightTimer.current = setTimeout(() => setHighlightedFolderId(null), 2500);
@@ -2461,72 +2480,77 @@ export const useNoteManagement = (
     // Initialize note states
     // The note lists are not loaded at boot (MIP-2725): whatever is about to read them
     // calls `ensureNoteLists`. Four of them (my notes and folders, task notes, chat notes)
-    // and, unless the notes sidebar loads those itself, the shared and team ones. Until
-    // then the change refresh leaves them alone (`noteListsWanted`).
+    // and, unless the notes sidebar loads those itself, the shared and team ones. A note
+    // LINK reads one family only, so it calls `ensureLinkedNoteList` (MIP-2999). Until
+    // a list is asked for, the change refresh leaves it alone (`noteListWanted`).
     const noteListsWantedRef = useRef(false);
-    const noteListsTeamRef = useRef<string | null>(null);
-    const sharedListsTeamRef = useRef<string | null>(null);
+    const linkedNoteListsRef = useRef(new Set<NoteListName>());
+    const noteListTeamsRef = useRef(new Map<NoteListName, string>());
     const teamIdRef = useRef(myself.teamId);
     teamIdRef.current = myself.teamId;
-    const noteListLoadersRef = useRef({ main: async () => false, shared: async () => false });
+    const noteListLoadersRef = useRef({} as Record<NoteListName, () => Promise<boolean>>);
     noteListLoadersRef.current = {
-        main: async () => {
-            const [my, , task, chat] = await Promise.all([
-                getMyNoteMeta(),
-                getMyNoteFolders(),
-                getTaskNoteMeta(),
-                getChatNoteMeta(),
-            ]);
-            return my && task && chat;
+        my: getMyNoteMeta,
+        myFolders: async () => {
+            await getMyNoteFolders();
+            return true;
         },
-        shared: async () => {
-            const loaded = await Promise.all([
-                getSharedNoteMeta(),
-                getTeamNoteFolders(),
-                getTeamNoteMeta(),
-            ]);
-            return loaded.every(Boolean);
-        },
+        task: getTaskNoteMeta,
+        chat: getChatNoteMeta,
+        shared: getSharedNoteMeta,
+        teamFolders: getTeamNoteFolders,
+        team: getTeamNoteMeta,
     };
-    const ensureNoteLists = useCallback(async (options?: { withShared?: boolean }) => {
+    const loadNoteLists = useCallback(async (names: readonly NoteListName[]) => {
         const teamId = teamIdRef.current;
         if (!teamId) return;
-        noteListsWantedRef.current = true;
-        const load = async (
-            key: string,
-            loadedTeam: { current: string | null },
-            run: () => Promise<boolean>,
-            retry = true
-        ): Promise<void> => {
-            if (loadedTeam.current === teamId) return;
-            await coalesceInFlight(`${key}:${teamId}`, async () => {
-                if (await run()) loadedTeam.current = teamId;
+        const load = async (name: NoteListName, retry = true): Promise<void> => {
+            const loaded = () => noteListTeamsRef.current.get(name) === teamId;
+            if (loaded()) return;
+            await coalesceInFlight(`note-list-${name}:${teamId}`, async () => {
+                if (await noteListLoadersRef.current[name]()) {
+                    noteListTeamsRef.current.set(name, teamId);
+                }
             });
             // The tokens were recorded at boot, so no change tick would ask again: one
             // retry here, and a later reader asks again too.
-            if (!retry || loadedTeam.current === teamId) return;
+            if (!retry || loaded()) return;
             setTimeout(() => {
-                if (teamIdRef.current === teamId) void load(key, loadedTeam, run, false);
+                if (teamIdRef.current === teamId) void load(name, false);
             }, NOTE_LIST_RETRY_MS);
         };
-        const loads = [
-            load("note-lists", noteListsTeamRef, () => noteListLoadersRef.current.main()),
-        ];
-        if (options?.withShared !== false) {
-            loads.push(
-                load("note-lists-shared", sharedListsTeamRef, () =>
-                    noteListLoadersRef.current.shared()
-                )
-            );
-        }
-        await Promise.all(loads);
+        await Promise.all(names.map((name) => load(name)));
     }, []);
-    const noteListsWanted = useCallback(() => noteListsWantedRef.current, []);
+    const ensureNoteLists = useCallback(
+        async (options?: { withShared?: boolean }) => {
+            if (!teamIdRef.current) return;
+            noteListsWantedRef.current = true;
+            await loadNoteLists(
+                options?.withShared === false
+                    ? OWN_NOTE_LISTS
+                    : [...OWN_NOTE_LISTS, ...SHARED_NOTE_LISTS]
+            );
+        },
+        [loadNoteLists]
+    );
+    const ensureLinkedNoteList = useCallback(
+        async (noteKind: string) => {
+            if (!teamIdRef.current) return;
+            const names: readonly NoteListName[] =
+                noteKind === "task" || noteKind === "chat" ? [noteKind] : PERSONAL_NOTE_LISTS;
+            names.forEach((name) => linkedNoteListsRef.current.add(name));
+            await loadNoteLists(names);
+        },
+        [loadNoteLists]
+    );
+    const noteListWanted = useCallback(
+        (name: NoteListName) => noteListsWantedRef.current || linkedNoteListsRef.current.has(name),
+        []
+    );
 
     const initializeNoteStates = () => {
         // The lists below are emptied, so the next reader loads them again.
-        noteListsTeamRef.current = null;
-        sharedListsTeamRef.current = null;
+        noteListTeamsRef.current.clear();
         // Reset all note states to initial values
         setCurrentChatNote(null);
         setChatNoteMeta([]);
@@ -2964,7 +2988,8 @@ export const useNoteManagement = (
         myNoteFolderForest,
         getMyNoteFolders,
         ensureNoteLists,
-        noteListsWanted,
+        ensureLinkedNoteList,
+        noteListWanted,
         createMyNoteFolder: createMyNoteFolderAction,
         renameMyNoteFolder,
         moveMyNoteFolder,

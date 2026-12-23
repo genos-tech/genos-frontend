@@ -372,6 +372,11 @@ export const fr: DeepPartial<FullMessages> = {
             searchTeam: "Rechercher l'équipe",
             createTeam: "Créer l'équipe",
             joiningTeam: "Connexion à l’équipe…",
+            firstWorkspaceName: "Espace de travail de {name}",
+            firstWorkspaceFallback: "Mon espace de travail",
+            settingUpWorkspace: "Préparation de votre espace de travail…",
+            startFailed:
+                "Impossible de préparer votre espace de travail. Créez plutôt une équipe ci-dessous.",
             joinRequestSent: "A envoyé une demande pour rejoindre l'équipe !",
             alreadyJoined: "Déjà membre",
             hasJoined: "A rejoint",
@@ -381,6 +386,7 @@ export const fr: DeepPartial<FullMessages> = {
             openMenu: "Ouvrir le menu d'équipe",
             management: "Gestion des équipes",
             showTeamProfile: "Afficher le profil de l'équipe",
+            joinOrCreate: "Rejoindre ou créer une équipe",
             yourTeams: "Vos équipes ({count})",
             currentTeam: "Équipe actuelle",
             newTeam: "Nouvelle équipe",
@@ -656,6 +662,11 @@ export const fr: DeepPartial<FullMessages> = {
         chat: "Discussion",
         thread: "Fil",
         updateNote: "Note de mise à jour : {note}",
+        editNoteBlock: "Modifier une partie de {note}",
+        addNoteBlock: "Ajouter à {note}",
+        removeNoteBlock: "Retirer de {note}",
+        blockBefore: "Avant",
+        blockAfter: "Après",
         newTask: "Nouvelle tâche",
         updateTask: "Mettre à jour la tâche : {task}",
         commentOn: "Commenter {task}",
@@ -1355,6 +1366,22 @@ export const fr: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "Créer la liste de tâches de demain",
             tomorrowSuffix: "(Demain)",
             moveToTomorrow: "Déplacer à demain",
+            upcoming: {
+                title: "À venir",
+                days: "{count, plural, one {# jour} other {# jours}}",
+                todos: "{count, plural, one {# tâche} other {# tâches}}",
+            },
+            moveToDay: {
+                menu: "Déplacer à un jour…",
+                title: "Déplacer à un jour",
+                currentDay: "Jour actuel",
+                today: "Aujourd’hui",
+                previousMonth: "Mois précédent",
+                nextMonth: "Mois suivant",
+                moved: "Tâche déplacée : {day}",
+                show: "Afficher",
+                failed: "Impossible de déplacer la tâche",
+            },
             untitled: "Tâche sans titre",
             addItemPlaceholder: "+ Ajouter un élément",
             mentions: {
@@ -1693,8 +1720,6 @@ export const fr: DeepPartial<FullMessages> = {
             close: "Fermer",
             thread: "Fil",
             openTask: "Ouvrir la tâche",
-            newTaskTooltip: "Nouvelle tâche liée à ce fil",
-            newTaskAria: "Créer une nouvelle tâche liée à ce fil",
             threadTaskMenuItem: "Tâche du fil",
             threadNoteMenuItem: "Note du fil",
             copyThreadLink: "Copier le lien du fil",
@@ -2669,11 +2694,7 @@ export const fr: DeepPartial<FullMessages> = {
             lead: "Vous pouvez explorer toute l'application sans créer de compte. Cela prend environ une minute.",
             steps: [
                 {
-                    title: "Ouvrir Genos",
-                    body: "Genos s'exécute dans votre navigateur — rien à installer. L'ouverture de Genos vous amène à la page de connexion.",
-                },
-                {
-                    title: "Cliquez sur « Essayer avec un utilisateur de démonstration »",
+                    title: "Cliquez sur « Essayez la démo »",
                     body: "Pas d'inscription, pas de mot de passe. Genos crée une équipe de démonstration privée rien que pour vous et vous amène directement dans l'espace de travail.",
                 },
                 {
@@ -2682,7 +2703,7 @@ export const fr: DeepPartial<FullMessages> = {
                 },
             ],
             note: "Votre compte démo est automatiquement supprimé après 24 heures (ou lorsque vous vous déconnectez). Créez un compte à tout moment pour conserver votre travail en permanence.",
-            cta: "Ouvrir Genos",
+            cta: "Essayez la démo",
         },
         data: {
             eyebrow: "Qu'y a-t-il à l'intérieur",
@@ -2817,8 +2838,8 @@ export const fr: DeepPartial<FullMessages> = {
         },
         footerCta: {
             title: "Prêt à l'essayer vous-même ?",
-            body: "Ouvrez Genos, cliquez sur Essayer avec un utilisateur de démonstration et collez n'importe quelle invite ci-dessus.",
-            button: "Ouvrir Genos",
+            body: "Cliquez sur « Essayez la démo » et collez n'importe quelle invite ci-dessus.",
+            button: "Essayez la démo",
         },
     },
     featuresPage: {
@@ -2966,11 +2987,11 @@ export const fr: DeepPartial<FullMessages> = {
                     title: "MCP pour les agents IA",
                     desc: "Dirigez un agent de codage IA vers Genos et il exécutera vos tâches directement.",
                     bullets: [
-                        "Connectez Claude Code, ou n'importe quel client MCP, avec une adresse et une clé",
+                        "Connectez Claude Code et identifiez-vous avec votre compte Genos : aucune clé à copier",
                         "Il lit la tâche elle-même — plus besoin de coller la description dans",
                         "Il peut définir le statut et commenter le résultat lorsque vous autorisez les écritures.",
-                        "Il voit exactement ce que vous voyez : la clé comporte vos propres autorisations",
-                        "Disponible sur Pro et versions ultérieures — le REST API est sur tous les forfaits",
+                        "Il voit exactement ce que vous voyez : il agit avec vos propres autorisations",
+                        "Disponible avec Core et au-delà — l'API REST est sur tous les forfaits",
                     ],
                 },
             },
@@ -3117,6 +3138,8 @@ export const fr: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "Sections de la boîte de réception",
             requests: "Demandes",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} questions attendent votre réponse",
             activities: "Activités",
         },
         requestTypes: {
@@ -3125,6 +3148,7 @@ export const fr: DeepPartial<FullMessages> = {
             gmRequest: "Demande de discussion de groupe",
             noteAccessRequest: "Accès à la note",
             ownershipClaim: "Demande de propriété",
+            agentQuestion: "Question",
             digest: "Résumé Genos",
             teamConnection: "Connexion d'équipe",
             externalShare: "Partagé avec votre équipe",
@@ -3223,7 +3247,7 @@ export const fr: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "Il est maintenant dans votre liste de discussion.",
                 project: "Il est maintenant dans votre liste de projets.",
-                note_folder: "C'est maintenant dans vos notes d'équipe.",
+                note_folder: "C'est maintenant dans « Partagé avec moi ».",
             },
             objectKinds: {
                 channel: "Chat",
@@ -3233,6 +3257,24 @@ export const fr: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "Répondez avant le {date}, sinon la propriété pourra leur être transférée",
+        },
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "À propos de cette question",
+            hint: "Répondez ici, dans le chat ou dans votre app d'IA : elle se ferme partout. L'ignorer ne change rien.",
+            due: "Échéance {date}",
+            answered: "Réponse : {answer}",
+            already: "Déjà répondu : {answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "Fermée avec la tâche",
+            alreadyWhere: "Déjà répondu dans {where} : {answer}",
+            // TODO(copy): MIP-3352 draft wording for a native reader.
+            answeredBy: "par {name}",
+            waitingFor: "En attente de {name}",
+            failed: "Enregistrement impossible. Vous pouvez répondre ailleurs.",
+            recommendedOption: "{option} (recommandée)",
+            answerPlaceholder: "Votre réponse",
+            send: "Envoyer la réponse",
         },
         noteAccess: {
             openNote: "Ouvrir la note",
@@ -3454,6 +3496,7 @@ export const fr: DeepPartial<FullMessages> = {
                 empty: "Aucun dépôt visible. Si vous en attendez, réautorisez l'accès ci-dessous.",
                 org: "Organisation",
                 repoCount: "{count, plural, one {# dépôt} other {# dépôts}}",
+                publicRepoCount: "{count, plural, one {# dépôt public} other {# dépôts publics}}",
                 truncated: "Affichage des 100 dépôts les plus récemment mis à jour.",
                 missingOrg:
                     "Il manque une organisation ? Accordez-le sur GitHub (pour les organisations qui restreignent les applications tierces, un propriétaire doit approuver la demande), puis réautorisez-le ici pour que le nouvel accès prenne effet.",
@@ -3463,6 +3506,15 @@ export const fr: DeepPartial<FullMessages> = {
                     "Il manque une organisation ou un dépôt ? Installez l'app à cet endroit ou ajoutez le dépôt dans les paramètres de l'installation sur GitHub, puis appuyez sur Actualiser.",
                 manage: "Gérer l'accès sur GitHub",
                 reauthorize: "Réautoriser GitHub",
+                installed: "Installée",
+                notInstalled: "Non installée",
+                installationSettings: "Paramètres de l'installation sur GitHub",
+                installationSettingsFor: "Paramètres de {account} sur GitHub",
+                installOnGithub: "Installer l'application sur GitHub",
+                installOnGithubFor: "Installer sur {account} sur GitHub",
+                askOrgOwner:
+                    "Demandez à un propriétaire de l'organisation d'installer l'application ou d'approuver la demande.",
+                installAnother: "Installer sur un autre compte",
             },
         },
         locked: {
@@ -3837,8 +3889,42 @@ export const fr: DeepPartial<FullMessages> = {
             noRecents: "Aucune note récente pour le moment.",
             soonBadge: "Bientôt",
             milestoneLabel: "Jalon",
+            closedMilestones: "Jalons clôturés",
+            showClosedMilestones: "Afficher les jalons clôturés",
+            hideClosedMilestones: "Masquer les jalons clôturés",
             addSubNote: "Ajouter une sous-note",
             unknownOwner: "Inconnu",
+        },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "Balises",
+            ariaLabel: "Balises de cette note",
+            add: "Balises",
+            tapHint: "Touchez une balise pour l'ajouter à cette note.",
+            manage: "Gérer les balises…",
+            manageTitle: "Gérer les balises",
+            manageHint:
+                "Un seul jeu de balises pour toutes les notes de l'équipe. Decision, Findings et Plan existent dans chaque équipe et ne peuvent pas être supprimées.",
+            defaultBadge: "Par défaut",
+            usage: "utilisée par {count} note(s)",
+            newPlaceholder: "Nom de la nouvelle balise",
+            filterAnyHint: "Notes avec l'une de ces balises",
+            filterRemoveTag: "Retirer {name} du filtre",
+            deleteTitle: "Supprimer la balise ?",
+            deleteWarning: "Elle est sur {count} note(s). La supprimer la retire de toutes.",
+            teamWide:
+                "Renommer, changer la couleur et supprimer s'appliquent à toute l'équipe immédiatement.",
+            newPreview: "Aperçu",
+            saveFailed: "Impossible d'enregistrer les balises.",
+            createFailed: "Impossible de créer la balise.",
+            editFailed:
+                "Impossible de modifier la balise. Le nom est peut-être déjà pris, ou seuls son créateur ou un propriétaire de l'équipe peuvent la modifier.",
+            deleteFailed: "Impossible de supprimer la balise.",
+            atLimit: "Une note peut avoir jusqu'à {max} balises.",
+            filterBy: "Filtrer par balise",
+            filterByActive: "Filtrer par balise ({count})",
+            filterClear: "Effacer le filtre de balises",
+            noMatch: "Aucune note avec ces balises",
         },
         teamNotes: {
             newFolder: "Nouveau dossier d'équipe",
@@ -3893,6 +3979,10 @@ export const fr: DeepPartial<FullMessages> = {
             tagUsage: "utilisé par le(s) dossier(s) {count}",
             tagEditFailed:
                 "Impossible de mettre à jour cette balise. Il se peut qu'il existe déjà ou que vous ne puissiez pas le modifier.",
+            tagDeleteTitle: "Supprimer la balise ?",
+            tagDeleteWarning: "Elle est sur {count} dossier(s). La supprimer la retire de tous.",
+            tagTeamWide:
+                "Renommer, changer la couleur et supprimer s'appliquent à toute l'équipe immédiatement.",
             tagDeleteFailed:
                 "Impossible de supprimer cette balise. Seul son créateur ou le propriétaire de l'équipe le peut.",
         },
@@ -3933,6 +4023,10 @@ export const fr: DeepPartial<FullMessages> = {
             chatNotesLabel: "Notes de conversation",
             threadCrumb: "Fil",
             showHiddenCrumbs: "Afficher le fil d'Ariane caché {count}",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "Afficher le chemin",
+            hiddenPathMenu: "Chemin masqué",
+            revealInSidebar: "Afficher dans la barre latérale",
             newNote: "Nouvelle note",
             share: "Partager",
             shareNoteAria: "Partager la note",
@@ -4664,7 +4758,7 @@ export const fr: DeepPartial<FullMessages> = {
             defaultFor: "Définir {team} comme équipe par défaut",
             removeTeam: "Retirer",
             removeTeamNamed: "Retirer {team} de cette app",
-            // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Connect to Claude, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "Connecter une app d'IA",
                 intro: "Pas de clé d'API nécessaire. Vous connectez une fois : ajoutez Genos à votre app, connectez-vous quand elle le demande, puis choisissez ce que l'app peut faire.",
@@ -4677,8 +4771,11 @@ export const fr: DeepPartial<FullMessages> = {
                 codeLabel: "Commande à exécuter",
                 copyCommandAria: "Copier la commande",
                 claudeTitle: "claude.ai et Claude Desktop",
+                claudeDirectoryLink: "Ouvrir Genos dans l'annuaire",
+                claudeFallback:
+                    "Vous ne trouvez pas Genos, ou votre organisation limite l'annuaire ? Ajoutez-le par son adresse : ouvrez Plugins (ou Customize puis Connectors), appuyez sur Add, puis Add custom connector, collez l'adresse ci-dessus, appuyez sur Continue puis sur Add. Connectez-vous ensuite comme à l'étape 2.",
                 claudeSteps: [
-                    "Dans Claude, ouvrez Customize, puis Connectors, choisissez Add custom connector et collez l'adresse ci-dessus.",
+                    "Dans Claude, ouvrez Genos dans l'annuaire (c'est un connecteur Community) et appuyez sur Connect to Claude ou sur Add, selon ce que la page affiche.",
                     "Connectez-vous à Genos quand Claude le demande, choisissez l'équipe et ce que l'app peut faire (lire, effectuer des modifications et supprimer, décoché au départ), puis appuyez sur Autoriser.",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -4700,12 +4797,16 @@ export const fr: DeepPartial<FullMessages> = {
                 pluginTitle: "Facultatif dans claude.ai et Claude Desktop : le plugin Genos",
                 pluginIntro:
                     "Le plugin ajoute des compétences Genos que vous appelez par leur nom, comme /genos:catchup. Claude Code l'obtient aux étapes ci-dessus. La connexion fonctionne sans lui.",
-                pluginCopyAria: "Copy the plugin commands",
+                pluginCopyAria: "Copier les commandes du plugin",
                 pluginDesktopLabel:
-                    "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
-                pluginRepoLink: "Plugin page on GitHub",
-                pluginZipLink: "Download the zip",
-                pluginNote: "The plugin needs the same plan as the connector: Core or above.",
+                    "Pour avoir les compétences /genos:, ouvrez le plugin Genos dans l'annuaire de Claude et appuyez sur Add ou sur Install, selon ce que la page affiche.",
+                pluginDirectoryLink: "Ouvrir le plugin Genos dans l'annuaire",
+                pluginZipFallback:
+                    "Vous ne le trouvez pas, ou votre organisation limite l'annuaire ? Téléchargez plutôt le zip, ouvrez Plugins (ou Customize puis Plugins), appuyez sur Add, puis Upload plugin.",
+                pluginRepoLink: "Page du plugin sur GitHub",
+                pluginZipLink: "Télécharger le zip",
+                pluginNote:
+                    "Le plugin demande le même forfait que le connecteur : Core ou supérieur.",
                 menuNote:
                     "Les noms de menu des autres apps changent : cherchez les connecteurs ou les serveurs MCP personnalisés.",
             },
@@ -4741,10 +4842,13 @@ export const fr: DeepPartial<FullMessages> = {
                     "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp. Elle connecte Genos sans les compétences.",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
                 keyNote:
-                    "Vous connectez avec une clé d'API ? Une clé donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les 17 compétences /genos:. Les clés servent aux scripts, à la CI et aux agents sans navigateur. Ne connectez pas les deux : retirez la connexion par clé avec claude mcp remove genos.",
+                    "Vous connectez avec une clé d'API ? Une clé donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les compétences /genos:. Les clés servent aux scripts, à la CI et aux agents sans navigateur. Ne connectez pas les deux : retirez la connexion par clé avec claude mcp remove genos.",
                 keyNoteLink: "Clé ou connexion : le manuel",
+                claudeDirectoryLink: "Ouvrir Genos dans l'annuaire",
+                claudeDesktopFallback:
+                    "Vous ne trouvez pas Genos, ou votre organisation limite l'annuaire ? Ajoutez-le par son adresse : ouvrez Plugins (ou Customize puis Connectors), appuyez sur Add, puis Add custom connector, collez l'adresse ci-dessous, appuyez sur Continue puis sur Add. Connectez-vous ensuite comme à l'étape 2.",
                 claudeDesktopSteps: [
-                    "Dans Claude, ouvrez Customize puis Connectors. Ajoutez Genos depuis l'annuaire ; s'il n'y figure pas encore, choisissez Add custom connector et collez l'adresse ci-dessous.",
+                    "Dans Claude, ouvrez Genos dans l'annuaire (c'est un connecteur Community) et appuyez sur Connect to Claude ou sur Add, selon ce que la page affiche.",
                     "Connectez-vous à Genos quand Claude le demande, choisissez l'équipe et ce que Claude peut faire, puis appuyez sur Autoriser. C'est tout. Genos peut d'abord redemander votre mot de passe.",
                 ],
                 claudeDesktopAddressLabel: "Adresse du connecteur personnalisé",
@@ -4777,7 +4881,7 @@ export const fr: DeepPartial<FullMessages> = {
                 connectPointer: "Aucune clé n'est nécessaire pour connecter Claude ou ChatGPT :",
                 connectPointerLink: "connectez plutôt une app.",
                 keyVsPlugin:
-                    "Une clé connecte des scripts, la CI et des agents sans navigateur. Elle donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les 17 compétences /genos: : pour les avoir dans Claude Code, connectez-vous plutôt avec le plugin. Ne connectez pas les deux.",
+                    "Une clé connecte des scripts, la CI et des agents sans navigateur. Elle donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les compétences /genos: : pour les avoir dans Claude Code, connectez-vous plutôt avec le plugin. Ne connectez pas les deux.",
                 keyVsPluginLink: "Clé ou connexion : laquelle choisir",
                 blurb: "Utilisez une touche pour appeler le Genos API à partir de vos propres scripts et outils. Une clé agit comme vous, elle ne peut donc voir que ce que vous pouvez voir.",
                 namePlaceholder: "A quoi sert cette clé ? par ex. Bot CI",
@@ -6647,6 +6751,10 @@ export const fr: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "Navigation principale",
         unreadTab: "{label}, {count} non lus",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} questions attendent votre réponse",
+        unreadTabQuestions:
+            "{label}, {count} au total, dont {questions} questions en attente de votre réponse",
         nav: {
             inbox: "Réception",
             chats: "Chats",
@@ -8127,6 +8235,17 @@ export const fr: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "Fait avec votre clé API « {name} », pas saisi dans Genos",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "via {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "App d'IA",
+                    yours: "votre agent",
+                    theirs: "agent de {name}",
+                    teammate: "agent d'un collègue",
+                    justNow: "à l'instant",
+                    minutesAgo: "il y a {count} min",
+                    hint: "Un indice, pas un verrou. Il a peut-être cessé : demandez à la personne en cas de doute.",
+                    aria: "{app} a travaillé dessus {ago}",
+                },
                 appHint: "Fait depuis une app IA connectée ({app}), pas saisi dans Genos",
                 appHintNamed:
                     "Fait depuis votre app connectée « {name} » ({app}), pas saisi dans Genos",
@@ -9206,10 +9325,8 @@ export const fr: DeepPartial<FullMessages> = {
                 runway: "Piste",
                 lineMap: "Plan de lignes",
                 workload: "Charge",
-                openFirst: "Ouvrir en premier",
+                openFirst: "Ouvrir cette vue en premier",
                 opensFirst: "S'ouvre en premier",
-                openFirstHint: "Ouvrir {view} en premier à chaque ouverture d'un graphe de tâches",
-                opensFirstHint: "{view} s'ouvre en premier",
             },
             headline: {
                 lands: "Fin prévue le {date}",
@@ -9223,7 +9340,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Fin prévue le {date}, {count, plural, one {# jour ouvré} other {# jours ouvrés}} après l'échéance",
                 afterSprint:
                     "Fin prévue le {date}, {count, plural, one {# jour ouvré} other {# jours ouvrés}} après la fin du sprint",
-                late: "{count, plural, one {# tâche à l'échéance dépassée} other {# tâches à l'échéance dépassée}}",
+                late: "{count, plural, one {# tâche en retard} other {# tâches en retard}}",
                 over: "{count, plural, one {# tâche en dépassement} other {# tâches en dépassement}}",
                 noSpare: "{count} sans jour de marge",
                 estimated: "{count} avec date estimée",
@@ -9239,6 +9356,7 @@ export const fr: DeepPartial<FullMessages> = {
                 late: "En retard",
                 start: "Démarrer",
                 startLabel: "Démarrer {task}",
+                shouldStart: "Aurait dû commencer",
                 waitsOn: "Bloquée par {tasks}",
                 waitsOutside:
                     "Bloquée par {count, plural, one {# tâche} other {# tâches}} hors de ce graphe",
@@ -9352,7 +9470,7 @@ export const fr: DeepPartial<FullMessages> = {
                     empty: "Le jalon est ouvert mais sans tâche ouverte : il n’y a encore rien à juger.",
                     attention: "En retard, ou manquera son échéance.",
                     cannot: "Sans échéance ou sans tâche ouverte : rien à juger.",
-                    finish: "Date calculée par Genos, que personne n’a saisie : d’après les échéances des tâches quand elles existent, sinon l’effort et les blocages, du lundi au vendredi. Les tâches peuvent avancer en parallèle, la date réelle peut donc être plus tardive.",
+                    finish: "Date calculée par Genos, que personne n’a saisie : d’après les échéances des tâches quand elles existent, sinon l’effort et les blocages, sur les jours ouvrés du projet. Les tâches peuvent avancer en parallèle, la date réelle peut donc être plus tardive.",
                     closedOf:
                         "Tâches fermées sur l’ensemble, pour les jalons ouverts. Les tâches rejetées et supprimées sont exclues.",
                     progress:
@@ -9398,6 +9516,15 @@ export const fr: DeepPartial<FullMessages> = {
                 dueSet: "Échéance fixée au {date}",
                 dueMoved: "Échéance déplacée au {date}",
                 dueDrag: "Glissez pour changer l’échéance",
+                startDrag: "Glissez pour fixer la date de début",
+                startMark: "Début : {date}",
+                startSet: "Date de début fixée au {date}",
+                startMoved: "Date de début déplacée au {date}",
+                setStart: "Fixer la date de début",
+                editDates: "Modifier les dates de {id}",
+                datesSaved: "Dates enregistrées",
+                legendStart: "Début",
+                beforeMilestone: "Commence avant le jalon",
                 linkHandle: "Faites glisser sur la tâche bloquée par « {first} »",
                 linkHint: "Déposez sur la tâche bloquée par {first}",
                 linkPreview: "{waiting} sera bloquée par {first}",
@@ -9413,13 +9540,15 @@ export const fr: DeepPartial<FullMessages> = {
                 pickerNone: "Aucune tâche correspondante",
                 moving: "Échéance {date}. Entrée pour enregistrer, Échap pour annuler.",
                 moveHint: "Maj avec la flèche gauche ou droite change l’échéance.",
+                movingStart: "Début {date}. Entrée pour enregistrer, Échap pour annuler.",
+                startHint: "Maj avec la flèche gauche ou droite change la date de début.",
                 cannotMove: "Ce projet est archivé : ses dates ne peuvent pas être modifiées.",
                 legendOutsideMilestone: "Autre jalon",
                 legendOutsideTask: "Hors de ce graphe",
                 summary: {
                     dueAfterParent:
                         "{count, plural, one {# tâche est due après sa tâche parente.} other {# tâches sont dues après leur tâche parente.}}",
-                    hint: "Genos le calcule à partir des liens entre les tâches. Une tâche finit à son échéance, plus tard si ce qui la bloque finit plus tard, ou à une date calculée d’après son niveau d’effort. Les jours ouvrés vont du lundi au vendredi.",
+                    hint: "Genos le calcule à partir des liens entre les tâches. Une tâche finit à son échéance, plus tard si ce qui la bloque finit plus tard, ou à une date calculée d’après son niveau d’effort. Seuls les jours ouvrés du projet sont comptés.",
                     decides: "La ligne épaisse qui finit par « {task} » fixe cette date.",
                 },
                 sure: {
@@ -9459,7 +9588,11 @@ export const fr: DeepPartial<FullMessages> = {
                     slack: "La traîne pâle montre jusqu’où la dernière tâche de la ligne pourrait finir plus tard sans épuiser ses jours de marge.",
                     critical:
                         "La ligne épaisse finit en dernier : elle fixe la date de fin de l’ensemble, et un retard sur elle peut la repousser.",
-                    late: "« ! » signale une échéance passée. Genos prévoit la tâche au plus tôt le jour ouvré suivant. Sur une ligne, le rouge est la partie qui dépasse une échéance.",
+                    late: "« ! » signifie que la tâche ne peut pas finir à l’échéance : la date est passée, ce qui la bloque finit trop tard, ou elle commence après. Sur une ligne, le rouge est la partie au-delà de l’échéance.",
+                    start: "Le début d’une tâche. Plein : une date de début est fixée. Creux : estimé par Genos. Faites-le glisser pour fixer la date de début.",
+                    startAfterDue: "La date de début est après l’échéance ({due}).",
+                    overlap: "Encore ouverte quand cette tâche doit commencer.",
+                    beforeMilestone: "Sa date de début précède celle du jalon.",
                     showRest:
                         "{count, plural, one {# ligne avec plus de marge est masquée. Appuyez pour l’afficher aussi.} other {# lignes avec plus de marge sont masquées. Appuyez pour les afficher aussi.}}",
                     showFewer: "Revient aux {count} lignes avec le moins de jours de marge.",
@@ -9499,10 +9632,10 @@ export const fr: DeepPartial<FullMessages> = {
                     "Tâches marquées en retard dans la liste : leur fin est prévue après le dernier jour possible. Celles dont l’échéance est passée sont comptées aussi.",
                 lands: "« Fin prévue » est le jour où Genos prévoit la fin de la dernière tâche ouverte, d’après les échéances, les dates de début, l’effort et les tâches qui en bloquent d’autres.",
                 landsDue:
-                    "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés (lundi à vendredi), à l’échéance du jalon ou de la tâche de ce graphe.",
+                    "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Il est comparé, en jours ouvrés du projet, à l’échéance du jalon ou de la tâche de ce graphe.",
                 landsSprint:
                     "Le jour où Genos prévoit la fin de la dernière tâche ouverte. Sans échéance, il est comparé, en jours ouvrés, à la fin du sprint.",
-                late: "Tâches ouvertes dont l’échéance est passée. Genos prévoit leur fin au plus tôt le prochain jour ouvré.",
+                late: "Tâches ouvertes qui ne peuvent pas finir à l’échéance : elle est passée, ce qui les bloque finit trop tard, ou elles commencent après.",
                 noSpare:
                     "Tâches avec 0 jour de marge. Si l’une finit un jour plus tard que prévu, la fin recule ou une échéance est manquée.",
                 estimated:
@@ -9513,6 +9646,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Tâches en Pending ou Blocked, ou bloquées par une tâche encore ouverte. Les moins de marge en premier.",
                 groupDone:
                     "Tâches terminées. Elles sont listées tant que les tâches fermées sont affichées.",
+                shouldStart: "La date de début est passée et la tâche est toujours ouverte.",
                 estimatedDate:
                     "Estimée par Genos, car la tâche n’a pas d’échéance : elle commence aujourd’hui, à sa date de début ou après ce qui la bloque (au plus tard des trois), et dure 1 à 5 jours ouvrés selon l’effort (1 sinon). Non enregistrée tant que vous ne fixez pas de date.",
                 dueDate: "Fin prévue : l’échéance fixée sur cette tâche.",
@@ -9588,6 +9722,7 @@ export const fr: DeepPartial<FullMessages> = {
                 openMilestone: "Ouvrir le jalon",
                 addTaskToMilestone: "Ajouter une tâche sous ce jalon",
                 hideClosed: "Masquer les tâches fermées et rejetées",
+                changeWorkingDays: "Modifier les jours ouvrés",
                 showClosed: "Afficher les tâches fermées et rejetées",
                 close: "Fermer",
                 collapse: "Réduire",

@@ -18,6 +18,7 @@ const makeSources = () => {
         getTaskNoteMeta: vi.fn(async () => true),
         getTeamNoteFolders: vi.fn(async () => true),
         getTeamNoteMeta: vi.fn(async () => true),
+        refreshNoteTags: vi.fn(async () => true),
         loadProjects: vi.fn(async () => true),
         refreshProjectTasks: vi.fn(async () => undefined),
         refreshSprints: vi.fn(async () => true),
@@ -34,9 +35,10 @@ const EXPECTED: Record<ChangeCollection, string[]> = {
         "getSharedNoteMeta",
         "getTeamNoteFolders",
         "getTeamNoteMeta",
+        "refreshNoteTags",
     ],
-    notes_task: ["getTaskNoteMeta"],
-    notes_chat: ["getChatNoteMeta"],
+    notes_task: ["getTaskNoteMeta", "refreshNoteTags"],
+    notes_chat: ["getChatNoteMeta", "refreshNoteTags"],
 };
 
 describe("buildChangeLoaderGroups", () => {

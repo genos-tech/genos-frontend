@@ -1030,7 +1030,7 @@ const Components = () => (
         </Labelled>
 
         <Labelled
-            note="The switch between the task graph's views, with Open this first, and the headline over the schedule views. Placeholder bodies: the real views arrive one by one (MIP-2961). The switch shows only when two or more views exist."
+            note="The switch between the task graph's views, with the pin for the view that opens first, and the headline over the schedule views. Placeholder bodies: the real views arrive one by one (MIP-2961). The switch shows only when two or more views exist."
             title="Task graph views"
         >
             <TaskGraphViewSamples />

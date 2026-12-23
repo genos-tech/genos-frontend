@@ -34,6 +34,8 @@ export const inbox = {
     tabs: {
         ariaLabel: "Inbox sections",
         requests: "Requests",
+        questionsWaiting:
+            "{count, plural, one {# question waiting for your answer} other {# questions waiting for your answer}}",
         activities: "Activities",
     },
     requestTypes: {
@@ -42,6 +44,7 @@ export const inbox = {
         gmRequest: "Group chat request",
         noteAccessRequest: "Note access",
         ownershipClaim: "Ownership claim",
+        agentQuestion: "Question",
         digest: "Genos digest",
         teamConnection: "Team connection",
         externalShare: "Shared with your team",
@@ -156,7 +159,7 @@ export const inbox = {
         acceptedIn: {
             channel: "It’s in your chat list now.",
             project: "It’s in your project list now.",
-            note_folder: "It’s in your Team Notes now.",
+            note_folder: "It’s in “Shared with me” now.",
         },
         // Fallback chip label when the offered object has no name to show.
         objectKinds: {
@@ -170,6 +173,22 @@ export const inbox = {
         // because the consequence of ignoring THIS request is losing the
         // team — the one inbox item where doing nothing is the decision.
         respondBy: "Respond by {date}, or they can take ownership",
+    },
+    agentQuestion: {
+        hintLabel: "About this question",
+        hint: "Answer here, in chat or in your AI app: it closes everywhere. Ignoring it changes nothing.",
+        due: "Due {date}",
+        answered: "Answered: {answer}",
+        already: "Already answered: {answer}",
+        closedWithTask: "Closed with the task",
+        alreadyWhere: "Already answered in {where}: {answer}",
+        // MIP-3352: the same question under a task comment, read by people who may not answer it.
+        answeredBy: "by {name}",
+        waitingFor: "Waiting for {name}",
+        failed: "Couldn't save. You can answer anywhere else.",
+        recommendedOption: "{option} (recommended)",
+        answerPlaceholder: "Your answer",
+        send: "Send answer",
     },
     noteAccess: {
         openNote: "Open note",

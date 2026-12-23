@@ -17,7 +17,7 @@ export interface MyNoteMetaTreeNode extends BaseNoteTreeNode {
 export interface TaskNoteMetaTreeNode extends BaseNoteTreeNode {
     noteType: 2;
     projectId: number;
-    taskId: number;
+    taskId: number | null;
     projectName?: string;
     taskTitle?: string;
     // Mirrors `TaskNoteMetaProps` in `types/notes.ts`. Drives the

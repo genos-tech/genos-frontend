@@ -330,6 +330,10 @@ export type TaskProps = {
     attachments: AttachmentFileProps[];
     parentTaskId: number | null;
     rootTaskId: number | null;
+    // AI sessions that worked on this task in the last minutes (MIP-3284, API MIP-3283): a
+    // stateless hint the server derives, never set here. Read through `parseAgentPresence`;
+    // absent or malformed means nobody.
+    agentsRecentlyOnIt?: unknown;
     // True if this task row is the backing task of a milestone (i.e.
     // `MilestoneMaster` points to it via its `task` FK). When true the
     // preview pane routes to MilestonePreview instead of TaskPreview.
@@ -363,6 +367,10 @@ export type TaskTableProps = {
     // changed. Null until the server has recorded any (the backfill has not run
     // for old tasks, or a row from before this field).
     lastProgressAt?: string | null;
+    // AI sessions that worked on this task in the last minutes (MIP-3284, API MIP-3283): a
+    // stateless hint the server derives, never set here. Read through `parseAgentPresence`;
+    // absent or malformed means nobody.
+    agentsRecentlyOnIt?: unknown;
     dueDate: string | null;
     daysLeft: number | null;
     // Optional planning start date — paired with dueDate.

@@ -1,4 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 
@@ -6,6 +8,7 @@ import type { ChangelogEntry } from "../src/lp/changelog/changelog";
 import { buildChangelogRss } from "../src/lp/changelog/rss";
 import { BLOG_HEADING } from "../src/lp/copy/blog";
 import { articleBody, indexBody, type BlogBodyArticle } from "../src/lp/seo/blogBody";
+import { homeBody } from "../src/lp/seo/homeBody";
 import { manualTopicHeads, manualTopicPaths, type ManualHeads } from "../src/lp/seo/manualHeads";
 import { buildSeoPages, type BlogArticleHead, type BodyFor } from "../src/lp/seo/pageHeads";
 import { buildSitemapXml, type SitemapArticle } from "../src/lp/seo/sitemap";
@@ -86,6 +89,42 @@ export const blogBodies = (root: string): BodyFor => {
     };
 };
 
+/** A page rendered from its component by `scripts/render-page-text.mjs` (MIP-3430). */
+export interface RenderedText {
+    path: string;
+    lang: "en" | "ja";
+    body: string;
+}
+
+/** Renders the other public pages in a process of their own: they need a browser's `window`. */
+const renderPageText = (root: string): RenderedText[] => {
+    const dir = mkdtempSync(join(tmpdir(), "lp-text-"));
+    const out = join(dir, "pages.json");
+    try {
+        execFileSync(process.execPath, [join(root, "scripts/render-page-text.mjs"), out], {
+            cwd: root,
+            stdio: "inherit",
+        });
+        return JSON.parse(readFileSync(out, "utf8")) as RenderedText[];
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+};
+
+/**
+ * Every page that serves its text: the home page, the blog index, each post, and the pages in
+ * `rendered`.
+ */
+export const pageBodies = (root: string, rendered: readonly RenderedText[] = []): BodyFor => {
+    const blog = blogBodies(root);
+    return (path, lang) => {
+        if (path === "/" || path === "/home") return homeBody(lang);
+        const page = rendered.find((r) => r.path === path && r.lang === lang);
+        // Behind the loading screen, like the home page: a visitor never sees it.
+        return page ? { body: page.body, behindSplash: true } : blog(path, lang);
+    };
+};
+
 export const lpSeo = (): Plugin => {
     let root = process.cwd();
     return {
@@ -126,7 +165,7 @@ export const lpSeo = (): Plugin => {
                 template,
                 readManifest(root),
                 readManualHeads(root),
-                blogBodies(root)
+                pageBodies(root, renderPageText(root))
             );
             for (const page of pages) {
                 this.emitFile({ type: "asset", fileName: page.file, source: page.html });

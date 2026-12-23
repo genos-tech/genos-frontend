@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import InboxRoundedIcon from "@mui/icons-material/InboxRounded";
 import { Box } from "@mui/joy";
@@ -19,6 +19,11 @@ import { InboxSectionProps } from "../types/inboxTypes";
 import { useUnreadItems } from "../unreadFilter";
 import { InboxBubble } from "./InboxBubble";
 
+/** The cards above the list arrive as Virtuoso's `context`, so the header keeps one identity (a
+ *  new component each render would remount the cards). */
+const LeadingHeader = ({ context }: { context?: ReactNode }) => <>{context}</>;
+const LIST_COMPONENTS = { Header: LeadingHeader };
+
 type InboxSectionExtendedProps = InboxSectionProps & {
     emptyTitle?: string;
     emptySubtitle?: string;
@@ -28,6 +33,10 @@ type InboxSectionExtendedProps = InboxSectionProps & {
     unreadOnly?: boolean;
     /** Turn the filter off, from its empty state. */
     onShowAll?: () => void;
+    /** Cards that sit above the list and scroll with it (the open agent questions, MIP-3286).
+     *  They are not rows of the inbox, so the filters and the empty state do not touch them.
+     *  Pass nothing when there are none. */
+    leading?: ReactNode;
 };
 
 export const InboxSection = ({
@@ -46,6 +55,7 @@ export const InboxSection = ({
     onItemChanged,
     unreadOnly = false,
     onShowAll,
+    leading,
 }: InboxSectionExtendedProps) => {
     const items = useUnreadItems(allItems, unreadOnly, selectedItemId);
     const { mode } = useColorScheme();
@@ -97,14 +107,16 @@ export const InboxSection = ({
                 overflow: "hidden",
             }}
         >
-            {items.length > 0 ? (
+            {items.length > 0 || leading ? (
                 <Virtuoso
                     ref={virtuosoRef}
                     atBottomThreshold={128}
                     atTopStateChange={atTopStateChange}
                     atTopThreshold={64}
                     className={`custom-scrollbar-${isDark ? "dark" : "light"}`}
+                    components={LIST_COMPONENTS}
                     computeItemKey={(_, item) => item.itemId}
+                    context={leading}
                     data={items}
                     firstItemIndex={firstItemIndex}
                     style={{ height: "100%" }}

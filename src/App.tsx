@@ -63,6 +63,7 @@ import { UndoableRouteFlush } from "./components/ui/feedback/UndoableRouteFlush"
 import { InitialLoad } from "./components/ui/misc/InitialLoad";
 import { RouteLoadingFallback } from "./components/ui/misc/RouteLoadingFallback";
 import { SwitchingTeamScreen } from "./components/ui/misc/SwitchingTeamScreen";
+import { ProjectProfileHost } from "./features/admin/components/modals/ProjectProfileHost";
 import {
     calendarEventRefFromSource,
     requestOpenCalendarEvent,
@@ -74,6 +75,7 @@ import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
+import { refreshNoteTagsIfLoaded } from "./features/notes/tags/noteTagsStore";
 import { LazySpotlightSettingsModal } from "./features/spotlight/LazySpotlightSettingsModal";
 import { SpotlightOverlay } from "./features/spotlight/SpotlightOverlay";
 import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
@@ -123,6 +125,8 @@ import { useWakeRefresh } from "./hooks/common/useWakeRefresh";
 import { useWebSocket } from "./hooks/common/useWebSocket";
 import { useWindowSize } from "./hooks/common/useWindowSize";
 import { useInboxResync } from "./hooks/inbox/useInboxResync";
+import { useShareAcceptedRefresh } from "./hooks/inbox/useShareAcceptedRefresh";
+import type { NoteListName } from "./hooks/notes/useNoteManagement";
 import { useTodoGroups } from "./hooks/useTodoGroups";
 import { analytics } from "./services/analytics";
 import {
@@ -348,7 +352,11 @@ const AppBody = () => {
     // Installed-app icon badge. Same two counts the mobile tab bar
     // badges use, so the home-screen number and the in-app ones can't
     // disagree. No-ops in a normal browser tab.
-    useAppBadge(useIM.unReadInboxItemCount + useCM.unReadChatAndActivityCounts);
+    useAppBadge(
+        useIM.unReadInboxItemCount +
+            (useIM.openQuestionCount ?? 0) +
+            useCM.unReadChatAndActivityCounts
+    );
 
     // Publishes the on-screen keyboard's height as `--keyboard-inset`, so
     // mobile surfaces can keep their composer above it. iOS never resizes
@@ -389,33 +397,50 @@ const AppBody = () => {
     // out on purpose, the v3 channel service keeps `allChats` live over the socket.
     // A note list nobody has asked for yet is not refreshed either (MIP-2725): "true" lets
     // the token be recorded, and the first reader loads the list fresh.
-    const ifNoteListsWanted = (load: () => Promise<boolean>) =>
-        useNM.noteListsWanted() ? load() : Promise.resolve(true);
+    const ifNoteListWanted = (name: NoteListName, load: () => Promise<boolean>) =>
+        useNM.noteListWanted(name) ? load() : Promise.resolve(true);
+    const loadProjectList = async () => {
+        const projects = await loadTeamProjects(myself, accessToken);
+        if (!Array.isArray(projects)) return false;
+        usePM.setTeamProjects([...projects]);
+        return true;
+    };
+    // A share accepted in the Inbox is in the person's lists at once (MIP-3240).
+    useShareAcceptedRefresh({
+        projects: loadProjectList,
+        chats: () => channelService.refreshChannels(),
+        noteFolders: () =>
+            Promise.all([
+                ifNoteListWanted("teamFolders", useNM.getTeamNoteFolders),
+                ifNoteListWanted("team", useNM.getTeamNoteMeta),
+            ]),
+    });
     // The open task preview reads its notes again when this list moves, so a teammate's
     // new note on it still shows up while the list has no other reader.
     const ifTaskNotesWanted = (load: () => Promise<boolean>) =>
-        useNM.noteListsWanted() || useTM.isTaskPreviewVisible ? load() : Promise.resolve(true);
+        useNM.noteListWanted("task") || useTM.isTaskPreviewVisible
+            ? load()
+            : Promise.resolve(true);
 
     const refreshChangedData = useChangeRefresher({
         accessToken,
         buildGroups: (projectId) =>
             buildChangeLoaderGroups(
                 {
-                    getChatNoteMeta: () => ifNoteListsWanted(useNM.getChatNoteMeta),
+                    getChatNoteMeta: () => ifNoteListWanted("chat", useNM.getChatNoteMeta),
                     // Team Notes postdate this refresh and were never added, so a
                     // folder someone shared with you, or a note they filed in one
                     // you can already see, stayed missing until a full reload.
-                    getMyNoteMeta: () => ifNoteListsWanted(useNM.getMyNoteMeta),
-                    getSharedNoteMeta: () => ifNoteListsWanted(useNM.getSharedNoteMeta),
+                    getMyNoteMeta: () => ifNoteListWanted("my", useNM.getMyNoteMeta),
+                    getSharedNoteMeta: () => ifNoteListWanted("shared", useNM.getSharedNoteMeta),
                     getTaskNoteMeta: () => ifTaskNotesWanted(useNM.getTaskNoteMeta),
-                    getTeamNoteFolders: () => ifNoteListsWanted(useNM.getTeamNoteFolders),
-                    getTeamNoteMeta: () => ifNoteListsWanted(useNM.getTeamNoteMeta),
-                    loadProjects: async () => {
-                        const projects = await loadTeamProjects(myself, accessToken);
-                        if (!Array.isArray(projects)) return false;
-                        usePM.setTeamProjects([...projects]);
-                        return true;
-                    },
+                    getTeamNoteFolders: () =>
+                        ifNoteListWanted("teamFolders", useNM.getTeamNoteFolders),
+                    getTeamNoteMeta: () => ifNoteListWanted("team", useNM.getTeamNoteMeta),
+                    // The tags on notes (MIP-3276): read again only where a note list already
+                    // showed them, so a page that never opened the notes asks for nothing.
+                    refreshNoteTags: () => refreshNoteTagsIfLoaded(myself, accessToken),
+                    loadProjects: loadProjectList,
                     // The `since=` delta of the open project's tasks (it rejects when
                     // the request failed) and its sprints. A sprint's status is derived
                     // from today's date on the server, so a bump never announces a
@@ -450,7 +475,7 @@ const AppBody = () => {
     const hashMentionData = useHashMentionData({
         allChats: useCM.allChats,
         chatNoteMeta: useNM.chatNoteMeta,
-        ensureNotes: ensureNoteLists,
+        ensureNotes: useNM.ensureLinkedNoteList,
         myNoteMeta: useNM.myNoteMeta,
         myself,
         projects: usePM.teamProjects,
@@ -1567,6 +1592,7 @@ const AppBody = () => {
                                                                 ask={spotlight.ask}
                                                                 error={spotlight.error}
                                                                 historyMode={spotlight.historyMode}
+                                                                isIndexing={spotlight.isIndexing}
                                                                 isLoading={spotlight.isLoading}
                                                                 isOpen={spotlight.isOpen}
                                                                 noteScopes={noteScopes}
@@ -1877,6 +1903,26 @@ const AppBody = () => {
                                                                                                     }
                                                                                                 />
                                                                                                 <CalendarEventLinkHost />
+                                                                                                <ProjectProfileHost
+                                                                                                    myself={
+                                                                                                        myself
+                                                                                                    }
+                                                                                                    setMyself={
+                                                                                                        setMyself
+                                                                                                    }
+                                                                                                    socket={
+                                                                                                        socketInstance
+                                                                                                    }
+                                                                                                    useCM={
+                                                                                                        useCM
+                                                                                                    }
+                                                                                                    useTEM={
+                                                                                                        useTEM
+                                                                                                    }
+                                                                                                    useUISM={
+                                                                                                        useUISM
+                                                                                                    }
+                                                                                                />
                                                                                                 <TaskAskHost
                                                                                                     projects={
                                                                                                         usePM.teamProjects

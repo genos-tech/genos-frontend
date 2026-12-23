@@ -93,6 +93,23 @@ export const chat = {
         createTomorrowTooltip: "Create tomorrow's to-do list",
         tomorrowSuffix: " (Tomorrow)",
         moveToTomorrow: "Move to tomorrow",
+        // The one folded row for every day after today (MIP-3412).
+        upcoming: {
+            title: "Upcoming",
+            days: "{count, plural, one {# day} other {# days}}",
+            todos: "{count, plural, one {# to-do} other {# to-dos}}",
+        },
+        moveToDay: {
+            menu: "Move to a day…",
+            title: "Move to a day",
+            currentDay: "Current day",
+            today: "Today",
+            previousMonth: "Previous month",
+            nextMonth: "Next month",
+            moved: "Moved to {day}",
+            show: "Show",
+            failed: "Couldn't move the to-do",
+        },
         untitled: "Untitled to-do",
         addItemPlaceholder: "+ Add item",
         // Accessible name for the @/# picker that opens over a title field.
@@ -454,8 +471,6 @@ export const chat = {
         close: "Close",
         thread: "Thread",
         openTask: "Open Task",
-        newTaskTooltip: "New task linked to this thread",
-        newTaskAria: "Create a new task linked to this thread",
         // Short labels for the thread header's ⋮ (More) menu items.
         threadTaskMenuItem: "Thread task",
         threadNoteMenuItem: "Thread note",

@@ -170,6 +170,7 @@ export const integrations = {
             empty: "No repositories are visible yet. If you expect some, re-authorize below.",
             org: "Org",
             repoCount: "{count, plural, one {# repo} other {# repos}}",
+            publicRepoCount: "{count, plural, one {# public repo} other {# public repos}}",
             truncated: "Showing the 100 most recently updated repositories.",
             missingOrg:
                 "Missing an organization? Grant it on GitHub — for orgs that restrict third-party apps an owner has to approve the request — then re-authorize here so the new access takes effect.",
@@ -179,6 +180,14 @@ export const integrations = {
                 "Missing an organization or repository? Install the app there or add the repository in the installation's settings on GitHub, then press Refresh.",
             manage: "Manage access on GitHub",
             reauthorize: "Re-authorize GitHub",
+            installed: "Installed",
+            notInstalled: "Not installed",
+            installationSettings: "Installation settings on GitHub",
+            installationSettingsFor: "Settings of {account} on GitHub",
+            installOnGithub: "Install the app on GitHub",
+            installOnGithubFor: "Install on {account} on GitHub",
+            askOrgOwner: "Ask an organization owner to install the app or approve the request.",
+            installAnother: "Install on another account",
         },
     },
     locked: {

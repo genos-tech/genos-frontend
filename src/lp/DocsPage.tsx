@@ -6,7 +6,7 @@ import { guideCover, GUIDES } from "./guides/guides";
 import { VisualGuide } from "./guides/VisualGuide";
 import { LpShell } from "./kit/LpShell";
 import type { Lang } from "./lpLang";
-import { loadManual, type LoadedManual } from "./manual/loadManual";
+import { loadedManual, loadManual, type LoadedManual } from "./manual/loadManual";
 import { ManualMarkdown } from "./manual/ManualMarkdown";
 import { parseBlocks, plainText } from "./manual/markdown";
 import { hitPath, search } from "./manual/search";
@@ -34,11 +34,16 @@ type State =
 
 /** The manual for `lang`, loaded on demand; `reload` retries after an error. */
 function useManual(lang: Lang): { state: State; reload: () => void } {
-    const [state, setState] = useState<State>({ status: "loading" });
+    // A manual that is already here shows at once. The build relies on this: it renders the
+    // page once, with no effects (MIP-3430).
+    const [state, setState] = useState<State>(() => {
+        const loaded = loadedManual(lang);
+        return loaded ? { status: "ready", loaded } : { status: "loading" };
+    });
     const [attempt, setAttempt] = useState(0);
     useEffect(() => {
         let live = true;
-        setState({ status: "loading" });
+        if (!loadedManual(lang)) setState({ status: "loading" });
         loadManual(lang).then(
             (loaded) => live && setState({ status: "ready", loaded }),
             () => live && setState({ status: "error" })

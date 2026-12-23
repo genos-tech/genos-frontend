@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import GroupsIcon from "@mui/icons-material/Groups";
 import LockOutlineIcon from "@mui/icons-material/LockOutline";
 import SendIcon from "@mui/icons-material/Send";
@@ -7,7 +7,9 @@ import { Socket } from "socket.io-client";
 
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { getMessages, useTranslation } from "../../../../i18n";
+import { sendJoinRequest } from "../../../../services/sendJoinRequest";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 
@@ -33,11 +35,24 @@ export const ModalJoinGM: React.FC<Props> = ({ socket, myself, openJoinGM, setOp
     const { t } = useTranslation();
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+    // The dialog the answer belongs to: closing it (or opening another) drops a late answer.
+    const openRef = useRef(0);
+    const joinAction = useBusyAction();
+    const { release } = joinAction;
+    useEffect(() => {
+        openRef.current += 1;
+        setErrorMessage(null);
+        release();
+    }, [openJoinGM.flag, openJoinGM.chatId, release]);
+
     async function joinGM(): Promise<void> {
         const msgs = getMessages();
         try {
             if (socket !== null) {
-                socket.emit(
+                const opened = openRef.current;
+                setErrorMessage(null);
+                const result = await sendJoinRequest(
+                    socket,
                     "join_gm_request",
                     {
                         joiningGMId: openJoinGM.chatId,
@@ -102,7 +117,12 @@ export const ModalJoinGM: React.FC<Props> = ({ socket, myself, openJoinGM, setOp
                         }
                     }
                 );
-                setOpenJoinGM(disableOpenJoinGMParams);
+                if (opened !== openRef.current) return;
+                if (result === "sent") {
+                    setOpenJoinGM(disableOpenJoinGMParams);
+                } else {
+                    setErrorMessage(msgs.common.profileEdit.claimError);
+                }
             } else {
                 const err_msg: string = msgs.chat.modals.joinGM.socketNotFound;
                 console.error(err_msg);
@@ -117,7 +137,7 @@ export const ModalJoinGM: React.FC<Props> = ({ socket, myself, openJoinGM, setOp
     }
 
     const handleJoinGM = () => {
-        joinGM();
+        void joinAction.run(joinGM);
     };
 
     return (
@@ -138,6 +158,7 @@ export const ModalJoinGM: React.FC<Props> = ({ socket, myself, openJoinGM, setOp
                     </Button>
                     <Button
                         endDecorator={<SendIcon sx={{ fontSize: 16 }} />}
+                        loading={joinAction.busy}
                         onClick={handleJoinGM}
                     >
                         {t.chat.modals.joinGM.sendRequest}

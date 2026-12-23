@@ -90,8 +90,6 @@ export default function BlogArticlePage() {
                                     className="lp-btn lp-btn--primary"
                                     data-cta="blog_article_try_demo"
                                     href={demoHref(appHref(DEMO_URL))}
-                                    rel="noreferrer"
-                                    target="_blank"
                                 >
                                     {copy.tryButton}
                                     <ArrowRight size={16} aria-hidden />

@@ -65,7 +65,7 @@ export const research: SegmentConfig = {
                 title: "計画と行動",
                 subtitle: "次の実験を、タスクと予定に落とし込む",
                 bullets: [
-                    "研究テーマのタスクと期限、個人のTodo、Googleカレンダーの予定を管理",
+                    "研究テーマのタスクと締切、個人のTodo、Googleカレンダーの予定を管理",
                     "ノートの内容から次の作業計画を提案（Freeは文章の下書き、Coreはタスクを1件ずつ、Pro以上はマイルストーンとタスクツリー）",
                     "Genos AIによる作成・更新は、承認するまで実行されません",
                 ],

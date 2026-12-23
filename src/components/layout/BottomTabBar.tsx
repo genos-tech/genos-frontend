@@ -103,7 +103,7 @@ export const BottomTabBar = (props: BottomTabBarProps) => {
         key === "todo" ? t.sidebar.actions.todo : t.sidebar.nav[key];
 
     const getBadgeCount = (id: number): number => {
-        if (id === 0) return useIM.unReadInboxItemCount;
+        if (id === 0) return useIM.unReadInboxItemCount + (useIM.openQuestionCount ?? 0);
         if (id === 1) return useCM.unReadChatAndActivityCounts;
         return 0;
     };
@@ -143,13 +143,20 @@ export const BottomTabBar = (props: BottomTabBarProps) => {
                 const isActive = item.path !== "" && highlightPath.includes(item.path);
                 const badgeCount = getBadgeCount(item.id);
                 // The unread count is part of the tab's name, not only a badge to look at.
+                const waiting = item.id === 0 ? (useIM.openQuestionCount ?? 0) : 0;
                 const tabName =
-                    badgeCount > 0
-                        ? fmt(t.sidebar.unreadTab, {
+                    waiting > 0
+                        ? fmt(t.sidebar.unreadTabQuestions, {
                               label: labelOf(item.labelKey),
                               count: badgeCount,
+                              questions: waiting,
                           })
-                        : undefined;
+                        : badgeCount > 0
+                          ? fmt(t.sidebar.unreadTab, {
+                                label: labelOf(item.labelKey),
+                                count: badgeCount,
+                            })
+                          : undefined;
                 // A real button: focusable and announced, where it used to be a clickable div.
                 // The look is the rail's (`navToneSx`: text colour, the icon colour that goes
                 // with it, selected = accent text and medium weight); a full-width tint on a

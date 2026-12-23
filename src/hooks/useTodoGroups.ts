@@ -390,20 +390,28 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
         });
     }, []);
 
-    const addItem = useCallback(
-        async (input: CreateTodoItemInput): Promise<TodoItemProps | undefined> => {
-            const created = await createTodoItem(accessToken, myself, input);
-            if (created) upsertItem(created, input.localDate);
+    // Put a to-do the server just created on screen.
+    const showCreatedItem = useCallback(
+        async (created: TodoItemProps, localDate: string) => {
+            upsertItem(created, localDate);
             // Re-fetch groups when the server created a brand-new group
             // for this date, so we get its real metadata (timestamps,
             // localDate) instead of the stub.
-            if (created && !groupsRef.current.some((g) => g.groupId === created.groupId)) {
+            if (!groupsRef.current.some((g) => g.groupId === created.groupId)) {
                 const read = await readGroups(accessToken);
                 if (read?.commit()) setGroups(read.groups);
             }
+        },
+        [accessToken, readGroups, upsertItem]
+    );
+
+    const addItem = useCallback(
+        async (input: CreateTodoItemInput): Promise<TodoItemProps | undefined> => {
+            const created = await createTodoItem(accessToken, myself, input);
+            if (created) await showCreatedItem(created, input.localDate);
             return created;
         },
-        [accessToken, myself, readGroups, upsertItem]
+        [accessToken, myself, showCreatedItem]
     );
 
     // The server deletes a to-do's sub-items with it (a hard delete, nesting is one
@@ -783,14 +791,14 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     //     that moves the cursor and says whether this call moved it. Two
     //     tabs, browsers or devices that opened the app together both passed
     //     (2) from the same stale cursor and each created the item, so the
-    //     same to-do appeared twice; only the client that wins the claim
-    //     creates it,
+    //     same to-do appeared twice; only one of them wins the claim,
     //  4. a title-match guard against today's group (a to-do the person
     //     already has under that title is not added again).
+    // The server creates the item in the claim's own transaction. It used to
+    // be a second request, and a page that stopped between the two (the
+    // computer going back to sleep) left the day done with no to-do.
     // The cursor is advanced even when the item was already present so a
-    // delete-then-reopen the same day doesn't resurrect it. A winner whose
-    // create FAILED hands the day back, so the next open creates the item
-    // (it used to keep the cursor and lose the day).
+    // delete-then-reopen the same day doesn't resurrect it.
     const materializeDueSchedules = useCallback(
         async (
             currentGroups: TodoGroupProps[] = groupsRef.current,
@@ -830,6 +838,15 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
                 // it creates the item, this one does nothing.
                 if (!claim.claimed) continue;
 
+                if (claim.item !== undefined) {
+                    if (claim.item) await showCreatedItem(claim.item, today);
+                    existingTitles.add(sched.title);
+                    continue;
+                }
+
+                // An api that does not create the item with the claim (the
+                // web app deployed first): create it here. A create that
+                // FAILED hands the day back for a later pass.
                 if (!existingTitles.has(sched.title)) {
                     const created = await addItem({
                         localDate: today,
@@ -854,7 +871,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
                 }
             }
         },
-        [accessToken, addItem]
+        [accessToken, addItem, showCreatedItem]
     );
 
     // Latest materializer in a ref so the once-mounted midnight timer can

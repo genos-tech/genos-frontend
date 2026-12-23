@@ -11,12 +11,12 @@ const diagram = ja.tasks!.diagram!;
 
 describe("task graph counts in Japanese (MIP-3175)", () => {
     it("says the three header counts as a short label and a number", () => {
-        expect(fmt(diagram.overdueCount!, { count: 1 })).toBe("期限超過 1 件");
-        expect(fmt(diagram.dueSoonCount!, { count: 2 })).toBe("まもなく期限 2 件");
+        expect(fmt(diagram.overdueCount!, { count: 1 })).toBe("締切超過 1 件");
+        expect(fmt(diagram.dueSoonCount!, { count: 2 })).toBe("まもなく締切 2 件");
         expect(fmt(diagram.blockedCount!, { count: 3 })).toBe("ブロック中 3 件");
     });
 
-    it("uses the same word for past due in the schedule headline", () => {
-        expect(fmt(diagram.headline!.late!, { count: 2 })).toBe("2 件が期限超過");
+    it("counts late tasks with the row's word in the schedule headline (MIP-3227)", () => {
+        expect(fmt(diagram.headline!.late!, { count: 2 })).toBe("2 件が遅れ");
     });
 });

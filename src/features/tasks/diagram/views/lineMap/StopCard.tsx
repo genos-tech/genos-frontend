@@ -1,6 +1,8 @@
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import EventAvailableRoundedIcon from "@mui/icons-material/EventAvailableRounded";
+import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import HourglassEmptyRoundedIcon from "@mui/icons-material/HourglassEmptyRounded";
+import HourglassTopRoundedIcon from "@mui/icons-material/HourglassTopRounded";
 import { Box, Button } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
@@ -109,7 +111,8 @@ export const StopFacts = ({
     if (task.done) return null;
     const moved = s.estimated || s.late || (!!s.end && s.end !== task.dueDate?.slice(0, 10));
     const spare = spareText(s.spareDays);
-    if (!moved && !spare) return null;
+    const overlap = task.overlapWith ?? [];
+    if (!moved && !spare && overlap.length === 0 && !task.beforeMilestone) return null;
     return (
         <Box
             data-testid="stop-facts"
@@ -137,6 +140,23 @@ export const StopFacts = ({
                 <Box component="span" sx={FACT} title={spareTip(targetSource, s.spareDays)}>
                     <HourglassEmptyRoundedIcon sx={{ fontSize: 14 }} />
                     {spare}
+                </Box>
+            )}
+            {overlap.length > 0 && (
+                <Box
+                    component="span"
+                    data-testid="stop-overlap"
+                    sx={{ ...FACT, color: s.pushed ? g.danger.text : g.warning.text }}
+                    title={text.tips.overlap}
+                >
+                    <HourglassTopRoundedIcon sx={{ fontSize: 14 }} />
+                    {fmt(text.outside.waits, { tasks: overlap.join(", ") })}
+                </Box>
+            )}
+            {task.beforeMilestone && (
+                <Box component="span" sx={FACT} title={text.tips.beforeMilestone}>
+                    <FlagOutlinedIcon sx={{ fontSize: 14 }} />
+                    {text.beforeMilestone}
                 </Box>
             )}
         </Box>

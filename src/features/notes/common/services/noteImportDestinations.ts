@@ -19,7 +19,8 @@ export type TaskNoteDestination = {
     /** Stable Select value. */
     key: string;
     projectId: number;
-    taskId: number;
+    /** Null: the project itself, for a note of no task. */
+    taskId: number | null;
     /** "Project › Milestone › Task" — the sidebar's own nesting, flattened. */
     label: string;
 };
@@ -34,7 +35,8 @@ export type ChatNoteDestination = {
     label: string;
 };
 
-export const taskDestinationKey = (projectId: number, taskId: number) => `${projectId}-${taskId}`;
+export const taskDestinationKey = (projectId: number, taskId: number | null) =>
+    `${projectId}-${taskId}`;
 
 export const chatDestinationKey = (
     chatType: number,
@@ -53,10 +55,12 @@ const SEP = " › ";
 export const buildTaskNoteDestinations = (
     meta: TaskNoteMetaProps[],
     t: Messages
-): TaskNoteDestination[] => {
-    const byKey = new Map<string, TaskNoteDestination>();
+): (TaskNoteDestination & { taskId: number })[] => {
+    const byKey = new Map<string, TaskNoteDestination & { taskId: number }>();
 
     for (const note of meta) {
+        // A note of no task is no destination.
+        if (note.taskId == null) continue;
         const key = taskDestinationKey(note.projectId, note.taskId);
         if (byKey.has(key)) continue;
 
@@ -177,3 +181,17 @@ export const flattenFolders = (folders: MyNoteFolderProps[]): DestinationOption[
     walk(null, "");
     return rows;
 };
+
+/** The project itself, offered beside the tasks when the import starts at a note of no task. */
+export const projectNoteDestination = (
+    projectId: number,
+    meta: TaskNoteMetaProps[],
+    t: Messages
+): TaskNoteDestination => ({
+    key: taskDestinationKey(projectId, null),
+    projectId,
+    taskId: null,
+    label:
+        meta.find((note) => note.projectId === projectId && note.projectName)?.projectName ||
+        fmt(t.notes.defaults.projectFallback, { projectId }),
+});

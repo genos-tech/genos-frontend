@@ -67,39 +67,44 @@ export const FavoritesListItem = memo(function FavoritesListItem({
 
     const rows = useMemo(() => {
         const names = new Map(teamProjects.map((p) => [p.projectId, p.projectName]));
-        return milestoneFavorites
-            .filter((f) => names.has(f.projectId))
-            .map((f, index) => {
-                const live = projectMilestones[f.projectId]?.find(
-                    (m) => m.milestoneId === f.milestoneId
-                );
-                // Whichever is newer: the list's value, or the live milestone's.
-                const progressAt = Math.max(
-                    parseServerTime(f.lastProgressAt) ?? -Infinity,
-                    parseServerTime(live?.lastProgressAt) ?? -Infinity
-                );
-                return {
-                    index,
-                    progressAt,
-                    milestoneId: f.milestoneId,
-                    projectId: f.projectId,
-                    title: live?.title ?? f.title,
-                    status: live?.status ?? f.status,
-                    customStatusId: live ? live.customStatusId : f.customStatusId,
-                    projectName: names.get(f.projectId) ?? f.projectName,
-                    avatarSrc: avatarByProject.get(f.projectId),
-                };
-            })
-            .sort(
-                // Newest progress first; none recorded (-Infinity) last; the server's
-                // order for ties (`index`), so the sort is stable by construction.
-                (a, b) =>
-                    a.progressAt === b.progressAt
-                        ? a.index - b.index
-                        : a.progressAt > b.progressAt
-                          ? -1
-                          : 1
-            );
+        return (
+            milestoneFavorites
+                .filter((f) => names.has(f.projectId))
+                .map((f, index) => {
+                    const live = projectMilestones[f.projectId]?.find(
+                        (m) => m.milestoneId === f.milestoneId
+                    );
+                    // Whichever is newer: the list's value, or the live milestone's.
+                    const progressAt = Math.max(
+                        parseServerTime(f.lastProgressAt) ?? -Infinity,
+                        parseServerTime(live?.lastProgressAt) ?? -Infinity
+                    );
+                    return {
+                        index,
+                        progressAt,
+                        milestoneId: f.milestoneId,
+                        projectId: f.projectId,
+                        title: live?.title ?? f.title,
+                        status: live?.status ?? f.status,
+                        customStatusId: live ? live.customStatusId : f.customStatusId,
+                        projectName: names.get(f.projectId) ?? f.projectName,
+                        avatarSrc: avatarByProject.get(f.projectId),
+                    };
+                })
+                // A Rejected milestone is listed nowhere in the sidebar (MIP-3423). It stays
+                // starred, so it is back as soon as it has another status.
+                .filter((row) => row.status !== "Rejected")
+                .sort(
+                    // Newest progress first; none recorded (-Infinity) last; the server's
+                    // order for ties (`index`), so the sort is stable by construction.
+                    (a, b) =>
+                        a.progressAt === b.progressAt
+                            ? a.index - b.index
+                            : a.progressAt > b.progressAt
+                              ? -1
+                              : 1
+                )
+        );
     }, [teamProjects, milestoneFavorites, projectMilestones, avatarByProject]);
 
     // Opening a favorite by ANY route (a link, the board, a chip) moves it to

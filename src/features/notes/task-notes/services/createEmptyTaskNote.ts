@@ -7,7 +7,8 @@ export const createEmptyTaskNote = async (
     myself: UserProps,
     parentNoteId: number | null,
     projectId: number,
-    taskId: number,
+    // Null: a note of the project itself, on no task.
+    taskId: number | null,
     title: string,
     accessToken: string | null,
     // Initial body blocks (markdown import). Omitted = the usual

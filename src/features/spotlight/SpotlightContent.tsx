@@ -113,6 +113,9 @@ export interface SpotlightContentProps {
     onSearchNow?: (q: string) => void;
     results: SpotlightResult[];
     isLoading: boolean;
+    // The search index is still being built (a fresh demo workspace): say so instead of
+    // "No matches". Optional so a host that does not wire it keeps working.
+    isIndexing?: boolean;
     error: string | null;
     // Search-mode service filter chips (under the input box). Hidden in
     // agent mode — once the user asks Genos, the conversation panel owns
@@ -282,6 +285,7 @@ export const SpotlightContent = ({
     onSearchNow,
     results,
     isLoading,
+    isIndexing = false,
     error,
     filterServices,
     onToggleFilterService,
@@ -654,6 +658,7 @@ export const SpotlightContent = ({
     const trimmedQuery = localInput.trim();
     const hasQuery = trimmedQuery.length > 0;
     const hasResults = results.length > 0;
+    const settingUp = hasQuery && isIndexing && !hasResults && !error;
 
     // Rendered as a fragment: the host supplies the flex-column
     // container (the overlay's Sheet / the page's main column), so the
@@ -1388,31 +1393,16 @@ export const SpotlightContent = ({
                     display: inAgentMode || !hasQuery ? "none" : undefined,
                 }}
             >
-                {hasQuery && isLoading && !hasResults && (
-                    <Box
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 1,
-                            px: 1.5,
-                            py: 1,
-                        }}
-                    >
-                        <Spinner />
-                        <Typography
-                            level="body-md"
-                            sx={{
-                                color: g.text.secondary,
-                            }}
-                        >
-                            {t.spotlight.states.searching}
-                        </Typography>
-                    </Box>
+                {hasQuery && isLoading && !hasResults && !settingUp && (
+                    <BusyRow text={t.spotlight.states.searching} />
                 )}
+
+                {/* Stays up across the automatic re-asks, so it never flickers. */}
+                {settingUp && <BusyRow text={t.common.feedback.demoSetup.preparing} />}
 
                 {hasQuery && error && <EmptyHint text={error} tone="error" />}
 
-                {hasQuery && !isLoading && !error && !hasResults && (
+                {hasQuery && !isLoading && !error && !hasResults && !settingUp && (
                     <EmptyHint text={t.spotlight.empty.noMatches} />
                 )}
 
@@ -1456,6 +1446,15 @@ export const SpotlightContent = ({
         </>
     );
 };
+
+const BusyRow = ({ text }: { text: string }) => (
+    <Box role="status" sx={{ display: "flex", alignItems: "center", gap: 1, px: 1.5, py: 1 }}>
+        <Spinner />
+        <Typography level="body-md" sx={{ color: g.text.secondary }}>
+            {text}
+        </Typography>
+    </Box>
+);
 
 const EmptyHint = ({ text, tone }: { text: string; tone?: "error" }) => (
     <Box sx={{ px: 1.5, py: 1.25 }}>

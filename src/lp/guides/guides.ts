@@ -1,3 +1,4 @@
+import type { ClipName } from "../kit/clips";
 import type { ShotName } from "../kit/shots";
 import type { Lang } from "../lpLang";
 
@@ -25,6 +26,11 @@ export type GuideStep = Record<Lang, GuideText> & {
     shot?: string;
     /** A picture the home page already uses, under `public/lp/shots/<lang>/`. */
     lpShot?: ShotName;
+    /**
+     * A film of the step (`kit/clips.ts`), in place of a picture. It comes first: a step may still
+     * have a picture under it that shows more of the screen, with numbered words.
+     */
+    clip?: ClipName;
     /** The boxes under `flow` are alternatives, not steps: draw no arrows. */
     set?: boolean;
 };
@@ -92,22 +98,21 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
         },
         {
-            shot: "message-menu",
+            clip: "message-back",
             en: {
                 title: "Point at a message, then “…”",
-                line: "Reply in thread, flag for later, add to To-Do, or ask Genos about it.",
-                pins: ["Remind me: it comes back at a time you pick"],
+                line: "Remind me brings it back at a time you pick. You can also reply in thread, flag it, add it to To-Do, or ask Genos about it.",
             },
             ja: {
                 title: "メッセージの「…」から",
-                line: "スレッドで返信、フラグ、To-Doに追加、Genosに質問ができます。",
-                pins: ["リマインド：指定した時刻にもう一度お知らせ"],
+                line: "「リマインド」で、指定した時刻にもう一度お知らせ。スレッドで返信、フラグ、To-Doに追加、Genosに質問もできます。",
             },
         },
     ],
     tasks: [
         {
             shot: "tasks",
+            clip: "howto-first-project",
             en: {
                 title: "A project is a table of tasks",
                 pins: ["New task", "Filters", "Status", "A milestone and its tasks"],
@@ -130,7 +135,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
             ja: {
                 title: "タスクを開いて設定する",
-                pins: ["ステータス", "期限", "リンク（プルリクエストなど）", "依存関係"],
+                pins: ["ステータス", "締切", "リンク（プルリクエストなど）", "依存関係"],
             },
         },
         {
@@ -138,15 +143,99 @@ export const GUIDES: Record<string, GuideStep[]> = {
             en: { title: "The same tasks as a board", line: "One column per status." },
             ja: { title: "同じタスクをボードで", line: "ステータスごとの列で表示します。" },
         },
+    ],
+    "task-graph": [
         {
             shot: "graph",
             en: {
-                title: "The task graph shows what is waiting",
-                line: "When an open blocker is added, Genos sets the task to Blocked.",
+                title: "One plan, four views",
+                line: "Graph: purple joins a task to its parent, orange points to what it blocks.",
+                pins: ["Switch view", "The view that opens first", "Working days"],
             },
             ja: {
-                title: "タスクグラフで「何待ちか」を確認",
-                line: "未完了のブロッカーを追加すると、GenosがタスクをBlockedにします。",
+                title: "ひとつの計画を、4つのビューで",
+                line: "グラフ：紫は親子、オレンジの矢印はブロック先を示します。",
+                pins: ["ビューの切り替え", "最初に開くビュー", "稼働日"],
+            },
+        },
+        {
+            shot: "line-map",
+            en: {
+                title: "Line map: when it will finish",
+                line: "Each circle is a task on the day it finishes. Press one to open it.",
+                pins: [
+                    "Drag a circle to change its due date",
+                    "Drag the milestone's due date too",
+                    "The flag: where it all ends",
+                ],
+            },
+            ja: {
+                title: "ラインマップ：いつ終わるか",
+                line: "丸は、完了予定日の位置にあるタスクです。押すと開きます。",
+                pins: [
+                    "丸をドラッグして締切を変更",
+                    "マイルストーンの締切もドラッグできる",
+                    "旗：全体が終わる日",
+                ],
+            },
+        },
+        {
+            clip: "howto-link",
+            en: {
+                title: "Drag to link two tasks",
+                line: "Undo takes it back.",
+                flow: ["Drag the handle of the first task", "Drop it on the task it blocks"],
+            },
+            ja: {
+                title: "ドラッグでタスクをつなぐ",
+                line: "「元に戻す」で取り消せます。",
+                flow: ["先に終わるタスクのハンドルをドラッグ", "ブロックされるタスクの上で離す"],
+            },
+        },
+        {
+            shot: "workload",
+            en: {
+                title: "Workload: who carries what",
+                pins: ["Too much for one person", "An even share", "Bar colour: the due date"],
+            },
+            ja: {
+                title: "作業量：誰が何を持っているか",
+                pins: ["1人に多すぎる", "均等割りの量", "バーの色は締切"],
+            },
+        },
+        {
+            shot: "runway",
+            en: {
+                title: "Runway: what to start now",
+                line: "Grey is days to spare, red is days over.",
+                pins: ["Nothing blocks these", "The date to finish by", "Start the task"],
+            },
+            ja: {
+                title: "ランウェイ：今すぐ着手するもの",
+                line: "灰色は余裕日数、赤は超過日数です。",
+                pins: ["何にもブロックされていない", "完了させる締切の日", "タスクを開始"],
+            },
+        },
+        {
+            clip: "working-days",
+            en: {
+                title: "Choose the days your project works",
+                line: "In the project profile. The owner or an editor turns days on and off; the views count these days and shade the others.",
+            },
+            ja: {
+                title: "プロジェクトの稼働日を選ぶ",
+                line: "プロジェクトのプロフィールで、オーナーか編集者が曜日をオン・オフします。ビューは稼働日だけを数え、ほかの曜日を網かけにします。",
+            },
+        },
+        {
+            shot: "phone-graph",
+            en: {
+                title: "On a phone",
+                pins: ["Project profile, with working days", "All milestones as a graph"],
+            },
+            ja: {
+                title: "スマートフォンでは",
+                pins: ["プロジェクトのプロフィール（稼働日も）", "すべてのマイルストーンのグラフ"],
             },
         },
     ],
@@ -216,33 +305,31 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
         },
         {
-            shot: "skills",
+            clip: "howto-skill",
             en: {
                 title: "Type / to run a skill",
                 line: "A skill is a note of written steps with a name.",
-                pins: ["Type /", "Pick the skill"],
+                flow: ["Type /", "Pick the skill"],
             },
             ja: {
                 title: "「/」でスキルを実行",
                 line: "スキルは、手順を書いて名前を付けたノートです。",
-                pins: ["「/」を入力", "スキルを選ぶ"],
+                flow: ["「/」を入力", "スキルを選ぶ"],
             },
         },
         {
-            shot: "schedules",
+            clip: "howto-report",
             en: {
                 title: "Reports on a schedule",
-                line: "Settings → Genos. Most reports use no AI. Core and above.",
-                pins: ["Run now, or let it run on time"],
+                line: "Settings → Genos. Run one now, or let it run on time. Most reports use no AI. Core and above.",
             },
             ja: {
                 title: "定期レポート",
-                line: "設定 → Genos。多くのレポートはAIを使いません。Core以上。",
-                pins: ["「今すぐ実行」も、定時実行も"],
+                line: "設定 → Genos。「今すぐ実行」も、定時実行もできます。多くのレポートはAIを使いません。Core以上。",
             },
         },
         {
-            shot: "dashboard",
+            clip: "dashboard-updates",
             en: {
                 title: "A dashboard page that updates itself",
                 line: "Each run replaces the page with new numbers. Core and above.",
@@ -256,6 +343,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
     searching: [
         {
             shot: "ask",
+            clip: "howto-ask",
             en: {
                 title: "One box: search and ask",
                 pins: [
@@ -266,7 +354,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
             ja: {
                 title: "1つの入力欄で検索も質問も",
-                pins: ["入力で検索、Enterで質問", "質問の例", "種類やプロジェクトで絞り込み"],
+                pins: ["入力で検索、Enterで質問", "質問の例", "種類やプロジェクトでフィルター"],
             },
         },
         {
@@ -337,6 +425,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
     ],
     teams: [
         {
+            clip: "howto-invite",
             en: {
                 title: "Bring people in",
                 line: "Team menu → Show Team Profile. Invite links last 7 days.",
@@ -372,6 +461,7 @@ export const GUIDES: Record<string, GuideStep[]> = {
     ],
     "cross-team": [
         {
+            clip: "howto-share",
             en: {
                 title: "Share one thing with another company",
                 line: "They see only what you shared: one chat, project or note folder.",
@@ -506,19 +596,32 @@ export const GUIDES: Record<string, GuideStep[]> = {
             en: {
                 title: "Connect Claude, no API key",
                 line: "Connect once. Settings → Developer, Core and above.",
-                pins: ["Pick your app", "Follow its steps: copy and paste"],
+                pins: ["Pick your app", "Follow its steps"],
             },
             ja: {
                 title: "APIキー不要でClaudeを接続",
-                line: "接続は一度だけ。設定 → 開発者、Core以上。",
-                pins: ["使うアプリを選ぶ", "手順どおりにコピーして貼り付け"],
+                line: "接続は一度だけ。設定 → Developer、Core以上。",
+                pins: ["使うアプリを選ぶ", "手順どおりに進める"],
             },
         },
         {
-            lpShot: "record",
+            // The film shows the by-address path (copy the address, Add custom connector, Allow), so it
+            // sits under its own title, next to the manual's by-address paragraph (MIP-3261).
+            clip: "claude-add-connector",
+            en: {
+                title: "Directory limited? Add the address",
+                line: "Copy the address, add it in Claude, and press Allow.",
+            },
+            ja: {
+                title: "ディレクトリが使えないときは、アドレスで追加",
+                line: "アドレスをコピーしてClaudeに追加し、「許可」を押します。",
+            },
+        },
+        {
+            clip: "who-wrote-what",
             en: {
                 title: "Then you can see who wrote what",
-                line: "Entries made through a connected app are marked. Entries you type in Genos do not.",
+                line: "Entries made through a connected app are marked. Entries you type in Genos are not.",
             },
             ja: {
                 title: "誰が書いたかが分かります",
@@ -535,8 +638,21 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
             ja: {
                 title: "スクリプト用のAPIキー",
-                line: "設定 → 開発者 → APIキー。ClaudeなどのAIアプリには不要です。",
+                line: "設定 → Developer → APIキー。ClaudeなどのAIアプリには不要です。",
                 flow: ["キーを作る", "表示は一度だけ。コピー", "リクエストごとに送る"],
+            },
+        },
+        {
+            shot: "paused-key",
+            en: {
+                title: "If Genos pauses a key",
+                line: "It does this after unusual activity, and emails you. Nothing is deleted.",
+                pins: ["Its requests are refused", "Re-enable it if you know why"],
+            },
+            ja: {
+                title: "Genosがキーを一時停止したら",
+                line: "通常と違う動きがあると停止し、メールでお知らせします。何も削除されません。",
+                pins: ["リクエストは拒否される", "理由がわかれば再有効化"],
             },
         },
     ],

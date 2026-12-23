@@ -136,7 +136,7 @@ describe("the headline counts what the rows show", () => {
         expect(screen.getAllByText(/^\d+ days? over$/)).toHaveLength(overRows);
         wrap(<ScheduleHeadlineLine schedule={schedule} />);
         const head = screen.getByTestId("schedule-headline").textContent;
-        expect(head).toContain("1 task past its due date");
+        expect(head).toContain("1 task late");
         expect(head).toContain(`${overRows} tasks over`);
     });
 

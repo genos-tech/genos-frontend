@@ -328,6 +328,10 @@ export const zh: DeepPartial<FullMessages> = {
             searchTeam: "搜索团队",
             createTeam: "创建团队",
             joiningTeam: "正在加入团队…",
+            firstWorkspaceName: "{name}的工作区",
+            firstWorkspaceFallback: "我的工作区",
+            settingUpWorkspace: "正在准备你的工作区…",
+            startFailed: "无法准备你的工作区，请在下方创建团队。",
             joinRequestSent: "已发送加入团队的申请！",
             alreadyJoined: "已加入",
             hasJoined: "已加入",
@@ -337,6 +341,7 @@ export const zh: DeepPartial<FullMessages> = {
             openMenu: "打开团队菜单",
             management: "团队管理",
             showTeamProfile: "查看团队资料",
+            joinOrCreate: "加入或创建团队",
             yourTeams: "你的团队（{count}）",
             currentTeam: "当前团队",
             newTeam: "新建团队",
@@ -602,6 +607,11 @@ export const zh: DeepPartial<FullMessages> = {
         chat: "聊天",
         thread: "话题",
         updateNote: "更新说明：{note}",
+        editNoteBlock: "修改 {note} 的一部分",
+        addNoteBlock: "添加到 {note}",
+        removeNoteBlock: "从 {note} 中删除",
+        blockBefore: "之前",
+        blockAfter: "之后",
         newTask: "新建任务",
         updateTask: "更新任务：{task}",
         commentOn: "评论 {task}",
@@ -1270,6 +1280,22 @@ export const zh: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "创建明天的待办事项列表",
             tomorrowSuffix: "（明天）",
             moveToTomorrow: "移至明天",
+            upcoming: {
+                title: "即将到来",
+                days: "{count, plural, one {# 天} other {# 天}}",
+                todos: "{count, plural, one {# 项待办} other {# 项待办}}",
+            },
+            moveToDay: {
+                menu: "移至指定日期…",
+                title: "移至指定日期",
+                currentDay: "当前日期",
+                today: "今天",
+                previousMonth: "上个月",
+                nextMonth: "下个月",
+                moved: "已移至 {day}",
+                show: "查看",
+                failed: "无法移动待办",
+            },
             untitled: "无标题待办事项",
             addItemPlaceholder: "+ 添加项目",
             mentions: {
@@ -1597,8 +1623,6 @@ export const zh: DeepPartial<FullMessages> = {
             close: "关闭",
             thread: "话题",
             openTask: "打开任务",
-            newTaskTooltip: "新建与此话题关联的任务",
-            newTaskAria: "创建与此话题关联的新任务",
             threadTaskMenuItem: "话题任务",
             threadNoteMenuItem: "话题笔记",
             copyThreadLink: "复制话题链接",
@@ -1693,7 +1717,7 @@ export const zh: DeepPartial<FullMessages> = {
             wrapCode: "包裹代码块",
         },
         remindMe: {
-            title: "提醒我这条消息",
+            title: "设置提醒",
             description: "你会收到通知，并在收件箱动态中看到它。消息将保持标记状态。",
             descriptionComment: "你会收到通知，并在收件箱动态中看到它。评论将保持标记状态。",
             descriptionTask: "你会收到通知，并在收件箱动态中看到它。只有你能看到。",
@@ -2512,11 +2536,7 @@ export const zh: DeepPartial<FullMessages> = {
             lead: "你无需创建账号即可探索整个应用。大约需要一分钟。",
             steps: [
                 {
-                    title: "打开Genos",
-                    body: "Genos 在你的浏览器中运行 - 无需安装。打开 Genos 会将你带到登录页面。",
-                },
-                {
-                    title: "点击“使用演示用户尝试”",
+                    title: "点击“尝试演示”",
                     body: "无需注册，无需密码。 Genos 专门为你创建一个私人演示团队，并将你直接带入工作区。",
                 },
                 {
@@ -2525,7 +2545,7 @@ export const zh: DeepPartial<FullMessages> = {
                 },
             ],
             note: "你的模拟账号将在 24 小时后（或当你退出时）自动删除。随时创建账号以永久保留你的作品。",
-            cta: "打开Genos",
+            cta: "尝试演示",
         },
         data: {
             eyebrow: "里面有什么",
@@ -2656,8 +2676,8 @@ export const zh: DeepPartial<FullMessages> = {
         },
         footerCta: {
             title: "准备好亲自尝试一下吗？",
-            body: "打开 Genos，点击“尝试使用演示用户”，然后粘贴上面的任何提示。",
-            button: "打开Genos",
+            body: "点击“尝试演示”，然后粘贴上面的任何提示。",
+            button: "尝试演示",
         },
     },
     featuresPage: {
@@ -2799,11 +2819,11 @@ export const zh: DeepPartial<FullMessages> = {
                     title: "MCP 用于 AI 代理",
                     desc: "将人工智能编码代理指向 Genos，它就会直接执行你的任务。",
                     bullets: [
-                        "使用一个地址和一把密钥连接 Claude Code 或任何 MCP 客户端",
+                        "连接 Claude Code 并用 Genos 账号登录：无需复制密钥",
                         "它会读取任务本身 - 不再将描述粘贴到",
                         "当你允许写入时，它可以设置状态并笔记结果",
-                        "它所看到的正是你所看到的：密钥带有你自己的权限",
-                        "适用于 Pro 及以上版本 — 每个套餐均包含 REST API",
+                        "它所看到的正是你所看到的：使用的是你自己的权限",
+                        "适用于 Core 及以上版本 — 每个套餐均包含 REST API",
                     ],
                 },
             },
@@ -2947,6 +2967,8 @@ export const zh: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "收件箱分区",
             requests: "申请",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} 个问题等待你回答",
             activities: "动态",
         },
         requestTypes: {
@@ -2955,6 +2977,7 @@ export const zh: DeepPartial<FullMessages> = {
             gmRequest: "群聊申请",
             noteAccessRequest: "笔记访问",
             ownershipClaim: "所有权申请",
+            agentQuestion: "问题",
             digest: "Genos 摘要",
             teamConnection: "团队联系",
             externalShare: "与你的团队共享",
@@ -3050,7 +3073,7 @@ export const zh: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "它现在在你的聊天列表中。",
                 project: "它现在在你的项目列表中。",
-                note_folder: "现在它在你的团队笔记中。",
+                note_folder: "现在它在“与我共享”中。",
             },
             objectKinds: {
                 channel: "聊天",
@@ -3060,6 +3083,24 @@ export const zh: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "请在 {date} 前回复，否则对方可以取得所有权",
+        },
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "关于此问题",
+            hint: "可在此处、聊天或你的 AI 应用中回答,任一处回答后处处关闭。忽略它不会有任何改变。",
+            due: "截止 {date}",
+            answered: "已回答:{answer}",
+            already: "已回答:{answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "随任务关闭",
+            alreadyWhere: "已在{where}回答:{answer}",
+            // TODO(copy): MIP-3352 draft wording for a native reader.
+            answeredBy: "{name} 回答",
+            waitingFor: "等待 {name} 回答",
+            failed: "无法保存。你可以在其他地方回答。",
+            recommendedOption: "{option}(推荐)",
+            answerPlaceholder: "输入你的回答",
+            send: "发送回答",
         },
         noteAccess: {
             openNote: "打开笔记",
@@ -3260,6 +3301,7 @@ export const zh: DeepPartial<FullMessages> = {
                 empty: "尚无可见仓库。若应有仓库，请在下方重新授权。",
                 org: "组织",
                 repoCount: "{count, plural, one {# 个仓库} other {# 个仓库}}",
+                publicRepoCount: "{count, plural, one {# 个公开仓库} other {# 个公开仓库}}",
                 truncated: "显示最近更新的 100 个仓库。",
                 missingOrg:
                     "缺少组织？在 GitHub 上授予权限（对于限制第三方应用的组织，所有者必须批准该请求），然后在此处重新授权，以便新的访问权限生效。",
@@ -3269,6 +3311,14 @@ export const zh: DeepPartial<FullMessages> = {
                     "缺少组织或仓库？请在该处安装应用，或在 GitHub 的安装设置中添加仓库，然后点击“刷新”。",
                 manage: "管理 GitHub 上的访问",
                 reauthorize: "重新授权 GitHub",
+                installed: "已安装",
+                notInstalled: "未安装",
+                installationSettings: "GitHub 上的安装设置",
+                installationSettingsFor: "GitHub 上 {account} 的设置",
+                installOnGithub: "在 GitHub 上安装应用",
+                installOnGithubFor: "在 GitHub 上安装到 {account}",
+                askOrgOwner: "请组织所有者安装该应用或批准请求。",
+                installAnother: "安装到其他账户",
             },
         },
         locked: {
@@ -3629,8 +3679,40 @@ export const zh: DeepPartial<FullMessages> = {
             noRecents: "暂无最近笔记。",
             soonBadge: "敬请期待",
             milestoneLabel: "里程碑",
+            closedMilestones: "已关闭的里程碑",
+            showClosedMilestones: "显示已关闭的里程碑",
+            hideClosedMilestones: "隐藏已关闭的里程碑",
             addSubNote: "添加子笔记",
             unknownOwner: "未知",
+        },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "标签",
+            ariaLabel: "此笔记的标签",
+            add: "标签",
+            tapHint: "点按标签即可添加到此笔记。",
+            manage: "管理标签…",
+            manageTitle: "管理标签",
+            manageHint:
+                "团队的所有笔记共用同一组标签。Decision、Findings 和 Plan 是每个团队自带的，无法删除。",
+            defaultBadge: "默认",
+            usage: "{count} 篇笔记使用",
+            newPlaceholder: "新标签名称",
+            filterAnyHint: "带有其中任一标签的笔记",
+            filterRemoveTag: "从筛选中移除 {name}",
+            deleteTitle: "删除标签？",
+            deleteWarning: "已用于 {count} 篇笔记。删除后将从所有笔记中移除。",
+            teamWide: "重命名、改色和删除会立即对整个团队生效。",
+            newPreview: "预览",
+            saveFailed: "无法保存标签。",
+            createFailed: "无法创建标签。",
+            editFailed: "无法更新标签。名称可能已被占用，或只有创建者或团队所有者可以修改。",
+            deleteFailed: "无法删除标签。",
+            atLimit: "一篇笔记最多可有 {max} 个标签。",
+            filterBy: "按标签筛选",
+            filterByActive: "按标签筛选（{count}）",
+            filterClear: "清除标签筛选",
+            noMatch: "没有带这些标签的笔记",
         },
         teamNotes: {
             newFolder: "新团队文件夹",
@@ -3681,6 +3763,9 @@ export const zh: DeepPartial<FullMessages> = {
             newTagPreview: "预览",
             tagUsage: "由 {count} 文件夹使用",
             tagEditFailed: "无法更新该标签。它可能已经存在，或者不由你编辑。",
+            tagDeleteTitle: "删除标签？",
+            tagDeleteWarning: "已用于 {count} 个文件夹。删除后将从所有文件夹中移除。",
+            tagTeamWide: "重命名、改色和删除会立即对整个团队生效。",
             tagDeleteFailed: "无法删除该标签。只有它的创建者或团队所有者可以。",
         },
         chatTypes: {
@@ -3719,6 +3804,10 @@ export const zh: DeepPartial<FullMessages> = {
             chatNotesLabel: "聊天笔记",
             threadCrumb: "话题",
             showHiddenCrumbs: "显示 {count} 隐藏的面包屑",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "显示路径",
+            hiddenPathMenu: "隐藏的路径",
+            revealInSidebar: "在侧边栏中显示",
             newNote: "新建笔记",
             share: "分享",
             shareNoteAria: "分享笔记",
@@ -4396,7 +4485,7 @@ export const zh: DeepPartial<FullMessages> = {
             defaultFor: "将 {team} 设为默认团队",
             removeTeam: "移除",
             removeTeamNamed: "从此应用中移除 {team}",
-            // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Connect to Claude, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "连接 AI 应用",
                 intro: "无需 API 密钥。只需连接一次：把 Genos 添加到应用中，在提示时登录，然后选择应用可以做什么。",
@@ -4408,8 +4497,11 @@ export const zh: DeepPartial<FullMessages> = {
                 codeLabel: "要运行的命令",
                 copyCommandAria: "复制命令",
                 claudeTitle: "claude.ai 和 Claude Desktop",
+                claudeDirectoryLink: "在目录中打开 Genos",
+                claudeFallback:
+                    "找不到 Genos，或你的组织限制了目录？请改用地址添加：打开 Plugins（或 Customize 中的 Connectors），点击 Add，再点击 Add custom connector，粘贴上面的地址，依次点击 Continue 和 Add。然后按第 2 步登录。",
                 claudeSteps: [
-                    "在 Claude 中打开 Customize，然后打开 Connectors，选择 Add custom connector 并粘贴上面的地址。",
+                    "在 Claude 的目录中打开 Genos（它是 Community 连接器），然后点击页面上显示的 Connect to Claude 或 Add。",
                     "Claude 提示时登录 Genos，选择团队以及应用可以做什么（读取、进行更改和删除，删除默认不勾选），然后点击“允许”。",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -4430,12 +4522,15 @@ export const zh: DeepPartial<FullMessages> = {
                 pluginTitle: "claude.ai 和 Claude Desktop 可选：Genos 插件",
                 pluginIntro:
                     "插件会添加可按名称调用的 Genos 技能，例如 /genos:catchup。Claude Code 在上面的步骤中已经安装。没有插件，连接同样可用。",
-                pluginCopyAria: "Copy the plugin commands",
+                pluginCopyAria: "复制插件命令",
                 pluginDesktopLabel:
-                    "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
-                pluginRepoLink: "Plugin page on GitHub",
-                pluginZipLink: "Download the zip",
-                pluginNote: "The plugin needs the same plan as the connector: Core or above.",
+                    "如需使用 /genos: 技能，请在 Claude 的目录中打开 Genos 插件，然后点击页面上显示的 Add 或 Install。",
+                pluginDirectoryLink: "在目录中打开 Genos 插件",
+                pluginZipFallback:
+                    "找不到该插件，或你的组织限制了目录？请改为下载 zip，打开 Plugins（或 Customize 中的 Plugins），点击 Add，再点击 Upload plugin。",
+                pluginRepoLink: "GitHub 上的插件页面",
+                pluginZipLink: "下载 zip",
+                pluginNote: "插件与连接器需要相同的套餐：Core 或更高。",
                 menuNote: "其他应用的菜单名称会变化：请找“连接器”或自定义 MCP 服务器。",
             },
             // TODO(copy): MIP-2020 draft wording for a native reader (Connect your AI).
@@ -4468,10 +4563,13 @@ export const zh: DeepPartial<FullMessages> = {
                     "不用插件？改为在终端运行这一条命令，然后运行 /mcp。它只连接 Genos，不带技能。",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
                 keyNote:
-                    "改用 API 密钥连接时，可使用 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 17 个 /genos: 技能。密钥适用于脚本、CI 和没有浏览器的智能体。请勿同时连接两种方式：用 claude mcp remove genos 移除密钥连接。",
+                    "改用 API 密钥连接时，可使用 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 /genos: 技能。密钥适用于脚本、CI 和没有浏览器的智能体。请勿同时连接两种方式：用 claude mcp remove genos 移除密钥连接。",
                 keyNoteLink: "密钥还是登录：手册",
+                claudeDirectoryLink: "在目录中打开 Genos",
+                claudeDesktopFallback:
+                    "找不到 Genos，或你的组织限制了目录？请改用地址添加：打开 Plugins（或 Customize 中的 Connectors），点击 Add，再点击 Add custom connector，粘贴下面的地址，依次点击 Continue 和 Add。然后按第 2 步登录。",
                 claudeDesktopSteps: [
-                    "在 Claude 中依次打开 Customize、Connectors。从目录中添加 Genos；如果还没有上架，请选择 Add custom connector 并粘贴下面的地址。",
+                    "在 Claude 的目录中打开 Genos（它是 Community 连接器），然后点击页面上显示的 Connect to Claude 或 Add。",
                     "Claude 提示时登录 Genos，选择团队以及 Claude 可以做什么，然后点击“允许”。这样就完成了。Genos 可能会先再次要求输入密码。",
                 ],
                 claudeDesktopAddressLabel: "自定义连接器的地址",
@@ -4502,7 +4600,7 @@ export const zh: DeepPartial<FullMessages> = {
                 connectPointer: "连接 Claude 或 ChatGPT 不需要密钥：",
                 connectPointerLink: "改为连接应用。",
                 keyVsPlugin:
-                    "密钥用于连接脚本、CI 和没有浏览器的智能体。它提供 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 17 个 /genos: 技能：要在 Claude Code 中使用这些技能，请改用插件登录。请勿同时连接两种方式。",
+                    "密钥用于连接脚本、CI 和没有浏览器的智能体。它提供 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 /genos: 技能：要在 Claude Code 中使用这些技能，请改用插件登录。请勿同时连接两种方式。",
                 keyVsPluginLink: "密钥还是登录：如何选择",
                 blurb: "使用按键从你自己的脚本和工具调用 Genos API。钥匙充当你的角色，因此它只能看到你能看到的内容。",
                 namePlaceholder: "这把钥匙有什么用？例如CI机器人",
@@ -6261,6 +6359,9 @@ export const zh: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "主导航",
         unreadTab: "{label}，{count} 条未读",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} 个问题等待你回答",
+        unreadTabQuestions: "{label}，共 {count} 项，其中 {questions} 个问题等待你回答",
         nav: {
             inbox: "收件箱",
             chats: "聊天",
@@ -7658,6 +7759,17 @@ export const zh: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "使用你的 API 密钥“{name}”完成，并非在 Genos 中直接输入",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "通过 {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "AI 应用",
+                    yours: "你的智能体",
+                    theirs: "{name} 的智能体",
+                    teammate: "同事的智能体",
+                    justNow: "刚刚",
+                    minutesAgo: "{count} 分钟前",
+                    hint: "仅为提示，不是锁。它可能已停止：不确定时请询问对方。",
+                    aria: "{app} 在{ago}处理过此任务",
+                },
                 appHint: "通过已连接的 AI 应用（{app}）完成，并非在 Genos 中直接输入",
                 appHintNamed: "通过你已连接的应用“{name}”（{app}）完成，并非在 Genos 中直接输入",
                 // The card opened from the AI app mark on a history row (MIP-2833).
@@ -8684,10 +8796,8 @@ export const zh: DeepPartial<FullMessages> = {
                 runway: "跑道",
                 lineMap: "路线图",
                 workload: "工作量",
-                openFirst: "优先打开",
+                openFirst: "优先打开此视图",
                 opensFirst: "优先打开中",
-                openFirstHint: "每次打开任务图时先显示{view}",
-                opensFirstHint: "{view}优先打开",
             },
             headline: {
                 lands: "预计 {date} 完成",
@@ -8697,7 +8807,7 @@ export const zh: DeepPartial<FullMessages> = {
                 beforeSprint: "预计 {date} 完成，比冲刺结束早 {count, plural, other {# 个工作日}}",
                 afterDue: "预计 {date} 完成，比截止日晚 {count, plural, other {# 个工作日}}",
                 afterSprint: "预计 {date} 完成，比冲刺结束晚 {count, plural, other {# 个工作日}}",
-                late: "{count, plural, other {# 项已过截止日}}",
+                late: "{count, plural, other {# 项延误}}",
                 over: "{count, plural, other {# 项超出}}",
                 noSpare: "{count} 项没有余量",
                 estimated: "{count} 项为估算日期",
@@ -8713,6 +8823,7 @@ export const zh: DeepPartial<FullMessages> = {
                 late: "已逾期",
                 start: "开始",
                 startLabel: "开始 {task}",
+                shouldStart: "本应已开始",
                 waitsOn: "被 {tasks} 阻止",
                 waitsOutside: "被此图之外的{count, plural, other { # 个任务}}阻止",
                 unlocks: "阻塞 {tasks}",
@@ -8819,7 +8930,7 @@ export const zh: DeepPartial<FullMessages> = {
                     empty: "里程碑未完成，但没有未完成任务，暂时无从判定。",
                     attention: "已逾期，或将无法按期完成。",
                     cannot: "没有截止日期，或没有未完成任务，无法判定。",
-                    finish: "这是 Genos 推算的日期，并非某人设置：有截止日期的任务按截止日期，否则按工作量和阻塞关系推算（周一至周五）。假设任务可以并行，实际日期可能更晚。",
+                    finish: "这是 Genos 推算的日期，并非某人设置：有截止日期的任务按截止日期，否则按工作量和阻塞关系推算（按项目的工作日）。假设任务可以并行，实际日期可能更晚。",
                     closedOf:
                         "所有未完成里程碑中，全部任务里已完成的数量。不含已拒绝和已删除的任务。",
                     progress:
@@ -8860,6 +8971,15 @@ export const zh: DeepPartial<FullMessages> = {
                 dueSet: "截止日期已设为 {date}",
                 dueMoved: "截止日期已改为 {date}",
                 dueDrag: "拖动以更改截止日期",
+                startDrag: "拖动以设置开始日期",
+                startMark: "开始 {date}",
+                startSet: "开始日期已设为 {date}",
+                startMoved: "开始日期已改为 {date}",
+                setStart: "设置开始日期",
+                editDates: "编辑 {id} 的日期",
+                datesSaved: "日期已保存",
+                legendStart: "开始",
+                beforeMilestone: "早于里程碑开始",
                 linkHandle: "拖到被“{first}”阻止的任务上",
                 linkHint: "放到被 {first} 阻止的任务上",
                 linkPreview: "{waiting} 将被 {first} 阻止",
@@ -8875,12 +8995,14 @@ export const zh: DeepPartial<FullMessages> = {
                 pickerNone: "没有匹配的任务",
                 moving: "截止日期 {date}。按 Enter 保存，按 Esc 取消。",
                 moveHint: "按住 Shift 再按左右方向键可更改截止日期。",
+                movingStart: "开始日期 {date}。按 Enter 保存，按 Esc 取消。",
+                startHint: "按住 Shift 再按左右方向键可更改开始日期。",
                 cannotMove: "此项目已归档，无法更改日期。",
                 legendOutsideMilestone: "其他里程碑",
                 legendOutsideTask: "此图之外",
                 summary: {
                     dueAfterParent: "{count, plural, other {有 # 个任务的截止日期晚于其父任务。}}",
-                    hint: "根据任务之间的依赖关系推算。任务在截止日期完成；若阻塞它的任务完成得更晚，则顺延；没有截止日期时按工作量级别推算。工作日为周一至周五。",
+                    hint: "根据任务之间的依赖关系推算。任务在截止日期完成；若阻塞它的任务完成得更晚，则顺延；没有截止日期时按工作量级别推算。只计算项目的工作日。",
                     decides: "以“{task}”结尾的粗线决定这个日期。",
                 },
                 sure: {
@@ -8917,7 +9039,11 @@ export const zh: DeepPartial<FullMessages> = {
                     wait: "处于 Pending 或 Blocked，或被未完成的任务阻止。",
                     slack: "浅色尾线表示线路上最后一个任务在不用完余量天数的前提下，最晚可以延后到何时完成。",
                     critical: "粗线最后结束，因此决定整体何时结束：它一旦延误，结束日期可能后移。",
-                    late: "“!”表示截止日期已过。Genos 预计该任务最早在下一个工作日完成。线上的红色是超过截止日期的部分。",
+                    late: "“!”表示任务无法在截止日期前完成：日期已过、阻塞它的任务结束太晚，或开始日期在截止日期之后。在线上，红色是超过截止日期的部分。",
+                    start: "任务的起点。实心：已设置开始日期。空心：Genos 的估算。拖动可设置开始日期。",
+                    startAfterDue: "开始日期晚于截止日期（{due}）。",
+                    overlap: "到本任务开始日期时它仍未完成。",
+                    beforeMilestone: "开始日期早于里程碑的开始日期。",
                     showRest:
                         "{count, plural, other {已隐藏 # 条余量较多的线路。点击即可一并显示。}}",
                     showFewer: "返回到余量天数最少的 {count} 条线路。",
@@ -8954,10 +9080,10 @@ export const zh: DeepPartial<FullMessages> = {
                     "列表中标为“超出”的任务：预计完成日晚于最迟可完成日。自身截止日期已过的任务也计算在内。",
                 lands: "“预计 … 完成”是 Genos 推算的本图最后一个未完成任务的完成日，依据截止日期、开始日期、工作量级别和任务之间的阻塞关系。",
                 landsDue:
-                    "Genos 推算的本图最后一个未完成任务的完成日，按工作日（周一至周五）与本图里程碑或任务的截止日期比较。",
+                    "Genos 推算的本图最后一个未完成任务的完成日，按项目的工作日与本图里程碑或任务的截止日期比较。",
                 landsSprint:
                     "Genos 推算的本图最后一个未完成任务的完成日。没有截止日期，因此按工作日与冲刺结束日比较。",
-                late: "截止日期已过的未完成任务。Genos 预计最早在下一个工作日完成。",
+                late: "无法在截止日期前完成的未完成任务：日期已过、阻塞它的任务结束太晚，或开始日期在截止日期之后。",
                 noSpare:
                     "余量为 0 天的任务。只要比预计晚一天完成，整体完成日就会后移，或错过某个截止日期。",
                 estimated:
@@ -8967,6 +9093,7 @@ export const zh: DeepPartial<FullMessages> = {
                 groupWaiting:
                     "处于 Pending 或 Blocked，或被未完成任务阻止的任务。余量少的排在前面。",
                 groupDone: "已结束的任务。仅在显示已关闭任务时列出。",
+                shouldStart: "开始日期已过，任务仍是 Open。",
                 estimatedDate:
                     "因为该任务没有截止日期，由 Genos 估算：从今天、开始日期、阻塞它的任务完成后三者中最晚的时间开始，按工作量级别占用 1 到 5 个工作日（未设置则为 1 天）。在你设置日期之前不会保存。",
                 dueDate: "预计完成日：即该任务设置的截止日期。",
@@ -9035,6 +9162,7 @@ export const zh: DeepPartial<FullMessages> = {
                 openMilestone: "打开里程碑",
                 addTaskToMilestone: "在该里程碑下添加任务",
                 hideClosed: "隐藏已关闭和已拒绝的任务",
+                changeWorkingDays: "更改工作日",
                 showClosed: "显示已关闭和已拒绝的任务",
                 close: "关闭",
                 collapse: "折叠",

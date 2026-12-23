@@ -18,7 +18,10 @@ const convert = vi.hoisted(() => ({
 vi.mock("../features/tasks/hooks/useConvertTaskMilestone", () => ({
     useConvertTaskMilestone: () => convert,
 }));
-vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
+vi.mock("../context/authState", () => ({
+    useAuth: () => ({ accessToken: "t" }),
+    useOptionalAccessToken: () => "t",
+}));
 vi.mock("../services/notifications/notificationsContextState", () => ({
     useNotificationsContext: () => ({
         isTargetMutedByKey: () => false,

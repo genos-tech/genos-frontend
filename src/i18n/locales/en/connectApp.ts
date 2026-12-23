@@ -7,9 +7,11 @@
  * so the two cannot drift and the marketing bundle does not pull in the catalog.
  *
  * Every sentence says what genos-docs `operations/MCP_OAUTH_CLIENTS.md` and
- * `OAuthConsentPage` do. Vendor menu names (Customize, Connectors, Add custom
- * connector) are the ones that doc records as documented by Anthropic; they were not
- * clicked through, and they stay in English in every locale.
+ * `OAuthConsentPage` do. Vendor menu names (Plugins, Customize, Connectors, Connect to Claude,
+ * Add custom connector, Add, Install, Upload plugin) are the ones Anthropic's connector and plugin
+ * docs name (and the recorded claude.ai session for the custom path); they stay in English in every
+ * locale. Main path:
+ * Genos in Claude's directory (link built in code); the custom address is the fallback.
  */
 export const connectApp = {
     title: "Connect an AI app",
@@ -22,8 +24,12 @@ export const connectApp = {
     codeLabel: "Command to run",
     copyCommandAria: "Copy the command",
     claudeTitle: "claude.ai and Claude Desktop",
+    claudeDirectoryLink: "Open Genos in the directory",
+    // The fallback: for an organization that limits the directory, or a person who cannot find it.
+    claudeFallback:
+        "Can't find Genos, or does your organization limit the directory? Add it by address instead: open Plugins (or Customize, then Connectors), press Add, then Add custom connector. Paste the address above, press Continue, then Add. Then sign in as in step 2.",
     claudeSteps: [
-        "In Claude, open Customize, then Connectors, choose Add custom connector and paste the address above.",
+        "Open Genos in Claude's directory (a Community connector) and press Connect to Claude or Add, whichever the page shows.",
         "Sign in to Genos when Claude asks, choose the team and what the app may do (read, make changes, and deleting, which starts unticked), then press Allow.",
     ],
     claudeCodeTitle: "Claude Code",
@@ -46,7 +52,11 @@ export const connectApp = {
         "The plugin adds Genos skills you call by name, such as /genos:catchup. Claude Code gets it in the steps above. The connection works without it.",
     pluginCopyAria: "Copy the plugin commands",
     pluginDesktopLabel:
-        "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
+        "To get the /genos: skills, open the Genos plugin in Claude's directory and press Add or Install, whichever the page shows.",
+    pluginDirectoryLink: "Open the Genos plugin in the directory",
+    // The fallback: for an organization that limits the directory, or a person who cannot find it.
+    pluginZipFallback:
+        "Can't find it, or does your organization limit the directory? Download the zip instead, open Plugins (or Customize, then Plugins), press Add, then Upload plugin.",
     pluginRepoLink: "Plugin page on GitHub",
     pluginZipLink: "Download the zip",
     pluginNote: "The plugin needs the same plan as the connector: Core or above.",

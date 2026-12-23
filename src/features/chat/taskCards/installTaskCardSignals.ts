@@ -4,6 +4,7 @@
  */
 
 import {
+    emitTaskCardPushed,
     onCommentsResync,
     onTaskMetadataSaved,
     onTasksBulkChanged,
@@ -38,6 +39,7 @@ const later = () => {
 /** A card message in a project chat was posted or rewritten: a task was made or changed,
  *  and a milestone's progress may have moved with it. */
 export const noteCardMessageUpdated = (message: {
+    channelId?: string;
     channelKind?: number;
     isThreadReply?: boolean;
     taskId?: number | null;
@@ -47,6 +49,8 @@ export const noteCardMessageUpdated = (message: {
     if (message.taskId == null && typeof message.metadata?.taskId !== "number") return;
     milestones = true;
     later();
+    // The task list reads again too (`followTaskCards`).
+    if (message.channelId) emitTaskCardPushed(message.channelId);
 };
 
 export const installTaskCardSignals = (): (() => void) => {

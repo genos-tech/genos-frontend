@@ -38,14 +38,14 @@ describe("manual source (MIP-2321)", () => {
         expect(() => parseTopic("bad.md", "---\nid: Bad Id\ntitle: t\n---\n")).toThrow(/kebab/);
     });
 
-    it("has the topics the task lists: 17 guide topics, 2 company notes, Security, generated A-Z", () => {
+    it("has the topics the task lists: 18 guide topics, 2 company notes, Security, generated A-Z", () => {
         const ids = manual.topics.map((t) => t.id);
         expect(ids).toContain("security");
         expect(ids).toContain("company-organising");
         expect(ids).toContain("company-setup");
         expect(ids).toContain(SETTINGS_REFERENCE_ID);
-        // 17 guide topics + 2 company + security = 20 files, plus the generated reference.
-        expect(manual.topics.length).toBe(21);
+        // 18 guide topics + 2 company + security = 21 files, plus the generated reference.
+        expect(manual.topics.length).toBe(22);
     });
 
     it("has no problems: unique ids, known settings ids, no TODO or dated text", () => {

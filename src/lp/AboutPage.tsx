@@ -30,7 +30,7 @@ import { useDocumentMeta } from "./useDocumentMeta";
 /**
  * `/about` (MIP-1258): who builds Genos, why, and how to reach a person, plus the press and brand
  * section at `/about#press` (MIP-1264). The wording is a draft for Ken (see `copy/about.ts`); the
- * founder's photo, name and bio are visible placeholders until Ken supplies them.
+ * founder's name and bio are visible placeholders until Ken supplies them.
  */
 
 const NODE_ICON: Record<AboutNode["kind"], typeof FileText> = {
@@ -336,19 +336,13 @@ function AboutBody({ lang }: { lang: Lang }) {
                     <div className="lp-stack-m">
                         <h2 className="lp-h2">{c.whoTitle}</h2>
                         <p className="lp-lead">{c.whoSub}</p>
-                        <div className="lp-who__card">
-                            <div className="lp-who__photo lp-placeholder" data-placeholder="photo">
-                                <User size={32} strokeWidth={1.5} aria-hidden />
-                                <span>{c.photoPlaceholder}</span>
-                            </div>
-                            <div className="lp-stack-s">
-                                <p className="lp-placeholder" data-placeholder="name">
-                                    {c.placeholder}: {c.namePlaceholder}
-                                </p>
-                                <p className="lp-placeholder" data-placeholder="bio">
-                                    {c.placeholder}: {c.bioPlaceholder}
-                                </p>
-                            </div>
+                        <div className="lp-stack-s">
+                            <p className="lp-placeholder" data-placeholder="name">
+                                {c.placeholder}: {c.namePlaceholder}
+                            </p>
+                            <p className="lp-placeholder" data-placeholder="bio">
+                                {c.placeholder}: {c.bioPlaceholder}
+                            </p>
                         </div>
                     </div>
                     <div className="lp-stack-m">

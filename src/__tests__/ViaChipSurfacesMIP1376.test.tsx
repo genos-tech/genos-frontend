@@ -23,7 +23,11 @@ import type { TaskManagementState } from "../hooks/tasks/useTaskManagement";
 import type { UserProps } from "../types/admin";
 import type { TaskActivityProps, TaskCommentProps } from "../types/tasks";
 
-vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
+vi.mock("../context/authState", () => ({
+    useAuth: () => ({ accessToken: "tok" }),
+    // The list's question read (MIP-3352) is not what these tests are about: no token, no read.
+    useOptionalAccessToken: () => null,
+}));
 vi.mock("../services/api", () => ({ authApi: vi.fn() }));
 vi.mock("../components/ui/avatars/avatarWithStatus", () => ({
     AvatarWithStatus: () => <span data-testid="avatar" />,

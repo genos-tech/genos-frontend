@@ -35,6 +35,13 @@ export type RunwayRow = {
     unlocks: number[];
     /** Open blockers outside this graph. */
     outsideBlockers: number;
+    /** Finish pushed past the due date by what it waits on, or a start after the due date. */
+    pushed?: boolean;
+    /** The due date itself has passed. */
+    overdue?: boolean;
+    startsAfterDue?: boolean;
+    /** Its start date has passed and it is still Open (MIP-3227). */
+    shouldHaveStarted?: boolean;
     /** The task's own dates, for the date picker: only what a person set. */
     startDate: string | null;
     dueDate: string | null;
@@ -64,8 +71,17 @@ const bySpare = (a: RunwayRow, b: RunwayRow): number => {
 const rowOfOpen = (
     s: ScheduledTask,
     task: TaskTableProps | undefined,
-    unlocks: number[]
+    unlocks: number[],
+    today: string | undefined
 ): RunwayRow => ({
+    pushed: s.pushed,
+    overdue: s.overdue,
+    startsAfterDue: s.startsAfterDue,
+    shouldHaveStarted:
+        !!s.savedStart &&
+        !!today &&
+        s.savedStart < today &&
+        (task?.status ?? "").toLowerCase() === "open",
     taskId: s.taskId,
     displayId: s.displayId,
     title: s.title,
@@ -106,7 +122,7 @@ export const buildRunwayRows = (
     }
 
     const rows: RunwayRow[] = schedule.tasks.map((s) =>
-        rowOfOpen(s, byTask.get(s.taskId), unlocks.get(s.taskId) ?? [])
+        rowOfOpen(s, byTask.get(s.taskId), unlocks.get(s.taskId) ?? [], schedule.today)
     );
 
     if (!hideClosed) {

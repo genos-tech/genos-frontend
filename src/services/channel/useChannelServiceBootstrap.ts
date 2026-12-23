@@ -26,6 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
+import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSocketTokenRebind";
 import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
@@ -77,6 +78,9 @@ export function useChannelServiceBootstrap(
     useEffect(() => {
         tokenRef.current = accessToken;
     }, [accessToken]);
+    // The person and team a `/v3` socket last connected for. It outlives the socket, so the one that
+    // replaces a refused one knows it follows a gap.
+    const connectedFor = useRef("");
 
     useEffect(() => {
         const token = tokenRef.current;
@@ -158,6 +162,11 @@ export function useChannelServiceBootstrap(
         const stopResyncRetry = () => cancelResyncRetry?.();
         next.on("disconnect", stopResyncRetry);
         const onConnect = () => {
+            // The Inbox's change notice is not replayed either, so a connect that follows a gap
+            // asks for the delta (MIP-3439). The first connect for a team is covered by its load.
+            const session = `${userId}:${teamId}`;
+            if (connectedFor.current === session) void requestInboxResync("reconnect");
+            connectedFor.current = session;
             if (!hasConnectedBefore) {
                 hasConnectedBefore = true;
                 // Even on first connect, flush any pending messages

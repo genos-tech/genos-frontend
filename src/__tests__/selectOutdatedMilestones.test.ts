@@ -207,6 +207,29 @@ describe("sidebar milestone lists (Closed + no sprint -> Past milestones)", () =
         expect(getOutdatedMilestoneIds(ms, SPRINTS).size).toBe(0);
     });
 
+    it("lists a Rejected milestone in no sidebar list, in any sprint (MIP-3423)", () => {
+        const ms = [
+            milestone(10, "Rejected", null),
+            milestone(11, "Rejected", 1),
+            milestone(12, "Rejected", 2),
+            milestone(13, "Open", 2),
+        ];
+        expect(ids(selectSidebarLiveMilestones(ms, SPRINTS, (id) => id === 10))).toEqual([13]);
+        expect(selectSidebarPastMilestones(ms, SPRINTS, (id) => id === 11)).toEqual([]);
+    });
+
+    it("brings a Rejected milestone back, starred first, once it has another status", () => {
+        const fav = (id: number) => id === 10;
+        const back = [milestone(10, "Open", null), milestone(13, "Open", 2)];
+        expect(ids(selectSidebarLiveMilestones(back, SPRINTS, fav))).toEqual([10, 13]);
+    });
+
+    it("keeps Rejected milestones in the shared selectors (filter, picker, table, board)", () => {
+        const ms = [milestone(10, "Rejected", null)];
+        expect(ids(selectVisibleMilestones(ms, SPRINTS))).toEqual([10]);
+        expect(getOutdatedMilestoneIds(ms, SPRINTS).size).toBe(0);
+    });
+
     it("groups a no-sprint Past milestone under a null-sprint bucket in its due-date year", () => {
         const ms = [milestone(10, "Closed", null, { dueDate: "2026-03-01" })];
         const tree = groupMilestonesByYearAndSprint(

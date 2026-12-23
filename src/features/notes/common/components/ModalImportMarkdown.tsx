@@ -40,6 +40,7 @@ import {
     buildTaskNoteDestinations,
     chatDestinationKey,
     flattenFolders,
+    projectNoteDestination,
     taskDestinationKey,
     type DestinationOption,
 } from "../services/noteImportDestinations";
@@ -57,7 +58,7 @@ import { FolderImportPanel } from "./FolderImportPanel";
  *  was opened from, and seeds the destination picker. */
 export type ImportMarkdownContext =
     | { kind: "my"; folderId?: number | null }
-    | { kind: "task"; projectId: number; taskId: number }
+    | { kind: "task"; projectId: number; taskId: number | null }
     | {
           kind: "chat";
           chatType: number;
@@ -307,10 +308,15 @@ export const ModalImportMarkdown = ({
     // Task / chat destinations, keyed by their anchor. Only real tasks and
     // real chats can hold a note, so these lists carry no project or
     // chat-type root rows — see `noteImportDestinations`.
-    const taskDestinations = useMemo(
-        () => (context.kind === "task" ? buildTaskNoteDestinations(useNM.taskNoteMeta, t) : []),
-        [context.kind, useNM.taskNoteMeta, t]
-    );
+    const noTaskProjectId =
+        context.kind === "task" && context.taskId == null ? context.projectId : null;
+    const taskDestinations = useMemo(() => {
+        if (context.kind !== "task") return [];
+        const tasks = buildTaskNoteDestinations(useNM.taskNoteMeta, t);
+        return noTaskProjectId == null
+            ? tasks
+            : [projectNoteDestination(noTaskProjectId, useNM.taskNoteMeta, t), ...tasks];
+    }, [context.kind, noTaskProjectId, useNM.taskNoteMeta, t]);
     const chatDestinations = useMemo(
         () => (context.kind === "chat" ? buildChatNoteDestinations(useNM.chatNoteMeta, t) : []),
         [context.kind, useNM.chatNoteMeta, t]

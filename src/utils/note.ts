@@ -135,12 +135,26 @@ export function buildFolderCrumbChain(
         });
 }
 
+/**
+ * A task note's own page. A project note belongs to no task (Claude saves one in a project that has
+ * no task for it), and its address has no task segment.
+ */
+export const taskNotePath = (
+    projectId: number | string,
+    taskId: number | string | null | undefined,
+    noteId: number | string
+): string =>
+    `/workspace/notes/task/project/${projectId}${taskId ? `/task/${taskId}` : ""}/note/${noteId}`;
+
 export type TaskNoteCrumbKind = "project" | "milestone" | "task";
 
 export interface TaskNoteCrumb {
     key: string;
     label: string;
     kind: TaskNoteCrumbKind;
+    /** The task whose sidebar folder this crumb is (`project-<p>-task-<id>`), when it has one.
+     *  A milestone crumb from an old API may have none. The project crumb never has one. */
+    folderTaskId?: number;
 }
 
 // Container ancestry for a task note's breadcrumb, mirroring the sidebar's
@@ -159,6 +173,8 @@ export function buildTaskNoteContextCrumbs(
             kind: "project",
         },
     ];
+    // A project note that belongs to no task: the project is all there is above it.
+    if (root.taskId == null) return crumbs;
     // A note from an API that sends `ancestors` (MIP-1667): the crumbs ARE the sidebar's folders,
     // project › every task above (the milestone's backing task first, drawn as the milestone) › the
     // task, at any depth. The milestone's OWN note keeps the rule below (it stops at the milestone).
@@ -176,12 +192,14 @@ export function buildTaskNoteContextCrumbs(
                 key: `${ancestor.isMilestone ? "mile" : "ptask"}-${ancestor.taskId}`,
                 label: ancestor.title || ancestor.displayId || `#${ancestor.taskId}`,
                 kind: ancestor.isMilestone ? "milestone" : "task",
+                folderTaskId: ancestor.taskId,
             });
         }
         crumbs.push({
             key: `task-${root.taskId}`,
             label: root.taskTitle || root.displayId || `#${root.taskId}`,
             kind: "task",
+            folderTaskId: root.taskId,
         });
         return crumbs;
     }
@@ -192,6 +210,13 @@ export function buildTaskNoteContextCrumbs(
             key: `mile-${root.milestoneId}`,
             label: root.milestoneTitle || `#${root.milestoneId}`,
             kind: "milestone",
+            // Its folder is the milestone's backing task, known only when this note says so.
+            folderTaskId:
+                root.parentTaskIsMilestone === true && root.parentTaskId != null
+                    ? root.parentTaskId
+                    : root.isMilestone === true
+                      ? root.taskId
+                      : undefined,
         });
     }
     // A note ON a milestone's backing task sits at the milestone level —
@@ -206,12 +231,14 @@ export function buildTaskNoteContextCrumbs(
             key: `ptask-${root.parentTaskId}`,
             label: root.parentTaskTitle || root.parentTaskDisplayId || `#${root.parentTaskId}`,
             kind: "task",
+            folderTaskId: root.parentTaskId,
         });
     }
     crumbs.push({
         key: `task-${root.taskId}`,
         label: root.taskTitle || root.displayId || `#${root.taskId}`,
         kind: "task",
+        folderTaskId: root.taskId,
     });
     return crumbs;
 }

@@ -17,6 +17,9 @@
 // known route answers 404 (MIP-1748, a soft 404 otherwise) with the same index.html body, so
 // the client's not-found page still renders. Known = a page in the SEO manifest (every public
 // page, blog post and manual topic) or an app route in APP_ROUTES below.
+// A page request whose link carries `utm_source` writes one log line (MIP-3441): the page, the tag
+// and whether the client says it is a bot. No cookie, address, browser string or account.
+//
 // Node built-ins only. If the manifest is missing every route gets index.html,
 // which is exactly the old behaviour.
 //
@@ -53,6 +56,7 @@ const TYPES = {
     ".webp": "image/webp",
     ".gif": "image/gif",
     ".ico": "image/x-icon",
+    ".mp4": "video/mp4",
     ".woff": "font/woff",
     ".woff2": "font/woff2",
     ".ttf": "font/ttf",
@@ -200,7 +204,49 @@ const loadLocaleChunks = (dist) => {
         : null;
 };
 
-export const createSpaServer = (distDir) => {
+/**
+ * The part of a file a `Range` header asks for: `{ start, end }` (both included), "bad" when it lies
+ * outside the file, or null for no range or a form we answer with the whole file (several parts).
+ */
+export const parseRange = (header, size) => {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(String(header ?? "").trim());
+    if (!match || (match[1] === "" && match[2] === "")) return null;
+    const last = size - 1;
+    // `bytes=-500`: the last 500 bytes.
+    const start = match[1] === "" ? Math.max(0, size - Number(match[2])) : Number(match[1]);
+    const end = match[1] === "" || match[2] === "" ? last : Math.min(Number(match[2]), last);
+    return start > last || start > end ? "bad" : { start, end };
+};
+
+/** A link tag as the log may hold it: short and without free text (no `@`, space or `/`). */
+const tagValue = (value) => {
+    const v = String(value ?? "").toLowerCase();
+    if (v === "") return null;
+    return /^[a-z0-9._-]{1,40}$/.test(v) ? v : "other";
+};
+
+const BOT_AGENTS =
+    /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|curl|wget|python|http-client|monitor|\+http/i;
+
+/**
+ * The log line for a visit through a tagged link, or null without `utm_source`. The user agent is
+ * only asked whether it is a bot; it is not written.
+ */
+export const visitLine = (pathname, search, userAgent) => {
+    const params = new URLSearchParams(search);
+    const source = tagValue(params.get("utm_source"));
+    if (!source) return null;
+    const campaign = tagValue(params.get("utm_campaign"));
+    const agent = String(userAgent ?? "");
+    return `utm-visit ${JSON.stringify({
+        path: routeKey(pathname),
+        source,
+        ...(campaign && { campaign }),
+        bot: agent === "" || BOT_AGENTS.test(agent),
+    })}`;
+};
+
+export const createSpaServer = (distDir, { log = console.log } = {}) => {
     const dist = resolve(distDir);
     const rules = loadHeaderRules(dist);
     const pages = loadManifest(dist);
@@ -241,6 +287,23 @@ export const createSpaServer = (distDir) => {
             if (req.headers["if-none-match"] === etag) {
                 res.statusCode = 304;
                 return res.end();
+            }
+        }
+        // Safari plays a film only from a server that answers byte ranges (MIP-3219).
+        if (status === 200 && type.startsWith("video/")) {
+            res.setHeader("Accept-Ranges", "bytes");
+            const ifRange = req.headers["if-range"];
+            const range =
+                ifRange && ifRange !== etag ? null : parseRange(req.headers.range, body.length);
+            if (range === "bad") {
+                res.statusCode = 416;
+                res.setHeader("Content-Range", `bytes */${body.length}`);
+                return res.end();
+            }
+            if (range) {
+                res.setHeader("Content-Range", `bytes ${range.start}-${range.end}/${body.length}`);
+                status = 206;
+                body = body.subarray(range.start, range.end + 1);
             }
         }
         const encodedAlready = extra["Content-Encoding"] === "br";
@@ -330,6 +393,12 @@ export const createSpaServer = (distDir) => {
         if (toJa) return redirect(toJa);
 
         const page = ja ? ja.page : pickPage(pages, url.pathname, url.search);
+        // Only addresses that are fixed text: a public page, or one of the app's exact routes.
+        // Anything under a prefix (/workspace/...) or unknown could hold ids, so it is not written.
+        if (req.method === "GET" && (page || APP_ROUTES.includes(key))) {
+            const line = visitLine(url.pathname, url.search, req.headers["user-agent"]);
+            if (line) log(line);
+        }
         const shown = page ?? indexHtml;
         const body = hinted(
             shown,

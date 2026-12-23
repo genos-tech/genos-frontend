@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { precompress } from "../../scripts/precompress.mjs";
 import { preconnectOrigin } from "../../scripts/resourceHints";
-import { createSpaServer } from "../../scripts/serve-spa.mjs";
+import { createSpaServer, parseRange } from "../../scripts/serve-spa.mjs";
 
 const script = "console.log(1);\n".repeat(200);
 let dist: string;
@@ -26,6 +26,8 @@ beforeAll(async () => {
     mkdirSync(join(dist, "assets"));
     writeFileSync(join(dist, "assets", "app-abc.js"), script);
     writeFileSync(join(dist, "assets", "small.js"), "1");
+    mkdirSync(join(dist, "lp"));
+    writeFileSync(join(dist, "lp", "clip.mp4"), "0123456789");
     await precompress(dist);
     server = createSpaServer(dist);
     await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
@@ -38,16 +40,24 @@ afterAll(() => {
 
 // `fetch` would decode the body, so the raw request.
 const get = (path: string, headers: Record<string, string> = {}) =>
-    new Promise<{ headers: Record<string, unknown>; body: Buffer }>((resolve, reject) => {
-        const { port } = server.address() as AddressInfo;
-        request({ host: "127.0.0.1", port, path, headers }, (res) => {
-            const parts: Buffer[] = [];
-            res.on("data", (d: Buffer) => parts.push(d));
-            res.on("end", () => resolve({ headers: res.headers, body: Buffer.concat(parts) }));
-        })
-            .on("error", reject)
-            .end();
-    });
+    new Promise<{ status?: number; headers: Record<string, unknown>; body: Buffer }>(
+        (resolve, reject) => {
+            const { port } = server.address() as AddressInfo;
+            request({ host: "127.0.0.1", port, path, headers }, (res) => {
+                const parts: Buffer[] = [];
+                res.on("data", (d: Buffer) => parts.push(d));
+                res.on("end", () =>
+                    resolve({
+                        status: res.statusCode,
+                        headers: res.headers,
+                        body: Buffer.concat(parts),
+                    })
+                );
+            })
+                .on("error", reject)
+                .end();
+        }
+    );
 
 describe("static delivery", () => {
     it("sends the brotli copy to a browser that accepts it", async () => {
@@ -83,5 +93,41 @@ describe("static delivery", () => {
         expect(preconnectOrigin("wss://collab.example.com/ws")).toBe("https://collab.example.com");
         expect(preconnectOrigin("https://api.example.com/api/v2")).toBe("https://api.example.com");
         expect(preconnectOrigin(undefined)).toBeNull();
+    });
+});
+
+/** MIP-3219: Safari plays a film only from a server that answers byte ranges. */
+describe("films", () => {
+    it("answers a byte range with that part", async () => {
+        const part = await get("/lp/clip.mp4", { range: "bytes=2-5", "accept-encoding": "gzip" });
+        expect(part.status).toBe(206);
+        expect(part.headers["content-type"]).toBe("video/mp4");
+        expect(part.headers["content-range"]).toBe("bytes 2-5/10");
+        expect(part.headers["content-length"]).toBe("4");
+        expect(part.body.toString()).toBe("2345");
+    });
+
+    it("sends the whole film without a range, or when the film changed since", async () => {
+        const whole = await get("/lp/clip.mp4");
+        expect(whole.status).toBe(200);
+        expect(whole.headers["accept-ranges"]).toBe("bytes");
+        const stale = await get("/lp/clip.mp4", { range: "bytes=2-5", "if-range": '"old"' });
+        expect(stale.status).toBe(200);
+        expect(stale.body.toString()).toBe("0123456789");
+    });
+
+    it("refuses a range outside the film", async () => {
+        const res = await get("/lp/clip.mp4", { range: "bytes=10-" });
+        expect(res.status).toBe(416);
+        expect(res.headers["content-range"]).toBe("bytes */10");
+    });
+
+    it("reads the forms browsers send", () => {
+        expect(parseRange("bytes=0-", 10)).toEqual({ start: 0, end: 9 });
+        expect(parseRange("bytes=0-1", 10)).toEqual({ start: 0, end: 1 });
+        expect(parseRange("bytes=-3", 10)).toEqual({ start: 7, end: 9 });
+        expect(parseRange("bytes=4-99", 10)).toEqual({ start: 4, end: 9 });
+        expect(parseRange("bytes=0-1,4-5", 10)).toBeNull();
+        expect(parseRange(undefined, 10)).toBeNull();
     });
 });

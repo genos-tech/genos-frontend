@@ -14,6 +14,10 @@ import { cssOf } from "./utils/cssOf";
 
 import { TeamDropdown } from "../features/admin/components/teamDropdown";
 
+vi.mock("react-router-dom", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("react-router-dom")>()),
+    useNavigate: () => vi.fn(),
+}));
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
 vi.mock("../features/admin/services/loadMyTeams", () => ({
     loadMyTeams: async () => [],

@@ -17,6 +17,7 @@ import NotificationsOffRoundedIcon from "@mui/icons-material/NotificationsOffRou
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import { Box, IconButton, Stack, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { useNavigate } from "react-router-dom";
@@ -40,16 +41,19 @@ import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TaskProps } from "../../../../types/tasks";
+import { taskNotePath } from "../../../../utils/note";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
+import { ModalNoteTags } from "../../tags/ModalNoteTags";
+import { NoteTagsControl } from "../../tags/NoteTagsControl";
 import { ModalSaveNoteAsTemplate } from "../../templates/ModalSaveNoteAsTemplate";
 import { useNoteEditedAt } from "../hooks/useNoteEditedAt";
 import { exportNoteMarkdown } from "../services/exportNoteMarkdown";
 import { requestHtmlNoteReload } from "../services/htmlNoteReload";
 import { isHtmlNote } from "../utils/htmlNote";
-import { getMyNoteRoleId, NOTE_ROLE_OWNER } from "../utils/noteRoles";
+import { getMyNoteRoleId, NOTE_ROLE_OWNER, NOTE_ROLE_VIEWER } from "../utils/noteRoles";
 import { isPersonalNoteBucket, toBackendNoteType } from "../utils/noteTypeAlias";
 import { isTeamFolderViewer } from "../utils/teamFolderRole";
 import { LazyModalImportMarkdown } from "./LazyModalImportMarkdown";
@@ -164,6 +168,10 @@ export const NoteHeaderActions = ({
     // "Move to folder…" picker for personal notes (keyboard/mobile path
     // — the sidebar row menu is the pointer path).
     const [moveToFolderOpen, setMoveToFolderOpen] = useState(false);
+    // The tag dialog (MIP-3276): opened from the chips in the strip, or the ⋮ menu on a phone.
+    const [tagsOpen, setTagsOpen] = useState(false);
+    // The server refuses a tag on a note the person cannot write, so a reader is not offered one.
+    const canTag = activeNoteId != null && !isTeamViewer && myRoleId !== NOTE_ROLE_VIEWER;
     const openShareModal = () => {
         if (activeNoteId != null) setShareOpen(true);
     };
@@ -268,11 +276,8 @@ export const NoteHeaderActions = ({
                 navigate(`/workspace/notes/my/${r.note_id}`);
                 return;
             }
-            if (r.note_type === "task" && r.project_id && r.task_id) {
-                navigate(
-                    `/workspace/notes/task/project/${r.project_id}` +
-                        `/task/${r.task_id}/note/${r.note_id}`
-                );
+            if (r.note_type === "task" && r.project_id) {
+                navigate(taskNotePath(r.project_id, r.task_id, r.note_id));
                 return;
             }
             if (r.note_type === "chat" && r.chat_type && r.chat_id && r.thread_id) {
@@ -308,6 +313,12 @@ export const NoteHeaderActions = ({
                 // scroll and no scrollbar appears.
                 minWidth: 0,
                 maxWidth: "100%",
+                // Room for the focus ring: the strip clips what leaves its box, so the ring of
+                // its first and last button was cut (MIP-3299). The vertical room is taken back
+                // by the negative margin, so the header does not grow.
+                px: "3px",
+                py: "3px",
+                my: "-3px",
                 overflowX: "auto",
                 overflowY: "hidden",
                 scrollbarWidth: "none",
@@ -369,6 +380,11 @@ export const NoteHeaderActions = ({
             {/* Task Notes: the task's pill. On mobile Open Task is in the ⋮ menu. */}
             {noteType === 2 && !isInTaskPage && !isMobile && currentTask && currentTask.id && (
                 <TaskInfoPill task={currentTask} onOpen={onOpenTask} />
+            )}
+
+            {/* Tags (MIP-3276): shown here; "Tags" in the ⋮ menu opens the dialog; a phone shows them in NoteTagsPhoneLine. */}
+            {!isMobile && activeNoteId != null && (
+                <NoteTagsControl myself={myself} noteId={activeNoteId} noteType={noteType} />
             )}
 
             {/* Member avatar strip + Share button.
@@ -628,6 +644,14 @@ export const NoteHeaderActions = ({
                         onClick: () => setMoveToFolderOpen(true),
                     },
                     {
+                        id: "tags",
+                        kind: "tags",
+                        label: t.notes.tags.add,
+                        icon: <SellOutlinedIcon sx={{ fontSize: 18 }} />,
+                        visible: canTag,
+                        onClick: () => setTagsOpen(true),
+                    },
+                    {
                         id: "childNote",
                         kind: "newChildNote",
                         label: t.notes.header.childNote,
@@ -810,6 +834,15 @@ export const NoteHeaderActions = ({
                             void useNM.moveMyNoteToFolder(activeNoteId, folderId);
                         }
                     }}
+                />
+            )}
+
+            {canTag && activeNoteId != null && (
+                <ModalNoteTags
+                    myself={myself}
+                    note={{ noteType, noteId: activeNoteId }}
+                    open={tagsOpen}
+                    onClose={() => setTagsOpen(false)}
                 />
             )}
 

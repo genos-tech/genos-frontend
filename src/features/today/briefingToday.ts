@@ -199,12 +199,12 @@ const noteHref = (n: NoteRef): string | null => {
     if (n.noteType === "personal") {
         return entityRefToHref({ entityType: "note", noteKind: "my", noteId: String(n.noteId) });
     }
-    if (n.noteType === "task" && safe(n.taskId) && safe(n.projectId)) {
+    if (n.noteType === "task" && safe(n.projectId)) {
         return entityRefToHref({
             entityType: "note",
             noteKind: "task",
             projectId: String(n.projectId),
-            taskId: String(n.taskId),
+            taskId: safe(n.taskId) ? String(n.taskId) : "",
             noteId: String(n.noteId),
         });
     }

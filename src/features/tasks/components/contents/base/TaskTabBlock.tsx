@@ -53,6 +53,7 @@ import {
     TaskProps,
 } from "../../../../../types/tasks";
 import { downloadFile } from "../../../../../utils/downloadUtils";
+import { taskNotePath } from "../../../../../utils/note";
 import { AttachmentActionsMenu } from "../../../../notes/common/components/AttachmentActionsMenu";
 import { HtmlNoteChipFor } from "../../../../notes/common/components/HtmlNoteChip";
 import { LazyModalImportMarkdown } from "../../../../notes/common/components/LazyModalImportMarkdown";
@@ -64,6 +65,8 @@ import {
     useSavedEdits,
 } from "../../../../notes/common/services/noteEditedAt";
 import { isHtmlNote } from "../../../../notes/common/utils/htmlNote";
+import { useNoteTags } from "../../../../notes/tags/noteTagsStore";
+import { NoteRowTags } from "../../../../notes/tags/NoteTagsSummary";
 import { ModalCommentFocusContext } from "../../../context/modalCommentFocus";
 import { useAttachmentClientIds } from "../../../hooks/useAttachmentClientIds";
 import { useAttachmentPreviews } from "../../../hooks/useAttachmentPreviews";
@@ -166,6 +169,8 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
     } = props;
     const urlLinkModal = useUrlLinkModal();
     const isModalHosted = hostZIndex != null;
+    // MIP-3276: reading the note tags is what loads them, for the rows of the Notes tab.
+    useNoteTags(myself);
 
     // Activity tab, two views (MIP-1351): the item's OWN changes, and what changed
     // UNDER it (its sub-tasks, and a milestone's tasks). The second is offered only
@@ -742,7 +747,11 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                 // note view instead.
                                                 if (isModalHosted && urlLinkModal) {
                                                     urlLinkModal.openModalByHref(
-                                                        `/workspace/notes/task/project/${taskNote.projectId}/task/${taskNote.taskId}/note/${taskNote.noteId}`
+                                                        taskNotePath(
+                                                            taskNote.projectId,
+                                                            taskNote.taskId,
+                                                            taskNote.noteId
+                                                        )
                                                     );
                                                     return;
                                                 }
@@ -789,6 +798,12 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                     <HtmlNoteChipFor note={taskNote} />
                                                 </Box>
                                             )}
+                                            {/* MIP-3276: the first tag and a "+N". */}
+                                            <NoteRowTags
+                                                noteId={taskNote.noteId}
+                                                noteType={2}
+                                                sx={{ ml: 1, flexShrink: 0 }}
+                                            />
                                             <NoteEditedTime
                                                 at={noteEditedAt(2, taskNote)}
                                                 sx={{ ml: "auto", pl: 1.5, flexShrink: 0 }}

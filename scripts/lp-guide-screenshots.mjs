@@ -37,6 +37,7 @@ const MANIFEST = opt(
     "manifest",
     new URL("../src/lp/kit/guideShots.json", import.meta.url).pathname
 );
+const API_CONTAINER = opt("api-container", "");
 const WINDOW = { width: 1440, height: 900 };
 
 if (!process.env.CHROME_PATH) throw new Error("Set CHROME_PATH to a Chrome/Chromium binary.");
@@ -56,12 +57,18 @@ const UI = {
         board: "Board",
         showTasks: "Show tasks",
         bigTask: /Investigate slow homepage load/,
-        childTask: /Build Hero/,
+        plan: { project: "Q4 Roadmap", milestone: "Billing & Plans Revamp" },
+        tooMuch: /^Too much: /,
+        noDate: "No date",
+        startNow: /^Start now$/,
+        keyName: "Nightly report script",
+        paused: /^Paused$/,
         myNotes: "My Notes",
         note: "This week's priorities",
         dashboard: "Project status",
         dashboardReport: /^Project dashboard: /,
         morning: "Morning plan",
+        remind: "Remind me…",
         skills: [
             ["weekly-update", "Weekly update", "Write this week's update from tasks and notes"],
             ["meeting-to-tasks", "Meeting notes to tasks", "Turn meeting notes into tasks"],
@@ -79,12 +86,18 @@ const UI = {
         board: "ボード",
         showTasks: "タスクの表示",
         bigTask: /ホームページ読み込み遅延/,
-        childTask: /Hero|ヒーロー/,
+        plan: { project: "Q4 ロードマップ", milestone: "請求とプランの刷新" },
+        tooMuch: /^多すぎ[:：]/,
+        noDate: "締切なし",
+        startNow: /^今すぐ着手$/,
+        keyName: "夜間レポートのスクリプト",
+        paused: /^一時停止中?$/,
         myNotes: "マイノート",
         note: "今週の優先事項",
         dashboard: "プロジェクトの状況",
         dashboardReport: /^(Project dashboard|プロジェクトのダッシュボード)[:：] /,
         morning: "朝の予定",
+        remind: "リマインドする…",
         skills: [
             ["weekly-update", "週次まとめ", "タスクとノートから今週のまとめを書く"],
             ["meeting-to-tasks", "議事録をタスクに", "会議のメモからタスクを作る"],
@@ -96,7 +109,15 @@ const UI = {
 /** Desktop rail items sit at fixed places at 1440x900 (see lp-screenshots.mjs). */
 const RAIL = { genos: 125, inbox: 197, chat: 268, tasks: 340, notes: 411, todo: 573 };
 /** Order of the Settings dialog's tabs. */
-const TAB = { general: 0, genos: 3, notifications: 6, shortcuts: 9, security: 10, developer: 13 };
+const TAB = {
+    general: 0,
+    genos: 3,
+    notifications: 6,
+    mentionGroups: 7,
+    shortcuts: 9,
+    security: 10,
+    developer: 13,
+};
 
 const HIDE = `[role="tooltip"], #genos-toast-region, #genos-banner-region, [data-testid="permission-banner"] { display: none !important; }
 :root { --app-banner-h: 0px !important; }`;
@@ -285,6 +306,77 @@ const openTask = async (page, title) => {
     await wait(page, 4500);
 };
 
+/** YYYY-MM-DD, `n` working days (Monday to Friday) after `from`. */
+const workday = (n, from = new Date()) => {
+    const d = new Date(from);
+    for (let left = n; left > 0; ) {
+        d.setDate(d.getDate() + 1);
+        if (d.getDay() % 6) left -= 1;
+    }
+    return d.toLocaleDateString("sv-SE");
+};
+
+/**
+ * The milestone the task graph pictures show. Its demo tasks come with dates that contradict
+ * their links, so give them a plan that reads: one task under way, a chain that ends two days
+ * late, one person with too much, and one task with no date (Genos estimates it).
+ */
+const plans = new WeakMap();
+const stagedPlan = async (session, lang) => {
+    if (plans.has(session)) return plans.get(session);
+    const call = apiFor(session);
+    const { project: name, milestone: title } = UI[lang].plan;
+    const project = await projectNamed(session, name);
+    const path = `/task/getProjectTasks/?project_id=${project}&team_id=${session.team_id}`;
+    const { tasks } = (await call("GET", path)).data;
+    const milestone = tasks.find((t) => t.isMilestone && t.title.trim() === title);
+    const ids = tasks
+        .filter((t) => String(t.parentTaskId) === String(milestone.id))
+        .map((t) => Number(t.id))
+        .sort((a, b) => a - b);
+    const late = workday(2, new Date(`${milestone.dueDate}T12:00:00`));
+    const fields = [
+        { status: "WIP", due_date: workday(3), effort_level: "Moderate" },
+        { due_date: workday(7), effort_level: "Moderate" },
+        { due_date: workday(12), effort_level: "Extensive" },
+        { due_date: workday(9), effort_level: "Low" },
+        { due_date: late, effort_level: "High" },
+        { due_date: null, effort_level: "Extensive", priority: "High" },
+    ];
+    if (ids.length !== fields.length) throw new Error(`Plan has ${ids.length} tasks, not 6`);
+    for (const [i, id] of ids.entries()) {
+        await call("PUT", "/task/", {
+            task_id: id,
+            team_id: session.team_id,
+            project_id: project,
+            ...fields[i],
+        });
+    }
+    const plan = { project, milestone: Number(milestone.id), tasks: ids };
+    plans.set(session, plan);
+    return plan;
+};
+
+/** Order of the task graph's views. */
+const VIEW = { graph: 0, lineMap: 1, workload: 2, runway: 3 };
+
+/** The plan's task graph on one view: the dialog, and the box to cut the picture from. */
+const openGraph = async (page, lang, session, view, height = WINDOW.height) => {
+    const plan = await stagedPlan(session, lang);
+    await page.setViewportSize({ width: WINDOW.width, height });
+    await go(page, `/workspace/tasks/project/${plan.project}/task/${plan.milestone}`, 6000);
+    const dialog = page.getByRole("dialog").filter({ visible: true }).last();
+    // The shortcut does nothing until the milestone has loaded.
+    for (let i = 0; i < 5 && !(await dialog.count()); i += 1) {
+        await page.keyboard.press("Control+Alt+g");
+        await wait(page, 3000);
+    }
+    await dialog.getByRole("tab").nth(VIEW[view]).click();
+    await wait(page, 2500);
+    const b = await boxOf(dialog, "task graph");
+    return { plan, dialog, box: rect(b.x, b.y, b.width, b.height) };
+};
+
 const openThread = async (page, lang) => {
     await go(page, "/workspace/chat/gm");
     await seen(page, UI[lang].chatRoom).click();
@@ -390,6 +482,58 @@ const SCENES = {
         await page.keyboard.type("Decided: we ship the new header on Thursday.");
         await wait(page, 1500);
         return { clip: rect(68, 0, 1372, 900), pins: [] };
+    },
+    "blog-reminder": async (page, lang, session) => {
+        const project = await projectNamed(session, UI[lang].project);
+        const path = `/task/getProjectTasks/?project_id=${project}&team_id=${session.team_id}`;
+        const { tasks } = (await apiFor(session)("GET", path)).data;
+        const task = tasks.find((t) => UI[lang].bigTask.test(t.title));
+        await go(page, `/workspace/tasks/project/${project}/task/${task.id}`, 6000);
+        // The open task's own "..." menu, then "Remind me...": the picker is the picture.
+        await page.mouse.click(1349, 64);
+        await wait(page, 800);
+        await page.getByRole("menuitem", { name: UI[lang].remind }).click();
+        await wait(page, 1500);
+        const b = await page.getByRole("dialog").filter({ visible: true }).last().boundingBox();
+        return { clip: around(b, 28), pins: [] };
+    },
+    // Agent questions in the Inbox (MIP-3319): two open cards and one answered line, staged as
+    // demo rows in the LOCAL stack's database (`--api-container` names its api container).
+    "blog-agent-questions": async (page, lang, session) => {
+        if (!API_CONTAINER) throw new Error("Pass --api-container (the local stack's api).");
+        const userId = session.user_id ?? session.user?.id ?? session.id;
+        if (!userId) throw new Error(`No user id in the session: ${Object.keys(session)}`);
+        execFileSync(
+            "docker",
+            [
+                "exec",
+                "-i",
+                "-e",
+                `TEAM_ID=${session.team_id}`,
+                "-e",
+                `USER_ID=${userId}`,
+                "-e",
+                `LANG_CODE=${lang}`,
+                API_CONTAINER,
+                "python",
+                "manage.py",
+                "shell",
+            ],
+            {
+                input: readFileSync(new URL("./blog-questions-stage.py", import.meta.url)),
+                stdio: ["pipe", "inherit", "inherit"],
+            }
+        );
+        await go(page, "/workspace/inbox/requests", 6000);
+        await wait(page, 1500);
+        return { clip: rect(68, 0, 1372, 385), pins: [] };
+    },
+    "blog-mention-groups": async (page, lang) => {
+        const dialog = await openSettings(page, lang, "mentionGroups");
+        await dialog.getByText("@design", { exact: true }).first().click();
+        await wait(page, 2500);
+        const b = await dialog.boundingBox();
+        return { clip: rect(b.x, b.y, b.width, Math.min(b.height, 500)), pins: [] };
     },
     overview: async (page, lang) => {
         await go(page, "/workspace/genos");
@@ -534,14 +678,142 @@ const SCENES = {
             ],
         };
     },
-    graph: async (page, lang) => {
-        await openProjectTable(page, lang);
-        await openTask(page, UI[lang].childTask);
-        await page.keyboard.press("Control+Alt+g");
+    graph: async (page, lang, session) => {
+        const { dialog, box } = await openGraph(page, lang, session, "graph");
+        const days = await boxOf(
+            dialog.getByTestId("working-days-chip").filter({ visible: true }).first(),
+            "working days"
+        );
+        const pin = await boxOf(dialog.locator("button[aria-pressed]").first(), "open first");
+        const tabs = await boxOf(dialog.getByRole("tab").last(), "view switch");
+        // Folded: open, it lies over the lowest card at this size.
+        await dialog.locator('[aria-expanded="true"]').first().click();
+        return {
+            clip: box,
+            pins: [
+                { x: tabs.x + tabs.width + 18, y: tabs.y + tabs.height / 2 },
+                { x: pin.x + pin.width / 2, y: pin.y + pin.height + 46 },
+                { x: days.x + days.width / 2, y: days.y + days.height + 8 },
+            ],
+        };
+    },
+    "line-map": async (page, lang, session) => {
+        const { plan, dialog, box } = await openGraph(page, lang, session, "lineMap", 620);
+        const dot = (i) => dialog.locator(`[data-dot="${plan.tasks[i]}"]`);
+        const started = await boxOf(dot(0), "task circle");
+        const last = await boxOf(dot(4), "last circle");
+        const due = await boxOf(dialog.getByTestId("due-mark-label"), "due date");
+        const keys = await boxOf(dialog.getByTestId("line-map-sure"), "how sure");
+        return {
+            clip: rect(box.x, box.y, box.width, keys.y + keys.height - box.y),
+            pins: [
+                { x: started.x + started.width / 2, y: started.y + started.height + 16 },
+                { x: due.x + due.width + 22, y: due.y + due.height / 2 - 2 },
+                { x: last.x + last.width + 14, y: last.y + last.height + 16 },
+            ],
+        };
+    },
+    "line-map-link": async (page, lang, session) => {
+        const { plan, dialog, box } = await openGraph(page, lang, session, "lineMap");
+        const centre = async (i, what) => {
+            const b = await boxOf(dialog.locator(`[data-dot="${plan.tasks[i]}"]`), what);
+            return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+        };
+        const first = await centre(1, "first task");
+        const waits = await centre(5, "blocked task");
+        await page.mouse.move(first.x, first.y, { steps: 5 });
+        await wait(page, 800);
+        const handle = await boxOf(page.locator("[data-link-handle]").first(), "link handle");
+        const grip = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+        await page.mouse.move(grip.x, grip.y, { steps: 5 });
+        await page.mouse.down();
+        await page.mouse.move(waits.x, waits.y, { steps: 12 });
+        await wait(page, 600);
+        const left = Math.max(box.x + 2, Math.min(first.x, waits.x) - 310);
+        return {
+            clip: rect(left, Math.min(first.y, waits.y) - 90, 810, 300),
+            pins: [
+                { x: grip.x - 46, y: grip.y + 24 },
+                { x: waits.x + 34, y: waits.y },
+            ],
+            // Photographed in mid-drag, then cancelled: nothing is saved.
+            held: async () => {
+                await page.keyboard.press("Escape");
+                await page.mouse.up();
+            },
+        };
+    },
+    workload: async (page, lang, session) => {
+        const { dialog, box } = await openGraph(page, lang, session, "workload");
+        const share = await boxOf(dialog.getByTestId("even-share").first(), "even share");
+        const much = await boxOf(dialog.getByText(UI[lang].tooMuch).first(), "too much");
+        const colours = await boxOf(dialog.getByTestId("workload-colours"), "due colours");
+        const none = await boxOf(
+            dialog.getByTestId("workload-colours").getByText(UI[lang].noDate).last(),
+            "no date"
+        );
+        return {
+            clip: box,
+            pins: [
+                { x: much.x + much.width + 26, y: much.y + much.height / 2 },
+                { x: share.x + share.width / 2, y: share.y - 14 },
+                { x: none.x + none.width + 20, y: colours.y + colours.height / 2 },
+            ],
+        };
+    },
+    runway: async (page, lang, session) => {
+        const { dialog, box } = await openGraph(page, lang, session, "runway", 720);
+        const flag = await boxOf(dialog.getByTestId("finish-flag").first(), "finish flag");
+        const now = await boxOf(dialog.getByText(UI[lang].startNow).last(), "start now");
+        const start = await boxOf(
+            dialog
+                .getByRole("button")
+                .filter({ hasText: /^(Start|開始)$/ })
+                .first(),
+            "start button"
+        );
+        return {
+            clip: box,
+            pins: [
+                { x: now.x + now.width + 40, y: now.y + now.height / 2 },
+                { x: flag.x - 18, y: flag.y + flag.height / 2 },
+                { x: start.x - 16, y: start.y + start.height / 2 },
+            ],
+        };
+    },
+    "working-days": async (page, lang, session) => {
+        const { dialog } = await openGraph(page, lang, session, "lineMap");
+        await dialog.getByTestId("working-days-chip").filter({ visible: true }).first().click();
         await wait(page, 5000);
-        const dialog = page.getByRole("dialog").filter({ visible: true }).last();
-        const b = await boxOf(dialog, "task graph");
-        return { clip: rect(b.x, b.y, b.width, b.height), pins: [] };
+        const profile = page.getByRole("dialog").filter({ visible: true }).last();
+        const week = await boxOf(
+            profile.locator('[aria-labelledby="project-working-days"]'),
+            "working days"
+        );
+        return {
+            clip: rect(week.x - 31, week.y - 30, 440, week.height + 42),
+            pins: [{ x: week.x - 16, y: week.y + week.height / 2 }],
+        };
+    },
+    "phone-graph": async (page, lang, session) => {
+        const plan = await stagedPlan(session, lang);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await go(page, `/workspace/tasks/project/${plan.project}`, 6000);
+        const title = page
+            .getByRole("button", { name: new RegExp(UI[lang].plan.project) })
+            .filter({ visible: true })
+            .first();
+        const name = await boxOf(title, "project name");
+        await page.mouse.click(366, 28); // the header's last button, the project menu
+        await wait(page, 1500);
+        const item = await boxOf(page.getByRole("menuitem").first(), "open milestone graph");
+        return {
+            clip: rect(0, 0, 390, 560),
+            pins: [
+                { x: name.x + name.width + 8, y: name.y + name.height / 2 },
+                { x: item.x - 6, y: item.y + item.height / 2 },
+            ],
+        };
     },
     board: async (page, lang) => {
         await openProjectTable(page, lang, { expand: false });
@@ -650,6 +922,52 @@ const SCENES = {
             pins: [await at(tabs, "app tabs", 0, 0.5), { x: c.x - 16, y: c.y + c.height / 2 }],
         };
     },
+    "paused-key": async (page, lang) => {
+        // Genos pauses a key by itself, so the list answer is written here; the screen is real.
+        const key = {
+            id: "00000000-0000-4000-8000-000000000001",
+            name: UI[lang].keyName,
+            prefix: "gns_demo",
+            scope: "read",
+            allowDestructive: false,
+            teamId: null,
+            lastUsedAt: new Date(Date.now() - 3600e3).toISOString(),
+            expiresAt: null,
+            createdAt: new Date(Date.now() - 30 * 86400e3).toISOString(),
+            suspendedAt: new Date(Date.now() - 1800e3).toISOString(),
+        };
+        const list = (url) => /\/api-keys\/$/.test(url.pathname) && !/team/.test(url.pathname);
+        await page.route(list, (route) =>
+            route.request().method() === "GET"
+                ? route.fulfill({
+                      json: { api_keys: [key] },
+                      headers: {
+                          "access-control-allow-origin": BASE,
+                          "access-control-allow-credentials": "true",
+                      },
+                  })
+                : route.continue()
+        );
+        const dialog = await openSettings(page, lang, "developer");
+        const row = dialog.getByText(UI[lang].keyName).first();
+        if (!(await row.isVisible())) {
+            await dialog.getByRole("tab", { name: /^(API keys|API ?キー)/ }).click();
+            await wait(page, 2000);
+        }
+        await row.scrollIntoViewIfNeeded();
+        const again = dialog.getByRole("button", { name: /(^Re-enable|再有効化$)/ }).first();
+        const a = await boxOf(again, "re-enable");
+        const at0 = await boxOf(row, "key");
+        const mark = await boxOf(dialog.getByText(UI[lang].paused).last(), "paused mark");
+        await page.unroute(list);
+        return {
+            clip: rect(at0.x - 26, at0.y - 20, 700, a.y + a.height + 18 - (at0.y - 20)),
+            pins: [
+                { x: mark.x - 18, y: mark.y + mark.height / 2 },
+                { x: a.x + a.width + 18, y: a.y + a.height / 2 },
+            ],
+        };
+    },
     settings: settingsShot("general"),
     notifications: settingsShot("notifications"),
     shortcuts: settingsShot("shortcuts"),
@@ -693,8 +1011,8 @@ try {
             if (ONLY && !ONLY.has(name)) continue;
             if (lang !== "en" && BLOG_ONLY.has(name)) continue;
             try {
-                const { clip, pins } = await scene(page, lang, session);
-                await page.mouse.move(WINDOW.width - 4, WINDOW.height - 4);
+                const { clip, pins, held } = await scene(page, lang, session);
+                if (!held) await page.mouse.move(WINDOW.width - 4, WINDOW.height - 4);
                 await page.addStyleTag({ content: HIDE });
                 await wait(page, 800);
                 const area = {
@@ -705,6 +1023,8 @@ try {
                 };
                 const png = join(work, `${lang}-${name}.png`);
                 await page.screenshot({ path: png, clip: area });
+                await held?.();
+                await page.setViewportSize(WINDOW);
                 const dir = join(OUT, lang);
                 mkdirSync(dir, { recursive: true });
                 // 1x is at most 1000 px wide: the pages never show it wider.
@@ -727,6 +1047,7 @@ try {
                 failed.push(`${lang}/${name}: ${String(error.message).split("\n")[0]}`);
                 if (process.env.DEBUG_SCENE) console.error(String(error.message).slice(0, 700));
                 console.error(`FAILED ${failed.at(-1)}`);
+                await page.setViewportSize(WINDOW);
                 await page.screenshot({ path: join(tmpdir(), `lp-guide-fail-${name}.png`) });
                 if (process.env.DEBUG_SCENE) console.error(errors.slice(-8).join("\n"));
             }

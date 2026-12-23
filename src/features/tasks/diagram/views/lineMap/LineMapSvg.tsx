@@ -9,6 +9,7 @@ import {
     AXIS_HEIGHT,
     buildAxis,
     dayAtPointer,
+    drawnStartDay,
     fitLabel,
     growLabels,
     isoOfDay,
@@ -19,6 +20,8 @@ import {
     placeLabels,
     placeMarks,
     rowBands,
+    startHandleX,
+    startReach,
     workStartDay,
     xOfDay,
 } from "../../utils/lineMapGeometry";
@@ -29,6 +32,7 @@ import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { plainPlus } from "./linkRules";
 import { MoveMark } from "./MoveMark";
 import { NameGaps, type NameAt } from "./NameGaps";
+import { StartHandle } from "./StartHandle";
 import { FinishFlag, StatusDot } from "./StatusDot";
 import {
     gapWidth,
@@ -64,6 +68,13 @@ type Props = {
     due: { taskId: number; mover: DotMoveApi } | null;
     /** The drag of the line in hand, also while `due` has nothing to take. */
     dueMover: DotMoveApi;
+    /** Moves a task's start handle (MIP-3227). */
+    startMover: DotMoveApi;
+    /** The same for the milestone's (or root task's) own start; null where it cannot be set. */
+    rootStart: { taskId: number; mover: DotMoveApi } | null;
+    rootStartMover: DotMoveApi;
+    /** The day its mark stands on, and whether that is a saved date. */
+    rootStartDay: { day: number; saved: boolean } | null;
     canMove: (taskId: number) => boolean;
     /** What the chip over a moving dot says. */
     moveText: string;
@@ -97,6 +108,10 @@ export const LineMapSvg = ({
     mover,
     due,
     dueMover,
+    startMover,
+    rootStart,
+    rootStartMover,
+    rootStartDay,
     canMove,
     moveText,
     hintId,
@@ -115,9 +130,10 @@ export const LineMapSvg = ({
     const chain = cardId != null && info.has(cardId) ? model.chainOf(cardId) : null;
     const todayDay = map.axis === "epochDay" ? epochOf(model.todayIso) : null;
     const dueDay = map.axis === "epochDay" && model.deadline ? epochOf(model.deadline.iso) : null;
+    const startMarkDay = map.axis === "epochDay" ? (rootStartDay?.day ?? null) : null;
     const axis = useMemo(
-        () => buildAxis(map, visibleCount, todayDay, width, rtl, dueDay),
-        [map, visibleCount, todayDay, width, rtl, dueDay]
+        () => buildAxis(map, visibleCount, todayDay, width, rtl, dueDay, undefined, startMarkDay),
+        [map, visibleCount, todayDay, width, rtl, dueDay, startMarkDay]
     );
     const lines = map.lines.slice(0, visibleCount);
     const rowCount = lines.reduce((m, l) => Math.max(m, l.row + 1), 1);
@@ -125,10 +141,12 @@ export const LineMapSvg = ({
     // later side when one goes past its end. Rows and titles stay where they were.
     const { move } = mover;
     const at = useDotAt(mover);
+    const startMove = startMover.move;
+    const startAt = useDotAt(startMover);
     const dayFor = (taskId: number, day: number) => {
-        if (!move) return day;
+        if (!move && !startMove) return day;
         // The dot in hand is drawn under the pointer, between two days if it is there.
-        if (taskId === move.taskId) return at ?? move.day;
+        if (taskId === move?.taskId) return at ?? move.day;
         const end = info.get(taskId)?.scheduled.end;
         return end ? epochOf(end) : day;
     };
@@ -136,21 +154,26 @@ export const LineMapSvg = ({
     const dueAt = useDotAt(dueMover);
     // Both drags of the map hold the page still under a finger.
     const keepDots = mover.keepStill;
+    const keepStarts = startMover.keepStill;
     const keepDue = dueMover.keepStill;
+    const keepRootStart = rootStartMover.keepStill;
     const keepStill = useCallback(
         (el: Element | null) => {
-            const dots = keepDots(el);
-            const line = keepDue(el);
-            return () => {
-                dots?.();
-                line?.();
-            };
+            const holds = [keepDots, keepStarts, keepDue, keepRootStart].map((keep) => keep(el));
+            return () => holds.forEach((release) => release?.());
         },
-        [keepDots, keepDue]
+        [keepDots, keepStarts, keepDue, keepRootStart]
+    );
+    const keepMarks = useCallback(
+        (el: Element | null) => {
+            const holds = [keepDue, keepRootStart].map((keep) => keep(el));
+            return () => holds.forEach((release) => release?.());
+        },
+        [keepDue, keepRootStart]
     );
     const grownTo = useRef(0);
     grownTo.current =
-        move || dueMover.move
+        move || startMove || dueMover.move
             ? Math.max(
                   grownTo.current,
                   ...map.stops.map((s) => Math.ceil(dayFor(s.taskId, s.day)) + 2),
@@ -172,16 +195,23 @@ export const LineMapSvg = ({
     // turns red as it goes.
     const dueMove = dueMover.move;
     const dueShown = dueAt ?? dueMove?.day ?? dueDay;
+    const rootStartAt = useDotAt(rootStartMover);
+    const rootStartMove = rootStartMover.move;
+    const startShown = rootStartAt ?? rootStartMove?.day ?? startMarkDay;
     // What a held dot is measured against is what is on the screen now. A map drawn anew under
     // the pointer (it grew, the window or the data changed) has the dot follow again.
     const viewRef = useRef(view);
     viewRef.current = view;
     const { refollow } = mover;
     const refollowDue = dueMover.refollow;
+    const refollowStart = startMover.refollow;
+    const refollowRootStart = rootStartMover.refollow;
     useLayoutEffect(() => {
         refollow();
         refollowDue();
-    }, [refollow, refollowDue, axis, view.width]);
+        refollowStart();
+        refollowRootStart();
+    }, [refollow, refollowDue, refollowStart, refollowRootStart, axis, view.width]);
     const dim = (id: number) => (chain && !chain.has(id) ? DIM : 1);
     const dateLabel = (day: number) => formatMonthDay(isoOfDay(day), locale) ?? "";
 
@@ -403,7 +433,7 @@ export const LineMapSvg = ({
     }, [drag, info, cancelLink]);
     // The handle stays from the press to the drop, whatever the pointer left or entered since,
     // and is carried at the end of the line (MIP-3173).
-    const handleId = move ? null : (held ?? handle.cardId);
+    const handleId = move || startMove ? null : (held ?? handle.cardId);
     const handlePoint = (): { x: number; y: number } | null => {
         if (handleId == null || !canLink(handleId)) return null;
         const dot = pointOf(handleId);
@@ -478,7 +508,7 @@ export const LineMapSvg = ({
     ];
     // Nothing shows on an archived project's arrow.
     const hotArrow =
-        !drag && !move
+        !drag && !move && !startMove
             ? arrows.find((a) => a.key === arrow.hot && canLink(a.first) && canLink(a.waiting))
             : undefined;
     const hotAction = () => {
@@ -508,7 +538,7 @@ export const LineMapSvg = ({
 
     // The box the card stands beside: the dot, its handle and its title together.
     const cardBox = () => {
-        if (move || drag) return null;
+        if (move || startMove || drag) return null;
         if (!cardStop || cardStop.line >= visibleCount) return null;
         const y = yOf(map.lines[cardStop.line].row);
         const place = labels.get(cardStop.taskId);
@@ -532,6 +562,10 @@ export const LineMapSvg = ({
     const pressDue = (e: React.PointerEvent) => {
         if (due && svgRef.current) due.mover.press(e, due.taskId, trackOf(svgRef.current));
     };
+    const pressRootStart = (e: React.PointerEvent) => {
+        if (rootStart && svgRef.current)
+            rootStart.mover.press(e, rootStart.taskId, trackOf(svgRef.current));
+    };
     const marks =
         todayDay != null && dueDay != null
             ? placeMarks(
@@ -541,6 +575,40 @@ export const LineMapSvg = ({
                   rtl
               )
             : null;
+
+    const startSaved = !!rootStartDay?.saved || !!rootStartMove;
+    const startText =
+        startShown != null && startSaved
+            ? fmt(text.startMark, {
+                  date: dateLabel(rootStartMove?.day ?? startMarkDay ?? startShown),
+              })
+            : "";
+    // Its words step aside from Today's and the due date's, on the side they have room.
+    const startLabelX = (() => {
+        if (!startText || startShown == null) return 0;
+        const half = labelWidth(startText) / 2;
+        let at = x(startShown);
+        const others = [
+            ...(todayDay != null
+                ? [{ x: marks?.today ?? x(todayDay), width: labelWidth(text.today) }]
+                : []),
+            ...(dueDay != null
+                ? [{ x: marks?.due ?? x(dueShown!), width: labelWidth(dueText) + 14 }]
+                : []),
+        ].sort((a, b) => b.x - a.x);
+        for (const other of others) {
+            const gap = half + other.width / 2 + 8;
+            if (Math.abs(at - other.x) < gap) at = other.x - gap;
+        }
+        if (at < half + 2) {
+            at = Math.max(half + 2, x(startShown));
+            for (const other of [...others].reverse()) {
+                const gap = half + other.width / 2 + 8;
+                if (Math.abs(at - other.x) < gap) at = other.x + gap;
+            }
+        }
+        return Math.min(at, view.width - half - 2);
+    })();
 
     // Arrow keys: along a line (in reading order), or to the nearest stop of the line above/below.
     const stopsBy = useMemo(
@@ -647,7 +715,7 @@ export const LineMapSvg = ({
     return (
         <>
             <Box
-                ref={keepDue}
+                ref={keepMarks}
                 component="svg"
                 style={{ width: view.width, height: AXIS_HEIGHT, marginBottom: -AXIS_HEIGHT }}
                 viewBox={`0 0 ${view.width} ${AXIS_HEIGHT}`}
@@ -660,11 +728,12 @@ export const LineMapSvg = ({
                     "& text": { fontFamily: "inherit" },
                     userSelect: "none",
                     WebkitTouchCallout: "none",
-                    "& [data-due-handle]": { outline: "none" },
-                    "& [data-due-handle]:focus-visible .due-box": {
-                        stroke: g.focus,
-                        strokeWidth: 2,
-                    },
+                    "& [data-due-handle], & [data-start-handle]": { outline: "none" },
+                    "& [data-due-handle]:focus-visible .due-box, & [data-start-handle]:focus-visible .due-box":
+                        {
+                            stroke: g.focus,
+                            strokeWidth: 2,
+                        },
                 }}
             >
                 <g aria-hidden="true">
@@ -716,6 +785,22 @@ export const LineMapSvg = ({
                         }}
                     />
                 )}
+                {startText && (
+                    <DueLabel
+                        editable={!!rootStart}
+                        hintId={`${hintId}-start`}
+                        kind="start"
+                        moving={!!rootStartMove}
+                        text={startText}
+                        tip={text.startDrag}
+                        x={startLabelX}
+                        onBlur={rootStartMover.onBlur}
+                        onPress={pressRootStart}
+                        onKeyDown={(e) => {
+                            if (rootStart) rootStart.mover.onKey(e, rootStart.taskId, rtl);
+                        }}
+                    />
+                )}
             </Box>
             <Box ref={keepStill} sx={{ position: "relative", width: "max-content" }}>
                 <Box
@@ -738,9 +823,21 @@ export const LineMapSvg = ({
                         userSelect: "none",
                         WebkitTouchCallout: "none",
                         // One cursor for the whole drag, also over the other stops.
-                        ...(move?.by === "pointer"
-                            ? { "&, & g[data-stop], & [data-dot]": { cursor: "ew-resize" } }
+                        ...(move?.by === "pointer" || startMove?.by === "pointer"
+                            ? {
+                                  "&, & g[data-stop], & [data-dot], & [data-start-handle]": {
+                                      cursor: "ew-resize",
+                                  },
+                              }
                             : {}),
+                        "& [data-start-handle]": {
+                            outline: "none",
+                            scrollMarginTop: `${AXIS_HEIGHT + 8}px`,
+                        },
+                        "& [data-start-handle]:focus-visible .start-hit": {
+                            stroke: g.focus,
+                            strokeWidth: 2,
+                        },
                         "& g[data-stop]:focus-visible .ring": {
                             stroke: g.focus,
                             strokeWidth: 3,
@@ -806,6 +903,32 @@ export const LineMapSvg = ({
                                 y2={height}
                             />
                         )}
+                        {startMarkDay != null && startSaved && (
+                            <line
+                                aria-hidden="true"
+                                data-testid="start-mark"
+                                stroke={g.text.secondary}
+                                strokeDasharray="1 4"
+                                strokeLinecap="round"
+                                strokeWidth={2}
+                                x1={x(startShown!)}
+                                x2={x(startShown!)}
+                                y1={AXIS_HEIGHT - 2}
+                                y2={height}
+                            />
+                        )}
+                        {rootStartMove && (
+                            <line
+                                data-testid="start-landing"
+                                pointerEvents="none"
+                                stroke={g.accent.solid}
+                                strokeWidth={1.5}
+                                x1={x(rootStartMove.day)}
+                                x2={x(rootStartMove.day)}
+                                y1={AXIS_HEIGHT - 2}
+                                y2={height}
+                            />
+                        )}
                         {/* Where a drop would put it. */}
                         {dueMove && (
                             <line
@@ -841,23 +964,36 @@ export const LineMapSvg = ({
                                     const s = task.scheduled;
                                     const endDay = epochOf(s.end ?? model.todayIso);
                                     const workStart = (end: number) =>
-                                        workStartDay(
-                                            end,
-                                            s.effortDays,
-                                            Math.min(
-                                                epochOf(s.start ?? s.end ?? model.todayIso),
-                                                end
-                                            ),
-                                            model.workingDays
-                                        );
+                                        s.savedStart
+                                            ? Math.min(epochOf(s.savedStart), end)
+                                            : workStartDay(
+                                                  end,
+                                                  s.effortDays,
+                                                  Math.min(
+                                                      epochOf(s.start ?? s.end ?? model.todayIso),
+                                                      end
+                                                  ),
+                                                  model.workingDays
+                                              );
                                     // Between two days, the work starts between their starts.
                                     const end = dayFor(task.taskId, endDay);
                                     const before = workStart(Math.floor(end));
                                     const after = workStart(Math.ceil(end));
+                                    // A start in hand is under the pointer.
                                     const from =
-                                        before + (after - before) * (end - Math.floor(end));
+                                        startMove?.taskId === task.taskId
+                                            ? Math.min(startAt ?? startMove.day, end)
+                                            : before + (after - before) * (end - Math.floor(end));
                                     // What lies past a due date is red: the task's own (a held
                                     // dot takes its new one along), or the map's.
+                                    // Days it runs beside what it waits on: a halo behind the line.
+                                    const overlap =
+                                        s.overlapUntil != null
+                                            ? Math.min(
+                                                  Math.max(epochOf(s.overlapUntil), from),
+                                                  end
+                                              )
+                                            : null;
                                     const own =
                                         task.dueDate && move?.taskId !== task.taskId
                                             ? epochOf(task.dueDate)
@@ -900,6 +1036,21 @@ export const LineMapSvg = ({
                                                                   main &&
                                                                       critical.has(prev!.taskId)
                                                               )
+                                                    }
+                                                />
+                                            )}
+                                            {overlap != null && (
+                                                <line
+                                                    data-overlap={task.taskId}
+                                                    opacity={0.35}
+                                                    strokeLinecap="round"
+                                                    strokeWidth={w + 9}
+                                                    x1={x(from)}
+                                                    x2={x(overlap)}
+                                                    y1={y}
+                                                    y2={y}
+                                                    stroke={
+                                                        s.pushed ? LATE_COLOR : LOOK_COLOR.waiting
                                                     }
                                                 />
                                             )}
@@ -971,6 +1122,16 @@ export const LineMapSvg = ({
                             tip={text.dueDrag}
                             x={x(dueShown!)}
                             onPress={pressDue}
+                        />
+                    )}
+                    {startMarkDay != null && (rootStart || startSaved) && rootStart && (
+                        <DueGrip
+                            height={height}
+                            hollow={!startSaved}
+                            kind="start"
+                            tip={text.startDrag}
+                            x={x(startShown!)}
+                            onPress={pressRootStart}
                         />
                     )}
                     {/* What the pointer can land on to remove a link. */}
@@ -1154,7 +1315,9 @@ export const LineMapSvg = ({
                                         )}
                                         {task.outsideWaits.length > 0 && (
                                             <path
-                                                d={`M${cx - (rtl ? -1 : 1) * (R + 7)},${y - 5} l5,5 l-5,5 l-5,-5 Z`}
+                                                // Above the start handle's place, which is
+                                                // beside the dot on a task of one day.
+                                                d={`M${cx - (rtl ? -1 : 1) * (R + 6)},${y - 14} l5,5 l-5,5 l-5,-5 Z`}
                                                 data-outside={s.taskId}
                                                 fill={g.surface.default}
                                                 stroke={g.text.secondary}
@@ -1188,6 +1351,83 @@ export const LineMapSvg = ({
                                 );
                             })
                     )}
+                    {/* A dot in hand says so where it was, too. */}
+                    {startMove && (
+                        <MoveMark
+                            date={moveText}
+                            fromX={x(startMove.from)}
+                            height={height}
+                            landX={x(startMove.day)}
+                            r={R}
+                            width={view.width}
+                            x={x(startAt ?? startMove.day)}
+                            y={yOf(
+                                map.lines[map.stopByTaskId.get(startMove.taskId)?.line ?? 0]
+                                    ?.row ?? 0
+                            )}
+                        />
+                    )}
+                    {/* Where each line starts, over the dots: its own place to take hold. */}
+                    {map.axis === "epochDay" &&
+                        lines.flatMap((line) =>
+                            map.stops
+                                .filter((s) => s.line === line.index)
+                                .map((s) => {
+                                    const task = info.get(s.taskId);
+                                    if (!task || task.done) return null;
+                                    const inHand = startMove?.taskId === s.taskId;
+                                    const day = inHand
+                                        ? (startAt ?? startMove.day)
+                                        : drawnStartDay(task.scheduled, model.workingDays);
+                                    const saved = !!task.scheduled.savedStart || inHand;
+                                    const movable = canMove(s.taskId);
+                                    if (day == null || (!movable && !saved)) return null;
+                                    const endX = x(dayFor(s.taskId, s.day));
+                                    return (
+                                        <g key={s.taskId} opacity={dim(s.taskId)}>
+                                            <StartHandle
+                                                hintId={`${hintId}-start`}
+                                                saved={saved}
+                                                tabIndex={s.taskId === tabStop ? 0 : -1}
+                                                taskId={s.taskId}
+                                                tip={text.startDrag}
+                                                x={startHandleX(x(day), endX, rtl)}
+                                                y={yOf(line.row)}
+                                                label={`${fmt(text.startMark, {
+                                                    date: dateLabel(Math.round(day)),
+                                                })}, ${task.displayId}`}
+                                                reach={startReach(
+                                                    Math.min(
+                                                        Math.abs(
+                                                            endX - startHandleX(x(day), endX, rtl)
+                                                        ),
+                                                        // The dot before it on the line.
+                                                        s.position > 0 ? view.dayPx : Infinity
+                                                    )
+                                                )}
+                                                onBlur={startMover.onBlur}
+                                                onKeyDown={(e) =>
+                                                    void startMover.onKey(e, s.taskId, rtl)
+                                                }
+                                                onPress={
+                                                    movable
+                                                        ? (e) => {
+                                                              if (!svgRef.current) return;
+                                                              hide();
+                                                              handle.hide();
+                                                              startMover.press(
+                                                                  e,
+                                                                  s.taskId,
+                                                                  trackOf(svgRef.current)
+                                                              );
+                                                          }
+                                                        : undefined
+                                                }
+                                            />
+                                        </g>
+                                    );
+                                })
+                        )}
                     {preview()}
                     <g aria-hidden="true" pointerEvents="none">
                         {froms.map((p) => (

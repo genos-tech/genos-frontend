@@ -21,6 +21,7 @@ import type { TaskTableProps } from "../types/tasks";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "test-token" }),
+    useOptionalAccessToken: () => "test-token",
 }));
 vi.mock("../features/integrations/components/PrStatusCell", () => ({
     PrStatusCell: () => null,

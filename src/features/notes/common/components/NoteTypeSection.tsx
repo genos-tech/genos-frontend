@@ -1,33 +1,32 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { Box, List, ListItem } from "@mui/joy";
 
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
-import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { useTranslation } from "../../../../i18n";
 import { g, type } from "../../../../theme/tokens";
+import { ActiveNoteTabRefContext } from "../context/ActiveNoteTabContext";
 import { DroppableHeader, type SidebarDndKind } from "../dnd/sidebarNoteDnd";
+import { sectionOfTab, type OpenNoteTab } from "../utils/openNote";
+import { useRevealNonce, useRevealSpace } from "../utils/sidebarReveal";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
+import { WhenNoteOpens } from "./WhenNoteOpens";
 
 interface NoteTypeSectionProps {
     title: string;
     noteType: number;
     icon: ReactNode;
     children: ReactNode;
-    useNM: NoteSidebarRowNM & Partial<Pick<NoteManagementState, "currentNoteType">>;
+    useNM: Pick<NoteSidebarRowNM, "setCurrentNoteType">;
     isDisabled?: boolean;
     /**
-     * Override "is the open note in this section?", which is otherwise the note's
-     * bucket matching this section's. Needed by the one case where a row
-     * renders outside its bucket's section: a folder another team shared
-     * with us keeps bucket 8 (it is a team note in storage and in every
-     * bucket-keyed lookup) but hangs under Shared Notes. Without this,
-     * opening one unfolds Team Notes — a section the row isn't in.
+     * The section the open tab's note is listed in. It decides what unfolds, never what is tinted:
+     * a section header is not a selection (MIP-1429), only the open note's own row is.
      *
-     * It decides what unfolds, never what is tinted: a section header is not a
-     * selection (MIP-1429). Only the open note's own row is.
+     * The sidebar passes its own, which knows the lists: a folder another team shared with us hangs
+     * under Shared Notes, though its notes are team notes everywhere else.
      */
-    isCurrent?: boolean;
+    sectionOf?: (tab: OpenNoteTab) => number;
     /**
      * Row actions on the header, a "+" that makes something in this family (MIP-1430). They
      * show on hover or keyboard focus, and always on touch, so the family row stays one quiet
@@ -50,24 +49,26 @@ export function NoteTypeSection({
     children,
     useNM,
     isDisabled = false,
-    isCurrent: isCurrentOverride,
+    sectionOf = sectionOfTab,
     actions,
     dropTarget,
 }: NoteTypeSectionProps) {
     const { t } = useTranslation();
-    const isCurrent = isCurrentOverride ?? useNM.currentNoteType === noteType;
-
-    // Initialize open state based on whether the open note is in this section
-    const [open, setOpen] = useState(isCurrent);
+    const holdsTab = (tab: OpenNoteTab) => sectionOf(tab) === noteType;
+    // Starts open when its note is open already: a section that opened a frame later would play its
+    // opening animation on every page load. The ref is read once; `WhenNoteOpens` does the rest.
+    const tabRef = useContext(ActiveNoteTabRefContext);
+    const [open, setOpen] = useState(() => !!tabRef?.current && holdsTab(tabRef.current));
+    const unfold = useCallback(() => setOpen(true), []);
     const [menuOpen, setMenuOpen] = useState(false);
 
-    // Auto-expand when the open note comes to live in this section
+    // "Show in sidebar" from the note header (MIP-3296): open this space again when it is the one
+    // asked for, even if the user folded it by hand.
+    const revealNonce = useRevealNonce();
+    const revealSpace = useRevealSpace();
     useEffect(() => {
-        // Setting an already open section open again is no change, so `open` is not read.
-        if (isCurrent) {
-            setOpen(true);
-        }
-    }, [isCurrent]);
+        if (revealNonce > 0 && revealSpace === noteType) setOpen(true);
+    }, [revealNonce, revealSpace, noteType]);
 
     const handleClick = () => {
         if (!isDisabled) {
@@ -127,6 +128,7 @@ export function NoteTypeSection({
 
     return (
         <ListItem component="li" sx={{ mt: 0.5, p: 0 }} nested>
+            <WhenNoteOpens holds={holdsTab} onOpens={unfold} />
             {dropTarget ? (
                 <DroppableHeader containerId={dropTarget.containerId} kind={dropTarget.kind}>
                     {(isDraggingOver) => header(isDraggingOver)}

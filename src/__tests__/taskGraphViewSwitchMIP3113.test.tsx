@@ -1,5 +1,5 @@
 /**
- * The task graph's view switch, "Open this first" and the schedule headline (MIP-3113).
+ * The task graph's view switch, the open-first pin and the schedule headline (MIP-3113).
  * Layout (the row at 390 px, `ar` right to left, light and dark) is checked by screenshot on
  * the design page, not here: jsdom has no layout.
  */
@@ -67,7 +67,7 @@ describe("TaskGraphViewFrame", () => {
         );
         expect(screen.getByText("canvas")).toBeTruthy();
         expect(screen.queryByRole("tablist")).toBeNull();
-        expect(screen.queryByRole("button", { name: "Open this first" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Open this view first" })).toBeNull();
     });
 
     it("switches views and moves the pin at once", () => {
@@ -89,8 +89,10 @@ describe("TaskGraphViewFrame", () => {
         expect(screen.getByText("headline")).toBeTruthy();
         fireEvent.click(screen.getByRole("tab", { name: /Graph/ }));
         expect(onSelect).toHaveBeenCalledWith("graph");
-        const pin = screen.getByRole("button", { name: "Open this first" });
+        const pin = screen.getByRole("button", { name: "Open this view first" });
         expect(pin.getAttribute("aria-pressed")).toBe("false");
+        // The icon alone (MIP-3209): the words are its name and its tooltip.
+        expect(pin.textContent).toBe("");
         fireEvent.click(pin);
         expect(onSetDefault).toHaveBeenCalledWith("runway");
     });
@@ -188,7 +190,7 @@ describe("copy in all seven languages", () => {
 
     it("writes the number of days in a language with one plural form", () => {
         const text = leaves(ja, "headline").beforeDue as string;
-        expect(fmt(text, { date: "12月16日", count: 2 })).toContain("期限の2稼働日前");
+        expect(fmt(text, { date: "12月16日", count: 2 })).toContain("締切の2稼働日前");
         const ar2 = leaves(ar, "headline").beforeDue as string;
         expect(fmt(ar2, { date: "x", count: 2 })).toContain("2 يوم");
     });

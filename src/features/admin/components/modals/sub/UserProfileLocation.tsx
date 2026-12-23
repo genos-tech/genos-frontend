@@ -27,6 +27,8 @@ type Props = {
     myself: UserProps;
     setMyself: (value: UserProps) => void;
     user?: UserProps;
+    /** The member profile's layer: the list opens at it. */
+    layer?: number;
 };
 
 /**
@@ -49,7 +51,7 @@ type Props = {
  * (its `value` was pinned to a constant, so the field always displayed
  * Japan regardless of what was stored), and had to be filled in by hand.
  */
-export const UserProfileLocation = ({ myself, setMyself, user }: Props) => {
+export const UserProfileLocation = ({ myself, setMyself, user, layer = 10001 }: Props) => {
     const { accessToken } = useAuth();
     const { t } = useTranslation();
 
@@ -122,7 +124,7 @@ export const UserProfileLocation = ({ myself, setMyself, user }: Props) => {
                     }}
                     slotProps={{
                         input: { autoComplete: "new-password" },
-                        listbox: { sx: { zIndex: 10001 } },
+                        listbox: { sx: { zIndex: layer } },
                     }}
                     autoHighlight
                     onClose={() => setListOpen(false)}

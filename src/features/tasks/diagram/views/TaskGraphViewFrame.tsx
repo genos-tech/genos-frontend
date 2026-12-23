@@ -1,11 +1,11 @@
 import { ReactNode, useMemo } from "react";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import PushPinRoundedIcon from "@mui/icons-material/PushPinRounded";
-import { Box, Button } from "@mui/joy";
+import { Box, IconButton } from "@mui/joy";
 
 import { TabStrip, type TabItem } from "../../../../components/ui/feedback/TabStrip";
 import { InfoTip } from "../../../../components/ui/InfoTip";
-import { fmt, useTranslation } from "../../../../i18n";
+import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import type { TaskGraphViewId } from "./taskGraphViews";
@@ -20,7 +20,7 @@ type Props = {
     views: readonly ViewOption[];
     active: TaskGraphViewId;
     onSelect: (id: TaskGraphViewId) => void;
-    /** The person's "Open this first" view. */
+    /** The view this person opens first. */
     defaultView: TaskGraphViewId;
     onSetDefault: (id: TaskGraphViewId) => void;
     /** Under the row, above the view: the schedule headline. Not drawn in Graph. */
@@ -29,13 +29,14 @@ type Props = {
 };
 
 /**
- * The frame the task graph's views plug into (MIP-3113): one row of views, "Open this first"
- * beside it, the headline of the schedule views, and the active view below. The row shows only
- * when two or more views exist, so with Graph alone the diagram looks as it did.
+ * The frame the task graph's views plug into (MIP-3113): one row of views, the pin that sets
+ * which view opens first beside it, the headline of the schedule views, and the active view
+ * below. The row shows only when two or more views exist, so with Graph alone the diagram looks
+ * as it did.
  *
- * "Open this first" sits outside the scrolling row so a narrow screen cannot scroll it away.
- * Pressing it moves the pin at once; on a phone it is the pin alone, with its name for
- * assistive tech.
+ * The pin sits outside the scrolling row so a narrow screen cannot scroll it away. It is the
+ * icon alone at every width (MIP-3209): the tooltip and its accessible name carry the words,
+ * and a filled pin says the view in front of you already opens first.
  */
 export const TaskGraphViewFrame = ({
     views,
@@ -73,7 +74,6 @@ export const TaskGraphViewFrame = ({
 
     if (!showRow) return <>{children}</>;
 
-    const activeLabel = views.find((v) => v.id === active)?.label ?? "";
     const isDefault = active === defaultView;
     const buttonLabel = isDefault ? text.opensFirst : text.openFirst;
 
@@ -101,41 +101,28 @@ export const TaskGraphViewFrame = ({
                 </Box>
                 <InfoTip
                     placement="bottom"
+                    title={buttonLabel}
                     control={
-                        <Button
+                        <IconButton
                             aria-label={buttonLabel}
                             aria-pressed={isDefault}
                             color="neutral"
                             size="sm"
+                            sx={{ flexShrink: 0 }}
                             variant="plain"
-                            startDecorator={
-                                isDefault ? (
-                                    <PushPinRoundedIcon
-                                        sx={{ fontSize: 16, color: g.accent.text }}
-                                    />
-                                ) : (
-                                    <PushPinOutlinedIcon sx={{ fontSize: 16 }} />
-                                )
-                            }
-                            sx={{
-                                flexShrink: 0,
-                                color: isDefault ? g.text.primary : g.text.secondary,
-                                // The words go on a phone: the pin and its name stay.
-                                "--Button-gap": { xs: "0px", sm: "0.5rem" },
-                                px: { xs: 1, sm: 1.25 },
-                            }}
                             onClick={() => {
                                 if (!isDefault) onSetDefault(active);
                             }}
                         >
-                            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-                                {buttonLabel}
-                            </Box>
-                        </Button>
+                            {isDefault ? (
+                                <PushPinRoundedIcon sx={{ fontSize: 18, color: g.accent.text }} />
+                            ) : (
+                                <PushPinOutlinedIcon
+                                    sx={{ fontSize: 18, color: g.text.secondary }}
+                                />
+                            )}
+                        </IconButton>
                     }
-                    title={fmt(isDefault ? text.opensFirstHint : text.openFirstHint, {
-                        view: activeLabel,
-                    })}
                 />
             </Box>
             {active !== "graph" && headline}

@@ -4,7 +4,10 @@ import { useLocation } from "react-router-dom";
 
 import { connectApp } from "../i18n/locales/en/connectApp";
 import {
+    CLAUDE_DIRECTORY_URL,
+    CLAUDE_PLUGIN_DIRECTORY_URL,
     claudeCodeAddCommand,
+    GLAMA_CONNECTOR_URL,
     mcpCoreUrl,
     mcpServerUrl,
     PLUGIN_COMMANDS,
@@ -153,8 +156,8 @@ const COMPARE_ROWS: [string, string, string][] = [
     ["All Genos tools", "Yes (day-to-day tools at /mcp/core)", "Yes (the whole catalog at /mcp)"],
     ["The 3 server commands: catch_me_up, plan_my_day, make_html_note", "Yes", "Yes"],
     ["Genos Hub skills, run by asking in words", "Yes", "Yes"],
-    ["The 17 /genos: skills and the role packs", "Yes", "No"],
-    ["/genos:setup rules and hooks", "Yes", "No"],
+    ["The /genos: skills and the role packs", "Yes", "No"],
+    ["/genos:setup rules and hooks, in Claude Code", "Yes", "No"],
     [
         "Made for",
         "A person working in Claude Code, claude.ai or Claude Desktop",
@@ -419,10 +422,25 @@ export default function DevelopersPage() {
 
                                 <h4>{connectApp.claudeTitle}</h4>
                                 <ol>
-                                    {connectApp.claudeSteps.map((step) => (
-                                        <li key={step}>{step}</li>
+                                    {connectApp.claudeSteps.map((step, i) => (
+                                        <li key={step}>
+                                            {step}
+                                            {i === 0 && (
+                                                <>
+                                                    {" "}
+                                                    <a
+                                                        href={CLAUDE_DIRECTORY_URL}
+                                                        rel="noopener noreferrer"
+                                                        target="_blank"
+                                                    >
+                                                        {connectApp.claudeDirectoryLink}
+                                                    </a>
+                                                </>
+                                            )}
+                                        </li>
                                     ))}
                                 </ol>
+                                <p className="lp-small">{connectApp.claudeFallback}</p>
 
                                 <h4>{connectApp.claudeCodeTitle}</h4>
                                 <ol>
@@ -442,11 +460,11 @@ export default function DevelopersPage() {
                                 <p>{connectApp.pluginDesktopLabel}</p>
                                 <p>
                                     <a
-                                        href={PLUGIN_ZIP_URL}
+                                        href={CLAUDE_PLUGIN_DIRECTORY_URL}
                                         rel="noopener noreferrer"
                                         target="_blank"
                                     >
-                                        {connectApp.pluginZipLink}
+                                        {connectApp.pluginDirectoryLink}
                                     </a>
                                     {" · "}
                                     <a
@@ -455,6 +473,16 @@ export default function DevelopersPage() {
                                         target="_blank"
                                     >
                                         {connectApp.pluginRepoLink}
+                                    </a>
+                                </p>
+                                <p className="lp-small">
+                                    {connectApp.pluginZipFallback}{" "}
+                                    <a
+                                        href={PLUGIN_ZIP_URL}
+                                        rel="noopener noreferrer"
+                                        target="_blank"
+                                    >
+                                        {connectApp.pluginZipLink}
                                     </a>
                                 </p>
                                 <p className="lp-small">{connectApp.pluginNote}</p>
@@ -466,6 +494,17 @@ export default function DevelopersPage() {
                                 <p>{connectApp.plan}</p>
                                 <p>{connectApp.revoke}</p>
                                 <p className="lp-small">{connectApp.menuNote}</p>
+                                <p className="lp-small">
+                                    Genos is also listed on{" "}
+                                    <a
+                                        href={GLAMA_CONNECTOR_URL}
+                                        rel="noopener noreferrer"
+                                        target="_blank"
+                                    >
+                                        Glama
+                                    </a>
+                                    , a public directory of MCP servers.
+                                </p>
 
                                 <h3 id="scripts-and-automation">
                                     Scripts and automation (API key)

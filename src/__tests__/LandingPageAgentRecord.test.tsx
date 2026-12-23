@@ -15,7 +15,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HOME_COPY } from "../lp/copy/home";
-import { shotRect } from "../lp/kit/shots";
+import { CLIPS } from "../lp/kit/clips";
 import LandingPage from "../lp/LandingPage";
 
 const LANGS = ["en", "ja"] as const;
@@ -102,53 +102,15 @@ describe("the agent-record top of /home", () => {
         expect(hero.querySelector(".lp-transcript, .lp-msg")).toBeNull();
     });
 
-    it.each(LANGS)("%s: the hero shows the real screenshot, loaded first", (lang) => {
-        const { container } = renderHome(lang);
-        const img = container.querySelector(".lp-hero .lp-shot__light img") as HTMLImageElement;
-        expect(img.getAttribute("src")).toBe(`/lp/shots/${lang}/record.webp`);
-        expect(img.getAttribute("loading")).toBe("eager");
-        expect(img.getAttribute("alt")).toBe(HOME_COPY[lang].hero.alt);
-    });
-
     it.each(LANGS)(
-        "%s: the hero has a dark picture (lazy) and a phone crop of each, picked by the window and theme",
+        "%s: the hero shows the film's still first, and offers the whole film",
         (lang) => {
             const { container } = renderHome(lang);
-            const dark = container.querySelector(
-                ".lp-hero .lp-shot__dark img"
-            ) as HTMLImageElement;
-            expect(dark.getAttribute("src")).toBe(`/lp/shots/${lang}/record-dark.webp`);
-            expect(dark.getAttribute("loading")).toBe("lazy");
-            expect(dark.getAttribute("alt")).toBe(HOME_COPY[lang].hero.alt);
-            // The phone crops are <source>s under 640 px (the width lp.css stacks the labels at).
-            const sources = [...container.querySelectorAll(".lp-hero picture source")].map(
-                (el) => [el.getAttribute("media"), el.getAttribute("srcset")]
-            );
-            expect(sources).toEqual([
-                ["(max-width: 640px)", expect.stringContaining(`/${lang}/record-phone.webp`)],
-                ["(max-width: 640px)", expect.stringContaining(`/${lang}/record-phone-dark.webp`)],
-            ]);
-            expect(sources[0][1]).toContain("record-phone@2x.webp");
-        }
-    );
-
-    it.each(LANGS)(
-        "%s: the hero labels are real text over the picture, in the language",
-        (lang) => {
-            const { container } = renderHome(lang);
-            const tags = [
-                ...container.querySelectorAll(".lp-hero .lp-proof__tag"),
-            ] as HTMLElement[];
-            const copy = HOME_COPY[lang].hero.callouts;
-            expect(tags.map((tag) => tag.textContent)).toEqual([copy.claude, copy.you]);
-            // Not hidden from a screen reader, and placed by fractions of the picture.
-            for (const tag of tags) {
-                expect(tag.closest("[aria-hidden]")).toBeNull();
-                expect(tag.style.getPropertyValue("--x")).not.toBe("");
-                expect(tag.style.getPropertyValue("--y")).not.toBe("");
-            }
-            // The labels name the Claude mark and the person; the mark copy stays the app's own file.
-            expect(tags[0].querySelector("img")?.getAttribute("alt")).toBe("");
+            const img = container.querySelector(".lp-hero img") as HTMLImageElement;
+            expect(img.getAttribute("src")).toBe("/lp/clips/hero-loop.webp");
+            expect(img.getAttribute("fetchpriority")).toBe("high");
+            expect(img.getAttribute("alt")).toBe(CLIPS["hero-loop"][lang]);
+            expect(container.querySelector(".lp-hero .lp-film-btn")).not.toBeNull();
         }
     );
 
@@ -158,23 +120,6 @@ describe("the agent-record top of /home", () => {
         expect(paragraphs).toHaveLength(2);
         expect(HOME_COPY[lang].hero.sub.split("\n\n")).toHaveLength(2);
     });
-
-    it.each(["en", "ja"] as const)(
-        "%s: the labels point inside the picture where the retake measured them",
-        (lang) => {
-            const { callouts } = shotRect("record", lang);
-            expect(callouts).toBeDefined();
-            for (const key of ["claude", "you"] as const) {
-                const point = callouts![key];
-                expect(point.x).toBeGreaterThan(0);
-                expect(point.x).toBeLessThan(0.85); // room for the label before the time stamp
-                expect(point.y).toBeGreaterThan(0);
-                expect(point.y).toBeLessThan(1);
-            }
-            // The claude label is at a marked row above the unmarked one it is compared with.
-            expect(callouts!.claude.y).toBeLessThan(callouts!.you.y);
-        }
-    );
 
     it.each(LANGS)("%s: Connect Claude opens the steps, and the demo button stays", (lang) => {
         renderHome(lang);
@@ -239,19 +184,16 @@ describe("the agent-record top of /home", () => {
         expect(container.querySelectorAll("#how .lp-how__step")).toHaveLength(3);
     });
 
-    it("the English is marked for Ken's review and the callout wording as a draft", () => {
+    it("the English is marked for Ken's review", () => {
         // Ken's final English (2026-11-20) is a translation he re-checks: every English string of the
-        // new top carries TODO(copy: Ken's final English; Ken to review). The callouts over the hero
-        // picture are the page author's draft in both languages (TODO(copy)). A source read, because
+        // new top carries TODO(copy: Ken's final English; Ken to review). A source read, because
         // comments are not among a module's values.
         const source = readFileSync(join(__dirname, "..", "lp", "copy", "home.ts"), "utf8");
         const english = source.match(/TODO\(copy: Ken's final English; Ken to review\)/g) ?? [];
         expect(english.length).toBeGreaterThanOrEqual(40);
-        const drafts = source.match(/TODO\(copy\): draft wording/g) ?? [];
-        expect(drafts).toHaveLength(2);
         expect(source).not.toMatch(/Ken decides the sentences/);
-        // The four English lines softened from Ken's draft say so where they are.
-        expect(source.match(/SOFTENED from Ken's draft/g) ?? []).toHaveLength(4);
+        // The three English lines softened from Ken's draft say so where they are.
+        expect(source.match(/SOFTENED from Ken's draft/g) ?? []).toHaveLength(3);
     });
 
     it("the new top comes first, and every earlier section is still on the page, in its old order", () => {
@@ -381,7 +323,7 @@ describe("the team section (MIP-1738)", () => {
     });
 
     it.each(LANGS)(
-        "%s: one heading and one paragraph, after the one-person story, nothing to click",
+        "%s: one heading and one paragraph, after the one-person story, no link away",
         (lang) => {
             const { container } = renderHome(lang);
             const section = container.querySelector("#team") as HTMLElement;
@@ -389,7 +331,9 @@ describe("the team section (MIP-1738)", () => {
             expect(section.querySelector("h2")?.textContent).toBe(HOME_COPY[lang].team.title);
             expect(section.querySelector("p")?.textContent).toBe(HOME_COPY[lang].team.body);
             expect(section.querySelectorAll("h2, p")).toHaveLength(2);
-            expect(section.querySelectorAll("a, button")).toHaveLength(0);
+            // Only the clip's own two tools (pause, enlarge): nothing leads away from the page.
+            expect(section.querySelectorAll("a")).toHaveLength(0);
+            expect(section.querySelectorAll("button:not(.lp-clip button)")).toHaveLength(0);
         }
     );
 
@@ -425,7 +369,7 @@ describe("the lines the first wording pass left (MIP-1753 follow-up)", () => {
         }
         expect(read("src/lp/DevelopersPage.tsx")).toContain("Connect Claude to it and it can");
         expect(read("src/i18n/locales/en/featuresPage.ts")).toContain(
-            "Connect Claude Code with one address and a key"
+            "Connect Claude Code and sign in with your Genos account: no keys to copy"
         );
     });
 });

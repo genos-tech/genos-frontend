@@ -7,6 +7,8 @@ import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { ChatNoteMetaProps, MyNoteMetaProps, TaskNoteMetaProps } from "../../../../types/notes";
+import { useNoteRowTags } from "../../tags/noteTagsStore";
+import { withNoteTags } from "../../tags/withNoteTags";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import { isHtmlNote } from "../utils/htmlNote";
@@ -41,6 +43,8 @@ function FavoriteNoteItemComponent({
     const { t } = useTranslation();
     const { isUnread, markRead } = useNoteUnread();
     const hasUnread = isUnread(noteType, note.noteId);
+    // MIP-3276: the first tag and a "+N", on the second line.
+    const tags = useNoteRowTags(noteType, note.noteId);
 
     const contextTab = useActiveNoteTab();
     const isSelected = isNoteOpen(
@@ -75,8 +79,8 @@ function FavoriteNoteItemComponent({
         <NavItem
             icon={<NoteKindIcon note={note} />}
             label={note.title || t.notes.defaults.untitled}
-            lines={subLabel ? 2 : 1}
-            secondary={subLabel}
+            lines={subLabel || tags.length > 0 ? 2 : 1}
+            secondary={withNoteTags(subLabel, tags)}
             selected={isSelected}
             trailing={trailing}
             unread={hasUnread}

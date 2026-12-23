@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
+import { taskNotePath } from "../../../../utils/note";
 import { isPersonalNoteBucket } from "../utils/noteTypeAlias";
 
 // Note type constants
@@ -153,7 +154,7 @@ export const notePathForOpenNote = (state: OpenNoteState): string | null => {
     }
     if (currentNoteType === 2 && currentTaskNote) {
         const { projectId, taskId, noteId } = currentTaskNote;
-        return `/workspace/notes/task/project/${projectId}/task/${taskId}/note/${noteId}`;
+        return taskNotePath(projectId, taskId, noteId);
     }
     if (currentNoteType === 3 && currentChatNote) {
         const { chatType, chatId, threadId, noteId } = currentChatNote;
@@ -222,8 +223,8 @@ export const useNoteRouting = ({ useNM, isActiveRoute }: UseNoteRoutingProps) =>
 
     // Navigate to a task note
     const navigateToTaskNote = useCallback(
-        (projectId: number, taskId: number, noteId: number) => {
-            navigate(`/workspace/notes/task/project/${projectId}/task/${taskId}/note/${noteId}`);
+        (projectId: number, taskId: number | null, noteId: number) => {
+            navigate(taskNotePath(projectId, taskId, noteId));
         },
         [navigate]
     );

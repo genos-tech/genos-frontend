@@ -12,7 +12,7 @@ import { fireEvent, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { blogBodies } from "../../scripts/lpSeo";
+import { pageBodies, type RenderedText } from "../../scripts/lpSeo";
 import { createSpaServer } from "../../scripts/serve-spa.mjs";
 import AboutPage from "../lp/AboutPage";
 import articlesManifest from "../lp/blog/articles.json";
@@ -20,6 +20,7 @@ import { ABOUT_COPY } from "../lp/copy/about";
 import { SHOT_NAMES } from "../lp/kit/shots";
 import { buildSeoPages } from "../lp/seo/pageHeads";
 import { ABOUT_META } from "../lp/seo/pageMeta";
+import { renderAll } from "../lp/seo/prerender";
 import { routeFor } from "../lp/seo/routes";
 
 const root = resolve(__dirname, "../..");
@@ -38,11 +39,16 @@ const everyString = (v: unknown): string[] =>
 let dist: string;
 let server: Server;
 let base: string;
+let rendered: RenderedText[];
 
 beforeAll(async () => {
     dist = mkdtempSync(join(tmpdir(), "genos-about-"));
     writeFileSync(join(dist, "index.html"), template);
-    const pages = buildSeoPages(template, articles, {}, blogBodies(root));
+    rendered = await renderAll();
+    // The static render chooses each language by writing it here; the page tests start unset.
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/");
+    const pages = buildSeoPages(template, articles, {}, pageBodies(root, rendered));
     for (const p of pages) {
         mkdirSync(dirname(join(dist, p.file)), { recursive: true });
         writeFileSync(join(dist, p.file), p.html);
@@ -54,7 +60,7 @@ beforeAll(async () => {
     server = createSpaServer(dist);
     await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-});
+}, 120_000);
 
 afterAll(() => {
     server.close();
@@ -69,6 +75,7 @@ describe("/about route", () => {
     it.each([
         ["en", "/about"],
         ["ja", "/about?lang=ja"],
+        ["ja", "/ja/about"],
     ] as const)(
         "%s: is in the manifest and answers 200 with its own title",
         async (lang, target) => {
@@ -79,6 +86,21 @@ describe("/about route", () => {
             expect(doc.title).not.toBe(template.match(/<title>([^<]*)<\/title>/)?.[1]);
         }
     );
+
+    it.each([
+        ["en", "/about"],
+        ["ja", "/ja/about"],
+    ] as const)("%s: serves the page's own words without JavaScript", async (lang, target) => {
+        const doc = new DOMParser().parseFromString(
+            await (await fetch(base + target)).text(),
+            "text/html"
+        );
+        const served = doc.querySelector("[data-page-static]")?.textContent ?? "";
+        const c = ABOUT_COPY[lang];
+        for (const words of [c.title, c.lead, c.whoSub, c.press.shortText]) {
+            expect(served).toContain(words);
+        }
+    });
 });
 
 const page = (entry = "/about") =>
@@ -120,11 +142,12 @@ describe("about copy", () => {
 });
 
 describe("AboutPage", () => {
-    it("shows the three places Ken still has to fill", () => {
+    it("shows the two places Ken still has to fill, and no photo box", () => {
         const { container } = page();
-        for (const key of ["photo", "name", "bio"]) {
+        for (const key of ["name", "bio"]) {
             expect(container.querySelector(`[data-placeholder="${key}"]`), key).not.toBeNull();
         }
+        expect(container.querySelector('[data-placeholder="photo"]')).toBeNull();
     });
 
     it("links a way to reach a person and the press section", () => {

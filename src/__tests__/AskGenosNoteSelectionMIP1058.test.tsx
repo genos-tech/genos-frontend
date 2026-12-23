@@ -17,9 +17,15 @@ import type { AgentMentionRef } from "../features/agentQA/mentions/types";
 import { onAskGenosAboutSelection } from "../features/spotlight/askGenosAbout";
 import { enFull as en } from "../i18n/locales/en/full";
 
-const selected = vi.hoisted(() => ({ text: "" }));
+const selected = vi.hoisted(() => ({ text: "", blockIds: [] as string[] }));
 vi.mock("@blocknote/react", () => ({
-    useBlockNoteEditor: () => ({ getSelectedText: () => selected.text }),
+    useBlockNoteEditor: () => ({
+        getSelectedText: () => selected.text,
+        getSelection: () =>
+            selected.blockIds.length
+                ? { blocks: selected.blockIds.map((id) => ({ id })) }
+                : undefined,
+    }),
     useComponentsContext: () => ({
         FormattingToolbar: {
             Button: ({
@@ -39,7 +45,10 @@ vi.mock("@blocknote/react", () => ({
     }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    selected.blockIds = [];
+});
 
 const NOTE: AgentMentionRef = { kind: "note", noteType: 1, noteId: 9, label: "Plan" };
 
@@ -69,6 +78,21 @@ describe("the toolbar button", () => {
         fireEvent.click(screen.getByRole("button"));
         off();
         expect(heard).not.toHaveBeenCalled();
+    });
+
+    it("also hands over the ids of the blocks the selection covers (MIP-3275)", () => {
+        selected.text = "the launch is Friday";
+        selected.blockIds = ["b1", "b2", "b1"];
+        render(<AskGenosToolbarButton source={NOTE} />);
+        const heard = vi.fn();
+        const off = onAskGenosAboutSelection(heard);
+        fireEvent.click(screen.getByRole("button"));
+        off();
+        expect(heard).toHaveBeenCalledWith({
+            text: "the launch is Friday",
+            from: NOTE,
+            blocks: ["b1", "b2"],
+        });
     });
 
     it("works without a source (the passage then goes alone)", () => {

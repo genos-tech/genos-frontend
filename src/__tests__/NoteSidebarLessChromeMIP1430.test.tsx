@@ -114,6 +114,7 @@ describe("a family row", () => {
     it("keeps folding when the row is clicked, and the actions do not fold it", () => {
         render(section({ actions: () => <button aria-label="New">+</button> }));
         const row = screen.getByRole("button", { name: /My Notes/ });
+        fireEvent.click(row);
         expect(row.getAttribute("aria-expanded")).toBe("true");
         fireEvent.click(screen.getByRole("button", { name: "New" }));
         expect(row.getAttribute("aria-expanded")).toBe("true");

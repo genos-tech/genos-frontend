@@ -2344,10 +2344,8 @@ export const tasks = {
             runway: "Runway",
             lineMap: "Line map",
             workload: "Workload",
-            openFirst: "Open this first",
+            openFirst: "Open this view first",
             opensFirst: "Opens first",
-            openFirstHint: "Open {view} first every time you open a task graph",
-            opensFirstHint: "{view} opens first",
         },
         headline: {
             lands: "Finishes {date}",
@@ -2361,7 +2359,7 @@ export const tasks = {
                 "Finishes {date}, {count, plural, one {# working day} other {# working days}} after the due date",
             afterSprint:
                 "Finishes {date}, {count, plural, one {# working day} other {# working days}} after the sprint end",
-            late: "{count, plural, one {# task past its due date} other {# tasks past their due date}}",
+            late: "{count, plural, one {# task late} other {# tasks late}}",
             over: "{count, plural, one {# task over} other {# tasks over}}",
             noSpare: "{count} with no spare day",
             estimated: "{count} estimated",
@@ -2376,6 +2374,7 @@ export const tasks = {
             late: "Late",
             start: "Start",
             startLabel: "Start {task}",
+            shouldStart: "Should have started",
             waitsOn: "Blocked by {tasks}",
             waitsOutside:
                 "Blocked by {count, plural, one {# task} other {# tasks}} outside this graph",
@@ -2486,7 +2485,7 @@ export const tasks = {
                 empty: "The milestone is open but has no open task, so there is nothing to judge yet.",
                 attention: "Late, or will miss its date.",
                 cannot: "No due date, or no open tasks: there is nothing to judge.",
-                finish: "A date Genos worked out, not one anyone set: from task due dates where there are any, else effort level and what blocks each task, Monday to Friday. Tasks can run side by side, so the real date can be later.",
+                finish: "A date Genos worked out, not one anyone set: from task due dates where there are any, else effort level and what blocks each task, on the project's working days. Tasks can run side by side, so the real date can be later.",
                 closedOf:
                     "Closed tasks out of all tasks, over the open milestones. Rejected and deleted tasks are left out.",
                 progress:
@@ -2529,6 +2528,15 @@ export const tasks = {
             dueSet: "Due date set to {date}",
             dueMoved: "Due date moved to {date}",
             dueDrag: "Drag to change the due date",
+            startDrag: "Drag to set the start date",
+            startMark: "Starts {date}",
+            startSet: "Start date set to {date}",
+            startMoved: "Start date moved to {date}",
+            setStart: "Set start date",
+            editDates: "Edit dates of {id}",
+            datesSaved: "Dates saved",
+            legendStart: "Start",
+            beforeMilestone: "Starts before the milestone",
             linkHandle: "Drag onto the task blocked by “{first}”",
             linkHint: "Drop on the task blocked by {first}",
             linkPreview: "{waiting} will be blocked by {first}",
@@ -2544,13 +2552,15 @@ export const tasks = {
             pickerNone: "No matching task",
             moving: "Due {date}. Press Enter to save or Escape to cancel.",
             moveHint: "Shift with the left or right arrow changes the due date.",
+            movingStart: "Start {date}. Press Enter to save or Escape to cancel.",
+            startHint: "Shift with the left or right arrow changes the start date.",
             cannotMove: "This project is archived, so its dates cannot change.",
             legendOutsideMilestone: "Other milestone",
             legendOutsideTask: "Outside this graph",
             summary: {
                 dueAfterParent:
                     "{count, plural, one {# task is due after its parent task.} other {# tasks are due after their parent task.}}",
-                hint: "Genos works this out from the links between tasks. A task finishes on its due date, later if its blocker finishes later, or on a date worked out from its effort level. Working days are Monday to Friday.",
+                hint: "Genos works this out from the links between tasks. A task finishes on its due date, later if its blocker finishes later, or on a date worked out from its effort level. Only the project's working days are counted.",
                 decides: "The thick line ending with “{task}” sets this date.",
             },
             sure: {
@@ -2589,7 +2599,11 @@ export const tasks = {
                 slack: "The faint tail shows how much later the last task on the line could finish without using up its spare days.",
                 critical:
                     "The thick line ends last, so it sets when all of this ends: a delay on it can move that date.",
-                late: "“!” means the due date has passed. Genos expects the task on the next working day at the earliest. On a line, red is the part past a due date.",
+                late: "“!” means the task cannot finish by its due date: the date has passed, what blocks it ends too late, or it starts after it. On a line, red is the part past a due date.",
+                start: "Where a task starts. Filled: a start date is set. Hollow: estimated by Genos. Drag it to set the start date.",
+                startAfterDue: "The start date is after the due date ({due}).",
+                overlap: "Still open when this task is set to start.",
+                beforeMilestone: "Its start date is earlier than the milestone’s.",
                 showRest:
                     "{count, plural, one {# line with more spare days is hidden. Press to draw it too.} other {# lines with more spare days are hidden. Press to draw them too.}}",
                 showFewer: "Goes back to the {count} lines with the fewest spare days.",
@@ -2630,10 +2644,10 @@ export const tasks = {
                 "Tasks marked “over” in the list: they are expected to finish after the latest day they can. Tasks past their own due date are counted here too.",
             lands: "“Finishes” is the day Genos expects the last open task here to finish, from due and start dates, effort levels and which tasks block which.",
             landsDue:
-                "“Finishes” is the day Genos expects the last open task here to finish. It is compared, in working days (Monday to Friday), with the due date of this graph’s milestone or task.",
+                "“Finishes” is the day Genos expects the last open task here to finish. It is compared, in the project's working days, with the due date of this graph’s milestone or task.",
             landsSprint:
                 "“Finishes” is the day Genos expects the last open task here to finish. There is no due date, so it is compared, in working days, with the sprint end.",
-            late: "Open tasks whose due date has passed. Genos expects each to finish on the next working day at the earliest.",
+            late: "Open tasks that cannot finish by their due date: it has passed, what blocks them ends too late, or they start after it.",
             noSpare:
                 "Tasks with 0 spare days. If one finishes even a day later than expected, the finish moves back or a due date is missed.",
             estimated:
@@ -2643,6 +2657,7 @@ export const tasks = {
             groupWaiting:
                 "Tasks that are Pending or Blocked, or blocked by a task that is still open. Fewest spare days first.",
             groupDone: "Finished tasks. They are listed while closed tasks are shown.",
+            shouldStart: "The start date has passed and the task is still Open.",
             estimatedDate:
                 "Estimated by Genos, because this task has no due date: it starts today, on its start date or after what it is blocked by (whichever is latest), and takes 1 to 5 working days by its effort level (1 if none). Not saved until you set a date.",
             dueDate: "Expected finish: the due date set on this task.",
@@ -2730,6 +2745,7 @@ export const tasks = {
             addTaskToMilestone: "Add task under this milestone",
             // ModalTaskDiagram chrome.
             hideClosed: "Hide closed and rejected tasks",
+            changeWorkingDays: "Change working days",
             showClosed: "Show closed and rejected tasks",
             close: "Close",
             // DiagramLegend collapse / expand chevron.

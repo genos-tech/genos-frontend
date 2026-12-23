@@ -680,6 +680,10 @@ export const hi: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "मुख्य नेविगेशन",
         unreadTab: "{label}, {count} अपठित",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} प्रश्न आपके उत्तर की प्रतीक्षा में",
+        unreadTabQuestions:
+            "{label}, कुल {count}, जिनमें {questions} प्रश्न आपके उत्तर की प्रतीक्षा में",
         nav: {
             inbox: "इनबॉक्स",
             chats: "चैट",
@@ -959,7 +963,7 @@ export const hi: DeepPartial<FullMessages> = {
             defaultFor: "{team} को डिफ़ॉल्ट टीम बनाएँ",
             removeTeam: "हटाएँ",
             removeTeamNamed: "इस ऐप से {team} हटाएँ",
-            // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Connect to Claude, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "AI ऐप कनेक्ट करें",
                 intro: "API कुंजी की ज़रूरत नहीं है। एक बार कनेक्ट करें: अपने ऐप में Genos जोड़ें, कहे जाने पर साइन इन करें, फिर चुनें कि ऐप क्या कर सकता है।",
@@ -971,8 +975,11 @@ export const hi: DeepPartial<FullMessages> = {
                 codeLabel: "चलाने के लिए कमांड",
                 copyCommandAria: "कमांड कॉपी करें",
                 claudeTitle: "claude.ai और Claude Desktop",
+                claudeDirectoryLink: "डायरेक्टरी में Genos खोलें",
+                claudeFallback:
+                    "Genos नहीं मिल रहा, या आपका संगठन डायरेक्टरी सीमित करता है? तो पते से जोड़ें: Plugins खोलें (या Customize, फिर Connectors), Add दबाएँ, फिर Add custom connector चुनें, ऊपर दिया गया पता चिपकाएँ, Continue और फिर Add दबाएँ। फिर चरण 2 की तरह साइन इन करें।",
                 claudeSteps: [
-                    "Claude में Customize खोलें, फिर Connectors, Add custom connector चुनें और ऊपर दिया गया पता चिपकाएँ।",
+                    "Claude में डायरेक्टरी में Genos खोलें (यह एक Community कनेक्टर है) और पेज पर जो दिखे, वह Connect to Claude या Add दबाएँ।",
                     "Claude के कहने पर Genos में साइन इन करें, टीम चुनें और यह कि ऐप क्या कर सकता है (पढ़ना, बदलाव करना और हटाना, जो शुरू में अनचेक रहता है), फिर “अनुमति दें” दबाएँ।",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -994,12 +1001,15 @@ export const hi: DeepPartial<FullMessages> = {
                 pluginTitle: "claude.ai और Claude Desktop में वैकल्पिक: Genos प्लगइन",
                 pluginIntro:
                     "प्लगइन Genos की ऐसी स्किल जोड़ता है जिन्हें आप नाम से बुलाते हैं, जैसे /genos:catchup। Claude Code को यह ऊपर के चरणों में मिल जाता है। कनेक्शन इसके बिना भी काम करता है।",
-                pluginCopyAria: "Copy the plugin commands",
+                pluginCopyAria: "प्लगइन के कमांड कॉपी करें",
                 pluginDesktopLabel:
-                    "claude.ai or Claude Desktop: download the zip, then upload it under Customize, Plugins.",
-                pluginRepoLink: "Plugin page on GitHub",
-                pluginZipLink: "Download the zip",
-                pluginNote: "The plugin needs the same plan as the connector: Core or above.",
+                    "/genos: स्किल पाने के लिए, Claude की डायरेक्टरी में Genos प्लगइन खोलें और पेज पर जो दिखे, वह Add या Install दबाएँ।",
+                pluginDirectoryLink: "डायरेक्टरी में Genos प्लगइन खोलें",
+                pluginZipFallback:
+                    "यह नहीं मिल रहा, या आपका संगठन डायरेक्टरी सीमित करता है? तो इसकी जगह zip डाउनलोड करें, Plugins (या Customize, फिर Plugins) खोलें, Add दबाएँ, फिर Upload plugin चुनें।",
+                pluginRepoLink: "GitHub पर प्लगइन पेज",
+                pluginZipLink: "zip डाउनलोड करें",
+                pluginNote: "प्लगइन के लिए कनेक्टर वाला ही प्लान चाहिए: Core या उससे ऊपर।",
                 menuNote:
                     "दूसरे ऐप में मेनू के नाम बदलते रहते हैं: कनेक्टर या कस्टम MCP सर्वर देखें।",
             },
@@ -1034,10 +1044,13 @@ export const hi: DeepPartial<FullMessages> = {
                     "प्लगइन नहीं चाहिए? इसके बजाय यह एक कमांड टर्मिनल में चलाएँ, फिर /mcp चलाएँ। यह स्किल के बिना Genos को कनेक्ट करती है।",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
                 keyNote:
-                    "API कुंजी से कनेक्ट कर रहे हैं? कुंजी से Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन 17 /genos: स्किल नहीं। कुंजियाँ स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट के लिए हैं। दोनों को कनेक्ट न करें: कुंजी वाला कनेक्शन claude mcp remove genos से हटाएँ।",
+                    "API कुंजी से कनेक्ट कर रहे हैं? कुंजी से Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन /genos: स्किल नहीं। कुंजियाँ स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट के लिए हैं। दोनों को कनेक्ट न करें: कुंजी वाला कनेक्शन claude mcp remove genos से हटाएँ।",
                 keyNoteLink: "कुंजी या साइन-इन: मैनुअल",
+                claudeDirectoryLink: "डायरेक्टरी में Genos खोलें",
+                claudeDesktopFallback:
+                    "Genos नहीं मिल रहा, या आपका संगठन डायरेक्टरी सीमित करता है? तो पते से जोड़ें: Plugins खोलें (या Customize, फिर Connectors), Add दबाएँ, फिर Add custom connector चुनें, नीचे दिया गया पता चिपकाएँ, Continue और फिर Add दबाएँ। फिर चरण 2 की तरह साइन इन करें।",
                 claudeDesktopSteps: [
-                    "Claude में Customize खोलें, फिर Connectors। डायरेक्टरी से Genos जोड़ें; अगर वह अभी सूचीबद्ध नहीं है, तो Add custom connector चुनें और नीचे का पता चिपकाएँ।",
+                    "Claude में डायरेक्टरी में Genos खोलें (यह एक Community कनेक्टर है) और पेज पर जो दिखे, वह Connect to Claude या Add दबाएँ।",
                     "Claude के कहने पर Genos में साइन इन करें, टीम चुनें और यह भी कि Claude क्या कर सकता है, फिर अनुमति दें दबाएँ। बस इतना ही। उससे पहले Genos आपका पासवर्ड दोबारा माँग सकता है।",
                 ],
                 claudeDesktopAddressLabel: "कस्टम कनेक्टर का पता",
@@ -1069,7 +1082,7 @@ export const hi: DeepPartial<FullMessages> = {
                 connectPointer: "Claude या ChatGPT कनेक्ट करने के लिए कुंजी की ज़रूरत नहीं:",
                 connectPointerLink: "इसके बजाय ऐप कनेक्ट करें।",
                 keyVsPlugin:
-                    "कुंजी स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट को जोड़ती है। इससे Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन 17 /genos: स्किल नहीं: Claude Code में वे पाने के लिए इसके बजाय प्लगइन से साइन इन करें। दोनों को कनेक्ट न करें।",
+                    "कुंजी स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट को जोड़ती है। इससे Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन /genos: स्किल नहीं: Claude Code में वे पाने के लिए इसके बजाय प्लगइन से साइन इन करें। दोनों को कनेक्ट न करें।",
                 keyVsPluginLink: "कुंजी या साइन-इन: कौन सा चुनें",
                 blurb: "अपनी स्क्रिप्ट और टूल से Genos API को कॉल करने के लिए एक कुंजी का उपयोग करें। कुंजी आपकी तरह कार्य करती है, इसलिए यह केवल वही देख सकती है जो आप देख सकते हैं।",
                 namePlaceholder: "यह कुंजी किस लिए है? जैसे CI बॉट",
@@ -3006,6 +3019,22 @@ export const hi: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "कल की कार्य सूची बनाएं",
             tomorrowSuffix: "(कल)",
             moveToTomorrow: "कल पर ले जाएं",
+            upcoming: {
+                title: "आगामी",
+                days: "{count, plural, one {# दिन} other {# दिन}}",
+                todos: "{count, plural, one {# टू-डू} other {# टू-डू}}",
+            },
+            moveToDay: {
+                menu: "किसी दिन पर ले जाएं…",
+                title: "किसी दिन पर ले जाएं",
+                currentDay: "वर्तमान दिन",
+                today: "आज",
+                previousMonth: "पिछला महीना",
+                nextMonth: "अगला महीना",
+                moved: "{day} पर ले जाया गया",
+                show: "दिखाएं",
+                failed: "टू-डू को ले जाया नहीं जा सका",
+            },
             untitled: "शीर्षक रहित टू-डू",
             addItemPlaceholder: "+ आइटम जोड़ें",
             mentions: {
@@ -3340,8 +3369,6 @@ export const hi: DeepPartial<FullMessages> = {
             close: "बंद करें",
             thread: "थ्रेड",
             openTask: "टास्क खोलें",
-            newTaskTooltip: "इस थ्रेड से जुड़ा नया टास्क",
-            newTaskAria: "इस थ्रेड से जुड़ा एक नया टास्क बनाएँ",
             threadTaskMenuItem: "थ्रेड टास्क",
             threadNoteMenuItem: "थ्रेड नोट",
             copyThreadLink: "थ्रेड लिंक कॉपी करें",
@@ -3440,7 +3467,7 @@ export const hi: DeepPartial<FullMessages> = {
             wrapCode: "कोड ब्लॉक लपेटें",
         },
         remindMe: {
-            title: "इस मेसेज की याद दिलाएँ",
+            title: "याद दिलाएँ",
             description:
                 "आपको नोटिफिकेशन और इनबॉक्स में एक ऐक्टिविटी मिलेगी। मेसेज फ्लैग किया हुआ रहेगा।",
             descriptionComment:
@@ -4905,6 +4932,17 @@ export const hi: DeepPartial<FullMessages> = {
                     "आपकी API कुंजी “{name}” से किया गया, Genos में टाइप नहीं किया गया",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "{app} के ज़रिए",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "AI ऐप",
+                    yours: "आपका एजेंट",
+                    theirs: "{name} का एजेंट",
+                    teammate: "साथी का एजेंट",
+                    justNow: "अभी-अभी",
+                    minutesAgo: "{count} मिनट पहले",
+                    hint: "यह संकेत है, ताला नहीं। हो सकता है यह रुक गया हो: संदेह हो तो व्यक्ति से पूछें।",
+                    aria: "{app} ने इस पर {ago} काम किया",
+                },
                 appHint: "कनेक्टेड AI ऐप ({app}) से किया गया, Genos में टाइप नहीं किया गया",
                 appHintNamed:
                     "आपके कनेक्टेड ऐप “{name}” ({app}) से किया गया, Genos में टाइप नहीं किया गया",
@@ -5969,10 +6007,8 @@ export const hi: DeepPartial<FullMessages> = {
                 runway: "रनवे",
                 lineMap: "लाइन मैप",
                 workload: "कार्यभार",
-                openFirst: "पहले यही खोलें",
+                openFirst: "पहले यह व्यू खोलें",
                 opensFirst: "पहले खुलता है",
-                openFirstHint: "हर बार टास्क ग्राफ़ खोलने पर पहले {view} दिखाएँ",
-                opensFirstHint: "{view} पहले खुलता है",
             },
             headline: {
                 lands: "{date} को पूरा होगा",
@@ -5986,7 +6022,7 @@ export const hi: DeepPartial<FullMessages> = {
                     "{date} को पूरा होगा, नियत तिथि के {count, plural, other {# कार्य दिवस}} बाद",
                 afterSprint:
                     "{date} को पूरा होगा, स्प्रिंट के अंत के {count, plural, other {# कार्य दिवस}} बाद",
-                late: "{count, plural, other {# की नियत तिथि निकल चुकी}}",
+                late: "{count, plural, one {# टास्क देर से} other {# टास्क देर से}}",
                 over: "{count, plural, other {# टास्क समय से ऊपर}}",
                 noSpare: "{count} में कोई अतिरिक्त दिन नहीं",
                 estimated: "{count} की तिथि अनुमानित",
@@ -6002,6 +6038,7 @@ export const hi: DeepPartial<FullMessages> = {
                 late: "देर से",
                 start: "शुरू करें",
                 startLabel: "{task} शुरू करें",
+                shouldStart: "शुरू हो जाना चाहिए था",
                 waitsOn: "{tasks} द्वारा अवरोधित",
                 waitsOutside:
                     "इस ग्राफ़ के बाहर {count, plural, one {# टास्क} other {# टास्क}} द्वारा अवरोधित",
@@ -6110,7 +6147,7 @@ export const hi: DeepPartial<FullMessages> = {
                     empty: "माइलस्टोन खुला है पर कोई खुला टास्क नहीं, इसलिए अभी आकलन करने को कुछ नहीं।",
                     attention: "देर में है, या तारीख़ चूकेगा।",
                     cannot: "नियत तारीख़ या खुले टास्क नहीं हैं, इसलिए आकलन नहीं।",
-                    finish: "यह Genos की निकाली तारीख़ है, किसी ने डाली नहीं: जहाँ टास्क की नियत तारीख़ है वहाँ से, वरना प्रयास-स्तर और ब्लॉक संबंधों से (सोमवार से शुक्रवार)। टास्क साथ-साथ चल सकते हैं, इसलिए असली तारीख़ बाद की हो सकती है।",
+                    finish: "यह Genos की निकाली तारीख़ है, किसी ने डाली नहीं: जहाँ टास्क की नियत तारीख़ है वहाँ से, वरना प्रयास-स्तर और ब्लॉक संबंधों से (प्रोजेक्ट के कार्य-दिवसों पर)। टास्क साथ-साथ चल सकते हैं, इसलिए असली तारीख़ बाद की हो सकती है।",
                     closedOf:
                         "खुले माइलस्टोन के सभी टास्क में से बंद हुए। अस्वीकृत और हटाए गए टास्क शामिल नहीं।",
                     progress:
@@ -6154,6 +6191,15 @@ export const hi: DeepPartial<FullMessages> = {
                 dueSet: "नियत तारीख {date} तय की गई",
                 dueMoved: "नियत तारीख बदलकर {date} की गई",
                 dueDrag: "नियत तारीख बदलने के लिए खींचें",
+                startDrag: "शुरू की तारीख़ तय करने के लिए खींचें",
+                startMark: "{date} को शुरू",
+                startSet: "शुरू की तारीख़ {date} तय की गई",
+                startMoved: "शुरू की तारीख़ बदलकर {date} की गई",
+                setStart: "शुरू की तारीख़ तय करें",
+                editDates: "{id} की तारीख़ें बदलें",
+                datesSaved: "तारीख़ें सहेजी गईं",
+                legendStart: "शुरुआत",
+                beforeMilestone: "माइलस्टोन से पहले शुरू",
                 linkHandle: "“{first}” द्वारा अवरोधित टास्क पर खींचें",
                 linkHint: "{first} द्वारा अवरोधित टास्क पर छोड़ें",
                 linkPreview: "{waiting}, {first} द्वारा अवरोधित होगा",
@@ -6169,13 +6215,15 @@ export const hi: DeepPartial<FullMessages> = {
                 pickerNone: "कोई मिलता-जुलता टास्क नहीं",
                 moving: "नियत तारीख {date}। सहेजने के लिए Enter, रद्द करने के लिए Escape दबाएँ।",
                 moveHint: "Shift के साथ बायाँ या दायाँ तीर दबाने से नियत तारीख बदलती है।",
+                movingStart: "शुरू {date}। सहेजने के लिए Enter, रद्द करने के लिए Escape दबाएँ।",
+                startHint: "Shift के साथ बायाँ या दायाँ तीर दबाने से शुरू की तारीख़ बदलती है।",
                 cannotMove: "यह प्रोजेक्ट संग्रहित है, इसलिए इसकी तारीखें नहीं बदली जा सकतीं।",
                 legendOutsideMilestone: "दूसरा माइलस्टोन",
                 legendOutsideTask: "इस ग्राफ़ के बाहर",
                 summary: {
                     dueAfterParent:
                         "{count, plural, one {# टास्क की नियत तारीख उसके पैरेंट टास्क के बाद है।} other {# टास्क की नियत तारीख उनके पैरेंट टास्क के बाद है।}}",
-                    hint: "Genos इसे कार्यों के बीच के लिंक से निकालता है। कार्य अपनी देय तारीख़ पर पूरा होता है, या इसे ब्लॉक करने वाला देर से हो तो बाद में; देय तारीख़ न हो तो effort स्तर से अनुमान। कार्य-दिवस सोमवार से शुक्रवार हैं।",
+                    hint: "Genos इसे कार्यों के बीच के लिंक से निकालता है। कार्य अपनी देय तारीख़ पर पूरा होता है, या इसे ब्लॉक करने वाला देर से हो तो बाद में; देय तारीख़ न हो तो effort स्तर से अनुमान। सिर्फ़ प्रोजेक्ट के कार्य-दिवस गिने जाते हैं।",
                     decides: "“{task}” पर ख़त्म होने वाली मोटी लाइन यह तारीख़ तय करती है।",
                 },
                 sure: {
@@ -6215,7 +6263,11 @@ export const hi: DeepPartial<FullMessages> = {
                     slack: "हल्की पूँछ बताती है कि लाइन का आख़िरी टास्क अपने अतिरिक्त दिन ख़त्म किए बिना कितनी देर तक पूरा हो सकता है।",
                     critical:
                         "मोटी लाइन सबसे बाद में खत्म होती है, इसलिए वही तय करती है कि सब कब खत्म होगा: उसमें देर से वह तारीख़ आगे जा सकती है।",
-                    late: "“!” का मतलब है कि नियत तारीख़ निकल चुकी है। Genos के अनुमान से टास्क सबसे पहले अगले कार्य दिवस पर पूरा होगा। लाइन पर लाल वह हिस्सा है जो नियत तारीख़ के बाद है।",
+                    late: "“!” का मतलब है कि टास्क अपनी नियत तारीख तक पूरा नहीं हो सकता: तारीख़ निकल चुकी है, उसे रोकने वाला देर से ख़त्म होता है, या वह उसके बाद शुरू होता है। लाइन पर लाल हिस्सा नियत तारीख के पार का है।",
+                    start: "टास्क कहाँ से शुरू होता है। भरा: शुरू की तारीख़ तय है। खाली: Genos का अनुमान। तारीख़ तय करने के लिए खींचें।",
+                    startAfterDue: "शुरू की तारीख़ नियत तारीख ({due}) के बाद है।",
+                    overlap: "इस टास्क के शुरू होने के समय भी खुला है।",
+                    beforeMilestone: "इसकी शुरू की तारीख़ माइलस्टोन से पहले है।",
                     showRest:
                         "{count, plural, one {अधिक अतिरिक्त दिन वाली # लाइन छिपी है। उसे भी दिखाने के लिए दबाएँ।} other {अधिक अतिरिक्त दिन वाली # लाइनें छिपी हैं। उन्हें भी दिखाने के लिए दबाएँ।}}",
                     showFewer: "सबसे कम अतिरिक्त दिन वाली {count} लाइनों पर लौटता है।",
@@ -6255,10 +6307,10 @@ export const hi: DeepPartial<FullMessages> = {
                     "सूची में “ऊपर” चिह्नित टास्क: इनके सबसे आख़िरी संभव दिन के बाद पूरे होने का अनुमान है। अपनी नियत तारीख़ पार कर चुके टास्क भी इसमें गिने जाते हैं।",
                 lands: "“पूरा होगा” वाली तारीख़ वह दिन है जब Genos के अनुमान से आख़िरी खुला टास्क पूरा होगा। यह नियत और शुरू होने की तारीख़ों, Effort स्तर और कौन सा टास्क किसे ब्लॉक करता है, इस से निकलता है।",
                 landsDue:
-                    "वह दिन जब Genos के अनुमान से आख़िरी खुला टास्क पूरा होगा। इसे कार्य दिवसों (सोम–शुक्र) में इस ग्राफ़ के माइलस्टोन या टास्क की नियत तारीख़ से मिलाया जाता है।",
+                    "वह दिन जब Genos के अनुमान से आख़िरी खुला टास्क पूरा होगा। इसे प्रोजेक्ट के कार्य दिवसों में इस ग्राफ़ के माइलस्टोन या टास्क की नियत तारीख़ से मिलाया जाता है।",
                 landsSprint:
                     "वह दिन जब Genos के अनुमान से आख़िरी खुला टास्क पूरा होगा। नियत तारीख़ नहीं है, इसलिए इसे कार्य दिवसों में स्प्रिंट के अंत से मिलाया जाता है।",
-                late: "खुले टास्क जिनकी नियत तारीख़ निकल चुकी है। Genos के अनुमान से हर एक सबसे पहले अगले कार्य दिवस पर पूरा होगा।",
+                late: "खुले टास्क जो अपनी नियत तारीख तक पूरे नहीं हो सकते: तारीख़ निकल चुकी है, रोकने वाला देर से ख़त्म होता है, या वे उसके बाद शुरू होते हैं।",
                 noSpare:
                     "वे टास्क जिनके पास 0 अतिरिक्त दिन हैं। अनुमान से एक दिन भी देर हुई तो पूरा होने की तिथि आगे खिसकेगी या कोई नियत तारीख़ चूक जाएगी।",
                 estimated:
@@ -6268,6 +6320,7 @@ export const hi: DeepPartial<FullMessages> = {
                 groupWaiting:
                     "Pending या Blocked टास्क, या जो किसी खुले टास्क द्वारा अवरोधित हैं। कम गुंजाइश वाले पहले।",
                 groupDone: "पूरे हो चुके टास्क। बंद टास्क दिखाए जाने पर ही ये सूची में आते हैं।",
+                shouldStart: "शुरू की तारीख़ निकल चुकी है और टास्क अब भी खुला है।",
                 estimatedDate:
                     "इस टास्क की नियत तारीख़ नहीं है, इसलिए यह Genos का अनुमान है: आज, शुरू होने की तारीख़ या जो इसे ब्लॉक करता है उसके बाद, जो भी सबसे बाद में हो, तब शुरू, और Effort स्तर के अनुसार 1 से 5 कार्य दिवस (तय न हो तो 1)। तिथि तय करने तक सहेजी नहीं जाती।",
                 dueDate: "अनुमानित समापन: इस टास्क पर तय नियत तारीख़।",
@@ -6341,6 +6394,7 @@ export const hi: DeepPartial<FullMessages> = {
                 openMilestone: "माइलस्टोन खोलें",
                 addTaskToMilestone: "इस माइलस्टोन के अंतर्गत कार्य जोड़ें",
                 hideClosed: "बंद और अस्वीकृत कार्यों को छिपाएँ",
+                changeWorkingDays: "कार्य दिवस बदलें",
                 showClosed: "बंद और अस्वीकृत कार्य दिखाएँ",
                 close: "बंद करना",
                 collapse: "संक्षिप्त करें",
@@ -6635,8 +6689,41 @@ export const hi: DeepPartial<FullMessages> = {
             noRecents: "अभी कोई हालिया नोट नहीं।",
             soonBadge: "जल्द",
             milestoneLabel: "माइलस्टोन",
+            closedMilestones: "बंद माइलस्टोन",
+            showClosedMilestones: "बंद माइलस्टोन दिखाएं",
+            hideClosedMilestones: "बंद माइलस्टोन छिपाएं",
             addSubNote: "सब-नोट जोड़ें",
             unknownOwner: "अज्ञात",
+        },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "टैग",
+            ariaLabel: "इस नोट के टैग",
+            add: "टैग",
+            tapHint: "इस नोट में जोड़ने के लिए टैग पर टैप करें।",
+            manage: "टैग प्रबंधित करें…",
+            manageTitle: "टैग प्रबंधित करें",
+            manageHint:
+                "टीम के सभी नोट के लिए टैग का एक ही सेट है। Decision, Findings और Plan हर टीम में पहले से होते हैं और हटाए नहीं जा सकते।",
+            defaultBadge: "डिफ़ॉल्ट",
+            usage: "{count} नोट में उपयोग किया गया",
+            newPlaceholder: "नए टैग का नाम",
+            filterAnyHint: "इनमें से किसी भी टैग वाले नोट",
+            filterRemoveTag: "फ़िल्टर से {name} हटाएँ",
+            deleteTitle: "टैग हटाएँ?",
+            deleteWarning: "यह {count} नोट पर है। हटाने पर यह सभी से हट जाएगा।",
+            teamWide: "नाम बदलना, रंग बदलना और हटाना पूरी टीम पर तुरंत लागू होता है।",
+            newPreview: "पूर्वावलोकन",
+            saveFailed: "टैग सहेजे नहीं जा सके।",
+            createFailed: "टैग बनाया नहीं जा सका।",
+            editFailed:
+                "टैग अपडेट नहीं हो सका। हो सकता है नाम पहले से मौजूद हो, या इसे केवल बनाने वाला या टीम का स्वामी ही बदल सकता है।",
+            deleteFailed: "टैग हटाया नहीं जा सका।",
+            atLimit: "एक नोट में अधिकतम {max} टैग हो सकते हैं।",
+            filterBy: "टैग से फ़िल्टर करें",
+            filterByActive: "टैग से फ़िल्टर करें ({count})",
+            filterClear: "टैग फ़िल्टर हटाएँ",
+            noMatch: "इन टैग वाला कोई नोट नहीं",
         },
         teamNotes: {
             newFolder: "नया टीम फ़ोल्डर",
@@ -6690,6 +6777,9 @@ export const hi: DeepPartial<FullMessages> = {
             tagUsage: "{count} फ़ोल्डर द्वारा उपयोग किया जाता है",
             tagEditFailed:
                 "उस टैग को अपडेट नहीं किया जा सका. यह पहले से ही मौजूद हो सकता है, या संपादित करने के लिए आपका नहीं हो सकता है।",
+            tagDeleteTitle: "टैग हटाएँ?",
+            tagDeleteWarning: "यह {count} फ़ोल्डर पर है। हटाने पर यह सभी से हट जाएगा।",
+            tagTeamWide: "नाम बदलना, रंग बदलना और हटाना पूरी टीम पर तुरंत लागू होता है।",
             tagDeleteFailed:
                 "वह टैग हटाया नहीं जा सका. केवल इसका निर्माता या टीम स्वामी ही ऐसा कर सकता है।",
         },
@@ -6729,6 +6819,10 @@ export const hi: DeepPartial<FullMessages> = {
             chatNotesLabel: "चैट नोट",
             threadCrumb: "थ्रेड",
             showHiddenCrumbs: "{count} छुपे हुए ब्रेडक्रंब दिखाएँ",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "पथ दिखाएँ",
+            hiddenPathMenu: "छुपा हुआ पथ",
+            revealInSidebar: "साइडबार में दिखाएँ",
             newNote: "नया नोट",
             share: "शेयर करें",
             shareNoteAria: "नोट शेयर करें",
@@ -6990,6 +7084,8 @@ export const hi: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "इनबॉक्स के खंड",
             requests: "अनुरोध",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} प्रश्न आपके उत्तर की प्रतीक्षा में",
             activities: "गतिविधियाँ",
         },
         requestTypes: {
@@ -6998,6 +7094,7 @@ export const hi: DeepPartial<FullMessages> = {
             gmRequest: "ग्रुप चैट अनुरोध",
             noteAccessRequest: "नोट एक्सेस",
             ownershipClaim: "स्वामित्व अनुरोध",
+            agentQuestion: "प्रश्न",
             digest: "Genos डाइजेस्ट",
             teamConnection: "टीम कनेक्शन",
             externalShare: "आपकी टीम के साथ साझा किया गया",
@@ -7094,7 +7191,7 @@ export const hi: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "यह अब आपकी चैट सूची में है।",
                 project: "यह अब आपकी प्रोजेक्ट सूची में है।",
-                note_folder: "यह अब आपके टीम नोट्स में है।",
+                note_folder: "यह अब “मेरे साथ शेयर किए गए” में है।",
             },
             objectKinds: {
                 channel: "चैट",
@@ -7104,6 +7201,24 @@ export const hi: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "{date} तक उत्तर दें, अन्यथा वे स्वामित्व ले सकते हैं",
+        },
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "इस प्रश्न के बारे में",
+            hint: "यहीं, चैट में या अपने AI ऐप में जवाब दें: यह हर जगह बंद हो जाता है। अनदेखा करने से कुछ नहीं बदलता।",
+            due: "देय {date}",
+            answered: "उत्तर दिया: {answer}",
+            already: "पहले ही उत्तर दिया गया: {answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "कार्य के साथ बंद",
+            alreadyWhere: "{where} में पहले ही उत्तर दिया गया: {answer}",
+            // TODO(copy): MIP-3352 draft wording for a native reader.
+            answeredBy: "{name} द्वारा",
+            waitingFor: "{name} के उत्तर की प्रतीक्षा",
+            failed: "सहेजा नहीं जा सका। आप कहीं और जवाब दे सकते हैं।",
+            recommendedOption: "{option} (सुझाया गया)",
+            answerPlaceholder: "आपका उत्तर",
+            send: "उत्तर भेजें",
         },
         noteAccess: {
             openNote: "नोट खोलें",
@@ -7318,6 +7433,8 @@ export const hi: DeepPartial<FullMessages> = {
                 empty: "अभी तक कोई रिपॉजिटरी दिखाई नहीं दे रही है. यदि आप कुछ अपेक्षा रखते हैं, तो नीचे पुनः अधिकृत करें।",
                 org: "ऑर्ग",
                 repoCount: "{count, plural, one {# रिपॉज़िटरी} other {# रिपॉज़िटरी}}",
+                publicRepoCount:
+                    "{count, plural, one {# सार्वजनिक रिपॉज़िटरी} other {# सार्वजनिक रिपॉज़िटरी}}",
                 truncated: "हाल में अपडेट हुई 100 रिपॉज़िटरी दिखाई जा रही हैं।",
                 missingOrg:
                     "कोई संगठन याद आ रहा है? इसे GitHub पर प्रदान करें - उन संगठनों के लिए जो तीसरे पक्ष के ऐप्स को प्रतिबंधित करते हैं, मालिक को अनुरोध को मंजूरी देनी होगी - फिर यहां पुनः अधिकृत करें ताकि नई पहुंच प्रभावी हो।",
@@ -7327,6 +7444,14 @@ export const hi: DeepPartial<FullMessages> = {
                     "कोई संगठन या रिपॉज़िटरी नहीं दिख रहा? वहाँ ऐप इंस्टॉल करें या GitHub में इंस्टॉलेशन की सेटिंग्स में रिपॉज़िटरी जोड़ें, फिर रीफ़्रेश दबाएँ।",
                 manage: "GitHub पर पहुंच प्रबंधित करें",
                 reauthorize: "GitHub को पुनः अधिकृत करें",
+                installed: "इंस्टॉल है",
+                notInstalled: "इंस्टॉल नहीं है",
+                installationSettings: "GitHub पर इंस्टॉलेशन सेटिंग्स",
+                installationSettingsFor: "GitHub पर {account} की सेटिंग्स",
+                installOnGithub: "GitHub पर ऐप इंस्टॉल करें",
+                installOnGithubFor: "GitHub पर {account} में इंस्टॉल करें",
+                askOrgOwner: "संगठन के मालिक से ऐप इंस्टॉल करने या अनुरोध स्वीकार करने को कहें।",
+                installAnother: "किसी अन्य खाते में इंस्टॉल करें",
             },
         },
         locked: {
@@ -8387,6 +8512,10 @@ export const hi: DeepPartial<FullMessages> = {
             searchTeam: "टीम खोजें",
             createTeam: "टीम बनाएँ",
             joiningTeam: "टीम में शामिल हो रहे हैं…",
+            firstWorkspaceName: "{name} का वर्कस्पेस",
+            firstWorkspaceFallback: "मेरा वर्कस्पेस",
+            settingUpWorkspace: "आपका वर्कस्पेस तैयार हो रहा है…",
+            startFailed: "आपका वर्कस्पेस तैयार नहीं हो सका। इसके बजाय नीचे टीम बनाएँ।",
             joinRequestSent: "ने टीम जॉइन करने का अनुरोध भेजा है!",
             alreadyJoined: "पहले से जॉइन है",
             hasJoined: "जॉइन कर लिया है",
@@ -8396,6 +8525,7 @@ export const hi: DeepPartial<FullMessages> = {
             openMenu: "टीम मेन्यू खोलें",
             management: "टीम मैनेजमेंट",
             showTeamProfile: "टीम प्रोफाइल दिखाएँ",
+            joinOrCreate: "टीम में शामिल हों या बनाएँ",
             yourTeams: "आपकी टीमें ({count})",
             currentTeam: "मौजूदा टीम",
             newTeam: "नई टीम",
@@ -8670,6 +8800,11 @@ export const hi: DeepPartial<FullMessages> = {
         chat: "चैट",
         thread: "थ्रेड",
         updateNote: "नोट अपडेट करें: {note}",
+        editNoteBlock: "{note} का एक हिस्सा बदलें",
+        addNoteBlock: "{note} में जोड़ें",
+        removeNoteBlock: "{note} से हटाएँ",
+        blockBefore: "पहले",
+        blockAfter: "बाद में",
         newTask: "नया टास्क",
         updateTask: "टास्क अपडेट करें: {task}",
         commentOn: "{task} पर टिप्पणी",
@@ -9371,11 +9506,11 @@ export const hi: DeepPartial<FullMessages> = {
                     title: "AI एजेंटों के लिए MCP",
                     desc: "Genos पर एक AI कोडिंग एजेंट को इंगित करें और यह सीधे आपके कार्यों को पूरा करता है।",
                     bullets: [
-                        "क्लाउड कोड, या किसी MCP क्लाइंट को एक पते और एक कुंजी से कनेक्ट करें",
+                        "Claude Code कनेक्ट करें और अपने Genos अकाउंट से साइन इन करें: कोई कुंजी कॉपी नहीं करनी",
                         "यह कार्य को स्वयं पढ़ता है - इसमें विवरण चिपकाने की आवश्यकता नहीं है",
                         "जब आप लिखने की अनुमति देते हैं तो यह स्थिति सेट कर सकता है और परिणाम पर टिप्पणी कर सकता है",
-                        "यह वही देखता है जो आप देखते हैं: कुंजी में आपकी अपनी अनुमतियाँ होती हैं",
-                        "प्रो और इसके बाद के संस्करण पर उपलब्ध - REST API हर योजना पर है",
+                        "यह वही देखता है जो आप देखते हैं: यह आपकी अपनी अनुमतियों से काम करता है",
+                        "Core और उससे ऊपर के प्लान पर उपलब्ध - REST API हर प्लान पर है",
                     ],
                 },
             },
@@ -9445,11 +9580,7 @@ export const hi: DeepPartial<FullMessages> = {
             lead: "आप बिना अकाउंट बनाए पूरे ऐप को एक्सप्लोर कर सकते हैं। इसमें लगभग एक मिनट का समय लगता है.",
             steps: [
                 {
-                    title: "Genos खोलें",
-                    body: "Genos आपके ब्राउज़र में चलता है - इंस्टॉल करने के लिए कुछ भी नहीं। Genos खोलने पर आप साइन-इन पेज पर पहुंच जाते हैं।",
-                },
-                {
-                    title: '"डेमो उपयोगकर्ता के साथ प्रयास करें" पर क्लिक करें',
+                    title: '"डेमो आज़माएं" पर क्लिक करें',
                     body: "कोई साइनअप नहीं, कोई पासवर्ड नहीं. Genos सिर्फ आपके लिए एक निजी डेमो टीम बनाता है और आपको सीधे कार्यक्षेत्र में छोड़ देता है।",
                 },
                 {
@@ -9458,7 +9589,7 @@ export const hi: DeepPartial<FullMessages> = {
                 },
             ],
             note: "आपका डेमो खाता 24 घंटों के बाद (या जब आप साइन आउट करते हैं) स्वचालित रूप से हटा दिया जाता है। अपना काम स्थायी रूप से रखने के लिए किसी भी समय एक खाता बनाएं।",
-            cta: "Genos खोलें",
+            cta: "डेमो आज़माएं",
         },
         data: {
             eyebrow: "अंदर क्या है",
@@ -9590,8 +9721,8 @@ export const hi: DeepPartial<FullMessages> = {
         },
         footerCta: {
             title: "इसे स्वयं आज़माने के लिए तैयार हैं?",
-            body: "Genos खोलें, डेमो उपयोगकर्ता के साथ प्रयास करें पर क्लिक करें, और ऊपर दिए गए किसी भी संकेत को पेस्ट करें।",
-            button: "Genos खोलें",
+            body: '"डेमो आज़माएं" पर क्लिक करें, और ऊपर दिए गए किसी भी संकेत को पेस्ट करें।',
+            button: "डेमो आज़माएं",
         },
     },
 };

@@ -19,15 +19,18 @@ const ITEM = { display: "inline-flex", alignItems: "center", gap: 0.75 } as cons
 export const LineMapSummary = ({
     model,
     schedule,
+    preview,
 }: {
     model: LineMapModel;
     schedule: Schedule;
+    /** While a date is dragged: the schedule as the drop would make it. */
+    preview?: Schedule | null;
 }) => {
     const { text, dateText, gap } = useLineMapText();
     const { t } = useTranslation(withTasks);
     const head = t.tasks.diagram.headline;
     const { facts, info } = model;
-    const h = scheduleHeadline(schedule);
+    const h = scheduleHeadline(preview ?? schedule);
     const sprint = h.against === "sprint";
     const sentence = {
         none: "",

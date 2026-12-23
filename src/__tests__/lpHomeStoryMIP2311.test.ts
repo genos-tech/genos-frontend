@@ -82,16 +82,7 @@ describe("ChatGPT is planned, everywhere on the LP", () => {
     });
 });
 
-describe("approval, reading, language and marks are scoped to what is true", () => {
-    it("the mark line names external apps and the three places it shows", () => {
-        expect(HOME_COPY.en.hero.legend).toBe(
-            "Changes made through Claude or another connected app are marked in task history, comments and note history; changes you type in Genos carry no mark."
-        );
-        expect(HOME_COPY.ja.hero.legend).toContain("作成・更新");
-        expect(HOME_COPY.ja.hero.legend).toContain("タスクの履歴・コメント・ノートの履歴");
-        expect(HOME_COPY.ja.hero.legend).toContain("直接入力した内容には付きません");
-    });
-
+describe("approval, reading and language are scoped to what is true", () => {
     it("approval is Genos AI's; a connected app writes at once with its granted access", () => {
         expect(HOME_COPY.en.receipts.sub).toContain("it changes nothing until you approve");
         expect(HOME_COPY.en.mcp.points[2]).toContain("writes at once with the access you gave it");

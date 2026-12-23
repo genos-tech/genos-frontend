@@ -7,6 +7,7 @@
 import type { ActivityMessageProps, AllChatProps } from "../../../types/chat";
 import type { ChatNoteProps, MyNoteProps, TaskNoteProps } from "../../../types/notes";
 import { isV3Uuid } from "../../../utils/legacyId";
+import { taskNotePath } from "../../../utils/note";
 import { resolveV3ThreadRootUuid } from "./channelIdResolvers";
 
 const CHAT_SLUGS: Record<number, string> = { 1: "dm", 2: "gm", 3: "pm", 4: "mdm" };
@@ -77,9 +78,7 @@ export function noteModalHref(
     if (noteType === 1) return `/workspace/notes/${bucket}/${noteId}`;
     if (noteType === 2) {
         const { projectId, taskId } = note as TaskNoteProps;
-        return projectId && taskId
-            ? `/workspace/notes/task/project/${projectId}/task/${taskId}/note/${noteId}`
-            : null;
+        return projectId ? taskNotePath(projectId, taskId, noteId) : null;
     }
     const { chatType, chatId, threadId } = note as ChatNoteProps;
     const slug = CHAT_SLUGS[chatType];

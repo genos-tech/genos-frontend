@@ -671,6 +671,9 @@ export const ar: DeepPartial<FullMessages> = {
     sidebar: {
         navLabel: "التنقل الرئيسي",
         unreadTab: "{label}، {count} غير مقروءة",
+        // TODO(copy): MIP-3311 draft wording for a native reader.
+        questionsWaiting: "{count} أسئلة بانتظار إجابتك",
+        unreadTabQuestions: "{label}، {count} في المجموع، منها {questions} أسئلة بانتظار إجابتك",
         nav: {
             inbox: "الوارد",
             chats: "المحادثات",
@@ -2408,7 +2411,7 @@ export const ar: DeepPartial<FullMessages> = {
             defaultFor: "جعل {team} الفريق الافتراضي",
             removeTeam: "إزالة",
             removeTeamNamed: "إزالة {team} من هذا التطبيق",
-            // The "Connect an AI app" panel. Menu names (Customize, Connectors, Add custom connector) stay English: they are another app's own labels.
+            // The "Connect an AI app" panel. Menu names (Plugins, Customize, Connectors, Connect to Claude, Add custom connector) stay English: they are another app's own labels.
             connect: {
                 title: "ربط تطبيق ذكاء اصطناعي",
                 intro: "لا حاجة إلى مفتاح API. تتصل مرة واحدة: أضف Genos إلى تطبيقك، وسجّل الدخول عندما يُطلب منك، ثم اختر ما يمكن للتطبيق فعله.",
@@ -2420,8 +2423,11 @@ export const ar: DeepPartial<FullMessages> = {
                 codeLabel: "الأمر المطلوب تشغيله",
                 copyCommandAria: "نسخ الأمر",
                 claudeTitle: "claude.ai و Claude Desktop",
+                claudeDirectoryLink: "افتح Genos في الدليل",
+                claudeFallback:
+                    "لا تجد Genos، أو تقيّد مؤسستك الدليل؟ أضِفه بالعنوان بدلًا من ذلك: افتح Plugins (أو Customize ثم Connectors)، اضغط Add ثم Add custom connector، والصق العنوان أعلاه، ثم اضغط Continue ثم Add. بعد ذلك سجّل الدخول كما في الخطوة 2.",
                 claudeSteps: [
-                    "في Claude، افتح Customize ثم Connectors، واختر Add custom connector والصق العنوان أعلاه.",
+                    "في Claude، افتح Genos في الدليل (وهو موصّل Community) ثم اضغط Connect to Claude أو Add، حسب ما تعرضه الصفحة.",
                     "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يمكن للتطبيق فعله (القراءة وإجراء التغييرات والحذف، وهو غير محدد في البداية)، ثم اضغط «سماح».",
                 ],
                 claudeCodeTitle: "Claude Code",
@@ -2444,7 +2450,10 @@ export const ar: DeepPartial<FullMessages> = {
                     "تضيف الإضافة مهارات Genos تستدعيها بالاسم، مثل \u2066/genos:catchup\u2069. يحصل عليها Claude Code في الخطوات أعلاه. يعمل الاتصال من دونها.",
                 pluginCopyAria: "نسخ أوامر الإضافة",
                 pluginDesktopLabel:
-                    "claude.ai أو Claude Desktop: نزّل ملف zip ثم ارفعه من Customize ثم Plugins.",
+                    "للحصول على مهارات \u2066/genos:\u2069، افتح إضافة Genos في دليل Claude ثم اضغط Add أو Install، حسب ما تعرضه الصفحة.",
+                pluginDirectoryLink: "افتح إضافة Genos في الدليل",
+                pluginZipFallback:
+                    "لا تجدها، أو تقيّد مؤسستك الدليل؟ نزّل ملف zip بدلًا من ذلك، وافتح Plugins (أو Customize ثم Plugins)، واضغط Add ثم Upload plugin.",
                 pluginRepoLink: "صفحة الإضافة على GitHub",
                 pluginZipLink: "تنزيل ملف zip",
                 pluginNote: "تحتاج الإضافة إلى الخطة نفسها التي يحتاجها الاتصال: Core أو أعلى.",
@@ -2482,10 +2491,13 @@ export const ar: DeepPartial<FullMessages> = {
                     "بدون الإضافة؟ شغّل هذا الأمر الواحد في الطرفية بدلًا من ذلك، ثم شغّل \u2066/mcp\u2069. يربط Genos من دون المهارات.",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
                 keyNote:
-                    "هل تتصل بمفتاح API؟ يمنح المفتاح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 \u2066/genos:\u2069. المفاتيح مخصصة للسكربتات وCI والوكلاء بلا متصفح. لا تربط الطريقتين معًا: أزل الاتصال بالمفتاح بالأمر claude mcp remove genos.",
+                    "هل تتصل بمفتاح API؟ يمنح المفتاح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح مهارات \u2066/genos:\u2069. المفاتيح مخصصة للسكربتات وCI والوكلاء بلا متصفح. لا تربط الطريقتين معًا: أزل الاتصال بالمفتاح بالأمر claude mcp remove genos.",
                 keyNoteLink: "مفتاح أم تسجيل دخول: الدليل",
+                claudeDirectoryLink: "افتح Genos في الدليل",
+                claudeDesktopFallback:
+                    "لا تجد Genos، أو تقيّد مؤسستك الدليل؟ أضِفه بالعنوان بدلًا من ذلك: افتح Plugins (أو Customize ثم Connectors)، اضغط Add ثم Add custom connector، والصق العنوان أدناه، ثم اضغط Continue ثم Add. بعد ذلك سجّل الدخول كما في الخطوة 2.",
                 claudeDesktopSteps: [
-                    "في Claude افتح Customize ثم Connectors. أضف Genos من الدليل؛ وإن لم يكن مدرجًا بعد فاختر Add custom connector والصق العنوان أدناه.",
+                    "في Claude، افتح Genos في الدليل (وهو موصّل Community) ثم اضغط Connect to Claude أو Add، حسب ما تعرضه الصفحة.",
                     "سجّل الدخول إلى Genos عندما يطلب Claude ذلك، واختر الفريق وما يُسمح لـ Claude بفعله، ثم اضغط «سماح». هذا كل شيء. قد يطلب Genos كلمة المرور مرة أخرى أولًا.",
                 ],
                 claudeDesktopAddressLabel: "عنوان الموصّل المخصص",
@@ -2516,7 +2528,7 @@ export const ar: DeepPartial<FullMessages> = {
                 connectPointer: "لا حاجة إلى مفتاح لربط Claude أو ChatGPT:",
                 connectPointerLink: "اربط تطبيقًا بدلًا من ذلك.",
                 keyVsPlugin:
-                    "يربط المفتاح السكربتات وCI والوكلاء بلا متصفح. يمنح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح المهارات الـ17 \u2066/genos:\u2069. للحصول عليها في Claude Code سجّل الدخول عبر الإضافة بدلًا من ذلك. لا تربط الطريقتين معًا.",
+                    "يربط المفتاح السكربتات وCI والوكلاء بلا متصفح. يمنح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح مهارات \u2066/genos:\u2069. للحصول عليها في Claude Code سجّل الدخول عبر الإضافة بدلًا من ذلك. لا تربط الطريقتين معًا.",
                 keyVsPluginLink: "مفتاح أم تسجيل دخول: أيهما تختار",
                 blurb: "استخدم مفتاحًا للاتصال بـ Genos API من البرامج النصية والأدوات الخاصة بك. يعمل المفتاح مثلك، لذلك يمكنه رؤية ما يمكنك رؤيته فقط.",
                 namePlaceholder: "ما الغرض من هذا المفتاح؟ مثال: روبوت CI",
@@ -2980,6 +2992,22 @@ export const ar: DeepPartial<FullMessages> = {
             createTomorrowTooltip: "أنشئ قائمة مهام الغد",
             tomorrowSuffix: "(غدًا)",
             moveToTomorrow: "نقل إلى الغد",
+            upcoming: {
+                title: "القادمة",
+                days: "{count, plural, one {يوم} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+                todos: "{count, plural, one {مهمة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}",
+            },
+            moveToDay: {
+                menu: "نقل إلى يوم…",
+                title: "نقل إلى يوم",
+                currentDay: "اليوم الحالي",
+                today: "اليوم",
+                previousMonth: "الشهر السابق",
+                nextMonth: "الشهر التالي",
+                moved: "تم النقل إلى {day}",
+                show: "عرض",
+                failed: "تعذّر نقل المهمة",
+            },
             untitled: "مهمة بلا عنوان",
             addItemPlaceholder: "+ إضافة عنصر",
             mentions: {
@@ -3283,8 +3311,6 @@ export const ar: DeepPartial<FullMessages> = {
             addMembers: "إضافة أعضاء",
             close: "إغلاق",
             openTask: "فتح المهمة",
-            newTaskTooltip: "مهمة جديدة مرتبطة بهذا الموضوع",
-            newTaskAria: "إنشاء مهمة جديدة مرتبطة بهذا الموضوع",
             threadTaskBadge: "مهمة",
             threadTaskMenuItem: "مهمة الموضوع",
             threadNoteMenuItem: "ملاحظة الموضوع",
@@ -3384,7 +3410,7 @@ export const ar: DeepPartial<FullMessages> = {
             wrapCode: "التفاف كتل التعليمات البرمجية",
         },
         remindMe: {
-            title: "ذكّرني بهذه الرسالة",
+            title: "ذكّرني بهذا",
             description: "سيصلك إشعار ونشاط في صندوق الوارد. وتبقى الرسالة معلَّمة.",
             descriptionComment: "سيصلك إشعار ونشاط في صندوق الوارد. ويبقى التعليق معلَّمًا.",
             descriptionTask: "سيصلك إشعار ونشاط في صندوق الوارد. ولا يراه أحد غيرك.",
@@ -5592,6 +5618,17 @@ export const ar: DeepPartial<FullMessages> = {
                 apiKeyHintNamed: "تم باستخدام مفتاح API الخاص بك «{name}»، وليس كتابةً في Genos",
                 apps: { claude: "Claude", chatgpt: "ChatGPT" },
                 viaApp: "عبر {app}",
+                // TODO(copy): MIP-3284 draft wording for a native reader.
+                presence: {
+                    otherApp: "تطبيق ذكاء اصطناعي",
+                    yours: "وكيلك",
+                    theirs: "وكيل {name}",
+                    teammate: "وكيل زميل",
+                    justNow: "الآن",
+                    minutesAgo: "قبل {count} د",
+                    hint: "تلميح وليس قفلًا. قد يكون قد توقف: اسأل الشخص إن لم تكن متأكدًا.",
+                    aria: "عمل {app} على هذه المهمة {ago}",
+                },
                 appHint: "تم عبر تطبيق ذكاء اصطناعي متصل ({app})، وليس كتابةً في Genos",
                 appHintNamed: "تم عبر تطبيقك المتصل «{name}» ({app})، وليس كتابةً في Genos",
                 // The card opened from the AI app mark on a history row (MIP-2833).
@@ -5902,10 +5939,8 @@ export const ar: DeepPartial<FullMessages> = {
                 runway: "المدرج",
                 lineMap: "خريطة الخطوط",
                 workload: "حجم العمل",
-                openFirst: "افتح هذا أولًا",
+                openFirst: "افتح هذا العرض أولًا",
                 opensFirst: "يُفتح أولًا",
-                openFirstHint: "افتح {view} أولًا في كل مرة تفتح فيها الرسم البياني للمهام",
-                opensFirstHint: "{view} يُفتح أولًا",
             },
             headline: {
                 lands: "ينتهي في {date}",
@@ -5917,7 +5952,7 @@ export const ar: DeepPartial<FullMessages> = {
                 afterDue: "ينتهي في {date}، بعد الاستحقاق بـ {count, plural, other {# يوم عمل}}",
                 afterSprint:
                     "ينتهي في {date}، بعد نهاية السبرنت بـ {count, plural, other {# يوم عمل}}",
-                late: "{count, plural, other {# فات استحقاقها}}",
+                late: "{count, plural, other {# متأخرة}}",
                 over: "{count, plural, other {# متجاوزة}}",
                 noSpare: "{count} بلا يوم احتياطي",
                 estimated: "{count} بتاريخ مقدّر",
@@ -5933,6 +5968,7 @@ export const ar: DeepPartial<FullMessages> = {
                 late: "متأخرة",
                 start: "ابدأ",
                 startLabel: "ابدأ {task}",
+                shouldStart: "كان يجب أن تبدأ",
                 waitsOn: "محظورة بواسطة {tasks}",
                 waitsOutside:
                     "محظورة بواسطة {count, plural, one {# مهمة} other {# مهام}} خارج هذا الرسم",
@@ -6041,7 +6077,7 @@ export const ar: DeepPartial<FullMessages> = {
                     empty: "المعلم مفتوح لكن لا مهام مفتوحة فيه، فلا شيء لتقييمه بعد.",
                     attention: "متأخر أو لن يبلغ موعده.",
                     cannot: "بلا موعد أو بلا مهام مفتوحة: لا شيء لتقييمه.",
-                    finish: "تاريخ قدّره Genos ولم يحدده أحد: من مواعيد المهام حيث وُجدت، وإلا من مستوى الجهد وما يحظر كل مهمة، من الاثنين إلى الجمعة. يفترض العمل بالتوازي، لذا قد يكون التاريخ الفعلي أبعد.",
+                    finish: "تاريخ قدّره Genos ولم يحدده أحد: من مواعيد المهام حيث وُجدت، وإلا من مستوى الجهد وما يحظر كل مهمة، وفق أيام عمل المشروع. يفترض العمل بالتوازي، لذا قد يكون التاريخ الفعلي أبعد.",
                     closedOf:
                         "المهام المغلقة من كل المهام في المعالم المفتوحة، دون المرفوضة والمحذوفة.",
                     progress:
@@ -6083,6 +6119,15 @@ export const ar: DeepPartial<FullMessages> = {
                 dueSet: "حُدِّد تاريخ الاستحقاق: {date}",
                 dueMoved: "نُقل تاريخ الاستحقاق إلى {date}",
                 dueDrag: "اسحب لتغيير تاريخ الاستحقاق",
+                startDrag: "اسحب لتحديد تاريخ البدء",
+                startMark: "يبدأ {date}",
+                startSet: "حُدِّد تاريخ البدء: {date}",
+                startMoved: "نُقل تاريخ البدء إلى {date}",
+                setStart: "حدِّد تاريخ البدء",
+                editDates: "تعديل تواريخ {id}",
+                datesSaved: "حُفظت التواريخ",
+                legendStart: "البدء",
+                beforeMilestone: "تبدأ قبل المعلم",
                 linkHandle: "اسحب إلى المهمة المحظورة بواسطة «{first}»",
                 linkHint: "أفلت فوق المهمة المحظورة بواسطة {first}",
                 linkPreview: "ستصبح {waiting} محظورة بواسطة {first}",
@@ -6098,13 +6143,15 @@ export const ar: DeepPartial<FullMessages> = {
                 pickerNone: "لا توجد مهمة مطابقة",
                 moving: "الاستحقاق {date}. اضغط Enter للحفظ أو Escape للإلغاء.",
                 moveHint: "اضغط Shift مع السهم الأيمن أو الأيسر لتغيير تاريخ الاستحقاق.",
+                movingStart: "البدء {date}. اضغط Enter للحفظ أو Escape للإلغاء.",
+                startHint: "اضغط Shift مع السهم الأيمن أو الأيسر لتغيير تاريخ البدء.",
                 cannotMove: "هذا المشروع مؤرشف، لذا لا يمكن تغيير تواريخه.",
                 legendOutsideMilestone: "معلم آخر",
                 legendOutsideTask: "خارج هذا المخطط",
                 summary: {
                     dueAfterParent:
                         "{count, plural, one {مهمة واحدة تستحق بعد مهمتها الأم.} two {مهمتان تستحقان بعد مهمتهما الأم.} few {# مهام تستحق بعد مهمتها الأم.} other {# مهمة تستحق بعد مهمتها الأم.}}",
-                    hint: "يحسب Genos ذلك من الروابط بين المهام. تنتهي المهمة في تاريخ استحقاقها، أو بعده إن تأخر ما يحظرها، أو في تاريخ محسوب من مستوى جهدها. أيام العمل من الاثنين إلى الجمعة.",
+                    hint: "يحسب Genos ذلك من الروابط بين المهام. تنتهي المهمة في تاريخ استحقاقها، أو بعده إن تأخر ما يحظرها، أو في تاريخ محسوب من مستوى جهدها. تُحتسب أيام عمل المشروع فقط.",
                     decides: "الخط السميك المنتهي بـ«{task}» يحدد هذا التاريخ.",
                 },
                 sure: {
@@ -6144,7 +6191,11 @@ export const ar: DeepPartial<FullMessages> = {
                     slack: "الذيل الباهت يبين إلى أي حد يمكن أن تتأخر آخر مهمة على الخط دون استنفاد أيامها الاحتياطية.",
                     critical:
                         "الخط السميك ينتهي آخرًا، لذا فهو يحدد موعد انتهاء الكل: أي تأخير فيه قد يؤخر ذلك التاريخ.",
-                    late: "«!» تعني أن تاريخ الاستحقاق قد فات. يتوقع Genos المهمة في يوم العمل التالي على أقرب تقدير. والأحمر على الخط هو الجزء الذي تجاوز تاريخ الاستحقاق.",
+                    late: "تعني «!» أن المهمة لا يمكن أن تنتهي بحلول استحقاقها: فات التاريخ، أو ينتهي ما يحظرها متأخرًا، أو تبدأ بعده. على الخط، الأحمر هو الجزء الذي يتجاوز تاريخ الاستحقاق.",
+                    start: "موضع بدء المهمة. ممتلئة: تاريخ البدء محدد. فارغة: تقدير من Genos. اسحبها لتحديد تاريخ البدء.",
+                    startAfterDue: "تاريخ البدء بعد تاريخ الاستحقاق ({due}).",
+                    overlap: "لا تزال مفتوحة في موعد بدء هذه المهمة.",
+                    beforeMilestone: "تاريخ بدئها أسبق من تاريخ بدء المعلم.",
                     showRest:
                         "{count, plural, one {خط واحد بأيام احتياطية أكثر مخفي. اضغط لإظهاره أيضًا.} other {# من الخطوط ذات الأيام الاحتياطية الأكثر مخفية. اضغط لإظهارها أيضًا.}}",
                     showFewer: "العودة إلى الخطوط الـ {count} الأقل أيامًا احتياطية.",
@@ -6184,10 +6235,10 @@ export const ar: DeepPartial<FullMessages> = {
                     "المهام المعلَّمة بالتجاوز في القائمة: يُتوقع أن تنتهي بعد آخر يوم ممكن. تشمل أيضًا المهام التي فات تاريخ استحقاقها.",
                 lands: "«ينتهي في» هو اليوم الذي يتوقع فيه Genos انتهاء آخر مهمة مفتوحة، بناءً على تواريخ الاستحقاق والبدء ومستويات الجهد وأي المهام تحظر أيها.",
                 landsDue:
-                    "اليوم الذي يتوقع فيه Genos انتهاء آخر مهمة مفتوحة، ويُقارن بأيام العمل (من الاثنين إلى الجمعة) بتاريخ استحقاق المعلم أو المهمة صاحب هذا الرسم.",
+                    "اليوم الذي يتوقع فيه Genos انتهاء آخر مهمة مفتوحة، ويُقارن بأيام عمل المشروع بتاريخ استحقاق المعلم أو المهمة صاحب هذا الرسم.",
                 landsSprint:
                     "اليوم الذي يتوقع فيه Genos انتهاء آخر مهمة مفتوحة. لا يوجد تاريخ استحقاق، لذا يُقارن بأيام العمل بنهاية السبرنت.",
-                late: "مهام مفتوحة فات تاريخ استحقاقها. يتوقع Genos أن تنتهي كل منها في يوم العمل التالي على أقرب تقدير.",
+                late: "مهام مفتوحة لا يمكن أن تنتهي بحلول استحقاقها: فات التاريخ، أو ينتهي ما يحظرها متأخرًا، أو تبدأ بعده.",
                 noSpare:
                     "مهام بلا أي يوم احتياطي. إذا انتهت إحداها بعد المتوقع ولو بيوم، تأخر موعد الانتهاء أو فات تاريخ استحقاق.",
                 estimated:
@@ -6197,6 +6248,7 @@ export const ar: DeepPartial<FullMessages> = {
                 groupWaiting:
                     "مهام في حالة Pending أو Blocked، أو تحظرها مهمة لا تزال مفتوحة. الأقل أيامًا احتياطية أولًا.",
                 groupDone: "مهام منتهية. تظهر ما دامت المهام المغلقة معروضة.",
+                shouldStart: "فات تاريخ البدء ولا تزال المهمة مفتوحة.",
                 estimatedDate:
                     "تقدير من Genos لأن هذه المهمة بلا تاريخ استحقاق: تبدأ اليوم أو في تاريخ بدئها أو بعد ما يحظرها (أيها أبعد)، وتستغرق من يوم إلى 5 أيام عمل حسب مستوى الجهد (يوم واحد إن لم يُحدد). لا يُحفظ حتى تحدد تاريخًا.",
                 dueDate: "الانتهاء المتوقع: تاريخ الاستحقاق المحدد لهذه المهمة.",
@@ -6270,6 +6322,7 @@ export const ar: DeepPartial<FullMessages> = {
                 openMilestone: "فتح المعلم",
                 addTaskToMilestone: "أضف مهمة ضمن هذا المعلم",
                 hideClosed: "إخفاء المهام المغلقة والمرفوضة",
+                changeWorkingDays: "تغيير أيام العمل",
                 showClosed: "إظهار المهام المغلقة والمرفوضة",
                 close: "إغلاق",
                 collapse: "طي",
@@ -6438,6 +6491,9 @@ export const ar: DeepPartial<FullMessages> = {
             noRecents: "لا توجد ملاحظات حديثة بعد.",
             soonBadge: "قريبًا",
             milestoneLabel: "معلم",
+            closedMilestones: "المعالم المغلقة",
+            showClosedMilestones: "إظهار المعالم المغلقة",
+            hideClosedMilestones: "إخفاء المعالم المغلقة",
             addSubNote: "إضافة ملاحظة فرعية",
             unknownOwner: "غير معروف",
             unread: "غير مقروءة ({count})",
@@ -6501,6 +6557,10 @@ export const ar: DeepPartial<FullMessages> = {
             exitFocusNote: "إظهار الأجزاء الأخرى مجددًا",
             threadCrumb: "موضوع",
             showHiddenCrumbs: "إظهار {count} فتات الخبز المخفية",
+            // TODO(copy): MIP-3296 draft wording for a native reader.
+            showPath: "إظهار المسار",
+            hiddenPathMenu: "قائمة المسار المخفي",
+            revealInSidebar: "إظهار في الشريط الجانبي",
             importMarkdown: "استيراد تخفيض السعر…",
             exportMarkdown: "تصدير كتخفيض السعر",
             reloadPage: "إعادة تحميل الصفحة",
@@ -6713,6 +6773,36 @@ export const ar: DeepPartial<FullMessages> = {
             moveNoteHint:
                 "يؤدي نقل ملاحظة متداخلة إلى فصلها عن الملاحظة الأصلية الخاصة بها؛ وتتحرك معها ملاحظاتها الفرعية.",
         },
+        // MIP-3276: tags on a note (any family).
+        tags: {
+            title: "العلامات",
+            ariaLabel: "علامات هذه الملاحظة",
+            add: "العلامات",
+            tapHint: "اضغط على علامة لإضافتها إلى هذه الملاحظة.",
+            manage: "إدارة العلامات…",
+            manageTitle: "إدارة العلامات",
+            manageHint:
+                "مجموعة علامات واحدة لجميع ملاحظات فريقك. Decision وFindings وPlan موجودة في كل فريق ولا يمكن حذفها.",
+            defaultBadge: "افتراضية",
+            usage: "مستخدمة في {count} ملاحظة (ملاحظات)",
+            newPlaceholder: "اسم العلامة الجديدة",
+            filterAnyHint: "ملاحظات عليها أيٌّ من هذه العلامات",
+            filterRemoveTag: "إزالة {name} من التصفية",
+            deleteTitle: "حذف العلامة؟",
+            deleteWarning: "موجودة على {count} ملاحظة. الحذف يزيلها من جميعها.",
+            teamWide: "إعادة التسمية وتغيير اللون والحذف تسري فورًا على فريقك كله.",
+            newPreview: "معاينة",
+            saveFailed: "تعذّر حفظ العلامات.",
+            createFailed: "تعذّر إنشاء العلامة.",
+            editFailed:
+                "تعذّر تحديث العلامة. قد يكون الاسم مستخدمًا، أو يمكن لمنشئها أو لمالك الفريق فقط تغييرها.",
+            deleteFailed: "تعذّر حذف العلامة.",
+            atLimit: "يمكن أن تحمل الملاحظة الواحدة حتى {max} علامات.",
+            filterBy: "التصفية حسب العلامة",
+            filterByActive: "التصفية حسب العلامة ({count})",
+            filterClear: "مسح تصفية العلامات",
+            noMatch: "لا توجد ملاحظات بهذه العلامات",
+        },
         teamNotes: {
             newFolder: "مجلد الفريق الجديد",
             emptySpace:
@@ -6764,6 +6854,9 @@ export const ar: DeepPartial<FullMessages> = {
             newTagPreview: "معاينة",
             tagUsage: "يستخدم بواسطة {count} المجلد (المجلدات)",
             tagEditFailed: "تعذر تحديث هذه العلامة. قد يكون موجودًا بالفعل، أو لا يمكنك تعديله.",
+            tagDeleteTitle: "حذف العلامة؟",
+            tagDeleteWarning: "موجودة على {count} مجلد. الحذف يزيلها من جميعها.",
+            tagTeamWide: "إعادة التسمية وتغيير اللون والحذف تسري فورًا على فريقك كله.",
             tagDeleteFailed: "تعذر حذف هذه العلامة. لا يستطيع ذلك إلا منشئه أو مالك الفريق.",
         },
         // HTML notes (MIP-2215): the page shown in a sandboxed frame.
@@ -6910,6 +7003,8 @@ export const ar: DeepPartial<FullMessages> = {
         tabs: {
             ariaLabel: "أقسام صندوق الوارد",
             requests: "الطلبات",
+            // TODO(copy): MIP-3311 draft wording for a native reader.
+            questionsWaiting: "{count} أسئلة بانتظار إجابتك",
             activities: "الأنشطة",
         },
         requestTypes: {
@@ -6918,6 +7013,7 @@ export const ar: DeepPartial<FullMessages> = {
             gmRequest: "طلب محادثة جماعية",
             noteAccessRequest: "الوصول إلى الملاحظة",
             ownershipClaim: "طلب ملكية",
+            agentQuestion: "سؤال",
             messageReminder: "تذكير",
             todoReminder: "تذكير بمهمة",
             digest: "Genos هضم",
@@ -7012,6 +7108,24 @@ export const ar: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy: "يُرجى الرد قبل {date}، وإلا أصبح بإمكانهم الحصول على الملكية",
         },
+        // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
+        agentQuestion: {
+            hintLabel: "عن هذا السؤال",
+            hint: "أجب هنا أو في المحادثة أو في تطبيق الذكاء الاصطناعي: يُغلق في كل مكان. تجاهله لا يغيّر شيئًا.",
+            due: "الاستحقاق {date}",
+            answered: "تمت الإجابة: {answer}",
+            already: "تمت الإجابة مسبقًا: {answer}",
+            // TODO(copy): MIP-3348 draft wording for a native reader.
+            closedWithTask: "أُغلق مع المهمة",
+            alreadyWhere: "تمت الإجابة مسبقًا في {where}: {answer}",
+            // TODO(copy): MIP-3352 draft wording for a native reader.
+            answeredBy: "بواسطة {name}",
+            waitingFor: "بانتظار {name}",
+            failed: "تعذّر الحفظ. يمكنك الإجابة في مكان آخر.",
+            recommendedOption: "{option} (موصى به)",
+            answerPlaceholder: "إجابتك",
+            send: "إرسال الإجابة",
+        },
         noteAccess: {
             openNote: "فتح الملاحظة",
             openNoteNamed: "فتح «{title}»",
@@ -7051,7 +7165,7 @@ export const ar: DeepPartial<FullMessages> = {
             acceptedIn: {
                 channel: "إنه موجود في قائمة الدردشة الخاصة بك الآن.",
                 project: "إنه في قائمة مشروعك الآن.",
-                note_folder: "إنها موجودة في ملاحظات فريقك الآن.",
+                note_folder: "إنه موجود الآن في «تمت مشاركتها معي».",
             },
             objectKinds: {
                 channel: "محادثة",
@@ -7840,6 +7954,10 @@ export const ar: DeepPartial<FullMessages> = {
             searchTeam: "البحث عن فريق",
             createTeam: "إنشاء فريق",
             joiningTeam: "جارٍ الانضمام إلى الفريق…",
+            firstWorkspaceName: "مساحة عمل {name}",
+            firstWorkspaceFallback: "مساحة عملي",
+            settingUpWorkspace: "جارٍ إعداد مساحة عملك…",
+            startFailed: "تعذّر إعداد مساحة عملك. أنشئ فريقًا أدناه بدلًا من ذلك.",
             joinRequestSent: "تم إرسال طلب الانضمام إلى الفريق!",
             alreadyJoined: "منضم بالفعل",
             hasJoined: "انضم",
@@ -7849,6 +7967,7 @@ export const ar: DeepPartial<FullMessages> = {
             openMenu: "فتح قائمة الفريق",
             management: "إدارة الفريق",
             showTeamProfile: "عرض ملف الفريق",
+            joinOrCreate: "الانضمام إلى فريق أو إنشاء فريق",
             yourTeams: "فِرَقُك ({count})",
             currentTeam: "الفريق الحالي",
             newTeam: "فريق جديد",
@@ -8197,11 +8316,7 @@ export const ar: DeepPartial<FullMessages> = {
             lead: "يمكنك استكشاف التطبيق بأكمله دون إنشاء حساب. يستغرق حوالي دقيقة.",
             steps: [
                 {
-                    title: "مفتوح Genos",
-                    body: "Genos يعمل في متصفحك — لا يوجد شيء للتثبيت. يؤدي فتح Genos إلى نقلك إلى صفحة تسجيل الدخول.",
-                },
-                {
-                    title: 'انقر فوق "جرب مع مستخدم تجريبي"',
+                    title: 'انقر فوق "جرب العرض التوضيحي"',
                     body: "لا الاشتراك، لا كلمة المرور. Genos ينشئ فريقًا تجريبيًا خاصًا لك فقط وينقلك مباشرة إلى مساحة العمل.",
                 },
                 {
@@ -8210,7 +8325,7 @@ export const ar: DeepPartial<FullMessages> = {
                 },
             ],
             note: "يتم حذف حسابك التجريبي تلقائيًا بعد 24 ساعة (أو عند تسجيل الخروج). قم بإنشاء حساب في أي وقت للاحتفاظ بعملك بشكل دائم.",
-            cta: "مفتوح Genos",
+            cta: "جرب العرض التوضيحي",
         },
         data: {
             eyebrow: "ماذا يوجد بالداخل",
@@ -8260,8 +8375,8 @@ export const ar: DeepPartial<FullMessages> = {
         },
         footerCta: {
             title: "هل أنت مستعد لتجربتها بنفسك؟",
-            body: "افتح Genos، وانقر على حاول باستخدام المستخدم التجريبي، ثم الصق أي مطالبة أعلاه.",
-            button: "مفتوح Genos",
+            body: 'انقر فوق "جرب العرض التوضيحي"، ثم الصق أي مطالبة أعلاه.',
+            button: "جرب العرض التوضيحي",
         },
     },
     agentApproval: {
@@ -8283,6 +8398,11 @@ export const ar: DeepPartial<FullMessages> = {
         chat: "الدردشة",
         thread: "سلسلة الرسائل",
         updateNote: "تحديث الملاحظة: {note}",
+        editNoteBlock: "تغيير جزء من {note}",
+        addNoteBlock: "إضافة إلى {note}",
+        removeNoteBlock: "إزالة من {note}",
+        blockBefore: "قبل",
+        blockAfter: "بعد",
         newTask: "مهمة جديدة",
         updateTask: "تحديث المهمة: {task}",
         commentOn: "تعليق على {task}",
@@ -8938,11 +9058,11 @@ export const ar: DeepPartial<FullMessages> = {
                     title: "MCP لـ AI الوكلاء",
                     desc: "قم بتوجيه وكيل الترميز AI إلى Genos وسيقوم بمهامك مباشرة.",
                     bullets: [
-                        "قم بتوصيل Claude Code، أو أي عميل MCP، بعنوان واحد ومفتاح",
+                        "وصّل Claude Code وسجّل الدخول بحسابك في Genos: لا مفاتيح تنسخها",
                         "فهو يقرأ المهمة نفسها، ولا داعي للصق الوصف فيها",
                         "يمكنه ضبط الحالة والتعليق على النتيجة مرة أخرى عندما تسمح بالكتابة",
-                        "إنه يرى بالضبط ما تراه: المفتاح يحمل أذوناتك الخاصة",
-                        "متوفر في الإصدار Pro وما فوق — REST API موجود في كل خطة",
+                        "يرى بالضبط ما تراه: يعمل بأذوناتك الخاصة",
+                        "متوفر في خطة Core وما فوق — وREST API موجود في كل خطة",
                     ],
                 },
             },
@@ -9225,6 +9345,7 @@ export const ar: DeepPartial<FullMessages> = {
                 empty: "لا تظهر أي مستودعات بعد. إذا كنت تتوقع ظهور بعضها، فأعد التفويض أدناه.",
                 org: "مؤسسة",
                 repoCount: "{count, plural, one {# مستودع} other {# مستودعات}}",
+                publicRepoCount: "{count, plural, one {# مستودع عام} other {# مستودعات عامة}}",
                 truncated: "تُعرض أحدث 100 مستودع حسب التحديث.",
                 missingOrg:
                     "هل هناك مؤسسة مفقودة؟ امنحها الوصول على GitHub — وإذا كانت المؤسسة تقيّد تطبيقات الجهات الخارجية، فيجب أن يوافق مالك عليها — ثم أعد التفويض هنا لتطبيق الوصول الجديد.",
@@ -9234,6 +9355,14 @@ export const ar: DeepPartial<FullMessages> = {
                     "هل هناك مؤسسة أو مستودع مفقود؟ ثبّت التطبيق هناك أو أضف المستودع في إعدادات التثبيت على GitHub، ثم اضغط «تحديث».",
                 manage: "إدارة الوصول على GitHub",
                 reauthorize: "إعادة تفويض GitHub",
+                installed: "مثبّت",
+                notInstalled: "غير مثبّت",
+                installationSettings: "إعدادات التثبيت على GitHub",
+                installationSettingsFor: "إعدادات {account} على GitHub",
+                installOnGithub: "تثبيت التطبيق على GitHub",
+                installOnGithubFor: "التثبيت على {account} في GitHub",
+                askOrgOwner: "اطلب من مالك المؤسسة تثبيت التطبيق أو الموافقة على الطلب.",
+                installAnother: "التثبيت على حساب آخر",
             },
         },
         locked: {

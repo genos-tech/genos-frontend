@@ -16,7 +16,19 @@ export function langParamRedirect(
     pathname: string,
     search: string
 ): string | null;
-export function createSpaServer(distDir: string): Server;
+export function parseRange(
+    header: string | undefined,
+    size: number
+): { start: number; end: number } | "bad" | null;
+export function createSpaServer(
+    distDir: string,
+    options?: { log?: (line: string) => void }
+): Server;
+export function visitLine(
+    pathname: string,
+    search: string,
+    userAgent: string | undefined
+): string | null;
 export function preferredLocale(search: string, acceptLanguage: string | undefined): string;
 export const APP_ROUTES: string[];
 export const APP_PREFIXES: string[];

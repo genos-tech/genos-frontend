@@ -44,6 +44,7 @@ import type { ChatProps } from "../../../../types/chat";
 import { buildAvatarSrc } from "../../../../utils/avatarSrc";
 import { extractYYYYMMDD } from "../../../../utils/dateUtils";
 import { initialOf } from "../../../../utils/initials";
+import { announceLeftForChat } from "../../services/leaveForChat";
 import { loadTeamMemberInfo } from "../../services/loadTeamMemberInfo";
 import { UserProfileAbout } from "./sub/UserProfileAbout";
 import { UserProfileLocalTime } from "./sub/UserProfileLocalTime";
@@ -64,6 +65,7 @@ const labelSx = {
 } as const;
 
 type UserProfileProps = {
+    zIndex?: number;
     socket: Socket | null;
     myself: UserProps;
     setMyself: (value: UserProps) => void;
@@ -77,6 +79,7 @@ type UserProfileProps = {
 export const UserProfile = (props: UserProfileProps) => {
     const { setMyself, myself, isYou, user, openUserProfile, setOpenUserProfile, useCM } = props;
 
+    const layer = props.zIndex ?? PROFILE_MODAL_Z_INDEX;
     const { accessToken } = useAuth();
     const navigate = useNavigate();
     const { t } = useTranslation();
@@ -321,6 +324,7 @@ export const UserProfile = (props: UserProfileProps) => {
             useCM.setIsMainChatVisible(true);
             setOpenUserProfile(false);
             navigate("/workspace/chat");
+            announceLeftForChat();
         });
     };
 
@@ -331,7 +335,7 @@ export const UserProfile = (props: UserProfileProps) => {
                 open={openUserProfile}
                 size="profile"
                 title={profileTitle}
-                zIndex={PROFILE_MODAL_Z_INDEX}
+                zIndex={layer}
                 actions={
                     <AppTooltip
                         title={
@@ -489,6 +493,7 @@ export const UserProfile = (props: UserProfileProps) => {
                             >
                                 <UserProfileStatus
                                     isYou={isYou}
+                                    layer={layer}
                                     myself={myself}
                                     selectedEmoji={selectedEmoji}
                                     setMyself={setMyself}
@@ -550,6 +555,7 @@ export const UserProfile = (props: UserProfileProps) => {
                                     sx={{ alignItems: { xs: "flex-start", sm: "center" } }}
                                 >
                                     <UserProfileLocation
+                                        layer={layer}
                                         myself={myself}
                                         setMyself={setMyself}
                                         user={profileUser}
@@ -743,6 +749,7 @@ export const UserProfile = (props: UserProfileProps) => {
                                             {t.admin.userProfile.role}
                                         </FormLabel>
                                         <UserProfileRole
+                                            layer={layer}
                                             myself={myself}
                                             setMyself={setMyself}
                                             user={profileUser}

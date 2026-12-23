@@ -20,7 +20,7 @@ Ask for it later
 ```
 
 - **Chat notes** attach to a chat or a thread. Everyone in the chat can read and edit them, so a running list of decisions lives next to the discussion.
-- **Ask** on a thread gives you a summary first, then answers follow-up questions. You can save an answer as a note.
+- **Ask AI about this thread** (the sparkle icon on a thread) gives you a summary first, then answers follow-up questions. You can save an answer as a note.
 - **Remind me…** on a message brings it back when you need to follow up.
 - Later, ask Genos AI "What did we decide about the header?" and follow the links to the source messages and notes.
 

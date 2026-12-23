@@ -133,6 +133,8 @@ describe("note header menu", () => {
             header.newNote,
             header.childNote,
             folders.moveToFolder,
+            // MIP-3276: the header holds the tags and no button to add one.
+            en.notes.tags.add,
             history.viewVersions,
             header.importMarkdown,
             en.notes.noteTemplates.team.saveAsTemplate,

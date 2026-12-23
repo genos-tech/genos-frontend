@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CommentRoundedIcon from "@mui/icons-material/CommentRounded";
 import { Box, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
@@ -7,6 +7,7 @@ import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { Socket } from "socket.io-client";
 
 import { ChatManagementState } from "../../../../../../hooks/chats/useChatManagement";
+import { useBubbleStylePreference } from "../../../../../../hooks/common/bubbleStylePreferenceState";
 import { TeamManagementState } from "../../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../../hooks/common/useUIStateManagement";
 import { useUndoHidden } from "../../../../../../hooks/common/useUndoableAction";
@@ -21,6 +22,7 @@ import {
     useRevealFocusedComment,
     useScrollToTaskCommentByCommentId,
 } from "../../../../hooks/taskCommentHooks";
+import { useTaskQuestions } from "../../../../hooks/useTaskQuestions";
 import { taskCommentKey } from "../../../../services/deleteTaskComment";
 import { viaSourceOfComment } from "../../../../utils/viaSource";
 import { TaskCommentBubble } from "./TaskCommentBubble";
@@ -35,6 +37,8 @@ import { TaskCommentBubble } from "./TaskCommentBubble";
 // reverted for parity with chat — it didn't help the phone and only added
 // mount cost — so this is back to the modest symmetric value.
 const OVERSCAN_PX = 600;
+const VIEWPORT_EXTENSION = { top: OVERSCAN_PX, bottom: OVERSCAN_PX };
+const FILL_STYLE = { flex: 1, minHeight: 0 };
 
 /** The hover toolbar floats above each row's top edge, and the scroller clips
  *  anything above its own top: a gap above the first row keeps that toolbar
@@ -130,8 +134,18 @@ export const TaskCommentList = ({
 }: TaskCommentListProps) => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
+    const { style: bubbleStyle } = useBubbleStylePreference();
     const navigate = useNavigate();
     const { t } = useTranslation(withTasks);
+
+    // The agent questions among these comments (MIP-3352): one read for the task, not one per
+    // bubble. Each question comment gets its own object, the others nothing.
+    const firstTaskId = allTaskComments[0]?.taskId;
+    const questions = useTaskQuestions(
+        myself.teamId,
+        firstTaskId == null ? undefined : Number(firstTaskId),
+        allTaskComments.length
+    );
 
     // A comment being deleted leaves the list at once while its Undo window is
     // open (the real DELETE goes out when it ends). Filtered here, ABOVE the
@@ -160,16 +174,36 @@ export const TaskCommentList = ({
     // does the suppression. Touch/wheel still reach the scroller itself, so
     // scrolling is unaffected. Mirrors `MessageListRenderer`.
     const scrollerElRef = useRef<HTMLElement | null>(null);
+    // Virtuoso tears down its scroll listeners when this callback changes.
+    const handleScrollerRef = useCallback((el: HTMLElement | Window | null) => {
+        scrollerElRef.current = el as HTMLElement | null;
+    }, []);
     const handleIsScrolling = useCallback((scrolling: boolean) => {
         scrollerElRef.current?.classList.toggle("comment-scrolling", scrolling);
     }, []);
 
-    // Virtuoso reports its rendered content size; we cap it at
-    // `maxHeight`. This lets the list grow naturally with new comments
-    // (no precomputed heuristic) up to the parent's height budget.
-    // Initial value matches `maxHeight` so the first render has room
-    // for Virtuoso to measure all items before reporting back.
+    // Keep the full measurement for a later cap change, but only put the viewport
+    // height in state: measuring more offscreen rows of a long list must not
+    // re-render the list when its viewport is already capped (MIP-3274).
+    const measuredHeight = useRef(maxHeight);
     const [contentHeight, setContentHeight] = useState(maxHeight);
+    const handleTotalListHeightChanged = useCallback(
+        (height: number) => {
+            measuredHeight.current = height;
+            setContentHeight(Math.min(height, maxHeight));
+        },
+        [maxHeight]
+    );
+    useLayoutEffect(() => {
+        setContentHeight(Math.min(measuredHeight.current, maxHeight));
+    }, [maxHeight]);
+    const cappedStyle = useMemo(
+        () => ({ height: Math.min(contentHeight, maxHeight) }),
+        [contentHeight, maxHeight]
+    );
+    // Same starting estimates as chat. A newest one-line comment must not be
+    // probed as the size of every older, multi-paragraph comment.
+    const defaultItemHeight = bubbleStyle === "compact" ? 48 : 80;
 
     const virtuosoRef = useRef<VirtuosoHandle | null>(null);
     // Auto-scroll to bottom on new comments via Virtuoso's native
@@ -249,6 +283,8 @@ export const TaskCommentList = ({
                         hostZIndex={hostZIndex}
                         isFocused={comment.commentId === focusedCommentId}
                         myself={myself}
+                        question={questions.byComment.get(Number(comment.commentId))}
+                        questionOutcome={questions.outcomes[Number(comment.commentId)]}
                         setEditTargetComment={setEditTargetComment}
                         setIsInEdit={setIsInEdit}
                         setMyself={setMyself}
@@ -260,6 +296,7 @@ export const TaskCommentList = ({
                         viaApp={via?.app}
                         viaKind={via?.kind}
                         viaName={via?.name}
+                        onAnswerQuestion={questions.answer}
                         onCommentClick={onCommentClick}
                     />
                 </div>
@@ -283,6 +320,9 @@ export const TaskCommentList = ({
             useTEM,
             useUISM,
             onCommentClick,
+            questions.byComment,
+            questions.outcomes,
+            questions.answer,
         ]
     );
 
@@ -341,24 +381,23 @@ export const TaskCommentList = ({
         return (
             <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                 <Virtuoso
+                    key={bubbleStyle}
                     ref={virtuosoRef}
                     atBottomThreshold={128}
                     atTopThreshold={64}
                     className={`custom-scrollbar-${isDark ? "dark" : "light"}`}
                     components={LIST_COMPONENTS}
+                    defaultItemHeight={defaultItemHeight}
                     followOutput={followOutput}
-                    increaseViewportBy={{ top: OVERSCAN_PX, bottom: OVERSCAN_PX }}
+                    increaseViewportBy={VIEWPORT_EXTENSION}
                     initialTopMostItemIndex={taskComments.length - 1}
                     isScrolling={handleIsScrolling}
                     itemContent={itemContent}
-                    style={{ flex: 1, minHeight: 0 }}
+                    scrollerRef={handleScrollerRef}
+                    style={FILL_STYLE}
                     totalCount={taskComments.length}
-                    scrollerRef={(el) => {
-                        // `el` is the scroll container (HTMLElement); it's
-                        // only `Window` when `useWindowScroll` is set, which
-                        // we don't.
-                        scrollerElRef.current = el as HTMLElement | null;
-                    }}
+                    // Correct changed row heights before painting, as in chat.
+                    skipAnimationFrameInResizeObserver
                 />
             </Box>
         );
@@ -367,22 +406,24 @@ export const TaskCommentList = ({
     return (
         <Box sx={{ mb: 2 }}>
             <Virtuoso
+                key={bubbleStyle}
                 ref={virtuosoRef}
                 atBottomThreshold={128}
                 atTopThreshold={64}
                 className={`custom-scrollbar-${isDark ? "dark" : "light"}`}
                 components={LIST_COMPONENTS}
+                defaultItemHeight={defaultItemHeight}
                 followOutput={followOutput}
-                increaseViewportBy={{ top: OVERSCAN_PX, bottom: OVERSCAN_PX }}
+                increaseViewportBy={VIEWPORT_EXTENSION}
                 initialTopMostItemIndex={taskComments.length - 1}
                 isScrolling={handleIsScrolling}
                 itemContent={itemContent}
-                style={{ height: Math.min(contentHeight, maxHeight) }}
+                scrollerRef={handleScrollerRef}
+                style={cappedStyle}
                 totalCount={taskComments.length}
-                totalListHeightChanged={setContentHeight}
-                scrollerRef={(el) => {
-                    scrollerElRef.current = el as HTMLElement | null;
-                }}
+                totalListHeightChanged={handleTotalListHeightChanged}
+                // Both the task pane/modal and the PM Comments tab need this.
+                skipAnimationFrameInResizeObserver
             />
         </Box>
     );

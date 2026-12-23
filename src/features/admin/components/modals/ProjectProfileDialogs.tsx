@@ -19,17 +19,21 @@ type ProjectProfileDialogsProps = {
     setOpen: (value: boolean) => void;
     useCM: ChatManagementState;
     useUISM: UIStateManagementState;
+    zIndex?: number;
+    focusSection?: "workingDays";
 };
 
 /** The project profile, with the member profile that opens from its member list. */
 export const ProjectProfileDialogs = (props: ProjectProfileDialogsProps) => {
-    const { useTEM, socket, myself, setMyself, pmChat, open, setOpen, useCM, useUISM } = props;
+    const { useTEM, socket, myself, setMyself, pmChat, open, setOpen, useCM, useUISM, zIndex } =
+        props;
     const [openUserProfile, setOpenUserProfile] = useState(false);
     const [avatarUserId, setAvatarUserId] = useState<string | undefined>(undefined);
 
     return (
         <>
             <ModalProjectProfile
+                focusSection={props.focusSection}
                 myself={myself}
                 openModalProjectProfile={open}
                 pmChat={pmChat}
@@ -41,6 +45,7 @@ export const ProjectProfileDialogs = (props: ProjectProfileDialogsProps) => {
                 useCM={useCM}
                 useTEM={useTEM}
                 useUISM={useUISM}
+                zIndex={zIndex}
             />
 
             {avatarUserId && (
@@ -54,6 +59,7 @@ export const ProjectProfileDialogs = (props: ProjectProfileDialogsProps) => {
                     useCM={useCM}
                     user={useTEM.teamMemberProfiles[avatarUserId]}
                     useUISM={useUISM}
+                    zIndex={zIndex}
                 />
             )}
         </>
