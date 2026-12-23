@@ -4,7 +4,7 @@
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastHost } from "../components/ui/feedback/Toast";
 import { __resetToasts } from "../components/ui/feedback/toastStore";
@@ -88,8 +88,14 @@ const dayPx = (c: HTMLElement) => {
 };
 
 beforeEach(() => {
+    // The view reads today from the clock: without this the test fails from the milestone's due day.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${TODAY}T12:00:00`) });
     __resetToasts();
     resetArchiveStateForTests();
+});
+
+afterEach(() => {
+    vi.useRealTimers();
 });
 
 describe("dragging the due date line", () => {
