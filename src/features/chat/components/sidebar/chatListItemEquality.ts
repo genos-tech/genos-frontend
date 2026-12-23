@@ -57,6 +57,7 @@ export const sameChatRender = (a: AllChatProps, b: AllChatProps): boolean =>
     a.latestMessage?.tsUpdated === b.latestMessage?.tsUpdated &&
     // The connected-app mark in the preview line (MIP-1570).
     a.latestMessage?.viaApp === b.latestMessage?.viaApp &&
+    a.latestMessage?.viaAi === b.latestMessage?.viaAi &&
     a.dmPartnerUser?.userId === b.dmPartnerUser?.userId &&
     a.dmPartnerUser?.userName === b.dmPartnerUser?.userName &&
     a.dmPartnerUser?.avatarImgPath === b.dmPartnerUser?.avatarImgPath &&

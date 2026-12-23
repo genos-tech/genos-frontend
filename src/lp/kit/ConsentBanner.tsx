@@ -6,20 +6,22 @@ import type { Lang } from "../lpLang";
 
 // Banner wording: confirmed by Ken on 2026-11-22 (MIP-1800); the sentences after "If you reject"
 // changed with his yes on 2026-12-23 (MIP-3441) and were shortened the same day after he saw them
-// on a phone, where the longer text pushed the main button off the screen. Keep the claim in step with the privacy page:
+// on a phone, where the longer text pushed the main button off the screen. The sentences naming what
+// is counted after sign-up, and the current "If you reject" sentence: approved by Ken on
+// 2026-12-24 (MIP-3333). "Accept" here records consent to those events. Keep the claim in step with the privacy page:
 // what is counted, that analytics needs a cookie and browser storage, that "Reject" stores only
 // the choice and sends nothing to analytics, and that the server still counts tagged visits.
 const BANNER = {
     ja: {
         region: "Cookie と分析の同意",
-        text: "同意いただいた場合のみ、分析用の Cookie とブラウザのストレージを使い、このサイトでのページの閲覧、ボタンのクリック、サインアップ、アクセス元を集計して、Genos を試していただくうえで役立つ内容を調べます。拒否した場合はどちらも使いません。いずれの場合も、当社のサーバーは当社のリンクからのアクセス数を、個人を特定せずに数えます。",
+        text: "同意いただいた場合のみ、分析用の Cookie とブラウザのストレージを使い、このサイトでのページの閲覧、ボタンのクリック、サインアップ、アクセス元を集計して、Genos を試していただくうえで役立つ内容を調べます。サインアップ後は、タスクやノートの作成、メッセージの送信、Genos への質問、AI エージェントの質問への回答、AI アプリの接続も、アカウントに紐づけて数えます。入力した内容は送信されません。拒否した場合、分析用の Cookie とストレージは使いません。いずれの場合も、当社のサーバーは当社のリンクからのアクセス数を、個人を特定せずに数えます。",
         accept: "同意する",
         reject: "拒否する",
         privacy: "プライバシーポリシー",
     },
     en: {
         region: "Cookie and analytics consent",
-        text: "If you accept, we use an analytics cookie and browser storage to count page views, button clicks, sign-ups and where visitors come from on this site, to learn what helps people try Genos. If you reject, we use neither. Either way, our server counts visits from our links without identifying anyone.",
+        text: "If you accept, we use an analytics cookie and browser storage to count page views, button clicks, sign-ups and where visitors come from on this site, to learn what helps people try Genos. After you sign up, we also count when you create a task or note, send a message, ask Genos, answer an AI agent's question or connect an AI app, linked to your account. Nothing you write is sent. If you reject, we use no analytics cookie or storage. Either way, our server counts visits from our links without identifying anyone.",
         accept: "Accept",
         reject: "Reject",
         privacy: "Privacy policy",

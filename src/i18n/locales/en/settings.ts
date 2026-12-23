@@ -574,6 +574,9 @@ export const settings = {
                 "alert.export": "Alert: data exported",
                 "alert.forbidden_burst": "Alert: many refused requests",
                 "session.refresh_reused": "Session ended: sign-in token reused",
+                "session.renewals_crossed": "Phone signed out: session renewed twice at once",
+                "session.dropped_token_used": "Phone: outdated session token used",
+                "session.phone_signed_out": "Phone signed out from Settings",
                 "recent_auth.failed": "Identity confirmation failed",
                 "invite.revoked": "Invite revoked",
                 "sample_data.removed": "Sample data removed",
@@ -1797,7 +1800,7 @@ export const settings = {
             "Helps us understand which features get used so we can focus on the right things.",
         shareLabel: "Share usage data",
         shareHelper:
-            "Off until you accept. When on, sends your user ID, team ID and role plus the pages you visit, linked to your account. No message content, no clicks tracked. Turn off to stop sending and to delete what analytics stored in this browser.",
+            "Off until you accept. When on, sends your user ID, team ID and role, the pages you visit and a few actions (creating a task or note, sending a message, asking Genos, answering an AI agent's question, connecting an AI app), linked to your account. Nothing you write is sent. Turn off to stop sending and to delete what analytics stored in this browser.",
     },
     autoCloseOnPrMerge: {
         heading: "Auto-close on PR merge",
