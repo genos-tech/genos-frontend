@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Socket } from "socket.io-client";
 
 import { useAuth } from "../../../context/authState";
@@ -21,7 +21,7 @@ import {
 } from "./inboxItemConfig";
 
 export type InboxResponse = {
-    /** The request's status: what this card just did, else what the server stored. */
+    /** The request's status: the stored answer, else what this card just sent. */
     status: InboxItemProps["requestStatus"] | "approved" | "rejected";
     isHandled: boolean;
     /** Only the HTTP paths can report a refusal; a socket emit is fire-and-forget. */
@@ -48,8 +48,28 @@ export const useInboxResponse = (
     // a share the host withdrew) has to say so, not no-op.
     const [error, setError] = useState<string | null>(null);
 
-    const status = localStatus ?? inboxItem.requestStatus;
+    // A request is answered once, so a stored answer outranks the one this card sent.
+    const stored = inboxItem.requestStatus;
+    const status =
+        stored === "approved" || stored === "rejected" ? stored : (localStatus ?? stored);
     const isHandled = status === "approved" || status === "rejected";
+
+    // A socket answer shows before the server has stored it. genos-sockets says when it was not
+    // stored (`request_error` names the card, `auth_error` comes before anything is written), and
+    // the card then shows the stored state again.
+    useEffect(() => {
+        if (!socket || localStatus === null || HTTP_ANSWERED.includes(inboxItem.itemType)) return;
+        const drop = () => setLocalStatus(null);
+        const onRequestError = (data?: { itemId?: number }) => {
+            if (data?.itemId === inboxItem.itemId) drop();
+        };
+        socket.on("request_error", onRequestError);
+        socket.on("auth_error", drop);
+        return () => {
+            socket.off("request_error", onRequestError);
+            socket.off("auth_error", drop);
+        };
+    }, [socket, localStatus, inboxItem.itemId, inboxItem.itemType]);
 
     // Three request types are answered over HTTP rather than the socket events types 1-4 use.
     // Which endpoint is decided by the type; what they have in common is everything after.
