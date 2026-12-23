@@ -26,7 +26,7 @@ import type { Lang } from "../lpLang";
  * times the team's members (genos-api `stripe_billing.py` `team_seats`).
  */
 export const TEAM_PRICE_NOTE: Record<Lang, string> = {
-    // TODO(copy): MIP-3477. Ken reads this wording before it is merged.
+    // Ken approved this wording on 2026-12-23 (MIP-3477).
     en: "On a team plan, the price is paid for each member.",
     ja: "チームプランでは、メンバー1人ごとにこの料金がかかります。",
 };
