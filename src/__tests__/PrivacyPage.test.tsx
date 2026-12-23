@@ -228,7 +228,9 @@ describe("PrivacyPage", () => {
         expect(en).toMatch(
             /teammates who can open the task see for 30 minutes that it\s+was yours\. What it only read stays private\./
         );
-        expect(ja).toMatch(/タスクを開けるチームのメンバーには[^]*?30\s*分間表示されます[^]*?読み取っただけの内容は、ほかの人には表示されません/);
+        expect(ja).toMatch(
+            /タスクを開けるチームのメンバーには[^]*?30\s*分間表示されます[^]*?読み取っただけの内容は、ほかの人には表示されません/
+        );
         expect(en).toMatch(
             /kept for 90 days[^]*?included if\s+you export your data[^]*?delete your account/
         );
