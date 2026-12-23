@@ -10,6 +10,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import articlesManifest from "../lp/blog/articles.json";
+import { LINKEDIN_URL, X_URL } from "../lp/kit/links";
 import { buildHeadTags, pageUrl } from "../lp/seo/head";
 import { LP_ROUTES, ROBOTS_DISALLOW, routeFor, SITE_ORIGIN } from "../lp/seo/routes";
 import { buildSitemapXml } from "../lp/seo/sitemap";
@@ -189,16 +190,11 @@ describe("index.html (what a crawler without JavaScript receives)", () => {
         }
         const org = graph.find((n) => n["@type"] === "Organization")!;
         expect(org.logo).toBe(`${SITE_ORIGIN}/genos-logo.png`);
+        // The two accounts the footer links, and no other (MIP-1267).
+        expect(org.sameAs).toEqual([X_URL, LINKEDIN_URL]);
         // No claims a reader could not check on the site.
         const text = JSON.stringify(data);
-        for (const forbidden of [
-            "aggregateRating",
-            "review",
-            "offers",
-            "price",
-            "award",
-            "sameAs",
-        ]) {
+        for (const forbidden of ["aggregateRating", "review", "offers", "price", "award"]) {
             expect(text, forbidden).not.toContain(forbidden);
         }
     });
