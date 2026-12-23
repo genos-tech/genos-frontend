@@ -147,7 +147,8 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
             // this user is no longer in.
             forgetTeam();
             onNavigateAway?.();
-            navigate("/jointeam");
+            // The team page must not make someone who just left a workspace of their own.
+            navigate("/jointeam", { state: { choose: true } });
             return true;
         }
         setTeams((prev) => prev.filter((entry) => entry.teamId !== team.teamId));

@@ -14,7 +14,11 @@ import { enFull as en } from "../i18n/locales/en/full";
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "tok", setAccessToken: vi.fn() }),
 }));
-vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
+// Someone who came to choose (MIP-3427): the team page shows its forms.
+vi.mock("react-router-dom", () => ({
+    useNavigate: () => vi.fn(),
+    useLocation: () => ({ state: { choose: true } }),
+}));
 vi.mock("socket.io-client", () => ({
     io: () => ({ on: vi.fn(), off: vi.fn(), emit: vi.fn(), disconnect: vi.fn() }),
 }));
@@ -37,13 +41,15 @@ vi.mock("../services/privateProfileStore", () => ({
 const copy = en.admin.joinTeam;
 const names = (n: number) => Array.from({ length: n }, (_, i) => `Dept ${i}`).join("\n");
 
-const mount = () => {
+const mount = async () => {
     localStorage.setItem("userId", "u1");
     render(
         <CssVarsProvider>
             <JoinTeam />
         </CssVarsProvider>
     );
+    // The forms wait until the team list has loaded (MIP-3427).
+    await screen.findByRole("button", { name: copy.createTeam });
     fireEvent.change(screen.getByPlaceholderText(copy.teamNamePlaceholder), {
         target: { value: "Acme" },
     });
@@ -57,8 +63,8 @@ describe("the departments box on the create-team form", () => {
         vi.clearAllMocks();
     });
 
-    it("is optional and says what each department gets", () => {
-        mount();
+    it("is optional and says what each department gets", async () => {
+        await mount();
 
         expect(screen.getByText(copy.departmentsLabel)).toBeTruthy();
         expect(screen.getByText(copy.departmentsHint)).toBeTruthy();
@@ -66,7 +72,7 @@ describe("the departments box on the create-team form", () => {
     });
 
     it("sends the names, split on lines and commas, with the team", async () => {
-        const box = mount();
+        const box = await mount();
         fireEvent.change(box, { target: { value: "Payments, Billing\nGrowth" } });
         fireEvent.click(createButton());
 
@@ -78,7 +84,7 @@ describe("the departments box on the create-team form", () => {
     });
 
     it("sends no departments when the box is empty", async () => {
-        mount();
+        await mount();
         fireEvent.click(createButton());
 
         await waitFor(() => expect(createTeam).toHaveBeenCalled());
@@ -86,14 +92,14 @@ describe("the departments box on the create-team form", () => {
     });
 
     it("twenty is accepted", async () => {
-        const box = mount();
+        const box = await mount();
         fireEvent.change(box, { target: { value: names(20) } });
 
         expect(createButton().hasAttribute("disabled")).toBe(false);
     });
 
     it("twenty-one is refused on the form: the reason shows and nothing is sent", async () => {
-        const box = mount();
+        const box = await mount();
         fireEvent.change(box, { target: { value: names(21) } });
 
         expect(screen.getByText(copy.departmentsTooMany.replace("{max}", "20"))).toBeTruthy();
@@ -102,16 +108,16 @@ describe("the departments box on the create-team form", () => {
         expect(createTeam).not.toHaveBeenCalled();
     });
 
-    it("a name over thirty characters is refused with its own reason", () => {
-        const box = mount();
+    it("a name over thirty characters is refused with its own reason", async () => {
+        const box = await mount();
         fireEvent.change(box, { target: { value: "x".repeat(31) } });
 
         expect(screen.getByText(copy.departmentsTooLong.replace("{max}", "30"))).toBeTruthy();
         expect(createButton().hasAttribute("disabled")).toBe(true);
     });
 
-    it("the same name in another case counts once", () => {
-        const box = mount();
+    it("the same name in another case counts once", async () => {
+        const box = await mount();
         fireEvent.change(box, { target: { value: `${names(19)}\ndept 0\nDEPT 1` } });
 
         expect(createButton().hasAttribute("disabled")).toBe(false);

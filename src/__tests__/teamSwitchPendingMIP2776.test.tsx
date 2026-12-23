@@ -10,6 +10,10 @@ import { enFull as en } from "../i18n/locales/en/full";
 import { isPending, resetPendingForTests } from "../services/pending/pendingStore";
 import type { UserProps } from "../types/admin";
 
+vi.mock("react-router-dom", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("react-router-dom")>()),
+    useNavigate: () => vi.fn(),
+}));
 const h = vi.hoisted(() => ({
     loadMyTeams: vi.fn(),
     useMyself: vi.fn(),
