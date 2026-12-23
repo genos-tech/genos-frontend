@@ -10,7 +10,7 @@ import { trackCtaClicked, trackMarketingPageview } from "../../services/marketin
 import { armDemoLink } from "../../utils/demoIntent";
 import { useLpLang, type Lang } from "../lpLang";
 import { ConsentBanner } from "./ConsentBanner";
-import { APP_URL, CONTACT_EMAIL, DEMO_URL, SIGNUP_URL } from "./links";
+import { APP_URL, CONTACT_EMAIL, DEMO_URL, LINKEDIN_URL, SIGNUP_URL, X_URL } from "./links";
 import { useLpMode } from "./lpTheme";
 import { useLpScrollReset } from "./useLpScrollReset";
 
@@ -62,8 +62,11 @@ const SHELL = {
             terms: "利用規約",
             legalNotice: "特定商取引法に基づく表記",
             signup: "無料で始める",
+            about: "Genosについて",
+            press: "プレス・ブランド素材",
             contact: "お問い合わせ",
         },
+        social: { x: "XのGenos", linkedin: "LinkedInのGenos" },
         rights: "Genos. All rights reserved.",
         analyticsSettings: "Cookie・分析の設定",
         analyticsIsOff: "このブラウザでは分析は停止中です。",
@@ -114,8 +117,11 @@ const SHELL = {
             terms: "Terms of Service",
             legalNotice: "Legal notice",
             signup: "Start free",
+            about: "About",
+            press: "Press and brand",
             contact: "Contact",
         },
+        social: { x: "Genos on X", linkedin: "Genos on LinkedIn" },
         rights: "Genos. All rights reserved.",
         analyticsSettings: "Cookie and analytics settings",
         analyticsIsOff: "Analytics is off in this browser.",
@@ -488,7 +494,35 @@ export function LpShell({
                                     </a>
                                 </li>
                                 <li>
+                                    <Link to="/about">{t.links.about}</Link>
+                                </li>
+                                <li>
+                                    <Link to="/about#press">{t.links.press}</Link>
+                                </li>
+                                <li>
                                     <Link to="/contact">{t.links.contact}</Link>
+                                </li>
+                                <li>
+                                    <a
+                                        aria-label={t.social.x}
+                                        data-cta="footer_x"
+                                        href={X_URL}
+                                        rel="noopener noreferrer"
+                                        target="_blank"
+                                    >
+                                        X
+                                    </a>
+                                </li>
+                                <li>
+                                    <a
+                                        aria-label={t.social.linkedin}
+                                        data-cta="footer_linkedin"
+                                        href={LINKEDIN_URL}
+                                        rel="noopener noreferrer"
+                                        target="_blank"
+                                    >
+                                        LinkedIn
+                                    </a>
                                 </li>
                             </ul>
                         </div>

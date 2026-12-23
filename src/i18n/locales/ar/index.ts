@@ -3524,7 +3524,6 @@ export const ar: DeepPartial<FullMessages> = {
                 groupName: "اسم المجموعة",
             },
             joinGM: {
-                sendInboxError: "تعذّر إرسال رسالة إلى صندوق الوارد",
                 socketNotFound: "لم يتم العثور على المقبس.",
                 privateGroupLabel: "مجموعة خاصة",
                 requestToJoin: "طلب الانضمام",
@@ -3964,7 +3963,6 @@ export const ar: DeepPartial<FullMessages> = {
                 socketNotFound: "لم يتم العثور على المقبس.",
                 requestMessagePrefix: "أرسل طلبًا للانضمام إلى المشروع: ",
                 requestMessageSuffix: ".",
-                sendMessageFailed: "تعذّر إرسال رسالة إلى صندوق الوارد",
                 joinFailed: "تعذّر الانضمام إلى المشروع",
             },
             createTag: {

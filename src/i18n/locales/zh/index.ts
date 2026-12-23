@@ -1860,7 +1860,6 @@ export const zh: DeepPartial<FullMessages> = {
                 groupName: "团体名称",
             },
             joinGM: {
-                sendInboxError: "发送收件箱消息失败",
                 socketNotFound: "未找到 Socket 连接。",
                 privateGroupLabel: "私有群组",
                 requestToJoin: "申请加入",
@@ -6907,7 +6906,6 @@ export const zh: DeepPartial<FullMessages> = {
                 socketNotFound: "未找到 Socket 连接。",
                 requestMessagePrefix: "已发送加入该项目的申请：",
                 requestMessageSuffix: "。",
-                sendMessageFailed: "发送收件箱消息失败",
                 joinFailed: "加入项目失败",
             },
             createTag: {

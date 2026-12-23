@@ -2015,6 +2015,12 @@ a.lp-row:hover .lp-row__arrow {
     min-height: 2rem;
 }
 
+/* Sits close under its price, and keeps its height when a column has none. */
+.lp-plans__tier > .lp-plans__period {
+    margin-top: 0;
+    min-height: 1.6em;
+}
+
 .lp-plans__group {
     position: sticky;
     inset-inline-start: 0;
@@ -3529,4 +3535,321 @@ a.lp-row:hover .lp-row__arrow {
 .lp-compare__facts dd {
     margin: 0;
     line-height: 1.6;
+}
+
+/* ---------- about and press (MIP-1258, MIP-1264) ---------- */
+
+.lp-paths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 20px;
+}
+
+.lp-paths__side {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 20px;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid var(--lp-border);
+}
+
+/* The joined side is the only one on a surface: it is the point of the pair. */
+.lp-paths__side:last-child {
+    background: var(--lp-surface);
+    border-color: var(--lp-accent-border);
+}
+
+.lp-root .lp-path {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.lp-path__node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+}
+
+.lp-path__node b {
+    display: block;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.lp-path__node .lp-small {
+    display: block;
+}
+
+.lp-path__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--lp-border-strong);
+    color: var(--lp-text-secondary);
+}
+
+.lp-path__node + .lp-path__node {
+    margin-top: 24px;
+}
+
+/* Apart: the same three things, out of line with each other and with nothing between them. */
+.lp-path--apart .lp-path__node:nth-child(2) {
+    margin-inline-start: 38%;
+}
+
+.lp-path--apart .lp-path__node:nth-child(3) {
+    margin-inline-start: 12%;
+}
+
+/* Linked: accent means "joined" and nothing else in this diagram. */
+.lp-path--linked .lp-path__icon {
+    border-color: var(--lp-accent-border);
+    color: var(--lp-accent-text);
+    background: var(--lp-accent-subtle);
+}
+
+.lp-path--linked .lp-path__node + .lp-path__node::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 19px;
+    bottom: calc(100% - 4px);
+    width: 2px;
+    height: 32px;
+    background: var(--lp-accent-text);
+}
+
+/* Wide enough for a row: the path reads left to right, and the apart side loses the line of sight. */
+@media (min-width: 720px) {
+    .lp-root .lp-path {
+        flex-direction: row;
+        align-items: flex-start;
+        min-height: 128px;
+    }
+
+    .lp-path__node {
+        flex: 1;
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
+    }
+
+    .lp-path__node + .lp-path__node {
+        margin-top: 0;
+    }
+
+    .lp-path--apart .lp-path__node:nth-child(2) {
+        margin-inline-start: 0;
+        margin-top: 44px;
+    }
+
+    .lp-path--apart .lp-path__node:nth-child(3) {
+        margin-inline-start: 0;
+        margin-top: 16px;
+    }
+
+    .lp-path--linked .lp-path__node + .lp-path__node::before {
+        inset-inline-start: calc(-50% + 24px);
+        bottom: auto;
+        top: 19px;
+        width: calc(100% - 48px);
+        height: 2px;
+    }
+}
+
+.lp-about__beside {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    color: var(--lp-text-secondary);
+}
+
+.lp-root .lp-principles {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 32px;
+}
+
+.lp-principles__item {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+}
+
+.lp-principles__item > svg {
+    color: var(--lp-text-secondary);
+    margin-bottom: 4px;
+}
+
+.lp-who {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 48px;
+    align-items: start;
+}
+
+@media (max-width: 860px) {
+    .lp-who {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.lp-root .lp-reach {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--lp-border-subtle);
+}
+
+.lp-reach li {
+    border-bottom: 1px solid var(--lp-border-subtle);
+}
+
+.lp-reach a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 14px;
+    min-width: 0;
+}
+
+.lp-reach a:hover b {
+    color: var(--lp-accent-text);
+}
+
+.lp-reach a > svg {
+    flex-shrink: 0;
+}
+
+.lp-reach a > span {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.lp-root .lp-logos {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 20px;
+}
+
+.lp-logos__item {
+    display: grid;
+    gap: 10px;
+}
+
+.lp-logos__tile {
+    display: grid;
+    place-items: center;
+    height: 140px;
+    border-radius: 12px;
+    border: 1px solid var(--lp-border);
+}
+
+/* The backgrounds a logo file is made for, so they stay the same in light and dark mode. */
+.lp-logos__tile--light {
+    background: #ffffff;
+}
+
+.lp-logos__tile--dark {
+    background: #14121a;
+}
+
+.lp-logos__tile img {
+    max-width: 70%;
+    max-height: 72px;
+    width: auto;
+    height: auto;
+}
+
+.lp-logos__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.lp-root .lp-rules {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    font-size: 0.875rem;
+}
+
+.lp-rules li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lp-rules__ok svg {
+    color: var(--lp-success-text);
+}
+
+.lp-rules__no svg {
+    color: var(--lp-danger-text);
+}
+
+.lp-root .lp-thumbs {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 16px;
+}
+
+.lp-thumbs__link {
+    display: block;
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--lp-surface);
+}
+
+.lp-thumbs__link:hover {
+    border-color: var(--lp-border-strong);
+}
+
+.lp-thumbs__link img {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    object-position: top left;
+}
+
+.lp-thumbs__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    border-top: 1px solid var(--lp-border-subtle);
+}
+
+.lp-about__texts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.lp-about__texts h4 {
+    font-weight: 600;
+}
+
+.lp-about__copy {
+    margin-inline-start: auto;
 }

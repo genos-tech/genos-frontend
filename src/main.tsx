@@ -81,6 +81,7 @@ const GenosSegmentPage = lazyScreen(() => import("./lp/SegmentLandingPage"), Pub
 const GenosContactPage = lazyScreen(() => import("./lp/ContactPage"), PublicPageLoadFailed);
 const GenosSupportPage = lazyScreen(() => import("./lp/SupportPage"), PublicPageLoadFailed);
 const GenosSecurityPage = lazyScreen(() => import("./lp/SecurityPage"), PublicPageLoadFailed);
+const GenosAboutPage = lazyScreen(() => import("./lp/AboutPage"), PublicPageLoadFailed);
 const GenosAccessibilityPage = lazyScreen(
     () => import("./lp/AccessibilityPage"),
     PublicPageLoadFailed
@@ -199,6 +200,7 @@ const tree = (
             <Route element={publicPage(GenosMigratePage)} path="/migrate" />
             <Route element={publicPage(GenosIntegrationsPage)} path="/integrations" />
             <Route element={publicPage(GenosUseCasesPage)} path="/use-cases" />
+            <Route element={publicPage(GenosAboutPage)} path="/about" />
             <Route element={publicPage(GenosComparePage)} path="/compare" />
             <Route element={publicPage(GenosSecurityPage)} path="/security" />
             {/* Accessibility statement and supported browsers (MIP-1265). */}

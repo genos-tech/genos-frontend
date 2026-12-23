@@ -52,8 +52,8 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
     const { accessToken } = useAuth();
     const [pending, setPending] = useState<NonMemberMentionPayload | null>(null);
     const [busy, setBusy] = useState(false);
-    // The prompt whose add did not go through (MIP-3476). A new mention is a new object, so it
-    // starts without the message.
+    // The prompt whose add or share did not go through (MIP-3476, MIP-3505). A new mention is a
+    // new object, so it starts without the message.
     const [failed, setFailed] = useState<NonMemberMentionPayload | null>(null);
 
     useEffect(() => {
@@ -121,7 +121,7 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
         // Personal note — there's no container to join, so this
         // SHARES the note itself, one grant per person. Viewer
         // matches what the note-sharing dialog grants.
-        await Promise.all(
+        const results = await Promise.allSettled(
             memberIds.map((userId) =>
                 updateNoteRole(
                     myself,
@@ -133,7 +133,7 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
                 )
             )
         );
-        return [];
+        return memberIds.filter((_, i) => results[i].status === "rejected");
     };
 
     const handleAdd = async () => {
@@ -145,11 +145,10 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
             failedIds = await addPeople(memberIds);
         } catch (error) {
             console.error("Adding the mentioned people failed:", error);
-            // Sharing a note is not an add, and has its own button.
-            if (!isNote) failedIds = memberIds;
+            failedIds = memberIds;
         }
         setBusy(false);
-        // What is left to add stays on screen; a newer mention that arrived meanwhile wins.
+        // What is left to do stays on screen; a newer mention that arrived meanwhile wins.
         const left =
             failedIds.length > 0
                 ? { ...pending, users: pending.users.filter((u) => failedIds.includes(u.userId)) }
@@ -177,7 +176,7 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
                 </Typography>
                 {failed === pending ? (
                     <Typography color="danger" level="body-sm">
-                        {t.chat.errors.addMembersFailed}
+                        {isNote ? t.app.snackbar.actionFailed : t.chat.errors.addMembersFailed}
                     </Typography>
                 ) : null}
                 <Stack
