@@ -3595,6 +3595,8 @@ export const hi: DeepPartial<FullMessages> = {
                 requestToJoin: "जॉइन करने का अनुरोध",
                 cancel: "रद्द करें",
                 sendRequest: "अनुरोध भेजें",
+                joinRequestPrefix: "ने GM जॉइन करने का अनुरोध भेजा है: ",
+                joinRequestSuffix: ".",
             },
         },
         emptyPane: {
@@ -4005,6 +4007,8 @@ export const hi: DeepPartial<FullMessages> = {
                 sendButton: "भेजें",
                 joinButton: "जॉइन करें",
                 socketNotFound: "सॉकेट नहीं मिला।",
+                requestMessagePrefix: "ने प्रोजेक्ट जॉइन करने का अनुरोध भेजा है: ",
+                requestMessageSuffix: ".",
                 joinFailed: "प्रोजेक्ट को जॉइन नहीं किया जा सका",
             },
             createTag: {

@@ -316,6 +316,8 @@ export const tasks = {
             sendButton: "Send",
             joinButton: "Join",
             socketNotFound: "Socket not found.",
+            requestMessagePrefix: "Has sent a request to join the project: ",
+            requestMessageSuffix: ".",
             joinFailed: "Failed to join the project",
         },
         createTag: {

@@ -3529,6 +3529,8 @@ export const ar: DeepPartial<FullMessages> = {
                 requestToJoin: "طلب الانضمام",
                 cancel: "إلغاء",
                 sendRequest: "إرسال الطلب",
+                joinRequestPrefix: "أرسل طلبًا للانضمام إلى المجموعة: ",
+                joinRequestSuffix: ".",
             },
             shareMeetLink: {
                 linkName: "رابط Meet",
@@ -3959,6 +3961,8 @@ export const ar: DeepPartial<FullMessages> = {
                 sendButton: "إرسال",
                 joinButton: "انضمام",
                 socketNotFound: "لم يتم العثور على المقبس.",
+                requestMessagePrefix: "أرسل طلبًا للانضمام إلى المشروع: ",
+                requestMessageSuffix: ".",
                 joinFailed: "تعذّر الانضمام إلى المشروع",
             },
             createTag: {

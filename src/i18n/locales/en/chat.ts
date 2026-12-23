@@ -711,6 +711,8 @@ export const chat = {
             requestToJoin: "Request to Join",
             cancel: "Cancel",
             sendRequest: "Send Request",
+            joinRequestPrefix: "You sent a request to join ",
+            joinRequestSuffix: ".",
         },
     },
     // The accessible names of the avatars that open a profile (MIP-2587).

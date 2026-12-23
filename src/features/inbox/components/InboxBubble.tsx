@@ -16,6 +16,7 @@ import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../i18n";
 import { withInbox } from "../../../i18n/sections/inbox";
+import { withTasks } from "../../../i18n/sections/tasks";
 import { g, type } from "../../../theme/tokens";
 import { UserProps } from "../../../types/admin";
 import { InboxItemProps } from "../../../types/common";
@@ -47,6 +48,7 @@ import { InboxLinkChip, InboxTargetText } from "./InboxLinkChip";
 import { reminderParts } from "./inboxReminder";
 import { InboxRequestActions } from "./InboxRequestActions";
 import { InboxTargetChip } from "./InboxTargetChip";
+import { joinRequestSentBody } from "./joinRequestSentBody";
 import { useInboxResponse } from "./useInboxResponse";
 
 /** The digest as it came, for while the formatter loads and for when it cannot. */
@@ -98,7 +100,7 @@ export const InboxBubble = (props: InboxBubbleProps) => {
         selected,
     } = props;
     const { mode } = useColorScheme();
-    const { t } = useTranslation(withInbox);
+    const { t } = useTranslation(withInbox, withTasks);
     const isDark = mode === "dark";
     const { itemType, itemBody, itemOptionals } = inboxItem;
 
@@ -194,11 +196,13 @@ export const InboxBubble = (props: InboxBubbleProps) => {
         (openableNote !== null && Boolean(urlLinkModal));
     const plainTarget = joinKey && !targetOpens ? fallbackTargetName(inboxItem) : "";
 
+    // The "request sent" notice is said in the reader's language; every other card as stored.
+    const blockBody = joinRequestSentBody(inboxItem, t) ?? itemBody;
     const hasBlockBody =
         itemType !== DIGEST &&
         itemType !== GENOS_REPORT &&
-        Array.isArray(itemBody) &&
-        itemBody[0]?.content?.length > 0;
+        Array.isArray(blockBody) &&
+        blockBody[0]?.content?.length > 0;
 
     // `response.status` also covers an answer given on this card a moment ago.
     const unread = isUnreadItem({
@@ -265,7 +269,7 @@ export const InboxBubble = (props: InboxBubbleProps) => {
             >
                 <MessageBody
                     key={`${itemType}-${inboxItem.itemId}-${inboxItem.tsSent}`}
-                    content={itemBody}
+                    content={blockBody}
                     customClassName="inbox-preview"
                     isSent={true}
                     myself={myself}

@@ -1838,6 +1838,8 @@ export const zh: DeepPartial<FullMessages> = {
                 requestToJoin: "申请加入",
                 cancel: "取消",
                 sendRequest: "发送申请",
+                joinRequestPrefix: "已发送加入此群组的申请：",
+                joinRequestSuffix: "。",
             },
         },
         emptyPane: {
@@ -6875,6 +6877,8 @@ export const zh: DeepPartial<FullMessages> = {
                 sendButton: "发送",
                 joinButton: "加入",
                 socketNotFound: "未找到 Socket 连接。",
+                requestMessagePrefix: "已发送加入该项目的申请：",
+                requestMessageSuffix: "。",
                 joinFailed: "加入项目失败",
             },
             createTag: {

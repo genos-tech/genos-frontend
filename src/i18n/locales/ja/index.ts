@@ -1927,6 +1927,8 @@ export const ja: DeepPartial<FullMessages> = {
                 requestToJoin: "参加をリクエスト",
                 cancel: "キャンセル",
                 sendRequest: "リクエストを送信",
+                joinRequestPrefix: "「",
+                joinRequestSuffix: "」への参加をリクエストしました。",
             },
         },
         emptyPane: {
@@ -7144,6 +7146,8 @@ export const ja: DeepPartial<FullMessages> = {
                 sendButton: "送信",
                 joinButton: "参加",
                 socketNotFound: "ソケットが見つかりません。",
+                requestMessagePrefix: "「",
+                requestMessageSuffix: "」への参加をリクエストしました。",
                 joinFailed: "プロジェクトへの参加に失敗しました",
             },
             createTag: {

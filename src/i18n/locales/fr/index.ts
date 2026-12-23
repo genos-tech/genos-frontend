@@ -1955,6 +1955,8 @@ export const fr: DeepPartial<FullMessages> = {
                 requestToJoin: "Demande à rejoindre",
                 cancel: "Annuler",
                 sendRequest: "Envoyer la demande",
+                joinRequestPrefix: "A envoyé une demande pour rejoindre le GM : ",
+                joinRequestSuffix: ".",
             },
         },
         emptyPane: {
@@ -7289,6 +7291,8 @@ export const fr: DeepPartial<FullMessages> = {
                 sendButton: "Envoyer",
                 joinButton: "Rejoindre",
                 socketNotFound: "Socket introuvable.",
+                requestMessagePrefix: "A envoyé une demande pour rejoindre le projet : ",
+                requestMessageSuffix: ".",
                 joinFailed: "Échec de l'adhésion au projet",
             },
             createTag: {
