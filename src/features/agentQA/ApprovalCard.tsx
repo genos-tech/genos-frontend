@@ -331,7 +331,8 @@ export const ApprovalCard = ({
                 </Box>
             ) : null}
 
-            {editing ? (
+            {/* A chat card's one field needs no instructions. */}
+            {editing && !chat ? (
                 <Typography level="body-xs" sx={{ color: g.text.secondary, mb: 0.5 }}>
                     {t.agentApproval.edit.hint}
                 </Typography>

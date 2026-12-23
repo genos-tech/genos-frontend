@@ -784,7 +784,7 @@ export const fr: DeepPartial<FullMessages> = {
             addedMention: "Une mention ajoutée notifie aussi cette personne.",
             notInChat: "Absents de la discussion, donc non prévenus : {names}",
             inThread: "Dans un fil",
-            sentAt: "Envoyé le {time}",
+            sentAt: "Envoyé : {time}",
             oldTextNotKept: "L'ancien texte n'est pas conservé.",
             editHint: "Personne n'est notifié à nouveau.",
             startsThread:

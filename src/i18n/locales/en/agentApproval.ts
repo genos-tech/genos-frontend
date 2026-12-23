@@ -103,7 +103,7 @@ export const agentApproval = {
         addedMention: "A mention you add also notifies that person.",
         notInChat: "Not in this chat, so not told: {names}",
         inThread: "In a thread",
-        sentAt: "Sent {time}",
+        sentAt: "Sent: {time}",
         oldTextNotKept: "The old text is not kept.",
         editHint: "Nobody is notified again.",
         startsThread:

@@ -9063,7 +9063,7 @@ export const es: DeepPartial<FullMessages> = {
             addedMention: "Si añades una mención, esa persona también recibirá un aviso.",
             notInChat: "No están en este chat, así que no se les avisa: {names}",
             inThread: "En un hilo",
-            sentAt: "Enviado el {time}",
+            sentAt: "Enviado: {time}",
             oldTextNotKept: "El texto anterior no se conserva.",
             editHint: "No se vuelve a notificar a nadie.",
             startsThread:

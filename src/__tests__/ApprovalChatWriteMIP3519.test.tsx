@@ -219,6 +219,7 @@ describe("edit before send", () => {
         // The box replaces the words; who gets them stays.
         doesNotSay("Review moved to Thursday.");
         says("To: design");
+        expect(screen.queryByText(/then approve/)).toBeNull();
         fireEvent.change(box, { target: { value: "Review is Friday." } });
         fireEvent.click(button("Send")!);
         expect(onApprove).toHaveBeenCalledWith({ body_text: "Review is Friday." });

@@ -114,7 +114,13 @@ export const ChatWritePreview = ({
                     <>
                         {": "}
                         <bdi>{notifies.names.join(separator)}</bdi>
-                        {rest > 0 ? ` +${rest}` : null}
+                        {rest > 0 ? (
+                            <>
+                                {" "}
+                                {/* Left to right, or "+2" reads "2+" in Arabic. */}
+                                <bdi dir="ltr">+{rest}</bdi>
+                            </>
+                        ) : null}
                     </>
                 ) : null}
             </Typography>
