@@ -64,6 +64,16 @@ describe("a hidden window", () => {
         expect(shown.map((n) => n.title)).toEqual(["Alice"]);
     });
 
+    it("leaves a notification for the person to find, where no push keeps a copy", () => {
+        vi.useFakeTimers();
+        window.genosDesktop = desktop();
+        const close = vi.spyOn(FakeNotification.prototype, "close");
+        message(new NotificationManager({ currentUserId: "me" }));
+        vi.advanceTimersByTime(60_000);
+        expect(close).not.toHaveBeenCalled();
+        vi.useRealTimers();
+    });
+
     it("comes forward when the notification is clicked", () => {
         const bridge = desktop();
         window.genosDesktop = bridge;

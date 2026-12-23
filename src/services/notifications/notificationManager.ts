@@ -617,7 +617,8 @@ export class NotificationManager {
                     this.onOpenIntent?.(intent);
                     n.close();
                 };
-                window.setTimeout(() => n.close(), 8000);
+                // In the desktop app this is the only copy: it stays in Notification Center.
+                if (!isDesktopApp()) window.setTimeout(() => n.close(), 8000);
                 return "browser";
             } catch (err) {
                 console.warn("[notifications] failed to show browser notification", err);
