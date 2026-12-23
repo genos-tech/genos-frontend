@@ -6,6 +6,7 @@ import type { ChangelogEntry } from "../src/lp/changelog/changelog";
 import { buildChangelogRss } from "../src/lp/changelog/rss";
 import { BLOG_HEADING } from "../src/lp/copy/blog";
 import { articleBody, indexBody, type BlogBodyArticle } from "../src/lp/seo/blogBody";
+import { homeBody } from "../src/lp/seo/homeBody";
 import { manualTopicHeads, manualTopicPaths, type ManualHeads } from "../src/lp/seo/manualHeads";
 import { buildSeoPages, type BlogArticleHead, type BodyFor } from "../src/lp/seo/pageHeads";
 import { buildSitemapXml, type SitemapArticle } from "../src/lp/seo/sitemap";
@@ -86,6 +87,12 @@ export const blogBodies = (root: string): BodyFor => {
     };
 };
 
+/** Every page that serves its text: the home page, the blog index and each post. */
+export const pageBodies = (root: string): BodyFor => {
+    const blog = blogBodies(root);
+    return (path, lang) => (path === "/" || path === "/home" ? homeBody(lang) : blog(path, lang));
+};
+
 export const lpSeo = (): Plugin => {
     let root = process.cwd();
     return {
@@ -126,7 +133,7 @@ export const lpSeo = (): Plugin => {
                 template,
                 readManifest(root),
                 readManualHeads(root),
-                blogBodies(root)
+                pageBodies(root)
             );
             for (const page of pages) {
                 this.emitFile({ type: "asset", fileName: page.file, source: page.html });
