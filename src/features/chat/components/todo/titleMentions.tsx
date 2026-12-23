@@ -95,6 +95,10 @@ export interface TodoMentionPool {
      */
     taskCardByKey: Map<string, TitleTaskCard>;
     refreshEntities: () => void;
+    /** Tasks and milestones of EVERY project the person can reach, from the server task
+     *  search (MIP-3424). The pool's own `entities` hold the open project's tasks only, so a
+     *  field without this never offers another project's work. */
+    searchTasks?: (query: string) => Promise<AgentMentionCandidate[]>;
 }
 
 /**
@@ -172,8 +176,9 @@ export const TodoMentionsProvider = ({ children }: { children: ReactNode }) => {
             hrefByKey,
             taskCardByKey,
             refreshEntities: refresh,
+            searchTasks: sources.searchTasks,
         };
-    }, [sources.members, sources.entities, looked, refresh]);
+    }, [sources.members, sources.entities, sources.searchTasks, looked, refresh]);
 
     return <TodoMentionPoolProvider pool={value}>{children}</TodoMentionPoolProvider>;
 };
