@@ -48,12 +48,12 @@ type Meta = { title: string; description: string };
 
 export const PLANS_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "料金 | Genos",
+        title: "料金: Free・Core・Pro・Maxプラン | Genos",
         description:
             "Free・Core・Pro・Max・Enterprise。プランごとの上限と機能を一覧で比べられます。",
     },
     en: {
-        title: "Pricing | Genos",
+        title: "Pricing: Free, Core, Pro and Max plans | Genos",
         description:
             "Free, Core, Pro, Max and Enterprise: compare the limits and features of every plan in one table.",
     },
@@ -61,12 +61,12 @@ export const PLANS_META: Record<SeoLang, Meta> = {
 
 export const FEATURES_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "機能 | Genos",
+        title: "機能: タスク・ノート・チャットと、AIをつなぐMCP | Genos",
         description:
             "チャット・タスク・ノート・受信箱・カレンダー、そしてGenos AIとMCP。Genosでできることを一覧で。",
     },
     en: {
-        title: "Features | Genos",
+        title: "Features: tasks, notes, chat and MCP for your AI | Genos",
         description:
             "Chat, tasks, notes, Inbox and calendar, plus Genos AI and MCP: everything Genos does, in one list.",
     },
@@ -74,12 +74,12 @@ export const FEATURES_META: Record<SeoLang, Meta> = {
 
 export const DEMO_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "デモの見方 | Genos",
+        title: "登録なしでデモを試す | Genos",
         description:
             "サンプルチームのワークスペースで、Genosの検索とAIを試すためのガイド。そのまま貼って使える質問つき。",
     },
     en: {
-        title: "Demo guide | Genos",
+        title: "Try the demo without signing up | Genos",
         description:
             "A guide to the sample-team workspace: what is inside, and prompts you can paste to see Genos search and AI work.",
     },

@@ -111,12 +111,12 @@ export const ACCESSIBILITY_META: Record<SeoLang, Meta> = {
 /** What Genos connects to (MIP-1253): only integrations checked against the code; ChatGPT is planned. */
 export const INTEGRATIONS_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "連携 | Genos",
+        title: "連携: Claude・GitHub・Googleカレンダー | Genos",
         description:
             "Genosが今つながるもの: Claude、GitHub、Google カレンダー、REST API、Webhook、MCP。ChatGPT は予定です。",
     },
     en: {
-        title: "Integrations | Genos",
+        title: "Integrations: Claude, GitHub, Google Calendar | Genos",
         description:
             "What Genos connects to today: Claude, GitHub, Google Calendar, the REST API, webhooks and MCP. ChatGPT is planned.",
     },
@@ -166,7 +166,7 @@ export const USE_CASES_META: Record<SeoLang, Meta> = {
 
 /** English-only reference. */
 export const DEVELOPERS_META: Meta = {
-    title: "Developers | Genos",
+    title: "Developers: MCP server, API and webhooks | Genos",
     description:
         "Genos developer reference: the REST API, MCP tools, outbound webhooks and the realtime event stream.",
 };
