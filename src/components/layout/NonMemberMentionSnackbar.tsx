@@ -52,6 +52,9 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
     const { accessToken } = useAuth();
     const [pending, setPending] = useState<NonMemberMentionPayload | null>(null);
     const [busy, setBusy] = useState(false);
+    // The prompt whose add did not go through (MIP-3476). A new mention is a new object, so it
+    // starts without the message.
+    const [failed, setFailed] = useState<NonMemberMentionPayload | null>(null);
 
     useEffect(() => {
         registerNonMemberMentionListener((payload) => setPending(payload));
@@ -78,60 +81,81 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
           ? strings.notNotified
           : strings.body;
 
+    // Grants access and resolves the ids that did not get it.
+    const addPeople = async (memberIds: string[]): Promise<string[]> => {
+        if (pending.scopeKind === "project") {
+            const { failedIds } = await addMembersToProjectWithNotice({
+                accessToken,
+                memberIds,
+                myself,
+                projectId: Number(pending.scopeId),
+                projectName: pending.scopeName,
+                // A live socket is what delivers the inbox notice +
+                // web push to the people being added; without it
+                // they're added silently.
+                socket,
+            });
+            return failedIds;
+        }
+        if (pending.scopeKind === "channel") {
+            const { failedIds } = await addMembersToGMWithNotice({
+                channelId: pending.scopeId,
+                gmName: pending.scopeName,
+                memberIds,
+                socket,
+            });
+            return failedIds;
+        }
+        if (pending.scopeKind === "team_folder") {
+            // Team folder — grants a folder role rather than adding
+            // to a member list. Editor matches what the folder's own
+            // invite dialog defaults to, so the two paths agree.
+            const granted = await grantTeamFolderMembers(
+                myself,
+                Number(pending.scopeId),
+                { userIds: memberIds, roleId: FOLDER_ROLE_EDITOR },
+                accessToken
+            );
+            return granted ? [] : memberIds;
+        }
+        // Personal note — there's no container to join, so this
+        // SHARES the note itself, one grant per person. Viewer
+        // matches what the note-sharing dialog grants.
+        await Promise.all(
+            memberIds.map((userId) =>
+                updateNoteRole(
+                    myself,
+                    1,
+                    Number(pending.scopeId),
+                    userId,
+                    NOTE_ROLE_VIEWER,
+                    accessToken
+                )
+            )
+        );
+        return [];
+    };
+
     const handleAdd = async () => {
         setBusy(true);
+        setFailed(null);
         const memberIds = pending.users.map((u) => u.userId);
+        let failedIds: string[] = [];
         try {
-            if (pending.scopeKind === "project") {
-                await addMembersToProjectWithNotice({
-                    accessToken,
-                    memberIds,
-                    myself,
-                    projectId: Number(pending.scopeId),
-                    projectName: pending.scopeName,
-                    // A live socket is what delivers the inbox notice +
-                    // web push to the people being added; without it
-                    // they're added silently.
-                    socket,
-                });
-            } else if (pending.scopeKind === "channel") {
-                await addMembersToGMWithNotice({
-                    channelId: pending.scopeId,
-                    gmName: pending.scopeName,
-                    memberIds,
-                    socket,
-                });
-            } else if (pending.scopeKind === "team_folder") {
-                // Team folder — grants a folder role rather than adding
-                // to a member list. Editor matches what the folder's own
-                // invite dialog defaults to, so the two paths agree.
-                await grantTeamFolderMembers(
-                    myself,
-                    Number(pending.scopeId),
-                    { userIds: memberIds, roleId: FOLDER_ROLE_EDITOR },
-                    accessToken
-                );
-            } else {
-                // Personal note — there's no container to join, so this
-                // SHARES the note itself, one grant per person. Viewer
-                // matches what the note-sharing dialog grants.
-                await Promise.all(
-                    memberIds.map((userId) =>
-                        updateNoteRole(
-                            myself,
-                            1,
-                            Number(pending.scopeId),
-                            userId,
-                            NOTE_ROLE_VIEWER,
-                            accessToken
-                        )
-                    )
-                );
-            }
-        } finally {
-            setBusy(false);
-            setPending(null);
+            failedIds = await addPeople(memberIds);
+        } catch (error) {
+            console.error("Adding the mentioned people failed:", error);
+            // Sharing a note is not an add, and has its own button.
+            if (!isNote) failedIds = memberIds;
         }
+        setBusy(false);
+        // What is left to add stays on screen; a newer mention that arrived meanwhile wins.
+        const left =
+            failedIds.length > 0
+                ? { ...pending, users: pending.users.filter((u) => failedIds.includes(u.userId)) }
+                : null;
+        setFailed(left);
+        setPending((current) => (current === pending ? left : current));
     };
 
     return (
@@ -151,6 +175,11 @@ export const NonMemberMentionSnackbar = ({ myself, socket }: Props) => {
                         differently and "add them to My note" is wrong. */}
                     {fmt(body, { names, scope: pending.scopeName || strings.thisChat })}
                 </Typography>
+                {failed === pending ? (
+                    <Typography color="danger" level="body-sm">
+                        {t.chat.errors.addMembersFailed}
+                    </Typography>
+                ) : null}
                 <Stack
                     direction="row"
                     flexWrap="wrap"

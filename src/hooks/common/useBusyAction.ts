@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * `loading` on the button shows the spinner and disables it, so a second click cannot start a
  * second request; the ref guards the gap before the first render of `busy`.
  *
+ * `release` gives the button back while a run is still going, when what it was started for is no
+ * longer on screen (MIP-3476).
+ *
  * `keepBusy` is for a click that ends by leaving the page (an OAuth redirect): when it returns
  * true for the result, the button stays busy instead of flashing back before the navigation.
  */
@@ -12,6 +15,8 @@ export const useBusyAction = () => {
     const [busy, setBusy] = useState(false);
     const running = useRef(false);
     const mounted = useRef(true);
+    // Which run owns the flag: a released run that ends late must not clear a newer one.
+    const current = useRef(0);
 
     useEffect(() => {
         mounted.current = true;
@@ -27,6 +32,7 @@ export const useBusyAction = () => {
         ): Promise<T | undefined> => {
             if (running.current) return undefined;
             running.current = true;
+            const mine = ++current.current;
             setBusy(true);
             let keep = false;
             try {
@@ -34,7 +40,7 @@ export const useBusyAction = () => {
                 keep = keepBusy?.(result) ?? false;
                 return result;
             } finally {
-                if (!keep) {
+                if (!keep && mine === current.current) {
                     running.current = false;
                     if (mounted.current) setBusy(false);
                 }
@@ -43,5 +49,11 @@ export const useBusyAction = () => {
         []
     );
 
-    return { busy, run };
+    const release = useCallback(() => {
+        current.current += 1;
+        running.current = false;
+        setBusy(false);
+    }, []);
+
+    return { busy, run, release };
 };
