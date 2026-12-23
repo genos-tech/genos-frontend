@@ -39,11 +39,11 @@ On a project, the same views cover its milestones: which ones block each other, 
 - **A first place to look.** Tasks with the fewest spare days come first, whatever their title.
 - **Dates you move by dragging.** No form, and Undo if you slip.
 - **A fairer split.** Overload shows before the deadline, not after.
-- **Your own week.** Genos counts the project's working days, which you can change, and a due date on a day off still counts on that day.
+- **Your own week.** Genos counts the project's working days, which a project owner or editor can change, and a due date on a day off still counts on that day.
 
 ## What it does not do
 
-The finish dates are estimates. For a task with no due date, Genos starts it today or after what blocks it, and gives it 1 to 5 working days from its effort level. It lets one person work on several tasks at once, so dates can be early; the view says so when people overlap. Use it to see the order of work, not as a promise of a date.
+The finish dates are estimates. For a task with no due date, Genos starts it today, on its start date or after what blocks it, whichever is latest, and gives it 1 to 5 working days from its effort level. It lets one person work on several tasks at once, so dates can be early; the view says so when people overlap. Use it to see the order of work, not as a promise of a date.
 
 ## How to start
 

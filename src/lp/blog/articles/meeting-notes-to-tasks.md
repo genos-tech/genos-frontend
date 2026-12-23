@@ -24,7 +24,7 @@ Genos does not record or transcribe meetings. Start from written notes, or paste
 
 **With Claude connected**, run `/genos:meeting-notes` from the Genos plugin and paste the text. It shows the list of actions first. After your yes, it writes a minutes note, one task per action, and a note for each decision. An owner or date the text does not give is marked missing, not guessed, and it asks before assigning work to other people.
 
-**With Genos AI**, save the notes in Genos, press **Ask** on the note, and ask for the action items as tasks. Each change waits for your approval. On Core it creates one at a time; Pro and Max can create a milestone with its tasks in one step.
+**With Genos AI**, save the notes in Genos, open **Ask AI about this note** (the sparkle icon on the note), and ask for the action items as tasks. Each change waits for your approval. On Core it creates one at a time; Pro and Max can create a milestone with its tasks in one step.
 
 ## What you get
 
