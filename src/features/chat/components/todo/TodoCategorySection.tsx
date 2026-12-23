@@ -19,6 +19,7 @@ import { TodoCategoryProps, TodoItemProps, TodoReminderProps } from "../../../..
 import { ProjectTagChip } from "../../../tasks/components/ProjectTagChip";
 import { TodoItemRow } from "./TodoItemRow";
 import { todoTagColor } from "./todoTagColor";
+import { useSendTitle } from "./useSendTitle";
 import { useTodoTitleField } from "./useTodoTitleField";
 
 interface TodoCategorySectionProps {
@@ -33,12 +34,13 @@ interface TodoCategorySectionProps {
     localDate: string;
     // Deep-link target item; forwarded to rows for the highlight.
     highlightItemId?: number;
-    onAddItem: (title: string, categoryId: number | null) => Promise<void>;
-    onAddSubitem: (parentItemId: number, title: string) => Promise<void>;
+    /** `false`: the server did not save it, so the field keeps the text. */
+    onAddItem: (title: string, categoryId: number | null) => Promise<boolean | void>;
+    onAddSubitem: (parentItemId: number, title: string) => Promise<boolean | void>;
     // Straight through to the rows, which decide whether to offer it.
     onMoveToTomorrow?: (itemId: number) => void;
     onMoveToDay?: (itemId: number, localDate: string) => void;
-    onPatchItem: (itemId: number, patch: UpdateTodoItemPatch) => void;
+    onPatchItem: (itemId: number, patch: UpdateTodoItemPatch) => Promise<unknown> | void;
     onDeleteItem: (itemId: number) => void;
     onCategoryCreate: (name: string) => Promise<TodoCategoryProps | undefined>;
     onManageTags?: () => void;
@@ -136,11 +138,11 @@ export const TodoCategorySection = (props: TodoCategorySectionProps) => {
     const category =
         categoryId === null ? undefined : categories.find((c) => c.categoryId === categoryId);
 
+    const sendTitle = useSendTitle(setNewTitle);
     const handleAdd = async () => {
         const t = newTitle.trim();
         if (!t) return;
-        setNewTitle("");
-        await onAddItem(t, categoryId);
+        await sendTitle(t, () => onAddItem(t, categoryId));
     };
 
     return (
@@ -223,8 +225,8 @@ export const TodoCategorySection = (props: TodoCategorySectionProps) => {
                             onNotesCommit={(itemId, notes: PartialBlock[] | null) =>
                                 onPatchItem(itemId, { notes })
                             }
-                            onTitleCommit={(itemId, newTitle) =>
-                                onPatchItem(itemId, { title: newTitle })
+                            onTitleCommit={async (itemId, newTitle) =>
+                                (await onPatchItem(itemId, { title: newTitle })) !== undefined
                             }
                             onToggleComplete={(itemId, isCompleted) =>
                                 onPatchItem(itemId, { isCompleted })

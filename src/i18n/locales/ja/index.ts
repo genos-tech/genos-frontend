@@ -1294,6 +1294,15 @@ export const ja: DeepPartial<FullMessages> = {
         },
         // The line a closed task leaves in the thread it was made from (MIP-2553).
         taskClosedNotice: "タスク {task} は「{status}」になりました。",
+        // A connected app's draft above the chat box and on its list row (MIP-3521).
+        appDraft: {
+            from: "{app}の下書き",
+            use: "使う",
+            addBelow: "下に追加",
+            discard: "破棄",
+            rowLabel: "下書き:",
+            otherApp: "AI",
+        },
         ruleMoveNotice: {
             line: "ルール「{rule}」が{task}を{project}に移動しました。",
             aTask: "タスク",
