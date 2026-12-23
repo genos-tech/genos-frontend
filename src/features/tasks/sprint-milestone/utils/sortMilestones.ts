@@ -247,10 +247,11 @@ export const selectOutdatedMilestones = (
 };
 
 /**
- * Rejected milestones are left out of every sidebar list (MIP-3423). They stay
- * in the store, so the filter, picker, table, board and links still reach them,
- * and a milestone set back to another status (a starred one stays starred)
- * returns to the sidebar by itself.
+ * Rejected milestones are left out of the sidebar (MIP-3423). "Past milestones"
+ * holds only Closed ones, so the live list is where this applies (Favorites has
+ * its own filter). They stay in the store, so the filter, picker, table, board
+ * and links still reach them, and one set back to another status (a starred one
+ * stays starred) returns to the sidebar by itself.
  */
 const isRejected = (m: Milestone): boolean => m.status === "Rejected";
 
@@ -288,7 +289,7 @@ export const selectSidebarPastMilestones = (
     sortMilestones(
         [
             ...selectOutdatedMilestones(milestones, sprints),
-            ...milestones.filter((m) => isClosedWithoutSprint(m) && !isRejected(m)),
+            ...milestones.filter(isClosedWithoutSprint),
         ],
         sprints,
         isFavorite
