@@ -2,7 +2,8 @@
 //
 // The `chat` key of a pending approval (genos-api `agent/chat_write.py::_card`), read
 // defensively: everything but `action` can be missing (a write that is no longer possible
-// carries only `action` and `out_of_date`), and a value of the wrong kind reads as missing.
+// carries only `action`, `out_of_date` and its code), and a value of the wrong kind reads as
+// missing.
 // No `chat`, or an action this client does not know, is null: the card is then the plain one.
 //
 // No React in this file.
@@ -34,8 +35,12 @@ export interface ChatCardFacts {
     blocks?: unknown[];
     notifies?: { count: number; names: string[] };
     mentionedNotInChat: string[];
-    /** Why approving will be refused. */
+    /** All of them; `mentionedNotInChat` names only the first few. An older server sends none. */
+    mentionedNotInChatCount?: number;
+    /** Why approving will be refused, in the server's English. */
     outOfDate?: string;
+    /** The same reason as a code, for the app's own words. */
+    outOfDateCode?: string;
 }
 
 type Raw = Record<string, unknown>;
@@ -84,7 +89,9 @@ export const readChatCard = (value: unknown): ChatCardFacts | null => {
         blocks: list(raw.blocks),
         notifies: told === undefined ? undefined : { count: told, names: names(notifies?.names) },
         mentionedNotInChat: names(raw.mentioned_not_in_chat),
+        mentionedNotInChatCount: count(raw.mentioned_not_in_chat_count),
         outOfDate: string(raw.out_of_date),
+        outOfDateCode: string(raw.out_of_date_code),
     });
 };
 

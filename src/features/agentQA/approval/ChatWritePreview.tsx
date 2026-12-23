@@ -13,7 +13,7 @@ import { g } from "../../../theme/tokens";
 import { extractYYYYMMDDHHMM } from "../../../utils/dateUtils";
 import { mentionedIn, messageLines, type ChatCardFacts } from "./chatCardFacts";
 
-/** The most names the server lists (`NAMES_SHOWN`); it sends no total for those not told. */
+/** The most names the server lists (`NAMES_SHOWN`). An older one sends no total for those not told. */
 const NAMES_SENT = 5;
 
 const secondary = { color: g.text.secondary, overflowWrap: "anywhere" } as const;
@@ -106,10 +106,18 @@ export const ChatWritePreview = ({
     // The editor holds the model's markdown, where a mention's label need not be who it
     // mentions: keep the names the server resolved in sight.
     const proposedMentions = editing ? mentionedIn(chat.blocks) : [];
-    const { mentionedNotInChat } = chat;
-    const notTold =
-        mentionedNotInChat.join(separator) +
-        (mentionedNotInChat.length >= NAMES_SENT ? `${separator}…` : "");
+    const { mentionedNotInChat, mentionedNotInChatCount: allNotTold } = chat;
+    // With no total, a full list may have been cut short.
+    const cutShort = allNotTold === undefined && mentionedNotInChat.length >= NAMES_SENT;
+    const moreNotTold = (allNotTold ?? 0) - mentionedNotInChat.length;
+    const notTold = mentionedNotInChat.join(separator) + (cutShort ? `${separator}…` : "");
+    const [notInChatLead, notInChatTail] = s.notInChat.split("{names}");
+
+    // A code this client has no words for (a newer server) leaves the server's sentence.
+    const reasons: Record<string, string> = s.outOfDateReasons;
+    const code = chat.outOfDateCode;
+    const reason =
+        code && Object.prototype.hasOwnProperty.call(reasons, code) ? reasons[code] : undefined;
 
     let told: ReactNode = null;
     if (action === "send" && notifies) {
@@ -159,7 +167,15 @@ export const ChatWritePreview = ({
 
             {chat.mentionedNotInChat.length > 0 ? (
                 <Typography level="body-xs" sx={{ ...secondary, color: g.warning.text }}>
-                    {fmt(s.notInChat, { names: notTold })}
+                    {notInChatLead}
+                    {moreNotTold > 0 ? (
+                        <>
+                            <bdi>{notTold}</bdi> <bdi dir="ltr">+{moreNotTold}</bdi>
+                        </>
+                    ) : (
+                        notTold
+                    )}
+                    {notInChatTail}
                 </Typography>
             ) : null}
 
@@ -255,10 +271,16 @@ export const ChatWritePreview = ({
                     <Typography level="body-sm" sx={{ color: g.danger.text, fontWeight: 600 }}>
                         {s.outOfDate[action]}
                     </Typography>
-                    {/* The server's own sentence, in English. */}
-                    <Typography dir="ltr" lang="en" level="body-xs" sx={secondary}>
-                        {chat.outOfDate}
-                    </Typography>
+                    {reason ? (
+                        <Typography level="body-xs" sx={secondary}>
+                            {reason}
+                        </Typography>
+                    ) : (
+                        // The server's own sentence, in English.
+                        <Typography dir="ltr" lang="en" level="body-xs" sx={secondary}>
+                            {chat.outOfDate}
+                        </Typography>
+                    )}
                 </Box>
             ) : action === "edit" ? (
                 <Note>

@@ -799,6 +799,30 @@ export const fr: DeepPartial<FullMessages> = {
                 edit: "Périmé. Rien ne sera modifié.",
                 delete: "Périmé. Rien ne sera supprimé.",
             },
+            outOfDateReasons: {
+                cannot_check: "Cette carte ne peut plus être vérifiée.",
+                chat_changed: "La discussion a changé.",
+                thread_changed: "Le fil a changé.",
+                thread_start_changed: "Le premier message du fil a changé.",
+                message_changed: "Le message a changé.",
+                somebody_joined: "Quelqu'un a rejoint la discussion.",
+                more_people_told: "Plus de personnes seraient prévenues.",
+                text_changed: "Le texte a changé.",
+                chat_unavailable: "La discussion n'existe plus, ou vous n'en faites plus partie.",
+                outside_team:
+                    "La discussion est partagée hors de votre équipe : Genos n'y écrit pas.",
+                chat_archived: "La discussion est archivée.",
+                thread_gone: "Le fil n'existe plus.",
+                message_unavailable:
+                    "Le message n'existe plus, ou vous n'êtes plus dans sa discussion.",
+                not_your_message: "Ce message n'est pas de vous.",
+                message_deleted: "Le message a déjà été supprimé.",
+                task_message: "C'est un message ou un fil d'une tâche. Passez par la tâche.",
+                not_only_text:
+                    "Le message contient autre chose que du texte. Modifiez-le vous-même dans la discussion.",
+                mention_gone: "Une personne ou un groupe mentionné est introuvable.",
+                not_possible: "Impossible de faire ce que montre la carte.",
+            },
         },
         fieldLabels: {
             priority: "Priorité",

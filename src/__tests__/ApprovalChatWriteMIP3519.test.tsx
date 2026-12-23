@@ -4,7 +4,9 @@
  *   - `chat` in the card's data draws them: who receives it, who is notified, the words as
  *     they will be stored (never the model's markdown), "cannot be undone" before a delete.
  *   - Without `chat` a card is what it was before.
- *   - `out_of_date` says so and takes the approve button away.
+ *   - `out_of_date` says so and takes the approve button away. The reason is written in the
+ *     person's language from `out_of_date_code`; the server's sentence shows only for a code
+ *     this client has no words for (MIP-3566).
  *   - Every key but `action` can be missing.
  */
 
@@ -190,6 +192,40 @@ describe("send", () => {
     it("marks a list of names the server may have cut short", () => {
         mount(pendingOf({ ...SEND, mentioned_not_in_chat: ["a", "b", "c", "d", "e"] }));
         says("a, b, c, d, e, …");
+    });
+
+    it.each([
+        [6, "a, b, c, d, e +1"],
+        [12, "a, b, c, d, e +7"],
+    ])("counts the %i not told beyond the names, as Notifies does", (total, shown) => {
+        mount(
+            pendingOf({
+                ...SEND,
+                mentioned_not_in_chat: ["a", "b", "c", "d", "e"],
+                mentioned_not_in_chat_count: total,
+            })
+        );
+        says(`Not in this chat, so not told: ${shown}`);
+        doesNotSay("…");
+        // Left to right in any language.
+        expect(
+            within(card())
+                .getByText(`+${total - 5}`)
+                .getAttribute("dir")
+        ).toBe("ltr");
+    });
+
+    it("adds nothing when the names are all of them", () => {
+        mount(
+            pendingOf({
+                ...SEND,
+                mentioned_not_in_chat: ["a", "b", "c", "d", "e"],
+                mentioned_not_in_chat_count: 5,
+            })
+        );
+        says("Not in this chat, so not told: a, b, c, d, e");
+        doesNotSay("…");
+        doesNotSay("+0");
     });
 
     it("says which thread a reply goes into", () => {
@@ -389,6 +425,76 @@ describe("out of date", () => {
         expect(onReject).toHaveBeenCalledWith();
     });
 
+    it.each(Object.entries(en.agentApproval.chatWrite.outOfDateReasons))(
+        "writes `%s` in the app's words, not the server's",
+        (code, words) => {
+            mount(
+                pendingOf({
+                    action: "send",
+                    out_of_date: "The server's own sentence.",
+                    out_of_date_code: code,
+                })
+            );
+            says(words);
+            doesNotSay("The server's own sentence.");
+            expect(button("Send")).toBeNull();
+        }
+    );
+
+    it.each(["a_code_from_later", "toString", "__proto__"])(
+        "shows the server's sentence, marked as English, for the unknown code %s",
+        (code) => {
+            mount(
+                pendingOf({
+                    ...SEND,
+                    out_of_date: "The server's own sentence.",
+                    out_of_date_code: code,
+                })
+            );
+            const sentence = screen.getByText("The server's own sentence.");
+            expect(sentence.getAttribute("lang")).toBe("en");
+            expect(sentence.getAttribute("dir")).toBe("ltr");
+        }
+    );
+
+    it("has words for every code the server sends, in every language", () => {
+        // genos-api `agent/chat_write.py::_REASON_CODES`.
+        const codes = [
+            "cannot_check",
+            "chat_changed",
+            "thread_changed",
+            "thread_start_changed",
+            "message_changed",
+            "somebody_joined",
+            "more_people_told",
+            "text_changed",
+            "chat_unavailable",
+            "outside_team",
+            "chat_archived",
+            "thread_gone",
+            "message_unavailable",
+            "not_your_message",
+            "message_deleted",
+            "task_message",
+            "not_only_text",
+            "mention_gone",
+            "not_possible",
+        ].sort();
+        const english = en.agentApproval.chatWrite.outOfDateReasons as Record<string, string>;
+        for (const [name, locale] of Object.entries({ en, ja, zh, es, fr, hi, ar })) {
+            // The other six are typed as partial, so a gap would pass `tsc` and show English.
+            const reasons = (locale.agentApproval?.chatWrite?.outOfDateReasons ?? {}) as Record<
+                string,
+                string
+            >;
+            expect(Object.keys(reasons).sort(), name).toEqual(codes);
+            for (const [code, words] of Object.entries(reasons)) {
+                expect(words.trim(), `${name}.${code}`).not.toBe("");
+                if (name !== "en") expect(words, `${name}.${code}`).not.toBe(english[code]);
+            }
+        }
+    });
+
     it("draws with nothing but the action and the sentence", () => {
         mount(pendingOf({ action: "delete", out_of_date: "That message is already deleted." }));
         expect(screen.getByText("Delete your message?")).toBeTruthy();
@@ -429,7 +535,9 @@ describe("missing keys", () => {
                 message: [],
                 blocks: "no",
                 mentioned_not_in_chat: [1, "a"],
+                mentioned_not_in_chat_count: "7",
                 out_of_date: 3,
+                out_of_date_code: 4,
             })
         ).toEqual({ action: "send", mentionedNotInChat: ["a"] });
     });
