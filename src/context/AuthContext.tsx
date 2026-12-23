@@ -133,11 +133,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             // would drop the invite context). For a logged-in visitor it
             // refreshes the token itself and hands it over; the actual
             // accept happens on /jointeam or via the signup endpoint.
+            //
+            // /oauth/app is a question from a Genos app (MIP-3495): a browser that is
+            // signed out must be able to answer it.
             if (
                 window.location.pathname === "/signin" ||
                 window.location.pathname === "/signup" ||
                 window.location.pathname === "/reset-password" ||
                 window.location.pathname === "/oauth/success" ||
+                window.location.pathname === "/oauth/app" ||
                 window.location.pathname === "/accept-invite" ||
                 window.location.pathname === "/home"
             ) {

@@ -160,6 +160,8 @@ export const admin = {
                 invalid_state:
                     "OAuth state token was invalid or expired. Please start the sign-in flow again.",
                 provider_error: "The OAuth provider returned an error. Please try again.",
+                account_inactive:
+                    "This account is suspended, so it can't sign in. Ask the person who runs your team.",
                 not_authenticated: "You need to be signed in to connect a third-party account.",
                 already_connected_to_other_user:
                     "This account is already connected to a different user.",
@@ -205,6 +207,35 @@ export const admin = {
             backToSignIn: "Back to sign in",
             goToSignUp: "Go to sign up",
             finishing: "Finishing sign-in…",
+        },
+    },
+    // TODO(copy): draft wording for Ken (MIP-3495).
+    appReturn: {
+        loading: "Checking the request…",
+        apps: { desktop: "Genos desktop app", phone: "Genos phone app", fallback: "Genos app" },
+        loginTitle: "Sign in to the {app}?",
+        loginBody: "The app will be signed in as:",
+        connectTitle: "Connect {provider} to Genos?",
+        connectBody:
+            "The {provider} account you just chose will be connected to this Genos account:",
+        onlyIfYouStarted: "Only continue if you just started this in the app on this device.",
+        continue: "Continue",
+        cancel: "Cancel",
+        openedTitle: "Go to the {app}",
+        openedBody:
+            "You can close this tab once the app is open. If it did not open, press the button.",
+        openAgain: "Open the app",
+        cancelledTitle: "Cancelled",
+        cancelledBody: "Nothing was sent to the app. You can close this tab.",
+        failedTitle: "This did not finish",
+        failedBody: "Go back to the app and start again. You can close this tab.",
+        tryAgain: "Genos could not be reached. Check your connection and try again.",
+        retry: "Try again",
+        reasons: {
+            app_request_invalid: "This link is incomplete or too old.",
+            over: "This request was already answered, or it waited too long.",
+            invalid_state: "This request is too old, or it was started in another browser.",
+            consent_denied: "You did not give permission, so nothing was sent to the app.",
         },
     },
     joinTeam: {

@@ -73,6 +73,7 @@ export const APP_ROUTES = [
     "/reset-password",
     "/oauth/success",
     "/oauth/consent",
+    "/oauth/app",
     "/verify-email",
     "/accept-invite",
     "/jointeam",

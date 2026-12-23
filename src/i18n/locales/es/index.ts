@@ -8076,6 +8076,8 @@ export const es: DeepPartial<FullMessages> = {
                         "El token de estado de OAuth no era válido o caducó. Inicie el flujo de inicio de sesión nuevamente.",
                     provider_error:
                         "El proveedor de OAuth devolvió un error. Por favor inténtalo de nuevo.",
+                    account_inactive:
+                        "Esta cuenta está suspendida, así que no puede iniciar sesión. Pregunta a quien administra tu equipo.",
                     not_authenticated: "Debe iniciar sesión para conectar una cuenta de terceros.",
                     already_connected_to_other_user:
                         "Esta cuenta ya está conectada a un usuario diferente.",
@@ -8118,6 +8120,40 @@ export const es: DeepPartial<FullMessages> = {
                 backToSignIn: "Volver para iniciar sesión",
                 goToSignUp: "Ir a registrarse",
                 finishing: "Finalizando el inicio de sesión...",
+            },
+        },
+        appReturn: {
+            loading: "Comprobando la solicitud…",
+            apps: {
+                desktop: "app de escritorio de Genos",
+                phone: "app móvil de Genos",
+                fallback: "app de Genos",
+            },
+            loginTitle: "¿Iniciar sesión en la {app}?",
+            loginBody: "La app iniciará sesión como:",
+            connectTitle: "¿Conectar {provider} a Genos?",
+            connectBody:
+                "La cuenta de {provider} que acabas de elegir se conectará a esta cuenta de Genos:",
+            onlyIfYouStarted:
+                "Continúa solo si acabas de iniciar esto en la app de este dispositivo.",
+            continue: "Continuar",
+            cancel: "Cancelar",
+            openedTitle: "Vuelve a la {app}",
+            openedBody:
+                "Puedes cerrar esta pestaña cuando se abra la app. Si no se abrió, pulsa el botón.",
+            openAgain: "Abrir la app",
+            cancelledTitle: "Cancelado",
+            cancelledBody: "No se envió nada a la app. Puedes cerrar esta pestaña.",
+            failedTitle: "No se pudo completar",
+            failedBody: "Vuelve a la app y empieza de nuevo. Puedes cerrar esta pestaña.",
+            tryAgain: "No se pudo conectar con Genos. Comprueba tu conexión e inténtalo de nuevo.",
+            retry: "Intentar de nuevo",
+            reasons: {
+                app_request_invalid: "Este enlace está incompleto o es demasiado antiguo.",
+                over: "Esta solicitud ya se respondió o esperó demasiado.",
+                invalid_state:
+                    "Esta solicitud es demasiado antigua o se inició en otro navegador.",
+                consent_denied: "No diste permiso, así que no se envió nada a la app.",
             },
         },
         joinTeam: {

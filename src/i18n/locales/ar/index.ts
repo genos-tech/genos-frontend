@@ -7887,6 +7887,8 @@ export const ar: DeepPartial<FullMessages> = {
                     invalid_state:
                         "رمز حالة OAuth كان غير صالح أو منتهي الصلاحية. يرجى بدء تدفق تسجيل الدخول مرة أخرى.",
                     provider_error: "أرجع موفر OAuth خطأً. يرجى المحاولة مرة أخرى.",
+                    account_inactive:
+                        "هذا الحساب موقوف، لذلك لا يمكنه تسجيل الدخول. اسأل الشخص الذي يدير فريقك.",
                     not_authenticated: "يجب عليك تسجيل الدخول لتوصيل حساب جهة خارجية.",
                     already_connected_to_other_user: "هذا الحساب متصل بالفعل بمستخدم آخر.",
                     mfa_password_only:
@@ -7926,6 +7928,37 @@ export const ar: DeepPartial<FullMessages> = {
                 backToSignIn: "العودة لتسجيل الدخول",
                 goToSignUp: "الانتقال إلى التسجيل",
                 finishing: "جارٍ إنهاء تسجيل الدخول…",
+            },
+        },
+        appReturn: {
+            loading: "جارٍ التحقق من الطلب…",
+            apps: {
+                desktop: "تطبيق Genos لسطح المكتب",
+                phone: "تطبيق Genos للهاتف",
+                fallback: "تطبيق Genos",
+            },
+            loginTitle: "هل تريد تسجيل الدخول إلى {app}؟",
+            loginBody: "سيتم تسجيل دخول التطبيق باسم:",
+            connectTitle: "هل تريد توصيل {provider} بـ Genos؟",
+            connectBody: "سيتم توصيل حساب {provider} الذي اخترته للتو بحساب Genos هذا:",
+            onlyIfYouStarted: "تابع فقط إذا كنت قد بدأت هذا للتو في التطبيق على هذا الجهاز.",
+            continue: "متابعة",
+            cancel: "إلغاء",
+            openedTitle: "انتقل إلى {app}",
+            openedBody:
+                "يمكنك إغلاق علامة التبويب هذه بعد فتح التطبيق. إذا لم يُفتح، فاضغط على الزر.",
+            openAgain: "فتح التطبيق",
+            cancelledTitle: "تم الإلغاء",
+            cancelledBody: "لم يُرسل أي شيء إلى التطبيق. يمكنك إغلاق علامة التبويب هذه.",
+            failedTitle: "لم يكتمل هذا",
+            failedBody: "ارجع إلى التطبيق وابدأ من جديد. يمكنك إغلاق علامة التبويب هذه.",
+            tryAgain: "تعذر الوصول إلى Genos. تحقق من اتصالك وحاول مرة أخرى.",
+            retry: "حاول مرة أخرى",
+            reasons: {
+                app_request_invalid: "هذا الرابط غير مكتمل أو قديم جدًا.",
+                over: "تمت الإجابة عن هذا الطلب بالفعل، أو انتهت مهلته.",
+                invalid_state: "هذا الطلب قديم جدًا، أو بدأ في متصفح آخر.",
+                consent_denied: "لم تمنح الإذن، لذلك لم يُرسل أي شيء إلى التطبيق.",
             },
         },
         joinTeam: {

@@ -8442,6 +8442,8 @@ export const hi: DeepPartial<FullMessages> = {
                     invalid_state:
                         "OAuth राज्य टोकन अमान्य या समाप्त हो गया था। कृपया साइन-इन प्रवाह फिर से शुरू करें।",
                     provider_error: "OAuth प्रदाता ने एक त्रुटि लौटाई. कृपया पुन: प्रयास करें।",
+                    account_inactive:
+                        "यह खाता निलंबित है, इसलिए साइन इन नहीं हो सकता। अपनी टीम के व्यवस्थापक से पूछें।",
                     not_authenticated:
                         "किसी तृतीय-पक्ष खाते को कनेक्ट करने के लिए आपको साइन इन करना होगा।",
                     already_connected_to_other_user:
@@ -8484,6 +8486,34 @@ export const hi: DeepPartial<FullMessages> = {
                 backToSignIn: "साइन इन करने के लिए वापस जाएँ",
                 goToSignUp: "साइन अप पर जाएँ",
                 finishing: "साइन-इन समाप्त हो रहा है...",
+            },
+        },
+        appReturn: {
+            loading: "अनुरोध की जाँच हो रही है…",
+            apps: { desktop: "Genos डेस्कटॉप ऐप", phone: "Genos फ़ोन ऐप", fallback: "Genos ऐप" },
+            loginTitle: "{app} में साइन इन करें?",
+            loginBody: "ऐप इस खाते से साइन इन होगा:",
+            connectTitle: "{provider} को Genos से कनेक्ट करें?",
+            connectBody: "आपने अभी जो {provider} खाता चुना, वह इस Genos खाते से कनेक्ट होगा:",
+            onlyIfYouStarted: "आगे तभी बढ़ें जब आपने अभी इसी डिवाइस के ऐप में यह शुरू किया हो।",
+            continue: "जारी रखें",
+            cancel: "रद्द करें",
+            openedTitle: "{app} पर जाएँ",
+            openedBody:
+                "ऐप खुलने के बाद आप यह टैब बंद कर सकते हैं। अगर ऐप नहीं खुला, तो बटन दबाएँ।",
+            openAgain: "ऐप खोलें",
+            cancelledTitle: "रद्द किया गया",
+            cancelledBody: "ऐप को कुछ नहीं भेजा गया। आप यह टैब बंद कर सकते हैं।",
+            failedTitle: "यह पूरा नहीं हुआ",
+            failedBody: "ऐप पर वापस जाएँ और फिर से शुरू करें। आप यह टैब बंद कर सकते हैं।",
+            tryAgain: "Genos से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+            retry: "फिर कोशिश करें",
+            reasons: {
+                app_request_invalid: "यह लिंक अधूरा है या बहुत पुराना है।",
+                over: "इस अनुरोध का जवाब दिया जा चुका है, या इसका समय समाप्त हो गया।",
+                invalid_state:
+                    "यह अनुरोध बहुत पुराना है, या किसी दूसरे ब्राउज़र में शुरू किया गया था।",
+                consent_denied: "आपने अनुमति नहीं दी, इसलिए ऐप को कुछ नहीं भेजा गया।",
             },
         },
         joinTeam: {

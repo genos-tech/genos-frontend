@@ -291,6 +291,8 @@ export const ja: DeepPartial<FullMessages> = {
                         "OAuth 状態トークンが無効か期限切れでした。サインイン フローをもう一度開始してください。",
                     provider_error:
                         "OAuth プロバイダーがエラーを返しました。もう一度お試しください。",
+                    account_inactive:
+                        "このアカウントは停止されているため、サインインできません。チームの管理者にお問い合わせください。",
                     not_authenticated:
                         "サードパーティのアカウントに接続するには、サインインする必要があります。",
                     already_connected_to_other_user:
@@ -334,6 +336,37 @@ export const ja: DeepPartial<FullMessages> = {
                 backToSignIn: "サインインに戻る",
                 goToSignUp: "サインアップへ",
                 finishing: "サインインを終了しています…",
+            },
+        },
+        appReturn: {
+            loading: "リクエストを確認しています…",
+            apps: {
+                desktop: "Genos デスクトップアプリ",
+                phone: "Genos スマホアプリ",
+                fallback: "Genos アプリ",
+            },
+            loginTitle: "{app}にサインインしますか？",
+            loginBody: "アプリは次のアカウントでサインインします：",
+            connectTitle: "{provider} を Genos に接続しますか？",
+            connectBody: "選んだ {provider} アカウントを、次の Genos アカウントに接続します：",
+            onlyIfYouStarted: "この端末のアプリで、たった今ご自身が始めた場合のみ続けてください。",
+            continue: "続ける",
+            cancel: "キャンセル",
+            openedTitle: "{app}に戻ってください",
+            openedBody:
+                "アプリが開いたら、このタブは閉じてかまいません。開かない場合はボタンを押してください。",
+            openAgain: "アプリを開く",
+            cancelledTitle: "キャンセルしました",
+            cancelledBody: "アプリには何も送っていません。このタブは閉じてかまいません。",
+            failedTitle: "完了できませんでした",
+            failedBody: "アプリに戻って、もう一度始めてください。このタブは閉じてかまいません。",
+            tryAgain: "Genos に接続できませんでした。通信状況を確認して、もう一度お試しください。",
+            retry: "もう一度試す",
+            reasons: {
+                app_request_invalid: "このリンクは不完全か、古すぎます。",
+                over: "このリクエストはすでに回答済みか、時間切れです。",
+                invalid_state: "このリクエストは古すぎるか、別のブラウザで始められたものです。",
+                consent_denied: "許可されなかったため、アプリには何も送っていません。",
             },
         },
         joinTeam: {
