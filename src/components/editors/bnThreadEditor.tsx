@@ -11,6 +11,8 @@ import { withTrailingBlank } from "./utils/messageBlocks";
 import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
+import { appDraftKey, sendWithAppDraft } from "../../features/chat/appDrafts/appDraftStore";
+import { AppDraftStrip } from "../../features/chat/appDrafts/AppDraftStrip";
 import { getFirstLine } from "../../features/chat/utils/common";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
@@ -212,20 +214,23 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                 // round-trip. channelService swaps it for the server row on
                 // ack and removes it on failure (the restore then
                 // puts the text back in the composer).
-                await channelService.send(channelUuid, withTrailingBlank(content), {
-                    parentId: threadRootUuid,
-                    bodyText,
-                    alsoInChannel,
-                    echo: {
-                        sender: {
-                            avatarImgPath: myself.avatarImgPath || null,
-                            isSystemUser: false,
-                            userEmail: myself.userEmail,
-                            userId: myself.userId,
-                            userName: myself.userName,
+                // A failed send throws, which leaves an app's draft in place.
+                await sendWithAppDraft(appDraftKey(channelUuid, threadRootUuid), () =>
+                    channelService.send(channelUuid, withTrailingBlank(content), {
+                        parentId: threadRootUuid,
+                        bodyText,
+                        alsoInChannel,
+                        echo: {
+                            sender: {
+                                avatarImgPath: myself.avatarImgPath || null,
+                                isSystemUser: false,
+                                userEmail: myself.userEmail,
+                                userId: myself.userId,
+                                userName: myself.userName,
+                            },
                         },
-                    },
-                });
+                    })
+                );
                 return true;
             } catch (e) {
                 console.error("[bnThreadEditor] channelService.send failed:", e);
@@ -274,6 +279,12 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                 type="file"
                 multiple
                 onChange={composer.onAttachInputChange}
+            />
+            <AppDraftStrip
+                channelId={String(thread.chatId)}
+                editor={editor}
+                hasText={composer.canSend}
+                threadRootId={String(thread.threadId)}
             />
             {/* Anchored so the picker's bottom edge sits right on the
                 editor's top edge (the zero-height wrapper renders directly

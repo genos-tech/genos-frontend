@@ -2920,6 +2920,15 @@ export const ar: DeepPartial<FullMessages> = {
         },
         // The line a closed task leaves in the thread it was made from (MIP-2553).
         taskClosedNotice: "أصبحت حالة المهمة {task} الآن «{status}».",
+        // A connected app's draft above the chat box and on its list row (MIP-3521).
+        appDraft: {
+            from: "مسودة من {app}",
+            use: "استخدام",
+            addBelow: "إضافة في الأسفل",
+            discard: "تجاهل",
+            rowLabel: "مسودة:",
+            otherApp: "الذكاء الاصطناعي",
+        },
         ruleMoveNotice: {
             line: "نقلت القاعدة «{rule}» {task} إلى {project}.",
             aTask: "مهمة",

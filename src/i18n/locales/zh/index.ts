@@ -1219,6 +1219,15 @@ export const zh: DeepPartial<FullMessages> = {
         },
         // The line a closed task leaves in the thread it was made from (MIP-2553).
         taskClosedNotice: "任务 {task} 现在为“{status}”。",
+        // A connected app's draft above the chat box and on its list row (MIP-3521).
+        appDraft: {
+            from: "来自 {app} 的草稿",
+            use: "使用",
+            addBelow: "添加到下方",
+            discard: "丢弃",
+            rowLabel: "草稿:",
+            otherApp: "AI",
+        },
         ruleMoveNotice: {
             line: "规则“{rule}”已将{task}移至{project}。",
             aTask: "一个任务",
