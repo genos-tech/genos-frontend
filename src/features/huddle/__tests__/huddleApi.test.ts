@@ -34,6 +34,7 @@ describe("requestJoin", () => {
         ["huddle_full", 409],
         ["huddles_unavailable", 503],
         ["huddle_minutes_used", 403],
+        ["huddle_total_minutes_used", 403],
         ["huddle_ended", 409],
         ["huddle_demo", 403],
         ["self_chat", 400],
@@ -43,6 +44,14 @@ describe("requestJoin", () => {
         await expect(requestJoin("t", "c1")).rejects.toMatchObject({ code, maxParticipants: 25 });
         expect(post.mock.calls[0][0]).toMatch(/\/api\/v3\/channels\/c1\/huddle\/join\/$/);
         expect(post.mock.calls[0][2]).toEqual({ suppressErrorToast: true });
+    });
+
+    it.each([
+        [0, "huddle_not_in_plan"],
+        [3000, "huddle_minutes_used"],
+    ])("a team with %s minutes a month is told %s", async (monthlyMinutes, code) => {
+        post.mockRejectedValue(refusal(403, { code: "huddle_minutes_used", monthlyMinutes }));
+        await expect(requestJoin("t", "c1")).rejects.toMatchObject({ code });
     });
 
     it.each([

@@ -3257,6 +3257,9 @@ export const fr: DeepPartial<FullMessages> = {
                 "Les appels ne fonctionnent pas pour le moment. Réessayez dans une minute.",
             huddle_minutes_used:
                 "Votre équipe a utilisé ses minutes d'appel du mois. De nouvelles minutes arrivent le 1er.",
+            huddle_total_minutes_used:
+                "Les minutes d'appel de ce mois sont épuisées. De nouvelles minutes arrivent le 1er.",
+            huddle_not_in_plan: "Le forfait de votre équipe n'inclut pas les appels.",
             huddle_ended:
                 "Cet appel vient de se terminer. Cliquez sur le casque pour en démarrer un autre.",
             huddle_demo: "Les appels ne sont pas disponibles dans la démo.",

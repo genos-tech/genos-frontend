@@ -135,6 +135,18 @@ describe("joining", () => {
         expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("1st"), { id: "huddle" });
     });
 
+    it.each([
+        [
+            "huddle_total_minutes_used",
+            "Huddles are used up for this month. New minutes come on the 1st.",
+        ],
+        ["huddle_not_in_plan", "Your team's plan does not include huddles."],
+    ] as const)("says %s in its own words", async (code, sentence) => {
+        ask.mockRejectedValue(new HuddleRefused(code));
+        await join("c1", "general");
+        expect(toast.error).toHaveBeenCalledWith(sentence, { id: "huddle" });
+    });
+
     it("a huddle that ended between the click and the answer: asked once more", async () => {
         ask.mockRejectedValueOnce(new HuddleRefused("huddle_ended"));
         await join("c1", "general");

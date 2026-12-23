@@ -24,6 +24,9 @@ export type RefusalCode =
     | "huddle_full"
     | "huddles_unavailable"
     | "huddle_minutes_used"
+    | "huddle_total_minutes_used"
+    /** The server says `huddle_minutes_used`, with no minutes a month. */
+    | "huddle_not_in_plan"
     | "huddle_ended"
     | "huddle_demo"
     | "self_chat"

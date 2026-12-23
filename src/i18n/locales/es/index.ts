@@ -7269,6 +7269,9 @@ export const es: DeepPartial<FullMessages> = {
                 "Las llamadas no funcionan en este momento. Inténtalo de nuevo en un minuto.",
             huddle_minutes_used:
                 "Tu equipo ha gastado los minutos de llamada de este mes. Habrá minutos nuevos el día 1.",
+            huddle_total_minutes_used:
+                "Los minutos de llamada de este mes se han agotado. Habrá minutos nuevos el día 1.",
+            huddle_not_in_plan: "El plan de tu equipo no incluye llamadas.",
             huddle_ended:
                 "Esta llamada acaba de terminar. Haz clic en los auriculares para iniciar otra.",
             huddle_demo: "Las llamadas no están disponibles en la demo.",

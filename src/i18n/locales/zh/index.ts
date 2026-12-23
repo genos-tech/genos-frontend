@@ -3072,6 +3072,8 @@ export const zh: DeepPartial<FullMessages> = {
             huddle_full: "此语音会话已满。",
             huddles_unavailable: "语音会话暂时不可用。请一分钟后重试。",
             huddle_minutes_used: "你的团队本月的语音会话时长已用完。每月 1 日会有新的时长。",
+            huddle_total_minutes_used: "本月的语音会话时长已用完。每月 1 日会有新的时长。",
+            huddle_not_in_plan: "你的团队套餐不包含语音会话。",
             huddle_ended: "此语音会话刚刚结束。点击耳机图标可发起新的会话。",
             huddle_demo: "演示环境中不提供语音会话。",
             self_chat: "语音会话需要聊天中还有其他人。",

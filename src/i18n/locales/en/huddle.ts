@@ -95,6 +95,9 @@ export const huddle = {
         huddles_unavailable: "Huddles do not work right now. Try again in a minute.",
         huddle_minutes_used:
             "Your team has used its huddle minutes for this month. New minutes come on the 1st.",
+        huddle_total_minutes_used:
+            "Huddles are used up for this month. New minutes come on the 1st.",
+        huddle_not_in_plan: "Your team's plan does not include huddles.",
         huddle_ended: "This huddle just ended. Click the headset to start a new one.",
         huddle_demo: "Huddles are not available in the demo.",
         self_chat: "A huddle needs somebody else in the chat.",

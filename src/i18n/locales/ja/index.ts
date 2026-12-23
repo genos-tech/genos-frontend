@@ -3212,6 +3212,9 @@ export const ja: DeepPartial<FullMessages> = {
                 "現在ハドルを利用できません。1分ほどしてからもう一度お試しください。",
             huddle_minutes_used:
                 "チームの今月のハドル時間を使い切りました。毎月1日に新しい時間が加わります。",
+            huddle_total_minutes_used:
+                "今月のハドル時間はすべて使い切られました。毎月1日に新しい時間が加わります。",
+            huddle_not_in_plan: "チームのプランにはハドルが含まれていません。",
             huddle_ended:
                 "このハドルは終了しました。ヘッドセットをクリックすると、新しく始められます。",
             huddle_demo: "デモではハドルを利用できません。",

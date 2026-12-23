@@ -20,6 +20,7 @@ const SERVER_CODES: ReadonlySet<string> = new Set<RefusalCode>([
     "huddle_full",
     "huddles_unavailable",
     "huddle_minutes_used",
+    "huddle_total_minutes_used",
     "huddle_ended",
     "huddle_demo",
     "self_chat",
@@ -27,9 +28,14 @@ const SERVER_CODES: ReadonlySet<string> = new Set<RefusalCode>([
 ]);
 
 const asRefusal = (error: unknown): HuddleRefused => {
-    const response = (error as AxiosError<{ code?: string; maxParticipants?: number }>)?.response;
+    const response = (
+        error as AxiosError<{ code?: string; maxParticipants?: number; monthlyMinutes?: number }>
+    )?.response;
     if (!response) return new HuddleRefused("unreachable");
-    const { code, maxParticipants } = response.data ?? {};
+    const { code, maxParticipants, monthlyMinutes } = response.data ?? {};
+    if (code === "huddle_minutes_used" && monthlyMinutes === 0) {
+        return new HuddleRefused("huddle_not_in_plan");
+    }
     if (code && SERVER_CODES.has(code)) {
         return new HuddleRefused(code as RefusalCode, maxParticipants);
     }
