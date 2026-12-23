@@ -103,7 +103,8 @@ const JA_SECTIONS: Section[] = [
                     3
                     項のとおりです。同意は、マーケティングページの同意バナー、またはアプリ内の案内で選択でき、「設定
                     → 一般 → プライバシーと分析」からいつでも変更できます。また、AI
-                    利用回数などプラン上限の計測データを保持します。
+                    利用回数などプラン上限の計測データを保持します。当社のタグ付きリンクからページが開かれた場合は、ページ、リンクのタグ、ボットらしいかどうかを当社のサーバーに記録します（Cookie、IP
+                    アドレス、アカウント情報は含みません）。
                 </li>
                 <li>
                     <b>Cookie 等</b>
@@ -247,7 +248,7 @@ const JA_SECTIONS: Section[] = [
 const EN_SECTIONS: Section[] = [
     {
         heading: "What we collect",
-        body: "Account details (email, username, team; if you sign in with or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies.",
+        body: "Account details (email, username, team; if you sign in with or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account.",
     },
     {
         heading: "How we use it",

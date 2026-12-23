@@ -20,7 +20,10 @@ export function parseRange(
     header: string | undefined,
     size: number
 ): { start: number; end: number } | "bad" | null;
-export function createSpaServer(distDir: string, options?: { log?: (line: string) => void }): Server;
+export function createSpaServer(
+    distDir: string,
+    options?: { log?: (line: string) => void }
+): Server;
 export function visitLine(
     pathname: string,
     search: string,
