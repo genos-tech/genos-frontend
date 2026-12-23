@@ -37,6 +37,9 @@ export const FAB_EDGE_GAP = 16;
  */
 export const FAB_AVOID_ATTR = "data-fab-avoid";
 
+/** The band (px) a page header takes at the top: the button does not rise into it (MIP-3542). */
+export const FAB_HEADER_BAND = 64;
+
 /** Air (px) left between the FAB and the top edge of a composer it sits above. */
 export const FAB_AVOID_GAP = 12;
 
@@ -175,7 +178,7 @@ export type Box = { left: number; top: number; right: number; bottom: number };
 export const fabLift = (
     base: Box,
     avoid: readonly Box[],
-    { gap = FAB_AVOID_GAP, edge = FAB_EDGE_GAP }: { gap?: number; edge?: number } = {}
+    { gap = FAB_AVOID_GAP, edge = FAB_HEADER_BAND }: { gap?: number; edge?: number } = {}
 ): { lift: number; hidden: boolean } => {
     let lift = 0;
     for (let pass = 0; pass <= avoid.length; pass++) {
@@ -190,6 +193,7 @@ export const fabLift = (
         if (next === lift) break;
         lift = next;
     }
-    if (base.top - lift < edge) return { lift: 0, hidden: true };
+    // Only a lifted button can be "out of room": one the person parked high stays.
+    if (lift > 0 && base.top - lift < edge) return { lift: 0, hidden: true };
     return { lift, hidden: false };
 };
