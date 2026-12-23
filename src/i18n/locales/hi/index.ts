@@ -2930,6 +2930,15 @@ export const hi: DeepPartial<FullMessages> = {
         },
         // The line a closed task leaves in the thread it was made from (MIP-2553).
         taskClosedNotice: "टास्क {task} अब {status} है।",
+        // A connected app's draft above the chat box and on its list row (MIP-3521).
+        appDraft: {
+            from: "{app} का ड्राफ़्ट",
+            use: "इस्तेमाल करें",
+            addBelow: "नीचे जोड़ें",
+            discard: "हटाएँ",
+            rowLabel: "ड्राफ़्ट:",
+            otherApp: "AI",
+        },
         ruleMoveNotice: {
             line: "नियम “{rule}” ने {task} को {project} में ले जाया।",
             aTask: "एक टास्क",

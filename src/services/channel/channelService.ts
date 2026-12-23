@@ -37,6 +37,7 @@ import { INDEX_NAMES, STORES } from "../../db/config/constants";
 import { initDB } from "../../db/config/schema";
 import { CheckpointRepository } from "../../db/repositories/checkpoints";
 import { markChannelArchived, setArchivedChannelIds } from "../../features/archive/archiveState";
+import type { AppDraftRow } from "../../features/chat/appDrafts/appDraftStore";
 import { reminderSweepDelayMs } from "../../features/chat/utils/reminderSweep";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import {
@@ -787,6 +788,21 @@ export class ChannelService {
         attachArchivedToast(this._axios);
         this._axiosToken = this.accessToken;
         return this._axios;
+    }
+
+    /** The drafts waiting for the signed-in person (MIP-3521). */
+    async listChatDrafts(): Promise<AppDraftRow[]> {
+        const res = await this.api().get<{ drafts: AppDraftRow[] }>("/api/v3/chat/drafts/");
+        return res.data.drafts ?? [];
+    }
+
+    async discardChatDraft(draftId: string): Promise<void> {
+        try {
+            await this.api().delete(`/api/v3/chat/drafts/${draftId}/`);
+        } catch (e) {
+            // Already gone is what was asked for.
+            if (!axios.isAxiosError(e) || e.response?.status !== 404) throw e;
+        }
     }
 
     private socketEmit<TData>(
