@@ -1,5 +1,16 @@
 [
     {
+        "slug": "several-claude-code-sessions-worktrees",
+        "source": "blog/several-claude-code-sessions-worktrees.md",
+        "bodyHeading": "## Article body",
+        "title": "Running several Claude Code sessions at once: what worktrees isolate, and what they don't",
+        "excerpt": "Git worktrees keep two Claude Code sessions out of each other's files. Ports, ignored files and decisions are another matter. A small test, the fixes, and a brief to paste.",
+        "language": "en",
+        "category": "With your tools",
+        "publishedAt": "2026-12-23",
+        "coverFlow": ["One task per session", "One worktree each", "A record they share"]
+    },
+    {
         "slug": "approve-button-is-not-a-lock",
         "source": "blog/approve-button-is-not-a-lock.md",
         "bodyHeading": "## Article body",
