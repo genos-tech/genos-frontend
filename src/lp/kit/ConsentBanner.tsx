@@ -4,9 +4,10 @@ import { Link } from "react-router-dom";
 import type { ConsentChoice } from "../../services/marketingConsent";
 import type { Lang } from "../lpLang";
 
-// Banner wording: confirmed by Ken on 2026-11-22 (MIP-1800). Keep the claim in step with the
-// privacy page row: what is counted, that it needs a cookie and browser storage, and that
-// "Reject" stores and sends nothing.
+// Banner wording: confirmed by Ken on 2026-11-22 (MIP-1800); the sentences after "If you reject"
+// changed with his yes on 2026-12-23 (MIP-3441). Keep the claim in step with the privacy page:
+// what is counted, that analytics needs a cookie and browser storage, that "Reject" stores only
+// the choice and sends nothing to analytics, and that the server still counts tagged visits.
 const BANNER = {
     ja: {
         region: "Cookie と分析の同意",

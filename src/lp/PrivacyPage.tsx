@@ -37,6 +37,8 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * privacyProcessors.ts); its Japanese is a translation of it.
  * The sentences after it about delivering the web app and API through Cloudflare (MIP-3087) are
  * approved by Ken and counsel on 2026-12-11.
+ * Ken approved on 2026-12-23 (not yet seen by counsel): the sentence on visits through tagged
+ * links (MIP-3441), here, on /cookies and in the consent banner; the Japanese is a translation.
  *
  * This text is rendered to users, so nothing here is a placeholder. What
  * could NOT be stated as fact is left OUT of the page and listed for the
