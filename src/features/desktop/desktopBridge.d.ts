@@ -14,6 +14,10 @@ declare global {
                 provider: "google" | "github",
                 request: (params: Record<string, string>) => Promise<string | null>
             ): Promise<"opened" | "unavailable" | "failed">;
+            /** The number on the app's Dock icon. */
+            setUnread?(count: number): void;
+            /** Brings the app's window forward. */
+            showWindow?(): void;
         };
     }
 }
