@@ -58,6 +58,13 @@ describe("fabLift", () => {
     it("steps aside when there is no room above the composer", () => {
         expect(fabLift(FAB_BASE, [box(16, 40, 374, 780)])).toEqual({ lift: 0, hidden: true });
     });
+
+    it("steps aside rather than rise onto the page header", () => {
+        // A short phone with the consent banner under the composer (MIP-3542): there is room
+        // on the screen above it, but only where the header's buttons are.
+        expect(fabLift(FAB_BASE, [box(16, 89, 374, 780)])).toEqual({ lift: 0, hidden: true });
+        expect(fabLift(FAB_BASE, [box(16, 137, 374, 780)]).hidden).toBe(false);
+    });
 });
 
 describe("MobileSpotlightFab above a composer", () => {
