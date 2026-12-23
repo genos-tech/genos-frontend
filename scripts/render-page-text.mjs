@@ -59,13 +59,19 @@ const server = await createServer({
 });
 try {
     const { renderAll } = await server.ssrLoadModule("/src/lp/seo/prerender.tsx");
-    writeFileSync(out, JSON.stringify(await renderAll(prices)));
+    const pages = await renderAll(prices);
+    writeFileSync(out, JSON.stringify(pages));
+    // Say what is in the page, not what should be.
     const { priceLine } = await server.ssrLoadModule("/src/lp/seo/priceLine.ts");
-    console.log(
-        priceLine(prices, "en")
-            ? "render-page-text: /plans price line written"
-            : `render-page-text: /plans price line left out (${why || "no complete monthly prices"})`
-    );
+    const line = priceLine(prices, "en");
+    const plans = pages.find((p) => p.path === "/plans" && p.lang === "en");
+    if (line && plans?.body.includes(line)) {
+        console.log("render-page-text: /plans price line written");
+    } else {
+        const reason =
+            why || (line ? "no place for it on the page" : "no complete monthly prices");
+        console.warn(`render-page-text: /plans price line left out (${reason})`);
+    }
 } finally {
     await server.close();
 }

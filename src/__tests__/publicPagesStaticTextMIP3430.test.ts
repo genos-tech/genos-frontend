@@ -127,14 +127,15 @@ const priced = async (path: string, lang: "en" | "ja") =>
 it("writes the price line of /plans, dollars first in English", async () => {
     const shown = await priced("/plans", "en");
     expect(shown).toMatch(
-        /Price per person per month: Core \$10\.00, Pro \$20\.00, Max \$40\.00\. In Japan: Core [¥￥]1,200, Pro [¥￥]2,500, Max [¥￥]4,900, tax included\./
+        /Price per person per month in US dollars: Core \$10\.00, Pro \$20\.00, Max \$40\.00\. In yen, tax included: Core [¥￥]1,200, Pro [¥￥]2,500, Max [¥￥]4,900\./
     );
 });
 
 it("writes the price line of /plans, yen first in Japanese", async () => {
     const shown = await priced("/plans", "ja");
-    expect(shown).toMatch(/1人あたりの月額: Core [¥￥]1,200、Pro [¥￥]2,500、Max [¥￥]4,900（税込）/);
-    expect(shown).toContain("Core $10.00");
+    expect(shown).toMatch(
+        /1人あたりの月額（日本円・税込）: Core [¥￥]1,200、Pro [¥￥]2,500、Max [¥￥]4,900。米ドルの場合: Core \$10\.00/
+    );
 });
 
 it("adds no price anywhere else, none without prices, and never the offer", async () => {
@@ -159,6 +160,22 @@ it("leaves the line out when a price is missing or not what was asked for", () =
     for (const usd of [off, noMax, yearly]) expect(priceLine({ ...PRICES, usd }, "en")).toBeNull();
     // A server with no yen price ids answers in dollars.
     expect(priceLine({ ...PRICES, jpy: PRICES.usd }, "ja")).toBeNull();
+});
+
+it("gives no line, and no error, for a reply of an unexpected shape", () => {
+    const odd: unknown[] = [
+        {},
+        { billing_enabled: true, tiers: {} },
+        { billing_enabled: true, tiers: [null] },
+        {
+            billing_enabled: true,
+            tiers: [{ tier: "core", price: { amount: 1, interval: "month" } }],
+        },
+        "not a plan list",
+        null,
+    ];
+    for (const usd of odd)
+        expect(priceLine({ ...PRICES, usd: usd as BillingPlans }, "en")).toBeNull();
 });
 
 it("reads both currencies, and gives up without throwing", async () => {

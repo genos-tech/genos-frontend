@@ -36,13 +36,21 @@ const paidList = (plans: BillingPlans, currency: string, lang: SeoLang): string 
     return parts.join(lang === "ja" ? "、" : ", ");
 };
 
-/** The line for one language, with that reader's own currency first. */
+/**
+ * The line for one language, with that language's usual currency first. No country is named:
+ * the FAQ on the same page says which currency is the default. A reply in any unexpected shape
+ * gives no line, never an error, because an error here would fail the build that deploys the site.
+ */
 export const priceLine = (prices: PlanPrices | null | undefined, lang: SeoLang): string | null => {
     if (!prices) return null;
-    const usd = paidList(prices.usd, "usd", lang);
-    const jpy = paidList(prices.jpy, "jpy", lang);
-    if (!usd || !jpy) return null;
-    return lang === "ja"
-        ? `1人あたりの月額: ${jpy}（税込）。日本以外では米ドル表示で ${usd}。Free プランは無料です。Enterprise はお問い合わせください。`
-        : `Price per person per month: ${usd}. In Japan: ${jpy}, tax included. The Free plan costs nothing. Enterprise: contact us.`;
+    try {
+        const usd = paidList(prices.usd, "usd", lang);
+        const jpy = paidList(prices.jpy, "jpy", lang);
+        if (!usd || !jpy) return null;
+        return lang === "ja"
+            ? `1人あたりの月額（日本円・税込）: ${jpy}。米ドルの場合: ${usd}。Free プランは無料です。Enterprise はお問い合わせください。`
+            : `Price per person per month in US dollars: ${usd}. In yen, tax included: ${jpy}. The Free plan costs nothing. Enterprise: contact us.`;
+    } catch {
+        return null;
+    }
 };

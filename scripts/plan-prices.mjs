@@ -26,6 +26,8 @@ export const fetchPlanPrices = async (base, { timeoutMs = 10_000, fetchImpl = fe
         );
         return { prices: Object.fromEntries(entries), why: "" };
     } catch (error) {
-        return { prices: null, why: String(error?.message ?? error) };
+        const cause = error?.cause?.code ?? error?.cause?.message;
+        const why = String(error?.message ?? error);
+        return { prices: null, why: cause ? `${why}: ${cause}` : why };
     }
 };
