@@ -197,7 +197,7 @@ describe("when the connection closes", () => {
 
     it.each([
         ["removed", "If you are still in the chat, you can join again"],
-        ["ended", "ended"],
+        ["ended", "The huddle ended."],
     ] as const)("%s: leaves, says why, and does not join again", async (reason, words) => {
         room().events.onClosed(reason);
         await vi.advanceTimersByTimeAsync(10 * 60_000);
@@ -524,6 +524,72 @@ describe("trying again", () => {
         rejoin();
         await settle();
         expect(call()).toMatchObject({ phase: "connected", soundBlocked: false });
+    });
+});
+
+describe("what it says when the huddle is over", () => {
+    const said = () => vi.mocked(toast.neutral).mock.calls.map(([text]) => text);
+    const cannotConnect = () => {
+        connects = () => Promise.reject(new Error("could not connect"));
+    };
+
+    it("never got connected: the call could not connect", async () => {
+        cannotConnect();
+        list.mockResolvedValue([]);
+        const joining = join("c1", "general");
+        await vi.advanceTimersByTimeAsync(2 * 60_000);
+        await joining;
+        expect(call()).toBeNull();
+        expect(said()).toEqual(["Couldn't connect to the call. Try another network."]);
+    });
+
+    it("never got connected, and the others ended it: the same", async () => {
+        cannotConnect();
+        await join("c1", "general");
+        noteHuddleEnded({ channelId: "c1", huddleId: "h1" });
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(said()).toEqual(["Couldn't connect to the call. Try another network."]);
+    });
+
+    it("was connected, lost the line, and it ended meanwhile: the huddle ended", async () => {
+        await join("c1", "general");
+        list.mockRejectedValue(new Error("Network Error"));
+        room().events.onClosed("lost");
+        await vi.advanceTimersByTimeAsync(70_000);
+        list.mockResolvedValue([]);
+        await vi.advanceTimersByTimeAsync(15_000);
+        expect(said()).toEqual(["The huddle ended."]);
+    });
+});
+
+describe("once it stops trying", () => {
+    const stopped = async () => {
+        await join("c1", "general");
+        list.mockRejectedValue(new Error("Network Error"));
+        room().events.onClosed("lost");
+        await vi.advanceTimersByTimeAsync(4 * 60_000);
+        expect(call()?.retriesStopped).toBe(false);
+        await vi.advanceTimersByTimeAsync(2 * 60_000);
+        expect(call()).toMatchObject({ phase: "lost", retriesStopped: true });
+    };
+
+    it("says so, until 'Rejoin' starts it again", async () => {
+        await stopped();
+        rejoin();
+        expect(call()?.retriesStopped).toBe(false);
+    });
+
+    it("the browser is online again: trying again", async () => {
+        await stopped();
+        window.dispatchEvent(new Event("online"));
+        expect(call()?.retriesStopped).toBe(false);
+    });
+
+    it("after hours asleep it waits for a click from the start", async () => {
+        await join("c1", "general");
+        vi.setSystemTime(Date.now() + 60 * 60_000);
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(call()).toMatchObject({ phase: "lost", retriesStopped: true });
     });
 });
 

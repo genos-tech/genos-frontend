@@ -50,7 +50,7 @@ const useMessage = (
     if (call.phase === "reconnecting" || call.phase === "lost") {
         const isLong = call.brokenAt !== null && now - call.brokenAt >= REJOIN_AFTER_MS;
         return {
-            text: messages.lost,
+            text: call.retriesStopped ? messages.lostStopped : messages.lost,
             warn: true,
             action: isLong ? { label: messages.rejoin, onClick: rejoin } : undefined,
         };

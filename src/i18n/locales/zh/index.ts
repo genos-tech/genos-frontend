@@ -3006,6 +3006,7 @@ export const zh: DeepPartial<FullMessages> = {
             alone: "只有你一人。{minutes} 分钟后结束",
             stay: "继续",
             lost: "连接已断开。正在重新连接…",
+            lostStopped: "连接已断开。",
             rejoin: "重新加入",
             moved: "此语音会话已转到你的另一台设备",
             moveHere: "移到这里",
@@ -3063,6 +3064,7 @@ export const zh: DeepPartial<FullMessages> = {
         },
         over: {
             ended: "语音会话已结束。",
+            notConnected: "无法连接语音会话。请换一个网络试试。",
             removed: "你已被移出语音会话。如果你仍在此聊天中，可以重新加入。",
             alone: "你已独自等待 10 分钟，语音会话已结束。",
         },

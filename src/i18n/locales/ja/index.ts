@@ -3143,6 +3143,7 @@ export const ja: DeepPartial<FullMessages> = {
             alone: "参加者はあなただけです。あと{minutes}分で終了します",
             stay: "続ける",
             lost: "接続が切れました。再接続しています…",
+            lostStopped: "接続が切れました。",
             rejoin: "再参加",
             moved: "このハドルは別の端末に移りました",
             moveHere: "こちらに移す",
@@ -3200,6 +3201,7 @@ export const ja: DeepPartial<FullMessages> = {
         },
         over: {
             ended: "ハドルが終了しました。",
+            notConnected: "ハドルに接続できませんでした。別のネットワークでお試しください。",
             removed:
                 "ハドルから外されました。まだこのチャットのメンバーなら、もう一度参加できます。",
             alone: "10分間ひとりだったため、ハドルが終了しました。",

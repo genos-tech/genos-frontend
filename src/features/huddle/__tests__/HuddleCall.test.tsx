@@ -38,6 +38,7 @@ const show = (patch: Partial<Call> = {}) => {
             phase: "connected",
             joinedAt: NOW - 724_000,
             brokenAt: null,
+            retriesStopped: false,
             aloneSince: null,
             people: [person("ann"), person("me")],
             problem: null,
@@ -122,6 +123,13 @@ describe("the line at the top", () => {
         show({ phase: "lost", brokenAt: NOW });
         expect(said()).toBe("Connection lost. Reconnecting…");
         act(() => void vi.advanceTimersByTime(30_000));
+        click("Rejoin");
+        expect(rejoin).toHaveBeenCalled();
+    });
+
+    it("stopped trying: no longer says it is reconnecting, and keeps 'Rejoin'", () => {
+        show({ phase: "lost", brokenAt: NOW - 6 * 60_000, retriesStopped: true });
+        expect(said()).toBe("Connection lost.Rejoin");
         click("Rejoin");
         expect(rejoin).toHaveBeenCalled();
     });

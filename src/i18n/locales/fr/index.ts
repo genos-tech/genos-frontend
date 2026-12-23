@@ -3188,6 +3188,7 @@ export const fr: DeepPartial<FullMessages> = {
             alone: "Vous êtes la seule personne ici. Fin dans {minutes} min",
             stay: "Rester",
             lost: "Connexion perdue. Reconnexion…",
+            lostStopped: "Connexion perdue.",
             rejoin: "Rejoindre à nouveau",
             moved: "Cet appel est sur votre autre appareil",
             moveHere: "Le ramener ici",
@@ -3245,6 +3246,7 @@ export const fr: DeepPartial<FullMessages> = {
         },
         over: {
             ended: "L'appel est terminé.",
+            notConnected: "Impossible de se connecter à l'appel. Essayez un autre réseau.",
             removed:
                 "L'appel s'est terminé pour vous. Si vous êtes toujours dans la discussion, vous pouvez le rejoindre à nouveau.",
             alone: "L'appel est terminé : personne d'autre n'était là depuis 10 minutes.",

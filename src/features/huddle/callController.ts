@@ -141,6 +141,12 @@ const finish = (why?: string) => {
     if (why) toast.neutral(why, { id: "huddle" });
 };
 
+/** Over for everybody. A device that never got in says that its call did not connect. */
+const finishOver = () => {
+    const { over } = words();
+    finish(callState().call?.joinedAt === null ? over.notConnected : over.ended);
+};
+
 const sayRefused = (channelId: string, refusal: HuddleRefused) => {
     const { refused } = words();
     if (refusal.code === "huddle_full") {
@@ -156,7 +162,7 @@ const onClosed = (reason: CloseReason) => {
     const { call } = callState();
     if (!call) return;
     if (reason === "removed") return finish(words().over.removed);
-    if (reason === "ended") return finish(words().over.ended);
+    if (reason === "ended") return finishOver();
     if (reason === "moved") return isElsewhere();
     if (noticeSleep()) return;
     dropLine();
@@ -205,7 +211,9 @@ const lose = (since = Date.now()) => {
 const retryLater = () => {
     const mine = turn;
     clearTimeout(retry);
-    if (Date.now() > giveUpAt) return;
+    const retriesStopped = Date.now() > giveUpAt;
+    patchCall({ retriesStopped });
+    if (retriesStopped) return;
     const delay = RETRY_MS[Math.min(tries, RETRY_MS.length - 1)];
     tries += 1;
     retry = setTimeout(() => void comeBack(mine), delay);
@@ -233,7 +241,7 @@ const comeBack = async (mine: number) => {
     try {
         const where = await whereIsIt();
         if (mine !== turn) return;
-        if (where === "over") return finish(words().over.ended);
+        if (where === "over") return finishOver();
         if (where === "elsewhere") return isElsewhere();
         const answer = await requestJoin(huddleSession()?.accessToken ?? null, call.channelId);
         if (mine !== turn) return;
@@ -326,6 +334,7 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
                 phase: "connecting",
                 joinedAt: null,
                 brokenAt: null,
+                retriesStopped: false,
                 aloneSince: null,
                 people: [],
                 problem: null,
@@ -363,7 +372,7 @@ const tryAgain = () => {
     if (call.phase === "moved") {
         trustUntil = 0;
         patchCall({ phase: "connecting", brokenAt: Date.now() });
-    } else patchCall({ phase: "lost" });
+    } else patchCall({ phase: "lost", retriesStopped: false });
     void comeBack(turn);
 };
 

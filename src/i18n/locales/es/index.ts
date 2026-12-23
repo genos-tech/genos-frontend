@@ -7201,6 +7201,7 @@ export const es: DeepPartial<FullMessages> = {
             alone: "Solo estás tú. Termina en {minutes} min",
             stay: "Seguir",
             lost: "Se perdió la conexión. Reconectando…",
+            lostStopped: "Se perdió la conexión.",
             rejoin: "Volver a unirse",
             moved: "Esta llamada está en tu otro dispositivo",
             moveHere: "Traerla aquí",
@@ -7258,6 +7259,7 @@ export const es: DeepPartial<FullMessages> = {
         },
         over: {
             ended: "La llamada terminó.",
+            notConnected: "No se pudo conectar a la llamada. Prueba con otra red.",
             removed: "Se te sacó de la llamada. Si sigues en el chat, puedes volver a unirte.",
             alone: "La llamada terminó: estuviste a solas durante 10 minutos.",
         },

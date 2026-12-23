@@ -73,6 +73,8 @@ export type Call = {
     joinedAt: number | null;
     /** When the connection broke. */
     brokenAt: number | null;
+    /** Lost, and nothing tries again by itself: it takes "Rejoin", or the browser coming online. */
+    retriesStopped: boolean;
     /** Since when nobody else is here; "Stay" starts it again. */
     aloneSince: number | null;
     people: readonly CallPerson[];

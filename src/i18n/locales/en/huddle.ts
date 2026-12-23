@@ -27,6 +27,7 @@ export const huddle = {
         alone: "Only you are here. Ends in {minutes} min",
         stay: "Stay",
         lost: "Connection lost. Reconnecting…",
+        lostStopped: "Connection lost.",
         rejoin: "Rejoin",
         moved: "This huddle is on your other device",
         moveHere: "Move it here",
@@ -84,6 +85,7 @@ export const huddle = {
     },
     over: {
         ended: "The huddle ended.",
+        notConnected: "Couldn't connect to the call. Try another network.",
         removed:
             "You were taken out of the huddle. If you are still in the chat, you can join again.",
         alone: "The huddle ended: you were alone for 10 minutes.",
