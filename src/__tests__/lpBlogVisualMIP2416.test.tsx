@@ -44,6 +44,10 @@ const HOW_TO = new Set([
     "one-failed-cache-write-can-silence-yjs",
     "approve-button-is-not-a-lock",
     "several-claude-code-sessions-worktrees",
+    "kanban-board-for-ai-agents",
+    "where-agent-tasks-live",
+    "claude-for-project-management",
+    "decision-log-template",
 ]);
 
 describe("visual blog", () => {
