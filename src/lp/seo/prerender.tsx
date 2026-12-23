@@ -3,7 +3,8 @@
  *
  * Each page is rendered from its own component, so the served words are the ones a visitor sees
  * and there is no second copy to keep true. Effects do not run here, so nothing that the page
- * asks a server for (prices, offers) is written into the file.
+ * asks a server for (the plans table, offers) is written into the file. The one exception is the
+ * price line of /plans, written from prices the build hands in (priceLine.ts).
  *
  * Imported by the build (scripts/render-page-text.mjs) and tests only, never by the app
  * (`react-dom/server`). It needs a `window`: the build sets up a jsdom one.
@@ -34,6 +35,7 @@ import SupportPage from "../SupportPage";
 import UseCasesPage from "../UseCasesPage";
 import type { SeoLang } from "./head";
 import { manualTopicHeads, manualTopicPaths } from "./manualHeads";
+import { priceLine, type PlanPrices } from "./priceLine";
 import { LP_ROUTES, routeFor } from "./routes";
 
 /** The fixed routes this file renders, each with the element `main.tsx` shows there. */
@@ -135,7 +137,11 @@ export const renderedPaths = async (): Promise<string[]> => [
  * The static text of one page in one language: its `<main>` and its footer's links.
  * Undefined for a path this file does not render.
  */
-export const renderPage = async (path: string, lang: SeoLang): Promise<string | undefined> => {
+export const renderPage = async (
+    path: string,
+    lang: SeoLang,
+    prices?: PlanPrices | null
+): Promise<string | undefined> => {
     const topic = !PAGES[path] && routeFor(path) && /^\/docs\/[a-z0-9-]+$/.test(path);
     const element = topic ? h(DocsPage) : PAGES[path];
     if (!element) return undefined;
@@ -157,6 +163,13 @@ export const renderPage = async (path: string, lang: SeoLang): Promise<string | 
     const main = doc.querySelector("main");
     const footer = doc.querySelector("footer");
     if (!main || !footer) throw new Error(`prerender: ${path} has no <main> or <footer>`);
+    const price = path === "/plans" ? priceLine(prices, lang) : null;
+    if (price) {
+        // Under the lead. The page draws its own prices after it has asked the server.
+        const line = doc.createElement("p");
+        line.textContent = price;
+        main.querySelector("h1")?.parentElement?.appendChild(line);
+    }
     return `<main lang="${lang}">${clean(main, lang)}</main><footer lang="${lang}">${clean(footer, lang)}</footer>`;
 };
 
@@ -167,13 +180,13 @@ export interface RenderedPage {
 }
 
 /** Every rendered page in every language it has. */
-export const renderAll = async (): Promise<RenderedPage[]> => {
+export const renderAll = async (prices?: PlanPrices | null): Promise<RenderedPage[]> => {
     const out: RenderedPage[] = [];
     // One at a time: the language is set on the shared window.
     for (const path of await renderedPaths()) {
         const langs: SeoLang[] = routeFor(path)?.langs === "toggle" ? ["en", "ja"] : ["en"];
         for (const lang of langs) {
-            const body = await renderPage(path, lang);
+            const body = await renderPage(path, lang, prices);
             if (body) out.push({ path, lang, body });
         }
     }
