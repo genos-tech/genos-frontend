@@ -1,6 +1,6 @@
 /**
  * /about (MIP-1258) with the press section (MIP-1264): the route answers 200 with its own title in
- * both languages, every file it offers for download exists, the placeholders for Ken are visible,
+ * both languages, every file it offers for download exists, the founder's name and bio are shown,
  * and the forbidden words stay out.
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -142,12 +142,13 @@ describe("about copy", () => {
 });
 
 describe("AboutPage", () => {
-    it("shows the two places Ken still has to fill, and no photo box", () => {
+    it("shows the founder's name and bio, with no placeholder and no photo", () => {
         const { container } = page();
-        for (const key of ["name", "bio"]) {
-            expect(container.querySelector(`[data-placeholder="${key}"]`), key).not.toBeNull();
-        }
-        expect(container.querySelector('[data-placeholder="photo"]')).toBeNull();
+        const who = container.querySelector("#who")!;
+        expect(who.textContent).toContain(ABOUT_COPY.en.founderName);
+        expect(who.textContent).toContain(ABOUT_COPY.en.founderBio);
+        expect(container.querySelector("[data-placeholder]")).toBeNull();
+        expect(who.querySelector("img")).toBeNull();
     });
 
     it("links a way to reach a person and the press section", () => {

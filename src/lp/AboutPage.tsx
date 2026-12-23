@@ -29,8 +29,8 @@ import { useDocumentMeta } from "./useDocumentMeta";
 
 /**
  * `/about` (MIP-1258): who builds Genos, why, and how to reach a person, plus the press and brand
- * section at `/about#press` (MIP-1264). The wording is a draft for Ken (see `copy/about.ts`); the
- * founder's name and bio are visible placeholders until Ken supplies them.
+ * section at `/about#press` (MIP-1264). The wording, name and bio are Ken's approved ones (see
+ * `copy/about.ts`).
  */
 
 const NODE_ICON: Record<AboutNode["kind"], typeof FileText> = {
@@ -344,12 +344,8 @@ function AboutBody({ lang }: { lang: Lang }) {
                         <h2 className="lp-h2">{c.whoTitle}</h2>
                         <p className="lp-lead">{c.whoSub}</p>
                         <div className="lp-stack-s">
-                            <p className="lp-placeholder" data-placeholder="name">
-                                {c.placeholder}: {c.namePlaceholder}
-                            </p>
-                            <p className="lp-placeholder" data-placeholder="bio">
-                                {c.placeholder}: {c.bioPlaceholder}
-                            </p>
+                            <p className="lp-h3">{c.founderName}</p>
+                            <p className="lp-body">{c.founderBio}</p>
                         </div>
                     </div>
                     <div className="lp-stack-m">

@@ -4,10 +4,8 @@ import type { Lang } from "../lpLang";
 /**
  * /about copy, English and Japanese (MIP-1258), with the press section (MIP-1264).
  *
- * TODO(copy): MIP-1258. Every sentence here is a DRAFT for Ken to read before the page is merged.
- * The Japanese is machine-written and needs the same read. `placeholder` strings are shown on the
- * page on purpose: Ken supplies the founder's name and bio, and the page must not be merged while
- * they are still there. The page has no photo.
+ * Ken approved the wording, the name and the bio on 2026-12-23. The Japanese is machine-written.
+ * The page has no photo.
  *
  * Truth rules:
  *  - "Built by one person": Ken approved saying so (task 2242, 2026-12-13).
@@ -49,9 +47,8 @@ export interface AboutCopy {
     besideLink: string;
     whoTitle: string;
     whoSub: string;
-    placeholder: string;
-    namePlaceholder: string;
-    bioPlaceholder: string;
+    founderName: string;
+    founderBio: string;
     reachTitle: string;
     emailLabel: string;
     formLabel: string;
@@ -123,9 +120,9 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
         besideLink: "Genos next to them",
         whoTitle: "Who builds it",
         whoSub: "One person designs, builds and runs Genos.",
-        placeholder: "Placeholder",
-        namePlaceholder: "Founder's name",
-        bioPlaceholder: "Two or three lines of founder bio.",
+        founderName: "Ken",
+        founderBio:
+            "I was tired of reconstructing my own work: the information was there, but the path connecting it was not. So I started building Genos, on my own, so that the next person, including my future self, can follow that path.",
         reachTitle: "Reach a person",
         emailLabel: "Email",
         formLabel: "Contact form",
@@ -212,9 +209,9 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
         besideLink: "並べて使う方法",
         whoTitle: "作っている人",
         whoSub: "設計・開発・運営を一人で行っています。",
-        placeholder: "未記入",
-        namePlaceholder: "開発者の名前",
-        bioPlaceholder: "開発者の自己紹介を2〜3行。",
+        founderName: "Ken",
+        founderBio:
+            "仕事を進めるより、「なぜこうなったか」を探す時間が増えていました。だからGenosを作り始めました。仕事の文脈を失わないための方法を、一人で探し続けています。",
         reachTitle: "人に連絡する",
         emailLabel: "メール",
         formLabel: "お問い合わせフォーム",
