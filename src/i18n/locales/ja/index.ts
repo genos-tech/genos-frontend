@@ -1805,6 +1805,8 @@ export const ja: DeepPartial<FullMessages> = {
             alsoSentToChat: "チャットにも送信済み",
             updated: "更新済み",
             edited: "編集済み",
+            aiMark: "AI",
+            aiMarkHint: "AI を使って送信",
         },
         messageActions: {
             openTask: "タスクを開く",

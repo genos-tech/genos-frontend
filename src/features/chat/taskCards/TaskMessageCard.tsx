@@ -32,6 +32,7 @@ type TaskMessageCardProps = {
     sentAt: string;
     messageUpdatedAt: string;
     viaApp?: ViaApp;
+    viaAi?: boolean;
     /** Draw the card's own surface: where the message around it has none (compact). */
     framed: boolean;
     /** `card` is the live task, once read (its project, for opening it elsewhere). */
@@ -96,6 +97,7 @@ const TaskMessageCardImpl = (props: TaskMessageCardProps) => {
                     sentAt={props.sentAt}
                     status={card?.status ?? props.seedStatus}
                     viaApp={props.viaApp}
+                    viaAi={props.viaAi}
                 />
                 <CardTitle>{title}</CardTitle>
                 {card ? (

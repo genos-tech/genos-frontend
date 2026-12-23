@@ -523,6 +523,9 @@ export const chat = {
         alsoSentToChat: "Also sent to the chat",
         updated: "Updated",
         edited: "Edited",
+        // The mark on a message AI wrote, when it is not Claude or ChatGPT (MIP-3517).
+        aiMark: "AI",
+        aiMarkHint: "Sent with AI",
     },
     taskCard: {
         openTaskLabel: "Open task {id}: {title}",

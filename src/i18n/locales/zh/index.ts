@@ -1715,6 +1715,8 @@ export const zh: DeepPartial<FullMessages> = {
             alsoSentToChat: "已同时发送到聊天",
             updated: "已更新",
             edited: "已编辑",
+            aiMark: "AI",
+            aiMarkHint: "使用 AI 发送",
         },
         messageActions: {
             openTask: "打开任务",

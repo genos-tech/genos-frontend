@@ -3438,6 +3438,8 @@ export const hi: DeepPartial<FullMessages> = {
             alsoSentToChat: "चैट में भी भेजा गया",
             updated: "अपडेट किया गया",
             edited: "संपादित",
+            aiMark: "AI",
+            aiMarkHint: "AI से भेजा गया",
         },
         messageActions: {
             openTask: "टास्क खोलें",

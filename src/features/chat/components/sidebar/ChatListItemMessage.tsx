@@ -2,6 +2,7 @@ import React, { Fragment, useMemo } from "react";
 import { Box } from "@mui/joy";
 
 import { EmojiText } from "../../../../components/ui/emoji/EmojiText";
+import { AiMark } from "../../../../components/ui/misc/AiMark";
 import { ViaAppIcon } from "../../../../components/ui/misc/ViaAppIcon";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
@@ -82,6 +83,14 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
                 are untouched. It leads the line so ellipsis never cuts it off. Only
                 a top-level app-made task card can be the latest message (a mirrored
                 task comment is a thread reply). */}
+            {chat.latestMessage?.viaAi && (
+                <Box
+                    component="span"
+                    sx={{ display: "inline-block", marginInlineEnd: "4px", verticalAlign: "-3px" }}
+                >
+                    <AiMark inList />
+                </Box>
+            )}
             {chat.latestMessage?.viaApp && (
                 <Box
                     component="span"
