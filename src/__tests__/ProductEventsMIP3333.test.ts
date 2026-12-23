@@ -196,7 +196,7 @@ const ACTIONS: Array<[name: string, event: string, run: () => Promise<unknown>]>
         "note_created",
         () => {
             api.post.mockResolvedValue({ data: { noteId: 1 } });
-            return createEmptyChatNote(myself, null, 1, "c1", false, null as never, SECRET, "tok");
+            return createEmptyChatNote(myself, null, 1, 1, false, null as never, SECRET, "tok");
         },
     ],
     [
@@ -326,7 +326,7 @@ describe("nothing is sent when the action did not happen", () => {
         await submitTaskForm(taskContent({ id: 404 }));
         await createDiagramSubtask(myself, 1, 5, "tok");
         await createEmptyMyNote(myself, null, "t", "tok");
-        await createEmptyChatNote(myself, null, 1, "c1", false, null as never, "t", "tok");
+        await createEmptyChatNote(myself, null, 1, 1, false, null as never, "t", "tok");
         await createEmptyTaskNote(myself, null, 7, 101, "t", "tok");
         await answerAgentQuestion("tok", "t1", { taskId: 1, commentId: 2 } as never, {
             choice: "a",
@@ -401,15 +401,14 @@ describe("the stored choice records which text was accepted", () => {
         expect(stored()).toEqual({ choice: "accepted", v: 2 });
     });
 
-    it("the marketing banner, which does not name these actions, does not", () => {
+    it("an accept on the marketing banner makes the events go out after sign-in", async () => {
         chooseConsent("accepted");
-        expect(stored()).toEqual({ choice: "accepted", v: 1 });
-    });
-
-    it("an accept on a marketing page keeps what the app already recorded", () => {
-        chooseConsent("accepted", "app");
-        chooseConsent("accepted", "marketing");
         expect(stored()).toEqual({ choice: "accepted", v: 2 });
+        await analytics.whenReady();
+        noteAccountMark({ is_internal: false, is_demo: false });
+        posthog.capture.mockClear();
+        await sendMessage(acked);
+        expect(sentNames()).toEqual(["message_sent"]);
     });
 
     it("off and on again in Settings moves an old acceptance to the current text", async () => {

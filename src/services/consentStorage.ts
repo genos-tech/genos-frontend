@@ -3,8 +3,9 @@
  * must not start the library without it) and `marketingConsentState.ts` (which imports
  * `analytics`) can both read it. One record for the whole product (MIP-1778 marketing pages,
  * MIP-1781 the app): `{ "choice": "accepted" | "rejected", "v": 1 | 2 }`, no identifier and no
- * date. `v` is the text the choice was made on: 2 is the app's text that names the product
- * events (MIP-3333), 1 any earlier text and the marketing banner, which does not name them.
+ * date. `v` is the text the choice was made on: 2 is the text that names the product events
+ * (MIP-3333), which both banners and the Settings switch now show; 1 is any earlier text. A
+ * stored 1 is never raised by itself: only a new choice writes 2.
  */
 
 export const CONSENT_KEY = "genos-marketing-consent:v1";
@@ -13,7 +14,7 @@ export type ConsentChoice = "accepted" | "rejected";
 
 export type ConsentVersion = 1 | 2;
 
-/** The text that names the product events. */
+/** The text that names the product events, which every surface that records a choice shows. */
 const EVENTS_TEXT_VERSION: ConsentVersion = 2;
 
 type Consent = { choice: ConsentChoice; v: ConsentVersion };
@@ -50,10 +51,11 @@ export const consentCoversProductEvents = (): boolean => {
 };
 
 /**
- * Records the choice and the version of the text it was made on. Blocked storage: it holds for
- * this page only, and is asked again next load.
+ * Records the choice, made on the current text. Blocked storage: it holds for this page only,
+ * and is asked again next load.
  */
-export const writeConsent = (choice: ConsentChoice, v: ConsentVersion): void => {
+export const writeConsent = (choice: ConsentChoice): void => {
+    const v = EVENTS_TEXT_VERSION;
     try {
         window.localStorage.setItem(CONSENT_KEY, JSON.stringify({ choice, v }));
         unstored = null;

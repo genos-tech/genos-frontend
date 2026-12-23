@@ -145,12 +145,29 @@ describe("first visit", () => {
     });
 });
 
+describe("the approved words (Ken, 2026-12-24)", () => {
+    it.each([
+        [
+            "en",
+            "If you accept, we use an analytics cookie and browser storage to count page views, button clicks, sign-ups and where visitors come from on this site, to learn what helps people try Genos. After you sign up, we also count when you create a task or note, send a message, ask Genos, answer an AI agent's question or connect an AI app, linked to your account. Nothing you write is sent. If you reject, we use no analytics cookie or storage. Either way, our server counts visits from our links without identifying anyone.",
+        ],
+        [
+            "ja",
+            "同意いただいた場合のみ、分析用の Cookie とブラウザのストレージを使い、このサイトでのページの閲覧、ボタンのクリック、サインアップ、アクセス元を集計して、Genos を試していただくうえで役立つ内容を調べます。サインアップ後は、タスクやノートの作成、メッセージの送信、Genos への質問、AI エージェントの質問への回答、AI アプリの接続も、アカウントに紐づけて数えます。入力した内容は送信されません。拒否した場合、分析用の Cookie とストレージは使いません。いずれの場合も、当社のサーバーは当社のリンクからのアクセス数を、個人を特定せずに数えます。",
+        ],
+    ] as const)("the %s banner shows them exactly", (lang, words) => {
+        renderShell(lang);
+        const text = document.querySelector(".lp-consent__text");
+        expect(text?.firstChild?.textContent).toBe(words);
+    });
+});
+
 describe("Reject", () => {
     it("persists the choice, turns analytics off (in the app too) and clears what was stored", () => {
         const { unmount } = renderShell("en");
         fireEvent.click(screen.getByRole("button", { name: "Reject" }));
 
-        expect(consent()).toEqual({ choice: "rejected", v: 1 });
+        expect(consent()).toEqual({ choice: "rejected", v: 2 });
         expect(pref()).toEqual({ enabled: false });
         expect(fake.startWithConsent).not.toHaveBeenCalled();
         expect(fake.forgetStoredIdentifiers).toHaveBeenCalledTimes(1);
@@ -175,7 +192,7 @@ describe("Accept", () => {
         expect(fake.capture).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole("button", { name: "Accept" }));
 
-        expect(consent()).toEqual({ choice: "accepted", v: 1 });
+        expect(consent()).toEqual({ choice: "accepted", v: 2 });
         expect(pref()).toEqual({ enabled: true });
         expect(fake.startWithConsent).toHaveBeenCalledTimes(1);
         expect(banner()).toBeNull();
@@ -243,7 +260,7 @@ describe("the footer control", () => {
         expect(document.activeElement).toBe(banner());
 
         fireEvent.click(screen.getByRole("button", { name: "Reject" }));
-        expect(consent()).toEqual({ choice: "rejected", v: 1 });
+        expect(consent()).toEqual({ choice: "rejected", v: 2 });
         expect(pref()).toEqual({ enabled: false });
         expect(fake.forgetStoredIdentifiers).toHaveBeenCalledTimes(1);
         expect(banner()).toBeNull();
@@ -257,7 +274,7 @@ describe("the footer control", () => {
         renderShell("en", "/home");
         fireEvent.click(screen.getByRole("button", { name: "Cookie and analytics settings" }));
         fireEvent.click(screen.getByRole("button", { name: "Accept" }));
-        expect(consent()).toEqual({ choice: "accepted", v: 1 });
+        expect(consent()).toEqual({ choice: "accepted", v: 2 });
         expect(pref()).toEqual({ enabled: true });
         expect(fake.startWithConsent).toHaveBeenCalledTimes(1);
     });
