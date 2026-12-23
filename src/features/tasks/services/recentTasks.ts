@@ -51,7 +51,8 @@ export const recordTaskOpen = async (
         landReadActivityIds(res?.data);
         return true;
     } catch (error: unknown) {
-        if (axios.isAxiosError(error) && error.response?.status === 404) return false;
+        const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+        if (PROJECT_READ.quietStatuses.some((quiet) => quiet === status)) return false;
         console.error("recordTaskOpen error:", error);
         return false;
     }

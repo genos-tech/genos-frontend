@@ -55,11 +55,14 @@ describe("recordTaskOpen", () => {
         );
     });
 
-    it("a 404 (a draft, or a task the user cannot open) is not recorded and not logged", async () => {
-        post.mockRejectedValue(httpError(404));
-        expect(await recordTaskOpen(42, "tok")).toBe(false);
-        expect(console.error).not.toHaveBeenCalled();
-    });
+    it.each([403, 404])(
+        "a %i (nothing to record) is not recorded and not logged",
+        async (status) => {
+            post.mockRejectedValue(httpError(status));
+            expect(await recordTaskOpen(42, "tok")).toBe(false);
+            expect(console.error).not.toHaveBeenCalled();
+        }
+    );
 
     it("any other failure is not recorded and is logged", async () => {
         post.mockRejectedValue(httpError(500));
