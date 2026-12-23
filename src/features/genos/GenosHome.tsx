@@ -194,9 +194,10 @@ export const GenosHome = ({
                 flex: 1,
                 minWidth: 0,
                 display: "flex",
-                // Clear the BottomTabBar on mobile; full height on desktop.
+                // Clear the BottomTabBar (and the consent banner, MIP-3542) on mobile;
+                // full height on desktop.
                 height: {
-                    xs: "calc(var(--app-vh) - var(--BottomTabBar-height, 60px))",
+                    xs: "calc(var(--app-vh) - var(--BottomTabBar-height, 60px) - var(--app-consent-h, 0px))",
                     md: "var(--app-vh)",
                 },
                 position: "relative",
