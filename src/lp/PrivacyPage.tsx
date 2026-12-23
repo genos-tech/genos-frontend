@@ -39,6 +39,9 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * approved by Ken and counsel on 2026-12-11.
  * Ken approved on 2026-12-23 (not yet seen by counsel): the sentence on visits through tagged
  * links (MIP-3441), here, on /cookies and in the consent banner; the Japanese is a translation.
+ * Ken approved on 2026-12-23 (not yet seen by counsel): the sentence in the AI-app call log
+ * paragraph on what teammates see when your app changes a task (MIP-3466), here and in the home
+ * FAQ; the Japanese is a translation.
  *
  * This text is rendered to users, so nothing here is a placeholder. What
  * could NOT be stated as fact is left OUT of the page and listed for the
@@ -168,8 +171,10 @@ const JA_SECTIONS: Section[] = [
                     ：接続した AI アプリがあなたに代わって Genos を使うと、Genos は 1
                     回の呼び出しごとに 1
                     件の非公開の記録を保存します。記録するのは、呼び出されたツールの名前、対象となった項目の
-                    ID、結果（成功または拒否）、日時、呼び出したアプリです。アプリが送った内容や受け取った内容（引数、検索のキーワード、結果）は保存しません。この記録を見られるのはご本人のみで、チームのオーナーが見られるのはメンバーごと・アプリごとの件数だけです。記録は
-                    90
+                    ID、結果（成功または拒否）、日時、呼び出したアプリです。アプリが送った内容や受け取った内容（引数、検索のキーワード、結果）は保存しません。この記録を見られるのはご本人のみで、チームのオーナーが見られるのはメンバーごと・アプリごとの件数だけです。AI
+                    アプリがタスクを変更すると、そのタスクを開けるチームのメンバーには、あなたの AI
+                    アプリによる変更であることが 30
+                    分間表示されます。読み取っただけの内容は、ほかの人には表示されません。記録は 90
                     日間保存されたのち削除され、データのエクスポートに含まれます。アカウントを削除すると、記録も削除されます。
                 </p>
                 <p>
@@ -307,8 +312,10 @@ const EN_SECTIONS: Section[] = [
                     touched, whether the call succeeded or was refused, when, and which app made
                     it. It never keeps what the app sent or received (no arguments, no search text,
                     no results). Only you can see your records; a team owner sees only counts per
-                    member per app. Records are kept for 90 days and then deleted, are included if
-                    you export your data, and are deleted if you delete your account.
+                    member per app. When your AI app changes a task, teammates who can open the
+                    task see for 30 minutes that it was yours. What it only read stays private.
+                    Records are kept for 90 days and then deleted, are included if you export your
+                    data, and are deleted if you delete your account.
                 </p>
                 <p>
                     <b>Deleting your account:</b> you can do it yourself in the app under Settings
