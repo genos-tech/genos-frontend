@@ -9,7 +9,9 @@
 import type { PartialBlock } from "@blocknote/core";
 import axios from "axios";
 
+import { ANALYTICS_EVENTS } from "../../../services/analytics";
 import { authApi } from "../../../services/api";
+import { trackProductEvent } from "../../../services/productEvents";
 
 /** The plan's monthly note cap (HTTP 429 `limit_reached`). */
 export class NoteLimitError extends Error {
@@ -43,6 +45,7 @@ export const saveAnswerAsNote = async (args: SaveAnswerAsNoteArgs): Promise<numb
         });
         const noteId = res.data?.noteId ?? res.data?.note_id;
         if (typeof noteId !== "number") throw new Error("The server didn't return a note id.");
+        trackProductEvent(ANALYTICS_EVENTS.NOTE_CREATED);
         return noteId;
     } catch (err) {
         if (

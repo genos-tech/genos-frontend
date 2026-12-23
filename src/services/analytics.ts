@@ -218,6 +218,13 @@ export const ANALYTICS_EVENTS = {
     // pressed, and an account was created. Properties are listed in `services/marketingFunnel`.
     CTA_CLICKED: "cta_clicked",
     SIGNUP_COMPLETED: "signup_completed",
+    // Product events (MIP-3333), sent only through `services/productEvents`.
+    TASK_CREATED: "task_created",
+    NOTE_CREATED: "note_created",
+    MESSAGE_SENT: "message_sent",
+    SPOTLIGHT_ASKED: "spotlight_asked",
+    AGENT_QUESTION_ANSWERED: "agent_question_answered",
+    AI_APP_CONNECTED: "ai_app_connected",
 } as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS] | string;

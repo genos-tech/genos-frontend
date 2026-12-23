@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { analytics } from "./analytics";
-import { writeConsent } from "./consentStorage";
+import { consentCoversProductEvents, writeConsent } from "./consentStorage";
 import {
     consentNeeded,
     marketingAnalyticsAllowed,
@@ -30,7 +30,10 @@ export const chooseConsent = (
     choice: ConsentChoice,
     where: "marketing" | "app" = "marketing"
 ): void => {
-    writeConsent(choice);
+    // Only the app's banner and Settings switch show the text that names the product events
+    // (MIP-3333). An "accept" on a marketing page keeps what was already recorded there.
+    const namesEvents = where === "app" || (choice === "accepted" && consentCoversProductEvents());
+    writeConsent(choice, namesEvents ? 2 : 1);
     analytics.persistEnabled(choice === "accepted");
     if (choice === "accepted") {
         if (where === "marketing") {

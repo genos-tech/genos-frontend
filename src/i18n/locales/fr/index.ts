@@ -6602,11 +6602,11 @@ export const fr: DeepPartial<FullMessages> = {
                 "Nous aide à comprendre quelles fonctionnalités sont utilisées afin de mieux les améliorer.",
             shareLabel: "Partager les données d'utilisation",
             shareHelper:
-                "Désactivé tant que vous n'avez pas accepté. Si vous l'activez, envoie votre ID utilisateur, l'ID de votre équipe et votre rôle ainsi que les pages que vous visitez, rattachés à votre compte. Aucun contenu de message ni clic n'est enregistré. Désactivez pour arrêter l'envoi et supprimer ce que les analyses ont enregistré dans ce navigateur.",
+                "Désactivé tant que vous n'avez pas accepté. Si vous l'activez, envoie votre ID utilisateur, l'ID de votre équipe et votre rôle, les pages que vous visitez et quelques actions (créer une tâche ou une note, envoyer un message, interroger Genos, répondre à la question d'un agent IA, connecter une application IA), rattachés à votre compte. Rien de ce que vous écrivez n'est envoyé. Désactivez pour arrêter l'envoi et supprimer ce que les analyses ont enregistré dans ce navigateur.",
             consent: {
                 region: "Consentement aux analyses",
                 title: "Autoriser les analyses d'usage ?",
-                body: "Si vous acceptez, nous utilisons un cookie d'analyse et le stockage du navigateur pour enregistrer votre ID utilisateur, l'ID de votre équipe et votre rôle, ainsi que les pages que vous visitez dans Genos, rattachés à votre compte, afin de savoir quelles fonctionnalités sont utilisées. Aucun contenu de message n'est envoyé. Si vous refusez, rien n'est enregistré ni envoyé pour l'analyse ; seul votre choix est mémorisé. Vous pouvez le modifier à tout moment dans les Paramètres, sous Confidentialité et analyses.",
+                body: "Si vous acceptez, nous utilisons un cookie d'analyse et le stockage du navigateur pour enregistrer votre ID utilisateur, l'ID de votre équipe et votre rôle, les pages que vous visitez dans Genos et quelques actions (créer une tâche ou une note, envoyer un message, interroger Genos, répondre à la question d'un agent IA, connecter une application IA), rattachés à votre compte, afin de savoir quelles fonctionnalités sont utilisées. Rien de ce que vous écrivez n'est envoyé. Si vous refusez, rien n'est enregistré ni envoyé pour l'analyse ; seul votre choix est mémorisé. Vous pouvez le modifier à tout moment dans les Paramètres, sous Confidentialité et analyses.",
                 privacy: "Politique de confidentialité",
                 accept: "Accepter",
                 reject: "Refuser",
