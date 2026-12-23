@@ -114,13 +114,23 @@ import { useNoteFilter } from "../hooks/useNoteFilter";
 import { useNoteTreeState } from "../hooks/useNoteTreeState";
 import { exportNoteMarkdown } from "../services/exportNoteMarkdown";
 import { ChatNoteMetaTreeNode, TaskNoteMetaTreeNode } from "../types/noteTypes";
+import {
+    readShowClosedMilestones,
+    writeShowClosedMilestones,
+} from "../utils/closedMilestonesPref";
 import { filterNotesByTitle } from "../utils/filterNotes";
 import { chatRows } from "../utils/flattenNoteGroups";
 import { buildLocationSources, noteLocation, type LocationLabels } from "../utils/noteLocation";
 import { isPersonalNoteBucket, toBackendNoteType } from "../utils/noteTypeAlias";
 import { sectionOfTab, type OpenNoteTab } from "../utils/openNote";
 import { useRevealNonce } from "../utils/sidebarReveal";
-import { buildTaskFolders, folderHoldsNote, type TaskFolder } from "../utils/taskNoteFolders";
+import {
+    buildTaskFolders,
+    folderHoldsNote,
+    hideFinishedMilestoneFolders,
+    type TaskFolder,
+} from "../utils/taskNoteFolders";
+import { ClosedMilestonesToggle } from "./ClosedMilestonesToggle";
 import { FavoriteFolderItem } from "./FavoriteFolderItem";
 import { FavoriteNoteItem } from "./FavoriteNoteItem";
 import { FavoriteNoteSection } from "./FavoriteNoteSection";
@@ -1240,8 +1250,18 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 (chat.project?.projectId === projectId || chat.chatId === String(projectId))
         );
 
+    // Closed and Rejected milestone folders are hidden unless asked for (MIP-3422); the choice
+    // stays on this device.
+    const [showClosedMilestones, setShowClosedMilestones] = useState(readShowClosedMilestones);
+    const toggleClosedMilestones = () =>
+        setShowClosedMilestones((prev) => {
+            writeShowClosedMilestones(!prev);
+            return !prev;
+        });
+    const openTaskNoteId = useNM.currentTaskNote?.noteId;
+
     // Grouped task notes by project and task
-    const groupedTaskNotes = useMemo(
+    const allTaskFolders = useMemo(
         () =>
             buildTaskFolders(taskNoteState.tmpMetaTree as TaskNoteMetaTreeNode[], {
                 project: (projectId) => fmt(t.notes.defaults.projectFallback, { projectId }),
@@ -1249,6 +1269,29 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
             }),
         [taskNoteState.tmpMetaTree, t]
     );
+    const { groupedTaskNotes, finishedMilestoneCount } = useMemo(() => {
+        let finishedMilestoneCount = 0;
+        if (showClosedMilestones) {
+            for (const project of allTaskFolders) {
+                finishedMilestoneCount += hideFinishedMilestoneFolders(
+                    project.folders,
+                    undefined
+                ).finished;
+            }
+            return { groupedTaskNotes: allTaskFolders, finishedMilestoneCount };
+        }
+        const groupedTaskNotes = allTaskFolders.flatMap((project) => {
+            const { folders, finished } = hideFinishedMilestoneFolders(
+                project.folders,
+                openTaskNoteId
+            );
+            finishedMilestoneCount += finished;
+            // A project whose only content was finished milestones is not left as an empty folder.
+            if (finished > 0 && folders.length === 0 && project.notes.length === 0) return [];
+            return [{ ...project, folders }];
+        });
+        return { groupedTaskNotes, finishedMilestoneCount };
+    }, [allTaskFolders, showClosedMilestones, openTaskNoteId]);
 
     // Grouped chat notes by chat type and name
     const groupedChatNotes = useMemo(
@@ -1449,7 +1492,23 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         );
     };
 
-    const renderGroupedTaskNotes = () =>
+    const renderGroupedTaskNotes = () => (
+        <>
+            {renderProjectTaskNotes()}
+            {finishedMilestoneCount > 0 && (
+                <ClosedMilestonesToggle
+                    count={finishedMilestoneCount}
+                    hideLabel={t.notes.sidebar.hideClosedMilestones}
+                    label={t.notes.sidebar.closedMilestones}
+                    showLabel={t.notes.sidebar.showClosedMilestones}
+                    shown={showClosedMilestones}
+                    onToggle={toggleClosedMilestones}
+                />
+            )}
+        </>
+    );
+
+    const renderProjectTaskNotes = () =>
         groupedTaskNotes.map((projectGroup) => {
             const activeNoteId = useNM.currentTaskNote?.noteId;
             const projectKey = `project-${projectGroup.projectId}`;

@@ -24,6 +24,8 @@ export interface TaskFolder {
     title: string;
     // A milestone's backing task: drawn with the flag, and the root of its tasks.
     isMilestone: boolean;
+    // The task's status when the API says it (MIP-3422); null when it does not.
+    status: string | null;
     // The notes of THIS task (a note's own child notes ride in the note's `children`).
     notes: TaskNoteMetaTreeNode[];
     // The folders of the tasks directly below it.
@@ -55,6 +57,7 @@ const ancestorsOf = (note: TaskNoteMetaTreeNode): TaskNoteAncestor[] => {
             title: note.parentTaskTitle ?? null,
             displayId: note.parentTaskDisplayId ?? null,
             isMilestone: note.parentTaskIsMilestone === true,
+            status: null,
         },
     ];
 };
@@ -97,7 +100,8 @@ export const buildTaskFolders = (
         taskId: number,
         title: string | null | undefined,
         displayId: string | null | undefined,
-        isMilestone: boolean
+        isMilestone: boolean,
+        status: string | null | undefined
     ): TaskFolder => {
         let folder = entry.folders.get(taskId);
         if (!folder) {
@@ -106,6 +110,7 @@ export const buildTaskFolders = (
                 displayId: displayId ?? null,
                 title: title || labels.task(taskId),
                 isMilestone,
+                status: status ?? null,
                 notes: [],
                 children: [],
             };
@@ -115,6 +120,7 @@ export const buildTaskFolders = (
         if (displayId != null && folder.displayId == null) folder.displayId = displayId;
         if (title && folder.title === labels.task(taskId)) folder.title = title;
         if (isMilestone) folder.isMilestone = true;
+        if (status != null && folder.status == null) folder.status = status;
         return folder;
     };
 
@@ -142,7 +148,8 @@ export const buildTaskFolders = (
                 ancestor.taskId,
                 ancestor.title,
                 ancestor.displayId,
-                ancestor.isMilestone
+                ancestor.isMilestone,
+                ancestor.status
             );
             if (aboveId !== null) link(entry, ancestor.taskId, aboveId);
             aboveId = ancestor.taskId;
@@ -152,7 +159,8 @@ export const buildTaskFolders = (
             note.taskId,
             note.taskTitle,
             note.displayId,
-            note.isMilestone === true
+            note.isMilestone === true,
+            note.taskStatus
         );
         if (aboveId !== null) link(entry, own.taskId, aboveId);
         own.notes.push(note);
@@ -175,3 +183,33 @@ export const folderHoldsNote = (folder: TaskFolder, noteId: number | undefined):
     noteId != null &&
     (folder.notes.some((note) => note.noteId === noteId) ||
         folder.children.some((child) => folderHoldsNote(child, noteId)));
+
+/** A milestone whose work is over: its folder is hidden by default (MIP-3422). Tasks inside an
+ *  open milestone are never hidden by their own status; only milestone folders are. */
+export const isFinishedMilestoneFolder = (folder: TaskFolder): boolean =>
+    folder.isMilestone && (folder.status === "Closed" || folder.status === "Rejected");
+
+/**
+ * The folders without the finished milestones (and everything inside them), plus how many such
+ * milestone folders there are. A finished milestone that holds the open note stays, so a note opened
+ * by a link, a search or a chip is still found and highlighted. An API that sends no status hides
+ * nothing.
+ */
+export const hideFinishedMilestoneFolders = (
+    folders: readonly TaskFolder[],
+    activeNoteId: number | undefined
+): { folders: TaskFolder[]; finished: number } => {
+    let finished = 0;
+    const keep = (list: readonly TaskFolder[]): TaskFolder[] => {
+        const out: TaskFolder[] = [];
+        for (const folder of list) {
+            const isFinished = isFinishedMilestoneFolder(folder);
+            if (isFinished) finished += 1;
+            if (isFinished && !folderHoldsNote(folder, activeNoteId)) continue;
+            out.push({ ...folder, children: keep(folder.children) });
+        }
+        return out;
+    };
+    const kept = keep(folders);
+    return { folders: kept, finished };
+};
