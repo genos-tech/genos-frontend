@@ -178,6 +178,8 @@ export type TaskNoteAncestor = {
     title: string | null;
     displayId: string | null;
     isMilestone: boolean;
+    // The task's status ("Closed", "Rejected", ...). Absent from an API that predates MIP-3422.
+    status?: string | null;
 };
 
 export type TaskNoteMetaProps = {
@@ -208,6 +210,8 @@ export type TaskNoteMetaProps = {
     // Absent from an API that predates it: the sidebar then has only the parent fields above.
     ancestors?: TaskNoteAncestor[];
     isMilestone?: boolean;
+    // Status of the note's own task (MIP-3422): tells whether a milestone's own folder is Closed.
+    taskStatus?: string | null;
     milestoneId?: number | null;
     milestoneTitle?: string | null;
     title: string;
