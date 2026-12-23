@@ -304,6 +304,8 @@ export const fr: DeepPartial<FullMessages> = {
                         "Le jeton d'état OAuth n'était pas valide ou avait expiré. Veuillez relancer le processus de connexion.",
                     provider_error:
                         "Le fournisseur OAuth a renvoyé une erreur. Veuillez réessayer.",
+                    account_inactive:
+                        "Ce compte est suspendu et ne peut pas se connecter. Contactez la personne qui gère votre équipe.",
                     not_authenticated: "Vous devez être connecté pour connecter un compte tiers.",
                     already_connected_to_other_user:
                         "Ce compte est déjà connecté à un autre utilisateur.",
@@ -346,6 +348,41 @@ export const fr: DeepPartial<FullMessages> = {
                 backToSignIn: "Retour pour me connecter",
                 goToSignUp: "Aller à l'inscription",
                 finishing: "Fin de la connexion…",
+            },
+        },
+        appReturn: {
+            loading: "Vérification de la demande…",
+            apps: {
+                desktop: "app de bureau Genos",
+                phone: "app mobile Genos",
+                fallback: "app Genos",
+            },
+            loginTitle: "Se connecter à l'{app} ?",
+            loginBody: "L'app sera connectée en tant que :",
+            connectTitle: "Connecter {provider} à Genos ?",
+            connectBody:
+                "Le compte {provider} que vous venez de choisir sera connecté à ce compte Genos :",
+            onlyIfYouStarted:
+                "Ne continuez que si vous venez de lancer cette action dans l'app sur cet appareil.",
+            continue: "Continuer",
+            cancel: "Annuler",
+            openedTitle: "Retournez à l'{app}",
+            openedBody:
+                "Vous pouvez fermer cet onglet une fois l'app ouverte. Si elle ne s'est pas ouverte, appuyez sur le bouton.",
+            openAgain: "Ouvrir l'app",
+            cancelledTitle: "Annulé",
+            cancelledBody: "Rien n'a été envoyé à l'app. Vous pouvez fermer cet onglet.",
+            failedTitle: "L'opération n'a pas abouti",
+            failedBody: "Retournez à l'app et recommencez. Vous pouvez fermer cet onglet.",
+            tryAgain: "Impossible de joindre Genos. Vérifiez votre connexion et réessayez.",
+            retry: "Réessayer",
+            reasons: {
+                app_request_invalid: "Ce lien est incomplet ou trop ancien.",
+                over: "Cette demande a déjà reçu une réponse ou a attendu trop longtemps.",
+                invalid_state:
+                    "Cette demande est trop ancienne ou a été lancée dans un autre navigateur.",
+                consent_denied:
+                    "Vous n'avez pas donné votre autorisation : rien n'a été envoyé à l'app.",
             },
         },
         joinTeam: {

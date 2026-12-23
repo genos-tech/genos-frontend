@@ -12,6 +12,7 @@ import { PageNotFound } from "./components/layout/pageNotFound";
 import { PublicPageLoadFailed } from "./components/ui/feedback/ScreenLoadFailed";
 import { AuthGuard, GuestGuard } from "./features/admin/authGuard";
 import { AcceptInviteHandler } from "./features/admin/components/AcceptInviteHandler";
+import { AppReturnPage } from "./features/admin/components/AppReturnPage";
 import { AuthShell } from "./features/admin/components/AuthShell";
 import { JoinTeam } from "./features/admin/components/joinTeamFrom";
 import { OAuthConsentPage } from "./features/admin/components/OAuthConsentPage";
@@ -247,6 +248,11 @@ const tree = (
                         visitor is sent to sign in and brought back with the query
                         intact (utils/pendingReturn), which neither guard does. */}
                     <Route element={<OAuthConsentPage />} path="/oauth/consent" />
+
+                    {/* A Google / GitHub sign-in started in a Genos app comes back here to
+                        ask before it returns to the app (MIP-3495). No guard: it neither
+                        needs nor changes the session of this browser. */}
+                    <Route element={<AppReturnPage />} path="/oauth/app" />
 
                     {/* Email verification — outside guards because the user
                         is not signed in yet. After verifying they're sent
