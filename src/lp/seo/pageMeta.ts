@@ -116,7 +116,7 @@ export const INTEGRATIONS_META: Record<SeoLang, Meta> = {
             "Genosが今つながるもの: Claude、GitHub、Google カレンダー、REST API、Webhook、MCP。ChatGPT は予定です。",
     },
     en: {
-        title: "Integrations | Genos",
+        title: "Integrations: Claude, GitHub, Google Calendar | Genos",
         description:
             "What Genos connects to today: Claude, GitHub, Google Calendar, the REST API, webhooks and MCP. ChatGPT is planned.",
     },
@@ -166,7 +166,7 @@ export const USE_CASES_META: Record<SeoLang, Meta> = {
 
 /** English-only reference. */
 export const DEVELOPERS_META: Meta = {
-    title: "Developers | Genos",
+    title: "Developers: MCP server, API and webhooks | Genos",
     description:
         "Genos developer reference: the REST API, MCP tools, outbound webhooks and the realtime event stream.",
 };
