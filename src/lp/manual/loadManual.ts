@@ -18,6 +18,8 @@ export type LoadedManual = {
 };
 
 const cache = new Map<Lang, Promise<LoadedManual>>();
+/** The manuals that have arrived, so a page can draw one without waiting. */
+const arrived = new Map<Lang, LoadedManual>();
 
 const loaderFor = (lang: Lang) => loaders[`../../manual/manual.${lang}.json`];
 
@@ -31,11 +33,13 @@ export const loadManual = (lang: Lang): Promise<LoadedManual> => {
         pending = load().then((manual) => {
             // The search index is built the first time something asks for it, not on page load.
             let index: SearchEntry[] | undefined;
-            return {
+            const loaded = {
                 manual,
                 shown,
                 index: () => (index ??= buildSearchIndex(manual)),
             };
+            arrived.set(shown, loaded);
+            return loaded;
         });
         // A failed load must not be remembered, or a retry would never run.
         pending.catch(() => cache.delete(shown));
@@ -43,3 +47,7 @@ export const loadManual = (lang: Lang): Promise<LoadedManual> => {
     }
     return pending;
 };
+
+/** The manual for `lang` if it is already here, else undefined. */
+export const loadedManual = (lang: Lang): LoadedManual | undefined =>
+    arrived.get(hasManual(lang) ? lang : "en");
