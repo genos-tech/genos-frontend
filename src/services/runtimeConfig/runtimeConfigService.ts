@@ -40,6 +40,8 @@ export interface RuntimeConfig {
     version: number;
     use_new_chat: UseNewChatThresholds;
     panic_switch: boolean;
+    /** Chat drafts from connected apps. Sent only while the server's switch is on. */
+    chat_drafts?: boolean;
 }
 
 export type RuntimeFlagName =
@@ -248,6 +250,7 @@ class RuntimeConfigService {
                 pm: coerceInt(useNewChatRaw.pm),
             },
             panic_switch: obj.panic_switch === true,
+            ...(obj.chat_drafts === true ? { chat_drafts: true } : {}),
         };
     }
 
