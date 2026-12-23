@@ -31,6 +31,8 @@ const TRUST_BREAK_MS = 60_000;
 const RETRY_MS = [0, 2_000, 4_000, 8_000, 15_000];
 /** Then "Rejoin" is the person's to click, or the browser says it is online again. */
 const GIVE_UP_MS = 5 * 60_000;
+/** Timers stand still while a computer sleeps. Longer than a hidden tab's slowest timer (60 s). */
+const SLEPT_MS = 90_000;
 
 type Line = {
     room: HuddleRoom;
@@ -43,9 +45,20 @@ type Wants = { microphone: boolean; camera: boolean };
 
 let line: Line | null = null;
 let wanted: Wants = { microphone: true, camera: false };
-/** Grows with every join and every end: an answer for an older one is dropped. */
+/** Grows whenever the call here changes: what an older connection says is dropped. */
 let turn = 0;
+/** Grows with every click on a headset, and with "Leave". The running call does not depend on it. */
+let clicks = 0;
 let tries = 0;
+/** Until when a break counts as short, and until when it is tried without a click. */
+let trustUntil = 0;
+let giveUpAt = 0;
+/** The person asked for the call on this device, so it may be taken from another one. */
+let wantedHere = false;
+/** Slept too long to turn the microphone on again without a click. */
+let clickOnly = false;
+let beat = 0;
+let clock: ReturnType<typeof setInterval> | undefined;
 let retry: ReturnType<typeof setTimeout> | undefined;
 let alone: ReturnType<typeof setTimeout> | undefined;
 let askedWho = 0;
@@ -99,11 +112,30 @@ const dropLine = () => {
     line = null;
 };
 
+const watchSleep = () => {
+    clearInterval(clock);
+    beat = Date.now();
+    clock = setInterval(noticeSleep, 1000);
+};
+
+/** After a sleep the call counts as lost since then. True when that was just found out. */
+const noticeSleep = (): boolean => {
+    const before = beat;
+    beat = Date.now();
+    const { call } = callState();
+    if (!call || call.phase === "moved" || beat - before < SLEPT_MS) return false;
+    clickOnly ||= beat - before > GIVE_UP_MS;
+    dropLine();
+    lose(before);
+    return true;
+};
+
 /** The call is over here. `why` is said when the person did not end it themselves. */
 const finish = (why?: string) => {
     const { call } = callState();
     turn += 1;
     dropLine();
+    clearInterval(clock);
     setCallState({ call: null });
     if (call && call.phase !== "moved") noteILeft(call.channelId);
     if (why) toast.neutral(why, { id: "huddle" });
@@ -125,29 +157,43 @@ const onClosed = (reason: CloseReason) => {
     if (!call) return;
     if (reason === "removed") return finish(words().over.removed);
     if (reason === "ended") return finish(words().over.ended);
+    if (reason === "moved") return isElsewhere();
+    if (noticeSleep()) return;
     dropLine();
-    if (reason === "moved") {
-        turn += 1;
-        patchCall({
-            phase: "moved",
-            people: [],
-            fullView: false,
-            problem: null,
-            aloneSince: null,
-        });
-        return;
-    }
     lose();
 };
 
+const isElsewhere = () => {
+    turn += 1;
+    dropLine();
+    clearInterval(clock);
+    patchCall({
+        phase: "moved",
+        people: [],
+        fullView: false,
+        problem: null,
+        aloneSince: null,
+        soundBlocked: false,
+    });
+};
+
+/** When the break began. The first word of it sets how long it is trusted, and tried. */
+const breakBegan = (since: number): number => {
+    const began = callState().call?.brokenAt;
+    if (began) return began;
+    trustUntil = since + TRUST_BREAK_MS;
+    giveUpAt = since + GIVE_UP_MS;
+    return since;
+};
+
 /** The connection is gone: the only end that joins again by itself. */
-const lose = () => {
+const lose = (since = Date.now()) => {
     const { call } = callState();
     if (!call) return;
-    tries = 0;
+    turn += 1;
     patchCall({
         phase: "lost",
-        brokenAt: call.brokenAt ?? Date.now(),
+        brokenAt: breakBegan(since),
         // Their pictures stopped; the faces stay, so the line does not jump.
         people: call.people.map((p) => ({ ...p, camera: null, screen: null, speaking: false })),
         aloneSince: null,
@@ -159,29 +205,36 @@ const lose = () => {
 const retryLater = () => {
     const mine = turn;
     clearTimeout(retry);
+    if (Date.now() > giveUpAt) return;
     const delay = RETRY_MS[Math.min(tries, RETRY_MS.length - 1)];
     tries += 1;
     retry = setTimeout(() => void comeBack(mine), delay);
 };
 
-/** Is the huddle I was in still worth joining? Throws when the server cannot be reached. */
-const stillThere = async (): Promise<boolean> => {
+/** The huddle I was in: may I join it, is it over, or am I in it on another device by now? Throws
+ *  when the server cannot be reached. */
+const whereIsIt = async (): Promise<"here" | "over" | "elsewhere"> => {
     const { call } = callState();
-    if (!call || isHuddleOver(call.huddleId)) return false;
+    if (!call || isHuddleOver(call.huddleId)) return "over";
     const list = await fetchLiveHuddles(huddleSession()?.accessToken ?? null);
-    if (list === "off") return false;
-    if (list.some((huddle) => huddle.huddleId === call.huddleId)) return true;
-    return call.brokenAt !== null && Date.now() - call.brokenAt < TRUST_BREAK_MS;
+    if (list === "off") return "over";
+    const isShort = Date.now() < trustUntil;
+    const huddle = list.find(({ huddleId }) => huddleId === call.huddleId);
+    if (!huddle) return isShort ? "here" : "over";
+    // Early on, the place the server still shows as mine is the one that just broke.
+    const me = huddleSession()?.userId;
+    const isMeThere = huddle.participants.some((person) => person.userId === me);
+    return isMeThere && !isShort && !wantedHere ? "elsewhere" : "here";
 };
 
 const comeBack = async (mine: number) => {
     const { call } = callState();
-    if (mine !== turn || !call) return;
+    if (mine !== turn || !call || noticeSleep()) return;
     try {
-        if (!(await stillThere())) {
-            if (mine === turn) finish(words().over.ended);
-            return;
-        }
+        const where = await whereIsIt();
+        if (mine !== turn) return;
+        if (where === "over") return finish(words().over.ended);
+        if (where === "elsewhere") return isElsewhere();
         const answer = await requestJoin(huddleSession()?.accessToken ?? null, call.channelId);
         if (mine !== turn) return;
         await open(answer, wanted);
@@ -194,8 +247,7 @@ const comeBack = async (mine: number) => {
             sayRefused(call.channelId, error as HuddleRefused);
             return;
         }
-        const broken = callState().call?.brokenAt;
-        if (broken && Date.now() - broken > GIVE_UP_MS) return;
+        patchCall({ phase: "lost" });
         retryLater();
     }
 };
@@ -205,13 +257,14 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
     dropLine();
     const mine = ++turn;
     wanted = { ...wants };
+    watchSleep();
     noteHuddle(answer.huddle);
     const room = createHuddleRoom({
         onPeople: () => mine === turn && showPeople(),
         onReconnecting: () => {
-            if (mine !== turn) return;
+            if (mine !== turn || noticeSleep()) return;
             clearTimeout(alone);
-            const brokenAt = callState().call?.brokenAt ?? Date.now();
+            const brokenAt = breakBegan(Date.now());
             patchCall({ phase: "reconnecting", brokenAt, aloneSince: null });
         },
         onReconnected: () => {
@@ -239,16 +292,18 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
     }
     if (mine !== turn) return;
     tries = 0;
+    wantedHere = false;
     const joinedAt = callState().call?.joinedAt ?? Date.now();
     patchCall({ phase: "connected", joinedAt, brokenAt: null });
     showPeople();
     if (wants.microphone) await setDevice("microphone", true);
-    if (wants.camera && mine === turn) await setDevice("camera", true);
+    // Asked again: it may have been turned off while the microphone started.
+    if (wanted.camera && mine === turn) await setDevice("camera", true);
 };
 
 /** One click: in, microphone on, camera off. A call in another chat ends when this one starts. */
 export const join = async (channelId: string, chatName: string): Promise<void> => {
-    const mine = ++turn;
+    const mine = ++clicks;
     setCallState({ joining: channelId, full: null });
     const { accessToken } = huddleSession() ?? { accessToken: null };
     try {
@@ -257,9 +312,11 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
             if (error.code === "huddle_ended") return requestJoin(accessToken, channelId);
             throw error;
         });
-        if (mine !== turn) return;
+        if (mine !== clicks) return;
         const { call } = callState();
         if (call && call.channelId !== channelId) finish();
+        tries = 0;
+        clickOnly = false;
         setCallState({
             joining: null,
             call: {
@@ -278,7 +335,7 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
         });
         await open(answer, { microphone: true, camera: false });
     } catch (error) {
-        if (mine !== turn) return;
+        if (mine !== clicks) return;
         setCallState({ joining: null });
         sayRefused(
             channelId,
@@ -288,18 +345,33 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
     }
 };
 
-export const leave = () => finish();
+/** Out of the call, and of the one that was just asked for. */
+export const leave = () => {
+    clicks += 1;
+    if (callState().joining) setCallState({ joining: null });
+    finish();
+};
 
-/** "Rejoin", and "Move it here": the same huddle, never a new one in its place. */
-export const rejoin = () => {
+const tryAgain = () => {
     const { call } = callState();
     if (!call) return;
     dropLine();
     turn += 1;
     tries = 1;
-    const back = call.phase === "moved" ? "connecting" : "lost";
-    patchCall({ phase: back, brokenAt: back === "lost" ? call.brokenAt : null });
+    giveUpAt = Date.now() + GIVE_UP_MS;
+    watchSleep();
+    if (call.phase === "moved") {
+        trustUntil = 0;
+        patchCall({ phase: "connecting", brokenAt: Date.now() });
+    } else patchCall({ phase: "lost" });
     void comeBack(turn);
+};
+
+/** "Rejoin", and "Move it here": the same huddle, never a new one in its place. */
+export const rejoin = () => {
+    wantedHere = true;
+    clickOnly = false;
+    tryAgain();
 };
 
 const setDevice = async (device: DeviceName, on: boolean): Promise<DeviceProblem | null> => {
@@ -320,9 +392,9 @@ const setDevice = async (device: DeviceName, on: boolean): Promise<DeviceProblem
         // Closing the browser's "choose a screen" window is an answer, not a problem.
         if (device === "screen" && trouble === "blocked") return null;
         problem = { device, trouble };
-        if (device !== "screen") wanted[device] = false;
     }
     if (mine !== turn) return null;
+    if (problem && device !== "screen") wanted[device] = false;
     const shown = callState().call?.problem;
     if (problem || shown?.device === device) patchCall({ problem });
     return problem;
@@ -343,5 +415,6 @@ subscribeLiveHuddles(() => {
     if (line && callState().call?.people.some((person) => person.userId === null)) showPeople();
 });
 window.addEventListener("online", () => {
-    if (callState().call?.phase === "lost") rejoin();
+    if (noticeSleep()) return;
+    if (callState().call?.phase === "lost" && !clickOnly) tryAgain();
 });

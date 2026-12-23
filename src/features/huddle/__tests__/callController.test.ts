@@ -361,3 +361,212 @@ describe("whose place is it", () => {
         expect(list).toHaveBeenCalled();
     });
 });
+
+describe("two chats at once", () => {
+    const later = () => {
+        let say: (value: JoinAnswer) => void = () => undefined;
+        ask.mockReturnValueOnce(new Promise((resolve) => (say = resolve)));
+        return (value: JoinAnswer) => say(value);
+    };
+
+    it("a refused second chat: the running call still follows its room", async () => {
+        await join("c1", "general");
+        ask.mockRejectedValueOnce(new HuddleRefused("huddle_full", 25));
+        await join("c2", "design");
+        await toggleDevice("microphone");
+        expect(call()?.people.find((p) => p.isMe)?.micOn).toBe(false);
+        others("p-ann", "p-bob");
+        expect(call()?.people).toHaveLength(3);
+        room().events.onClosed("ended");
+        expect(call()).toBeNull();
+    });
+
+    it("the first call ends while the second is asked for: the second opens", async () => {
+        await join("c1", "general");
+        const say = later();
+        const joining = join("c2", "design");
+        room().events.onClosed("ended");
+        say(answer("c2", "h2"));
+        await joining;
+        expect(callState()).toMatchObject({ joining: null, call: { channelId: "c2" } });
+    });
+
+    it("a lost first call goes on trying when the second chat refuses", async () => {
+        await join("c1", "general");
+        list.mockRejectedValue(new Error("Network Error"));
+        room().events.onClosed("lost");
+        await settle();
+        ask.mockRejectedValueOnce(new HuddleRefused("unreachable"));
+        await join("c2", "design");
+        list.mockResolvedValue([answer().huddle]);
+        await vi.advanceTimersByTimeAsync(15_000);
+        expect(call()).toMatchObject({ channelId: "c1", phase: "connected" });
+    });
+
+    it("'Leave' ends both: the call, and the one that was asked for", async () => {
+        await join("c1", "general");
+        const say = later();
+        const joining = join("c2", "design");
+        leave();
+        say(answer("c2", "h2"));
+        await joining;
+        expect(callState()).toMatchObject({ joining: null, call: null });
+        expect(rooms).toHaveLength(1);
+    });
+});
+
+describe("trying again", () => {
+    it("the media server cannot be reached: tries slowly, and stops after five minutes", async () => {
+        connects = () => Promise.reject(new Error("could not connect"));
+        list.mockResolvedValue([
+            { ...answer().huddle, participants: [{ id: "p-ann", userId: "ann" }] },
+        ]);
+        const joining = join("c1", "general");
+        await vi.advanceTimersByTimeAsync(60_000);
+        await joining;
+        expect(ask.mock.calls.length).toBeLessThan(9);
+        await vi.advanceTimersByTimeAsync(5 * 60_000);
+        const asked = ask.mock.calls.length;
+        await vi.advanceTimersByTimeAsync(5 * 60_000);
+        expect(ask).toHaveBeenCalledTimes(asked);
+        expect(call()?.phase).toBe("lost");
+    });
+
+    it("'Rejoin' after it stopped: tries for a while again", async () => {
+        await join("c1", "general");
+        list.mockRejectedValue(new Error("Network Error"));
+        room().events.onClosed("lost");
+        await vi.advanceTimersByTimeAsync(6 * 60_000);
+        rejoin();
+        await settle();
+        list.mockResolvedValue([answer().huddle]);
+        await vi.advanceTimersByTimeAsync(15_000);
+        expect(call()?.phase).toBe("connected");
+    });
+
+    it("'Move it here' without a connection: says so, and offers 'Rejoin'", async () => {
+        await join("c1", "general");
+        room().events.onClosed("moved");
+        list.mockRejectedValue(new Error("Network Error"));
+        rejoin();
+        await settle();
+        expect(call()).toMatchObject({ phase: "lost", brokenAt: expect.any(Number) });
+    });
+
+    it("joined on another device while this one was away: stays there", async () => {
+        await join("c1", "general");
+        list.mockRejectedValue(new Error("Network Error"));
+        room().events.onClosed("lost");
+        await vi.advanceTimersByTimeAsync(90_000);
+        list.mockResolvedValue([answer().huddle]);
+        await vi.advanceTimersByTimeAsync(15_000);
+        expect(call()?.phase).toBe("moved");
+        expect(ask).toHaveBeenCalledTimes(1);
+        rejoin();
+        await settle();
+        expect(call()?.phase).toBe("connected");
+    });
+
+    it("a camera turned off again while the microphone starts stays off", async () => {
+        await join("c1", "general");
+        room().inRoom = [place("p-ann"), { ...place("p-me", true), micOn: true }];
+        room().events.onPeople();
+        await toggleDevice("camera");
+        let started: () => void = () => undefined;
+        vi.mocked(createHuddleRoom).mockImplementationOnce((events) => {
+            const cam = { attach: () => undefined, detach: () => undefined };
+            const fake = {
+                events,
+                inRoom: [place("p-ann"), place("p-me", true)],
+                connect: async () => undefined,
+                people: () => fake.inRoom,
+                setMicrophone: vi.fn(() => new Promise<void>((resolve) => (started = resolve))),
+                setCamera: vi.fn(async (on: boolean) => {
+                    fake.inRoom = [
+                        place("p-ann"),
+                        { ...place("p-me", true), camera: on ? cam : null },
+                    ];
+                    events.onPeople();
+                }),
+                leave: vi.fn(),
+            };
+            rooms.push(fake as never);
+            return fake as never;
+        });
+        room().events.onClosed("lost");
+        await settle();
+        await toggleDevice("camera");
+        await toggleDevice("camera");
+        started();
+        await settle();
+        expect(room().setCamera.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it("a device refused in the call before says nothing about this one", async () => {
+        await join("c1", "general");
+        let refuse: (error: Error) => void = () => undefined;
+        room().setMicrophone.mockReturnValueOnce(new Promise((_, reject) => (refuse = reject)));
+        void toggleDevice("microphone");
+        await join("c2", "design");
+        refuse(new DeviceFailed("blocked"));
+        await settle();
+        list.mockResolvedValue([answer("c2").huddle]);
+        room().events.onClosed("lost");
+        await settle();
+        expect(call()).toMatchObject({ channelId: "c2", phase: "connected", problem: null });
+        expect(room().setMicrophone).toHaveBeenCalledWith(true);
+    });
+
+    it("moved and back: the message about the sound does not stay", async () => {
+        await join("c1", "general");
+        room().events.onSoundBlocked(true);
+        room().events.onClosed("moved");
+        rejoin();
+        await settle();
+        expect(call()).toMatchObject({ phase: "connected", soundBlocked: false });
+    });
+});
+
+describe("a computer that slept", () => {
+    const HOUR = 60 * 60_000;
+    const sleep = (ms: number) => vi.setSystemTime(Date.now() + ms);
+    beforeEach(async () => {
+        await join("c1", "general");
+        await vi.advanceTimersByTimeAsync(5_000);
+    });
+
+    it("starts no new huddle in the place of the one it slept through", async () => {
+        sleep(8 * HOUR);
+        list.mockResolvedValue([]);
+        room().events.onReconnecting();
+        room().events.onClosed("lost");
+        await vi.advanceTimersByTimeAsync(20_000);
+        window.dispatchEvent(new Event("online"));
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(ask).toHaveBeenCalledTimes(1);
+    });
+
+    it("after hours the microphone comes back only by a click", async () => {
+        const first = room();
+        sleep(HOUR);
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(first.leave).toHaveBeenCalled();
+        window.dispatchEvent(new Event("online"));
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(call()?.phase).toBe("lost");
+        expect(ask).toHaveBeenCalledTimes(1);
+        rejoin();
+        await settle();
+        expect(call()?.phase).toBe("connected");
+    });
+
+    it("after two minutes it joins the same huddle again by itself", async () => {
+        list.mockResolvedValue([
+            { ...answer().huddle, participants: [{ id: "p-ann", userId: "ann" }] },
+        ]);
+        sleep(2 * 60_000);
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(call()?.phase).toBe("connected");
+        expect(ask).toHaveBeenCalledTimes(2);
+    });
+});
