@@ -402,10 +402,10 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
                 {isEditingTitle ? (
                     <Input
                         {...titleField.inputProps}
+                        autoFocus={!titleUnsaved}
                         placeholder={t.chat.todoPane.untitled}
                         size="sm"
                         variant="plain"
-                        autoFocus={!titleUnsaved}
                         sx={{
                             flex: 1,
                             fontSize: "0.9rem",
