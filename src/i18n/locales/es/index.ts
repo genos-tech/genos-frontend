@@ -2258,11 +2258,11 @@ export const es: DeepPartial<FullMessages> = {
                 "Nos ayuda a entender qué funciones se usan para poder enfocarnos en lo correcto.",
             shareLabel: "Compartir datos de uso",
             shareHelper:
-                "Desactivado hasta que aceptes. Si lo activas, envía tu ID de usuario, el ID del equipo y tu rol, junto con las páginas que visitas, vinculados a tu cuenta. No se registra el contenido de los mensajes ni los clics. Desactívalo para dejar de enviar y borrar lo que las analíticas guardaron en este navegador.",
+                "Desactivado hasta que aceptes. Si lo activas, envía tu ID de usuario, el ID del equipo y tu rol, las páginas que visitas y unas pocas acciones (crear una tarea o una nota, enviar un mensaje, preguntar a Genos, responder a la pregunta de un agente de IA, conectar una app de IA), vinculados a tu cuenta. No se envía nada de lo que escribes. Desactívalo para dejar de enviar y borrar lo que las analíticas guardaron en este navegador.",
             consent: {
                 region: "Consentimiento de analíticas",
                 title: "¿Permitir analíticas de uso?",
-                body: "Si aceptas, usamos una cookie de analíticas y el almacenamiento del navegador para registrar tu ID de usuario, el ID del equipo y tu rol, y las páginas que visitas en Genos, vinculados a tu cuenta, para saber qué funciones se usan. No se envía el contenido de los mensajes. Si rechazas, no se guarda ni se envía nada para analíticas; solo se recuerda tu elección. Puedes cambiarlo en cualquier momento en Ajustes, en Privacidad y analíticas.",
+                body: "Si aceptas, usamos una cookie de analíticas y el almacenamiento del navegador para registrar tu ID de usuario, el ID del equipo y tu rol, las páginas que visitas en Genos y unas pocas acciones (crear una tarea o una nota, enviar un mensaje, preguntar a Genos, responder a la pregunta de un agente de IA, conectar una app de IA), vinculados a tu cuenta, para saber qué funciones se usan. No se envía nada de lo que escribes. Si rechazas, no se guarda ni se envía nada para analíticas; solo se recuerda tu elección. Puedes cambiarlo en cualquier momento en Ajustes, en Privacidad y analíticas.",
                 privacy: "Política de privacidad",
                 accept: "Aceptar",
                 reject: "Rechazar",

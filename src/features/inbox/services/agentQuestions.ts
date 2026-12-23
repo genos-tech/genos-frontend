@@ -13,7 +13,9 @@
 
 import axios from "axios";
 
+import { ANALYTICS_EVENTS } from "../../../services/analytics";
 import { authApi } from "../../../services/api";
+import { trackProductEvent } from "../../../services/productEvents";
 
 /** One open question, as the server lists it (snake_case on the wire, mapped below). */
 export type AgentQuestion = {
@@ -224,6 +226,7 @@ export const answerAgentQuestion = async (
             },
             { suppressErrorToast: true }
         );
+        trackProductEvent(ANALYTICS_EVENTS.AGENT_QUESTION_ANSWERED);
         return { kind: "saved", answer: text };
     } catch (error) {
         if (axios.isAxiosError(error)) {

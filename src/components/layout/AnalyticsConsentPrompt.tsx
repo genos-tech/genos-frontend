@@ -18,7 +18,8 @@ import { touchTargetSx } from "../ui/touchTargets";
  * A region in the page, not a dialog: nothing is covered, nothing takes focus, the workspace
  * stays usable while it is open. "Accept" and "Reject" are the same component with the same
  * variant and size, so neither is the louder choice. The wording was confirmed by Ken on
- * 2026-11-22 (MIP-1800); the privacy page's row on signed-in analytics is not changed here.
+ * 2026-11-22 (MIP-1800). It now also names the six product events (MIP-3333): "Accept" here
+ * is what records that this text was seen (`services/consentStorage`).
  */
 export const AnalyticsConsentPrompt = () => {
     const { t } = useTranslation();

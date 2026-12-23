@@ -14,7 +14,9 @@
 
 import { PartialBlock } from "@blocknote/core";
 
+import { ANALYTICS_EVENTS } from "../../services/analytics";
 import { authApi } from "../../services/api";
+import { trackProductEvent } from "../../services/productEvents";
 import { UserProps } from "../../types/admin";
 import { buildSourcesById, markdownToBlocks, type CompletedTurn } from "../agentQA";
 import { SpotlightResult } from "../spotlight/types";
@@ -157,5 +159,6 @@ export const saveThreadAskAsNote = async (args: SaveThreadAskArgs): Promise<numb
     if (typeof noteId !== "number") {
         throw new Error("Server didn't return a noteId.");
     }
+    trackProductEvent(ANALYTICS_EVENTS.NOTE_CREATED);
     return noteId;
 };

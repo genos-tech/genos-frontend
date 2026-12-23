@@ -176,7 +176,7 @@ export const settingsCore = {
         consent: {
             region: "Analytics consent",
             title: "Allow usage analytics?",
-            body: "If you accept, we use an analytics cookie and browser storage to record your user ID, team ID and role and the pages you visit in Genos, linked to your account, to learn which features get used. No message content is sent. If you reject, nothing is stored or sent for analytics; only your choice is remembered. You can change this any time in Settings, under Privacy & analytics.",
+            body: "If you accept, we use an analytics cookie and browser storage to record your user ID, team ID and role, the pages you visit in Genos and a few actions (creating a task or note, sending a message, asking Genos, answering an AI agent's question, connecting an AI app), linked to your account, to learn which features get used. Nothing you write is sent. If you reject, nothing is stored or sent for analytics; only your choice is remembered. You can change this any time in Settings, under Privacy & analytics.",
             privacy: "Privacy policy",
             accept: "Accept",
             reject: "Reject",

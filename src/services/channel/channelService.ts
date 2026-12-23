@@ -62,8 +62,10 @@ import {
     type UserLite,
 } from "../../types/channel";
 import { isV3Uuid } from "../../utils/legacyId";
+import { ANALYTICS_EVENTS } from "../analytics";
 import { attachArchivedToast } from "../api";
 import { notifyNonMemberMentions } from "../nonMemberMentionBus";
+import { trackProductEvent } from "../productEvents";
 import { syncStatus } from "../syncStatus";
 
 // A page of the chat list. The server pages at the size it is asked for (capped
@@ -225,6 +227,8 @@ export interface PendingMessage {
      * server row on ack/broadcast, or removed on failure/discard).
      */
     echoMessageId: string | null;
+    /** A card the app posts itself, not a message the person wrote (MIP-3333). */
+    automatic?: boolean;
 }
 
 /**
@@ -1933,6 +1937,8 @@ export class ChannelService {
              * milestone posts) don't render a half-formed card.
              */
             echo?: { sender: UserLite };
+            /** A card the app posts itself: not counted as a message sent (MIP-3333). */
+            automatic?: boolean;
         } = {}
     ): Promise<Message> {
         const correlationId = randomCorrelationId();
@@ -1949,6 +1955,7 @@ export class ChannelService {
             attempts: 0,
             lastError: null,
             echoMessageId: null,
+            automatic: opts.automatic === true,
         };
         // Insert the echo row BEFORE `_upsertPending` so its notify
         // publishes both the pending entry and the visible bubble in
@@ -2014,6 +2021,7 @@ export class ChannelService {
                 notifyNonMemberMentions(msg, { fromMessage: true });
                 this.handleMessageCreated(msg);
                 this._removePending(correlationId);
+                if (!pending.automatic) trackProductEvent(ANALYTICS_EVENTS.MESSAGE_SENT);
                 // The broadcast also dedupes off the correlation id, but
                 // the ack data carries the same Message, so settle now
                 // rather than wait for the broadcast.

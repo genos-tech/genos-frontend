@@ -6,7 +6,9 @@
 // nothing the page sends is trusted: the server validates the authorization
 // request again from scratch on every call.
 
+import { ANALYTICS_EVENTS } from "./analytics";
 import { authApi } from "./api";
+import { trackProductEvent } from "./productEvents";
 import { recentAuthAsk, type RecentAuthAsk } from "./recentAuth";
 
 /** The authorization parameters the app was handed, as the API wants them
@@ -130,6 +132,13 @@ export const submitConsentDecision = async (
             body,
             SILENT
         );
+        // The page leaves for the app right after: the beacon survives that.
+        if (decision.allow) {
+            trackProductEvent(ANALYTICS_EVENTS.AI_APP_CONNECTED, {
+                transport: "sendBeacon",
+                send_instantly: true,
+            });
+        }
         return { ok: true, redirectTo: res.data.redirect_to };
     } catch (error) {
         return { ok: false, failure: failureFrom(error) };

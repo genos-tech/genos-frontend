@@ -1,6 +1,8 @@
 import axios from "axios";
 
+import { ANALYTICS_EVENTS } from "../../../../services/analytics";
 import { authApi } from "../../../../services/api";
+import { trackProductEvent } from "../../../../services/productEvents";
 import { UserProps } from "../../../../types/admin";
 
 /**
@@ -58,6 +60,7 @@ export const createDiagramSubtask = async (
         if (typeof id !== "number") {
             return { ok: false, error: "Backend did not return a task id." };
         }
+        trackProductEvent(ANALYTICS_EVENTS.TASK_CREATED);
         // The POST handler mirrors PUT / getProjectTasks and surfaces the
         // human-readable "<code>-<n>" id. Return it so the canvas can drop
         // the new node in with its real display id instead of flashing
