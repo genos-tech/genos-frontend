@@ -3,7 +3,7 @@
  * on, never written over typed text, never sent by itself, erased only by Discard or by sending
  * the message it was put into.
  */
-import { BlockNoteEditor } from "@blocknote/core";
+import { BlockNoteEditor, PartialBlock } from "@blocknote/core";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,7 +37,7 @@ vi.mock("../services/channel/channelService", () => ({
     channelService: { listChatDrafts: server.list, discardChatDraft: server.discard },
 }));
 
-const paragraph = (text: string) => ({
+const paragraph = (text: string): PartialBlock => ({
     type: "paragraph",
     content: [{ type: "text", text, styles: {} }],
 });
@@ -56,13 +56,17 @@ const row = (over: Record<string, unknown> = {}) => ({
 
 const texts = (editor: BlockNoteEditor) =>
     editor.document
-        .map((b) => (Array.isArray(b.content) ? b.content.map((c: any) => c.text).join("") : ""))
+        .map((b) =>
+            Array.isArray(b.content)
+                ? b.content.map((c) => ("text" in c ? c.text : "")).join("")
+                : ""
+        )
         .filter(Boolean);
 
 const flush = () => act(async () => new Promise((r) => setTimeout(r, 0)));
 
 const mount = async (editor: BlockNoteEditor, hasText = false) => {
-    const view = render(<AppDraftStrip channelId="c1" editor={editor as any} hasText={hasText} />);
+    const view = render(<AppDraftStrip channelId="c1" editor={editor} hasText={hasText} />);
     await flush();
     return view;
 };
@@ -131,7 +135,7 @@ describe("the strip", () => {
     });
 
     it("Add below keeps the typed words and puts the draft under them", async () => {
-        const editor = BlockNoteEditor.create({ initialContent: [paragraph("Morning!") as any] });
+        const editor = BlockNoteEditor.create({ initialContent: [paragraph("Morning!")] });
         await mount(editor, true);
         expect(screen.queryByRole("button", { name: "Use" })).toBeNull();
         fireEvent.click(screen.getByRole("button", { name: "Add below" }));
@@ -142,7 +146,7 @@ describe("the strip", () => {
     it("never replaces words typed after the label was drawn", async () => {
         const editor = BlockNoteEditor.create();
         await mount(editor, false);
-        editor.replaceBlocks(editor.document, [paragraph("typed just now") as any]);
+        editor.replaceBlocks(editor.document, [paragraph("typed just now")]);
         fireEvent.click(screen.getByRole("button", { name: "Use" }));
         await flush();
         expect(texts(editor)).toEqual(["typed just now", "Yes, before 3 pm."]);

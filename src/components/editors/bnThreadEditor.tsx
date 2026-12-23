@@ -282,9 +282,9 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
             />
             <AppDraftStrip
                 channelId={String(thread.chatId)}
-                threadRootId={String(thread.threadId)}
                 editor={editor}
                 hasText={composer.canSend}
+                threadRootId={String(thread.threadId)}
             />
             {/* Anchored so the picker's bottom edge sits right on the
                 editor's top edge (the zero-height wrapper renders directly

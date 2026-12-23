@@ -98,9 +98,9 @@ export const AppDraftStrip = ({
     return (
         <Box
             // The floating "Open Genos" button stays clear of these buttons too (MIP-1403).
+            aria-label={fmt(s.from, { app })}
             data-fab-avoid="composer"
             role="region"
-            aria-label={fmt(s.from, { app })}
             sx={{
                 mb: 0.75,
                 px: 1.25,
@@ -122,8 +122,8 @@ export const AppDraftStrip = ({
             </Typography>
             <Typography
                 component="div"
-                level="body-sm"
                 dir="auto"
+                level="body-sm"
                 tabIndex={0}
                 sx={{
                     color: g.text.primary,
@@ -149,10 +149,10 @@ export const AppDraftStrip = ({
                     {hasText ? s.addBelow : s.use}
                 </Button>
                 <Button
-                    size="sm"
-                    variant="outlined"
                     color="neutral"
+                    size="sm"
                     sx={touchTargetSx("&")}
+                    variant="outlined"
                     onClick={() => void discardAppDraft(draft)}
                 >
                     {s.discard}
