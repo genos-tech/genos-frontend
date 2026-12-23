@@ -288,7 +288,7 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 },
                 {
                     q: "Genosが記録する私の活動は、誰が見られますか？",
-                    a: "あなただけです。AIアプリがどの項目に触れたかというGenosの記録は、あなただけが見られ、チームのダッシュボードや他の人への回答には使われません。設定 › Genos › Genosが覚えていること でオフにすると削除されます。タスク・ノート・チャットは共有の記録で、ワークスペースの権限に従います。Genos AIの回答は別に保存され、削除したり、チームへの共有を止めたりできます。",
+                    a: "あなただけです。AIアプリがどの項目に触れたかというGenosの記録は、あなただけが見られ、チームのダッシュボードや他の人への回答には使われません。AIアプリがタスクを変更すると、そのタスクを開けるチームのメンバーには、あなたのAIアプリによる変更であることが30分間表示されます。読み取っただけの内容は、ほかの人には表示されません。設定 › Genos › Genosが覚えていること でオフにすると削除されます。タスク・ノート・チャットは共有の記録で、ワークスペースの権限に従います。Genos AIの回答は別に保存され、削除したり、チームへの共有を止めたりできます。",
                 },
                 {
                     q: "登録せずに試せますか？",
@@ -615,7 +615,7 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 },
                 {
                     q: "Who can see what Genos notes about my work?",
-                    a: "Only you. The record Genos keeps of which items your AI apps touched is visible only to you, never in team dashboards or other people's answers. Turn it off in Settings › Genos › What Genos remembers and it is deleted. Your tasks, notes and chat messages are shared records and follow workspace access. Your Genos AI answers are saved separately; you can delete them or stop sharing them with teammates.",
+                    a: "Only you. The record Genos keeps of which items your AI apps touched is visible only to you, never in team dashboards or other people's answers. When your AI app changes a task, teammates who can open the task see for 30 minutes that it was yours. What it only read stays private. Turn it off in Settings › Genos › What Genos remembers and it is deleted. Your tasks, notes and chat messages are shared records and follow workspace access. Your Genos AI answers are saved separately; you can delete them or stop sharing them with teammates.",
                 },
                 {
                     q: "Can I try it without signing up?",
