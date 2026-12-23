@@ -37,6 +37,7 @@ import { INDEX_NAMES, STORES } from "../../db/config/constants";
 import { initDB } from "../../db/config/schema";
 import { CheckpointRepository } from "../../db/repositories/checkpoints";
 import { markChannelArchived, setArchivedChannelIds } from "../../features/archive/archiveState";
+import type { AppDraftRow } from "../../features/chat/appDrafts/appDraftStore";
 import { reminderSweepDelayMs } from "../../features/chat/utils/reminderSweep";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import {
@@ -122,6 +123,17 @@ const MAX_OLDER_PAGES = 10;
 const CARD_FACETS_TIMEOUT_MS = 8000;
 /** The rows a chat's first load holds (`MAX_MESSAGES_PER_DELTA` in genos-api). */
 const FIRST_LOAD_SIZE = 500;
+
+/** A deleted message as the server keeps it: tombstoned, with no text, files, reactions or mentions. */
+const blankedMessage = (m: Message): Message => ({
+    ...m,
+    deletedAt: m.deletedAt ?? new Date().toISOString(),
+    body: [],
+    bodyText: "",
+    attachments: [],
+    reactions: [],
+    mentions: [],
+});
 
 /**
  * Errors raised by `ChannelService` REST + socket methods.
@@ -787,6 +799,21 @@ export class ChannelService {
         attachArchivedToast(this._axios);
         this._axiosToken = this.accessToken;
         return this._axios;
+    }
+
+    /** The drafts waiting for the signed-in person (MIP-3521). */
+    async listChatDrafts(): Promise<AppDraftRow[]> {
+        const res = await this.api().get<{ drafts: AppDraftRow[] }>("/api/v3/chat/drafts/");
+        return res.data.drafts ?? [];
+    }
+
+    async discardChatDraft(draftId: string): Promise<void> {
+        try {
+            await this.api().delete(`/api/v3/chat/drafts/${draftId}/`);
+        } catch (e) {
+            // Already gone is what was asked for.
+            if (!axios.isAxiosError(e) || e.response?.status !== 404) throw e;
+        }
     }
 
     private socketEmit<TData>(
@@ -3129,7 +3156,12 @@ export class ChannelService {
         return held?.pins.some((pin) => pin.messageId === messageId) ?? false;
     }
 
-    handleMessageDeleted(event: MessageDeletedPayload): void {
+    /**
+     * A message was deleted. Returns true when it was the chat's latest message: its text is taken
+     * out of the chat-list preview here, and the caller has to ask the server what is latest now
+     * (this device may not hold the message before it).
+     */
+    handleMessageDeleted(event: MessageDeletedPayload): boolean {
         this._dropMessagePins(event.channelId, new Set([event.id]));
         const arr = this._messages.get(event.channelId);
         if (arr) {
@@ -3139,8 +3171,10 @@ export class ChannelService {
             this._messages.set(event.channelId, next);
             if (this._flagByMessageId.has(event.id)) this._flagsVersion += 1;
         }
+        const wasPreview = this._blankChannelLatest(event.channelId, new Set([event.id]));
         this._notify();
         void this._persistDeletedById(event.id, event.channelId);
+        return wasPreview;
     }
 
     /**
@@ -3153,36 +3187,29 @@ export class ChannelService {
         const ids = new Set(event.messageIds);
         if (ids.size === 0) return;
         this._dropMessagePins(event.channelId, ids);
-        const now = new Date().toISOString();
-        const blank = (m: Message): Message => ({
-            ...m,
-            deletedAt: m.deletedAt ?? now,
-            body: [],
-            bodyText: "",
-            attachments: [],
-            reactions: [],
-            mentions: [],
-        });
         const arr = this._messages.get(event.channelId);
         if (arr) {
             this._messages.set(
                 event.channelId,
-                arr.map((m) => (ids.has(m.id) ? blank(m) : m))
+                arr.map((m) => (ids.has(m.id) ? blankedMessage(m) : m))
             );
             if (event.messageIds.some((id) => this._flagByMessageId.has(id))) {
                 this._flagsVersion += 1;
             }
         }
-        const ch = this._channels.get(event.channelId);
-        if (ch?.latestMessage && ids.has(ch.latestMessage.id)) {
-            this._channels.set(event.channelId, {
-                ...ch,
-                latestMessage: blank(ch.latestMessage),
-            });
-            this._bumpChannels();
-        }
+        this._blankChannelLatest(event.channelId, ids);
         this._notify();
         void this._persistBlankedByIds([...ids]);
+    }
+
+    /** Blank the chat list's latest message if it is one of `ids`, in the store and in IndexedDB. */
+    private _blankChannelLatest(channelId: string, ids: ReadonlySet<string>): boolean {
+        const ch = this._channels.get(channelId);
+        if (!ch?.latestMessage || !ids.has(ch.latestMessage.id)) return false;
+        this._channels.set(channelId, { ...ch, latestMessage: blankedMessage(ch.latestMessage) });
+        this._bumpChannels();
+        void this._persistChannelLatest(channelId);
+        return true;
     }
 
     handleReactionAdded(event: ReactionAddedPayload): void {

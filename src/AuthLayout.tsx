@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
+import { DesktopSignInBridge } from "./features/desktop/DesktopSignInBridge";
 
 // Layout for everything that needs access to AuthContext (the sign-in /
 // sign-up flows, the authenticated workspace, join-team, the 404 page).
@@ -9,6 +10,8 @@ import { AuthProvider } from "./context/AuthContext";
 // refresh, no forced sign-out redirect, and no useAuth dependency.
 export const AuthLayout = () => (
     <AuthProvider>
+        {/* The desktop app only; nothing in a browser. */}
+        <DesktopSignInBridge />
         <Outlet />
     </AuthProvider>
 );

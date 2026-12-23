@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/authState";
+import { forgetAppDrafts } from "../../features/chat/appDrafts/appDraftStore";
 import { forgetTaskCards } from "../../features/chat/taskCards/taskCardStore";
 import { resetProjectScopes } from "../../features/tasks/state/projectStatusScopeStore";
 import { analytics } from "../../services/analytics";
@@ -83,6 +84,8 @@ export const useSignOut = () => {
             resetProjectScopes();
             // Nor are the task cards they could read (MIP-2484).
             forgetTaskCards();
+            // Nor the drafts apps left for them (MIP-3521).
+            forgetAppDrafts();
 
             setAccessToken(null);
             // The sign-in form, as before: `/` is the home page for signed-out visitors now.

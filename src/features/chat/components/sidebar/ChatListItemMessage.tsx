@@ -6,6 +6,8 @@ import { ViaAppIcon } from "../../../../components/ui/misc/ViaAppIcon";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { AllChatProps } from "../../../../types/chat";
+import { appDraftKey, useAppDraft } from "../../appDrafts/appDraftStore";
+import { draftPreview } from "../../appDrafts/draftText";
 import { derivePreviewMediaKind, getFirstLine, MEDIA_LABEL_KEYS } from "../../utils/common";
 import { messagePreview } from "../../utils/messagePreview";
 import { ruleMovePreviewText } from "../../utils/ruleMovePreview";
@@ -19,6 +21,8 @@ interface ChatListItemMessageProps {
 
 export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, myUserId }) => {
     const { t } = useTranslation();
+    // A connected app's draft waiting for this chat takes the preview's place (MIP-3521).
+    const appDraft = useAppDraft(appDraftKey(String(chat.chatId)));
 
     // PUNCH LIST (v3 chatId migration): `lastReadMessageId` is `string`
     // post-flip; `messageId` is still `number`. Round-trip via
@@ -62,6 +66,17 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
     // Nothing to name what it opens with (a diagram): its words are the preview.
     const lines = !media || (!label && !mediaKind) ? preview.lines : [];
     const second = lines.length ? undefined : under;
+
+    if (appDraft) {
+        return (
+            <Box component="span" sx={{ color: "inherit" }}>
+                <Box component="span" sx={{ color: g.accent.text, fontWeight: 600 }}>
+                    {t.chat.appDraft.rowLabel}
+                </Box>{" "}
+                <bdi>{draftPreview(appDraft.body).replace(/\n+/g, " ")}</bdi>
+            </Box>
+        );
+    }
 
     if (!lines.length && !second && !label && !mediaKind) {
         return null;

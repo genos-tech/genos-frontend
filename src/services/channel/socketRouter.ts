@@ -86,9 +86,13 @@ export function registerSocketRouter(socket: Socket): () => void {
         "message.reply_count_changed",
         (e) => channelService.handleReplyCountChanged(e)
     );
-    on<{ id: string; channelId: string; channelKind: ChannelKind }>("message.deleted", (e) =>
-        channelService.handleMessageDeleted(e)
-    );
+    on<{ id: string; channelId: string; channelKind: ChannelKind }>("message.deleted", (e) => {
+        // It was the chat's preview line: re-read the list for the message before it, coalesced
+        // with any other notice (MIP-3537).
+        if (channelService.handleMessageDeleted(e)) {
+            handleChannelAppeared({ teamId: "", channelId: e.channelId, kind: e.channelKind });
+        }
+    });
 
     // Several messages of one chat force-deleted at once (ids only): blank those rows now.
     on<{ channelId: string; channelKind: ChannelKind; messageIds: string[] }>(
