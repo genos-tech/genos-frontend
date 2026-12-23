@@ -15,6 +15,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { loadLocale } from "../../i18n/localeLoaders";
 import { LOCALE_STORAGE_KEY } from "../../i18n/localeSource";
+import AboutPage from "../AboutPage";
 import AccessibilityPage from "../AccessibilityPage";
 import ChangelogPage from "../ChangelogPage";
 import ComparePage from "../ComparePage";
@@ -54,6 +55,7 @@ const PAGES: Record<string, ReactElement> = {
     "/integrations": h(IntegrationsPage),
     "/use-cases": h(UseCasesPage),
     "/compare": h(ComparePage),
+    "/about": h(AboutPage),
     "/docs": h(DocsPage),
     "/docs/quick-start": h(QuickStartPage),
     "/security": h(SecurityPage),

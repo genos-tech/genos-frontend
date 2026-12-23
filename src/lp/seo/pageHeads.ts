@@ -12,6 +12,7 @@ import {
 import { injectBody, injectHead } from "./injectHead";
 import { manualTopicPaths, type ManualHeads } from "./manualHeads";
 import {
+    ABOUT_META,
     ACCESSIBILITY_META,
     articleMeta,
     BLOG_META,
@@ -110,6 +111,7 @@ const TOGGLE_META: Record<string, Record<SeoLang, Meta>> = {
     "/migrate": MIGRATE_META,
     "/integrations": INTEGRATIONS_META,
     "/use-cases": USE_CASES_META,
+    "/about": ABOUT_META,
     "/compare": COMPARE_META,
     "/docs": DOCS_META,
     "/docs/quick-start": QUICK_START_META,

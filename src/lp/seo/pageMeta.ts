@@ -164,6 +164,19 @@ export const USE_CASES_META: Record<SeoLang, Meta> = {
     },
 };
 
+/** MIP-1258: who builds Genos, why, how to reach a person, and the press section. */
+export const ABOUT_META: Record<SeoLang, Meta> = {
+    ja: {
+        title: "Genosについて: 開発者・連絡先・プレス素材 | Genos",
+        description: "Genosを作る理由と作っている人、連絡先、ロゴ・画面・紹介文などのプレス素材。",
+    },
+    en: {
+        title: "About: who builds Genos, contact and press kit | Genos",
+        description:
+            "Why Genos exists, who builds it and how to reach a person, with logos, screenshots and ready-made text for the press.",
+    },
+};
+
 /** English-only reference. */
 export const DEVELOPERS_META: Meta = {
     title: "Developers: MCP server, API and webhooks | Genos",

@@ -62,6 +62,7 @@ export const LP_ROUTES: readonly LpRoute[] = [
     { path: "/integrations", langs: "toggle" },
     { path: "/use-cases", langs: "toggle" },
     { path: "/compare", langs: "toggle" },
+    { path: "/about", langs: "toggle" },
     { path: "/docs", langs: "toggle" },
     { path: "/docs/quick-start", langs: "toggle" },
     { path: "/security", langs: "toggle" },
