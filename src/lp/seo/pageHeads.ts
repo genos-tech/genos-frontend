@@ -53,7 +53,7 @@ export const PLANS_META: Record<SeoLang, Meta> = {
             "Free・Core・Pro・Max・Enterprise。プランごとの上限と機能を一覧で比べられます。",
     },
     en: {
-        title: "Pricing | Genos",
+        title: "Pricing: Free, Core, Pro and Max plans | Genos",
         description:
             "Free, Core, Pro, Max and Enterprise: compare the limits and features of every plan in one table.",
     },
@@ -66,7 +66,7 @@ export const FEATURES_META: Record<SeoLang, Meta> = {
             "チャット・タスク・ノート・受信箱・カレンダー、そしてGenos AIとMCP。Genosでできることを一覧で。",
     },
     en: {
-        title: "Features | Genos",
+        title: "Features: tasks, notes, chat and MCP for your AI | Genos",
         description:
             "Chat, tasks, notes, Inbox and calendar, plus Genos AI and MCP: everything Genos does, in one list.",
     },
@@ -79,7 +79,7 @@ export const DEMO_META: Record<SeoLang, Meta> = {
             "サンプルチームのワークスペースで、Genosの検索とAIを試すためのガイド。そのまま貼って使える質問つき。",
     },
     en: {
-        title: "Demo guide | Genos",
+        title: "Try the demo without signing up | Genos",
         description:
             "A guide to the sample-team workspace: what is inside, and prompts you can paste to see Genos search and AI work.",
     },
