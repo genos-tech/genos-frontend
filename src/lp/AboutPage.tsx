@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     ArrowRight,
     Check,
@@ -117,6 +117,12 @@ function CopyBlock({
     c: AboutCopy;
 }) {
     const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+    // Back to "Copy" after a moment, so a second press shows again.
+    useEffect(() => {
+        if (state !== "copied") return undefined;
+        const timer = window.setTimeout(() => setState("idle"), 2000);
+        return () => window.clearTimeout(timer);
+    }, [state]);
     const copy = async () => {
         try {
             await navigator.clipboard.writeText(paragraphs.join("\n\n"));
@@ -224,6 +230,7 @@ function Press({ c, lang }: { c: AboutCopy; lang: Lang }) {
                             return (
                                 <li key={name}>
                                     <a
+                                        aria-label={`${p.downloadShot}: ${label}`}
                                         className="lp-thumbs__link"
                                         download={`genos-${name}-${lang}.webp`}
                                         href={`${base}@2x.webp`}

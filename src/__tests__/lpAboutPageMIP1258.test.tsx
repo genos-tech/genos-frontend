@@ -165,6 +165,13 @@ describe("AboutPage", () => {
         expect(container.querySelector('footer a[href="/about#press"]')).not.toBeNull();
     });
 
+    it("names each screenshot link as a download", () => {
+        const { getByRole } = page();
+        for (const { label } of ABOUT_COPY.en.press.shotItems) {
+            expect(getByRole("link", { name: `Download: ${label}` })).toBeTruthy();
+        }
+    });
+
     it("offers files that exist", () => {
         const { container } = page();
         const files = [...container.querySelectorAll<HTMLAnchorElement>("a[download]")].map(
@@ -187,6 +194,8 @@ describe("AboutPage", () => {
         fireEvent.click(button);
         await waitFor(() => expect(button.textContent).toContain("Copied"));
         expect(writeText).toHaveBeenCalledWith(ABOUT_COPY.en.press.shortText);
+        // It goes back, so a second press is visible too.
+        await waitFor(() => expect(button.textContent).toBe("Copy"), { timeout: 4000 });
     });
 
     it("tells the visitor to select the text when copying fails", async () => {

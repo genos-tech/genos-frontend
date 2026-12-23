@@ -66,6 +66,7 @@ export interface AboutCopy {
         logoDark: string;
         logoMark: string;
         download: string;
+        downloadShot: string;
         shots: string;
         shotsNote: string;
         shotItems: Array<{ name: ShotName; label: string }>;
@@ -139,6 +140,7 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
             logoDark: "On dark",
             logoMark: "Mark",
             download: "PNG",
+            downloadShot: "Download",
             shots: "Screenshots",
             shotsNote: "Sample data from the demo workspace.",
             shotItems: [
@@ -153,10 +155,10 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
             short: "Short",
             long: "Long",
             shortText:
-                "Genos is a workspace where a team's chat, tasks and notes stay connected, so the reason behind a piece of work can be found with it. The built-in Genos AI links its sources and changes your work only after you approve. Claude can also record work there. Built by one person.",
+                "Genos keeps a team's chat, tasks and notes connected, so the reason behind a task can be found. The built-in Genos AI links its sources and changes your work only after you approve. Connected apps such as Claude (Core plan and up) act with the access you give. Built by one person.",
             longText: [
                 "Genos is a workspace for chat, tasks and notes. A task made from a chat thread keeps that thread, and notes stay with the work they support, so people can open the reason behind a piece of work instead of hunting for it.",
-                "Genos AI, built into the workspace, searches what you already have access to. Its answers show the threads, notes and tasks they draw on as links, and it changes your work only after you approve. You can also connect Claude (Core plan and up). The tasks, comments and notes it writes stay in Genos, marked in their history, and you can edit or delete them.",
+                "Genos AI, built into the workspace, searches what you already have access to. Its answers show the threads, notes and tasks they draw on as links, and it changes your work only after you approve. You can also connect Claude (Core plan and up), which acts with the access you give it. The tasks, comments and notes it writes stay in Genos, marked in their history, and you can edit or delete them.",
                 "Genos can sit next to Slack, Notion and Jira: Claude reaches them through their own connectors. Genos is built by one person and runs in the web browser. There is a demo at genosai.dev that needs no sign-up.",
             ],
             copy: "Copy",
@@ -227,6 +229,7 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
             logoDark: "暗い背景",
             logoMark: "マーク",
             download: "PNG",
+            downloadShot: "ダウンロード",
             shots: "画面",
             shotsNote: "デモ用ワークスペースのサンプルデータです。",
             shotItems: [
@@ -241,10 +244,10 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
             short: "短い版",
             long: "長い版",
             shortText:
-                "Genosは、チームのチャット・タスク・ノートがつながるワークスペースです。仕事の理由を、仕事といっしょに確認できます。組み込みのGenos AIは出典を示し、承認してから変更します。Claudeの作業記録も残せます。一人で開発しています。",
+                "Genosは、チームのチャット・タスク・ノートがつながるワークスペースです。仕事の理由を、仕事といっしょに確認できます。組み込みのGenos AIは出典を示し、承認してから変更します。接続したClaude（Coreプラン以上）は、与えた権限の範囲で操作します。一人で開発しています。",
             longText: [
                 "Genosは、チャット・タスク・ノートのためのワークスペースです。チャットのスレッドから作ったタスクは元のスレッドを保ち、ノートは関連する仕事のそばに残ります。理由を探し回らずに、仕事から直接たどれます。",
-                "組み込みのGenos AIは、利用者がアクセスできる情報を検索します。回答には元になったスレッド・ノート・タスクへのリンクがつき、承認するまで何も変更しません。Claudeを接続することもできます（Coreプラン以上）。Claudeが書いたタスク・コメント・ノートはGenosに残り、履歴に印がつき、編集や削除ができます。",
+                "組み込みのGenos AIは、利用者がアクセスできる情報を検索します。回答には元になったスレッド・ノート・タスクへのリンクがつき、承認するまで何も変更しません。Claudeを接続することもでき（Coreプラン以上）、Claudeは与えた権限の範囲で操作します。Claudeが書いたタスク・コメント・ノートはGenosに残り、履歴に印がつき、編集や削除ができます。",
                 "GenosはSlack・Notion・Jiraと並べて使えます。Claudeがそれぞれのコネクタを通じて各ツールにアクセスします。Genosは一人で開発しているWebブラウザ向けのサービスです。genosai.devで、登録不要のデモを試せます。",
             ],
             copy: "コピー",
