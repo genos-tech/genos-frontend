@@ -4,20 +4,21 @@ import { Link } from "react-router-dom";
 import type { ConsentChoice } from "../../services/marketingConsent";
 import type { Lang } from "../lpLang";
 
-// Banner wording: confirmed by Ken on 2026-11-22 (MIP-1800). Keep the claim in step with the
-// privacy page row: what is counted, that it needs a cookie and browser storage, and that
-// "Reject" stores and sends nothing.
+// Banner wording: confirmed by Ken on 2026-11-22 (MIP-1800); the sentences after "If you reject"
+// changed with his yes on 2026-12-23 (MIP-3441). Keep the claim in step with the privacy page:
+// what is counted, that analytics needs a cookie and browser storage, that "Reject" stores only
+// the choice and sends nothing to analytics, and that the server still counts tagged visits.
 const BANNER = {
     ja: {
         region: "Cookie と分析の同意",
-        text: "同意いただいた場合のみ、分析用の Cookie とブラウザのストレージを使い、このサイトでのページの閲覧、ボタンのクリック、サインアップ、アクセス元を集計して、Genos を試していただくうえで役立つ内容を調べます。拒否した場合は、分析のための保存・送信は行わず、選択内容のみを保存します。",
+        text: "同意いただいた場合のみ、分析用の Cookie とブラウザのストレージを使い、このサイトでのページの閲覧、ボタンのクリック、サインアップ、アクセス元を集計して、Genos を試していただくうえで役立つ内容を調べます。拒否した場合は、分析用の Cookie やストレージは使わず、分析サービスへお客様の情報を送信することもありません。保存するのは選択内容のみです。なお、どちらの場合も、当社のサーバーは、個人を特定しない形でアクセス数（当社のどのリンクからのアクセスかを含みます）を数えます。",
         accept: "同意する",
         reject: "拒否する",
         privacy: "プライバシーポリシー",
     },
     en: {
         region: "Cookie and analytics consent",
-        text: "If you accept, we use an analytics cookie and browser storage to count page views, button clicks, sign-ups and where visitors come from on this site, to learn what helps people try Genos. If you reject, nothing is stored or sent for analytics; only your choice is remembered.",
+        text: "If you accept, we use an analytics cookie and browser storage to count page views, button clicks, sign-ups and where visitors come from on this site, to learn what helps people try Genos. If you reject, no analytics cookie or storage is used and nothing about you is sent to our analytics provider; only your choice is remembered. Either way, our server counts visits, including which of our links brought them, without identifying anyone.",
         accept: "Accept",
         reject: "Reject",
         privacy: "Privacy policy",

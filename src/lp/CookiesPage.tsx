@@ -160,7 +160,10 @@ export default function CookiesPage() {
                                 <section>
                                     <h2>2. プロダクト分析（PostHog）</h2>
                                     <p>
-                                        分析は、同意していただいた場合にのみ行います。マーケティングページの同意バナー、またはアプリ内の案内で選べます。同意しない場合は、分析のための保存も送信も行いません。
+                                        分析は、同意していただいた場合にのみ行います。マーケティングページの同意バナー、またはアプリ内の案内で選べます。同意しない場合は、分析用の
+                                        Cookie やストレージは使わず、PostHog
+                                        には何も送信しません。なお、どちらの場合も、当社のタグ付きリンクからのアクセスについて、当社のサーバーはページ、リンクのタグ、ボットらしいかどうかを記録します（Cookie、IP
+                                        アドレス、アカウント情報は含みません）。
                                     </p>
                                     <p>
                                         同意後の送信内容、IP
@@ -208,10 +211,14 @@ export default function CookiesPage() {
                                     <p>
                                         Analytics runs only if you accept it, on the marketing
                                         pages through the banner, or in the app through the prompt.
-                                        If you reject, nothing is stored or sent for analytics.
-                                        What is sent after you accept, how IP addresses are handled
-                                        and what happens at account deletion are in section 1 and 3
-                                        of the <Link to="/privacy">Privacy Policy</Link>.
+                                        If you reject, no analytics cookie or storage is used and
+                                        nothing is sent to PostHog. Either way, our server notes a
+                                        visit through one of our tagged links: the page, the link's
+                                        tag and whether the visitor looks like a bot, with no
+                                        cookie, IP address or account. What is sent after you
+                                        accept, how IP addresses are handled and what happens at
+                                        account deletion are in section 1 and 3 of the{" "}
+                                        <Link to="/privacy">Privacy Policy</Link>.
                                     </p>
                                     <p>
                                         You can change it at any time under Settings → General →
