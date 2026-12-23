@@ -89,7 +89,7 @@ describe("registerSocketRouter", () => {
         vi.spyOn(channelService, "handleMessageCreated").mockImplementation(() => {});
         vi.spyOn(channelService, "handleMessageUpdated").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReplyCountChanged").mockImplementation(() => {});
-        vi.spyOn(channelService, "handleMessageDeleted").mockImplementation(() => {});
+        vi.spyOn(channelService, "handleMessageDeleted").mockReturnValue(false);
         vi.spyOn(channelService, "handleMessagesDeleted").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReactionAdded").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReactionRemoved").mockImplementation(() => {});
@@ -215,6 +215,31 @@ describe("registerSocketRouter", () => {
         env.fire("message.deleted", e);
         expect(channelService.handleMessageDeleted).toHaveBeenCalledTimes(1);
         expect(channelService.handleMessageDeleted).toHaveBeenCalledWith(e);
+    });
+
+    it("message.deleted of a chat's preview message re-reads the list (MIP-3537)", () => {
+        vi.useFakeTimers();
+        try {
+            const refresh = vi.spyOn(channelService, "refreshChannels").mockResolvedValue();
+            vi.mocked(channelService.handleMessageDeleted).mockReturnValue(true);
+            env.fire("message.deleted", { id: "m4", channelId: "c1", channelKind: 1 });
+            vi.advanceTimersByTime(CHANNEL_APPEARED_DEBOUNCE_MS);
+            expect(refresh).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("message.deleted of any other message reads nothing", () => {
+        vi.useFakeTimers();
+        try {
+            const refresh = vi.spyOn(channelService, "refreshChannels").mockResolvedValue();
+            env.fire("message.deleted", { id: "m4", channelId: "c1", channelKind: 1 });
+            vi.advanceTimersByTime(CHANNEL_APPEARED_DEBOUNCE_MS);
+            expect(refresh).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("messages.deleted (bulk force delete, MIP-1951) routes to handleMessagesDeleted", () => {
