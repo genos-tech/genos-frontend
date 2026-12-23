@@ -42,7 +42,7 @@ export const AiMark = ({ inList = false }: { inList?: boolean }) => {
 
     if (inList) {
         return (
-            <AppTooltip disableTouchListener size="sm" title={hint}>
+            <AppTooltip size="sm" title={hint} disableTouchListener>
                 <Box aria-label={hint} component="span" role="img" sx={sx}>
                     {t.chat.bubble.aiMark}
                 </Box>
@@ -57,13 +57,13 @@ export const AiMark = ({ inList = false }: { inList?: boolean }) => {
                 <Box
                     aria-label={hint}
                     component="button"
+                    type="button"
                     sx={{
                         ...sx,
                         ...invisibleHitAreaSx(),
                         cursor: "pointer",
                         touchAction: "manipulation",
                     }}
-                    type="button"
                     // A press on the mark is not a press on the bubble around it.
                     onClick={(e: MouseEvent) => e.stopPropagation()}
                     onDoubleClick={(e: MouseEvent) => e.stopPropagation()}

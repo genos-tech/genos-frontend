@@ -96,8 +96,8 @@ const TaskMessageCardImpl = (props: TaskMessageCardProps) => {
                     projectId={card?.project?.projectId}
                     sentAt={props.sentAt}
                     status={card?.status ?? props.seedStatus}
-                    viaApp={props.viaApp}
                     viaAi={props.viaAi}
+                    viaApp={props.viaApp}
                 />
                 <CardTitle>{title}</CardTitle>
                 {card ? (
