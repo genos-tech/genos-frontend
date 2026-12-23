@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 
+import { BROWSER_NOTIFY_HINT_KEY } from "../features/desktop/browserNotifyHint";
 import { CONSENT_KEY, readConsent } from "../services/consentStorage";
 import { clearPrivateProfile } from "../services/privateProfileStore";
 
@@ -70,6 +71,8 @@ export const DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS = [
     "genos-locale",
     "genos-locale-adopted",
     "genos-analytics-preferences:v1",
+    // The desktop app's one-time hint: kept per user id, so another sign-in does not bring it back.
+    BROWSER_NOTIFY_HINT_KEY,
 ];
 
 // Transient cross-auth handoff state that must survive the user-change

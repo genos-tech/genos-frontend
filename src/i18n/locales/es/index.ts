@@ -7663,6 +7663,12 @@ export const es: DeepPartial<FullMessages> = {
                 body: "Recibe avisos sobre nuevos mensajes, menciones y actualizaciones de la bandeja mientras la pestaña está en segundo plano.",
                 enable: "Activar",
             },
+            desktopBrowserHint: {
+                title: "¿Recibes las notificaciones dos veces?",
+                body: "Desactiva las notificaciones de genosai.dev en la configuración de tu navegador.",
+                why: "¿Por qué no en Genos?",
+                tip: "«Notificaciones web», en los ajustes de Genos, también afecta a esta app. Déjalo activado.",
+            },
             muteButton: {
                 mute: "Silenciar notificaciones",
                 unmute: "Reactivar notificaciones",

@@ -1,3 +1,4 @@
+import { markBrowserNotifyHintDue } from "../../features/desktop/browserNotifyHint";
 import { CATEGORY_BY_KEY, COARSE_FIELD, CoarseGroup, NotificationCategory } from "./categories";
 import { isSnoozedNow, SnoozeSchedule } from "./snooze";
 import {
@@ -619,6 +620,7 @@ export class NotificationManager {
                 };
                 // In the desktop app this is the only copy: it stays in Notification Center.
                 if (!isDesktopApp()) window.setTimeout(() => n.close(), 8000);
+                else if (this.currentUserId) markBrowserNotifyHintDue(this.currentUserId);
                 return "browser";
             } catch (err) {
                 console.warn("[notifications] failed to show browser notification", err);

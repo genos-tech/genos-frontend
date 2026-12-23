@@ -72,6 +72,7 @@ import { CalendarEventLinkHost } from "./features/calendar/components/CalendarEv
 import { LazyCalendarModal } from "./features/calendar/components/LazyCalendarModal";
 import { useIsV3ChatEnabled } from "./features/channel/chatRolloutFlags";
 import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
+import { DesktopBrowserNotifyHint } from "./features/desktop/DesktopBrowserNotifyHint";
 import { DesktopCaptureBridge } from "./features/desktop/DesktopCaptureBridge";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
@@ -1573,6 +1574,9 @@ const AppBody = () => {
                                                                 useNotif.subscribeToasts
                                                             }
                                                             onOpenIntent={openIntent}
+                                                        />
+                                                        <DesktopBrowserNotifyHint
+                                                            userId={myself.userId}
                                                         />
                                                         <ServiceSwitchLoader />
                                                         <TopProgressBar />

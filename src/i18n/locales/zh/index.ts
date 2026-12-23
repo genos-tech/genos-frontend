@@ -4189,6 +4189,12 @@ export const zh: DeepPartial<FullMessages> = {
                 body: "当此标签页在后台时，及时收到新消息、提及与收件箱更新的通知。",
                 enable: "开启",
             },
+            desktopBrowserHint: {
+                title: "通知收到了两次？",
+                body: "请在浏览器设置中关闭 genosai.dev 的通知。",
+                why: "为什么不在 Genos 中关闭？",
+                tip: "Genos 设置中的“网页通知”也会作用于此应用，请保持开启。",
+            },
             muteButton: {
                 mute: "静音通知",
                 unmute: "取消静音",
