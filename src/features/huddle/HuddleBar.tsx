@@ -91,7 +91,7 @@ const Row = ({ children }: { children: ReactNode }) => (
     </Box>
 );
 
-const MessageRow = ({ message, children }: { message: Message; children?: ReactNode }) => {
+const MessageRow = ({ message }: { message: Message }) => {
     const { t } = useTranslation(withHuddle);
     return (
         <Row>
@@ -119,7 +119,6 @@ const MessageRow = ({ message, children }: { message: Message; children?: ReactN
                     onClick={message.onClose}
                 />
             )}
-            {children}
         </Row>
     );
 };
@@ -157,26 +156,21 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
     const faces = [...call.people].sort((a, b) => Number(a.isMe) - Number(b.isMe));
     const more = faces.length - MAX_FACES;
 
-    const controls = isMoved ? null : call.fullView ? (
-        <Control
-            icon={<CloseFullscreenRoundedIcon />}
-            label={words.controls.closeFull}
-            onClick={() => patchCall({ fullView: false })}
-        />
-    ) : (
+    // One button opens and closes the full view, so that the focus can come back to it.
+    const controls = isMoved ? null : (
         <>
-            <DeviceControls call={call} short={isMobile} onToggle={onToggle} />
+            {!call.fullView && <DeviceControls call={call} short={isMobile} onToggle={onToggle} />}
             <Control
-                icon={<OpenInFullRoundedIcon />}
-                label={words.controls.openFull}
-                onClick={() => patchCall({ fullView: true })}
+                icon={call.fullView ? <CloseFullscreenRoundedIcon /> : <OpenInFullRoundedIcon />}
+                label={call.fullView ? words.controls.closeFull : words.controls.openFull}
+                onClick={() => patchCall({ fullView: !call.fullView })}
             />
-            <LeaveControl />
+            {!call.fullView && <LeaveControl />}
         </>
     );
 
     const who = (
-        <Row>
+        <>
             <Box
                 aria-label={fmt(words.people.inHuddle, { count: faces.length })}
                 role="img"
@@ -234,8 +228,18 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
                     </Box>
                 )}
             </Box>
-            {controls}
-        </Row>
+        </>
+    );
+    // A phone has no room for a message beside the controls: it gets its own row.
+    const isBelow = isMobile && !isMoved;
+    const status = (
+        <Box
+            aria-live="polite"
+            role="status"
+            sx={message ? { flex: 1, minWidth: 0 } : { position: "absolute" }}
+        >
+            {message && <MessageRow message={message} />}
+        </Box>
     );
 
     return createPortal(
@@ -261,15 +265,13 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
                     paddingInline: "12px 10px",
                 }}
             >
-                {/* A phone has no room for a message beside the controls: it gets its own row. */}
-                {(!message || (isMobile && !isMoved)) && who}
-                <Box aria-live="polite" role="status">
-                    {message && (
-                        <MessageRow message={message}>
-                            {isMobile && !isMoved ? null : controls}
-                        </MessageRow>
-                    )}
-                </Box>
+                {/* The controls keep their place in here whatever is said, and with it the focus. */}
+                <Row>
+                    {(!message || isBelow) && who}
+                    {!isBelow && status}
+                    {controls}
+                </Row>
+                {isBelow && status}
             </Box>
         </Box>,
         document.body

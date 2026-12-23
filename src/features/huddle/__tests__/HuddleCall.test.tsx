@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AvatarContextProvider } from "../../../components/ui/avatars/AvatarContext";
 import { leave, rejoin, startSound, stayAlone, toggleDevice } from "../callController";
-import { callState, resetCallState, setCallState } from "../callStore";
+import { callState, patchCall, resetCallState, setCallState } from "../callStore";
 import { HuddleCall } from "../HuddleCall";
 import type { Call, CallPerson } from "../types";
 
@@ -153,6 +153,46 @@ describe("the line at the top", () => {
         expect(said()).toContain("No microphone found");
         click("Try again");
         expect(toggleDevice).toHaveBeenCalledWith("microphone");
+    });
+});
+
+describe("while the connection is mended", () => {
+    const button = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
+
+    it("what is on can be turned off; nothing can be turned on", () => {
+        const camera = { attach: vi.fn(), detach: vi.fn() };
+        show({ phase: "reconnecting", brokenAt: NOW, people: [person("me", { camera })] });
+        expect(button("Mute").disabled).toBe(false);
+        expect(button("Turn camera off").disabled).toBe(false);
+        cleanup();
+        show({ phase: "reconnecting", brokenAt: NOW, people: [person("me", { micOn: false })] });
+        expect(button("Unmute").disabled).toBe(true);
+        expect(button("Turn camera on").disabled).toBe(true);
+        cleanup();
+        show({ phase: "lost", brokenAt: NOW });
+        expect(button("Mute").disabled).toBe(true);
+    });
+});
+
+describe("the keyboard", () => {
+    const focused = () => document.activeElement?.getAttribute("aria-label");
+
+    it("a message that comes or goes leaves the focus where it was", () => {
+        show();
+        screen.getByRole("button", { name: "Mute" }).focus();
+        act(() => patchCall({ problem: { device: "camera", trouble: "busy" } }));
+        expect(focused()).toBe("Mute");
+        act(() => patchCall({ problem: null }));
+        expect(focused()).toBe("Mute");
+    });
+
+    it("the full view gives the focus back to the button that opened it", () => {
+        show();
+        screen.getByRole("button", { name: "Open full view" }).focus();
+        click("Open full view");
+        expect(focused()).toBe("Huddle in general");
+        fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        expect(focused()).toBe("Open full view");
     });
 });
 

@@ -89,24 +89,26 @@ type Props = {
 export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
     const words = useTranslation(withHuddle).t.huddle.controls;
     const me = call.people.find((person) => person.isMe);
-    // Nothing to switch before the others can hear me, nor while the connection is gone.
-    const disabled = !me || call.phase !== "connected";
+    // Nothing to switch before the others can hear me, nor while the connection is gone. While it is
+    // mended they may still hear and see me: what is on can be turned off.
+    const isLocked = (isOn: boolean) =>
+        !me || !(call.phase === "connected" || (call.phase === "reconnecting" && isOn));
     const micOn = me?.micOn ?? false;
     const camera = Boolean(me?.camera);
     const screen = Boolean(me?.screen);
     return (
         <>
             <Control
-                disabled={disabled}
+                disabled={isLocked(micOn)}
                 icon={micOn ? <MicRoundedIcon /> : <MicOffRoundedIcon />}
                 label={micOn ? words.mute : words.unmute}
-                look={micOn || disabled ? "plain" : "off"}
+                look={micOn || isLocked(micOn) ? "plain" : "off"}
                 round={round}
                 onClick={() => onToggle("microphone")}
             />
             {!short && (
                 <Control
-                    disabled={disabled}
+                    disabled={isLocked(camera)}
                     icon={camera ? <VideocamRoundedIcon /> : <VideocamOffRoundedIcon />}
                     label={camera ? words.cameraOff : words.cameraOn}
                     look={camera ? "on" : "plain"}
@@ -116,7 +118,7 @@ export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
             )}
             {!short && canShareScreen() && (
                 <Control
-                    disabled={disabled}
+                    disabled={isLocked(screen)}
                     icon={<PresentToAllRoundedIcon />}
                     label={screen ? words.stopShare : words.share}
                     look={screen ? "on" : "plain"}
