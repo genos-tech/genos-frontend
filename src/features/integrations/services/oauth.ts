@@ -81,15 +81,21 @@ export const redirectToOAuthConnect = async (
         // the person's only team when none is sent and answers `team_required` for a person in
         // several. Sent only for GitHub (the App flow reads it; Google has no use for it).
         const teamId = provider === "github" ? activeTeamId() : null;
+        const extra = {
+            ...(teamId ? { team_id: teamId } : {}),
+            ...(install ? { install: true } : {}),
+            ...(install?.accountId ? { install_account_id: install.accountId } : {}),
+        };
+        // The desktop app goes through the normal browser (MIP-3502). False: this page stays.
+        const desktop = window.genosDesktop;
+        if (desktop?.connectAccount) {
+            if (await connectInDesktop(desktop.connectAccount, api, provider, extra)) return false;
+            // Switched off on the server: go on as a browser does, and the app says what it
+            // cannot do yet.
+        }
         const res = await api.post<{ url: string }>(
             `/oauth/${provider}/initiate/`,
-            {
-                intent: "connect",
-                next,
-                ...(teamId ? { team_id: teamId } : {}),
-                ...(install ? { install: true } : {}),
-                ...(install?.accountId ? { install_account_id: install.accountId } : {}),
-            },
+            { intent: "connect", next, ...extra },
             { withCredentials: true }
         );
         if (!res.data?.url) {
@@ -105,12 +111,41 @@ export const redirectToOAuthConnect = async (
     }
 };
 
+/** True when the app opened the browser; false while app sign-ins are switched off. */
+const connectInDesktop = async (
+    connectAccount: NonNullable<NonNullable<Window["genosDesktop"]>["connectAccount"]>,
+    api: NonNullable<ReturnType<typeof authApi>>,
+    provider: "google" | "github",
+    extra: object
+): Promise<boolean> => {
+    let failure: unknown = null;
+    const outcome = await connectAccount(provider, async (params) => {
+        try {
+            const res = await api.post<{ url: string }>(`/oauth/app/${provider}/connect/`, {
+                ...params,
+                ...extra,
+            });
+            return res.data?.url ?? null;
+        } catch (err) {
+            failure = err;
+            return null;
+        }
+    });
+    if (outcome === "opened") return true;
+    if (failure && !(axios.isAxiosError(failure) && failure.response?.status === 404)) {
+        throw failure;
+    }
+    return false;
+};
+
 /** The App flow's refusals at `initiate` are `{detail: "<reason>"}` (400/403/404): each one says
  *  what to do, where the generic "could not start" would not. Anything else stays generic. */
 const initiateErrorMessage = (err: unknown, provider: "google" | "github"): string => {
     const messages = getMessages().integrations.errors;
     if (provider === "github" && axios.isAxiosError(err)) {
-        const detail = (err.response?.data as { detail?: unknown } | undefined)?.detail;
+        const data = err.response?.data as { detail?: unknown; error?: unknown } | undefined;
+        // The desktop app's route names it `error`.
+        const detail = data?.detail ?? data?.error;
         if (detail === "team_required") return messages.githubAppTeamRequired;
         if (detail === "team_not_found") return messages.githubAppTeamNotFound;
         if (detail === "team_not_allowed") return messages.githubAppTeamNotAllowed;

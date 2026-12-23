@@ -1,15 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { CaptureAnswer, CaptureRequest, CaptureSession, saveCapture } from "./saveCapture";
-
-declare global {
-    interface Window {
-        /** Set by the Genos desktop app only; a browser never has it. */
-        genosDesktop?: {
-            onCapture(handler: (request: CaptureRequest) => Promise<CaptureAnswer>): () => void;
-        };
-    }
-}
+import { CaptureSession, saveCapture } from "./saveCapture";
 
 /**
  * Lets the desktop app's quick capture save while a person is signed in. Renders nothing, and
