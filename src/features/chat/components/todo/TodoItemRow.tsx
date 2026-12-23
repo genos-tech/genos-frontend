@@ -405,6 +405,7 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
                         placeholder={t.chat.todoPane.untitled}
                         size="sm"
                         variant="plain"
+                        autoFocus={!titleUnsaved}
                         sx={{
                             flex: 1,
                             fontSize: "0.9rem",
@@ -418,7 +419,6 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
                                 opacity: item.isCompleted ? 0.55 : 1,
                             },
                         }}
-                        autoFocus={!titleUnsaved}
                         onBlur={() => {
                             setIsEditingTitle(false);
                             if (skipTitleCommitRef.current) {
