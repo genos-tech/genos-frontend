@@ -10,6 +10,7 @@ import {
     SignOutPhoneResult,
 } from "./services/signedInPhones";
 
+import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { toast } from "../../components/ui/feedback/toastStore";
 import { InfoTip } from "../../components/ui/InfoTip";
 import { ConfirmDialog } from "../../components/ui/modal/ConfirmDialog";
@@ -143,9 +144,7 @@ export const SignedInPhonesSection = () => {
             ) : (
                 <Stack spacing={1.5} sx={{ alignItems: "flex-start" }}>
                     {phones.length === 0 ? (
-                        <Typography level="body-sm" role="status">
-                            {m.none}
-                        </Typography>
+                        <EmptyState body={m.none} data-empty="signed-in-phones" size="xs" />
                     ) : (
                         <Sheet
                             component="ul"
