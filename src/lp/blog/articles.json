@@ -1,5 +1,65 @@
 [
     {
+        "slug": "kanban-board-for-ai-agents",
+        "source": "blog/kanban-board-for-ai-agents.md",
+        "bodyHeading": "## Article body",
+        "title": "A kanban board for AI agents: what a card must say before an agent picks it up",
+        "excerpt": "Six lines a card needs before an AI agent starts, the columns that work, a limit on Review, and two boards made for agents, plus two other places to keep one.",
+        "language": "en",
+        "category": "Tasks",
+        "publishedAt": "2026-12-23",
+        "coverFlow": [
+            "Six lines per card",
+            "A limit on Review",
+            "Waiting says why"
+        ]
+    },
+    {
+        "slug": "where-agent-tasks-live",
+        "source": "blog/where-agent-tasks-live.md",
+        "bodyHeading": "## Article body",
+        "title": "CLAUDE.md, TODO.md, beads, GitHub issues or a tracker: where should your agent's tasks live?",
+        "excerpt": "Five places for an AI agent's tasks, compared by who can see them, how long they last and what breaks. Checked against the official docs.",
+        "language": "en",
+        "category": "With your tools",
+        "publishedAt": "2026-12-23",
+        "coverFlow": [
+            "Who sees it tomorrow?",
+            "A file",
+            "A tracker"
+        ]
+    },
+    {
+        "slug": "claude-for-project-management",
+        "source": "blog/claude-for-project-management.md",
+        "bodyHeading": "## Article body",
+        "title": "Claude for project management: a setup you can copy",
+        "excerpt": "A 20-minute setup for running a project with Claude: one project, five instructions, three weekly prompts, and what to keep for yourself.",
+        "language": "en",
+        "category": "Connected AI",
+        "publishedAt": "2026-12-23",
+        "coverFlow": [
+            "One project",
+            "Three files",
+            "Three prompts"
+        ]
+    },
+    {
+        "slug": "decision-log-template",
+        "source": "blog/decision-log-template.md",
+        "bodyHeading": "## Article body",
+        "title": "Decision log template, with three filled-in examples (and when to use an ADR)",
+        "excerpt": "A five-column decision log you can copy, three filled-in examples, and a rule for when an ADR is the better place.",
+        "language": "en",
+        "category": "Teams",
+        "publishedAt": "2026-12-23",
+        "coverFlow": [
+            "Decision",
+            "Why",
+            "Change it when"
+        ]
+    },
+    {
         "slug": "several-claude-code-sessions-worktrees",
         "source": "blog/several-claude-code-sessions-worktrees.md",
         "bodyHeading": "## Article body",
