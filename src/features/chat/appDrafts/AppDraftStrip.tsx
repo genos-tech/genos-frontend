@@ -13,6 +13,7 @@ import {
 import { touchTargetSx } from "../../../components/ui/touchTargets";
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
+import { extractYYYYMMDDHHMM } from "../../../utils/dateUtils";
 import {
     appDraftKey,
     discardAppDraft,
@@ -53,16 +54,6 @@ const putInComposer = (editor: any, body: any[]) => {
     return true;
 };
 
-const when = (iso: string, locale: string) => {
-    const at = new Date(iso);
-    const today = at.toDateString() === new Date().toDateString();
-    return new Intl.DateTimeFormat(locale, {
-        ...(today ? {} : { month: "short", day: "numeric" }),
-        hour: "2-digit",
-        minute: "2-digit",
-    }).format(at);
-};
-
 interface AppDraftStripProps {
     channelId: string;
     /** The thread's first message, above a thread's box. */
@@ -78,7 +69,7 @@ export const AppDraftStrip = ({
     editor,
     hasText,
 }: AppDraftStripProps) => {
-    const { t, locale } = useTranslation();
+    const { t } = useTranslation();
     const key = appDraftKey(channelId, threadRootId);
     const draft = useAppDraft(key);
     const used = useAppDraftUsed(key);
@@ -126,7 +117,8 @@ export const AppDraftStrip = ({
                     {fmt(s.from, { app })}
                 </Box>
                 {" · "}
-                <bdi>{when(draft.updated_at, locale)}</bdi>
+                {/* Dated as a message is: a draft can wait for days. */}
+                <bdi>{extractYYYYMMDDHHMM(draft.updated_at)}</bdi>
             </Typography>
             <Typography
                 component="div"

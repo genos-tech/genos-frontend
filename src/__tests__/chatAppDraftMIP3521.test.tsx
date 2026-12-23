@@ -15,6 +15,7 @@ import {
 } from "../features/chat/appDrafts/appDraftStore";
 import { AppDraftStrip } from "../features/chat/appDrafts/AppDraftStrip";
 import { draftPreview } from "../features/chat/appDrafts/draftText";
+import { extractYYYYMMDDHHMM } from "../utils/dateUtils";
 
 const server = vi.hoisted(() => ({
     on: true,
@@ -96,6 +97,21 @@ describe("the strip", () => {
         expect(screen.getByText(/Draft from Claude/)).toBeTruthy();
         expect(screen.getByText("Yes, before 3 pm.")).toBeTruthy();
         expect(texts(editor)).toEqual([]);
+    });
+
+    it.each([
+        ["yesterday", 1, /Yesterday \d\d:\d\d/],
+        ["some days ago", 5, /[A-Z][a-z]{2}\. \d{1,2},\s+\d\d:\d\d/],
+    ])("dates a draft from %s as a message of that day is dated", async (_, days, shape) => {
+        const at = new Date();
+        at.setDate(at.getDate() - days);
+        const iso = at.toISOString();
+        server.list.mockResolvedValue([row({ updated_at: iso })]);
+        const { container } = await mount(BlockNoteEditor.create());
+        // The message header's own formatter (MessageBubble).
+        const asAMessage = extractYYYYMMDDHHMM(iso);
+        expect(asAMessage).toMatch(shape);
+        expect(container.textContent).toContain(`Draft from Claude · ${asAMessage}`);
     });
 
     it("calls an unknown app AI", async () => {
