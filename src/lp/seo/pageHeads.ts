@@ -48,7 +48,7 @@ type Meta = { title: string; description: string };
 
 export const PLANS_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "料金 | Genos",
+        title: "料金: Free・Core・Pro・Maxプラン | Genos",
         description:
             "Free・Core・Pro・Max・Enterprise。プランごとの上限と機能を一覧で比べられます。",
     },
@@ -61,7 +61,7 @@ export const PLANS_META: Record<SeoLang, Meta> = {
 
 export const FEATURES_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "機能 | Genos",
+        title: "機能: タスク・ノート・チャットと、AIをつなぐMCP | Genos",
         description:
             "チャット・タスク・ノート・受信箱・カレンダー、そしてGenos AIとMCP。Genosでできることを一覧で。",
     },
@@ -74,7 +74,7 @@ export const FEATURES_META: Record<SeoLang, Meta> = {
 
 export const DEMO_META: Record<SeoLang, Meta> = {
     ja: {
-        title: "デモの見方 | Genos",
+        title: "登録なしでデモを試す | Genos",
         description:
             "サンプルチームのワークスペースで、Genosの検索とAIを試すためのガイド。そのまま貼って使える質問つき。",
     },
