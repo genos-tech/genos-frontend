@@ -332,3 +332,34 @@ describe("PrStatusCell: telling several PRs apart (MIP-1032)", () => {
         expect(screen.queryAllByRole("link")).toHaveLength(0);
     });
 });
+
+// A recorded PR link whose state nobody has read (MIP-3544): the list says "unknown".
+describe("PrStatusCell: a PR whose state is not known", () => {
+    const unknown = pull(7, { state: "unknown" });
+    const icon = (chip: HTMLElement) => chip.querySelector("svg");
+
+    it("draws the number with no state icon or state word while nothing can tell", async () => {
+        mockStatus.mockResolvedValue({ kind: "not_connected" } as PrStatusResult);
+        await mount([unknown]);
+
+        const chip = screen.getByRole("link");
+        expect(chip.textContent).toContain("#7");
+        expect(icon(chip)).toBeNull();
+        const tip = screen.getByTestId("tooltip").textContent ?? "";
+        expect(tip).toContain("PR 7");
+        expect(tip).not.toMatch(/Open|Closed|CI/);
+    });
+
+    it("sends nothing at mount and draws what the detail says once hovered", async () => {
+        mockStatus.mockResolvedValue(detailFor(pull(7)));
+        await mount([unknown]);
+        expect(mockStatus).not.toHaveBeenCalled();
+
+        await act(async () => {
+            fireEvent.mouseEnter(screen.getByRole("link"));
+        });
+
+        expect(mockStatus).toHaveBeenCalledTimes(1);
+        expect(icon(screen.getByRole("link"))).not.toBeNull();
+    });
+});
