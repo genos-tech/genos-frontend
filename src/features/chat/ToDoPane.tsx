@@ -382,13 +382,13 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     const handleCreateTodayGroup = () => startDay(getLocalCurrentDate());
 
     const handleAddItem = async (localDate: string, title: string, categoryId: number | null) => {
-        await addItem({ localDate, title, categoryId });
+        return Boolean(await addItem({ localDate, title, categoryId }));
     };
 
     const handleAddSubitem = async (localDate: string, parentItemId: number, title: string) => {
         // Server ignores categoryId on children — pass null and let it
         // mirror the parent's tag.
-        await addItem({ localDate, title, categoryId: null, parentItemId });
+        return Boolean(await addItem({ localDate, title, categoryId: null, parentItemId }));
     };
 
     // The mirror of the today button: tomorrow's list has to be startable

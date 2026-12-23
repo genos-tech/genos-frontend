@@ -59,12 +59,20 @@ interface TodoGroupCardProps {
     tagFilter?: ReadonlySet<TagFilterKey>;
     // Deep-link target item; forwarded to sections/rows for the highlight.
     highlightItemId?: number;
-    onAddItem: (localDate: string, title: string, categoryId: number | null) => Promise<void>;
-    onAddSubitem: (localDate: string, parentItemId: number, title: string) => Promise<void>;
+    onAddItem: (
+        localDate: string,
+        title: string,
+        categoryId: number | null
+    ) => Promise<boolean | void>;
+    onAddSubitem: (
+        localDate: string,
+        parentItemId: number,
+        title: string
+    ) => Promise<boolean | void>;
     // Carry a to-do over to tomorrow; forwarded to the rows.
     onMoveToTomorrow?: (itemId: number) => void;
     onMoveToDay?: (itemId: number, localDate: string) => void;
-    onPatchItem: (itemId: number, patch: UpdateTodoItemPatch) => void;
+    onPatchItem: (itemId: number, patch: UpdateTodoItemPatch) => Promise<unknown> | void;
     onDeleteItem: (itemId: number) => void;
     onCategoryCreate: (name: string) => Promise<TodoCategoryProps | undefined>;
     onManageTags?: () => void;

@@ -1,5 +1,6 @@
 import { ChangeEvent, KeyboardEvent, useCallback, useRef, useState } from "react";
 
+import { TODO_TITLE_MAX_LENGTH } from "./titleLimit";
 import { useLinkifyPaste } from "./titleLinks";
 import { TodoTitleMentionLayer } from "./titleMentions";
 import { useTodoTitleMentions } from "./titleMentionsHelpers";
@@ -43,10 +44,15 @@ export const useTodoTitleField = ({ value, setValue, enabled = true, onKeyDown }
 
     // Select a word, paste a URL → "[word](url)".
     useLinkifyPaste(inputRef, value, setValue, enabled && mounted);
-    const mentions = useTodoTitleMentions({ inputRef, value, setValue, enabled });
+    // `maxLength` stops typing and pasting only, so a picked mention is cut here.
+    const setCapped = useCallback(
+        (next: string) => setValue(next.slice(0, TODO_TITLE_MAX_LENGTH)),
+        [setValue]
+    );
+    const mentions = useTodoTitleMentions({ inputRef, value, setValue: setCapped, enabled });
 
     const inputProps = {
-        slotProps: { input: { ref: setInputNode } },
+        slotProps: { input: { ref: setInputNode, maxLength: TODO_TITLE_MAX_LENGTH } },
         value,
         onClick: mentions.syncCaret,
         onFocus: mentions.onFocus,
