@@ -134,6 +134,10 @@ const isPushCapable = (): boolean =>
     typeof PushManager !== "undefined" &&
     Notification.permission === "granted";
 
+// The Genos desktop app has a service worker and PushManager but no push service behind them
+// (MIP-3502), so there the page raises every notification itself.
+const isDesktopApp = (): boolean => typeof window !== "undefined" && !!window.genosDesktop;
+
 const matchesActiveSurface = (
     intent: NotificationIntent,
     active: ActiveSurface | null
@@ -589,6 +593,7 @@ export class NotificationManager {
             // (and push-incapable browsers) still fall through to
             // `new Notification()`, so they keep getting a hidden-tab alert.
             if (
+                !isDesktopApp() &&
                 PUSH_COVERED_CATEGORIES.has(intent.category) &&
                 (this.pushActive || isPushCapable())
             ) {
@@ -604,7 +609,11 @@ export class NotificationManager {
                     tag: intent.id,
                 });
                 n.onclick = () => {
-                    if (typeof window !== "undefined") window.focus();
+                    if (typeof window !== "undefined") {
+                        window.focus();
+                        // A page cannot show the desktop app's hidden window by itself.
+                        window.genosDesktop?.showWindow?.();
+                    }
                     this.onOpenIntent?.(intent);
                     n.close();
                 };
