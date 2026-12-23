@@ -146,7 +146,7 @@ describe("every request type is the shared row", () => {
 
     it.each([1, 2, 3, 4])("type %i still answers over the socket", (type) => {
         const emit = vi.fn();
-        mount(item(type), { emit });
+        mount(item(type), { emit, on: vi.fn(), off: vi.fn() });
         fireEvent.click(screen.getByRole("button", { name: "Approve" }));
         expect(emit).toHaveBeenCalledWith(SOCKET_EVENTS[type][0], { item_id: 100 + type });
         // answered: the dot and the buttons go, a quiet status stays
@@ -157,7 +157,7 @@ describe("every request type is the shared row", () => {
 
     it.each([1, 2, 3, 4])("type %i reject emits the reject event", (type) => {
         const emit = vi.fn();
-        mount(item(type), { emit });
+        mount(item(type), { emit, on: vi.fn(), off: vi.fn() });
         fireEvent.click(screen.getByRole("button", { name: "Reject" }));
         expect(emit).toHaveBeenCalledWith(SOCKET_EVENTS[type][1], { item_id: 100 + type });
         expect(screen.getByTestId("inbox-request-status").textContent).toBe("Rejected");
@@ -199,7 +199,7 @@ describe("every request type is the shared row", () => {
                     <InboxBubble
                         {...baseProps}
                         inboxItem={item(1)}
-                        socket={{ emit } as never}
+                        socket={{ emit, on: vi.fn(), off: vi.fn() } as never}
                         onItemChanged={vi.fn()}
                     />
                 </div>

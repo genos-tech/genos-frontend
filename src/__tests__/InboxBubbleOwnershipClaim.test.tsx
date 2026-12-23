@@ -145,7 +145,10 @@ describe("InboxBubble ownership claim", () => {
     it("leaves the socket types alone", () => {
         // Regression guard for the HTTP branch swallowing types 1-4.
         const emit = vi.fn();
-        renderBubble({ ...claimItem, itemType: 1, itemOptionals: null }, { emit });
+        renderBubble(
+            { ...claimItem, itemType: 1, itemOptionals: null },
+            { emit, on: vi.fn(), off: vi.fn() }
+        );
         fireEvent.click(screen.getByRole("button", { name: /approve/i }));
         expect(emit).toHaveBeenCalledWith("approve_join_team_request", { item_id: 77 });
     });
