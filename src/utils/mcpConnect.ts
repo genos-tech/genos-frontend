@@ -60,6 +60,8 @@ export const PLUGIN_ZIP_URL = `${PLUGIN_REPO_URL}/releases/latest/download/genos
  * address, so it lives here in code, never in an i18n catalog (connectAppLocales.test checks that).
  */
 export const CLAUDE_DIRECTORY_URL = "https://claude.ai/directory/connectors/genos";
+/** Genos on Glama, a public directory of MCP servers. */
+export const GLAMA_CONNECTOR_URL = "https://glama.ai/mcp/connectors/dev.genosai/genos";
 /**
  * The Genos plugin in Claude's plugin directory (listed 2026-12-14, MIP-3265): the link the portal's
  * "Copy public link" gives. Shown in the claude.ai and Claude Desktop steps, as the way to get the

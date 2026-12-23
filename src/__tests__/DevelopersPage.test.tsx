@@ -50,6 +50,13 @@ describe("DevelopersPage", () => {
         expect(container.textContent).toContain("claude mcp remove genos");
     });
 
+    it("links to the Genos page on Glama", () => {
+        renderPage();
+        expect(screen.getByRole("link", { name: "Glama" }).getAttribute("href")).toBe(
+            "https://glama.ai/mcp/connectors/dev.genosai/genos"
+        );
+    });
+
     it("documents the ApiKey scheme rather than Bearer", () => {
         renderPage();
         // The distinction is deliberate server-side — documenting it

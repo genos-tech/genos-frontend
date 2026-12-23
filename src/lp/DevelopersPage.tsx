@@ -7,6 +7,7 @@ import {
     CLAUDE_DIRECTORY_URL,
     CLAUDE_PLUGIN_DIRECTORY_URL,
     claudeCodeAddCommand,
+    GLAMA_CONNECTOR_URL,
     mcpCoreUrl,
     mcpServerUrl,
     PLUGIN_COMMANDS,
@@ -493,6 +494,17 @@ export default function DevelopersPage() {
                                 <p>{connectApp.plan}</p>
                                 <p>{connectApp.revoke}</p>
                                 <p className="lp-small">{connectApp.menuNote}</p>
+                                <p className="lp-small">
+                                    Genos is also listed on{" "}
+                                    <a
+                                        href={GLAMA_CONNECTOR_URL}
+                                        rel="noopener noreferrer"
+                                        target="_blank"
+                                    >
+                                        Glama
+                                    </a>
+                                    , a public directory of MCP servers.
+                                </p>
 
                                 <h3 id="scripts-and-automation">
                                     Scripts and automation (API key)
