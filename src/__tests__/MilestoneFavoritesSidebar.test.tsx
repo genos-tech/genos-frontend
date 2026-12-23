@@ -278,6 +278,29 @@ describe("the Favorites folder", () => {
         ).toBeTruthy();
     });
 
+    it("leaves out a Rejected milestone, going by the live status when there is one (MIP-3423)", () => {
+        mountFavorites({
+            favorites: [
+                fav(1, 1, "Kept"),
+                { ...fav(2, 2, "Rejected, project not loaded"), status: "Rejected" },
+                fav(3, 1, "Rejected since the star list was read"),
+                { ...fav(4, 1, "Reopened since the star list was read"), status: "Rejected" },
+            ],
+            milestones: {
+                1: [
+                    ms(3, "Rejected since the star list was read", { status: "Rejected" }),
+                    ms(4, "Reopened since the star list was read", { status: "Open" }),
+                ],
+            },
+        });
+        expect(order()).toEqual([1, 4]);
+    });
+
+    it("is not there when every favorite is Rejected (MIP-3423)", () => {
+        mountFavorites({ favorites: [{ ...fav(1, 1, "Dropped"), status: "Rejected" }] });
+        expect(screen.queryByText("Favorites")).toBeNull();
+    });
+
     it("hides a favorite whose project this sidebar does not list", () => {
         mountFavorites({
             favorites: [fav(1, 1, "Alpha launch"), fav(5, 99, "Other team's")],
