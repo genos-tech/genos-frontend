@@ -1,5 +1,7 @@
 import { RefObject, useEffect, useRef } from "react";
 
+import { TODO_TITLE_MAX_LENGTH } from "./titleLimit";
+
 // Scheme-less but clearly domain-shaped text: "example.com", "www.x.io/path".
 // Requires a dotted alphabetic TLD and no whitespace, so ordinary text pasted
 // over a selection isn't mistaken for a link.
@@ -106,7 +108,9 @@ export const useLinkifyPaste = (
                 selectionEnd,
                 pasted
             );
-            if (!result) return;
+            // A link that would not fit is left to the browser's own paste,
+            // which stops at the input's `maxLength`.
+            if (!result || result.value.length > TODO_TITLE_MAX_LENGTH) return;
             e.preventDefault();
             pendingCaretRef.current = result.caret;
             setValue(result.value);

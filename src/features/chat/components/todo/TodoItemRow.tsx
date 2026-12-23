@@ -28,6 +28,7 @@ import { formatCompletedAt } from "../../utils/todoCompletion";
 import { ModalRemindMe } from "../modals/ModalRemindMe";
 import { ModalCreateTaskFromTodo } from "./ModalCreateTaskFromTodo";
 import { ModalTodoMoveToDay } from "./ModalTodoMoveToDay";
+import { clearSentTitle } from "./titleLimit";
 import { resolveTitleMentions, useTodoMentionPool } from "./titleMentionsHelpers";
 import { renderTitleWithLinks } from "./titleRenderLinks";
 import { TodoItemMoreMenu } from "./TodoItemMoreMenu";
@@ -54,7 +55,8 @@ interface TodoItemRowProps {
     useCM: ChatManagementState;
     socket: Socket | null;
     onToggleComplete: (itemId: number, isCompleted: boolean) => void;
-    onTitleCommit: (itemId: number, title: string) => void;
+    /** Resolves `false` when the server did not save the title. */
+    onTitleCommit: (itemId: number, title: string) => void | Promise<boolean>;
     onNotesCommit: (itemId: number, notes: PartialBlock[] | null) => void;
     onCategoryChange: (itemId: number, categoryId: number | null) => void;
     onDelete: (itemId: number) => void;
@@ -71,7 +73,7 @@ interface TodoItemRowProps {
     // Append a new child under this row's parent (top-level row's
     // own item_id, or — when this row is itself a child rendered by
     // its own parent — undefined).
-    onAddSubitem?: (parentItemId: number, title: string) => Promise<void>;
+    onAddSubitem?: (parentItemId: number, title: string) => Promise<boolean | void>;
     // Carry this to-do over to tomorrow. Absent on surfaces that don't wire
     // the move up, which simply hides the menu item; the row itself hides it
     // on a to-do already on tomorrow, and on a subitem (whose day is its
@@ -170,6 +172,22 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
     const [isEditingTitle, setIsEditingTitle] = useState(false);
     // Set on Escape so the blur that follows restores instead of committing.
     const skipTitleCommitRef = useRef(false);
+    // A title the server did not save: the editor is open again with it, and
+    // the saved title must not be copied over it. No focus is taken, so a
+    // save that keeps failing cannot hold the person in the field.
+    const unsavedTitleRef = useRef(false);
+    const [titleUnsaved, setTitleUnsaved] = useState(false);
+    const keepUnsavedTitle = (unsaved: boolean) => {
+        unsavedTitleRef.current = unsaved;
+        setTitleUnsaved(unsaved);
+    };
+    const commitTitle = async (next: string) => {
+        keepUnsavedTitle(false);
+        if ((await onTitleCommit(item.itemId, next)) !== false) return;
+        keepUnsavedTitle(true);
+        setTitle(next);
+        setIsEditingTitle(true);
+    };
     // Default to expanded when the item ships with actual notes content
     // (i.e. not just the placeholder empty paragraph) so the user sees
     // them without an extra click. Empty notes stay collapsed.
@@ -238,17 +256,24 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
     // never render the affordance (one-level nesting cap).
     const [subitemAddOpen, setSubitemAddOpen] = useState(false);
     const [newSubitemTitle, setNewSubitemTitle] = useState("");
+    const addingSubitemRef = useRef(false);
     const handleAddSubitem = async () => {
         const t = newSubitemTitle.trim();
-        if (!t || !onAddSubitem) return;
-        await onAddSubitem(item.itemId, t);
-        setNewSubitemTitle("");
-        // Keep the input open so the user can rapid-add several.
+        if (!t || !onAddSubitem || addingSubitemRef.current) return;
+        addingSubitemRef.current = true;
+        try {
+            if ((await onAddSubitem(item.itemId, t)) !== false) {
+                setNewSubitemTitle((current) => clearSentTitle(current, newSubitemTitle));
+            }
+            // Keep the input open so the user can rapid-add several.
+        } finally {
+            addingSubitemRef.current = false;
+        }
     };
 
     // Sync local state when the item is refreshed from the server.
     useEffect(() => {
-        setTitle(item.title);
+        if (!unsavedTitleRef.current) setTitle(item.title);
     }, [item.title]);
     useEffect(() => {
         setNotesBody(ensureNonEmpty(item.notes));
@@ -396,15 +421,18 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
                                 opacity: item.isCompleted ? 0.55 : 1,
                             },
                         }}
-                        autoFocus
+                        autoFocus={!titleUnsaved}
                         onBlur={() => {
+                            setIsEditingTitle(false);
                             if (skipTitleCommitRef.current) {
                                 skipTitleCommitRef.current = false;
+                                keepUnsavedTitle(false);
                                 setTitle(item.title);
                             } else if (title !== item.title) {
-                                onTitleCommit(item.itemId, title);
+                                void commitTitle(title);
+                            } else {
+                                keepUnsavedTitle(false);
                             }
-                            setIsEditingTitle(false);
                         }}
                     />
                 ) : (
