@@ -38,4 +38,4 @@ When the chain is longer than one step, open the **task graph**. It draws the su
 2. Open the task graph from the task, or press Ctrl+Cmd+G on a Mac (Ctrl+Alt+G elsewhere) while a task is open in the preview.
 3. In your next planning session, do this for the tasks of one milestone.
 
-If you also schedule **What to do today** (Core and above), your blocked tasks appear in it with what each one is waiting for.
+If you also schedule **What to do today** (Core and above), newly blocked tasks appear in it with what each one is waiting for. Tasks that have not changed since the last report you opened are usually just counted.

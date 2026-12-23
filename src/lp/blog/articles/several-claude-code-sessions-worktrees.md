@@ -85,7 +85,7 @@ Both are useful while the sessions run. Neither is a record that your teammate, 
 
 If you work alone on one repository, the first row is enough.
 
-We build Genos, which is the third row. We give each session one task. It reads the task and its comments first, and writes a comment when it finishes or stops. When a session reads a task, the answer lists other AI sessions that touched it in the last 30 minutes, and what changed since that connection last read it. That is a hint, not a lock: two sessions can still pick the same work, so we ask the person. Connecting Claude to Genos needs the Core plan or above. If your tasks already live in GitHub issues or Linear, use those. The habit matters more than the tool.
+We build Genos, which is the third row. We give each session one task. It reads the task and its comments first, and writes a comment when it finishes or stops. When a session reads a task, the answer says what changed since that connection last read it, and can list other AI sessions that were on it in the last 30 minutes. Claude Code windows on one sign-in count as one session, so they are not listed to each other: that is why each gets its own task. The list is a hint, not a lock, so when in doubt we ask the person. Connecting Claude to Genos needs the Core plan or above. If your tasks already live in GitHub issues or Linear, use those. The habit matters more than the tool.
 
 ## A brief to paste into each session
 
