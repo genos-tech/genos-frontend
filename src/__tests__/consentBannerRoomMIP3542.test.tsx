@@ -51,6 +51,12 @@ describe("the consent banner takes its own room on a phone", () => {
         expect(room()).toBe("");
     });
 
+    it("leaves the top of the Genos page reachable when the room is short", () => {
+        const genos = source("features/genos/GenosHome.tsx");
+        expect(genos).toContain('{ xs: "safe center", md: "center" }');
+        expect(genos).toContain('{ xs: "auto", md: "visible" }');
+    });
+
     it("is reserved by the service screens, the v3 chat and the Genos page", () => {
         const screenInset = "var(--app-screen-bottom-inset, 60px)";
         expect(LayoutStyles.outerWrapper.height.xs).toContain(screenInset);

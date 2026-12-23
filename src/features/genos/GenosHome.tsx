@@ -330,7 +330,14 @@ export const GenosHome = ({
                         // debounced `query` or the result count, so the
                         // box can't drift as results land and re-narrow
                         // while the user types.
-                        justifyContent: conversationActive ? "flex-start" : "center",
+                        //
+                        // On a phone the empty state can be taller than its room
+                        // (a short screen with the consent banner, MIP-3542):
+                        // `safe` keeps the top reachable, and the column scrolls.
+                        justifyContent: conversationActive
+                            ? "flex-start"
+                            : { xs: "safe center", md: "center" },
+                        overflowY: conversationActive ? undefined : { xs: "auto", md: "visible" },
                     }}
                 >
                     {/* Empty-state hero greeting. Gradient title picks up
