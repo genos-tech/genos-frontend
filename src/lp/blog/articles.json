@@ -8,11 +8,7 @@
         "language": "en",
         "category": "Tasks",
         "publishedAt": "2026-12-23",
-        "coverFlow": [
-            "Six lines per card",
-            "A limit on Review",
-            "Waiting says why"
-        ]
+        "coverFlow": ["Six lines per card", "A limit on Review", "Waiting says why"]
     },
     {
         "slug": "where-agent-tasks-live",
@@ -23,11 +19,7 @@
         "language": "en",
         "category": "With your tools",
         "publishedAt": "2026-12-23",
-        "coverFlow": [
-            "Who sees it tomorrow?",
-            "A file",
-            "A tracker"
-        ]
+        "coverFlow": ["Who sees it tomorrow?", "A file", "A tracker"]
     },
     {
         "slug": "claude-for-project-management",
@@ -38,11 +30,7 @@
         "language": "en",
         "category": "Connected AI",
         "publishedAt": "2026-12-23",
-        "coverFlow": [
-            "One project",
-            "Three files",
-            "Three prompts"
-        ]
+        "coverFlow": ["One project", "Three files", "Three prompts"]
     },
     {
         "slug": "decision-log-template",
@@ -53,11 +41,7 @@
         "language": "en",
         "category": "Teams",
         "publishedAt": "2026-12-23",
-        "coverFlow": [
-            "Decision",
-            "Why",
-            "Change it when"
-        ]
+        "coverFlow": ["Decision", "Why", "Change it when"]
     },
     {
         "slug": "several-claude-code-sessions-worktrees",
