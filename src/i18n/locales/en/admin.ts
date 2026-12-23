@@ -201,6 +201,10 @@ export const admin = {
             },
             useAnotherMethod:
                 "Sign in with {method} instead, or pick a different account on the provider’s screen.",
+            useOneOfTwo:
+                "Sign in with {first} or {second} instead, or pick a different account on the provider’s screen.",
+            useOneOfThree:
+                "Sign in with {first}, {second}, or {third} instead, or pick a different account on the provider’s screen.",
             apiClientFailed: "Could not initialize the API client.",
             profileFailed: "Could not load your user profile.",
             title: "Sign-in failed",

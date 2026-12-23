@@ -283,7 +283,7 @@ export const ja: DeepPartial<FullMessages> = {
             },
             oauth: {
                 failureReasons: {
-                    email_in_use: "このメールアドレス アドレスのアカウントはすでに存在します。",
+                    email_in_use: "このメールアドレスのアカウントはすでに存在します。",
                     consent_denied: "OAuth 同意が拒否されました。いつでも再試行できます。",
                     bad_callback:
                         "OAuth コールバックの形式が正しくありませんでした。もう一度お試しください。",
@@ -330,6 +330,10 @@ export const ja: DeepPartial<FullMessages> = {
                 },
                 useAnotherMethod:
                     "代わりに {method} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
+                useOneOfTwo:
+                    "代わりに {first} または {second} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
+                useOneOfThree:
+                    "代わりに {first}、{second}、または {third} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
                 apiClientFailed: "API クライアントを初期化できませんでした。",
                 profileFailed: "ユーザープロファイルをロードできませんでした。",
                 title: "サインインに失敗しました",

@@ -297,6 +297,10 @@ export const zh: DeepPartial<FullMessages> = {
                     fallback: "你最初注册时使用的方法",
                 },
                 useAnotherMethod: "请改用 {method} 登录，或在提供商的屏幕上选择其他账号。",
+                useOneOfTwo:
+                    "请改用 {first} 或 {second} 登录，也可以在提供商的屏幕上选择其他账号。",
+                useOneOfThree:
+                    "请改用 {first}、{second} 或 {third} 登录，也可以在提供商的屏幕上选择其他账号。",
                 apiClientFailed: "无法初始化 API 客户端。",
                 profileFailed: "无法加载你的用户个人资料。",
                 title: "登录失败",

@@ -342,6 +342,10 @@ export const fr: DeepPartial<FullMessages> = {
                 },
                 useAnotherMethod:
                     "Connectez-vous plutôt avec {method} ou choisissez un autre compte sur l'écran du fournisseur.",
+                useOneOfTwo:
+                    "Connectez-vous plutôt avec {first} ou avec {second}, ou choisissez un autre compte sur l'écran du fournisseur.",
+                useOneOfThree:
+                    "Connectez-vous plutôt avec {first}, {second} ou {third}, ou choisissez un autre compte sur l'écran du fournisseur.",
                 apiClientFailed: "Impossible d'initialiser le client API.",
                 profileFailed: "Impossible de charger votre profil utilisateur.",
                 title: "Échec de la connexion",

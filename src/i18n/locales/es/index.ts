@@ -8151,7 +8151,11 @@ export const es: DeepPartial<FullMessages> = {
                     fallback: "el método con el que te registraste originalmente",
                 },
                 useAnotherMethod:
-                    "En su lugar, inicie sesión con {method} o elija una cuenta diferente en la pantalla del proveedor.",
+                    "En su lugar, inicia sesión con {method} o elige otra cuenta en la pantalla del proveedor.",
+                useOneOfTwo:
+                    "En su lugar, inicia sesión con {first} o con {second}, o elige otra cuenta en la pantalla del proveedor.",
+                useOneOfThree:
+                    "En su lugar, inicia sesión con {first}, {second} o {third}, o elige otra cuenta en la pantalla del proveedor.",
                 apiClientFailed: "No se pudo inicializar el cliente API.",
                 profileFailed: "No se pudo cargar su perfil de usuario.",
                 title: "Error al iniciar sesión",
