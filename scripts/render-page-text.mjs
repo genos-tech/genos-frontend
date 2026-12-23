@@ -4,20 +4,26 @@
 //
 // The pages are React components written for a browser, so this runs in its own process with a
 // jsdom window, and loads them through Vite (the same transforms, env values and imports as the
-// app). Nothing here goes into the bundle.
+// app). Nothing here goes into the bundle. The one thing it asks a server for is the public plan
+// prices, for one line of /plans; without them the line is left out.
 import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { fetchPlanPrices } from "./plan-prices.mjs";
 
 // Before React is loaded: it reads this when it is first imported.
 process.env.NODE_ENV = "production";
 
 const { JSDOM } = await import("jsdom");
-const { createServer } = await import("vite");
+const { createServer, loadEnv } = await import("vite");
 
 const out = process.argv[2];
 if (!out) throw new Error("render-page-text: no output file given");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const { prices, why } = await fetchPlanPrices(
+    loadEnv("production", root, "VITE_").VITE_API_BASE_URL
+);
 
 const { window } = new JSDOM("<!doctype html><html><body></body></html>", {
     url: "https://genosai.dev/",
@@ -53,7 +59,13 @@ const server = await createServer({
 });
 try {
     const { renderAll } = await server.ssrLoadModule("/src/lp/seo/prerender.tsx");
-    writeFileSync(out, JSON.stringify(await renderAll()));
+    writeFileSync(out, JSON.stringify(await renderAll(prices)));
+    const { priceLine } = await server.ssrLoadModule("/src/lp/seo/priceLine.ts");
+    console.log(
+        priceLine(prices, "en")
+            ? "render-page-text: /plans price line written"
+            : `render-page-text: /plans price line left out (${why || "no complete monthly prices"})`
+    );
 } finally {
     await server.close();
 }
