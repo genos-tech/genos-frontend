@@ -3488,6 +3488,8 @@ export const es: DeepPartial<FullMessages> = {
             alsoSentToChat: "También enviado al chat",
             updated: "Actualizado",
             edited: "Editado",
+            aiMark: "IA",
+            aiMarkHint: "Enviado con IA",
         },
         messageActions: {
             openTask: "Abrir tarea",

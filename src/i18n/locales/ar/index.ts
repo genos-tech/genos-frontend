@@ -3416,6 +3416,8 @@ export const ar: DeepPartial<FullMessages> = {
             alsoSentToChat: "أُرسل أيضًا إلى المحادثة",
             updated: "محدّث",
             edited: "تم التعديل",
+            aiMark: "AI",
+            aiMarkHint: "أُرسل باستخدام الذكاء الاصطناعي",
         },
         messageActions: {
             openTask: "فتح المهمة",
