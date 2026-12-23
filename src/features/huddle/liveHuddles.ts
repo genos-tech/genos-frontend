@@ -85,7 +85,9 @@ const read = async (): Promise<void> => {
         const next = new Map(list.map((huddle) => [huddle.channelId, huddle]));
         for (const channelId of events) {
             const newer = snapshot.byChannel.get(channelId);
-            if (newer) next.set(channelId, { ...next.get(channelId), ...newer });
+            // An event does not say how many fit; the list does.
+            const maxParticipants = newer?.maxParticipants ?? next.get(channelId)?.maxParticipants;
+            if (newer) next.set(channelId, { ...newer, maxParticipants });
             else next.delete(channelId);
         }
         publish({ on: true, byChannel: next });
@@ -107,7 +109,7 @@ export const refreshLiveHuddles = (): Promise<void> => {
         do {
             askAgain = false;
             await read();
-        } while (askAgain);
+        } while (askAgain && Date.now() >= offUntil);
     })().finally(() => {
         running = null;
     });

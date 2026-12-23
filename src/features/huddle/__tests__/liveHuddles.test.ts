@@ -57,6 +57,12 @@ describe("whether this person has huddles", () => {
         expect(who("c1")).toEqual(["ann"]);
     });
 
+    it("switched off: asked twice at load, the server is still asked once", async () => {
+        list.mockResolvedValue("off");
+        await Promise.all([refreshLiveHuddles(), refreshLiveHuddles()]);
+        expect(list).toHaveBeenCalledTimes(1);
+    });
+
     it("a demo visitor has none", async () => {
         profile.mockResolvedValue({ isDemo: true } as never);
         list.mockResolvedValue([huddle("c1", "h1", "ann")]);
@@ -104,6 +110,17 @@ describe("the live markers", () => {
         expect(who("c1")).toEqual(["ann", "bob"]);
         expect(liveHuddleIn("c2")).toBeUndefined();
         expect(who("c3")).toEqual(["dan"]);
+    });
+
+    it("an event during the read does not lose how many fit", async () => {
+        let answer: (value: LiveHuddle[]) => void = () => undefined;
+        list.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+        const reading = refreshLiveHuddles();
+        noteHuddle(huddle("c1", "h1", "ann", "bob"));
+        answer([{ ...huddle("c1", "h1", "ann"), maxParticipants: 25 }]);
+        await reading;
+        expect(who("c1")).toEqual(["ann", "bob"]);
+        expect(liveHuddleIn("c1")?.maxParticipants).toBe(25);
     });
 
     it("asked while a read runs, it reads once more after it", async () => {
