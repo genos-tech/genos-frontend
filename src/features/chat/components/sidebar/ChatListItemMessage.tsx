@@ -78,11 +78,7 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
                 color: hasUnread ? g.text.primary : "inherit",
             }}
         >
-            {/* The round mark of the AI app that wrote the latest message (MIP-1570):
-                purely visual and inline, so the row's button, hover and tap targets
-                are untouched. It leads the line so ellipsis never cuts it off. Only
-                a top-level app-made task card can be the latest message (a mirrored
-                task comment is a thread reply). */}
+            {/* The plain "AI" mark (MIP-3517): any latest message AI wrote, in the same place. */}
             {chat.latestMessage?.viaAi && (
                 <Box
                     component="span"
@@ -91,6 +87,11 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
                     <AiMark inList />
                 </Box>
             )}
+            {/* The round mark of the AI app that wrote the latest message (MIP-1570):
+                purely visual and inline, so the row's button, hover and tap targets
+                are untouched. It leads the line so ellipsis never cuts it off. Only
+                a top-level app-made task card can be the latest message (a mirrored
+                task comment is a thread reply). */}
             {chat.latestMessage?.viaApp && (
                 <Box
                     component="span"

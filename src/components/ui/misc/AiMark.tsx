@@ -5,6 +5,7 @@ import { useTranslation } from "../../../i18n";
 import { focusRing, g } from "../../../theme/tokens";
 import { AppTooltip } from "../AppTooltip";
 import { InfoTip } from "../InfoTip";
+import { invisibleHitAreaSx } from "../touchTargets";
 
 /**
  * The plain "AI" mark of a chat message AI wrote (MIP-3517). Claude and ChatGPT show their
@@ -56,10 +57,16 @@ export const AiMark = ({ inList = false }: { inList?: boolean }) => {
                 <Box
                     aria-label={hint}
                     component="button"
-                    sx={{ ...sx, cursor: "pointer", touchAction: "manipulation" }}
+                    sx={{
+                        ...sx,
+                        ...invisibleHitAreaSx(),
+                        cursor: "pointer",
+                        touchAction: "manipulation",
+                    }}
                     type="button"
                     // A press on the mark is not a press on the bubble around it.
                     onClick={(e: MouseEvent) => e.stopPropagation()}
+                    onDoubleClick={(e: MouseEvent) => e.stopPropagation()}
                 >
                     {t.chat.bubble.aiMark}
                 </Box>

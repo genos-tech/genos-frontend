@@ -158,9 +158,10 @@ describe("the message header", () => {
 
     it("opens and closes its words on a tap, without acting on the bubble", async () => {
         const onBubble = vi.fn();
+        const onDoubleClick = vi.fn();
         render(
             <CssVarsProvider>
-                <div onClick={onBubble}>
+                <div onClick={onBubble} onDoubleClick={onDoubleClick}>
                     <BubbleUserName
                         chatType={1}
                         dtSent="09:12"
@@ -187,6 +188,8 @@ describe("the message header", () => {
         expect(onBubble).not.toHaveBeenCalled();
         tap();
         await vi.waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+        fireEvent.doubleClick(mark);
+        expect(onDoubleClick).not.toHaveBeenCalled();
     });
 });
 
