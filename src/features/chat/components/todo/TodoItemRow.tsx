@@ -28,11 +28,11 @@ import { formatCompletedAt } from "../../utils/todoCompletion";
 import { ModalRemindMe } from "../modals/ModalRemindMe";
 import { ModalCreateTaskFromTodo } from "./ModalCreateTaskFromTodo";
 import { ModalTodoMoveToDay } from "./ModalTodoMoveToDay";
-import { clearSentTitle } from "./titleLimit";
 import { resolveTitleMentions, useTodoMentionPool } from "./titleMentionsHelpers";
 import { renderTitleWithLinks } from "./titleRenderLinks";
 import { TodoItemMoreMenu } from "./TodoItemMoreMenu";
 import { TodoNotesEditor } from "./TodoNotesEditor";
+import { useSendTitle } from "./useSendTitle";
 import { useTodoTitleField } from "./useTodoTitleField";
 
 interface TodoItemRowProps {
@@ -260,19 +260,12 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
     // never render the affordance (one-level nesting cap).
     const [subitemAddOpen, setSubitemAddOpen] = useState(false);
     const [newSubitemTitle, setNewSubitemTitle] = useState("");
-    const addingSubitemRef = useRef(false);
+    const sendSubitemTitle = useSendTitle(setNewSubitemTitle);
     const handleAddSubitem = async () => {
         const t = newSubitemTitle.trim();
-        if (!t || !onAddSubitem || addingSubitemRef.current) return;
-        addingSubitemRef.current = true;
-        try {
-            if ((await onAddSubitem(item.itemId, t)) !== false) {
-                setNewSubitemTitle((current) => clearSentTitle(current, newSubitemTitle));
-            }
-            // Keep the input open so the user can rapid-add several.
-        } finally {
-            addingSubitemRef.current = false;
-        }
+        if (!t || !onAddSubitem) return;
+        // The input stays open so the user can rapid-add several.
+        await sendSubitemTitle(t, () => onAddSubitem(item.itemId, t));
     };
 
     // Sync local state when the item is refreshed from the server.

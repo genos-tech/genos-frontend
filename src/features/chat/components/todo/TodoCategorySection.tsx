@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PartialBlock } from "@blocknote/core";
 import AddIcon from "@mui/icons-material/Add";
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
@@ -17,9 +17,9 @@ import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
 import { TodoCategoryProps, TodoItemProps, TodoReminderProps } from "../../../../types/chat";
 import { ProjectTagChip } from "../../../tasks/components/ProjectTagChip";
-import { clearSentTitle } from "./titleLimit";
 import { TodoItemRow } from "./TodoItemRow";
 import { todoTagColor } from "./todoTagColor";
+import { useSendTitle } from "./useSendTitle";
 import { useTodoTitleField } from "./useTodoTitleField";
 
 interface TodoCategorySectionProps {
@@ -138,19 +138,11 @@ export const TodoCategorySection = (props: TodoCategorySectionProps) => {
     const category =
         categoryId === null ? undefined : categories.find((c) => c.categoryId === categoryId);
 
-    // One save at a time: the text stays in the field until the server has it.
-    const addingRef = useRef(false);
+    const sendTitle = useSendTitle(setNewTitle);
     const handleAdd = async () => {
         const t = newTitle.trim();
-        if (!t || addingRef.current) return;
-        addingRef.current = true;
-        try {
-            if ((await onAddItem(t, categoryId)) !== false) {
-                setNewTitle((current) => clearSentTitle(current, newTitle));
-            }
-        } finally {
-            addingRef.current = false;
-        }
+        if (!t) return;
+        await sendTitle(t, () => onAddItem(t, categoryId));
     };
 
     return (

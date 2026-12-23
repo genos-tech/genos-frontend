@@ -139,33 +139,69 @@ describe.each([
         },
     ],
 ])("the %s", (_name, mount) => {
-    it("keeps the typed text when the save is refused", async () => {
-        const save = vi.fn().mockResolvedValue(false);
+    /** A save that answers when the test says so. */
+    const slowSave = () => {
+        const answers: ((ok: boolean) => void)[] = [];
+        const save = vi.fn(() => new Promise<boolean>((resolve) => answers.push(resolve)));
+        const answer = (n: number, ok: boolean) => act(async () => answers[n](ok));
+        return { save, answer };
+    };
+
+    it("empties at once and sends every Enter", async () => {
+        const { save, answer } = slowSave();
         const field = mount(save);
         type(field, "call Sam");
-        await act(async () => enter(field));
-        expect(save).toHaveBeenCalledTimes(1);
-        expect(field.value).toBe("call Sam");
-    });
-
-    it("empties once the save succeeded", async () => {
-        const field = mount(vi.fn().mockResolvedValue(true));
-        type(field, "call Sam");
-        await act(async () => enter(field));
+        enter(field);
+        expect(field.value).toBe("");
+        type(field, "buy milk");
+        enter(field);
+        expect(save).toHaveBeenCalledTimes(2);
+        await answer(0, true);
+        await answer(1, true);
         expect(field.value).toBe("");
     });
 
-    it("sends once while a save is in flight, and keeps what is typed meanwhile", async () => {
-        let done: (ok: boolean) => void = () => {};
-        const save = vi.fn(() => new Promise<boolean>((resolve) => (done = resolve)));
+    it("never joins what is typed after Enter with the sent text", async () => {
+        const { save, answer } = slowSave();
         const field = mount(save);
         type(field, "call Sam");
         enter(field);
-        enter(field);
-        expect(save).toHaveBeenCalledTimes(1);
-        type(field, "call Sam buy milk");
-        await act(async () => done(true));
+        type(field, "buy milk");
         expect(field.value).toBe("buy milk");
+        await answer(0, true);
+        expect(field.value).toBe("buy milk");
+    });
+
+    it("puts a refused text back into the empty field", async () => {
+        const { save, answer } = slowSave();
+        const field = mount(save);
+        type(field, "call Sam");
+        enter(field);
+        await answer(0, false);
+        expect(field.value).toBe("call Sam");
+    });
+
+    it("puts a refused text in front of what was typed since", async () => {
+        const { save, answer } = slowSave();
+        const field = mount(save);
+        type(field, "call Sam");
+        enter(field);
+        type(field, "buy milk");
+        await answer(0, false);
+        expect(field.value).toBe("call Sam buy milk");
+    });
+
+    it("keeps the order when two sends are refused", async () => {
+        const { save, answer } = slowSave();
+        const field = mount(save);
+        type(field, "call Sam");
+        enter(field);
+        type(field, "buy milk");
+        enter(field);
+        type(field, "water");
+        await answer(0, false);
+        await answer(1, false);
+        expect(field.value).toBe("call Sam buy milk water");
     });
 });
 
