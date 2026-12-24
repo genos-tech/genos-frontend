@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { activityChannel, inboxChannel, tasksChannel, usersChannel } from "../db/workers/channels";
-import { pmChannelProject } from "../features/chat/adapters/v3ToLegacy";
+import { channelToLegacyChat, pmChannelProject } from "../features/chat/adapters/v3ToLegacy";
 import { readV3CachedMessages } from "../features/chat/services/loadV3SpecificMessages";
 import { defaultChat } from "../features/chat/utils/defaults";
 import { taskTypes } from "../features/tasks/types/TaskTableTypes";
@@ -219,23 +219,19 @@ export const loadInitialData = (
 
             const lastMsg =
                 legacyMessages.length > 0 ? legacyMessages[legacyMessages.length - 1] : null;
-            const dmPartner = snapshot.membersByChannel
-                .get(channel.id)
-                ?.find((m) => m.userId !== myself.userId);
+            // Who the chat is with and what it is called, from the same adapter as the
+            // chat list, so the header is the one a click opens (MIP-3691).
+            const { chatName, dmPartnerUser } = channelToLegacyChat({
+                channel,
+                currentUserId: myself.userId,
+                isPinned: false,
+                members: snapshot.membersByChannel.get(channel.id),
+            });
             const currentMainChat: ChatProps = {
                 chatId: channel.id,
-                chatName: channel.title,
+                chatName,
                 chatType: lastChatType,
-                dmPartnerUser: {
-                    userId: dmPartner?.userId ?? "",
-                    userName: "",
-                    userEmail: "",
-                    teamId: "",
-                    teamName: "",
-                    avatarImgPath: "",
-                    tsLastSeen: "",
-                    tsJoined: dmPartner?.tsJoined ?? "",
-                },
+                dmPartnerUser,
                 lastReadMessageId: lastMsg?.messageId != null ? String(lastMsg.messageId) : "",
                 messages: legacyMessages,
                 latestMessage: lastMsg ?? defaultChat.latestMessage,
