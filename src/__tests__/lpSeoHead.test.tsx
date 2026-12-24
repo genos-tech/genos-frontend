@@ -216,13 +216,14 @@ describe("audience pages and blog articles", () => {
         expect(document.documentElement.lang).toBe("ja");
     });
 
-    it("every blog article is an article page in its own language, paired with its translation", async () => {
-        const BlogArticlePage = (await import("../lp/BlogArticlePage")).default;
-        for (const meta of articlesManifest) {
-            document.head.innerHTML = "<title>Genos</title>";
+    // One case per article: the time one case takes must not grow with the number of articles.
+    it.each(articlesManifest)(
+        "blog article $slug is an article page in its own language, paired with its translation",
+        async (meta) => {
+            const BlogArticlePage = (await import("../lp/BlogArticlePage")).default;
             const path = `/blog/${meta.slug}`;
             window.history.replaceState({}, "", path);
-            const { unmount } = render(
+            render(
                 <MemoryRouter initialEntries={[path]}>
                     <Routes>
                         <Route element={<BlogArticlePage />} path="/blog/:slug" />
@@ -245,7 +246,6 @@ describe("audience pages and blog articles", () => {
             } else {
                 expect(document.head.querySelector('link[rel="alternate"]')).toBeNull();
             }
-            unmount();
         }
-    });
+    );
 });
