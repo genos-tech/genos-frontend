@@ -182,6 +182,14 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
                         useTM.setIsTaskPreviewVisible(true);
                     }, 100);
                 });
+            } else {
+                // The shown task under another project: the link is the newest word on
+                // where it is (the URL written from the shown copy always matches it).
+                const shown = useTM.currentPreviewTask;
+                const shownProjectId = shown?.project?.projectId;
+                if (Number(shown?.id) === taskId && shownProjectId !== projectId) {
+                    useTM.setCurrentPreviewTaskId(taskId, projectId);
+                }
             }
         }
 

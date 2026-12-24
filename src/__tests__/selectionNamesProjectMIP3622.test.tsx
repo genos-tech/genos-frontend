@@ -129,14 +129,14 @@ describe("a selection names the task's project (MIP-3622)", () => {
         ).toHaveBeenCalledWith(11, undefined);
     });
 
-    it("a task link", () => {
+    const followTaskLink = (shown?: { id: number; project: { projectId: number } }) => {
         const setCurrentPreviewTaskId = vi.fn();
         const useTM = {
-            currentPreviewTaskId: -1,
+            currentPreviewTaskId: shown?.id ?? -1,
             currentPreviewKind: "task",
             currentPreviewMilestoneId: -1,
             isTaskPreviewVisible: false,
-            currentPreviewTask: undefined,
+            currentPreviewTask: shown,
             setCurrentPreviewTaskId,
             setIsTaskPreviewVisible: vi.fn(),
             loadTask: vi.fn(() => Promise.resolve()),
@@ -157,7 +157,22 @@ describe("a selection names the task's project (MIP-3622)", () => {
                 }),
             { wrapper: at("/workspace/tasks/project/2/task/13") }
         );
+        return setCurrentPreviewTaskId;
+    };
 
-        expect(setCurrentPreviewTaskId).toHaveBeenCalledWith(13, 2);
+    it("a task link", () => {
+        expect(followTaskLink()).toHaveBeenCalledWith(13, 2);
+    });
+
+    it("a link to the task already shown, under another project", () => {
+        const shown = { id: 13, project: { projectId: 1 } };
+
+        expect(followTaskLink(shown)).toHaveBeenCalledWith(13, 2);
+    });
+
+    it("a link that matches the task already shown selects nothing again", () => {
+        const shown = { id: 13, project: { projectId: 2 } };
+
+        expect(followTaskLink(shown)).not.toHaveBeenCalled();
     });
 });

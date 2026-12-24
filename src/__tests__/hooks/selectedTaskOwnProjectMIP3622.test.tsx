@@ -117,6 +117,7 @@ const serverHas: Record<number, number> = { 50: OWN, 51: OPEN };
 
 beforeEach(() => {
     vi.clearAllMocks();
+    serverHas[50] = OWN;
     idb.rows = [];
     loader.mockImplementation((async (_me: unknown, projectId: number, taskId: number) =>
         serverHas[taskId] === projectId ? [taskIn(taskId, projectId)] : []) as never);
@@ -170,6 +171,19 @@ describe("the selected task is loaded from its own project (MIP-3622)", () => {
         await select(view, 50);
 
         expect(askedFor(50)).toEqual([OWN]);
+    });
+
+    it("a name that matches the open project outranks an older copy", async () => {
+        const view = await setup();
+        await select(view, 50, OWN);
+        // The task has moved since that copy was loaded, and a link to its new place is followed.
+        serverHas[50] = OTHER;
+        await select(view, 50, OTHER);
+        loader.mockClear();
+
+        await openProject(view, OTHER);
+
+        expect(askedFor(50)).toEqual([OTHER]);
     });
 
     it("a task nothing is known about is asked for in the open project", async () => {

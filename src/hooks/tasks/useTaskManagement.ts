@@ -833,18 +833,24 @@ export const useTaskManagement = (
     };
 
     // The project to ask the server for a task in: `getTask` answers for that one only, and a
-    // chat thread or a link selects tasks of projects other than the open one. The table row is
-    // the newest word from the server; the open project is the last resort.
+    // chat thread or a link selects tasks of projects other than the open one. A named project
+    // that is also the open one settles it. Else the table row is the newest word from the
+    // server, and the open project is the last resort.
     const ownProjectId = (taskId: number, openProjectId: number): number => {
         const row = allTasks.find((t) => String(t.id) === String(taskId));
         const shown =
             String(currentPreviewTask?.id) === String(taskId) ? currentPreviewTask : undefined;
-        const named = namedProjectRef.current;
+        const named =
+            namedProjectRef.current?.taskId === taskId
+                ? namedProjectRef.current.projectId
+                : undefined;
+        if (named === openProjectId) return openProjectId;
         return (
             row?.projectId ??
             shown?.storedProjectId ??
             shown?.project?.projectId ??
-            (named?.taskId === taskId ? named.projectId : openProjectId)
+            named ??
+            openProjectId
         );
     };
 
