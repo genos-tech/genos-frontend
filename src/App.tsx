@@ -93,6 +93,7 @@ import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFro
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { inWebPart, tellApp } from "./features/webPart/webPart";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
 import { UiLanguageBridge } from "./hooks/common/UiLanguageBridge";
 import { UrlLinkModalProvider } from "./hooks/common/UrlLinkModalContext";
@@ -1000,6 +1001,11 @@ const AppBody = () => {
     useAppNavigateRequests(navigate);
     // `?settings=<tab>` opens Settings on that tab (MIP-2323).
     useSettingsDeepLink();
+    // A screen of the phone app (MIP-3500): the app has its own bars, notices and calls.
+    const webPart = inWebPart();
+    useEffect(() => {
+        if (webPart && !useUISM.isLoading) tellApp({ type: "ready" });
+    }, [webPart, useUISM.isLoading]);
 
     // Global Cmd-K / Ctrl-K Spotlight overlay. The hook owns open/close
     // state, the keyboard listener, the debounced query, and an `onAsk`
@@ -1596,16 +1602,20 @@ const AppBody = () => {
                                                 token into the module-level personal-GM-tags
                                                 store (fetch on token change / window focus). */}
                                                         <PersonalGMTagsBootstrap />
-                                                        <NotificationToastHost
-                                                            subscribeToasts={
-                                                                useNotif.subscribeToasts
-                                                            }
-                                                            onOpenIntent={openIntent}
-                                                        />
-                                                        <DesktopBrowserNotifyHint
-                                                            linkedApp={useNotif.linkedApp}
-                                                            userId={myself.userId}
-                                                        />
+                                                        {!webPart && (
+                                                            <NotificationToastHost
+                                                                subscribeToasts={
+                                                                    useNotif.subscribeToasts
+                                                                }
+                                                                onOpenIntent={openIntent}
+                                                            />
+                                                        )}
+                                                        {!webPart && (
+                                                            <DesktopBrowserNotifyHint
+                                                                linkedApp={useNotif.linkedApp}
+                                                                userId={myself.userId}
+                                                            />
+                                                        )}
                                                         <ServiceSwitchLoader />
                                                         <TopProgressBar />
                                                         <ServiceSwitcherOverlay
@@ -1726,14 +1736,16 @@ const AppBody = () => {
                                                         />
                                                         <RequestErrorSnackbar />
                                                         <SyncStatusBanner hidden={showApiDown} />
-                                                        <DemoWorkspaceSetupBanner
-                                                            accessToken={accessToken}
-                                                        />
+                                                        {!webPart && (
+                                                            <DemoWorkspaceSetupBanner
+                                                                accessToken={accessToken}
+                                                            />
+                                                        )}
                                                         <NonMemberMentionSnackbar
                                                             myself={myself}
                                                             socket={socketInstance}
                                                         />
-                                                        <BillingReturnSnackbar />
+                                                        {!webPart && <BillingReturnSnackbar />}
                                                         <ToastHost />
                                                         <ReportHost />
                                                         <SkillRunCardHost />
@@ -1753,9 +1765,13 @@ const AppBody = () => {
                                                         <AvatarContextProvider
                                                             value={avatarContextValue}
                                                         >
-                                                            <HuddleHost
-                                                                members={useTEM.teamMemberProfiles}
-                                                            />
+                                                            {!webPart && (
+                                                                <HuddleHost
+                                                                    members={
+                                                                        useTEM.teamMemberProfiles
+                                                                    }
+                                                                />
+                                                            )}
                                                         </AvatarContextProvider>
                                                         {isSwitchingTeam ? (
                                                             <SwitchingTeamScreen
@@ -1775,18 +1791,20 @@ const AppBody = () => {
                                                                 <SkipToContent />
                                                                 {/* One prompt, and not on the first
                                                                     screen of a new account (MIP-1866). */}
-                                                                <FirstScreenPrompt
-                                                                    masterEnabled={
-                                                                        useNotif.preferences
-                                                                            .masterEnabled
-                                                                    }
-                                                                    permission={
-                                                                        useNotif.permission
-                                                                    }
-                                                                    requestPermission={
-                                                                        useNotif.requestPermission
-                                                                    }
-                                                                />
+                                                                {!webPart && (
+                                                                    <FirstScreenPrompt
+                                                                        masterEnabled={
+                                                                            useNotif.preferences
+                                                                                .masterEnabled
+                                                                        }
+                                                                        permission={
+                                                                            useNotif.permission
+                                                                        }
+                                                                        requestPermission={
+                                                                            useNotif.requestPermission
+                                                                        }
+                                                                    />
+                                                                )}
                                                                 {/* Sidebar lives here (outside <Routes>) so it
                                 is mounted once for the whole authenticated
                                 shell. Switching services only swaps the
@@ -2089,38 +2107,40 @@ const AppBody = () => {
                                                                                                         width: "100vw",
                                                                                                     }}
                                                                                                 >
-                                                                                                    <Sidebar
-                                                                                                        myself={
-                                                                                                            myself
-                                                                                                        }
-                                                                                                        setMyself={
-                                                                                                            setMyself
-                                                                                                        }
-                                                                                                        socket={
-                                                                                                            socketInstance
-                                                                                                        }
-                                                                                                        useCM={
-                                                                                                            useCM
-                                                                                                        }
-                                                                                                        useIM={
-                                                                                                            useIM
-                                                                                                        }
-                                                                                                        useTEM={
-                                                                                                            useTEM
-                                                                                                        }
-                                                                                                        useUISM={
-                                                                                                            useUISM
-                                                                                                        }
-                                                                                                        onOpenGenos={
-                                                                                                            openGenosPage
-                                                                                                        }
-                                                                                                        onOpenHistory={
-                                                                                                            openHistory
-                                                                                                        }
-                                                                                                        onOpenTodo={
-                                                                                                            showTodoModal
-                                                                                                        }
-                                                                                                    />
+                                                                                                    {!webPart && (
+                                                                                                        <Sidebar
+                                                                                                            myself={
+                                                                                                                myself
+                                                                                                            }
+                                                                                                            setMyself={
+                                                                                                                setMyself
+                                                                                                            }
+                                                                                                            socket={
+                                                                                                                socketInstance
+                                                                                                            }
+                                                                                                            useCM={
+                                                                                                                useCM
+                                                                                                            }
+                                                                                                            useIM={
+                                                                                                                useIM
+                                                                                                            }
+                                                                                                            useTEM={
+                                                                                                                useTEM
+                                                                                                            }
+                                                                                                            useUISM={
+                                                                                                                useUISM
+                                                                                                            }
+                                                                                                            onOpenGenos={
+                                                                                                                openGenosPage
+                                                                                                            }
+                                                                                                            onOpenHistory={
+                                                                                                                openHistory
+                                                                                                            }
+                                                                                                            onOpenTodo={
+                                                                                                                showTodoModal
+                                                                                                            }
+                                                                                                        />
+                                                                                                    )}
                                                                                                     {/* The one main landmark of the signed-in app (MIP-1826). `display: contents` keeps the flex row's layout exactly as it was; the skip link's target stays a focusable div at its start. */}
                                                                                                     <Box
                                                                                                         component="main"
@@ -2200,27 +2220,29 @@ const AppBody = () => {
                                                                                                                     }
                                                                                                                 />
                                                                                                             )}
-                                                                                                            <Route
-                                                                                                                path="plans"
-                                                                                                                element={
-                                                                                                                    <FeatureErrorBoundary
-                                                                                                                        feature={
-                                                                                                                            t
-                                                                                                                                .app
-                                                                                                                                .features
-                                                                                                                                .plans
-                                                                                                                        }
-                                                                                                                    >
-                                                                                                                        <Suspense
-                                                                                                                            fallback={
-                                                                                                                                <RouteLoadingFallback />
+                                                                                                            {!webPart && (
+                                                                                                                <Route
+                                                                                                                    path="plans"
+                                                                                                                    element={
+                                                                                                                        <FeatureErrorBoundary
+                                                                                                                            feature={
+                                                                                                                                t
+                                                                                                                                    .app
+                                                                                                                                    .features
+                                                                                                                                    .plans
                                                                                                                             }
                                                                                                                         >
-                                                                                                                            <PlansHome />
-                                                                                                                        </Suspense>
-                                                                                                                    </FeatureErrorBoundary>
-                                                                                                                }
-                                                                                                            />
+                                                                                                                            <Suspense
+                                                                                                                                fallback={
+                                                                                                                                    <RouteLoadingFallback />
+                                                                                                                                }
+                                                                                                                            >
+                                                                                                                                <PlansHome />
+                                                                                                                            </Suspense>
+                                                                                                                        </FeatureErrorBoundary>
+                                                                                                                    }
+                                                                                                                />
+                                                                                                            )}
                                                                                                             {/* Design-system review page (MIP-1106).
                                                                                         URL only, no nav entry; English only. */}
                                                                                                             <Route
@@ -2578,22 +2600,24 @@ const AppBody = () => {
                                                                                                             </div>
                                                                                                         )}
                                                                                                     </Box>
-                                                                                                    <BottomTabBar
-                                                                                                        useCM={
-                                                                                                            useCM
-                                                                                                        }
-                                                                                                        useIM={
-                                                                                                            useIM
-                                                                                                        }
-                                                                                                        onOpenMore={() =>
-                                                                                                            setAccountSheetOpen(
-                                                                                                                true
-                                                                                                            )
-                                                                                                        }
-                                                                                                        onOpenTodo={
-                                                                                                            toggleTodoModal
-                                                                                                        }
-                                                                                                    />
+                                                                                                    {!webPart && (
+                                                                                                        <BottomTabBar
+                                                                                                            useCM={
+                                                                                                                useCM
+                                                                                                            }
+                                                                                                            useIM={
+                                                                                                                useIM
+                                                                                                            }
+                                                                                                            onOpenMore={() =>
+                                                                                                                setAccountSheetOpen(
+                                                                                                                    true
+                                                                                                                )
+                                                                                                            }
+                                                                                                            onOpenTodo={
+                                                                                                                toggleTodoModal
+                                                                                                            }
+                                                                                                        />
+                                                                                                    )}
                                                                                                     <MobileAccountSheet
                                                                                                         myself={
                                                                                                             myself
@@ -2628,13 +2652,14 @@ const AppBody = () => {
                                                                                                     {/* Hidden on the Genos page itself — a
                                                                                     "go to Genos" button there is dead
                                                                                     weight over the conversation. */}
-                                                                                                    {!isGenosPage && (
-                                                                                                        <MobileSpotlightFab
-                                                                                                            onPress={
-                                                                                                                openGenosPage
-                                                                                                            }
-                                                                                                        />
-                                                                                                    )}
+                                                                                                    {!isGenosPage &&
+                                                                                                        !webPart && (
+                                                                                                            <MobileSpotlightFab
+                                                                                                                onPress={
+                                                                                                                    openGenosPage
+                                                                                                                }
+                                                                                                            />
+                                                                                                        )}
                                                                                                 </Box>
                                                                                             </HistoryProvider>
                                                                                         </MentionGroupModalProvider>

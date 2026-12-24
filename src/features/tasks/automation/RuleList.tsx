@@ -18,6 +18,7 @@ import { MoreMenu, MoreMenuItem } from "../../../components/ui/MoreMenu";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { focusRing, g, type } from "../../../theme/tokens";
+import { canBuyHere } from "../../webPart/webPart";
 import { rowSx } from "../components/statuses/listStyles";
 import { MAX_RULES } from "./draft";
 import { isHidden, turnedOffCode, unnamedDestination } from "./helpers";
@@ -49,30 +50,34 @@ const PlanNote = ({ kept, onLeave }: { kept: boolean; onLeave: () => void }) => 
                 <Box component="h3" sx={{ ...type("title-sm"), m: 0 }}>
                     {words.planTitle}
                 </Box>
-                <Chip color="primary" size="sm" variant="soft">
-                    {plans.upgradeChip}
-                </Chip>
+                {canBuyHere() && (
+                    <Chip color="primary" size="sm" variant="soft">
+                        {plans.upgradeChip}
+                    </Chip>
+                )}
             </Box>
             <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>
                 {words.planBody}
                 {kept && ` ${words.planKept}`}
             </Box>
-            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5 }}>
-                <Button
-                    size="sm"
-                    sx={{ "@media (pointer: coarse)": { minHeight: 44 } }}
-                    onClick={() => {
-                        // The dialog would otherwise stay open on top of the plans page.
-                        onLeave();
-                        navigate("/workspace/plans");
-                    }}
-                >
-                    {plans.upgradeCta}
-                </Button>
-                <Box sx={{ ...type("body-xs"), color: g.text.secondary, flex: "1 1 12rem" }}>
-                    {plans.upgradeHint}
+            {canBuyHere() && (
+                <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5 }}>
+                    <Button
+                        size="sm"
+                        sx={{ "@media (pointer: coarse)": { minHeight: 44 } }}
+                        onClick={() => {
+                            // The dialog would otherwise stay open on top of the plans page.
+                            onLeave();
+                            navigate("/workspace/plans");
+                        }}
+                    >
+                        {plans.upgradeCta}
+                    </Button>
+                    <Box sx={{ ...type("body-xs"), color: g.text.secondary, flex: "1 1 12rem" }}>
+                        {plans.upgradeHint}
+                    </Box>
                 </Box>
-            </Box>
+            )}
         </Box>
     );
 };

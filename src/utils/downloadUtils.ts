@@ -1,3 +1,4 @@
+import { inWebPart, openInApp } from "../features/webPart/webPart";
 import { decodeTextBytes } from "./decodeText";
 import { mediaAuthHeaders, resolveProtectedMediaUrl } from "./mediaAuth";
 
@@ -53,6 +54,8 @@ export const resolveInsecureFileUrl = (url: string): Promise<string> =>
  */
 export const downloadFile = async (rawUrl: string, filename?: string): Promise<void> => {
     const url = upgradeInsecureUrl(rawUrl);
+    // The phone app has its own viewer, which can also save and share (MIP-3500).
+    if (inWebPart()) return openInApp(url);
     try {
         // Fetch the file as a blob to handle CORS and ensure proper download.
         // Two credentials, because either can be the one that works. The

@@ -628,6 +628,7 @@ export const ar: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "هذا مؤرشف وللقراءة فقط. ألغِ أرشفته لإجراء تغييرات.",
             actionFailed: "تعذّر إكمال الإجراء. يرجى المحاولة مرة أخرى.",
+            limitReachedInApp: "لقد وصلت إلى أحد حدود خطة فريقك.",
             limitReached: "لقد وصلت إلى حد خطتك. راجع الإعدادات ← الخطة والاستخدام.",
             messageSendFailed: "تعذّر إرسال رسالتك. يرجى المحاولة مرة أخرى.",
             noteNotSaved: "تعذّر حفظ آخر تغييراتك على هذه الملاحظة.",
@@ -6919,6 +6920,7 @@ export const ar: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "استيراد Markdown أو HTML",
             chooseFile: "اختر ملف .md أو .html…",
+            notOnPlanInApp: "صفحات HTML ليست ضمن خطة هذا الفريق.",
             notOnPlan:
                 "صفحات HTML متاحة في خطة Core وما فوقها. قم بالترقية من الإعدادات ← الخطة والاستخدام لاستيراد هذه الصفحة.",
             tooLarge: "حجم هذه الصفحة {size}، وهو أكبر من حد خطتك لصفحة HTML ({limit}).",

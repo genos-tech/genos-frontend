@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { canBuyHere } from "../../features/webPart/webPart";
 import { useTranslation } from "../../i18n";
 import {
     RequestErrorKind,
@@ -50,7 +51,9 @@ export const RequestErrorSnackbar = () => {
         ? ""
         : active.kind === "serverMessage"
           ? (active.text ?? "")
-          : t.app.snackbar[active.kind as TranslatedRequestErrorKind];
+          : active.kind === "limitReached" && !canBuyHere()
+            ? t.app.snackbar.limitReachedInApp
+            : t.app.snackbar[active.kind as TranslatedRequestErrorKind];
 
     return (
         <Toast

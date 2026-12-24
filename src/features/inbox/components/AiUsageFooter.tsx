@@ -29,6 +29,7 @@ import { withInbox } from "../../../i18n/sections/inbox";
 import { withSettings } from "../../../i18n/sections/settings";
 import { g, type } from "../../../theme/tokens";
 import type { InboxItemProps } from "../../../types/common";
+import { canBuyHere } from "../../webPart/webPart";
 import {
     getSourceState,
     getSwitchNotice,
@@ -273,7 +274,7 @@ const Switch = ({
                         : failure.reason === "plan"
                           ? c.planNeeded
                           : (failure.error ?? c.failed)}
-                    {failure.reason === "plan" && (
+                    {failure.reason === "plan" && canBuyHere() && (
                         <>
                             {" "}
                             <Link

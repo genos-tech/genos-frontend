@@ -27,6 +27,7 @@ import { TaskNoteProps } from "../../../../types/notes";
 import { decodeTextBytes } from "../../../../utils/decodeText";
 import { fetchMediaText } from "../../../../utils/downloadUtils";
 import { formatBytes } from "../../../../utils/uploadLimits";
+import { canBuyHere } from "../../../webPart/webPart";
 import type { DataUriImageWarning } from "../services/importDataUriImages";
 import {
     htmlTitleOf,
@@ -393,12 +394,15 @@ export const ModalImportMarkdown = ({
     // An HTML page is stored as a page, never parsed into blocks (MIP-2215). The server applies the
     // plan, the size and the rate; this only says up front what it can know, so a Free member or a page
     // over the limit is told before anything is sent.
+    const notOnPlan = canBuyHere()
+        ? t.notes.htmlImport.notOnPlan
+        : t.notes.htmlImport.notOnPlanInApp;
     const htmlBytes = fileIsHtml && fileText != null ? new Blob([fileText]).size : 0;
     const htmlBlocker: string | null =
         !fileIsHtml || !htmlLimit.enabled
             ? null
             : htmlLimit.maxBytes == null
-              ? t.notes.htmlImport.notOnPlan
+              ? notOnPlan
               : htmlBytes > htmlLimit.maxBytes
                 ? fmt(t.notes.htmlImport.tooLarge, {
                       size: formatBytes(htmlBytes),
@@ -442,7 +446,7 @@ export const ModalImportMarkdown = ({
             target,
         });
         if (result.status === "not-on-plan") {
-            setError(t.notes.htmlImport.notOnPlan);
+            setError(notOnPlan);
             return;
         }
         if (result.status === "refused") {

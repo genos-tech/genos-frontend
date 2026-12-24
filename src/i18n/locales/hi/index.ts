@@ -651,6 +651,7 @@ export const hi: DeepPartial<FullMessages> = {
             requestFailed: "अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "यह संग्रहित है और केवल-पढ़ने योग्य है। बदलाव के लिए इसका संग्रह हटाएँ।",
+            limitReachedInApp: "आप अपनी टीम के प्लान की एक सीमा तक पहुँच गए हैं।",
             limitReached:
                 "आप अपनी योजना की सीमा तक पहुँच गए हैं। विवरण के लिए सेटिंग्स → प्लान और उपयोग देखें।",
             actionFailed: "कार्य पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
@@ -6908,6 +6909,7 @@ export const hi: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "Markdown या HTML आयात करें",
             chooseFile: ".md या .html फ़ाइल चुनें…",
+            notOnPlanInApp: "HTML पेज इस टीम के प्लान में शामिल नहीं हैं।",
             notOnPlan:
                 "HTML पेज Core प्लान और उससे ऊपर में उपलब्ध हैं। इस पेज को इंपोर्ट करने के लिए सेटिंग्स → प्लान और उपयोग में अपग्रेड करें।",
             tooLarge:

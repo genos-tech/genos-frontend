@@ -1,0 +1,315 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+    cameFrom,
+    canBuyHere,
+    enterWebPart,
+    FROM_APP_EVENT,
+    inWebPart,
+    openInApp,
+    tokenFromApp,
+} from "../features/webPart/webPart";
+import { readWebPartAddress } from "../features/webPart/webPartAddress";
+import WebPartEntry from "../features/webPart/WebPartEntry";
+import WebPartGuard from "../features/webPart/WebPartGuard";
+import { refreshSession } from "../services/refreshSession";
+import { downloadFile } from "../utils/downloadUtils";
+
+const apiGet = vi.hoisted(() => vi.fn());
+vi.mock("../services/api", async (original) => ({
+    ...(await original<typeof import("../services/api")>()),
+    authApi: (token: string | null) => (token ? { get: apiGet } : undefined),
+}));
+
+const said: { type: string; url?: string }[] = [];
+/** The app around the page: it hears what the page says, and answers a token question. */
+const startApp = (token: string | null | "silent") => {
+    window.ReactNativeWebView = {
+        postMessage: (message) => {
+            const heard = JSON.parse(message);
+            said.push(heard);
+            if (heard.type === "need-token" && token !== "silent") answer(token);
+        },
+    };
+};
+const answer = (token: string | null) =>
+    window.dispatchEvent(
+        new MessageEvent(FROM_APP_EVENT, {
+            data: JSON.stringify(
+                token ? { type: "token", accessToken: token } : { type: "token-unavailable" }
+            ),
+        })
+    );
+const jwt = (minutes: number, mark = "a") =>
+    `h.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + minutes * 60, mark }))}.s`;
+
+beforeEach(() => {
+    said.length = 0;
+    sessionStorage.clear();
+    localStorage.clear();
+    apiGet.mockReset();
+});
+afterEach(() => {
+    delete window.ReactNativeWebView;
+    delete document.documentElement.dataset.webPart;
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+});
+
+describe("in a browser", () => {
+    it("is never a web part, even with the mark in storage", () => {
+        sessionStorage.setItem("genos-web-part", "screen");
+        expect(inWebPart()).toBe(false);
+        expect(canBuyHere()).toBe(true);
+    });
+
+    it("renews with the cookie, as before", async () => {
+        const fetched = vi.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({ access: "from-cookie" }),
+        });
+        vi.stubGlobal("fetch", fetched);
+        expect(await refreshSession()).toEqual({ kind: "ok", access: "from-cookie" });
+        expect(fetched.mock.calls[0][1]).toMatchObject({ credentials: "include" });
+    });
+
+    it("is not changed by another company's web view, which never opens /app", () => {
+        startApp("silent");
+        expect(inWebPart()).toBe(false);
+    });
+});
+
+describe("the token from the app", () => {
+    beforeEach(() => enterWebPart("screen"));
+
+    it("comes from the app and never from the cookie", async () => {
+        const fetched = vi.fn();
+        vi.stubGlobal("fetch", fetched);
+        const token = jwt(30);
+        startApp(token);
+        expect(await refreshSession()).toEqual({ kind: "ok", access: token });
+        expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it("is asked for again when the app hands out the same one that is about to end", async () => {
+        const old = jwt(4, "old");
+        startApp(old);
+        await refreshSession();
+        expect(await refreshSession()).toEqual({ kind: "transient" });
+        const fresh = jwt(30, "fresh");
+        startApp(fresh);
+        expect(await refreshSession()).toEqual({ kind: "ok", access: fresh });
+    });
+
+    it("missing is no sign-out", async () => {
+        startApp(null);
+        expect(await refreshSession()).toEqual({ kind: "transient" });
+    });
+
+    it("is not waited for without an end, and other messages are no answer", async () => {
+        vi.useFakeTimers();
+        startApp("silent");
+        const asked = tokenFromApp();
+        window.dispatchEvent(new MessageEvent(FROM_APP_EVENT, { data: "{" }));
+        window.dispatchEvent(new MessageEvent(FROM_APP_EVENT, { data: "null" }));
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(await asked).toBeNull();
+    });
+});
+
+describe("the address", () => {
+    it("gives the page, the team and the view", () => {
+        expect(
+            readWebPartAddress("/app/workspace/notes/my/12", "?team=t1&lang=ja&x=1", "#b")
+        ).toEqual({ address: "/workspace/notes/my/12?x=1#b", team: "t1", view: "screen" });
+        expect(
+            readWebPartAddress("/app/workspace/tasks/project/1/task/2", "?view=description", "")
+        ).toEqual({
+            address: "/workspace/tasks/project/1/task/2",
+            team: null,
+            view: "description",
+        });
+    });
+
+    it.each([
+        "/app/workspace/plans",
+        "/app/workspace",
+        "/app/workspace/notesx",
+        "/app/signin",
+        "/app//evil.example/workspace/notes",
+        "/workspace/notes/my/1",
+    ])("refuses %s", (path) => expect(readWebPartAddress(path, "", "")).toBeNull());
+});
+
+const Here = () => {
+    const { pathname } = useLocation();
+    return <p data-testid="here">{pathname}</p>;
+};
+
+describe("the entry", () => {
+    const open = (path: string) =>
+        render(
+            <MemoryRouter initialEntries={[path]}>
+                <Routes>
+                    <Route element={<WebPartEntry />} path="/app/*" />
+                    <Route element={<Here />} path="*" />
+                </Routes>
+            </MemoryRouter>
+        );
+    const me = { id: "u1", username: "Sam", email: "s@example.com", ts_created_at: "" };
+    const teams = [
+        { teamId: "guest", teamName: "Other", isGuest: true },
+        { teamId: "t1", teamName: "One" },
+        { teamId: "t2", teamName: "Two" },
+    ];
+    beforeEach(() => {
+        apiGet.mockImplementation(async (url: string) => ({
+            data: url.startsWith("/user/me/") ? me : teams,
+        }));
+    });
+
+    it("signs the page in and goes on to the note, in the app's team", async () => {
+        startApp(jwt(30));
+        open("/app/workspace/notes/my/12?team=t2");
+        expect((await screen.findByTestId("here")).textContent).toBe("/workspace/notes/my/12");
+        expect(localStorage.getItem("userId")).toBe("u1");
+        expect(localStorage.getItem("teamId")).toBe("t2");
+        expect(inWebPart()).toBe(true);
+        expect(canBuyHere()).toBe(false);
+        // The token itself is written nowhere.
+        expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }])).not.toContain("h.");
+    });
+
+    it("opens what a guest was given from a team of their own", async () => {
+        startApp(jwt(30));
+        open("/app/workspace/notes/task/project/0/task/0/note/3?team=guest");
+        await screen.findByTestId("here");
+        expect(localStorage.getItem("teamId")).toBe("t1");
+    });
+
+    it.each([
+        ["a team that is not theirs", "/app/workspace/notes/my/12?team=nope", jwt(30)],
+        ["no token", "/app/workspace/notes/my/12?team=t1", null],
+        ["a page that is not for the app", "/app/workspace/plans", jwt(30)],
+    ])("offers to try again with %s", async (_what, path, token) => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        startApp(token);
+        open(path);
+        expect(await screen.findByRole("button")).toBeTruthy();
+        expect(inWebPart()).toBe(false);
+        expect(localStorage.getItem("isSigningIn")).toBeNull();
+        expect(said.at(-1)).toEqual({ type: "ready" });
+    });
+});
+
+describe("the guard", () => {
+    let go: (to: string) => void = () => {};
+    const Mover = () => {
+        go = useNavigate();
+        return null;
+    };
+    const mount = () => {
+        startApp("silent");
+        enterWebPart("screen");
+        return render(
+            <MemoryRouter initialEntries={["/workspace/notes/my/1"]}>
+                <WebPartGuard />
+                <Mover />
+                <Here />
+            </MemoryRouter>
+        );
+    };
+    const here = () => screen.getByTestId("here").textContent;
+
+    it("stays on notes, and hands any other page to the app", async () => {
+        mount();
+        act(() => go("/workspace/notes/my/2"));
+        expect(here()).toBe("/workspace/notes/my/2");
+        expect(said).toEqual([]);
+        act(() => go("/workspace/chat/dm/5?m=1"));
+        await waitFor(() => expect(here()).toBe("/workspace/notes/my/2"));
+        expect(said).toEqual([
+            { type: "open-link", url: "http://localhost:3000/workspace/chat/dm/5?m=1" },
+        ]);
+    });
+
+    it("never goes to the plans page and says nothing about it", async () => {
+        mount();
+        act(() => go("/workspace/plans#credit-packs"));
+        await waitFor(() => expect(here()).toBe("/workspace/notes/my/1"));
+        expect(said).toEqual([]);
+    });
+
+    it("asks the app to go back when the page signs out", () => {
+        mount();
+        act(() => go("/signin"));
+        expect(said).toEqual([{ type: "close" }]);
+    });
+
+    it("opens no window itself, and gives `window.open` back", () => {
+        const original = window.open;
+        const { unmount } = mount();
+        expect(window.open("https://example.com/a")).toBeNull();
+        expect(said).toEqual([{ type: "open-link", url: "https://example.com/a" }]);
+        unmount();
+        expect(window.open).toBe(original);
+    });
+
+    it("hands a file to the app by the address it came from", async () => {
+        mount();
+        window.open(cameFrom("blob:http://localhost/1", "https://api.example.com/media/a.pdf"));
+        await downloadFile("https://api.example.com/media/b.pdf", "b.pdf");
+        expect(said).toEqual([
+            { type: "open-link", url: "https://api.example.com/media/a.pdf" },
+            { type: "open-link", url: "https://api.example.com/media/b.pdf" },
+        ]);
+    });
+
+    it("ignores what is no address", () => {
+        startApp("silent");
+        expect(() => openInApp("http://")).not.toThrow();
+        expect(said).toEqual([]);
+    });
+});
+
+describe("no way to buy in the app", () => {
+    /** The pages that sell are not drawn there at all, and the guard turns their address back. */
+    const SELLERS = [
+        "features/billing/",
+        "services/billingApi.ts",
+        "components/layout/settings/PlanUsageSection.tsx",
+        "features/webPart/",
+        "lp/",
+        "main.tsx",
+    ];
+    const sources = (dir: string): string[] =>
+        readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+            const path = join(dir, entry.name);
+            if (entry.isDirectory()) return entry.name === "__tests__" ? [] : sources(path);
+            return /\.tsx?$/.test(entry.name) ? [path] : [];
+        });
+
+    it("every other file that leads to the plans page asks `canBuyHere` first", () => {
+        const root = join(__dirname, "..");
+        const missing = sources(root)
+            .filter((path) => {
+                const name = path.slice(root.length + 1).replace(/\\/g, "/");
+                if (SELLERS.some((one) => name.startsWith(one))) return false;
+                const code = readFileSync(path, "utf8")
+                    .replace(/\/\*[\s\S]*?\*\//g, "")
+                    .replace(/^\s*\/\/.*$/gm, "");
+                return (
+                    /workspace\/plans|\bPLANS_PATH|CREDIT_PACKS_PATH|openBillingPortal|startCheckout/.test(
+                        code
+                    ) && !code.includes("canBuyHere()")
+                );
+            })
+            .map((path) => path.slice(root.length + 1));
+        expect(missing).toEqual([]);
+    });
+});

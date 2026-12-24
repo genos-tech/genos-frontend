@@ -1586,3 +1586,31 @@ body
 :root[data-keyboard-open] .bottom-tab-bar {
     display: none !important;
 }
+
+/* ==========================================================================
+   Inside a screen of the phone app (MIP-3500)
+   --------------------------------------------------------------------------
+   `features/webPart` sets `data-web-part` on <html>. There is no tab bar to keep room for.
+   "description" shows a task's or milestone's description alone.
+   ========================================================================== */
+:root[data-web-part] {
+    --BottomTabBar-height: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-web-part="description"]
+    :is(
+        .mobile-overlay-bar,
+        :has(+ [data-preview-part="header"]),
+        [data-preview-part="header"],
+        [data-preview-part="tabs"],
+        [data-preview-part="main"] > :not([data-preview-part="description"])
+    ) {
+    display: none;
+}
+
+:root[data-web-part="description"] [data-preview-part="main"],
+:root[data-web-part="description"] [data-preview-part="description"] {
+    background: none;
+    border: 0;
+    padding: 0;
+}

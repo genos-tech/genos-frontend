@@ -71,6 +71,7 @@ import { BlockedPeopleSection } from "../../features/safety/BlockedPeopleSection
 import { PasskeySection } from "../../features/security/PasskeySection";
 import { SignedInPhonesSection } from "../../features/security/SignedInPhonesSection";
 import { TwoFactorSection } from "../../features/security/TwoFactorSection";
+import { canBuyHere } from "../../features/webPart/webPart";
 import { useAnalyticsPreferences } from "../../hooks/common/analyticsPreferenceState";
 import {
     MAX_PINNED_BUBBLE_ACTIONS,
@@ -2071,7 +2072,10 @@ export const SettingsModal = ({
                         }}
                         onScroll={(e) => updateStripFade(e.currentTarget)}
                     >
-                        {SETTINGS_TABS.filter((def) => def.enabled).map(({ key, Icon, label }) => (
+                        {SETTINGS_TABS.filter(
+                            // Plans are for sale there: not in the phone app (MIP-3500).
+                            (def) => def.enabled && (def.key !== "planUsage" || canBuyHere())
+                        ).map(({ key, Icon, label }) => (
                             <Tab
                                 key={key}
                                 sx={isMobile ? [SIDEBAR_TAB_SX, PHONE_TAB_SX] : SIDEBAR_TAB_SX}
@@ -2091,16 +2095,18 @@ export const SettingsModal = ({
                             <PrivacySection />
                         </Stack>
                     </TabPanel>
-                    <TabPanel data-guide-id="planUsage" sx={PANEL_SX} value="planUsage">
-                        <Stack spacing={2}>
-                            {/* "Compare plans" navigates to /workspace/plans;
+                    {canBuyHere() && (
+                        <TabPanel data-guide-id="planUsage" sx={PANEL_SX} value="planUsage">
+                            <Stack spacing={2}>
+                                {/* "Compare plans" navigates to /workspace/plans;
                                 close the modal so it doesn't sit on top. */}
-                            <PlanUsageSection
-                                onNavigateAway={onClose}
-                                onOpenCreditUsage={() => setTab("aiCreditUsage")}
-                            />
-                        </Stack>
-                    </TabPanel>
+                                <PlanUsageSection
+                                    onNavigateAway={onClose}
+                                    onOpenCreditUsage={() => setTab("aiCreditUsage")}
+                                />
+                            </Stack>
+                        </TabPanel>
+                    )}
                     <TabPanel data-guide-id="aiCreditUsage" sx={PANEL_SX} value="aiCreditUsage">
                         <AiCreditUsageSection onNavigateAway={onClose} />
                     </TabPanel>

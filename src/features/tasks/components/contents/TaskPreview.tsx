@@ -1370,6 +1370,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                                 <TaskCustomBarBlock taskBodySaved={taskEditState.taskBodySaved} />
                             </Stack>
                             <Box
+                                data-preview-part="description"
                                 sx={{
                                     p: 2,
                                     borderRadius: "12px",
@@ -3208,6 +3209,7 @@ const MilestonePreviewInner = ({
                         <TaskCustomBarBlock taskBodySaved={bodySaved} />
                     </Stack>
                     <Box
+                        data-preview-part="description"
                         sx={{
                             p: 2,
                             borderRadius: "12px",
