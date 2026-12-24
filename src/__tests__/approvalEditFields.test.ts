@@ -97,6 +97,13 @@ describe("the allow-list table (pinned to genos-api approval_edits.EDITABLE_FIEL
         ]);
     });
 
+    it("chat writes: the words, never the chat or the message; a delete has nothing", () => {
+        const words = { body_text: ["body", true, null, false] };
+        expect(shape("send_chat_message")).toEqual(words);
+        expect(shape("edit_chat_message")).toEqual(words);
+        expect(EDITABLE_FIELDS.delete_chat_message).toBeUndefined();
+    });
+
     it("comments, notes and to-dos", () => {
         expect(shape("add_comment")).toEqual({ body_text: ["body", true, null, false] });
         expect(shape("update_comment")).toEqual({ body_text: ["body", true, null, false] });
@@ -133,6 +140,8 @@ describe("the allow-list table (pinned to genos-api approval_edits.EDITABLE_FIEL
                 "create_note",
                 "create_task",
                 "create_todo_item",
+                "edit_chat_message",
+                "send_chat_message",
                 "update_comment",
                 "update_note",
                 "update_task",

@@ -34,6 +34,12 @@
 // edit mode Reject is the plain one. Keys follow the edit mode: Escape closes
 // the field and goes no further, Enter is a new line and never rejects.
 //
+// CHAT WRITES (MIP-3519). A pending event with a `chat` key (the assistant sending,
+// editing or deleting a chat message) asks its own question, draws `approval/
+// ChatWritePreview` and names its buttons for the act. Everything else here (edit,
+// reject, a refused attempt) is the same card. `chat.out_of_date` leaves only Reject:
+// the server would refuse the approval. Without `chat` nothing changes.
+//
 // CAN'T BE UNDONE. When the pending event says `undoable === false`, a small chip
 // (`approval/UndoChip`) tells the person BEFORE they approve, with the reason. Only
 // `false` is a claim; absent (older backend) or `true` shows nothing.
@@ -60,6 +66,8 @@ import { BulkRowField, EditFieldList } from "./approval/ApprovalEditFields";
 import { controlSx } from "./approval/approvalEditFieldsHelpers";
 import { getApprovalRenderer } from "./approval/approvalRenderers";
 import { BulkUpdatePreview } from "./approval/BulkUpdatePreview";
+import { readChatCard } from "./approval/chatCardFacts";
+import { ChatWritePreview } from "./approval/ChatWritePreview";
 import { withoutEditable } from "./approval/editableFields";
 import { UndoChip } from "./approval/UndoChip";
 import { useApprovalEdit } from "./approval/useApprovalEdit";
@@ -96,6 +104,8 @@ export const ApprovalCard = ({
     const args = pending.arguments || {};
     const argEntries = Object.entries(args);
     const PreviewRenderer = getApprovalRenderer(pending.tool_name, args);
+    const chat = readChatCard(pending.chat);
+    const outOfDate = Boolean(chat?.outOfDate);
     const edit = useApprovalEdit({
         tool: pending.tool_name,
         args,
@@ -112,7 +122,7 @@ export const ApprovalCard = ({
     const [reasonOpen, setReasonOpen] = useState(false);
     const [reason, setReason] = useState("");
 
-    const canEdit = edit.fields.length > 0;
+    const canEdit = edit.fields.length > 0 && !outOfDate;
     const editing = canEdit && edit.editing;
     const isBulk = pending.tool_name === "update_tasks_bulk";
     // The reason field and edit mode are never open together.
@@ -188,59 +198,76 @@ export const ApprovalCard = ({
         if (why) onReject(why);
         else onReject();
     };
+    const words = t.agentApproval.chatWrite;
+    const question =
+        chat &&
+        {
+            send: chat.thread ? words.replyTitle : words.sendTitle,
+            edit: words.editTitle,
+            delete: words.deleteTitle,
+        }[chat.action];
+    const approveWords =
+        chat && { send: words.send, edit: words.saveChange, delete: words.delete }[chat.action];
+    const approveColor = !chat ? "success" : chat.action === "delete" ? "danger" : "primary";
+    const rejectWords = chat?.action === "delete" && !outOfDate ? words.keep : rejectLabel;
+
     const reasonId = `${idPrefix}-reject-reason`;
     const reasonHintId = `${idPrefix}-reject-reason-hint`;
     const reasonCountId = `${idPrefix}-reject-reason-count`;
     const nearCap = reason.length >= REJECT_REASON_MAX - 100;
 
-    const preview =
-        isBulk && editing ? (
-            <BulkUpdatePreview
-                args={shownArgs}
-                editor={{
-                    has: (row, field) =>
-                        edit.fields.some((f) => f.row === row && f.field === field),
-                    render: (row, field) => (
-                        <BulkRowField
-                            args={args}
-                            edit={edit}
-                            idPrefix={idPrefix}
-                            name={field}
-                            row={row}
-                        />
-                    ),
+    const preview = chat ? (
+        <ChatWritePreview
+            chat={chat}
+            editing={editing}
+            proposed={typeof args.body_text === "string" ? args.body_text : undefined}
+        />
+    ) : isBulk && editing ? (
+        <BulkUpdatePreview
+            args={shownArgs}
+            editor={{
+                has: (row, field) => edit.fields.some((f) => f.row === row && f.field === field),
+                render: (row, field) => (
+                    <BulkRowField
+                        args={args}
+                        edit={edit}
+                        idPrefix={idPrefix}
+                        name={field}
+                        row={row}
+                    />
+                ),
+            }}
+        />
+    ) : PreviewRenderer ? (
+        // A backend that predicts undo says it once, in the chip below: the
+        // previews that used to say "cannot be undone" themselves stop.
+        <PreviewRenderer args={shownArgs} undoKnown={pending.undoable !== undefined} />
+    ) : (
+        argEntries.length > 0 && (
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 0.15,
+                    mb: 0.75,
+                    fontSize: "0.9375rem",
+                    fontFamily: "monospace",
+                    opacity: 0.9,
                 }}
-            />
-        ) : PreviewRenderer ? (
-            // A backend that predicts undo says it once, in the chip below: the
-            // previews that used to say "cannot be undone" themselves stop.
-            <PreviewRenderer args={shownArgs} undoKnown={pending.undoable !== undefined} />
-        ) : (
-            argEntries.length > 0 && (
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 0.15,
-                        mb: 0.75,
-                        fontSize: "0.9375rem",
-                        fontFamily: "monospace",
-                        opacity: 0.9,
-                    }}
-                >
-                    {Object.entries(shownArgs).map(([k, v]) => (
-                        <Box key={k} sx={{ display: "flex", gap: 0.5 }}>
-                            <Box component="span" sx={{ opacity: 0.8 }}>
-                                {k}:
-                            </Box>
-                            <Box component="span" sx={{ flex: 1, wordBreak: "break-word" }}>
-                                {typeof v === "string" ? v : JSON.stringify(v)}
-                            </Box>
+            >
+                {Object.entries(shownArgs).map(([k, v]) => (
+                    <Box key={k} sx={{ display: "flex", gap: 0.5 }}>
+                        <Box component="span" sx={{ opacity: 0.8 }}>
+                            {k}:
                         </Box>
-                    ))}
-                </Box>
-            )
-        );
+                        <Box component="span" sx={{ flex: 1, wordBreak: "break-word" }}>
+                            {typeof v === "string" ? v : JSON.stringify(v)}
+                        </Box>
+                    </Box>
+                ))}
+            </Box>
+        )
+    );
 
     return (
         <Box
@@ -257,18 +284,24 @@ export const ApprovalCard = ({
             }}
             onKeyDown={onKeyDown}
         >
-            <Typography
-                level="body-sm"
-                sx={{
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.04em",
-                    color: g.warning.text,
-                    mb: 0.5,
-                }}
-            >
-                {titleText}
-            </Typography>
+            {question ? (
+                <Typography level="title-sm" sx={{ color: g.text.primary, mb: 0.5 }}>
+                    {question}
+                </Typography>
+            ) : (
+                <Typography
+                    level="body-sm"
+                    sx={{
+                        fontWeight: 700,
+                        textTransform: "uppercase",
+                        letterSpacing: "0.04em",
+                        color: g.warning.text,
+                        mb: 0.5,
+                    }}
+                >
+                    {titleText}
+                </Typography>
+            )}
 
             {editing && edit.refused ? (
                 // A role=alert that arrives with the card is announced when it
@@ -298,7 +331,8 @@ export const ApprovalCard = ({
                 </Box>
             ) : null}
 
-            {editing ? (
+            {/* A chat card's one field needs no instructions. */}
+            {editing && !chat ? (
                 <Typography level="body-xs" sx={{ color: g.text.secondary, mb: 0.5 }}>
                     {t.agentApproval.edit.hint}
                 </Typography>
@@ -312,7 +346,8 @@ export const ApprovalCard = ({
                 </Box>
             ) : null}
 
-            <UndoChip pending={pending} />
+            {/* A chat card says this in its own words. */}
+            {chat ? null : <UndoChip pending={pending} />}
 
             {reasoning ? (
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25, mb: 0.75 }}>
@@ -378,18 +413,19 @@ export const ApprovalCard = ({
             ) : null}
 
             <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 0.75 }}>
-                {reasoning ? null : (
+                {reasoning || outOfDate ? null : (
                     <Button
-                        color="success"
+                        color={approveColor}
                         disabled={editing && edit.blocked}
                         size="sm"
                         sx={{ fontSize: "0.9375rem" }}
                         variant="solid"
                         onClick={approve}
                     >
-                        {editing && edit.changeCount > 0
-                            ? t.agentApproval.edit.approveWithChanges
-                            : approveLabel}
+                        {approveWords ??
+                            (editing && edit.changeCount > 0
+                                ? t.agentApproval.edit.approveWithChanges
+                                : approveLabel)}
                     </Button>
                 )}
                 {canEdit && !editing && !reasoning ? (
@@ -423,7 +459,7 @@ export const ApprovalCard = ({
                     variant="outlined"
                     onClick={reasoning ? rejectWithReason : () => onReject()}
                 >
-                    {rejectLabel}
+                    {rejectWords}
                 </Button>
                 {reasoning ? (
                     <Button

@@ -29,6 +29,7 @@ export type FieldLabelKey =
     | "addToEnd"
     | "addToStart"
     | "comment"
+    | "message"
     | "content"
     | "notes"
     | "priority"
@@ -124,6 +125,8 @@ export const EDITABLE_FIELDS: Record<string, Record<string, FieldSpec>> = {
     },
     add_comment: { body_text: body("comment", true) },
     update_comment: { body_text: body("comment", true) },
+    send_chat_message: { body_text: body("message", true) },
+    edit_chat_message: { body_text: body("message", true) },
     create_note: { title: title(NOTE_TITLE), content_text: body("content") },
     update_note: { title: title(NOTE_TITLE), content_text: body("content") },
     // A to-do's day cannot be emptied (create: it would mean "today", update:
