@@ -53,6 +53,7 @@ import {
     ProjectTemplateDefaults,
     saveProjectTemplateDefault,
 } from "../../services/projectTemplateDefaults";
+import { resumeKeepingUnsavedBodies } from "../../services/unsavedTaskBody";
 import {
     updateProjectOptions,
     updateTagOptions,
@@ -842,6 +843,9 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
             } as TaskProps);
         }
     }, [useTM.initialEmptyTaskId, seedWithRef, loadWithRef]);
+
+    // A form opened now belongs to the session that is signed in now, so its draft is kept.
+    useEffect(resumeKeepingUnsavedBodies, []);
 
     // Persist the draft to localStorage on every meaningful change, but
     // DEBOUNCED — `JSON.stringify(body)` + `localStorage.setItem` on every

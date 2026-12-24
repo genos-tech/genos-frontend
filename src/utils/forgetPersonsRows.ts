@@ -4,7 +4,7 @@ import { resetProjectScopes } from "../features/tasks/state/projectStatusScopeSt
 
 /**
  * What this page still holds in memory after a sign-out that does not reload it: the one made
- * here (`useSignOut`) and the one heard from another tab (`AuthContext`).
+ * here (`clearSignedOutSession`) and the one heard from another tab (`AuthContext`).
  */
 export const forgetPersonsRows = (): void => {
     // The statuses the next person's rows hold are not this person's (MIP-2000).

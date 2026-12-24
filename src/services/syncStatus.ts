@@ -15,6 +15,9 @@ import { useSyncExternalStore } from "react";
  *   - the loaders report `report(scope, ok)`; `refreshAllData` brackets a run
  *     with `begin()` / `end()`;
  *   - `SyncStatusBanner` reads `failed` (quiet, Retry);
+ *   - while a boot scope is failed, `retry` also runs by itself, after 5 s and then
+ *     twice as long each time up to a minute (MIP-3665): the banner goes once the
+ *     API answers again, with no click and no reload;
  *   - an EMPTY surface asks `useSyncFailed(scope)` and shows `ErrorState`
  *     instead of "No X yet". A surface with rows ignores it: a warm cache keeps
  *     its data (MIP-973).
@@ -85,6 +88,32 @@ const listeners = new Set<() => void>();
 const set = (next: SyncStatusSnapshot) => {
     snapshot = next;
     listeners.forEach((l) => l());
+    planRetry();
+};
+
+// The retry that runs by itself: one timer at a time, none while a run is going.
+const FIRST_RETRY_MS = 5_000;
+const MAX_RETRY_MS = 60_000;
+let retryWait = FIRST_RETRY_MS;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+const dropRetryTimer = () => {
+    if (retryTimer !== null) clearTimeout(retryTimer);
+    retryTimer = null;
+};
+
+const planRetry = () => {
+    if (!snapshot.failed.some(isBootScope)) {
+        dropRetryTimer();
+        retryWait = FIRST_RETRY_MS;
+        return;
+    }
+    if (retryTimer !== null || snapshot.syncing || !retryFn) return;
+    retryTimer = setTimeout(() => {
+        retryTimer = null;
+        retryWait = Math.min(retryWait * 2, MAX_RETRY_MS);
+        syncStatus.retry();
+    }, retryWait);
 };
 
 // Loads in flight per scope (a count: the notes lists and the flags read are not
@@ -253,6 +282,8 @@ export const syncStatus = {
 
     setRetry: (fn: (() => void | Promise<void>) | null) => {
         retryFn = fn;
+        if (fn) planRetry();
+        else dropRetryTimer();
     },
 
     /** Re-run the sync. A no-op while one is already running (the banner and the
@@ -285,6 +316,8 @@ export const syncStatus = {
         loads.clear();
         runs = 0;
         retryFn = null;
+        dropRetryTimer();
+        retryWait = FIRST_RETRY_MS;
         snapshot = { syncing: false, failed: EMPTY, episode: 0, inFlight: EMPTY, answered: EMPTY };
         listeners.forEach((l) => l());
     },
