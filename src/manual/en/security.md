@@ -28,6 +28,17 @@ A passkey lets you sign in with Face ID, Touch ID, a fingerprint or your device 
 - If you sign in with Google or GitHub, you have no password to confirm. Genos asks for a passkey you already have. If you have none yet, sign out, sign in again and add the passkey within 5 minutes.
 - If your browser can't create passkeys, use Safari, Chrome or Edge.
 
+## Signed-in phones
+
+Settings > **Security** > **Signed-in phones** lists the phones where you are signed in to the Genos app, with when each one signed in and when it was last used. The app is not available to download yet.
+
+- **Sign out one phone:** choose **Sign out** on its row.
+- **Sign out all of them:** choose **Sign out all phones** (shown when there is more than one). The browser you are using stays signed in.
+- Genos asks you to confirm it's you first. The phone shows the sign-in screen the next time it goes online, within 30 minutes.
+- Genos does not store the phone's name. Tell two phones apart by when they signed in and were last used.
+- A phone you don't use for a long time is signed out by itself.
+- This list is about the phone app only. It does not show browsers.
+
 ## Two-step verification
 
 Two-step verification makes Genos ask for a 6-digit code from an authenticator app after your password. A stolen or guessed password alone can no longer open your account.
@@ -51,6 +62,8 @@ After 5 wrong codes in a row (a passkey that fails at this step counts too), the
 
 ## If you lose your phone
 
+If you were signed in to the Genos app on it, sign it out in Settings > **Security** > **Signed-in phones**.
+
 If your phone held a passkey, sign in another way and remove that passkey in Settings > **Security**. A synced passkey is also available on a new phone that uses the same password manager.
 
 If you use two-step verification:
@@ -63,7 +76,7 @@ If you have lost your recovery codes too, email genos.support@genosai.dev. Suppo
 
 ## Your password is asked again
 
-Before you add an API key or a webhook, connect an AI app, give a connected app more access, or re-enable a paused key or app, Genos asks you to confirm it's you with your password, or with a passkey if you have one. After that it does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password: where passkeys are available they use a passkey or sign in again, and otherwise they are not asked.
+Before you add an API key or a webhook, connect an AI app, give a connected app more access, re-enable a paused key or app, or sign out a phone, Genos asks you to confirm it's you with your password, or with a passkey if you have one. After that it does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password: where passkeys are available they use a passkey or sign in again, and otherwise they are not asked.
 
 Genos also emails the address you signed up with whenever an API key, a webhook or an AI-app connection is created on your account.
 
