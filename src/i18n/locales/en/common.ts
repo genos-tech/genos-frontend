@@ -373,7 +373,7 @@ export const common = {
         // What the person loses. Each says what STAYS true as well, so the manager can see
         // the cost before confirming.
         bodyTeam:
-            "{name} loses access to {scope} and to every project and chat in it. Their team API keys stop working and their connected AI apps lose this team. Their past messages and work stay. You can invite them again later.",
+            "{name} loses access to {scope} and to every project and chat in it. Direct chats with people they still share a team with stay. Their team API keys stop working and their connected AI apps lose this team. Their past messages and work stay. You can invite them again later.",
         bodyProject:
             "{name} loses access to {scope} and its chat. They stay in the team and keep their other projects. You can add them back later.",
         bodyChat:
