@@ -34,6 +34,7 @@ import { useHostingDialog } from "../../hooks/useHostingDialog";
 import { loadV3SpecificThreadMessages } from "../../services/loadV3SpecificThreadMessages";
 import { TaskMessageCard } from "../../taskCards/TaskMessageCard";
 import { askMessageProps } from "../../utils/messageSelection";
+import { threadProjectId } from "../../utils/threadProjectId";
 import { BubbleAttachmentSheet } from "./BubbleAttachmentSheet";
 import { BubbleMoreMenu } from "./BubbleMoreMenu";
 import { BubbleUnderBar } from "./BubbleUnderBar";
@@ -208,7 +209,10 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         useTM.setIsCreatingTask((prev) => ({ ...prev, flag: false }));
 
         if (message.taskId) {
-            useTM.setCurrentPreviewTaskId(message.taskId);
+            useTM.setCurrentPreviewTaskId(
+                message.taskId,
+                threadProjectId(chat.chatId, message.project, [chat])
+            );
         } else {
             useTM.setCurrentPreviewTaskId(-1);
         }
@@ -266,7 +270,10 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             }
             useCM.setCurrentThreadChat(newThread);
             if (newThread.taskExist === true && threadTaskId) {
-                useTM.setCurrentPreviewTaskId(threadTaskId);
+                useTM.setCurrentPreviewTaskId(
+                    threadTaskId,
+                    threadProjectId(v3ChannelId, newThread.project, [chat])
+                );
             }
 
             // Navigate to thread URL for consistency with URL routing.

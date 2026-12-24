@@ -345,7 +345,7 @@ export const useProjectTaskManagement = ({
     useEffect(() => {
         const { usePM, useTM, location } = latestRef.current;
         if (usePM.currentProject && useTM.currentPreviewTaskId !== -1) {
-            useTM.loadTask(usePM.currentProject.projectId, useTM.currentPreviewTaskId);
+            useTM.loadSelectedTask(usePM.currentProject.projectId);
             // Suppress the task preview pane when the user is currently
             // inside the Chat service — there the task preview is rendered
             // as a side panel and the visibility flag is owned elsewhere.

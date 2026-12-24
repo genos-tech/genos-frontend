@@ -201,7 +201,8 @@ export interface TaskManagementState {
     previewLoadFailedTaskId: number | null;
     /** Why and where that load failed (MIP-2957): the task link panel says it. */
     previewLoadFailure: { projectId: number; kind: TaskLoadFailureKind } | null;
-    setCurrentPreviewTaskId: (id: number) => void;
+    /** `projectId`: the project the task is in, when the caller knows it. */
+    setCurrentPreviewTaskId: (id: number, projectId?: number | null) => void;
     currentPreviewTask: TaskProps | undefined;
     setCurrentPreviewTask: (
         task: TaskProps | undefined | ((prev: TaskProps | undefined) => TaskProps | undefined)
@@ -355,7 +356,8 @@ export interface TaskManagementState {
 
     // Functions
     loadTask: (projectId: number, taskId: number) => Promise<void>;
-    loadUpdatedTask: (projectId: number) => Promise<void>;
+    loadSelectedTask: (openProjectId: number) => Promise<void>;
+    loadUpdatedTask: (openProjectId: number) => Promise<void>;
     initializeTaskStates: () => void;
     handleCreateTask: () => void;
     fetchProjectTasks: (projectId: number) => Promise<void>;
@@ -522,12 +524,14 @@ export const useTaskManagement = (
     // the final selection, and a same-id refresh can't orphan the switch's
     // own write. `-1` is the "nothing selected" sentinel.
     const currentPreviewTaskIdRef = useRef<number>(-1);
+    // The project named with a selection (a thread, a link), for `ownProjectId`.
+    const namedProjectRef = useRef<{ taskId: number; projectId: number } | null>(null);
 
     // The preview pane shows either a task or a milestone, never both.
     // Picking one resets the other so old state can't bleed through and
     // freeze the pane on a stale entity (was the root cause of the
     // "stuck on milestone, can't open another task" bug).
-    const setCurrentPreviewTaskId = (id: number) => {
+    const setCurrentPreviewTaskId = (id: number, projectId?: number | null) => {
         // A task whose delete waits behind its Undo toast is gone from every list
         // already, so no link or stale click opens it (MIP-1303). The toast's Undo
         // brings it back.
@@ -542,6 +546,7 @@ export const useTaskManagement = (
             setPreviewLoadFailure(null);
         }
         currentPreviewTaskIdRef.current = id;
+        if (projectId != null) namedProjectRef.current = { taskId: id, projectId };
         _setCurrentPreviewTaskId(id);
         if (id !== -1) {
             setCurrentPreviewKind("task");
@@ -827,6 +832,28 @@ export const useTaskManagement = (
         return row?.updatedAt ?? null;
     };
 
+    // The project to ask the server for a task in: `getTask` answers for that one only, and a
+    // chat thread or a link selects tasks of projects other than the open one. A named project
+    // that is also the open one settles it. Else the table row is the newest word from the
+    // server, and the open project is the last resort.
+    const ownProjectId = (taskId: number, openProjectId: number): number => {
+        const row = allTasks.find((t) => String(t.id) === String(taskId));
+        const shown =
+            String(currentPreviewTask?.id) === String(taskId) ? currentPreviewTask : undefined;
+        const named =
+            namedProjectRef.current?.taskId === taskId
+                ? namedProjectRef.current.projectId
+                : undefined;
+        if (named === openProjectId) return openProjectId;
+        return (
+            row?.projectId ??
+            shown?.storedProjectId ??
+            shown?.project?.projectId ??
+            named ??
+            openProjectId
+        );
+    };
+
     // Load specific task
     const loadTask = async (projectId: number, taskId: number) => {
         // A new attempt: forget the previous failure so a retry of the same id
@@ -900,11 +927,15 @@ export const useTaskManagement = (
         }
     };
 
-    const loadUpdatedTask = async (projectId: number) => {
-        if (projectId && currentPreviewTaskId !== -1) {
+    /** `loadTask` for the selected task, where only the open project is at hand. */
+    const loadSelectedTask = (openProjectId: number) =>
+        loadTask(ownProjectId(currentPreviewTaskId, openProjectId), currentPreviewTaskId);
+
+    const loadUpdatedTask = async (openProjectId: number) => {
+        if (openProjectId && currentPreviewTaskId !== -1) {
             const loadedTask: TaskProps[] = await loadSpecificTask(
                 myself,
-                projectId,
+                ownProjectId(currentPreviewTaskId, openProjectId),
                 currentPreviewTaskId,
                 accessToken,
                 { expectedMinUpdatedAt: expectedUpdatedAtFromList(currentPreviewTaskId) }
@@ -1418,6 +1449,7 @@ export const useTaskManagement = (
 
         // Functions
         loadTask,
+        loadSelectedTask,
         loadUpdatedTask,
         initializeTaskStates,
         handleCreateTask,

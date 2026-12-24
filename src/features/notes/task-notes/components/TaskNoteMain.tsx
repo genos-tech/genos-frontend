@@ -149,11 +149,9 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     // resets the kind and the milestone id; a note on a milestone's own
     // backing row still opens as that milestone (`TaskPreview` routes it).
     //
-    // The project is selected first, as Recents and the chat bubbles do. The preview pane loads
-    // the selected task with the OPEN project (`useProjectTaskManagement`), so a note whose task
-    // sits in another project asked the server for the wrong project and task pair: a 400 and
-    // "That request couldn't be completed" on every click (MIP-3051). The task page's own note
-    // panel is already in the task's project, so nothing changes there.
+    // The project is selected first, as Recents and the chat bubbles do: the preview pane takes
+    // the open project for a task it knows nothing else about (MIP-3051). The task page's own
+    // note panel is already in the task's project, so nothing changes there.
     const handleOpenTask = useCallback(() => {
         const note = useNM.currentTaskNote;
         // A note of no task has no "Open task" to click.
