@@ -39,6 +39,7 @@ import { UserProps } from "../../../../types/admin";
 import { ThreadProps } from "../../../../types/chat";
 import { TaskProps } from "../../../../types/tasks";
 import { taskNotePath } from "../../../../utils/note";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { CHAT_TYPE_CODE, SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
 import { ThreadAskModal } from "../../../threadAsk/ThreadAskModal";
@@ -354,7 +355,7 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
         if (chatType === undefined || chatId == null || threadId == null) return;
         const typePath = THREAD_LINK_TYPE_PATH[chatType];
         if (!typePath) return;
-        const url = `${window.location.origin}/workspace/chat/${typePath}/${chatId}/thread/${threadId}`;
+        const url = siteUrl(`/workspace/chat/${typePath}/${chatId}/thread/${threadId}`);
         try {
             await navigator.clipboard.writeText(url);
         } catch (err) {
