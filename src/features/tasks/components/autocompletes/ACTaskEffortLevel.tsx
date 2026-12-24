@@ -12,6 +12,7 @@ type ACTaskEffortLevelProps = {
     taskContent: TaskProps;
     setTaskContent: (value: TaskProps) => void;
     setTaskUpdated?: (value: boolean) => void;
+    disabled?: boolean;
 };
 export const ACTaskEffortLevel = (props: ACTaskEffortLevelProps) => {
     const { taskContent, setTaskContent, setTaskUpdated } = props;
@@ -21,6 +22,7 @@ export const ACTaskEffortLevel = (props: ACTaskEffortLevelProps) => {
     return (
         <Autocomplete
             key={`ac-project-effort-level-${taskContent.id}`}
+            disabled={props.disabled}
             getOptionLabel={(option) => taskMetaLabel(option.level, t.tasks.filters)}
             isOptionEqualToValue={(option, value) => option.level === value.level}
             openOnFocus={true}
