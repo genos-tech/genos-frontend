@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AvatarContextProvider } from "../../../components/ui/avatars/AvatarContext";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { leave, toggleDevice } from "../callController";
-import { resetCallState, setCallState } from "../callStore";
+import { patchCall, resetCallState, setCallState } from "../callStore";
 import { HuddleCall } from "../HuddleCall";
 
 vi.mock("../callController", () => ({
@@ -48,7 +48,13 @@ const joinCall = () =>
         },
     });
 
-type Dialogs = { settings?: boolean; question?: boolean; bare?: boolean; drawer?: boolean };
+type Dialogs = {
+    settings?: boolean;
+    question?: boolean;
+    bare?: boolean;
+    drawer?: boolean;
+    spotlight?: boolean;
+};
 let setDialogs: (next: Dialogs) => void;
 const closed = vi.fn();
 
@@ -83,6 +89,13 @@ const Page = ({ first }: { first: Dialogs }) => {
                 open={Boolean(dialogs.bare)}
                 title="Working"
                 onClose={close("bare")}
+            />
+            {/* The layer of the highest dialogs of the app (Spotlight, its settings, events). */}
+            <ModalFrame
+                open={Boolean(dialogs.spotlight)}
+                title="Spotlight"
+                zIndex={13250}
+                onClose={close("spotlight")}
             />
             <Drawer open={Boolean(dialogs.drawer)} onClose={close("drawer")}>
                 <Button>In the drawer</Button>
@@ -278,6 +291,56 @@ describe("the call line while a dialog is open", () => {
         act(() => button("Mute").focus());
         fireEvent.click(button("Mute"));
         expect(focused()).toBe("Mute");
+    });
+});
+
+describe("the steps to allow a microphone", () => {
+    const layer = (element: Element) => Number(getComputedStyle(element).zIndex);
+    const dialogRoot = (name: string) =>
+        screen.getByRole("dialog", { name, hidden: true }).closest(".MuiModal-root")!;
+    const openSteps = async () => {
+        patchCall({ problem: { device: "microphone", trouble: "blocked" } });
+        await settle();
+        act(() => button("How to allow").focus());
+        fireEvent.click(button("How to allow"));
+        await settle();
+        return dialogRoot("Allow the microphone and camera");
+    };
+
+    it("open under the line, which stays usable as with any dialog", async () => {
+        show();
+        const steps = await openSteps();
+        expect(layer(steps)).toBeLessThan(layer(line()));
+        expect(button("Leave")).toBeTruthy();
+    });
+
+    it("open over a dialog raised high, so the button on the line shows them", async () => {
+        show({ spotlight: true });
+        const steps = await openSteps();
+        expect(layer(steps)).toBeGreaterThan(layer(dialogRoot("Spotlight")));
+        expect(layer(steps)).toBeLessThan(layer(line()));
+    });
+
+    it("open over the full view", async () => {
+        show();
+        act(() => patchCall({ fullView: true }));
+        const steps = await openSteps();
+        expect(layer(steps)).toBeGreaterThan(layer(screen.getByTestId("huddle-full-view")));
+    });
+
+    it("Tab reaches the line and comes back, and Escape there closes the steps", async () => {
+        const user = userEvent.setup();
+        show();
+        await openSteps();
+        await tabTo(user, "Mute");
+        await tabTo(user, "Leave");
+        await tabTo(user, "Done, try again");
+        await tabTo(user, "Mute");
+        await user.keyboard("{Escape}");
+        await settle();
+        expect(
+            screen.queryByRole("dialog", { name: "Allow the microphone and camera", hidden: true })
+        ).toBeNull();
     });
 });
 
