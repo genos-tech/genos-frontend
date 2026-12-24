@@ -1,4 +1,4 @@
-import { createContext, forwardRef, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { CommentsExtension, type CommentData } from "@blocknote/core/comments";
 import { BlockNoteView, components as mantineComponents } from "@blocknote/mantine";
 import {
@@ -168,25 +168,22 @@ const useGenosMenuItem = (comment: CommentData) => {
 };
 
 /** A comment in a document: that of a person the reader blocks is one line until they open it. */
-const FoldableComment = forwardRef<HTMLDivElement, ComponentProps["Comments"]["Comment"]>(
-    (props, ref) => {
-        const Comment = mantineComponents.Comments.Comment;
-        const isFolded = useFoldedPeople();
-        const [open, setOpen] = useState(false);
-        const author = props.authorInfo === "loading" ? null : props.authorInfo;
-        if (!author || !isFolded(author.id)) return <Comment ref={ref} {...props} />;
-        return (
-            <div>
-                <FoldedLine name={author.username} open={open} card onToggle={setOpen} />
-                {open && <Comment ref={ref} {...props} />}
-            </div>
-        );
-    }
-);
-FoldableComment.displayName = "FoldableComment";
+const FoldableComment = (props: ComponentProps["Comments"]["Comment"]) => {
+    const Comment = mantineComponents.Comments.Comment;
+    const isFolded = useFoldedPeople();
+    const [open, setOpen] = useState(false);
+    const author = props.authorInfo === "loading" ? null : props.authorInfo;
+    if (!author || !isFolded(author.id)) return <Comment {...props} />;
+    return (
+        <div>
+            <FoldedLine name={author.username} open={open} card onToggle={setOpen} />
+            {open && <Comment {...props} />}
+        </div>
+    );
+};
 
 // The components override: identical to mantine's own `components` object
-// (the very value its `BlockNoteView` provides), with only the leaf
+// (the very value its `BlockNoteView` provides), with only a blocked person's comment folded, the leaf
 // `Comments.Editor` swapped and our menu item added. Module-constant so the provider value below never
 // changes identity — a changing value would remount the comment editors.
 const COMMENTS_WITH_MENTIONS = {
