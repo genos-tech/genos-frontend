@@ -6,7 +6,6 @@ import { AiMark } from "../../../../components/ui/misc/AiMark";
 import { ViaChip } from "../../../../components/ui/misc/ViaChip";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
-import { extractMMDDHHMMSSs } from "../../../../utils/dateUtils";
 import { TaskIdText } from "../../../tasks/components/card/parts";
 import { StatusLabel } from "../../../tasks/components/meta/StatusLabel";
 import { formatTaskDisplayId } from "../../../tasks/utils/taskDisplayId";
@@ -19,8 +18,8 @@ type BubbleUserNameTypes = {
     chatType: number;
     isSent: boolean;
     dtSent: string;
-    tsSent: string;
-    tsUpdated: string;
+    /** Set when the message's text was changed. */
+    editedAt?: string | null;
     taskId: number | null;
     // Human-readable task identifier ("GEN-42"); falls back via
     // `formatTaskDisplayId` to "#<taskId>" when absent.
@@ -46,8 +45,7 @@ export const BubbleUserName = (props: BubbleUserNameTypes) => {
         chatType,
         isSent,
         dtSent,
-        tsSent,
-        tsUpdated,
+        editedAt,
         taskId,
         displayId,
         taskStatus,
@@ -58,7 +56,7 @@ export const BubbleUserName = (props: BubbleUserNameTypes) => {
 
     const { t } = useTranslation();
     const taskStatusDetails = statuses.find((item) => item.status === taskStatus);
-    const isEdited = extractMMDDHHMMSSs(tsSent) !== extractMMDDHHMMSSs(tsUpdated);
+    const isEdited = Boolean(editedAt);
     // Render the task-card header (display-id chip + status chip + date)
     // whenever:
     //   - the sender is the project's system user, OR

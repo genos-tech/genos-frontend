@@ -38,6 +38,10 @@ interface ImportMetaEnv {
     /** Cloudflare Turnstile site key (public). Unset = no human check on the sign-up,
      *  sign-in and password-reset forms (MIP-2294). */
     readonly VITE_TURNSTILE_SITE_KEY?: string;
+    /** LiveKit's address, the media server of huddles: the same value as genos-api's
+     *  `LIVEKIT_URL`. Read by `scripts/generate-serve-config.mjs`, which lets the browser
+     *  connect to it; the app gets the address from the API. Unset = not allowed. */
+    readonly VITE_LIVEKIT_URL?: string;
     /**
      * PostHog product analytics (see `services/analytics.ts`). Both are
      * PUBLIC client-side values — the project API key ships in the served

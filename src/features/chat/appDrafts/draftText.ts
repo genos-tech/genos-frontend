@@ -4,6 +4,8 @@ const inline = (node: any): string => {
     if (typeof node === "string") return node;
     if (!node) return "";
     if (typeof node.text === "string") return node.text;
+    // An inline formula keeps its source as a bare string.
+    if (typeof node.content === "string") return node.content;
     const inner = Array.isArray(node.content) ? node.content.map(inline).join("") : "";
     if (node.type === "link") {
         // The full address, so a label cannot hide where it goes.

@@ -52,7 +52,12 @@ const PREFIX = "agentApproval.edit";
 // Words that are the same in English and the language, by the language's own
 // spelling (not a missing translation).
 const SAME_WORD: Partial<Record<keyof typeof OTHERS, string[]>> = {
-    fr: [`${PREFIX}.fields.description`, `${PREFIX}.fields.notes`, `${PREFIX}.fields.effort`],
+    fr: [
+        `${PREFIX}.fields.description`,
+        `${PREFIX}.fields.notes`,
+        `${PREFIX}.fields.effort`,
+        `${PREFIX}.fields.message`,
+    ],
 };
 const enEdit = leaves(en.agentApproval.edit, [PREFIX]);
 

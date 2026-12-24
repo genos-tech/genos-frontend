@@ -194,9 +194,10 @@ export const GenosHome = ({
                 flex: 1,
                 minWidth: 0,
                 display: "flex",
-                // Clear the BottomTabBar on mobile; full height on desktop.
+                // Clear the BottomTabBar (and the consent banner, MIP-3542) on mobile;
+                // full height on desktop.
                 height: {
-                    xs: "calc(var(--app-vh) - var(--BottomTabBar-height, 60px))",
+                    xs: "calc(var(--app-vh) - var(--BottomTabBar-height, 60px) - var(--app-consent-h, 0px))",
                     md: "var(--app-vh)",
                 },
                 position: "relative",
@@ -329,7 +330,14 @@ export const GenosHome = ({
                         // debounced `query` or the result count, so the
                         // box can't drift as results land and re-narrow
                         // while the user types.
-                        justifyContent: conversationActive ? "flex-start" : "center",
+                        //
+                        // On a phone the empty state can be taller than its room
+                        // (a short screen with the consent banner, MIP-3542):
+                        // `safe` keeps the top reachable, and the column scrolls.
+                        justifyContent: conversationActive
+                            ? "flex-start"
+                            : { xs: "safe center", md: "center" },
+                        overflowY: conversationActive ? undefined : { xs: "auto", md: "visible" },
                     }}
                 >
                     {/* Empty-state hero greeting. Gradient title picks up

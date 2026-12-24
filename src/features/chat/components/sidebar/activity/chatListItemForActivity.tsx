@@ -53,6 +53,7 @@ import {
     readV3CachedThreadMessages,
 } from "../../../services/loadV3SpecificThreadMessages";
 import { AggregatedActivityMessage } from "../../../utils/activityAggregation";
+import { activityTaskHref } from "../../../utils/activityTaskLink";
 import { resolveV3ThreadRootUuid } from "../../../utils/channelIdResolvers";
 import {
     isViaAiCard,
@@ -726,7 +727,21 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
         return true;
     };
 
+    // MIP-3579: a row with a task link opens that task, in the chat's preview modal as above.
+    const openTaskLink = (href: string) => {
+        if (modal) modal.openModalByHref(href, { fullPageHref: href });
+        else navigate(href);
+    };
+
     const onClickHandler = async () => {
+        const taskLink = activityTaskHref(activity);
+        if (taskLink) {
+            setSelectedActivityId(activity.activityId);
+            openTaskLink(taskLink);
+            if (activity.isRead === false) updateActivityReadStatus();
+            return;
+        }
+
         if (isViaAiCard(activity) && modal) {
             setSelectedActivityId(activity.activityId);
             if (await openViaModal()) {

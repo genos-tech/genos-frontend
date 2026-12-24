@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { authApi } from "../../../services/api";
+import { PROJECT_READ } from "../../../services/projectRead";
 import { UserProps } from "../../../types/admin";
 import { ProjectTaskFieldRules, TaskFieldRules } from "../utils/taskFieldRules";
 
@@ -31,7 +32,10 @@ export const loadProjectTaskFieldRules = async (
     try {
         const api = authApi(accessToken);
         if (api && projectId) {
-            const res = await api.get(`/project/task-field-rules/?project_id=${projectId}`);
+            const res = await api.get(
+                `/project/task-field-rules/?project_id=${projectId}`,
+                PROJECT_READ
+            );
             return mapResponse(projectId, res.data);
         }
     } catch (error: unknown) {

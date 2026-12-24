@@ -414,7 +414,7 @@ describe("the worker handler applies tombstones", () => {
     it("a full reload still ends up without the tombstoned row", async () => {
         await firstSync();
         // The backstop: no record of a recent full load, so this one is full again.
-        await new CheckpointRepository().forgetCheckpoint("activity-v7");
+        await new CheckpointRepository().forgetCheckpoint("activity-v8");
         vi.mocked(axios.get).mockResolvedValueOnce({
             data: {
                 activities: [wire(1), wire(3)],

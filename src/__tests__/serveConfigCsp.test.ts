@@ -14,17 +14,25 @@ import { afterAll, describe, expect, it } from "vitest";
 const SCRIPT = join(process.cwd(), "scripts", "generate-serve-config.mjs");
 const dirs: string[] = [];
 
-function directives(env: Record<string, string>): Record<string, string[]> {
+type ServeConfig = {
+    headers: { source: string; headers: { key: string; value: string }[] }[];
+};
+
+const headerOf = (cfg: ServeConfig, key: string): string =>
+    cfg.headers.flatMap((rule) => rule.headers).find((h) => h.key === key)!.value;
+
+function generated(env: Record<string, string>): ServeConfig {
     const out = mkdtempSync(join(tmpdir(), "serve-config-"));
     dirs.push(out);
     execFileSync("node", [SCRIPT], {
         env: { PATH: process.env.PATH ?? "", SERVE_CONFIG_OUT_DIR: out, ...env },
         stdio: "pipe",
     });
-    const cfg = JSON.parse(readFileSync(join(out, "serve.json"), "utf8"));
-    const csp: string = cfg.headers
-        .flatMap((rule: { headers: { key: string; value: string }[] }) => rule.headers)
-        .find((h: { key: string }) => h.key === "Content-Security-Policy").value;
+    return JSON.parse(readFileSync(join(out, "serve.json"), "utf8"));
+}
+
+function directives(env: Record<string, string>): Record<string, string[]> {
+    const csp = headerOf(generated(env), "Content-Security-Policy");
     return Object.fromEntries(
         csp.split(";").map((d) => {
             const [name, ...sources] = d.trim().split(/\s+/);
@@ -137,5 +145,68 @@ describe("Cloudflare Turnstile (MIP-2294)", () => {
         expect(d["script-src"]).toContain(CF);
         expect(d["frame-src"]).toEqual(["https://api.genosai.dev/h/", CF]);
         expect(d["connect-src"]).not.toContain(CF);
+    });
+});
+
+describe("Permissions-Policy (MIP-3532)", () => {
+    // The header a build serves, and the baseline for a build that skips the script.
+    const policies = {
+        generated: () => generated(PROD),
+        "public/serve.json": (): ServeConfig =>
+            JSON.parse(readFileSync(join(process.cwd(), "public", "serve.json"), "utf8")),
+    };
+
+    it.each(Object.entries(policies))(
+        "%s: microphone, camera and screen share for our own site only",
+        (_name, read) => {
+            expect(headerOf(read(), "Permissions-Policy")).toBe(
+                "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+            );
+        }
+    );
+});
+
+describe("LiveKit, the media server of huddles (MIP-3532)", () => {
+    const added = (address: string) => {
+        const before = directives(PROD);
+        const after = directives({ ...PROD, VITE_LIVEKIT_URL: address });
+        // Only connect-src may differ: no script, frame, image or media from there.
+        expect({ ...after, "connect-src": [] }).toEqual({ ...before, "connect-src": [] });
+        return after["connect-src"].filter((s) => !before["connect-src"].includes(s));
+    };
+
+    it("adds nothing to a build with no address", () => {
+        expect(directives(PROD)["connect-src"].join(" ")).not.toContain("livekit");
+        expect(added("")).toEqual([]);
+        expect(added("   ")).toEqual([]);
+    });
+
+    it("allows LiveKit Cloud's hosts for a LiveKit Cloud address", () => {
+        expect(added("wss://genos-abc123.livekit.cloud")).toEqual([
+            "https://*.livekit.cloud",
+            "wss://*.livekit.cloud",
+        ]);
+    });
+
+    it("allows exactly our own server's address, and nothing of LiveKit Cloud", () => {
+        const own = ["wss://calls.example.dev", "https://calls.example.dev"];
+        expect(added("wss://calls.example.dev")).toEqual(own);
+        expect(added("wss://calls.example.dev/some/path")).toEqual(own);
+        expect(added("ws://localhost:7880")).toEqual([
+            "ws://localhost:7880",
+            "http://localhost:7880",
+        ]);
+    });
+
+    it("does not take a look-alike host for LiveKit Cloud", () => {
+        for (const host of ["livekit.cloud.example.dev", "notlivekit.cloud"]) {
+            expect(added(`wss://${host}`)).toEqual([`wss://${host}`, `https://${host}`]);
+        }
+    });
+
+    it("ignores an address that is not a web or socket address", () => {
+        expect(added("genos-abc123.livekit.cloud")).toEqual([]);
+        expect(added("localhost:7880")).toEqual([]);
+        expect(added("javascript:alert(1)")).toEqual([]);
     });
 });
