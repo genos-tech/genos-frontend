@@ -14,6 +14,7 @@ import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../hooks/common/bubbleStylePreferenceState";
 import { useDoubleClickTodoPreference } from "../../../../hooks/common/doubleClickTodoPreferenceState";
+import { useIsTouch } from "../../../../hooks/common/useIsTouch";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
@@ -302,6 +303,9 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
     const bubbleRef = useRef<HTMLDivElement>(null);
     const { showUnderBarOption, isMoreMenuOpen, setIsMoreMenuOpen, consumedTap, rowHandlers } =
         useBubbleToolbar(bubbleRef);
+    // The "⌘+Click" hints are for a mouse: a long press would leave one on screen (MIP-3707).
+    const isTouch = useIsTouch();
+    const isHintSuppressed = isMoreMenuOpen || isTouch;
     const [reactions, setReactions] = useState<ReactionProps[]>(message.reactions ?? NO_REACTIONS);
     const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false);
     const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
@@ -573,7 +577,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         <AppTooltip
             enterDelay={1000}
             placement="right"
-            suppressed={isMoreMenuOpen}
+            suppressed={isHintSuppressed}
             title={
                 <>
                     {chat.chatType === 3 ? t.chat.bubble.clickToOpenTask : null}
@@ -630,7 +634,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         <AppTooltip
             enterDelay={1000}
             placement="right"
-            suppressed={isMoreMenuOpen}
+            suppressed={isHintSuppressed}
             title={
                 <>
                     {t.chat.bubble.clickToOpenTask}
