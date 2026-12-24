@@ -252,7 +252,14 @@ export const BnUpdateTaskCommentEditor = (props: BnUpdateTaskCommentEditorProps)
                 useFixedPosition={true}
                 onSelect={insertGif}
             />
-            <Box ref={editorBoxRef} className={bnBoxClassName} sx={{ position: "relative" }}>
+            {/* data-fab-avoid: the floating "Open Genos" button rises above this box instead of
+                covering Cancel (MIP-3757). */}
+            <Box
+                ref={editorBoxRef}
+                className={bnBoxClassName}
+                data-fab-avoid="composer"
+                sx={{ position: "relative" }}
+            >
                 <BlockNoteView
                     className="bn-box"
                     editor={editor}
