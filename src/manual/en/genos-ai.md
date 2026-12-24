@@ -26,7 +26,7 @@ Genos reads only what you can open yourself: your chats, tasks, notes and to-dos
 What Genos can do depends on your plan:
 
 - **Free:** Genos answers, searches and summarizes. It cannot create or change anything. If you ask it to make a task or a note, it writes the full text for you to paste.
-- **Core:** Genos can also make one change at a time, for example create or update a task, write or edit a note, add a comment, add a to-do, or manage a calendar event once Google Calendar is connected. It can search the web, and it can look back through your past Genos conversations.
+- **Core:** Genos can also make one change at a time, for example create or update a task, write or edit a note, add a comment, add a to-do, send or edit a chat message, delete one of your own messages, or manage a calendar event once Google Calendar is connected. In chat it writes only where everyone is in your team, it edits or deletes only your own messages, and every message it writes is marked "AI". It can search the web, and it can look back through your past Genos conversations.
 - **Pro and Max:** Genos can also make larger changes in one step. For example, it can create a milestone with all of its tasks, update many tasks at once, or set task dependencies. It can also read GitHub pull requests once GitHub is connected.
 
 ## Nothing changes without your approval

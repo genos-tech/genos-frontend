@@ -98,11 +98,11 @@ export const research: SegmentConfig = {
             "プロジェクト、マイルストーン、スプリント、ブロッカー等の確認",
             "タスク計画、ノート、Todo、Googleカレンダーの予定の承認付き作成・更新（Core以上、複数タスクの計画はPro以上）",
             "GitHub pull requestに関する読み取り（Pro以上、GitHub連携時）",
+            "チャットの返信下書き（送信するのはあなた）",
         ],
         coming: [
             "AIへの質問にPDFや画像を直接添付する",
             "ルーティン：よく使う指示を保存して、スケジュールで実行する",
-            "チャットの返信下書き（送信するのはあなた）",
         ],
         audience: {
             title: "研究の経緯を、個人の記憶だけに置きたくない人へ。",
@@ -241,11 +241,11 @@ export const research: SegmentConfig = {
             "Review projects, milestones, sprints, blockers, and related work",
             "Create or update task plans, notes, todos, and Google Calendar events through approval (Core and up; multi-task plans on Pro and up)",
             "Read selected GitHub pull-request information (Pro and up, with GitHub connected)",
+            "Reply drafts in chat (you press send)",
         ],
         coming: [
             "Attach a PDF or image directly to an AI question",
             "Routines: save an instruction and run it on a schedule",
-            "Reply drafts in chat (you press send)",
         ],
         audience: {
             title: "For researchers who do not want the history of a project to live only in someone's memory.",

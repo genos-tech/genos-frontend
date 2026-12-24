@@ -92,11 +92,11 @@ describe("/home", () => {
     it("keeps what is not shipped labelled as coming, in both languages", () => {
         for (const lang of ["en", "ja"] as const) {
             const copy = HOME_COPY[lang];
-            // The ChatGPT row and the two secretary lines that do not exist yet.
+            // The ChatGPT row and the one secretary line that does not exist yet.
             expect(copy.mcp.clients.filter((c) => c.coming).map((c) => c.name)).toEqual([
                 "ChatGPT",
             ]);
-            expect(copy.secretary.points.filter((p) => p.coming)).toHaveLength(2);
+            expect(copy.secretary.points.filter((p) => p.coming)).toHaveLength(1);
         }
     });
 

@@ -98,11 +98,11 @@ export const students: SegmentConfig = {
             "長いノートやスレッドの要約",
             "UI言語に合わせた回答",
             "無料プランとログイン不要デモ",
+            "チャットの返信下書き（送信するのはあなた）",
         ],
         coming: [
             "AIへの質問にPDFや画像を直接添付する",
             "ルーティン：よく使う指示を保存して、スケジュールで実行する",
-            "チャットの返信下書き（送信するのはあなた）",
         ],
         audience: {
             title: "ノートは取っているのに、学期全体の学びがつながらない人へ。",
@@ -240,11 +240,11 @@ export const students: SegmentConfig = {
             "Summarize long notes and threads",
             "Receive answers in the active interface language",
             "Use a free plan and a no-login demo",
+            "Reply drafts in chat (you press send)",
         ],
         coming: [
             "Attach a PDF or image directly to an AI question",
             "Routines: save an instruction and run it on a schedule",
-            "Reply drafts in chat (you press send)",
         ],
         audience: {
             title: "For students who take notes but still cannot see how the semester fits together.",

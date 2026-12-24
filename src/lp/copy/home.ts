@@ -371,8 +371,8 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     text: "決まった時間に受信箱へレポート。使ったAIクレジットを表示し、ワンクリックで止められます",
                     plan: "Core以上",
                 },
+                { text: "チャットの返信下書き。送信するのはあなた" },
                 { text: "ルーティン：よく使う指示を保存して、スケジュールで実行", coming: true },
-                { text: "チャットの返信下書き。送信するのはあなた", coming: true },
             ],
             privacy:
                 "AIアプリがどの項目に触れたかというGenosの記録は、あなただけが見られます。オフにすれば削除されます。",
@@ -700,8 +700,8 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     text: "Reports in your Inbox on your schedule, with the AI credits used shown and a one-click off",
                     plan: "Core and up",
                 },
+                { text: "Reply drafts in chat; you press send" },
                 { text: "Routines: save an instruction and run it on a schedule", coming: true },
-                { text: "Reply drafts in chat; you press send", coming: true },
             ],
             privacy:
                 "The record of which items your AI apps touched is visible only to you. Turn it off and it's deleted.",

@@ -655,6 +655,12 @@ export const MCP_TOOLS: McpTool[] = [
         meaning:
             "Run one of your schedules once, now: the report arrives in your Inbox, or the chat the schedule posts to, like a scheduled one. It does not change when the schedule runs next, and a schedule can be run at most once a minute.",
     },
+    {
+        name: "create_chat_draft",
+        type: "write",
+        meaning:
+            "Leave a draft above the message box of one of your chats for you to send. It sends nothing.",
+    },
 ];
 
 // The two MCP prompts (genos-api `origin/views/public/mcp/prompts.py`), in its order.
