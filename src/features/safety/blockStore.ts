@@ -73,6 +73,9 @@ export const forgetBlock = (userId: string) => {
     publish({ ...snapshot, people });
 };
 
+/** For code outside React. False until the list is read; `ReportHost` reads it at the start. */
+export const isBlockedPerson = (userId: string) => snapshot.people.has(userId);
+
 /** The list, read the first time somebody asks for it in this session. */
 export const useBlocks = (): Snapshot & { reload: () => void } => {
     const on = useSafetyOn();

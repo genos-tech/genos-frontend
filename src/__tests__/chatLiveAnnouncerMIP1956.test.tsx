@@ -14,6 +14,7 @@ import {
     matchesConversation,
     previewForAnnouncement,
 } from "../features/chat/utils/liveAnnouncement";
+import { rememberBlock, resetBlocks } from "../features/safety/blockStore";
 import { I18nProvider } from "../i18n";
 import { ar } from "../i18n/locales/ar";
 import { enFull as en } from "../i18n/locales/en/full";
@@ -80,6 +81,21 @@ describe("the live region", () => {
         expect(region().textContent).toBe("Alice: hello there");
         settle(ANNOUNCE_WINDOW_MS * 2);
         expect(region().textContent).toBe("Alice: hello there");
+    });
+
+    it("says nothing for a person the reader blocks", () => {
+        mount();
+        const person = {
+            avatarImgPath: "",
+            id: msg().sender!.userId,
+            isDeleted: false,
+            name: "Alice",
+        };
+        rememberBlock({ blockedAt: "2026-12-24T01:00:00Z", person });
+        receive(msg());
+        settle(50);
+        resetBlocks();
+        expect(region().textContent).toBe("");
     });
 
     it("says nothing for the person's own message (this device or another)", () => {

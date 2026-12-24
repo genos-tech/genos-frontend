@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { fmt, useTranslation } from "../../../i18n";
 import type { Message } from "../../../types/channel";
+import { isBlockedPerson } from "../../safety/blockStore";
 import {
     matchesConversation,
     MEDIA_LABEL_KEYS,
@@ -81,6 +82,7 @@ export function useIncomingMessageAnnouncer(scope: AnnouncerScope, myselfId: str
         const onCreated = (event: Event) => {
             const m = (event as CustomEvent<{ message?: Message }>).detail?.message;
             if (!m || !m.sender || m.sender.userId === myselfId) return;
+            if (isBlockedPerson(m.sender.userId)) return;
             if (!matchesConversation(m, { chatId, threadId })) return;
             if (!remember(m.id)) return;
             if (timer === null) {
