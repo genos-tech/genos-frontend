@@ -33,6 +33,7 @@ import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
 import { retryRefusedConnect, stopConnectRetry } from "../connectRetry";
 import { channelService } from "./channelService";
+import { setLive } from "./liveConnection";
 import { retryResync } from "./resyncRetry";
 import { registerSocketRouter, V3_NAMESPACE } from "./socketRouter";
 
@@ -162,7 +163,9 @@ export function useChannelServiceBootstrap(
         let cancelResyncRetry: (() => void) | undefined;
         const stopResyncRetry = () => cancelResyncRetry?.();
         next.on("disconnect", stopResyncRetry);
+        next.on("disconnect", () => setLive(false));
         const onConnect = () => {
+            setLive(true);
             // The Inbox's change notice is not replayed either, so a connect that follows a gap
             // asks for the delta (MIP-3439). The first connect for a team is covered by its load.
             const session = `${userId}:${teamId}`;
@@ -241,6 +244,7 @@ export function useChannelServiceBootstrap(
             stopResyncRetry();
             unsubscribeRouter();
             next.disconnect();
+            setLive(false);
             stopConnectRetry(next);
             channelService.setSocket(null);
             setSocket(null);

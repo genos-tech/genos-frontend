@@ -8,6 +8,8 @@ import {
     wasCardJustShown,
 } from "./cardReceipts";
 import { CATEGORY_BY_KEY, COARSE_FIELD, CoarseGroup, NotificationCategory } from "./categories";
+import type { HandedCard } from "./linkedApp";
+import { openAppUrl } from "./openAppUrl";
 import { PUSHED_WHILE_IN_USE, SERVER_PUSH_CATEGORY } from "./pushCategories";
 import { isSnoozedNow, SnoozeSchedule } from "./snooze";
 import {
@@ -40,6 +42,9 @@ interface ManagerOptions {
 }
 
 const DEFAULT_DEDUPE_MS = 30_000;
+/** After this browser said that it was left, until the server surely knows: the linked app still
+ *  leaves the card to it (MIP-3655). */
+const LINKED_GRACE_MS = 1_000;
 
 /** Which note table an intent's `noteId` belongs to, keyed by the activity
  *  surface it arrived on: 6 personal / 7 task / 8 chat → note type 1 / 2 / 3.
@@ -157,7 +162,9 @@ export class NotificationManager {
     // Events whose card may still come from the push, by intent id.
     private readonly waiting = new Map<string, NotificationIntent>();
     // Has the person left while the server still thinks they are here? It sends no push then.
-    private serverHoldsPush: () => boolean = () => false;
+    private serverHoldsPush: (graceMs?: number) => boolean = () => false;
+    // Asks whether the other half of a linked browser and Mac app shows a card; null: not linked.
+    private otherHalf: ((tag?: string) => Promise<boolean>) | null = null;
     // Resolves the current user's IANA zone for the recurring-schedule branch
     // of the pause predicate. The manager is a context-free singleton, so the
     // React layer sets this to `resolveDisplayZone(myself, true)`; until then
@@ -191,8 +198,12 @@ export class NotificationManager {
     }
 
     /** See `PresenceReporter.serverHoldsPush`. */
-    setServerHoldsPush(held: () => boolean) {
+    setServerHoldsPush(held: (graceMs?: number) => boolean) {
         this.serverHoldsPush = held;
+    }
+
+    setOtherHalf(ask: ((tag?: string) => Promise<boolean>) | null) {
+        this.otherHalf = ask;
     }
 
     /** The React layer supplies the current user's resolved IANA zone (via
@@ -497,6 +508,11 @@ export class NotificationManager {
             return "ignored-duplicate";
         }
 
+        // The server handed it to the app before the page heard of it.
+        if (intent.pushKey && this.seenIds.has(`handed:${intent.pushKey}`)) {
+            return "ignored-duplicate";
+        }
+
         const inUse = isWindowInUse();
         if (inUse && matchesActiveSurface(intent, this.activeSurface)) {
             return "ignored-active-surface";
@@ -513,14 +529,21 @@ export class NotificationManager {
         // and stable (`activity:<cat>:<id>`, `chat:<type>:<chat>:<msg>`), so a
         // spent slot is silence for the whole dedupe window, not a near-miss.
         this.seenIds.set(intent.id, Date.now());
+        if (intent.pushKey) this.seenIds.set(`heard:${intent.pushKey}`, Date.now());
 
         if (inUse) return this.toast(intent);
         const pushed = this.isPushExpected(intent);
         // The page hears every reply in every chat; whether this person is in the thread comes a
         // moment later (`isForThisPerson`).
         const isReply = intent.category === "thread_replies" && !!intent.messageId;
-        if (!pushed && !isReply) return this.raiseCard(intent);
-        void this.raiseUnlessShown(intent, pushed ? PUSH_WAIT_MS : ACTIVITY_WAIT_MS);
+        // The app leaves it to its browser until the server knows that the browser was left.
+        const isMine = !this.otherHalf || this.serverHoldsPush(LINKED_GRACE_MS);
+        if (!pushed && !isReply) {
+            if (isMine) return this.raiseCard(intent);
+            void this.raiseUnlessElsewhere(intent);
+            return "waiting";
+        }
+        void this.raiseUnlessShown(intent, pushed ? PUSH_WAIT_MS : ACTIVITY_WAIT_MS, isMine);
         return pushed ? "ignored-push-owned" : "waiting";
     }
 
@@ -569,7 +592,11 @@ export class NotificationManager {
     /** The push shows the card. If none arrived in a few seconds, the page does: a subscription can
      *  be dead without the browser knowing, and the server has reasons not to send that the page
      *  cannot see (a short AI answer, a beat that crossed the event). */
-    private async raiseUnlessShown(intent: NotificationIntent, ms: number): Promise<void> {
+    private async raiseUnlessShown(
+        intent: NotificationIntent,
+        ms: number,
+        isMine: boolean
+    ): Promise<void> {
         const { id: tag, pushKey, messageId, category } = intent;
         const wasOpen = matchesActiveSurface(intent, this.activeSurface);
         this.waiting.set(tag, intent);
@@ -580,7 +607,49 @@ export class NotificationManager {
         if (category !== "agent_run_done" && isAnotherWindowInUse()) return;
         if (!wasOpen && !this.isForThisPerson(intent)) return;
         if (isWindowInUse()) this.toast(intent);
-        else this.raiseCard(intent);
+        else if (isMine) this.raiseCard(intent);
+        else await this.raiseUnlessElsewhere(intent);
+    }
+
+    /** The Mac app and a browser linked to it (MIP-3655): the other one may take care of it. */
+    private async raiseUnlessElsewhere(intent: NotificationIntent): Promise<void> {
+        const answerReady = intent.category === "agent_run_done";
+        // An answer that was asked for in the app is known to nobody else.
+        if (this.otherHalf && !(answerReady && isDesktopApp())) {
+            if (await this.otherHalf(answerReady ? intent.id : undefined)) return;
+            // Back in Genos while the server answered.
+            if (isWindowInUse() && !matchesActiveSurface(intent, this.activeSurface)) {
+                this.toast(intent);
+                return;
+            }
+        }
+        this.raiseCard(intent);
+    }
+
+    /** A card the server handed to the app in place of a push to its browser. The page may have
+     *  raised it already, for an event it heard itself. */
+    async showHanded(card: HandedCard): Promise<void> {
+        const intent: NotificationIntent = {
+            id: card.tag,
+            category: card.tag.startsWith("agent_run_done:") ? "agent_run_done" : "inbox",
+            title: card.title,
+            body: card.body,
+            icon: card.icon ?? undefined,
+            onOpen: () => openAppUrl(card.url),
+        };
+        // The tag ends with the id of the activity, which the page's own notice knows as `pushKey`.
+        const key = card.tag.slice(card.tag.indexOf(":") + 1);
+        const isKnown = () => this.seenIds.has(card.tag) || this.seenIds.has(`heard:${key}`);
+        if (isKnown()) return;
+        if (isWindowInUse()) {
+            // Only an answer asked for in the browser is news here: the rest is in the lists.
+            if (intent.category === "agent_run_done") this.toast(intent);
+            return;
+        }
+        if ((await this.otherHalf?.()) || isKnown()) return;
+        this.seenIds.set(card.tag, Date.now());
+        this.seenIds.set(`handed:${key}`, Date.now());
+        this.raiseCard(intent);
     }
 
     /** The server tells the people in a thread about a reply (it files an activity for each), and,

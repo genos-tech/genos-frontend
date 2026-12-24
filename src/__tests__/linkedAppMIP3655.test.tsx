@@ -1,0 +1,352 @@
+/**
+ * The Mac app and a browser linked to it show one card (MIP-3655): who raises it, what happens when
+ * the server cannot say, and how the link is made and undone.
+ */
+import { CssVarsProvider } from "@mui/joy/styles";
+import { act, cleanup, render, renderHook, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { useLinkedApp, type LinkedAppState } from "../hooks/common/useLinkedApp";
+import { enFull as en } from "../i18n/locales/en/full";
+import { setLive } from "../services/channel/liveConnection";
+import { resetCardReceiptsForTests } from "../services/notifications/cardReceipts";
+import { appCardArrived, noteLinkRequest } from "../services/notifications/linkedApp";
+import { LinkedAppRow } from "../services/notifications/LinkedAppRow";
+import { NotificationManager } from "../services/notifications/notificationManager";
+import type { NotificationIntent } from "../services/notifications/types";
+
+const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), delete: vi.fn() }));
+vi.mock("../services/api", () => ({ authApi: () => api }));
+
+const cards: string[] = [];
+class FakeNotification {
+    static permission = "granted";
+    constructor(title: string) {
+        cards.push(title);
+    }
+    close() {}
+}
+const bridge = () => ({ onCapture: vi.fn(), setUnread: vi.fn(), showWindow: vi.fn() });
+const focus = (inUse: boolean) => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue(inUse ? "visible" : "hidden");
+    vi.spyOn(document, "hasFocus").mockReturnValue(inUse);
+};
+const event = (over: Partial<NotificationIntent> = {}): NotificationIntent => ({
+    id: "activity:mention_chat:a1",
+    pushKey: "a1",
+    category: "mention_chat",
+    title: "Alice",
+    body: "b",
+    ...over,
+});
+const answer = {
+    id: "agent_run_done:r1",
+    category: "agent_run_done",
+    pushKey: undefined,
+} as const;
+const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))));
+
+beforeEach(() => {
+    cards.length = 0;
+    localStorage.clear();
+    sessionStorage.clear();
+    resetCardReceiptsForTests();
+    api.get.mockReset().mockResolvedValue({ data: {} });
+    api.post.mockReset().mockResolvedValue({ data: { linked: false } });
+    api.delete.mockReset().mockResolvedValue({ data: null });
+    vi.stubGlobal("Notification", FakeNotification);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({}));
+    vi.stubGlobal("BroadcastChannel", undefined);
+    Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
+    focus(false);
+    setLive(true);
+});
+afterEach(() => {
+    cleanup();
+    delete window.genosDesktop;
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+});
+
+const linkedManager = (quiet: boolean | Promise<boolean>) => {
+    const manager = new NotificationManager({ currentUserId: "me" });
+    manager.setPushActive(false);
+    const ask = vi.fn(async (_tag?: string) => quiet);
+    manager.setOtherHalf(ask);
+    const toasts: string[] = [];
+    manager.subscribeToasts((intent) => toasts.push(intent.title));
+    return { manager, ask, toasts };
+};
+
+describe("before a card", () => {
+    it("the page asks whether the other one takes care of it", async () => {
+        const { manager } = linkedManager(true);
+        expect(manager.notify(event())).toBe("waiting");
+        await settle();
+        expect(cards).toEqual([]);
+    });
+
+    it("raises it when the other one does not", async () => {
+        linkedManager(false).manager.notify(event());
+        await settle();
+        expect(cards).toEqual(["Alice"]);
+    });
+
+    it("asks nothing in the window that is in use", async () => {
+        focus(true);
+        const { manager, ask, toasts } = linkedManager(true);
+        expect(manager.notify(event())).toBe("toast");
+        expect([toasts, ask.mock.calls]).toEqual([["Alice"], []]);
+    });
+
+    it("the browser raises it itself while the server still thinks it is in use", () => {
+        // The app asks too, is told that the person is in the browser, and stays quiet.
+        const { manager, ask } = linkedManager(true);
+        manager.setServerHoldsPush(() => true);
+        expect(manager.notify(event())).toBe("browser");
+        expect(ask).not.toHaveBeenCalled();
+    });
+
+    it("the browser asks for its own AI answer by name: the app does not know a short one", async () => {
+        const { manager, ask } = linkedManager(false);
+        manager.notify(event(answer));
+        await settle();
+        expect(ask).toHaveBeenCalledWith("agent_run_done:r1");
+        expect(cards).toEqual(["Alice"]);
+    });
+
+    it("the app does not ask for its own AI answer: nobody else knows it", async () => {
+        window.genosDesktop = bridge();
+        const { manager, ask } = linkedManager(true);
+        manager.notify(event(answer));
+        await settle();
+        expect(ask).not.toHaveBeenCalled();
+        expect(cards).toEqual(["Alice"]);
+    });
+});
+
+describe("a card handed to the app", () => {
+    const card = { tag: "reactions:a9", title: "Bo reacted", body: "", url: "/x", icon: null };
+
+    it("is raised once, whichever comes first: it, or the page's own", async () => {
+        window.genosDesktop = bridge();
+        const { manager } = linkedManager(false);
+        await manager.showHanded(card);
+        await manager.showHanded(card);
+        expect(cards).toEqual(["Bo reacted"]);
+
+        await manager.showHanded({ ...card, tag: "mention_chat:a1", title: "handed first" });
+        expect(manager.notify(event())).toBe("ignored-duplicate");
+        manager.notify(
+            event({ id: "activity:mention_chat:a2", pushKey: "a2", title: "own first" })
+        );
+        await manager.showHanded({ ...card, tag: "mention_chat:a2" });
+        await settle();
+        expect(cards).toEqual(["Bo reacted", "handed first", "own first"]);
+    });
+
+    it("is not raised while the person works in the linked browser", async () => {
+        window.genosDesktop = bridge();
+        await linkedManager(true).manager.showHanded(card);
+        expect(cards).toEqual([]);
+    });
+
+    it("in the app in use, only an answer asked for in the browser is said", async () => {
+        window.genosDesktop = bridge();
+        focus(true);
+        const { manager, toasts } = linkedManager(false);
+        await manager.showHanded(card);
+        await manager.showHanded({ ...card, tag: "agent_run_done:r2", title: "Ready" });
+        expect([toasts, cards]).toEqual([["Ready"], []]);
+    });
+});
+
+describe("the link", () => {
+    interface Props {
+        enabled: boolean;
+        session?: string;
+        accessToken?: string | null;
+    }
+    const start = () => {
+        const manager = new NotificationManager({ currentUserId: "me" });
+        const getToken = () => "token";
+        return renderHook(
+            (props: Props) =>
+                useLinkedApp({ manager, accessToken: "token", getToken, session: "s", ...props }),
+            { initialProps: { enabled: true } as Props }
+        );
+    };
+    const paths = (mock: typeof api.post) => mock.mock.calls.map(([path]) => path);
+
+    it("the app opened by the browser answers once", async () => {
+        window.genosDesktop = bridge();
+        window.history.replaceState(null, "", "/workspace?linkBrowser=1&x=2");
+        noteLinkRequest();
+        expect(window.location.search).toBe("?x=2");
+        api.post.mockResolvedValue({ data: { linked: true } });
+        const { result } = start();
+        await waitFor(() => expect(result.current.linkResult).toBe("linked"));
+        expect(api.post).toHaveBeenCalledWith(
+            "/user/app-link/",
+            expect.objectContaining({ side: "app" })
+        );
+        cleanup();
+        api.post.mockClear();
+        start();
+        await settle();
+        expect(paths(api.post)).not.toContain("/user/app-link/");
+    });
+
+    it("the app says that it did not work", async () => {
+        window.genosDesktop = bridge();
+        window.history.replaceState(null, "", "/workspace?linkBrowser=1");
+        noteLinkRequest();
+        const { result } = start();
+        await waitFor(() => expect(result.current.linkResult).toBe("failed"));
+        expect(result.current.linked).toBe(false);
+    });
+
+    it("the address does nothing in a browser", () => {
+        window.history.replaceState(null, "", "/workspace?linkBrowser=1");
+        noteLinkRequest();
+        expect(sessionStorage.length).toBe(0);
+        window.history.replaceState(null, "", "/");
+    });
+
+    it("the app goes on saying that it runs only while a browser is linked", async () => {
+        vi.useFakeTimers();
+        window.genosDesktop = bridge();
+        start();
+        await act(() => vi.advanceTimersByTimeAsync(100_000));
+        expect(api.post).toHaveBeenCalledTimes(1);
+        cleanup();
+        api.post.mockClear().mockResolvedValue({ data: { linked: true } });
+        vi.mocked(fetch).mockClear();
+        start();
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        await act(() => vi.advanceTimersByTimeAsync(100_000));
+        expect(api.post).toHaveBeenCalledTimes(3);
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it("the app withdraws when the live connection drops, cards are off, or it goes away", async () => {
+        window.genosDesktop = bridge();
+        api.post.mockResolvedValue({ data: { linked: true } });
+        const { rerender, unmount } = start();
+        await settle();
+        const withdrawn = () => vi.mocked(fetch).mock.calls.length;
+        const before = withdrawn();
+        act(() => setLive(false));
+        expect(withdrawn()).toBe(before + 1);
+        act(() => setLive(true));
+        await settle();
+        rerender({ enabled: false });
+        expect(withdrawn()).toBe(before + 2);
+        rerender({ enabled: true });
+        await settle();
+        unmount();
+        expect(withdrawn()).toBe(before + 3);
+    });
+
+    it.each([
+        ["app", true],
+        ["browser", false],
+    ])("a sign-out in the %s ends the link, under the id it had", async (_side, inApp) => {
+        if (inApp) window.genosDesktop = bridge();
+        api.post.mockResolvedValue({ data: { linked: true } });
+        api.get.mockResolvedValue({ data: { linked: true, appSeen: true } });
+        const { result, rerender } = start();
+        await waitFor(() => expect(result.current.linked).toBe(true));
+        const id = localStorage.getItem("genos.deviceId");
+        localStorage.clear();
+        rerender({ enabled: true, session: "", accessToken: null });
+        const ended = vi
+            .mocked(fetch)
+            .mock.calls.filter(([url]) => String(url).endsWith("/user/app-link/"));
+        expect(ended).toHaveLength(1);
+        expect(JSON.parse(String(ended[0][1]!.body))).toEqual({ device_id: id });
+        expect(result.current.linked).toBe(false);
+    });
+
+    it("a failed question counts as no: the card is shown", async () => {
+        api.get.mockResolvedValueOnce({ data: { linked: true, appSeen: true } });
+        const manager = new NotificationManager({ currentUserId: "me" });
+        manager.setPushActive(false);
+        const getToken = () => "token";
+        const { result } = renderHook(() =>
+            useLinkedApp({ manager, accessToken: "token", getToken, session: "s", enabled: true })
+        );
+        await waitFor(() => expect(result.current.linked).toBe(true));
+        api.get.mockRejectedValue(new Error("offline"));
+        manager.notify(event());
+        await settle();
+        expect(cards).toEqual(["Alice"]);
+    });
+
+    it("hands arriving cards to the app only", async () => {
+        const manager = new NotificationManager({ currentUserId: "me" });
+        const shown = vi.spyOn(manager, "showHanded").mockResolvedValue();
+        const getToken = () => "token";
+        const useHook = () =>
+            useLinkedApp({ manager, accessToken: "token", getToken, session: "s", enabled: true });
+        const card = { tag: "t:1", title: "T", body: "", url: "/", icon: null };
+        renderHook(useHook);
+        appCardArrived(card);
+        expect(shown).not.toHaveBeenCalled();
+        cleanup();
+        window.genosDesktop = bridge();
+        renderHook(useHook);
+        appCardArrived(card);
+        expect(shown).toHaveBeenCalledWith(card);
+        await settle();
+    });
+});
+
+describe("the row in Settings", () => {
+    const text = en.services.notifications.linkedApp;
+    const row = (over: Partial<LinkedAppState>) => {
+        const state: LinkedAppState = {
+            linked: false,
+            appSeen: true,
+            linking: false,
+            link: vi.fn(),
+            unlink: vi.fn(),
+            linkResult: null,
+            closeLinkResult: vi.fn(),
+            ...over,
+        };
+        render(
+            <CssVarsProvider>
+                <LinkedAppRow state={state} />
+            </CssVarsProvider>
+        );
+        return state;
+    };
+
+    it("offers the link only to a person who has the app", async () => {
+        row({ appSeen: false });
+        expect(screen.queryByText(text.title)).toBeNull();
+        cleanup();
+        const state = row({});
+        await userEvent.click(screen.getByRole("button", { name: text.use }));
+        expect(state.link).toHaveBeenCalled();
+    });
+
+    it("says that the app is being opened", () => {
+        row({ linking: true });
+        expect(screen.getByText(text.opening)).toBeTruthy();
+    });
+
+    it.each([
+        ["browser", false, text.on],
+        ["app", true, text.onInApp],
+    ])("can be undone in the %s", async (_side, inApp, status) => {
+        if (inApp) window.genosDesktop = bridge();
+        const state = row({ linked: true });
+        expect(screen.getByText(status)).toBeTruthy();
+        await userEvent.click(screen.getByRole("button", { name: text.undo }));
+        expect(state.unlink).toHaveBeenCalled();
+    });
+});

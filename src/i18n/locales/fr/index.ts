@@ -4641,9 +4641,25 @@ export const fr: DeepPartial<FullMessages> = {
             },
             desktopBrowserHint: {
                 title: "Vous recevez les notifications en double ?",
-                body: "Désactivez les notifications de genosai.dev dans les réglages de votre navigateur.",
-                why: "Pourquoi pas dans Genos ?",
-                tip: "« Notifications web », dans les paramètres de Genos, concerne aussi cette application. Laissez-le activé.",
+                body: "Dans votre navigateur, ouvrez Paramètres > Notifications de Genos et choisissez « Utiliser l’application ».",
+            },
+            linkedApp: {
+                title: "L’application Genos sur cet ordinateur",
+                offer: "Laissez l’application afficher vos notifications. Ce navigateur reste silencieux tant qu’elle est ouverte.",
+                use: "Utiliser l’application",
+                opening: "Ouverture de Genos… Autorisez-la si le navigateur le demande.",
+                on: "L’application affiche vos notifications. Ce navigateur reste silencieux tant qu’elle est ouverte.",
+                undo: "Annuler",
+                titleInApp: "Votre navigateur sur cet ordinateur",
+                onInApp: "Il reste silencieux tant que cette application est ouverte.",
+                linked: {
+                    title: "Les notifications arrivent maintenant dans cette application",
+                    body: "Votre navigateur reste silencieux tant que l’application est ouverte. Pour annuler, ouvrez Paramètres > Notifications.",
+                },
+                failed: {
+                    title: "Le navigateur n’a pas été associé",
+                    body: "Revenez au navigateur et choisissez de nouveau « Utiliser l’application ».",
+                },
             },
             muteButton: {
                 mute: "Couper les notifications",

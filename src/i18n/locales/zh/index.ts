@@ -4369,9 +4369,25 @@ export const zh: DeepPartial<FullMessages> = {
             },
             desktopBrowserHint: {
                 title: "通知收到了两次？",
-                body: "请在浏览器设置中关闭 genosai.dev 的通知。",
-                why: "为什么不在 Genos 中关闭？",
-                tip: "Genos 设置中的“网页通知”也会作用于此应用，请保持开启。",
+                body: "请在浏览器中打开 Genos 的“设置 > 通知”，然后选择“使用应用”。",
+            },
+            linkedApp: {
+                title: "这台电脑上的 Genos 应用",
+                offer: "由应用显示通知。应用运行时，此浏览器不会发出通知。",
+                use: "使用应用",
+                opening: "正在打开 Genos… 如果浏览器询问，请允许。",
+                on: "通知由应用显示。应用运行时，此浏览器不会发出通知。",
+                undo: "撤销",
+                titleInApp: "这台电脑上的浏览器",
+                onInApp: "此应用运行时，浏览器不会发出通知。",
+                linked: {
+                    title: "通知现在由此应用显示",
+                    body: "应用运行时，浏览器不会发出通知。如需撤销，请打开“设置 > 通知”。",
+                },
+                failed: {
+                    title: "未能关联浏览器",
+                    body: "请回到浏览器，再次选择“使用应用”。",
+                },
             },
             muteButton: {
                 mute: "静音通知",

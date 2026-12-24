@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearUserScopedLocalStorage } from "../context/authState";
 import { BROWSER_NOTIFY_HINT_KEY } from "../features/desktop/browserNotifyHint";
 import { DesktopBrowserNotifyHint } from "../features/desktop/DesktopBrowserNotifyHint";
+import type { LinkResult } from "../hooks/common/useLinkedApp";
 import { ar } from "../i18n/locales/ar";
 import { enFull as en } from "../i18n/locales/en/full";
 import { es } from "../i18n/locales/es";
@@ -55,10 +56,14 @@ const lookAway = () =>
         document.dispatchEvent(new Event("visibilitychange"));
     });
 
-const show = (userId = "me") =>
+const closeLinkResult = vi.fn();
+const show = (userId = "me", link: { linked?: boolean; linkResult?: LinkResult } = {}) =>
     render(
         <CssVarsProvider>
-            <DesktopBrowserNotifyHint userId={userId} />
+            <DesktopBrowserNotifyHint
+                linkedApp={{ linked: false, linkResult: null, closeLinkResult, ...link }}
+                userId={userId}
+            />
         </CssVarsProvider>
     );
 
@@ -137,16 +142,28 @@ describe("the hint about a second notification", () => {
         expect(hint()).toBeNull();
     });
 
-    it("says in its explanation to leave the app-wide switch on", async () => {
-        const user = userEvent.setup();
-        show();
+    it("does not come once a browser is linked", () => {
+        show("me", { linked: true });
         raise();
         look();
-        await user.tab();
-        const why = screen.getByRole("button", { name: text.why });
-        act(() => why.focus());
-        await user.keyboard("{Enter}");
-        expect(await screen.findByRole("tooltip")).toHaveTextContent(text.tip);
+        expect(hint()).toBeNull();
+    });
+
+    it("says what came of a link, and does not ask again after it", async () => {
+        const user = userEvent.setup();
+        const { linked, failed } = en.services.notifications.linkedApp;
+        raise();
+        show("me", { linked: true, linkResult: "linked" });
+        expect(screen.getByText(linked.title)).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: en.common.actions.close }));
+        expect(closeLinkResult).toHaveBeenCalled();
+        cleanup();
+        visibility = "visible";
+        show();
+        expect(hint()).toBeNull();
+        cleanup();
+        show("me", { linkResult: "failed" });
+        expect(screen.getByText(failed.title)).toBeTruthy();
     });
 
     it("is kept per person, also across a sign-out and another sign-in", async () => {
@@ -224,10 +241,15 @@ describe("the hint about a second notification", () => {
                 expect(local[key]).toBeTruthy();
                 expect(local[key]).not.toBe(text[key]);
             }
-            // The tooltip names the switch as that language's Settings screen does.
-            expect(local.tip).toContain(messages.services!.notifications!.settings!.heading);
-            expect(local.body).toContain("genosai.dev");
+            // The hint names the button as that language's Settings screen does.
+            const { linkedApp } = messages.services!.notifications!;
+            expect(local.body).toContain(linkedApp!.use);
+            for (const [key, english] of Object.entries(en.services.notifications.linkedApp)) {
+                const own = linkedApp![key as keyof typeof linkedApp];
+                expect(own).toBeTruthy();
+                expect(own).not.toEqual(english);
+            }
         }
-        expect(text.tip).toContain(en.services.notifications.settings.heading);
+        expect(text.body).toContain(en.services.notifications.linkedApp.use);
     });
 });

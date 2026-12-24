@@ -24,6 +24,7 @@ import { UserProps } from "../../types/admin";
 import { AllChatProps } from "../../types/chat";
 import { CATEGORY_BY_KEY, CATEGORY_GROUPS, CoarseGroup, NotificationCategory } from "./categories";
 import { EMAIL_CATEGORIES, isEmailCategoryEnabled } from "./emailCategories";
+import { LinkedAppRow } from "./LinkedAppRow";
 import { NotificationPauseSection } from "./NotificationPausePicker";
 import { useNotificationsContext } from "./notificationsContextState";
 import { MutedChatRef, MutedTargetRef, MutedTargetType } from "./types";
@@ -247,6 +248,7 @@ export const NotificationSettingsPanel = ({
         setSubCategoryEnabled,
         unmute,
         unmuteTarget,
+        linkedApp,
     } = ctx;
 
     const masterDisabled = !preferences.masterEnabled;
@@ -318,6 +320,7 @@ export const NotificationSettingsPanel = ({
                     </Button>
                 )}
             </Stack>
+            <LinkedAppRow state={linkedApp} />
 
             <Divider />
 

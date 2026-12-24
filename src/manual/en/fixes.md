@@ -22,7 +22,8 @@ settings:
 - **Nothing on an iPhone**: iOS delivers notifications only to the installed app. In Safari, tap Share and choose "Add to Home Screen", open Genos from the home screen, sign in, and allow notifications.
 - **Quiet for one conversation only**: it is probably muted. Settings > **Notifications** lists your muted chats and muted items (threads, tasks, notes). Unmute them from there.
 - **Too much email**: email has its own switch and categories, apart from in-app and desktop notifications. Every notification email also has an unsubscribe link.
-- **A toast instead of a desktop notification**: that is how it works. When the Genos tab is in front, you get an in-app toast. Desktop notifications are for when the tab is in the background.
+- **A toast instead of a desktop notification**: that is how it works. While you are working in Genos, you get an in-app toast. Desktop notifications are for when you are working somewhere else.
+- **The same notification twice on a Mac**: the Genos app and your browser each show one. In the browser, open Settings > Notifications and choose "Use the app".
 
 ## Access
 

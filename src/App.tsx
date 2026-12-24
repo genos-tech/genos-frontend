@@ -1589,6 +1589,7 @@ const AppBody = () => {
                                                             onOpenIntent={openIntent}
                                                         />
                                                         <DesktopBrowserNotifyHint
+                                                            linkedApp={useNotif.linkedApp}
                                                             userId={myself.userId}
                                                         />
                                                         <ServiceSwitchLoader />
