@@ -421,6 +421,9 @@ export const agentApproval = {
             unknown: "Couldn't undo this change.",
         },
     },
+    // A step in the step list that ended without its change (MIP-3758).
+    stepRejected: "Rejected",
+    notPrepared: "This couldn't be prepared, so nothing was changed.",
     // Friendly, non-technical labels for every agent tool, keyed by the
     // backend `tool_name`. Used for the in-flight tool-progress strip
     // ("Searching your workspace") and the approval-card title
@@ -430,9 +433,6 @@ export const agentApproval = {
     // still fits the approval-title template. Keys mirror the authoritative
     // registry in genos-api `search_engine/agent/tools/categories.py`
     // (all 60 tools); an unmapped name falls back to the raw tool_name.
-    // A step in the step list that ended without its change (MIP-3758).
-    stepRejected: "Rejected",
-    notPrepared: "This couldn't be prepared, so nothing was changed.",
     toolNames: {
         // search
         search_knowledge_base: "Searching your workspace",
