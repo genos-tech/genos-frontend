@@ -91,6 +91,8 @@ describe("main chat rows", () => {
             threadRootId: "root",
             rootSeq: 1,
             rootPreview: "Where do we ship?",
+            // Whose words those are: a blocked person's are not quoted (MIP-3631).
+            rootSender: root.sender,
         });
     });
 

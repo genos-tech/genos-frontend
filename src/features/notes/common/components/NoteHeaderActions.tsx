@@ -43,6 +43,7 @@ import { UserProps } from "../../../../types/admin";
 import { TaskProps } from "../../../../types/tasks";
 import { taskNotePath } from "../../../../utils/note";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
+import { useNoteReportItems } from "../../../safety/useNoteReportItems";
 import { SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
@@ -149,6 +150,9 @@ export const NoteHeaderActions = ({
     const ownerMember = members.find((m) => m.roleId === NOTE_ROLE_OWNER);
     // A Team Notes folder the user may only view: the server refuses a write on its notes (MIP-2881).
     const isTeamViewer = isPersonalNoteBucket(noteType) && isTeamFolderViewer(useNM, activeNoteId);
+    const reportItems = useNoteReportItems(activeNote, mutedNoteType, myself.userId, {
+        hostZIndex,
+    });
     const otherMembers = members.filter((m) => String(m.userId) !== String(myself.userId));
 
     // Cap the inline avatar count so the strip stays compact next to
@@ -758,6 +762,7 @@ export const NoteHeaderActions = ({
                         visible: isOwner && activeNoteId != null,
                         onClick: () => setForceDeleteOpen(true),
                     },
+                    ...reportItems,
                 ];
                 return (
                     <MoreMenu

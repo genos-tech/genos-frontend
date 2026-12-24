@@ -42,6 +42,10 @@ export interface RuntimeConfig {
     panic_switch: boolean;
     /** Chat drafts from connected apps. Sent only while the server's switch is on. */
     chat_drafts?: boolean;
+    /** Report content and block a person. Sent only while the server's switch is on. */
+    report_and_block?: boolean;
+    /** With it: the reasons whose reports go to Genos support, not to the team's managers. */
+    report_reasons_to_support?: string[];
 }
 
 export type RuntimeFlagName =
@@ -251,6 +255,14 @@ class RuntimeConfigService {
             },
             panic_switch: obj.panic_switch === true,
             ...(obj.chat_drafts === true ? { chat_drafts: true } : {}),
+            ...(obj.report_and_block === true
+                ? {
+                      report_and_block: true,
+                      report_reasons_to_support: Array.isArray(obj.report_reasons_to_support)
+                          ? obj.report_reasons_to_support.filter((r) => typeof r === "string")
+                          : [],
+                  }
+                : {}),
         };
     }
 

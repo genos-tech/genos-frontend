@@ -31,6 +31,7 @@ describe("orderMoreMenuItems", () => {
             "mute",
             "edit",
             "delete",
+            "safety",
         ]);
 
         // One kind from each group, handed over back to front.
@@ -124,6 +125,16 @@ describe("orderMoreMenuItems", () => {
         expect(ordered.slice(0, 2)).toEqual(["reply", "copyLink"]);
         // The destructive ones keep their written order among themselves.
         expect(ordered.slice(2)).toEqual(["remove", "deleteTagged", "dangerousCreate"]);
+    });
+
+    it("puts Report, then Block, after everything else, Delete included", () => {
+        const items: Item[] = [
+            ofKind("block"),
+            { id: "report", kind: "report", danger: true },
+            { id: "forceDelete", kind: "delete", danger: true },
+            ofKind("edit"),
+        ];
+        expect(ids(orderMoreMenuItems(items))).toEqual(["edit", "forceDelete", "report", "block"]);
     });
 
     it("keeps the written order of items of the same kind", () => {

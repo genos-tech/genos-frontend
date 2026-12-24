@@ -160,6 +160,8 @@ export type TaskCommentProps = {
      * made, until the list is read again: all of those mean "no chip".
      */
     via?: Record<string, unknown> | null;
+    /** The reader blocks the sender: as `Message.fromBlocked`. */
+    fromBlocked?: true;
 };
 
 // Audit-log row backing the new "Activity" tab. Mirrors `TaskActivity`

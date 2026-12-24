@@ -12,6 +12,7 @@
 import axios from "axios";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { rememberBlock, resetBlocks } from "../features/safety/blockStore";
 import { ChannelService } from "../services/channel/channelService";
 import { ChannelKind, type Channel, type Message, type ReadCursor } from "../types/channel";
 
@@ -95,6 +96,30 @@ describe("channelService reactive store", () => {
         expect(after.channels.get("ch-1")?.title).toBe("Test");
 
         unsub();
+    });
+
+    it("handleMessageCreated leaves a blocked person out of the unread number (MIP-3631)", () => {
+        svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
+        const person = { id: "user-other", name: "Other", avatarImgPath: "", isDeleted: false };
+        const arrives = (id: string) =>
+            svc.handleMessageCreated(
+                makeMessage({
+                    id,
+                    sender: {
+                        userId: "user-other",
+                        userName: "Other",
+                        userEmail: "o@x",
+                        avatarImgPath: null,
+                        isSystemUser: false,
+                    },
+                })
+            );
+        rememberBlock({ person, blockedAt: "2026-12-24T01:00:00Z" });
+        arrives("m-blocked");
+        expect(svc.getSnapshot().channels.get("ch-1")?.unreadCount).toBe(0);
+        resetBlocks();
+        arrives("m-after");
+        expect(svc.getSnapshot().channels.get("ch-1")?.unreadCount).toBe(1);
     });
 
     it("handleMessageCreated bumps unread for incoming, not for self-sent", () => {

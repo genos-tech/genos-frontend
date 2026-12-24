@@ -45,7 +45,7 @@ import { GenosSuggestionMenus } from "./genos/GenosSuggestionMenus";
 import { GenosDocumentToolbar } from "./genos/GenosToolbars";
 import { useGenosCollabEditor } from "./genos/useGenosEditor";
 import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "./sub/bodySync";
-import { CommentsWithMentions } from "./sub/CommentEditorWithMentions";
+import { CommentsWithMentions, type CommentedDocument } from "./sub/CommentEditorWithMentions";
 import { CustomDragHandleMenu } from "./sub/CustomDragHandleMenu";
 import { isFromElsewhere, seedingEditors } from "./sub/remoteChange";
 import { useCommentMentionEmitter } from "./sub/useCommentMentionEmitter";
@@ -185,6 +185,10 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     const dictionary = useBlockNoteDictionary();
 
     const documentName = `task-body:${taskId}`;
+    const commentedDocument = useMemo<CommentedDocument>(
+        () => ({ kind: "task", taskId }),
+        [taskId]
+    );
 
     const { editor, threadStore, bodyLoaded, bodyLoading } = useGenosCollabEditor({
         documentName,
@@ -489,6 +493,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
 
                     {threadStore && (
                         <CommentsWithMentions
+                            host={commentedDocument}
                             myselfUserId={myself.userId}
                             teamMemberProfiles={useTEM.teamMemberProfiles}
                             teamMembers={useTEM.teamMembers}

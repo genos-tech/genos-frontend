@@ -22,6 +22,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
 import { UserProps } from "../../../../types/admin";
 import { FlaggedMessageProps, ThreadMessageProps, ThreadProps } from "../../../../types/chat";
+import { useMessageReportItems } from "../../../safety/useMessageReportItems";
 import { useAskGenosMessageItem } from "../../hooks/useAskGenosMessageItem";
 import { useMessageReminder } from "../../hooks/useMessageReminder";
 import { formatReminderTime } from "../../utils/reminderPresets";
@@ -195,6 +196,11 @@ export const BubbleThreadMoreMenu = (props: BubbleThreadMoreMenuProps) => {
     // Check conditions for showing each menu item
     const isOwnMessage = message.sender.userId === myself.userId;
     const canDelete = message.messageId !== 1 && isOwnMessage;
+    const reportItems = useMessageReportItems(
+        message,
+        message.messageIdWithChatIdAndThreadId,
+        isOwnMessage
+    );
 
     // Display order comes from `kind` (via `splitPinned`), not from this array.
     const menuItems: MenuItemConfig[] = [
@@ -284,6 +290,7 @@ export const BubbleThreadMoreMenu = (props: BubbleThreadMoreMenuProps) => {
             visible: canDelete,
             danger: true,
         },
+        ...reportItems,
     ];
 
     // Actions the user pinned (Settings → Chat) sit on the toolbar beside the

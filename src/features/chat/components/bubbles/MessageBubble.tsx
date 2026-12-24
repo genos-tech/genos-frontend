@@ -29,6 +29,7 @@ import { ChatProps, MessageProps, ThreadMessageProps, ThreadProps } from "../../
 import { ReactionProps } from "../../../../types/common";
 import { TaskCommentProps } from "../../../../types/tasks";
 import { extractYYYYMMDDHHMM, getLocalCurrentTimestamp } from "../../../../utils/dateUtils";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { isRealTaskId } from "../../../tasks/utils/taskPreviewPaneVisibility";
 import { useHostingDialog } from "../../hooks/useHostingDialog";
 import { loadV3SpecificThreadMessages } from "../../services/loadV3SpecificThreadMessages";
@@ -102,6 +103,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
     const dtSent = extractYYYYMMDDHHMM(message.tsSent);
     const { accessToken } = useAuth();
     const navigate = useNavigate();
+    const foldedPreview = useFoldedPreview();
     const { style } = useBubbleStylePreference();
     const isCompact = style === "compact";
     const { enabled: doubleClickTodoEnabled } = useDoubleClickTodoPreference();
@@ -758,7 +760,13 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             {message.alsoSentFrom ? (
                 <>
                     <RepliedToThreadLine
-                        preview={message.alsoSentFrom.rootPreview}
+                        preview={
+                            foldedPreview(
+                                chat.chatType,
+                                message.alsoSentFrom.rootSender,
+                                message.alsoSentFrom.rootFromBlocked
+                            ) ?? message.alsoSentFrom.rootPreview
+                        }
                         onOpen={(e) => {
                             // The click that ends a long-press only meant "show the toolbar".
                             if (consumedTap()) return;

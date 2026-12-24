@@ -15,6 +15,9 @@ import { channelService } from "../../../../services/channel/channelService";
 import { UserProps } from "../../../../types/admin";
 import { ChatProps, MessageProps, ThreadMessageProps, ThreadProps } from "../../../../types/chat";
 import { TaskCommentProps } from "../../../../types/tasks";
+import { FoldedLine } from "../../../safety/fold/FoldedLine";
+import { computeFolds } from "../../../safety/fold/folds";
+import { useFoldedPeople, useOpenedFolds } from "../../../safety/fold/useFoldedPeople";
 import { useScrollToBottomOnChatChange } from "../../hooks/messageBubbleHooks";
 import { useFollowOwnOutput } from "../../hooks/useFollowOwnOutput";
 import { useReactionSeenClear } from "../../hooks/useReactionSeenClear";
@@ -354,6 +357,33 @@ export const MessageListRenderer = ({
     // Focus-state inputs change when the user clicks a thread or follows a
     // jump-to-message link, but they're independent of `messages`. Compute
     // the two keys once per context change, then resolve per-row in O(1).
+    // What a person the reader blocks says in a chat with others is one line until they open it.
+    // Not in a direct message, which is only between the two, nor a task card, which is work.
+    const isFolded = useFoldedPeople();
+    const { opened, toggle: toggleFold } = useOpenedFolds();
+    const foldable = chat.chatType !== 1 && !isTaskCardList;
+    const folds = useMemo(
+        () =>
+            computeFolds<MessageProps | ThreadMessageProps>(
+                foldable ? messages : [],
+                (message) =>
+                    ("ruleMove" in message && message.ruleMove) ||
+                    ("closedTaskId" in message && message.closedTaskId) ||
+                    ("isTaskCard" in message && message.isTaskCard)
+                        ? null
+                        : {
+                              fromBlocked: message.fromBlocked,
+                              key: getMessageKey(message),
+                              userId: message.sender.userId,
+                              userName: message.sender.userName,
+                          },
+                isFolded,
+                opened,
+                (index) => itemMetas[index].showDateSeparator
+            ),
+        [foldable, messages, isFolded, opened, itemMetas, getMessageKey]
+    );
+
     const focusKey: string | null = useMemo(
         () =>
             isThread
@@ -361,6 +391,10 @@ export const MessageListRenderer = ({
                 : (chat.moveToSpecificIndex ?? null),
         [isThread, useCM.currentThreadChat?.moveToSpecificIndex, chat.moveToSpecificIndex]
     );
+    // Following a link or a pin to one of these is asking for it: a closed run would show nothing.
+    useEffect(() => {
+        if (focusKey) toggleFold([focusKey], true);
+    }, [focusKey, toggleFold]);
     const threadActiveTarget = useMemo<{
         threadId: number | null | undefined;
         taskId: number | null | undefined;
@@ -423,6 +457,7 @@ export const MessageListRenderer = ({
             const closedTaskId = isThread
                 ? (message as ThreadMessageProps).closedTaskId
                 : undefined;
+            const fold = folds.get(index);
             const dateSeparator = meta.showDateSeparator ? (
                 <div style={{ padding: "0.5rem 0" }}>
                     <div style={{ textAlign: "center", fontWeight: 300 }}>
@@ -459,7 +494,18 @@ export const MessageListRenderer = ({
                 // `messageUniqueKey`.
                 <div ref={rowRef} className="chat-msg-row" data-msg-key={getMessageKey(message)}>
                     {dateSeparator}
-                    {ruleMove ? (
+                    {fold?.first && (
+                        <FoldedLine
+                            messages={fold.run.keys.length}
+                            name={fold.run.name}
+                            open={fold.run.open}
+                            onToggle={(open) => toggleFold(fold.run.keys, open)}
+                        />
+                    )}
+                    {fold && !fold.run.open ? (
+                        // Virtuoso needs a height for every row, also for one with nothing in it.
+                        <div style={{ height: 1 }} />
+                    ) : ruleMove ? (
                         <RuleMoveNoticeRow notice={ruleMove} />
                     ) : closedTaskId ? (
                         <TaskClosedNoticeRow displayId={closedTaskId} />
@@ -524,6 +570,8 @@ export const MessageListRenderer = ({
         [
             messages,
             itemMetas,
+            folds,
+            toggleFold,
             resolveFocusedState,
             chat,
             myself,

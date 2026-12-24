@@ -1,4 +1,5 @@
 import { markBrowserNotifyHintDue } from "../../features/desktop/browserNotifyHint";
+import { isBlockedPerson } from "../../features/safety/blockStore";
 import {
     ACTIVITY_WAIT_MS,
     hasActivity,
@@ -486,6 +487,7 @@ export class NotificationManager {
     /**
      * Decide what to do with a translated intent. Order of checks:
      *   1. self-origin       -> ignored-self
+     *      blocked person    -> ignored-blocked
      *   2. paused (snooze)   -> ignored-paused
      *   3. master / cat      -> ignored-disabled
      *   4. muted chat/target -> ignored-muted
@@ -554,6 +556,12 @@ export class NotificationManager {
 
     /** Did the person ask not to be told about this (now)? */
     private whySilent(intent: NotificationIntent): NotificationDispatch | null {
+        // A live message goes to the whole room, so this device leaves out the people its reader
+        // blocks (MIP-3631). The server does the same for push and email.
+        if (intent.senderId && isBlockedPerson(intent.senderId)) {
+            return "ignored-blocked";
+        }
+
         // Slack-style pause: a one-shot expiry or an active recurring window
         // silences EVERYTHING. Placed high — above category/mute/dedupe — so a
         // pause is a clean top-level short-circuit that never entangles with

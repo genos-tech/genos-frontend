@@ -167,6 +167,7 @@ export interface NotificationIntent {
 
 export type NotificationDispatch =
     | "ignored-self"
+    | "ignored-blocked"
     | "ignored-disabled"
     | "ignored-muted"
     | "ignored-duplicate"

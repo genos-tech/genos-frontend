@@ -277,9 +277,14 @@ export type AlsoSentFrom = {
     rootSeq: number | null;
     /** The root's first line; null when it has none, was deleted or is not loaded. */
     rootPreview: string | null;
+    /** Who wrote the root, when it is loaded. */
+    rootSender?: { userId: string; userName: string } | null;
+    rootFromBlocked?: true;
 };
 
 export type MessageProps = {
+    /** See `Message.fromBlocked`. */
+    fromBlocked?: true;
     /** Set on a thread reply that was also sent to the chat. */
     alsoSentFrom?: AlsoSentFrom;
     chatType: number;
@@ -335,6 +340,8 @@ export type MessageProps = {
 };
 
 export type ThreadMessageProps = {
+    /** See `Message.fromBlocked`. */
+    fromBlocked?: true;
     /** This reply was also sent to the chat (MIP-2486). */
     alsoInChannel?: boolean;
     /** A task's or milestone's card message, drawn from the live task (MIP-2484). */

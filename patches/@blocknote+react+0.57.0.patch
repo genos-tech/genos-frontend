@@ -1,5 +1,5 @@
 diff --git a/node_modules/@blocknote/react/dist/blocknote-react.js b/node_modules/@blocknote/react/dist/blocknote-react.js
-index d6f8712..1839733 100644
+index d6f8712..94baa62 100644
 --- a/node_modules/@blocknote/react/dist/blocknote-react.js
 +++ b/node_modules/@blocknote/react/dist/blocknote-react.js
 @@ -916,7 +916,13 @@ function Cr() {
@@ -34,3 +34,37 @@ index d6f8712..1839733 100644
  		};
  	}, []), e;
  }
+@@ -3806,7 +3815,10 @@ var po = (e) => {
+ 				}), o(!1);
+ 			}
+ 		})]
+-	}), l = C(), u = w(), [d, f] = R(!1), [p, m] = R(!1), h = r.threadStore, g = P(() => {
++	}), l = C(), u = w(), [d, f] = R(!1), [p, m] = R(!1),
++	// genos patch (MIP-3631): one more item, last in a comment's menu, from the components context
++	// (a constant there, so this hook is called on every render or on none).
++	genosItem = l.Comments.useGenosMenuItem?.(e), h = r.threadStore, g = P(() => {
+ 		o(!0);
+ 	}, []), _ = P(() => {
+ 		c.replaceBlocks(c.document, e.body), o(!1);
+@@ -3864,7 +3876,7 @@ var po = (e) => {
+ 				onClick: ee,
+ 				children: /* @__PURE__ */ G(Me, { size: 16 })
+ 			}, "resolve")),
+-			(ae || oe) && /* @__PURE__ */ K(l.Generic.Menu.Root, {
++			(ae || oe || genosItem) && /* @__PURE__ */ K(l.Generic.Menu.Root, {
+ 				position: "bottom-start",
+ 				onOpenChange: m,
+ 				portalElement: u,
+@@ -3882,7 +3894,11 @@ var po = (e) => {
+ 						icon: /* @__PURE__ */ G(me, {}),
+ 						onClick: y,
+ 						children: i.comments.actions.delete_comment
+-					}, "delete-comment")]
++					}, "delete-comment"), genosItem && /* @__PURE__ */ G(l.Generic.Menu.Item, {
++						icon: genosItem.icon,
++						onClick: genosItem.onClick,
++						children: genosItem.label
++					}, "genos-item")]
+ 				})]
+ 			})
+ 		]

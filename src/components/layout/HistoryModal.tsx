@@ -16,6 +16,7 @@ import { ruleMovePreviewText } from "../../features/chat/utils/ruleMovePreview";
 import { HtmlNoteChipFor } from "../../features/notes/common/components/HtmlNoteChip";
 import { NoteOriginIcon } from "../../features/notes/common/components/noteOrigin";
 import { isHtmlNote } from "../../features/notes/common/utils/htmlNote";
+import { useFoldedPreview } from "../../features/safety/fold/useFoldedPreview";
 import { StatusLabel } from "../../features/tasks/components/meta/StatusLabel";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import {
@@ -508,8 +509,16 @@ export const HistoryModal = ({
     };
 
     // A rule's "moved a task" line, worded for the viewer as in the sidebar (MIP-2535).
+    const foldedPreview = useFoldedPreview();
     const chatPreviewText = (chat: AllChatProps | undefined): string | undefined => {
-        const ruleMove = chat?.latestMessage?.ruleMove;
+        const latest = chat?.latestMessage;
+        // What a blocked person says is folded, here as in the sidebar.
+        const folded =
+            chat && latest?.taskId == null
+                ? foldedPreview(chat.chatType, latest?.sender, latest?.fromBlocked)
+                : null;
+        if (folded) return folded;
+        const ruleMove = latest?.ruleMove;
         return ruleMove
             ? ruleMovePreviewText(ruleMove, t.chat.ruleMoveNotice)
             : chat?.latestMessageText;
