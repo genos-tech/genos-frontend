@@ -139,7 +139,9 @@ describe("the card", () => {
         expect(within(card).getByText("Viktor Hale")).toBeTruthy();
         expect(within(card).getByText("You are useless")).toBeTruthy();
         expect(within(card).getByText("plan.pdf")).toBeTruthy();
-        expect(within(card).getByText("Mika Lund's note: “Third time this week.”")).toBeTruthy();
+        expect(card.textContent?.replace(/[\u2068\u2069]/g, "")).toContain(
+            "Mika Lund's note: “Third time this week.”"
+        );
     });
 
     it.each([

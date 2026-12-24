@@ -43,6 +43,9 @@ const TITLE = {
     assistant_answer: "answer",
 } as const;
 
+/** Keeps words of another direction, and their full stop, together inside the sentence. */
+const isolate = (text: string) => `\u2068${text}\u2069`;
+
 /** The copy as lines of text: a note's title, a profile's words, the names of the files. */
 const copyText = (copy: ReportCopy): string =>
     [
@@ -133,7 +136,10 @@ export const ReportCard = (props: Props) => {
                                 whiteSpace: "pre-wrap",
                             }}
                         >
-                            {fmt(a.note, { name: reporter || a.somebody, note: report.note })}
+                            {fmt(a.note, {
+                                name: isolate(reporter || a.somebody),
+                                note: isolate(report.note),
+                            })}
                         </Typography>
                     )}
                     <ReportAnswer
