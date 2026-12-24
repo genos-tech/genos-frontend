@@ -42,6 +42,7 @@ export const DIALOGS_OFF_PATH = [
     "src/components/layout/HistoryModal.tsx",
     "src/components/layout/MentionGroupEditor.tsx",
     "src/features/integrations/components/CalendarEventModal.tsx",
+    "src/features/admin/components/modals/ModalUserProfile.tsx",
 ];
 
 export const dialogsOnPath = (moduleIds: string[]): string[] =>
