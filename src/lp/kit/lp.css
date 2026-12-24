@@ -31,6 +31,20 @@
     overflow-x: clip;
 }
 
+/* The window strip of the Mac app (index.css), painted over in this page's own colours: these pages
+   have a light and dark switch of their own. */
+:root[data-window-strip] .lp-root::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 101;
+    box-sizing: border-box;
+    height: var(--window-strip-h);
+    background: var(--lp-bg-subtle);
+    border-bottom: 1px solid var(--lp-border);
+    pointer-events: none;
+}
+
 .lp-root *,
 .lp-root *::before,
 .lp-root *::after {
@@ -84,7 +98,7 @@
 }
 
 .lp-skip:focus-visible {
-    top: 12px;
+    top: calc(12px + var(--window-strip-h, 0px));
 }
 
 /* ---------- layout ---------- */
@@ -553,7 +567,8 @@ body.lp-body {
 /* Mobile menu: the one overlay on these pages, so the one blur. */
 .lp-menu {
     position: fixed;
-    inset: 64px 0 0;
+    /* Under the header, and the window strip of the Mac app (index.css); 0 everywhere else. */
+    inset: calc(64px + var(--window-strip-h, 0px)) 0 0;
     z-index: 49;
     background: var(--lp-scrim);
     backdrop-filter: blur(6px);
