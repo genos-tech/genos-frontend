@@ -15,7 +15,7 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 
 ## While you are in a huddle
 
-- A line at the top of every page keeps the call at hand: **Mute**, **Turn camera on**, **Share screen**, **Open full view** and **Leave**. On a phone the line has **Mute** and **Leave**; open the full view for the camera.
+- A line at the top of every page keeps the call at hand: **Mute**, **Turn camera on**, **Share screen**, **Open full view** and **Leave**. On a phone the line has **Mute**, **Open full view** and **Leave**; the camera is in the full view.
 - You can move around Genos, also to another team, and the call goes on. Closing or reloading the tab takes you out.
 - **Share screen** sends the picture only, not your computer's sound. Phones and tablets cannot share their screen.
 - You are in one huddle at a time: joining another takes you out of the first. If you join on a second tab or device, the call moves there, and **Move it here** brings it back.
