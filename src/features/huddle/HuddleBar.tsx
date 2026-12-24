@@ -253,7 +253,8 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
             sx={{
                 position: "fixed",
                 insetInline: 0,
-                top: 0,
+                // Below the window strip of the Mac app (index.css); 0 everywhere else.
+                top: "var(--window-strip-h, 0px)",
                 zIndex: HUDDLE_BAR_Z_INDEX,
                 pt: "env(safe-area-inset-top, 0px)",
                 background: g.surface.default,

@@ -37,6 +37,7 @@ type ACTeamUsersProps = {
     /** What the empty field says, when not "Unassigned". */
     placeholder?: string;
     field?: PickerField;
+    disabled?: boolean;
 };
 export const ACTeamUsers = (props: ACTeamUsersProps) => {
     const {
@@ -56,6 +57,7 @@ export const ACTeamUsers = (props: ACTeamUsersProps) => {
         useUISM,
         placeholder,
         field,
+        disabled,
     } = props;
 
     const { t } = useTranslation(withTasks);
@@ -92,6 +94,7 @@ export const ACTeamUsers = (props: ACTeamUsersProps) => {
     return (
         <Autocomplete
             key={taskContent.id}
+            disabled={disabled}
             error={field?.invalid}
             filterOptions={personFilterOptions}
             getOptionLabel={(option) => personLabel(option, myself.userId, youSuffix)}

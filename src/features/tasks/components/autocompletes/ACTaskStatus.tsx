@@ -30,6 +30,7 @@ type ACTaskStatusProps = {
      */
     onDeleteTask?: () => void;
     field?: PickerField;
+    disabled?: boolean;
 };
 export const ACTaskStatus = (props: ACTaskStatusProps) => {
     const { taskContent, setTaskContent, setTaskUpdated, setTaskStatusUpdated, onDeleteTask } =
@@ -98,6 +99,7 @@ export const ACTaskStatus = (props: ACTaskStatusProps) => {
         <Fragment>
             <Autocomplete
                 key={taskContent.id}
+                disabled={props.disabled}
                 error={field?.invalid}
                 getOptionLabel={(option) => taskMetaLabel(option.status, t.tasks.filters)}
                 isOptionEqualToValue={(option, value) => option.status === value.status}

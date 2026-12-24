@@ -73,6 +73,7 @@ import { useAttachmentPreviews } from "../../../hooks/useAttachmentPreviews";
 import { deleteTaskAttachment } from "../../../services/deleteTaskAttachment";
 import { taskCommentKey } from "../../../services/deleteTaskComment";
 import { parseActivityRows } from "../../../utils/activityDeepLink";
+import { AttachmentPicture } from "./sub/AttachmentPicture";
 import { TaskActivityFeed } from "./sub/TaskActivityFeed";
 import { TaskCommentEditorBlock } from "./sub/TaskCommentEditorBlock";
 import { TaskCommentList } from "./sub/TaskCommentList";
@@ -1176,17 +1177,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                             sx={{ display: "block" }}
                                             onClick={() => handleImageClick(preview.url)}
                                         >
-                                            <img
-                                                alt=""
-                                                src={preview.url}
-                                                style={{
-                                                    maxWidth: 300,
-                                                    maxHeight: 300,
-                                                    width: "auto",
-                                                    height: "auto",
-                                                    display: "block",
-                                                }}
-                                            />
+                                            <AttachmentPicture url={preview.url} />
                                         </PlainButton>
                                         <UploadingTileBadge open={isUploading} />
                                     </Box>

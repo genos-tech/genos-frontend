@@ -60,6 +60,7 @@ import {
     TaskCommentProps,
     TaskProps,
 } from "../../../../types/tasks";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { ProjectReadOnlyGate } from "../../../archive/ProjectReadOnly";
 import { loadTaskNotes } from "../../../notes/task-notes/services/loadTaskNotes";
 import { askGenosMenuItem } from "../../../spotlight/askGenosMenuItem";
@@ -70,6 +71,7 @@ import { TaskOpenLandingContext } from "../../hooks/TaskOpenLandingContext";
 import { useConvertTaskMilestone } from "../../hooks/useConvertTaskMilestone";
 import { useDeleteTask } from "../../hooks/useDeleteTask";
 import { useFollowConvertedMilestone } from "../../hooks/useFollowConvertedMilestone";
+import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { useMarkTaskDrawn } from "../../hooks/useMarkTaskDrawn";
 import { useRecordTaskOpen } from "../../hooks/useRecordTaskOpen";
 import { useTaskReminder } from "../../reminders/useTaskReminder";
@@ -1528,6 +1530,9 @@ const milestoneCollaboratorsToUserProps = (
         .filter((u): u is UserProps => u != null);
 };
 
+// A title that cannot be edited is drawn as text: a long one wraps instead of being cut.
+const READ_ONLY_TITLE_SX = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
+
 const MilestonePreviewInner = ({
     listsAskedAt,
     milestoneId,
@@ -1589,7 +1594,15 @@ const MilestonePreviewInner = ({
     // The user is looking at this milestone: Recents lists its backing task first
     // (MIP-1063). Only once the milestone has loaded and says which task backs it.
     useRecordTaskOpen(milestone?.taskId ?? null);
-    const reminder = useTaskReminder(myself.userId, milestone?.taskId, hostZIndex);
+    // A milestone's assignee who is not on its project reads it and nothing more: the server
+    // takes its writes from the project's members (MIP-3621).
+    const outside = useIsOutsideProject(milestone?.projectId, usePM.teamProjects);
+    // A reminder on a milestone is for its project's members too.
+    const reminder = useTaskReminder(
+        myself.userId,
+        outside ? null : milestone?.taskId,
+        hostZIndex
+    );
 
     // The project this milestone actually belongs to, which needn't be the
     // page's current project — see the fallback scan above. Now that a
@@ -1620,11 +1633,20 @@ const MilestonePreviewInner = ({
     );
     const milestoneTaskCounts = useMemo(() => {
         if (!milestone) return null;
+        // Its tasks cannot be listed from outside the project: the server's counts alone.
+        if (outside) {
+            return {
+                entries: milestone.tasksClosed
+                    ? [{ status: "Closed" as const, count: milestone.tasksClosed }]
+                    : [],
+                total: milestone.tasksTotal ?? 0,
+            };
+        }
         const counted = countMilestoneTaskStatuses(
             milestoneTaskStatuses(useTM.allTasks, milestone.milestoneId)
         );
         return closedRowsHeld ? counted : withServerClosedCount(counted, milestone.tasksClosed);
-    }, [milestone, useTM.allTasks, closedRowsHeld]);
+    }, [milestone, useTM.allTasks, closedRowsHeld, outside]);
 
     // The description the editor opens with; `null` until it has been read. The list leaves it
     // out (MIP-3076), so it usually arrives with the read below. No editor exists before then:
@@ -2221,6 +2243,8 @@ const MilestonePreviewInner = ({
             }
         }
 
+        if (outside) return;
+
         const patch: Parameters<typeof useSM.updateExistingMilestone>[0] = {
             milestoneId: milestone.milestoneId,
         };
@@ -2726,16 +2750,18 @@ const MilestonePreviewInner = ({
                         <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
                             {t.tasks.titleBlock.milestoneBadge}
                         </Typography>
-                        <QuickStatusButtons
-                            customStatusId={milestone.customStatusId}
-                            hostZIndex={hostZIndex}
-                            kind="milestone"
-                            projectId={milestone.projectId}
-                            status={milestone.status}
-                            onPick={(category, statusId) =>
-                                void handleMilestoneStatusChange(category, statusId)
-                            }
-                        />
+                        {!outside && (
+                            <QuickStatusButtons
+                                customStatusId={milestone.customStatusId}
+                                hostZIndex={hostZIndex}
+                                kind="milestone"
+                                projectId={milestone.projectId}
+                                status={milestone.status}
+                                onPick={(category, statusId) =>
+                                    void handleMilestoneStatusChange(category, statusId)
+                                }
+                            />
+                        )}
                         <PreviewTaskIdChip
                             key={`milestone-id-${milestone.milestoneId}`}
                             task={{ displayId: milestone.displayId, id: milestone.taskId }}
@@ -2787,23 +2813,25 @@ const MilestonePreviewInner = ({
                             `taskId` (the backing TaskMaster row) because
                             the diagram walks the parent_task_id tree
                             from there. */}
-                            {milestone.taskId != null && milestone.projectId != null && (
-                                <AppTooltip
-                                    title={fmt(t.tasks.tooltips.openTaskGraphWithShortcut, {
-                                        shortcut: shortcutText("global.taskGraph"),
-                                    })}
-                                >
-                                    <IconButton
-                                        size="sm"
-                                        variant="plain"
-                                        onClick={() => setOpenTaskDiagram(true)}
+                            {!outside &&
+                                milestone.taskId != null &&
+                                milestone.projectId != null && (
+                                    <AppTooltip
+                                        title={fmt(t.tasks.tooltips.openTaskGraphWithShortcut, {
+                                            shortcut: shortcutText("global.taskGraph"),
+                                        })}
                                     >
-                                        <AccountTreeRoundedIcon
-                                            sx={{ fontSize: 20, color: styles.textColor }}
-                                        />
-                                    </IconButton>
-                                </AppTooltip>
-                            )}
+                                        <IconButton
+                                            size="sm"
+                                            variant="plain"
+                                            onClick={() => setOpenTaskDiagram(true)}
+                                        >
+                                            <AccountTreeRoundedIcon
+                                                sx={{ fontSize: 20, color: styles.textColor }}
+                                            />
+                                        </IconButton>
+                                    </AppTooltip>
+                                )}
                             {(() => {
                                 // The milestone as the subject of "Ask Genos about this
                                 // milestone" (MIP-1057): a milestone is its backing task to the
@@ -2821,7 +2849,7 @@ const MilestonePreviewInner = ({
                                     askGenosMenuItem({
                                         ask: askRequest,
                                         label: t.tasks.preview.menu.askGenos,
-                                        visible: hostZIndex == null,
+                                        visible: hostZIndex == null && !outside,
                                     }),
                                     {
                                         id: "copyMilestoneLink",
@@ -2830,7 +2858,9 @@ const MilestonePreviewInner = ({
                                         icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
                                         onClick: async () => {
                                             if (milestone.projectId && milestone.milestoneId) {
-                                                const milestoneUrl = `${window.location.origin}/workspace/tasks/project/${milestone.projectId}/milestone/${milestone.milestoneId}`;
+                                                const milestoneUrl = siteUrl(
+                                                    `/workspace/tasks/project/${milestone.projectId}/milestone/${milestone.milestoneId}`
+                                                );
                                                 try {
                                                     await navigator.clipboard.writeText(
                                                         milestoneUrl
@@ -2859,9 +2889,14 @@ const MilestonePreviewInner = ({
                                         ),
                                         onClick: () =>
                                             void useSM.toggleMilestoneFavorite(milestone),
+                                        // Removing one kept from before is still theirs.
+                                        visible:
+                                            !outside ||
+                                            useSM.isMilestoneFavorited(milestone.milestoneId),
                                     },
                                     {
                                         id: "newTask",
+                                        visible: !outside,
                                         kind: "newTask",
                                         label: t.tasks.preview.menu.newTask,
                                         icon: <AssignmentRoundedIcon sx={{ fontSize: 18 }} />,
@@ -2900,6 +2935,7 @@ const MilestonePreviewInner = ({
                                     },
                                     {
                                         id: "manageTags",
+                                        visible: !outside,
                                         kind: "tags",
                                         label: t.tasks.preview.menu.manageTags,
                                         icon: <LocalOfferRoundedIcon sx={{ fontSize: 18 }} />,
@@ -2961,6 +2997,7 @@ const MilestonePreviewInner = ({
                                     },
                                     {
                                         id: "convertToTask",
+                                        visible: !outside,
                                         kind: "convert",
                                         label: t.tasks.preview.menu.convertToTask,
                                         icon: <SwapHorizRoundedIcon sx={{ fontSize: 18 }} />,
@@ -2968,6 +3005,7 @@ const MilestonePreviewInner = ({
                                     },
                                     {
                                         id: "deleteMilestone",
+                                        visible: !outside,
                                         kind: "delete",
                                         label: t.tasks.preview.menu.deleteMilestone,
                                         icon: <DeleteRoundedIcon sx={{ fontSize: 18 }} />,
@@ -3097,6 +3135,8 @@ const MilestonePreviewInner = ({
                         ariaLabel={t.tasks.titleBlock.titlePlaceholder}
                         level="h3"
                         placeholder={t.tasks.titleBlock.titlePlaceholder}
+                        readOnly={outside}
+                        sx={outside ? READ_ONLY_TITLE_SX : undefined}
                         value={titleDraft}
                         variant="field"
                         onCancel={markTitleSaved}
@@ -3187,6 +3227,7 @@ const MilestonePreviewInner = ({
                                 flushRef={bodyFlushRef}
                                 myself={myself}
                                 projectId={milestone.projectId}
+                                readOnly={outside}
                                 setBody={handleMilestoneBodySync}
                                 setMyself={setMyself}
                                 setTaskBodyEdited={setBodyEdited}
