@@ -86,6 +86,9 @@ type DevToolsEvent = {
 };
 
 const MAX_PROBLEMS = 40;
+/** Chrome drops requests in flight, loopback too, when an interface of the machine changes. */
+const NETWORK_CHANGED = "net::ERR_NETWORK_CHANGED";
+const MAX_RELOADS = 5;
 
 export class Page {
     private nextId = 1;
@@ -95,6 +98,11 @@ export class Page {
     private readonly problems: string[] = [];
     /** Requests still waiting for an answer, by id. */
     private readonly inFlight = new Map<string, string>();
+    /** A load was lost to a network change since the page was last (re)loaded. */
+    private lostToNetworkChange = false;
+    /** A wait has succeeded: from then on the page may hold a test's state. */
+    private rendered = false;
+    private reloads = 0;
 
     constructor(private readonly ws: WebSocket) {
         ws.addEventListener("message", (ev) => {
@@ -122,6 +130,7 @@ export class Page {
         } else if (method === "Network.loadingFinished") {
             this.inFlight.delete(p.requestId!);
         } else if (method === "Network.loadingFailed") {
+            if (p.errorText === NETWORK_CHANGED) this.lostToNetworkChange = true;
             problem(`request failed (${p.errorText}) ${this.inFlight.get(p.requestId!) ?? ""}`);
             this.inFlight.delete(p.requestId!);
         } else if (method === "Runtime.consoleAPICalled" && p.type === "error") {
@@ -150,18 +159,28 @@ export class Page {
     /**
      * Poll until `condition` (an expression) is true in the page. A reload on the way (Vite's
      * dependency optimizer) destroys the context, so a failed evaluation is only another "not yet".
-     * On timeout the error carries `report()`.
+     * Until the first wait succeeds, a page that lost a load to a network change is loaded again
+     * (MIP-3674): containers starting and stopping beside the tests change the machine's
+     * interfaces. On timeout the error carries `report()`.
      */
     async waitFor(condition: string, what: string, timeoutMs = 60_000): Promise<void> {
         const deadline = Date.now() + timeoutMs;
         let evalError = "";
         for (;;) {
             try {
-                if (await this.eval<boolean>(`Boolean(${condition})`)) return;
+                if (await this.eval<boolean>(`Boolean(${condition})`)) {
+                    this.rendered = true;
+                    return;
+                }
             } catch (e) {
                 evalError = `\nlast evaluation: ${e}`;
             }
             if (Date.now() > deadline) break;
+            if (!this.rendered && this.lostToNetworkChange && this.reloads < MAX_RELOADS) {
+                this.lostToNetworkChange = false;
+                this.reloads += 1;
+                await this.send("Page.reload");
+            }
             await new Promise((r) => setTimeout(r, 100));
         }
         throw new Error(`${what} after ${timeoutMs / 1000}s\n${await this.report()}${evalError}`);
