@@ -1,12 +1,10 @@
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/authState";
-import { forgetAppDrafts } from "../../features/chat/appDrafts/appDraftStore";
-import { forgetTaskCards } from "../../features/chat/taskCards/taskCardStore";
-import { resetProjectScopes } from "../../features/tasks/state/projectStatusScopeStore";
 import { analytics } from "../../services/analytics";
 import { clearPrivateProfile } from "../../services/privateProfileStore";
 import { clearAllEditorDrafts } from "../../utils/editorDraftStorage";
+import { forgetPersonsRows } from "../../utils/forgetPersonsRows";
 import { clearSignOutLeftovers } from "../../utils/signOutLeftovers";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
@@ -80,12 +78,7 @@ export const useSignOut = () => {
             // bucket, the Spotlight session, the chat thread memory, the device
             // id and the IndexedDB cache (MIP-2255); never throws.
             await clearSignOutLeftovers();
-            // The statuses the next person's rows hold are not this person's (MIP-2000).
-            resetProjectScopes();
-            // Nor are the task cards they could read (MIP-2484).
-            forgetTaskCards();
-            // Nor the drafts apps left for them (MIP-3521).
-            forgetAppDrafts();
+            forgetPersonsRows();
 
             setAccessToken(null);
             // The sign-in form, as before: `/` is the home page for signed-out visitors now.

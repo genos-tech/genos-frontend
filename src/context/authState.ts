@@ -7,6 +7,8 @@ import { clearPrivateProfile } from "../services/privateProfileStore";
 export interface AuthContextType {
     accessToken: string | null;
     setAccessToken: (token: string | null) => void;
+    /** This tab was signed out by another one, and nobody has signed in here since (MIP-3664). */
+    signedOutElsewhere?: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
