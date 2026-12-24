@@ -667,7 +667,12 @@ describe("sw.js — telling the page about the push channel", () => {
         // The tag is the whole message: it says what arrived AND that a card
         // has already been shown for it, which is how the page avoids raising
         // a second, plainer one.
-        const expected = { type: "push-received", tag: "todo_reminder:12", url: "/x" };
+        const expected = {
+            type: "push-received",
+            tag: "todo_reminder:12",
+            url: "/x",
+            shown: true,
+        };
         expect(a.postMessage).toHaveBeenCalledWith(expected);
         expect(b.postMessage).toHaveBeenCalledWith(expected);
     });
@@ -696,7 +701,21 @@ describe("sw.js — telling the page about the push channel", () => {
             type: "push-received",
             tag: "",
             url: "",
+            shown: true,
         });
+    });
+
+    it("says so when no card could be shown, so that a page raises its own", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        const client = makeClient();
+        self.clients.matchAll.mockResolvedValue([client]);
+        self.registration.showNotification.mockRejectedValue(new Error("not allowed"));
+
+        await push(listeners, { title: "Hi", tag: "chats:c1" });
+
+        expect(client.postMessage).toHaveBeenCalledWith(
+            expect.objectContaining({ tag: "chats:c1", shown: false })
+        );
     });
 
     it("still shows the card when a tab goes away mid-announce", async () => {
@@ -791,6 +810,7 @@ describe("sw.js — telling the page about the push channel", () => {
             type: "push-received",
             tag: "chats:c1",
             url: "",
+            shown: true,
         });
     });
 
@@ -825,6 +845,7 @@ describe("sw.js — telling the page about the push channel", () => {
                     type: "push-received",
                     tag: "todo_reminder:12",
                     url: "",
+                    shown: true,
                 });
             }
         );
@@ -841,6 +862,37 @@ describe("sw.js — telling the page about the push channel", () => {
         });
     });
 
+    it("tells a visible tab that declined whether the card came", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        const beside = makeAnsweringClient(false);
+        self.clients.matchAll.mockResolvedValue([beside]);
+        self.registration.showNotification.mockRejectedValue(new Error("not allowed"));
+
+        await push(listeners, { title: "Reminder", tag: "todo_reminder:12" });
+
+        expect(beside.postMessage).toHaveBeenLastCalledWith({
+            type: "push-received",
+            tag: "todo_reminder:12",
+            url: "",
+            shown: false,
+        });
+    });
+
+    it("alerts again when a card replaces the one of the same chat", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        await push(listeners, { title: "DM", tag: "chats:c1" });
+        expect(self.registration.showNotification).toHaveBeenLastCalledWith(
+            expect.any(String),
+            expect.objectContaining({ renotify: true })
+        );
+        // Without a tag the browser refuses `renotify`.
+        await push(listeners, { title: "No tag" });
+        expect(self.registration.showNotification).toHaveBeenLastCalledWith(
+            expect.any(String),
+            expect.objectContaining({ renotify: false })
+        );
+    });
+
     it("does not ask a hidden tab, and still tells it", async () => {
         // Hidden is precisely when the card is the right surface.
         const { listeners, self } = loadWorker(vi.fn());
@@ -855,6 +907,7 @@ describe("sw.js — telling the page about the push channel", () => {
             type: "push-received",
             tag: "todo_reminder:12",
             url: "/x",
+            shown: true,
         });
     });
 
@@ -873,6 +926,7 @@ describe("sw.js — telling the page about the push channel", () => {
             type: "push-received",
             tag: "todo_reminder:12",
             url: "",
+            shown: true,
         });
     });
 });
