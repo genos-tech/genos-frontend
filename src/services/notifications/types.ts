@@ -167,6 +167,7 @@ export interface NotificationIntent {
 
 export type NotificationDispatch =
     | "ignored-self"
+    | "ignored-blocked"
     | "ignored-disabled"
     | "ignored-muted"
     | "ignored-duplicate"
@@ -185,3 +186,13 @@ export type NotificationDispatch =
     | "waiting"
     | "toast"
     | "browser";
+
+/** Something the page did not hear, for `NotificationManager.catchUp`. */
+export interface MissedEvent {
+    /** The chat or page it is about: one card for each. */
+    place: string;
+    /** Which of a place's events its card says: the highest, then the latest. */
+    rank: number;
+    at: number;
+    intent: NotificationIntent;
+}

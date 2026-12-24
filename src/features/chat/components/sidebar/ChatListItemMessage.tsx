@@ -7,6 +7,7 @@ import { ViaAppIcon } from "../../../../components/ui/misc/ViaAppIcon";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { AllChatProps } from "../../../../types/chat";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { appDraftKey, useAppDraft } from "../../appDrafts/appDraftStore";
 import { draftPreview } from "../../appDrafts/draftText";
 import { derivePreviewMediaKind, getFirstLine, MEDIA_LABEL_KEYS } from "../../utils/common";
@@ -22,6 +23,7 @@ interface ChatListItemMessageProps {
 
 export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, myUserId }) => {
     const { t } = useTranslation();
+    const foldedPreview = useFoldedPreview();
     // A connected app's draft waiting for this chat takes the preview's place (MIP-3521).
     const appDraft = useAppDraft(appDraftKey(String(chat.chatId)));
 
@@ -75,6 +77,19 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
                     {t.chat.appDraft.rowLabel}
                 </Box>{" "}
                 <bdi>{draftPreview(appDraft.body).replace(/\n+/g, " ")}</bdi>
+            </Box>
+        );
+    }
+
+    // The chat folds it, so the list does not say it either (a direct message: as in the chat).
+    const folded =
+        latest?.taskId == null
+            ? foldedPreview(chat.chatType, latest?.sender, latest?.fromBlocked)
+            : null;
+    if (folded) {
+        return (
+            <Box component="span" sx={{ fontStyle: "italic" }}>
+                {folded}
             </Box>
         );
     }

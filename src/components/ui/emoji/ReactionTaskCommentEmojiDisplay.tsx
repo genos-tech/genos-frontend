@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Box } from "@mui/joy";
 import { Socket } from "socket.io-client";
 
+import { useShownReactions } from "../../../features/safety/fold/useFoldedPeople";
 import { fmt, useTranslation } from "../../../i18n";
 import { UserProps } from "../../../types/admin";
 import { ReactionProps } from "../../../types/common";
@@ -42,7 +43,9 @@ export const ReactionTaskCommentEmojiDisplay = (props: ReactionEmojiProps) => {
         socket,
     } = props;
     const { t } = useTranslation();
-    const groupedReactions = useMemo(() => groupEmojis(reactions), [reactions]);
+    // Only what is drawn: a tap below still works on the whole list.
+    const shown = useShownReactions(reactions);
+    const groupedReactions = useMemo(() => groupEmojis(shown), [shown]);
     const displayed = groupedReactions.slice(0, 10);
     const hidden = groupedReactions.slice(10);
 

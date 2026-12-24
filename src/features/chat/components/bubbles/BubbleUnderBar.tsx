@@ -8,6 +8,7 @@ import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../types/chat";
 import { ReactionProps } from "../../../../types/common";
+import { useShownReactions } from "../../../safety/fold/useFoldedPeople";
 
 type BubbleUnderBarTypes = {
     socket: Socket | null;
@@ -50,6 +51,7 @@ export const BubbleUnderBar = (props: BubbleUnderBarTypes) => {
         isThread,
     } = props;
     const { t } = useTranslation();
+    const shownReactions = useShownReactions(reactions);
 
     // Pick the right counter for this bubble:
     //   - PM (chatType === 3): the task's LIVE comment count
@@ -64,7 +66,7 @@ export const BubbleUnderBar = (props: BubbleUnderBarTypes) => {
     const chipCount = isPm ? (taskCommentCount ?? numReplies ?? 0) : numReplies;
 
     // Only render if there are reactions or chip-worthy items to show
-    const hasReactions = reactions && reactions.length > 0;
+    const hasReactions = shownReactions?.length > 0;
     const hasReplies = isThread === false && chipCount > 0;
 
     if (!hasReactions && !hasReplies) {

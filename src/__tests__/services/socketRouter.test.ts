@@ -14,6 +14,7 @@ import { handleV3ActivitiesRead } from "../../features/chat/services/handleV3Act
 import { handleV3Activity } from "../../features/chat/services/handleV3Activity";
 import { liveHuddleIn } from "../../features/huddle/liveHuddles";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { onBlocksChanged } from "../../features/safety/blockStore";
 import { CHANNEL_APPEARED_DEBOUNCE_MS } from "../../services/channel/channelAppeared";
 import { channelService } from "../../services/channel/channelService";
 import { handleMembershipRemoved } from "../../services/channel/membershipRemoved";
@@ -127,7 +128,7 @@ describe("registerSocketRouter", () => {
         expect(V3_NAMESPACE).toBe("/v3");
     });
 
-    it("registers exactly one handler per server event (31 events)", () => {
+    it("registers exactly one handler per server event (32 events)", () => {
         const expected = [
             "message.created",
             "message.updated",
@@ -155,6 +156,7 @@ describe("registerSocketRouter", () => {
             "activity.created",
             "app.card",
             "inbox.changed",
+            "blocks.changed",
             "todo.changed",
             "resync.error",
             "huddle.started",
@@ -163,7 +165,7 @@ describe("registerSocketRouter", () => {
         ];
         expect([...env.handlers.keys()].sort()).toEqual([...expected].sort());
         expect(env.socket.on).toHaveBeenCalledTimes(expected.length);
-        expect(expected).toHaveLength(31);
+        expect(expected).toHaveLength(32);
     });
 
     // ---- huddle.* (MIP-3532) ----------------------------------------------
@@ -193,6 +195,15 @@ describe("registerSocketRouter", () => {
     it("inbox.changed with no payload at all still resyncs", () => {
         env.fire("inbox.changed");
         expect(requestInboxResync).toHaveBeenCalledWith("server");
+    });
+
+    it("blocks.changed tells the block list to read itself again (MIP-3631)", () => {
+        const told = vi.fn();
+        const off = onBlocksChanged(told);
+        env.fire("blocks.changed");
+        off();
+        env.fire("blocks.changed");
+        expect(told).toHaveBeenCalledTimes(1);
     });
 
     // ---- message.* --------------------------------------------------------
@@ -559,13 +570,13 @@ describe("registerSocketRouter", () => {
         }
     });
 
-    it("a second registerSocketRouter call is independent: its teardown removes only its own 31 handlers", () => {
+    it("a second registerSocketRouter call is independent: its teardown removes only its own 32 handlers", () => {
         // Sanity: registering twice produces independent handler sets; the
         // second registration's teardown only removes its own handlers.
         const env2 = makeFakeSocket();
         const teardown2 = registerSocketRouter(env2.socket);
-        expect(env2.socket.on).toHaveBeenCalledTimes(31);
+        expect(env2.socket.on).toHaveBeenCalledTimes(32);
         teardown2();
-        expect(env2.socket.off).toHaveBeenCalledTimes(31);
+        expect(env2.socket.off).toHaveBeenCalledTimes(32);
     });
 });

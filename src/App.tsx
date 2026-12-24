@@ -81,6 +81,7 @@ import { useHuddles } from "./features/huddle/useHuddles";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
 import { refreshNoteTagsIfLoaded } from "./features/notes/tags/noteTagsStore";
+import { ReportHost } from "./features/safety/ReportHost";
 import { LazySpotlightSettingsModal } from "./features/spotlight/LazySpotlightSettingsModal";
 import { SpotlightOverlay } from "./features/spotlight/SpotlightOverlay";
 import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
@@ -108,6 +109,7 @@ import { useGlobalServiceShortcut } from "./hooks/common/useGlobalServiceShortcu
 import { HistoryProvider } from "./hooks/common/useHistory";
 import { resolveIdleThresholdMs, useIdleAutoReload } from "./hooks/common/useIdleAutoReload";
 import { useKeyboardInset } from "./hooks/common/useKeyboardInset";
+import { useMissedCards } from "./hooks/common/useMissedCards";
 import { useNoteListsOnDemand } from "./hooks/common/useNoteListsOnDemand";
 import { useNotifications } from "./hooks/common/useNotifications";
 import { PersonalGMTagsBootstrap } from "./hooks/common/usePersonalGMTags";
@@ -988,6 +990,8 @@ const AppBody = () => {
     // which repaints the list and raises the notification the push may have
     // failed to deliver. See `features/inbox/inboxResyncEvent`.
     useInboxResync(myself, accessToken, useNotif.manager, useIM.setInboxItems);
+    // In the Mac app: the cards for what it did not hear while the computer slept or was offline.
+    useMissedCards({ myself, accessToken, manager: useNotif.manager, useCM, useTEM });
     // A toast raised outside React ("Report ready" after Run now) opens the
     // Inbox through this, so it works after the dialog that started it is gone.
     useAppNavigateRequests(navigate);
@@ -1728,6 +1732,7 @@ const AppBody = () => {
                                                         />
                                                         <BillingReturnSnackbar />
                                                         <ToastHost />
+                                                        <ReportHost />
                                                         <SkillRunCardHost />
                                                         <AddToTodoHost
                                                             accessToken={accessToken}

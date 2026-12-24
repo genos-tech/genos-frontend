@@ -35,6 +35,8 @@ export type ReactionProps = {
 // itemType:10: Genos report: what a member's own schedule produced. NOT a
 //              request; `itemBody` is {title, text, sections} (`text` is the
 //              one-line summary). See `features/inbox/utils/genosReport.ts`.
+// itemType:11: Somebody reported something, for a team's owner and editors. `itemOptionals` has
+//              the `report_id`; the card reads the rest. See `InboxReportCard`.
 /** Where a digest or scheduled report came from and whether it is on (genos-api
  *  `inbox_ai.Source`, MIP-1209). Present on every digest and report, AI or not (MIP-1234); the
  *  server computes it from the item's type and the member's own switches, never from anything a
@@ -58,7 +60,8 @@ export type InboxItemProps = {
     itemBody: PartialBlock[] | any[];
     itemType: number;
     isRead: boolean;
-    requestStatus: "pending" | "approved" | "rejected";
+    /** "withdrawn": a report request whose reader may not answer any more; the row is deleted too. */
+    requestStatus: "pending" | "approved" | "rejected" | "withdrawn";
     tsSent: string;
     /** Who sent the card (genos-api, MIP-2181): the person's id, name and avatar path. Both null
      *  for a card nobody sent (digest, report, trial notice) or a system account; absent on a row

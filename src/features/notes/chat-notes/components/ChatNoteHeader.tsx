@@ -42,6 +42,7 @@ import { UserProps } from "../../../../types/admin";
 import { AllChatProps } from "../../../../types/chat";
 import { taskNotePath } from "../../../../utils/note";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
+import { useNoteReportItems } from "../../../safety/useNoteReportItems";
 import { SpotlightResult } from "../../../spotlight/types";
 import { ModalDeleteChatNote } from "../../chat-notes/modals/ModalDeleteChatNote";
 import { LazyModalImportMarkdown } from "../../common/components/LazyModalImportMarkdown";
@@ -202,6 +203,9 @@ export const ChatNoteHeader = ({
     // Owner only; the server decides again (403) and refuses a note with sub-pages (409).
     const isNoteOwner =
         getMyNoteRoleId(useNM.currentNoteMembers ?? [], myself.userId) === NOTE_ROLE_OWNER;
+    const reportItems = useNoteReportItems(useNM.currentChatNote, CHAT_NOTE_TYPE, myself.userId, {
+        hostZIndex,
+    });
     const importContext: ImportMarkdownContext | null = useNM.currentChatNote
         ? {
               kind: "chat",
@@ -619,6 +623,7 @@ export const ChatNoteHeader = ({
                             visible: isNoteOwner && activeChatNoteId != null,
                             onClick: () => setForceDeleteOpen(true),
                         },
+                        ...reportItems,
                     ];
                     return (
                         <MoreMenu

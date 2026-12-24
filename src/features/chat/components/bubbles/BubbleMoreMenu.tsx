@@ -34,6 +34,7 @@ import { trackPending } from "../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../types/admin";
 import { ChatProps, FlaggedMessageProps, MessageProps } from "../../../../types/chat";
 import { useIsChatArchived } from "../../../archive/archiveState";
+import { useMessageReportItems } from "../../../safety/useMessageReportItems";
 import { useAskGenosMessageItem } from "../../hooks/useAskGenosMessageItem";
 import { useHostingDialog } from "../../hooks/useHostingDialog";
 import { useHeldMessagePins } from "../../hooks/useMessagePins";
@@ -248,6 +249,7 @@ export const BubbleMoreMenu = (props: BubbleMoreMenuProps) => {
     const isSystemMessage = message.sender.isSystemUser === true;
     const isProjectChat = chat.chatType === 3;
     const canDelete = message.numReplies < 2 && isOwnMessage;
+    const reportItems = useMessageReportItems(message, message.messageIdWithChatId, isOwnMessage);
 
     // Keys sorted alphabetically (case-insensitive) per `sort-keys`. Display
     // order comes from `kind` (via `splitPinned`), not from this array.
@@ -387,6 +389,7 @@ export const BubbleMoreMenu = (props: BubbleMoreMenuProps) => {
             onClick: () => setOpenForceDelete(true),
             visible: isOwnMessage && Boolean(message.messageIdWithChatId) && !message.taskId,
         },
+        ...reportItems,
     ];
 
     // Actions the user pinned (Settings → Chat) sit on the toolbar beside the

@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CommentRoundedIcon from "@mui/icons-material/CommentRounded";
 import { Box, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
@@ -18,6 +18,8 @@ import { UserProps } from "../../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../../types/chat";
 import { TaskCommentProps } from "../../../../../../types/tasks";
 import { useFollowOwnOutput } from "../../../../../chat/hooks/useFollowOwnOutput";
+import { FoldedLine } from "../../../../../safety/fold/FoldedLine";
+import { useFoldedPeople, useOpenedFolds } from "../../../../../safety/fold/useFoldedPeople";
 import {
     useRevealFocusedComment,
     useScrollToTaskCommentByCommentId,
@@ -252,6 +254,15 @@ export const TaskCommentList = ({
     );
     const onCommentClick = commentLinkBuilder && !inModal ? handleCommentClick : undefined;
 
+    // A comment of a person the reader blocks is one line until they open it.
+    const isFolded = useFoldedPeople();
+    const { opened, toggle: toggleFold } = useOpenedFolds();
+    // Following a link to one of them is asking for it.
+    useEffect(() => {
+        if (firstTaskId == null || focusedCommentId == null) return;
+        toggleFold([taskCommentKey(firstTaskId, focusedCommentId)], true);
+    }, [firstTaskId, focusedCommentId, toggleFold]);
+
     // Hoisted out of the Virtuoso element into a stable `useCallback`
     // shared by both layout branches — Virtuoso re-renders every visible
     // row whenever `itemContent` changes identity, so an inline arrow
@@ -260,6 +271,9 @@ export const TaskCommentList = ({
         (index: number) => {
             const comment = taskComments[index];
             const via = viaSourceOfComment(comment);
+            const foldKey = taskCommentKey(comment.taskId, comment.commentId);
+            const folded = isFolded(comment.senderId, comment.fromBlocked);
+            const open = !folded || opened.has(foldKey);
             return (
                 // `comment-row` carries two things (see App.css):
                 //  - `contain: layout` bounds each row's reflow so Virtuoso's
@@ -273,37 +287,50 @@ export const TaskCommentList = ({
                     className="comment-row"
                     data-comment-focused={comment.commentId === focusedCommentId || undefined}
                 >
-                    <TaskCommentBubble
-                        key={`task-comment-${comment.commentId}-${comment.tsUpdated}`}
-                        comment={comment}
-                        commentLink={commentLinkBuilder?.(comment.commentId)}
-                        currentProjectId={currentProjectId ?? undefined}
-                        currentProjectName={currentProjectName ?? undefined}
-                        currentTaskDisplayId={currentTaskDisplayId ?? undefined}
-                        hostZIndex={hostZIndex}
-                        isFocused={comment.commentId === focusedCommentId}
-                        myself={myself}
-                        question={questions.byComment.get(Number(comment.commentId))}
-                        questionOutcome={questions.outcomes[Number(comment.commentId)]}
-                        setEditTargetComment={setEditTargetComment}
-                        setIsInEdit={setIsInEdit}
-                        setMyself={setMyself}
-                        setTodoFromMessageBubble={setTodoFromMessageBubble}
-                        socket={socket}
-                        useCM={useCM}
-                        useTEM={useTEM}
-                        useUISM={useUISM}
-                        viaApp={via?.app}
-                        viaKind={via?.kind}
-                        viaName={via?.name}
-                        onAnswerQuestion={questions.answer}
-                        onCommentClick={onCommentClick}
-                    />
+                    {folded && (
+                        <FoldedLine
+                            name={comment.senderName}
+                            open={open}
+                            card
+                            onToggle={(next) => toggleFold([foldKey], next)}
+                        />
+                    )}
+                    {open && (
+                        <TaskCommentBubble
+                            key={`task-comment-${comment.commentId}-${comment.tsUpdated}`}
+                            comment={comment}
+                            commentLink={commentLinkBuilder?.(comment.commentId)}
+                            currentProjectId={currentProjectId ?? undefined}
+                            currentProjectName={currentProjectName ?? undefined}
+                            currentTaskDisplayId={currentTaskDisplayId ?? undefined}
+                            hostZIndex={hostZIndex}
+                            isFocused={comment.commentId === focusedCommentId}
+                            myself={myself}
+                            question={questions.byComment.get(Number(comment.commentId))}
+                            questionOutcome={questions.outcomes[Number(comment.commentId)]}
+                            setEditTargetComment={setEditTargetComment}
+                            setIsInEdit={setIsInEdit}
+                            setMyself={setMyself}
+                            setTodoFromMessageBubble={setTodoFromMessageBubble}
+                            socket={socket}
+                            useCM={useCM}
+                            useTEM={useTEM}
+                            useUISM={useUISM}
+                            viaApp={via?.app}
+                            viaKind={via?.kind}
+                            viaName={via?.name}
+                            onAnswerQuestion={questions.answer}
+                            onCommentClick={onCommentClick}
+                        />
+                    )}
                 </div>
             );
         },
         [
             taskComments,
+            isFolded,
+            opened,
+            toggleFold,
             commentLinkBuilder,
             currentProjectId,
             currentProjectName,

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authApi } from "../../../services/api";
-import { fetchLiveHuddles, requestJoin } from "../huddleApi";
+import { fetchLiveHuddles, requestJoin, requestStay } from "../huddleApi";
 
 vi.mock("../../../services/api", () => ({ authApi: vi.fn() }));
 
@@ -64,5 +64,19 @@ describe("requestJoin", () => {
     ])("without a code we know, by the status (%#)", async (error, code) => {
         post.mockRejectedValue(error);
         await expect(requestJoin("t", "c1")).rejects.toMatchObject({ code });
+    });
+});
+
+describe("requestStay", () => {
+    it("asks for the huddle's stay route, and shows no error of its own", async () => {
+        post.mockResolvedValue({ status: 204 });
+        await expect(requestStay("t", "h1")).resolves.toBeUndefined();
+        expect(post.mock.calls[0][0]).toMatch(/\/api\/v3\/huddles\/h1\/stay\/$/);
+        expect(post.mock.calls[0][2]).toMatchObject({ suppressErrorToast: true });
+    });
+
+    it("fails when the server did not take it, also one without the route", async () => {
+        post.mockRejectedValue(refusal(404));
+        await expect(requestStay("t", "h1")).rejects.toEqual(refusal(404));
     });
 });

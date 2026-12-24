@@ -89,7 +89,11 @@ describe("editing a comment on a note or a task body", () => {
                 comment_id: commentId,
                 first_line: "new words",
             },
-            { headers: { Authorization: "Bearer token-1" }, withCredentials: true }
+            {
+                headers: { Authorization: "Bearer token-1" },
+                withCredentials: true,
+                timeout: 30_000,
+            }
         );
     });
 

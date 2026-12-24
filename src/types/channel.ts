@@ -118,6 +118,9 @@ export interface Message {
      *  elsewhere and on pre-change rows (the chip falls back to
      *  `replyCount` then). Optional so pre-change cached rows type-check. */
     taskCommentCount?: number | null;
+    /** The reader blocks the sender (MIP-3631). Only on what the reader asked for themselves,
+     *  never on a live payload: `useFoldedPeople` decides, with this as its stand-in. */
+    fromBlocked?: true;
     editedAt: string | null;
     deletedAt: string | null;
     tsSent: string;

@@ -34,7 +34,6 @@ type ProjectTabProps = Pick<
     | "setTopWeightSort"
     | "sprintNameFor"
     | "handleTaskClick"
-    | "handleCreateTask"
     | "selectedSprint"
     | "sprintStats"
     | "sprintMilestones"
@@ -55,7 +54,10 @@ type ProjectTabProps = Pick<
     | "textMuted"
     | "sectionHeaderColor"
 > &
-    Pick<TaskHomeContentProps, "useTM" | "myself">;
+    Pick<TaskHomeContentProps, "useTM" | "myself"> & {
+        /** Absent for a person who cannot create in this project: no create button then. */
+        handleCreateTask?: TaskHomeData["handleCreateTask"];
+    };
 
 type AttentionList = "overdue" | "week" | "weight";
 const VISIBLE_ROWS = 5;
@@ -108,11 +110,13 @@ export const ProjectTab = ({
                 data-empty="home-no-tasks"
                 icon={<AssignmentRoundedIcon />}
                 title={selectedSprint ? d.emptySprintTitle : d.emptyBacklogTitle}
-                action={{
-                    label: d.emptyCreateTask,
-                    icon: <AddRoundedIcon />,
-                    onClick: handleCreateTask,
-                }}
+                action={
+                    handleCreateTask && {
+                        label: d.emptyCreateTask,
+                        icon: <AddRoundedIcon />,
+                        onClick: handleCreateTask,
+                    }
+                }
             />
         );
     }

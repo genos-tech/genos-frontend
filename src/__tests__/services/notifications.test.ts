@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { forgetBlock, rememberBlock } from "../../features/safety/blockStore";
 import { authApi } from "../../services/api";
 import { resetCardReceiptsForTests } from "../../services/notifications/cardReceipts";
 import { NOTIFICATION_CATEGORIES } from "../../services/notifications/categories";
@@ -682,6 +683,15 @@ describe("NotificationManager", () => {
         it("ignores self-originated intents (senderId === currentUserId)", () => {
             const mgr = new NotificationManager({ currentUserId: "me" });
             expect(mgr.notify(intent({ senderId: "me" }))).toBe("ignored-self");
+        });
+
+        it("ignores what a person the reader blocks sent, until the block ends", () => {
+            const mgr = new NotificationManager({ currentUserId: "me" });
+            const person = { avatarImgPath: "", id: "rude", isDeleted: false, name: "Rude" };
+            rememberBlock({ blockedAt: "2026-12-24T01:00:00Z", person });
+            expect(mgr.notify(intent({ senderId: "rude" }))).toBe("ignored-blocked");
+            forgetBlock("rude");
+            expect(mgr.notify(intent({ senderId: "rude" }))).not.toBe("ignored-blocked");
         });
 
         it("does NOT treat as self when senderId is missing", () => {

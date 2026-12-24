@@ -498,6 +498,52 @@ describe("loadInitialData", () => {
         );
     });
 
+    // The restored direct message is the one the chat list would open (MIP-3691): the header
+    // reads its name, picture and presence from the partner this builds.
+    const dmUuid = "44444444-4444-4444-4444-444444444444";
+    const restoreDm = async (row: Record<string, unknown>, members?: unknown[]) => {
+        snapshotState.hydrated = true;
+        snapshotState.channels = new Map([
+            [dmUuid, { id: dmUuid, kind: 1, title: "", isPrivate: true, ...row }],
+        ]);
+        if (members) snapshotState.membersByChannel = new Map([[dmUuid, members]]);
+        readV3Mock.mockReturnValue([]);
+        localStorage.setItem("lastChatType", "1");
+        localStorage.setItem("lastDMChatId", dmUuid);
+        const { setCurrentMainChat } = render();
+        await waitFor(() => expect(setCurrentMainChat).toHaveBeenCalled());
+        return setCurrentMainChat.mock.calls[0][0];
+    };
+
+    it("restores a direct message with its partner's name before the roster is cached", async () => {
+        const chat = await restoreDm({
+            dmPartner: { userId: "u-carol", userName: "Carol", avatarImgPath: "c.png" },
+        });
+
+        expect(chat.chatName).toBe("Carol");
+        expect(chat.dmPartnerUser).toMatchObject({
+            userId: "u-carol",
+            userName: "Carol",
+            avatarImgPath: "c.png",
+        });
+    });
+
+    it("restores a direct message's partner from the cached roster", async () => {
+        const chat = await restoreDm({}, [
+            { userId: "u-me", tsJoined: "j1" },
+            { userId: "u-carol", tsJoined: "j2", user: { userName: "Carol" } },
+        ]);
+
+        expect(chat.chatName).toBe("Carol");
+        expect(chat.dmPartnerUser).toMatchObject({ userId: "u-carol", tsJoined: "j2" });
+    });
+
+    it("restores a direct message with yourself as yours", async () => {
+        const chat = await restoreDm({}, [{ userId: "u-me", user: { userName: "Me" } }]);
+
+        expect(chat.dmPartnerUser.userId).toBe("u-me");
+    });
+
     it("hydrates the last chat from the v3 snapshot when the UUID channel exists", async () => {
         const uuid = "22222222-2222-2222-2222-222222222222";
         snapshotState.hydrated = true;
@@ -506,6 +552,7 @@ describe("loadInitialData", () => {
                 uuid,
                 {
                     id: uuid,
+                    kind: 2,
                     title: "Design GM",
                     isPrivate: true,
                     profileImageUrl: "http://img/x.png",
@@ -546,9 +593,8 @@ describe("loadInitialData", () => {
             latestMessageText: "hello",
             TSLastMessage: "2026-02-02T01:00:00Z",
         });
-        // dmPartner resolves to the OTHER member.
-        expect(chat.dmPartnerUser.userId).toBe("u-partner");
-        expect(chat.dmPartnerUser.tsJoined).toBe("j2");
+        // A group chat has no partner: its header must not show a member's status.
+        expect(chat.dmPartnerUser.userId).toBe("");
         expect(chat.messages).toHaveLength(1);
     });
 

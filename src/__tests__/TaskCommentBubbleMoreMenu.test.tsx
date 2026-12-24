@@ -16,6 +16,7 @@ import { UIStateManagementState } from "../hooks/common/useUIStateManagement";
 import { __resetUndoables } from "../hooks/common/useUndoableAction";
 import { UserProps } from "../types/admin";
 import { TaskCommentProps } from "../types/tasks";
+import { setSafetySwitch } from "./helpers/safetySwitch";
 
 // BnChatPreview transitively imports the BlockNote stack — stub it.
 // The comment body renders through `MessageBody` now (light DOM path,
@@ -103,6 +104,20 @@ describe("TaskCommentBubble — ⋮ more-options menu", () => {
         __resetUndoables();
         __resetToasts();
         document.getElementById("genos-toast-region")?.remove();
+    });
+
+    it.each([
+        ["another person's comment", { senderId: "u2", senderName: "Viktor Hale" }, true, true],
+        ["the same with the switch off", { senderId: "u2" }, false, false],
+        ["the reader's own comment", {}, true, false],
+    ])("offers Report last on %s (MIP-3631)", (_name, over, on, there) => {
+        setSafetySwitch(on);
+        const { container } = renderBubble(makeComment(over));
+        openMoreMenu(container);
+        const labels = screen.getAllByRole("menuitem").map((el) => el.textContent);
+        expect(labels.at(-1) === "Report comment…").toBe(there);
+        expect(labels.includes("Report comment…")).toBe(there);
+        vi.restoreAllMocks();
     });
 
     it("copies the comment's absolute deep link", async () => {
