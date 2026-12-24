@@ -28,6 +28,7 @@ import {
 import { noteHuddle, noteHuddleEnded } from "../../features/huddle/liveHuddles";
 import type { LiveHuddle } from "../../features/huddle/types";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { noteBlocksChanged } from "../../features/safety/blockStore";
 import type {
     Channel,
     ChannelKind,
@@ -221,6 +222,10 @@ export function registerSocketRouter(socket: Socket): () => void {
     on<{ teamId?: string | null }>("inbox.changed", () => {
         void requestInboxResync("server");
     });
+
+    // The member blocked or unblocked somebody, maybe on another device (MIP-3631). It names
+    // nobody and goes only to their own `user:{id}` room.
+    on("blocks.changed", () => noteBlocksChanged());
 
     // The member's to-dos changed with no handler of this app's to announce it (MIP-1626: MCP,
     // the in-app agent, another client). Facts only, `{teamId}`; the To-do page re-reads its
