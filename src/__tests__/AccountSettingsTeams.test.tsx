@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountSettingsSection } from "../components/layout/AccountSettingsSection";
 import { leaveTeam } from "../features/admin/services/leaveTeam";
 import { loadMyTeams } from "../features/admin/services/loadMyTeams";
+import { enterWebPart } from "../features/webPart/webPart";
 import { Team, UserProps } from "../types/admin";
 
 const navigate = vi.fn();
@@ -142,6 +143,19 @@ describe("Settings → Account team list", () => {
         expect(localStorage.getItem("teamId")).toBeNull();
         expect(localStorage.getItem("teamName")).toBeNull();
         expect(onNavigateAway).toHaveBeenCalled();
+    });
+
+    it("in the phone app, tells the app and goes nowhere itself (MIP-3500)", async () => {
+        const say = vi.fn();
+        window.ReactNativeWebView = { postMessage: say };
+        enterWebPart("screen");
+        const { onNavigateAway } = await renderSection();
+        await leave("Alpha");
+        await waitFor(() => expect(say).toHaveBeenCalledWith('{"type":"account-changed"}'));
+        expect(navigate).not.toHaveBeenCalled();
+        expect(onNavigateAway).not.toHaveBeenCalled();
+        delete window.ReactNativeWebView;
+        sessionStorage.clear();
     });
 
     it("keeps the row when the server refuses the leave", async () => {

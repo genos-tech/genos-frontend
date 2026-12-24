@@ -629,6 +629,7 @@ export const ar: DeepPartial<FullMessages> = {
             archived: "هذا مؤرشف وللقراءة فقط. ألغِ أرشفته لإجراء تغييرات.",
             actionFailed: "تعذّر إكمال الإجراء. يرجى المحاولة مرة أخرى.",
             limitReachedInApp: "لقد وصلت إلى أحد حدود خطة فريقك.",
+            notInPlanInApp: "غير مشمول في خطة فريقك.",
             limitReached: "لقد وصلت إلى حد خطتك. راجع الإعدادات ← الخطة والاستخدام.",
             messageSendFailed: "تعذّر إرسال رسالتك. يرجى المحاولة مرة أخرى.",
             noteNotSaved: "تعذّر حفظ آخر تغييراتك على هذه الملاحظة.",

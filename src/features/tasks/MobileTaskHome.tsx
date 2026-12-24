@@ -137,7 +137,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
 
     const openSearchedTask = useOpenSearchedTask(usePM, useTM);
     const tasksInApp = webPart !== null && webPart !== "screen" && webPart !== "description";
-    useOpenTasksInApp(useTM, tasksInApp);
+    useOpenTasksInApp(useTM, useSM.projectMilestones, tasksInApp);
 
     const handleCloseTaskPreview = () => {
         // Mirror TaskHomeLayout's behavior: clear preview state so the URL
@@ -552,16 +552,20 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 )}
 
                 {showBoard && (
-                    <SprintBoard
-                        myself={myself}
-                        setTeamMembers={useTEM.setTeamMembers}
-                        socket={socket}
-                        teamMemberProfiles={useTEM.teamMemberProfiles}
-                        teamMembers={useTEM.teamMembers}
-                        usePM={usePM}
-                        useSM={useSM}
-                        useTM={useTM}
-                    />
+                    // As on the desktop, a flex column: it keeps the board as high as the screen,
+                    // so each of its columns scrolls.
+                    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+                        <SprintBoard
+                            myself={myself}
+                            setTeamMembers={useTEM.setTeamMembers}
+                            socket={socket}
+                            teamMemberProfiles={useTEM.teamMemberProfiles}
+                            teamMembers={useTEM.teamMembers}
+                            usePM={usePM}
+                            useSM={useSM}
+                            useTM={useTM}
+                        />
+                    </Box>
                 )}
                 {showDashboard && (
                     <Box sx={{ height: "100%", width: "100%", overflow: "auto" }}>

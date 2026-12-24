@@ -25,7 +25,9 @@ export type ToApp =
     /** Something this part does not show itself: the app decides where it opens. */
     | { type: "open-link"; url: string }
     /** Done here: the app goes back. */
-    | { type: "close" };
+    | { type: "close" }
+    /** The person left a team or deleted the account: the app asks the server what that means. */
+    | { type: "account-changed" };
 
 /** The event on `window` that brings the app's answers. */
 export const FROM_APP_EVENT = "genos-native";

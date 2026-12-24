@@ -37,7 +37,6 @@ import { FreezeRouterWhenHidden } from "./components/layout/FreezeRouterWhenHidd
 import { FreezeWhenHidden } from "./components/layout/FreezeWhenHidden";
 import { HistoryShell } from "./components/layout/HistoryShell";
 import { IdleReloadSnackbar } from "./components/layout/IdleReloadSnackbar";
-import { LazySettingsModal } from "./components/layout/LazySettingsModal";
 import { MentionGroupModal } from "./components/layout/MentionGroupModal";
 import { MobileAccountSheet } from "./components/layout/MobileAccountSheet";
 import { MobileSpotlightFab } from "./components/layout/MobileSpotlightFab";
@@ -94,6 +93,7 @@ import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFro
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { SettingsScreen } from "./features/webPart/SettingsScreen";
 import { inWebPart, tellApp } from "./features/webPart/webPart";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
 import { UiLanguageBridge } from "./hooks/common/UiLanguageBridge";
@@ -2249,7 +2249,7 @@ const AppBody = () => {
                                                                                                                 <Route
                                                                                                                     path="settings"
                                                                                                                     element={
-                                                                                                                        <LazySettingsModal
+                                                                                                                        <SettingsScreen
                                                                                                                             myself={
                                                                                                                                 myself
                                                                                                                             }
@@ -2267,14 +2267,6 @@ const AppBody = () => {
                                                                                                                             }
                                                                                                                             useUISM={
                                                                                                                                 useUISM
-                                                                                                                            }
-                                                                                                                            open
-                                                                                                                            onClose={() =>
-                                                                                                                                tellApp(
-                                                                                                                                    {
-                                                                                                                                        type: "close",
-                                                                                                                                    }
-                                                                                                                                )
                                                                                                                             }
                                                                                                                         />
                                                                                                                     }
@@ -2655,37 +2647,39 @@ const AppBody = () => {
                                                                                                             }
                                                                                                         />
                                                                                                     )}
-                                                                                                    <MobileAccountSheet
-                                                                                                        myself={
-                                                                                                            myself
-                                                                                                        }
-                                                                                                        open={
-                                                                                                            accountSheetOpen
-                                                                                                        }
-                                                                                                        setMyself={
-                                                                                                            setMyself
-                                                                                                        }
-                                                                                                        socket={
-                                                                                                            socketInstance
-                                                                                                        }
-                                                                                                        useCM={
-                                                                                                            useCM
-                                                                                                        }
-                                                                                                        useTEM={
-                                                                                                            useTEM
-                                                                                                        }
-                                                                                                        useUISM={
-                                                                                                            useUISM
-                                                                                                        }
-                                                                                                        onClose={() =>
-                                                                                                            setAccountSheetOpen(
-                                                                                                                false
-                                                                                                            )
-                                                                                                        }
-                                                                                                        onOpenHistory={
-                                                                                                            openHistory
-                                                                                                        }
-                                                                                                    />
+                                                                                                    {!webPart && (
+                                                                                                        <MobileAccountSheet
+                                                                                                            myself={
+                                                                                                                myself
+                                                                                                            }
+                                                                                                            open={
+                                                                                                                accountSheetOpen
+                                                                                                            }
+                                                                                                            setMyself={
+                                                                                                                setMyself
+                                                                                                            }
+                                                                                                            socket={
+                                                                                                                socketInstance
+                                                                                                            }
+                                                                                                            useCM={
+                                                                                                                useCM
+                                                                                                            }
+                                                                                                            useTEM={
+                                                                                                                useTEM
+                                                                                                            }
+                                                                                                            useUISM={
+                                                                                                                useUISM
+                                                                                                            }
+                                                                                                            onClose={() =>
+                                                                                                                setAccountSheetOpen(
+                                                                                                                    false
+                                                                                                                )
+                                                                                                            }
+                                                                                                            onOpenHistory={
+                                                                                                                openHistory
+                                                                                                            }
+                                                                                                        />
+                                                                                                    )}
                                                                                                     {/* Hidden on the Genos page itself — a
                                                                                     "go to Genos" button there is dead
                                                                                     weight over the conversation. */}

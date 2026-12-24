@@ -652,6 +652,7 @@ export const hi: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "यह संग्रहित है और केवल-पढ़ने योग्य है। बदलाव के लिए इसका संग्रह हटाएँ।",
             limitReachedInApp: "आप अपनी टीम के प्लान की एक सीमा तक पहुँच गए हैं।",
+            notInPlanInApp: "यह आपकी टीम के प्लान में शामिल नहीं है।",
             limitReached:
                 "आप अपनी योजना की सीमा तक पहुँच गए हैं। विवरण के लिए सेटिंग्स → प्लान और उपयोग देखें।",
             actionFailed: "कार्य पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",

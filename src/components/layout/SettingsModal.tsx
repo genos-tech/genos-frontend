@@ -1584,6 +1584,9 @@ const AutoSyncCalendarSection = () => {
     const togglesDisabled =
         loading || googleConnected === false || calendarAuthorized === false || needsReconnect;
 
+    // Google is connected on Google's own pages, which the phone app does not open (MIP-3500).
+    if (inWebPart() && togglesDisabled) return null;
+
     let helperText: string = t.settings.autoSyncCalendar.toggleHelper;
     if (googleConnected === false) {
         helperText = t.settings.autoSyncCalendar.connectPrompt;
@@ -1742,6 +1745,9 @@ const NOT_IN_THE_APP: ReadonlySet<SettingsTabKey> = new Set([
     "shortcuts",
     "integrations",
 ]);
+
+const isThere = ({ enabled, key }: { enabled: boolean; key: SettingsTabKey }): boolean =>
+    enabled && !(inWebPart() && NOT_IN_THE_APP.has(key));
 
 /** The tab that is open at first, and in place of one that is not there. */
 const firstTab = (): SettingsTabKey => (inWebPart() ? "spotlight" : "general");
@@ -1919,7 +1925,7 @@ export const SettingsModal = ({
         if (!open || !initialTab) return;
         // A key that is not an enabled tab (a stale link) opens General, never a blank panel.
         setTab(
-            SETTINGS_TABS.some((def) => def.enabled && def.key === initialTab)
+            SETTINGS_TABS.some((def) => isThere(def) && def.key === initialTab)
                 ? initialTab
                 : firstTab()
         );
@@ -1956,7 +1962,7 @@ export const SettingsModal = ({
         // A requested tab is applied by the effect above in this same commit; wait for it, so
         // opening on Developer is one entry, not General and then Developer.
         const requested =
-            initialTab && SETTINGS_TABS.some((def) => def.enabled && def.key === initialTab)
+            initialTab && SETTINGS_TABS.some((def) => isThere(def) && def.key === initialTab)
                 ? initialTab
                 : initialTab
                   ? firstTab()
@@ -2090,9 +2096,7 @@ export const SettingsModal = ({
                         }}
                         onScroll={(e) => updateStripFade(e.currentTarget)}
                     >
-                        {SETTINGS_TABS.filter(
-                            (def) => def.enabled && !(inWebPart() && NOT_IN_THE_APP.has(def.key))
-                        ).map(({ key, Icon, label }) => (
+                        {SETTINGS_TABS.filter(isThere).map(({ key, Icon, label }) => (
                             <Tab
                                 key={key}
                                 sx={isMobile ? [SIDEBAR_TAB_SX, PHONE_TAB_SX] : SIDEBAR_TAB_SX}

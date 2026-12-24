@@ -1123,6 +1123,7 @@ export const zh: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "此内容已归档，为只读状态。取消归档后才能修改。",
             limitReachedInApp: "你已达到团队套餐的一项限制。",
+            notInPlanInApp: "你团队的套餐不包含此功能。",
             limitReached: "你已达到套餐限制。请前往“设置 → 套餐与用量”查看详情。",
             actionFailed: "操作无法完成，请重试。",
             messageSendFailed: "消息发送失败，请重试。",

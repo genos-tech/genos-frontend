@@ -44,7 +44,7 @@ import {
 import { forgetTeam } from "../../features/admin/services/departedTeam";
 import { leaveTeam } from "../../features/admin/services/leaveTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
-import { inWebPart } from "../../features/webPart/webPart";
+import { inWebPart, tellApp } from "../../features/webPart/webPart";
 import { useSignOut } from "../../hooks/common/useSignOut";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { useTranslation } from "../../i18n";
@@ -147,6 +147,11 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
             // clean re-entry instead of the workspace rendering a team
             // this user is no longer in.
             forgetTeam();
+            // The phone app still has this team: it starts again from its sign-in (MIP-3500).
+            if (inWebPart()) {
+                tellApp({ type: "account-changed" });
+                return true;
+            }
             onNavigateAway?.();
             // The team page must not make someone who just left a workspace of their own.
             navigate("/jointeam", { state: { choose: true } });
@@ -164,7 +169,8 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
         if (result.status === "deleted") {
             // The account is gone; the session is already dead
             // server-side (is_active=false), so clear it locally.
-            await signOut();
+            if (inWebPart()) tellApp({ type: "account-changed" });
+            else await signOut();
             return;
         }
         if (result.status === "bad_password") setDeleteError(m.errorPassword);

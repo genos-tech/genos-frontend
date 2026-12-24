@@ -422,7 +422,7 @@ export const ConnectAppPanel = ({
                                     )
                                 }
                             >
-                                {ai.freePlan}
+                                {canBuyHere() ? ai.freePlan : t.app.snackbar.notInPlanInApp}
                             </Alert>
                         )}
 
