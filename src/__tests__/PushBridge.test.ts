@@ -154,7 +154,7 @@ describe("pushBridge — push-received", () => {
 // it", and that answer also decides whether the tag is forwarded — the tag is
 // what tells `useInboxResync` to stay quiet.
 describe("pushBridge — choosing the surface for a reminder", () => {
-    it("takes a reminder while visible, and withholds the tag", async () => {
+    it("takes a reminder while in use, and withholds the tag", async () => {
         // The reported bug: an OS card landed on top of an open tab and no
         // toast appeared. Both halves are fixed by this one answer.
         const { seen, stop } = watchResyncs();
@@ -169,9 +169,26 @@ describe("pushBridge — choosing the surface for a reminder", () => {
         stop();
     });
 
+    it("declines, and records a card only when the worker says it came", async () => {
+        setVisibility("hidden");
+        const { seen, stop } = watchResyncs();
+        const { answers, port } = makeOffer();
+        initPushBridge(() => "token-1");
+        const push = { type: "push-received", tag: "todo_reminder:12" };
+
+        fromWorker({ ...push, asks: true }, [port]);
+        await tick(answers);
+        expect(answers).toEqual([{ handled: false }]);
+        expect(seen).toEqual([]);
+
+        fromWorker({ ...push, shown: false });
+        expect(seen).toEqual([{ reason: "push", deliveredTag: undefined }]);
+        stop();
+    });
+
     it("declines while hidden, and keeps the tag", async () => {
-        // Hidden is what the card is for — and a page-raised notice with the
-        // same tag would REPLACE it, losing its action buttons.
+        // Hidden is what the card is for, and a card raised by the page would
+        // stand beside it, even with the same tag.
         setVisibility("hidden");
         const { seen, stop } = watchResyncs();
         const { answers, port } = makeOffer();
@@ -182,6 +199,32 @@ describe("pushBridge — choosing the surface for a reminder", () => {
 
         expect(answers).toEqual([{ handled: false }]);
         expect(seen[0].deliveredTag).toBe("todo_reminder:12");
+        stop();
+    });
+
+    it("declines in a window that is only visible beside another program", async () => {
+        const focus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+        const { seen, stop } = watchResyncs();
+        const { answers, port } = makeOffer();
+        initPushBridge(() => "token-1");
+
+        fromWorker({ type: "push-received", tag: "todo_reminder:12" }, [port]);
+        await tick(answers);
+
+        expect(answers).toEqual([{ handled: false }]);
+        expect(seen[0].deliveredTag).toBe("todo_reminder:12");
+        focus.mockRestore();
+        stop();
+    });
+
+    it("announces the reminder itself when the worker could show no card", () => {
+        setVisibility("hidden");
+        const { seen, stop } = watchResyncs();
+        initPushBridge(() => "token-1");
+
+        fromWorker({ type: "push-received", tag: "todo_reminder:12", shown: false });
+
+        expect(seen).toEqual([{ reason: "push", deliveredTag: undefined }]);
         stop();
     });
 

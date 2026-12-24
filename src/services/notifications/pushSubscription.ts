@@ -80,6 +80,18 @@ export const registerServiceWorkerOnBoot = (): void => {
     void registerServiceWorker();
 };
 
+/** Does this browser hold a subscription? Pushes may still come when only telling the server about it
+ *  failed (no network, an expired token): it can know the subscription from before. */
+export const hasPushSubscription = async (): Promise<boolean> => {
+    if (!isPushSupported()) return false;
+    try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        return !!(await reg?.pushManager.getSubscription());
+    } catch {
+        return false;
+    }
+};
+
 /**
  * Ensure the browser is subscribed and the subscription is stored
  * server-side. Returns true when an active subscription exists — the caller

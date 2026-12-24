@@ -23,9 +23,10 @@
 //     tab left open for days is exactly as long as the silence lasted.
 
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
-import { isPageHidden } from "./notificationManager";
+import { listenForCards, pushCardShown } from "./cardReceipts";
 import { ensurePushSubscription } from "./pushSubscription";
 import { isReminderTag } from "./reminderNotice";
+import { isWindowInUse } from "./windowInUse";
 
 let bridgeInstalled = false;
 
@@ -40,6 +41,7 @@ export const initPushBridge = (getAccessToken: () => string | null | undefined):
     if (bridgeInstalled) return;
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
     bridgeInstalled = true;
+    listenForCards();
 
     navigator.serviceWorker.addEventListener("message", (event: MessageEvent) => {
         const data = event.data;
@@ -51,17 +53,23 @@ export const initPushBridge = (getAccessToken: () => string | null | undefined):
             // The worker hands us a port only when it is asking whether this
             // tab will announce the push itself — i.e. when it is willing to
             // skip its OS card. Saying yes is what gives a reminder the same
-            // in-app toast every other category gets on a visible tab, instead
+            // in-app toast every other category gets in a window in use, instead
             // of an OS card over the top of one.
             //
             // NO port means a worker that predates this handshake (it claims
             // pages older than itself, so page and worker can differ by a
             // deploy). That worker has already shown its card unconditionally,
-            // so the tag must be forwarded to stop a second, plainer notice
-            // replacing it.
+            // so the tag must be forwarded to stop a second notice beside it.
             const reply = event.ports?.[0];
-            const announceHere = !!reply && isReminderTag(tag) && !isPageHidden();
+            const announceHere = !!reply && isReminderTag(tag) && isWindowInUse();
             reply?.postMessage({ handled: announceHere });
+            // Declined: the worker shows the card now and then says whether that worked.
+            if (reply && !announceHere && data.asks === true) return;
+
+            // The word the page waits for before it raises a card of its own. `shown` is false
+            // when the worker tried and could not; a worker from before MIP-3654 does not say.
+            const cardShown = !announceHere && data.shown !== false;
+            if (cardShown) pushCardShown(tag);
 
             // Only reminders, not every push. Every OTHER push is about
             // something a socket event already delivered live, so resyncing
@@ -73,7 +81,7 @@ export const initPushBridge = (getAccessToken: () => string | null | undefined):
             // the one who announces. Decided here rather than re-read at
             // resync time: the answer the worker acted on is this one, and a
             // tab that goes hidden in between must not retract it.
-            if (isReminderTag(tag)) requestInboxResync("push", announceHere ? undefined : tag);
+            if (isReminderTag(tag)) requestInboxResync("push", cardShown ? tag : undefined);
             return;
         }
 

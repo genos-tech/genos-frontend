@@ -15,23 +15,17 @@
 // has stopped honouring), so this does not try to. `useInboxResync` notices
 // the inbox row the cron filed and calls this, unconditionally.
 //
-// Which means two cards can be produced for one reminder — this one and the
-// server's push, on a device where push does work. They are collapsed into
-// one by a shared notification `tag`, NOT by suppressing either side:
+// Where push does work, both would show it. The page and the worker cannot
+// replace each other's cards, so exactly one of them may raise it:
 //
-//   * `NotificationManager.notify` passes `intent.id` as the `tag`;
 //   * the server pushes with `tag=f"{kind}:{reminder.id}"`
 //     (`message_reminders.fire` / `todo_reminders.fire`);
-//   * so `reminderIntentId` below reconstructs that exact string from the
-//     inbox item's optionals, and whichever card is second REPLACES the
-//     first instead of stacking beside it.
+//   * the worker tells every tab the tag of each push it showed;
+//   * `reminderIntentId` below builds that exact string from the inbox item's
+//     optionals, and the page stays quiet when it was told, before or within a
+//     few seconds (`cardReceipts.ts`).
 //
-// Keep those two formats identical — the shared string is the entire
-// de-duplication mechanism. This is the same arrangement `agentRunNotice.ts`
-// uses, and for the same reason: the server applies gates the page cannot
-// observe, so deferring to the push (by listing the category in the
-// manager's `PUSH_COVERED_CATEGORIES`) would mean silence whenever one of
-// those gates bit. Reminders are deliberately absent from that set.
+// Keep those two formats identical: a different string means two cards.
 
 import { inAppPath } from "../../features/chat/utils/aiAppNotice";
 import { fmt, getMessages } from "../../i18n";

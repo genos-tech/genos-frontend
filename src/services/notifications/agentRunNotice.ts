@@ -8,25 +8,21 @@
 //
 // Delivery is the standard two-channel split every other notification
 // uses, and the split is handled for us by `NotificationManager.notify`:
-//   * tab visible   -> in-app toast (the user is in the app, just on a
-//                      different screen)
-//   * tab hidden    -> `new Notification()` here, UNLESS Web Push is live
-//                      for this browser, in which case the service worker
-//                      owns the OS card and the page suppresses its own.
+//   * Genos in use      -> in-app toast (the user is in the app, just on a
+//                          different screen)
+//   * anywhere else     -> one card: the server's push shows it, or this page
+//                          when no push arrives.
 //
-// `agent_run_done` is deliberately NOT in the manager's
-// `PUSH_COVERED_CATEGORIES`: the server push (genos-api
-// `_push_run_complete`) applies a duration floor and a presence gate that
-// this code can't observe, so deferring to it would leave a hidden tab
-// with nothing whenever either gate bites. Instead the page always raises
-// its own card, and the intent `id` is aligned with the server's push
-// `tag` (`agent_run_done:<run_id>`) so a push that also arrives REPLACES
-// the page's card instead of stacking a second one. Keep the two formats
-// identical — that shared string is the entire de-duplication mechanism.
+// The server (genos-api `_push_run_complete`) pushes only for runs of some length and only when
+// the person uses no device of theirs, and the page cannot see either. So the page waits a few
+// seconds for word of the push and then raises its own card (`cardReceipts.ts`). It recognises
+// the push by its tag: the intent `id` here is that tag (`agent_run_done:<run_id>`). Keep the two
+// formats identical.
 
 import { fmt, getMessages } from "../../i18n";
 import type { NotificationManager } from "./notificationManager";
 import type { NotificationDispatch } from "./types";
+import { isWindowInUse } from "./windowInUse";
 
 /** Which Ask surface produced the run. Only used to label the notice. */
 export type AgentRunSurface = "spotlight" | "thread" | "note" | "task";
@@ -46,6 +42,8 @@ export interface AgentRunNotice {
     /** Invoked when the user clicks the toast / OS notification. Should
      *  reopen the surface the run belongs to. */
     onOpen?: () => void;
+    /** Is the answer on screen now? Asked again when the notice was held for a push. */
+    isShowing?: () => boolean;
 }
 
 // Card / toast icon. Every other notification shows the person who
@@ -83,17 +81,11 @@ const truncate = (text: string): string => {
  * across a tab switch. Announcing to someone who is sitting on the
  * answer is noise; going silent because a tab they abandoned happens to
  * still be parked on Genos loses the exact case this notice exists for.
- * So the run only counts as watched when the tab is also in front of
- * them.
- *
- * Visibility rather than focus, deliberately: that is the same signal
- * the server's push gate runs on (`presence.py` is fed by
- * `visibilityState` heartbeats). Sharing it is what gets a hidden tab
- * exactly one card — the page raises its own, and the server's push
- * replaces it through the shared tag instead of stacking a second.
+ * So the run only counts as watched while the window is in use, by the
+ * same rule as everything else (`windowInUse.ts`).
  */
 export const isRunBeingWatched = (surfaceShowing: boolean): boolean =>
-    surfaceShowing && (typeof document === "undefined" || document.visibilityState !== "hidden");
+    surfaceShowing && isWindowInUse();
 
 const surfaceLabel = (surface: AgentRunSurface): string => {
     const t = getMessages().services.notifications.agentRun;
@@ -130,9 +122,8 @@ export const notifyAgentRunComplete = (
     const t = getMessages().services.notifications.agentRun;
     const query = truncate(notice.askedQuery);
     return manager.notify({
-        // Doubles as the browser notification `tag`, so this MUST match
-        // the server's push tag byte-for-byte when a run id is known —
-        // that's what collapses a page card and a server push into one.
+        // MUST match the server's push tag byte-for-byte when a run id is
+        // known: that is how the page knows the push showed the card.
         // Runs that ended before reporting a run id (a transport failure
         // mid-stream) fall back to the client turn id; the server never
         // pushes for those, so there is nothing to collide with.
@@ -150,5 +141,6 @@ export const notifyAgentRunComplete = (
         // asked the question *is* the recipient — stamping it would
         // suppress every one of these notices as "self".
         onOpen: notice.onOpen,
+        isOnScreen: notice.isShowing,
     });
 };

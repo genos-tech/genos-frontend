@@ -6,6 +6,7 @@ import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAppBadge } from "../hooks/common/useAppBadge";
+import { resetCardReceiptsForTests } from "../services/notifications/cardReceipts";
 import { NotificationManager } from "../services/notifications/notificationManager";
 
 const shown: { title: string; onclick: (() => void) | null }[] = [];
@@ -41,6 +42,7 @@ beforeEach(() => {
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
 });
 afterEach(() => {
+    resetCardReceiptsForTests();
     delete window.genosDesktop;
     delete (navigator as { serviceWorker?: unknown }).serviceWorker;
     vi.restoreAllMocks();
