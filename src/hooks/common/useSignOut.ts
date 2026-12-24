@@ -1,55 +1,15 @@
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/authState";
-import { analytics } from "../../services/analytics";
-import { clearPrivateProfile } from "../../services/privateProfileStore";
-import { clearAllEditorDrafts } from "../../utils/editorDraftStorage";
-import { forgetPersonsRows } from "../../utils/forgetPersonsRows";
-import { clearSignOutLeftovers } from "../../utils/signOutLeftovers";
+import { clearSignedOutSession } from "../../utils/clearSignedOutSession";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
-
-// `userId` is intentionally NOT cleared: it survives logout as a
-// "last signed-in user" marker (SignInForm still uses it to spot a user
-// change). The email, phone, country, location and bio were never here to
-// clear: they're memory only (`privateProfileStore`, MIP-619).
-//
-// IndexedDB is wiped below (MIP-809). It used to be left for the next
-// sign-in to clear, and only when a DIFFERENT person signed in, which left
-// the whole team cache on a signed-out device: the roster with its emails,
-// inbox, tasks, messages, to-dos and note text. The price is that the next
-// sign-in on this browser loads cold, even for the same person.
-const KEYS_TO_CLEAR = [
-    "isSigningIn",
-    "userName",
-    "avatarImgPath",
-    "teamId",
-    "tsJoined",
-    "isOfflineForced",
-    "role",
-    "customStatus",
-    "teamName",
-    "lastOpenMyNoteId",
-    "lastOpenNoteType",
-    "lastChatType",
-    "lastDMChatId",
-    "lastGMChatId",
-    "lastPMChatId",
-    "lastPinnedChatId",
-    "lastPinnedChatType",
-    "lastProjectId",
-    "lastOpenChatNoteId",
-    "lastOpenTaskNoteId",
-    "currentMainChatId",
-];
 
 /**
  * Sign-out, shared by the desktop sidebar and the mobile account sheet.
  *
- * Extracted so the two entry points can't drift: this clears local
- * session state (storage keys, per-team history buckets, editor drafts,
- * analytics identity) and a divergent copy would leave a signed-out
- * device holding another user's data.
+ * Extracted so the two entry points can't drift. What is cleared in the browser is
+ * `clearSignedOutSession`.
  */
 export const useSignOut = () => {
     const { setAccessToken } = useAuth();
@@ -67,18 +27,8 @@ export const useSignOut = () => {
                 return;
             }
 
-            KEYS_TO_CLEAR.forEach((key) => localStorage.setItem(key, ""));
-            localStorage.setItem("isOfflineForced", "false");
-            clearPrivateProfile();
-            clearAllEditorDrafts();
-            analytics.reset();
-            // After the server has confirmed the sign-out, and never allowed to
-            // fail it: a wipe that cannot finish must not strand someone signed
-            // in on a screen that says they are not. Clears every team's history
-            // bucket, the Spotlight session, the chat thread memory, the device
-            // id and the IndexedDB cache (MIP-2255); never throws.
-            await clearSignOutLeftovers();
-            forgetPersonsRows();
+            // After the server has confirmed the sign-out, and never allowed to fail it.
+            await clearSignedOutSession();
 
             setAccessToken(null);
             // The sign-in form, as before: `/` is the home page for signed-out visitors now.

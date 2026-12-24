@@ -7,10 +7,11 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { SignUpFormStyles } from "../../../components/ui/styles/commonStyle";
-import { AUTH_LOCAL_STORAGE_KEYS, useAuth } from "../../../context/authState";
+import { useAuth } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
-import { clearPrivateProfile, ensurePrivateProfile } from "../../../services/privateProfileStore";
+import { ensurePrivateProfile } from "../../../services/privateProfileStore";
 import { refreshSession } from "../../../services/refreshSession";
+import { clearSignedOutSession } from "../../../utils/clearSignedOutSession";
 import { previewInvite } from "../services/teamInvite";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
@@ -135,8 +136,8 @@ export const AcceptInviteHandler = () => {
             // Best-effort: even if the server call fails, clear local auth
             // state below so the re-entry runs as a logged-out visitor.
         }
-        AUTH_LOCAL_STORAGE_KEYS.forEach((key) => localStorage.setItem(key, ""));
-        clearPrivateProfile();
+        // The pending invite is not part of the clean-up.
+        await clearSignedOutSession();
         setAccessToken(null);
         // Token is preserved in the URL; a full reload re-runs this handler
         // as a logged-out visitor, which routes to signup/signin.

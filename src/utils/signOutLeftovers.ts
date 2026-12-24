@@ -1,7 +1,7 @@
 /**
  * Browser storage that outlives a sign-out unless it is cleared (MIP-2255).
  *
- * Shared by the normal sign-out (`useSignOut`) and the forced one
+ * Shared by a sign-out made on the page (`clearSignedOutSession`) and the forced one
  * (`AuthContext.forceSignOut`) so the two cannot drift: a shared or stolen
  * laptop must not show the last person's AI questions.
  *
