@@ -5,7 +5,11 @@ import { columnMove, monthMove, RovingNav, type RovingConfig } from "../hooks/co
 // MIP-1402: the DOM half of the roving tab stops, on plain elements. The real board and the
 // real calendar are in RovingBoardMIP1402.test.tsx / RovingCalendarMIP1402.test.tsx.
 
-const flush = () => new Promise<void>((r) => setTimeout(r, 40));
+// The nav re-applies the tab stops in an animation frame asked for by its MutationObserver.
+// Wait for that frame, not for a fixed time, which a busy machine overruns: the timeout lets
+// the observer run and ask for its frame, and frames run in the order they were asked for.
+const flush = () =>
+    new Promise<void>((r) => setTimeout(() => requestAnimationFrame(() => r()), 0));
 
 type Spec = Record<string, Array<string | { id: string; sort?: number; inner?: boolean }>>;
 
