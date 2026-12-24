@@ -27,6 +27,9 @@ type Options = {
      * message, not also submit an open create-task panel beside it (MIP-1312).
      */
     within?: RefObject<HTMLElement | null>;
+    /** Listen before the listeners on the element the key was pressed in (BlockNote's menus
+     *  take Enter there). The handler decides whether to end the event. */
+    capture?: boolean;
 };
 
 /**
@@ -42,7 +45,7 @@ type Options = {
 export const useShortcut = (
     id: ShortcutId,
     handler: (event: KeyboardEvent) => void,
-    { target = "document", enabled = true, within }: Options = {}
+    { target = "document", enabled = true, within, capture = false }: Options = {}
 ): void => {
     const handlerRef = useRef(handler);
     useEffect(() => {
@@ -63,7 +66,7 @@ export const useShortcut = (
             handlerRef.current(e);
             if (claims) e.stopPropagation();
         };
-        host.addEventListener("keydown", onKeyDown, claims);
-        return () => host.removeEventListener("keydown", onKeyDown, claims);
-    }, [id, target, enabled, within]);
+        host.addEventListener("keydown", onKeyDown, claims || capture);
+        return () => host.removeEventListener("keydown", onKeyDown, claims || capture);
+    }, [id, target, enabled, within, capture]);
 };

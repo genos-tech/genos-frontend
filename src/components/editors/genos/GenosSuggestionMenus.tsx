@@ -1,4 +1,5 @@
 import { filterSuggestionItems } from "@blocknote/core";
+import { SuggestionMenuOptions } from "@blocknote/core/extensions";
 import { SuggestionMenuController } from "@blocknote/react";
 
 import { UserProps } from "../../../types/admin";
@@ -27,6 +28,12 @@ type GenosSuggestionMenusProps = {
     /** Omit for a surface with no `/` menu. */
     slash?: { preset: SlashPreset; setShowGifPicker: (value: boolean) => void };
 };
+
+/** A `/` typed right after a Latin letter, a digit or ASCII punctuation is part of a word or
+ *  an address, not a command (MIP-3759). After a space, at the start of a line and after text
+ *  written without spaces (Japanese) it opens the menu. */
+const startsACommand: SuggestionMenuOptions["shouldOpen"] = (tr) =>
+    !/[!-~\p{Script=Latin}]$/u.test(tr.selection.$from.nodeBefore?.text ?? "");
 
 /**
  * The four suggestion menus every Genos editor mounts: `@` people and groups, `#` tasks /
@@ -61,6 +68,9 @@ export const GenosSuggestionMenus = ({
         />
         {slash && (
             <SuggestionMenuController
+                // Only where Cmd/Ctrl+Enter sends: there, a menu opened by an address's path
+                // took the key. A document keeps the menu inside a word.
+                shouldOpen={slash.preset === "chat" ? startsACommand : undefined}
                 triggerCharacter={"/"}
                 // Replaces the default slash items with ours. The built-in menu must be off
                 // on the view (`slashMenu={false}`) or BOTH render on "/".
