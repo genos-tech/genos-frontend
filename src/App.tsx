@@ -81,6 +81,7 @@ import { useHuddles } from "./features/huddle/useHuddles";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
 import { refreshNoteTagsIfLoaded } from "./features/notes/tags/noteTagsStore";
+import { ReportHost } from "./features/safety/ReportHost";
 import { LazySpotlightSettingsModal } from "./features/spotlight/LazySpotlightSettingsModal";
 import { SpotlightOverlay } from "./features/spotlight/SpotlightOverlay";
 import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
@@ -1720,6 +1721,7 @@ const AppBody = () => {
                                                         />
                                                         <BillingReturnSnackbar />
                                                         <ToastHost />
+                                                        <ReportHost />
                                                         <SkillRunCardHost />
                                                         <AddToTodoHost
                                                             accessToken={accessToken}

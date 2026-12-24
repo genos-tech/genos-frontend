@@ -26,6 +26,7 @@ import { useFileSizeGuard } from "../../../../components/ui/feedback/useFileSize
 import { useImageUpload } from "../../../../components/ui/feedback/useImageUpload";
 import { ExternalChip } from "../../../../components/ui/misc/ExternalChip";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { MoreMenu } from "../../../../components/ui/MoreMenu";
 import { PROFILE_MODAL_Z_INDEX } from "../../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../../context/authState";
 import { UserRepository } from "../../../../db/repositories/user";
@@ -44,6 +45,7 @@ import type { ChatProps } from "../../../../types/chat";
 import { buildAvatarSrc } from "../../../../utils/avatarSrc";
 import { extractYYYYMMDD } from "../../../../utils/dateUtils";
 import { initialOf } from "../../../../utils/initials";
+import { useReportMenuItems } from "../../../safety/useReportMenuItem";
 import { announceLeftForChat } from "../../services/leaveForChat";
 import { loadTeamMemberInfo } from "../../services/loadTeamMemberInfo";
 import { UserProfileAbout } from "./sub/UserProfileAbout";
@@ -270,6 +272,19 @@ export const UserProfile = (props: UserProfileProps) => {
                   : t.admin.userProfile.profileFallback
               : t.admin.userProfile.myProfile;
 
+    const reportItems = useReportMenuItems(
+        isYou === true ||
+            !profileUser ||
+            profileUser.userId === myself.userId ||
+            profileUser.isSystemUser === true
+            ? null
+            : {
+                  subject: "person",
+                  item: { kind: "person", teamId: myself.teamId, userId: profileUser.userId },
+                  person: { userId: profileUser.userId, userName: profileUser.userName },
+                  hostZIndex: layer,
+              }
+    );
     const openDmAction = useBusyAction();
     const openDm = () => {
         void openDmAction.run(async () => {
@@ -337,32 +352,42 @@ export const UserProfile = (props: UserProfileProps) => {
                 title={profileTitle}
                 zIndex={layer}
                 actions={
-                    <AppTooltip
-                        title={
-                            isYou === true
-                                ? t.admin.userProfile.dmToMyself
-                                : profileUser?.userName
-                                  ? fmt(t.admin.userProfile.dmToUser, {
-                                        userName: profileUser.userName,
-                                    })
-                                  : t.admin.userProfile.dmToUserFallback
-                        }
-                    >
-                        <Button
-                            color="neutral"
-                            loading={openDmAction.busy}
-                            size="sm"
-                            variant="outlined"
-                            startDecorator={
-                                <QuestionAnswerRoundedIcon
-                                    sx={{ color: g.accent.text, fontSize: "18px" }}
-                                />
+                    <>
+                        <AppTooltip
+                            title={
+                                isYou === true
+                                    ? t.admin.userProfile.dmToMyself
+                                    : profileUser?.userName
+                                      ? fmt(t.admin.userProfile.dmToUser, {
+                                            userName: profileUser.userName,
+                                        })
+                                      : t.admin.userProfile.dmToUserFallback
                             }
-                            onClick={openDm}
                         >
-                            {t.admin.userProfile.sendDm}
-                        </Button>
-                    </AppTooltip>
+                            <Button
+                                color="neutral"
+                                loading={openDmAction.busy}
+                                size="sm"
+                                variant="outlined"
+                                startDecorator={
+                                    <QuestionAnswerRoundedIcon
+                                        sx={{ color: g.accent.text, fontSize: "18px" }}
+                                    />
+                                }
+                                onClick={openDm}
+                            >
+                                {t.admin.userProfile.sendDm}
+                            </Button>
+                        </AppTooltip>
+                        {reportItems.length > 0 && (
+                            <MoreMenu
+                                items={reportItems}
+                                placement="bottom-end"
+                                triggerSize={32}
+                                zIndex={layer + 1}
+                            />
+                        )}
+                    </>
                 }
                 flush
                 fullScreenOnMobile

@@ -20,6 +20,7 @@ import { NoteHeaderActions } from "../features/notes/common/components/NoteHeade
 import { MyNoteFolderTree } from "../features/notes/my-notes/components/MyNoteFolderTree";
 import { TeamNoteFolderTree } from "../features/notes/team-notes/components/TeamNoteFolderTree";
 import { enFull as en } from "../i18n/locales/en/full";
+import { setSafetySwitch } from "./helpers/safetySwitch";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "t" }),
@@ -143,6 +144,29 @@ describe("note header menu", () => {
             header.deleteNote,
             en.common.forceDelete.menu,
         ]);
+    });
+
+    it.each([
+        [true, true],
+        [false, false],
+    ])("ends with Report on another person's note, with the switch %s (MIP-3631)", (on, there) => {
+        setSafetySwitch(on);
+        const theirs = {
+            ...(useNM as object),
+            currentMyNote: { body: [], noteId: 1, title: "A note", ownerId: "u2" },
+        } as never;
+        renderHeader({ noteType: 1, useNM: theirs });
+        expect(menuLabels().at(-1) === en.safety.menu.reportNote).toBe(there);
+        cleanup();
+        // Never on the reader's own note, whoever the member list beside it names.
+        const mine = {
+            ...(useNM as object),
+            currentMyNote: { body: [], noteId: 1, title: "A note", ownerId: "u1" },
+            currentNoteMembers: [{ userId: "u2", roleId: 1 }],
+        } as never;
+        renderHeader({ noteType: 1, useNM: mine });
+        expect(menuLabels()).not.toContain(en.safety.menu.reportNote);
+        vi.restoreAllMocks();
     });
 
     it("offers no action that writes the body on an HTML page (MIP-2215)", () => {

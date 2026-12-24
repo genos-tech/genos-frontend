@@ -29,6 +29,18 @@ The owner of a group can archive it. An archived group keeps everything but is r
 - **Ask Genos about this message** asks Genos with that message attached. You can also select text inside a message and ask about just that text.
 - **Copy message link** gives a link that opens that exact message.
 
+## Report something
+
+**Report** is the last item in the … menu of a message, a comment or a note, and beside **Send DM** on a person's profile. If you don't see it, reporting is not turned on in your Genos yet.
+
+1. Choose a reason. You can add a short note.
+2. Check **Send to**. **Team managers** are the owners and editors of your team. You can choose **Genos support** instead. Reports about hate, threats or sexual content, and about comments inside a note or a task's text, always go to Genos support.
+3. Choose **Send report**.
+
+- Those who answer see your name and a copy of what you reported. The person you report isn't told that you did.
+- **Also block** blocks the person with the same tap. It is off until you turn it on, and the message that follows has **Undo block**.
+- You can't report your own content or messages from Genos itself.
+
 ## Your chat list and layout
 
 - Pin a chat to keep it at the top of your list. **Remove from sidebar** hides a chat for you only, until a new message arrives.

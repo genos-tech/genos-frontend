@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo } from "react";
-import { CommentsExtension } from "@blocknote/core/comments";
+import { CommentsExtension, type CommentData } from "@blocknote/core/comments";
 import { BlockNoteView, components as mantineComponents } from "@blocknote/mantine";
 import {
     ComponentsContext,
@@ -16,11 +16,13 @@ import {
 } from "@blocknote/react";
 
 import { useMentionGroupsContext } from "../../../context/MentionGroupsContext";
+import { useReportMenuItems } from "../../../features/safety/useReportMenuItem";
 import { UserProps } from "../../../types/admin";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
 import { HashSuggestionMenuController } from "../HashMention";
 import { MentionMenuItems, MentionSuggestionMenu } from "../Mention";
 import { ThreadsSidebarErrorBoundary } from "./ThreadsSidebarErrorBoundary";
+import { useCommentAuthor } from "./useCommentAuthor";
 
 /**
  * The `@`-menu needs the member list, member profiles, and the current
@@ -33,7 +35,13 @@ type CommentMentionData = {
     teamMemberProfiles: Record<string, UserProps>;
     teamMembers: UserProps[];
     myselfUserId: string;
+    host: CommentedDocument;
 };
+
+/** Which document the comments belong to, as the server names it. */
+export type CommentedDocument =
+    | { kind: "note"; noteType: number; noteId: number }
+    | { kind: "task"; taskId: number };
 
 const CommentMentionDataContext = createContext<CommentMentionData | null>(null);
 
@@ -122,16 +130,52 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
     );
 };
 
+/**
+ * "Report comment…", last in the menu of a comment somebody else wrote. BlockNote draws that menu
+ * itself and only for what the reader may edit or delete, so our patch of it asks this hook for one
+ * more item (`patches/@blocknote+react+0.57.0.patch`).
+ */
+const useGenosMenuItem = (comment: CommentData) => {
+    const mentionData = useContext(CommentMentionDataContext);
+    const author = useCommentAuthor(comment.userId);
+    const host = mentionData?.host;
+    const [item] = useReportMenuItems(
+        !host || !comment.body || comment.userId === mentionData.myselfUserId
+            ? null
+            : {
+                  subject: "comment",
+                  item:
+                      host.kind === "note"
+                          ? {
+                                kind: "note_comment",
+                                noteType: host.noteType,
+                                noteId: host.noteId,
+                                commentId: comment.id,
+                            }
+                          : {
+                                kind: "task_body_comment",
+                                taskId: host.taskId,
+                                commentId: comment.id,
+                            },
+                  person: author ? { userId: author.id, userName: author.username } : undefined,
+                  quote: { tsSent: comment.createdAt.toISOString(), body: comment.body },
+              }
+    );
+    return item;
+};
+
 // The components override: identical to mantine's own `components` object
 // (the very value its `BlockNoteView` provides), with only the leaf
-// `Comments.Editor` swapped. Module-constant so the provider value below never
+// `Comments.Editor` swapped and our menu item added. Module-constant so the provider value below never
 // changes identity — a changing value would remount the comment editors.
+const COMMENTS_WITH_MENTIONS = {
+    ...mantineComponents.Comments,
+    Editor: CommentEditorWithMentions,
+    useGenosMenuItem,
+};
 const COMMENTS_COMPONENTS_WITH_MENTIONS: Components = {
     ...mantineComponents,
-    Comments: {
-        ...mantineComponents.Comments,
-        Editor: CommentEditorWithMentions,
-    },
+    Comments: COMMENTS_WITH_MENTIONS,
 };
 
 /**
@@ -173,11 +217,7 @@ const CommentsUserPreloader = () => {
     return null;
 };
 
-type CommentsWithMentionsProps = {
-    teamMemberProfiles: Record<string, UserProps>;
-    teamMembers: UserProps[];
-    myselfUserId: string;
-};
+type CommentsWithMentionsProps = CommentMentionData;
 
 /**
  * Renders the comment surfaces (new-comment composer + floating thread popup)
@@ -188,14 +228,14 @@ type CommentsWithMentionsProps = {
  * the custom leaf editor) to the stock BlockNote comment controllers.
  */
 export const CommentsWithMentions = (props: CommentsWithMentionsProps) => {
-    const { teamMemberProfiles, teamMembers, myselfUserId } = props;
+    const { teamMemberProfiles, teamMembers, myselfUserId, host } = props;
 
     // Memoized so the provider value only changes when the underlying member
     // data does (e.g. the 60s profile refresh) — a change re-renders the
     // comment editors' consumers but never remounts them.
     const mentionData = useMemo<CommentMentionData>(
-        () => ({ teamMemberProfiles, teamMembers, myselfUserId }),
-        [teamMemberProfiles, teamMembers, myselfUserId]
+        () => ({ teamMemberProfiles, teamMembers, myselfUserId, host }),
+        [teamMemberProfiles, teamMembers, myselfUserId, host]
     );
 
     return (

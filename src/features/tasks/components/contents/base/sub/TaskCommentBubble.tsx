@@ -66,6 +66,7 @@ import { useMessageReminder } from "../../../../../chat/hooks/useMessageReminder
 import { formatReminderTime } from "../../../../../chat/utils/reminderPresets";
 import { reportFlagFailure } from "../../../../../chat/utils/reportFlagFailure";
 import type { QuestionOutcome } from "../../../../../inbox/services/agentQuestions";
+import { useReportMenuItems } from "../../../../../safety/useReportMenuItem";
 import {
     deleteTaskComment,
     deleteTaskCommentOnExit,
@@ -380,6 +381,23 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
         }
         return Array.isArray(block.children) && block.children.some(blockHasContent);
     };
+
+    const reportItems = useReportMenuItems(
+        isSent || !comment.senderId
+            ? null
+            : {
+                  subject: "comment",
+                  item: {
+                      kind: "task_comment",
+                      taskId: comment.taskId,
+                      commentId: comment.commentId,
+                  },
+                  person: { userId: comment.senderId, userName: comment.senderName },
+                  quote: { tsSent: comment.tsSent, body: comment.commentBody },
+                  ...(hostZIndex !== undefined && { hostZIndex }),
+              }
+    );
+
     if (!comment.commentBody?.some?.(blockHasContent)) {
         return null;
     }
@@ -557,6 +575,7 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
             onClick: () => setOpenForceDelete(true),
             visible: isSent,
         },
+        ...reportItems,
     ];
 
     // The dropdown portals to document.body at zIndex 9999 — fine on
