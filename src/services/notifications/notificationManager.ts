@@ -1,4 +1,5 @@
 import { markBrowserNotifyHintDue } from "../../features/desktop/browserNotifyHint";
+import { isBlockedPerson } from "../../features/safety/blockStore";
 import { CATEGORY_BY_KEY, COARSE_FIELD, CoarseGroup, NotificationCategory } from "./categories";
 import { isSnoozedNow, SnoozeSchedule } from "./snooze";
 import {
@@ -522,6 +523,7 @@ export class NotificationManager {
     /**
      * Decide what to do with a translated intent. Order of checks:
      *   1. self-origin       -> ignored-self
+     *      blocked person    -> ignored-blocked
      *   2. paused (snooze)   -> ignored-paused
      *   3. master / cat      -> ignored-disabled
      *   4. muted chat/target -> ignored-muted
@@ -535,6 +537,12 @@ export class NotificationManager {
     notify(intent: NotificationIntent): NotificationDispatch {
         if (intent.senderId && intent.senderId === this.currentUserId) {
             return "ignored-self";
+        }
+
+        // A live message goes to the whole room, so this device leaves out the people its reader
+        // blocks (MIP-3631). The server does the same for push and email.
+        if (intent.senderId && isBlockedPerson(intent.senderId)) {
+            return "ignored-blocked";
         }
 
         // Slack-style pause: a one-shot expiry or an active recurring window
