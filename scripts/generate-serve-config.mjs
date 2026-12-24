@@ -32,7 +32,11 @@
 //               data:/blob: for pasted images and object-URL previews.
 //   connect-src the API/Django/media/sockets/collab/PostHog origins,
 //               with ws(s) variants for the socket hosts (socket.io
-//               long-polls over http(s) before upgrading).
+//               long-polls over http(s) before upgrading). Plus LiveKit,
+//               which carries huddles, only in a build that has its address
+//               (see livekitHosts). Sound and picture are WebRTC, which this
+//               directive does not cover; played from a stream object, they
+//               need nothing in media-src either.
 //   worker-src  'self' blob: — Vite-bundled module workers (db/workers).
 //   frame-src   ONE route of ours and nothing else (MIP-2228): `<django>/h/`, the
 //               API's HTML-note page route. HTML notes show an
@@ -95,6 +99,23 @@ const posthogAssetsOrigin = posthogOrigin
       )
     : null;
 
+// LiveKit, the media server of huddles (MIP-3532): only in a build with VITE_LIVEKIT_URL,
+// the same address genos-api has as LIVEKIT_URL. Our own server is one host. On LiveKit
+// Cloud the browser is sent to the nearest region and to another when one fails, each a
+// host of its own (`<project>.<region>.production.livekit.cloud`). There are about 80, the
+// list changes, and a policy can hold a wildcard only at the start, so it is the domain.
+const livekitHosts = (raw) => {
+    const origin = originOf(raw?.trim());
+    if (!origin) return [];
+    if (!/^(wss?|https?):\/\//.test(origin)) {
+        console.warn("[serve-config] ignoring VITE_LIVEKIT_URL: not a ws(s) or http(s) address");
+        return [];
+    }
+    return new URL(origin).hostname.endsWith(".livekit.cloud")
+        ? ["https://*.livekit.cloud", "wss://*.livekit.cloud"]
+        : schemeVariants(origin);
+};
+
 const uniq = (values) => [...new Set(values.filter(Boolean))];
 
 // Third-party image hosts, besides our own origins (MIP-734).
@@ -124,6 +145,7 @@ const connectSrc = uniq([
     ...schemeVariants(collabOrigin),
     posthogOrigin,
     posthogAssetsOrigin,
+    ...livekitHosts(env.VITE_LIVEKIT_URL),
 ]);
 
 // Cloudflare Turnstile on the sign-in forms (MIP-2294): its script and its iframe, and only
@@ -173,9 +195,12 @@ const config = {
                 // (MIP-621), the same as genos-api sends. Not `preload`:
                 // that is a hard-to-undo listing, a separate decision.
                 { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+                // Huddles need the microphone, the camera and screen share. `self` is
+                // this site alone: no frame of another site gets them, the HTML-note
+                // frame (another origin) included.
                 {
                     key: "Permissions-Policy",
-                    value: "camera=(), microphone=(), geolocation=()",
+                    value: "camera=(self), microphone=(self), display-capture=(self), geolocation=()",
                 },
                 // Always revalidate (cheap 304s via the etag). Without any
                 // Cache-Control, browsers heuristically cached index.html
