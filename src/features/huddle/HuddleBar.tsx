@@ -15,6 +15,7 @@ import { ALONE_ENDS_MS, leave, rejoin, startSound, stayAlone } from "./callContr
 import { patchCall } from "./callStore";
 import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
+import { useLineHost } from "./lineBesideDialogs";
 import type { Call, DeviceName } from "./types";
 
 /** Over every page and dialog, so nobody is in a call they cannot leave; under toasts (13500). */
@@ -136,6 +137,8 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
     const now = useNow(true);
     const message = useMessage(call, now, onAllow, onToggle);
     const line = useRef<HTMLDivElement>(null);
+    // Before the measuring below: the line has to be in the page to have a height.
+    const host = useLineHost();
 
     useLayoutEffect(() => {
         const element = line.current;
@@ -274,6 +277,6 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
                 {isBelow && status}
             </Box>
         </Box>,
-        document.body
+        host
     );
 };
