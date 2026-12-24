@@ -8,18 +8,21 @@ type Props = {
     taskContent: TaskProps;
     setTaskContent: (value: TaskProps) => void;
     setTaskUpdated?: (value: boolean) => void;
+    disabled?: boolean;
 };
 
 // Sibling of TaskDueDateInput for the optional start_date field. No
 // today-min on the input — a start date can legitimately be in the
 // past (e.g. when scheduling for a task already in progress).
-export const TaskStartDateInput = ({ taskContent, setTaskContent, setTaskUpdated }: Props) => {
+export const TaskStartDateInput = (props: Props) => {
+    const { taskContent, setTaskContent, setTaskUpdated, disabled } = props;
     const { mode } = useColorScheme();
     const { t } = useTranslation();
     return (
         <Stack alignItems="center" direction="row" justifyContent="center" spacing={1.5}>
             <Input
                 color="neutral"
+                disabled={disabled}
                 size="sm"
                 type="date"
                 value={taskContent.startDate ?? ""}
@@ -40,17 +43,19 @@ export const TaskStartDateInput = ({ taskContent, setTaskContent, setTaskUpdated
                     if (setTaskUpdated) setTaskUpdated(true);
                 }}
             />
-            <Button
-                color="neutral"
-                size="sm"
-                variant="outlined"
-                onClick={() => {
-                    setTaskContent({ ...taskContent, startDate: null });
-                    if (setTaskUpdated) setTaskUpdated(true);
-                }}
-            >
-                {t.common.actions.clear}
-            </Button>
+            {!disabled && (
+                <Button
+                    color="neutral"
+                    size="sm"
+                    variant="outlined"
+                    onClick={() => {
+                        setTaskContent({ ...taskContent, startDate: null });
+                        if (setTaskUpdated) setTaskUpdated(true);
+                    }}
+                >
+                    {t.common.actions.clear}
+                </Button>
+            )}
         </Stack>
     );
 };

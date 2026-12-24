@@ -26,6 +26,7 @@ import { v3ActivityToLegacy } from "../features/chat/adapters/v3ActivityToLegacy
 import { addActivityMessage } from "../features/chat/components/sidebar/activity/services/addActivityMessage";
 import { loadActivityHistory } from "../features/chat/components/sidebar/activity/services/loadActivityHistory";
 import { handleV3Activity } from "../features/chat/services/handleV3Activity";
+import { channelService } from "../services/channel/channelService";
 import type { UserProps } from "../types/admin";
 import type { ActivityMessageProps } from "../types/chat";
 
@@ -214,5 +215,30 @@ describe("a live push respects the team on screen", () => {
         expect(addActivityMessage).toHaveBeenCalledTimes(1);
         expect(dispatched).toHaveBeenCalledTimes(1);
         window.removeEventListener("v3:activity:created", dispatched);
+    });
+
+    // A direct chat is listed in every team both its people are on, and its entries are filed
+    // under the team the chat was started in.
+    it("lands an entry of a direct chat this team lists, as this team's", async () => {
+        channelService.handleChannelCreated({ id: "c-dm", kind: 1, teamId: OTHER_TEAM } as never);
+
+        await handleV3Activity(wire({ teamId: OTHER_TEAM, channelId: "c-dm", channelKind: 1 }));
+
+        expect(addActivityMessage).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(addActivityMessage).mock.calls[0][0].teamId).toBe(MY_TEAM);
+    });
+
+    it("ignores an entry of a direct chat this team does not list", async () => {
+        await handleV3Activity(wire({ teamId: OTHER_TEAM, channelId: "c-away", channelKind: 1 }));
+
+        expect(addActivityMessage).not.toHaveBeenCalled();
+    });
+
+    it("ignores another team's group chat, listed or not", async () => {
+        channelService.handleChannelCreated({ id: "c-gm", kind: 2, teamId: OTHER_TEAM } as never);
+
+        await handleV3Activity(wire({ teamId: OTHER_TEAM, channelId: "c-gm", channelKind: 2 }));
+
+        expect(addActivityMessage).not.toHaveBeenCalled();
     });
 });

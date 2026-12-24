@@ -128,6 +128,26 @@ describe("The sprint buttons of the Tasks home's toolbar", () => {
     });
 });
 
+// The closed picker names the open project; its list holds only the person's own (MIP-3718).
+describe("The project picker of the Tasks home's toolbar", () => {
+    const picker = () => screen.getByRole("combobox", { name: "Current Project" });
+    const listed = () => screen.queryAllByRole("option", { name: /Proj/, hidden: true });
+
+    it("names a project the person is on, and lists it", () => {
+        renderHome(true);
+        expect(picker()).toHaveTextContent("Proj");
+        fireEvent.mouseDown(picker());
+        expect(listed()).toHaveLength(1);
+    });
+
+    it("names a project the person is not on, without listing it", () => {
+        renderHome(false);
+        expect(picker()).toHaveTextContent("Proj");
+        fireEvent.mouseDown(picker());
+        expect(listed()).toHaveLength(0);
+    });
+});
+
 // The sprint part of the tab has its own empty state, with the same create button.
 describe.each([
     ["a person who can create", vi.fn(), 1],

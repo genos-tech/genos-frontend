@@ -25,6 +25,7 @@ type TaskBodyBlockProps = {
     /** See `BnTaskPreview`. */
     flushRef?: RefObject<(() => void) | null>;
     onThinChange?: (thin: boolean) => void;
+    readOnly?: boolean;
 };
 export const TaskBodyBlock = (props: TaskBodyBlockProps) => {
     const {
@@ -42,6 +43,7 @@ export const TaskBodyBlock = (props: TaskBodyBlockProps) => {
         useUISM,
         flushRef,
         onThinChange,
+        readOnly,
     } = props;
     return (
         <Stack direction={"column"} sx={{ width: "100%" }}>
@@ -51,6 +53,7 @@ export const TaskBodyBlock = (props: TaskBodyBlockProps) => {
                     flushRef={flushRef}
                     myself={myself}
                     projectId={projectId}
+                    readOnly={readOnly}
                     setBody={setBody}
                     setMyself={setMyself}
                     setTaskBodyEdited={setTaskBodyEdited}
