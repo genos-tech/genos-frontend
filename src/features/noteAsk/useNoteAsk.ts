@@ -132,6 +132,7 @@ export const useNoteAsk = ({ accessToken, teamId }: UseNoteAskArgs): UseNoteAskR
                     turnId: result.turnId,
                     error: result.error,
                     onOpen: () => setIsOpen(true),
+                    isShowing: () => isOpenRef.current,
                 });
             },
             [notifications]

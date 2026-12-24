@@ -17,6 +17,7 @@ import { fr } from "../i18n/locales/fr";
 import { hi } from "../i18n/locales/hi";
 import { ja } from "../i18n/locales/ja";
 import { zh } from "../i18n/locales/zh";
+import { resetCardReceiptsForTests } from "../services/notifications/cardReceipts";
 import { NotificationManager } from "../services/notifications/notificationManager";
 import { clearSignOutLocalStorage } from "../utils/signOutLeftovers";
 
@@ -73,6 +74,7 @@ beforeEach(() => {
     window.genosDesktop = bridge();
 });
 afterEach(() => {
+    resetCardReceiptsForTests();
     cleanup();
     delete window.genosDesktop;
     document.getElementById("genos-banner-region")?.remove();

@@ -6,8 +6,8 @@ settings: [notifications, notifications.master, notifications.quietHours, notifi
 
 ## The three channels
 
-- **In-app:** your Inbox, plus a toast when the tab is open but you are on another screen.
-- **Push:** a desktop or phone notification when the tab is in the background or Genos is closed. Allow it next to "Browser permission" in Settings > Notifications. The device you are looking at does not get a push for news it already shows, but your other devices still do. On an iPhone, notifications work only after you add Genos to your Home Screen.
+- **In-app:** your Inbox, plus a toast while Genos is the window you are working in.
+- **Push:** one desktop or phone notification when you are working in another window or tab, or Genos is closed, also when Genos is still visible at the side. It goes away by itself and stays in your computer's list of notifications. Allow it next to "Browser permission" in Settings > Notifications. The device you are using Genos on does not get a push for news it already shows, but your other devices still do. On an iPhone, notifications work only after you add Genos to your Home Screen.
 - **Email:** for when you are away. Genos waits until you have been away for a while, then sends one email with what you missed, not one email per event. Anything you read in the app before then is left out. Email is sent only when your Genos has email turned on.
 
 ## Settings > Notifications

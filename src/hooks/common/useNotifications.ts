@@ -8,9 +8,14 @@ import {
     updateNotificationPreferences,
 } from "../../services/notifications/notificationApi";
 import { NotificationManager } from "../../services/notifications/notificationManager";
+import {
+    startPresenceReporter,
+    type PresenceReporter,
+} from "../../services/notifications/presenceReporter";
 import { initPushBridge } from "../../services/notifications/pushBridge";
 import {
     ensurePushSubscription,
+    hasPushSubscription,
     initPushClickNavigation,
 } from "../../services/notifications/pushSubscription";
 import {
@@ -44,6 +49,12 @@ const PUSH_DEBOUNCE_MS = 300;
  *  nothing, short enough that a broken subscription is repaired within one
  *  sitting rather than at the next page load. */
 const PUSH_REVALIDATE_MS = 30 * 60 * 1000;
+
+/** Not registered is not "no push": see `hasPushSubscription`. */
+const tellManager = async (manager: NotificationManager, active: boolean): Promise<void> => {
+    if (active) manager.setPushActive(true);
+    else manager.setPushActive((await hasPushSubscription()) ? null : false);
+};
 
 export interface NotificationsState extends NotificationPauseState {
     manager: NotificationManager;
@@ -109,7 +120,7 @@ export const useNotifications = (
     // consumer of this hook for a value only the heartbeat reads would be
     // a needless render on each one.
     const viewingSurfaceRef = useRef<string>("");
-    const beatRef = useRef<(() => void) | null>(null);
+    const presenceRef = useRef<PresenceReporter | null>(null);
 
     // When the push subscription was last upserted server-side, so the
     // revalidation effect below can throttle itself.
@@ -200,8 +211,7 @@ export const useNotifications = (
     }, [manager, sessionKey, getToken, myself.userId]);
 
     // Subscribe to Web Push once permission is granted, and tell the
-    // manager so it stops firing the page-context hidden-tab notification
-    // (the service worker owns OS notifications from server pushes). No-ops
+    // manager, which then leaves the card to the push. No-ops
     // when unsupported / VITE_VAPID_PUBLIC_KEY unset.
     useEffect(() => {
         if (!sessionKey || !myself.userId || permission !== "granted") return;
@@ -211,7 +221,7 @@ export const useNotifications = (
             if (cancelled) return;
             lastEnsuredAtRef.current = Date.now();
             setPushActive(active);
-            manager.setPushActive(active);
+            void tellManager(manager, active);
         })();
         return () => {
             cancelled = true;
@@ -264,7 +274,7 @@ export const useNotifications = (
                 if (cancelled) return;
                 revalidateFailedRef.current = !active;
                 setPushActive(active);
-                manager.setPushActive(active);
+                void tellManager(manager, active);
             })();
         };
         document.addEventListener("visibilitychange", onVisible);
@@ -281,7 +291,7 @@ export const useNotifications = (
         revalidateFailedRef.current = false;
         void ensurePushSubscription(accessToken).then((active) => {
             setPushActive(active);
-            manager.setPushActive(active);
+            void tellManager(manager, active);
         });
     }, [manager, accessToken]);
 
@@ -298,41 +308,27 @@ export const useNotifications = (
         initPushBridge(getToken);
     }, [getToken]);
 
-    // "I have a visible tab" heartbeat — drives server-side push
-    // suppression so an open, focused tab gets the in-app toast rather than
-    // a duplicate push. Sent only while visible.
+    // "Genos is in use here": the server sends this device no push while it is, because the page
+    // shows the message itself. The timing is in `presenceReporter.ts`.
     //
-    // Hiding sends an explicit clear rather than waiting for the key to
-    // expire. The TTL alone left a hole on iOS: a backgrounded PWA has its
-    // JavaScript suspended after ~30s, so the page stops raising its own
-    // notifications, while the server went on suppressing push for the
-    // remaining ~60s of the TTL — nothing notified in between.
+    // Leaving withdraws it instead of letting it expire: until it is gone the server stays quiet,
+    // and a phone's page may be frozen before it could raise anything itself.
     useEffect(() => {
         if (!sessionKey || !myself.userId) return;
-        const beat = () => {
-            if (document.visibilityState === "visible") {
-                void sendPresenceHeartbeat(getToken(), viewingSurfaceRef.current);
-            }
-        };
-        beatRef.current = beat;
-        beat();
-        const interval = setInterval(beat, 45_000);
-        const onVisibilityChange = () => {
-            if (document.visibilityState === "visible") beat();
-            else clearPresence(getToken());
-        };
-        // `pagehide` too: iOS often skips a final visibilitychange when the
-        // app is swiped away, and this is the last code that runs.
-        const onPageHide = () => clearPresence(getToken());
-        document.addEventListener("visibilitychange", onVisibilityChange);
-        window.addEventListener("pagehide", onPageHide);
+        const reporter = startPresenceReporter({
+            beat: (surface) => void sendPresenceHeartbeat(getToken(), surface),
+            withdraw: () => clearPresence(getToken()),
+            used: () => manager.dropSeen(),
+            surface: viewingSurfaceRef.current,
+        });
+        presenceRef.current = reporter;
+        manager.setServerHoldsPush(reporter.serverHoldsPush);
         return () => {
-            clearInterval(interval);
-            beatRef.current = null;
-            document.removeEventListener("visibilitychange", onVisibilityChange);
-            window.removeEventListener("pagehide", onPageHide);
+            presenceRef.current = null;
+            manager.setServerHoldsPush(() => false);
+            reporter.stop();
         };
-    }, [sessionKey, getToken, myself.userId]);
+    }, [manager, sessionKey, getToken, myself.userId]);
 
     // Refresh permission state on tab focus in case the user changed it via
     // browser settings without a prompt.
@@ -427,7 +423,7 @@ export const useNotifications = (
             const token = viewingSurfaceToken(surface);
             if (token === viewingSurfaceRef.current) return;
             viewingSurfaceRef.current = token;
-            beatRef.current?.();
+            presenceRef.current?.setSurface(token);
         },
         [manager]
     );

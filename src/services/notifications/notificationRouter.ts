@@ -244,6 +244,8 @@ const buildChatIntent = (
             useTEM
         ),
         id: `chat:${msg.chatType}:${msg.chatId}:${msg.messageId}`,
+        // `chats:<chat id>` on the server: one card per chat, showing its latest message.
+        pushKey: String(msg.chatId),
         senderId: msg.sender.userId,
         source: {
             chatId: String(msg.chatId),
@@ -330,8 +332,8 @@ export const buildActivityIntent = (
     // runs as its owner), so the self-sender rule below would drop it — this
     // is the one activity that is meant to reach its own author. No `senderId`
     // on the intent for the same reason (the manager has its own self check),
-    // and the id is the server push's tag (`ai_app_<kind>:<activity id>`), so a push
-    // that lands as well replaces this card instead of stacking a second one.
+    // and the id is the server push's tag (`ai_app_<kind>:<activity id>`), so the page
+    // knows the push's card when it sees it (`cardReceipts.ts`).
     if (activity.aiApp) {
         const strings = getMessages().chat.activity.aiApp;
         const first = activity.aiApp.items[0];
@@ -509,6 +511,7 @@ export const buildActivityIntent = (
         category,
         icon,
         id: `activity:${category}:${activity.activityId}`,
+        pushKey: String(activity.activityId),
         senderId: activity.senderId,
         source: {
             chatId: hasParentChat
@@ -559,11 +562,8 @@ const buildInboxIntent = (
         // whose request created the item, and a reminder is filed by a cron
         // with no such client. They are announced by `reminderNotice.ts`
         // instead — which matters because everything built here gets
-        // `category: "inbox"`, and `inbox` IS in the manager's
-        // `PUSH_COVERED_CATEGORIES`: routing a reminder through here would
-        // suppress it on precisely the hidden tab it is for, and would ignore
-        // the `message_reminder` / `todo_reminder` toggles the user actually
-        // has. (6/7/8 are a different matter: those DO arrive by socket and
+        // `category: "inbox"` and would ignore the `message_reminder` / `todo_reminder`
+        // toggles the user actually has. (6/7/8 are a different matter: those DO arrive by socket and
         // read "New inbox item" only because nobody has written titles for
         // them yet.)
     };

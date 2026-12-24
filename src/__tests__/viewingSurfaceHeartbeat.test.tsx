@@ -44,6 +44,7 @@ vi.mock("../services/notifications/notificationApi", async () => {
 
 vi.mock("../services/notifications/pushSubscription", () => ({
     ensurePushSubscription: vi.fn(async () => false),
+    hasPushSubscription: vi.fn(async () => false),
     initPushClickNavigation: vi.fn(),
 }));
 

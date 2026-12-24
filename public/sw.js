@@ -232,7 +232,7 @@ const ANNOUNCE_ACK_TIMEOUT_MS = 1500;
 
 /**
  * Ask the tabs that are ON SCREEN to announce this push themselves, and report
- * which were asked and whether one of them took it.
+ * which of them took it.
  *
  * Why ask, rather than just read `visibilityState` and stay quiet: this worker
  * claims pages that were loaded before it (`skipWaiting` + `clients.claim`), so
@@ -244,7 +244,8 @@ const ANNOUNCE_ACK_TIMEOUT_MS = 1500;
  */
 const askVisibleClientsToAnnounce = async (clientsList, message) => {
     const asked = clientsList.filter((client) => client.visibilityState === "visible");
-    if (asked.length === 0) return { asked, handled: false };
+    // `asks`: a tab that declines is told afterwards whether a card came.
+    const question = { ...message, asks: true };
     const answers = await Promise.all(
         asked.map(
             (client) =>
@@ -259,14 +260,14 @@ const askVisibleClientsToAnnounce = async (clientsList, message) => {
                         clearTimeout(timer);
                         resolve(!!(event.data && event.data.handled));
                     };
-                    if (!postToClient(client, message, channel.port2)) {
+                    if (!postToClient(client, question, channel.port2)) {
                         clearTimeout(timer);
                         resolve(false);
                     }
                 })
         )
     );
-    return { asked, handled: answers.some(Boolean) };
+    return asked.filter((_, i) => answers[i]);
 };
 
 /**
@@ -274,9 +275,9 @@ const askVisibleClientsToAnnounce = async (clientsList, message) => {
  * arrived.
  *
  * This is where the app's single notification rule is enforced for reminders:
- * the tab you are looking at raises an in-app toast, and the OS card is for
- * when you are not looking. Every other category gets that for free, because
- * the server skips the push for a device whose tab is visible
+ * the tab you are working in raises an in-app toast, and the OS card is for
+ * when you are not. Every other category gets that for free, because
+ * the server skips the push for a device that is in use
  * (`presence_scope="device"` in `webpush_dispatch.py`). Reminders deliberately
  * opt out of that gate (`presence_scope="ignore"`) so a rotted subscription
  * cannot swallow them — which left them as the one kind that put an OS card
@@ -313,28 +314,30 @@ const deliverPush = async (data, title, options) => {
         url: data.url || "",
     };
 
-    let asked = [];
-    let handled = false;
+    let announcing = [];
     if (isPageAnnouncedTag(message.tag) && !pushMustAlwaysShowCard()) {
-        const outcome = await askVisibleClientsToAnnounce(clientsList, message);
-        asked = outcome.asked;
-        handled = outcome.handled;
+        announcing = await askVisibleClientsToAnnounce(clientsList, message);
     }
 
-    if (!handled) {
+    let shown = announcing.length > 0;
+    if (!shown) {
         try {
             await self.registration.showNotification(title, options);
+            shown = true;
         } catch (e) {
-            // Nothing left to try. The tabs are still told below, so a page
-            // that can announce it has what it needs.
+            // Nothing left to try. The tabs are told below that no card came,
+            // and one of them raises its own.
         }
     }
 
-    // Tabs that were not asked — hidden ones, and every tab when the push is
-    // not a page-announced kind — still need the data signal.
+    // Every tab that does not announce it itself still needs the data signal,
+    // also one that was asked and declined: the card may have failed. It is also what
+    // keeps this at one card: a page waits for it before it raises its own,
+    // because a page's card and this worker's do not replace each other, even
+    // with the same tag.
     for (const client of clientsList) {
-        if (asked.indexOf(client) !== -1) continue;
-        postToClient(client, message);
+        if (announcing.indexOf(client) !== -1) continue;
+        postToClient(client, { ...message, shown });
     }
 };
 
@@ -364,12 +367,17 @@ self.addEventListener("push", (event) => {
         // (Not `badge_count`: that is the number on the installed app's icon.)
         badge: data.badge || "/icons/icon-192.png",
         tag: data.tag || undefined,
+        // A chat has one card, for its latest message. Replaced without this, the new message
+        // would only change the entry in the computer's list, and nobody would see it come.
+        renotify: !!data.tag && data.silent !== true,
         // Large hero image (Chrome desktop/Android), when supplied.
         image: data.image || undefined,
         // Action buttons, e.g. [{ action: "open", title: "Open" }].
         // notificationclick opens data.url for any action (incl. body click).
         actions: Array.isArray(data.actions) ? data.actions : undefined,
-        // Keep the card until the user dismisses it (vs. auto-hide).
+        // Keep the card until the user dismisses it (vs. auto-hide). The server
+        // no longer asks for it: every card goes away by itself and stays in
+        // the computer's list.
         requireInteraction: data.requireInteraction === true,
         // Suppress the OS sound/vibration when the server asks (per-category).
         silent: data.silent === true,
