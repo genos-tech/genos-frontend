@@ -31,8 +31,8 @@ export const useHuddles = (
         if (!isSignedIn || isReplaced) leaveHuddle();
     }, [isSignedIn, isReplaced, userId]);
 
-    // Another tab's sign-out leaves this tab's token and user as they are, so it is heard from
-    // storage. Only this browser's: a call on another device goes on.
+    // Another tab's sign-out is heard from the browser's storage. Only this browser's: a call on
+    // another device goes on.
     useEffect(() => {
         const onStorage = (event: StorageEvent) => {
             if (event.key === SIGNED_IN_KEY && !event.newValue) leaveHuddle();
