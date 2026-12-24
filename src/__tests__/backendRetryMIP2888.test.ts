@@ -3,8 +3,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BACKEND_RETRY_DELAYS_MS, retryOnBackendError } from "../services/channel/backendRetry";
 import { channelService, ChannelServiceError } from "../services/channel/channelService";
-import { RESYNC_RETRY_DELAYS_MS, retryResync } from "../services/channel/resyncRetry";
 import { useChannelServiceBootstrap } from "../services/channel/useChannelServiceBootstrap";
 
 vi.mock("../db/config/schema", () => ({
@@ -47,13 +47,13 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe("retryResync", () => {
+describe("retryOnBackendError", () => {
     it("asks again after the first delay and reports success once", async () => {
         const run = vi.fn().mockResolvedValue(1);
         const onSuccess = vi.fn();
-        retryResync(unavailable(), run, onSuccess);
+        retryOnBackendError(unavailable(), run, onSuccess);
 
-        await vi.advanceTimersByTimeAsync(RESYNC_RETRY_DELAYS_MS[0] - 1);
+        await vi.advanceTimersByTimeAsync(BACKEND_RETRY_DELAYS_MS[0] - 1);
         expect(run).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(LONG);
         expect(run).toHaveBeenCalledTimes(1);
@@ -63,19 +63,19 @@ describe("retryResync", () => {
     it("stops when the delays run out", async () => {
         const run = vi.fn().mockRejectedValue(unavailable());
         const onSuccess = vi.fn();
-        retryResync(unavailable(), run, onSuccess);
+        retryOnBackendError(unavailable(), run, onSuccess);
 
         await vi.advanceTimersByTimeAsync(LONG);
-        expect(run).toHaveBeenCalledTimes(RESYNC_RETRY_DELAYS_MS.length);
+        expect(run).toHaveBeenCalledTimes(BACKEND_RETRY_DELAYS_MS.length);
         expect(onSuccess).not.toHaveBeenCalled();
     });
 
     it("does not retry another kind of failure, or after a cancel", async () => {
         const run = vi.fn().mockResolvedValue(1);
-        retryResync(new ChannelServiceError("VALIDATION_FAILED", "no"), run, vi.fn());
-        retryResync(new Error("boom"), run, vi.fn());
-        retryResync(new ChannelServiceError("TIMEOUT", "no ack"), run, vi.fn());
-        retryResync(unavailable(), run, vi.fn())();
+        retryOnBackendError(new ChannelServiceError("VALIDATION_FAILED", "no"), run, vi.fn());
+        retryOnBackendError(new Error("boom"), run, vi.fn());
+        retryOnBackendError(new ChannelServiceError("TIMEOUT", "no ack"), run, vi.fn());
+        retryOnBackendError(unavailable(), run, vi.fn())();
 
         await vi.advanceTimersByTimeAsync(LONG);
         expect(run).not.toHaveBeenCalled();
