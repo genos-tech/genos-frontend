@@ -391,7 +391,7 @@ export const es: DeepPartial<FullMessages> = {
             genericError: "No se pudo salir. Inténtalo de nuevo.",
             teamTitle: "¿Dejar el equipo?",
             teamDescription:
-                "Perderás el acceso a los chats y proyectos de este equipo. Puedes volver a unirte más tarde.",
+                "Perderás el acceso a los chats y proyectos de este equipo. Los mensajes directos con personas con las que sigas compartiendo un equipo se conservan. Puedes volver a unirte más tarde.",
             projectTitle: "¿Dejar el proyecto?",
             projectDescription:
                 "Ya no verás los mensajes de este proyecto. Puedes volver a unirte más tarde si es público.",
@@ -539,7 +539,7 @@ export const es: DeepPartial<FullMessages> = {
             titleProject: "¿Quitar a {name} de {scope}?",
             titleChat: "¿Quitar a {name} de {scope}?",
             bodyTeam:
-                "{name} perderá el acceso a {scope} y a todos los proyectos y chats que contiene. Sus claves de API del equipo dejarán de funcionar y sus apps de IA conectadas perderán este equipo. Sus mensajes y su trabajo anteriores se conservan. Puedes invitarle de nuevo más tarde.",
+                "{name} perderá el acceso a {scope} y a todos los proyectos y chats que contiene. Los mensajes directos con personas con las que siga compartiendo un equipo se conservan. Sus claves de API del equipo dejarán de funcionar y sus apps de IA conectadas perderán este equipo. Sus mensajes y su trabajo anteriores se conservan. Puedes invitarle de nuevo más tarde.",
             bodyProject:
                 "{name} perderá el acceso a {scope} y a su chat. Sigue en el equipo y conserva sus otros proyectos. Puedes añadirle de nuevo más tarde.",
             bodyChat:
@@ -935,7 +935,7 @@ export const es: DeepPartial<FullMessages> = {
             activityLoadMore: "Mostrar anteriores",
             teamsHeading: "Tus equipos",
             teamsDescription:
-                "Salir de un equipo termina tu acceso a sus chats, proyectos y notas. Tu cuenta y tus demás equipos no cambian, y alguien puede volver a invitarte más adelante.",
+                "Salir de un equipo termina tu acceso a sus chats, proyectos y notas. Los mensajes directos con personas con las que sigas compartiendo un equipo se conservan. Tu cuenta y tus demás equipos no cambian, y alguien puede volver a invitarte más adelante.",
             teamsCurrent: "Actual",
             teamsOwnerHint:
                 "Eres propietario de este equipo: transfiere la propiedad desde su perfil antes de salir.",

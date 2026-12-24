@@ -2131,7 +2131,8 @@ export const zh: DeepPartial<FullMessages> = {
             cancel: "取消",
             genericError: "无法离开。请再试一次。",
             teamTitle: "离开队伍？",
-            teamDescription: "你将无法访问该团队的聊天和项目。你可以稍后重新加入。",
+            teamDescription:
+                "你将无法访问该团队的聊天和项目。与仍和你在同一团队的人之间的私信会保留。你可以稍后重新加入。",
             projectTitle: "离开项目？",
             projectDescription: "你将不再看到该项目的消息。如果是公开的，你可以稍后重新加入。",
             gmTitle: "退群？",
@@ -2376,7 +2377,7 @@ export const zh: DeepPartial<FullMessages> = {
             titleProject: "将 {name} 从 {scope} 移除？",
             titleChat: "将 {name} 从 {scope} 移除？",
             bodyTeam:
-                "{name} 将无法再访问 {scope} 及其中的所有项目和聊天。其团队 API 密钥将失效，已连接的 AI 应用也将不再包含此团队。其过往消息和工作会保留。之后可以再次邀请。",
+                "{name} 将无法再访问 {scope} 及其中的所有项目和聊天。与仍和该成员在同一团队的人之间的私信会保留。其团队 API 密钥将失效，已连接的 AI 应用也将不再包含此团队。其过往消息和工作会保留。之后可以再次邀请。",
             bodyProject:
                 "{name} 将无法再访问 {scope} 及其聊天。他们仍留在团队中，并保留其他项目。之后可以再次添加。",
             bodyChat: "{name} 将不再看到或收到 {scope} 的消息。过往消息会保留。之后可以再次添加。",
@@ -5094,7 +5095,7 @@ export const zh: DeepPartial<FullMessages> = {
             activityLoadMore: "显示更早的记录",
             teamsHeading: "你的团队",
             teamsDescription:
-                "退出团队后，你将无法再访问该团队的聊天、项目和笔记。你的账户和其他团队不受影响，之后也可以再次被邀请加入。",
+                "退出团队后，你将无法再访问该团队的聊天、项目和笔记。与仍和你在同一团队的人之间的私信会保留。你的账户和其他团队不受影响，之后也可以再次被邀请加入。",
             teamsCurrent: "当前",
             teamsOwnerHint: "你是该团队的所有者——退出前请先在团队资料中转移所有权。",
             teamsEmpty: "你还没有加入任何团队。",
