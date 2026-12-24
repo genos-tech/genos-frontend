@@ -235,6 +235,7 @@ export const SETTINGS_MAP = {
         items: {
             master: { name: "Web notifications (master switch)", ...SELF, default: "On" },
             quietHours: { name: "Pause and quiet hours", ...SELF, default: "Not paused" },
+            linkedApp: { name: "Genos app on this computer", ...SELF, default: "Not linked" },
             group: { name: "Notification groups", ...SELF, default: "On" },
             category: { name: "Notification categories", ...SELF, default: "On" },
             email: {

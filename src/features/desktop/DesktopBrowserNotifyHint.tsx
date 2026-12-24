@@ -1,20 +1,28 @@
 import { useEffect, useState } from "react";
 import NotificationsActiveRounded from "@mui/icons-material/NotificationsActiveRounded";
-import { Box, Typography } from "@mui/joy";
+import { Typography } from "@mui/joy";
 
 import { Toast } from "../../components/ui/feedback/Toast";
-import { InfoTip } from "../../components/ui/InfoTip";
+import type { LinkedAppState } from "../../hooks/common/useLinkedApp";
 import { useTranslation } from "../../i18n";
 import { g, type } from "../../theme/tokens";
 import { dismissBrowserNotifyHint, isBrowserNotifyHintDue } from "./browserNotifyHint";
 
 /**
  * Says once, in the desktop app only, that a browser on the same computer may show the same
- * notification, and where to turn the browser's off (MIP-3502). It comes after the app raised a
+ * notification, and how to have them come from the app only (MIP-3502). It comes after the app raised a
  * notification itself, the next time the person looks at the window, and stays until closed.
  * It is a top banner, so it does not sit on a message being typed.
+ *
+ * It also says what came of a link the person asked for in the browser (MIP-3655).
  */
-export const DesktopBrowserNotifyHint = ({ userId }: { userId: string | undefined }) => {
+export const DesktopBrowserNotifyHint = ({
+    userId,
+    linkedApp: { linked, linkResult, closeLinkResult },
+}: {
+    userId: string | undefined;
+    linkedApp: Pick<LinkedAppState, "linked" | "linkResult" | "closeLinkResult">;
+}) => {
     const { t } = useTranslation();
     const [shownTo, setShownTo] = useState<string | null>(null);
 
@@ -35,9 +43,11 @@ export const DesktopBrowserNotifyHint = ({ userId }: { userId: string | undefine
         };
     }, [userId]);
 
-    if (!userId || shownTo !== userId) return null;
+    const isHint = !linkResult && !linked && !!userId && shownTo === userId;
+    if (!linkResult && !isHint) return null;
 
-    const text = t.services.notifications.desktopBrowserHint;
+    const messages = t.services.notifications;
+    const text = linkResult ? messages.linkedApp[linkResult] : messages.desktopBrowserHint;
 
     return (
         <Toast
@@ -46,8 +56,10 @@ export const DesktopBrowserNotifyHint = ({ userId }: { userId: string | undefine
             placement="top"
             open
             onClose={() => {
-                dismissBrowserNotifyHint(userId);
+                // Linked, or told how: the hint has done its work.
+                if (userId && linkResult !== "failed") dismissBrowserNotifyHint(userId);
                 setShownTo(null);
+                closeLinkResult();
             }}
         >
             <Typography sx={{ ...type("title-sm"), color: g.text.primary }}>
@@ -56,11 +68,6 @@ export const DesktopBrowserNotifyHint = ({ userId }: { userId: string | undefine
             <Typography sx={{ ...type("body-sm"), color: g.text.secondary }}>
                 {text.body}
             </Typography>
-            <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>
-                <InfoTip placement="bottom" title={text.tip}>
-                    {text.why}
-                </InfoTip>
-            </Box>
         </Toast>
     );
 };

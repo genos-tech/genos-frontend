@@ -56,6 +56,7 @@ describe.skipIf(!chrome)("passkeys with a virtual authenticator, in a real brows
                 const value = await page.eval<T>(
                     `((v) => (v instanceof Node ? true : v))(${expression})`
                 );
+                await page.polled(Boolean(value));
                 if (value) return value;
             } catch (e) {
                 if (!/context|destroyed|navigat/i.test(String(e))) throw e;

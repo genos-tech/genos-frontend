@@ -32,7 +32,10 @@ import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSoc
 import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
 import { retryRefusedConnect, stopConnectRetry } from "../connectRetry";
+import { isTeamWipePending } from "../hydrationState";
+import { useSessionUnreachable } from "../syncStatus";
 import { channelService } from "./channelService";
+import { setLive } from "./liveConnection";
 import { retryResync } from "./resyncRetry";
 import { registerSocketRouter, V3_NAMESPACE } from "./socketRouter";
 
@@ -162,7 +165,9 @@ export function useChannelServiceBootstrap(
         let cancelResyncRetry: (() => void) | undefined;
         const stopResyncRetry = () => cancelResyncRetry?.();
         next.on("disconnect", stopResyncRetry);
+        next.on("disconnect", () => setLive(false));
         const onConnect = () => {
+            setLive(true);
             // The Inbox's change notice is not replayed either, so a connect that follows a gap
             // asks for the delta (MIP-3439). The first connect for a team is covered by its load.
             const session = `${userId}:${teamId}`;
@@ -241,6 +246,7 @@ export function useChannelServiceBootstrap(
             stopResyncRetry();
             unsubscribeRouter();
             next.disconnect();
+            setLive(false);
             stopConnectRetry(next);
             channelService.setSocket(null);
             setSocket(null);
@@ -250,6 +256,15 @@ export function useChannelServiceBootstrap(
         // Left out, a team switch kept the connection in the previous
         // team's room and re-hydrated its channels from IDB.
     }, [hasToken, userId, teamId, socketGeneration]);
+
+    // No token can be got (the API is unreachable at page load): read the cached chats now,
+    // so the list keeps them (MIP-3680). With a token, the effect below reads them. Not over
+    // a cache a team switch is still clearing.
+    const sessionUnreachable = useSessionUnreachable();
+    useEffect(() => {
+        if (hasToken || !sessionUnreachable || !userId || !teamId || isTeamWipePending()) return;
+        void channelService.hydrateFromIDB();
+    }, [hasToken, sessionUnreachable, userId, teamId]);
 
     // Not part of the socket effect: that one re-runs on every token renewal, and these loads only
     // need the token to send (`channelService` holds the latest one), so they follow the session

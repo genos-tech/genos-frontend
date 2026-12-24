@@ -154,6 +154,7 @@ describe("registerSocketRouter", () => {
             "flag.completed",
             "flag.uncompleted",
             "activity.created",
+            "app.card",
             "inbox.changed",
             "blocks.changed",
             "todo.changed",

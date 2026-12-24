@@ -29,6 +29,7 @@ import { noteHuddle, noteHuddleEnded } from "../../features/huddle/liveHuddles";
 import type { LiveHuddle } from "../../features/huddle/types";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import { noteBlocksChanged } from "../../features/safety/blockStore";
+import { appCardArrived, type HandedCard } from "../../services/notifications/linkedApp";
 import type {
     Channel,
     ChannelKind,
@@ -222,6 +223,10 @@ export function registerSocketRouter(socket: Socket): () => void {
     on<{ teamId?: string | null }>("inbox.changed", () => {
         void requestInboxResync("server");
     });
+
+    // A notification handed to the Mac app in place of a push to the browser linked to it
+    // (MIP-3655). Nobody listens for it in a browser.
+    on<HandedCard>("app.card", appCardArrived);
 
     // The member blocked or unblocked somebody, maybe on another device (MIP-3631). It names
     // nobody and goes only to their own `user:{id}` room.
