@@ -1404,17 +1404,17 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                                 />
                             </Box>
 
-                            <SectionDivider isDark={isDark} />
-
                             {/* Subtasks Section */}
                             <TaskSubTasksBlock
                                 currentTaskContent={taskEditState.tmpCurrentTaskContent}
                                 hostZIndex={hostZIndex}
+                                leading={<SectionDivider isDark={isDark} />}
                                 myself={myself}
                                 SectionHeader={SectionHeader}
                                 setMyself={setMyself}
                                 socket={socket}
                                 useCM={useCM}
+                                usePM={usePM}
                                 useTEM={useTEM}
                                 useTM={useTM}
                                 useUISM={useUISM}
@@ -3230,8 +3230,6 @@ const MilestonePreviewInner = ({
                         )}
                     </Box>
 
-                    <SectionDivider isDark={isDark} />
-
                     {/* Tasks-in-this-milestone. Structurally identical to
                         a normal task's "Sub Tasks" block — the only
                         difference is that the parent here is the
@@ -3245,12 +3243,14 @@ const MilestonePreviewInner = ({
                         emptyText={t.tasks.preview.emptyMilestoneTasks}
                         forceLoad={true}
                         hostZIndex={hostZIndex}
+                        leading={<SectionDivider isDark={isDark} />}
                         myself={myself}
                         SectionHeader={SectionHeader}
                         setMyself={setMyself}
                         socket={socket}
                         title={t.tasks.preview.tasksInThisMilestone}
                         useCM={useCM}
+                        usePM={usePM}
                         useTEM={useTEM}
                         useTM={useTM}
                         useUISM={useUISM}

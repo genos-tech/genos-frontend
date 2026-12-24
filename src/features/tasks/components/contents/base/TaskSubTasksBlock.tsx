@@ -13,6 +13,7 @@ import { useAuth } from "../../../../../context/authState";
 import { ChatManagementState } from "../../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../../hooks/common/UrlLinkModalContext";
 import { useLatestRef } from "../../../../../hooks/common/useLatestRef";
+import type { ProjectManagementState } from "../../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
@@ -21,6 +22,7 @@ import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { TaskProps } from "../../../../../types/tasks";
 import { joinOpenLanding, useTaskOpenLanding } from "../../../hooks/TaskOpenLandingContext";
+import { useIsOutsideProject } from "../../../hooks/useIsOutsideProject";
 import { cachedTaskViewOf } from "../../../services/cachedTaskDraw";
 import {
     ACTIVE_CHILD_STATUSES,
@@ -54,6 +56,9 @@ type TaskSubTasksBlockProps = {
     useCM: ChatManagementState;
     useUISM: UIStateManagementState;
     useTM: TaskManagementState;
+    usePM?: ProjectManagementState;
+    // Drawn above the section, and hidden with it.
+    leading?: React.ReactNode;
     // When true, child tasks are loaded regardless of whether
     // `useTM.currentPreviewTaskId` matches `currentTaskContent.id`.
     // Use this for milestone preview where the milestone state lives
@@ -81,7 +86,22 @@ const cachedChildren = (taskId: number | undefined) => {
     return { rows: answer.tasks, hidden, all: false };
 };
 
+/** Not drawn for a person outside the project: its sub tasks are not theirs to read or add. */
 export const TaskSubTasksBlock = (props: TaskSubTasksBlockProps) => {
+    const outside = useIsOutsideProject(
+        props.currentTaskContent.project?.projectId,
+        props.usePM?.teamProjects
+    );
+    if (outside) return null;
+    return (
+        <>
+            {props.leading}
+            <SubTasksSection {...props} />
+        </>
+    );
+};
+
+const SubTasksSection = (props: TaskSubTasksBlockProps) => {
     const { t } = useTranslation(withTasks);
     const {
         SectionHeader,

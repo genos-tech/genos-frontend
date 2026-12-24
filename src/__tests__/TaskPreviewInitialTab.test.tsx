@@ -319,7 +319,7 @@ const Host = ({ initialTask }: { initialTask?: TaskProps }) => {
                 socket={null}
                 useCM={stubBag({}) as never}
                 useNM={stubBag({ taskNoteMeta: undefined }) as never}
-                usePM={stubBag({}) as never}
+                usePM={stubBag({ teamProjects: [] }) as never}
                 useSM={stubBag({ demandProjectExtras, projectMilestones: {} }) as never}
                 useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
                 useTM={useTM as never}
