@@ -430,6 +430,9 @@ export const agentApproval = {
     // still fits the approval-title template. Keys mirror the authoritative
     // registry in genos-api `search_engine/agent/tools/categories.py`
     // (all 60 tools); an unmapped name falls back to the raw tool_name.
+    // A step in the step list that ended without its change (MIP-3758).
+    stepRejected: "Rejected",
+    notPrepared: "This couldn't be prepared, so nothing was changed.",
     toolNames: {
         // search
         search_knowledge_base: "Searching your workspace",

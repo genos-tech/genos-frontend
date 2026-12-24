@@ -14,7 +14,7 @@
 //   {"type": "tool_call_start", "step", "tool_name", "arguments"}
 //   {"type": "tool_call_result", "step", "tool_name", "summary", "duration_ms"?,
 //        "edited"?, "edited_arguments"?, "undo"?}
-//   {"type": "tool_call_error",  "step", "tool_name", "error", "duration_ms"?, "error_code"?}
+//   {"type": "tool_call_error",  "step", "tool_name", "error", "duration_ms"?, "error_code"?, "refusal_code"?}
 //   {"type": "tool_call_pending_approval",
 //        "step", "tool_name", "arguments", "editable"?, "undoable"?, "undo_reason"?,
 //        "approval_token", "run_id", "dropped_references"?}
@@ -169,6 +169,9 @@ export interface ToolCallErrorPayload {
     // refused, one of the `out_of_date_code` values, for the app's own words. Absent for
     // every other error and on older backends.
     error_code?: string;
+    // Why a step ended with no refused card (MIP-3758): `rejected` (by the person), or why the
+    // card could not be prepared (a chat write's reason, else `not_possible`). Absent otherwise.
+    refusal_code?: string;
     // See ToolCallResultPayload.duration_ms. Absent when no tool ran
     // (unknown tool, user-rejected write) and on older backends.
     duration_ms?: number;
@@ -1950,6 +1953,9 @@ function dispatchLine(line: string, h: BaseStreamHandlers): boolean {
                 tool_name: evt.tool_name,
                 error: evt.error,
                 ...(typeof evt.error_code === "string" ? { error_code: evt.error_code } : {}),
+                ...(typeof evt.refusal_code === "string"
+                    ? { refusal_code: evt.refusal_code }
+                    : {}),
                 duration_ms: evt.duration_ms,
             });
             return false;

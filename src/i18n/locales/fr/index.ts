@@ -1084,6 +1084,8 @@ export const fr: DeepPartial<FullMessages> = {
                 unknown: "Impossible de défaire cette modification.",
             },
         },
+        stepRejected: "Rejetée",
+        notPrepared: "La préparation a échoué : rien n'a été modifié.",
         toolNames: {
             search_knowledge_base: "Recherche dans votre espace de travail",
             search_past_conversations: "Recherche dans les conversations passées",

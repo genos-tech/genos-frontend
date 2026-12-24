@@ -7,7 +7,7 @@
 //   - Pending step → spinner + a friendly label for the tool
 //   - Done step    → green ✓ + the backend-produced `summary`
 //   - Errored step → red ✗ + the friendly label and the error text. When the
-//     server names the reason with a code, the card's words in the person's language
+//     server names the reason with a code, words in the person's language
 //
 // The pending / error label comes from `getToolLabel` (the localized
 // tool_name → phrase map) so a non-technical user never sees a raw
@@ -117,8 +117,16 @@ const EditedValues = ({ event }: { event: ToolEvent }) => {
     );
 };
 
-// A refusal the server names with a code, in the card's words: what will not be done, then why.
-// Only the chat writes send one.
+// A step that ended without its change and no card was refused: the person rejected it, or it
+// could not be prepared. A chat write says why, in the card's reasons.
+const noCardWords = (t: Messages, code: string | undefined): string | undefined => {
+    if (code === "rejected") return t.agentApproval.stepRejected;
+    if (code === "not_possible") return t.agentApproval.notPrepared;
+    return refusalReason(t.agentApproval.chatWrite.outOfDateReasons, code);
+};
+
+// A refused approval of a chat write, named by a code, in the card's words: what will not be
+// done, then why.
 const refusedWords = (t: Messages, event: ToolEvent): string | undefined => {
     const words = t.agentApproval.chatWrite;
     const reason = refusalReason(words.outOfDateReasons, event.error_code);
@@ -134,7 +142,9 @@ const ToolProgressRow = ({ event }: { event: ToolEvent }) => {
     const isError = event.status === "error";
 
     const label = event.summary || getToolLabel(event.tool_name, t);
-    const why = isError ? (refusedWords(t, event) ?? event.error) : undefined;
+    const why = isError
+        ? (noCardWords(t, event.refusal_code) ?? refusedWords(t, event) ?? event.error)
+        : undefined;
 
     return (
         <>

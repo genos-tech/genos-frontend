@@ -27,6 +27,9 @@ export interface ToolEvent {
     // Set from the error event of a chat write whose approval was refused: the reason as a
     // code, which the strip writes in the person's language. `error` is the server's English.
     error_code?: string;
+    // Why a step ended with no refused card: `rejected` (by the person), or a reason the card
+    // could not be prepared (MIP-3758).
+    refusal_code?: string;
     status: ToolEventStatus;
     // Server-measured execution time, copied from the result/error
     // stream event. Absent while pending, on session-cache hits, and
