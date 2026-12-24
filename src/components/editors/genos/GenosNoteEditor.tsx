@@ -303,6 +303,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
         threadStore,
         socket,
         getHost: () => ({ ...note.commentHost, noteId: note.noteId, title: note.title }),
+        accessToken,
+        teamId: myself.teamId,
     });
 
     // A link to ONE block or comment of this note (MIP-146): the menus that copy it read the

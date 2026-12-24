@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Socket } from "socket.io-client";
 
 import {
@@ -8,6 +8,7 @@ import {
     emitCommentMention,
     extractCommentMentions,
 } from "./commentMentions";
+import { CommentApiAuth, deleteCommentActivities } from "./deleteCommentActivities";
 
 // ─────────────────────────────────────────────────────────────────────────
 // Wraps a BlockNote `YjsThreadStore`'s write methods so that committing a
@@ -15,7 +16,10 @@ import {
 // activity system — the comment twin of the body-mention emit in
 // `sendUpdatedSpecificTask` / `emitNoteMention`.
 //
-// TWO emits ride these wrappers:
+// The delete methods are wrapped too: after a comment or a thread is deleted, the API is told
+// the ids so the rows that announced them go (`deleteCommentActivities`).
+//
+// TWO emits ride the create / edit wrappers:
 //   1. The MENTION emit (`emitCommentMention`) — fires on every write (create
 //      OR edit) whose `@`/`#` mention set changed, one activity per newly-
 //      mentioned user, mirroring the body-mention delta semantics.
@@ -53,12 +57,18 @@ type WritableThreadStore = {
         threadId: string;
         commentId: string;
     }) => Promise<void>;
+    deleteComment: (options: {
+        threadId: string;
+        commentId: string;
+        softDelete?: boolean;
+    }) => Promise<void>;
+    deleteThread: (options: { threadId: string }) => Promise<void>;
     getThread: (threadId: string) => {
         comments?: { id: string; body?: unknown }[];
     } | null;
 };
 
-type EmitterArgs = {
+type EmitterArgs = CommentApiAuth & {
     /** The store returned by `useCollaborativeBlockNote`. Null until the
      *  collaborative provider connects (comments disabled / not yet ready). */
     threadStore: unknown;
@@ -79,11 +89,25 @@ const isWritableStore = (s: unknown): s is WritableThreadStore => {
         typeof st.createThread === "function" &&
         typeof st.addComment === "function" &&
         typeof st.updateComment === "function" &&
+        typeof st.deleteComment === "function" &&
+        typeof st.deleteThread === "function" &&
         typeof st.getThread === "function"
     );
 };
 
-export const useCommentMentionEmitter = ({ threadStore, socket, getHost }: EmitterArgs): void => {
+export const useCommentMentionEmitter = ({
+    threadStore,
+    socket,
+    getHost,
+    accessToken,
+    teamId,
+}: EmitterArgs): void => {
+    // A ref, not an effect dependency: a refreshed token must not re-wrap the store.
+    const authRef = useRef<CommentApiAuth>({ accessToken, teamId });
+    useEffect(() => {
+        authRef.current = { accessToken, teamId };
+    }, [accessToken, teamId]);
+
     useEffect(() => {
         if (!isWritableStore(threadStore)) return;
         const store = threadStore;
@@ -192,12 +216,29 @@ export const useCommentMentionEmitter = ({ threadStore, socket, getHost }: Emitt
             });
         };
 
+        const origDeleteComment = store.deleteComment;
+        const origDeleteThread = store.deleteThread;
+
+        store.deleteComment = async (options) => {
+            await origDeleteComment(options);
+            deleteCommentActivities(getHost(), [options.commentId], authRef.current);
+        };
+
+        store.deleteThread = async (options) => {
+            // Read the ids first: they are gone with the thread.
+            const commentIds = store.getThread(options.threadId)?.comments?.map((c) => c.id) ?? [];
+            await origDeleteThread(options);
+            deleteCommentActivities(getHost(), commentIds, authRef.current);
+        };
+
         return () => {
             // Restore originals so a store that outlives this effect (or a
             // double-invoked Strict-Mode mount) isn't left double-wrapped.
             store.createThread = origCreateThread;
             store.addComment = origAddComment;
             store.updateComment = origUpdateComment;
+            store.deleteComment = origDeleteComment;
+            store.deleteThread = origDeleteThread;
         };
         // Keyed on the store identity + socket only. `getHost` is read fresh
         // on each emit, so swapping the host note doesn't need a re-wrap and
