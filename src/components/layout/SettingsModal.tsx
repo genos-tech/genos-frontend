@@ -71,7 +71,7 @@ import { BlockedPeopleSection } from "../../features/safety/BlockedPeopleSection
 import { PasskeySection } from "../../features/security/PasskeySection";
 import { SignedInPhonesSection } from "../../features/security/SignedInPhonesSection";
 import { TwoFactorSection } from "../../features/security/TwoFactorSection";
-import { canBuyHere } from "../../features/webPart/webPart";
+import { canBuyHere, inWebPart } from "../../features/webPart/webPart";
 import { useAnalyticsPreferences } from "../../hooks/common/analyticsPreferenceState";
 import {
     MAX_PINNED_BUBBLE_ACTIONS,
@@ -1731,6 +1731,22 @@ type SettingsTabDef = {
 };
 
 /**
+ * Not in the phone app (MIP-3500): it follows the phone's own look and language, its chats have
+ * their own look, plans are for sale there, a phone has no keyboard shortcuts, and connecting
+ * another service goes through that service's own site.
+ */
+const NOT_IN_THE_APP: ReadonlySet<SettingsTabKey> = new Set([
+    "general",
+    "planUsage",
+    "chat",
+    "shortcuts",
+    "integrations",
+]);
+
+/** The tab that is open at first, and in place of one that is not there. */
+const firstTab = (): SettingsTabKey => (inWebPart() ? "spotlight" : "general");
+
+/**
  * The tabs, in the order the rail shows them. The rail and the panel ids both come from here,
  * and `src/manual/settingsMap.ts` keys its guide entries on the same `SettingsTabKey` (MIP-2320).
  */
@@ -1897,7 +1913,7 @@ export const SettingsModal = ({
     // navigate around, close — there's no need to persist this across
     // sessions. Default to "general" because it holds the broadest
     // app-wide preferences (appearance, language, privacy).
-    const [tab, setTab] = useState<SettingsTabKey>("general");
+    const [tab, setTab] = useState<SettingsTabKey>(firstTab);
     // A requested tab (`initialTab`) is applied each time the modal opens.
     useEffect(() => {
         if (!open || !initialTab) return;
@@ -1905,7 +1921,7 @@ export const SettingsModal = ({
         setTab(
             SETTINGS_TABS.some((def) => def.enabled && def.key === initialTab)
                 ? initialTab
-                : "general"
+                : firstTab()
         );
     }, [open, initialTab]);
     // Browser Back / Forward (MIP-2376): opening Settings and each tab switch is one history
@@ -1943,7 +1959,7 @@ export const SettingsModal = ({
             initialTab && SETTINGS_TABS.some((def) => def.enabled && def.key === initialTab)
                 ? initialTab
                 : initialTab
-                  ? "general"
+                  ? firstTab()
                   : null;
         if (pushedTab.current === null && requested && requested !== tab) return;
         pushedTab.current = tab;
@@ -1996,6 +2012,8 @@ export const SettingsModal = ({
         useTEM?.currentTeamId || myself?.teamId || localStorage.getItem("teamId") || "";
     return (
         <ModalFrame
+            // In the phone app, the app's own bar leads back (MIP-3500).
+            closable={!inWebPart()}
             // One height for every tab (MIP-2414): the card must not resize on a switch.
             height={SETTINGS_HEIGHT}
             icon={<SettingsRoundedIcon />}
@@ -2073,8 +2091,7 @@ export const SettingsModal = ({
                         onScroll={(e) => updateStripFade(e.currentTarget)}
                     >
                         {SETTINGS_TABS.filter(
-                            // Plans are for sale there: not in the phone app (MIP-3500).
-                            (def) => def.enabled && (def.key !== "planUsage" || canBuyHere())
+                            (def) => def.enabled && !(inWebPart() && NOT_IN_THE_APP.has(def.key))
                         ).map(({ key, Icon, label }) => (
                             <Tab
                                 key={key}
@@ -2118,7 +2135,9 @@ export const SettingsModal = ({
                         <GenosSettingsPanel
                             skillsHost={editorHost}
                             teamId={genosTeamId}
-                            onOpenLanguageSettings={() => setTab("general")}
+                            onOpenLanguageSettings={
+                                inWebPart() ? undefined : () => setTab("general")
+                            }
                         >
                             <LlmModelSection />
                             <SpotlightSection />

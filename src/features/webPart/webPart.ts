@@ -50,8 +50,13 @@ export const inWebPart = (): boolean => {
     }
 };
 
-/** What the page shows of itself: the whole screen, or only a task's or milestone's description. */
-export type WebPartView = "screen" | "description";
+/**
+ * What the page shows of itself: the whole screen, only a task's or milestone's description, a
+ * project's board, a project's page, or the dashboard. A task on one of the last three opens in the
+ * app's own screen.
+ */
+export const WEB_PART_VIEWS = ["screen", "description", "board", "project", "dashboard"] as const;
+export type WebPartView = (typeof WEB_PART_VIEWS)[number];
 
 /** `App.css` hides the rest of the page by this attribute (`[data-web-part]`). */
 export const showAsWebPart = (view: WebPartView): void => {
@@ -63,8 +68,10 @@ export const enterWebPart = (view: WebPartView): void => {
     showAsWebPart(view);
 };
 
-export const webPartView = (): WebPartView =>
-    sessionStorage.getItem(WEB_PART_MARK) === "description" ? "description" : "screen";
+export const webPartView = (): WebPartView => {
+    const mark = sessionStorage.getItem(WEB_PART_MARK);
+    return WEB_PART_VIEWS.find((view) => view === mark) ?? "screen";
+};
 
 /** The phone app sells nothing: no price, plan or credit button is drawn inside it. */
 export const canBuyHere = (): boolean => !inWebPart();

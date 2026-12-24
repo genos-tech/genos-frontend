@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useOpenTasksInApp } from "../features/webPart/useOpenTasksInApp";
 import {
     cameFrom,
     canBuyHere,
@@ -12,6 +13,7 @@ import {
     inWebPart,
     openInApp,
     tokenFromApp,
+    webPartView,
 } from "../features/webPart/webPart";
 import { readWebPartAddress } from "../features/webPart/webPartAddress";
 import WebPartEntry from "../features/webPart/WebPartEntry";
@@ -150,6 +152,99 @@ const Here = () => {
     const { pathname } = useLocation();
     return <p data-testid="here">{pathname}</p>;
 };
+
+describe("the pages about many tasks", () => {
+    const view = (address: string) => {
+        const { pathname, search } = new URL(address, "https://genosai.dev");
+        return readWebPartAddress(pathname, search, "");
+    };
+
+    it.each([
+        [
+            "/app/workspace/tasks/project/1?view=board&team=t",
+            "board",
+            "/workspace/tasks/project/1",
+        ],
+        ["/app/workspace/tasks/project/1?team=t", "project", "/workspace/tasks/project/1"],
+        ["/app/workspace/tasks?view=today&team=t", "dashboard", "/workspace/tasks?view=today"],
+        ["/app/workspace/tasks/project/1/task/2", "screen", "/workspace/tasks/project/1/task/2"],
+        ["/app/workspace/settings?lang=ja", "screen", "/workspace/settings"],
+    ])("%s", (address, wanted, page) => {
+        expect(view(address)).toMatchObject({ view: wanted, address: page });
+        enterWebPart(view(address)!.view);
+        expect(webPartView()).toBe(wanted);
+    });
+
+    const tapped = (over: object) => ({
+        allTasks: [
+            { id: "25", projectId: 2 },
+            { id: "39", projectId: 7, isMilestone: true, milestoneId: 8 },
+        ],
+        currentPreviewKind: "task",
+        currentPreviewMilestoneId: -1,
+        currentPreviewTaskId: 25,
+        isTaskPreviewVisible: true,
+        setCurrentPreviewTaskId: vi.fn(),
+        setIsTaskPreviewVisible: vi.fn(),
+        ...over,
+    });
+    type Preview = Parameters<typeof useOpenTasksInApp>[0];
+    const start = (first: object, active = true) => {
+        startApp("silent");
+        const hook = renderHook(
+            ({ now }) => useOpenTasksInApp(now as unknown as Preview, active),
+            { initialProps: { now: tapped(first) } }
+        );
+        const links = () =>
+            said
+                .filter((one) => one.type === "open-link")
+                .map((one) => new URL(one.url!).pathname);
+        return { ...hook, links };
+    };
+
+    it("hand a tapped task to the app, once, and close it here", () => {
+        vi.useFakeTimers();
+        const { rerender, links } = start({});
+        expect(links()).toEqual(["/workspace/tasks/project/2/task/25"]);
+        const closed = tapped({ currentPreviewTaskId: -1, isTaskPreviewVisible: false });
+        // Its address opens it again by itself.
+        rerender({ now: closed });
+        rerender({ now: tapped({}) });
+        expect(links()).toHaveLength(1);
+        // The person taps it again later.
+        rerender({ now: closed });
+        vi.advanceTimersByTime(3_000);
+        rerender({ now: tapped({}) });
+        expect(links()).toHaveLength(2);
+    });
+
+    it("a milestone is handed over as the task that stands for it", () => {
+        const { links } = start({
+            currentPreviewKind: "milestone",
+            currentPreviewMilestoneId: 8,
+            currentPreviewTaskId: -1,
+        });
+        expect(links()).toEqual(["/workspace/tasks/project/7/task/39"]);
+    });
+
+    it("closes what opened without a task, but only once it is sure there is none", () => {
+        vi.useFakeTimers();
+        const none = tapped({ currentPreviewTaskId: -1 });
+        const { rerender, links } = start({ currentPreviewTaskId: -1 });
+        rerender({ now: none });
+        vi.advanceTimersByTime(100);
+        rerender({ now: tapped({}) });
+        expect(links()).toHaveLength(1);
+        rerender({ now: none });
+        expect(none.setIsTaskPreviewVisible).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(600);
+        expect(none.setIsTaskPreviewVisible).toHaveBeenCalledWith(false);
+    });
+
+    it("in a browser a task opens as before", () => {
+        expect(start({}, false).links()).toEqual([]);
+    });
+});
 
 describe("the entry", () => {
     const open = (path: string) =>

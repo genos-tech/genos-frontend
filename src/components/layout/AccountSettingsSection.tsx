@@ -44,6 +44,7 @@ import {
 import { forgetTeam } from "../../features/admin/services/departedTeam";
 import { leaveTeam } from "../../features/admin/services/leaveTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
+import { inWebPart } from "../../features/webPart/webPart";
 import { useSignOut } from "../../hooks/common/useSignOut";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { useTranslation } from "../../i18n";
@@ -180,30 +181,33 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
 
     return (
         <Stack spacing={3}>
-            {/* Export */}
-            <Box>
-                <Typography level="title-sm">{m.exportHeading}</Typography>
-                <Typography level="body-xs" sx={{ mt: 0.5, mb: 1.5 }}>
-                    {m.exportDescription}
-                </Typography>
-                <Button
-                    loading={exporting}
-                    size="sm"
-                    startDecorator={<DownloadRoundedIcon />}
-                    variant="soft"
-                    onClick={handleExport}
-                >
-                    {m.exportButton}
-                </Button>
-                {exportError && (
-                    <Alert color="danger" size="sm" sx={{ mt: 1.5 }}>
-                        {m.errorGeneric}
-                    </Alert>
-                )}
-            </Box>
+            {/* Export. The phone app has no place to put the file (MIP-3500). */}
+            {!inWebPart() && (
+                <>
+                    <Box>
+                        <Typography level="title-sm">{m.exportHeading}</Typography>
+                        <Typography level="body-xs" sx={{ mt: 0.5, mb: 1.5 }}>
+                            {m.exportDescription}
+                        </Typography>
+                        <Button
+                            loading={exporting}
+                            size="sm"
+                            startDecorator={<DownloadRoundedIcon />}
+                            variant="soft"
+                            onClick={handleExport}
+                        >
+                            {m.exportButton}
+                        </Button>
+                        {exportError && (
+                            <Alert color="danger" size="sm" sx={{ mt: 1.5 }}>
+                                {m.errorGeneric}
+                            </Alert>
+                        )}
+                    </Box>
 
-            <Divider />
-
+                    <Divider />
+                </>
+            )}
             {/* Their own sign-ins, exports and connected accounts (MIP-745) */}
             <MySecurityActivity />
 

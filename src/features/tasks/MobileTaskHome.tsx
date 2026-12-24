@@ -13,6 +13,7 @@ import { useColorScheme } from "@mui/joy/styles";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Socket } from "socket.io-client";
 
+import { SprintBoard } from "./components/board";
 import { CreateTaskForm } from "./components/contents/CreateTaskForm";
 import { TaskPreview } from "./components/contents/TaskPreview";
 import { TaskDashboard } from "./components/dashboard/TaskDashboard";
@@ -52,6 +53,8 @@ import { canCustomizeTaskFields, isOwnerOfProject } from "../archive/projectOwne
 import { ChatNoteMain } from "../notes/chat-notes/components/ChatNoteMain";
 import { MyNoteMain } from "../notes/my-notes/components/MyNoteMain";
 import { TaskNoteMain } from "../notes/task-notes/components/TaskNoteMain";
+import { useOpenTasksInApp } from "../webPart/useOpenTasksInApp";
+import { inWebPart, webPartView } from "../webPart/webPart";
 import { LazyTaskDiagram } from "./diagram/components/LazyTaskDiagram";
 import { NO_ROOT_TASK_ID } from "./diagram/types";
 import { MobileTaskList } from "./MobileTaskList";
@@ -125,11 +128,16 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     // sidebar's Home button even when no project is selected. The
     // TaskDashboard internals tolerate an undefined project (sprint
     // dialogs are gated on currentProject inside the component).
-    const showDashboard = useTM.isTaskDashboardVisible === true;
-    const showList = !showDashboard && hasProject;
-    const showSidebar = !showDashboard && !showList;
+    // A screen of the phone app (MIP-3500), which has the way back and its own screen for a task.
+    const webPart = inWebPart() ? webPartView() : null;
+    const showBoard = webPart === "board" && hasProject;
+    const showDashboard = useTM.isTaskDashboardVisible === true && !showBoard;
+    const showList = !showDashboard && !showBoard && hasProject;
+    const showSidebar = !showDashboard && !showBoard && !showList;
 
     const openSearchedTask = useOpenSearchedTask(usePM, useTM);
+    const tasksInApp = webPart !== null && webPart !== "screen" && webPart !== "description";
+    useOpenTasksInApp(useTM, tasksInApp);
 
     const handleCloseTaskPreview = () => {
         // Mirror TaskHomeLayout's behavior: clear preview state so the URL
@@ -302,7 +310,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 AND for the project task list. The bare sidebar (no
                 project, no dashboard) has its own search/header inside
                 TaskSidebar so we don't add a second one above it. */}
-            {(hasProject || showDashboard) && (
+            {(hasProject || showDashboard) && !showBoard && webPart !== "dashboard" && (
                 <Stack
                     direction="row"
                     sx={{
@@ -323,15 +331,19 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                         ...headerTouchTargetsSx,
                     }}
                 >
-                    <IconButton
-                        aria-label={t.tasks.mobile.back}
-                        size="sm"
-                        sx={{ flexShrink: 0 }}
-                        variant="plain"
-                        onClick={showDashboard ? handleBackFromDashboard : handleBackToProjects}
-                    >
-                        <ArrowBackIosNewRoundedIcon sx={{ fontSize: 18 }} />
-                    </IconButton>
+                    {!webPart && (
+                        <IconButton
+                            aria-label={t.tasks.mobile.back}
+                            size="sm"
+                            sx={{ flexShrink: 0 }}
+                            variant="plain"
+                            onClick={
+                                showDashboard ? handleBackFromDashboard : handleBackToProjects
+                            }
+                        >
+                            <ArrowBackIosNewRoundedIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                    )}
                     <Box sx={{ flex: 1, minWidth: 0, display: "flex" }}>
                         {pmChat ? (
                             // The way into the project profile on a phone (MIP-3194).
@@ -539,6 +551,18 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                     </Box>
                 )}
 
+                {showBoard && (
+                    <SprintBoard
+                        myself={myself}
+                        setTeamMembers={useTEM.setTeamMembers}
+                        socket={socket}
+                        teamMemberProfiles={useTEM.teamMemberProfiles}
+                        teamMembers={useTEM.teamMembers}
+                        usePM={usePM}
+                        useSM={useSM}
+                        useTM={useTM}
+                    />
+                )}
                 {showDashboard && (
                     <Box sx={{ height: "100%", width: "100%", overflow: "auto" }}>
                         <TaskDashboard
@@ -581,7 +605,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
             </Box>
 
             {/* Flag-driven full-screen overlays */}
-            {(soloCreate || previewOverlayShown) && (
+            {(soloCreate || (previewOverlayShown && !tasksInApp)) && (
                 <MobileOverlay
                     onClose={
                         soloCreate

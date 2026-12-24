@@ -37,6 +37,7 @@ import { FreezeRouterWhenHidden } from "./components/layout/FreezeRouterWhenHidd
 import { FreezeWhenHidden } from "./components/layout/FreezeWhenHidden";
 import { HistoryShell } from "./components/layout/HistoryShell";
 import { IdleReloadSnackbar } from "./components/layout/IdleReloadSnackbar";
+import { LazySettingsModal } from "./components/layout/LazySettingsModal";
 import { MentionGroupModal } from "./components/layout/MentionGroupModal";
 import { MobileAccountSheet } from "./components/layout/MobileAccountSheet";
 import { MobileSpotlightFab } from "./components/layout/MobileSpotlightFab";
@@ -2240,6 +2241,42 @@ const AppBody = () => {
                                                                                                                                 <PlansHome />
                                                                                                                             </Suspense>
                                                                                                                         </FeatureErrorBoundary>
+                                                                                                                    }
+                                                                                                                />
+                                                                                                            )}
+                                                                                                            {/* The settings as a screen of the phone app (MIP-3500). */}
+                                                                                                            {webPart && (
+                                                                                                                <Route
+                                                                                                                    path="settings"
+                                                                                                                    element={
+                                                                                                                        <LazySettingsModal
+                                                                                                                            myself={
+                                                                                                                                myself
+                                                                                                                            }
+                                                                                                                            setMyself={
+                                                                                                                                setMyself
+                                                                                                                            }
+                                                                                                                            socket={
+                                                                                                                                socketInstance
+                                                                                                                            }
+                                                                                                                            useCM={
+                                                                                                                                useCM
+                                                                                                                            }
+                                                                                                                            useTEM={
+                                                                                                                                useTEM
+                                                                                                                            }
+                                                                                                                            useUISM={
+                                                                                                                                useUISM
+                                                                                                                            }
+                                                                                                                            open
+                                                                                                                            onClose={() =>
+                                                                                                                                tellApp(
+                                                                                                                                    {
+                                                                                                                                        type: "close",
+                                                                                                                                    }
+                                                                                                                                )
+                                                                                                                            }
+                                                                                                                        />
                                                                                                                     }
                                                                                                                 />
                                                                                                             )}
