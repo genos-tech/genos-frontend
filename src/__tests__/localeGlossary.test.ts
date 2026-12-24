@@ -343,3 +343,15 @@ describe("the task graph (tasks.diagram.*)", () => {
         }
     });
 });
+
+describe("Markdown", () => {
+    // The file format's name, never a price reduction.
+    const NAME = /markdown|मार्कडाउन|マークダウン/i;
+    for (const locale of Object.keys(L) as (keyof typeof L)[]) {
+        it(`${locale} names the format wherever English does`, () => {
+            const rows = whereEnglish(locale, /markdown/i);
+            expect(rows.length).toBeGreaterThan(0);
+            expect(rows.filter((r) => !NAME.test(r.text))).toEqual([]);
+        });
+    }
+});

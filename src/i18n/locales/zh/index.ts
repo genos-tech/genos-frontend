@@ -4088,7 +4088,7 @@ export const zh: DeepPartial<FullMessages> = {
             },
         },
         importMd: {
-            heading: "导入降价",
+            heading: "导入 Markdown",
             importNote: "导入笔记",
             chooseFile: "选择一个 .md 文件…",
             titleLabel: "笔记标题",

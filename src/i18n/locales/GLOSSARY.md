@@ -33,6 +33,9 @@ reason is in the notes below the table.
 Brand and code tokens stay in English in every locale: Genos, GitHub, Google, MCP, OAuth, API,
 webhook ids, tool ids (`create_task`), shortcuts.
 
+Markdown is the file format's name: keep it as is (Hindi and Japanese may write it in their own
+script). `localeGlossary.test.ts` checks every string whose English names it.
+
 ## Notes
 
 - **Arabic milestone is `معلم`.** `معلم`/`المعالم` was already the most used form (the sidebar's section is `المعالم`); the old
