@@ -1058,7 +1058,7 @@ export const LlmModelSection = () => {
                                     <Stack alignItems="center" direction="row" spacing={0.75}>
                                         {locked && <LockRoundedIcon fontSize="small" />}
                                         <Typography level="body-sm">{effortLabel(e)}</Typography>
-                                        {locked && (
+                                        {locked && canBuyHere() && (
                                             <Typography
                                                 level="body-xs"
                                                 sx={{ color: "text.tertiary" }}
@@ -1201,7 +1201,7 @@ export const LlmModelSection = () => {
                             ))}
                     </Stack>
 
-                    {data.tier === "free" && (
+                    {data.tier === "free" && canBuyHere() && (
                         <Typography level="body-xs" sx={{ mt: 1.5, color: "text.tertiary" }}>
                             {t.settings.llmModel.upgradeNote}
                         </Typography>

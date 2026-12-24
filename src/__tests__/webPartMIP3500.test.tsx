@@ -407,4 +407,39 @@ describe("no way to buy in the app", () => {
             .map((path) => path.slice(root.length + 1));
         expect(missing).toEqual([]);
     });
+
+    it("every file that says to buy something asks `canBuyHere`, too", () => {
+        const root = join(__dirname, "..");
+        const words = /\b(upgrad\w*|buy|purchase|see plans|compare plans)\b/i;
+        const english = join(root, "i18n/locales/en");
+        const keys = new Set(
+            readdirSync(english).flatMap((file) =>
+                [
+                    ...readFileSync(join(english, file), "utf8").matchAll(
+                        /(\w+):\s*"((?:[^"\\]|\\.)*)"/g
+                    ),
+                ]
+                    .filter(([, , text]) => words.test(text))
+                    .map(([, key]) => key)
+            )
+        );
+        expect(keys.size).toBeGreaterThan(20);
+        // Names that also stand for other texts, and what the phone app never shows.
+        for (const shared of ["description", "limitReached", "planBody"]) keys.delete(shared);
+        const used = new RegExp(`\\.(${[...keys].join("|")})\\b`);
+        const missing = sources(root)
+            .map((path) => path.slice(root.length + 1).replace(/\\/g, "/"))
+            .filter((name) => !SELLERS.some((one) => name.startsWith(one)))
+            .filter((name) => !name.startsWith("i18n/") && !name.startsWith("manual/"))
+            .filter((name) => {
+                const code = readFileSync(join(root, name), "utf8");
+                return used.test(code) && !code.includes("canBuyHere()");
+            });
+        expect(missing).toEqual([
+            // The labels of two buttons that AgentTurn shows only where one can buy.
+            "features/agentQA/agentTurnLabels.ts",
+            // Folders are imported from the web app's sidebar, which the phone app never shows.
+            "features/notes/common/services/runFolderImport.ts",
+        ]);
+    });
 });
