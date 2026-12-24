@@ -108,6 +108,8 @@ type BnTaskPreviewProps = {
     isNewTask?: boolean;
     /** Told, once the body has loaded and after each pause in typing, whether it is still thin. */
     onThinChange?: (thin: boolean) => void;
+    /** Shown, never typed into. */
+    readOnly?: boolean;
 };
 export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     const {
@@ -127,6 +129,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         flushRef,
         isNewTask = false,
         onThinChange,
+        readOnly = false,
     } = props;
 
     const { mode } = useColorScheme();
@@ -373,7 +376,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                 <BlockNoteView
                     className="bn-box"
                     comments={false}
-                    editable={isNewTask || bodyLoaded}
+                    editable={!readOnly && (isNewTask || bodyLoaded)}
                     editor={editor as any}
                     emojiPicker={false}
                     formattingToolbar={false}
