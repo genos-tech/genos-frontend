@@ -95,6 +95,49 @@ describe("interim terms: text structure", () => {
     });
 });
 
+/** The approved Article 6 clauses about published skills (MIP-3713), word for word. */
+const PUBLISHED_SKILLS_JA = [
+    "利用者がスキルを Genos Hub に公開した場合、Genos にサインインしているすべての利用者は、そのスキルを閲覧し、実行し、コピーし、そのコピーを変更できます。公開した利用者は、これを無償で許諾します。スキルの権利は、公開した利用者に残ります。",
+    "公開できるのは、自分で書いたスキル、又は共有する権限のあるスキルだけです。個人情報、パスワードや APIキーなどの秘密情報、第4条に反する内容を含めないでください。",
+    "公開はいつでも中止できます。ほかの利用者がすでに作成したコピーは、その利用者の手元に残り、引き続き利用できます。",
+    "当社は、本規約又は法令に違反するおそれのあるスキルや、通報のあったスキルを非表示にし、又は公開を停止することがあります。その場合は、公開した利用者に理由をお知らせします。",
+    "当社は、公開されたスキルのすべての版を確認するものではありません。実行する前に内容を確かめ、承認する操作は自分の判断と責任で選んでください。",
+];
+const PUBLISHED_SKILLS_EN = [
+    "If you publish a skill to the Genos Hub, everyone signed in to Genos can read it, run it, copy it and change their copy. You allow this free of charge. You keep your rights in the skill.",
+    "Publish only a skill you wrote or may share. Do not put personal data, secrets such as passwords or API keys, or anything Article 4 forbids in it.",
+    "You can stop sharing it at any time. Copies others already made stay with them, and they may go on using them.",
+    "We may hide a published skill, or stop it being shared, when it may break these Terms or the law or when it has been reported. We tell the author why.",
+    "We do not check every version of every published skill. Read a skill before you run it, and approve its actions at your own judgement and responsibility.",
+];
+
+describe("Article 6: published skills (MIP-3713)", () => {
+    const article6 = () => TERMS_ARTICLES.find((a) => a.id === "article-6")!;
+
+    it("adds the approved clauses after the sentence about your content, in both languages", () => {
+        expect(article6().ja.items.slice(1)).toEqual(PUBLISHED_SKILLS_JA);
+        expect(article6().en.items.slice(1)).toEqual(PUBLISHED_SKILLS_EN);
+        expect(article6().ja.items[0]).toMatch(/ユーザーコンテンツ/);
+        expect(article6().en.items[0]).toMatch(/your content/);
+    });
+});
+
+describe("the dates of the terms", () => {
+    it("shows the effective date and the date of the last change, in both languages", () => {
+        render(
+            <MemoryRouter>
+                <TermsPage />
+            </MemoryRouter>
+        );
+        const text = screen.getByRole("main").textContent ?? "";
+        expect(text).toContain("施行日：2026年11月21日");
+        expect(text).toContain("最終改定日：2026年12月25日");
+        expect(text).toContain("Effective date: November 21, 2026");
+        expect(text).toContain("Last changed: December 25, 2026");
+        expect(text).not.toMatch(/予定|planned for/);
+    });
+});
+
 describe("interim terms: always on, no build flag (MIP-1903)", () => {
     it("always links /terms from the footer, with the legal notice beside it", () => {
         vi.stubEnv("VITE_SHOW_TERMS_PAGE", "");
