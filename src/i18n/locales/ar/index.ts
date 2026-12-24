@@ -9972,6 +9972,7 @@ export const ar: DeepPartial<FullMessages> = {
             preview: "رسالة من {name}",
             show: "إظهار",
             hide: "إخفاء",
+            hit: "من شخص حظرته",
         },
     },
 };

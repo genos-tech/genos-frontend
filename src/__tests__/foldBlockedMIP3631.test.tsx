@@ -2,7 +2,7 @@
  * What a blocked person says in a shared place is one line until the reader opens it (MIP-3631).
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,6 +11,7 @@ import { forgetBlock, rememberBlock, resetBlocks, useBlocks } from "../features/
 import { FoldedLine } from "../features/safety/fold/FoldedLine";
 import { computeFolds } from "../features/safety/fold/folds";
 import { useFoldedPeople, useOpenedFolds } from "../features/safety/fold/useFoldedPeople";
+import { ReportHost } from "../features/safety/ReportHost";
 import type { AllChatProps } from "../types/chat";
 import { setSafetySwitch } from "./helpers/safetySwitch";
 import { server } from "./msw/server";
@@ -93,7 +94,13 @@ const Said = ({ userId, mark }: { userId: string; mark?: boolean }) => {
         </>
     );
 };
-const show = (ui: React.ReactElement) => render(<CssVarsProvider>{ui}</CssVarsProvider>);
+const show = (ui: React.ReactElement) =>
+    render(
+        <CssVarsProvider>
+            <ReportHost />
+            {ui}
+        </CssVarsProvider>
+    );
 
 describe("the line", () => {
     it("takes the place of the words, and gives them back", async () => {
@@ -123,9 +130,9 @@ describe("the line", () => {
         );
         await screen.findByText("ready");
         expect(screen.getByText("the words")).toBeTruthy();
-        rememberBlock(block);
+        act(() => rememberBlock(block));
         await waitFor(() => expect(screen.queryByText("the words")).toBeNull());
-        forgetBlock("u-2");
+        act(() => forgetBlock("u-2"));
         expect(await screen.findByText("the words")).toBeTruthy();
     });
 

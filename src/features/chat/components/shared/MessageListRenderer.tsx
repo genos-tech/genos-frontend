@@ -368,7 +368,8 @@ export const MessageListRenderer = ({
                 foldable ? messages : [],
                 (message) =>
                     ("ruleMove" in message && message.ruleMove) ||
-                    ("closedTaskId" in message && message.closedTaskId)
+                    ("closedTaskId" in message && message.closedTaskId) ||
+                    ("isTaskCard" in message && message.isTaskCard)
                         ? null
                         : {
                               fromBlocked: message.fromBlocked,
@@ -390,6 +391,10 @@ export const MessageListRenderer = ({
                 : (chat.moveToSpecificIndex ?? null),
         [isThread, useCM.currentThreadChat?.moveToSpecificIndex, chat.moveToSpecificIndex]
     );
+    // Following a link or a pin to one of these is asking for it: a closed run would show nothing.
+    useEffect(() => {
+        if (focusKey) toggleFold([focusKey], true);
+    }, [focusKey, toggleFold]);
     const threadActiveTarget = useMemo<{
         threadId: number | null | undefined;
         taskId: number | null | undefined;

@@ -96,6 +96,7 @@ export const safety = {
         messageMany: "{count} messages from {name}",
         comment: "Comment from {name}",
         preview: "Message from {name}",
+        hit: "From a person you blocked",
         show: "Show",
         hide: "Hide",
     },

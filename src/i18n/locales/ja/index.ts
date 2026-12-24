@@ -10104,6 +10104,7 @@ export const ja: DeepPartial<FullMessages> = {
             preview: "{name} さんのメッセージ",
             show: "表示",
             hide: "隠す",
+            hit: "ブロックした人の発言",
         },
     },
 };

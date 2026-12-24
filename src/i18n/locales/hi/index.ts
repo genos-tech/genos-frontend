@@ -10081,6 +10081,7 @@ export const hi: DeepPartial<FullMessages> = {
             preview: "{name} का संदेश",
             show: "दिखाएँ",
             hide: "छिपाएँ",
+            hit: "आपके ब्लॉक किए गए व्यक्ति से",
         },
     },
 };

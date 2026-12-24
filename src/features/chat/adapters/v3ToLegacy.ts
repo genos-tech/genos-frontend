@@ -669,6 +669,8 @@ function alsoSentFromField(
             threadRootId: m.threadRootId,
             rootSeq: root?.seq ?? null,
             rootPreview: preview || null,
+            ...(preview && root?.sender ? { rootSender: root.sender } : {}),
+            ...(root?.fromBlocked ? { rootFromBlocked: true as const } : {}),
         },
     };
 }

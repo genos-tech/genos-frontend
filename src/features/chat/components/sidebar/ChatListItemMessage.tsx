@@ -4,11 +4,10 @@ import { Box } from "@mui/joy";
 import { EmojiText } from "../../../../components/ui/emoji/EmojiText";
 import { AiMark } from "../../../../components/ui/misc/AiMark";
 import { ViaAppIcon } from "../../../../components/ui/misc/ViaAppIcon";
-import { fmt, useTranslation } from "../../../../i18n";
-import { withSafety } from "../../../../i18n/sections/safety";
+import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { AllChatProps } from "../../../../types/chat";
-import { useFoldedPeople } from "../../../safety/fold/useFoldedPeople";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { appDraftKey, useAppDraft } from "../../appDrafts/appDraftStore";
 import { draftPreview } from "../../appDrafts/draftText";
 import { derivePreviewMediaKind, getFirstLine, MEDIA_LABEL_KEYS } from "../../utils/common";
@@ -23,9 +22,8 @@ interface ChatListItemMessageProps {
 }
 
 export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, myUserId }) => {
-    const { t } = useTranslation(withSafety);
-    const { safety } = t;
-    const isFolded = useFoldedPeople();
+    const { t } = useTranslation();
+    const foldedPreview = useFoldedPreview();
     // A connected app's draft waiting for this chat takes the preview's place (MIP-3521).
     const appDraft = useAppDraft(appDraftKey(String(chat.chatId)));
 
@@ -84,15 +82,14 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
     }
 
     // The chat folds it, so the list does not say it either (a direct message: as in the chat).
-    if (
-        latest &&
-        chat.chatType !== 1 &&
-        latest.taskId == null &&
-        isFolded(latest.sender?.userId, latest.fromBlocked)
-    ) {
+    const folded =
+        latest?.taskId == null
+            ? foldedPreview(chat.chatType, latest?.sender, latest?.fromBlocked)
+            : null;
+    if (folded) {
         return (
             <Box component="span" sx={{ fontStyle: "italic" }}>
-                {fmt(safety.fold.preview, { name: latest.sender.userName })}
+                {folded}
             </Box>
         );
     }

@@ -173,7 +173,9 @@ const FoldableComment = (props: ComponentProps["Comments"]["Comment"]) => {
     const isFolded = useFoldedPeople();
     const [open, setOpen] = useState(false);
     const author = props.authorInfo === "loading" ? null : props.authorInfo;
-    if (!author || !isFolded(author.id)) return <Comment {...props} />;
+    // `showActions` is false only on the line that says who resolved the thread.
+    if (!author || props.showActions === false || !isFolded(author.id))
+        return <Comment {...props} />;
     return (
         <div>
             <FoldedLine name={author.username} open={open} card onToggle={setOpen} />

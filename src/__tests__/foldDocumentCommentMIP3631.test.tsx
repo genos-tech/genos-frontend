@@ -12,7 +12,7 @@ import { CommentsWithMentions } from "../components/editors/sub/CommentEditorWit
 import { setSafetySwitch } from "./helpers/safetySwitch";
 
 vi.mock("../features/safety/blockStore", () => ({
-    useBlocks: () => ({ status: "ready", people: blocked }),
+    useBlockList: () => ({ status: "ready", people: blocked }),
 }));
 const blocked = new Map([["u-2", {}]]);
 // The thread card needs a live editor. In its place: the comment it would draw.
@@ -28,6 +28,14 @@ vi.mock("@blocknote/react", async (original) => {
             <>
                 {comment("u-2", "Viktor Hale", "the words")}
                 {comment("u-3", "Alice Chen", "fine words")}
+                <Comment
+                    authorInfo={{ avatarUrl: "", id: "u-2", username: "Viktor Hale" }}
+                    edited={false}
+                    showActions={false}
+                    timeString="9:40"
+                >
+                    Marked as resolved
+                </Comment>
             </>
         );
     };
@@ -70,6 +78,8 @@ it("folds the comment of a blocked person only, and gives it back", () => {
     renderCard();
     expect(screen.queryByText("the words")).toBeNull();
     expect(screen.getByText("fine words")).toBeTruthy();
+    // Not something they said.
+    expect(screen.getByText("Marked as resolved")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show: Comment from Viktor Hale" }));
     expect(screen.getByText("the words")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Hide: Comment from Viktor Hale" }));

@@ -25,10 +25,12 @@ import {
     type MentionPalette,
 } from "../../components/editors/mentionPalettes";
 import { useTranslation, type Messages } from "../../i18n";
+import { withSafety } from "../../i18n/sections/safety";
 import { focusRing, g } from "../../theme/tokens";
 import type { ProjectProps } from "../../types/tasks";
 import { ProjectLabelChips } from "../admin/components/projectLabels/ProjectLabelChips";
 import { HashNoteHtmlMark } from "../notes/common/components/HtmlNoteChip";
+import { useSafetyOn } from "../safety/safetySwitch";
 import { StatusLabel } from "../tasks/components/meta/StatusLabel";
 import { badgeFor, badgeLabel, contextPathLabel, rowSubtitle } from "./spotlightResultHelpers";
 import type { SpotlightResult } from "./types";
@@ -255,7 +257,8 @@ const SpotlightResultItemInner = ({
     noteScopes,
     onSelect,
 }: Props) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSafety);
+    const folded = useSafetyOn() && result.fromBlocked === true;
     const Icon = ENTITY_ICON[result.entity_type] ?? QuestionAnswerRoundedIcon;
     const tile = ENTITY_TILE[result.entity_type] ?? CHAT_PALETTE;
 
@@ -464,7 +467,15 @@ const SpotlightResultItemInner = ({
                             boldColor={g.text.primary}
                             extraTerms={result.matched_terms}
                             query={query}
-                            text={windowAroundMatch(result.snippet, query, result.matched_terms)}
+                            text={
+                                folded
+                                    ? t.safety.fold.hit
+                                    : windowAroundMatch(
+                                          result.snippet,
+                                          query,
+                                          result.matched_terms
+                                      )
+                            }
                         />
                     </Typography>
                 )}

@@ -10204,6 +10204,7 @@ export const es: DeepPartial<FullMessages> = {
             preview: "Mensaje de {name}",
             show: "Mostrar",
             hide: "Ocultar",
+            hit: "De una persona que bloqueaste",
         },
     },
 };

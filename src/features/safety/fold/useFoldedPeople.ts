@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { useBlocks } from "../blockStore";
+import { useBlockList } from "../blockStore";
 import { useSafetyOn } from "../safetySwitch";
 
 export type IsFolded = (userId: string | null | undefined, fromBlocked?: boolean) => boolean;
@@ -8,11 +8,11 @@ export type IsFolded = (userId: string | null | undefined, fromBlocked?: boolean
 /**
  * Whether what this person says is folded for the reader. Their own list decides, so a message
  * that arrives live is folded too; the server's mark (`fromBlocked`) stands in until the list is
- * here. Always false while the switch is off, and nothing is asked then.
+ * here. Always false while the switch is off. It asks for nothing: `ReportHost` reads the list.
  */
 export const useFoldedPeople = (): IsFolded => {
     const on = useSafetyOn();
-    const { status, people } = useBlocks();
+    const { status, people } = useBlockList();
     const known = status === "ready";
     return useCallback(
         (userId, fromBlocked) =>

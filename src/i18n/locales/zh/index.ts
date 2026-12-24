@@ -9702,6 +9702,7 @@ export const zh: DeepPartial<FullMessages> = {
             preview: "{name} 的消息",
             show: "显示",
             hide: "隐藏",
+            hit: "来自你屏蔽的人",
         },
     },
 };

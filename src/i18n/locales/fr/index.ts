@@ -10293,6 +10293,7 @@ export const fr: DeepPartial<FullMessages> = {
             preview: "Message de {name}",
             show: "Afficher",
             hide: "Masquer",
+            hit: "D'une personne que vous avez bloquée",
         },
     },
 };

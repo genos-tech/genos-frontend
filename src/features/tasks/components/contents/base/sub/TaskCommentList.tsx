@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CommentRoundedIcon from "@mui/icons-material/CommentRounded";
 import { Box, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
@@ -257,6 +257,11 @@ export const TaskCommentList = ({
     // A comment of a person the reader blocks is one line until they open it.
     const isFolded = useFoldedPeople();
     const { opened, toggle: toggleFold } = useOpenedFolds();
+    // Following a link to one of them is asking for it.
+    useEffect(() => {
+        if (firstTaskId == null || focusedCommentId == null) return;
+        toggleFold([taskCommentKey(firstTaskId, focusedCommentId)], true);
+    }, [firstTaskId, focusedCommentId, toggleFold]);
 
     // Hoisted out of the Virtuoso element into a stable `useCallback`
     // shared by both layout branches — Virtuoso re-renders every visible

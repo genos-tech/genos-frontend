@@ -277,6 +277,9 @@ export type AlsoSentFrom = {
     rootSeq: number | null;
     /** The root's first line; null when it has none, was deleted or is not loaded. */
     rootPreview: string | null;
+    /** Who wrote the root, when it is loaded. */
+    rootSender?: { userId: string; userName: string } | null;
+    rootFromBlocked?: true;
 };
 
 export type MessageProps = {
