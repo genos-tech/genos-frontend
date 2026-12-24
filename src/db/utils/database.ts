@@ -93,7 +93,7 @@ export class DatabaseUtils {
     static async clearTeamScopedStores(): Promise<boolean> {
         startNewTaskViewSession();
         try {
-            const db = await initDB();
+            const db = await initDB({ toClear: true });
             const presentStores = TEAM_SCOPED_STORES.filter((name) =>
                 db.objectStoreNames.contains(name)
             );
@@ -118,11 +118,17 @@ export class DatabaseUtils {
     // `ok` is false when a store could not be cleared. A Yjs database that is
     // still open (`blocked`) is counted as left, not as an error, since the
     // browser removes it once its owner lets go.
-    static async wipeLocalCache(): Promise<{ ok: boolean; yjsDeleted: number; yjsLeft: number }> {
+    //
+    // `signedInAgain` is asked before each step: a wipe still running when somebody signs in
+    // again, in any tab, must not clear what the new session has cached (MIP-3664).
+    static async wipeLocalCache(
+        signedInAgain: () => boolean = () => false
+    ): Promise<{ ok: boolean; yjsDeleted: number; yjsLeft: number }> {
         startNewTaskViewSession();
         let ok = true;
         try {
-            const db = await initDB();
+            const db = await initDB({ toClear: true });
+            if (signedInAgain()) return { ok, yjsDeleted: 0, yjsLeft: 0 };
             const present = SIGN_OUT_STORES.filter((name) => db.objectStoreNames.contains(name));
             if (present.length > 0) {
                 const tx = db.transaction(present, "readwrite");
@@ -147,6 +153,7 @@ export class DatabaseUtils {
             try {
                 const dbs = await databasesFn.call(indexedDB);
                 for (const { name } of dbs) {
+                    if (signedInAgain()) break;
                     if (!name || !YJS_DATABASE_PREFIXES.some((p) => name.startsWith(p))) continue;
                     // Not `isYjsDocumentOpen`: an open editor is exactly what a
                     // sign-out has to close, and the page navigates away next.

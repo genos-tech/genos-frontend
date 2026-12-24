@@ -17,6 +17,7 @@ import { deleteDB } from "idb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DB_NAME, initDB, STORES } from "../../db/config";
+import { closeLocalCache, reopenLocalCache } from "../../db/localCacheGate";
 import { DatabaseUtils } from "../../db/utils/database";
 
 // `initDB` opens a new connection per call, so a failure has to be injected at
@@ -26,8 +27,8 @@ vi.mock("../../db/config", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../../db/config")>();
     return {
         ...actual,
-        initDB: async () => {
-            const db = await actual.initDB();
+        initDB: async (options?: { toClear?: boolean }) => {
+            const db = await actual.initDB(options);
             if (!injected.failTransactions) return db;
             return new Proxy(db, {
                 get(target, prop) {
@@ -199,5 +200,35 @@ describe("DatabaseUtils.wipeLocalCache", () => {
         } finally {
             (indexedDB as unknown as { databases?: unknown }).databases = original;
         }
+    });
+
+    it("stops as soon as somebody has signed in again (MIP-3664)", async () => {
+        await putRow(STORES.INBOX, { itemId: 1 });
+        await openAndClose("task-body:1");
+        await DatabaseUtils.wipeLocalCache(() => true);
+        expect(await count(STORES.INBOX)).toBe(1);
+        expect(await databaseNames()).toContain("task-body:1");
+
+        // Between two of its steps: the stores are cleared, the documents stay.
+        const answers = [false, true];
+        await DatabaseUtils.wipeLocalCache(() => answers.shift() ?? true);
+        expect(await count(STORES.INBOX)).toBe(0);
+        expect(await databaseNames()).toContain("task-body:1");
+    });
+
+    it("closed by a sign-out, the cache can be cleared but not written (MIP-3664)", async () => {
+        await putRow(STORES.INBOX, { itemId: 1 });
+        const late = initDB();
+        closeLocalCache();
+        try {
+            await expect(late).rejects.toThrow("Signed out");
+            await expect(putRow(STORES.INBOX, { itemId: 2 })).rejects.toThrow("Signed out");
+            expect((await DatabaseUtils.wipeLocalCache()).ok).toBe(true);
+            // A sign-in as another person clears it before its token is there.
+            expect(await DatabaseUtils.clearTeamScopedStores()).toBe(true);
+        } finally {
+            reopenLocalCache();
+        }
+        expect(await count(STORES.INBOX)).toBe(0);
     });
 });
