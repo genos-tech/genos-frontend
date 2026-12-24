@@ -36,15 +36,23 @@ export const fetchAppLink = async (token: Token): Promise<AppLink | null> => {
     }
 };
 
-/** The browser asks for the link, the app answers. Resolves to whether the server took it. */
-export const requestAppLink = async (token: Token, side: "browser" | "app"): Promise<boolean> => {
+/** The browser asks for the link. Resolves to the code the app has to be opened with. */
+export const requestAppLink = async (token: Token): Promise<string | null> => {
     try {
-        const answer = await authApi(token)?.post<{ linked: boolean }>(
-            LINK,
-            { device_id: getDeviceId(), side },
-            QUIET
+        const body = { device_id: getDeviceId(), side: "browser" };
+        return (
+            (await authApi(token)?.post<{ code: string }>(LINK, body, QUIET))?.data.code || null
         );
-        return !!answer && (side === "browser" || answer.data.linked);
+    } catch {
+        return null;
+    }
+};
+
+/** The app answers with that code. Resolves to whether they are linked. */
+export const acceptAppLink = async (token: Token, code: string): Promise<boolean> => {
+    try {
+        const body = { device_id: getDeviceId(), side: "app", code };
+        return !!(await authApi(token)?.post<{ linked: boolean }>(LINK, body, QUIET))?.data.linked;
     } catch {
         return false;
     }
@@ -61,13 +69,13 @@ export const removeAppLink = async (token: Token): Promise<boolean> => {
     }
 };
 
-/** The app says that it runs and can show cards. Resolves to whether a browser is linked to it;
- *  `null`: no answer. */
-export const sayAppRuns = async (token: Token): Promise<boolean | null> => {
+/** The app says that it runs and can show cards, and that `card` came. Resolves to whether a browser
+ *  is linked to it; `null`: no answer. */
+export const sayAppRuns = async (token: Token, card?: string): Promise<boolean | null> => {
     try {
         const answer = await authApi(token)?.post<{ linked: boolean }>(
             RUNS,
-            { device_id: getDeviceId() },
+            { device_id: getDeviceId(), card },
             QUIET
         );
         return answer ? answer.data.linked : null;
@@ -100,10 +108,24 @@ export const sayAppStopped = (device: SignedInDevice | null): void => withdraw(R
 /** A signed-out device has another id the next time, so its link is of no more use. */
 export const forgetLinkOf = (device: SignedInDevice | null): void => withdraw(LINK, device);
 
-/** Does the other one take care of this card? `tag`: only if that very card went to the app. */
-export const isShownElsewhere = async (token: Token, tag?: string): Promise<boolean> => {
+export interface ElsewhereQuestion {
+    /** Only if this very card went to the app. */
+    tag?: string;
+    /** This browser was left a moment ago: only if the person went to the app. */
+    justLeft?: boolean;
+}
+
+/** Does the other one take care of this card? */
+export const isShownElsewhere = async (
+    token: Token,
+    { tag, justLeft }: ElsewhereQuestion
+): Promise<boolean> => {
     try {
-        const params = { device_id: getDeviceId(), ...(tag ? { tag } : {}) };
+        const params = {
+            device_id: getDeviceId(),
+            ...(tag ? { tag } : {}),
+            ...(justLeft ? { just_left: "1" } : {}),
+        };
         const answer = await authApi(token)?.get<{ quiet: boolean }>(RUNS, {
             params,
             timeout: ASK_TIMEOUT_MS,
@@ -119,19 +141,20 @@ export const isShownElsewhere = async (token: Token, tag?: string): Promise<bool
 
 const PARAM = "linkBrowser";
 const PENDING_KEY = "genos.linkBrowser";
-/** The app opens this page of its own. No id in it: the browser told the server who it is. */
-const APP_ADDRESS = `dev.genosai.desktop:/open?path=${encodeURIComponent(`/workspace?${PARAM}=1`)}`;
 
-export const openApp = (): void => {
-    window.location.assign(APP_ADDRESS);
+/** The app opens this page of its own. The code works once, for the same person. */
+export const openApp = (code: string): void => {
+    const path = `/workspace?${PARAM}=${encodeURIComponent(code)}`;
+    window.location.assign(`dev.genosai.desktop:/open?path=${encodeURIComponent(path)}`);
 };
 
 /** The app was opened to be linked. Kept for this window: a sign-in may come in between. */
 export const noteLinkRequest = (): void => {
     try {
         const url = new URL(window.location.href);
-        if (!window.genosDesktop || !url.searchParams.has(PARAM)) return;
-        sessionStorage.setItem(PENDING_KEY, "1");
+        const code = url.searchParams.get(PARAM);
+        if (!window.genosDesktop || !code) return;
+        sessionStorage.setItem(PENDING_KEY, code);
         url.searchParams.delete(PARAM);
         window.history.replaceState(window.history.state, "", url);
     } catch {
@@ -139,13 +162,13 @@ export const noteLinkRequest = (): void => {
     }
 };
 
-export const takeLinkRequest = (): boolean => {
+export const takeLinkRequest = (): string | null => {
     try {
-        const asked = sessionStorage.getItem(PENDING_KEY) !== null;
+        const code = sessionStorage.getItem(PENDING_KEY);
         sessionStorage.removeItem(PENDING_KEY);
-        return asked;
+        return code;
     } catch {
-        return false;
+        return null;
     }
 };
 
@@ -153,6 +176,8 @@ export const takeLinkRequest = (): boolean => {
 
 /** What a browser would have got as a push. */
 export interface HandedCard {
+    /** The app says that this one came; without its word the browser gets the push. */
+    id: string;
     /** The device ids of the apps it is for: another computer's app hears it too. */
     apps: string[];
     tag: string;
@@ -160,6 +185,8 @@ export interface HandedCard {
     body: string;
     url: string;
     icon: string | null;
+    /** The chat message it is about: the tag then names the chat or an activity. */
+    messageId: string | null;
 }
 
 const cardListeners = new Set<(card: HandedCard) => void>();

@@ -73,7 +73,7 @@ afterEach(() => {
 const linkedManager = (quiet: boolean | Promise<boolean>) => {
     const manager = new NotificationManager({ currentUserId: "me" });
     manager.setPushActive(false);
-    const ask = vi.fn(async (_tag?: string) => quiet);
+    const ask = vi.fn(async (_question: object) => quiet);
     manager.setOtherHalf(ask);
     const toasts: string[] = [];
     manager.subscribeToasts((intent) => toasts.push(intent.title));
@@ -101,19 +101,21 @@ describe("before a card", () => {
         expect([toasts, ask.mock.calls]).toEqual([["Alice"], []]);
     });
 
-    it("the browser raises it itself while the server still thinks it is in use", () => {
+    it("a browser that was just left asks only whether the person went to the app", async () => {
         // The app asks too, is told that the person is in the browser, and stays quiet.
-        const { manager, ask } = linkedManager(true);
+        const { manager, ask } = linkedManager(false);
         manager.setServerHoldsPush(() => true);
-        expect(manager.notify(event())).toBe("browser");
-        expect(ask).not.toHaveBeenCalled();
+        manager.notify(event());
+        await settle();
+        expect(ask).toHaveBeenCalledWith({ justLeft: true });
+        expect(cards).toEqual(["Alice"]);
     });
 
     it("the browser asks for its own AI answer by name: the app does not know a short one", async () => {
         const { manager, ask } = linkedManager(false);
         manager.notify(event(answer));
         await settle();
-        expect(ask).toHaveBeenCalledWith("agent_run_done:r1");
+        expect(ask).toHaveBeenCalledWith({ tag: "agent_run_done:r1" });
         expect(cards).toEqual(["Alice"]);
     });
 
@@ -155,7 +157,9 @@ describe("while the server answers", () => {
         window.genosDesktop = bridge();
         const { manager, answer: say, toasts } = later();
         const raised = manager.showHanded({
+            id: "c",
             apps: [],
+            messageId: null,
             tag: "reactions:a1",
             title: "T",
             body: "",
@@ -174,13 +178,15 @@ describe("while the server answers", () => {
         manager.setServerHoldsPush(() => true);
         manager.notify(event());
         await settle();
-        expect(ask).toHaveBeenCalled();
+        expect(ask).toHaveBeenCalledWith({ justLeft: false });
         expect(cards).toEqual([]);
     });
 });
 
 describe("a card handed to the app", () => {
     const card = {
+        id: "c",
+        messageId: null,
         apps: ["x"],
         tag: "reactions:a9",
         title: "Bo reacted",
@@ -204,6 +210,30 @@ describe("a card handed to the app", () => {
         await manager.showHanded({ ...card, tag: "mention_chat:a2" });
         await settle();
         expect(cards).toEqual(["Bo reacted", "handed first", "own first"]);
+    });
+
+    it("is told from the page's own by the message, not by the chat", async () => {
+        window.genosDesktop = bridge();
+        const { manager } = linkedManager(false);
+        const chat = { ...card, tag: "chats:c1" };
+        const own = (n: number) =>
+            manager.notify(
+                event({
+                    id: `chat:1:c1:${n}`,
+                    category: "chats",
+                    pushKey: "c1",
+                    messageId: `m${n}`,
+                })
+            );
+        own(1);
+        await manager.showHanded({ ...chat, messageId: "m1" });
+        // The page skips what the project's bot writes, the server does not.
+        await manager.showHanded({ ...chat, messageId: "m2", title: "Bot" });
+        await manager.showHanded({ ...chat, messageId: "m3", title: "Third" });
+        expect(own(3)).toBe("ignored-duplicate");
+        own(4);
+        await settle();
+        expect(cards.sort()).toEqual(["Alice", "Alice", "Bot", "Third"]);
     });
 
     it("comes again for the same thing later on", async () => {
@@ -251,7 +281,7 @@ describe("the link", () => {
 
     it("the app opened by the browser answers once", async () => {
         window.genosDesktop = bridge();
-        window.history.replaceState(null, "", "/workspace?linkBrowser=1&x=2");
+        window.history.replaceState(null, "", "/workspace?linkBrowser=the-code&x=2");
         noteLinkRequest();
         expect(window.location.search).toBe("?x=2");
         api.post.mockResolvedValue({ data: { linked: true } });
@@ -259,7 +289,7 @@ describe("the link", () => {
         await waitFor(() => expect(result.current.linkResult).toBe("linked"));
         expect(api.post).toHaveBeenCalledWith(
             "/user/app-link/",
-            expect.objectContaining({ side: "app" }),
+            expect.objectContaining({ side: "app", code: "the-code" }),
             expect.anything()
         );
         cleanup();
@@ -370,6 +400,18 @@ describe("the link", () => {
         expect(result.current.linked).toBe(false);
     });
 
+    it("the browser opens the app with the code it got", async () => {
+        const assign = vi.fn();
+        vi.stubGlobal("location", { ...window.location, assign });
+        api.post.mockResolvedValue({ data: { linked: false, code: "a_b-1" } });
+        const { result } = start();
+        act(() => result.current.link());
+        await waitFor(() => expect(assign).toHaveBeenCalled());
+        expect(assign).toHaveBeenCalledWith(
+            `dev.genosai.desktop:/open?path=${encodeURIComponent("/workspace?linkBrowser=a_b-1")}`
+        );
+    });
+
     it("says it when a click came to nothing", async () => {
         const { result } = start();
         await settle();
@@ -409,6 +451,8 @@ describe("the link", () => {
             useLinkedApp({ manager, accessToken: "token", getToken, session: "s", enabled: true });
         localStorage.setItem("genos.deviceId", "this-app");
         const card = {
+            id: "c1",
+            messageId: null,
             apps: ["other", "this-app"],
             tag: "t:1",
             title: "T",
@@ -427,6 +471,12 @@ describe("the link", () => {
         expect(shown).not.toHaveBeenCalled();
         appCardArrived(card);
         expect(shown).toHaveBeenCalledWith(card);
+        // Its word that the card came: without it the server sends the browser's push.
+        expect(api.post).toHaveBeenLastCalledWith(
+            "/user/presence/app/",
+            { device_id: "this-app", card: "c1" },
+            expect.anything()
+        );
         await settle();
     });
 });

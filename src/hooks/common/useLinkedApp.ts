@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { isLive, onLiveChange } from "../../services/channel/liveConnection";
 import {
+    acceptAppLink,
     fetchAppLink,
     forgetLinkOf,
     isShownElsewhere,
@@ -137,8 +138,9 @@ export const useLinkedApp = ({
 
     // The app: answer the browser that opened it.
     useEffect(() => {
-        if (!inApp || !session || !takeLinkRequest()) return;
-        void requestAppLink(getToken(), "app").then((ok) => {
+        const code = inApp && session ? takeLinkRequest() : null;
+        if (!code) return;
+        void acceptAppLink(getToken(), code).then((ok) => {
             setLinkResult(ok ? "linked" : "failed");
             if (!ok) return;
             epoch.current++;
@@ -191,21 +193,24 @@ export const useLinkedApp = ({
 
     useEffect(() => {
         if (!linked || !session) return;
-        manager.setOtherHalf((tag) => isShownElsewhere(getToken(), tag));
+        manager.setOtherHalf((question) => isShownElsewhere(getToken(), question));
         return () => manager.setOtherHalf(null);
     }, [manager, linked, session, getToken]);
 
-    useEffect(
-        () => (inApp ? onAppCard((card) => void manager.showHanded(card)) : undefined),
-        [inApp, manager]
-    );
+    useEffect(() => {
+        if (!inApp || !enabled) return;
+        return onAppCard((card) => {
+            void sayAppRuns(getToken(), card.id);
+            void manager.showHanded(card);
+        });
+    }, [inApp, enabled, manager, getToken]);
 
     const link = useCallback(() => {
         epoch.current++;
         setFailed(false);
         setLinking(true);
-        void requestAppLink(getToken(), "browser").then((ok) => {
-            if (ok) return openApp();
+        void requestAppLink(getToken()).then((code) => {
+            if (code) return openApp(code);
             setLinking(false);
             setFailed(true);
         });
