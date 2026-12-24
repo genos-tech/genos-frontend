@@ -75,6 +75,9 @@ import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
 import { DesktopBrowserNotifyHint } from "./features/desktop/DesktopBrowserNotifyHint";
 import { DesktopCaptureBridge } from "./features/desktop/DesktopCaptureBridge";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
+import { isInHuddle } from "./features/huddle/callStore";
+import { HuddleHost } from "./features/huddle/HuddleHost";
+import { useHuddles } from "./features/huddle/useHuddles";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
 import { refreshNoteTagsIfLoaded } from "./features/notes/tags/noteTagsStore";
@@ -277,6 +280,14 @@ const AppBody = () => {
     // `useChannel` / `useChannelList` hooks) consume `channelService`
     // directly. Side-by-side until the legacy paths are deleted.
     useChannelServiceBootstrap(accessToken, myself.userId || null, myself.teamId || null);
+
+    // Huddles: which chats have one running, and the end of the call at sign-out (MIP-3532).
+    useHuddles(
+        accessToken,
+        myself.userId || null,
+        myself.teamId || null,
+        supersededByTeamName !== null
+    );
 
     // Runtime config: poll `/api/v2/runtime-config` on auth ready and every
     // 60s. Source of truth for the per-chat-type v3 rollout flags and
@@ -1049,7 +1060,9 @@ const AppBody = () => {
         isBusy: () =>
             spotlight.ask.isStreaming ||
             spotlight.ask.pendingApproval != null ||
-            spotlight.isLoading,
+            spotlight.isLoading ||
+            // A reload would cut the call (MIP-3532).
+            isInHuddle(),
     });
 
     // Sidebar "Genos" button + mobile FAB: go to the page (the overlay
@@ -1719,6 +1732,15 @@ const AppBody = () => {
                                                             ref={meetClipboardRef}
                                                             accessToken={accessToken}
                                                         />
+                                                        {/* Outside the pages, so a call lives
+                                                            through a team switch (MIP-3532). */}
+                                                        <AvatarContextProvider
+                                                            value={avatarContextValue}
+                                                        >
+                                                            <HuddleHost
+                                                                members={useTEM.teamMemberProfiles}
+                                                            />
+                                                        </AvatarContextProvider>
                                                         {isSwitchingTeam ? (
                                                             <SwitchingTeamScreen
                                                                 stalled={isSwitchStalled}

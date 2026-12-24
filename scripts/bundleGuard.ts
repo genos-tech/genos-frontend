@@ -178,6 +178,27 @@ export const bundleGuard = (): Plugin => ({
             }
         }
 
+        // --- 1d. LiveKit stays off the critical path (MIP-3532) ---
+        // Only `features/huddle/huddleRoom.ts` imports it, and that is fetched when a person opens
+        // a huddle. Hard failure, like the others.
+        const livekitOnPath = [entry[0], ...reachable].flatMap((file) =>
+            Object.keys(byFile.get(file)?.modules ?? {})
+                .filter((id) => /[\\/]node_modules[\\/](livekit-client|@livekit)[\\/]/.test(id))
+                .slice(0, 1)
+                .map((id) => `  - ${file} holds ${id}`)
+        );
+        if (livekitOnPath.length) {
+            const message =
+                `livekit-client is statically reachable from the entry:\n${livekitOnPath.join("\n")}\n\n` +
+                `Reach the call through features/huddle/huddle.ts, which loads it with a dynamic ` +
+                `import() on the first click.`;
+            if (skip()) {
+                this.warn(`[bundle-guard] SKIPPED — ${message}`);
+            } else {
+                this.error(`[bundle-guard] ${message}`);
+            }
+        }
+
         // --- 1d. click-to-open dialogs stay off the critical path (MIP-3022) ---
         const eagerDialogs = dialogsOnPath(
             [entry[0], ...reachable].flatMap((file) =>

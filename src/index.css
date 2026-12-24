@@ -163,7 +163,7 @@
            takes it off the shell's height, so every full-height surface still fits the screen. A
            fixed surface that starts at the top edge reads this itself: it is outside the body's
            padding. 0 in a browser tab, on a desktop and on a phone without a notch. */
-        --app-top-inset: env(safe-area-inset-top, 0px);
+        --app-top-inset: calc(env(safe-area-inset-top, 0px) + var(--huddle-bar-h, 0px));
 
         /* The height the app shell may fill: the viewport, less the in-flow
            notification banner while it shows (PermissionBanner sets

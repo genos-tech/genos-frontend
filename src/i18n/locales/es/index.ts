@@ -3407,6 +3407,16 @@ export const es: DeepPartial<FullMessages> = {
             copied: "¡Copiado!",
             copyTooltip: "Haz clic para copiar",
         },
+        huddle: {
+            start: "Iniciar una llamada",
+            join: "Unirse",
+            joinAria:
+                "Unirse a la llamada, con {count, plural, one {# persona} other {# personas}}",
+            inThis: "Estás en esta llamada",
+            full: "Esta llamada está completa ({count, plural, one {# persona} other {# personas}})",
+            live: "Llamada en curso, con {count, plural, one {# persona} other {# personas}}",
+            reload: "Genos se ha actualizado. Recarga la página para abrir una llamada.",
+        },
         headers: {
             markAllReadAria: "Marcar todo este chat como leído",
             createNewTaskTooltip: "Crear una nueva tarea",
@@ -7162,6 +7172,116 @@ export const es: DeepPartial<FullMessages> = {
             resultCancelled:
                 "Detenido temprano. La cremallera guarda todo lo recogido hasta ese momento.",
             done: "Hecho",
+        },
+    },
+    huddle: {
+        region: "Llamada en {chat}",
+        controls: {
+            mute: "Silenciar",
+            unmute: "Activar el micrófono",
+            cameraOn: "Activar la cámara",
+            cameraOff: "Desactivar la cámara",
+            share: "Compartir pantalla",
+            stopShare: "Dejar de compartir",
+            openFull: "Abrir la vista completa",
+            closeFull: "Volver a Genos",
+            leave: "Salir",
+        },
+        people: {
+            you: "Tú",
+            someone: "Alguien",
+            muted: "{name}, micrófono desactivado",
+            speaking: "{name} está hablando",
+            screenOf: "Pantalla de {name}",
+            youShare: "Estás compartiendo tu pantalla",
+            inHuddle: "{count, plural, one {# persona} other {# personas}} en esta llamada",
+        },
+        messages: {
+            connecting: "Conectando…",
+            alone: "Solo estás tú. Termina en {minutes} min",
+            stay: "Seguir",
+            lost: "Se perdió la conexión. Reconectando…",
+            lostStopped: "Se perdió la conexión.",
+            rejoin: "Volver a unirse",
+            moved: "Esta llamada está en tu otro dispositivo",
+            moveHere: "Traerla aquí",
+            soundBlocked: "Tu navegador mantiene el sonido apagado",
+            soundOn: "Activar el sonido",
+            howToAllow: "Cómo permitirlo",
+            tryAgain: "Reintentar",
+            close: "Cerrar el mensaje",
+        },
+        problems: {
+            microphone: {
+                blocked: "Genos no puede usar tu micrófono",
+                missing: "No se encontró ningún micrófono",
+                busy: "Otra aplicación está usando tu micrófono",
+                other: "Tu micrófono no se inició",
+            },
+            camera: {
+                blocked: "Genos no puede usar tu cámara",
+                missing: "No se encontró ninguna cámara",
+                busy: "Otra aplicación está usando tu cámara",
+                other: "Tu cámara no se inició",
+            },
+            screen: {
+                blocked: "No se compartió tu pantalla",
+                missing: "No se compartió tu pantalla",
+                busy: "No se compartió tu pantalla",
+                other: "No se compartió tu pantalla",
+            },
+        },
+        allow: {
+            title: "Permitir el micrófono y la cámara",
+            intro: "Ya oyes a los demás. Para que te oigan o te vean:",
+            done: "Listo, reintentar",
+            chrome: {
+                open: "Haz clic en el icono al principio de la barra de direcciones.",
+                allow: "Activa Micrófono y Cámara.",
+            },
+            firefox: {
+                open: "Haz clic en el micrófono o la cámara tachados de la barra de direcciones.",
+                allow: "Quita el bloqueo con la ×.",
+            },
+            safari: {
+                open: "En la barra de menús, abre Safari y luego Ajustes para este sitio web.",
+                allow: "Pon Micrófono y Cámara en Permitir.",
+            },
+            ios: {
+                open: "Abre la app Ajustes, luego Apps y luego tu navegador.",
+                allow: "Activa Micrófono y Cámara.",
+            },
+            desktop: {
+                open: "La app de escritorio de Genos aún no tiene micrófono ni cámara.",
+                allow: "Abre Genos en tu navegador y únete desde allí.",
+            },
+            system: "¿Sigue bloqueado? Tu ordenador o teléfono puede bloquear el navegador en sus propios ajustes de privacidad.",
+        },
+        over: {
+            ended: "La llamada terminó.",
+            notConnected: "No se pudo conectar a la llamada. Prueba con otra red.",
+            removed: "Se te sacó de la llamada. Si sigues en el chat, puedes volver a unirte.",
+            alone: "La llamada terminó: estuviste a solas durante 10 minutos.",
+        },
+        refused: {
+            huddle_full: "Esta llamada está completa.",
+            huddles_unavailable:
+                "Las llamadas no funcionan en este momento. Inténtalo de nuevo en un minuto.",
+            huddle_minutes_used:
+                "Tu equipo ha gastado los minutos de llamada de este mes. Habrá minutos nuevos el día 1.",
+            huddle_total_minutes_used:
+                "Los minutos de llamada de este mes se han agotado. Habrá minutos nuevos el día 1.",
+            huddle_not_in_plan: "El plan de tu equipo no incluye llamadas.",
+            huddle_ended:
+                "Esta llamada acaba de terminar. Haz clic en los auriculares para iniciar otra.",
+            huddle_demo: "Las llamadas no están disponibles en la demo.",
+            self_chat: "Una llamada necesita a alguien más en el chat.",
+            archived: "Este chat está archivado. Restáuralo para iniciar una llamada.",
+            not_in_chat: "Ya no estás en este chat.",
+            too_many_tries: "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+            unreachable:
+                "No se puede acceder a Genos. Comprueba tu conexión e inténtalo de nuevo.",
+            failed: "La llamada no se abrió. Inténtalo de nuevo.",
         },
     },
     inbox: {

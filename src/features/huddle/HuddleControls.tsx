@@ -1,0 +1,144 @@
+import type { ReactElement } from "react";
+import CallEndRoundedIcon from "@mui/icons-material/CallEndRounded";
+import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
+import MicRoundedIcon from "@mui/icons-material/MicRounded";
+import PresentToAllRoundedIcon from "@mui/icons-material/PresentToAllRounded";
+import VideocamOffRoundedIcon from "@mui/icons-material/VideocamOffRounded";
+import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
+import { IconButton } from "@mui/joy";
+
+import { AppTooltip } from "../../components/ui/AppTooltip";
+import { TOUCH_TARGET } from "../../components/ui/touchTargets";
+import { useTranslation } from "../../i18n";
+import { withHuddle } from "../../i18n/sections/huddle";
+import { focusRing, g } from "../../theme/tokens";
+import { canShareScreen } from "./browserKind";
+import { leave } from "./callController";
+import type { Call, DeviceName } from "./types";
+
+type ControlProps = {
+    label: string;
+    icon: ReactElement;
+    onClick: () => void;
+    /** `on`: running now. `off`: the others do not hear me. `end`: leaves the call. */
+    look?: "plain" | "on" | "off" | "end";
+    /** The big round ones under the full view. */
+    round?: boolean;
+    disabled?: boolean;
+};
+
+const LOOKS = {
+    plain: { color: g.text.secondary, background: "transparent" },
+    on: { color: g.accent.text, background: g.accent.subtle },
+    off: { color: g.danger.text, background: "transparent" },
+    end: { color: g.danger.solidFg, background: g.danger.solid },
+} as const;
+
+export const Control = ({
+    label,
+    icon,
+    onClick,
+    look = "plain",
+    round,
+    disabled,
+}: ControlProps) => (
+    <AppTooltip size="sm" title={label}>
+        <IconButton
+            aria-label={label}
+            disabled={disabled}
+            size="sm"
+            variant="plain"
+            sx={{
+                "--Icon-color": "currentColor",
+                "--Icon-fontSize": round ? "22px" : "18px",
+                flexShrink: 0,
+                width: round ? 48 : 32,
+                height: round ? 48 : 32,
+                borderRadius: round ? g.radius.full : g.radius.sm,
+                border: round && look !== "end" ? `1px solid ${g.border.default}` : "none",
+                ...LOOKS[look],
+                "&:hover": {
+                    ...LOOKS[look],
+                    ...(look === "end" ? { filter: "brightness(0.92)" } : { background: g.hover }),
+                },
+                "&:focus-visible": focusRing,
+                ...(round
+                    ? {}
+                    : {
+                          "@media (pointer: coarse)": {
+                              width: TOUCH_TARGET,
+                              height: TOUCH_TARGET,
+                          },
+                      }),
+            }}
+            onClick={onClick}
+        >
+            {icon}
+        </IconButton>
+    </AppTooltip>
+);
+
+type Props = {
+    call: Call;
+    round?: boolean;
+    /** A phone's line keeps the microphone and "Leave"; the rest is in the full view. */
+    short?: boolean;
+    onToggle: (device: DeviceName) => void;
+};
+
+export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
+    const words = useTranslation(withHuddle).t.huddle.controls;
+    const me = call.people.find((person) => person.isMe);
+    // Nothing to switch before the others can hear me, nor while the connection is gone. While it is
+    // mended they may still hear and see me: what is on can be turned off.
+    const isLocked = (isOn: boolean) =>
+        !me || !(call.phase === "connected" || (call.phase === "reconnecting" && isOn));
+    const micOn = me?.micOn ?? false;
+    const camera = Boolean(me?.camera);
+    const screen = Boolean(me?.screen);
+    return (
+        <>
+            <Control
+                disabled={isLocked(micOn)}
+                icon={micOn ? <MicRoundedIcon /> : <MicOffRoundedIcon />}
+                label={micOn ? words.mute : words.unmute}
+                look={micOn || isLocked(micOn) ? "plain" : "off"}
+                round={round}
+                onClick={() => onToggle("microphone")}
+            />
+            {!short && (
+                <Control
+                    disabled={isLocked(camera)}
+                    icon={camera ? <VideocamRoundedIcon /> : <VideocamOffRoundedIcon />}
+                    label={camera ? words.cameraOff : words.cameraOn}
+                    look={camera ? "on" : "plain"}
+                    round={round}
+                    onClick={() => onToggle("camera")}
+                />
+            )}
+            {!short && canShareScreen() && (
+                <Control
+                    disabled={isLocked(screen)}
+                    icon={<PresentToAllRoundedIcon />}
+                    label={screen ? words.stopShare : words.share}
+                    look={screen ? "on" : "plain"}
+                    round={round}
+                    onClick={() => onToggle("screen")}
+                />
+            )}
+        </>
+    );
+};
+
+export const LeaveControl = ({ round }: { round?: boolean }) => {
+    const words = useTranslation(withHuddle).t.huddle.controls;
+    return (
+        <Control
+            icon={<CallEndRoundedIcon />}
+            label={words.leave}
+            look="end"
+            round={round}
+            onClick={leave}
+        />
+    );
+};
