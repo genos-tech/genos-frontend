@@ -7200,6 +7200,7 @@ export const es: DeepPartial<FullMessages> = {
             connecting: "Conectando…",
             alone: "Solo estás tú. Termina en {minutes} min",
             stay: "Seguir",
+            stayFailed: "No se pudo mantener abierta la llamada. Inténtalo de nuevo.",
             lost: "Se perdió la conexión. Reconectando…",
             lostStopped: "Se perdió la conexión.",
             rejoin: "Volver a unirse",

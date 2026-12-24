@@ -26,6 +26,7 @@ export const huddle = {
         connecting: "Connecting…",
         alone: "Only you are here. Ends in {minutes} min",
         stay: "Stay",
+        stayFailed: "Couldn't keep the call open. Try again.",
         lost: "Connection lost. Reconnecting…",
         lostStopped: "Connection lost.",
         rejoin: "Rejoin",

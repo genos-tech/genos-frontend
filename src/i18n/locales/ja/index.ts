@@ -3204,6 +3204,7 @@ export const ja: DeepPartial<FullMessages> = {
             connecting: "接続中…",
             alone: "参加者はあなただけです。あと{minutes}分で終了します",
             stay: "続ける",
+            stayFailed: "ハドルを継続できませんでした。もう一度お試しください。",
             lost: "接続が切れました。再接続しています…",
             lostStopped: "接続が切れました。",
             rejoin: "再参加",

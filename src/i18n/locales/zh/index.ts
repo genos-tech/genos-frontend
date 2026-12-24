@@ -3067,6 +3067,7 @@ export const zh: DeepPartial<FullMessages> = {
             connecting: "正在连接…",
             alone: "只有你一人。{minutes} 分钟后结束",
             stay: "继续",
+            stayFailed: "无法保持语音会话。请重试。",
             lost: "连接已断开。正在重新连接…",
             lostStopped: "连接已断开。",
             rejoin: "重新加入",

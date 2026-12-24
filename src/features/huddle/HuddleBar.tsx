@@ -80,7 +80,7 @@ const useMessage = (
         const left = call.aloneSince + ALONE_ENDS_MS - now;
         return {
             text: fmt(messages.alone, { minutes: Math.max(1, Math.ceil(left / 60_000)) }),
-            action: { label: messages.stay, onClick: stayAlone },
+            action: { label: messages.stay, onClick: () => void stayAlone() },
         };
     }
     return null;

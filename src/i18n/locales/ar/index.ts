@@ -7041,6 +7041,7 @@ export const ar: DeepPartial<FullMessages> = {
             connecting: "جارٍ الاتصال…",
             alone: "لا أحد هنا سواك. تنتهي خلال {minutes} د",
             stay: "البقاء",
+            stayFailed: "تعذّر إبقاء المكالمة مفتوحة. أعد المحاولة.",
             lost: "انقطع الاتصال. جارٍ إعادة الاتصال…",
             lostStopped: "انقطع الاتصال.",
             rejoin: "إعادة الانضمام",

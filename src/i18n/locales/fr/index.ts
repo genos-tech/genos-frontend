@@ -3253,6 +3253,7 @@ export const fr: DeepPartial<FullMessages> = {
             connecting: "Connexion…",
             alone: "Vous êtes la seule personne ici. Fin dans {minutes} min",
             stay: "Rester",
+            stayFailed: "Impossible de garder l'appel ouvert. Réessayez.",
             lost: "Connexion perdue. Reconnexion…",
             lostStopped: "Connexion perdue.",
             rejoin: "Rejoindre à nouveau",
