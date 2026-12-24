@@ -174,7 +174,7 @@ export const takeLinkRequest = (): string | null => {
 
 // ---- Cards the server hands to the app ----
 
-/** What a browser would have got as a push. */
+/** What a browser would get as a push. */
 export interface HandedCard {
     /** The app says that this one came; without its word the browser gets the push. */
     id: string;

@@ -212,6 +212,23 @@ describe("a card handed to the app", () => {
         expect(cards).toEqual(["Bo reacted", "handed first", "own first"]);
     });
 
+    it.each([
+        ["an Inbox item", "inbox:7", "inbox"],
+        ["an AI answer", "agent_run_done:r1", "agent_run_done"],
+    ] as const)(
+        "handed first, %s is not raised again by the page",
+        async (_what, tag, category) => {
+            vi.useFakeTimers();
+            window.genosDesktop = bridge();
+            const manager = new NotificationManager({ currentUserId: "me" });
+            await manager.showHanded({ ...card, tag, title: "handed" });
+            // Later than another tab's card would be taken for this one.
+            vi.setSystemTime(Date.now() + 15_000);
+            const own = manager.notify(event({ id: tag, pushKey: undefined, category }));
+            expect([own, cards]).toEqual(["ignored-duplicate", ["handed"]]);
+        }
+    );
+
     it("is told from the page's own by the message, not by the chat", async () => {
         window.genosDesktop = bridge();
         const { manager } = linkedManager(false);
@@ -315,20 +332,31 @@ describe("the link", () => {
         window.history.replaceState(null, "", "/");
     });
 
-    it("the app goes on saying that it runs only while a browser is linked", async () => {
+    it.each([
+        ["linked to a browser", true],
+        ["linked to none", false],
+    ])("the app goes on saying that it runs, %s", async (_how, linked) => {
         vi.useFakeTimers();
         window.genosDesktop = bridge();
-        start();
-        await act(() => vi.advanceTimersByTimeAsync(100_000));
-        expect(api.post).toHaveBeenCalledTimes(1);
-        cleanup();
-        api.post.mockClear().mockResolvedValue({ data: { linked: true } });
-        vi.mocked(fetch).mockClear();
+        api.post.mockResolvedValue({ data: { linked } });
         start();
         await act(() => vi.advanceTimersByTimeAsync(0));
         await act(() => vi.advanceTimersByTimeAsync(100_000));
         expect(api.post).toHaveBeenCalledTimes(3);
         expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it("says nothing on a timer in a browser, or with cards off", async () => {
+        vi.useFakeTimers();
+        start();
+        await act(() => vi.advanceTimersByTimeAsync(100_000));
+        cleanup();
+        window.genosDesktop = bridge();
+        const { rerender } = start();
+        rerender({ enabled: false });
+        api.post.mockClear();
+        await act(() => vi.advanceTimersByTimeAsync(100_000));
+        expect(api.post).not.toHaveBeenCalled();
     });
 
     it("the app withdraws when the live connection drops, cards are off, or it goes away", async () => {
