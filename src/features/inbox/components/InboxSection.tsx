@@ -18,6 +18,8 @@ import { useInboxListPosition } from "../hooks/useInboxListPosition";
 import { InboxSectionProps } from "../types/inboxTypes";
 import { useUnreadItems } from "../unreadFilter";
 import { InboxBubble } from "./InboxBubble";
+import { CONTENT_REPORT } from "./inboxItemConfig";
+import { InboxReportCard } from "./InboxReportCard";
 
 /** The cards above the list arrive as Virtuoso's `context`, so the header keeps one identity (a
  *  new component each render would remount the cards). */
@@ -165,17 +167,27 @@ export const InboxSection = ({
                                 }}
                                 onActivate={() => handleItemClick(item.itemId)}
                             >
-                                <InboxBubble
-                                    inboxItem={item}
-                                    myself={myself}
-                                    selected={isSelected}
-                                    setMyself={setMyself}
-                                    socket={socket}
-                                    useCM={useCM}
-                                    useTEM={useTEM}
-                                    useUISM={useUISM}
-                                    onItemChanged={onItemChanged}
-                                />
+                                {item.itemType === CONTENT_REPORT ? (
+                                    <InboxReportCard
+                                        allChats={useCM.allChats}
+                                        inboxItem={item}
+                                        myself={myself}
+                                        selected={isSelected}
+                                        onItemChanged={onItemChanged}
+                                    />
+                                ) : (
+                                    <InboxBubble
+                                        inboxItem={item}
+                                        myself={myself}
+                                        selected={isSelected}
+                                        setMyself={setMyself}
+                                        socket={socket}
+                                        useCM={useCM}
+                                        useTEM={useTEM}
+                                        useUISM={useUISM}
+                                        onItemChanged={onItemChanged}
+                                    />
+                                )}
                             </Clickable>
                         );
                     }}

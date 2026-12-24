@@ -52,6 +52,8 @@ export const inbox = {
         todoReminder: "To-do reminder",
         genosReport: "Genos report",
         trialNotice: "Free trial",
+        reportResult: "Your report",
+        contentDeleted: "Deleted content",
     },
     // The join requests, said once in the reader's language. `{name}` is set bold
     // wherever the language puts it (MIP-2175).

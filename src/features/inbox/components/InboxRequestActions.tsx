@@ -7,9 +7,10 @@ import { invisibleHitAreaSx } from "../../../components/ui/touchTargets";
 import { useTranslation } from "../../../i18n";
 import { withInbox } from "../../../i18n/sections/inbox";
 import { g } from "../../../theme/tokens";
+import type { InboxItemProps } from "../../../types/common";
 
 type Props = {
-    status: "pending" | "approved" | "rejected";
+    status: InboxItemProps["requestStatus"];
     onApprove: () => void;
     onReject: () => void;
     /** Why the answer did not go through (HTTP paths only). */

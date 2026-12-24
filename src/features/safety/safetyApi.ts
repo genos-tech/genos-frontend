@@ -73,3 +73,66 @@ export const blockPerson = (accessToken: string | null, userId: string) =>
 
 export const unblockPerson = (accessToken: string | null, userId: string) =>
     call<unknown>(accessToken, "DELETE", `blocks/${encodeURIComponent(userId)}/`);
+
+export type ReportPerson = { id: string; name: string };
+export type ReportOutcome = "kept" | "handled" | "item_deleted";
+export type ReportKind = ReportItem["kind"] | "assistant_answer";
+
+/** The item as it was when it was reported. Which fields there are depends on the kind. */
+export type ReportCopy = {
+    text?: string;
+    truncated?: boolean;
+    title?: string;
+    sentAt?: string;
+    chatId?: string;
+    files?: { name: string }[];
+    jobTitle?: string;
+    customStatus?: string;
+};
+
+export type ReportRow = {
+    id: string;
+    item: { kind: ReportKind; messageId?: string };
+    reason: ReportReason;
+    team: { id: string; name: string } | null;
+    goesTo: "team" | "support";
+    /** Set when nobody in the team answered in time and support was asked too. */
+    escalatedAt: string | null;
+    status: "open" | "answered";
+    outcome: ReportOutcome | null;
+    createdAt: string;
+    answeredBy: ReportPerson | null;
+    reporter: ReportPerson | null;
+    reportedPerson: ReportPerson | null;
+};
+
+/** `copy` is null some time after the answer: the words are kept for a while only. */
+export type ReportDetail = ReportRow & {
+    canDeleteItem: boolean;
+    note: string;
+    copy: ReportCopy | null;
+};
+
+const reportPath = (id: string) => `reports/${encodeURIComponent(id)}/`;
+
+export const getReport = (accessToken: string | null, id: string) =>
+    call<{ report: ReportDetail }>(accessToken, "GET", reportPath(id));
+
+/** The open reports for Genos support. Empty for everybody else: the server decides who that is. */
+export const listSupportReports = (accessToken: string | null, before: string | null) =>
+    call<{ reports: ReportRow[]; nextBefore: string | null }>(
+        accessToken,
+        "GET",
+        `reports/?queue=support&status=open${before ? `&before=${encodeURIComponent(before)}` : ""}`
+    );
+
+export const answerReport = (
+    accessToken: string | null,
+    id: string,
+    outcome: Exclude<ReportOutcome, "item_deleted">
+) => call<{ report: ReportDetail }>(accessToken, "POST", `${reportPath(id)}answer/`, { outcome });
+
+export const deleteReportedItem = (accessToken: string | null, id: string, tellAuthor: boolean) =>
+    call<{ report: ReportDetail }>(accessToken, "POST", `${reportPath(id)}delete-item/`, {
+        tellAuthor,
+    });
