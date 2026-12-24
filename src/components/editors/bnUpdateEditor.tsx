@@ -16,6 +16,9 @@ import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { getFirstLine } from "../../features/chat/utils/common";
+import { FilterLine } from "../../features/safety/filterLine/FilterLine";
+import { refusalOf } from "../../features/safety/filterLine/textRefusal";
+import { isSafetyOn } from "../../features/safety/safetySwitch";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
 import { useAnchorClickIntercept } from "../../hooks/common/useAnchorClickIntercept";
@@ -109,9 +112,12 @@ export const BnUpdateEditor = (props: BnUpdateEditorProps) => {
         initialCanSend: hasSendableContent(message.content),
         onLinesChange: setNumEditorLines,
         clear: "never",
-        // Save and Cmd/Ctrl+Enter both close the editor right after firing the save.
+        // Save and Cmd/Ctrl+Enter both close the editor right after firing the save. With the
+        // content filter on, only after the server has taken it (MIP-3694).
         onSendAttempt: () => setIsInEdit(false),
-        submit: async (blocks) => {
+        waitForAnswer: isSafetyOn,
+        linePlace: `edit-message:${message.messageIdWithChatId}`,
+        submit: async (blocks, answer) => {
             // v3 channelService.edit replaces the legacy
             // `socket.emit("message", {methodType: "PUT"})`. The v3 emit
             // acks back the canonical Message and broadcasts
@@ -133,7 +139,10 @@ export const BnUpdateEditor = (props: BnUpdateEditorProps) => {
                 );
             } catch (e) {
                 console.error("[bnUpdateEditor] channelService.edit failed:", e);
-                notifyActionError(e);
+                const refusal = refusalOf(e);
+                if (refusal) answer.refused(refusal);
+                else notifyActionError(e);
+                return false;
             }
         },
     });
@@ -218,7 +227,8 @@ export const BnUpdateEditor = (props: BnUpdateEditorProps) => {
                 >
                     <IconButton
                         color="success"
-                        disabled={composer.sendDisabled}
+                        disabled={composer.sendDisabled || composer.busy}
+                        loading={composer.busy}
                         size="sm"
                         variant="solid"
                         sx={{
@@ -279,6 +289,7 @@ export const BnUpdateEditor = (props: BnUpdateEditorProps) => {
                     />
                 </BlockNoteView>
             </Box>
+            <FilterLine place={composer.linePlace} />
         </Box>
     );
 };

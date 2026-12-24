@@ -41,6 +41,7 @@ import type { AppDraftRow } from "../../features/chat/appDrafts/appDraftStore";
 import { reminderSweepDelayMs } from "../../features/chat/utils/reminderSweep";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import { isBlockedPerson } from "../../features/safety/blockStore";
+import { refusalOf, withRefusal } from "../../features/safety/filterLine/textRefusal";
 import {
     isInMainTimeline,
     type Ack,
@@ -167,7 +168,8 @@ function unwrapAxiosError(err: unknown): ChannelServiceError {
         if (status === 403) return new ChannelServiceError("FORBIDDEN", detail);
         if (status === 404) return new ChannelServiceError("NOT_FOUND", detail);
         if (status >= 500) return new ChannelServiceError("BACKEND_ERROR", detail);
-        return new ChannelServiceError("VALIDATION_FAILED", detail);
+        // A file the content filter did not take says so in `code` (MIP-3694).
+        return withRefusal(new ChannelServiceError("VALIDATION_FAILED", detail), body);
     }
     return new ChannelServiceError("INTERNAL", String((err as Error)?.message ?? err));
 }
@@ -861,7 +863,7 @@ export class ChannelService {
     ): Promise<TData | undefined> {
         const ack = await this.socketEmit<TData>(event, payload);
         if (!ack.ok) {
-            throw new ChannelServiceError(ack.code, ack.message);
+            throw withRefusal(new ChannelServiceError(ack.code, ack.message), ack.refusal);
         }
         return ack.data;
     }
@@ -2035,8 +2037,18 @@ export class ChannelService {
                     message: msg,
                 });
             } else {
-                const err = new ChannelServiceError(ack.code, ack.message);
-                this._markPendingFailed(correlationId, ack.code, ack.message);
+                const err = withRefusal(
+                    new ChannelServiceError(ack.code, ack.message),
+                    ack.refusal
+                );
+                if (refusalOf(err)) {
+                    // The content filter will not take it the next time either: off the
+                    // waiting list, or a reconnect would send it again (MIP-3694).
+                    this._clearEcho(correlationId);
+                    this._removePending(correlationId);
+                } else {
+                    this._markPendingFailed(correlationId, ack.code, ack.message);
+                }
                 this._settlePending(correlationId, { ok: false, error: err });
             }
         } catch (e) {

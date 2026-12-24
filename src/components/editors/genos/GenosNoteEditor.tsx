@@ -30,6 +30,12 @@ import { useAuth } from "../../../context/authState";
 import { useMentionGroupsContext } from "../../../context/MentionGroupsContext";
 import { isNoteCommentingArchived, useArchiveState } from "../../../features/archive/archiveState";
 import { getMyNoteRoleId, isNoteEditable } from "../../../features/notes/common/utils/noteRoles";
+import {
+    dropRefusedBlock,
+    refusedUpload,
+    removeBlockIfThere,
+    type BlockHolder,
+} from "../../../features/safety/filterLine/uploadRefusals";
 import { useAskGenosAvailable } from "../../../features/spotlight/useAskGenosAvailable";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../hooks/common/UrlLinkModalContext";
@@ -235,7 +241,9 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     // Per-file size cap. See `bnChatEditor` for the rationale.
     const { rejection, dismissRejection, guardUploadFile } = useFileSizeGuard();
 
-    const uploadFile = guardUploadFile(
+    // Set once the editor exists: a refused file takes its empty block with it (MIP-3694).
+    const uploadEditorRef = useRef<BlockHolder | null>(null);
+    const guardedUpload = guardUploadFile(
         trackUpload(async (file: File) => {
             const formData = new FormData();
             formData.append("note_attachment_file", file);
@@ -254,6 +262,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
             const uploadNoteAttachmentData = await uploadNoteAttachmentResponse.json();
 
             if (!uploadNoteAttachmentResponse.ok) {
+                const refused = refusedUpload(uploadNoteAttachmentData, file, file.name);
+                if (refused) throw refused;
                 throw new Error(
                     uploadNoteAttachmentData.message || t.common.editor.attachmentUploadFailed
                 );
@@ -261,6 +271,9 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
 
             return `${django_url}${uploadNoteAttachmentData.noteAttachmentUrl}`;
         })
+    );
+    const uploadFile = dropRefusedBlock(guardedUpload, (blockId) =>
+        removeBlockIfThere(uploadEditorRef.current, blockId)
     );
 
     const dictionary = useBlockNoteDictionary();
@@ -290,6 +303,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
         uploadFile,
         body,
     });
+    uploadEditorRef.current = editor;
     const isEditable = isNoteEditable(myRoleId, collabScope) && bodyLoaded;
     // An archived project or chat is read-only, comments included (MIP-1693): the comment button is
     // not offered and the sidebar says why. The server refuses the write either way.

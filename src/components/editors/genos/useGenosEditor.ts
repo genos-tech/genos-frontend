@@ -59,7 +59,7 @@ export const useGenosEditor = ({
     surface: GenosSurface;
     schema: GenosSchema;
     dictionary: GenosDictionary;
-    uploadFile?: (file: File) => Promise<string>;
+    uploadFile?: (file: File, blockId?: string) => Promise<string>;
     initialContent?: PartialBlock[];
 }) => {
     const cfg = GENOS_SURFACES[surface];
@@ -110,7 +110,7 @@ export const useGenosCollabEditor = ({
     ctx: GenosMentionContext;
     accessToken: string | null;
     dictionary: GenosDictionary;
-    uploadFile?: (file: File) => Promise<string>;
+    uploadFile?: (file: File, blockId?: string) => Promise<string>;
     body?: PartialBlock[];
 }) => {
     const { myself } = ctx;

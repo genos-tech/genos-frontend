@@ -14,6 +14,7 @@ import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { appDraftKey, sendWithAppDraft } from "../../features/chat/appDrafts/appDraftStore";
 import { AppDraftStrip } from "../../features/chat/appDrafts/AppDraftStrip";
 import { sendChatMessage } from "../../features/chat/services/sendChatMessage";
+import { FilterLine } from "../../features/safety/filterLine/FilterLine";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
 import { useAnchorClickIntercept } from "../../hooks/common/useAnchorClickIntercept";
@@ -141,7 +142,7 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
         onLinesChange: setNumEditorLines,
         canSubmit: () => socket !== null,
         // `sendChatMessage` has already surfaced a toast when it returns false.
-        submit: (content) =>
+        submit: (content, answer) =>
             sendWithAppDraft(appDraftKey(String(chat.chatId)), (draftId) =>
                 sendChatMessage({
                     socket: socket!,
@@ -151,6 +152,7 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
                     useCM,
                     setCurrentChat,
                     draftId,
+                    onRefused: answer.refused,
                 })
             ),
     });
@@ -290,6 +292,7 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
                     />
                 </BlockNoteView>
             </Box>
+            <FilterLine place={composer.linePlace} />
         </Box>
     );
 };

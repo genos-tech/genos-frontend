@@ -14,6 +14,8 @@ import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { appDraftKey, sendWithAppDraft } from "../../features/chat/appDrafts/appDraftStore";
 import { AppDraftStrip } from "../../features/chat/appDrafts/AppDraftStrip";
 import { getFirstLine } from "../../features/chat/utils/common";
+import { FilterLine } from "../../features/safety/filterLine/FilterLine";
+import { refusalOf } from "../../features/safety/filterLine/textRefusal";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
 import { useAnchorClickIntercept } from "../../hooks/common/useAnchorClickIntercept";
@@ -184,7 +186,7 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                 ? `thread:${thread.chatType}:${thread.chatId}:${thread.threadId}`
                 : null,
         onLinesChange: setNumEditorLines,
-        submit: async (content) => {
+        submit: async (content, answer) => {
             // v3 cutover. The legacy `socket.emit("thread_message", POST,
             // ...)` + manual optimistic append + addThreadMessage IDB
             // write is replaced by `channelService.send(channelUuid,
@@ -235,7 +237,9 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                 return true;
             } catch (e) {
                 console.error("[bnThreadEditor] channelService.send failed:", e);
-                emitRequestError("messageSendFailed");
+                const refusal = refusalOf(e);
+                if (refusal) answer.refused(refusal);
+                else emitRequestError("messageSendFailed");
                 if (alsoInChannel) chooseAlsoSend(sentFor);
                 return false;
             }
@@ -371,6 +375,7 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                         />
                     </BlockNoteView>
                 </Box>
+                <FilterLine place={composer.linePlace} />
                 {canAlsoSend && (
                     <Checkbox
                         checked={alsoSendFor === threadKey}

@@ -91,6 +91,15 @@ export const safety = {
         supportList: "Reports for Genos support",
         more: "Show more",
     },
+    filterLine: {
+        sent: "Not sent: {reason}",
+        saved: "Not saved: {reason}",
+        added: "Not added: {reason}",
+        link: "a known scam link",
+        file: "a dangerous file",
+        word: "a word that isn't allowed",
+        quoted: "“{found}”",
+    },
     fold: {
         messageOne: "1 message from {name}",
         messageMany: "{count} messages from {name}",
