@@ -6,7 +6,7 @@ import { Socket } from "socket.io-client";
 import { MessageBody } from "../../../../components/messageBody/MessageBody";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AuthorAvatar } from "../../../../components/ui/avatars/GenosAuthor";
-import { Bubble } from "../../../../components/ui/bubble";
+import { Bubble, BubbleMeta } from "../../../../components/ui/bubble";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { EmojiPicker } from "../../../../components/ui/emoji/EmojiPicker";
 import { EmojiReaction } from "../../../../components/ui/emoji/EmojiReaction";
@@ -675,6 +675,9 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                 ? userName(true)
                 : undefined
             : userName(false);
+    // A compact follow-up has no author line, so "Edited" goes after its text.
+    const showEditedAfterText =
+        isCompact && isSimpleBubble && !isTaskCard && Boolean(message.editedAt);
     const avatar = hideAvatarSlot ? undefined : isSimpleBubble ? (
         isCompact ? (
             "reserve"
@@ -765,6 +768,12 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                 </>
             ) : (
                 body
+            )}
+            {showEditedAfterText && (
+                // In line with the text: the body is inset by this much.
+                <BubbleMeta sx={{ display: "block", paddingInline: "var(--bn-preview-box-px)" }}>
+                    {t.chat.bubble.edited}
+                </BubbleMeta>
             )}
         </Bubble>
     );
