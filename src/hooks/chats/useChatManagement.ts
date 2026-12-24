@@ -21,6 +21,7 @@ import {
     resolveV3MessageUuid,
     resolveV3ThreadRootUuid,
 } from "../../features/chat/utils/channelIdResolvers";
+import { threadTaskMessage } from "../../features/chat/utils/threadTask";
 import { channelService } from "../../services/channel/channelService";
 import { UserProps } from "../../types/admin";
 import {
@@ -335,8 +336,7 @@ export const useChatManagement = (
             // never fired (so opening the thread didn't surface its task).
             // Pick the first message that actually carries a task (the root
             // scans first), falling back to the root when there's none.
-            const taskMsg =
-                threadMessages.find((m) => m.taskExist && m.taskId != null) ?? threadMessages[0];
+            const taskMsg = threadTaskMessage(threadMessages) ?? threadMessages[0];
             const newThread: ThreadProps = {
                 chatId: chat.chatId as unknown as number,
                 chatName: chat.chatName,

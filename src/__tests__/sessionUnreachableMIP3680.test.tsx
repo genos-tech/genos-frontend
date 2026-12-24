@@ -103,6 +103,24 @@ describe("syncStatus: the session could not be renewed", () => {
         expect(loaders).toHaveBeenCalledTimes(1);
     });
 
+    it("leaves the timing to the session renewal: the automatic retry stays out", () => {
+        vi.useFakeTimers();
+        const loaders = vi.fn();
+        const renew = vi.fn();
+        syncStatus.setRetry(loaders);
+        syncStatus.setSessionRetry(renew);
+        syncStatus.report("session", false);
+        vi.advanceTimersByTime(120_000);
+        expect(renew).not.toHaveBeenCalled();
+        expect(loaders).not.toHaveBeenCalled();
+
+        // A loader that failed for its own reason is retried again once the session is back.
+        syncStatus.report("inbox", false);
+        syncStatus.forget("session");
+        vi.advanceTimersByTime(5_000);
+        expect(loaders).toHaveBeenCalledTimes(1);
+    });
+
     it("an empty chat list says it could not load, not that there are none", () => {
         render(
             <CssVarsProvider>

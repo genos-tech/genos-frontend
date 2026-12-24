@@ -34,11 +34,12 @@ import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { useTeamSetupFields } from "../../../hooks/common/useTeamSetupFields";
 import { wsJoinTeamHook } from "../../../hooks/common/useWebSocket";
 import { useTranslation } from "../../../i18n";
-import { clearPrivateProfile, ensurePrivateProfile } from "../../../services/privateProfileStore";
+import { ensurePrivateProfile } from "../../../services/privateProfileStore";
 import { sendJoinRequest } from "../../../services/sendJoinRequest";
 import { purplePalette } from "../../../theme/purplePalette";
 import { g } from "../../../theme/tokens";
 import { CreateTeamResponse, FindTeamResponse, Team } from "../../../types/admin";
+import { clearSignedOutSession } from "../../../utils/clearSignedOutSession";
 import { takeWorkspaceReturn } from "../../../utils/pendingReturn";
 import { sleepMilliSeconds } from "../../../utils/sleep";
 import { createTeam } from "../services/createTeam";
@@ -100,6 +101,9 @@ export const JoinTeam = () => {
     // because this page stays up until the next one commits; the ref stops a double click.
     const [pending, setPending] = useState<PendingAction | null>(null);
     const pendingRef = useRef(false);
+    // Set by Sign out. An answer that arrives from then on writes nothing to the browser and
+    // moves nowhere: the sign-out's clean-up has the last word.
+    const signingOutRef = useRef(false);
     // A new person's own workspace is being made (MIP-3427). The team form never shows first.
     const [startingWorkspace, setStartingWorkspace] = useState(false);
     // One request per visit, whatever re-runs the effect (a renewed token, StrictMode). The
@@ -174,6 +178,9 @@ export const JoinTeam = () => {
                 userId,
                 setMoveToTeamErrorMessage
             );
+
+            // The page is on its way to the sign-in form.
+            if (signingOutRef.current) return true;
 
             if (joinTeamRes?.refused) {
                 setJoinedTeams((prev) => prev.filter((team) => team.teamId !== teamId));
@@ -251,6 +258,7 @@ export const JoinTeam = () => {
     };
 
     const _signOut = async (): Promise<boolean> => {
+        signingOutRef.current = true;
         try {
             await fetch(`${base_url}/user/signout/`, {
                 method: "POST",
@@ -259,8 +267,7 @@ export const JoinTeam = () => {
         } catch (error) {
             console.error("Error signing out:", error);
         }
-        localStorage.setItem("isSigningIn", "");
-        clearPrivateProfile();
+        await clearSignedOutSession();
         setAccessToken(null);
         navigate("/signin");
         return true;
@@ -339,6 +346,7 @@ export const JoinTeam = () => {
                     if (teams) setJoinedTeams(teams);
                     if (
                         !startedRef.current &&
+                        !signingOutRef.current &&
                         shouldStartFirstWorkspace({
                             teams,
                             hasPendingInvite: !!localStorage.getItem("pendingInviteToken"),
@@ -406,6 +414,8 @@ export const JoinTeam = () => {
                     previewInvite(token),
                     ensurePrivateProfile(accessToken),
                 ]);
+                // Signing out: the invite waits for the next sign-in.
+                if (signingOutRef.current) return;
                 const pendingEmail = preview.valid ? preview.invited_email.toLowerCase() : "";
                 const myEmail = (profile?.userEmail ?? "").toLowerCase();
                 if (pendingEmail && myEmail && pendingEmail !== myEmail) {
@@ -414,7 +424,7 @@ export const JoinTeam = () => {
                 }
 
                 const r = await acceptInvite(accessToken, token);
-                if (!mountedRef.current) return;
+                if (!mountedRef.current || signingOutRef.current) return;
                 // Clear on every terminal outcome so a stale token can't leak
                 // into a later, unrelated sign-in on this device.
                 localStorage.removeItem("pendingInviteToken");
