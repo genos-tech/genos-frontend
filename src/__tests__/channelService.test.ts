@@ -264,11 +264,15 @@ describe("channelService reactive store", () => {
         svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
         svc.handleMessageCreated(makeMessage({ id: "m-new", bodyText: "secret" }));
         expect(svc.getSnapshot().channels.get("ch-1")?.latestMessage?.bodyText).toBe("secret");
-        svc.handleMessagesDeleted({
+        const wasPreview = svc.handleMessagesDeleted({
             channelId: "ch-1",
             channelKind: ChannelKind.GM,
             messageIds: ["m-new"],
         });
+        // The caller then asks the server what is latest now.
+        expect(wasPreview).toBe(true);
+        const other = { channelId: "ch-1", channelKind: ChannelKind.GM, messageIds: ["m-other"] };
+        expect(svc.handleMessagesDeleted(other)).toBe(false);
         const latest = svc.getSnapshot().channels.get("ch-1")?.latestMessage;
         expect(latest?.bodyText).toBe("");
         expect(latest?.deletedAt).toBeTruthy();
