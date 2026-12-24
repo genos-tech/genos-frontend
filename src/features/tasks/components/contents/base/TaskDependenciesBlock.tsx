@@ -15,6 +15,7 @@ import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../types/admin";
 import { TaskDependencyRef, TaskProps } from "../../../../../types/tasks";
+import { useIsOutsideProject } from "../../../hooks/useIsOutsideProject";
 import { cachedTaskViewOf } from "../../../services/cachedTaskDraw";
 import { StatusChip } from "../../autocompletes/ACTaskSelector";
 import { TaskIdText } from "../../card";
@@ -78,6 +79,9 @@ export const TaskDependenciesBlock = ({
         blocking: [],
         blockedBy: [],
     };
+
+    // Outside the project the chips are read-only: nothing is added or unlinked from here.
+    const readOnly = useIsOutsideProject(taskContent.project?.projectId, usePM.teamProjects);
 
     const [modalOpen, setModalOpen] = useState(false);
     const [modalFocus, setModalFocus] = useState<"blocking" | "blockedBy">("blockedBy");
@@ -152,7 +156,7 @@ export const TaskDependenciesBlock = ({
     // taskContent.id but the manage modal needs a real, persisted task
     // — empty-task rows already have an id, so we gate on `isPreviewMode`
     // instead of an id check).
-    if (!isPreviewMode || taskId == null) return null;
+    if (!isPreviewMode || taskId == null || (readOnly && isEmpty)) return null;
 
     return (
         <>
@@ -196,6 +200,7 @@ export const TaskDependenciesBlock = ({
                         isDark={isDark}
                         label={depsT.blockingLabel}
                         noneLabel={depsT.noneLabel}
+                        readOnly={readOnly}
                         removeTooltip={depsT.removeChipTooltip}
                         removingDepId={removingDepId}
                         onAdd={() => openModal("blocking")}
@@ -209,6 +214,7 @@ export const TaskDependenciesBlock = ({
                         isDark={isDark}
                         label={depsT.blockedByLabel}
                         noneLabel={depsT.noneLabel}
+                        readOnly={readOnly}
                         removeTooltip={depsT.removeChipTooltip}
                         removingDepId={removingDepId}
                         onAdd={() => openModal("blockedBy")}
@@ -240,6 +246,7 @@ const DependencyRow = ({
     isDark,
     addTooltip,
     noneLabel,
+    readOnly,
     removeTooltip,
     removingDepId,
     onAdd,
@@ -252,6 +259,7 @@ const DependencyRow = ({
     isDark: boolean;
     addTooltip: string;
     noneLabel: string;
+    readOnly: boolean;
     removeTooltip: string;
     removingDepId: number | null;
     onAdd: () => void;
@@ -283,6 +291,7 @@ const DependencyRow = ({
                 <DependencyChip
                     key={d.dependencyId}
                     isDark={isDark}
+                    readOnly={readOnly}
                     ref_={d}
                     removeTooltip={removeTooltip}
                     removing={removingDepId === d.dependencyId}
@@ -295,22 +304,24 @@ const DependencyRow = ({
                     {noneLabel}
                 </Typography>
             )}
-            <AppTooltip title={addTooltip}>
-                <IconButton
-                    size="sm"
-                    variant="plain"
-                    sx={{
-                        "--IconButton-size": "26px",
-                        minHeight: "26px",
-                        minWidth: "26px",
-                        p: 0,
-                        color: isDark ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.55)",
-                    }}
-                    onClick={onAdd}
-                >
-                    <AddRoundedIcon sx={{ fontSize: 18 }} />
-                </IconButton>
-            </AppTooltip>
+            {!readOnly && (
+                <AppTooltip title={addTooltip}>
+                    <IconButton
+                        size="sm"
+                        variant="plain"
+                        sx={{
+                            "--IconButton-size": "26px",
+                            minHeight: "26px",
+                            minWidth: "26px",
+                            p: 0,
+                            color: isDark ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.55)",
+                        }}
+                        onClick={onAdd}
+                    >
+                        <AddRoundedIcon sx={{ fontSize: 18 }} />
+                    </IconButton>
+                </AppTooltip>
+            )}
         </Box>
     </ListItem>
 );
@@ -318,6 +329,7 @@ const DependencyRow = ({
 const DependencyChip = ({
     ref_,
     isDark,
+    readOnly,
     removeTooltip,
     removing,
     onClick,
@@ -325,6 +337,7 @@ const DependencyChip = ({
 }: {
     ref_: TaskDependencyRef;
     isDark: boolean;
+    readOnly: boolean;
     removeTooltip: string;
     removing: boolean;
     onClick: () => void;
@@ -376,30 +389,32 @@ const DependencyChip = ({
                     dropped without opening the modal. Sits INSIDE the
                     clickable chip, hence the stopPropagation: a mis-aimed
                     remove must not also navigate to the other task. */}
-                <AppTooltip title={removeTooltip}>
-                    <IconButton
-                        aria-label={removeTooltip}
-                        color="danger"
-                        disabled={removing}
-                        size="sm"
-                        variant="plain"
-                        sx={{
-                            "--IconButton-size": "18px",
-                            minHeight: "18px",
-                            minWidth: "18px",
-                            p: 0,
-                            ml: -0.15,
-                            opacity: 0.55,
-                            "&:hover": { opacity: 1 },
-                        }}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onRemove();
-                        }}
-                    >
-                        <LinkOffRoundedIcon sx={{ fontSize: 13 }} />
-                    </IconButton>
-                </AppTooltip>
+                {!readOnly && (
+                    <AppTooltip title={removeTooltip}>
+                        <IconButton
+                            aria-label={removeTooltip}
+                            color="danger"
+                            disabled={removing}
+                            size="sm"
+                            variant="plain"
+                            sx={{
+                                "--IconButton-size": "18px",
+                                minHeight: "18px",
+                                minWidth: "18px",
+                                p: 0,
+                                ml: -0.15,
+                                opacity: 0.55,
+                                "&:hover": { opacity: 1 },
+                            }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onRemove();
+                            }}
+                        >
+                            <LinkOffRoundedIcon sx={{ fontSize: 13 }} />
+                        </IconButton>
+                    </AppTooltip>
+                )}
             </Clickable>
         </AppTooltip>
     );

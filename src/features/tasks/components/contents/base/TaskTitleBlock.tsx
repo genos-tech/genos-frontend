@@ -48,6 +48,7 @@ import { askGenosTaskRequest } from "../../../../taskAsk/taskAskLink";
 import { LazyTaskDiagram } from "../../../diagram/components/LazyTaskDiagram";
 import { DIAGRAM_LIFT } from "../../../diagram/diagramZIndex";
 import { useConvertTaskMilestone } from "../../../hooks/useConvertTaskMilestone";
+import { useIsOutsideProject } from "../../../hooks/useIsOutsideProject";
 import { useTaskReminder } from "../../../reminders/useTaskReminder";
 import { deleteEmptyTask } from "../../../services/deleteEmptyTask";
 import { afterTaskDeleted } from "../../../services/deleteTaskCommit";
@@ -154,6 +155,8 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
     // panel; a modal-hosted preview (`hostZIndex` present) shows them
     // regardless of what URL the modal was opened over.
     const isModalHosted = hostZIndex != null;
+    // Outside the project there is no graph, and nothing is created in it from here (MIP-3620).
+    const outside = useIsOutsideProject(taskContent.project?.projectId, usePM.teamProjects);
     const showHeaderActions = isModalHosted || !location.pathname.includes("/workspace/chat");
     // This task as the subject of "Ask Genos about this task" (null when it has no id or nothing
     // to call it by). The conversation it opens is the task's own (MIP-1057); `project` tells the
@@ -543,6 +546,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                         with a translateY hover) so the affordance reads
                         consistently across both surfaces. */}
                     {showHeaderActions &&
+                        !outside &&
                         isPreviewMode &&
                         taskContent.id != null &&
                         taskContent.project?.projectId != null && (
@@ -615,7 +619,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                                     kind: "newTask",
                                     label: t.tasks.titleBlock.menu.newTask,
                                     icon: <AssignmentRoundedIcon sx={{ fontSize: 18 }} />,
-                                    visible: !isModalHosted,
+                                    visible: !isModalHosted && !outside,
                                     onClick: () => {
                                         useTM.handleCreateTask();
                                     },
@@ -625,7 +629,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                                     kind: "newSubTask",
                                     label: t.tasks.titleBlock.menu.newSubTask,
                                     icon: <AssignmentRoundedIcon sx={{ fontSize: 18 }} />,
-                                    visible: !isModalHosted,
+                                    visible: !isModalHosted && !outside,
                                     onClick: () => {
                                         if (
                                             taskContent.id !== undefined &&
@@ -674,7 +678,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                                     kind: "tags",
                                     label: t.tasks.titleBlock.menu.manageTags,
                                     icon: <LocalOfferRoundedIcon sx={{ fontSize: 18 }} />,
-                                    visible: !isModalHosted,
+                                    visible: !isModalHosted && !outside,
                                     onClick: () => {
                                         useTM.setOpenManageTags(true);
                                     },
@@ -733,6 +737,7 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                                     // have to change. Saved tasks only.
                                     visible:
                                         !!useSM &&
+                                        !outside &&
                                         !isMilestone &&
                                         !isSubTask &&
                                         canConvertTaskToMilestone(taskContent),

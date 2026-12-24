@@ -32,6 +32,7 @@ import { getCachedOrFetchPrStatus } from "../../../../integrations/services/prSt
 import { extractPrUrlsFromBlocks } from "../../../../integrations/utils/extractPrUrls";
 import { parsePrUrl } from "../../../../integrations/utils/parsePrUrl";
 import { joinOpenLanding, useTaskOpenLanding } from "../../../hooks/TaskOpenLandingContext";
+import { useIsOutsideProject } from "../../../hooks/useIsOutsideProject";
 import { useTaskDeliveries } from "../../../hooks/useTaskDeliveries";
 import { loadSpecificTask } from "../../../services/loadSpecificTask";
 import {
@@ -624,6 +625,11 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
         useTM.taskFieldRules?.projectId === collaboratorProjectId
             ? useTM.taskFieldRules?.ownerUserId
             : null;
+    // A saved task of a project the member is not on: the pickers that write to the project are
+    // read-only. The create form picks its own project.
+    const outside =
+        useIsOutsideProject(taskContent.project?.projectId, usePM.teamProjects) &&
+        isPreviewMode === true;
     const holderIds = collaboratorHolderIds({
         isMilestone,
         assigneeId: taskContent.assignee?.userId ?? assignee?.userId,
@@ -809,6 +815,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         <MultiMemberPicker
                             accessToken={accessToken}
+                            disabled={outside}
                             dropDisallowed={!isPreviewMode}
                             holderIds={holderIds}
                             myself={myself}
@@ -903,6 +910,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                 everything out of the block frame. */}
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
                                     <ACProjectTags
+                                        disabled={outside}
                                         isOpenTagList={isOpenTagList}
                                         projectTags={projectTags}
                                         setIsOpenTagList={setIsOpenTagList}
@@ -931,6 +939,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                         </FieldLabel>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <SprintMilestonePicker
+                                disabled={outside}
                                 milestoneId={taskContent?.milestoneId ?? null}
                                 projectId={taskContent?.project?.projectId}
                                 showMilestone={isMilestone !== true}
@@ -988,6 +997,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                         <FieldLabel isDark={isDark}>{t.tasks.fields.folder}</FieldLabel>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <MilestoneFolderPicker
+                                disabled={outside}
                                 folderId={taskContent?.folderId ?? null}
                                 projectId={taskContent?.project?.projectId}
                                 useSM={useSM}
