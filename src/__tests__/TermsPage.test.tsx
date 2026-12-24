@@ -88,6 +88,14 @@ describe("interim terms: text structure", () => {
         expect(CONTACT_EMAIL).toBe("genos.support@genosai.dev");
     });
 
+    it("forbids recording a call without the other participants' consent (Article 4)", () => {
+        const article = TERMS_ARTICLES.find((a) => a.id === "article-4");
+        expect(article?.ja.items).toContain("他の参加者の同意なく、通話を録音・録画する行為。");
+        expect(article?.en.items).toContain(
+            "Recording a call (audio or video) without the other participants' consent."
+        );
+    });
+
     it("is marked interim while the flag is set to interim", () => {
         expect(TERMS_STATUS).toBe("interim");
         expect(TERMS_INTERIM_NOTICE.ja.length).toBeGreaterThan(0);

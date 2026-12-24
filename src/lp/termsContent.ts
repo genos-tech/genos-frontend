@@ -134,6 +134,9 @@ export const TERMS_ARTICLES: TermsArticle[] = [
                 "本サービスや他の利用者の運営を妨げる行為（過度な負荷をかける行為、不正アクセス、リバースエンジニアリング、利用上限を回避する行為など）。",
                 "迷惑メールやマルウェアの送信・配布。",
                 "AI機能を使って違法又は有害なコンテンツを作成・拡散すること。",
+                // Huddles (MIP-3534): approved on 2026-12-24 (the Japanese). Published when huddles
+                // are switched on, not before.
+                "他の参加者の同意なく、通話を録音・録画する行為。",
             ],
         },
         en: {
@@ -145,6 +148,7 @@ export const TERMS_ARTICLES: TermsArticle[] = [
                 "Interfering with the Service or other users (for example, putting excessive load on it, unauthorised access, reverse engineering, or getting around usage limits).",
                 "Sending spam or distributing malware.",
                 "Using the AI features to create or spread illegal or harmful content.",
+                "Recording a call (audio or video) without the other participants' consent.",
             ],
         },
     },

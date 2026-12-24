@@ -32,6 +32,7 @@ const EXPECTED_PROCESSORS = [
     "GitHub",
     "ブラウザ提供元のプッシュ通知サービス（Apple・Google・Mozilla）",
     "Cloudflare",
+    "LiveKit",
 ];
 
 const renderPage = () =>
@@ -75,6 +76,16 @@ describe("PrivacyPage", () => {
             expect(p.ja.length).toBeGreaterThan(20);
             expect(p.en.length).toBeGreaterThan(20);
         }
+    });
+
+    it("carries the approved huddle wording for LiveKit, with 90 days, word for word", () => {
+        const livekit = PROCESSORS.find((p) => p.name === "LiveKit");
+        expect(livekit?.ja).toBe(
+            "ハドル（チャット内の音声・ビデオ通話）の中継。ハドルに参加すると、音声と、ご自身でオンにした場合のカメラの映像および共有した画面が、LiveKit のサーバーを経由して他の参加者に届きます。その際、IP アドレス、ブラウザや端末の技術的な情報、参加者と通話を区別するためのランダムな ID も LiveKit に届きます。氏名、メールアドレス、チャットの名前を ID や通話名として送ることはありません。通常は近くのサーバーが使われますが、米国を含む日本国外で処理されることがあります。当サービスはハドルの録音・録画を行いません。誰がいつどのハドルに参加したかを当サービスで記録し、90 日後に削除します。"
+        );
+        expect(livekit?.en).toBe(
+            "Carries huddles (audio and video calls in a chat). When you join a huddle, your voice, and your camera picture and shared screen if you turn them on, reach the other participants through LiveKit's servers. LiveKit also receives your IP address, technical details of your browser and device, and random IDs that tell participants and calls apart. We do not send your name, your email address or the chat's name as an ID or call name. A server near you is normally used, but the call may be processed outside Japan, including in the United States. We do not record huddles. We keep a record of who joined which huddle and when, and delete it after 90 days."
+        );
     });
 
     it("discloses the processors the page used to omit, with what they receive", () => {
