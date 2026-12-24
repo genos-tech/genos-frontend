@@ -23,7 +23,9 @@ export const BlockedPeopleSection = () => {
     const titleRef = useRef<HTMLDivElement>(null);
     if (!on || status === "idle" || status === "loading") return null;
 
-    const rows = [...people.values()].sort((x, y) => y.blockedAt.localeCompare(x.blockedAt));
+    const rows = [...people.values()].sort(
+        (x, y) => Date.parse(y.blockedAt) - Date.parse(x.blockedAt)
+    );
     const release = async ({ person }: BlockedPerson) => {
         setWorking(person.id);
         const gone = await unblock({ userId: person.id, userName: person.name });
