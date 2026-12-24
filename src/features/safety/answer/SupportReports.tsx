@@ -10,7 +10,7 @@ import type { useSupportReports } from "./useSupportReports";
 type Props = NonNullable<ReturnType<typeof useSupportReports>>;
 
 /** The reports for Genos support, above the reader's own requests. */
-export const SupportReports = ({ rows, more, loading }: Props) => {
+export const SupportReports = ({ rows, more, loading, failed }: Props) => {
     const { t } = useTranslation(withSafety);
     const a = t.safety.answer;
     return (
@@ -34,6 +34,11 @@ export const SupportReports = ({ rows, more, loading }: Props) => {
                     }
                 />
             ))}
+            {failed && (
+                <Typography color="danger" level="body-xs" role="alert" sx={{ px: 2, pt: 1 }}>
+                    {a.failed}
+                </Typography>
+            )}
             {more && (
                 <Button
                     color="neutral"

@@ -9,7 +9,7 @@ import { invisibleHitAreaSx } from "../../../components/ui/touchTargets";
 import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
 import { withSafety } from "../../../i18n/sections/safety";
-import { g } from "../../../theme/tokens";
+import { focusRing, g } from "../../../theme/tokens";
 import {
     answerReport,
     deleteReportedItem,
@@ -81,8 +81,9 @@ export const ReportAnswer = ({ report, quote, onAnswered, onStale }: Props) => {
                     color: g.text.secondary,
                     display: "flex",
                     gap: 0.5,
+                    borderRadius: g.radius.sm,
                     mt: 1,
-                    outline: "none",
+                    "&:focus-visible": focusRing,
                 }}
             >
                 <DoneIcon sx={{ fontSize: 16 }} />
