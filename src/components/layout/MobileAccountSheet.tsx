@@ -12,8 +12,8 @@ import { useColorScheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
 
 import { useAuth } from "../../context/authState";
-import { UserProfile } from "../../features/admin/components/modals/ModalUserProfile";
 import { TeamProfileDialog } from "../../features/admin/components/modals/teamProfileDialog";
+import { UserProfile } from "../../features/admin/components/modals/userProfileDialog";
 import { loadMyTeams, membershipTeams } from "../../features/admin/services/loadMyTeams";
 import { switchTeam } from "../../features/admin/services/switchTeam";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";

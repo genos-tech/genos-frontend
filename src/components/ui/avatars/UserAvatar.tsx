@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useState } from "react";
 import NotificationsPausedRoundedIcon from "@mui/icons-material/NotificationsPausedRounded";
 import { Box, Stack, Typography } from "@mui/joy";
 
-import { UserProfile } from "../../../features/admin/components/modals/ModalUserProfile";
+import { UserProfile } from "../../../features/admin/components/modals/userProfileDialog";
 import { fmt, useTranslation } from "../../../i18n";
 import { initialOf } from "../../../utils/initials";
 import { AppTooltip } from "../AppTooltip";
