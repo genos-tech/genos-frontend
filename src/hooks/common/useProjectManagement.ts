@@ -58,6 +58,10 @@ const toCurrentProject = (p: ProjectProps): ProjectProps => ({
     systemUserId: p.systemUserId,
 });
 
+/** Whether the page's address is one of this project's task pages. */
+const addressNames = (projectId: number): boolean =>
+    new RegExp(`^/workspace/tasks/project/${projectId}(/|$)`).test(window.location.pathname);
+
 // Drop the remembered "last open project" when it is the one that turned out stale.
 // A different value (another tab opened another project meanwhile) is left alone.
 const forgetLastProject = (projectId: number) => {
@@ -219,17 +223,28 @@ export const useProjectManagement = (
         // says it is gone (listed, but its tasks answer 404), forget it and move to the
         // first other project the user has joined; with none, there is no project to show.
         const pickListedProject = async (project: ProjectProps) => {
+            // Read before the pick: from then on the app writes the open project into a bare
+            // address.
+            const named = addressNames(project.projectId);
             setCurrentProject(toCurrentProject(project));
             if (!(await loadPickedProjectTasks(project.projectId))) return;
+            // Outside a project, its rows answer 404 too: the address that names it keeps it
+            // open (MIP-3702).
+            if (project.isJoined === false && named) return;
             forgetLastProject(project.projectId);
+            // The answer may be late: a project opened since (the picker, the address) stays.
+            const leaveFor = (next: ProjectProps | null) =>
+                setCurrentProject((current) =>
+                    current && current.projectId !== project.projectId ? current : next
+                );
             const next = loadedTeamProjects.find(
                 (p) => p.projectId !== project.projectId && p.isJoined === true && p.projectId
             );
             if (!next) {
-                setCurrentProject(null);
+                leaveFor(null);
                 return;
             }
-            setCurrentProject(toCurrentProject(next));
+            leaveFor(toCurrentProject(next));
             await loadPickedProjectTasks(next.projectId);
         };
 
