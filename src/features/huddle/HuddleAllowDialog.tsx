@@ -16,10 +16,12 @@ export const HuddleAllowDialog = ({ open, onClose, onDone }: Props) => {
     const steps = words[kind];
     return (
         <ModalFrame
-            hostZIndex={HUDDLE_BAR_Z_INDEX}
             open={open}
             size="sm"
             title={words.title}
+            // Under the call line, so mute and leave stay usable; over everything else, because
+            // the button that opens it is on the line and can be pressed over any dialog.
+            zIndex={HUDDLE_BAR_Z_INDEX - 1}
             actions={
                 kind === "desktop" ? undefined : (
                     <Button size="sm" onClick={onDone}>
