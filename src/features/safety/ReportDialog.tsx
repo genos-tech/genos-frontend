@@ -150,6 +150,10 @@ export const ReportDialog = ({ target, onClose }: Props) => {
                     minRows={1}
                     placeholder={r.notePlaceholder}
                     size="sm"
+                    // Joy puts the end padding on the textarea, so it would change sides
+                    // with the text's direction. On the box it stays on both.
+                    sx={{ paddingInlineEnd: "var(--Textarea-paddingInline)" }}
+                    value={note}
                     slotProps={{
                         textarea: {
                             maxLength: REPORT_NOTE_MAX,
@@ -159,10 +163,6 @@ export const ReportDialog = ({ target, onClose }: Props) => {
                             sx: { paddingInlineEnd: 0 },
                         },
                     }}
-                    // Joy puts the end padding on the textarea, so it would change sides
-                    // with the text's direction. On the box it stays on both.
-                    sx={{ paddingInlineEnd: "var(--Textarea-paddingInline)" }}
-                    value={note}
                     onChange={(event) => setNote(event.target.value)}
                 />
             </FormControl>
