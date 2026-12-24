@@ -636,8 +636,8 @@ export class NotificationManager {
         else this.raiseCard(intent);
     }
 
-    /** A card the server handed to the app in place of a push to its browser. The page may have
-     *  raised it already, for an event it heard itself. */
+    /** A card the server handed to the app: what a browser would get as a push. The page may have
+     *  raised it already, for an event it heard itself, or hear of it afterwards. */
     async showHanded(card: HandedCard): Promise<void> {
         const intent: NotificationIntent = {
             // One card per message, as for those the page raises itself.
@@ -663,6 +663,8 @@ export class NotificationManager {
             return;
         }
         this.seenIds.set(`handed:${event}`, Date.now());
+        // An Inbox item and an AI answer have the same id when the page raises them.
+        this.seenIds.set(intent.id, Date.now());
         this.raiseCard(intent);
     }
 
