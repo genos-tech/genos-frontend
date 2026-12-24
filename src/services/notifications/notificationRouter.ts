@@ -426,9 +426,13 @@ export const buildActivityIntent = (
     // `senderName` isn't declared on `ActivityMessageProps` today but
     // the wire payload carries it for the display path. Narrow cast.
     const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
-    const subjectLabel = activity.projectName
-        ? fmt(routerMessages.activityProjectLabel, { projectName: activity.projectName })
-        : labelForChatType(activity.chatType, activity.chatName);
+    // A row with a task link is about the task for someone who has no project chat to name
+    // (MIP-3596): the toast names the task by its display id.
+    const subjectLabel = activity.taskUrl
+        ? activity.displayId || labelForChatType(activity.chatType)
+        : activity.projectName
+          ? fmt(routerMessages.activityProjectLabel, { projectName: activity.projectName })
+          : labelForChatType(activity.chatType, activity.chatName);
     // Use the bot-form title when the sender is the project's system
     // user — `senderIsBot` is already computed at the top of this
     // function and reused here so the redundant-prefix fix kicks in
