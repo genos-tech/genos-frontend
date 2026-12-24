@@ -95,7 +95,7 @@ export const HeaderUserName = (props: HeaderUserNameProps) => {
     }
 
     return (
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
             {/* Avatar with styled container */}
             <Box
                 sx={{
@@ -160,8 +160,8 @@ export const HeaderUserName = (props: HeaderUserNameProps) => {
             </Box>
 
             {/* Name and status */}
-            <Stack spacing={0.25}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            <Stack spacing={0.25} sx={{ minWidth: 0 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
                     {/* Private lock icon */}
                     {chat && chat.isPrivate && (
                         <Box

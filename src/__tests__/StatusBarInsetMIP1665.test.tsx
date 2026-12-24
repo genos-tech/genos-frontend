@@ -45,8 +45,10 @@ afterEach(() => {
 describe("the shell reserves the status bar once", () => {
     const css = read("index.css");
 
-    it("defines the strip as the safe-area inset, 0 where there is none", () => {
-        expect(css).toMatch(/--app-top-inset:\s*env\(safe-area-inset-top, 0px\);/);
+    it("defines the strip as the safe-area inset, 0 where there is none, and a huddle's line", () => {
+        expect(css).toMatch(
+            /--app-top-inset:\s*calc\(env\(safe-area-inset-top, 0px\) \+ var\(--huddle-bar-h, 0px\)\);/
+        );
     });
 
     it("pads the body by it, so every page starts below the status bar", () => {

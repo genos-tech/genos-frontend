@@ -18,7 +18,9 @@ import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { refuseCreateTaskInArchivedChat } from "../../../archive/createTaskGuard";
+import { HuddleButton } from "../../../huddle/HuddleButton";
 import { useMarkAllChatActivityRead } from "../../hooks/useMarkAllChatActivityRead";
+import { chatDisplayName } from "../../utils/chatDisplayName";
 import { HeaderUserName } from "./HeaderUserName";
 
 // Theme-aware styling - Indigo/Blue theme for chat
@@ -108,6 +110,16 @@ export const SubChatPaneHeader = (props: SubChatPaneHeaderProps) => {
     };
 
     const subChat = useCM.currentSubChat;
+    // The row of the list carries the members a multi-person chat is named after.
+    const huddleName = subChat
+        ? chatDisplayName(
+              useCM.allChats.find(
+                  (c) => c.chatId === subChat.chatId && c.chatType === subChat.chatType
+              ) ?? subChat,
+              myself,
+              useTEM.teamMemberProfiles
+          )
+        : "";
     const { markAllAsRead } = useMarkAllChatActivityRead({ myself, useCM });
 
     // PUNCH LIST (v3 chatId migration): `subChat.chatId` is `string`
@@ -161,6 +173,11 @@ export const SubChatPaneHeader = (props: SubChatPaneHeaderProps) => {
             </Stack>
 
             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                {/* Start or join the chat's huddle (MIP-3532) */}
+                {subChat && (
+                    <HuddleButton chat={subChat} chatName={huddleName} isSelfChat={isYou} />
+                )}
+
                 {/* Mark all activity in this chat as read */}
                 {subChat && unreadActivityCount > 0 && (
                     <AppTooltip size="sm" title={t.chat.headers.markAllReadAria}>

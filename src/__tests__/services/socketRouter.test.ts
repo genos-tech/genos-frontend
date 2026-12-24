@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleV3ActivitiesRead } from "../../features/chat/services/handleV3ActivitiesRead";
 import { handleV3Activity } from "../../features/chat/services/handleV3Activity";
+import { liveHuddleIn } from "../../features/huddle/liveHuddles";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import { CHANNEL_APPEARED_DEBOUNCE_MS } from "../../services/channel/channelAppeared";
 import { channelService } from "../../services/channel/channelService";
@@ -126,7 +127,7 @@ describe("registerSocketRouter", () => {
         expect(V3_NAMESPACE).toBe("/v3");
     });
 
-    it("registers exactly one handler per server event (27 events)", () => {
+    it("registers exactly one handler per server event (30 events)", () => {
         const expected = [
             "message.created",
             "message.updated",
@@ -155,10 +156,29 @@ describe("registerSocketRouter", () => {
             "inbox.changed",
             "todo.changed",
             "resync.error",
+            "huddle.started",
+            "huddle.updated",
+            "huddle.ended",
         ];
         expect([...env.handlers.keys()].sort()).toEqual([...expected].sort());
         expect(env.socket.on).toHaveBeenCalledTimes(expected.length);
-        expect(expected).toHaveLength(27);
+        expect(expected).toHaveLength(30);
+    });
+
+    // ---- huddle.* (MIP-3532) ----------------------------------------------
+
+    it("huddle events reach the live markers", () => {
+        const huddle = (...ids: string[]) => ({
+            huddleId: "h1",
+            channelId: "c1",
+            participants: ids.map((userId) => ({ id: `p-${userId}`, userId })),
+        });
+        env.fire("huddle.started", huddle("ann"));
+        expect(liveHuddleIn("c1")?.participants).toHaveLength(1);
+        env.fire("huddle.updated", huddle("ann", "bob"));
+        expect(liveHuddleIn("c1")?.participants).toHaveLength(2);
+        env.fire("huddle.ended", huddle());
+        expect(liveHuddleIn("c1")).toBeUndefined();
     });
 
     // ---- inbox.changed (MIP-1627) -----------------------------------------
@@ -538,13 +558,13 @@ describe("registerSocketRouter", () => {
         }
     });
 
-    it("a second registerSocketRouter call is independent: its teardown removes only its own 27 handlers", () => {
+    it("a second registerSocketRouter call is independent: its teardown removes only its own 30 handlers", () => {
         // Sanity: registering twice produces independent handler sets; the
         // second registration's teardown only removes its own handlers.
         const env2 = makeFakeSocket();
         const teardown2 = registerSocketRouter(env2.socket);
-        expect(env2.socket.on).toHaveBeenCalledTimes(27);
+        expect(env2.socket.on).toHaveBeenCalledTimes(30);
         teardown2();
-        expect(env2.socket.off).toHaveBeenCalledTimes(27);
+        expect(env2.socket.off).toHaveBeenCalledTimes(30);
     });
 });

@@ -46,7 +46,7 @@ export const SpotlightOverlay = ({ isOpen, onClose, ...contentProps }: Props) =>
                 // Sit closer to the top on mobile so the overlay uses
                 // more of the (already cramped) viewport, and clears
                 // the iPhone notch / status bar.
-                pt: { xs: "calc(env(safe-area-inset-top, 0px) + 12px)", sm: "12vh" },
+                pt: { xs: "calc(var(--app-top-inset) + 12px)", sm: "12vh" },
                 px: { xs: 1, sm: 0 },
                 background: g.scrim,
                 backdropFilter: covered ? "none" : "blur(2px)",
@@ -67,7 +67,7 @@ export const SpotlightOverlay = ({ isOpen, onClose, ...contentProps }: Props) =>
                     // Reserve room for the BottomTabBar so the overlay's
                     // bottom edge doesn't slide under it on mobile.
                     maxHeight: {
-                        xs: "calc(100dvh - 24px - var(--BottomTabBar-height, 60px) - env(safe-area-inset-top, 0px))",
+                        xs: "calc(100dvh - 24px - var(--BottomTabBar-height, 60px) - var(--app-top-inset))",
                         sm: "70vh",
                     },
                     display: "flex",

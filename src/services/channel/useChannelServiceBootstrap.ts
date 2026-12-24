@@ -26,6 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
+import { refreshLiveHuddles } from "../../features/huddle/liveHuddles";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSocketTokenRebind";
 import { setMediaAccessToken } from "../../utils/mediaAuth";
@@ -167,6 +168,8 @@ export function useChannelServiceBootstrap(
             const session = `${userId}:${teamId}`;
             if (connectedFor.current === session) void requestInboxResync("reconnect");
             connectedFor.current = session;
+            // The chats' rooms are joined now; what a huddle did before that was not sent here.
+            void refreshLiveHuddles();
             if (!hasConnectedBefore) {
                 hasConnectedBefore = true;
                 // Even on first connect, flush any pending messages

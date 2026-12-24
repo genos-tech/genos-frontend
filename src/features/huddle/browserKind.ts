@@ -1,0 +1,20 @@
+export type BrowserKind = "chrome" | "firefox" | "safari" | "ios" | "desktop";
+
+/** Which steps allow the microphone here. Edge, Android and the rest do as Chrome does. */
+export const browserKind = (
+    agent: string = navigator.userAgent,
+    touchPoints: number = navigator.maxTouchPoints
+): BrowserKind => {
+    if (window.genosDesktop) return "desktop";
+    // An iPad says it is a Mac, and has a touch screen. Every iPhone browser asks the phone.
+    if (/iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && touchPoints > 1))
+        return "ios";
+    if (/Firefox\//.test(agent)) return "firefox";
+    if (/Safari\//.test(agent) && !/Chrome\/|Chromium\/|Edg\//.test(agent)) return "safari";
+    return "chrome";
+};
+
+/** Phones have no way to share a screen from a browser, even where the function exists. */
+export const canShareScreen = (): boolean =>
+    typeof navigator.mediaDevices?.getDisplayMedia === "function" &&
+    !window.matchMedia("(hover: none) and (pointer: coarse)").matches;
