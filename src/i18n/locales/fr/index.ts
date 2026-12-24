@@ -4270,7 +4270,7 @@ export const fr: DeepPartial<FullMessages> = {
             openInNotes: "Ouvrir dans Notes",
             deleteNote: "Supprimer la note",
             shareEllipsis: "Partager…",
-            importMarkdown: "Importer une démarque…",
+            importMarkdown: "Importer du Markdown…",
             exportMarkdown: "Exporter en Markdown",
             reloadPage: "Recharger la page",
             openTask: "Ouvrir la tâche",
@@ -4338,7 +4338,7 @@ export const fr: DeepPartial<FullMessages> = {
             },
         },
         importMd: {
-            heading: "Importer une démarque",
+            heading: "Importer du Markdown",
             importNote: "Importer la note",
             chooseFile: "Choisissez un fichier .md…",
             titleLabel: "Titre de la note",
@@ -4351,8 +4351,8 @@ export const fr: DeepPartial<FullMessages> = {
             modeFolder: "Dossier entier",
             chooseFolder: "Choisissez un dossier…",
             folderHint:
-                "Chaque sous-dossier devient un dossier de notes et chaque fichier de démarque devient une note à l'intérieur. Les identifiants de page de Notion sont supprimés des noms et les images sont importées avec les pages.",
-            planEmpty: "Ce dossier ne contient aucun fichier de démarque.",
+                "Chaque sous-dossier devient un dossier de notes et chaque fichier Markdown devient une note à l'intérieur. Les identifiants de page de Notion sont supprimés des noms et les images sont importées avec les pages.",
+            planEmpty: "Ce dossier ne contient aucun fichier Markdown.",
             planSummary: "Dossiers {folders}, notes {notes}",
             previewHeading: "Ce qui sera créé",
             previewMore: "…et {count} plus",
