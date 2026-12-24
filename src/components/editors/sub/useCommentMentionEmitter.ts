@@ -9,6 +9,7 @@ import {
     extractCommentMentions,
 } from "./commentMentions";
 import { CommentApiAuth, deleteCommentActivities } from "./deleteCommentActivities";
+import { updateCommentActivityLine } from "./updateCommentActivityLine";
 
 // ─────────────────────────────────────────────────────────────────────────
 // Wraps a BlockNote `YjsThreadStore`'s write methods so that committing a
@@ -17,7 +18,8 @@ import { CommentApiAuth, deleteCommentActivities } from "./deleteCommentActiviti
 // `sendUpdatedSpecificTask` / `emitNoteMention`.
 //
 // The delete methods are wrapped too: after a comment or a thread is deleted, the API is told
-// the ids so the rows that announced them go (`deleteCommentActivities`).
+// the ids so the rows that announced them go (`deleteCommentActivities`). After an edit that
+// changes the first line, it is told the new one, for the same rows (`updateCommentActivityLine`).
 //
 // TWO emits ride the create / edit wrappers:
 //   1. The MENTION emit (`emitCommentMention`) — fires on every write (create
@@ -214,6 +216,15 @@ export const useCommentMentionEmitter = ({
                 body: options.comment?.body,
                 prevBody,
             });
+            const firstLine = commentFirstLine(options.comment?.body);
+            if (firstLine !== commentFirstLine(prevBody)) {
+                updateCommentActivityLine(
+                    getHost(),
+                    options.commentId,
+                    firstLine,
+                    authRef.current
+                );
+            }
         };
 
         const origDeleteComment = store.deleteComment;
