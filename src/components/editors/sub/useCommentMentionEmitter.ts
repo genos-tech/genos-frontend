@@ -222,7 +222,7 @@ export const useCommentMentionEmitter = ({
                     getHost(),
                     options.commentId,
                     firstLine,
-                    authRef.current
+                    () => authRef.current
                 );
             }
         };
