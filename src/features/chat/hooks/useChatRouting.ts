@@ -24,6 +24,7 @@ import {
     threadUrlToken,
 } from "../utils/threadMemory";
 import { threadProjectId } from "../utils/threadProjectId";
+import { threadTaskMessage } from "../utils/threadTask";
 
 type UseChatRoutingProps = {
     useCM: ChatManagementState;
@@ -182,6 +183,7 @@ export const useChatRouting = ({ useCM, useTM, myself, isActiveRoute }: UseChatR
 
             // Keys sorted alphabetically per `sort-keys`.
             const firstMessage = threadMessages[0];
+            const taskSource = threadTaskMessage(threadMessages) ?? firstMessage;
             const newThread: ThreadProps = {
                 chatId,
                 chatName,
@@ -189,9 +191,9 @@ export const useChatRouting = ({ useCM, useTM, myself, isActiveRoute }: UseChatR
                 dmPartnerUser,
                 messages: threadMessages,
                 moveToSpecificIndex: undefined,
-                project: firstMessage.project,
-                taskExist: firstMessage.taskExist,
-                taskId: firstMessage.taskId || null,
+                project: taskSource.project,
+                taskExist: taskSource.taskExist,
+                taskId: taskSource.taskId || null,
                 threadId: useTaskIdAsThreadId ? firstMessage.threadId : threadId,
                 TSLastMessage: getLocalCurrentTimestamp(),
             };
@@ -223,10 +225,10 @@ export const useChatRouting = ({ useCM, useTM, myself, isActiveRoute }: UseChatR
                 setTimeout(applyThread, 250);
             }
 
-            if (newThread.taskExist === true && firstMessage.taskId) {
+            if (newThread.taskExist === true && newThread.taskId) {
                 useTM.setCurrentPreviewTaskId(
-                    firstMessage.taskId,
-                    threadProjectId(chatId, firstMessage.project, [
+                    newThread.taskId,
+                    threadProjectId(chatId, newThread.project, [
                         useCM.currentMainChat,
                         ...useCM.allChats,
                     ])

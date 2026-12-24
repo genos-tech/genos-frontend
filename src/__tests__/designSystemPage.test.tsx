@@ -24,7 +24,9 @@ const renderPage = () =>
 const wrapper = (container: HTMLElement) =>
     container.querySelector("[data-g-theme] > header")!.parentElement!;
 
-describe("DesignSystemPage", () => {
+// Each case renders the whole review page, which is one render that cannot be split: about a
+// second on an idle machine and several on a busy one, so the default 5 s is too little.
+describe("DesignSystemPage", { timeout: 30_000 }, () => {
     it("renders every section and one cell per theme × mode", () => {
         const { container } = renderPage();
         for (const title of [
