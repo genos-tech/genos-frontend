@@ -170,8 +170,6 @@ const header = (over: Partial<React.ComponentProps<typeof BubbleUserName>> = {})
                 sender={sender}
                 taskId={null}
                 taskStatus={null}
-                tsSent="2026-11-15T09:12:00Z"
-                tsUpdated="2026-11-15T09:12:00Z"
                 {...over}
             />
         </CssVarsProvider>

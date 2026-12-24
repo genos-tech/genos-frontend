@@ -24,8 +24,6 @@ const mount = (over: Partial<React.ComponentProps<typeof BubbleUserName>> = {}) 
                 sender={sender}
                 taskId={null}
                 taskStatus={null}
-                tsSent="2026-07-20T09:12:00Z"
-                tsUpdated="2026-07-20T09:12:00Z"
                 {...over}
             />
         </CssVarsProvider>
@@ -39,7 +37,7 @@ describe("BubbleUserName", () => {
     });
 
     it("says Edited (localized) after the time when it was edited", () => {
-        mount({ tsUpdated: "2026-07-20T09:30:00Z" });
+        mount({ editedAt: "2026-07-20T09:30:00Z" });
         expect(screen.getByText("Jul 20, 09:12 Edited")).toBeInTheDocument();
     });
 

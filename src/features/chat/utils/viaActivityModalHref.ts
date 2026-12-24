@@ -8,6 +8,7 @@ import type { ActivityMessageProps, AllChatProps } from "../../../types/chat";
 import type { ChatNoteProps, MyNoteProps, TaskNoteProps } from "../../../types/notes";
 import { isV3Uuid } from "../../../utils/legacyId";
 import { taskNotePath } from "../../../utils/note";
+import { activityTaskHref } from "./activityTaskLink";
 import { resolveV3ThreadRootUuid } from "./channelIdResolvers";
 
 const CHAT_SLUGS: Record<number, string> = { 1: "dm", 2: "gm", 3: "pm", 4: "mdm" };
@@ -20,6 +21,13 @@ const taskHref = (projectId: number, taskId: number, commentId?: number): string
  *  still carries the app's mark. */
 export const isViaAiCard = (activity: ActivityMessageProps): boolean =>
     !!(activity.viaAi || activity.viaApp);
+
+/** The feed row's React key. A card that opens a modal keeps its row when marked read, so closing
+ *  the modal can give it the focus back (MIP-1755). */
+export const activityRowKey = (activity: ActivityMessageProps): string =>
+    isViaAiCard(activity) || activityTaskHref(activity)
+        ? activity.activityId
+        : `${activity.activityId}-${activity.isRead}`;
 
 /** A task body, a task comment, a chat message or a thread reply. Notes need the note itself:
  *  see `noteModalHref`. */

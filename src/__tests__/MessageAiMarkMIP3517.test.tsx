@@ -132,8 +132,6 @@ const header = (props: { viaAi?: boolean; isSimpleBubble?: boolean; chatType?: n
                 sender={sender}
                 taskId={props.chatType === 3 ? 4 : null}
                 taskStatus={null}
-                tsSent="2026-11-15T09:12:00Z"
-                tsUpdated="2026-11-15T09:12:00Z"
                 viaAi={props.viaAi}
             />
         </CssVarsProvider>
@@ -171,8 +169,6 @@ describe("the message header", () => {
                         sender={sender}
                         taskId={null}
                         taskStatus={null}
-                        tsSent="2026-11-15T09:12:00Z"
-                        tsUpdated="2026-11-15T09:12:00Z"
                         viaAi
                     />
                 </div>

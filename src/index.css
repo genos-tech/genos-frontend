@@ -147,6 +147,15 @@
            push the composer a tab bar's height above the keyboard. */
         --mobile-bottom-inset: max(var(--BottomTabBar-height), var(--keyboard-inset));
 
+        /* The same for a screen the analytics banner lies on: while it is unanswered it sits
+           on top of the tab bar and publishes its height as `--app-consent-h` (MIP-3542).
+           Inside the `max()`: an open keyboard covers the banner along with the bar. Modals
+           and sheets paint over the banner, so they keep to `--mobile-bottom-inset`. */
+        --app-screen-bottom-inset: max(
+            var(--BottomTabBar-height) + var(--app-consent-h, 0px),
+            var(--keyboard-inset)
+        );
+
         /* The strip the phone's own status bar (clock, battery, Dynamic Island) covers. The app is
            an installed home-screen app with `viewport-fit=cover`, so the page is drawn edge to edge
            and this strip is part of it: a header at `top: 0` sat under the status bar and could not

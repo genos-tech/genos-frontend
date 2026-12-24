@@ -18,6 +18,7 @@ import { channelService } from "../../../services/channel/channelService";
 import type { UserProps } from "../../../types/admin";
 import type { ActivityMessageProps } from "../../../types/chat";
 import { viaSourceFromVia, type ViaApp } from "../../tasks/utils/viaSource";
+import { taskUrlOf } from "../utils/activityTaskLink";
 import { AI_APP_SURFACE, parseAiAppNotice } from "../utils/aiAppNotice";
 import { derivePreviewMediaKind } from "../utils/common";
 
@@ -344,6 +345,7 @@ export function v3ActivityToLegacy(a: V3ActivityWire, myself: UserProps): Activi
         // as real-user task comments, not bot lifecycle bubbles.
         isTaskComment: !!(msg.metadata && (msg.metadata as Record<string, unknown>).taskCommentId),
         ...taskCommentIdOf(msg.metadata),
+        ...taskUrlOf(a.meta),
         ...viaAppOf(a.meta),
     } as ActivityMessageProps;
 }
