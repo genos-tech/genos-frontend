@@ -560,11 +560,15 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
                 // say it the way the URL path does (`useChatRouting`): null (MIP-1422).
                 taskId: taskSource?.taskId ?? (activity.taskId || null),
                 messages: threadMessages,
-                project: {
-                    projectId: activity.projectId || -1,
-                    projectName: activity.projectName || "",
-                    projectTags: [],
-                },
+                // A DM or group chat has no project. A made-up id here would be read as the
+                // task's project, and the header and the panel could not load the task.
+                project: activity.projectId
+                    ? {
+                          projectId: activity.projectId,
+                          projectName: activity.projectName || "",
+                          projectTags: [],
+                      }
+                    : undefined,
                 TSLastMessage: getLocalCurrentTimestamp(),
                 taskExist: taskSource?.taskExist ?? false,
                 moveToSpecificIndex: activity.threadMessageUniqueKey,

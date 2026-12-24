@@ -164,6 +164,12 @@ describe.each([
         expect(useTM.setCurrentPreviewTaskId).toHaveBeenCalledWith(11);
     });
 
+    it("names no project for it, as a DM has none", async () => {
+        thread.messages = [root, plainReply, card];
+        const { useCM } = await open();
+        expect(useCM.setCurrentThreadChat.mock.calls[0][0].project?.projectId).toBeUndefined();
+    });
+
     it("selects none when no message names a task", async () => {
         thread.messages = [root, plainReply];
         const { useCM, useTM } = await open();
