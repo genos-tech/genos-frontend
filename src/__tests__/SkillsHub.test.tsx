@@ -10,7 +10,7 @@
 
 import { forwardRef, useImperativeHandle } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -546,6 +546,34 @@ describe("publishing to the Hub", () => {
         expect(success).not.toHaveBeenCalledWith("Published to the Hub.");
         // The page shows the same sentence, without "Reason:".
         expect(await screen.findByText(approved, { selector: "p" })).toBeInTheDocument();
+    });
+
+    // MIP-3713: the tick box asks the author to agree, so the text must be one click away.
+    it("links the tick box to Article 6 of the terms, in a new tab", async () => {
+        vi.mocked(api.fetchPublishCheck).mockResolvedValue(check({ handle: "ana-lopez" }));
+        await openDialog();
+        const dialog = await screen.findByRole("dialog");
+        const box = await within(dialog).findByRole("checkbox");
+        const link = within(dialog).getByRole("link", { name: /^Terms, Article 6/ });
+        expect(link).toHaveAttribute("href", "/terms#article-6");
+        expect(link).toHaveAttribute("target", "_blank");
+        expect(link).toHaveAttribute("rel", "noopener noreferrer");
+        // jsdom moves the spaces around inline elements; the words and their order are the point.
+        expect(link).toHaveAccessibleName(/^Terms, Article 6 ?\(opens in a new tab\)$/);
+        expect(box.closest(".MuiCheckbox-root")?.textContent).toBe(
+            "I wrote this skill or may share it, and I agree to the terms for published skills (Terms, Article 6 (opens in a new tab))."
+        );
+        // Joy lays an invisible layer over the whole row: the link has to sit above it (MIP-1581).
+        const layer = dialog.querySelector(".MuiCheckbox-action") as HTMLElement;
+        expect(Number(getComputedStyle(link).zIndex)).toBeGreaterThan(
+            Number(getComputedStyle(layer).zIndex)
+        );
+        // Reading the terms is not agreeing to them. (fireEvent: a browser skips the label's
+        // activation for a link inside it, user-event does not.)
+        fireEvent.click(link);
+        expect(box).not.toBeChecked();
+        expect(within(dialog).getByRole("button", { name: "Publish" })).toBeDisabled();
+        expect(api.publishToHub).not.toHaveBeenCalled();
     });
 
     it("does not ask for a handle again once there is one", async () => {

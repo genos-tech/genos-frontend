@@ -52,14 +52,18 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * TODO(owner): the "AI アプリの呼び出しログ" / "AI-app call log" paragraph
  *   (MIP-2007, decision D2 of MIP-1998) is a DRAFT for counsel; the Japanese
  *   needs a native legal reader. It must merge before the log is switched on.
- * TODO(owner): add an effective / last-updated date when the text is
- *   approved. None is shown (it is a legal fact the owner sets).
+ * The "last updated" date under the title (`LAST_UPDATED_JA` / `_EN`, approved by
+ * Ken on 2026-12-24, MIP-3663) is the day of the newest change to the text:
+ * move it with every such change.
  * TODO(owner): hosting region, vendor retention, signed DPAs,
  *   compliance regimes: not stated because not verified.
  * Decided (owner): MIP-767 Stripe keeps the customer email (needed for
  *   receipts and Checkout); Stripe customer and billing history are kept
  *   at account deletion (2026-11-02, MIP-874).
  */
+
+const LAST_UPDATED_JA = "最終更新日：2026年12月24日";
+const LAST_UPDATED_EN = "Last updated: December 24, 2026";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -386,6 +390,12 @@ export default function PrivacyPage() {
                             <p className="lp-body" lang="en">
                                 Privacy policy — the Japanese text is operative; an English summary
                                 follows.
+                            </p>
+                            <p className="lp-small" lang="ja">
+                                {LAST_UPDATED_JA}
+                            </p>
+                            <p className="lp-small" lang="en">
+                                {LAST_UPDATED_EN}
                             </p>
                         </div>
                     </header>
