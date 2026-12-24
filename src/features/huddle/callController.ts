@@ -7,7 +7,7 @@ import { toast } from "../../components/ui/feedback/toastStore";
 import { getMessages } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { callState, patchCall, setCallState } from "./callStore";
-import { fetchLiveHuddles, HuddleRefused, requestJoin } from "./huddleApi";
+import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "./huddleApi";
 import { createHuddleRoom, DeviceFailed, type CloseReason, type HuddleRoom } from "./huddleRoom";
 import {
     huddleSession,
@@ -95,14 +95,37 @@ const watchAlone = (isAlone: boolean) => {
     if (!isAlone) {
         clearTimeout(alone);
         if (call.aloneSince !== null) patchCall({ aloneSince: null });
-    } else if (call.aloneSince === null) stayAlone();
+    } else if (call.aloneSince === null) countAlone();
 };
 
-/** The ten minutes start (again). */
-export const stayAlone = () => {
+/** The ten minutes as this tab counts them, from `since`. */
+const countAlone = (since = Date.now()) => {
     clearTimeout(alone);
-    patchCall({ aloneSince: Date.now() });
-    alone = setTimeout(() => finish(words().over.alone), ALONE_ENDS_MS);
+    patchCall({ aloneSince: since });
+    alone = setTimeout(() => finish(words().over.alone), since + ALONE_ENDS_MS - Date.now());
+};
+
+/**
+ * "Stay": the ten minutes start again, here and on the server, which ends the call by its own count
+ * (MIP-3704). When the server did not take it, the time that was left comes back, and it is said.
+ */
+export const stayAlone = async (): Promise<void> => {
+    const { call } = callState();
+    if (!call || call.aloneSince === null) return;
+    const before = call.aloneSince;
+    const since = Date.now();
+    countAlone(since);
+    try {
+        await requestStay(huddleSession()?.accessToken ?? null, call.huddleId);
+    } catch {
+        const now = callState().call;
+        // Nothing to say when the call is over or elsewhere, or somebody came.
+        if (now?.huddleId !== call.huddleId || now.phase === "moved") return;
+        if (now.phase === "connected" && now.aloneSince === null) return;
+        toast.error(words().messages.stayFailed, { id: "huddle" });
+        // Not after a reconnect: the count that runs then is a newer one.
+        if (now.aloneSince === since) countAlone(before);
+    }
 };
 
 const dropLine = () => {

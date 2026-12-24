@@ -70,6 +70,21 @@ export const fetchLiveHuddles = async (
     }
 };
 
+/** Longer than this and the person is told that "Stay" did not work. */
+const STAY_TIMEOUT_MS = 15_000;
+
+/**
+ * "Stay": the server's ten minutes alone start again (MIP-3704). Throws when it did not take it,
+ * also on a server that has no such route yet.
+ */
+export const requestStay = async (accessToken: string | null, huddleId: string): Promise<void> => {
+    await client(accessToken).post(
+        `${v3ApiBaseURL()}/api/v3/huddles/${huddleId}/stay/`,
+        {},
+        { suppressErrorToast: true, timeout: STAY_TIMEOUT_MS }
+    );
+};
+
 /** Starts the chat's huddle, or joins the one that runs. Throws `HuddleRefused`. */
 export const requestJoin = async (
     accessToken: string | null,

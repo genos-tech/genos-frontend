@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { ALONE_ENDS_MS, join, leave, rejoin, stayAlone, toggleDevice } from "../callController";
 import { callState, resetCallState } from "../callStore";
-import { fetchLiveHuddles, HuddleRefused, requestJoin } from "../huddleApi";
+import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "../huddleApi";
 import { createHuddleRoom, DeviceFailed, type RoomEvents, type RoomPerson } from "../huddleRoom";
 import { noteHuddle, noteHuddleEnded, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
 import type { JoinAnswer } from "../types";
@@ -20,6 +20,7 @@ vi.mock("../huddleApi", async (original) => ({
     ...(await original<typeof import("../huddleApi")>()),
     fetchLiveHuddles: vi.fn(),
     requestJoin: vi.fn(),
+    requestStay: vi.fn(),
 }));
 vi.mock("../../admin/services/getMyProfile", () => ({
     getMyProfile: vi.fn().mockResolvedValue({ isDemo: false }),
@@ -27,6 +28,7 @@ vi.mock("../../admin/services/getMyProfile", () => ({
 
 const ask = vi.mocked(requestJoin);
 const list = vi.mocked(fetchLiveHuddles);
+const stay = vi.mocked(requestStay);
 
 type FakeRoom = {
     events: RoomEvents;
@@ -78,6 +80,7 @@ beforeEach(() => {
     setHuddleSession({ accessToken: "t", userId: "me" });
     ask.mockReset().mockImplementation(async (_token, channelId) => answer(channelId));
     list.mockReset().mockResolvedValue([answer().huddle]);
+    stay.mockReset().mockResolvedValue(undefined);
     vi.mocked(createHuddleRoom).mockImplementation((events) => {
         const fake: FakeRoom & { people: () => RoomPerson[]; startSound: () => Promise<void> } = {
             events,
@@ -303,11 +306,60 @@ describe("alone", () => {
         });
     });
 
-    it("'Stay' starts the ten minutes again", async () => {
+    it("'Stay' starts the ten minutes again, here and on the server", async () => {
+        expect(stay).not.toHaveBeenCalled(); // coming to be alone tells the server nothing
         await vi.advanceTimersByTimeAsync(ALONE_ENDS_MS - 1000);
-        stayAlone();
+        await stayAlone();
+        expect(stay).toHaveBeenCalledExactlyOnceWith("t", "h1");
         await vi.advanceTimersByTimeAsync(ALONE_ENDS_MS - 1000);
         expect(call()).not.toBeNull();
+        expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    it("a 'Stay' the server did not take is said, and the time that was left comes back", async () => {
+        const since = call()?.aloneSince;
+        stay.mockRejectedValue({ response: { status: 404 } });
+        await vi.advanceTimersByTimeAsync(ALONE_ENDS_MS - 60_000);
+        await stayAlone();
+        expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("keep the call open"), {
+            id: "huddle",
+        });
+        expect(call()?.aloneSince).toBe(since);
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(call()).toBeNull();
+    });
+
+    it("a failed 'Stay' after somebody came says nothing", async () => {
+        let fail: (error: Error) => void = () => undefined;
+        stay.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+        const pressed = stayAlone();
+        others("p-ann");
+        fail(new Error("Network Error"));
+        await pressed;
+        expect(toast.error).not.toHaveBeenCalled();
+        expect(call()?.aloneSince).toBeNull();
+    });
+
+    it("a 'Stay' that fails while the connection is broken is still said", async () => {
+        let fail: (error: Error) => void = () => undefined;
+        stay.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+        const pressed = stayAlone();
+        room().events.onReconnecting();
+        fail(new Error("Network Error"));
+        await pressed;
+        expect(toast.error).toHaveBeenCalledOnce();
+        expect(call()).toMatchObject({ phase: "reconnecting", aloneSince: null });
+    });
+
+    it("a failed 'Stay' after I left says nothing", async () => {
+        let fail: (error: Error) => void = () => undefined;
+        stay.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+        const pressed = stayAlone();
+        leave();
+        fail(new Error("Network Error"));
+        await pressed;
+        expect(toast.error).not.toHaveBeenCalled();
+        expect(call()).toBeNull();
     });
 
     it("somebody comes: no end", async () => {

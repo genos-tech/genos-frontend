@@ -7119,6 +7119,7 @@ export const hi: DeepPartial<FullMessages> = {
             connecting: "कनेक्ट हो रहा है…",
             alone: "यहाँ सिर्फ़ आप हैं। {minutes} मिनट में खत्म होगा",
             stay: "बने रहें",
+            stayFailed: "हडल खुला नहीं रखा जा सका। फिर कोशिश करें।",
             lost: "कनेक्शन टूट गया। फिर से जुड़ रहा है…",
             lostStopped: "कनेक्शन टूट गया।",
             rejoin: "फिर से जुड़ें",
