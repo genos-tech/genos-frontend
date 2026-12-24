@@ -17,6 +17,7 @@ import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
 import { taskNotePath } from "../../../../utils/note";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { NoteHeaderActions } from "../../common/components/NoteHeaderActions";
 import { NoteTabStrip } from "../../common/components/NoteTabStrip";
 import { useTaskPreview } from "../../common/hooks/useTaskPreview";
@@ -192,7 +193,7 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
     const handleCopyNoteLink = useCallback(async () => {
         if (useNM.currentTaskNote) {
             const note = useNM.currentTaskNote;
-            const noteUrl = `${window.location.origin}${taskNotePath(note.projectId, note.taskId, note.noteId)}`;
+            const noteUrl = siteUrl(taskNotePath(note.projectId, note.taskId, note.noteId));
             try {
                 await navigator.clipboard.writeText(noteUrl);
             } catch (err) {

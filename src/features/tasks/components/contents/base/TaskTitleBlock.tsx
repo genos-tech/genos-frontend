@@ -43,6 +43,7 @@ import { useNotificationsContext } from "../../../../../services/notifications/n
 import { g } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import { TaskProps } from "../../../../../types/tasks";
+import { siteUrl } from "../../../../../utils/siteUrl";
 import { askGenosMenuItem } from "../../../../spotlight/askGenosMenuItem";
 import { askGenosTaskRequest } from "../../../../taskAsk/taskAskLink";
 import { LazyTaskDiagram } from "../../../diagram/components/LazyTaskDiagram";
@@ -573,7 +574,9 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
                                     icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
                                     onClick: async () => {
                                         if (taskContent.project && taskContent.id) {
-                                            const taskUrl = `${window.location.origin}/workspace/tasks/project/${taskContent.project.projectId}/task/${taskContent.id}`;
+                                            const taskUrl = siteUrl(
+                                                `/workspace/tasks/project/${taskContent.project.projectId}/task/${taskContent.id}`
+                                            );
                                             try {
                                                 await navigator.clipboard.writeText(taskUrl);
                                             } catch (err) {

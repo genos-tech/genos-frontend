@@ -409,7 +409,8 @@ describe("how the loader looks", () => {
         expect(css).toContain("position:fixed");
         expect(css).toContain("inset-inline-start:var(--Sidebar-width, 68px)");
         expect(css).toContain("inset-inline-end:0");
-        expect(css).toContain("top:0");
+        // 0, except below the window strip of the Mac app (MIP-3737).
+        expect(css).toContain("top:var(--window-strip-h, 0px)");
         expect(css).toContain("bottom:0");
         // Above the Homes, below the tab bar (1200) and the modals (1300).
         expect(css).toContain("z-index:1100");

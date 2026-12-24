@@ -40,7 +40,9 @@ describe("the body scrolls below the title row", () => {
         // Margin, not padding: padding is inside the scrollport, so text would scroll into it.
         expect(body).toContain("margin-top: var(--note-header-h);");
         // The same total height as before (margin + height = 92dvh), so the page does not grow.
-        expect(body).toContain("height: calc(92dvh - var(--note-header-h));");
+        expect(body).toContain(
+            "height: calc(92dvh - var(--note-header-h) - var(--window-strip-h, 0px));"
+        );
         expect(body).toContain("overflow-y: scroll;");
     });
 
@@ -64,7 +66,9 @@ describe("the body scrolls below the title row", () => {
     });
 
     it("a phone's rule and the mobile editor pool take the header off their heights too", () => {
-        expect(css).toMatch(/height:\s*calc\(85dvh - var\(--note-header-h\)\);/);
+        expect(css).toMatch(
+            /height:\s*calc\(85dvh - var\(--note-header-h\) - var\(--window-strip-h, 0px\)\);/
+        );
         expect(css).toMatch(
             /\.note-editor-pool-fill \.bn-note-body-box-light \.bn-editor,\s*\.note-editor-pool-fill \.bn-note-body-box-dark \.bn-editor\s*\{\s*height:\s*calc\(100% - var\(--note-header-h\)\);/
         );
