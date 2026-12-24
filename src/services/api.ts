@@ -66,6 +66,12 @@ export const whenApiAnswers = (run: () => void): void => {
     window.addEventListener("online", once);
 };
 
+/** Drop what waits for the API: after a sign-out it is the last person's. */
+export const forgetApiWaiting = (): void => {
+    _awaitingAnswer.forEach((once) => window.removeEventListener("online", once));
+    _awaitingAnswer.clear();
+};
+
 /**
  * Only the archived toast, for an instance that keeps its own error handling (the v3 channel
  * service, MIP-1933). A 409 with `code: "archived"` shows the archived sentence; every other

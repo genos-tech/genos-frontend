@@ -13,6 +13,7 @@ import * as Y from "yjs";
 import type { CommentHostContext } from "../components/editors/sub/commentMentions";
 import { useCommentMentionEmitter } from "../components/editors/sub/useCommentMentionEmitter";
 import { authApi } from "../services/api";
+import { forgetPersonsRows } from "../utils/forgetPersonsRows";
 
 const body = [
     { type: "paragraph", content: [{ type: "text", text: "words", styles: {} }], children: [] },
@@ -151,6 +152,18 @@ describe("a failed request for a deleted comment's activity rows", () => {
             headers: { Authorization: "Bearer token-2" },
             data: { team_id: "team-1" },
         });
+    });
+
+    it("is dropped at sign-out, though the editor closed with the token it had", async () => {
+        del.mockRejectedValueOnce(failure());
+        const { view } = await deleteOne();
+        view.unmount();
+        forgetPersonsRows();
+
+        window.dispatchEvent(new Event("online"));
+        await comeBack();
+
+        expect(del).toHaveBeenCalledTimes(1);
     });
 
     it("is dropped when nobody is signed in any more", async () => {
