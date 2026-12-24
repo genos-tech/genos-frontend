@@ -116,7 +116,7 @@ describe("MIP-1422: a thread with no task never becomes a task to show", () => {
                 useTM: { setCurrentPreviewTaskId, setIsTaskPreviewVisible },
             })
         );
-        expect(setCurrentPreviewTaskId).toHaveBeenCalledWith(42);
+        expect(setCurrentPreviewTaskId).toHaveBeenCalledWith(42, undefined);
         expect(setIsTaskPreviewVisible).not.toHaveBeenCalled();
     });
 

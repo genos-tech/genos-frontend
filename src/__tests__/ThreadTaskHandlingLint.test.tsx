@@ -19,7 +19,7 @@ describe("useThreadTaskHandling", () => {
             },
         });
         expect(setCurrentPreviewTaskId).toHaveBeenCalledTimes(1);
-        expect(setCurrentPreviewTaskId).toHaveBeenCalledWith(7);
+        expect(setCurrentPreviewTaskId).toHaveBeenCalledWith(7, undefined);
         const t = thread(7);
         rerender({
             useCM: { currentThreadChat: t, isThreadVisible: true },
@@ -51,7 +51,7 @@ describe("useThreadTaskHandling", () => {
             useCM: { currentThreadChat: thread(2), isThreadVisible: true },
             useTM: { setCurrentPreviewTaskId: latest },
         });
-        expect(latest).toHaveBeenCalledWith(2);
+        expect(latest).toHaveBeenCalledWith(2, undefined);
         expect(first).not.toHaveBeenCalled();
     });
 

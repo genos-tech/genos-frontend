@@ -173,7 +173,7 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
         if (taskId && projectId) {
             if (useTM.currentPreviewTaskId !== taskId) {
                 isNavigatingFromUrl.current = true;
-                useTM.setCurrentPreviewTaskId(taskId);
+                useTM.setCurrentPreviewTaskId(taskId, projectId);
 
                 // Use loadTask which will properly fetch and set the task
                 useTM.loadTask(projectId, taskId).finally(() => {

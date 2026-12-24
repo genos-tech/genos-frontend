@@ -23,6 +23,7 @@ import {
     resolveThreadRestore,
     threadUrlToken,
 } from "../utils/threadMemory";
+import { threadProjectId } from "../utils/threadProjectId";
 
 type UseChatRoutingProps = {
     useCM: ChatManagementState;
@@ -223,7 +224,13 @@ export const useChatRouting = ({ useCM, useTM, myself, isActiveRoute }: UseChatR
             }
 
             if (newThread.taskExist === true && firstMessage.taskId) {
-                useTM.setCurrentPreviewTaskId(firstMessage.taskId);
+                useTM.setCurrentPreviewTaskId(
+                    firstMessage.taskId,
+                    threadProjectId(chatId, firstMessage.project, [
+                        useCM.currentMainChat,
+                        ...useCM.allChats,
+                    ])
+                );
             }
 
             useCM.setIsThreadVisible(true);

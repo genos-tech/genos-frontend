@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { threadProjectId } from "../../features/chat/utils/threadProjectId";
 import { useLatestRef } from "./useLatestRef";
 
 interface UseThreadTaskHandlingProps {
@@ -9,7 +10,12 @@ interface UseThreadTaskHandlingProps {
 
 export const useThreadTaskHandling = ({ useCM, useTM }: UseThreadTaskHandlingProps) => {
     // Read when the selected thread changes; the effect must not run on their own changes.
-    const latest = useLatestRef({ isThreadVisible: useCM.isThreadVisible, useTM });
+    const latest = useLatestRef({
+        allChats: useCM.allChats,
+        currentMainChat: useCM.currentMainChat,
+        isThreadVisible: useCM.isThreadVisible,
+        useTM,
+    });
     // Handle thread chat task preview
     useEffect(() => {
         // If the thread chat is visible and has a task, make that task the preview's
@@ -25,7 +31,12 @@ export const useThreadTaskHandling = ({ useCM, useTM }: UseThreadTaskHandlingPro
         // that waited for task 0 and spun "Loading task..." for good.
         const taskId = Number(useCM.currentThreadChat?.taskId);
         if (useCM.currentThreadChat && taskId > 0 && latest.current.isThreadVisible === true) {
-            latest.current.useTM.setCurrentPreviewTaskId(taskId);
+            const { chatId, project } = useCM.currentThreadChat;
+            const { allChats = [], currentMainChat } = latest.current;
+            latest.current.useTM.setCurrentPreviewTaskId(
+                taskId,
+                threadProjectId(chatId, project, [currentMainChat, ...allChats])
+            );
         }
     }, [useCM.currentThreadChat, latest]);
 };
