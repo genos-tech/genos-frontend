@@ -20,10 +20,7 @@ import {
 } from "./notificationRouter";
 import type { MissedEvent, NotificationIntent } from "./types";
 
-const REACTION = 2;
 const MENTION = 3;
-/** A plain message: its chat's unread count speaks for it. */
-const MESSAGE = 5;
 const APP_ICON_URL = "/icons/icon-192.png";
 
 export interface MissedQuestion {
@@ -84,7 +81,6 @@ export const findMissed = async ({
     }
     for (const activity of feed.activity) {
         if (activity.isDeleted || activity.isRead) continue;
-        if (activity.activityType === REACTION || activity.activityType === MESSAGE) continue;
         // Neither a message nor a mention.
         if (activity.aiApp || activity.isTaskClosed) continue;
         const at = Date.parse(activity.tsSent);
