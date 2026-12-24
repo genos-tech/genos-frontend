@@ -204,7 +204,7 @@ export const services = {
         settings: {
             heading: "Web notifications",
             description:
-                "Show desktop notifications when the tab is in the background, or an in-app toast when it's foreground but you're on a different screen.",
+                "One notification on your computer while you work somewhere else, a message inside Genos while you work in it.",
             browserPermissionLabel: "Browser permission:",
             allow: "Allow",
             permissionStates: {

@@ -4670,7 +4670,7 @@ export const fr: DeepPartial<FullMessages> = {
             settings: {
                 heading: "Notifications web",
                 description:
-                    "Affiche des notifications de bureau lorsque l'onglet est en arrière-plan, ou un toast in-app lorsqu'il est au premier plan mais que vous êtes sur un autre écran.",
+                    "Une notification sur votre ordinateur quand vous travaillez ailleurs, un message dans Genos quand vous y travaillez.",
                 browserPermissionLabel: "Autorisation du navigateur :",
                 allow: "Autoriser",
                 permissionStates: {

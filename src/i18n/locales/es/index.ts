@@ -7843,7 +7843,7 @@ export const es: DeepPartial<FullMessages> = {
             settings: {
                 heading: "Notificaciones web",
                 description:
-                    "Muestra notificaciones de escritorio cuando la pestaña está en segundo plano, o un aviso dentro de la app cuando está visible pero estás en otra pantalla.",
+                    "Una notificación en tu ordenador mientras trabajas en otra cosa, un mensaje dentro de Genos mientras trabajas en él.",
                 browserPermissionLabel: "Permiso del navegador:",
                 allow: "Permitir",
                 emailHeading: "Notificaciones por correo",

@@ -4398,7 +4398,7 @@ export const zh: DeepPartial<FullMessages> = {
             settings: {
                 heading: "网页通知",
                 description:
-                    "当标签页在后台时显示桌面通知；若在前台但你在其他界面，则显示应用内提示。",
+                    "在其他地方工作时，电脑上显示一条通知；在 Genos 中工作时，在 Genos 内显示消息。",
                 browserPermissionLabel: "浏览器权限：",
                 allow: "允许",
                 permissionStates: {

@@ -8226,7 +8226,7 @@ export const hi: DeepPartial<FullMessages> = {
             settings: {
                 heading: "वेब नोटिफिकेशन",
                 description:
-                    "जब टैब बैकग्राउंड में हो तब डेस्कटॉप नोटिफिकेशन दिखाएँ, या जब टैब फोरग्राउंड में हो लेकिन आप किसी और स्क्रीन पर हों तब इन-ऐप टोस्ट दिखाएँ।",
+                    "कहीं और काम करते समय कंप्यूटर पर एक नोटिफिकेशन, और Genos में काम करते समय Genos के अंदर एक संदेश।",
                 browserPermissionLabel: "ब्राउज़र अनुमति:",
                 allow: "अनुमति दें",
                 permissionStates: {

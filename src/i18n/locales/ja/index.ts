@@ -4587,7 +4587,7 @@ export const ja: DeepPartial<FullMessages> = {
             settings: {
                 heading: "ウェブ通知",
                 description:
-                    "タブがバックグラウンドのときはデスクトップ通知を、フォアグラウンドでも別の画面を表示しているときはアプリ内トーストを表示します。",
+                    "ほかの場所で作業しているときはコンピューターの通知を 1 件、Genos で作業しているときは Genos 内のメッセージを表示します。",
                 browserPermissionLabel: "ブラウザの許可：",
                 allow: "許可",
                 permissionStates: {
