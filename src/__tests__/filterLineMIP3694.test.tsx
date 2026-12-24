@@ -317,9 +317,11 @@ describe("editing a message", () => {
         );
         mount();
         typeInto("edited");
-        fireEvent.click(save());
+        // Kept from before the click: a spinner takes the word's place while it waits.
+        const button = save();
+        fireEvent.click(button);
         expect(setIsInEdit).not.toHaveBeenCalled();
-        expect(save().disabled).toBe(true);
+        expect(button.disabled).toBe(true);
         await act(async () => answer({ id: "m" }));
         expect(setIsInEdit).toHaveBeenCalledWith(false);
     });
