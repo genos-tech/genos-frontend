@@ -150,7 +150,18 @@ export const ReportDialog = ({ target, onClose }: Props) => {
                     minRows={1}
                     placeholder={r.notePlaceholder}
                     size="sm"
-                    slotProps={{ textarea: { maxLength: REPORT_NOTE_MAX, dir: "auto" } }}
+                    slotProps={{
+                        textarea: {
+                            maxLength: REPORT_NOTE_MAX,
+                            // Typed text reads in its own direction. An empty field must not:
+                            // `auto` makes it left to right, the placeholder too, in Arabic.
+                            dir: note ? "auto" : undefined,
+                            sx: { paddingInlineEnd: 0 },
+                        },
+                    }}
+                    // Joy puts the end padding on the textarea, so it would change sides
+                    // with the text's direction. On the box it stays on both.
+                    sx={{ paddingInlineEnd: "var(--Textarea-paddingInline)" }}
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
                 />

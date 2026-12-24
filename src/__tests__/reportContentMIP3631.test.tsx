@@ -265,6 +265,15 @@ describe("the dialog", () => {
         ]);
     });
 
+    it("gives the note its own direction only once there is text", async () => {
+        const dialog = await openDialog();
+        const field = dialog.querySelector("textarea")!;
+        // `auto` on an empty field reads left to right, the placeholder too, in Arabic.
+        expect(field).not.toHaveAttribute("dir");
+        fireEvent.change(field, { target: { value: "Third time this week" } });
+        expect(field).toHaveAttribute("dir", "auto");
+    });
+
     it("says before sending that support answers some reasons, and lets go of it again", async () => {
         const dialog = await openDialog();
         const sendTo = within(dialog).getByRole("combobox");
