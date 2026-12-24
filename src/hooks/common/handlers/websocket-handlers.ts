@@ -10,6 +10,7 @@ import { rememberInboxSender } from "../../../features/inbox/components/inboxAct
 import { inboxItemNamesAMissingChat } from "../../../features/inbox/utils/resolveInboxTarget";
 import { noteSocketConnected } from "../../../features/tasks/services/commentsResync";
 import { emitCommentsResync, emitTaskTouched } from "../../../features/tasks/services/taskEvents";
+import { linkMessageToActivity } from "../../../services/notifications/cardReceipts";
 import { NotificationManager } from "../../../services/notifications/notificationManager";
 import {
     buildActivityIntent,
@@ -74,6 +75,10 @@ export const setupWebSocketHandlers = (
             try {
                 const detail = (e as CustomEvent<{ activity?: ActivityMessageProps }>).detail;
                 if (!detail?.activity) return;
+                const { activityId, messageUniqueKey } = detail.activity;
+                if (messageUniqueKey) {
+                    linkMessageToActivity(String(messageUniqueKey), String(activityId));
+                }
                 const intent = buildActivityIntent(detail.activity, myself, useTEM, useCM);
                 if (intent) notificationManager.notify(intent);
             } catch (err) {
@@ -99,11 +104,18 @@ export const setupWebSocketHandlers = (
                 if (m.isThreadReply) {
                     const payload = v3MessageToLegacyThreadPayload(m, myself);
                     const intent = buildIntentFromMessage(payload, myself, useTEM, useCM);
-                    if (intent) notificationManager.notify(intent);
+                    if (intent) {
+                        notificationManager.notify({
+                            ...intent,
+                            messageId: m.id,
+                            // Also sent to the chat: pushed as a chat message outside the thread.
+                            ...(m.alsoInChannel ? { pushKey: String(m.channelId) } : {}),
+                        });
+                    }
                 } else {
                     const payload = v3MessageToLegacyChatPayload(m, myself);
                     const intent = buildIntentFromMessage(payload, myself, useTEM, useCM);
-                    if (intent) notificationManager.notify(intent);
+                    if (intent) notificationManager.notify({ ...intent, messageId: m.id });
                 }
             } catch (err) {
                 console.warn("[notifications] v3 chat router error", err);

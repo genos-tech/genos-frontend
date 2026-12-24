@@ -27,6 +27,7 @@ import {
     isRunBeingWatched,
     notifyAgentRunComplete,
 } from "../services/notifications/agentRunNotice";
+import { PUSH_WAIT_MS } from "../services/notifications/cardReceipts";
 import { NotificationManager } from "../services/notifications/notificationManager";
 
 vi.mock("../services/agentApi", () => ({
@@ -347,29 +348,35 @@ describe("notifyAgentRunComplete", () => {
         expect(notify.mock.calls[0][0].id).toBe("agent_run_done:note:3");
     });
 
-    it("does not defer to Web Push on a hidden tab", () => {
-        // The regression this guards: adding `agent_run_done` to
-        // PUSH_COVERED_CATEGORIES makes the page yield to the server —
-        // but the server also applies a duration floor and a presence
-        // gate (a hidden tab still counts as visible for up to 90s).
-        // Inside either gate, deferring means NOBODY notifies. The two
-        // are de-duplicated by the shared tag instead, so the page must
-        // always raise its own card.
+    it("raises the page's own card when no push arrives", async () => {
+        // The server pushes only for runs of some length and only when no device is in use, and
+        // the page can see neither. Whoever only relied on the push would tell nobody.
+        vi.useFakeTimers();
+        const raised = vi.fn();
+        vi.stubGlobal("Notification", Object.assign(raised, { permission: "granted" }));
+        vi.stubGlobal("PushManager", class {});
+        Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
+        Object.defineProperty(navigator, "serviceWorker", { value: {}, configurable: true });
         const managerWithPush = new NotificationManager({ currentUserId: "me" });
         managerWithPush.setPushActive(true);
         const hidden = vi
             .spyOn(document, "visibilityState", "get")
             .mockReturnValue("hidden" as DocumentVisibilityState);
         try {
-            const dispatch = notifyAgentRunComplete(managerWithPush, {
+            notifyAgentRunComplete(managerWithPush, {
                 surface: "spotlight",
                 askedQuery: "did the backfill finish?",
                 runId: "run-99",
                 turnId: 1,
             });
-            expect(dispatch).not.toBe("ignored-push-owned");
+            expect(raised).not.toHaveBeenCalled();
+            await vi.advanceTimersByTimeAsync(PUSH_WAIT_MS);
+            expect(raised).toHaveBeenCalledOnce();
         } finally {
             hidden.mockRestore();
+            delete (navigator as { serviceWorker?: unknown }).serviceWorker;
+            vi.unstubAllGlobals();
+            vi.useRealTimers();
         }
     });
 

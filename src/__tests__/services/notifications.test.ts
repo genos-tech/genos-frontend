@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authApi } from "../../services/api";
+import { resetCardReceiptsForTests } from "../../services/notifications/cardReceipts";
 import { NOTIFICATION_CATEGORIES } from "../../services/notifications/categories";
 import {
     getNotificationPreferences,
@@ -37,6 +38,7 @@ describe("notificationApi", () => {
     });
 
     afterEach(() => {
+        resetCardReceiptsForTests();
         vi.restoreAllMocks();
     });
 
@@ -307,6 +309,7 @@ describe("NotificationManager", () => {
     });
 
     afterEach(() => {
+        resetCardReceiptsForTests();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
         vi.useRealTimers();
@@ -843,6 +846,7 @@ describe("NotificationManager", () => {
         };
 
         afterEach(() => {
+            resetCardReceiptsForTests();
             // visibilityState/isSecureContext are redefined per-test; remove
             // the overrides so other suites see jsdom defaults again.
             delete (document as unknown as Record<string, unknown>).visibilityState;
@@ -900,11 +904,9 @@ describe("NotificationManager", () => {
                 icon: "https://x/i.png",
                 tag: "tag-1",
             });
-            // Auto-close timer fires after 8s.
-            const inst = instances[0];
-            expect(inst.close).not.toHaveBeenCalled();
-            vi.advanceTimersByTime(8000);
-            expect(inst.close).toHaveBeenCalledTimes(1);
+            // It goes away by itself and stays in the computer's list: closing it would remove it.
+            vi.advanceTimersByTime(60_000);
+            expect(instances[0].close).not.toHaveBeenCalled();
         });
 
         it("onclick focuses the window, forwards the intent via onOpenIntent, and closes", () => {
