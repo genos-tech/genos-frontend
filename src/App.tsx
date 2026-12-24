@@ -87,6 +87,7 @@ import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
 import { useSpotlight } from "./features/spotlight/useSpotlight";
 import { TaskAskHost } from "./features/taskAsk";
 import { LazyTaskDiagram } from "./features/tasks/diagram/components/LazyTaskDiagram";
+import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFromShortcut";
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
@@ -883,6 +884,12 @@ const AppBody = () => {
         else showTodoModal();
     }, [todoModalOpen, closeUrlLinkModal, showTodoModal]);
 
+    const startTaskFromShortcut = useStartTaskFromShortcut(
+        usePM.currentProject?.projectId,
+        usePM.teamProjects,
+        useTM.handleCreateTask
+    );
+
     const {
         previewIndex: serviceSwitcherPreviewIndex,
         mruOrder: serviceSwitcherMruOrder,
@@ -907,7 +914,7 @@ const AppBody = () => {
         },
         onOpenTasksAndCreate: () => {
             switchService(navigate, "/workspace/tasks", () => {
-                useTM.handleCreateTask();
+                startTaskFromShortcut();
             });
         },
         onOpenTodo: toggleTodoModal,
