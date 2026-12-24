@@ -24,6 +24,9 @@ export interface ToolEvent {
     arguments: Record<string, unknown>;
     summary?: string;
     error?: string;
+    // Set from the error event of a chat write whose approval was refused: the reason as a
+    // code, which the strip writes in the person's language. `error` is the server's English.
+    error_code?: string;
     status: ToolEventStatus;
     // Server-measured execution time, copied from the result/error
     // stream event. Absent while pending, on session-cache hits, and
