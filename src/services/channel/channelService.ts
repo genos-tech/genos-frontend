@@ -40,6 +40,7 @@ import { markChannelArchived, setArchivedChannelIds } from "../../features/archi
 import type { AppDraftRow } from "../../features/chat/appDrafts/appDraftStore";
 import { reminderSweepDelayMs } from "../../features/chat/utils/reminderSweep";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { isBlockedPerson } from "../../features/safety/blockStore";
 import {
     isInMainTimeline,
     type Ack,
@@ -3061,7 +3062,13 @@ export class ChannelService {
             // saw it). The server's `unreadCount` denorm on the next
             // chat-list refresh corrects any drift; in-memory we adjust
             // optimistically only when the message is from someone else.
-            if (this.currentUserId && message.sender?.userId !== this.currentUserId) {
+            // Nor do the messages of somebody the reader blocked: the server leaves them out too.
+            const senderId = message.sender?.userId;
+            if (
+                this.currentUserId &&
+                senderId !== this.currentUserId &&
+                !(senderId && isBlockedPerson(senderId))
+            ) {
                 this._bumpUnread(message.channelId);
             }
         }

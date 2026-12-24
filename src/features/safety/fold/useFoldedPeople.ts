@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
+import type { ReactionProps } from "../../../types/common";
 import { useBlockList } from "../blockStore";
 import { useSafetyOn } from "../safetySwitch";
 
@@ -18,6 +19,18 @@ export const useFoldedPeople = (): IsFolded => {
         (userId, fromBlocked) =>
             on && !!userId && (people.has(userId) || (!known && fromBlocked === true)),
         [on, known, people]
+    );
+};
+
+/** Without the reactions of the people the reader blocked. The same array when there are none. */
+export const useShownReactions = (reactions: ReactionProps[]): ReactionProps[] => {
+    const isFolded = useFoldedPeople();
+    return useMemo(
+        () =>
+            reactions?.some((r) => isFolded(r.sender?.userId))
+                ? reactions.filter((r) => !isFolded(r.sender?.userId))
+                : reactions,
+        [reactions, isFolded]
     );
 };
 

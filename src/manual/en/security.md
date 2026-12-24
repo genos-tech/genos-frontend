@@ -9,7 +9,7 @@ settings: [security, account, developer]
 Open the person's profile, then … beside **Send DM** > **Block…**. If you don't see it, blocking is not turned on in your Genos yet.
 
 - You get no direct messages, calls, mentions or notifications from them.
-- What they say in a shared chat, or in a comment, is folded into one line. Choose **Show** to read it, **Hide** to fold it again.
+- What they say in a shared chat, or in a comment, is folded into one line. Choose **Show** to read it, **Hide** to fold it again. Their reactions don't show.
 - They aren't told, and you still share projects and group chats.
 - To take it back, choose **Unblock** in the same menu, or in Settings > **Security** > **Blocked people**, which lists everyone you blocked.
 

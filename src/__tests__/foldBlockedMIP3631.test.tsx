@@ -6,13 +6,18 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ReactionTaskCommentEmojiDisplay } from "../components/ui/emoji/ReactionTaskCommentEmojiDisplay";
+import { BubbleUnderBar } from "../features/chat/components/bubbles/BubbleUnderBar";
 import { ChatListItemMessage } from "../features/chat/components/sidebar/ChatListItemMessage";
 import { forgetBlock, rememberBlock, resetBlocks, useBlocks } from "../features/safety/blockStore";
 import { FoldedLine } from "../features/safety/fold/FoldedLine";
 import { computeFolds } from "../features/safety/fold/folds";
 import { useFoldedPeople, useOpenedFolds } from "../features/safety/fold/useFoldedPeople";
 import { ReportHost } from "../features/safety/ReportHost";
-import type { AllChatProps } from "../types/chat";
+import type { UserProps } from "../types/admin";
+import type { AllChatProps, MessageProps } from "../types/chat";
+import type { ReactionProps } from "../types/common";
+import type { TaskCommentProps } from "../types/tasks";
 import { setSafetySwitch } from "./helpers/safetySwitch";
 import { server } from "./msw/server";
 
@@ -183,5 +188,55 @@ describe("the chat list", () => {
         cleanup();
         show(<ChatListItemMessage chat={chat(1)} />);
         expect(screen.getByText("the words")).toBeTruthy();
+    });
+});
+
+describe("reactions", () => {
+    const by = (userId: string, emoji: string) =>
+        ({
+            id: 1,
+            emoji,
+            sender: { userId, userName: `name ${userId}` },
+            tsSent: "",
+        }) as unknown as ReactionProps;
+    const me = { userId: "u-9" } as UserProps;
+    const bar = (reactions: ReactionProps[]) => (
+        <BubbleUnderBar
+            chatName="general"
+            chatType={2}
+            dmPartnerUser={me}
+            isThread={false}
+            message={{ messageIdWithChatId: "m-1" } as MessageProps}
+            myself={me}
+            numReplies={0}
+            reactions={reactions}
+            setReactions={vi.fn()}
+            setShowEmojiPicker={vi.fn()}
+            setUniqueReactionEmojiCount={vi.fn()}
+            showUnderBarOption={false}
+            socket={null}
+        />
+    );
+    const comment = (reactions: ReactionProps[]) => (
+        <ReactionTaskCommentEmojiDisplay
+            comment={{ commentId: 1 } as TaskCommentProps}
+            myself={me}
+            reactions={reactions}
+            setReactions={vi.fn()}
+            socket={null}
+        />
+    );
+
+    it.each([
+        ["a message", bar],
+        ["a task comment", comment],
+    ])("of a blocked person are neither drawn nor counted on %s", async (_, draw) => {
+        show(draw([by("u-2", "👍"), by("u-3", "👍"), by("u-2", "🎉")]));
+        await waitFor(() => expect(screen.queryByText("🎉")).toBeNull());
+        expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["👍1"]);
+        act(() => forgetBlock("u-2"));
+        await waitFor(() =>
+            expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["👍2", "🎉1"])
+        );
     });
 });
