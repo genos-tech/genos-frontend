@@ -38,6 +38,7 @@
     position: fixed;
     inset: 0 0 auto;
     z-index: 101;
+    box-sizing: border-box;
     height: var(--window-strip-h);
     background: var(--lp-bg-subtle);
     border-bottom: 1px solid var(--lp-border);

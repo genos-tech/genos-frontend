@@ -204,7 +204,7 @@
        buttons. The app takes the mark away in full screen, where there are no buttons. An app that
        still has the title bar, and every browser, never sets it, and then nothing here applies.
        The height is also known to the app (genos-desktop, src/shared/windowStrip.ts), which centres
-       the buttons in it. */
+       the buttons in it, and sets the height on <html> itself when the page is zoomed. */
     :root[data-window-strip] {
         --window-strip-h: 38px;
         --app-top-inset: calc(var(--window-strip-h) + var(--huddle-bar-h, 0px));
