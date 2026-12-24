@@ -73,8 +73,8 @@ export const extractCommentMentions = (body: unknown): CommentMentionSets => {
     return { userIds: [...userIds], groupIds: [...groupIds] };
 };
 
-// What one inline node reads as: typed text, a link's own text, and the name a mention or
-// custom-emoji chip shows. Anything else adds nothing.
+// What one inline node reads as: typed text, a link's own text, the name a mention or
+// custom-emoji chip shows, and a task reference's display id. Anything else adds nothing.
 const inlineText = (node: unknown): string => {
     if (!node || typeof node !== "object") return "";
     const n = node as Record<string, unknown>;
@@ -91,6 +91,11 @@ const inlineText = (node: unknown): string => {
     }
     if (n.type === "customEmoji" && typeof props.name === "string" && props.name) {
         return `:${props.name}:`;
+    }
+    // The id alone, never the title: the line is kept on rows apart from the comment, and their
+    // readers need not be able to open the task.
+    if (n.type === "hashTask" && typeof props.displayId === "string") {
+        return props.displayId;
     }
     return "";
 };
