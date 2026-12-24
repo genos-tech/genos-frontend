@@ -38,6 +38,7 @@ const renderPanel = () => {
         pauseUntil: noop,
         resume: noop,
         setSchedule: noop,
+        linkedApp: { linked: false, appSeen: false },
     };
     return render(
         <I18nProvider>

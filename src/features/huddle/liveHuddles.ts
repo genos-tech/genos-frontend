@@ -1,0 +1,184 @@
+/**
+ * Which chats have a huddle running now, and whether this person has huddles at all (MIP-3532).
+ *
+ * The list is read from the server on load, after a reconnect and after a team switch; in between
+ * the socket events keep it right. An event names everybody in the huddle, so the last one wins.
+ */
+import { useSyncExternalStore } from "react";
+
+import { getMyProfile } from "../admin/services/getMyProfile";
+import { fetchLiveHuddles } from "./huddleApi";
+import type { LiveHuddle } from "./types";
+
+type Snapshot = {
+    /** False while the server has huddles off, for a demo visitor, and until both are known. */
+    readonly on: boolean;
+    readonly byChannel: ReadonlyMap<string, LiveHuddle>;
+};
+
+export type HuddleSession = { accessToken: string; userId: string };
+
+const EMPTY: Snapshot = { on: false, byChannel: new Map() };
+/** A server with huddles off is not asked again on every reconnect. */
+const OFF_FOR_MS = 10 * 60_000;
+
+let snapshot: Snapshot = EMPTY;
+let session: HuddleSession | null = null;
+let offUntil = 0;
+/** The demo has no huddles. Asked once per person, and only where huddles are on. */
+let visitor: { userId: string; isDemo: boolean } | null = null;
+let running: Promise<void> | null = null;
+let askAgain = false;
+/** Chats an event named while the list was on its way: the event is newer. */
+let named: Set<string> | null = null;
+/** Huddles known to be over, so a lost connection does not start a new one in their place. */
+const over = new Set<string>();
+const listeners = new Set<() => void>();
+
+const publish = (next: Snapshot) => {
+    snapshot = next;
+    for (const listener of listeners) listener();
+};
+
+export const subscribeLiveHuddles = (listener: () => void): (() => void) => {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+};
+
+export const huddleSession = (): HuddleSession | null => session;
+
+/** Who is signed in. Another person, or nobody, starts from nothing. */
+export const setHuddleSession = (next: HuddleSession | null): void => {
+    const samePerson = session?.userId === next?.userId;
+    session = next;
+    if (samePerson) return;
+    offUntil = 0;
+    visitor = null;
+    over.clear();
+    if (snapshot !== EMPTY) publish(EMPTY);
+};
+
+const isDemoVisitor = async ({ accessToken, userId }: HuddleSession): Promise<boolean> => {
+    if (visitor?.userId === userId) return visitor.isDemo;
+    // No answer: treat them as anybody else. The server refuses a demo visitor by itself.
+    const profile = await getMyProfile(accessToken);
+    if (profile) visitor = { userId, isDemo: profile.isDemo };
+    return profile?.isDemo ?? false;
+};
+
+const read = async (): Promise<void> => {
+    const asked = session;
+    if (!asked) return;
+    const events = new Set<string>();
+    named = events;
+    try {
+        const list = await fetchLiveHuddles(asked.accessToken);
+        const on = list !== "off" && !(await isDemoVisitor(asked));
+        if (session?.userId !== asked.userId) return;
+        if (list === "off" || !on) {
+            offUntil = Date.now() + OFF_FOR_MS;
+            if (snapshot !== EMPTY) publish(EMPTY);
+            return;
+        }
+        const next = new Map(list.map((huddle) => [huddle.channelId, huddle]));
+        for (const channelId of events) {
+            const newer = snapshot.byChannel.get(channelId);
+            // An event does not say how many fit; the list does.
+            const maxParticipants = newer?.maxParticipants ?? next.get(channelId)?.maxParticipants;
+            if (newer) next.set(channelId, { ...newer, maxParticipants });
+            else next.delete(channelId);
+        }
+        publish({ on: true, byChannel: next });
+    } catch {
+        // The markers stay as they were; the next reconnect or team switch reads again.
+    } finally {
+        if (named === events) named = null;
+    }
+};
+
+/** Reads the list. Asked while a read is on its way, it reads once more after it. */
+export const refreshLiveHuddles = (): Promise<void> => {
+    if (!session || Date.now() < offUntil) return Promise.resolve();
+    if (running) {
+        askAgain = true;
+        return running;
+    }
+    running = (async () => {
+        do {
+            askAgain = false;
+            await read();
+        } while (askAgain && Date.now() >= offUntil);
+    })().finally(() => {
+        running = null;
+    });
+    return running;
+};
+
+const put = (channelId: string, huddle: LiveHuddle | null) => {
+    named?.add(channelId);
+    const next = new Map(snapshot.byChannel);
+    if (huddle) next.set(channelId, huddle);
+    else next.delete(channelId);
+    publish({ ...snapshot, byChannel: next });
+};
+
+/** `huddle.started` and `huddle.updated`: everybody who is in it now. */
+export const noteHuddle = (huddle: LiveHuddle): void => {
+    if (!huddle?.channelId || over.has(huddle.huddleId)) return;
+    const known = snapshot.byChannel.get(huddle.channelId);
+    if (huddle.participants.length === 0) {
+        // Nobody in it: no marker. An older huddle's last word does not touch the one that runs.
+        if (known?.huddleId === huddle.huddleId) put(huddle.channelId, null);
+        return;
+    }
+    put(huddle.channelId, {
+        ...huddle,
+        maxParticipants: huddle.maxParticipants ?? known?.maxParticipants,
+    });
+};
+
+/** `huddle.ended`. */
+export const noteHuddleEnded = ({
+    huddleId,
+    channelId,
+}: Pick<LiveHuddle, "huddleId" | "channelId">): void => {
+    over.add(huddleId);
+    if (snapshot.byChannel.get(channelId)?.huddleId === huddleId) put(channelId, null);
+    else named?.add(channelId);
+};
+
+/** I left: my picture goes at once, the server's own word follows. */
+export const noteILeft = (channelId: string): void => {
+    const known = snapshot.byChannel.get(channelId);
+    if (!known || !session) return;
+    const { userId } = session;
+    noteHuddle({ ...known, participants: known.participants.filter((p) => p.userId !== userId) });
+};
+
+export const liveHuddleIn = (channelId: string): LiveHuddle | undefined =>
+    snapshot.byChannel.get(channelId);
+export const isHuddleOver = (huddleId: string): boolean => over.has(huddleId);
+
+/** Does this person have huddles? */
+export const useHuddlesOn = (): boolean =>
+    useSyncExternalStore(subscribeLiveHuddles, () => snapshot.on);
+
+/** The huddle running in this chat, or undefined. */
+export const useLiveHuddle = (channelId: string): LiveHuddle | undefined =>
+    useSyncExternalStore(subscribeLiveHuddles, () =>
+        snapshot.on ? snapshot.byChannel.get(channelId) : undefined
+    );
+
+/** Tests only: the store outlives a render tree. */
+export const resetLiveHuddles = (): void => {
+    session = null;
+    offUntil = 0;
+    visitor = null;
+    running = null;
+    askAgain = false;
+    named = null;
+    over.clear();
+    publish(EMPTY);
+};

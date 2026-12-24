@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { forgetBlock, rememberBlock } from "../../features/safety/blockStore";
 import { authApi } from "../../services/api";
+import { resetCardReceiptsForTests } from "../../services/notifications/cardReceipts";
 import { NOTIFICATION_CATEGORIES } from "../../services/notifications/categories";
 import {
     getNotificationPreferences,
@@ -37,6 +39,7 @@ describe("notificationApi", () => {
     });
 
     afterEach(() => {
+        resetCardReceiptsForTests();
         vi.restoreAllMocks();
     });
 
@@ -307,6 +310,7 @@ describe("NotificationManager", () => {
     });
 
     afterEach(() => {
+        resetCardReceiptsForTests();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
         vi.useRealTimers();
@@ -681,6 +685,15 @@ describe("NotificationManager", () => {
             expect(mgr.notify(intent({ senderId: "me" }))).toBe("ignored-self");
         });
 
+        it("ignores what a person the reader blocks sent, until the block ends", () => {
+            const mgr = new NotificationManager({ currentUserId: "me" });
+            const person = { avatarImgPath: "", id: "rude", isDeleted: false, name: "Rude" };
+            rememberBlock({ blockedAt: "2026-12-24T01:00:00Z", person });
+            expect(mgr.notify(intent({ senderId: "rude" }))).toBe("ignored-blocked");
+            forgetBlock("rude");
+            expect(mgr.notify(intent({ senderId: "rude" }))).not.toBe("ignored-blocked");
+        });
+
         it("does NOT treat as self when senderId is missing", () => {
             const mgr = new NotificationManager({ currentUserId: "me" });
             // No senderId -> falls through; foreground+no active surface => toast.
@@ -843,6 +856,7 @@ describe("NotificationManager", () => {
         };
 
         afterEach(() => {
+            resetCardReceiptsForTests();
             // visibilityState/isSecureContext are redefined per-test; remove
             // the overrides so other suites see jsdom defaults again.
             delete (document as unknown as Record<string, unknown>).visibilityState;
@@ -900,11 +914,9 @@ describe("NotificationManager", () => {
                 icon: "https://x/i.png",
                 tag: "tag-1",
             });
-            // Auto-close timer fires after 8s.
-            const inst = instances[0];
-            expect(inst.close).not.toHaveBeenCalled();
-            vi.advanceTimersByTime(8000);
-            expect(inst.close).toHaveBeenCalledTimes(1);
+            // It goes away by itself and stays in the computer's list: closing it would remove it.
+            vi.advanceTimersByTime(60_000);
+            expect(instances[0].close).not.toHaveBeenCalled();
         });
 
         it("onclick focuses the window, forwards the intent via onOpenIntent, and closes", () => {

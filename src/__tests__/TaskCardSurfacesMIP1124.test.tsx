@@ -123,8 +123,6 @@ describe("one status icon and color per status on the part-2 surfaces", () => {
                     sender={{ userId: "x", userName: "x" } as UserProps}
                     taskId={1}
                     taskStatus={s}
-                    tsSent="2026-07-20T09:12:00Z"
-                    tsUpdated="2026-07-20T09:12:00Z"
                 />
             ),
         };
@@ -366,8 +364,6 @@ describe("chat id chip stays cheap", () => {
                     sender={{ userId: "x", userName: "x" } as UserProps}
                     taskId={139}
                     taskStatus="Open"
-                    tsSent="2026-07-20T09:12:00Z"
-                    tsUpdated="2026-07-20T09:12:00Z"
                 />
             )
         );

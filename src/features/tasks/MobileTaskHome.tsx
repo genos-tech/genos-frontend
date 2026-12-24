@@ -21,6 +21,7 @@ import { ModalCustomizeTaskFields } from "./components/modals/ModalCustomizeTask
 import { ModalImportTasksCsv } from "./components/modals/ModalImportTasksCsv";
 import { TaskSidebar } from "./components/sidebar/TaskSidebarMain";
 import { ModalProjectStatuses } from "./components/statuses/ModalProjectStatuses";
+import { useIsOutsideProject } from "./hooks/useIsOutsideProject";
 import { useOpenSearchedTask } from "./hooks/useOpenSearchedTask";
 
 import { MobileOverlay } from "../../components/layout/MobileOverlay";
@@ -219,7 +220,9 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     // project it was opened for: leaving that project or this screen (the phone's Back) closes it
     // for good, so it does not come back by itself.
     const [graphProjectId, setGraphProjectId] = useState<number | null>(null);
-    const graphProject = hasProject ? usePM.currentProject : null;
+    // A person outside the project creates nothing in it and has no milestone graph (MIP-3620).
+    const outside = useIsOutsideProject(usePM.currentProject?.projectId, usePM.teamProjects);
+    const graphProject = hasProject && !outside ? usePM.currentProject : null;
     if (
         graphProjectId !== null &&
         (!isActiveRoute || graphProjectId !== graphProject?.projectId)
@@ -410,7 +413,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                 <DashboardRoundedIcon sx={{ fontSize: 18 }} />
                             </IconButton>
 
-                            {!archived && (
+                            {!archived && !outside && (
                                 <IconButton
                                     aria-label={t.tasks.mobile.createTask}
                                     color="primary"
@@ -453,9 +456,11 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                             >
                                 {t.tasks.mobile.refreshTasks}
                             </MenuRow>
-                            <MenuRow onClick={() => useTM.setOpenManageTags(true)}>
-                                {t.tasks.mobile.manageTags}
-                            </MenuRow>
+                            {!outside && (
+                                <MenuRow onClick={() => useTM.setOpenManageTags(true)}>
+                                    {t.tasks.mobile.manageTags}
+                                </MenuRow>
+                            )}
                             {canCustomizeFields && (
                                 <MenuRow onClick={() => setOpenCustomizeFields(true)}>
                                     {t.tasks.header.customizeFieldsMenuItem}
@@ -467,7 +472,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                     {t.tasks.projectStatuses.menuItem}
                                 </MenuRow>
                             )}
-                            {importProjectId != null && !importArchived && (
+                            {importProjectId != null && !importArchived && !outside && (
                                 <MenuRow onClick={() => setOpenImportCsv(true)}>
                                     {t.tasks.importCsv.menuItem}
                                 </MenuRow>

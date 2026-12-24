@@ -1,6 +1,8 @@
 import axios from "axios";
 
+import { ANALYTICS_EVENTS } from "../../../../services/analytics";
 import { authApi } from "../../../../services/api";
+import { trackProductEvent } from "../../../../services/productEvents";
 import { UserProps } from "../../../../types/admin";
 
 export const createEmptyTaskNote = async (
@@ -40,6 +42,7 @@ export const createEmptyTaskNote = async (
                 title: title,
                 body: initBody,
             });
+            trackProductEvent(ANALYTICS_EVENTS.NOTE_CREATED);
             return res.data;
         } else {
             console.error("Unauthorized. Auth toke is not found.");

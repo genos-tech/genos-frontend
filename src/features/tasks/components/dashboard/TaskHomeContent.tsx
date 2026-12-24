@@ -9,6 +9,7 @@ import { DataState } from "../../../../components/ui/feedback/DataState";
 import { SkeletonRows } from "../../../../components/ui/feedback/Skeleton";
 import { PageHeader } from "../../../../components/ui/page/PageHeader";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
+import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { SprintConfigDialog } from "../../sprint-milestone/components/SprintConfigDialog";
 import { SprintManagerDialog } from "../../sprint-milestone/components/SprintManagerDialog";
 import { ProjectMilestoneGraphButton } from "../header/ProjectMilestoneGraphButton";
@@ -107,6 +108,9 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
         textMuted,
         sectionHeaderColor,
     } = useTaskHomeData(props);
+    // A person outside the project creates nothing in it, sets up no sprint and has no milestone
+    // graph (MIP-3620).
+    const outside = useIsOutsideProject(usePM.currentProject?.projectId, usePM.teamProjects);
     return (
         <>
             {usePM.currentProject?.projectId && (
@@ -165,13 +169,15 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                                         spacing={0.5}
                                         sx={{ display: { xs: "none", sm: "flex" } }}
                                     >
-                                        <Button
-                                            size="sm"
-                                            startDecorator={<AddRoundedIcon />}
-                                            onClick={handleCreateTask}
-                                        >
-                                            {t.tasks.dashboard.newTask}
-                                        </Button>
+                                        {!outside && (
+                                            <Button
+                                                size="sm"
+                                                startDecorator={<AddRoundedIcon />}
+                                                onClick={handleCreateTask}
+                                            >
+                                                {t.tasks.dashboard.newTask}
+                                            </Button>
+                                        )}
                                         <AppTooltip title={t.tasks.sidebar.taskTable}>
                                             <IconButton
                                                 aria-label={t.tasks.sidebar.taskTable}
@@ -193,14 +199,16 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                                             </IconButton>
                                         </AppTooltip>
                                         {/* The project's milestones and what blocks what (MIP-3035). */}
-                                        <ProjectMilestoneGraphButton
-                                            myself={myself}
-                                            projectId={usePM.currentProject.projectId}
-                                            projectName={usePM.currentProject.projectName}
-                                            usePM={usePM}
-                                            useSM={useSM}
-                                            useTM={useTM}
-                                        />
+                                        {!outside && (
+                                            <ProjectMilestoneGraphButton
+                                                myself={myself}
+                                                projectId={usePM.currentProject.projectId}
+                                                projectName={usePM.currentProject.projectName}
+                                                usePM={usePM}
+                                                useSM={useSM}
+                                                useTM={useTM}
+                                            />
+                                        )}
                                     </Stack>
                                 )}
                                 {(useTM.isTaskPreviewVisible === true ||
@@ -232,6 +240,7 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                         handleProjectChange={handleProjectChange}
                         joinedProjects={joinedProjects}
                         myself={myself}
+                        outside={outside}
                         projectSprints={projectSprints}
                         projectsSync={projectsSync}
                         selectedSprint={selectedSprint}
@@ -375,7 +384,7 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                                     cardBorder={cardBorder}
                                     effectiveTasks={effectiveTasks}
                                     effortBreakdown={effortBreakdown}
-                                    handleCreateTask={handleCreateTask}
+                                    handleCreateTask={outside ? undefined : handleCreateTask}
                                     handleTaskClick={handleTaskClick}
                                     isDark={isDark}
                                     moreAnalyticsOpen={moreAnalyticsOpen}

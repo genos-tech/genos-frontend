@@ -362,14 +362,14 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
             chatType={thread.chatType}
             displayId={thread.displayId}
             dtSent={dtSent}
+            editedAt={message.editedAt}
             isSent={isSent}
             isSimpleBubble={simple}
             isThread={true}
             sender={message.sender}
             taskId={thread.taskId}
             taskStatus={null}
-            tsSent={message.tsSent}
-            tsUpdated={message.tsUpdated}
+            viaAi={message.viaAi}
             viaApp={message.viaApp}
         />
     );
@@ -442,6 +442,7 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
                 seedTitle={message.contentText}
                 sentAt={dtSent}
                 taskId={message.taskId as number}
+                viaAi={isCardRoot ? message.viaAi : undefined}
                 viaApp={isCardRoot ? message.viaApp : undefined}
                 viewerId={myself.userId}
                 fallback={
@@ -470,6 +471,9 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
                 ? userName(true)
                 : undefined
             : userName(false);
+    // A compact follow-up has no author line, so "Edited" goes after its text.
+    const showEditedAfterText =
+        isCompact && isSimpleBubble && !isTaskCard && Boolean(message.editedAt);
     const avatar =
         isSystemUser || isCardRoot ? undefined : isSimpleBubble ? (
             isCompact ? (
@@ -555,6 +559,12 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
                 </>
             ) : (
                 body
+            )}
+            {showEditedAfterText && (
+                // In line with the text: the body is inset by this much.
+                <BubbleMeta sx={{ display: "block", paddingInline: "var(--bn-preview-box-px)" }}>
+                    {t.chat.bubble.edited}
+                </BubbleMeta>
             )}
         </Bubble>
     );

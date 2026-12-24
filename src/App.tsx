@@ -72,17 +72,23 @@ import { CalendarEventLinkHost } from "./features/calendar/components/CalendarEv
 import { LazyCalendarModal } from "./features/calendar/components/LazyCalendarModal";
 import { useIsV3ChatEnabled } from "./features/channel/chatRolloutFlags";
 import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
+import { DesktopBrowserNotifyHint } from "./features/desktop/DesktopBrowserNotifyHint";
 import { DesktopCaptureBridge } from "./features/desktop/DesktopCaptureBridge";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
+import { isInHuddle } from "./features/huddle/callStore";
+import { HuddleHost } from "./features/huddle/HuddleHost";
+import { useHuddles } from "./features/huddle/useHuddles";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
 import { refreshNoteTagsIfLoaded } from "./features/notes/tags/noteTagsStore";
+import { ReportHost } from "./features/safety/ReportHost";
 import { LazySpotlightSettingsModal } from "./features/spotlight/LazySpotlightSettingsModal";
 import { SpotlightOverlay } from "./features/spotlight/SpotlightOverlay";
 import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
 import { useSpotlight } from "./features/spotlight/useSpotlight";
 import { TaskAskHost } from "./features/taskAsk";
 import { LazyTaskDiagram } from "./features/tasks/diagram/components/LazyTaskDiagram";
+import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFromShortcut";
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
@@ -103,6 +109,7 @@ import { useGlobalServiceShortcut } from "./hooks/common/useGlobalServiceShortcu
 import { HistoryProvider } from "./hooks/common/useHistory";
 import { resolveIdleThresholdMs, useIdleAutoReload } from "./hooks/common/useIdleAutoReload";
 import { useKeyboardInset } from "./hooks/common/useKeyboardInset";
+import { useMissedCards } from "./hooks/common/useMissedCards";
 import { useNoteListsOnDemand } from "./hooks/common/useNoteListsOnDemand";
 import { useNotifications } from "./hooks/common/useNotifications";
 import { PersonalGMTagsBootstrap } from "./hooks/common/usePersonalGMTags";
@@ -276,6 +283,14 @@ const AppBody = () => {
     // `useChannel` / `useChannelList` hooks) consume `channelService`
     // directly. Side-by-side until the legacy paths are deleted.
     useChannelServiceBootstrap(accessToken, myself.userId || null, myself.teamId || null);
+
+    // Huddles: which chats have one running, and the end of the call at sign-out (MIP-3532).
+    useHuddles(
+        accessToken,
+        myself.userId || null,
+        myself.teamId || null,
+        supersededByTeamName !== null
+    );
 
     // Runtime config: poll `/api/v2/runtime-config` on auth ready and every
     // 60s. Source of truth for the per-chat-type v3 rollout flags and
@@ -871,6 +886,12 @@ const AppBody = () => {
         else showTodoModal();
     }, [todoModalOpen, closeUrlLinkModal, showTodoModal]);
 
+    const startTaskFromShortcut = useStartTaskFromShortcut(
+        usePM.currentProject?.projectId,
+        usePM.teamProjects,
+        useTM.handleCreateTask
+    );
+
     const {
         previewIndex: serviceSwitcherPreviewIndex,
         mruOrder: serviceSwitcherMruOrder,
@@ -895,7 +916,7 @@ const AppBody = () => {
         },
         onOpenTasksAndCreate: () => {
             switchService(navigate, "/workspace/tasks", () => {
-                useTM.handleCreateTask();
+                startTaskFromShortcut();
             });
         },
         onOpenTodo: toggleTodoModal,
@@ -969,6 +990,8 @@ const AppBody = () => {
     // which repaints the list and raises the notification the push may have
     // failed to deliver. See `features/inbox/inboxResyncEvent`.
     useInboxResync(myself, accessToken, useNotif.manager, useIM.setInboxItems);
+    // In the Mac app: the cards for what it did not hear while the computer slept or was offline.
+    useMissedCards({ myself, accessToken, manager: useNotif.manager, useCM, useTEM });
     // A toast raised outside React ("Report ready" after Run now) opens the
     // Inbox through this, so it works after the dialog that started it is gone.
     useAppNavigateRequests(navigate);
@@ -1048,7 +1071,9 @@ const AppBody = () => {
         isBusy: () =>
             spotlight.ask.isStreaming ||
             spotlight.ask.pendingApproval != null ||
-            spotlight.isLoading,
+            spotlight.isLoading ||
+            // A reload would cut the call (MIP-3532).
+            isInHuddle(),
     });
 
     // Sidebar "Genos" button + mobile FAB: go to the page (the overlay
@@ -1574,6 +1599,10 @@ const AppBody = () => {
                                                             }
                                                             onOpenIntent={openIntent}
                                                         />
+                                                        <DesktopBrowserNotifyHint
+                                                            linkedApp={useNotif.linkedApp}
+                                                            userId={myself.userId}
+                                                        />
                                                         <ServiceSwitchLoader />
                                                         <TopProgressBar />
                                                         <ServiceSwitcherOverlay
@@ -1703,6 +1732,7 @@ const AppBody = () => {
                                                         />
                                                         <BillingReturnSnackbar />
                                                         <ToastHost />
+                                                        <ReportHost />
                                                         <SkillRunCardHost />
                                                         <AddToTodoHost
                                                             accessToken={accessToken}
@@ -1715,6 +1745,15 @@ const AppBody = () => {
                                                             ref={meetClipboardRef}
                                                             accessToken={accessToken}
                                                         />
+                                                        {/* Outside the pages, so a call lives
+                                                            through a team switch (MIP-3532). */}
+                                                        <AvatarContextProvider
+                                                            value={avatarContextValue}
+                                                        >
+                                                            <HuddleHost
+                                                                members={useTEM.teamMemberProfiles}
+                                                            />
+                                                        </AvatarContextProvider>
                                                         {isSwitchingTeam ? (
                                                             <SwitchingTeamScreen
                                                                 stalled={isSwitchStalled}

@@ -308,7 +308,7 @@ export const FieldEditor = ({ edit, field, args, idPrefix, wide }: EditorProps) 
                 <Box
                     {...common}
                     component="textarea"
-                    rows={spec.label === "comment" ? 3 : 5}
+                    rows={spec.label === "comment" || spec.label === "message" ? 3 : 5}
                     value={text}
                     sx={{
                         ...controlSx(invalid),

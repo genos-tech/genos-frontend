@@ -10,6 +10,8 @@ import { emitRequestError } from "./requestErrorNotifier";
 declare module "axios" {
     export interface AxiosRequestConfig {
         suppressErrorToast?: boolean;
+        /** Statuses this request handles as "nothing to read here": no error toast for them. */
+        quietStatuses?: readonly number[];
     }
 }
 
@@ -48,6 +50,28 @@ export const unregisterApiHealthListener = () => {
     _onApiHealthChange = null;
 };
 
+const _awaitingAnswer = new Set<() => void>();
+
+/**
+ * Run `run` once, when the API is worth trying again: the next time any request of the app is
+ * answered, or the browser says it is back online (MIP-3660).
+ */
+export const whenApiAnswers = (run: () => void): void => {
+    const once = () => {
+        if (!_awaitingAnswer.delete(once)) return;
+        window.removeEventListener("online", once);
+        run();
+    };
+    _awaitingAnswer.add(once);
+    window.addEventListener("online", once);
+};
+
+/** Drop what waits for the API: after a sign-out it is the last person's. */
+export const forgetApiWaiting = (): void => {
+    _awaitingAnswer.forEach((once) => window.removeEventListener("online", once));
+    _awaitingAnswer.clear();
+};
+
 /**
  * Only the archived toast, for an instance that keeps its own error handling (the v3 channel
  * service, MIP-1933). A 409 with `code: "archived"` shows the archived sentence; every other
@@ -73,6 +97,7 @@ const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
     instance.interceptors.response.use(
         (response) => {
             _onApiHealthChange?.(false);
+            [..._awaitingAnswer].forEach((once) => once());
             // Any save/send that carried an @mention may report users
             // who can't reach the surface. Handling it here covers
             // every mention surface at once — and the chat-message case
@@ -105,7 +130,9 @@ const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
             // (AuthContext retries / signs out), so toasting it would fire on
             // every normal token expiry.
             const status = error.response.status;
-            if (!error.config?.suppressErrorToast && status !== 401) {
+            const quiet =
+                error.config?.suppressErrorToast || error.config?.quietStatuses?.includes(status);
+            if (!quiet && status !== 401) {
                 if (status >= 500) {
                     emitRequestError("serverError");
                 } else if (status === 403) {

@@ -384,6 +384,7 @@ export const useSpotlight = ({
             turnId: run.turnId,
             error: run.error,
             onOpen: () => setIsOpen(true),
+            isShowing: () => isOpenRef.current || isPageActiveRef.current,
         });
     }, []);
 

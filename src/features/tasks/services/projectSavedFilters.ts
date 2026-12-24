@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { authApi } from "../../../services/api";
+import { PROJECT_READ } from "../../../services/projectRead";
 import { StoredTaskFilters } from "../utils/taskFilterStorage";
 
 // CRUD for project-shared named task-filter selections — the "Saved
@@ -64,7 +65,8 @@ export const loadProjectSavedFilters = async (
         const api = authApi(accessToken);
         if (api && teamId && projectId) {
             const res = await api.get(
-                `/project/saved-task-filters/?team_id=${teamId}&project_id=${projectId}`
+                `/project/saved-task-filters/?team_id=${teamId}&project_id=${projectId}`,
+                PROJECT_READ
             );
             return Array.isArray(res.data) ? res.data.map(mapRow) : [];
         }

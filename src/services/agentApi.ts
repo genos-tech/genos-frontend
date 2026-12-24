@@ -36,6 +36,8 @@ import { asSkillsList, type SkillsList } from "../features/genos/skills/openSkil
 import type { SpotlightResult } from "../features/spotlight/types";
 import { fmt, getMessages, resolveInitialLocale } from "../i18n";
 import { cleanRejectReason } from "./agentRejectReason";
+import { ANALYTICS_EVENTS } from "./analytics";
+import { trackProductEvent } from "./productEvents";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL as string;
 
@@ -185,6 +187,9 @@ export interface PendingApprovalPayload {
     // Undo is shown afterwards is the result event's `undo`, never this.
     undoable?: boolean;
     undo_reason?: string;
+    // Chat writes only (genos-api `agent/chat_write.py`, MIP-3519): who receives the
+    // message and what will be stored. Read with `readChatCard`; absent otherwise.
+    chat?: unknown;
     approval_token: string;
     run_id: string;
 }
@@ -1376,7 +1381,8 @@ export async function askAgentStream(args: AskAgentArgs): Promise<void> {
         undefined,
         // The 404 of an ask about a task (MIP-1057): gone for good, so say so once, in our own words.
         taskSent ? () => args.onTaskNotFound?.() : undefined,
-        args.onSkillNeedsConfirmation
+        args.onSkillNeedsConfirmation,
+        () => trackProductEvent(ANALYTICS_EVENTS.SPOTLIGHT_ASKED)
     );
 }
 
@@ -1713,7 +1719,9 @@ async function runNdjsonStream(
     // Set only by an ask that carried a `task_context`: its 404 means the task cannot be opened.
     onTaskNotFound?: () => void,
     // Set only by an ask: a 409 `skill_needs_confirmation` goes here instead of `handlers.onError`.
-    onSkillNeedsConfirmation?: (info: SkillNeedsConfirmation) => void
+    onSkillNeedsConfirmation?: (info: SkillNeedsConfirmation) => void,
+    // The server took the request and is about to answer it.
+    onAccepted?: () => void
 ): Promise<void> {
     let resp: Response;
     try {
@@ -1811,6 +1819,8 @@ async function runNdjsonStream(
         else handlers.onError(message);
         return;
     }
+
+    onAccepted?.();
 
     const reader = resp.body?.getReader();
     if (!reader) {
@@ -1949,6 +1959,7 @@ function dispatchLine(line: string, h: BaseStreamHandlers): boolean {
                 ...(evt.undoable === false && typeof evt.undo_reason === "string"
                     ? { undo_reason: evt.undo_reason }
                     : {}),
+                ...(evt.chat ? { chat: evt.chat } : {}),
                 approval_token: evt.approval_token,
                 run_id: evt.run_id,
             };

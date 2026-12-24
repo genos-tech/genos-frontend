@@ -12,8 +12,10 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import { Box, Chip, IconButton, Sheet, Typography } from "@mui/joy";
 
+import { useFoldedPeople } from "../../../features/safety/fold/useFoldedPeople";
 import { viaSourceOfNoteComment } from "../../../features/tasks/utils/viaSource";
 import { fmt, useTranslation } from "../../../i18n";
+import { withSafety } from "../../../i18n/sections/safety";
 import { g } from "../../../theme/tokens";
 import { BaseAvatar } from "../../ui/avatars/BaseAvatar";
 import { Bubble, BubbleAuthor, BubbleMeta } from "../../ui/bubble";
@@ -149,7 +151,7 @@ type ThreadRowProps = {
 // fallback below is only ever hit transiently.
 const ThreadRow = memo(
     ({ thread, referenceText, selected, onSelect, onHover }: ThreadRowProps) => {
-        const { t } = useTranslation();
+        const { t } = useTranslation(withSafety);
         const copy = t.common.editor.commentsSidebar;
         const formatRelative = useRelativeTime();
 
@@ -161,7 +163,10 @@ const ThreadRow = memo(
         const firstComment = thread.comments[0];
         const lastComment = thread.comments[thread.comments.length - 1];
         const author = useCommentAuthor(firstComment?.userId ?? "");
-        const preview = commentFirstLine(firstComment?.body);
+        const isFolded = useFoldedPeople();
+        const preview = isFolded(firstComment?.userId)
+            ? fmt(t.safety.fold.comment, { name: author?.username ?? "" })
+            : commentFirstLine(firstComment?.body);
         const replyCount = Math.max(0, thread.comments.length - 1);
         // "Written through a connected AI app" (MIP-1752): the mark of the comment whose author
         // the row shows. It sits next to that name, as on a task comment card.

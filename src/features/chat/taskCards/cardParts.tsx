@@ -3,6 +3,7 @@ import { Box } from "@mui/joy";
 
 import { ResolvedUserName } from "../../../components/ui/avatars/AvatarContext";
 import { formatRelativeTime } from "../../../components/ui/dashboard/relativeTime";
+import { AiMark } from "../../../components/ui/misc/AiMark";
 import { ViaChip } from "../../../components/ui/misc/ViaChip";
 import { fmt, useTranslation } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
@@ -56,6 +57,7 @@ export const CardHeader = ({
     isMilestone,
     sentAt,
     viaApp,
+    viaAi,
 }: {
     displayId: string;
     status: string | null | undefined;
@@ -65,6 +67,7 @@ export const CardHeader = ({
     isMilestone: boolean;
     sentAt: string;
     viaApp?: ViaApp;
+    viaAi?: boolean;
 }) => {
     const { t } = useTranslation(withTasks);
     return (
@@ -95,6 +98,7 @@ export const CardHeader = ({
                     {sentAt}
                 </Box>
                 {viaApp && <ViaChip source={{ kind: "mcp", name: null, app: viaApp }} />}
+                {viaAi && <AiMark />}
             </Box>
         </Row>
     );

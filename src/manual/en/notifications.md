@@ -1,19 +1,20 @@
 ---
 id: notifications
 title: Notifications: in-app, push, and email
-settings: [notifications, notifications.master, notifications.quietHours, notifications.group, notifications.category, notifications.email, notifications.emailCategory, notifications.mutedChat, notifications.mutedItem]
+settings: [notifications, notifications.master, notifications.quietHours, notifications.linkedApp, notifications.group, notifications.category, notifications.email, notifications.emailCategory, notifications.mutedChat, notifications.mutedItem]
 ---
 
 ## The three channels
 
-- **In-app:** your Inbox, plus a toast when the tab is open but you are on another screen.
-- **Push:** a desktop or phone notification when the tab is in the background or Genos is closed. Allow it next to "Browser permission" in Settings > Notifications. The device you are looking at does not get a push for news it already shows, but your other devices still do. On an iPhone, notifications work only after you add Genos to your Home Screen.
+- **In-app:** your Inbox, plus a toast while Genos is the window you are working in.
+- **Push:** one desktop or phone notification when you are working in another window or tab, or Genos is closed, also when Genos is still visible at the side. It goes away by itself and stays in your computer's list of notifications. Allow it next to "Browser permission" in Settings > Notifications. The device you are using Genos on does not get a push for news it already shows, but your other devices still do. On an iPhone, notifications work only after you add Genos to your Home Screen.
 - **Email:** for when you are away. Genos waits until you have been away for a while, then sends one email with what you missed, not one email per event. Anything you read in the app before then is left out. Email is sent only when your Genos has email turned on.
 
 ## Settings > Notifications
 
 - **Web notifications:** the main switch. When it is off, no category notifies you, and that includes email.
 - **Pause notifications:** silences in-app, push and email notifications. Pause For 30 minutes, For 1 hour, For 2 hours, Until tomorrow, Until next week, or pick a date and time. Under On a schedule you can pause every day during set hours, for example 17:00 to 09:00. While you are paused, others see a moon on your avatar. The status menu on your avatar also has quick pause choices.
+- **Genos app on this computer:** shown in a browser if you also have the Genos app for Mac. Choose "Use the app" and allow the browser to open Genos. From then on the app shows your notifications and this browser stays quiet while the app runs, so you get each one once. When the app is not running, the browser shows them again by itself. Your other devices are not affected. "Undo" is in the same place, in the browser and in the app. After you sign out of either of them, link them again.
 - **Groups:** Chats, Thread replies, Mentions, Task comments, Inbox, and What my AI apps do. Each group has its own switch, and some open to finer switches:
     - Mentions: one switch for each place you can be mentioned (chat message, thread reply, task description, task comment, My Notes, task note, chat note).
     - Task comments: Task closed. It covers the push and the pop-up you get when someone else closes a task you are assigned or reported. With it off, the entry still appears in your Activity feed.

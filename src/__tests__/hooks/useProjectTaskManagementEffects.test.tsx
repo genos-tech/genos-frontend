@@ -76,7 +76,7 @@ describe("useProjectTaskManagement effects", () => {
             }
         );
         const first = [...calls];
-        expect(count("loadTask")).toBe(1);
+        expect(count("loadSelectedTask")).toBe(1);
         expect(count("setTeamProjects")).toBe(1);
 
         hook.rerender({ currentTeamId: "t1" });
@@ -85,8 +85,8 @@ describe("useProjectTaskManagement effects", () => {
 
         state.currentPreviewTaskId = 6;
         hook.rerender({ currentTeamId: "t1" });
-        expect(calls).toContain(`loadTask@${render}`);
-        expect(count("loadTask")).toBe(2);
+        expect(calls).toContain(`loadSelectedTask@${render}`);
+        expect(count("loadSelectedTask")).toBe(2);
 
         hook.rerender({ currentTeamId: "t2" });
         expect(calls).toContain(`setTeamProjects@${render}`);

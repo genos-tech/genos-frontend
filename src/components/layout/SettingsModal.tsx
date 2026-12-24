@@ -67,6 +67,7 @@ import {
     listConnections,
 } from "../../features/integrations/services/connections";
 import { redirectToOAuthConnect } from "../../features/integrations/services/oauth";
+import { BlockedPeopleSection } from "../../features/safety/BlockedPeopleSection";
 import { PasskeySection } from "../../features/security/PasskeySection";
 import { SignedInPhonesSection } from "../../features/security/SignedInPhonesSection";
 import { TwoFactorSection } from "../../features/security/TwoFactorSection";
@@ -2209,6 +2210,7 @@ export const SettingsModal = ({
                     </TabPanel>
                     <TabPanel data-guide-id="security" sx={PANEL_SX} value="security">
                         <Stack spacing={2}>
+                            <BlockedPeopleSection />
                             <PasskeySection />
                             <SignedInPhonesSection />
                             <TwoFactorSection />

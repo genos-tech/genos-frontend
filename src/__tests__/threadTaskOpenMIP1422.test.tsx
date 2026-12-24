@@ -92,7 +92,9 @@ describe("MIP-1422: a thread with no task never becomes a task to show", () => {
         expect(start).toBeGreaterThan(-1);
         expect(end).toBeGreaterThan(start);
         const handler = text.slice(start, end);
-        expect(handler).toMatch(/taskId: activity\.taskId \|\| null,\s*messages: threadMessages/);
+        expect(handler).toMatch(
+            /taskId: taskSource\?\.taskId \?\? \(activity\.taskId \|\| null\),\s*messages: threadMessages/
+        );
         expect(handler).not.toMatch(/taskId: activity\.taskId,/);
     });
 
@@ -116,7 +118,7 @@ describe("MIP-1422: a thread with no task never becomes a task to show", () => {
                 useTM: { setCurrentPreviewTaskId, setIsTaskPreviewVisible },
             })
         );
-        expect(setCurrentPreviewTaskId).toHaveBeenCalledWith(42);
+        expect(setCurrentPreviewTaskId).toHaveBeenCalledWith(42, undefined);
         expect(setIsTaskPreviewVisible).not.toHaveBeenCalled();
     });
 

@@ -2,10 +2,12 @@ import React, { Fragment, useMemo } from "react";
 import { Box } from "@mui/joy";
 
 import { EmojiText } from "../../../../components/ui/emoji/EmojiText";
+import { AiMark } from "../../../../components/ui/misc/AiMark";
 import { ViaAppIcon } from "../../../../components/ui/misc/ViaAppIcon";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { AllChatProps } from "../../../../types/chat";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { appDraftKey, useAppDraft } from "../../appDrafts/appDraftStore";
 import { draftPreview } from "../../appDrafts/draftText";
 import { derivePreviewMediaKind, getFirstLine, MEDIA_LABEL_KEYS } from "../../utils/common";
@@ -21,6 +23,7 @@ interface ChatListItemMessageProps {
 
 export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, myUserId }) => {
     const { t } = useTranslation();
+    const foldedPreview = useFoldedPreview();
     // A connected app's draft waiting for this chat takes the preview's place (MIP-3521).
     const appDraft = useAppDraft(appDraftKey(String(chat.chatId)));
 
@@ -78,6 +81,19 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
         );
     }
 
+    // The chat folds it, so the list does not say it either (a direct message: as in the chat).
+    const folded =
+        latest?.taskId == null
+            ? foldedPreview(chat.chatType, latest?.sender, latest?.fromBlocked)
+            : null;
+    if (folded) {
+        return (
+            <Box component="span" sx={{ fontStyle: "italic" }}>
+                {folded}
+            </Box>
+        );
+    }
+
     if (!lines.length && !second && !label && !mediaKind) {
         return null;
     }
@@ -92,6 +108,15 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
                 color: hasUnread ? g.text.primary : "inherit",
             }}
         >
+            {/* The plain "AI" mark (MIP-3517): any latest message AI wrote, in the same place. */}
+            {chat.latestMessage?.viaAi && (
+                <Box
+                    component="span"
+                    sx={{ display: "inline-block", marginInlineEnd: "4px", verticalAlign: "-3px" }}
+                >
+                    <AiMark inList />
+                </Box>
+            )}
             {/* The round mark of the AI app that wrote the latest message (MIP-1570):
                 purely visual and inline, so the row's button, hover and tap targets
                 are untouched. It leads the line so ellipsis never cuts it off. Only

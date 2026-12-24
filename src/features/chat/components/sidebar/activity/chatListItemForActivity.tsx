@@ -53,7 +53,9 @@ import {
     readV3CachedThreadMessages,
 } from "../../../services/loadV3SpecificThreadMessages";
 import { AggregatedActivityMessage } from "../../../utils/activityAggregation";
+import { activityTaskHref } from "../../../utils/activityTaskLink";
 import { resolveV3ThreadRootUuid } from "../../../utils/channelIdResolvers";
+import { threadTaskMessage } from "../../../utils/threadTask";
 import {
     isViaAiCard,
     noteModalHref,
@@ -518,6 +520,10 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
                       )
                     : [];
 
+            // In a DM or group chat the thread's task is on its card reply, not on the
+            // first message (MIP-3677).
+            const taskSource = threadTaskMessage(threadMessages);
+
             // Same sender-centric issue as in `defineNewChat`: for DM
             // threads the activity payload's chatName + dmPartnerUser*
             // are wrong from the receiver's POV. Prefer the server-
@@ -552,15 +558,19 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
                 // `activity.taskId` is 0 for a thread with no task (the v3 adapter's
                 // `msg.taskId ?? 0`). 0 is not "no task" to the hooks downstream, so
                 // say it the way the URL path does (`useChatRouting`): null (MIP-1422).
-                taskId: activity.taskId || null,
+                taskId: taskSource?.taskId ?? (activity.taskId || null),
                 messages: threadMessages,
-                project: {
-                    projectId: activity.projectId || -1,
-                    projectName: activity.projectName || "",
-                    projectTags: [],
-                },
+                // A DM or group chat has no project. A made-up id here would be read as the
+                // task's project, and the header and the panel could not load the task.
+                project: activity.projectId
+                    ? {
+                          projectId: activity.projectId,
+                          projectName: activity.projectName || "",
+                          projectTags: [],
+                      }
+                    : undefined,
                 TSLastMessage: getLocalCurrentTimestamp(),
-                taskExist: threadMessages[0]?.taskExist ?? false,
+                taskExist: taskSource?.taskExist ?? false,
                 moveToSpecificIndex: activity.threadMessageUniqueKey,
             };
 
@@ -573,8 +583,8 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
             }
 
             useCM.setCurrentThreadChat(newThread);
-            if (newThread.taskExist === true && threadMessages[0]?.taskId) {
-                useTM.setCurrentPreviewTaskId(threadMessages[0].taskId);
+            if (newThread.taskExist === true && taskSource?.taskId) {
+                useTM.setCurrentPreviewTaskId(taskSource.taskId);
             }
 
             // Paint the main pane instantly + issue the one background sync
@@ -726,7 +736,21 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
         return true;
     };
 
+    // MIP-3579: a row with a task link opens that task, in the chat's preview modal as above.
+    const openTaskLink = (href: string) => {
+        if (modal) modal.openModalByHref(href, { fullPageHref: href });
+        else navigate(href);
+    };
+
     const onClickHandler = async () => {
+        const taskLink = activityTaskHref(activity);
+        if (taskLink) {
+            setSelectedActivityId(activity.activityId);
+            openTaskLink(taskLink);
+            if (activity.isRead === false) updateActivityReadStatus();
+            return;
+        }
+
         if (isViaAiCard(activity) && modal) {
             setSelectedActivityId(activity.activityId);
             if (await openViaModal()) {

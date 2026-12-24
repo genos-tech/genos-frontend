@@ -1,11 +1,14 @@
 import { createContext, useContext } from "react";
 
+import { BROWSER_NOTIFY_HINT_KEY } from "../features/desktop/browserNotifyHint";
 import { CONSENT_KEY, readConsent } from "../services/consentStorage";
 import { clearPrivateProfile } from "../services/privateProfileStore";
 
 export interface AuthContextType {
     accessToken: string | null;
     setAccessToken: (token: string | null) => void;
+    /** This tab was signed out by another one, and nobody has signed in here since (MIP-3664). */
+    signedOutElsewhere?: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -70,6 +73,8 @@ export const DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS = [
     "genos-locale",
     "genos-locale-adopted",
     "genos-analytics-preferences:v1",
+    // The desktop app's one-time hint: kept per user id, so another sign-in does not bring it back.
+    BROWSER_NOTIFY_HINT_KEY,
 ];
 
 // Transient cross-auth handoff state that must survive the user-change

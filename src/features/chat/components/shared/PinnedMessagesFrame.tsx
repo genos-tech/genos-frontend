@@ -22,6 +22,7 @@ import { MessagePin } from "../../../../types/channel";
 import { ChatProps } from "../../../../types/chat";
 import { extractYYYYMMDDHHMM } from "../../../../utils/dateUtils";
 import { useIsChatArchived } from "../../../archive/archiveState";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { useChannelMessagePins } from "../../hooks/useMessagePins";
 import { changeMessagePin, MESSAGE_PIN_TOAST_ID, pinnedExcerpt } from "../../utils/messagePins";
 
@@ -235,7 +236,9 @@ type PinnedRowProps = {
 const PinnedRow = ({ pin, archived, loading, onOpen, onUnpin }: PinnedRowProps) => {
     const textId = useId();
     const { t } = useTranslation();
+    const foldedPreview = useFoldedPreview();
     const { message } = pin;
+    const folded = foldedPreview(message.channelKind, message.sender, message.fromBlocked);
     const sender = message.sender;
     const senderName = sender?.userName ?? "";
     return (
@@ -309,7 +312,7 @@ const PinnedRow = ({ pin, archived, loading, onOpen, onUnpin }: PinnedRowProps) 
                             overflowWrap: "anywhere",
                         }}
                     >
-                        <EmojiText text={pinnedExcerpt(message)} />
+                        {folded ? <i>{folded}</i> : <EmojiText text={pinnedExcerpt(message)} />}
                     </Typography>
                     <Typography level="body-xs">
                         {pin.pinnedBy

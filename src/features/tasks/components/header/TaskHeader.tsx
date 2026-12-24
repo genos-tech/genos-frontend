@@ -35,6 +35,7 @@ import { archiveProject, unarchiveProject } from "../../../archive/archiveApi";
 import { ArchivedBanner } from "../../../archive/ArchivedBanner";
 import { useArchiveState } from "../../../archive/archiveState";
 import { canCustomizeTaskFields, isOwnerOfProject } from "../../../archive/projectOwner";
+import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { useOpenSearchedTask } from "../../hooks/useOpenSearchedTask";
 import { ModalCustomizeTaskFields } from "../modals/ModalCustomizeTaskFields";
 import { ModalImportTasksCsv } from "../modals/ModalImportTasksCsv";
@@ -142,6 +143,8 @@ export const TaskHeader = ({
     };
 
     const currentProjectId = usePM.currentProject?.projectId;
+    // A person outside the project creates nothing in it and has no milestone graph (MIP-3620).
+    const outside = useIsOutsideProject(currentProjectId, usePM.teamProjects);
     // A search result opens in the task preview, whichever project it belongs to.
     const openSearchedTask = useOpenSearchedTask(usePM, useTM);
 
@@ -168,6 +171,7 @@ export const TaskHeader = ({
             kind: "newMilestone",
             label: t.tasks.header.newMilestoneMenuItem,
             icon: <FlagRoundedIcon sx={{ fontSize: 18, color: g.warning.text }} />,
+            visible: !outside,
             onClick: () => {
                 useTM.setIsCreatingTask({
                     flag: true,
@@ -184,6 +188,7 @@ export const TaskHeader = ({
             kind: "tags",
             label: t.tasks.header.manageTagsMenuItem,
             icon: <LocalOfferIcon sx={{ fontSize: 18 }} />,
+            visible: !outside,
             onClick: onManageTags,
         },
         {
@@ -210,7 +215,7 @@ export const TaskHeader = ({
             kind: "import",
             label: t.tasks.importCsv.menuItem,
             icon: <UploadFileRoundedIcon sx={{ fontSize: 18 }} />,
-            visible: !archived && currentProjectId != null,
+            visible: !archived && !outside && currentProjectId != null,
             onClick: () => setOpenImportCsv(true),
         },
         {
@@ -240,6 +245,8 @@ export const TaskHeader = ({
             label: t.tasks.header.deleteProjectMenuItem,
             icon: <DeleteIcon sx={{ fontSize: 18 }} />,
             danger: true,
+            // Only the owner may delete (MIP-3669).
+            visible: isProjectOwner,
             // An archive is read-only: unarchive first, then delete (MIP-1693).
             disabled: archived,
             hint: archived ? t.common.archive.deleteDisabled : undefined,
@@ -253,29 +260,31 @@ export const TaskHeader = ({
                 data-testid="task-header"
                 actions={
                     <>
-                        <AppTooltip
-                            title={
-                                <Typography
-                                    level="body-xs"
-                                    sx={{
-                                        fontFamily: "inherit",
-                                        color: "inherit",
-                                        whiteSpace: "nowrap",
-                                    }}
-                                >
-                                    {shortcutText("global.tasksNew")}
-                                </Typography>
-                            }
-                        >
-                            <Button
-                                disabled={archived}
-                                size="sm"
-                                startDecorator={<AddIcon />}
-                                onClick={useTM.handleCreateTask}
+                        {!outside && (
+                            <AppTooltip
+                                title={
+                                    <Typography
+                                        level="body-xs"
+                                        sx={{
+                                            fontFamily: "inherit",
+                                            color: "inherit",
+                                            whiteSpace: "nowrap",
+                                        }}
+                                    >
+                                        {shortcutText("global.tasksNew")}
+                                    </Typography>
+                                }
                             >
-                                {t.tasks.header.taskButton}
-                            </Button>
-                        </AppTooltip>
+                                <Button
+                                    disabled={archived}
+                                    size="sm"
+                                    startDecorator={<AddIcon />}
+                                    onClick={useTM.handleCreateTask}
+                                >
+                                    {t.tasks.header.taskButton}
+                                </Button>
+                            </AppTooltip>
+                        )}
 
                         {/* Reload the task rows, and re-sync the PR column with them (MIP-1409). */}
                         {currentProjectId && (
@@ -286,7 +295,7 @@ export const TaskHeader = ({
 
                         {/* Every milestone of the project and the dependencies between them
                             (MIP-3035). */}
-                        {usePM.currentProject && (
+                        {usePM.currentProject && !outside && (
                             <ProjectMilestoneGraphButton
                                 myself={myself}
                                 projectId={usePM.currentProject.projectId}

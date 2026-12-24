@@ -54,15 +54,19 @@ const KIND_TO_CHAT_TYPE: Record<ChannelKind, number> = {
 };
 
 /**
- * `{ viaApp }` for a message a connected app wrote (MIP-1570), else nothing, so a
- * person's message keeps exactly the shape it had. The API stamps `metadata.via`
- * with kind + family only; `viaSourceFromVia` keeps just the two exact family
- * strings, so a spoofed value ("Claude ", "claude-evil", an object, an API key's
- * kind) never reaches a bubble. `ownRow` is false: no name is read here, ever.
+ * Which mark a message AI wrote gets (MIP-1570, MIP-3517): `{ viaApp }` for Claude or
+ * ChatGPT, `{ viaAi }` (a plain "AI") for any other connected app, an API key or Genos's
+ * assistant, else nothing, so a person's message keeps exactly the shape it had. The API
+ * stamps `metadata.via` with kind + family only; `viaSourceFromVia` keeps just the two
+ * exact family strings, so a spoofed one ("Claude ", "claude-evil", an object) draws no
+ * app's icon. `ownRow` is false: no name is read here, ever.
  */
-function viaAppField(m: Pick<Message, "metadata">): { viaApp?: ViaApp } {
-    const app = viaSourceFromVia(m.metadata?.via, false)?.app;
-    return app ? { viaApp: app } : {};
+function aiMarkFields(m: Pick<Message, "metadata">): { viaApp?: ViaApp; viaAi?: boolean } {
+    const via = m.metadata?.via;
+    const source = viaSourceFromVia(via, false);
+    if (source?.app) return { viaApp: source.app };
+    const byAssistant = (via as { kind?: unknown } | null | undefined)?.kind === "agent";
+    return source || byAssistant ? { viaAi: true } : {};
 }
 
 /**
@@ -284,6 +288,7 @@ function v3MessageToLegacyPreview(m: Message): MessageProps {
         messageId: m.seq ?? 0,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",
@@ -306,7 +311,7 @@ function v3MessageToLegacyPreview(m: Message): MessageProps {
         taskExist: false,
         taskId: null,
         taskStatus: null,
-        ...viaAppField(m),
+        ...aiMarkFields(m),
         // The list row words a rule's move itself (MIP-2535).
         ...ruleMoveField(m),
         ...storedPreviewField(m),
@@ -603,6 +608,7 @@ export function v3MessageToLegacy(args: {
         messageId: m.seq,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",
@@ -621,6 +627,7 @@ export function v3MessageToLegacy(args: {
         },
         tsSent: m.tsSent,
         tsUpdated: m.tsUpdated,
+        editedAt: m.editedAt,
         numReplies: m.replyCount ?? 0,
         taskCommentCount,
         // The legacy `taskExist` is "this PM message is linked to a
@@ -633,7 +640,7 @@ export function v3MessageToLegacy(args: {
         reactions: (m.reactions ?? []).map(v3ReactionToLegacy),
         isFlagged: flaggedMessageIds?.has(m.id) ?? false,
         attachment: v3AttachmentToLegacy(m.attachments),
-        ...viaAppField(m),
+        ...aiMarkFields(m),
         ...ruleMoveField(m),
     };
 }
@@ -662,6 +669,8 @@ function alsoSentFromField(
             threadRootId: m.threadRootId,
             rootSeq: root?.seq ?? null,
             rootPreview: preview || null,
+            ...(preview && root?.sender ? { rootSender: root.sender } : {}),
+            ...(root?.fromBlocked ? { rootFromBlocked: true as const } : {}),
         },
     };
 }
@@ -847,6 +856,7 @@ export function v3ThreadMessageToLegacy(args: {
         messageId: m.seq,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",
@@ -862,6 +872,7 @@ export function v3ThreadMessageToLegacy(args: {
         displayId,
         tsSent: m.tsSent,
         tsUpdated: m.tsUpdated,
+        editedAt: m.editedAt,
         reactions: (m.reactions ?? []).map(v3ReactionToLegacy),
         taskExist: taskId != null,
         isFlagged: flaggedMessageIds?.has(m.id) ?? false,
@@ -878,7 +889,7 @@ export function v3ThreadMessageToLegacy(args: {
                   (meta.taskStatus !== undefined || meta.systemUserId !== undefined) &&
                   meta.taskCommentId === undefined,
         attachment: v3AttachmentToLegacy(m.attachments),
-        ...viaAppField(m),
+        ...aiMarkFields(m),
         ...(m.alsoInChannel ? { alsoInChannel: true } : {}),
         ...closedTaskField(m),
     };

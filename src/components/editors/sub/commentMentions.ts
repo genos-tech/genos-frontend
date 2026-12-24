@@ -73,12 +73,33 @@ export const extractCommentMentions = (body: unknown): CommentMentionSets => {
     return { userIds: [...userIds], groupIds: [...groupIds] };
 };
 
+// What one inline node reads as: typed text, a link's own text, and the name a mention or
+// custom-emoji chip shows. Anything else adds nothing.
+const inlineText = (node: unknown): string => {
+    if (!node || typeof node !== "object") return "";
+    const n = node as Record<string, unknown>;
+    if (n.type === "text") return typeof n.text === "string" ? n.text : "";
+    if (n.type === "link")
+        return Array.isArray(n.content) ? n.content.map(inlineText).join("") : "";
+    if (!n.props || typeof n.props !== "object") return "";
+    const props = n.props as Record<string, unknown>;
+    if (n.type === "mention" && typeof props.userName === "string") {
+        return `@${storedMentionName(props.userId, props.userName)}`;
+    }
+    if (n.type === "mentionGroup" && typeof props.groupName === "string" && props.groupName) {
+        return `@${props.groupName}`;
+    }
+    if (n.type === "customEmoji" && typeof props.name === "string" && props.name) {
+        return `:${props.name}:`;
+    }
+    return "";
+};
+
 /**
  * First non-empty line of plain text in a comment body, for the activity
  * feed row / push body. Cheap best-effort walk over the top-level blocks'
- * inline text — comments are short and flat (paragraph-only schema), so a
- * shallow scan is enough; falls back to "" when there's no text (e.g. an
- * emoji-only or mention-only comment).
+ * inline content — comments are short and flat (paragraph-only schema), so a
+ * shallow scan is enough; falls back to "" when there's nothing to read.
  */
 export const commentFirstLine = (body: unknown): string => {
     if (!Array.isArray(body)) return "";
@@ -86,20 +107,7 @@ export const commentFirstLine = (body: unknown): string => {
         if (!block || typeof block !== "object") continue;
         const content = (block as Record<string, unknown>).content;
         if (!Array.isArray(content)) continue;
-        let line = "";
-        for (const node of content) {
-            if (node && typeof node === "object") {
-                const nn = node as Record<string, unknown>;
-                if (nn.type === "text" && typeof nn.text === "string") line += nn.text;
-                else if (nn.type === "mention" && nn.props && typeof nn.props === "object") {
-                    const mention = nn.props as Record<string, unknown>;
-                    if (typeof mention.userName === "string") {
-                        line += `@${storedMentionName(mention.userId, mention.userName)}`;
-                    }
-                }
-            }
-        }
-        const trimmed = line.trim();
+        const trimmed = content.map(inlineText).join("").trim();
         if (trimmed) return trimmed;
     }
     return "";

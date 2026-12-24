@@ -126,7 +126,7 @@ describe("after Accept", () => {
         expect(typeof options.before_send).toBe("function");
         expect(JSON.parse(localStorage.getItem("genos-marketing-consent:v1") ?? "")).toEqual({
             choice: "accepted",
-            v: 1,
+            v: 2,
         });
     });
 

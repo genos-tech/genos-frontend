@@ -188,7 +188,8 @@ export const runFolderImport = async ({
                 folderId,
                 // Created without any `data:` pixels (the API refuses a
                 // body over ~2.5 MB); they are uploaded below.
-                withoutDataUriImages(body)
+                withoutDataUriImages(body),
+                true
             )) as { noteId?: number } | undefined;
             if (!created?.noteId) throw new Error("note create failed");
             result.notesCreated += 1;

@@ -5,7 +5,9 @@
 import type { PartialBlock } from "@blocknote/core";
 import axios from "axios";
 
+import { ANALYTICS_EVENTS } from "../../services/analytics";
 import { authApi } from "../../services/api";
+import { trackProductEvent } from "../../services/productEvents";
 import { refreshSession } from "../../services/refreshSession";
 import { getLocalCurrentDate } from "../../utils/dateUtils";
 import { emitNoteChanged } from "../agentQA/noteWriteTools";
@@ -81,6 +83,7 @@ const post = async (session: CaptureSession, accessToken: string, request: Captu
         },
         quiet
     );
+    trackProductEvent(ANALYTICS_EVENTS.NOTE_CREATED);
     // The notes sidebar re-reads on this.
     const noteId = res.data?.noteId ?? res.data?.note_id;
     if (typeof noteId === "number") {

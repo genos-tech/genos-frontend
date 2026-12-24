@@ -10,6 +10,7 @@ import { ProjectTagChip } from "../ProjectTagChip";
 import { PickerField, pickerInputProps } from "./pickerField";
 
 type ACProjectTagsProps = {
+    disabled?: boolean;
     projectTags: TagListProps[];
     taskContent: TaskProps;
     setTaskContent: (value: TaskProps) => void;
@@ -35,6 +36,7 @@ export const ACProjectTags = (props: ACProjectTagsProps) => {
     return (
         <Autocomplete
             key={`ac-project-tags-${taskContent.id}`}
+            disabled={props.disabled}
             error={field?.invalid}
             getOptionLabel={(option) => option.tagName}
             isOptionEqualToValue={(option, value) => option.tagName === value.tagName}

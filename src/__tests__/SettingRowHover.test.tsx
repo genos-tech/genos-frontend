@@ -54,6 +54,7 @@ const renderPanel = (over: Record<string, unknown> = {}) => {
         pauseUntil: noop,
         resume: noop,
         setSchedule: noop,
+        linkedApp: { linked: false, appSeen: false },
     };
     const view = render(
         <CssVarsProvider>
@@ -151,7 +152,7 @@ describe("the Notifications panel", () => {
     it("includes the row's description, so hovering it lights the toggle too", () => {
         renderPanel();
         for (const text of [
-            /Show desktop notifications when the tab/,
+            /One notification on your computer/,
             /Automatically pause every day/,
         ]) {
             expect(screen.getByText(text).closest(`.${SETTING_ROW_CLASS}`)).not.toBeNull();

@@ -6,7 +6,7 @@ import { Socket } from "socket.io-client";
 import { MessageBody } from "../../../../components/messageBody/MessageBody";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AuthorAvatar } from "../../../../components/ui/avatars/GenosAuthor";
-import { Bubble } from "../../../../components/ui/bubble";
+import { Bubble, BubbleMeta } from "../../../../components/ui/bubble";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { EmojiPicker } from "../../../../components/ui/emoji/EmojiPicker";
 import { EmojiReaction } from "../../../../components/ui/emoji/EmojiReaction";
@@ -29,11 +29,14 @@ import { ChatProps, MessageProps, ThreadMessageProps, ThreadProps } from "../../
 import { ReactionProps } from "../../../../types/common";
 import { TaskCommentProps } from "../../../../types/tasks";
 import { extractYYYYMMDDHHMM, getLocalCurrentTimestamp } from "../../../../utils/dateUtils";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { isRealTaskId } from "../../../tasks/utils/taskPreviewPaneVisibility";
 import { useHostingDialog } from "../../hooks/useHostingDialog";
 import { loadV3SpecificThreadMessages } from "../../services/loadV3SpecificThreadMessages";
 import { TaskMessageCard } from "../../taskCards/TaskMessageCard";
 import { askMessageProps } from "../../utils/messageSelection";
+import { threadProjectId } from "../../utils/threadProjectId";
+import { threadTaskMessage } from "../../utils/threadTask";
 import { BubbleAttachmentSheet } from "./BubbleAttachmentSheet";
 import { BubbleMoreMenu } from "./BubbleMoreMenu";
 import { BubbleUnderBar } from "./BubbleUnderBar";
@@ -100,6 +103,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
     const dtSent = extractYYYYMMDDHHMM(message.tsSent);
     const { accessToken } = useAuth();
     const navigate = useNavigate();
+    const foldedPreview = useFoldedPreview();
     const { style } = useBubbleStylePreference();
     const isCompact = style === "compact";
     const { enabled: doubleClickTodoEnabled } = useDoubleClickTodoPreference();
@@ -208,7 +212,10 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         useTM.setIsCreatingTask((prev) => ({ ...prev, flag: false }));
 
         if (message.taskId) {
-            useTM.setCurrentPreviewTaskId(message.taskId);
+            useTM.setCurrentPreviewTaskId(
+                message.taskId,
+                threadProjectId(chat.chatId, message.project, [chat])
+            );
         } else {
             useTM.setCurrentPreviewTaskId(-1);
         }
@@ -243,7 +250,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             // thread look task-less: the header re-offered "Create task"
             // on threads that already had one. Same scan
             // `moveToSpecificThreadChat` uses.
-            const taskMsg = threadMessages.find((m) => m.taskExist && m.taskId != null);
+            const taskMsg = threadTaskMessage(threadMessages);
             const threadTaskId = taskMsg?.taskId ?? message.taskId ?? null;
             const newThread: ThreadProps = {
                 chatId: v3ChannelId as unknown as number,
@@ -266,7 +273,10 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             }
             useCM.setCurrentThreadChat(newThread);
             if (newThread.taskExist === true && threadTaskId) {
-                useTM.setCurrentPreviewTaskId(threadTaskId);
+                useTM.setCurrentPreviewTaskId(
+                    threadTaskId,
+                    threadProjectId(v3ChannelId, newThread.project, [chat])
+                );
             }
 
             // Navigate to thread URL for consistency with URL routing.
@@ -532,14 +542,14 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             chatType={chat.chatType}
             displayId={message.displayId}
             dtSent={dtSent}
+            editedAt={message.editedAt}
             isSent={isSent}
             isSimpleBubble={simple}
             isThread={false}
             sender={message.sender}
             taskId={message.taskId}
             taskStatus={message.taskStatus}
-            tsSent={message.tsSent}
-            tsUpdated={message.tsUpdated}
+            viaAi={message.viaAi}
             viaApp={message.viaApp}
         />
     );
@@ -638,6 +648,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                     seedTitle={message.contentText}
                     sentAt={dtSent}
                     taskId={cardTaskId as number}
+                    viaAi={message.viaAi}
                     viaApp={message.viaApp}
                     viewerId={myself.userId}
                     fallback={
@@ -667,6 +678,9 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                 ? userName(true)
                 : undefined
             : userName(false);
+    // A compact follow-up has no author line, so "Edited" goes after its text.
+    const showEditedAfterText =
+        isCompact && isSimpleBubble && !isTaskCard && Boolean(message.editedAt);
     const avatar = hideAvatarSlot ? undefined : isSimpleBubble ? (
         isCompact ? (
             "reserve"
@@ -746,7 +760,13 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             {message.alsoSentFrom ? (
                 <>
                     <RepliedToThreadLine
-                        preview={message.alsoSentFrom.rootPreview}
+                        preview={
+                            foldedPreview(
+                                chat.chatType,
+                                message.alsoSentFrom.rootSender,
+                                message.alsoSentFrom.rootFromBlocked
+                            ) ?? message.alsoSentFrom.rootPreview
+                        }
                         onOpen={(e) => {
                             // The click that ends a long-press only meant "show the toolbar".
                             if (consumedTap()) return;
@@ -757,6 +777,12 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                 </>
             ) : (
                 body
+            )}
+            {showEditedAfterText && (
+                // In line with the text: the body is inset by this much.
+                <BubbleMeta sx={{ display: "block", paddingInline: "var(--bn-preview-box-px)" }}>
+                    {t.chat.bubble.edited}
+                </BubbleMeta>
             )}
         </Bubble>
     );

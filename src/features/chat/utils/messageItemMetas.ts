@@ -15,6 +15,10 @@ type MetaSourceMessage = {
     /** A thread reply also sent to the chat (MIP-2486): it never groups, so it names its
      *  author, and the message after it does not join it. */
     alsoSentFrom?: unknown;
+    /** A message AI wrote (MIP-3517): it never groups either, so its mark is always drawn
+     *  and never reads as covering a message a person typed. */
+    viaApp?: unknown;
+    viaAi?: unknown;
 };
 
 // Two consecutive messages from the same sender within this window
@@ -44,7 +48,7 @@ export const computeMessageItemMetas = (
     let prevEpoch = 0;
     let prevDayKey = -1;
     let prevSenderId: UserProps["userId"] | null = null;
-    let prevAlsoSent = false;
+    let prevStandsAlone = false;
     for (let i = 0; i < messages.length; i++) {
         const msg = messages[i];
         // Same parse as `dateUtils.convertAlmostIsoUtcToLocalFormatted`:
@@ -58,6 +62,8 @@ export const computeMessageItemMetas = (
         // one per day, not one per message.
         const dateLabel = showDateSeparator ? extractMMDD(msg.tsSent) : "";
 
+        const standsAlone = Boolean(msg.alsoSentFrom || msg.viaApp || msg.viaAi);
+
         // PM main-pane bubbles are task cards and never group; threads
         // group regardless of the host chat's type.
         const isSimpleBubble =
@@ -65,8 +71,8 @@ export const computeMessageItemMetas = (
             prevSenderId === msg.sender.userId &&
             Math.abs(epoch - prevEpoch) < SIMPLE_BUBBLE_WINDOW_MS &&
             (isThread || chatType !== 3) &&
-            !msg.alsoSentFrom &&
-            !prevAlsoSent;
+            !standsAlone &&
+            !prevStandsAlone;
 
         let paddingBottom = 0.3;
         if (i === messages.length - 1) paddingBottom += 3;
@@ -81,7 +87,7 @@ export const computeMessageItemMetas = (
         prevEpoch = epoch;
         prevDayKey = dayKey;
         prevSenderId = msg.sender.userId;
-        prevAlsoSent = Boolean(msg.alsoSentFrom);
+        prevStandsAlone = standsAlone;
     }
     return out;
 };

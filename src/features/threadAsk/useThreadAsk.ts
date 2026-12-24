@@ -146,6 +146,7 @@ export const useThreadAsk = ({ accessToken, teamId }: UseThreadAskArgs): UseThre
                     turnId: result.turnId,
                     error: result.error,
                     onOpen: () => setIsOpen(true),
+                    isShowing: () => isOpenRef.current,
                 });
             },
             [notifications]

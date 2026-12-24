@@ -1,3 +1,4 @@
+import { activityTaskHref } from "../../features/chat/utils/activityTaskLink";
 import {
     AI_APP_SURFACE,
     aiAppCategory,
@@ -25,7 +26,7 @@ import { NotificationIntent } from "./types";
  * apart, otherwise an MDM message gets mislabeled "commented on a task".
  * This is the single discriminator reused by the chips + avatar code.
  */
-const isTaskCommentActivity = (activity: ActivityMessageProps): boolean =>
+export const isTaskCommentActivity = (activity: ActivityMessageProps): boolean =>
     activity.isTaskComment === true || (activity.chatType === 4 && !!activity.taskId);
 
 /**
@@ -243,6 +244,8 @@ const buildChatIntent = (
             useTEM
         ),
         id: `chat:${msg.chatType}:${msg.chatId}:${msg.messageId}`,
+        // `chats:<chat id>` on the server: one card per chat, showing its latest message.
+        pushKey: String(msg.chatId),
         senderId: msg.sender.userId,
         source: {
             chatId: String(msg.chatId),
@@ -329,8 +332,8 @@ export const buildActivityIntent = (
     // runs as its owner), so the self-sender rule below would drop it — this
     // is the one activity that is meant to reach its own author. No `senderId`
     // on the intent for the same reason (the manager has its own self check),
-    // and the id is the server push's tag (`ai_app_<kind>:<activity id>`), so a push
-    // that lands as well replaces this card instead of stacking a second one.
+    // and the id is the server push's tag (`ai_app_<kind>:<activity id>`), so the page
+    // knows the push's card when it sees it (`cardReceipts.ts`).
     if (activity.aiApp) {
         const strings = getMessages().chat.activity.aiApp;
         const first = activity.aiApp.items[0];
@@ -385,7 +388,8 @@ export const buildActivityIntent = (
     // user who just took the action, so the notification is
     // self-attribution. Task comments are exempt (senderIsBot is false
     // for them). NOTE: a real human @mention in a NON-task PM thread is
-    // also still suppressed here — a known, accepted limitation.
+    // also still suppressed here — a known, accepted limitation. A reply
+    // typed under a task card is sent as a task comment, so it toasts (MIP-3601).
     if (senderIsBot && activity.isThread === true) {
         return null;
     }
@@ -425,9 +429,13 @@ export const buildActivityIntent = (
     // `senderName` isn't declared on `ActivityMessageProps` today but
     // the wire payload carries it for the display path. Narrow cast.
     const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
-    const subjectLabel = activity.projectName
-        ? fmt(routerMessages.activityProjectLabel, { projectName: activity.projectName })
-        : labelForChatType(activity.chatType, activity.chatName);
+    // A row with a task link is about the task for someone who has no project chat to name
+    // (MIP-3596): the toast names the task by its display id.
+    const subjectLabel = activity.taskUrl
+        ? activity.displayId || labelForChatType(activity.chatType)
+        : activity.projectName
+          ? fmt(routerMessages.activityProjectLabel, { projectName: activity.projectName })
+          : labelForChatType(activity.chatType, activity.chatName);
     // Use the bot-form title when the sender is the project's system
     // user — `senderIsBot` is already computed at the top of this
     // function and reused here so the redundant-prefix fix kicks in
@@ -475,7 +483,10 @@ export const buildActivityIntent = (
     // the project chat and its thread, and a click opened the CHAT (MIP-1659). Open the task at the
     // comment instead. The activity has the task but not its project; the project chat it lives in
     // does, and a member of the project has that chat loaded. Without it the chat stays the target.
-    const commentTaskUrl = (() => {
+    // A row the API sends with a task link goes there (`activityTaskHref`).
+    const taskLink = (() => {
+        const linked = activityTaskHref(activity);
+        if (linked) return linked;
         if (!isTaskComment || !activity.taskId) return undefined;
         const projectId =
             activity.projectId ||
@@ -500,6 +511,7 @@ export const buildActivityIntent = (
         category,
         icon,
         id: `activity:${category}:${activity.activityId}`,
+        pushKey: String(activity.activityId),
         senderId: activity.senderId,
         source: {
             chatId: hasParentChat
@@ -520,11 +532,52 @@ export const buildActivityIntent = (
                 : activity.threadId || undefined,
         },
         title,
-        ...(commentTaskUrl ? { url: commentTaskUrl } : {}),
+        ...(taskLink ? { url: taskLink } : {}),
         // A change made through the official Claude / ChatGPT app (MIP-1608): the toast
         // shows that app's mark instead of the project / sender avatar. The adapter kept
         // only the two exact family strings.
         ...(activity.viaApp ? { viaApp: activity.viaApp } : {}),
+    };
+};
+
+/** A reply in a thread, as the Activity feed has it for a person who is in the thread. Live it is
+ *  raised from the message (`buildThreadIntent`); this is for one the page did not hear. */
+export const buildMissedReplyIntent = (
+    activity: ActivityMessageProps,
+    myself: UserProps,
+    useTEM: TeamManagementState,
+    useCM: ChatManagementState
+): NotificationIntent | null => {
+    // A project chat's own threads are the bot's; a person's reply there is a task comment.
+    if (activity.activityType !== 1 || !activity.isThread || activity.chatType === 3) return null;
+    if (!activity.senderId || activity.senderId === myself.userId) return null;
+
+    const routerMessages = getMessages().services.notifications.router;
+    const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
+    return {
+        body: truncate(activity.firstLineContent || ""),
+        category: "thread_replies",
+        icon: resolveChatIcon(
+            activity.chatType,
+            activity.chatId,
+            activity.senderId,
+            activity.projectId,
+            useCM,
+            useTEM
+        ),
+        id: `activity:thread_replies:${activity.activityId}`,
+        messageId: activity.messageUniqueKey,
+        pushKey: String(activity.activityId),
+        senderId: activity.senderId,
+        source: {
+            chatId: String(activity.chatId),
+            chatType: activity.chatType,
+            threadId: activity.threadId,
+        },
+        title: fmt(routerMessages.threadReplyTitle, {
+            senderName,
+            parentLabel: labelForChatType(activity.chatType, activity.chatName),
+        }),
     };
 };
 
@@ -550,11 +603,8 @@ const buildInboxIntent = (
         // whose request created the item, and a reminder is filed by a cron
         // with no such client. They are announced by `reminderNotice.ts`
         // instead — which matters because everything built here gets
-        // `category: "inbox"`, and `inbox` IS in the manager's
-        // `PUSH_COVERED_CATEGORIES`: routing a reminder through here would
-        // suppress it on precisely the hidden tab it is for, and would ignore
-        // the `message_reminder` / `todo_reminder` toggles the user actually
-        // has. (6/7/8 are a different matter: those DO arrive by socket and
+        // `category: "inbox"` and would ignore the `message_reminder` / `todo_reminder`
+        // toggles the user actually has. (6/7/8 are a different matter: those DO arrive by socket and
         // read "New inbox item" only because nobody has written titles for
         // them yet.)
     };

@@ -1,8 +1,22 @@
+import { markBrowserNotifyHintDue } from "../../features/desktop/browserNotifyHint";
+import { isBlockedPerson } from "../../features/safety/blockStore";
+import {
+    ACTIVITY_WAIT_MS,
+    hasActivity,
+    pageCardShown,
+    PUSH_WAIT_MS,
+    waitForCard,
+    wasCardJustShown,
+} from "./cardReceipts";
 import { CATEGORY_BY_KEY, COARSE_FIELD, CoarseGroup, NotificationCategory } from "./categories";
+import type { ElsewhereQuestion, HandedCard } from "./linkedApp";
+import { openAppUrl } from "./openAppUrl";
+import { PUSHED_WHILE_IN_USE, SERVER_PUSH_CATEGORY } from "./pushCategories";
 import { isSnoozedNow, SnoozeSchedule } from "./snooze";
 import {
     ActiveSurface,
     DEFAULT_NOTIFICATION_PREFERENCE,
+    MissedEvent,
     MutedChatRef,
     MutedTargetInput,
     MutedTargetRef,
@@ -11,6 +25,7 @@ import {
     NotificationIntent,
     NotificationPreference,
 } from "./types";
+import { isAnotherWindowInUse, isWindowInUse } from "./windowInUse";
 
 type PreferenceListener = (prefs: NotificationPreference) => void;
 type ToastListener = (intent: NotificationIntent) => void;
@@ -29,6 +44,13 @@ interface ManagerOptions {
 }
 
 const DEFAULT_DEDUPE_MS = 30_000;
+/** After this browser said that it was left, until the server surely knows: the linked app still
+ *  leaves the card to it (MIP-3655). */
+const LINKED_GRACE_MS = 1_000;
+/** Above this many chats and pages, what was missed is one card for all of them (MIP-3690). */
+export const CATCH_UP_CARDS = 5;
+/** How many events the page remembers to have heard, so that catching up does not say them again. */
+const HEARD_MAX = 1_000;
 
 /** Which note table an intent's `noteId` belongs to, keyed by the activity
  *  surface it arrived on: 6 personal / 7 task / 8 chat → note type 1 / 2 / 3.
@@ -53,86 +75,27 @@ const isSameTarget = (
     entry.targetId === targetId &&
     (targetType !== "note" || entry.noteType === noteType);
 
+/** What an event is called on the server's side: the chat message, or else the activity. */
+const eventOf = ({ messageId, pushKey }: NotificationIntent): string | undefined =>
+    messageId ?? pushKey;
+
 const isNotificationsApiSupported = (): boolean =>
     typeof window !== "undefined" &&
     typeof Notification !== "undefined" &&
     window.isSecureContext === true;
 
-/** Visibility, deliberately not focus: a tab on a second monitor or behind
- *  another window is "visible" and gets a toast. Exported because the surface
- *  choice has to be the SAME predicate wherever it is made — `pushBridge`
- *  answers the service worker with it, and the two disagreeing would mean
- *  either two cards for one push or none. */
-export const isPageHidden = (): boolean =>
-    typeof document !== "undefined" && document.visibilityState === "hidden";
-
-// Categories the server actually delivers via Web Push (see the backend
-// `webpush_dispatch._PUSH_DEFAULTS`). For these, a hidden-tab page
-// notification would DUPLICATE the push, so we suppress it. Keep this
-// IN LOCKSTEP with the server: a category listed here that the server does
-// NOT push would get no hidden-tab notification at all; a pushed category
-// missing here would double-notify.
-//
-// This list used to hold only the two mention categories, and the drift
-// was load-bearing by accident: the server suppressed push for ~90s after
-// a tab hid, and the page's own notification was what covered that window.
-// Now that hiding clears presence immediately (`clearPresence`), push
-// fires right away — so the page raising its own card as well is a
-// straight duplicate, visible for the ~30s iOS keeps a backgrounded PWA's
-// JavaScript alive.
-//
-// "In lockstep" is harder than it reads, because the two sides don't use
-// the same words. The server's taxonomy is coarser, and mapping it onto
-// these keys is what the equivalences below record — get one wrong and
-// the failure is silent in one direction (a duplicate card) or invisible
-// in the other (no notification at all):
-//   server `mention_task` -> mention_task_body + mention_task_comment
-//   server `mention_note` -> mention_note_my + mention_note_task + mention_note_chat
-//   server `reactions`    -> no client category exists (reactions raise no
-//                            page intent, so nothing to suppress)
-//   server `agent_run_done` -> deliberately absent; see the note below.
-const PUSH_COVERED_CATEGORIES: ReadonlySet<NotificationCategory> = new Set([
-    "mention_chat",
-    "mention_thread",
-    "mention_task_body",
-    "mention_task_comment",
-    "mention_note_my",
-    "mention_note_task",
-    "mention_note_chat",
-    "thread_replies",
-    "task_comments",
-    // The BlockNote inline-comment participant fan-out. The server pushes it
-    // (`webpush_dispatch` routes THREAD_REPLY+isCommentParticipant to the
-    // `comments` category, gated by `should_push`), so the page must defer to
-    // that push — otherwise an away user gets both a card and an OS popup.
-    "comments",
-    "inbox",
-    "chats",
-]);
-// NOT listed above, deliberately: `agent_run_done`. The server does push
-// it, so listing it looks right — but the server applies two gates this
-// code can't see (a minimum run duration, and presence, which counts a
-// hidden tab as visible for up to 90s after the user switches away).
-// Deferring would mean a hidden tab inside either gate gets NOTHING,
-// which is the one outcome the feature exists to prevent. So the page
-// always raises its own card, and the two are kept from stacking by
-// sharing a notification `tag` (`agent_run_done:<run_id>`, set on both
-// sides) — a same-tag notification REPLACES rather than adds, so a
-// server push that also lands collapses into the one card.
-// This works because an agent run only completes while the tab is alive:
-// the stream stops draining when the tab closes, so the page is always
-// there to notice. Revisit if run completion ever moves fully server-side.
-
-// Synchronous "can this browser receive Web Push?" check — i.e. will the
-// service worker deliver a covered category, so the page shouldn't also
-// show one. Deliberately not the async "subscribed" flag (which can lag /
-// fail to set); permission-granted + push support is a reliable proxy.
+// Synchronous "can this browser receive Web Push?" check. Deliberately not only the async
+// "subscribed" answer (`pushActive`), which is not there yet while the page starts.
 const isPushCapable = (): boolean =>
     isNotificationsApiSupported() &&
     typeof navigator !== "undefined" &&
     "serviceWorker" in navigator &&
     typeof PushManager !== "undefined" &&
     Notification.permission === "granted";
+
+// The Genos desktop app has a service worker and PushManager but no push service behind them
+// (MIP-3502), so there the page raises every notification itself.
+const isDesktopApp = (): boolean => typeof window !== "undefined" && !!window.genosDesktop;
 
 const matchesActiveSurface = (
     intent: NotificationIntent,
@@ -190,8 +153,8 @@ const matchesActiveSurface = (
  *
  * `notify(intent)` runs the full gate and either:
  *   - drops the intent (returning the reason),
- *   - pushes a `Notification` (when the tab is hidden), or
- *   - emits a toast event for the React layer to render in-app.
+ *   - emits a toast event for the React layer to render in-app (the window is in use), or
+ *   - leaves the card to the push, or raises a `Notification` (it is not in use).
  */
 export class NotificationManager {
     private currentUserId: string | null;
@@ -199,15 +162,20 @@ export class NotificationManager {
     private readonly seenIds = new Map<string, number>();
     private readonly dedupeWindowMs: number;
     private activeSurface: ActiveSurface | null = null;
+    private readonly heard = new Set<string>();
     private readonly prefListeners = new Set<PreferenceListener>();
     private readonly toastListeners = new Set<ToastListener>();
     private onPreferencesChange?: (patch: Partial<NotificationPreference>) => void;
     private onOpenIntent?: (intent: NotificationIntent) => void;
-    // True once a Web Push subscription is active. When set, the service
-    // worker owns OS notifications for hidden/closed tabs (driven by server
-    // pushes), so the page-context `new Notification()` fallback below is
-    // suppressed to avoid double-notifying.
-    private pushActive = false;
+    // Is this browser registered for Web Push? `null` until the first answer. With `false` no push
+    // will come, and the page raises every card at once.
+    private pushActive: boolean | null = null;
+    // Events whose card may still come from the push, by intent id.
+    private readonly waiting = new Map<string, NotificationIntent>();
+    // Has the person left while the server still thinks they are here? It sends no push then.
+    private serverHoldsPush: (graceMs?: number) => boolean = () => false;
+    // Asks whether the other half of a linked browser and Mac app shows a card; null: not linked.
+    private otherHalf: ((question: ElsewhereQuestion) => Promise<boolean>) | null = null;
     // Resolves the current user's IANA zone for the recurring-schedule branch
     // of the pause predicate. The manager is a context-free singleton, so the
     // React layer sets this to `resolveDisplayZone(myself, true)`; until then
@@ -235,11 +203,18 @@ export class NotificationManager {
         this.onOpenIntent = cb;
     }
 
-    /** Toggle whether a Web Push subscription is active. When true, the
-     *  hidden-tab `new Notification()` fallback is suppressed (the SW shows
-     *  the OS notification from a server push instead). */
-    setPushActive(value: boolean) {
+    /** Whether this browser is registered for Web Push; `null`: not known. */
+    setPushActive(value: boolean | null) {
         this.pushActive = value;
+    }
+
+    /** See `PresenceReporter.serverHoldsPush`. */
+    setServerHoldsPush(held: (graceMs?: number) => boolean) {
+        this.serverHoldsPush = held;
+    }
+
+    setOtherHalf(ask: ((question: ElsewhereQuestion) => Promise<boolean>) | null) {
+        this.otherHalf = ask;
     }
 
     /** The React layer supplies the current user's resolved IANA zone (via
@@ -311,6 +286,7 @@ export class NotificationManager {
 
     setActiveSurface(surface: ActiveSurface | null) {
         this.activeSurface = surface;
+        this.dropSeen();
     }
 
     private notifyPrefListeners() {
@@ -517,19 +493,80 @@ export class NotificationManager {
     /**
      * Decide what to do with a translated intent. Order of checks:
      *   1. self-origin       -> ignored-self
+     *      blocked person    -> ignored-blocked
      *   2. paused (snooze)   -> ignored-paused
      *   3. master / cat      -> ignored-disabled
      *   4. muted chat/target -> ignored-muted
      *   5. dedupe            -> ignored-duplicate
-     *   6. active surface    -> ignored-active-surface (only when foreground)
-     *   7. dispatch          -> browser (hidden tab) or toast (foreground)
+     *   6. active surface    -> ignored-active-surface (only when in use)
+     *   7. another window    -> ignored-other-window (that one shows it)
+     *   8. dispatch          -> toast (in use), else a card: the push's or the page's
      *
-     * The dedupe id is CLAIMED at 6/7, not at 5: a check that means "not now"
+     * One event, one card (MIP-3654): this is the one place that decides who raises it.
+     *
+     * The dedupe id is CLAIMED at 8, not at 5: a check that means "not now"
      * rather than "not this" must not spend the slot.
      */
     notify(intent: NotificationIntent): NotificationDispatch {
         if (intent.senderId && intent.senderId === this.currentUserId) {
             return "ignored-self";
+        }
+        this.noteHeardEvent(intent);
+
+        const silent = this.whySilent(intent);
+        if (silent) return silent;
+
+        this.pruneSeen();
+        if (this.seenIds.has(intent.id)) {
+            return "ignored-duplicate";
+        }
+
+        // The server handed it to the app before the page heard of it.
+        const event = eventOf(intent);
+        if (event && this.seenIds.has(`handed:${event}`)) {
+            return "ignored-duplicate";
+        }
+
+        const inUse = isWindowInUse();
+        if (inUse && matchesActiveSurface(intent, this.activeSurface)) {
+            return "ignored-active-surface";
+        }
+        // A finished AI answer is known only to the window that asked, so it speaks for itself.
+        const onlyHere = intent.category === "agent_run_done";
+        if (!inUse && !onlyHere && isAnotherWindowInUse()) return "ignored-other-window";
+
+        // Claimed only once the intent is actually going to be shown — for the
+        // same reason pause sits above the dedupe check. An active-surface drop
+        // means "you are already looking at this", which stops being true the
+        // moment the user navigates away; burning the id here would swallow the
+        // re-delivery that should then notify. Intent ids are content-derived
+        // and stable (`activity:<cat>:<id>`, `chat:<type>:<chat>:<msg>`), so a
+        // spent slot is silence for the whole dedupe window, not a near-miss.
+        this.seenIds.set(intent.id, Date.now());
+        if (event) this.seenIds.set(`heard:${event}`, Date.now());
+
+        if (inUse) return this.toast(intent);
+        const pushed = this.isPushExpected(intent);
+        // The page hears every reply in every chat; whether this person is in the thread comes a
+        // moment later (`isForThisPerson`).
+        const isReply = intent.category === "thread_replies" && !!intent.messageId;
+        // The app leaves it to its browser until the server knows that the browser was left.
+        const justLeft = !isDesktopApp() && this.serverHoldsPush(LINKED_GRACE_MS);
+        if (!pushed && !isReply) {
+            if (!this.otherHalf) return this.raiseCard(intent);
+            void this.raiseUnlessElsewhere(intent, justLeft);
+            return "waiting";
+        }
+        void this.raiseUnlessShown(intent, pushed ? PUSH_WAIT_MS : ACTIVITY_WAIT_MS, justLeft);
+        return pushed ? "ignored-push-owned" : "waiting";
+    }
+
+    /** Did the person ask not to be told about this (now)? */
+    private whySilent(intent: NotificationIntent): NotificationDispatch | null {
+        // A live message goes to the whole room, so this device leaves out the people its reader
+        // blocks (MIP-3631). The server does the same for push and email.
+        if (intent.senderId && isBlockedPerson(intent.senderId)) {
+            return "ignored-blocked";
         }
 
         // Slack-style pause: a one-shot expiry or an active recurring window
@@ -561,62 +598,195 @@ export class NotificationManager {
         if (this.isTargetMuted(intent)) {
             return "ignored-muted";
         }
+        return null;
+    }
 
+    /** Will the server's push show the card? The desktop app gets none, and neither does a browser
+     *  that could not register, nor a device the server still believes to be in use. */
+    private isPushExpected(intent: NotificationIntent): boolean {
+        if (isDesktopApp() || SERVER_PUSH_CATEGORY[intent.category] === null) return false;
+        if (!isPushCapable() || this.pushActive === false) return false;
+        return PUSHED_WHILE_IN_USE.has(intent.category) || !this.serverHoldsPush();
+    }
+
+    /** The push shows the card. If none arrived in a few seconds, the page does: a subscription can
+     *  be dead without the browser knowing, and the server has reasons not to send that the page
+     *  cannot see (a short AI answer, a beat that crossed the event). */
+    private async raiseUnlessShown(
+        intent: NotificationIntent,
+        ms: number,
+        justLeft: boolean
+    ): Promise<void> {
+        const { id: tag, pushKey, messageId, category } = intent;
+        const wasOpen = matchesActiveSurface(intent, this.activeSurface);
+        this.waiting.set(tag, intent);
+        const shown = await waitForCard({ tag, pushKey, messageId }, ms);
+        this.dropSeen();
+        const stillNews = this.waiting.delete(tag);
+        if (shown || !stillNews || this.whySilent(intent)) return;
+        if (category !== "agent_run_done" && isAnotherWindowInUse()) return;
+        if (!wasOpen && !this.isForThisPerson(intent)) return;
+        if (isWindowInUse()) this.toast(intent);
+        else await this.raiseUnlessElsewhere(intent, justLeft);
+    }
+
+    /** The Mac app and a browser linked to it (MIP-3655): the other one may take care of it. */
+    private async raiseUnlessElsewhere(
+        intent: NotificationIntent,
+        justLeft: boolean
+    ): Promise<void> {
+        const answerReady = intent.category === "agent_run_done";
+        // An answer that was asked for in the app is known to nobody else.
+        if (this.otherHalf && !(answerReady && isDesktopApp())) {
+            this.waiting.set(intent.id, intent);
+            const elsewhere = await this.otherHalf(
+                answerReady ? { tag: intent.id } : { justLeft }
+            );
+            // The person may have come back, and seen it, while the server answered.
+            this.dropSeen();
+            const stillNews = this.waiting.delete(intent.id);
+            if (elsewhere || !stillNews || this.whySilent(intent)) return;
+        }
+        if (isWindowInUse()) this.toast(intent);
+        else this.raiseCard(intent);
+    }
+
+    /** A card the server handed to the app: what a browser would get as a push. The page may have
+     *  raised it already, for an event it heard itself, or hear of it afterwards. */
+    async showHanded(card: HandedCard): Promise<void> {
+        const intent: NotificationIntent = {
+            // One card per message, as for those the page raises itself.
+            id: card.messageId ? `${card.tag}:${card.messageId}` : card.tag,
+            category: card.tag.startsWith("agent_run_done:") ? "agent_run_done" : "inbox",
+            title: card.title,
+            body: card.body,
+            icon: card.icon ?? undefined,
+            onOpen: () => openAppUrl(card.url),
+        };
+        // As in `eventOf`: the tag ends with the id of the activity, or names only the chat.
+        const event = card.messageId ?? card.tag.slice(card.tag.indexOf(":") + 1);
+        const isKnown = () =>
+            this.seenIds.has(`handed:${event}`) ||
+            this.seenIds.has(`heard:${event}`) ||
+            (!card.messageId && this.seenIds.has(card.tag));
         this.pruneSeen();
-        if (this.seenIds.has(intent.id)) {
-            return "ignored-duplicate";
+        if (isKnown()) return;
+        if (!isWindowInUse() && ((await this.otherHalf?.({})) || isKnown())) return;
+        if (isWindowInUse()) {
+            // Only an answer asked for in the browser is news here: the rest is in the lists.
+            if (intent.category === "agent_run_done") this.toast(intent);
+            return;
         }
-
-        const hidden = isPageHidden();
-        if (!hidden && matchesActiveSurface(intent, this.activeSurface)) {
-            return "ignored-active-surface";
-        }
-
-        // Claimed only once the intent is actually going to be shown — for the
-        // same reason pause sits above the dedupe check. An active-surface drop
-        // means "you are already looking at this", which stops being true the
-        // moment the user navigates away; burning the id here would swallow the
-        // re-delivery that should then notify. Intent ids are content-derived
-        // and stable (`activity:<cat>:<id>`, `chat:<type>:<chat>:<msg>`), so a
-        // spent slot is silence for the whole dedupe window, not a near-miss.
+        this.seenIds.set(`handed:${event}`, Date.now());
+        // An Inbox item and an AI answer have the same id when the page raises them.
         this.seenIds.set(intent.id, Date.now());
+        this.raiseCard(intent);
+    }
 
-        if (hidden) {
-            // Web Push (service worker) delivers the categories the server
-            // pushes (PUSH_COVERED_CATEGORIES) whenever the browser can
-            // receive push — so for those, suppress the page-context
-            // notification to avoid duplicating the push. Other categories
-            // (and push-incapable browsers) still fall through to
-            // `new Notification()`, so they keep getting a hidden-tab alert.
-            if (
-                PUSH_COVERED_CATEGORIES.has(intent.category) &&
-                (this.pushActive || isPushCapable())
-            ) {
-                return "ignored-push-owned";
-            }
-            if (!isNotificationsApiSupported() || Notification.permission !== "granted") {
-                return "ignored-permission";
-            }
-            try {
-                const n = new Notification(intent.title, {
-                    body: intent.body,
-                    icon: intent.icon,
-                    tag: intent.id,
-                });
-                n.onclick = () => {
-                    if (typeof window !== "undefined") window.focus();
-                    this.onOpenIntent?.(intent);
-                    n.close();
-                };
-                window.setTimeout(() => n.close(), 8000);
-                return "browser";
-            } catch (err) {
-                console.warn("[notifications] failed to show browser notification", err);
-                return "ignored-permission";
+    private noteHeardEvent(intent: NotificationIntent): void {
+        for (const key of [intent.id, eventOf(intent)]) {
+            if (key) this.heard.add(key);
+        }
+        while (this.heard.size > HEARD_MAX) {
+            this.heard.delete(this.heard.values().next().value!);
+        }
+    }
+
+    private hasHeard(intent: NotificationIntent): boolean {
+        const event = eventOf(intent);
+        return this.heard.has(intent.id) || (!!event && this.heard.has(event));
+    }
+
+    /** What the page did not hear, because the computer slept or was offline (MIP-3690): one card
+     *  for each chat or page, or one for all of them when they are many. None in an app that is in
+     *  use, where it can be seen, nor with a linked browser, which gets what it missed as pushes. */
+    catchUp(missed: MissedEvent[], summary: (places: number) => NotificationIntent): void {
+        if (isWindowInUse() || isAnotherWindowInUse() || this.otherHalf) return;
+        const places = new Map<string, MissedEvent>();
+        for (const event of missed) {
+            if (this.hasHeard(event.intent) || this.whySilent(event.intent)) continue;
+            this.noteHeardEvent(event.intent);
+            const best = places.get(event.place);
+            const beats =
+                !best ||
+                event.rank > best.rank ||
+                (event.rank === best.rank && event.at > best.at);
+            if (beats) places.set(event.place, event);
+        }
+        if (places.size > CATCH_UP_CARDS) {
+            this.raiseCard(summary(places.size));
+            return;
+        }
+        const oldestFirst = [...places.values()].sort((a, b) => a.at - b.at);
+        for (const { intent } of oldestFirst) this.raiseCard(intent);
+    }
+
+    /** The server tells the people in a thread about a reply (it files an activity for each), and,
+     *  when it was also sent to the chat, everyone else there as a chat message. */
+    private isForThisPerson({ category, messageId, pushKey }: NotificationIntent): boolean {
+        if (category !== "thread_replies" || !messageId || hasActivity(messageId)) return true;
+        return !!pushKey && this.isCategoryEnabled("chats");
+    }
+
+    /** The window is in use (again), or shows something else: what is on screen now needs no card
+     *  any more. */
+    dropSeen(): void {
+        if (!isWindowInUse()) return;
+        for (const [id, intent] of this.waiting) {
+            if (matchesActiveSurface(intent, this.activeSurface) || intent.isOnScreen?.()) {
+                this.waiting.delete(id);
             }
         }
+    }
 
+    private toast(intent: NotificationIntent): NotificationDispatch {
         this.toastListeners.forEach((l) => l(intent));
         return "toast";
+    }
+
+    /** No card is possible. A window that is at least visible can still say it, unless it shows the
+     *  very conversation. */
+    private withoutCard(intent: NotificationIntent): NotificationDispatch {
+        if (document.visibilityState === "hidden") return "ignored-permission";
+        if (matchesActiveSurface(intent, this.activeSurface)) return "ignored-active-surface";
+        return this.toast(intent);
+    }
+
+    /** Raise the page's own card. It goes away by itself and stays in the computer's list: nothing
+     *  here closes it on a timer. A click works while the page lives. */
+    private raiseCard(intent: NotificationIntent): NotificationDispatch {
+        if (!isNotificationsApiSupported() || Notification.permission !== "granted") {
+            return this.withoutCard(intent);
+        }
+        // Another hidden Genos tab was faster.
+        if (wasCardJustShown(intent.id)) return "ignored-duplicate";
+        const open = () => {
+            if (typeof window !== "undefined") {
+                window.focus();
+                // A page cannot show the desktop app's hidden window by itself.
+                window.genosDesktop?.showWindow?.();
+            }
+            this.onOpenIntent?.(intent);
+        };
+        const options = { body: intent.body, icon: intent.icon, tag: intent.id };
+        try {
+            if (window.genosDesktop?.notify) {
+                // The desktop app raises it, with the sound the person chose there.
+                window.genosDesktop.notify({ title: intent.title, ...options }, open);
+            } else {
+                const n = new Notification(intent.title, options);
+                n.onclick = () => {
+                    open();
+                    n.close();
+                };
+            }
+        } catch (err) {
+            console.warn("[notifications] failed to show browser notification", err);
+            return this.withoutCard(intent);
+        }
+        pageCardShown(intent.id);
+        // Raised in the desktop app, either way: a browser may show it too.
+        if (isDesktopApp() && this.currentUserId) markBrowserNotifyHintDue(this.currentUserId);
+        return "browser";
     }
 }

@@ -55,6 +55,7 @@ import { loadV3SpecificThreadMessages } from "../../services/loadV3SpecificThrea
 import { buildChatPath } from "../../utils/chatPaths";
 import { formatReminderTime } from "../../utils/reminderPresets";
 import { reportFlagFailure } from "../../utils/reportFlagFailure";
+import { threadTaskMessage } from "../../utils/threadTask";
 
 // chat_type=4 carries two semantics in the wider codebase: legacy task
 // comments (live in the PM store, chat_id = project_id) and the newer MDM
@@ -375,8 +376,8 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                 setCurrentProject(flaggedMessage.project);
             }
 
-            if (newThread.taskExist && threadMessages[0].taskId) {
-                useTM.setCurrentPreviewTaskId(threadMessages[0].taskId);
+            if (newThread.taskExist && newThread.taskId) {
+                useTM.setCurrentPreviewTaskId(newThread.taskId);
             }
 
             await handleThreadNavigation();
@@ -387,6 +388,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
 
     // Keys sorted alphabetically per `sort-keys`.
     const createThreadFromMessages = (threadMessages: ThreadMessageProps[]): ThreadProps => {
+        // In a DM or group chat the thread's task is on its card reply, not on the first
+        // message (MIP-3677).
+        const taskSource = threadTaskMessage(threadMessages);
         return {
             chatId: flaggedMessage.chatId,
             chatName: flaggedMessage.chatName,
@@ -408,8 +412,8 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
             // sets to the message's v3 UUID.
             moveToSpecificIndex: flaggedMessage.messageId as unknown as string,
             project: flaggedMessage.project,
-            taskExist: threadMessages[0].taskExist,
-            taskId: flaggedMessage.taskId,
+            taskExist: taskSource?.taskExist ?? false,
+            taskId: taskSource?.taskId ?? flaggedMessage.taskId,
             threadId: flaggedMessage.threadId,
             TSLastMessage: getLocalCurrentTimestamp(),
         };

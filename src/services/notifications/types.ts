@@ -148,6 +148,14 @@ export interface NotificationIntent {
     source?: ActiveSurface;
     /** User id of who triggered the event (used to skip self-notifications). */
     senderId?: string;
+    /** The id at the end of the tag of the server's push for this event, where the tags differ:
+     *  the activity's id, or the chat's for a plain message. See `cardReceipts.ts`. */
+    pushKey?: string;
+    /** The chat message the event is about, set where the activity the push is named after
+     *  arrives on its own (`linkMessageToActivity`). */
+    messageId?: string;
+    /** Is this very thing on screen now? For what has no `source` to compare: an AI answer. */
+    isOnScreen?: () => boolean;
     /** Optional click handler. Currently fires `onOpenIntent` in the React layer. */
     onOpen?: () => void;
     /** The in-app path a click opens, when the event names one exactly (MIP-1657: a change the
@@ -159,6 +167,7 @@ export interface NotificationIntent {
 
 export type NotificationDispatch =
     | "ignored-self"
+    | "ignored-blocked"
     | "ignored-disabled"
     | "ignored-muted"
     | "ignored-duplicate"
@@ -168,9 +177,22 @@ export type NotificationDispatch =
     // `snoozeSchedule` window is active.
     | "ignored-paused"
     | "ignored-permission"
-    // Hidden tab, but Web Push is active — the service worker owns the OS
-    // notification (driven by a server push), so the page suppresses its
-    // own to avoid double-notifying.
+    // Another Genos window of this browser is in use and shows it.
+    | "ignored-other-window"
+    // Not in use, and a push is expected to show the card. The page raises its own only if
+    // none arrives.
     | "ignored-push-owned"
+    // A reply in a thread: a card follows if the person is in the thread.
+    | "waiting"
     | "toast"
     | "browser";
+
+/** Something the page did not hear, for `NotificationManager.catchUp`. */
+export interface MissedEvent {
+    /** The chat or page it is about: one card for each. */
+    place: string;
+    /** Which of a place's events its card says: the highest, then the latest. */
+    rank: number;
+    at: number;
+    intent: NotificationIntent;
+}

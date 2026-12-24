@@ -11,6 +11,7 @@ import {
     focusUuidForMainChat,
     focusUuidForThread,
 } from "../../../features/chat/utils/messageFocusKey";
+import { threadTaskMessage } from "../../../features/chat/utils/threadTask";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
@@ -220,6 +221,7 @@ export const ModalChatView = (props: ModalChatViewProps) => {
                     }
 
                     const firstMessage = threadMessages[0];
+                    const taskSource = threadTaskMessage(threadMessages) ?? firstMessage;
                     const useTaskIdAsThreadId = target.chatType === 3;
                     const threadMoveIndex = focusUuidForThread(target.messageId, threadMessages);
 
@@ -237,10 +239,10 @@ export const ModalChatView = (props: ModalChatViewProps) => {
                         dmPartnerUser: summary.dmPartnerUser,
                         messages: threadMessages,
                         moveToSpecificIndex: threadMoveIndex,
-                        project: firstMessage.project,
+                        project: taskSource.project,
                         systemUserId: summary.systemUserId,
-                        taskExist: firstMessage.taskExist,
-                        taskId: firstMessage.taskId || null,
+                        taskExist: taskSource.taskExist,
+                        taskId: taskSource.taskId || null,
                         threadId: useTaskIdAsThreadId ? firstMessage.threadId : target.threadId,
                         TSLastMessage: getLocalCurrentTimestamp(),
                     };

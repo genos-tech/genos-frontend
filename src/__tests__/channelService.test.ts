@@ -12,6 +12,7 @@
 import axios from "axios";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { rememberBlock, resetBlocks } from "../features/safety/blockStore";
 import { ChannelService } from "../services/channel/channelService";
 import { ChannelKind, type Channel, type Message, type ReadCursor } from "../types/channel";
 
@@ -97,6 +98,30 @@ describe("channelService reactive store", () => {
         unsub();
     });
 
+    it("handleMessageCreated leaves a blocked person out of the unread number (MIP-3631)", () => {
+        svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
+        const person = { id: "user-other", name: "Other", avatarImgPath: "", isDeleted: false };
+        const arrives = (id: string) =>
+            svc.handleMessageCreated(
+                makeMessage({
+                    id,
+                    sender: {
+                        userId: "user-other",
+                        userName: "Other",
+                        userEmail: "o@x",
+                        avatarImgPath: null,
+                        isSystemUser: false,
+                    },
+                })
+            );
+        rememberBlock({ person, blockedAt: "2026-12-24T01:00:00Z" });
+        arrives("m-blocked");
+        expect(svc.getSnapshot().channels.get("ch-1")?.unreadCount).toBe(0);
+        resetBlocks();
+        arrives("m-after");
+        expect(svc.getSnapshot().channels.get("ch-1")?.unreadCount).toBe(1);
+    });
+
     it("handleMessageCreated bumps unread for incoming, not for self-sent", () => {
         svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
 
@@ -158,6 +183,51 @@ describe("channelService reactive store", () => {
         const arr = svc.getSnapshot().messagesByChannel.get("ch-1") ?? [];
         expect(arr).toHaveLength(1);
         expect(arr[0].deletedAt).toBeTruthy();
+    });
+
+    it("handleMessageDeleted takes the deleted text out of the chat-list preview (MIP-3537)", () => {
+        svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
+        svc.handleMessageCreated(
+            makeMessage({
+                id: "m-new",
+                bodyText: "secret",
+                body: [{ type: "paragraph", content: "secret" }] as never,
+            })
+        );
+        const before = svc.getSnapshot();
+
+        const wasPreview = svc.handleMessageDeleted({
+            id: "m-new",
+            channelId: "ch-1",
+            channelKind: ChannelKind.GM,
+        });
+
+        const after = svc.getSnapshot();
+        const latest = after.channels.get("ch-1")?.latestMessage;
+        expect(wasPreview).toBe(true);
+        expect(after.channelsVersion).not.toBe(before.channelsVersion);
+        expect(latest?.bodyText).toBe("");
+        expect(latest?.body).toEqual([]);
+        expect(latest?.deletedAt).toBeTruthy();
+        // The row keeps its place in the list until the server says what is latest now.
+        expect(latest?.tsSent).toBe("2026-01-01T00:00:01Z");
+    });
+
+    it("handleMessageDeleted of an older message leaves the preview alone", () => {
+        svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
+        svc.handleMessageCreated(makeMessage({ id: "m-old", tsSent: "2026-01-01T00:00:01Z" }));
+        svc.handleMessageCreated(
+            makeMessage({ id: "m-new", bodyText: "kept", tsSent: "2026-01-01T00:00:02Z" })
+        );
+
+        const wasPreview = svc.handleMessageDeleted({
+            id: "m-old",
+            channelId: "ch-1",
+            channelKind: ChannelKind.GM,
+        });
+
+        expect(wasPreview).toBe(false);
+        expect(svc.getSnapshot().channels.get("ch-1")?.latestMessage?.bodyText).toBe("kept");
     });
 
     it("handleMessagesDeleted (bulk force delete, MIP-1951) blanks the named rows and only those", () => {

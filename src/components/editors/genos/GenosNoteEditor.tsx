@@ -52,7 +52,7 @@ import { headerTouchTargetsSx } from "../../ui/touchTargets";
 import { useBlockNoteDictionary } from "../blockNoteI18n";
 import { logSanitizeReport, sanitizeBlocksForEditor, type SanitizeReport } from "../safeBlocks";
 import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "../sub/bodySync";
-import { CommentsWithMentions } from "../sub/CommentEditorWithMentions";
+import { CommentsWithMentions, type CommentedDocument } from "../sub/CommentEditorWithMentions";
 import { CommentHostContext } from "../sub/commentMentions";
 import {
     COMMENTS_DOCK_MIN_PANE_WIDTH,
@@ -294,6 +294,10 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     // An archived project or chat is read-only, comments included (MIP-1693): the comment button is
     // not offered and the sidebar says why. The server refuses the write either way.
     const archiveState = useArchiveState();
+    const commentedDocument = useMemo<CommentedDocument>(
+        () => ({ kind: "note", noteType: note.noteType, noteId: note.noteId }),
+        [note.noteType, note.noteId]
+    );
     const commentsArchived = isNoteCommentingArchived(archiveState, note.commentHost);
 
     // Fan @-mentions left in inline comments out to the activity system, exactly as a note
@@ -303,6 +307,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
         threadStore,
         socket,
         getHost: () => ({ ...note.commentHost, noteId: note.noteId, title: note.title }),
+        accessToken,
+        teamId: myself.teamId,
     });
 
     // A link to ONE block or comment of this note (MIP-146): the menus that copy it read the
@@ -706,6 +712,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
 
                                 {threadStore && (
                                     <CommentsWithMentions
+                                        host={commentedDocument}
                                         myselfUserId={myself.userId}
                                         teamMemberProfiles={useTEM.teamMemberProfiles}
                                         teamMembers={mentionableUsers}

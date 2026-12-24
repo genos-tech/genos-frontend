@@ -87,8 +87,8 @@ const getToastRegion = (placement: ToastPlacement = "bottom"): HTMLElement | nul
             "margin-right:auto",
             "max-width:440px",
             placement === "top"
-                ? // Below the notch / status bar on a phone.
-                  "top:calc(12px + env(safe-area-inset-top, 0px))"
+                ? // Below the notch / status bar on a phone, and the line of a huddle.
+                  "top:calc(12px + var(--app-top-inset, 0px))"
                 : // On a phone, clear the tab bar (or the keyboard): the inset var
                   // already includes the home-indicator, so it is not added twice.
                   "bottom:calc(16px + var(--mobile-bottom-inset, env(safe-area-inset-bottom, 0px)))",

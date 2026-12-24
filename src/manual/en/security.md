@@ -4,6 +4,15 @@ title: Security and sign-in
 settings: [security, account, developer]
 ---
 
+## Block a person
+
+Open the person's profile, then … beside **Send DM** > **Block…**. If you don't see it, blocking is not turned on in your Genos yet.
+
+- You get no direct messages, calls, mentions or notifications from them.
+- What they say in a shared chat, or in a comment, is folded into one line. Choose **Show** to read it, **Hide** to fold it again. Their reactions don't show.
+- They aren't told, and you still share projects and group chats.
+- To take it back, choose **Unblock** in the same menu, or in Settings > **Security** > **Blocked people**, which lists everyone you blocked.
+
 ## Passkeys
 
 A passkey lets you sign in with Face ID, Touch ID, a fingerprint or your device PIN instead of a password. It stays on your device and can't be phished. Settings > **Security** > **Passkeys** lists yours. If you don't see a **Passkeys** section there, passkeys are not available yet.
@@ -21,7 +30,7 @@ A passkey lets you sign in with Face ID, Touch ID, a fingerprint or your device 
 
 ## Signed-in phones
 
-Settings > **Security** > **Signed-in phones** lists the phones where you are signed in to the Genos app, with when each one signed in and when it was last used. If you don't see a **Signed-in phones** section there, the phone app is not available yet.
+Settings > **Security** > **Signed-in phones** lists the phones where you are signed in to the Genos app, with when each one signed in and when it was last used. The app is not available to download yet.
 
 - **Sign out one phone:** choose **Sign out** on its row.
 - **Sign out all of them:** choose **Sign out all phones** (shown when there is more than one). The browser you are using stays signed in.

@@ -56,6 +56,12 @@ if (
     });
 }
 
+// jsdom says a page has the focus only after an element in it took it. A page under test is the one
+// being used, unless the test says otherwise (`windowInUse.ts` asks, MIP-3654).
+if (typeof document !== "undefined") {
+    document.hasFocus = () => true;
+}
+
 // jsdom doesn't ship `window.matchMedia`. Mantine (used by BlockNote's
 // `@blocknote/mantine` view) reads it at first render to detect the
 // system color scheme — without this stub, every test that mounts a
@@ -103,6 +109,17 @@ if (typeof globalThis !== "undefined" && typeof globalThis.IntersectionObserver 
     globalThis.IntersectionObserver =
         StubIntersectionObserver as unknown as typeof IntersectionObserver;
 }
+
+// The drag-and-drop library removes its screen reader element on a zero-delay timer after it
+// unmounts, and that timer reads `document.body`. Let it run here, while the page is there: a
+// test file can otherwise end first, and the whole run fails on "document is not defined"
+// (MIP-3695). The real clock is taken now, before any test fakes it.
+const realSetTimeout = globalThis.setTimeout.bind(globalThis);
+afterEach(async () => {
+    if (typeof document === "undefined") return;
+    if (!document.querySelector('[id^="rfd-announcement-"]')) return;
+    await new Promise((resolve) => realSetTimeout(resolve, 0));
+});
 
 // A marketing page's language toggle rewrites the address to `/ja/<page>` (MIP-1749), and jsdom
 // keeps one location per test file: put it back so the next test does not open in Japanese.

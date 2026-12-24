@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Box, Sheet } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
@@ -15,6 +16,8 @@ import { LayoutStyles } from "../../components/ui/styles/commonStyle";
 import { useTranslation } from "../../i18n";
 import { withInbox } from "../../i18n/sections/inbox";
 import { InboxItemProps } from "../../types/common";
+import { SupportReports } from "../safety/answer/SupportReports";
+import { useSupportReports } from "../safety/answer/useSupportReports";
 import { useUnreadOnly } from "./unreadFilter";
 
 type SectionProps = InboxHomeProps & {
@@ -72,6 +75,12 @@ const RequestsSection = (props: SectionProps) => {
     // and the Requests tab can count them) and again whenever the inbox refreshed, so an answer
     // given in a terminal or a chat clears the card with the rest.
     const { cards, history, answer } = props.useIM.questions ?? NO_QUESTIONS;
+    const reportsInInbox = useMemo(
+        () => new Set(items.map((item) => String(item.itemOptionals?.report_id ?? ""))),
+        [items]
+    );
+    const support = useSupportReports(reportsInInbox);
+    const questions = cards.length > 0 || (history.length > 0 && !props.unreadOnly);
 
     return (
         <InboxSection
@@ -90,26 +99,31 @@ const RequestsSection = (props: SectionProps) => {
             useTEM={useTEM}
             useUISM={useUISM}
             leading={
-                cards.length > 0 || (history.length > 0 && !props.unreadOnly) ? (
-                    <div data-testid="agent-question-list">
-                        {cards.map(({ question, outcome }) => (
-                            <AgentQuestionCard
-                                key={`${question.taskId}:${question.commentId}`}
-                                outcome={outcome}
-                                question={question}
-                                onAnswer={answer}
-                            />
-                        ))}
-                        {/* Answered anywhere in the last 14 days: a record, so it is not an
+                questions || support ? (
+                    <>
+                        {support && <SupportReports {...support} />}
+                        {questions && (
+                            <div data-testid="agent-question-list">
+                                {cards.map(({ question, outcome }) => (
+                                    <AgentQuestionCard
+                                        key={`${question.taskId}:${question.commentId}`}
+                                        outcome={outcome}
+                                        question={question}
+                                        onAnswer={answer}
+                                    />
+                                ))}
+                                {/* Answered anywhere in the last 14 days: a record, so it is not an
                             unread request and goes with that filter. */}
-                        {!props.unreadOnly &&
-                            history.map((q) => (
-                                <AnsweredQuestionLine
-                                    key={`${q.taskId}:${q.commentId}`}
-                                    question={q}
-                                />
-                            ))}
-                    </div>
+                                {!props.unreadOnly &&
+                                    history.map((q) => (
+                                        <AnsweredQuestionLine
+                                            key={`${q.taskId}:${q.commentId}`}
+                                            question={q}
+                                        />
+                                    ))}
+                            </div>
+                        )}
+                    </>
                 ) : undefined
             }
             selectedItemId={

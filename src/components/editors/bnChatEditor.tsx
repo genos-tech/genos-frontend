@@ -142,7 +142,7 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
         canSubmit: () => socket !== null,
         // `sendChatMessage` has already surfaced a toast when it returns false.
         submit: (content) =>
-            sendWithAppDraft(appDraftKey(String(chat.chatId)), () =>
+            sendWithAppDraft(appDraftKey(String(chat.chatId)), (draftId) =>
                 sendChatMessage({
                     socket: socket!,
                     chat,
@@ -150,6 +150,7 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
                     myself,
                     useCM,
                     setCurrentChat,
+                    draftId,
                 })
             ),
     });

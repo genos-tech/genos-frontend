@@ -12,7 +12,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleV3ActivitiesRead } from "../../features/chat/services/handleV3ActivitiesRead";
 import { handleV3Activity } from "../../features/chat/services/handleV3Activity";
+import { liveHuddleIn } from "../../features/huddle/liveHuddles";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { onBlocksChanged } from "../../features/safety/blockStore";
 import { CHANNEL_APPEARED_DEBOUNCE_MS } from "../../services/channel/channelAppeared";
 import { channelService } from "../../services/channel/channelService";
 import { handleMembershipRemoved } from "../../services/channel/membershipRemoved";
@@ -89,7 +91,7 @@ describe("registerSocketRouter", () => {
         vi.spyOn(channelService, "handleMessageCreated").mockImplementation(() => {});
         vi.spyOn(channelService, "handleMessageUpdated").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReplyCountChanged").mockImplementation(() => {});
-        vi.spyOn(channelService, "handleMessageDeleted").mockImplementation(() => {});
+        vi.spyOn(channelService, "handleMessageDeleted").mockReturnValue(false);
         vi.spyOn(channelService, "handleMessagesDeleted").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReactionAdded").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReactionRemoved").mockImplementation(() => {});
@@ -126,7 +128,7 @@ describe("registerSocketRouter", () => {
         expect(V3_NAMESPACE).toBe("/v3");
     });
 
-    it("registers exactly one handler per server event (27 events)", () => {
+    it("registers exactly one handler per server event (32 events)", () => {
         const expected = [
             "message.created",
             "message.updated",
@@ -152,13 +154,34 @@ describe("registerSocketRouter", () => {
             "flag.completed",
             "flag.uncompleted",
             "activity.created",
+            "app.card",
             "inbox.changed",
+            "blocks.changed",
             "todo.changed",
             "resync.error",
+            "huddle.started",
+            "huddle.updated",
+            "huddle.ended",
         ];
         expect([...env.handlers.keys()].sort()).toEqual([...expected].sort());
         expect(env.socket.on).toHaveBeenCalledTimes(expected.length);
-        expect(expected).toHaveLength(27);
+        expect(expected).toHaveLength(32);
+    });
+
+    // ---- huddle.* (MIP-3532) ----------------------------------------------
+
+    it("huddle events reach the live markers", () => {
+        const huddle = (...ids: string[]) => ({
+            huddleId: "h1",
+            channelId: "c1",
+            participants: ids.map((userId) => ({ id: `p-${userId}`, userId })),
+        });
+        env.fire("huddle.started", huddle("ann"));
+        expect(liveHuddleIn("c1")?.participants).toHaveLength(1);
+        env.fire("huddle.updated", huddle("ann", "bob"));
+        expect(liveHuddleIn("c1")?.participants).toHaveLength(2);
+        env.fire("huddle.ended", huddle());
+        expect(liveHuddleIn("c1")).toBeUndefined();
     });
 
     // ---- inbox.changed (MIP-1627) -----------------------------------------
@@ -172,6 +195,15 @@ describe("registerSocketRouter", () => {
     it("inbox.changed with no payload at all still resyncs", () => {
         env.fire("inbox.changed");
         expect(requestInboxResync).toHaveBeenCalledWith("server");
+    });
+
+    it("blocks.changed tells the block list to read itself again (MIP-3631)", () => {
+        const told = vi.fn();
+        const off = onBlocksChanged(told);
+        env.fire("blocks.changed");
+        off();
+        env.fire("blocks.changed");
+        expect(told).toHaveBeenCalledTimes(1);
     });
 
     // ---- message.* --------------------------------------------------------
@@ -215,6 +247,31 @@ describe("registerSocketRouter", () => {
         env.fire("message.deleted", e);
         expect(channelService.handleMessageDeleted).toHaveBeenCalledTimes(1);
         expect(channelService.handleMessageDeleted).toHaveBeenCalledWith(e);
+    });
+
+    it("message.deleted of a chat's preview message re-reads the list (MIP-3537)", () => {
+        vi.useFakeTimers();
+        try {
+            const refresh = vi.spyOn(channelService, "refreshChannels").mockResolvedValue();
+            vi.mocked(channelService.handleMessageDeleted).mockReturnValue(true);
+            env.fire("message.deleted", { id: "m4", channelId: "c1", channelKind: 1 });
+            vi.advanceTimersByTime(CHANNEL_APPEARED_DEBOUNCE_MS);
+            expect(refresh).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("message.deleted of any other message reads nothing", () => {
+        vi.useFakeTimers();
+        try {
+            const refresh = vi.spyOn(channelService, "refreshChannels").mockResolvedValue();
+            env.fire("message.deleted", { id: "m4", channelId: "c1", channelKind: 1 });
+            vi.advanceTimersByTime(CHANNEL_APPEARED_DEBOUNCE_MS);
+            expect(refresh).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("messages.deleted (bulk force delete, MIP-1951) routes to handleMessagesDeleted", () => {
@@ -513,13 +570,13 @@ describe("registerSocketRouter", () => {
         }
     });
 
-    it("a second registerSocketRouter call is independent: its teardown removes only its own 27 handlers", () => {
+    it("a second registerSocketRouter call is independent: its teardown removes only its own 32 handlers", () => {
         // Sanity: registering twice produces independent handler sets; the
         // second registration's teardown only removes its own handlers.
         const env2 = makeFakeSocket();
         const teardown2 = registerSocketRouter(env2.socket);
-        expect(env2.socket.on).toHaveBeenCalledTimes(27);
+        expect(env2.socket.on).toHaveBeenCalledTimes(32);
         teardown2();
-        expect(env2.socket.off).toHaveBeenCalledTimes(27);
+        expect(env2.socket.off).toHaveBeenCalledTimes(32);
     });
 });
