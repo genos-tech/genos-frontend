@@ -199,6 +199,52 @@
         -moz-osx-font-smoothing: grayscale;
     }
 
+    /* The window strip of the Mac app (MIP-3737). That app hides the macOS title bar and marks
+       <html> with `data-window-strip`; the page then draws the strip that holds the three window
+       buttons. The app takes the mark away in full screen, where there are no buttons. An app that
+       still has the title bar, and every browser, never sets it, and then nothing here applies.
+       The height is also known to the app (genos-desktop, src/shared/windowStrip.ts), which centres
+       the buttons in it. */
+    :root[data-window-strip] {
+        --window-strip-h: 38px;
+        --app-top-inset: calc(var(--window-strip-h) + var(--huddle-bar-h, 0px));
+        /* A jump to a heading on a public page stops below the strip. */
+        scroll-padding-top: var(--window-strip-h);
+    }
+
+    /* The colours of the icon rail. The literals are the default theme's, for the moment before
+       the token stylesheet is there. First in <body>, because a no-drag area counts only when it
+       comes after the drag area. Over the content of a page that scrolls (at most 60 on the public
+       pages), under every dialog and its dimming. */
+    :root[data-window-strip] body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 100;
+        box-sizing: border-box;
+        height: var(--window-strip-h);
+        background: var(--g-bg-subtle, #f6f4f9);
+        border-bottom: 1px solid var(--g-border, #e3dfe8);
+        -webkit-app-region: drag;
+    }
+
+    /* A drag area takes every click, whatever lies over it. Menus, lists, pickers and tooltips are
+       placed beside what opened them and can reach the strip, so they cut themselves out of it. A
+       dialog keeps clear of the strip; only its controls are cut out, so that the window can still
+       be moved while a dialog is open. */
+    :root[data-window-strip]
+        :is(
+            body > :not(#root, .MuiModal-root),
+            [role="menu"],
+            [role="listbox"],
+            [role="tooltip"],
+            .bn-toolbar,
+            :is(.MuiModal-root, dialog)
+                :is(button, a, input, textarea, [role="button"], [contenteditable])
+        ) {
+        -webkit-app-region: no-drag;
+    }
+
     a {
         font-weight: 500;
         color: var(--color-link);
@@ -267,6 +313,13 @@
     button:focus-visible {
         outline: 2px solid var(--g-focus);
         outline-offset: 2px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root[data-window-strip] body::before {
+            background: var(--g-bg-subtle, #110f15);
+            border-bottom-color: var(--g-border, #26232d);
+        }
     }
 
     @media (prefers-color-scheme: light) {
