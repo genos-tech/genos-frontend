@@ -4,6 +4,7 @@ import { withSettings } from "../../i18n/sections/settings";
 import { requestAppNavigate } from "../../services/appNavigate";
 import { runScheduleNow } from "../../services/schedules";
 import { requestInboxResync } from "../inbox/inboxResyncEvent";
+import { canBuyHere } from "../webPart/webPart";
 import { followRun } from "./followRun";
 
 type RunResult = Awaited<ReturnType<typeof runScheduleNow>>;
@@ -120,7 +121,12 @@ export const announceRunResult = async (
     } else if (res.planRequired) {
         toast.warning(s.planRefused, {
             id: toastId,
-            action: { label: s.upgradeCta, onClick: () => requestAppNavigate("/workspace/plans") },
+            ...(canBuyHere() && {
+                action: {
+                    label: s.upgradeCta,
+                    onClick: () => requestAppNavigate("/workspace/plans"),
+                },
+            }),
         });
     } else {
         toast.error(res.error ?? s.runFailed, { id: toastId });

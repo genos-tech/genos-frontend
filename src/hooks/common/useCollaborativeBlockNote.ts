@@ -21,6 +21,7 @@ import { seedingEditors } from "../../components/editors/sub/remoteChange";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
 import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
 import { destroyCollabProvider } from "../../features/notes/common/services/destroyCollabProvider";
+import { cameFrom, inWebPart } from "../../features/webPart/webPart";
 import { getMessages } from "../../i18n";
 import { isDueForRefresh } from "../../services/accessTokenExpiry";
 import { UserProps } from "../../types/admin";
@@ -118,6 +119,8 @@ function isBlankBody(body: PartialBlock[]): boolean {
         !only.children?.length
     );
 }
+
+const resolveForApp = async (url: string) => cameFrom(await resolveInsecureFileUrl(url), url);
 
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
@@ -774,6 +777,8 @@ export function useCollaborativeBlockNote({
             schema,
             dictionary,
             uploadFile,
+            // No cookie in a screen of the phone app (MIP-3500): pictures are fetched with the token.
+            ...(inWebPart() ? { resolveFileUrl: resolveForApp } : {}),
             ...(allExtensions.length > 0 ? { extensions: allExtensions } : {}),
             collaboration: {
                 // Hocuspocus types `awareness` as `Awareness | null`; BlockNote's

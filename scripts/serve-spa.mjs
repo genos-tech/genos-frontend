@@ -78,7 +78,8 @@ export const APP_ROUTES = [
     "/accept-invite",
     "/jointeam",
 ];
-export const APP_PREFIXES = ["/workspace"];
+/** `/app/workspace`: what a screen of the phone app opens (MIP-3500). Its web view shows no page with an error status. */
+export const APP_PREFIXES = ["/workspace", "/app/workspace"];
 
 /** Whether the app can show something for this route key. `manifestPages` empty = no manifest: everything is known. */
 export const isKnownRoute = (pathname, manifestPages) => {

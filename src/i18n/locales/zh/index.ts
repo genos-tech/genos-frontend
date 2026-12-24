@@ -1122,6 +1122,7 @@ export const zh: DeepPartial<FullMessages> = {
             requestFailed: "请求无法完成，请重试。",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "此内容已归档，为只读状态。取消归档后才能修改。",
+            limitReachedInApp: "你已达到团队套餐的一项限制。",
             limitReached: "你已达到套餐限制。请前往“设置 → 套餐与用量”查看详情。",
             actionFailed: "操作无法完成，请重试。",
             messageSendFailed: "消息发送失败，请重试。",
@@ -4066,6 +4067,7 @@ export const zh: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "导入 Markdown 或 HTML",
             chooseFile: "选择 .md 或 .html 文件…",
+            notOnPlanInApp: "此团队的套餐不包含 HTML 页面。",
             notOnPlan:
                 "HTML 页面属于 Core 及以上套餐。请在 设置 → 套餐与用量 中升级后再导入此页面。",
             tooLarge: "此页面大小为 {size}，超过了你的套餐对 HTML 页面 {limit} 的上限。",

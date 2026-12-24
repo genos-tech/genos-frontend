@@ -3,6 +3,7 @@ import { Box, Button, Stack, Typography } from "@mui/joy";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../../context/authState";
+import { canBuyHere } from "../../../features/webPart/webPart";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
@@ -189,7 +190,7 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
                 </Typography>
             )}
 
-            {state === "ready" && credits && !unlimited && (
+            {state === "ready" && credits && !unlimited && canBuyHere() && (
                 <Stack direction="row" flexWrap="wrap" gap={1}>
                     <Button size="sm" variant="solid" onClick={() => goPlans("#credit-packs")}>
                         {u.buyCredits}

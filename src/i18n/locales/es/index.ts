@@ -644,6 +644,7 @@ export const es: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Está archivado y es de solo lectura. Desarchívalo para hacer cambios.",
             actionFailed: "No se pudo completar la acción. Inténtalo de nuevo.",
+            limitReachedInApp: "Has alcanzado un límite del plan de tu equipo.",
             limitReached:
                 "Has alcanzado un límite de tu plan. Consulta Configuración → Plan y uso.",
             messageSendFailed: "No se pudo enviar tu mensaje. Inténtalo de nuevo.",
@@ -7070,6 +7071,7 @@ export const es: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "Importar Markdown o HTML",
             chooseFile: "Elige un archivo .md o .html…",
+            notOnPlanInApp: "Las páginas HTML no están incluidas en el plan de este equipo.",
             notOnPlan:
                 "Las páginas HTML forman parte del plan Core y superiores. Mejora tu plan en Ajustes → Plan y uso para importar esta página.",
             tooLarge:

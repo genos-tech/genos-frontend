@@ -1190,6 +1190,7 @@ export const ja: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived:
                 "アーカイブされているため読み取り専用です。変更するにはアーカイブを解除してください。",
+            limitReachedInApp: "チームのプランの上限に達しました。",
             limitReached:
                 "プランの上限に達しました。詳細は 設定 → プランと使用状況 をご確認ください。",
             actionFailed: "操作を完了できませんでした。もう一度お試しください。",
@@ -4237,6 +4238,7 @@ export const ja: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "MarkdownまたはHTMLをインポート",
             chooseFile: ".md または .html ファイルを選択…",
+            notOnPlanInApp: "HTMLページはこのチームのプランに含まれていません。",
             notOnPlan:
                 "HTMLページはCoreプラン以上でご利用いただけます。このページをインポートするには、設定 → プランと使用状況でアップグレードしてください。",
             tooLarge:

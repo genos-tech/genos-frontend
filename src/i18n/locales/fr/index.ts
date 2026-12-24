@@ -1212,6 +1212,7 @@ export const fr: DeepPartial<FullMessages> = {
             requestFailed: "Impossible de traiter la requête. Veuillez réessayer.",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Ceci est archivé et en lecture seule. Désarchivez-le pour le modifier.",
+            limitReachedInApp: "Vous avez atteint une limite du forfait de votre équipe.",
             limitReached:
                 "Vous avez atteint une limite de votre forfait. Voir Paramètres → Forfait et utilisation.",
             actionFailed: "Impossible d'effectuer cette action. Veuillez réessayer.",
@@ -4305,6 +4306,7 @@ export const fr: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "Importer du Markdown ou du HTML",
             chooseFile: "Choisir un fichier .md ou .html…",
+            notOnPlanInApp: "Les pages HTML ne font pas partie du forfait de cette équipe.",
             notOnPlan:
                 "Les pages HTML font partie du forfait Core et supérieurs. Passez à un forfait supérieur dans Paramètres → Forfait et utilisation pour importer cette page.",
             tooLarge:

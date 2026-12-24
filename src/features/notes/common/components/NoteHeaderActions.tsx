@@ -46,6 +46,7 @@ import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { useNoteReportItems } from "../../../safety/useNoteReportItems";
 import { SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
+import { inWebPart } from "../../../webPart/webPart";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
 import { ModalNoteTags } from "../../tags/ModalNoteTags";
 import { NoteTagsControl } from "../../tags/NoteTagsControl";
@@ -703,7 +704,8 @@ export const NoteHeaderActions = ({
                         label: t.notes.header.exportMarkdown,
                         icon: <FileDownloadRoundedIcon sx={{ fontSize: 18 }} />,
                         // Exporting an HTML note would write its placeholder text.
-                        visible: activeNoteId != null && !isHtml,
+                        // The phone app has no place to put the file (MIP-3500).
+                        visible: activeNoteId != null && !isHtml && !inWebPart(),
                         onClick: () => {
                             void handleExportMarkdown();
                         },

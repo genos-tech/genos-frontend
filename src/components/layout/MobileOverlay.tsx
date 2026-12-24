@@ -71,6 +71,7 @@ export const MobileOverlay = ({ children, onClose }: MobileOverlayProps) => {
             }}
         >
             <Stack
+                className="mobile-overlay-bar"
                 direction="row"
                 sx={{
                     alignItems: "center",

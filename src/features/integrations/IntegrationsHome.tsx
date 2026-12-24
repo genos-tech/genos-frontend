@@ -60,6 +60,7 @@ import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { fetchAgentFeatures } from "../../services/agentApi";
 import { useCalendarSources } from "../calendar/hooks/useCalendarSources";
+import { canBuyHere } from "../webPart/webPart";
 
 type TabKey = "connections" | "calendar" | "github";
 
@@ -728,12 +729,16 @@ const LockedIntegrationPanel = ({
                     {fmt(t.integrations.locked.title, { name: label })}
                 </Typography>
             </Stack>
-            <Typography level="body-sm" sx={{ color: "text.secondary" }}>
-                {fmt(t.integrations.locked.description, { name: label })}
-            </Typography>
-            <Button size="sm" variant="solid" onClick={onUpgrade}>
-                {t.integrations.locked.comparePlans}
-            </Button>
+            {canBuyHere() && (
+                <Typography level="body-sm" sx={{ color: "text.secondary" }}>
+                    {fmt(t.integrations.locked.description, { name: label })}
+                </Typography>
+            )}
+            {canBuyHere() && (
+                <Button size="sm" variant="solid" onClick={onUpgrade}>
+                    {t.integrations.locked.comparePlans}
+                </Button>
+            )}
         </Card>
     );
 };
