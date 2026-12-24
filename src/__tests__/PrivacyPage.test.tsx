@@ -73,6 +73,21 @@ describe("PrivacyPage", () => {
         expect(en).toHaveAttribute("lang", "en");
     });
 
+    // MIP-3663: the approved paragraph, word for word, after the AI-app call log one.
+    it("says what publishing and reporting a skill keeps, after the AI-app call log", () => {
+        renderPage();
+        const approved = {
+            "AI アプリの呼び出しログ":
+                "公開スキルと通報：スキルを公開すると、Genos にサインインしているすべての方が、公開した版のタイトル、説明、タグ、本文を閲覧・実行・コピーできるようになり、作成者として公開ハンドルと表示名（設定した場合）が表示されます。メールアドレスとチーム名は表示されません。公開はいつでも中止できます。ほかの方がすでに作成したコピーは、その方の手元に残ります。アカウントを削除すると、公開していたスキルは削除されます。スキル（公開されたもの、またはチームで共有されたもの）を通報すると、通報した方、対象のスキルと版、理由、記入したコメント（1,000 文字まで）を保存します。Genos の運営者が、通報と対象のスキルの本文を読んで判断します。作成者には、誰が通報したかを伝えません。コメントは対応を終えてから 90 日後に、通報のそのほかの記録は 1 年後に削除します。対応を待っている通報は、対応が終わるまで保存します。",
+            "AI-app call log:":
+                "Published skills and reports: when you publish a skill, everyone signed in to Genos can read, run and copy the version you published (its title, description, tags and text), with your public handle and, if you set one, your display name as the author. Your email address and team name are not shown. You can stop sharing it at any time; copies people already made stay theirs. If you delete your account, your published skills are deleted. When you report a skill (a published one or one shared in your team), we store who reported it, the skill and its version, the reason and your note (up to 1,000 characters). The people who run Genos read the report and the skill's text to decide. The author is not told who reported. The note is deleted 90 days after the report is decided and the rest one year after; a report waiting for a decision is kept until then.",
+        };
+        for (const [before, paragraph] of Object.entries(approved)) {
+            const log = screen.getByText(before, { selector: "b" }).closest("p");
+            expect(log?.nextElementSibling?.textContent).toBe(paragraph);
+        }
+    });
+
     it("lists exactly the expected processors, in both languages", () => {
         const { container } = renderPage();
         expect(PROCESSORS.map((p) => p.name)).toEqual(EXPECTED_PROCESSORS);
