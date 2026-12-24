@@ -181,6 +181,18 @@ describe("the card", () => {
         expect(screen.queryByRole("alertdialog")).toBeNull();
     });
 
+    it("promises nothing about the author when the server does not name one", async () => {
+        reports[`r${id}`] = report(`r${id}`, {
+            item: { kind: "note_comment", noteType: 1, noteId: 2, commentId: "c-1" },
+            reportedPerson: null,
+        });
+        renderCard();
+        fireEvent.click(await screen.findByRole("button", { name: "Delete comment" }));
+        const dialog = await screen.findByRole("alertdialog", { name: "Delete this comment?" });
+        expect(within(dialog).queryByRole("checkbox")).toBeNull();
+        expect(dialog.textContent).not.toMatch(/told/);
+    });
+
     it("offers Delete only when the server says so", async () => {
         reports[`r${id}`] = report(`r${id}`, {
             canDeleteItem: false,
