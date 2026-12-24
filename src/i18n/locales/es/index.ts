@@ -7822,6 +7822,8 @@ export const es: DeepPartial<FullMessages> = {
                 use: "Usar la app",
                 opening: "Abriendo Genos… Permítelo si el navegador pregunta.",
                 on: "La app muestra tus notificaciones. Este navegador no avisa mientras la app está abierta.",
+                idle: "La app no está abierta, así que este navegador muestra tus notificaciones.",
+                retry: "No ha funcionado. Inténtalo de nuevo.",
                 undo: "Deshacer",
                 titleInApp: "Tu navegador en este ordenador",
                 onInApp: "No avisa mientras esta app está abierta.",

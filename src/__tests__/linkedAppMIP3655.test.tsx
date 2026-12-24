@@ -127,8 +127,67 @@ describe("before a card", () => {
     });
 });
 
+describe("while the server answers", () => {
+    const later = () => {
+        let answer!: (quiet: boolean) => void;
+        const quiet = new Promise<boolean>((ok) => (answer = ok));
+        return { ...linkedManager(quiet), answer };
+    };
+
+    it("a person who comes back and sees it gets no card, else a toast", async () => {
+        const seen = later();
+        seen.manager.notify(event({ isOnScreen: () => true }));
+        focus(true);
+        seen.answer(false);
+        await settle();
+        expect([cards, seen.toasts]).toEqual([[], []]);
+
+        focus(false);
+        const back = later();
+        back.manager.notify(event());
+        focus(true);
+        back.answer(false);
+        await settle();
+        expect([cards, back.toasts]).toEqual([[], ["Alice"]]);
+    });
+
+    it("no card is put over an app the person is back in", async () => {
+        window.genosDesktop = bridge();
+        const { manager, answer: say, toasts } = later();
+        const raised = manager.showHanded({
+            apps: [],
+            tag: "reactions:a1",
+            title: "T",
+            body: "",
+            url: "/",
+            icon: null,
+        });
+        focus(true);
+        say(false);
+        await raised;
+        expect([cards, toasts]).toEqual([[], []]);
+    });
+
+    it("the app always asks, also just after it was left", async () => {
+        window.genosDesktop = bridge();
+        const { manager, ask } = linkedManager(true);
+        manager.setServerHoldsPush(() => true);
+        manager.notify(event());
+        await settle();
+        expect(ask).toHaveBeenCalled();
+        expect(cards).toEqual([]);
+    });
+});
+
 describe("a card handed to the app", () => {
-    const card = { tag: "reactions:a9", title: "Bo reacted", body: "", url: "/x", icon: null };
+    const card = {
+        apps: ["x"],
+        tag: "reactions:a9",
+        title: "Bo reacted",
+        body: "",
+        url: "/x",
+        icon: null,
+    };
 
     it("is raised once, whichever comes first: it, or the page's own", async () => {
         window.genosDesktop = bridge();
@@ -145,6 +204,16 @@ describe("a card handed to the app", () => {
         await manager.showHanded({ ...card, tag: "mention_chat:a2" });
         await settle();
         expect(cards).toEqual(["Bo reacted", "handed first", "own first"]);
+    });
+
+    it("comes again for the same thing later on", async () => {
+        vi.useFakeTimers();
+        window.genosDesktop = bridge();
+        const { manager } = linkedManager(false);
+        await manager.showHanded(card);
+        vi.setSystemTime(Date.now() + 3_600_000);
+        await manager.showHanded(card);
+        expect(cards).toHaveLength(2);
     });
 
     it("is not raised while the person works in the linked browser", async () => {
@@ -190,7 +259,8 @@ describe("the link", () => {
         await waitFor(() => expect(result.current.linkResult).toBe("linked"));
         expect(api.post).toHaveBeenCalledWith(
             "/user/app-link/",
-            expect.objectContaining({ side: "app" })
+            expect.objectContaining({ side: "app" }),
+            expect.anything()
         );
         cleanup();
         api.post.mockClear();
@@ -270,6 +340,52 @@ describe("the link", () => {
         expect(result.current.linked).toBe(false);
     });
 
+    it("the app reports again once linked, whatever its first report brings", async () => {
+        window.genosDesktop = bridge();
+        window.history.replaceState(null, "", "/workspace?linkBrowser=1");
+        noteLinkRequest();
+        let first!: (value: unknown) => void;
+        let reports = 0;
+        api.post.mockImplementation((path: string) => {
+            if (path === "/user/app-link/") return Promise.resolve({ data: { linked: true } });
+            if (++reports === 1) return new Promise((ok) => (first = ok));
+            return Promise.resolve({ data: { linked: true } });
+        });
+        const { result } = start();
+        await waitFor(() => expect(reports).toBe(2));
+        await act(async () => first({ data: { linked: false } }));
+        expect(result.current.linked).toBe(true);
+    });
+
+    it("an answer from before an undo does not bring the link back", async () => {
+        api.get.mockResolvedValue({ data: { linked: true, running: true, appSeen: true } });
+        const { result } = start();
+        await waitFor(() => expect(result.current.linked).toBe(true));
+        let late!: (value: unknown) => void;
+        api.get.mockReturnValue(new Promise((ok) => (late = ok)));
+        act(() => void window.dispatchEvent(new Event("focus")));
+        act(() => result.current.unlink());
+        await waitFor(() => expect(result.current.linked).toBe(false));
+        await act(async () => late({ data: { linked: true, running: true, appSeen: true } }));
+        expect(result.current.linked).toBe(false);
+    });
+
+    it("says it when a click came to nothing", async () => {
+        const { result } = start();
+        await settle();
+        api.post.mockRejectedValue(new Error("offline"));
+        act(() => result.current.link());
+        expect(result.current.linking).toBe(true);
+        await waitFor(() => expect(result.current.failed).toBe(true));
+        expect(result.current.linking).toBe(false);
+        api.delete.mockRejectedValue(new Error("offline"));
+        act(() => result.current.unlink());
+        expect(result.current).toMatchObject({ undoing: true, failed: false });
+        await waitFor(() =>
+            expect(result.current).toMatchObject({ undoing: false, failed: true })
+        );
+    });
+
     it("a failed question counts as no: the card is shown", async () => {
         api.get.mockResolvedValueOnce({ data: { linked: true, appSeen: true } });
         const manager = new NotificationManager({ currentUserId: "me" });
@@ -291,13 +407,24 @@ describe("the link", () => {
         const getToken = () => "token";
         const useHook = () =>
             useLinkedApp({ manager, accessToken: "token", getToken, session: "s", enabled: true });
-        const card = { tag: "t:1", title: "T", body: "", url: "/", icon: null };
+        localStorage.setItem("genos.deviceId", "this-app");
+        const card = {
+            apps: ["other", "this-app"],
+            tag: "t:1",
+            title: "T",
+            body: "",
+            url: "/",
+            icon: null,
+        };
         renderHook(useHook);
         appCardArrived(card);
         expect(shown).not.toHaveBeenCalled();
         cleanup();
         window.genosDesktop = bridge();
         renderHook(useHook);
+        // The app of another computer of the same person hears it as well.
+        appCardArrived({ ...card, apps: ["other"] });
+        expect(shown).not.toHaveBeenCalled();
         appCardArrived(card);
         expect(shown).toHaveBeenCalledWith(card);
         await settle();
@@ -310,7 +437,10 @@ describe("the row in Settings", () => {
         const state: LinkedAppState = {
             linked: false,
             appSeen: true,
+            running: true,
             linking: false,
+            undoing: false,
+            failed: false,
             link: vi.fn(),
             unlink: vi.fn(),
             linkResult: null,
@@ -334,9 +464,19 @@ describe("the row in Settings", () => {
         expect(state.link).toHaveBeenCalled();
     });
 
-    it("says that the app is being opened", () => {
+    it("says that the app is being opened, or that a click came to nothing", () => {
         row({ linking: true });
         expect(screen.getByText(text.opening)).toBeTruthy();
+        cleanup();
+        row({ failed: true });
+        expect(screen.getByText(text.retry)).toBeTruthy();
+    });
+
+    it("offers the link again while the app does not run: it may have been signed out", () => {
+        row({ linked: true, running: false });
+        expect(screen.getByText(text.idle)).toBeTruthy();
+        expect(screen.getByRole("button", { name: text.use })).toBeTruthy();
+        expect(screen.getByRole("button", { name: text.undo })).toBeTruthy();
     });
 
     it.each([

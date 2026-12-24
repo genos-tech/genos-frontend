@@ -4377,6 +4377,8 @@ export const zh: DeepPartial<FullMessages> = {
                 use: "使用应用",
                 opening: "正在打开 Genos… 如果浏览器询问，请允许。",
                 on: "通知由应用显示。应用运行时，此浏览器不会发出通知。",
+                idle: "应用未运行，因此由此浏览器显示通知。",
+                retry: "操作未成功，请重试。",
                 undo: "撤销",
                 titleInApp: "这台电脑上的浏览器",
                 onInApp: "此应用运行时，浏览器不会发出通知。",

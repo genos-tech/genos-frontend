@@ -30,8 +30,13 @@ export interface LinkedAppState {
     linked: boolean;
     /** The person has the app. Only a browser asks. */
     appSeen: boolean;
+    /** The linked app runs now. While it does not, the browser shows the cards. */
+    running: boolean;
     /** The browser waits for the app to answer. */
     linking: boolean;
+    undoing: boolean;
+    /** The last click came to nothing. */
+    failed: boolean;
     link: () => void;
     unlink: () => void;
     /** What came of a link the app was opened for, until the message is closed. */
@@ -61,8 +66,19 @@ export const useLinkedApp = ({
     const inApp = !!window.genosDesktop;
     const [linked, setLinked] = useState(false);
     const [appSeen, setAppSeen] = useState(false);
+    const [running, setRunning] = useState(false);
     const [linking, setLinking] = useState(false);
+    const [undoing, setUndoing] = useState(false);
+    const [failed, setFailed] = useState(false);
     const [linkResult, setLinkResult] = useState<LinkResult | null>(null);
+
+    // Goes up with every link, undo and sign-out: what was asked before it is out of date.
+    const epoch = useRef(0);
+    const fresh = useCallback(async <T>(request: Promise<T>): Promise<T | null> => {
+        const asked = epoch.current;
+        const answer = await request;
+        return asked === epoch.current ? answer : null;
+    }, []);
 
     // Nobody is signed in, or somebody else: the link goes, and the next person starts afresh.
     const device = useRef<SignedInDevice | null>(null);
@@ -71,24 +87,18 @@ export const useLinkedApp = ({
     useEffect(() => {
         if (lastSession.current === session) return;
         lastSession.current = session;
+        epoch.current++;
         if (linkedRef.current) forgetLinkOf(device.current);
         setLinked(false);
+        setRunning(false);
         setAppSeen(false);
         setLinking(false);
+        setFailed(false);
     }, [session, linkedRef]);
     // After the one above, which needs the previous one.
     useEffect(() => {
         if (accessToken) device.current = { token: accessToken, deviceId: getDeviceId() };
     }, [accessToken]);
-
-    // The app: answer the browser that opened it.
-    useEffect(() => {
-        if (!inApp || !session || !takeLinkRequest()) return;
-        void requestAppLink(getToken(), "app").then((ok) => {
-            setLinkResult(ok ? "linked" : "failed");
-            if (ok) setLinked(true);
-        });
-    }, [inApp, session, getToken]);
 
     // The app: say that it runs, once so the browser can offer the link, then for as long as one
     // is linked. Without the live connection it hears nothing and leaves the cards to the browser.
@@ -99,7 +109,7 @@ export const useLinkedApp = ({
         const say = async () => {
             if (!isLive()) return;
             said = true;
-            const answer = await sayAppRuns(getToken());
+            const answer = await fresh(sayAppRuns(getToken()));
             if (answer !== null) setLinked(answer);
         };
         const stop = () => {
@@ -117,7 +127,7 @@ export const useLinkedApp = ({
             window.removeEventListener("pagehide", stop);
             stop();
         };
-    }, [inApp, session, enabled, getToken]);
+    }, [inApp, session, enabled, getToken, fresh]);
     // Apart from the above: a withdrawal and a new report sent together could arrive swapped.
     useEffect(() => {
         if (!inApp || !linked) return;
@@ -125,14 +135,28 @@ export const useLinkedApp = ({
         return () => clearInterval(timer);
     }, [inApp, linked]);
 
+    // The app: answer the browser that opened it.
+    useEffect(() => {
+        if (!inApp || !session || !takeLinkRequest()) return;
+        void requestAppLink(getToken(), "app").then((ok) => {
+            setLinkResult(ok ? "linked" : "failed");
+            if (!ok) return;
+            epoch.current++;
+            setLinked(true);
+            // The report at the start may have come before the link.
+            sayRef.current();
+        });
+    }, [inApp, session, getToken]);
+
     // The browser: is it linked?
     useEffect(() => {
         if (inApp || !session || !enabled) return;
         let gone = false;
         const look = async () => {
-            const answer = await fetchAppLink(getToken());
+            const answer = await fresh(fetchAppLink(getToken()));
             if (gone || !answer) return;
             setLinked(answer.linked);
+            setRunning(answer.running);
             setAppSeen(answer.appSeen);
         };
         void look();
@@ -143,22 +167,27 @@ export const useLinkedApp = ({
             gone = true;
             window.removeEventListener("focus", onFocus);
         };
-    }, [inApp, session, enabled, getToken]);
+    }, [inApp, session, enabled, getToken, fresh]);
 
     // The browser: the app was opened, wait for its answer.
     useEffect(() => {
         if (!linking) return;
         let left = LOOK_FOR_LINK_TIMES;
         const timer = setInterval(() => {
-            if (--left < 0) return setLinking(false);
-            void fetchAppLink(getToken()).then((answer) => {
-                if (!answer?.linked) return;
+            if (--left < 0) {
+                setLinking(false);
+                setFailed(true);
+                return;
+            }
+            void fresh(fetchAppLink(getToken())).then((answer) => {
+                if (!answer?.linked || !answer.running) return;
                 setLinked(true);
+                setRunning(true);
                 setLinking(false);
             });
         }, LOOK_FOR_LINK_MS);
         return () => clearInterval(timer);
-    }, [linking, getToken]);
+    }, [linking, getToken, fresh]);
 
     useEffect(() => {
         if (!linked || !session) return;
@@ -172,15 +201,24 @@ export const useLinkedApp = ({
     );
 
     const link = useCallback(() => {
+        epoch.current++;
+        setFailed(false);
+        setLinking(true);
         void requestAppLink(getToken(), "browser").then((ok) => {
-            if (!ok) return;
-            setLinking(true);
-            openApp();
+            if (ok) return openApp();
+            setLinking(false);
+            setFailed(true);
         });
     }, [getToken]);
     const unlink = useCallback(() => {
+        setFailed(false);
+        setLinking(false);
+        setUndoing(true);
         void removeAppLink(getToken()).then((ok) => {
+            setUndoing(false);
+            setFailed(!ok);
             if (!ok) return;
+            epoch.current++;
             setLinked(false);
             setLinkResult(null);
         });
@@ -188,7 +226,30 @@ export const useLinkedApp = ({
     const closeLinkResult = useCallback(() => setLinkResult(null), []);
 
     return useMemo(
-        () => ({ linked, appSeen, linking, link, unlink, linkResult, closeLinkResult }),
-        [linked, appSeen, linking, link, unlink, linkResult, closeLinkResult]
+        () => ({
+            linked,
+            running: inApp || running,
+            appSeen,
+            linking,
+            undoing,
+            failed,
+            link,
+            unlink,
+            linkResult,
+            closeLinkResult,
+        }),
+        [
+            linked,
+            inApp,
+            running,
+            appSeen,
+            linking,
+            undoing,
+            failed,
+            link,
+            unlink,
+            linkResult,
+            closeLinkResult,
+        ]
     );
 };

@@ -11,6 +11,8 @@ import { authApi } from "../api";
 
 const LINK = "/user/app-link/";
 const RUNS = "/user/presence/app/";
+/** Background questions, and the settings row says itself what went wrong. */
+const QUIET = { suppressErrorToast: true };
 /** A card waits for this answer. */
 const ASK_TIMEOUT_MS = 3_000;
 
@@ -18,6 +20,8 @@ type Token = string | null | undefined;
 
 export interface AppLink {
     linked: boolean;
+    /** The linked app runs now and shows the cards. */
+    running: boolean;
     /** This person has the app: who does not is not shown the setting. */
     appSeen: boolean;
 }
@@ -25,7 +29,7 @@ export interface AppLink {
 export const fetchAppLink = async (token: Token): Promise<AppLink | null> => {
     try {
         const params = { device_id: getDeviceId() };
-        const answer = await authApi(token)?.get<AppLink>(LINK, { params });
+        const answer = await authApi(token)?.get<AppLink>(LINK, { params, ...QUIET });
         return answer?.data ?? null;
     } catch {
         return null;
@@ -35,10 +39,11 @@ export const fetchAppLink = async (token: Token): Promise<AppLink | null> => {
 /** The browser asks for the link, the app answers. Resolves to whether the server took it. */
 export const requestAppLink = async (token: Token, side: "browser" | "app"): Promise<boolean> => {
     try {
-        const answer = await authApi(token)?.post<{ linked: boolean }>(LINK, {
-            device_id: getDeviceId(),
-            side,
-        });
+        const answer = await authApi(token)?.post<{ linked: boolean }>(
+            LINK,
+            { device_id: getDeviceId(), side },
+            QUIET
+        );
         return !!answer && (side === "browser" || answer.data.linked);
     } catch {
         return false;
@@ -47,7 +52,10 @@ export const requestAppLink = async (token: Token, side: "browser" | "app"): Pro
 
 export const removeAppLink = async (token: Token): Promise<boolean> => {
     try {
-        return !!(await authApi(token)?.delete(LINK, { data: { device_id: getDeviceId() } }));
+        return !!(await authApi(token)?.delete(LINK, {
+            data: { device_id: getDeviceId() },
+            ...QUIET,
+        }));
     } catch {
         return false;
     }
@@ -57,9 +65,11 @@ export const removeAppLink = async (token: Token): Promise<boolean> => {
  *  `null`: no answer. */
 export const sayAppRuns = async (token: Token): Promise<boolean | null> => {
     try {
-        const answer = await authApi(token)?.post<{ linked: boolean }>(RUNS, {
-            device_id: getDeviceId(),
-        });
+        const answer = await authApi(token)?.post<{ linked: boolean }>(
+            RUNS,
+            { device_id: getDeviceId() },
+            QUIET
+        );
         return answer ? answer.data.linked : null;
     } catch {
         return null;
@@ -97,6 +107,7 @@ export const isShownElsewhere = async (token: Token, tag?: string): Promise<bool
         const answer = await authApi(token)?.get<{ quiet: boolean }>(RUNS, {
             params,
             timeout: ASK_TIMEOUT_MS,
+            ...QUIET,
         });
         return answer?.data.quiet === true;
     } catch {
@@ -142,6 +153,8 @@ export const takeLinkRequest = (): boolean => {
 
 /** What a browser would have got as a push. */
 export interface HandedCard {
+    /** The device ids of the apps it is for: another computer's app hears it too. */
+    apps: string[];
     tag: string;
     title: string;
     body: string;
@@ -152,7 +165,7 @@ export interface HandedCard {
 const cardListeners = new Set<(card: HandedCard) => void>();
 
 export const appCardArrived = (card: HandedCard): void => {
-    if (!card?.tag || !card.title) return;
+    if (!card?.tag || !card.title || !card.apps?.includes(getDeviceId())) return;
     for (const listener of [...cardListeners]) listener(card);
 };
 

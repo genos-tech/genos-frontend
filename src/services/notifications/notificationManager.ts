@@ -537,7 +537,8 @@ export class NotificationManager {
         // moment later (`isForThisPerson`).
         const isReply = intent.category === "thread_replies" && !!intent.messageId;
         // The app leaves it to its browser until the server knows that the browser was left.
-        const isMine = !this.otherHalf || this.serverHoldsPush(LINKED_GRACE_MS);
+        const isMine =
+            !this.otherHalf || (!isDesktopApp() && this.serverHoldsPush(LINKED_GRACE_MS));
         if (!pushed && !isReply) {
             if (isMine) return this.raiseCard(intent);
             void this.raiseUnlessElsewhere(intent);
@@ -616,14 +617,15 @@ export class NotificationManager {
         const answerReady = intent.category === "agent_run_done";
         // An answer that was asked for in the app is known to nobody else.
         if (this.otherHalf && !(answerReady && isDesktopApp())) {
-            if (await this.otherHalf(answerReady ? intent.id : undefined)) return;
-            // Back in Genos while the server answered.
-            if (isWindowInUse() && !matchesActiveSurface(intent, this.activeSurface)) {
-                this.toast(intent);
-                return;
-            }
+            this.waiting.set(intent.id, intent);
+            const elsewhere = await this.otherHalf(answerReady ? intent.id : undefined);
+            // The person may have come back, and seen it, while the server answered.
+            this.dropSeen();
+            const stillNews = this.waiting.delete(intent.id);
+            if (elsewhere || !stillNews || this.whySilent(intent)) return;
         }
-        this.raiseCard(intent);
+        if (isWindowInUse()) this.toast(intent);
+        else this.raiseCard(intent);
     }
 
     /** A card the server handed to the app in place of a push to its browser. The page may have
@@ -640,13 +642,14 @@ export class NotificationManager {
         // The tag ends with the id of the activity, which the page's own notice knows as `pushKey`.
         const key = card.tag.slice(card.tag.indexOf(":") + 1);
         const isKnown = () => this.seenIds.has(card.tag) || this.seenIds.has(`heard:${key}`);
+        this.pruneSeen();
         if (isKnown()) return;
+        if (!isWindowInUse() && ((await this.otherHalf?.()) || isKnown())) return;
         if (isWindowInUse()) {
             // Only an answer asked for in the browser is news here: the rest is in the lists.
             if (intent.category === "agent_run_done") this.toast(intent);
             return;
         }
-        if ((await this.otherHalf?.()) || isKnown()) return;
         this.seenIds.set(card.tag, Date.now());
         this.seenIds.set(`handed:${key}`, Date.now());
         this.raiseCard(intent);

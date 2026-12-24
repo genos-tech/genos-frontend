@@ -4649,6 +4649,8 @@ export const fr: DeepPartial<FullMessages> = {
                 use: "Utiliser l’application",
                 opening: "Ouverture de Genos… Autorisez-la si le navigateur le demande.",
                 on: "L’application affiche vos notifications. Ce navigateur reste silencieux tant qu’elle est ouverte.",
+                idle: "L’application n’est pas ouverte : ce navigateur affiche vos notifications.",
+                retry: "Cela n’a pas fonctionné. Réessayez.",
                 undo: "Annuler",
                 titleInApp: "Votre navigateur sur cet ordinateur",
                 onInApp: "Il reste silencieux tant que cette application est ouverte.",

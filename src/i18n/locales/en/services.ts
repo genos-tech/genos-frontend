@@ -181,6 +181,8 @@ export const services = {
             use: "Use the app",
             opening: "Opening Genos… Allow it if your browser asks.",
             on: "The app shows your notifications. This browser stays quiet while the app runs.",
+            idle: "The app is not running, so this browser shows your notifications.",
+            retry: "That did not work. Please try again.",
             undo: "Undo",
             titleInApp: "Your browser on this computer",
             onInApp: "It stays quiet while this app runs.",
