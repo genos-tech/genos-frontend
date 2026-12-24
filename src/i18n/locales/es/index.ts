@@ -7951,6 +7951,10 @@ export const es: DeepPartial<FullMessages> = {
                 surfaceNote: "Pregunta por esta nota",
                 surfaceTask: "Pregunta por esta tarea",
             },
+            missed: {
+                title: "Mientras no estabas",
+                body: "Chats y páginas con novedades: {count}",
+            },
             reminder: {
                 messageTitle: "Recordatorio sobre el mensaje de {name}",
                 messageTitleNoSender: "Recordatorio sobre un mensaje",

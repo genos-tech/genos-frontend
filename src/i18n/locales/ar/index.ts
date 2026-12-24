@@ -7781,6 +7781,10 @@ export const ar: DeepPartial<FullMessages> = {
                 surfaceNote: "اسأل عن هذه المذكرة",
                 surfaceTask: "اسأل عن هذه المهمة",
             },
+            missed: {
+                title: "أثناء غيابك",
+                body: "محادثات وصفحات فيها جديد: {count}",
+            },
             reminder: {
                 messageTitle: "تذكير برسالة {name}",
                 messageTitleNoSender: "تذكير برسالة",

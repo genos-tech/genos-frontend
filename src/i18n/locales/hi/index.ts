@@ -8298,6 +8298,10 @@ export const hi: DeepPartial<FullMessages> = {
                 surfaceNote: "इस नोट के बारे में पूछें",
                 surfaceTask: "इस टास्क के बारे में पूछें",
             },
+            missed: {
+                title: "जब आप दूर थे",
+                body: "नई गतिविधि वाली चैट और पेज: {count}",
+            },
             reminder: {
                 messageTitle: "{name} के मेसेज की याद",
                 messageTitleNoSender: "एक मेसेज की याद",

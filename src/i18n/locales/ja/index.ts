@@ -4658,6 +4658,10 @@ export const ja: DeepPartial<FullMessages> = {
                 surfaceNote: "このノートについて質問する",
                 surfaceTask: "このタスクについて質問する",
             },
+            missed: {
+                title: "不在の間に",
+                body: "新着のあるチャットとページ: {count}",
+            },
             reminder: {
                 messageTitle: "{name}さんのメッセージのリマインダー",
                 messageTitleNoSender: "メッセージのリマインダー",

@@ -16,6 +16,7 @@ import { isSnoozedNow, SnoozeSchedule } from "./snooze";
 import {
     ActiveSurface,
     DEFAULT_NOTIFICATION_PREFERENCE,
+    MissedEvent,
     MutedChatRef,
     MutedTargetInput,
     MutedTargetRef,
@@ -46,6 +47,10 @@ const DEFAULT_DEDUPE_MS = 30_000;
 /** After this browser said that it was left, until the server surely knows: the linked app still
  *  leaves the card to it (MIP-3655). */
 const LINKED_GRACE_MS = 1_000;
+/** Above this many chats and pages, what was missed is one card for all of them (MIP-3690). */
+export const CATCH_UP_CARDS = 5;
+/** How many events the page remembers to have heard, so that catching up does not say them again. */
+const HEARD_MAX = 1_000;
 
 /** Which note table an intent's `noteId` belongs to, keyed by the activity
  *  surface it arrived on: 6 personal / 7 task / 8 chat → note type 1 / 2 / 3.
@@ -157,6 +162,7 @@ export class NotificationManager {
     private readonly seenIds = new Map<string, number>();
     private readonly dedupeWindowMs: number;
     private activeSurface: ActiveSurface | null = null;
+    private readonly heard = new Set<string>();
     private readonly prefListeners = new Set<PreferenceListener>();
     private readonly toastListeners = new Set<ToastListener>();
     private onPreferencesChange?: (patch: Partial<NotificationPreference>) => void;
@@ -505,6 +511,7 @@ export class NotificationManager {
         if (intent.senderId && intent.senderId === this.currentUserId) {
             return "ignored-self";
         }
+        this.noteHeardEvent(intent);
 
         const silent = this.whySilent(intent);
         if (silent) return silent;
@@ -674,6 +681,44 @@ export class NotificationManager {
         // An Inbox item and an AI answer have the same id when the page raises them.
         this.seenIds.set(intent.id, Date.now());
         this.raiseCard(intent);
+    }
+
+    private noteHeardEvent(intent: NotificationIntent): void {
+        for (const key of [intent.id, eventOf(intent)]) {
+            if (key) this.heard.add(key);
+        }
+        while (this.heard.size > HEARD_MAX) {
+            this.heard.delete(this.heard.values().next().value!);
+        }
+    }
+
+    private hasHeard(intent: NotificationIntent): boolean {
+        const event = eventOf(intent);
+        return this.heard.has(intent.id) || (!!event && this.heard.has(event));
+    }
+
+    /** What the page did not hear, because the computer slept or was offline (MIP-3690): one card
+     *  for each chat or page, or one for all of them when they are many. None in an app that is in
+     *  use, where it can be seen, nor with a linked browser, which gets what it missed as pushes. */
+    catchUp(missed: MissedEvent[], summary: (places: number) => NotificationIntent): void {
+        if (isWindowInUse() || isAnotherWindowInUse() || this.otherHalf) return;
+        const places = new Map<string, MissedEvent>();
+        for (const event of missed) {
+            if (this.hasHeard(event.intent) || this.whySilent(event.intent)) continue;
+            this.noteHeardEvent(event.intent);
+            const best = places.get(event.place);
+            const beats =
+                !best ||
+                event.rank > best.rank ||
+                (event.rank === best.rank && event.at > best.at);
+            if (beats) places.set(event.place, event);
+        }
+        if (places.size > CATCH_UP_CARDS) {
+            this.raiseCard(summary(places.size));
+            return;
+        }
+        const oldestFirst = [...places.values()].sort((a, b) => a.at - b.at);
+        for (const { intent } of oldestFirst) this.raiseCard(intent);
     }
 
     /** The server tells the people in a thread about a reply (it files an activity for each), and,
