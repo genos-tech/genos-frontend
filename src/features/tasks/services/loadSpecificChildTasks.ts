@@ -2,6 +2,7 @@ import axios from "axios";
 
 import { taskViewWriter } from "../../../db/services/task-view.service";
 import { authApi } from "../../../services/api";
+import { PROJECT_READ } from "../../../services/projectRead";
 import { createRequestCache } from "../../../services/requestCache";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
@@ -93,7 +94,7 @@ export async function loadSpecificChildTasks(
                     scope === ACTIVE_CHILD_STATUSES.join(",")
                         ? taskViewWriter(myself, currentTaskId, "childTasks")
                         : null;
-                const res = await api.get(`/task/childTasks/?${query}`);
+                const res = await api.get(`/task/childTasks/?${query}`, PROJECT_READ);
                 if (res.data) void keep?.(res.data);
                 return res.data;
             });
