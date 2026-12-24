@@ -41,10 +41,13 @@ export const TERMS_INTERIM_NOTICE = {
 export const OPERATOR_JA = "Genos（個人事業主）";
 export const OPERATOR_EN = "Genos, a sole proprietorship";
 
-/** Date the terms take effect: filled in when the page is published. */
-// TODO(copy): MIP-1843 — Ken to confirm the date on publication.
-export const ENACTED_ON_JA = "公開の日（2026年12月予定）";
-export const ENACTED_ON_EN = "the day of publication (planned for December 2026)";
+/** Date the terms took effect: the day the page was published (approved by Ken, 2026-12-24). */
+export const ENACTED_ON_JA = "2026年11月21日";
+export const ENACTED_ON_EN = "November 21, 2026";
+
+/** Date of the newest change to the text below. Move it with every change to a clause. */
+export const LAST_CHANGED_ON_JA = "2026年12月25日";
+export const LAST_CHANGED_ON_EN = "December 25, 2026";
 
 export const TERMS_TITLE_JA = "利用規約";
 export const TERMS_TITLE_EN = "Terms of Service";
@@ -60,6 +63,8 @@ export const TERMS_CONTACT_HEADING_EN = "Contact";
 export const TERMS_CONTACT_JA = "本規約に関するお問い合わせ";
 export const TERMS_ENACTED_LABEL_JA = "施行日";
 export const TERMS_ENACTED_LABEL_EN = "Effective date";
+export const TERMS_CHANGED_LABEL_JA = "最終改定日";
+export const TERMS_CHANGED_LABEL_EN = "Last changed";
 
 /** One language of one article. `items` are the numbered clauses. */
 export type TermsLang = { heading: string; items: string[] };
@@ -173,12 +178,23 @@ export const TERMS_ARTICLES: TermsArticle[] = [
             heading: "第6条（あなたのコンテンツ）",
             items: [
                 "利用者が本サービスに投稿・保存したメッセージ、タスク、ノート、ファイルその他のデータ（以下「ユーザーコンテンツ」）の権利は、利用者又は正当な権利者に残ります。",
+                // Published skills: approved by Ken on 2026-12-24 (MIP-3713).
+                "利用者がスキルを Genos Hub に公開した場合、Genos にサインインしているすべての利用者は、そのスキルを閲覧し、実行し、コピーし、そのコピーを変更できます。公開した利用者は、これを無償で許諾します。スキルの権利は、公開した利用者に残ります。",
+                "公開できるのは、自分で書いたスキル、又は共有する権限のあるスキルだけです。個人情報、パスワードや APIキーなどの秘密情報、第4条に反する内容を含めないでください。",
+                "公開はいつでも中止できます。ほかの利用者がすでに作成したコピーは、その利用者の手元に残り、引き続き利用できます。",
+                "当社は、本規約又は法令に違反するおそれのあるスキルや、通報のあったスキルを非表示にし、又は公開を停止することがあります。その場合は、公開した利用者に理由をお知らせします。",
+                "当社は、公開されたスキルのすべての版を確認するものではありません。実行する前に内容を確かめ、承認する操作は自分の判断と責任で選んでください。",
             ],
         },
         en: {
             heading: "Article 6 (Your content)",
             items: [
                 "You keep the rights in the messages, tasks, notes, files and other data you post or store in the Service (“your content”). Rights held by others stay with them.",
+                "If you publish a skill to the Genos Hub, everyone signed in to Genos can read it, run it, copy it and change their copy. You allow this free of charge. You keep your rights in the skill.",
+                "Publish only a skill you wrote or may share. Do not put personal data, secrets such as passwords or API keys, or anything Article 4 forbids in it.",
+                "You can stop sharing it at any time. Copies others already made stay with them, and they may go on using them.",
+                "We may hide a published skill, or stop it being shared, when it may break these Terms or the law or when it has been reported. We tell the author why.",
+                "We do not check every version of every published skill. Read a skill before you run it, and approve its actions at your own judgement and responsibility.",
             ],
         },
     },
