@@ -73,6 +73,14 @@ export const forgetBlock = (userId: string) => {
     publish({ ...snapshot, people });
 };
 
+const CHANGED = "genos:blocks-changed";
+/** The reader blocked or unblocked somebody on another device: read the list again. */
+export const noteBlocksChanged = () => window.dispatchEvent(new Event(CHANGED));
+export const onBlocksChanged = (listener: () => void) => {
+    window.addEventListener(CHANGED, listener);
+    return () => window.removeEventListener(CHANGED, listener);
+};
+
 /** For code outside React. False until the list is read; `ReportHost` reads it at the start. */
 export const isBlockedPerson = (userId: string) => snapshot.people.has(userId);
 

@@ -11,7 +11,7 @@ import { ToastHost } from "../components/ui/feedback/Toast";
 import { __resetToasts } from "../components/ui/feedback/toastStore";
 import { UserProfile } from "../features/admin/components/modals/ModalUserProfile";
 import { BlockedPeopleSection } from "../features/safety/BlockedPeopleSection";
-import { isBlockedPerson, resetBlocks } from "../features/safety/blockStore";
+import { isBlockedPerson, noteBlocksChanged, resetBlocks } from "../features/safety/blockStore";
 import { ReportHost } from "../features/safety/ReportHost";
 import { setSafetySwitch } from "./helpers/safetySwitch";
 import { server } from "./msw/server";
@@ -252,6 +252,14 @@ describe("the list for the whole app", () => {
         server.use(http.get("*/api/v3/blocks/", () => HttpResponse.json({ blocks: [] })));
         act(() => void window.dispatchEvent(new Event("online")));
         await waitFor(() => expect(isBlockedPerson("u-2")).toBe(false));
+    });
+
+    it("is read again when another device changed it", async () => {
+        setSafetySwitch(true);
+        render(<ReportHost />);
+        await waitFor(() => expect(reads()).toBe(1));
+        act(() => void noteBlocksChanged());
+        await waitFor(() => expect(reads()).toBe(2));
     });
 
     it("is not read while the switch is off, not even on coming back", async () => {

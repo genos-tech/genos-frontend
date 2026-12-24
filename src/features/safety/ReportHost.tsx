@@ -4,7 +4,7 @@ import { toast } from "../../components/ui/feedback/toastStore";
 import { useWakeRefresh } from "../../hooks/common/useWakeRefresh";
 import { getMessages } from "../../i18n";
 import { screenWhenLoaded } from "../../utils/preloadableLazy";
-import { useBlocks } from "./blockStore";
+import { onBlocksChanged, useBlocks } from "./blockStore";
 import { closeReport, useReportTarget, type ReportTarget } from "./reportStore";
 
 type Props = { target: ReportTarget; onClose: () => void };
@@ -32,6 +32,7 @@ const useKeepBlocksTrue = () => {
     const again = useRef(reload);
     again.current = reload;
     useWakeRefresh(() => again.current(), { idleThresholdMs: 60_000 });
+    useEffect(() => onBlocksChanged(() => again.current()), []);
     useEffect(() => {
         if (status !== "error") return;
         const timer = setTimeout(() => again.current(), RETRY_MS);
