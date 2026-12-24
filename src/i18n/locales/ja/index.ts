@@ -1060,6 +1060,8 @@ export const ja: DeepPartial<FullMessages> = {
                 unknown: "この変更を元に戻せませんでした。",
             },
         },
+        stepRejected: "却下済み",
+        notPrepared: "準備できなかったため、何も変更されていません。",
         toolNames: {
             search_knowledge_base: "ワークスペースを検索中",
             search_past_conversations: "過去の会話を検索中",
