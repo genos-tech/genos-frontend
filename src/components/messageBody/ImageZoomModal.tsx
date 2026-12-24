@@ -13,6 +13,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import { IconButton } from "@mui/joy";
 
 import { inWebPart } from "../../features/webPart/webPart";
+import { useProtectedMediaSrc } from "../../hooks/common/useProtectedMediaSrc";
 import { useTranslation } from "../../i18n";
 import { focusRing, g } from "../../theme/tokens";
 import { getLocalCurrentTimestamp } from "../../utils/dateUtils";
@@ -22,7 +23,8 @@ import { AppTooltip } from "../ui/AppTooltip";
 import { ModalFrame } from "../ui/modal/ModalFrame";
 
 export type ImageZoomModalProps = {
-    /** Resolved (blob or public) src to show, or `null` when closed. */
+    /** What to show, or `null` when closed. A protected `/media/` address is loaded with the
+     *  session, like the picture that was clicked. */
     src: string | null;
     onClose: () => void;
     /** Start of the downloaded file's name (`<stem>-<timestamp>.png`). */
@@ -47,6 +49,7 @@ export const ImageZoomModal = ({
 }: ImageZoomModalProps) => {
     const { t } = useTranslation();
     const contextHost = useNoteModalHostZIndex();
+    const shown = useProtectedMediaSrc(src);
 
     const handleDownload = async (url: string) => {
         if (onDownload) {
@@ -90,10 +93,10 @@ export const ImageZoomModal = ({
             headerDivider
             onClose={onClose}
         >
-            {src ? (
+            {src && shown ? (
                 <img
                     alt={t.common.editor.imagePreviewAlt}
-                    src={src}
+                    src={shown}
                     style={{
                         display: "block",
                         maxWidth: "calc(100vw - 26px)",

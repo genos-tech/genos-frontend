@@ -41,6 +41,7 @@ import { useNotificationsContext } from "../../../../services/notifications/noti
 import { UserProps } from "../../../../types/admin";
 import { AllChatProps } from "../../../../types/chat";
 import { taskNotePath } from "../../../../utils/note";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { useNoteReportItems } from "../../../safety/useNoteReportItems";
 import { SpotlightResult } from "../../../spotlight/types";
@@ -513,7 +514,9 @@ export const ChatNoteHeader = ({
                                     };
                                     const chatTypePath = CHAT_TYPE_MAP[note.chatType];
                                     if (chatTypePath) {
-                                        const noteUrl = `${window.location.origin}/workspace/notes/chat/${chatTypePath}/${note.chatId}/thread/${note.threadId}/note/${note.noteId}`;
+                                        const noteUrl = siteUrl(
+                                            `/workspace/notes/chat/${chatTypePath}/${note.chatId}/thread/${note.threadId}/note/${note.noteId}`
+                                        );
                                         try {
                                             await navigator.clipboard.writeText(noteUrl);
                                         } catch (err) {

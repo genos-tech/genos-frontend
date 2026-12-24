@@ -39,7 +39,8 @@ const LoaderSurface = () => {
                 // click on them replaces the target. Logical properties so the
                 // Arabic layout, where the rail is on the right, is covered too.
                 position: "fixed",
-                top: 0,
+                // Below the window strip of the Mac app (index.css); 0 everywhere else.
+                top: "var(--window-strip-h, 0px)",
                 bottom: isMobile ? "var(--BottomTabBar-height, 60px)" : 0,
                 insetInlineStart: isMobile ? 0 : "var(--Sidebar-width, 68px)",
                 insetInlineEnd: 0,
