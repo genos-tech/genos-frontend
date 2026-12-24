@@ -68,8 +68,8 @@ describe("with the mark", () => {
     const strip = rules(css).find(([s]) => s === ":root[data-window-strip] body::before")![1];
 
     it("draws the strip in the colours of the icon rail, which follow the theme", () => {
-        expect(strip).toContain("background: var(--g-bg-subtle, #f6f4f9)");
-        expect(strip).toContain("border-bottom: 1px solid var(--g-border, #e3dfe8)");
+        expect(strip).toContain("background: var(--g-bg-subtle, transparent)");
+        expect(strip).toContain("border-bottom: 1px solid var(--g-border, transparent)");
         const rail = read("components/layout/sidebar.tsx");
         expect(rail).toContain("background: g.bg.subtle");
         expect(rail).toContain("borderColor: g.border.default");
@@ -89,7 +89,7 @@ describe("with the mark", () => {
             "--app-top-inset: calc(var(--window-strip-h) + var(--huddle-bar-h, 0px))"
         );
         const html = readFileSync(resolve(SRC, "../index.html"), "utf8");
-        expect(html).toContain("inset: var(--window-strip-h, 0px) 0 0;");
+        expect(html).toContain("padding-top: var(--window-strip-h, 0px);");
         const top = 'top: "var(--window-strip-h, 0px)"';
         expect(read("components/layout/ServiceSwitchLoader.tsx")).toContain(top);
         expect(read("features/huddle/HuddleBar.tsx")).toContain(top);

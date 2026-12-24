@@ -91,7 +91,10 @@
         <style>
             #boot-splash {
                 position: fixed;
-                inset: var(--window-strip-h, 0px) 0 0;
+                inset: 0;
+                /* Centred below the window strip of the Mac app (index.css), as `BootScreen` is. */
+                box-sizing: border-box;
+                padding-top: var(--window-strip-h, 0px);
                 display: flex;
                 align-items: center;
                 justify-content: center;

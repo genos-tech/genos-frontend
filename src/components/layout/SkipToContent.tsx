@@ -30,7 +30,7 @@ export function SkipToContent() {
                 fontWeight: 600,
                 textDecoration: "none",
                 boxShadow: "md",
-                transform: "translateY(calc(-100% - 16px - var(--window-strip-h, 0px)))",
+                transform: "translateY(calc(-100% - 16px - 2 * var(--window-strip-h, 0px)))",
                 "&:focus-visible": { ...focusRing, transform: "none" },
             }}
             // MIP-1928: only move focus. Following the href would push `/path#app-main` onto the

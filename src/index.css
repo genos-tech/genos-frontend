@@ -212,10 +212,10 @@
         scroll-padding-top: var(--window-strip-h);
     }
 
-    /* The colours of the icon rail. The literals are the default theme's, for the moment before
-       the token stylesheet is there. First in <body>, because a no-drag area counts only when it
-       comes after the drag area. Over the content of a page that scrolls (at most 60 on the public
-       pages), under every dialog and its dimming. */
+    /* The colours of the icon rail; until the token stylesheet is there, the boot screen shows
+       through. First in <body>, because a no-drag area counts only when it comes after the drag
+       area. Over the content of a page that scrolls (at most 60 on the public pages), under every
+       dialog and its dimming. */
     :root[data-window-strip] body::before {
         content: "";
         position: fixed;
@@ -223,8 +223,8 @@
         z-index: 100;
         box-sizing: border-box;
         height: var(--window-strip-h);
-        background: var(--g-bg-subtle, #f6f4f9);
-        border-bottom: 1px solid var(--g-border, #e3dfe8);
+        background: var(--g-bg-subtle, transparent);
+        border-bottom: 1px solid var(--g-border, transparent);
         -webkit-app-region: drag;
     }
 
@@ -313,13 +313,6 @@
     button:focus-visible {
         outline: 2px solid var(--g-focus);
         outline-offset: 2px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-        :root[data-window-strip] body::before {
-            background: var(--g-bg-subtle, #110f15);
-            border-bottom-color: var(--g-border, #26232d);
-        }
     }
 
     @media (prefers-color-scheme: light) {
