@@ -277,6 +277,11 @@ export const services = {
             surfaceNote: "Ask about this note",
             surfaceTask: "Ask about this task",
         },
+        // The one card for the many chats and pages that the app did not hear of (MIP-3690).
+        missed: {
+            title: "While you were away",
+            body: "New in chats and pages: {count}",
+        },
         // A reminder the user set, come due (`reminderNotice.ts`). Composed
         // here rather than taken from the inbox row's stored English
         // `{title, text}`, so a reminder set in one language still reads in

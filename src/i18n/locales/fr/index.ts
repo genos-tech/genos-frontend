@@ -4744,6 +4744,10 @@ export const fr: DeepPartial<FullMessages> = {
                 surfaceNote: "Renseignez-vous sur cette note",
                 surfaceTask: "Renseignez-vous sur cette tâche",
             },
+            missed: {
+                title: "Pendant votre absence",
+                body: "Discussions et pages avec du nouveau : {count}",
+            },
             reminder: {
                 messageTitle: "Rappel à propos du message de {name}",
                 messageTitleNoSender: "Rappel à propos d'un message",

@@ -35,7 +35,7 @@ import { retryRefusedConnect, stopConnectRetry } from "../connectRetry";
 import { isTeamWipePending } from "../hydrationState";
 import { useSessionUnreachable } from "../syncStatus";
 import { channelService } from "./channelService";
-import { setLive } from "./liveConnection";
+import { noteHeard, setLive } from "./liveConnection";
 import { retryResync } from "./resyncRetry";
 import { registerSocketRouter, V3_NAMESPACE } from "./socketRouter";
 
@@ -166,8 +166,11 @@ export function useChannelServiceBootstrap(
         const stopResyncRetry = () => cancelResyncRetry?.();
         next.on("disconnect", stopResyncRetry);
         next.on("disconnect", () => setLive(false));
+        // The server's pings say until when this page heard it (`useMissedCards`).
+        next.io?.on("ping", noteHeard);
         const onConnect = () => {
             setLive(true);
+            noteHeard();
             // The Inbox's change notice is not replayed either, so a connect that follows a gap
             // asks for the delta (MIP-3439). The first connect for a team is covered by its load.
             const session = `${userId}:${teamId}`;
@@ -243,6 +246,7 @@ export function useChannelServiceBootstrap(
         return () => {
             next.off("connect", onConnect);
             next.off("disconnect", stopResyncRetry);
+            next.io?.off("ping", noteHeard);
             stopResyncRetry();
             unsubscribeRouter();
             next.disconnect();

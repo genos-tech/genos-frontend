@@ -26,7 +26,7 @@ import { NotificationIntent } from "./types";
  * apart, otherwise an MDM message gets mislabeled "commented on a task".
  * This is the single discriminator reused by the chips + avatar code.
  */
-const isTaskCommentActivity = (activity: ActivityMessageProps): boolean =>
+export const isTaskCommentActivity = (activity: ActivityMessageProps): boolean =>
     activity.isTaskComment === true || (activity.chatType === 4 && !!activity.taskId);
 
 /**
@@ -537,6 +537,47 @@ export const buildActivityIntent = (
         // shows that app's mark instead of the project / sender avatar. The adapter kept
         // only the two exact family strings.
         ...(activity.viaApp ? { viaApp: activity.viaApp } : {}),
+    };
+};
+
+/** A reply in a thread, as the Activity feed has it for a person who is in the thread. Live it is
+ *  raised from the message (`buildThreadIntent`); this is for one the page did not hear. */
+export const buildMissedReplyIntent = (
+    activity: ActivityMessageProps,
+    myself: UserProps,
+    useTEM: TeamManagementState,
+    useCM: ChatManagementState
+): NotificationIntent | null => {
+    // A project chat's own threads are the bot's; a person's reply there is a task comment.
+    if (activity.activityType !== 1 || !activity.isThread || activity.chatType === 3) return null;
+    if (!activity.senderId || activity.senderId === myself.userId) return null;
+
+    const routerMessages = getMessages().services.notifications.router;
+    const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
+    return {
+        body: truncate(activity.firstLineContent || ""),
+        category: "thread_replies",
+        icon: resolveChatIcon(
+            activity.chatType,
+            activity.chatId,
+            activity.senderId,
+            activity.projectId,
+            useCM,
+            useTEM
+        ),
+        id: `activity:thread_replies:${activity.activityId}`,
+        messageId: activity.messageUniqueKey,
+        pushKey: String(activity.activityId),
+        senderId: activity.senderId,
+        source: {
+            chatId: String(activity.chatId),
+            chatType: activity.chatType,
+            threadId: activity.threadId,
+        },
+        title: fmt(routerMessages.threadReplyTitle, {
+            senderName,
+            parentLabel: labelForChatType(activity.chatType, activity.chatName),
+        }),
     };
 };
 

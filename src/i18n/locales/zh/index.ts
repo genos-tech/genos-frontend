@@ -4462,6 +4462,10 @@ export const zh: DeepPartial<FullMessages> = {
                 surfaceNote: "询问此笔记",
                 surfaceTask: "询问此任务",
             },
+            missed: {
+                title: "您离开期间",
+                body: "有新内容的聊天和页面：{count}",
+            },
             reminder: {
                 messageTitle: "{name} 的消息提醒",
                 messageTitleNoSender: "消息提醒",
