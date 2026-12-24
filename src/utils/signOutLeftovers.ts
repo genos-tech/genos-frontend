@@ -11,14 +11,16 @@
 import { closeLocalCache } from "../db/localCacheGate";
 import { DatabaseUtils } from "../db/utils/database";
 import { UNSAVED_NOTE_BODY_PREFIX } from "../features/notes/common/services/unsavedNoteBody";
+import { TASK_DRAFT_KEY } from "../features/tasks/services/taskDraftKey";
 import {
     stopKeepingUnsavedBodies,
     UNSAVED_TASK_BODY_PREFIX,
 } from "../features/tasks/services/unsavedTaskBody";
 
-// Exact keys: the chat thread memory (which thread the person had open), and
-// the per-browser device id that ties a push subscription to this device.
-const EXACT_KEYS = ["chatThreadMemory", "genos.deviceId"];
+// Exact keys: the chat thread memory (which thread the person had open), the
+// per-browser device id that ties a push subscription to this device, and the
+// new-task form's draft (MIP-3673).
+const EXACT_KEYS = ["chatThreadMemory", "genos.deviceId", TASK_DRAFT_KEY];
 
 // Prefixes: per-team history buckets, and the Spotlight conversation
 // ("spotlight:session:v1:<teamId>", up to 10 AI turns per team).
