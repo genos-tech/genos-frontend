@@ -32,7 +32,9 @@ const fakePage = () => {
         emit({ method: "Network.loadingFailed", params: { requestId, errorText } });
     };
     const reloads = () => sent.filter((m) => m === "Page.reload").length;
-    return { page: new Page(ws), lose, reloads, state };
+    const navigate = () =>
+        emit({ method: "Page.frameNavigated", params: { frame: { id: "main" } } });
+    return { page: new Page(ws), lose, navigate, reloads, state };
 };
 
 const CHANGED = "net::ERR_NETWORK_CHANGED";
@@ -75,11 +77,11 @@ describe("a load lost to a network change", () => {
     });
 });
 
-describe("a page a test sends somewhere anew", () => {
+describe("a page that moves to another document, by the test or by itself", () => {
     it("is loaded again like a fresh one until it has rendered", async () => {
-        const { page, lose, reloads, state } = fakePage();
+        const { page, lose, navigate, reloads, state } = fakePage();
         await page.waitFor("window.ready", "harness did not render", 1_000);
-        await page.send("Page.navigate", { url: "http://127.0.0.1/" });
+        navigate();
         state.rendersAfterReloads = 1;
         lose(CHANGED);
         await page.waitFor("window.ready", "harness did not render", 1_000);

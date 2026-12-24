@@ -56,6 +56,7 @@ describe.skipIf(!chrome)("passkeys with a virtual authenticator, in a real brows
                 const value = await page.eval<T>(
                     `((v) => (v instanceof Node ? true : v))(${expression})`
                 );
+                await page.polled(Boolean(value));
                 if (value) return value;
             } catch (e) {
                 if (!/context|destroyed|navigat/i.test(String(e))) throw e;
@@ -120,7 +121,7 @@ describe.skipIf(!chrome)("passkeys with a virtual authenticator, in a real brows
         );
         await page.send("Page.navigate", { url });
         await loaded;
-        await page.waitFor("window.__go", "the harness to render");
+        await until("window.__go && true");
     };
 
     const credentials = async () =>
@@ -172,7 +173,7 @@ describe.skipIf(!chrome)("passkeys with a virtual authenticator, in a real brows
             features: [{ name: "prefers-reduced-motion", value: "reduce" }],
         });
         // The first load compiles the app's screens, which is slow on a cold CI runner.
-        await page.waitFor("window.__go", "the harness to render", 120_000);
+        await until("window.__go && true", "the harness to render", 120_000);
         await page.eval("localStorage.clear()");
     }, 180_000);
 

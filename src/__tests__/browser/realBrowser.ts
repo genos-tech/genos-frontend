@@ -83,6 +83,7 @@ type DevToolsEvent = {
     type?: string;
     args?: { value?: unknown; description?: string }[];
     exceptionDetails?: { text: string; exception?: { description?: string } };
+    frame?: { parentId?: string };
 };
 
 const MAX_PROBLEMS = 40;
@@ -100,7 +101,7 @@ export class Page {
     private readonly inFlight = new Map<string, string>();
     /** A load was lost to a network change since the page was last (re)loaded. */
     private lostToNetworkChange = false;
-    /** A wait has succeeded since the last navigation: the page may now hold a test's state. */
+    /** A wait has succeeded on this document: it may now hold a test's state. */
     private rendered = false;
     private reloads = 0;
 
@@ -129,6 +130,8 @@ export class Page {
             problem(`HTTP ${p.response!.status} ${p.response!.url}`);
         } else if (method === "Network.loadingFinished") {
             this.inFlight.delete(p.requestId!);
+        } else if (method === "Page.frameNavigated" && !p.frame!.parentId) {
+            this.rendered = false;
         } else if (method === "Network.loadingFailed") {
             if (p.errorText === NETWORK_CHANGED) this.lostToNetworkChange = true;
             problem(`request failed (${p.errorText}) ${this.inFlight.get(p.requestId!) ?? ""}`);
@@ -159,36 +162,43 @@ export class Page {
     /**
      * Poll until `condition` (an expression) is true in the page. A reload on the way (Vite's
      * dependency optimizer) destroys the context, so a failed evaluation is only another "not yet".
-     * Until the first wait after a navigation succeeds, a page that lost a load to a network change
-     * is loaded again (MIP-3674): containers starting and stopping beside the tests change the
-     * machine's interfaces. On timeout the error carries `report()`.
+     * On timeout the error carries `report()`.
      */
     async waitFor(condition: string, what: string, timeoutMs = 60_000): Promise<void> {
         const deadline = Date.now() + timeoutMs;
         let evalError = "";
         for (;;) {
             try {
-                if (await this.eval<boolean>(`Boolean(${condition})`)) {
-                    this.rendered = true;
-                    return;
-                }
+                if (await this.eval<boolean>(`Boolean(${condition})`))
+                    return await this.polled(true);
             } catch (e) {
                 evalError = `\nlast evaluation: ${e}`;
             }
             if (Date.now() > deadline) break;
-            if (!this.rendered && this.lostToNetworkChange && this.reloads < MAX_RELOADS) {
-                this.lostToNetworkChange = false;
-                this.reloads += 1;
-                await this.send("Page.reload");
-            }
+            await this.polled(false);
             await new Promise((r) => setTimeout(r, 100));
         }
         throw new Error(`${what} after ${timeoutMs / 1000}s\n${await this.report()}${evalError}`);
     }
 
+    /**
+     * What one look of a wait saw, for `waitFor` and for a test that polls itself. Until a wait
+     * succeeds on a document, one that lost a load to a network change is loaded again
+     * (MIP-3674): containers starting and stopping beside the tests change the machine's
+     * interfaces.
+     */
+    async polled(satisfied: boolean): Promise<void> {
+        if (satisfied) {
+            this.rendered = true;
+        } else if (!this.rendered && this.lostToNetworkChange && this.reloads < MAX_RELOADS) {
+            this.lostToNetworkChange = false;
+            this.reloads += 1;
+            await this.send("Page.reload");
+        }
+    }
+
     send<T = unknown>(method: string, params: object = {}): Promise<T> {
         const id = this.nextId++;
-        if (method === "Page.navigate") this.rendered = false;
         return new Promise<T>((resolve, reject) => {
             this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject });
             this.ws.send(JSON.stringify({ id, method, params }));
