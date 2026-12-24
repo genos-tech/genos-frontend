@@ -386,7 +386,8 @@ export const buildActivityIntent = (
     // user who just took the action, so the notification is
     // self-attribution. Task comments are exempt (senderIsBot is false
     // for them). NOTE: a real human @mention in a NON-task PM thread is
-    // also still suppressed here — a known, accepted limitation.
+    // also still suppressed here — a known, accepted limitation. A reply
+    // typed under a task card is sent as a task comment, so it toasts (MIP-3601).
     if (senderIsBot && activity.isThread === true) {
         return null;
     }
