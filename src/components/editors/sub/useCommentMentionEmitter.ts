@@ -232,14 +232,14 @@ export const useCommentMentionEmitter = ({
 
         store.deleteComment = async (options) => {
             await origDeleteComment(options);
-            deleteCommentActivities(getHost(), [options.commentId], authRef.current);
+            deleteCommentActivities(getHost(), [options.commentId], () => authRef.current);
         };
 
         store.deleteThread = async (options) => {
             // Read the ids first: they are gone with the thread.
             const commentIds = store.getThread(options.threadId)?.comments?.map((c) => c.id) ?? [];
             await origDeleteThread(options);
-            deleteCommentActivities(getHost(), commentIds, authRef.current);
+            deleteCommentActivities(getHost(), commentIds, () => authRef.current);
         };
 
         return () => {
