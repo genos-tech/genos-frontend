@@ -391,7 +391,7 @@ export const es: DeepPartial<FullMessages> = {
             genericError: "No se pudo salir. Inténtalo de nuevo.",
             teamTitle: "¿Dejar el equipo?",
             teamDescription:
-                "Perderás el acceso a los chats y proyectos de este equipo. Puedes volver a unirte más tarde.",
+                "Perderás el acceso a los chats y proyectos de este equipo. Los mensajes directos con personas con las que sigas compartiendo un equipo se conservan. Puedes volver a unirte más tarde.",
             projectTitle: "¿Dejar el proyecto?",
             projectDescription:
                 "Ya no verás los mensajes de este proyecto. Puedes volver a unirte más tarde si es público.",

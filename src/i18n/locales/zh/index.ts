@@ -2130,7 +2130,8 @@ export const zh: DeepPartial<FullMessages> = {
             cancel: "取消",
             genericError: "无法离开。请再试一次。",
             teamTitle: "离开队伍？",
-            teamDescription: "你将无法访问该团队的聊天和项目。你可以稍后重新加入。",
+            teamDescription:
+                "你将无法访问该团队的聊天和项目。与仍和你在同一团队的人之间的私信会保留。你可以稍后重新加入。",
             projectTitle: "离开项目？",
             projectDescription: "你将不再看到该项目的消息。如果是公开的，你可以稍后重新加入。",
             gmTitle: "退群？",

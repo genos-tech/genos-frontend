@@ -89,7 +89,7 @@ export const common = {
         genericError: "Couldn't leave. Please try again.",
         teamTitle: "Leave team?",
         teamDescription:
-            "You'll lose access to this team's chats and projects. You can re-join later.",
+            "You'll lose access to this team's chats and projects. Direct chats with people you still share a team with stay. You can re-join later.",
         projectTitle: "Leave project?",
         projectDescription:
             "You'll no longer see this project's messages. You can re-join later if it's public.",

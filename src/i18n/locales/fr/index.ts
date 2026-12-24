@@ -2265,7 +2265,7 @@ export const fr: DeepPartial<FullMessages> = {
             genericError: "Je ne pouvais pas partir. Veuillez réessayer.",
             teamTitle: "Quitter l'équipe ?",
             teamDescription:
-                "Vous perdrez l'accès aux discussions et aux projets de cette équipe. Vous pourrez vous réinscrire plus tard.",
+                "Vous perdrez l'accès aux discussions et aux projets de cette équipe. Les messages directs avec les personnes dont vous partagez encore une équipe sont conservés. Vous pourrez vous réinscrire plus tard.",
             projectTitle: "Quitter le projet ?",
             projectDescription:
                 "Vous ne verrez plus les messages de ce projet. Vous pourrez vous réinscrire plus tard si c'est public.",
