@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { toast } from "../../components/ui/feedback/toastStore";
+import { useWakeRefresh } from "../../hooks/common/useWakeRefresh";
 import { getMessages } from "../../i18n";
 import { screenWhenLoaded } from "../../utils/preloadableLazy";
 import { useBlocks } from "./blockStore";
@@ -22,10 +23,25 @@ const Dialog = screenWhenLoaded<Props>(
     NotLoaded
 );
 
-/** Draws the report dialog any menu asked for, and reads the list of blocked people for the whole
- *  app. Mount it once, in App. */
+const RETRY_MS = 30_000;
+
+/** The list of blocked people for the whole app. Without it nobody is blocked on this device, so a
+ *  read that failed is tried again, and coming back reads what changed on another device. */
+const useKeepBlocksTrue = () => {
+    const { status, reload } = useBlocks();
+    const again = useRef(reload);
+    again.current = reload;
+    useWakeRefresh(() => again.current(), { idleThresholdMs: 60_000 });
+    useEffect(() => {
+        if (status !== "error") return;
+        const timer = setTimeout(() => again.current(), RETRY_MS);
+        return () => clearTimeout(timer);
+    }, [status]);
+};
+
+/** Draws the report dialog any menu asked for, and keeps the list of blocked people. Mount it once, in App. */
 export const ReportHost = () => {
-    useBlocks();
+    useKeepBlocksTrue();
     const target = useReportTarget();
     return target ? <Dialog target={target} onClose={closeReport} /> : null;
 };

@@ -11,7 +11,8 @@ import { ToastHost } from "../components/ui/feedback/Toast";
 import { __resetToasts } from "../components/ui/feedback/toastStore";
 import { UserProfile } from "../features/admin/components/modals/ModalUserProfile";
 import { BlockedPeopleSection } from "../features/safety/BlockedPeopleSection";
-import { resetBlocks } from "../features/safety/blockStore";
+import { isBlockedPerson, resetBlocks } from "../features/safety/blockStore";
+import { ReportHost } from "../features/safety/ReportHost";
 import { setSafetySwitch } from "./helpers/safetySwitch";
 import { server } from "./msw/server";
 
@@ -214,5 +215,46 @@ describe("Blocked people", () => {
         await act(() => new Promise<void>((r) => setTimeout(r, 20)));
         expect(container.querySelector("[data-testid=blocked-people]")).toBeNull();
         expect(requests).toEqual([]);
+    });
+});
+
+describe("the list for the whole app", () => {
+    const reads = () => requests.filter((r) => r === "GET /api/v3/blocks/").length;
+
+    it("is tried again when it did not load, and read again on coming back online", async () => {
+        setSafetySwitch(true);
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+        try {
+            const asked = vi.fn();
+            server.use(
+                http.get("*/api/v3/blocks/", () => {
+                    asked();
+                    return asked.mock.calls.length === 1
+                        ? new HttpResponse(null, { status: 500 })
+                        : HttpResponse.json({ blocks: [row("u-2", "Viktor")] });
+                })
+            );
+            render(<ReportHost />);
+            await vi.waitFor(() => expect(asked).toHaveBeenCalledTimes(1));
+            expect(isBlockedPerson("u-2")).toBe(false);
+            await vi.waitFor(async () => {
+                await act(() => vi.advanceTimersByTimeAsync(30_000));
+                expect(isBlockedPerson("u-2")).toBe(true);
+            });
+        } finally {
+            vi.useRealTimers();
+        }
+        server.resetHandlers();
+        server.use(http.get("*/api/v3/blocks/", () => HttpResponse.json({ blocks: [] })));
+        act(() => void window.dispatchEvent(new Event("online")));
+        await waitFor(() => expect(isBlockedPerson("u-2")).toBe(false));
+    });
+
+    it("is not read while the switch is off, not even on coming back", async () => {
+        setSafetySwitch(false);
+        render(<ReportHost />);
+        act(() => void window.dispatchEvent(new Event("online")));
+        await act(() => new Promise<void>((r) => setTimeout(r, 20)));
+        expect(reads()).toBe(0);
     });
 });
