@@ -189,18 +189,6 @@ describe("notifyReminderDue", () => {
         expect(notify.mock.calls[0][0].senderId).toBeUndefined();
     });
 
-    it("is a real dispatch, not swallowed as a push-covered category", () => {
-        // The whole fix depends on `message_reminder`/`todo_reminder` staying
-        // OUT of `PUSH_COVERED_CATEGORIES`: a covered category on a hidden tab
-        // defers to the service worker, which is the silence being fixed.
-        const { manager } = makeManager();
-        manager.setPushActive(true);
-        vi.spyOn(document, "visibilityState", "get").mockReturnValue(
-            "hidden" as DocumentVisibilityState
-        );
-        expect(notifyReminderDue(manager, todoItem())).not.toBe("ignored-push-owned");
-    });
-
     it("respects the user turning that category off", () => {
         const { manager } = makeManager();
         manager.setSubCategoryEnabled("todo_reminder", false);

@@ -56,6 +56,12 @@ if (
     });
 }
 
+// jsdom says a page has the focus only after an element in it took it. A page under test is the one
+// being used, unless the test says otherwise (`windowInUse.ts` asks, MIP-3654).
+if (typeof document !== "undefined") {
+    document.hasFocus = () => true;
+}
+
 // jsdom doesn't ship `window.matchMedia`. Mantine (used by BlockNote's
 // `@blocknote/mantine` view) reads it at first render to detect the
 // system color scheme — without this stub, every test that mounts a
