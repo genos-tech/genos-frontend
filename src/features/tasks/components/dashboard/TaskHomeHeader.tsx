@@ -34,7 +34,10 @@ type TaskHomeHeaderProps = Pick<
     Pick<
         TaskHomeContentProps,
         "usePM" | "useTEM" | "useSM" | "myself" | "setMyself" | "useCM" | "useUISM" | "socket"
-    >;
+    > & {
+        /** The person is not on the picked project: its sprints are not theirs to set up. */
+        outside: boolean;
+    };
 
 export const TaskHomeHeader = ({
     activeTab,
@@ -54,6 +57,7 @@ export const TaskHomeHeader = ({
     useCM,
     useUISM,
     socket,
+    outside,
 }: TaskHomeHeaderProps) => {
     const { t } = useTranslation(withTasks);
     // Find the PM chat mirroring the focused project so its avatar renders
@@ -85,6 +89,9 @@ export const TaskHomeHeader = ({
                         <Select
                             aria-label={t.tasks.dashboard.currentProject}
                             indicator={<KeyboardArrowDownRoundedIcon />}
+                            // A project the person is not on has no row in the list, so this is
+                            // what names it in the closed control.
+                            placeholder={usePM.currentProject.projectName}
                             // The listbox rows carry the full project identity (avatar, labels,
                             // lock, name); the closed control shows the name, hence `renderValue`
                             // reading each Option's `label` rather than its rich children.
@@ -197,30 +204,32 @@ export const TaskHomeHeader = ({
                                 ];
                             })}
                         </Select>
-                        <Stack alignItems="center" direction="row" spacing={0.5}>
-                            <AppTooltip title={t.tasks.dashboard.sprintSettingsTooltip}>
-                                <IconButton
-                                    aria-label={t.tasks.dashboard.sprintSettingsTooltip}
-                                    disabled={!usePM.currentProject?.projectId}
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={() => setSprintConfigOpen(true)}
-                                >
-                                    <SettingsRoundedIcon />
-                                </IconButton>
-                            </AppTooltip>
-                            <AppTooltip title={t.tasks.dashboard.manageSprintsTooltip}>
-                                <IconButton
-                                    aria-label={t.tasks.dashboard.manageSprintsTooltip}
-                                    disabled={!usePM.currentProject?.projectId}
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={() => setSprintManagerOpen(true)}
-                                >
-                                    <TuneRoundedIcon />
-                                </IconButton>
-                            </AppTooltip>
-                        </Stack>
+                        {!outside && (
+                            <Stack alignItems="center" direction="row" spacing={0.5}>
+                                <AppTooltip title={t.tasks.dashboard.sprintSettingsTooltip}>
+                                    <IconButton
+                                        aria-label={t.tasks.dashboard.sprintSettingsTooltip}
+                                        disabled={!usePM.currentProject?.projectId}
+                                        size="sm"
+                                        variant="plain"
+                                        onClick={() => setSprintConfigOpen(true)}
+                                    >
+                                        <SettingsRoundedIcon />
+                                    </IconButton>
+                                </AppTooltip>
+                                <AppTooltip title={t.tasks.dashboard.manageSprintsTooltip}>
+                                    <IconButton
+                                        aria-label={t.tasks.dashboard.manageSprintsTooltip}
+                                        disabled={!usePM.currentProject?.projectId}
+                                        size="sm"
+                                        variant="plain"
+                                        onClick={() => setSprintManagerOpen(true)}
+                                    >
+                                        <TuneRoundedIcon />
+                                    </IconButton>
+                                </AppTooltip>
+                            </Stack>
+                        )}
                     </Stack>
                 )
             ) : (

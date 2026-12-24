@@ -64,6 +64,7 @@ import { InitialLoad } from "./components/ui/misc/InitialLoad";
 import { RouteLoadingFallback } from "./components/ui/misc/RouteLoadingFallback";
 import { SwitchingTeamScreen } from "./components/ui/misc/SwitchingTeamScreen";
 import { ProjectProfileHost } from "./features/admin/components/modals/ProjectProfileHost";
+import { UserProfileDialog } from "./features/admin/components/modals/userProfileDialog";
 import {
     calendarEventRefFromSource,
     requestOpenCalendarEvent,
@@ -157,7 +158,7 @@ import { switchService } from "./services/serviceSwitch/serviceSwitchStore";
 import { syncStatus } from "./services/syncStatus";
 import { canonicalSpotlightHref, milestoneIdFromEntityId } from "./utils/canonicalSpotlightHref";
 import { saveLastWorkspacePath } from "./utils/lastWorkspacePath";
-import { lazyScreen } from "./utils/preloadableLazy";
+import { lazyScreen, preloadWhenIdle } from "./utils/preloadableLazy";
 import { useSettingsDeepLink } from "./utils/settingsDeepLink";
 import { spotlightFolderPath, spotlightNotePath } from "./utils/spotlightNotePath";
 
@@ -990,6 +991,8 @@ const AppBody = () => {
     // which repaints the list and raises the notification the push may have
     // failed to deliver. See `features/inbox/inboxResyncEvent`.
     useInboxResync(myself, accessToken, useNotif.manager, useIM.setInboxItems);
+    // A profile is opened by a click and its code is apart from the first load: fetch it early.
+    useEffect(() => preloadWhenIdle(UserProfileDialog.preload), []);
     // In the Mac app: the cards for what it did not hear while the computer slept or was offline.
     useMissedCards({ myself, accessToken, manager: useNotif.manager, useCM, useTEM });
     // A toast raised outside React ("Report ready" after Run now) opens the

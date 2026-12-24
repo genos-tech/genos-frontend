@@ -108,7 +108,8 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
         textMuted,
         sectionHeaderColor,
     } = useTaskHomeData(props);
-    // A person outside the project creates nothing in it and has no milestone graph (MIP-3620).
+    // A person outside the project creates nothing in it, sets up no sprint and has no milestone
+    // graph (MIP-3620).
     const outside = useIsOutsideProject(usePM.currentProject?.projectId, usePM.teamProjects);
     return (
         <>
@@ -239,6 +240,7 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                         handleProjectChange={handleProjectChange}
                         joinedProjects={joinedProjects}
                         myself={myself}
+                        outside={outside}
                         projectSprints={projectSprints}
                         projectsSync={projectsSync}
                         selectedSprint={selectedSprint}

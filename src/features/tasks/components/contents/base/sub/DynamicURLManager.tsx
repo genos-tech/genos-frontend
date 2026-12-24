@@ -39,10 +39,12 @@ type DynamicURLManagerProps = {
     // they're read-only here anyway, and the PR column still reads the
     // flag (Source 2 in `pulls-for-task`).
     hiddenAutoLinkUrls?: Set<string>;
+    /** The links are shown and open; none can be added, edited or removed. */
+    readOnly?: boolean;
 };
 
 export const DynamicURLManager = (props: DynamicURLManagerProps) => {
-    const { taskContent, setTaskContent, setTaskUpdated, hiddenAutoLinkUrls } = props;
+    const { taskContent, setTaskContent, setTaskUpdated, hiddenAutoLinkUrls, readOnly } = props;
     const { t } = useTranslation(withTasks);
     // Optional: a missing token only means no fetched title.
     const accessToken = useOptionalAccessToken();
@@ -178,6 +180,7 @@ export const DynamicURLManager = (props: DynamicURLManagerProps) => {
                         key={link.id}
                         editingId={editingId}
                         link={link}
+                        readOnly={readOnly}
                         onDelete={handleDeleteLink}
                         onEdit={setEditingId}
                         onSave={handleEditLink}
@@ -185,7 +188,7 @@ export const DynamicURLManager = (props: DynamicURLManagerProps) => {
                 ))}
 
             {/* Add new link form */}
-            {isAddingNew ? (
+            {readOnly ? null : isAddingNew ? (
                 // flexWrap so the fixed-ish inputs stack onto extra rows
                 // in a narrow pane instead of blowing past the frame.
                 <Stack
@@ -299,13 +302,15 @@ const LinkLeadIcon = ({ url }: { url: string }) => {
 // Link display component
 type LinkDisplayProps = {
     link: LinkItem;
+    readOnly?: boolean;
     editingId: string | null;
     onEdit: (id: string | null) => void;
     onSave: (id: string, url: string, title: string) => void;
     onDelete: (id: string) => void;
 };
 
-const LinkDisplay = ({ link, editingId, onEdit, onSave, onDelete }: LinkDisplayProps) => {
+const LinkDisplay = (props: LinkDisplayProps) => {
+    const { link, editingId, onEdit, onSave, onDelete, readOnly } = props;
     const { t } = useTranslation(withTasks);
     const [editUrl, setEditUrl] = useState(link.url);
     const [editTitle, setEditTitle] = useState(link.title);
@@ -402,7 +407,7 @@ const LinkDisplay = ({ link, editingId, onEdit, onSave, onDelete }: LinkDisplayP
                 the auto-discovery effect in TaskMainBlock. Editing or
                 deleting one by hand would either get reintroduced on the
                 next discovery pass or break the column. */}
-            {!link.isAutoLinked && (
+            {!readOnly && !link.isAutoLinked && (
                 <>
                     <AppTooltip title={t.tasks.dynamicUrl.editTooltip}>
                         <IconButton

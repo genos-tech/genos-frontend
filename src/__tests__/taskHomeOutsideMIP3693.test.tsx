@@ -87,6 +87,9 @@ const renderHome = (isJoined: boolean, handleCreateTask = vi.fn()) => {
 
 const header = () => within(screen.getByTestId("task-dashboard-header"));
 const emptyState = () => within(document.querySelector('[data-empty="home-no-tasks"]')!);
+// The two buttons beside the sprint picker (MIP-3701).
+const sprintButtons = () =>
+    screen.queryAllByRole("button", { name: /^(Sprint settings|Manage sprints)$/ });
 
 describe("Tasks home of a project the person is on", () => {
     it("offers New task in the header and in the empty state, and the milestone graph", () => {
@@ -108,6 +111,40 @@ describe("Tasks home of a project the person is not on", () => {
         // The ways out of the page stay.
         expect(header().getByRole("button", { name: "Task Table" })).toBeInTheDocument();
         expect(header().getByRole("button", { name: "Sprint Board" })).toBeInTheDocument();
+    });
+});
+
+describe("The sprint buttons of the Tasks home's toolbar", () => {
+    it("are both offered on a project the person is on", () => {
+        renderHome(true);
+        expect(sprintButtons()).toHaveLength(2);
+    });
+
+    it("are not offered on a project the person is not on, and the pickers stay", () => {
+        renderHome(false);
+        expect(sprintButtons()).toHaveLength(0);
+        const toolbar = within(screen.getByTestId("task-dashboard-toolbar"));
+        expect(toolbar.getByRole("combobox", { name: "Current Project" })).toBeInTheDocument();
+    });
+});
+
+// The closed picker names the open project; its list holds only the person's own (MIP-3718).
+describe("The project picker of the Tasks home's toolbar", () => {
+    const picker = () => screen.getByRole("combobox", { name: "Current Project" });
+    const listed = () => screen.queryAllByRole("option", { name: /Proj/, hidden: true });
+
+    it("names a project the person is on, and lists it", () => {
+        renderHome(true);
+        expect(picker()).toHaveTextContent("Proj");
+        fireEvent.mouseDown(picker());
+        expect(listed()).toHaveLength(1);
+    });
+
+    it("names a project the person is not on, without listing it", () => {
+        renderHome(false);
+        expect(picker()).toHaveTextContent("Proj");
+        fireEvent.mouseDown(picker());
+        expect(listed()).toHaveLength(0);
     });
 });
 
