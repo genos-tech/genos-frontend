@@ -83,9 +83,13 @@ type DevToolsEvent = {
     type?: string;
     args?: { value?: unknown; description?: string }[];
     exceptionDetails?: { text: string; exception?: { description?: string } };
+    frame?: { parentId?: string };
 };
 
 const MAX_PROBLEMS = 40;
+/** Chrome drops requests in flight, loopback too, when an interface of the machine changes. */
+const NETWORK_CHANGED = "net::ERR_NETWORK_CHANGED";
+const MAX_RELOADS = 5;
 
 export class Page {
     private nextId = 1;
@@ -95,6 +99,11 @@ export class Page {
     private readonly problems: string[] = [];
     /** Requests still waiting for an answer, by id. */
     private readonly inFlight = new Map<string, string>();
+    /** A load was lost to a network change since the page was last (re)loaded. */
+    private lostToNetworkChange = false;
+    /** A wait has succeeded on this document: it may now hold a test's state. */
+    private rendered = false;
+    private reloads = 0;
 
     constructor(private readonly ws: WebSocket) {
         ws.addEventListener("message", (ev) => {
@@ -121,7 +130,10 @@ export class Page {
             problem(`HTTP ${p.response!.status} ${p.response!.url}`);
         } else if (method === "Network.loadingFinished") {
             this.inFlight.delete(p.requestId!);
+        } else if (method === "Page.frameNavigated" && !p.frame!.parentId) {
+            this.rendered = false;
         } else if (method === "Network.loadingFailed") {
+            if (p.errorText === NETWORK_CHANGED) this.lostToNetworkChange = true;
             problem(`request failed (${p.errorText}) ${this.inFlight.get(p.requestId!) ?? ""}`);
             this.inFlight.delete(p.requestId!);
         } else if (method === "Runtime.consoleAPICalled" && p.type === "error") {
@@ -157,14 +169,32 @@ export class Page {
         let evalError = "";
         for (;;) {
             try {
-                if (await this.eval<boolean>(`Boolean(${condition})`)) return;
+                if (await this.eval<boolean>(`Boolean(${condition})`))
+                    return await this.polled(true);
             } catch (e) {
                 evalError = `\nlast evaluation: ${e}`;
             }
             if (Date.now() > deadline) break;
+            await this.polled(false);
             await new Promise((r) => setTimeout(r, 100));
         }
         throw new Error(`${what} after ${timeoutMs / 1000}s\n${await this.report()}${evalError}`);
+    }
+
+    /**
+     * What one look of a wait saw, for `waitFor` and for a test that polls itself. Until a wait
+     * succeeds on a document, one that lost a load to a network change is loaded again
+     * (MIP-3674): containers starting and stopping beside the tests change the machine's
+     * interfaces.
+     */
+    async polled(satisfied: boolean): Promise<void> {
+        if (satisfied) {
+            this.rendered = true;
+        } else if (!this.rendered && this.lostToNetworkChange && this.reloads < MAX_RELOADS) {
+            this.lostToNetworkChange = false;
+            this.reloads += 1;
+            await this.send("Page.reload");
+        }
     }
 
     send<T = unknown>(method: string, params: object = {}): Promise<T> {
