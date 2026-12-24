@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { authApi } from "../../../services/api";
+import { PROJECT_READ } from "../../../services/projectRead";
 import { UserProps } from "../../../types/admin";
 import { SearchTeamTasksResponse } from "../../../types/tasks";
 import { landReadActivityIds } from "../../chat/services/landReadActivityIds";
@@ -45,12 +46,13 @@ export const recordTaskOpen = async (
     try {
         const api = authApi(accessToken);
         if (!api) return false;
-        const res = await api.post("/task/recent/open/", { task_id: taskId });
+        const res = await api.post("/task/recent/open/", { task_id: taskId }, PROJECT_READ);
         // The server marked the task's unread activity read (MIP-1421): land it locally.
         landReadActivityIds(res?.data);
         return true;
     } catch (error: unknown) {
-        if (axios.isAxiosError(error) && error.response?.status === 404) return false;
+        const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+        if (PROJECT_READ.quietStatuses.some((quiet) => quiet === status)) return false;
         console.error("recordTaskOpen error:", error);
         return false;
     }

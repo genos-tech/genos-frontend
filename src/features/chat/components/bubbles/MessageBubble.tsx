@@ -532,14 +532,14 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             chatType={chat.chatType}
             displayId={message.displayId}
             dtSent={dtSent}
+            editedAt={message.editedAt}
             isSent={isSent}
             isSimpleBubble={simple}
             isThread={false}
             sender={message.sender}
             taskId={message.taskId}
             taskStatus={message.taskStatus}
-            tsSent={message.tsSent}
-            tsUpdated={message.tsUpdated}
+            viaAi={message.viaAi}
             viaApp={message.viaApp}
         />
     );
@@ -638,6 +638,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                     seedTitle={message.contentText}
                     sentAt={dtSent}
                     taskId={cardTaskId as number}
+                    viaAi={message.viaAi}
                     viaApp={message.viaApp}
                     viewerId={myself.userId}
                     fallback={

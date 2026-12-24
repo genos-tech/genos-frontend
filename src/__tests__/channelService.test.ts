@@ -160,6 +160,51 @@ describe("channelService reactive store", () => {
         expect(arr[0].deletedAt).toBeTruthy();
     });
 
+    it("handleMessageDeleted takes the deleted text out of the chat-list preview (MIP-3537)", () => {
+        svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
+        svc.handleMessageCreated(
+            makeMessage({
+                id: "m-new",
+                bodyText: "secret",
+                body: [{ type: "paragraph", content: "secret" }] as never,
+            })
+        );
+        const before = svc.getSnapshot();
+
+        const wasPreview = svc.handleMessageDeleted({
+            id: "m-new",
+            channelId: "ch-1",
+            channelKind: ChannelKind.GM,
+        });
+
+        const after = svc.getSnapshot();
+        const latest = after.channels.get("ch-1")?.latestMessage;
+        expect(wasPreview).toBe(true);
+        expect(after.channelsVersion).not.toBe(before.channelsVersion);
+        expect(latest?.bodyText).toBe("");
+        expect(latest?.body).toEqual([]);
+        expect(latest?.deletedAt).toBeTruthy();
+        // The row keeps its place in the list until the server says what is latest now.
+        expect(latest?.tsSent).toBe("2026-01-01T00:00:01Z");
+    });
+
+    it("handleMessageDeleted of an older message leaves the preview alone", () => {
+        svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
+        svc.handleMessageCreated(makeMessage({ id: "m-old", tsSent: "2026-01-01T00:00:01Z" }));
+        svc.handleMessageCreated(
+            makeMessage({ id: "m-new", bodyText: "kept", tsSent: "2026-01-01T00:00:02Z" })
+        );
+
+        const wasPreview = svc.handleMessageDeleted({
+            id: "m-old",
+            channelId: "ch-1",
+            channelKind: ChannelKind.GM,
+        });
+
+        expect(wasPreview).toBe(false);
+        expect(svc.getSnapshot().channels.get("ch-1")?.latestMessage?.bodyText).toBe("kept");
+    });
+
     it("handleMessagesDeleted (bulk force delete, MIP-1951) blanks the named rows and only those", () => {
         svc.handleChannelCreated(makeChannel({ id: "ch-1" }));
         for (const id of ["m-1", "m-2", "m-3"]) {

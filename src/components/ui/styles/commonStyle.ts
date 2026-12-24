@@ -454,14 +454,15 @@ export const LayoutStyles = {
     // composer at the bottom of a chat surface rides above the keyboard
     // instead of sitting behind it — iOS never shrinks the viewport for
     // the keyboard, so without this the input is simply covered.
+    // `--app-screen-bottom-inset` adds the analytics banner while it is unanswered (MIP-3542).
     outerWrapper: {
         display: "flex",
         minHeight: {
-            xs: "calc(var(--app-vh) - var(--mobile-bottom-inset, 60px))",
+            xs: "calc(var(--app-vh) - var(--app-screen-bottom-inset, 60px))",
             md: "var(--app-vh)",
         },
         height: {
-            xs: "calc(var(--app-vh) - var(--mobile-bottom-inset, 60px))",
+            xs: "calc(var(--app-vh) - var(--app-screen-bottom-inset, 60px))",
             md: "auto",
         },
         flex: 1,

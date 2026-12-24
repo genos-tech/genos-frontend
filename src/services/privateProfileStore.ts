@@ -1,5 +1,6 @@
 import { analytics } from "./analytics";
 import { authApi } from "./api";
+import { setDemoAccount } from "./productEvents";
 
 // Module-singleton holding the signed-in user's own private profile fields:
 // the ones genos-api encrypts at rest (MIP-619). They used to be mirrored
@@ -28,15 +29,23 @@ export type PrivateProfileWire = {
     about_me?: string | null;
     /** A team-internal or test account (MIP-2653). Not part of the store: see `noteAccountMark`. */
     is_internal?: boolean;
+    /** A demo account. Not part of the store: see `noteAccountMark`. */
+    is_demo?: boolean;
 };
 
 /**
  * Every server answer that carries the signed-in account's profile also says whether the account
  * is marked internal; analytics is told before anything is sent for it (MIP-2653). A response
  * without the field (an older server, sign-up) changes nothing.
+ *
+ * The same answer says whether it is a demo account (MIP-3333). Only the demo sign-in and
+ * `/user/me/` carry `is_demo`; a sign-in answer without it is not a demo one.
  */
 export const noteAccountMark = (wire: PrivateProfileWire): void => {
     if (typeof wire.is_internal === "boolean") analytics.setInternalAccount(wire.is_internal);
+    if (typeof wire.is_internal === "boolean" || typeof wire.is_demo === "boolean") {
+        setDemoAccount(wire.is_demo === true);
+    }
 };
 
 // Where these fields used to be cached. Swept on boot so a device that

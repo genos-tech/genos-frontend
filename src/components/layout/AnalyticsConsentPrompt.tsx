@@ -1,9 +1,14 @@
+import { useLayoutEffect, useState } from "react";
 import { Button, Link, Sheet, Stack, Typography } from "@mui/joy";
 
 import { useTranslation } from "../../i18n";
 import { chooseConsent, useAnalyticsConsent } from "../../services/marketingConsent";
 import { g } from "../../theme/tokens";
 import { touchTargetSx } from "../ui/touchTargets";
+
+/** The space between the banner and the tab bar on a phone. */
+const GAP = 8;
+const ROOM_VAR = "--app-consent-h";
 
 /**
  * The one-time analytics question in the app (MIP-1781). Counsel (2026-11-21): consent is
@@ -15,18 +20,40 @@ import { touchTargetSx } from "../ui/touchTargets";
  * (`services/consentStorage`), so it is asked once per browser; Settings > Privacy & analytics
  * changes it any time.
  *
- * A region in the page, not a dialog: nothing is covered, nothing takes focus, the workspace
- * stays usable while it is open. "Accept" and "Reject" are the same component with the same
+ * A region in the page, not a dialog: nothing takes focus and the workspace stays usable while
+ * it is open. On a phone it is as wide as the screen, so it publishes its height as
+ * `--app-consent-h` and the full-height screens end above it (MIP-3542). "Accept" and "Reject" are the same component with the same
  * variant and size, so neither is the louder choice. The wording was confirmed by Ken on
- * 2026-11-22 (MIP-1800); the privacy page's row on signed-in analytics is not changed here.
+ * 2026-11-22 (MIP-1800). It now also names the six product events (MIP-3333): "Accept" here
+ * is what records that this text was seen (`services/consentStorage`).
  */
 export const AnalyticsConsentPrompt = () => {
     const { t } = useTranslation();
     const { needed } = useAnalyticsConsent();
+    const [box, setBox] = useState<HTMLDivElement | null>(null);
+
+    // The room the banner takes at the bottom: its height and the gap under it. Measured, so it
+    // holds for every language and width. Only the phone screens read it; from `md` up the
+    // banner is a card in the corner.
+    useLayoutEffect(() => {
+        if (!box) return undefined;
+        const root = document.documentElement;
+        const publish = () => root.style.setProperty(ROOM_VAR, `${box.offsetHeight + GAP}px`);
+        publish();
+        const observer =
+            typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(publish);
+        observer?.observe(box, { box: "border-box" });
+        return () => {
+            observer?.disconnect();
+            root.style.removeProperty(ROOM_VAR);
+        };
+    }, [box]);
+
     if (!needed) return null;
     const copy = t.settings.privacy.consent;
     return (
         <Sheet
+            ref={setBox}
             aria-label={copy.region}
             // The floating Genos button rises above this box rather than cover its buttons.
             data-fab-avoid="banner"
@@ -37,7 +64,7 @@ export const AnalyticsConsentPrompt = () => {
                 insetInlineEnd: { xs: 8, md: 16 },
                 insetInlineStart: { xs: 8, md: "auto" },
                 bottom: {
-                    xs: "calc(var(--BottomTabBar-height, 60px) + 8px)",
+                    xs: `calc(var(--BottomTabBar-height, 60px) + ${GAP}px)`,
                     md: 16,
                 },
                 // Under the modals (1300) and far under the toasts (13500): it never hides what

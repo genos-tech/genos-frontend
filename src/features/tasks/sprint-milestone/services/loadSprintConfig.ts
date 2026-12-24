@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { authApi } from "../../../../services/api";
+import { PROJECT_READ } from "../../../../services/projectRead";
 import { SprintConfigResponse } from "../types";
 
 export const loadSprintConfig = async (
@@ -10,7 +11,7 @@ export const loadSprintConfig = async (
     try {
         const api = authApi(accessToken);
         if (api) {
-            const res = await api.get(`/sprint/config/?project_id=${projectId}`);
+            const res = await api.get(`/sprint/config/?project_id=${projectId}`, PROJECT_READ);
             return res.data;
         }
         console.error("Unauthorized. Auth token is not found.");

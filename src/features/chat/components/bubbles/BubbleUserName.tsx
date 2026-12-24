@@ -2,10 +2,10 @@ import { Box, Stack } from "@mui/joy";
 
 import { AuthorName } from "../../../../components/ui/avatars/GenosAuthor";
 import { BubbleAuthor, BubbleMeta } from "../../../../components/ui/bubble";
+import { AiMark } from "../../../../components/ui/misc/AiMark";
 import { ViaChip } from "../../../../components/ui/misc/ViaChip";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
-import { extractMMDDHHMMSSs } from "../../../../utils/dateUtils";
 import { TaskIdText } from "../../../tasks/components/card/parts";
 import { StatusLabel } from "../../../tasks/components/meta/StatusLabel";
 import { formatTaskDisplayId } from "../../../tasks/utils/taskDisplayId";
@@ -18,8 +18,8 @@ type BubbleUserNameTypes = {
     chatType: number;
     isSent: boolean;
     dtSent: string;
-    tsSent: string;
-    tsUpdated: string;
+    /** Set when the message's text was changed. */
+    editedAt?: string | null;
     taskId: number | null;
     // Human-readable task identifier ("GEN-42"); falls back via
     // `formatTaskDisplayId` to "#<taskId>" when absent.
@@ -34,6 +34,8 @@ type BubbleUserNameTypes = {
      * "via MCP" chip on every row would be noise).
      */
     viaApp?: ViaApp;
+    /** AI wrote this message and it is neither Claude nor ChatGPT (MIP-3517). */
+    viaAi?: boolean;
 };
 
 export const BubbleUserName = (props: BubbleUserNameTypes) => {
@@ -43,18 +45,18 @@ export const BubbleUserName = (props: BubbleUserNameTypes) => {
         chatType,
         isSent,
         dtSent,
-        tsSent,
-        tsUpdated,
+        editedAt,
         taskId,
         displayId,
         taskStatus,
         isThread,
         viaApp,
+        viaAi,
     } = props;
 
     const { t } = useTranslation();
     const taskStatusDetails = statuses.find((item) => item.status === taskStatus);
-    const isEdited = extractMMDDHHMMSSs(tsSent) !== extractMMDDHHMMSSs(tsUpdated);
+    const isEdited = Boolean(editedAt);
     // Render the task-card header (display-id chip + status chip + date)
     // whenever:
     //   - the sender is the project's system user, OR
@@ -113,6 +115,7 @@ export const BubbleUserName = (props: BubbleUserNameTypes) => {
                             )}
                         </BubbleMeta>
                         {viaApp && <ViaChip source={{ kind: "mcp", name: null, app: viaApp }} />}
+                        {viaAi && <AiMark />}
                     </Stack>
                 )}
 
@@ -139,6 +142,7 @@ export const BubbleUserName = (props: BubbleUserNameTypes) => {
                             {isEdited ? `${dtSent} ${t.chat.bubble.edited}` : dtSent}
                         </BubbleMeta>
                         {viaApp && <ViaChip source={{ kind: "mcp", name: null, app: viaApp }} />}
+                        {viaAi && <AiMark />}
                     </Stack>
                 )}
             </Stack>

@@ -244,7 +244,7 @@ export const ja: DeepPartial<FullMessages> = {
                 invalidBody: "以下から新しい確認メールをリクエストしてください。",
                 missingTokenTitle: "検証トークンが見つかりません",
                 missingTokenBody: "確認メールのリンクを開いて、もう一度お試しください。",
-                resendLabel: "メールアドレスアドレス",
+                resendLabel: "メールアドレス",
                 resendPlaceholder: "メールアドレスを入力してください",
                 resendButton: "確認メールを再送信する",
                 resending: "送信中…",
@@ -283,7 +283,7 @@ export const ja: DeepPartial<FullMessages> = {
             },
             oauth: {
                 failureReasons: {
-                    email_in_use: "このメールアドレス アドレスのアカウントはすでに存在します。",
+                    email_in_use: "このメールアドレスのアカウントはすでに存在します。",
                     consent_denied: "OAuth 同意が拒否されました。いつでも再試行できます。",
                     bad_callback:
                         "OAuth コールバックの形式が正しくありませんでした。もう一度お試しください。",
@@ -330,6 +330,10 @@ export const ja: DeepPartial<FullMessages> = {
                 },
                 useAnotherMethod:
                     "代わりに {method} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
+                useOneOfTwo:
+                    "代わりに {first} または {second} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
+                useOneOfThree:
+                    "代わりに {first}、{second}、または {third} でサインインするか、プロバイダーの画面で別のアカウントを選択してください。",
                 apiClientFailed: "API クライアントを初期化できませんでした。",
                 profileFailed: "ユーザープロファイルをロードできませんでした。",
                 title: "サインインに失敗しました",
@@ -474,7 +478,7 @@ export const ja: DeepPartial<FullMessages> = {
                 "このプロジェクトにはゲストのみが参加します。他のプロジェクト、チームのメンバー、またはワークスペース内のその他のものは表示されません。",
             emailPlaceholder: "名前@example.com",
             addHint: "Enter またはカンマを押して各メールを追加します。",
-            invalidEmail: "有効なメールアドレス アドレスではないようです。",
+            invalidEmail: "有効なメールアドレスではないようです。",
             duplicateEmail: "そのメールはすでにリストにあります。",
             send: "招待状を送信する",
             sending: "送信中…",
@@ -1294,6 +1298,15 @@ export const ja: DeepPartial<FullMessages> = {
         },
         // The line a closed task leaves in the thread it was made from (MIP-2553).
         taskClosedNotice: "タスク {task} は「{status}」になりました。",
+        // A connected app's draft above the chat box and on its list row (MIP-3521).
+        appDraft: {
+            from: "{app}の下書き",
+            use: "使う",
+            addBelow: "下に追加",
+            discard: "破棄",
+            rowLabel: "下書き:",
+            otherApp: "AI",
+        },
         ruleMoveNotice: {
             line: "ルール「{rule}」が{task}を{project}に移動しました。",
             aTask: "タスク",
@@ -1805,6 +1818,8 @@ export const ja: DeepPartial<FullMessages> = {
             alsoSentToChat: "チャットにも送信済み",
             updated: "更新済み",
             edited: "編集済み",
+            aiMark: "AI",
+            aiMarkHint: "AI を使って送信",
         },
         messageActions: {
             openTask: "タスクを開く",
@@ -4525,6 +4540,30 @@ export const ja: DeepPartial<FullMessages> = {
             alreadyHere: "このデバイスには、このアカウントのパスキーがすでにあります。",
             invalidName: "名前は 1〜64 文字で入力してください。",
         },
+        phones: {
+            title: "サインイン中のスマートフォン",
+            description:
+                "Genos アプリであなたのアカウントにサインインしているスマートフォンです。",
+            lost: "なくしましたか？",
+            lostHelp:
+                "ここでサインアウトしてください。そのスマートフォンが次にオンラインになると、30 分以内にサインイン画面が表示されます。",
+            none: "サインイン中のスマートフォンはありません。",
+            iphone: "iPhone アプリ",
+            signedIn: "サインイン: {when}",
+            lastUsed: "最終使用: {when}",
+            signOut: "サインアウト",
+            signOutAll: "すべてのスマートフォンをサインアウト",
+            signOutTitle: "このスマートフォンをサインアウトしますか？",
+            signOutBody: "もう一度 Genos を使うには、サインインし直す必要があります。",
+            signOutAllTitle: "すべてのスマートフォンをサインアウトしますか？",
+            signOutAllBody:
+                "どのスマートフォンもサインインし直す必要があります。このブラウザはサインインしたままです。",
+            signedOut: "スマートフォンをサインアウトしました",
+            allSignedOut: "すべてのスマートフォンをサインアウトしました",
+            confirmDescription:
+                "セキュリティのため、スマートフォンをサインアウトする前にパスワードを入力してください。数分間は再入力を求められません。",
+            loadFailed: "サインイン中のスマートフォンを読み込めませんでした。",
+        },
         twoFactor: {
             title: "2段階認証",
             description:
@@ -4970,6 +5009,9 @@ export const ja: DeepPartial<FullMessages> = {
                     "alert.export": "アラート: データのエクスポート",
                     "alert.forbidden_burst": "アラート: 拒否されたリクエストが多数",
                     "session.refresh_reused": "トークン再利用でセッション終了",
+                    "session.renewals_crossed": "スマートフォンのセッション終了: 同時に 2 回更新",
+                    "session.dropped_token_used": "スマートフォン: 古いセッショントークンを使用",
+                    "session.phone_signed_out": "設定からスマートフォンをサインアウト",
                     "recent_auth.failed": "本人確認の失敗",
                     "invite.revoked": "招待の取り消し",
                     "sample_data.removed": "サンプルデータの削除",
@@ -6460,11 +6502,11 @@ export const ja: DeepPartial<FullMessages> = {
                 "どの機能が使われているかを把握し、重要なものに注力するために役立ちます。",
             shareLabel: "利用データを共有する",
             shareHelper:
-                "同意するまではオフです。オンにすると、ユーザーID、チームID、ロール、訪問ページを、アカウントに紐づけて送信します。メッセージ内容やクリックは追跡されません。オフにすると、送信を止め、分析のためにこのブラウザへ保存されたものを削除します。",
+                "同意するまではオフです。オンにすると、ユーザーID、チームID、ロール、訪問ページ、いくつかの操作（タスクやノートの作成、メッセージの送信、Genos への質問、AI エージェントの質問への回答、AI アプリの接続）を、アカウントに紐づけて送信します。入力した内容は送信されません。オフにすると、送信を止め、分析のためにこのブラウザへ保存されたものを削除します。",
             consent: {
                 region: "分析の同意",
                 title: "利用状況の分析を許可しますか？",
-                body: "同意いただいた場合のみ、分析用の Cookie とブラウザのストレージを使い、Genos でのユーザーID、チームID、ロール、訪問ページを、アカウントに紐づけて記録し、どの機能が使われているかを調べます。メッセージ内容は送信されません。拒否した場合は、分析のための保存・送信は行わず、選択内容のみを保存します。この設定は、設定の「プライバシーと分析」でいつでも変更できます。",
+                body: "同意いただいた場合のみ、分析用の Cookie とブラウザのストレージを使い、ユーザーID、チームID、ロール、Genos で訪問したページ、いくつかの操作（タスクやノートの作成、メッセージの送信、Genos への質問、AI エージェントの質問への回答、AI アプリの接続）を、アカウントに紐づけて記録し、どの機能が使われているかを調べます。入力した内容は送信されません。拒否した場合は、分析のための保存・送信は行わず、選択内容のみを保存します。この設定は、設定の「プライバシーと分析」でいつでも変更できます。",
                 privacy: "プライバシーポリシー",
                 accept: "同意する",
                 reject: "拒否する",

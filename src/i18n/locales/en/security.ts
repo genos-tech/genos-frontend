@@ -40,6 +40,28 @@ export const security = {
         alreadyHere: "This device already has a passkey for your account.",
         invalidName: "Use 1 to 64 characters for the name.",
     },
+    phones: {
+        title: "Signed-in phones",
+        description: "Phones signed in to your account in the Genos app.",
+        lost: "Lost one?",
+        lostHelp:
+            "Sign it out here. The phone shows the sign-in screen the next time it goes online, within 30 minutes.",
+        none: "No phone is signed in.",
+        iphone: "iPhone app",
+        signedIn: "Signed in {when}",
+        lastUsed: "Last used {when}",
+        signOut: "Sign out",
+        signOutAll: "Sign out all phones",
+        signOutTitle: "Sign out this phone?",
+        signOutBody: "To use Genos on it again, you sign in again.",
+        signOutAllTitle: "Sign out all phones?",
+        signOutAllBody: "Each phone needs a new sign-in. This browser stays signed in.",
+        signedOut: "Phone signed out",
+        allSignedOut: "All phones signed out",
+        confirmDescription:
+            "For your security, enter your password before signing out a phone. You won't be asked again for a few minutes.",
+        loadFailed: "Couldn't load your signed-in phones.",
+    },
     twoFactor: {
         title: "Two-step verification",
         description:

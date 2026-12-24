@@ -134,6 +134,10 @@ const isPushCapable = (): boolean =>
     typeof PushManager !== "undefined" &&
     Notification.permission === "granted";
 
+// The Genos desktop app has a service worker and PushManager but no push service behind them
+// (MIP-3502), so there the page raises every notification itself.
+const isDesktopApp = (): boolean => typeof window !== "undefined" && !!window.genosDesktop;
+
 const matchesActiveSurface = (
     intent: NotificationIntent,
     active: ActiveSurface | null
@@ -589,6 +593,7 @@ export class NotificationManager {
             // (and push-incapable browsers) still fall through to
             // `new Notification()`, so they keep getting a hidden-tab alert.
             if (
+                !isDesktopApp() &&
                 PUSH_COVERED_CATEGORIES.has(intent.category) &&
                 (this.pushActive || isPushCapable())
             ) {
@@ -597,18 +602,28 @@ export class NotificationManager {
             if (!isNotificationsApiSupported() || Notification.permission !== "granted") {
                 return "ignored-permission";
             }
+            const open = () => {
+                if (typeof window !== "undefined") {
+                    window.focus();
+                    // A page cannot show the desktop app's hidden window by itself.
+                    window.genosDesktop?.showWindow?.();
+                }
+                this.onOpenIntent?.(intent);
+            };
+            const options = { body: intent.body, icon: intent.icon, tag: intent.id };
             try {
-                const n = new Notification(intent.title, {
-                    body: intent.body,
-                    icon: intent.icon,
-                    tag: intent.id,
-                });
-                n.onclick = () => {
-                    if (typeof window !== "undefined") window.focus();
-                    this.onOpenIntent?.(intent);
-                    n.close();
-                };
-                window.setTimeout(() => n.close(), 8000);
+                if (window.genosDesktop?.notify) {
+                    // The desktop app raises it, with the sound the person chose there.
+                    window.genosDesktop.notify({ title: intent.title, ...options }, open);
+                } else {
+                    const n = new Notification(intent.title, options);
+                    n.onclick = () => {
+                        open();
+                        n.close();
+                    };
+                    // In the desktop app this is the only copy: it stays in Notification Center.
+                    if (!isDesktopApp()) window.setTimeout(() => n.close(), 8000);
+                }
                 return "browser";
             } catch (err) {
                 console.warn("[notifications] failed to show browser notification", err);

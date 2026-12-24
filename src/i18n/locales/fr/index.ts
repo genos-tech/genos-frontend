@@ -342,6 +342,10 @@ export const fr: DeepPartial<FullMessages> = {
                 },
                 useAnotherMethod:
                     "Connectez-vous plutôt avec {method} ou choisissez un autre compte sur l'écran du fournisseur.",
+                useOneOfTwo:
+                    "Connectez-vous plutôt avec {first} ou avec {second}, ou choisissez un autre compte sur l'écran du fournisseur.",
+                useOneOfThree:
+                    "Connectez-vous plutôt avec {first}, {second} ou {third}, ou choisissez un autre compte sur l'écran du fournisseur.",
                 apiClientFailed: "Impossible d'initialiser le client API.",
                 profileFailed: "Impossible de charger votre profil utilisateur.",
                 title: "Échec de la connexion",
@@ -1313,6 +1317,15 @@ export const fr: DeepPartial<FullMessages> = {
         },
         // The line a closed task leaves in the thread it was made from (MIP-2553).
         taskClosedNotice: "La tâche {task} est maintenant « {status} ».",
+        // A connected app's draft above the chat box and on its list row (MIP-3521).
+        appDraft: {
+            from: "Brouillon de {app}",
+            use: "Utiliser",
+            addBelow: "Ajouter en dessous",
+            discard: "Supprimer",
+            rowLabel: "Brouillon :",
+            otherApp: "IA",
+        },
         ruleMoveNotice: {
             line: "La règle « {rule} » a déplacé {task} vers {project}.",
             aTask: "une tâche",
@@ -1829,6 +1842,8 @@ export const fr: DeepPartial<FullMessages> = {
             alsoSentToChat: "Également envoyé dans la discussion",
             updated: "Mis à jour",
             edited: "Modifié",
+            aiMark: "IA",
+            aiMarkHint: "Envoyé avec l’IA",
         },
         messageActions: {
             openTask: "Ouvrir la tâche",
@@ -4612,6 +4627,29 @@ export const fr: DeepPartial<FullMessages> = {
             alreadyHere: "Cet appareil a déjà une clé d'accès pour votre compte.",
             invalidName: "Utilisez de 1 à 64 caractères pour le nom.",
         },
+        phones: {
+            title: "Téléphones connectés",
+            description: "Téléphones connectés à votre compte dans l'application Genos.",
+            lost: "Téléphone perdu ?",
+            lostHelp:
+                "Déconnectez-le ici. Le téléphone affichera l'écran de connexion la prochaine fois qu'il sera en ligne, dans les 30 minutes.",
+            none: "Aucun téléphone n'est connecté.",
+            iphone: "Application iPhone",
+            signedIn: "Connexion : {when}",
+            lastUsed: "Dernière utilisation : {when}",
+            signOut: "Déconnecter",
+            signOutAll: "Déconnecter tous les téléphones",
+            signOutTitle: "Déconnecter ce téléphone ?",
+            signOutBody: "Pour y utiliser Genos à nouveau, il faudra vous reconnecter.",
+            signOutAllTitle: "Déconnecter tous les téléphones ?",
+            signOutAllBody:
+                "Il faudra se reconnecter sur chaque téléphone. Ce navigateur reste connecté.",
+            signedOut: "Téléphone déconnecté",
+            allSignedOut: "Tous les téléphones sont déconnectés",
+            confirmDescription:
+                "Pour votre sécurité, saisissez votre mot de passe avant de déconnecter un téléphone. Il ne vous sera pas redemandé pendant quelques minutes.",
+            loadFailed: "Impossible de charger vos téléphones connectés.",
+        },
         twoFactor: {
             title: "Validation en deux étapes",
             description:
@@ -5068,6 +5106,10 @@ export const fr: DeepPartial<FullMessages> = {
                     "alert.export": "Alerte : données exportées",
                     "alert.forbidden_burst": "Alerte : nombreuses requêtes refusées",
                     "session.refresh_reused": "Session terminée : jeton de connexion réutilisé",
+                    "session.renewals_crossed":
+                        "Téléphone déconnecté : session renouvelée deux fois à la fois",
+                    "session.dropped_token_used": "Téléphone : jeton de session périmé utilisé",
+                    "session.phone_signed_out": "Téléphone déconnecté depuis les paramètres",
                     "recent_auth.failed": "Échec de la confirmation d'identité",
                     "invite.revoked": "Invitation révoquée",
                     "sample_data.removed": "Données d'exemple supprimées",
@@ -6602,11 +6644,11 @@ export const fr: DeepPartial<FullMessages> = {
                 "Nous aide à comprendre quelles fonctionnalités sont utilisées afin de mieux les améliorer.",
             shareLabel: "Partager les données d'utilisation",
             shareHelper:
-                "Désactivé tant que vous n'avez pas accepté. Si vous l'activez, envoie votre ID utilisateur, l'ID de votre équipe et votre rôle ainsi que les pages que vous visitez, rattachés à votre compte. Aucun contenu de message ni clic n'est enregistré. Désactivez pour arrêter l'envoi et supprimer ce que les analyses ont enregistré dans ce navigateur.",
+                "Désactivé tant que vous n'avez pas accepté. Si vous l'activez, envoie votre ID utilisateur, l'ID de votre équipe et votre rôle, les pages que vous visitez et quelques actions (créer une tâche ou une note, envoyer un message, interroger Genos, répondre à la question d'un agent IA, connecter une application IA), rattachés à votre compte. Rien de ce que vous écrivez n'est envoyé. Désactivez pour arrêter l'envoi et supprimer ce que les analyses ont enregistré dans ce navigateur.",
             consent: {
                 region: "Consentement aux analyses",
                 title: "Autoriser les analyses d'usage ?",
-                body: "Si vous acceptez, nous utilisons un cookie d'analyse et le stockage du navigateur pour enregistrer votre ID utilisateur, l'ID de votre équipe et votre rôle, ainsi que les pages que vous visitez dans Genos, rattachés à votre compte, afin de savoir quelles fonctionnalités sont utilisées. Aucun contenu de message n'est envoyé. Si vous refusez, rien n'est enregistré ni envoyé pour l'analyse ; seul votre choix est mémorisé. Vous pouvez le modifier à tout moment dans les Paramètres, sous Confidentialité et analyses.",
+                body: "Si vous acceptez, nous utilisons un cookie d'analyse et le stockage du navigateur pour enregistrer votre ID utilisateur, l'ID de votre équipe et votre rôle, les pages que vous visitez dans Genos et quelques actions (créer une tâche ou une note, envoyer un message, interroger Genos, répondre à la question d'un agent IA, connecter une application IA), rattachés à votre compte, afin de savoir quelles fonctionnalités sont utilisées. Rien de ce que vous écrivez n'est envoyé. Si vous refusez, rien n'est enregistré ni envoyé pour l'analyse ; seul votre choix est mémorisé. Vous pouvez le modifier à tout moment dans les Paramètres, sous Confidentialité et analyses.",
                 privacy: "Politique de confidentialité",
                 accept: "Accepter",
                 reject: "Refuser",

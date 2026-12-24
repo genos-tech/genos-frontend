@@ -362,14 +362,14 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
             chatType={thread.chatType}
             displayId={thread.displayId}
             dtSent={dtSent}
+            editedAt={message.editedAt}
             isSent={isSent}
             isSimpleBubble={simple}
             isThread={true}
             sender={message.sender}
             taskId={thread.taskId}
             taskStatus={null}
-            tsSent={message.tsSent}
-            tsUpdated={message.tsUpdated}
+            viaAi={message.viaAi}
             viaApp={message.viaApp}
         />
     );
@@ -442,6 +442,7 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
                 seedTitle={message.contentText}
                 sentAt={dtSent}
                 taskId={message.taskId as number}
+                viaAi={isCardRoot ? message.viaAi : undefined}
                 viaApp={isCardRoot ? message.viaApp : undefined}
                 viewerId={myself.userId}
                 fallback={

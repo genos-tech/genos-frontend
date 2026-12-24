@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { authApi } from "../../../services/api";
+import { PROJECT_READ } from "../../../services/projectRead";
 import { CustomFieldOption, CustomFieldType, ProjectCustomFieldDef } from "../../../types/tasks";
 
 // CRUD for per-project custom task field DEFINITIONS
@@ -44,7 +45,10 @@ export const loadProjectCustomFields = async (
     try {
         const api = authApi(accessToken);
         if (api && projectId) {
-            const res = await api.get(`/project/custom-fields/?project_id=${projectId}`);
+            const res = await api.get(
+                `/project/custom-fields/?project_id=${projectId}`,
+                PROJECT_READ
+            );
             return mapListResponse(res.data);
         }
     } catch (error: unknown) {

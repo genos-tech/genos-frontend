@@ -9,6 +9,7 @@ import { deleteDB } from "idb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DB_NAME } from "../db/config";
+import { CheckpointRepository } from "../db/repositories/checkpoints";
 import { ActivityService } from "../db/services";
 import {
     ACTIVITY_FULL_RELOAD_MS,
@@ -95,6 +96,18 @@ describe("activity delta with read state", () => {
         await load();
 
         expect(await state()).toEqual({ b: true });
+    });
+
+    it("loads rows cached without their task link again, in full (MIP-3579)", async () => {
+        await deleteDB(DB_NAME);
+        await new CheckpointRepository().setCheckpoint("activity-v7", new Date().toISOString(), {
+            fullAt: new Date().toISOString(),
+            teamId: TEAM,
+        });
+        answer([wire("a")], { ids: ["a"], unread_ids: ["a"] });
+        await load();
+
+        expect(urlOf(1)).not.toContain("read_state");
     });
 
     it("reloads the whole window when the server cannot list the unread ids", async () => {

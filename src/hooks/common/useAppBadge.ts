@@ -41,6 +41,8 @@ type BadgeNavigator = Navigator & {
 /** Put `count` on the icon: 0 clears it, anything else sets it. No-ops where
  *  the Badging API is absent. */
 const writeBadge = (count: number): void => {
+    // The desktop app's Dock icon, which the Badging API does not reach.
+    if (typeof window !== "undefined") window.genosDesktop?.setUnread?.(count);
     if (typeof navigator === "undefined") return;
     const nav = navigator as BadgeNavigator;
     if (typeof nav.setAppBadge !== "function") return;
@@ -67,6 +69,9 @@ export const useAppBadge = (unreadCount: number): void => {
         latestCount.current = unreadCount;
         writeBadge(unreadCount);
     }, [unreadCount]);
+
+    // The desktop app keeps running after sign-out, where no count of this account may stay.
+    useEffect(() => () => window.genosDesktop?.setUnread?.(0), []);
 
     // (2) The app came back: write again whether or not the count changed.
     useEffect(() => {

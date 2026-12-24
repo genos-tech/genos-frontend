@@ -11,6 +11,8 @@ import { withTrailingBlank } from "./utils/messageBlocks";
 import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
+import { appDraftKey, sendWithAppDraft } from "../../features/chat/appDrafts/appDraftStore";
+import { AppDraftStrip } from "../../features/chat/appDrafts/AppDraftStrip";
 import { sendChatMessage } from "../../features/chat/services/sendChatMessage";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
@@ -140,14 +142,17 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
         canSubmit: () => socket !== null,
         // `sendChatMessage` has already surfaced a toast when it returns false.
         submit: (content) =>
-            sendChatMessage({
-                socket: socket!,
-                chat,
-                content: withTrailingBlank(content),
-                myself,
-                useCM,
-                setCurrentChat,
-            }),
+            sendWithAppDraft(appDraftKey(String(chat.chatId)), (draftId) =>
+                sendChatMessage({
+                    socket: socket!,
+                    chat,
+                    content: withTrailingBlank(content),
+                    myself,
+                    useCM,
+                    setCurrentChat,
+                    draftId,
+                })
+            ),
     });
     const { editor } = composer;
 
@@ -187,6 +192,11 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
                 type="file"
                 multiple
                 onChange={composer.onAttachInputChange}
+            />
+            <AppDraftStrip
+                channelId={String(chat.chatId)}
+                editor={editor}
+                hasText={composer.canSend}
             />
             {/* Anchored so the picker's bottom edge sits right on the
                 editor's top edge (the zero-height wrapper renders directly

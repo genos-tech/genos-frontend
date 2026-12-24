@@ -2,6 +2,15 @@ export const chat = {
     // The line a project rule leaves in the old project's chat (MIP-2500).
     // The line a closed task leaves in the thread it was made from (MIP-2553).
     taskClosedNotice: "Task {task} is now {status}.",
+    // A connected app's draft above the chat box and on its list row (MIP-3521).
+    appDraft: {
+        from: "Draft from {app}",
+        use: "Use",
+        addBelow: "Add below",
+        discard: "Discard",
+        rowLabel: "Draft:",
+        otherApp: "AI",
+    },
     ruleMoveNotice: {
         line: "Rule “{rule}” moved {task} to {project}.",
         aTask: "a task",
@@ -523,6 +532,9 @@ export const chat = {
         alsoSentToChat: "Also sent to the chat",
         updated: "Updated",
         edited: "Edited",
+        // The mark on a message AI wrote, when it is not Claude or ChatGPT (MIP-3517).
+        aiMark: "AI",
+        aiMarkHint: "Sent with AI",
     },
     taskCard: {
         openTaskLabel: "Open task {id}: {title}",

@@ -796,6 +796,29 @@ export const es: DeepPartial<FullMessages> = {
             alreadyHere: "Este dispositivo ya tiene una llave de acceso para tu cuenta.",
             invalidName: "Usa de 1 a 64 caracteres para el nombre.",
         },
+        phones: {
+            title: "Teléfonos con sesión iniciada",
+            description: "Teléfonos con sesión iniciada en tu cuenta en la app de Genos.",
+            lost: "¿Has perdido uno?",
+            lostHelp:
+                "Cierra su sesión aquí. El teléfono mostrará la pantalla de inicio de sesión la próxima vez que se conecte, en un máximo de 30 minutos.",
+            none: "Ningún teléfono tiene la sesión iniciada.",
+            iphone: "App para iPhone",
+            signedIn: "Sesión iniciada: {when}",
+            lastUsed: "Último uso: {when}",
+            signOut: "Cerrar sesión",
+            signOutAll: "Cerrar sesión en todos los teléfonos",
+            signOutTitle: "¿Cerrar la sesión de este teléfono?",
+            signOutBody: "Para volver a usar Genos en él, tendrás que iniciar sesión de nuevo.",
+            signOutAllTitle: "¿Cerrar la sesión de todos los teléfonos?",
+            signOutAllBody:
+                "Habrá que iniciar sesión de nuevo en cada teléfono. Este navegador mantiene la sesión.",
+            signedOut: "Sesión del teléfono cerrada",
+            allSignedOut: "Sesión cerrada en todos los teléfonos",
+            confirmDescription:
+                "Por tu seguridad, escribe tu contraseña antes de cerrar la sesión de un teléfono. No se te volverá a pedir durante unos minutos.",
+            loadFailed: "No se pudieron cargar tus teléfonos con sesión iniciada.",
+        },
         twoFactor: {
             title: "Verificación en dos pasos",
             description:
@@ -2235,11 +2258,11 @@ export const es: DeepPartial<FullMessages> = {
                 "Nos ayuda a entender qué funciones se usan para poder enfocarnos en lo correcto.",
             shareLabel: "Compartir datos de uso",
             shareHelper:
-                "Desactivado hasta que aceptes. Si lo activas, envía tu ID de usuario, el ID del equipo y tu rol, junto con las páginas que visitas, vinculados a tu cuenta. No se registra el contenido de los mensajes ni los clics. Desactívalo para dejar de enviar y borrar lo que las analíticas guardaron en este navegador.",
+                "Desactivado hasta que aceptes. Si lo activas, envía tu ID de usuario, el ID del equipo y tu rol, las páginas que visitas y unas pocas acciones (crear una tarea o una nota, enviar un mensaje, preguntar a Genos, responder a la pregunta de un agente de IA, conectar una app de IA), vinculados a tu cuenta. No se envía nada de lo que escribes. Desactívalo para dejar de enviar y borrar lo que las analíticas guardaron en este navegador.",
             consent: {
                 region: "Consentimiento de analíticas",
                 title: "¿Permitir analíticas de uso?",
-                body: "Si aceptas, usamos una cookie de analíticas y el almacenamiento del navegador para registrar tu ID de usuario, el ID del equipo y tu rol, y las páginas que visitas en Genos, vinculados a tu cuenta, para saber qué funciones se usan. No se envía el contenido de los mensajes. Si rechazas, no se guarda ni se envía nada para analíticas; solo se recuerda tu elección. Puedes cambiarlo en cualquier momento en Ajustes, en Privacidad y analíticas.",
+                body: "Si aceptas, usamos una cookie de analíticas y el almacenamiento del navegador para registrar tu ID de usuario, el ID del equipo y tu rol, las páginas que visitas en Genos y unas pocas acciones (crear una tarea o una nota, enviar un mensaje, preguntar a Genos, responder a la pregunta de un agente de IA, conectar una app de IA), vinculados a tu cuenta, para saber qué funciones se usan. No se envía nada de lo que escribes. Si rechazas, no se guarda ni se envía nada para analíticas; solo se recuerda tu elección. Puedes cambiarlo en cualquier momento en Ajustes, en Privacidad y analíticas.",
                 privacy: "Política de privacidad",
                 accept: "Aceptar",
                 reject: "Rechazar",
@@ -2740,6 +2763,10 @@ export const es: DeepPartial<FullMessages> = {
                     "alert.forbidden_burst": "Alerta: muchas solicitudes rechazadas",
                     "session.refresh_reused":
                         "Sesión finalizada: token de inicio de sesión reutilizado",
+                    "session.renewals_crossed":
+                        "Teléfono desconectado: sesión renovada dos veces a la vez",
+                    "session.dropped_token_used": "Teléfono: token de sesión anticuado usado",
+                    "session.phone_signed_out": "Sesión del teléfono cerrada desde Ajustes",
                     "recent_auth.failed": "Error al confirmar la identidad",
                     "invite.revoked": "Invitación revocada",
                     "sample_data.removed": "Datos de muestra eliminados",
@@ -2958,6 +2985,15 @@ export const es: DeepPartial<FullMessages> = {
         },
         // The line a closed task leaves in the thread it was made from (MIP-2553).
         taskClosedNotice: "La tarea {task} ahora está en «{status}».",
+        // A connected app's draft above the chat box and on its list row (MIP-3521).
+        appDraft: {
+            from: "Borrador de {app}",
+            use: "Usar",
+            addBelow: "Añadir debajo",
+            discard: "Descartar",
+            rowLabel: "Borrador:",
+            otherApp: "IA",
+        },
         ruleMoveNotice: {
             line: "La regla «{rule}» movió {task} a {project}.",
             aTask: "una tarea",
@@ -3452,6 +3488,8 @@ export const es: DeepPartial<FullMessages> = {
             alsoSentToChat: "También enviado al chat",
             updated: "Actualizado",
             edited: "Editado",
+            aiMark: "IA",
+            aiMarkHint: "Enviado con IA",
         },
         messageActions: {
             openTask: "Abrir tarea",
@@ -8113,7 +8151,11 @@ export const es: DeepPartial<FullMessages> = {
                     fallback: "el método con el que te registraste originalmente",
                 },
                 useAnotherMethod:
-                    "En su lugar, inicie sesión con {method} o elija una cuenta diferente en la pantalla del proveedor.",
+                    "En su lugar, inicia sesión con {method} o elige otra cuenta en la pantalla del proveedor.",
+                useOneOfTwo:
+                    "En su lugar, inicia sesión con {first} o con {second}, o elige otra cuenta en la pantalla del proveedor.",
+                useOneOfThree:
+                    "En su lugar, inicia sesión con {first}, {second} o {third}, o elige otra cuenta en la pantalla del proveedor.",
                 apiClientFailed: "No se pudo inicializar el cliente API.",
                 profileFailed: "No se pudo cargar su perfil de usuario.",
                 title: "Error al iniciar sesión",

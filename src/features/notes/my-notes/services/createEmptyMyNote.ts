@@ -1,6 +1,8 @@
 import axios from "axios";
 
+import { ANALYTICS_EVENTS } from "../../../../services/analytics";
 import { authApi } from "../../../../services/api";
+import { trackProductEvent } from "../../../../services/productEvents";
 import { UserProps } from "../../../../types/admin";
 
 export const createEmptyMyNote = async (
@@ -14,7 +16,9 @@ export const createEmptyMyNote = async (
     // Initial body blocks (markdown import). Omitted = the usual
     // one-empty-paragraph placeholder. A brand-new note's Yjs doc is
     // empty, so the editor seeds from this REST body on first open.
-    body?: unknown[]
+    body?: unknown[],
+    // An import makes notes that were written elsewhere: not counted as created (MIP-3333).
+    imported = false
 ) => {
     const initBody = body ?? [
         {
@@ -39,6 +43,7 @@ export const createEmptyMyNote = async (
                 title: title,
                 body: initBody,
             });
+            if (!imported) trackProductEvent(ANALYTICS_EVENTS.NOTE_CREATED);
             return res.data;
         } else {
             console.error("Unauthorized. Auth toke is not found.");
