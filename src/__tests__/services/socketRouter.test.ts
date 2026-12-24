@@ -128,7 +128,7 @@ describe("registerSocketRouter", () => {
         expect(V3_NAMESPACE).toBe("/v3");
     });
 
-    it("registers exactly one handler per server event (30 events)", () => {
+    it("registers exactly one handler per server event (31 events)", () => {
         const expected = [
             "message.created",
             "message.updated",
@@ -569,13 +569,13 @@ describe("registerSocketRouter", () => {
         }
     });
 
-    it("a second registerSocketRouter call is independent: its teardown removes only its own 30 handlers", () => {
+    it("a second registerSocketRouter call is independent: its teardown removes only its own 31 handlers", () => {
         // Sanity: registering twice produces independent handler sets; the
         // second registration's teardown only removes its own handlers.
         const env2 = makeFakeSocket();
         const teardown2 = registerSocketRouter(env2.socket);
-        expect(env2.socket.on).toHaveBeenCalledTimes(30);
+        expect(env2.socket.on).toHaveBeenCalledTimes(31);
         teardown2();
-        expect(env2.socket.off).toHaveBeenCalledTimes(30);
+        expect(env2.socket.off).toHaveBeenCalledTimes(31);
     });
 });
