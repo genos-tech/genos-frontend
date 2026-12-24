@@ -100,7 +100,7 @@ export class Page {
     private readonly inFlight = new Map<string, string>();
     /** A load was lost to a network change since the page was last (re)loaded. */
     private lostToNetworkChange = false;
-    /** A wait has succeeded: from then on the page may hold a test's state. */
+    /** A wait has succeeded since the last navigation: the page may now hold a test's state. */
     private rendered = false;
     private reloads = 0;
 
@@ -159,9 +159,9 @@ export class Page {
     /**
      * Poll until `condition` (an expression) is true in the page. A reload on the way (Vite's
      * dependency optimizer) destroys the context, so a failed evaluation is only another "not yet".
-     * Until the first wait succeeds, a page that lost a load to a network change is loaded again
-     * (MIP-3674): containers starting and stopping beside the tests change the machine's
-     * interfaces. On timeout the error carries `report()`.
+     * Until the first wait after a navigation succeeds, a page that lost a load to a network change
+     * is loaded again (MIP-3674): containers starting and stopping beside the tests change the
+     * machine's interfaces. On timeout the error carries `report()`.
      */
     async waitFor(condition: string, what: string, timeoutMs = 60_000): Promise<void> {
         const deadline = Date.now() + timeoutMs;
@@ -188,6 +188,7 @@ export class Page {
 
     send<T = unknown>(method: string, params: object = {}): Promise<T> {
         const id = this.nextId++;
+        if (method === "Page.navigate") this.rendered = false;
         return new Promise<T>((resolve, reject) => {
             this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject });
             this.ws.send(JSON.stringify({ id, method, params }));

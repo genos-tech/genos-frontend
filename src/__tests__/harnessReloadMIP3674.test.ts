@@ -74,3 +74,15 @@ describe("a load lost to a network change", () => {
         expect(reloads()).toBe(0);
     });
 });
+
+describe("a page a test sends somewhere anew", () => {
+    it("is loaded again like a fresh one until it has rendered", async () => {
+        const { page, lose, reloads, state } = fakePage();
+        await page.waitFor("window.ready", "harness did not render", 1_000);
+        await page.send("Page.navigate", { url: "http://127.0.0.1/" });
+        state.rendersAfterReloads = 1;
+        lose(CHANGED);
+        await page.waitFor("window.ready", "harness did not render", 1_000);
+        expect(reloads()).toBe(1);
+    });
+});

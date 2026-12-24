@@ -120,7 +120,7 @@ describe.skipIf(!chrome)("passkeys with a virtual authenticator, in a real brows
         );
         await page.send("Page.navigate", { url });
         await loaded;
-        await until("window.__go && true");
+        await page.waitFor("window.__go", "the harness to render");
     };
 
     const credentials = async () =>
@@ -172,7 +172,7 @@ describe.skipIf(!chrome)("passkeys with a virtual authenticator, in a real brows
             features: [{ name: "prefers-reduced-motion", value: "reduce" }],
         });
         // The first load compiles the app's screens, which is slow on a cold CI runner.
-        await until("window.__go && true", "the harness to render", 120_000);
+        await page.waitFor("window.__go", "the harness to render", 120_000);
         await page.eval("localStorage.clear()");
     }, 180_000);
 
