@@ -4,6 +4,7 @@ import { getMessages } from "../../../../../i18n";
 import { UserProps } from "../../../../../types/admin";
 import { TodoItemProps } from "../../../../../types/chat";
 import { getLocalCurrentDate } from "../../../../../utils/dateUtils";
+import { siteUrl } from "../../../../../utils/siteUrl";
 import { createTodoItem } from "./todoItems";
 
 interface MessageSource {
@@ -29,37 +30,42 @@ const buildSourceLink = ({
     task,
 }: MessageSource): { href: string; fromText: string } | null => {
     const strings = getMessages().chat.todoPane;
-    const origin = window.location.origin;
     // A task comment is addressed by project, task and comment id on the task page. The old
     // link put the numeric project id where a chat URL now carries the channel's UUID, so
     // it opened "No conversation selected" (MIP-1436).
     if (taskComment) {
         return {
-            href: `${origin}/workspace/tasks/project/${taskComment.projectId}/task/${taskComment.taskId}/comment/${taskComment.commentId}`,
+            href: siteUrl(
+                `/workspace/tasks/project/${taskComment.projectId}/task/${taskComment.taskId}/comment/${taskComment.commentId}`
+            ),
             fromText: strings.sourceTaskComment,
         };
     }
     if (chatType === 1) {
         if (isThread && threadId) {
             return {
-                href: `${origin}/workspace/chat/dm/${chatId}/thread/${threadId}/message/${messageId}`,
+                href: siteUrl(
+                    `/workspace/chat/dm/${chatId}/thread/${threadId}/message/${messageId}`
+                ),
                 fromText: strings.sourceDmThread,
             };
         }
         return {
-            href: `${origin}/workspace/chat/dm/${chatId}/message/${messageId}`,
+            href: siteUrl(`/workspace/chat/dm/${chatId}/message/${messageId}`),
             fromText: strings.sourceDm,
         };
     }
     if (chatType === 2) {
         if (isThread && threadId) {
             return {
-                href: `${origin}/workspace/chat/gm/${chatId}/thread/${threadId}/message/${messageId}`,
+                href: siteUrl(
+                    `/workspace/chat/gm/${chatId}/thread/${threadId}/message/${messageId}`
+                ),
                 fromText: strings.sourceGmThread,
             };
         }
         return {
-            href: `${origin}/workspace/chat/gm/${chatId}/message/${messageId}`,
+            href: siteUrl(`/workspace/chat/gm/${chatId}/message/${messageId}`),
             fromText: strings.sourceGm,
         };
     }
@@ -69,30 +75,32 @@ const buildSourceLink = ({
         // To-Do" on one did nothing.
         if (task) {
             return {
-                href: `${origin}/workspace/tasks/project/${task.projectId}/task/${task.taskId}`,
+                href: siteUrl(`/workspace/tasks/project/${task.projectId}/task/${task.taskId}`),
                 fromText: strings.sourceTask,
             };
         }
         return {
-            href: `${origin}/workspace/chat/pm/${chatId}/message/${messageId}`,
+            href: siteUrl(`/workspace/chat/pm/${chatId}/message/${messageId}`),
             fromText: strings.sourceProjectChat,
         };
     }
     if (chatType === 3 && threadId) {
         return {
-            href: `${origin}/workspace/chat/pm/${chatId}/thread/${threadId}/comment/${messageId}`,
+            href: siteUrl(`/workspace/chat/pm/${chatId}/thread/${threadId}/comment/${messageId}`),
             fromText: strings.sourceTaskComment,
         };
     }
     if (chatType === 4) {
         if (isThread && threadId) {
             return {
-                href: `${origin}/workspace/chat/mdm/${chatId}/thread/${threadId}/message/${messageId}`,
+                href: siteUrl(
+                    `/workspace/chat/mdm/${chatId}/thread/${threadId}/message/${messageId}`
+                ),
                 fromText: strings.sourceMdmThread,
             };
         }
         return {
-            href: `${origin}/workspace/chat/mdm/${chatId}/message/${messageId}`,
+            href: siteUrl(`/workspace/chat/mdm/${chatId}/message/${messageId}`),
             fromText: strings.sourceMdm,
         };
     }

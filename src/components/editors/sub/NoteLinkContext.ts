@@ -6,6 +6,7 @@ import {
     type NoteKind,
 } from "../../../features/notes/common/utils/noteTarget";
 import { useTranslation } from "../../../i18n";
+import { siteUrl } from "../../../utils/siteUrl";
 import { toast } from "../../ui/feedback/toastStore";
 
 // Copy a link to ONE BLOCK or ONE COMMENT of the open note (MIP-146).
@@ -32,8 +33,7 @@ export const useNoteLink = (): NoteLinkApi | null => useContext(NoteLinkContext)
 
 type NoteHost = Parameters<typeof notePathFor>[0];
 
-const absolute = (path: string | null): string | null =>
-    path === null ? null : `${window.location.origin}${path}`;
+const absolute = (path: string | null): string | null => (path === null ? null : siteUrl(path));
 
 /** The link API for one note. The path is read when a link is built, not when the editor mounts:
  *  the page may have moved to another bucket or the note into a modal since. */

@@ -17,6 +17,7 @@ import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import type { NoteTab } from "../../../../hooks/notes/useNoteTabs";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { NoteHeaderActions } from "../../common/components/NoteHeaderActions";
 import { NoteTabStrip } from "../../common/components/NoteTabStrip";
 import {
@@ -162,7 +163,7 @@ export const MyNoteMain = (props: MyNoteMainProps) => {
             // rather than assuming My Notes.
             const segment =
                 activeBucket === "shared" ? "shared" : activeBucket === "team" ? "team" : "my";
-            const noteUrl = `${window.location.origin}/workspace/notes/${segment}/${useNM.currentMyNote.noteId}`;
+            const noteUrl = siteUrl(`/workspace/notes/${segment}/${useNM.currentMyNote.noteId}`);
             try {
                 await navigator.clipboard.writeText(noteUrl);
             } catch (err) {

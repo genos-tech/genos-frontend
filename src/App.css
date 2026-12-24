@@ -766,7 +766,7 @@ input[type="checkbox"] {
     margin-top: var(--note-header-h);
     padding: max(0px, calc(var(--note-body-top) - var(--note-header-h))) 50px 20px
         var(--note-body-start);
-    height: calc(92dvh - var(--note-header-h));
+    height: calc(92dvh - var(--note-header-h) - var(--window-strip-h, 0px));
     overflow-y: scroll;
 }
 
@@ -1255,7 +1255,7 @@ div[data-floating-ui-focusable] {
         padding-block: max(0px, calc(var(--note-body-top) - var(--note-header-h)))
             calc(20px + var(--fab-clearance, 0px));
         padding-inline: var(--note-body-start) 22px;
-        height: calc(85dvh - var(--note-header-h));
+        height: calc(85dvh - var(--note-header-h) - var(--window-strip-h, 0px));
     }
 }
 

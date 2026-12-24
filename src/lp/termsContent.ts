@@ -46,8 +46,8 @@ export const ENACTED_ON_JA = "2026年11月21日";
 export const ENACTED_ON_EN = "November 21, 2026";
 
 /** Date of the newest change to the text below. Move it with every change to a clause. */
-export const LAST_CHANGED_ON_JA = "2026年12月24日";
-export const LAST_CHANGED_ON_EN = "December 24, 2026";
+export const LAST_CHANGED_ON_JA = "2026年12月25日";
+export const LAST_CHANGED_ON_EN = "December 25, 2026";
 
 export const TERMS_TITLE_JA = "利用規約";
 export const TERMS_TITLE_EN = "Terms of Service";

@@ -48,6 +48,7 @@ import {
     extractYYYYMMDDHHMM,
     getLocalCurrentTimestamp,
 } from "../../../../../../utils/dateUtils";
+import { siteUrl } from "../../../../../../utils/siteUrl";
 import {
     BubblePinnedActions,
     PinnedBubbleAction,
@@ -451,7 +452,7 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
     const handleCopyLinkClick = async () => {
         if (!commentLink) return;
         try {
-            await navigator.clipboard.writeText(`${window.location.origin}${commentLink}`);
+            await navigator.clipboard.writeText(siteUrl(commentLink));
         } catch (err) {
             console.error("Failed to copy link:", err);
         }

@@ -13,6 +13,7 @@ type ACTaskPriorityProps = {
     taskContent: TaskProps;
     setTaskContent: (value: TaskProps) => void;
     setTaskUpdated?: (value: boolean) => void;
+    disabled?: boolean;
     field?: PickerField;
 };
 export const ACTaskPriority = (props: ACTaskPriorityProps) => {
@@ -23,6 +24,7 @@ export const ACTaskPriority = (props: ACTaskPriorityProps) => {
     return (
         <Autocomplete
             key={taskContent.id}
+            disabled={props.disabled}
             error={field?.invalid}
             getOptionLabel={(option) => taskMetaLabel(option.priority, t.tasks.filters)}
             isOptionEqualToValue={(option, value) => option.priority === value.priority}

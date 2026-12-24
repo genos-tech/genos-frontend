@@ -131,9 +131,9 @@ describe("the dates of the terms", () => {
         );
         const text = screen.getByRole("main").textContent ?? "";
         expect(text).toContain("施行日：2026年11月21日");
-        expect(text).toContain("最終改定日：2026年12月24日");
+        expect(text).toContain("最終改定日：2026年12月25日");
         expect(text).toContain("Effective date: November 21, 2026");
-        expect(text).toContain("Last changed: December 24, 2026");
+        expect(text).toContain("Last changed: December 25, 2026");
         expect(text).not.toMatch(/予定|planned for/);
     });
 });

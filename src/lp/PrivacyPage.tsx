@@ -62,8 +62,8 @@ import { useDocumentMeta } from "./useDocumentMeta";
  *   at account deletion (2026-11-02, MIP-874).
  */
 
-const LAST_UPDATED_JA = "最終更新日：2026年12月24日";
-const LAST_UPDATED_EN = "Last updated: December 24, 2026";
+const LAST_UPDATED_JA = "最終更新日：2026年12月25日";
+const LAST_UPDATED_EN = "Last updated: December 25, 2026";
 
 // Approved by Ken on 2026-12-24 (MIP-3663). The two periods are those of
 // `prune_housekeeping` in genos-api (sets `skill_report_notes`, `skill_reports`). In one string so

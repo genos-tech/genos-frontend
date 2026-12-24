@@ -22,6 +22,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
 import { UserProps } from "../../../../types/admin";
 import { FlaggedMessageProps, ThreadMessageProps, ThreadProps } from "../../../../types/chat";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { useMessageReportItems } from "../../../safety/useMessageReportItems";
 import { useAskGenosMessageItem } from "../../hooks/useAskGenosMessageItem";
 import { useMessageReminder } from "../../hooks/useMessageReminder";
@@ -184,7 +185,9 @@ export const BubbleThreadMoreMenu = (props: BubbleThreadMoreMenuProps) => {
         if (typePath) {
             const threadId =
                 thread.chatType === 3 && thread.taskId ? thread.taskId : thread.threadId;
-            const messageUrl = `${window.location.origin}/workspace/chat/${typePath}/${thread.chatId}/thread/${threadId}/message/${message.messageId}`;
+            const messageUrl = siteUrl(
+                `/workspace/chat/${typePath}/${thread.chatId}/thread/${threadId}/message/${message.messageId}`
+            );
             try {
                 await navigator.clipboard.writeText(messageUrl);
             } catch (err) {
