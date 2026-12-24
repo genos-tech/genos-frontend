@@ -1,3 +1,4 @@
+import { markBrowserNotifyHintDue } from "../../features/desktop/browserNotifyHint";
 import { CATEGORY_BY_KEY, COARSE_FIELD, CoarseGroup, NotificationCategory } from "./categories";
 import { isSnoozedNow, SnoozeSchedule } from "./snooze";
 import {
@@ -623,6 +624,10 @@ export class NotificationManager {
                     };
                     // In the desktop app this is the only copy: it stays in Notification Center.
                     if (!isDesktopApp()) window.setTimeout(() => n.close(), 8000);
+                }
+                // Raised in the desktop app, either way: a browser may show it too.
+                if (isDesktopApp() && this.currentUserId) {
+                    markBrowserNotifyHintDue(this.currentUserId);
                 }
                 return "browser";
             } catch (err) {

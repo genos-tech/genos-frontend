@@ -4639,6 +4639,12 @@ export const fr: DeepPartial<FullMessages> = {
                 body: "Soyez notifié des nouveaux messages, mentions et mises à jour de la boîte de réception lorsque l'onglet est en arrière-plan.",
                 enable: "Activer",
             },
+            desktopBrowserHint: {
+                title: "Vous recevez les notifications en double ?",
+                body: "Désactivez les notifications de genosai.dev dans les réglages de votre navigateur.",
+                why: "Pourquoi pas dans Genos ?",
+                tip: "« Notifications web », dans les paramètres de Genos, concerne aussi cette application. Laissez-le activé.",
+            },
             muteButton: {
                 mute: "Couper les notifications",
                 unmute: "Réactiver les notifications",

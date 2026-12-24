@@ -4556,6 +4556,12 @@ export const ja: DeepPartial<FullMessages> = {
                 body: "タブがバックグラウンドにあるときに、新着メッセージ、メンション、受信箱の更新を通知します。",
                 enable: "有効にする",
             },
+            desktopBrowserHint: {
+                title: "通知が2回届きますか？",
+                body: "ブラウザの設定で genosai.dev の通知をオフにしてください。",
+                why: "Genos 側でオフにしない理由",
+                tip: "Genos の設定の「ウェブ通知」はこのアプリにも適用されます。オンのままにしてください。",
+            },
             muteButton: {
                 mute: "通知をミュート",
                 unmute: "ミュートを解除",

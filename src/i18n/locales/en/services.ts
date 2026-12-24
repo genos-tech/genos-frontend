@@ -169,6 +169,13 @@ export const services = {
             body: "Get notified about new messages, mentions, and inbox updates while the tab is in the background.",
             enable: "Enable",
         },
+        // The desktop app's one-time hint about a second notification (MIP-3502).
+        desktopBrowserHint: {
+            title: "Seeing notifications twice?",
+            body: "Turn off notifications for genosai.dev in your browser's settings.",
+            why: "Why not in Genos?",
+            tip: "“Web notifications” in Genos Settings also covers this app. Leave it on.",
+        },
         // Mute toggle button shown in chat headers.
         muteButton: {
             mute: "Mute notifications",
