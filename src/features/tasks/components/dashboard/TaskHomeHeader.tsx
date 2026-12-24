@@ -89,6 +89,9 @@ export const TaskHomeHeader = ({
                         <Select
                             aria-label={t.tasks.dashboard.currentProject}
                             indicator={<KeyboardArrowDownRoundedIcon />}
+                            // A project the person is not on has no row in the list, so this is
+                            // what names it in the closed control.
+                            placeholder={usePM.currentProject.projectName}
                             // The listbox rows carry the full project identity (avatar, labels,
                             // lock, name); the closed control shows the name, hence `renderValue`
                             // reading each Option's `label` rather than its rich children.
