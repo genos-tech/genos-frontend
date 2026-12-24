@@ -2,6 +2,7 @@ import { useState } from "react";
 import BlockRoundedIcon from "@mui/icons-material/BlockRounded";
 import NotificationsOffOutlinedIcon from "@mui/icons-material/NotificationsOffOutlined";
 import SpeakerNotesOffOutlinedIcon from "@mui/icons-material/SpeakerNotesOffOutlined";
+import UnfoldLessRoundedIcon from "@mui/icons-material/UnfoldLessRounded";
 import { Box } from "@mui/joy";
 
 import { ConfirmDialog } from "../../components/ui/modal/ConfirmDialog";
@@ -27,6 +28,7 @@ export const BlockDialog = ({ person, hostZIndex, onClose }: Props) => {
     const effects = [
         { icon: SpeakerNotesOffOutlinedIcon, text: b.noMessages },
         { icon: NotificationsOffOutlinedIcon, text: b.noNotifications },
+        { icon: UnfoldLessRoundedIcon, text: b.folded },
     ];
 
     return (

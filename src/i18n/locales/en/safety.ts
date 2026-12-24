@@ -48,6 +48,7 @@ export const safety = {
         title: "Block {name}?",
         noMessages: "No direct messages or calls",
         noNotifications: "No mentions or notifications",
+        folded: "Messages in shared chats are folded",
         notTold: "{name} isn't told. You still share projects.",
         confirm: "Block",
         failed: "The block did not work. Try again.",
@@ -89,5 +90,13 @@ export const safety = {
         failed: "That did not work. Try again.",
         supportList: "Reports for Genos support",
         more: "Show more",
+    },
+    fold: {
+        messageOne: "1 message from {name}",
+        messageMany: "{count} messages from {name}",
+        comment: "Comment from {name}",
+        preview: "Message from {name}",
+        show: "Show",
+        hide: "Hide",
     },
 } as const;

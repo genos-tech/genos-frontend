@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo } from "react";
+import { createContext, forwardRef, useContext, useEffect, useMemo, useState } from "react";
 import { CommentsExtension, type CommentData } from "@blocknote/core/comments";
 import { BlockNoteView, components as mantineComponents } from "@blocknote/mantine";
 import {
@@ -12,10 +12,13 @@ import {
     useBlockNoteContext,
     useExtension,
     useThreads,
+    type ComponentProps,
     type Components,
 } from "@blocknote/react";
 
 import { useMentionGroupsContext } from "../../../context/MentionGroupsContext";
+import { FoldedLine } from "../../../features/safety/fold/FoldedLine";
+import { useFoldedPeople } from "../../../features/safety/fold/useFoldedPeople";
 import { useReportMenuItems } from "../../../features/safety/useReportMenuItem";
 import { UserProps } from "../../../types/admin";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
@@ -164,12 +167,31 @@ const useGenosMenuItem = (comment: CommentData) => {
     return item;
 };
 
+/** A comment in a document: that of a person the reader blocks is one line until they open it. */
+const FoldableComment = forwardRef<HTMLDivElement, ComponentProps["Comments"]["Comment"]>(
+    (props, ref) => {
+        const Comment = mantineComponents.Comments.Comment;
+        const isFolded = useFoldedPeople();
+        const [open, setOpen] = useState(false);
+        const author = props.authorInfo === "loading" ? null : props.authorInfo;
+        if (!author || !isFolded(author.id)) return <Comment ref={ref} {...props} />;
+        return (
+            <div>
+                <FoldedLine name={author.username} open={open} card onToggle={setOpen} />
+                {open && <Comment ref={ref} {...props} />}
+            </div>
+        );
+    }
+);
+FoldableComment.displayName = "FoldableComment";
+
 // The components override: identical to mantine's own `components` object
 // (the very value its `BlockNoteView` provides), with only the leaf
 // `Comments.Editor` swapped and our menu item added. Module-constant so the provider value below never
 // changes identity — a changing value would remount the comment editors.
 const COMMENTS_WITH_MENTIONS = {
     ...mantineComponents.Comments,
+    Comment: FoldableComment,
     Editor: CommentEditorWithMentions,
     useGenosMenuItem,
 };

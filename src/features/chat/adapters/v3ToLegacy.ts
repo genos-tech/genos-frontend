@@ -288,6 +288,7 @@ function v3MessageToLegacyPreview(m: Message): MessageProps {
         messageId: m.seq ?? 0,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",
@@ -607,6 +608,7 @@ export function v3MessageToLegacy(args: {
         messageId: m.seq,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",
@@ -852,6 +854,7 @@ export function v3ThreadMessageToLegacy(args: {
         messageId: m.seq,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",

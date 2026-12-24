@@ -10248,6 +10248,7 @@ export const fr: DeepPartial<FullMessages> = {
             since: "Depuis le {date}",
             none: "Vous n'avez bloqué personne.",
             loadFailed: "Impossible de charger la liste des personnes bloquées.",
+            folded: "Ses messages dans les chats partagés sont repliés",
         },
         answer: {
             titles: {
@@ -10284,6 +10285,14 @@ export const fr: DeepPartial<FullMessages> = {
                 handled: "Traité",
                 item_deleted: "Supprimé",
             },
+        },
+        fold: {
+            messageOne: "1 message de {name}",
+            messageMany: "{count} messages de {name}",
+            comment: "Commentaire de {name}",
+            preview: "Message de {name}",
+            show: "Afficher",
+            hide: "Masquer",
         },
     },
 };

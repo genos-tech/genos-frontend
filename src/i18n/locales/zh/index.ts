@@ -9657,6 +9657,7 @@ export const zh: DeepPartial<FullMessages> = {
             since: "自 {date} 起",
             none: "你还没有屏蔽任何人。",
             loadFailed: "无法加载已屏蔽的人。",
+            folded: "共享聊天中的消息会被折叠",
         },
         answer: {
             titles: {
@@ -9693,6 +9694,14 @@ export const zh: DeepPartial<FullMessages> = {
                 handled: "已处理",
                 item_deleted: "已删除",
             },
+        },
+        fold: {
+            messageOne: "{name} 的 1 条消息",
+            messageMany: "{name} 的 {count} 条消息",
+            comment: "{name} 的评论",
+            preview: "{name} 的消息",
+            show: "显示",
+            hide: "隐藏",
         },
     },
 };

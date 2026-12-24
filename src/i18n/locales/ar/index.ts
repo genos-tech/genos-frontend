@@ -9927,6 +9927,7 @@ export const ar: DeepPartial<FullMessages> = {
             since: "منذ {date}",
             none: "لم تحظر أحدًا.",
             loadFailed: "تعذّر تحميل قائمة المحظورين.",
+            folded: "تُطوى الرسائل في الدردشات المشتركة",
         },
         answer: {
             titles: {
@@ -9963,6 +9964,14 @@ export const ar: DeepPartial<FullMessages> = {
                 handled: "تمت المعالجة",
                 item_deleted: "تم الحذف",
             },
+        },
+        fold: {
+            messageOne: "رسالة واحدة من {name}",
+            messageMany: "رسائل من {name}: {count}",
+            comment: "تعليق من {name}",
+            preview: "رسالة من {name}",
+            show: "إظهار",
+            hide: "إخفاء",
         },
     },
 };

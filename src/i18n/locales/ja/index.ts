@@ -10059,6 +10059,7 @@ export const ja: DeepPartial<FullMessages> = {
             since: "{date} から",
             none: "ブロックしている人はいません。",
             loadFailed: "ブロックした人の一覧を読み込めませんでした。",
+            folded: "共有のチャットでは、メッセージが折りたたまれます",
         },
         answer: {
             titles: {
@@ -10095,6 +10096,14 @@ export const ja: DeepPartial<FullMessages> = {
                 handled: "対応済み",
                 item_deleted: "削除済み",
             },
+        },
+        fold: {
+            messageOne: "{name} さんのメッセージ 1 件",
+            messageMany: "{name} さんのメッセージ {count} 件",
+            comment: "{name} さんのコメント",
+            preview: "{name} さんのメッセージ",
+            show: "表示",
+            hide: "隠す",
         },
     },
 };

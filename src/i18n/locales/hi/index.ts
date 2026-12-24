@@ -10036,6 +10036,7 @@ export const hi: DeepPartial<FullMessages> = {
             since: "{date} से",
             none: "आपने किसी को ब्लॉक नहीं किया है।",
             loadFailed: "ब्लॉक किए गए लोगों की सूची लोड नहीं हो सकी।",
+            folded: "साझा चैट में संदेश सिमटे रहते हैं",
         },
         answer: {
             titles: {
@@ -10072,6 +10073,14 @@ export const hi: DeepPartial<FullMessages> = {
                 handled: "निपटाया गया",
                 item_deleted: "हटाया गया",
             },
+        },
+        fold: {
+            messageOne: "{name} का 1 संदेश",
+            messageMany: "{name} के {count} संदेश",
+            comment: "{name} की टिप्पणी",
+            preview: "{name} का संदेश",
+            show: "दिखाएँ",
+            hide: "छिपाएँ",
         },
     },
 };

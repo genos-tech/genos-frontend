@@ -280,6 +280,8 @@ export type AlsoSentFrom = {
 };
 
 export type MessageProps = {
+    /** See `Message.fromBlocked`. */
+    fromBlocked?: true;
     /** Set on a thread reply that was also sent to the chat. */
     alsoSentFrom?: AlsoSentFrom;
     chatType: number;
@@ -335,6 +337,8 @@ export type MessageProps = {
 };
 
 export type ThreadMessageProps = {
+    /** See `Message.fromBlocked`. */
+    fromBlocked?: true;
     /** This reply was also sent to the chat (MIP-2486). */
     alsoInChannel?: boolean;
     /** A task's or milestone's card message, drawn from the live task (MIP-2484). */

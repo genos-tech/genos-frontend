@@ -112,7 +112,11 @@ describe("on a profile", () => {
             within(dialog)
                 .getAllByRole("listitem")
                 .map((li) => li.textContent)
-        ).toEqual(["No direct messages or calls", "No mentions or notifications"]);
+        ).toEqual([
+            "No direct messages or calls",
+            "No mentions or notifications",
+            "Messages in shared chats are folded",
+        ]);
         expect(requests).not.toContain("POST /api/v3/blocks/");
         fireEvent.click(within(dialog).getByRole("button", { name: "Block" }));
 

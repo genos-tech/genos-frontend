@@ -4,9 +4,11 @@ import { Box } from "@mui/joy";
 import { EmojiText } from "../../../../components/ui/emoji/EmojiText";
 import { AiMark } from "../../../../components/ui/misc/AiMark";
 import { ViaAppIcon } from "../../../../components/ui/misc/ViaAppIcon";
-import { useTranslation } from "../../../../i18n";
+import { fmt, useTranslation } from "../../../../i18n";
+import { withSafety } from "../../../../i18n/sections/safety";
 import { g } from "../../../../theme/tokens";
 import { AllChatProps } from "../../../../types/chat";
+import { useFoldedPeople } from "../../../safety/fold/useFoldedPeople";
 import { appDraftKey, useAppDraft } from "../../appDrafts/appDraftStore";
 import { draftPreview } from "../../appDrafts/draftText";
 import { derivePreviewMediaKind, getFirstLine, MEDIA_LABEL_KEYS } from "../../utils/common";
@@ -21,7 +23,9 @@ interface ChatListItemMessageProps {
 }
 
 export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, myUserId }) => {
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSafety);
+    const { safety } = t;
+    const isFolded = useFoldedPeople();
     // A connected app's draft waiting for this chat takes the preview's place (MIP-3521).
     const appDraft = useAppDraft(appDraftKey(String(chat.chatId)));
 
@@ -75,6 +79,20 @@ export const ChatListItemMessage: React.FC<ChatListItemMessageProps> = ({ chat, 
                     {t.chat.appDraft.rowLabel}
                 </Box>{" "}
                 <bdi>{draftPreview(appDraft.body).replace(/\n+/g, " ")}</bdi>
+            </Box>
+        );
+    }
+
+    // The chat folds it, so the list does not say it either (a direct message: as in the chat).
+    if (
+        latest &&
+        chat.chatType !== 1 &&
+        latest.taskId == null &&
+        isFolded(latest.sender?.userId, latest.fromBlocked)
+    ) {
+        return (
+            <Box component="span" sx={{ fontStyle: "italic" }}>
+                {fmt(safety.fold.preview, { name: latest.sender.userName })}
             </Box>
         );
     }

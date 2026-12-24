@@ -16,12 +16,14 @@ import { TabStrip } from "../../../../components/ui/feedback/TabStrip";
 import { toast } from "../../../../components/ui/feedback/toastStore";
 import { touchTargetSx } from "../../../../components/ui/touchTargets";
 import { fmt, useTranslation } from "../../../../i18n";
+import { withSafety } from "../../../../i18n/sections/safety";
 import { channelService } from "../../../../services/channel/channelService";
 import { focusRing } from "../../../../theme/tokens";
-import { MessagePin } from "../../../../types/channel";
+import { ChannelKind, MessagePin } from "../../../../types/channel";
 import { ChatProps } from "../../../../types/chat";
 import { extractYYYYMMDDHHMM } from "../../../../utils/dateUtils";
 import { useIsChatArchived } from "../../../archive/archiveState";
+import { useFoldedPeople } from "../../../safety/fold/useFoldedPeople";
 import { useChannelMessagePins } from "../../hooks/useMessagePins";
 import { changeMessagePin, MESSAGE_PIN_TOAST_ID, pinnedExcerpt } from "../../utils/messagePins";
 
@@ -234,7 +236,8 @@ type PinnedRowProps = {
 
 const PinnedRow = ({ pin, archived, loading, onOpen, onUnpin }: PinnedRowProps) => {
     const textId = useId();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withSafety);
+    const isFolded = useFoldedPeople();
     const { message } = pin;
     const sender = message.sender;
     const senderName = sender?.userName ?? "";
@@ -309,7 +312,12 @@ const PinnedRow = ({ pin, archived, loading, onOpen, onUnpin }: PinnedRowProps) 
                             overflowWrap: "anywhere",
                         }}
                     >
-                        <EmojiText text={pinnedExcerpt(message)} />
+                        {message.channelKind !== ChannelKind.DM &&
+                        isFolded(sender?.userId, message.fromBlocked) ? (
+                            <i>{fmt(t.safety.fold.preview, { name: senderName })}</i>
+                        ) : (
+                            <EmojiText text={pinnedExcerpt(message)} />
+                        )}
                     </Typography>
                     <Typography level="body-xs">
                         {pin.pinnedBy
