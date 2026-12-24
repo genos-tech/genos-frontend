@@ -60,6 +60,7 @@ import {
     TaskCommentProps,
     TaskProps,
 } from "../../../../types/tasks";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { ProjectReadOnlyGate } from "../../../archive/ProjectReadOnly";
 import { loadTaskNotes } from "../../../notes/task-notes/services/loadTaskNotes";
 import { askGenosMenuItem } from "../../../spotlight/askGenosMenuItem";
@@ -2857,7 +2858,9 @@ const MilestonePreviewInner = ({
                                         icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
                                         onClick: async () => {
                                             if (milestone.projectId && milestone.milestoneId) {
-                                                const milestoneUrl = `${window.location.origin}/workspace/tasks/project/${milestone.projectId}/milestone/${milestone.milestoneId}`;
+                                                const milestoneUrl = siteUrl(
+                                                    `/workspace/tasks/project/${milestone.projectId}/milestone/${milestone.milestoneId}`
+                                                );
                                                 try {
                                                     await navigator.clipboard.writeText(
                                                         milestoneUrl

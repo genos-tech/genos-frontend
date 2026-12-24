@@ -22,6 +22,7 @@ import { UserProps } from "../../../../types/admin";
 import { TodoCategoryProps, TodoItemProps, TodoReminderProps } from "../../../../types/chat";
 import { extractYYYYMMDDHHMM, getLocalTomorrowDate } from "../../../../utils/dateUtils";
 import { smoothScrollBehavior } from "../../../../utils/motion";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { viaSourceOfTodoItem } from "../../../tasks/utils/viaSource";
 import { formatReminderTime } from "../../utils/reminderPresets";
 import { formatCompletedAt } from "../../utils/todoCompletion";
@@ -231,7 +232,7 @@ export const TodoItemRow = (props: TodoItemRowProps) => {
         };
     }, []);
     const handleCopyLink = async () => {
-        const url = `${window.location.origin}/workspace/todo/${localDate}/item/${item.itemId}`;
+        const url = siteUrl(`/workspace/todo/${localDate}/item/${item.itemId}`);
         try {
             await navigator.clipboard.writeText(url);
             setLinkCopied(true);

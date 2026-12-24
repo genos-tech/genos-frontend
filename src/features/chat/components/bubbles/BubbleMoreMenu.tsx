@@ -33,6 +33,7 @@ import { forceDeleteMessage } from "../../../../services/forceDelete";
 import { trackPending } from "../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../types/admin";
 import { ChatProps, FlaggedMessageProps, MessageProps } from "../../../../types/chat";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { useIsChatArchived } from "../../../archive/archiveState";
 import { useMessageReportItems } from "../../../safety/useMessageReportItems";
 import { useAskGenosMessageItem } from "../../hooks/useAskGenosMessageItem";
@@ -236,7 +237,9 @@ export const BubbleMoreMenu = (props: BubbleMoreMenuProps) => {
     const handleCopyLinkClick = async () => {
         const typePath = CHAT_TYPE_PATH[chat.chatType];
         if (typePath) {
-            const messageUrl = `${window.location.origin}/workspace/chat/${typePath}/${chat.chatId}/message/${message.messageId}`;
+            const messageUrl = siteUrl(
+                `/workspace/chat/${typePath}/${chat.chatId}/message/${message.messageId}`
+            );
             try {
                 await navigator.clipboard.writeText(messageUrl);
             } catch (err) {
