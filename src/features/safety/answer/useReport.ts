@@ -6,7 +6,7 @@ import { getReport, type ReportDetail } from "../safetyApi";
 import { useSafetyOn } from "../safetySwitch";
 
 type Loaded = { status: "ready"; report: ReportDetail };
-export type ReportState = Loaded | { status: "loading" | "gone" | "error" };
+export type ReportState = Loaded | { status: "loading" | "gone" | "error" | "off" };
 
 // The cards live in a virtual list, which drops a row that scrolls away: without this each one
 // would read its report again every time it came back.
@@ -43,7 +43,7 @@ export const useReport = (id: string, closed = false) => {
     }, [on, id, key, missing, getToken, attempt]);
 
     let value: ReportState = { status: "loading" };
-    if (!on) value = { status: "gone" };
+    if (!on) value = { status: "off" };
     else if (known) value = { status: "ready", report: known };
     else if (state?.key === key) value = state.value;
 

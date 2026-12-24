@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import { Box, Button, Typography } from "@mui/joy";
@@ -27,7 +27,10 @@ type Props = {
     meta?: ReactNode;
     /** The chat's name, when the reader has that chat. */
     chatName?: (chatId: string) => string | undefined;
+    /** The report was answered, by the reader or by somebody who was first. */
     onAnswered?: () => void;
+    /** It may not be read any more. */
+    onGone?: () => void;
 };
 
 const TITLE = {
@@ -57,6 +60,16 @@ export const ReportCard = (props: Props) => {
     const a = t.safety.answer;
     const { state, update, reload } = useReport(props.reportId, props.closed);
     const report = state.status === "ready" ? state.report : null;
+
+    // Both also when somebody else did it: the Inbox row is then behind.
+    const callbacks = useRef(props);
+    callbacks.current = props;
+    const answered = report?.status === "answered" && !props.closed;
+    const gone = state.status === "gone" && !props.closed;
+    useEffect(() => {
+        if (answered) callbacks.current.onAnswered?.();
+        if (gone) callbacks.current.onGone?.();
+    }, [answered, gone]);
 
     const reporter = report?.reporter?.name;
     const title = report
@@ -126,11 +139,8 @@ export const ReportCard = (props: Props) => {
                     <ReportAnswer
                         quote={quoteOf(report)}
                         report={report}
+                        onAnswered={update}
                         onStale={reload}
-                        onAnswered={(next) => {
-                            update(next);
-                            props.onAnswered?.();
-                        }}
                     />
                 </Box>
             )}
@@ -170,7 +180,7 @@ const Copy = ({ report }: { report: ReportDetail }) => {
     }
     return (
         <Box sx={{ mt: 1 }}>
-            <ReportQuote {...quoteOf(report)} />
+            <ReportQuote {...quoteOf(report)} moreLabel={t.safety.answer.more} />
             {files.map((file, index) => (
                 <Typography
                     key={index}

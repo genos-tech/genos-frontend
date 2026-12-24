@@ -16,7 +16,10 @@ import type { InboxItemProps } from "../types/common";
 import { setSafetySwitch } from "./helpers/safetySwitch";
 import { server } from "./msw/server";
 
-const stored = vi.hoisted(() => ({ rows: [] as unknown[] }));
+const stored = vi.hoisted(() => ({ resyncs: 0, rows: [] as unknown[] }));
+vi.mock("../features/inbox/inboxResyncEvent", () => ({
+    requestInboxResync: async () => void (stored.resyncs += 1),
+}));
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
 vi.mock("../features/admin/services/addInboxItem", () => ({
     addInboxItem: async (row: unknown) => {
@@ -73,6 +76,7 @@ beforeEach(() => {
     reports = { [`r${id}`]: report(`r${id}`) };
     requests = [];
     stored.rows = [];
+    stored.resyncs = 0;
     setSafetySwitch(true);
     server.use(
         http.get("*/api/v3/reports/:id/", ({ request, params }) => {
@@ -200,6 +204,17 @@ describe("the card", () => {
         expect((await screen.findByTestId("report-outcome")).textContent).toBe(
             "No action · Sana Okafor"
         );
+        // The row stops waiting here too.
+        await waitFor(() => expect(stored.rows).toMatchObject([{ requestStatus: "approved" }]));
+    });
+
+    it("opens the rest of a long text", async () => {
+        const tall = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(200);
+        renderCard();
+        const more = await screen.findByRole("button", { name: "Show more" });
+        tall.mockRestore();
+        fireEvent.click(more);
+        expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
     });
 
     it("says so when an answer did not go through", async () => {
@@ -224,6 +239,7 @@ describe("the card", () => {
         await waitFor(() => expect(requests).toHaveLength(1));
         expect(screen.getByText("Somebody reported a message")).toBeTruthy();
         expect(screen.queryByRole("button")).toBeNull();
+        await waitFor(() => expect(stored.resyncs).toBe(1));
     });
 
     it("asks nothing while the switch is off", () => {
@@ -288,6 +304,28 @@ describe("the list for Genos support", () => {
         expect(requests[0].path).toBe("GET /api/v3/reports/?queue=support&status=open");
         // The team's 24 hours do not concern support.
         expect(screen.queryByText(/Answer by/)).toBeNull();
+    });
+
+    it("keeps the way to older ones when the first page is all in the Inbox", async () => {
+        for (const r of rows()) reports[r.id] = r;
+        server.use(
+            http.get("*/api/v3/reports/", ({ request }) => {
+                const older = new URL(request.url).searchParams.get("before");
+                requests.push({ path: path(request) });
+                if (older && requests.length === 2) return new HttpResponse(null, { status: 500 });
+                return HttpResponse.json(
+                    older
+                        ? { reports: [rows()[0]], nextBefore: null }
+                        : { reports: [rows()[1]], nextBefore: "p2" }
+                );
+            })
+        );
+        renderHome({ inInbox: [`i${id}`] });
+        fireEvent.click(await screen.findByRole("button", { name: "Show more" }));
+        expect(await screen.findByRole("alert")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+        expect(await screen.findByText("Mika Lund reported a message")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
     });
 
     it("is not there for everybody else, nor asked for while the switch is off", async () => {

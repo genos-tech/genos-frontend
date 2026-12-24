@@ -17,6 +17,7 @@ export const useSupportReports = (inInbox: ReadonlySet<string>) => {
     const [rows, setRows] = useState<ReportRow[]>([]);
     const [before, setBefore] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [failed, setFailed] = useState(false);
 
     const load = useCallback(
         async (from: string | null) => {
@@ -44,11 +45,16 @@ export const useSupportReports = (inInbox: ReadonlySet<string>) => {
         setLoading(true);
         const page = await load(before);
         setLoading(false);
+        setFailed(!page);
         if (!page) return;
         setRows((prev) => [...prev, ...page.reports]);
         setBefore(page.nextBefore);
     };
 
     const shown = on ? rows.filter((row) => !inInbox.has(row.id)) : [];
-    return shown.length > 0 ? { rows: shown, more: before ? more : null, loading } : null;
+    const hasMore = on && before !== null;
+    // Also with nothing to show yet: a later page may have some.
+    return shown.length > 0 || hasMore
+        ? { rows: shown, more: hasMore ? more : null, loading, failed }
+        : null;
 };

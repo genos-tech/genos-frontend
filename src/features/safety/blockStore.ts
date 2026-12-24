@@ -93,6 +93,8 @@ export const useBlocks = (): Snapshot & { reload: () => void } => {
 
     return {
         ...(wanted && current.session === sessionKey ? current : EMPTY),
-        reload: () => void loadBlocks(getToken(), sessionKey),
+        reload: () => {
+            if (wanted) void loadBlocks(getToken(), sessionKey);
+        },
     };
 };

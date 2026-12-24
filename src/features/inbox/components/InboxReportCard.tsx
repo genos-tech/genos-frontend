@@ -2,6 +2,7 @@ import type { InboxItemProps } from "../../../types/common";
 import { addInboxItem } from "../../admin/services/addInboxItem";
 import { deriveBodyText } from "../../channel/components/messageComposerV3Helpers";
 import { ReportCard } from "../../safety/answer/ReportCard";
+import { requestInboxResync } from "../inboxResyncEvent";
 import { isUnreadItem } from "../utils/inboxItemTypes";
 import { InboxItemMeta } from "./InboxItemMeta";
 
@@ -34,6 +35,7 @@ export const InboxReportCard = (props: Props) => {
                     userId={myself.userId}
                 />
             }
+            onGone={() => void requestInboxResync("server")}
             onAnswered={() => {
                 // As every request answered over HTTP: keep it, the row may scroll away.
                 void addInboxItem({ ...inboxItem, requestStatus: "approved", isRead: true }).then(
