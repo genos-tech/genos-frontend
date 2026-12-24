@@ -1212,6 +1212,7 @@ export const fr: DeepPartial<FullMessages> = {
             requestFailed: "Impossible de traiter la requête. Veuillez réessayer.",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Ceci est archivé et en lecture seule. Désarchivez-le pour le modifier.",
+            limitReachedInApp: "Vous avez atteint une limite du forfait de votre équipe.",
             limitReached:
                 "Vous avez atteint une limite de votre forfait. Voir Paramètres → Forfait et utilisation.",
             actionFailed: "Impossible d'effectuer cette action. Veuillez réessayer.",
@@ -2265,7 +2266,7 @@ export const fr: DeepPartial<FullMessages> = {
             genericError: "Je ne pouvais pas partir. Veuillez réessayer.",
             teamTitle: "Quitter l'équipe ?",
             teamDescription:
-                "Vous perdrez l'accès aux discussions et aux projets de cette équipe. Vous pourrez vous réinscrire plus tard.",
+                "Vous perdrez l'accès aux discussions et aux projets de cette équipe. Les messages directs avec les personnes dont vous partagez encore une équipe sont conservés. Vous pourrez vous réinscrire plus tard.",
             projectTitle: "Quitter le projet ?",
             projectDescription:
                 "Vous ne verrez plus les messages de ce projet. Vous pourrez vous réinscrire plus tard si c'est public.",
@@ -2535,7 +2536,7 @@ export const fr: DeepPartial<FullMessages> = {
             titleProject: "Retirer {name} de {scope} ?",
             titleChat: "Retirer {name} de {scope} ?",
             bodyTeam:
-                "{name} perdra l’accès à {scope} et à tous les projets et conversations qu’elle contient. Ses clés d’API d’équipe cesseront de fonctionner et ses applications d’IA connectées perdront cette équipe. Ses messages et son travail passés sont conservés. Vous pourrez l’inviter à nouveau plus tard.",
+                "{name} perdra l’accès à {scope} et à tous les projets et conversations qu’elle contient. Les messages directs avec les personnes avec lesquelles il lui reste une équipe en commun sont conservés. Ses clés d’API d’équipe cesseront de fonctionner et ses applications d’IA connectées perdront cette équipe. Ses messages et son travail passés sont conservés. Vous pourrez l’inviter à nouveau plus tard.",
             bodyProject:
                 "{name} perdra l’accès à {scope} et à sa conversation. La personne reste dans l’équipe et garde ses autres projets. Vous pourrez l’ajouter à nouveau plus tard.",
             bodyChat:
@@ -4305,6 +4306,7 @@ export const fr: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "Importer du Markdown ou du HTML",
             chooseFile: "Choisir un fichier .md ou .html…",
+            notOnPlanInApp: "Les pages HTML ne font pas partie du forfait de cette équipe.",
             notOnPlan:
                 "Les pages HTML font partie du forfait Core et supérieurs. Passez à un forfait supérieur dans Paramètres → Forfait et utilisation pour importer cette page.",
             tooLarge:
@@ -5405,7 +5407,7 @@ export const fr: DeepPartial<FullMessages> = {
             activityLoadMore: "Afficher les plus anciennes",
             teamsHeading: "Vos équipes",
             teamsDescription:
-                "Quitter une équipe met fin à votre accès à ses discussions, projets et notes. Votre compte et vos autres équipes ne changent pas, et on pourra vous réinviter plus tard.",
+                "Quitter une équipe met fin à votre accès à ses discussions, projets et notes. Les messages directs avec les personnes dont vous partagez encore une équipe sont conservés. Votre compte et vos autres équipes ne changent pas, et on pourra vous réinviter plus tard.",
             teamsCurrent: "Actuelle",
             teamsOwnerHint:
                 "Vous possédez cette équipe : transférez la propriété depuis son profil avant de la quitter.",

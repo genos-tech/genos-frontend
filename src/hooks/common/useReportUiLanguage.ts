@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useAuth } from "../../context/authState";
+import { inWebPart } from "../../features/webPart/webPart";
 import { useTranslation } from "../../i18n";
 import { isLocale, LOCALE_STORAGE_KEY } from "../../i18n/localeSource";
 import { authApi } from "../../services/api";
@@ -45,7 +46,8 @@ export const useReportUiLanguage = (): void => {
 
     useEffect(() => {
         const api = sessionKey ? authApi(getToken()) : null;
-        if (!api || !locale) return;
+        // The phone app's language is the phone's, and says nothing about the account's (MIP-3500).
+        if (!api || !locale || inWebPart()) return;
 
         const chosen = window.localStorage.getItem(LOCALE_STORAGE_KEY);
         const follows = !chosen || chosen === window.localStorage.getItem(ADOPTED_LOCALE_KEY);

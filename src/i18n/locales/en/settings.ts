@@ -669,7 +669,7 @@ export const settings = {
         activityLoadMore: "Show older",
         teamsHeading: "Your teams",
         teamsDescription:
-            "Leaving a team ends your access to its chats, projects and notes. Your account and your other teams are untouched, and someone can invite you back later.",
+            "Leaving a team ends your access to its chats, projects and notes. Direct chats with people you still share a team with stay. Your account and your other teams are untouched, and someone can invite you back later.",
         teamsCurrent: "Current",
         teamsOwnerHint: "You own this team — transfer ownership from its profile before leaving.",
         teamsEmpty: "You don't belong to any team yet.",

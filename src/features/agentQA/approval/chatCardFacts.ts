@@ -139,3 +139,13 @@ export const mentionedIn = (blocks: unknown[] | undefined): string[] => {
     walk(blocks);
     return [...found];
 };
+
+/**
+ * The app's words for why a chat write no longer holds (`out_of_date_code` on the card,
+ * `error_code` on a refused approval); undefined for a code this client has no words for, which
+ * leaves the server's sentence.
+ */
+export const refusalReason = (words: object, code: string | undefined): string | undefined =>
+    code && Object.prototype.hasOwnProperty.call(words, code)
+        ? (words as Record<string, string>)[code]
+        : undefined;

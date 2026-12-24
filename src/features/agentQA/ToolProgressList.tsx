@@ -6,7 +6,8 @@
 // Rules:
 //   - Pending step → spinner + a friendly label for the tool
 //   - Done step    → green ✓ + the backend-produced `summary`
-//   - Errored step → red ✗ + the friendly label and the error text
+//   - Errored step → red ✗ + the friendly label and the error text. When the
+//     server names the reason with a code, the card's words in the person's language
 //
 // The pending / error label comes from `getToolLabel` (the localized
 // tool_name → phrase map) so a non-technical user never sees a raw
@@ -16,8 +17,9 @@
 import { Box, Chip, Typography } from "@mui/joy";
 
 import { Spinner } from "../../components/ui/feedback/Skeleton";
-import { fmt, useTranslation } from "../../i18n";
+import { fmt, useTranslation, type Messages } from "../../i18n";
 import { g } from "../../theme/tokens";
+import { refusalReason } from "./approval/chatCardFacts";
 import { clipText, parsePath, showValue, specFor } from "./approval/editableFields";
 import { getToolLabel } from "./toolLabels";
 import { formatDurationMs } from "./toolProgressHelpers";
@@ -115,12 +117,24 @@ const EditedValues = ({ event }: { event: ToolEvent }) => {
     );
 };
 
+// A refusal the server names with a code, in the card's words: what will not be done, then why.
+// Only the chat writes send one.
+const refusedWords = (t: Messages, event: ToolEvent): string | undefined => {
+    const words = t.agentApproval.chatWrite;
+    const reason = refusalReason(words.outOfDateReasons, event.error_code);
+    if (!reason) return undefined;
+    const header = words.outOfDate[event.tool_name.split("_")[0] as keyof typeof words.outOfDate];
+    if (!header) return reason;
+    return `${header}${header.endsWith("。") ? "" : " "}${reason}`;
+};
+
 const ToolProgressRow = ({ event }: { event: ToolEvent }) => {
     const { t } = useTranslation();
     const isPending = event.status === "pending";
     const isError = event.status === "error";
 
     const label = event.summary || getToolLabel(event.tool_name, t);
+    const why = isError ? (refusedWords(t, event) ?? event.error) : undefined;
 
     return (
         <>
@@ -171,7 +185,7 @@ const ToolProgressRow = ({ event }: { event: ToolEvent }) => {
                               : g.text.primary,
                     }}
                 >
-                    {isError ? `${getToolLabel(event.tool_name, t)}: ${event.error}` : label}
+                    {isError ? `${getToolLabel(event.tool_name, t)}: ${why}` : label}
                 </Typography>
                 {/* Server-measured execution time (absent while pending, on
                 cache hits, and against older backends). Dim + tabular so

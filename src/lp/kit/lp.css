@@ -31,6 +31,28 @@
     overflow-x: clip;
 }
 
+/* The sticky header (MIP-3742). `#root` is `overflow: hidden` for the signed-in app (App.css),
+   which makes it a scroll container that never scrolls: a sticky header inside it sticks to
+   nothing. `visible` here, for these pages only; `.lp-root` above already clips sideways. */
+body.lp-body #root {
+    overflow: visible;
+}
+
+/* A jump (an #anchor, the skip link) or a focus move stops below the header: 65 px of it, plus
+   whatever it sits under (the second rule). Rules for one kind of target come later and win. */
+.lp-root
+    :where(
+        main,
+        main :is([id], a, button, input, select, textarea, summary, [tabindex]),
+        footer :is(a, button)
+    ) {
+    scroll-margin-top: 72px;
+}
+
+:root:has(body.lp-body) {
+    scroll-padding-top: var(--app-top-inset, 0px);
+}
+
 /* The window strip of the Mac app (index.css), painted over in this page's own colours: these pages
    have a light and dark switch of their own. */
 :root[data-window-strip] .lp-root::before {
@@ -407,9 +429,12 @@
 
 .lp-header {
     position: sticky;
-    top: 0;
+    /* Under the Mac app's window strip, or an installed phone app's status bar; else 0. */
+    top: var(--app-top-inset, 0px);
     z-index: 50;
     background: var(--lp-bg);
+    /* Nothing of the page shows through above it, behind a phone's status bar. */
+    box-shadow: 0 calc(-1 * env(safe-area-inset-top, 0px)) 0 var(--lp-bg);
     border-bottom: 1px solid var(--lp-border-subtle);
 }
 
@@ -567,8 +592,8 @@ body.lp-body {
 /* Mobile menu: the one overlay on these pages, so the one blur. */
 .lp-menu {
     position: fixed;
-    /* Under the header, and the window strip of the Mac app (index.css); 0 everywhere else. */
-    inset: calc(64px + var(--window-strip-h, 0px)) 0 0;
+    /* Under the header, wherever that sits (see `.lp-header`). */
+    inset: calc(64px + var(--app-top-inset, 0px)) 0 0;
     z-index: 49;
     background: var(--lp-scrim);
     backdrop-filter: blur(6px);
@@ -2865,9 +2890,9 @@ a.lp-row:hover .lp-row__arrow {
     .lp-docs-nav--side {
         display: block;
         position: sticky;
-        top: 88px;
+        top: calc(88px + var(--app-top-inset, 0px));
         align-self: start;
-        max-height: calc(100vh - 112px);
+        max-height: calc(100vh - 112px - var(--app-top-inset, 0px));
         overflow-y: auto;
         padding-right: 8px;
     }

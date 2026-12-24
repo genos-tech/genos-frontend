@@ -462,11 +462,13 @@ export const useAgentQA = ({
                     step,
                     tool_name,
                     error,
+                    error_code,
                     duration_ms,
                 }: {
                     step: number;
                     tool_name: string;
                     error: string;
+                    error_code?: string;
                     duration_ms?: number;
                 }) => {
                     setAsk((prev) => {
@@ -477,7 +479,13 @@ export const useAgentQA = ({
                                 te.step === step &&
                                 te.tool_name === tool_name &&
                                 te.status === "pending"
-                                    ? { ...te, status: "error" as const, error, duration_ms }
+                                    ? {
+                                          ...te,
+                                          status: "error" as const,
+                                          error,
+                                          ...(error_code ? { error_code } : {}),
+                                          duration_ms,
+                                      }
                                     : te
                             ),
                         };

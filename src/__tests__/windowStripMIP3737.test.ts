@@ -94,6 +94,6 @@ describe("with the mark", () => {
         expect(read("components/layout/ServiceSwitchLoader.tsx")).toContain(top);
         expect(read("features/huddle/HuddleBar.tsx")).toContain(top);
         const menu = rules(lp).find(([s]) => s === ".lp-menu")![1];
-        expect(menu).toContain("inset: calc(64px + var(--window-strip-h, 0px)) 0 0");
+        expect(menu).toContain("inset: calc(64px + var(--app-top-inset, 0px)) 0 0");
     });
 });

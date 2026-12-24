@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { APP_PREFIXES, APP_ROUTES, createSpaServer } from "../../scripts/serve-spa.mjs";
+import { WEB_PART_PREFIX } from "../features/webPart/webPart";
 import { LP_ROUTES } from "../lp/seo/routes";
 
 const root = resolve(__dirname, "../..");
@@ -35,6 +36,9 @@ describe("route list vs router", () => {
         const src = readFileSync(resolve(root, "src/main.tsx"), "utf8");
         const paths = [...src.matchAll(/path="([^"]+)"/g)].map((m) => m[1]);
         expect(paths.length).toBeGreaterThan(20);
+        // Written with a constant there; the phone app opens only this part of it.
+        expect(src).toContain("path={`${WEB_PART_PREFIX}/*`}");
+        expect(APP_PREFIXES).toContain(`${WEB_PART_PREFIX}/workspace`);
         const lp = new Set(LP_ROUTES.map((r) => r.path));
         for (const p of paths) {
             if (p === "*" || p.includes(":")) continue;
@@ -60,6 +64,7 @@ describe.skipIf(!built)("status per path on the production build", () => {
             ...APP_ROUTES,
             "/workspace",
             "/workspace/tasks/project/1/task/2",
+            "/app/workspace/notes/my/1",
             "/robots.txt",
             "/sitemap.xml",
             "/index.html",
