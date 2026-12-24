@@ -8988,6 +8988,8 @@ export const ar: DeepPartial<FullMessages> = {
                 unknown: "تعذّر التراجع عن هذا التغيير.",
             },
         },
+        stepRejected: "تم الرفض",
+        notPrepared: "تعذّر تحضير هذا، لذا لم يتغيّر شيء.",
         toolNames: {
             search_knowledge_base: "البحث في مساحة عملك",
             search_past_conversations: "البحث في المحادثات السابقة",

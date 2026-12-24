@@ -9395,6 +9395,8 @@ export const hi: DeepPartial<FullMessages> = {
                 unknown: "इस बदलाव को पूर्ववत नहीं किया जा सका।",
             },
         },
+        stepRejected: "अस्वीकार किया गया",
+        notPrepared: "इसे तैयार नहीं किया जा सका, इसलिए कुछ भी नहीं बदला गया।",
         toolNames: {
             search_knowledge_base: "आपके वर्कस्पेस में खोज रहा है",
             search_past_conversations: "पुरानी बातचीत में खोज रहा है",
