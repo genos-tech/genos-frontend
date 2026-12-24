@@ -13,8 +13,10 @@
  * signed-in user — there's no cross-tenant ambiguity to resolve.
  */
 
+import { channelService } from "../../../services/channel/channelService";
 import { getPrivateProfile } from "../../../services/privateProfileStore";
 import type { UserProps } from "../../../types/admin";
+import { ChannelKind } from "../../../types/channel";
 import { v3ActivityToLegacy } from "../adapters/v3ActivityToLegacy";
 import { addActivityMessage } from "../components/sidebar/activity/services/addActivityMessage";
 
@@ -43,6 +45,16 @@ function getMyself(): UserProps {
     };
 }
 
+/** Whether the entry is of a direct chat that the chat list on screen holds. */
+function isListedDirectChat(payload: unknown): boolean {
+    const { channelId, channelKind } = payload as { channelId?: string; channelKind?: number };
+    return (
+        channelKind === ChannelKind.DM &&
+        !!channelId &&
+        channelService.getSnapshot().channels.has(channelId)
+    );
+}
+
 /** Event name dispatched on `window` after a v3 activity has landed
  *  in IDB. `useChatManagement` listens for this and calls
  *  `funcSetActivityMessages()` so the sidebar React state re-derives
@@ -69,7 +81,11 @@ export async function handleV3Activity(payload: unknown): Promise<void> {
         // the server. A row with no `teamId` comes from a backend that
         // predates the field and is kept.
         if (legacy.teamId && myself.teamId && legacy.teamId !== myself.teamId) {
-            return;
+            // A direct chat is listed in every team both its people are on, and its
+            // entries are filed under the team the chat was started in. When this team
+            // lists the chat, the entry is in this team's feed.
+            if (!isListedDirectChat(payload)) return;
+            legacy.teamId = myself.teamId;
         }
 
         await addActivityMessage(legacy);
