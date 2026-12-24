@@ -36,6 +36,7 @@ import { loadV3SpecificThreadMessages } from "../../services/loadV3SpecificThrea
 import { TaskMessageCard } from "../../taskCards/TaskMessageCard";
 import { askMessageProps } from "../../utils/messageSelection";
 import { threadProjectId } from "../../utils/threadProjectId";
+import { threadTaskMessage } from "../../utils/threadTask";
 import { BubbleAttachmentSheet } from "./BubbleAttachmentSheet";
 import { BubbleMoreMenu } from "./BubbleMoreMenu";
 import { BubbleUnderBar } from "./BubbleUnderBar";
@@ -249,7 +250,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             // thread look task-less: the header re-offered "Create task"
             // on threads that already had one. Same scan
             // `moveToSpecificThreadChat` uses.
-            const taskMsg = threadMessages.find((m) => m.taskExist && m.taskId != null);
+            const taskMsg = threadTaskMessage(threadMessages);
             const threadTaskId = taskMsg?.taskId ?? message.taskId ?? null;
             const newThread: ThreadProps = {
                 chatId: v3ChannelId as unknown as number,
