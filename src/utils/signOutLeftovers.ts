@@ -8,6 +8,7 @@
  * `signInEmail` is NOT here: it is only ever written when the person ticked
  * "remember my email" on the sign-in form, so keeping it is their opt-in.
  */
+import { closeLocalCache } from "../db/localCacheGate";
 import { DatabaseUtils } from "../db/utils/database";
 import { UNSAVED_NOTE_BODY_PREFIX } from "../features/notes/common/services/unsavedNoteBody";
 import {
@@ -28,6 +29,8 @@ const KEY_PREFIXES = [
     UNSAVED_NOTE_BODY_PREFIX,
 ];
 
+const isBrowserSignedIn = (): boolean => localStorage.getItem("isSigningIn") === "yes";
+
 export const clearSignOutLocalStorage = (): void => {
     stopKeepingUnsavedBodies();
     try {
@@ -46,11 +49,16 @@ export const clearSignOutLocalStorage = (): void => {
  * Local storage plus the IndexedDB cache (team stores and every per-document
  * Yjs database). Never throws: a wipe that cannot finish must not keep
  * someone signed in on a screen that says they are not.
+ *
+ * Every caller has emptied `isSigningIn` first. Once it says "yes" again the storage belongs to
+ * a new session, possibly of another tab, and is left alone (MIP-3664).
  */
 export const clearSignOutLeftovers = async (): Promise<void> => {
+    if (isBrowserSignedIn()) return;
+    closeLocalCache();
     clearSignOutLocalStorage();
     try {
-        await DatabaseUtils.wipeLocalCache();
+        await DatabaseUtils.wipeLocalCache(isBrowserSignedIn);
     } catch (error) {
         console.error("Could not clear the local cache on sign-out:", error);
     }

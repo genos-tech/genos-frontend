@@ -1,8 +1,11 @@
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
+import { reopenLocalCache } from "../db/localCacheGate";
 import { NoteService } from "../db/services/note.service";
 import { TaskService } from "../db/services/task.service";
 import { DatabaseUtils } from "../db/utils/database";
+import { stopKeepingUnsavedBodiesHere } from "../features/tasks/services/unsavedTaskBody";
 import { setProjectStatusesToken } from "../hooks/tasks/useProjectStatuses";
 import {
     accessTokenExpiryMs,
@@ -17,8 +20,10 @@ import {
 } from "../services/privateProfileStore";
 import { refreshSession } from "../services/refreshSession";
 import { clearAllEditorDrafts } from "../utils/editorDraftStorage";
+import { forgetPersonsRows } from "../utils/forgetPersonsRows";
 import { clearSignOutLeftovers } from "../utils/signOutLeftovers";
 import { AUTH_LOCAL_STORAGE_KEYS, AuthContext } from "./authState";
+import { useSignOutElsewhere } from "./useSignOutElsewhere";
 
 // Outcome of a single refresh attempt. We need to distinguish three
 // cases because they have different policies:
@@ -27,7 +32,9 @@ import { AUTH_LOCAL_STORAGE_KEYS, AuthContext } from "./authState";
 //      / invalid / expired (HTTP 401/403). No amount of retrying will
 //      fix it — we have to send the user back to /signin.
 //   - "transient": network error or server hiccup. Worth retrying.
-type RefreshOutcome = "ok" | "unauthenticated" | "transient";
+//   - "ended": another tab signed this one out meanwhile. The answer is about
+//      a session that is over: nothing to keep, clear or retry.
+type RefreshOutcome = "ok" | "unauthenticated" | "transient" | "ended";
 
 // Exponential-backoff schedule for transient failures. We start with
 // a short delay (so a quick blip recovers fast) and cap at 60 s so a
@@ -41,6 +48,8 @@ const PRIVATE_PROFILE_RETRY_MS = [2_000, 10_000];
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [accessToken, setAccessToken] = useState<string | null>(null);
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [signedOutElsewhere, setSignedOutElsewhere] = useState(false);
+    const timesSignedOutElsewhereRef = useRef(0);
     // Single pending retry timer (replaces the previous flat-interval
     // approach). We re-arm it manually after each transient failure
     // using the backoff schedule above.
@@ -56,8 +65,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const refreshAccessToken = async (): Promise<RefreshOutcome> => {
         // The request, the cross-tab lock and the one retry on 401/403 live in refreshSession
         // (MIP-1878). Here a 401/403 that survived the retry means the session really is gone.
+        const before = timesSignedOutElsewhereRef.current;
         const result = await refreshSession();
+        if (timesSignedOutElsewhereRef.current !== before) return "ended";
         if (result.kind === "ok") {
+            // After a sign-out here and a sign-in in another tab, this renewal is the sign-in.
+            if (localStorage.getItem("isSigningIn") === "yes") reopenLocalCache();
             setAccessToken(result.access);
             return "ok";
         }
@@ -102,6 +115,38 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
+    // Another tab signed out (MIP-3664). The same end as a sign-out made here, without the request:
+    // that tab has made it. A soft navigation, not `forceSignOut`'s reload, because the page has to
+    // live on for the saves its editors send as they close.
+    const leaveSignedOutElsewhere = () => {
+        if (signedOutElsewhere) return;
+        timesSignedOutElsewhereRef.current += 1;
+        clearRefreshTimer();
+        // First, so that no editor puts its words back in the storage as it closes.
+        stopKeepingUnsavedBodiesHere();
+        if (accessToken !== null) {
+            // A field that saves when it is left, as the click on Sign out does in that tab. The
+            // empty flush runs the save before the page below goes.
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            flushSync(() => {});
+        }
+        // The guards read the storage and show the sign-in page; a page that a signed-out person
+        // may be on stays. In one go, so nothing of the workspace runs after the clean-up below.
+        flushSync(() => {
+            setAccessToken(null);
+            setSignedOutElsewhere(true);
+        });
+
+        AUTH_LOCAL_STORAGE_KEYS.forEach((key) => localStorage.setItem(key, ""));
+        localStorage.setItem("isOfflineForced", "false");
+        clearPrivateProfile();
+        clearAllEditorDrafts();
+        analytics.reset();
+        forgetPersonsRows();
+        void clearSignOutLeftovers();
+    };
+    useSignOutElsewhere(accessToken !== null, leaveSignedOutElsewhere);
+
     // The proactive-refresh effect below must not re-run (and reset its timer) on every render, so
     // it reaches the latest forceSignOut through this ref instead of listing it as a dependency.
     const forceSignOutRef = useRef(forceSignOut);
@@ -119,6 +164,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const startTokenRefreshRetry = () => {
         if (isRefreshing) return; // Prevent multiple retry cycles
+        if (signedOutElsewhere) return; // There is no session to renew
 
         setIsRefreshing(true);
         refreshAttemptCountRef.current = 0;
@@ -150,7 +196,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
             const outcome = await refreshAccessToken();
 
-            if (outcome === "ok") {
+            if (outcome === "ok" || outcome === "ended") {
                 clearRefreshTimer();
                 return;
             }
@@ -224,7 +270,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     const delay = nextBackoffDelayMs(failures++);
                     timer = setTimeout(() => void run(), delay);
                 }
-                // "ok": setAccessToken re-ran this effect for the new token.
+                // "ok": setAccessToken re-ran this effect for the new token. "ended": it is
+                // cancelled.
             } finally {
                 running = false;
             }
@@ -335,11 +382,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return () => clearTimeout(timer);
     }, [accessToken]);
 
-    // `setAccessToken` is a stable useState setter; memo only needs to refresh
-    // when `accessToken` changes. Without this, the provider's `value` is a
+    // What the sign-in forms call. A token means somebody signed in, in this tab.
+    const setToken = useCallback((token: string | null) => {
+        if (token) {
+            reopenLocalCache();
+            setSignedOutElsewhere(false);
+        }
+        setAccessToken(token);
+    }, []);
+
+    // `setToken` is stable; memo only needs to refresh when `accessToken` (or
+    // the rare `signedOutElsewhere`) changes. Without this, the provider's `value` is a
     // fresh object every render → every `useAuth()` consumer (and there are
     // many in the chat/notes/tasks tree) re-renders on every parent re-render.
-    const value = useMemo(() => ({ accessToken, setAccessToken }), [accessToken]);
+    const value = useMemo(
+        () => ({ accessToken, setAccessToken: setToken, signedOutElsewhere }),
+        [accessToken, setToken, signedOutElsewhere]
+    );
 
     // The project statuses store reads the token from here (MIP-2493).
     useEffect(() => setProjectStatusesToken(value.accessToken), [value.accessToken]);

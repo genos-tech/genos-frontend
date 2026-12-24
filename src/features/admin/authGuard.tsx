@@ -26,7 +26,7 @@ const GuardLoading = () => {
 };
 
 export const AuthGuard = () => {
-    const { accessToken } = useAuth();
+    const { accessToken, signedOutElsewhere } = useAuth();
     const { pathname, search } = useLocation();
     const [loading, setLoading] = useState(true);
 
@@ -34,9 +34,17 @@ export const AuthGuard = () => {
         setLoading(false);
     }, [accessToken]);
 
-    if (loading) return <GuardLoading />;
+    const isSignedIn = localStorage.getItem("isSigningIn") === "yes";
+    // Another tab signed this one out, and somebody has signed in there since. This page holds
+    // nothing of the new session, so it starts again (MIP-3664).
+    const isStale = isSignedIn && signedOutElsewhere === true;
+    useEffect(() => {
+        if (isStale) window.location.reload();
+    }, [isStale]);
 
-    if (localStorage.getItem("isSigningIn") === "yes") return <Outlet />;
+    if (loading || isStale) return <GuardLoading />;
+
+    if (isSignedIn) return <Outlet />;
     // A signed-out visit to a Settings link keeps its tab through sign-in (MIP-2323).
     const settings = readSettingsParam(search);
     if (pathname.startsWith("/workspace") && settings !== null) {
