@@ -162,6 +162,7 @@ export const useTaskAsk = ({ accessToken, teamId }: UseTaskAskArgs): UseTaskAskR
                     turnId: result.turnId,
                     error: result.error,
                     onOpen: () => setIsOpen(true),
+                    isShowing: () => isOpenRef.current,
                 });
             },
             [notifications]

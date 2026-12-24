@@ -88,9 +88,8 @@ export interface InboxResyncDetail {
     reason: InboxResyncReason;
     /** The notification `tag` a card has ALREADY been shown for — set when a
      *  service worker relays an arriving push. Whatever that tag identifies
-     *  still needs its inbox row synced, but not a second notification: the
-     *  page would raise one with the same tag, replacing the worker's richer
-     *  card (action buttons, `requireInteraction`) with a plainer one. */
+     *  still needs its inbox row synced, but not a second notification: a page's
+     *  card does not replace the worker's, even with the same tag (MIP-3654). */
     deliveredTag?: string;
     /** Set by the listener to say it took the request, and will call `done`
      *  once the whole (possibly coalesced) cycle ends. */
