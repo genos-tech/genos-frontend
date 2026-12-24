@@ -67,6 +67,7 @@ import { attachArchivedToast } from "../api";
 import { notifyNonMemberMentions } from "../nonMemberMentionBus";
 import { trackProductEvent } from "../productEvents";
 import { syncStatus } from "../syncStatus";
+import { retryOnBackendError } from "./backendRetry";
 
 // A page of the chat list. The server pages at the size it is asked for (capped
 // at 500); 50 pages is far past any real user, and a stop for a server that
@@ -654,6 +655,7 @@ export class ChannelService {
      * next signed-in render starts from a clean slate.
      */
     private _resetForUserSwitch(): void {
+        this._stopAllJoining();
         this._channels.clear();
         this._members.clear();
         this._messages.clear();
@@ -740,6 +742,7 @@ export class ChannelService {
      * up. Only the team-scoped collections are cleared.
      */
     private _resetForTeamSwitch(): void {
+        this._stopAllJoining();
         this._channels.clear();
         this._members.clear();
         this._messages.clear();
@@ -1066,6 +1069,7 @@ export class ChannelService {
                     /* best-effort — store already dropped it */
                 });
             }
+            this._stopJoining(channel.id);
             this._channels.delete(channel.id);
             this._messages.delete(channel.id);
             this._syncFailedByChannel.delete(channel.id);
@@ -2236,6 +2240,43 @@ export class ChannelService {
         }) as Promise<void>;
     }
 
+    /** The pending retries of `_joinRoom`, at most one per chat. */
+    private _joinRetries = new Map<string, () => void>();
+
+    /**
+     * Join the room of a chat met while connected. The server joins every room on connect, so
+     * nothing is asked again once offline. A join that works late is followed by a sync, for
+     * what was sent meanwhile (MIP-3711).
+     */
+    private _joinRoom(channelId: string): void {
+        this._stopJoining(channelId);
+        void this.subscribeChannel(channelId).catch((error: unknown) => {
+            this._stopJoining(channelId);
+            const cancel = retryOnBackendError(
+                error,
+                async () => {
+                    if (!this.socket?.connected) return;
+                    await this.subscribeChannel(channelId);
+                    void this.syncChannel(channelId).catch(() => {
+                        /* recorded as this chat's failed sync; opening it asks again */
+                    });
+                },
+                () => this._joinRetries.delete(channelId)
+            );
+            this._joinRetries.set(channelId, cancel);
+        });
+    }
+
+    private _stopJoining(channelId: string): void {
+        this._joinRetries.get(channelId)?.();
+        this._joinRetries.delete(channelId);
+    }
+
+    private _stopAllJoining(): void {
+        for (const cancel of this._joinRetries.values()) cancel();
+        this._joinRetries.clear();
+    }
+
     createChannel(payload: {
         kind: ChannelKind;
         teamId: string;
@@ -3299,11 +3340,7 @@ export class ChannelService {
         // events flow through. If the socket lost the auto-join (e.g.
         // race between channel.created broadcast and our handler), this
         // is the recovery path.
-        if (this.socket?.connected) {
-            void this.subscribeChannel(channel.id).catch(() => {
-                /* room may already be joined; silent */
-            });
-        }
+        if (this.socket?.connected) this._joinRoom(channel.id);
         this._notify();
         void this._persistChannel(channel);
     }
@@ -3331,11 +3368,7 @@ export class ChannelService {
             if (!this._messages.has(c.id)) this._messages.set(c.id, []);
         }
         if (this.socket?.connected) {
-            for (const c of discovered) {
-                void this.subscribeChannel(c.id).catch(() => {
-                    /* room may already be joined; silent */
-                });
-            }
+            for (const c of discovered) this._joinRoom(c.id);
         }
         this._bumpChannels();
         this._notify();
@@ -3437,9 +3470,7 @@ export class ChannelService {
             event.member.userId === this.currentUserId &&
             this.socket?.connected
         ) {
-            void this.subscribeChannel(event.channelId).catch(() => {
-                /* room may already be joined; silent */
-            });
+            this._joinRoom(event.channelId);
         }
         this._notify();
         void this._persistMember(event.member, event.channelId);
@@ -3460,6 +3491,7 @@ export class ChannelService {
         // ghost events would just be ignored by the inbound handlers
         // (the channel id won't match any known store entry).
         if (this.currentUserId && event.userId === this.currentUserId) {
+            this._stopJoining(event.channelId);
             if (this.socket?.connected) {
                 void this.unsubscribeChannel(event.channelId, event.channelKind).catch(() => {
                     /* best-effort — store already dropped */

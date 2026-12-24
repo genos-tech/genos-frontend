@@ -34,9 +34,9 @@ import { accessTokenSessionKey } from "../accessTokenExpiry";
 import { retryRefusedConnect, stopConnectRetry } from "../connectRetry";
 import { isTeamWipePending } from "../hydrationState";
 import { useSessionUnreachable } from "../syncStatus";
+import { retryOnBackendError } from "./backendRetry";
 import { channelService } from "./channelService";
 import { setLive } from "./liveConnection";
-import { retryResync } from "./resyncRetry";
 import { registerSocketRouter, V3_NAMESPACE } from "./socketRouter";
 
 const ws_url = import.meta.env.VITE_WS_BASE_URL;
@@ -218,7 +218,7 @@ export function useChannelServiceBootstrap(
                 .catch((error: unknown) => {
                     // Non-fatal: asked again later, and the next channel
                     // select syncs the same window via REST anyway.
-                    cancelResyncRetry = retryResync(
+                    cancelResyncRetry = retryOnBackendError(
                         error,
                         () => channelService.triggerResync(),
                         // The server's unread counts land after the replayed rows.
