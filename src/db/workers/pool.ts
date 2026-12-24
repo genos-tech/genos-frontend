@@ -17,8 +17,12 @@
 //   - The worker is created lazily on the first request.
 //   - On worker error, all in-flight promises reject, the worker is
 //     terminated, and the next request gets a fresh worker.
-//   - `terminate()` is intended for tests / module hot-reload; production
-//     code does not need to call it.
+//   - `terminate()` is for tests / module hot-reload, and for a sign-out:
+//     closing the local cache ends every worker with what it was loading, and
+//     no request starts another until somebody signs in (MIP-3664). A worker
+//     has its own copy of every module, so it cannot see the gate itself.
+
+import { isLocalCacheClosed, localCacheClosedError, onLocalCacheClosed } from "../localCacheGate";
 
 export type WorkerRequest<T = unknown> = {
     correlationId: number;
@@ -46,9 +50,12 @@ export class WorkerChannel<C extends ContractMap> {
     constructor(
         private readonly name: string,
         private readonly factory: () => Worker
-    ) {}
+    ) {
+        onLocalCacheClosed(() => this.terminate());
+    }
 
     request<K extends keyof C & string>(type: K, payload: C[K]["req"]): Promise<C[K]["res"]> {
+        if (isLocalCacheClosed()) return Promise.reject(localCacheClosedError());
         const worker = this.ensureWorker();
         const correlationId = this.nextId++;
         return new Promise<C[K]["res"]>((resolve, reject) => {

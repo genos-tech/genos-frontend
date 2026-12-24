@@ -52,7 +52,7 @@ const signOutMark = (): string => {
         return "";
     }
 };
-let sessionMark = signOutMark();
+let sessionMark: string | null = signOutMark();
 const signedOut = () => signOutMark() !== sessionMark;
 /** True after a sign-out: nothing may be written back. Also read by `unsavedNoteBody`. */
 export const isKeepingStopped = (): boolean => signedOut();
@@ -62,6 +62,11 @@ export const stopKeepingUnsavedBodies = () => {
     } catch {
         // Without storage there is nothing to keep either.
     }
+};
+/** As above for this tab alone. Signed out from another tab, it must not touch the shared mark:
+ *  somebody may have signed in again there already (MIP-3664). */
+export const stopKeepingUnsavedBodiesHere = () => {
+    sessionMark = null;
 };
 export const resumeKeepingUnsavedBodies = () => {
     sessionMark = signOutMark();

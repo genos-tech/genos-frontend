@@ -6,7 +6,7 @@ import { Socket } from "socket.io-client";
 import { MessageBody } from "../../../../components/messageBody/MessageBody";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AuthorAvatar } from "../../../../components/ui/avatars/GenosAuthor";
-import { Bubble } from "../../../../components/ui/bubble";
+import { Bubble, BubbleMeta } from "../../../../components/ui/bubble";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { EmojiPicker } from "../../../../components/ui/emoji/EmojiPicker";
 import { EmojiReaction } from "../../../../components/ui/emoji/EmojiReaction";
@@ -35,6 +35,7 @@ import { loadV3SpecificThreadMessages } from "../../services/loadV3SpecificThrea
 import { TaskMessageCard } from "../../taskCards/TaskMessageCard";
 import { askMessageProps } from "../../utils/messageSelection";
 import { threadProjectId } from "../../utils/threadProjectId";
+import { threadTaskMessage } from "../../utils/threadTask";
 import { BubbleAttachmentSheet } from "./BubbleAttachmentSheet";
 import { BubbleMoreMenu } from "./BubbleMoreMenu";
 import { BubbleUnderBar } from "./BubbleUnderBar";
@@ -247,7 +248,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             // thread look task-less: the header re-offered "Create task"
             // on threads that already had one. Same scan
             // `moveToSpecificThreadChat` uses.
-            const taskMsg = threadMessages.find((m) => m.taskExist && m.taskId != null);
+            const taskMsg = threadTaskMessage(threadMessages);
             const threadTaskId = taskMsg?.taskId ?? message.taskId ?? null;
             const newThread: ThreadProps = {
                 chatId: v3ChannelId as unknown as number,
@@ -675,6 +676,9 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                 ? userName(true)
                 : undefined
             : userName(false);
+    // A compact follow-up has no author line, so "Edited" goes after its text.
+    const showEditedAfterText =
+        isCompact && isSimpleBubble && !isTaskCard && Boolean(message.editedAt);
     const avatar = hideAvatarSlot ? undefined : isSimpleBubble ? (
         isCompact ? (
             "reserve"
@@ -765,6 +769,12 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
                 </>
             ) : (
                 body
+            )}
+            {showEditedAfterText && (
+                // In line with the text: the body is inset by this much.
+                <BubbleMeta sx={{ display: "block", paddingInline: "var(--bn-preview-box-px)" }}>
+                    {t.chat.bubble.edited}
+                </BubbleMeta>
             )}
         </Bubble>
     );

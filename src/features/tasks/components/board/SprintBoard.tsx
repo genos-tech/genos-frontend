@@ -22,6 +22,7 @@ import { useTasksSyncFailure } from "../../../../services/syncStatus";
 import { UserProps } from "../../../../types/admin";
 import { TagListProps, TaskTableProps } from "../../../../types/tasks";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
+import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { readTaskAhead } from "../../services/cachedTaskDraw";
 import { createQuickTask } from "../../services/createQuickTask";
 import { emitTasksBulkChanged, emitTaskTouched } from "../../services/taskEvents";
@@ -533,6 +534,8 @@ export const SprintBoard = (props: SprintBoardProps) => {
 
     // ---- Create a task from the Open column (MIP-901) --------------------
     const projectId = usePM.currentProject?.projectId ?? null;
+    // A person outside the project adds nothing to it (MIP-3620).
+    const outside = useIsOutsideProject(projectId, usePM.teamProjects);
     const projectTags = usePM.currentProject?.projectTags ?? NO_TAGS;
     // What a milestone card needs beyond its board row (MIP-1048): the
     // Milestone record (progress, tags, assignees, sprint) and the sprint's
@@ -863,7 +866,9 @@ export const SprintBoard = (props: SprintBoardProps) => {
                                         onOpenDiagram={handleOpenDiagram}
                                         onTaskClick={handleTaskClick}
                                         onQuickAddClick={
-                                            column.id === quickAddColumn && projectId != null
+                                            column.id === quickAddColumn &&
+                                            projectId != null &&
+                                            !outside
                                                 ? toggleQuickAdd
                                                 : undefined
                                         }

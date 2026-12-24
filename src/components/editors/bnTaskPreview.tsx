@@ -216,6 +216,8 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         threadStore,
         socket,
         getHost: () => ({ surfaceType: 5, taskId }),
+        accessToken,
+        teamId: myself.teamId,
     });
 
     // Forward the editor instance to the parent the first time it becomes

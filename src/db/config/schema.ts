@@ -1,5 +1,6 @@
 import { IDBPDatabase, openDB } from "idb";
 
+import { isLocalCacheClosed, localCacheClosedError } from "../localCacheGate";
 import { StoreConfig } from "../types";
 import {
     DB_NAME,
@@ -266,7 +267,13 @@ export const STORE_CONFIGS: Record<string, StoreConfig> = {
 //   - If a store already exists, only add indexes that are not yet present.
 //     Existing indexes are never recreated or renamed here. To rename or
 //     repurpose an index, drop and re-add it in a dedicated migration step.
-export const initDB = async (): Promise<IDBPDatabase> => {
+//
+// `toClear`: only for clearing the cache, which must work after a sign-out too.
+export const initDB = async ({ toClear = false } = {}): Promise<IDBPDatabase> => {
+    const refuse = () => {
+        if (isLocalCacheClosed() && !toClear) throw localCacheClosedError();
+    };
+    refuse();
     // `db` is referenced inside the `blocking` handler below; that
     // callback only fires long after `openDB` resolves, so the binding is
     // assigned by then (standard idb close-on-blocking pattern).
@@ -347,5 +354,12 @@ export const initDB = async (): Promise<IDBPDatabase> => {
             console.warn("[IDB] connection terminated unexpectedly by the browser.");
         },
     });
+    try {
+        // The sign-out may have come while the database was opening.
+        refuse();
+    } catch (error) {
+        db.close();
+        throw error;
+    }
     return db;
 };

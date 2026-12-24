@@ -30,11 +30,13 @@ import { primeProjectScopeFromStore } from "../../features/tasks/services/primeP
 import { ProjectTemplateDefaults } from "../../features/tasks/services/projectTemplateDefaults";
 import { revalidateCachedTask } from "../../features/tasks/services/revalidateCachedTask";
 import { servedFromCache, taskCacheStateOf } from "../../features/tasks/services/servedFromCache";
+import { TASK_DRAFT_KEY } from "../../features/tasks/services/taskDraftKey";
 import {
     getTaskLoadFailure,
     type TaskLoadFailureKind,
 } from "../../features/tasks/services/taskLoadFailure";
 import { withMirroredValues } from "../../features/tasks/services/taskSaveFields";
+import { isKeepingStopped } from "../../features/tasks/services/unsavedTaskBody";
 import {
     applyTreePositionToDescendants,
     resolveRootTaskId,
@@ -85,7 +87,6 @@ export type TaskDraft = {
     savedAt: string;
 };
 
-const TASK_DRAFT_KEY = "createTaskForm:draft:v1";
 const TASK_DRAFT_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 // Field-wise equality for a table row. Used by the preview→row mirror to
@@ -656,6 +657,8 @@ export const useTaskManagement = (
     }, []);
 
     const setTaskDraft = useCallback((next: TaskDraft | null) => {
+        // A form still on screen as the person signs out must not put the draft back.
+        if (next && isKeepingStopped()) return;
         taskDraftRef.current = next;
         try {
             if (next) {

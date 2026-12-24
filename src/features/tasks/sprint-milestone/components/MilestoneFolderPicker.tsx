@@ -45,10 +45,12 @@ export const MilestoneFolderPicker = ({
     const requested = useRef<Set<number>>(new Set());
     const { projectFolders, loadFoldersForProject } = useSM;
     useEffect(() => {
+        // A read-only picker offers no folders, so it reads none.
+        if (disabled) return;
         if (!projectId || projectFolders[projectId] || requested.current.has(projectId)) return;
         requested.current.add(projectId);
         void loadFoldersForProject(projectId);
-    }, [projectId, projectFolders, loadFoldersForProject]);
+    }, [disabled, projectId, projectFolders, loadFoldersForProject]);
 
     // How many of the project's milestones sit in each folder, shown on the
     // option the way the milestone picker shows task progress.

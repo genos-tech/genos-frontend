@@ -39,6 +39,23 @@ describe("useHuddles", () => {
         expect(leaveHuddle).toHaveBeenCalled();
     });
 
+    it.each([
+        ["emptied", ""],
+        ["removed", null],
+    ])("signed out in another tab, the sign-in flag %s: the call ends", (_name, newValue) => {
+        show("t", "me", "team-1", false);
+        window.dispatchEvent(new StorageEvent("storage", { key: "isSigningIn", newValue }));
+        expect(leaveHuddle).toHaveBeenCalledTimes(1);
+    });
+
+    it("no longer listens to other tabs once the workspace is gone", () => {
+        const { unmount } = show("t", "me", "team-1", false);
+        unmount();
+        vi.clearAllMocks();
+        window.dispatchEvent(new StorageEvent("storage", { key: "isSigningIn", newValue: "" }));
+        expect(leaveHuddle).not.toHaveBeenCalled();
+    });
+
     it("the workspace goes away, as at sign-out: the call ends and the markers are forgotten", () => {
         const { unmount } = show("t", "me", "team-1", false);
         unmount();
