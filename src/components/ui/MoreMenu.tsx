@@ -143,7 +143,10 @@ export const MoreMenu = ({
                         ) : (
                             row(item)
                         );
-                        return (item.danger || item.divider) && index > 0
+                        // Report and Block are one group: one line above the two of them.
+                        const grouped =
+                            item.kind === "block" && visibleItems[index - 1]?.kind === "report";
+                        return (item.danger || item.divider) && index > 0 && !grouped
                             ? [<MenuDivider key={`${item.id}-divider`} />, element]
                             : [element];
                     })}

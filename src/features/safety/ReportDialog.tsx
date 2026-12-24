@@ -23,15 +23,9 @@ import { deriveBodyText } from "../channel/components/messageComposerV3Helpers";
 import { ReportIcon } from "./ReportIcon";
 import { ReportQuote } from "./ReportQuote";
 import type { ReportSubject, ReportTarget } from "./reportStore";
-import {
-    blockPerson,
-    REPORT_NOTE_MAX,
-    REPORT_REASONS,
-    sendReport,
-    unblockPerson,
-    type ReportReason,
-} from "./safetyApi";
+import { REPORT_NOTE_MAX, REPORT_REASONS, sendReport, type ReportReason } from "./safetyApi";
 import { reasonsForSupport } from "./safetySwitch";
+import { useBlockActions } from "./useBlockActions";
 
 const TITLE = {
     message: "titleMessage",
@@ -55,6 +49,7 @@ export const ReportDialog = ({ target, onClose }: Props) => {
     const { t } = useTranslation(withSafety);
     const r = t.safety.report;
     const { accessToken } = useAuth();
+    const { block } = useBlockActions();
     const [reason, setReason] = useState<ReportReason | null>(null);
     const [note, setNote] = useState("");
     const [toSupport, setToSupport] = useState(false);
@@ -84,23 +79,13 @@ export const ReportDialog = ({ target, onClose }: Props) => {
             toast.success(sent);
             return;
         }
-        const undo = async () => {
-            const undone = await unblockPerson(accessToken, person.userId);
-            if (undone.ok) toast.neutral(fmt(r.unblocked, { name }));
-            else toast.error(fmt(r.unblockFailed, { name }));
+        const blockToo = async () => {
+            if (!(await block(person, sent)).error) return;
+            toast.warning(`${sent} ${fmt(r.notBlocked, { name })}`, {
+                action: { label: r.tryAgain, onClick: () => void blockToo() },
+            });
         };
-        const block = async () => {
-            if ((await blockPerson(accessToken, person.userId)).ok) {
-                toast.success(`${sent} ${fmt(r.blockedToo, { name })}`, {
-                    action: { label: r.undoBlock, onClick: () => void undo() },
-                });
-            } else {
-                toast.warning(`${sent} ${fmt(r.notBlocked, { name })}`, {
-                    action: { label: r.tryAgain, onClick: () => void block() },
-                });
-            }
-        };
-        await block();
+        await blockToo();
     };
 
     return (

@@ -10004,6 +10004,7 @@ export const ja: DeepPartial<FullMessages> = {
             reportComment: "コメントを報告…",
             reportNote: "ノートを報告…",
             reportPerson: "この人を報告…",
+            block: "ブロック…",
         },
         report: {
             titleMessage: "メッセージを報告",
@@ -10042,6 +10043,20 @@ export const ja: DeepPartial<FullMessages> = {
             gone: "すでに削除されたか、開けなくなっています。",
             failed: "報告を送信できませんでした。もう一度お試しください。",
             unblockFailed: "{name} さんのブロックを解除できませんでした。もう一度お試しください。",
+        },
+        block: {
+            title: "{name} さんをブロックしますか？",
+            noMessages: "ダイレクトメッセージと通話が届かなくなります",
+            noNotifications: "メンションと通知が届かなくなります",
+            notTold: "{name} さんには伝わりません。プロジェクトはこれまでどおり共有されます。",
+            confirm: "ブロック",
+            failed: "ブロックできませんでした。もう一度お試しください。",
+            limit: "ブロックできる人数の上限に達しています。設定 → セキュリティで解除してください。",
+            unblock: "ブロックを解除",
+            listTitle: "ブロックした人",
+            since: "{date} から",
+            none: "ブロックしている人はいません。",
+            loadFailed: "ブロックした人の一覧を読み込めませんでした。",
         },
     },
 };

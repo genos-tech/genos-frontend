@@ -63,8 +63,13 @@ export const sendReport = (
 ): Promise<SafetyResult<{ report: { id: string; goesTo: "team" | "support" } }>> =>
     call(accessToken, "POST", "reports/", { ...body, note: body.note.trim() });
 
+export type BlockedPerson = { person: { id: string; name: string }; blockedAt: string };
+
+export const listBlocks = (accessToken: string | null) =>
+    call<{ blocks: BlockedPerson[] }>(accessToken, "GET", "blocks/");
+
 export const blockPerson = (accessToken: string | null, userId: string) =>
-    call<unknown>(accessToken, "POST", "blocks/", { userId });
+    call<{ block: BlockedPerson }>(accessToken, "POST", "blocks/", { userId });
 
 export const unblockPerson = (accessToken: string | null, userId: string) =>
     call<unknown>(accessToken, "DELETE", `blocks/${encodeURIComponent(userId)}/`);

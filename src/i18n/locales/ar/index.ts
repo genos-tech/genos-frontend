@@ -9873,6 +9873,7 @@ export const ar: DeepPartial<FullMessages> = {
             reportComment: "الإبلاغ عن التعليق…",
             reportNote: "الإبلاغ عن الملاحظة…",
             reportPerson: "الإبلاغ عن هذا الشخص…",
+            block: "حظر…",
         },
         report: {
             titleMessage: "الإبلاغ عن رسالة",
@@ -9910,6 +9911,20 @@ export const ar: DeepPartial<FullMessages> = {
             gone: "لم يعد هذا موجودًا، أو لم يعد بإمكانك فتحه.",
             failed: "لم يُرسل البلاغ. حاول مرة أخرى.",
             unblockFailed: "تعذّر إلغاء حظر {name}. حاول مرة أخرى.",
+        },
+        block: {
+            title: "حظر {name}؟",
+            noMessages: "لا رسائل مباشرة ولا مكالمات",
+            noNotifications: "لا إشارات ولا إشعارات",
+            notTold: "لن يصل أي إشعار إلى {name}. ستبقى المشاريع مشتركة بينكما.",
+            confirm: "حظر",
+            failed: "تعذّر الحظر. حاول مرة أخرى.",
+            limit: "وصلت إلى الحد الأقصى لعدد المحظورين. ألغِ حظر أحدهم من الإعدادات ← الأمان.",
+            unblock: "إلغاء الحظر",
+            listTitle: "الأشخاص المحظورون",
+            since: "منذ {date}",
+            none: "لم تحظر أحدًا.",
+            loadFailed: "تعذّر تحميل قائمة المحظورين.",
         },
     },
 };

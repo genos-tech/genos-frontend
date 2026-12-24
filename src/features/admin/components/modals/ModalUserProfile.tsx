@@ -45,6 +45,7 @@ import type { ChatProps } from "../../../../types/chat";
 import { buildAvatarSrc } from "../../../../utils/avatarSrc";
 import { extractYYYYMMDD } from "../../../../utils/dateUtils";
 import { initialOf } from "../../../../utils/initials";
+import { useBlockMenuItems } from "../../../safety/useBlockMenuItems";
 import { useReportMenuItems } from "../../../safety/useReportMenuItem";
 import { announceLeftForChat } from "../../services/leaveForChat";
 import { loadTeamMemberInfo } from "../../services/loadTeamMemberInfo";
@@ -272,19 +273,25 @@ export const UserProfile = (props: UserProfileProps) => {
                   : t.admin.userProfile.profileFallback
               : t.admin.userProfile.myProfile;
 
-    const reportItems = useReportMenuItems(
+    // Somebody else, and a person: who can be reported and blocked.
+    const other =
         isYou === true ||
-            !profileUser ||
-            profileUser.userId === myself.userId ||
-            profileUser.isSystemUser === true
+        !profileUser ||
+        profileUser.userId === myself.userId ||
+        profileUser.isSystemUser === true
             ? null
-            : {
-                  subject: "person",
-                  item: { kind: "person", teamId: myself.teamId, userId: profileUser.userId },
-                  person: { userId: profileUser.userId, userName: profileUser.userName },
-                  hostZIndex: layer,
-              }
+            : { userId: profileUser.userId, userName: profileUser.userName };
+    const reportItems = useReportMenuItems(
+        other && {
+            subject: "person",
+            item: { kind: "person", teamId: myself.teamId, userId: other.userId },
+            person: other,
+            hostZIndex: layer,
+        }
     );
+    const block = useBlockMenuItems(other, { hostZIndex: layer });
+    const moreItems = [...reportItems, ...block.items];
+
     const openDmAction = useBusyAction();
     const openDm = () => {
         void openDmAction.run(async () => {
@@ -379,9 +386,9 @@ export const UserProfile = (props: UserProfileProps) => {
                                 {t.admin.userProfile.sendDm}
                             </Button>
                         </AppTooltip>
-                        {reportItems.length > 0 && (
+                        {moreItems.length > 0 && (
                             <MoreMenu
-                                items={reportItems}
+                                items={moreItems}
                                 placement="bottom-end"
                                 triggerSize={32}
                                 zIndex={layer + 1}
@@ -393,6 +400,7 @@ export const UserProfile = (props: UserProfileProps) => {
                 fullScreenOnMobile
                 onClose={() => setOpenUserProfile(false)}
             >
+                {block.dialog}
                 {/* `useFixedPosition` portals the picker to document.body
                         with position:fixed + z-index 99999, side-stepping both
                         the modal's `overflow: hidden` clipping and the zero-

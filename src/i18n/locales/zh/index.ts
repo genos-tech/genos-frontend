@@ -9603,6 +9603,7 @@ export const zh: DeepPartial<FullMessages> = {
             reportComment: "举报评论…",
             reportNote: "举报笔记…",
             reportPerson: "举报此人…",
+            block: "屏蔽…",
         },
         report: {
             titleMessage: "举报消息",
@@ -9640,6 +9641,20 @@ export const zh: DeepPartial<FullMessages> = {
             gone: "此内容已不存在，或你已无法打开。",
             failed: "举报未发送，请重试。",
             unblockFailed: "无法取消屏蔽 {name}，请重试。",
+        },
+        block: {
+            title: "屏蔽 {name}？",
+            noMessages: "不再收到私信和通话",
+            noNotifications: "不再收到提及和通知",
+            notTold: "{name} 不会收到通知。你们仍然共享项目。",
+            confirm: "屏蔽",
+            failed: "屏蔽失败，请重试。",
+            limit: "屏蔽的人数已达上限。请在“设置 → 安全”中取消屏蔽一些人。",
+            unblock: "取消屏蔽",
+            listTitle: "已屏蔽的人",
+            since: "自 {date} 起",
+            none: "你还没有屏蔽任何人。",
+            loadFailed: "无法加载已屏蔽的人。",
         },
     },
 };

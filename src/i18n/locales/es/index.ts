@@ -10105,6 +10105,7 @@ export const es: DeepPartial<FullMessages> = {
             reportComment: "Denunciar comentario…",
             reportNote: "Denunciar nota…",
             reportPerson: "Denunciar a esta persona…",
+            block: "Bloquear…",
         },
         report: {
             titleMessage: "Denunciar mensaje",
@@ -10142,6 +10143,20 @@ export const es: DeepPartial<FullMessages> = {
             gone: "Esto ya no existe o ya no puedes abrirlo.",
             failed: "No se envió la denuncia. Inténtalo de nuevo.",
             unblockFailed: "No se pudo desbloquear a {name}. Inténtalo de nuevo.",
+        },
+        block: {
+            title: "¿Bloquear a {name}?",
+            noMessages: "Sin mensajes directos ni llamadas",
+            noNotifications: "Sin menciones ni notificaciones",
+            notTold: "No se avisa a {name}. Los proyectos siguen siendo compartidos.",
+            confirm: "Bloquear",
+            failed: "No se pudo bloquear. Inténtalo de nuevo.",
+            limit: "Has llegado al límite de personas bloqueadas. Desbloquea a alguien en Ajustes → Seguridad.",
+            unblock: "Desbloquear",
+            listTitle: "Personas bloqueadas",
+            since: "Desde el {date}",
+            none: "No has bloqueado a nadie.",
+            loadFailed: "No se pudo cargar la lista de personas bloqueadas.",
         },
     },
 };

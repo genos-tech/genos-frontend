@@ -5,6 +5,7 @@ export const safety = {
         reportComment: "Report comment…",
         reportNote: "Report note…",
         reportPerson: "Report person…",
+        block: "Block…",
     },
     report: {
         titleMessage: "Report message",
@@ -42,5 +43,19 @@ export const safety = {
         gone: "This is no longer there, or you can't open it any more.",
         failed: "The report was not sent. Try again.",
         unblockFailed: "{name} is still blocked. Try again.",
+    },
+    block: {
+        title: "Block {name}?",
+        noMessages: "No direct messages or calls",
+        noNotifications: "No mentions or notifications",
+        notTold: "{name} isn't told. You still share projects.",
+        confirm: "Block",
+        failed: "The block did not work. Try again.",
+        limit: "You have blocked as many people as you can. Unblock someone in Settings → Security.",
+        unblock: "Unblock",
+        listTitle: "Blocked people",
+        since: "Since {date}",
+        none: "You haven't blocked anyone.",
+        loadFailed: "The list of blocked people didn't load.",
     },
 } as const;

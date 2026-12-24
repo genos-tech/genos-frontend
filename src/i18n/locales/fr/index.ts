@@ -10193,6 +10193,7 @@ export const fr: DeepPartial<FullMessages> = {
             reportComment: "Signaler le commentaire…",
             reportNote: "Signaler la note…",
             reportPerson: "Signaler cette personne…",
+            block: "Bloquer…",
         },
         report: {
             titleMessage: "Signaler le message",
@@ -10231,6 +10232,20 @@ export const fr: DeepPartial<FullMessages> = {
             gone: "Ce contenu n'existe plus ou ne vous est plus accessible.",
             failed: "Le signalement n'a pas été envoyé. Réessayez.",
             unblockFailed: "Impossible de débloquer {name}. Réessayez.",
+        },
+        block: {
+            title: "Bloquer {name} ?",
+            noMessages: "Pas de messages directs ni d'appels",
+            noNotifications: "Pas de mentions ni de notifications",
+            notTold: "Aucun avis n'est envoyé à {name}. Vous partagez toujours des projets.",
+            confirm: "Bloquer",
+            failed: "Le blocage n'a pas fonctionné. Réessayez.",
+            limit: "Vous avez atteint le nombre maximal de personnes bloquées. Débloquez quelqu'un dans Paramètres → Sécurité.",
+            unblock: "Débloquer",
+            listTitle: "Personnes bloquées",
+            since: "Depuis le {date}",
+            none: "Vous n'avez bloqué personne.",
+            loadFailed: "Impossible de charger la liste des personnes bloquées.",
         },
     },
 };

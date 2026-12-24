@@ -129,7 +129,10 @@ beforeEach(() => {
         }),
         http.post("*/api/v3/blocks/", async ({ request }) => {
             await log(request);
-            return HttpResponse.json({ block: {} }, { status: 201 });
+            return HttpResponse.json(
+                { block: { person: { id: "u-2", name: "Viktor Hale" }, blockedAt: "2026-12-24" } },
+                { status: 201 }
+            );
         }),
         http.delete("*/api/v3/blocks/:id/", async ({ request }) => {
             await log(request);
@@ -213,11 +216,11 @@ describe("a person's profile", () => {
             </MemoryRouter>
         );
 
-    it("has a menu that ends with Report person", () => {
+    it("has a menu with Report person", () => {
         setSafetySwitch(true);
         renderProfile(user("u-2", "Viktor Hale"));
         fireEvent.click(screen.getByRole("button", { name: "More options" }));
-        expect(screen.getAllByRole("menuitem").at(-1)?.textContent).toBe("Report person…");
+        expect(screen.getByRole("menuitem", { name: "Report person…" })).toBeTruthy();
     });
 
     it.each([

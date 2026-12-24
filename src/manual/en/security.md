@@ -4,6 +4,14 @@ title: Security and sign-in
 settings: [security, account, developer]
 ---
 
+## Block a person
+
+Open the person's profile, then … beside **Send DM** > **Block…**. If you don't see it, blocking is not turned on in your Genos yet.
+
+- You get no direct messages, calls, mentions or notifications from them.
+- They aren't told, and you still share projects and group chats.
+- To take it back, choose **Unblock** in the same menu, or in Settings > **Security** > **Blocked people**, which lists everyone you blocked.
+
 ## Passkeys
 
 A passkey lets you sign in with Face ID, Touch ID, a fingerprint or your device PIN instead of a password. It stays on your device and can't be phished. Settings > **Security** > **Passkeys** lists yours. If you don't see a **Passkeys** section there, passkeys are not available yet.
