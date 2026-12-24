@@ -101,6 +101,10 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
     },
     "notifications.master": { name: "ウェブ通知(マスタースイッチ)", default: "オン" },
     "notifications.quietHours": { name: "通知の一時停止とおやすみ時間", default: "一時停止なし" },
+    "notifications.linkedApp": {
+        name: "このコンピューターの Genos アプリ",
+        default: "リンクなし",
+    },
     "notifications.group": { name: "通知のグループ", default: "オン" },
     "notifications.category": { name: "通知のカテゴリー", default: "オン" },
     "notifications.email": { name: "メール通知", default: "オン" },

@@ -57,6 +57,7 @@ const renderPanel = (
         setSubCategoryEnabled: () => undefined,
         unmute: () => undefined,
         unmuteTarget: () => undefined,
+        linkedApp: { linked: false, appSeen: false },
     };
     return render(
         <CssVarsProvider>

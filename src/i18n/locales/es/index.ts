@@ -7814,9 +7814,27 @@ export const es: DeepPartial<FullMessages> = {
             },
             desktopBrowserHint: {
                 title: "¿Recibes las notificaciones dos veces?",
-                body: "Desactiva las notificaciones de genosai.dev en la configuración de tu navegador.",
-                why: "¿Por qué no en Genos?",
-                tip: "«Notificaciones web», en los ajustes de Genos, también afecta a esta app. Déjalo activado.",
+                body: "En tu navegador, abre Ajustes > Notificaciones de Genos y elige «Usar la app».",
+            },
+            linkedApp: {
+                title: "La app de Genos en este ordenador",
+                offer: "Deja que la app muestre tus notificaciones. Este navegador no avisa mientras la app está abierta.",
+                use: "Usar la app",
+                opening: "Abriendo Genos… Permítelo si el navegador pregunta.",
+                on: "La app muestra tus notificaciones. Este navegador no avisa mientras la app está abierta.",
+                idle: "La app no está abierta, así que este navegador muestra tus notificaciones.",
+                retry: "No ha funcionado. Inténtalo de nuevo.",
+                undo: "Deshacer",
+                titleInApp: "Tu navegador en este ordenador",
+                onInApp: "No avisa mientras esta app está abierta.",
+                linked: {
+                    title: "Las notificaciones llegan ahora por esta app",
+                    body: "Tu navegador no avisa mientras la app está abierta. Para deshacerlo, abre Ajustes > Notificaciones.",
+                },
+                failed: {
+                    title: "No se pudo vincular el navegador",
+                    body: "Vuelve al navegador y elige «Usar la app» otra vez.",
+                },
             },
             muteButton: {
                 mute: "Silenciar notificaciones",
@@ -7825,7 +7843,7 @@ export const es: DeepPartial<FullMessages> = {
             settings: {
                 heading: "Notificaciones web",
                 description:
-                    "Muestra notificaciones de escritorio cuando la pestaña está en segundo plano, o un aviso dentro de la app cuando está visible pero estás en otra pantalla.",
+                    "Una notificación en tu ordenador mientras trabajas en otra cosa, un mensaje dentro de Genos mientras trabajas en él.",
                 browserPermissionLabel: "Permiso del navegador:",
                 allow: "Permitir",
                 emailHeading: "Notificaciones por correo",

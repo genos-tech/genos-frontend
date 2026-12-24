@@ -172,9 +172,28 @@ export const services = {
         // The desktop app's one-time hint about a second notification (MIP-3502).
         desktopBrowserHint: {
             title: "Seeing notifications twice?",
-            body: "Turn off notifications for genosai.dev in your browser's settings.",
-            why: "Why not in Genos?",
-            tip: "“Web notifications” in Genos Settings also covers this app. Leave it on.",
+            body: "In your browser, open Genos Settings > Notifications and choose “Use the app”.",
+        },
+        // The link between a browser and the Mac app on the same computer (MIP-3655).
+        linkedApp: {
+            title: "Genos app on this computer",
+            offer: "Let the app show your notifications. This browser stays quiet while the app runs.",
+            use: "Use the app",
+            opening: "Opening Genos… Allow it if your browser asks.",
+            on: "The app shows your notifications. This browser stays quiet while the app runs.",
+            idle: "The app is not running, so this browser shows your notifications.",
+            retry: "That did not work. Please try again.",
+            undo: "Undo",
+            titleInApp: "Your browser on this computer",
+            onInApp: "It stays quiet while this app runs.",
+            linked: {
+                title: "Notifications now come from this app",
+                body: "Your browser stays quiet while the app runs. To undo it, open Settings > Notifications.",
+            },
+            failed: {
+                title: "The browser was not linked",
+                body: "Go back to your browser and choose “Use the app” again.",
+            },
         },
         // Mute toggle button shown in chat headers.
         muteButton: {
@@ -185,7 +204,7 @@ export const services = {
         settings: {
             heading: "Web notifications",
             description:
-                "Show desktop notifications when the tab is in the background, or an in-app toast when it's foreground but you're on a different screen.",
+                "One notification on your computer while you work somewhere else, a message inside Genos while you work in it.",
             browserPermissionLabel: "Browser permission:",
             allow: "Allow",
             permissionStates: {

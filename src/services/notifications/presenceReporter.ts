@@ -29,8 +29,9 @@ export const HIDDEN_MS = 300;
 export interface PresenceReporter {
     /** The conversation on screen, as `viewingSurfaceToken` names it. */
     setSurface(surface: string): void;
-    /** The person has left, but the server was not told yet and sends no push. */
-    serverHoldsPush(): boolean;
+    /** The person has left, but the server was not told yet (or less than `graceMs` ago) and sends
+     *  no push. */
+    serverHoldsPush(graceMs?: number): boolean;
     stop(): void;
 }
 
@@ -45,6 +46,7 @@ export const startPresenceReporter = (options: {
     let inUse = false;
     /** What the server holds of this window: the surface of the last beat, or nothing. */
     let told: string | null = null;
+    let withdrawnAt = 0;
     let leaving: ReturnType<typeof setTimeout> | null = null;
 
     const beat = () => {
@@ -62,6 +64,7 @@ export const startPresenceReporter = (options: {
         stay();
         if (told === null) return;
         told = null;
+        withdrawnAt = Date.now();
         // The other window's beat stands for this browser now.
         if (!anotherWindowTookOver()) options.withdraw();
     };
@@ -118,7 +121,8 @@ export const startPresenceReporter = (options: {
             surface = next;
             if (inUse) beat();
         },
-        serverHoldsPush: () => !inUse && told !== null,
+        serverHoldsPush: (graceMs = 0) =>
+            !inUse && (told !== null || Date.now() - withdrawnAt < graceMs),
         stop() {
             stay();
             releaseInUse();

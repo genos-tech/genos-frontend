@@ -8,6 +8,8 @@ import {
     wasCardJustShown,
 } from "./cardReceipts";
 import { CATEGORY_BY_KEY, COARSE_FIELD, CoarseGroup, NotificationCategory } from "./categories";
+import type { ElsewhereQuestion, HandedCard } from "./linkedApp";
+import { openAppUrl } from "./openAppUrl";
 import { PUSHED_WHILE_IN_USE, SERVER_PUSH_CATEGORY } from "./pushCategories";
 import { isSnoozedNow, SnoozeSchedule } from "./snooze";
 import {
@@ -40,6 +42,9 @@ interface ManagerOptions {
 }
 
 const DEFAULT_DEDUPE_MS = 30_000;
+/** After this browser said that it was left, until the server surely knows: the linked app still
+ *  leaves the card to it (MIP-3655). */
+const LINKED_GRACE_MS = 1_000;
 
 /** Which note table an intent's `noteId` belongs to, keyed by the activity
  *  surface it arrived on: 6 personal / 7 task / 8 chat → note type 1 / 2 / 3.
@@ -63,6 +68,10 @@ const isSameTarget = (
     entry.targetType === targetType &&
     entry.targetId === targetId &&
     (targetType !== "note" || entry.noteType === noteType);
+
+/** What an event is called on the server's side: the chat message, or else the activity. */
+const eventOf = ({ messageId, pushKey }: NotificationIntent): string | undefined =>
+    messageId ?? pushKey;
 
 const isNotificationsApiSupported = (): boolean =>
     typeof window !== "undefined" &&
@@ -157,7 +166,9 @@ export class NotificationManager {
     // Events whose card may still come from the push, by intent id.
     private readonly waiting = new Map<string, NotificationIntent>();
     // Has the person left while the server still thinks they are here? It sends no push then.
-    private serverHoldsPush: () => boolean = () => false;
+    private serverHoldsPush: (graceMs?: number) => boolean = () => false;
+    // Asks whether the other half of a linked browser and Mac app shows a card; null: not linked.
+    private otherHalf: ((question: ElsewhereQuestion) => Promise<boolean>) | null = null;
     // Resolves the current user's IANA zone for the recurring-schedule branch
     // of the pause predicate. The manager is a context-free singleton, so the
     // React layer sets this to `resolveDisplayZone(myself, true)`; until then
@@ -191,8 +202,12 @@ export class NotificationManager {
     }
 
     /** See `PresenceReporter.serverHoldsPush`. */
-    setServerHoldsPush(held: () => boolean) {
+    setServerHoldsPush(held: (graceMs?: number) => boolean) {
         this.serverHoldsPush = held;
+    }
+
+    setOtherHalf(ask: ((question: ElsewhereQuestion) => Promise<boolean>) | null) {
+        this.otherHalf = ask;
     }
 
     /** The React layer supplies the current user's resolved IANA zone (via
@@ -497,6 +512,12 @@ export class NotificationManager {
             return "ignored-duplicate";
         }
 
+        // The server handed it to the app before the page heard of it.
+        const event = eventOf(intent);
+        if (event && this.seenIds.has(`handed:${event}`)) {
+            return "ignored-duplicate";
+        }
+
         const inUse = isWindowInUse();
         if (inUse && matchesActiveSurface(intent, this.activeSurface)) {
             return "ignored-active-surface";
@@ -513,14 +534,21 @@ export class NotificationManager {
         // and stable (`activity:<cat>:<id>`, `chat:<type>:<chat>:<msg>`), so a
         // spent slot is silence for the whole dedupe window, not a near-miss.
         this.seenIds.set(intent.id, Date.now());
+        if (event) this.seenIds.set(`heard:${event}`, Date.now());
 
         if (inUse) return this.toast(intent);
         const pushed = this.isPushExpected(intent);
         // The page hears every reply in every chat; whether this person is in the thread comes a
         // moment later (`isForThisPerson`).
         const isReply = intent.category === "thread_replies" && !!intent.messageId;
-        if (!pushed && !isReply) return this.raiseCard(intent);
-        void this.raiseUnlessShown(intent, pushed ? PUSH_WAIT_MS : ACTIVITY_WAIT_MS);
+        // The app leaves it to its browser until the server knows that the browser was left.
+        const justLeft = !isDesktopApp() && this.serverHoldsPush(LINKED_GRACE_MS);
+        if (!pushed && !isReply) {
+            if (!this.otherHalf) return this.raiseCard(intent);
+            void this.raiseUnlessElsewhere(intent, justLeft);
+            return "waiting";
+        }
+        void this.raiseUnlessShown(intent, pushed ? PUSH_WAIT_MS : ACTIVITY_WAIT_MS, justLeft);
         return pushed ? "ignored-push-owned" : "waiting";
     }
 
@@ -569,7 +597,11 @@ export class NotificationManager {
     /** The push shows the card. If none arrived in a few seconds, the page does: a subscription can
      *  be dead without the browser knowing, and the server has reasons not to send that the page
      *  cannot see (a short AI answer, a beat that crossed the event). */
-    private async raiseUnlessShown(intent: NotificationIntent, ms: number): Promise<void> {
+    private async raiseUnlessShown(
+        intent: NotificationIntent,
+        ms: number,
+        justLeft: boolean
+    ): Promise<void> {
         const { id: tag, pushKey, messageId, category } = intent;
         const wasOpen = matchesActiveSurface(intent, this.activeSurface);
         this.waiting.set(tag, intent);
@@ -580,7 +612,58 @@ export class NotificationManager {
         if (category !== "agent_run_done" && isAnotherWindowInUse()) return;
         if (!wasOpen && !this.isForThisPerson(intent)) return;
         if (isWindowInUse()) this.toast(intent);
+        else await this.raiseUnlessElsewhere(intent, justLeft);
+    }
+
+    /** The Mac app and a browser linked to it (MIP-3655): the other one may take care of it. */
+    private async raiseUnlessElsewhere(
+        intent: NotificationIntent,
+        justLeft: boolean
+    ): Promise<void> {
+        const answerReady = intent.category === "agent_run_done";
+        // An answer that was asked for in the app is known to nobody else.
+        if (this.otherHalf && !(answerReady && isDesktopApp())) {
+            this.waiting.set(intent.id, intent);
+            const elsewhere = await this.otherHalf(
+                answerReady ? { tag: intent.id } : { justLeft }
+            );
+            // The person may have come back, and seen it, while the server answered.
+            this.dropSeen();
+            const stillNews = this.waiting.delete(intent.id);
+            if (elsewhere || !stillNews || this.whySilent(intent)) return;
+        }
+        if (isWindowInUse()) this.toast(intent);
         else this.raiseCard(intent);
+    }
+
+    /** A card the server handed to the app in place of a push to its browser. The page may have
+     *  raised it already, for an event it heard itself. */
+    async showHanded(card: HandedCard): Promise<void> {
+        const intent: NotificationIntent = {
+            // One card per message, as for those the page raises itself.
+            id: card.messageId ? `${card.tag}:${card.messageId}` : card.tag,
+            category: card.tag.startsWith("agent_run_done:") ? "agent_run_done" : "inbox",
+            title: card.title,
+            body: card.body,
+            icon: card.icon ?? undefined,
+            onOpen: () => openAppUrl(card.url),
+        };
+        // As in `eventOf`: the tag ends with the id of the activity, or names only the chat.
+        const event = card.messageId ?? card.tag.slice(card.tag.indexOf(":") + 1);
+        const isKnown = () =>
+            this.seenIds.has(`handed:${event}`) ||
+            this.seenIds.has(`heard:${event}`) ||
+            (!card.messageId && this.seenIds.has(card.tag));
+        this.pruneSeen();
+        if (isKnown()) return;
+        if (!isWindowInUse() && ((await this.otherHalf?.({})) || isKnown())) return;
+        if (isWindowInUse()) {
+            // Only an answer asked for in the browser is news here: the rest is in the lists.
+            if (intent.category === "agent_run_done") this.toast(intent);
+            return;
+        }
+        this.seenIds.set(`handed:${event}`, Date.now());
+        this.raiseCard(intent);
     }
 
     /** The server tells the people in a thread about a reply (it files an activity for each), and,

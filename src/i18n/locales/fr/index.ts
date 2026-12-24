@@ -4641,9 +4641,27 @@ export const fr: DeepPartial<FullMessages> = {
             },
             desktopBrowserHint: {
                 title: "Vous recevez les notifications en double ?",
-                body: "Désactivez les notifications de genosai.dev dans les réglages de votre navigateur.",
-                why: "Pourquoi pas dans Genos ?",
-                tip: "« Notifications web », dans les paramètres de Genos, concerne aussi cette application. Laissez-le activé.",
+                body: "Dans votre navigateur, ouvrez Paramètres > Notifications de Genos et choisissez « Utiliser l’application ».",
+            },
+            linkedApp: {
+                title: "L’application Genos sur cet ordinateur",
+                offer: "Laissez l’application afficher vos notifications. Ce navigateur reste silencieux tant qu’elle est ouverte.",
+                use: "Utiliser l’application",
+                opening: "Ouverture de Genos… Autorisez-la si le navigateur le demande.",
+                on: "L’application affiche vos notifications. Ce navigateur reste silencieux tant qu’elle est ouverte.",
+                idle: "L’application n’est pas ouverte : ce navigateur affiche vos notifications.",
+                retry: "Cela n’a pas fonctionné. Réessayez.",
+                undo: "Annuler",
+                titleInApp: "Votre navigateur sur cet ordinateur",
+                onInApp: "Il reste silencieux tant que cette application est ouverte.",
+                linked: {
+                    title: "Les notifications arrivent maintenant dans cette application",
+                    body: "Votre navigateur reste silencieux tant que l’application est ouverte. Pour annuler, ouvrez Paramètres > Notifications.",
+                },
+                failed: {
+                    title: "Le navigateur n’a pas été associé",
+                    body: "Revenez au navigateur et choisissez de nouveau « Utiliser l’application ».",
+                },
             },
             muteButton: {
                 mute: "Couper les notifications",
@@ -4652,7 +4670,7 @@ export const fr: DeepPartial<FullMessages> = {
             settings: {
                 heading: "Notifications web",
                 description:
-                    "Affiche des notifications de bureau lorsque l'onglet est en arrière-plan, ou un toast in-app lorsqu'il est au premier plan mais que vous êtes sur un autre écran.",
+                    "Une notification sur votre ordinateur quand vous travaillez ailleurs, un message dans Genos quand vous y travaillez.",
                 browserPermissionLabel: "Autorisation du navigateur :",
                 allow: "Autoriser",
                 permissionStates: {

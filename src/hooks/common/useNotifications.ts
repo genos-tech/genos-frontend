@@ -27,6 +27,7 @@ import {
 } from "../../services/notifications/types";
 import { viewingSurfaceToken } from "../../services/notifications/viewingSurface";
 import { UserProps } from "../../types/admin";
+import { useLinkedApp, type LinkedAppState } from "./useLinkedApp";
 import { NotificationPauseState, useNotificationPause } from "./useNotificationPause";
 import { useTokenSession } from "./useTokenSession";
 
@@ -57,6 +58,8 @@ const tellManager = async (manager: NotificationManager, active: boolean): Promi
 };
 
 export interface NotificationsState extends NotificationPauseState {
+    /** The link between a browser and the Mac app on the same computer. */
+    linkedApp: LinkedAppState;
     manager: NotificationManager;
     preferences: NotificationPreference;
     permission: WebNotificationPermission;
@@ -432,6 +435,14 @@ export const useNotifications = (
         [manager]
     );
 
+    const linkedApp = useLinkedApp({
+        manager,
+        accessToken,
+        getToken,
+        session: sessionKey && myself.userId ? `${sessionKey}:${myself.userId}` : "",
+        enabled: permission === "granted" && preferences.masterEnabled,
+    });
+
     // Slack-style pause: reactive `isPausedNow`, the duration/schedule
     // actions, and the localStorage mirror + heartbeat-sync event.
     const pause = useNotificationPause(manager, myself);
@@ -458,6 +469,7 @@ export const useNotifications = (
             isTargetMutedByKey,
             setActiveSurface,
             subscribeToasts,
+            linkedApp,
             ...pause,
         }),
         [
@@ -479,6 +491,7 @@ export const useNotifications = (
             isTargetMutedByKey,
             setActiveSurface,
             subscribeToasts,
+            linkedApp,
             pause,
         ]
     );
