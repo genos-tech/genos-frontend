@@ -48,14 +48,21 @@ describe("recordTaskOpen", () => {
     it("posts the task id and says it was recorded", async () => {
         post.mockResolvedValue({ data: {} });
         expect(await recordTaskOpen(42, "tok")).toBe(true);
-        expect(post).toHaveBeenCalledWith("/task/recent/open/", { task_id: 42 });
+        expect(post).toHaveBeenCalledWith(
+            "/task/recent/open/",
+            { task_id: 42 },
+            { quietStatuses: [403, 404] }
+        );
     });
 
-    it("a 404 (a draft, or a task the user cannot open) is not recorded and not logged", async () => {
-        post.mockRejectedValue(httpError(404));
-        expect(await recordTaskOpen(42, "tok")).toBe(false);
-        expect(console.error).not.toHaveBeenCalled();
-    });
+    it.each([403, 404])(
+        "a %i (nothing to record) is not recorded and not logged",
+        async (status) => {
+            post.mockRejectedValue(httpError(status));
+            expect(await recordTaskOpen(42, "tok")).toBe(false);
+            expect(console.error).not.toHaveBeenCalled();
+        }
+    );
 
     it("any other failure is not recorded and is logged", async () => {
         post.mockRejectedValue(httpError(500));

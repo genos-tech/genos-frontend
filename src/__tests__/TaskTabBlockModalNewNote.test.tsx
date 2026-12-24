@@ -47,6 +47,18 @@ vi.mock("../components/ui/feedback/useFileSizeGuard", () => ({
     }),
 }));
 
+// Every render reads the note tags and the import dialog reads the plan's limits. Left
+// unmocked they are real requests that fail, and one that fails after the last test logs
+// while vitest is closing the worker, which fails the whole run (MIP-3548).
+vi.mock("../features/notes/tags/services/noteTags", () => ({
+    loadNoteTags: vi.fn().mockResolvedValue([]),
+    loadNoteTagLinks: vi.fn().mockResolvedValue([]),
+}));
+vi.mock("../services/agentApi", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("../services/agentApi")>()),
+    fetchAgentFeatures: vi.fn().mockResolvedValue(null),
+}));
+
 const taskContent = {
     id: 42,
     title: "Ship it",
@@ -173,12 +185,16 @@ describe("TaskTabBlock — New Note in the modal-hosted preview", () => {
 describe("TaskTabBlock — Import note (MIP-850)", () => {
     const pickAndImport = async () => {
         fireEvent.click(screen.getByText("Import note"));
-        // The dialog's code is fetched at its first open (MIP-2816).
-        const input = await waitFor(() => {
-            const found = document.querySelector<HTMLInputElement>('input[type="file"]');
-            expect(found).not.toBeNull();
-            return found!;
-        });
+        // The dialog's code is fetched at its first open (MIP-2816). On a loaded machine that
+        // takes longer than the 1 s `waitFor` allows by default.
+        const input = await waitFor(
+            () => {
+                const found = document.querySelector<HTMLInputElement>('input[type="file"]');
+                expect(found).not.toBeNull();
+                return found!;
+            },
+            { timeout: 4000 }
+        );
         const file = Object.assign(new File(["# Plan"], "plan.md"), {
             text: async () => "# Plan",
         });

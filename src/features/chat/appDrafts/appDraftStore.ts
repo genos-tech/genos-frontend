@@ -177,10 +177,14 @@ export const discardAppDraft = async (draft: AppDraftRow): Promise<void> => {
 };
 
 /**
- * Run a composer's send. If the box holds this key's draft, the draft is erased once the message
- * is sent and offered again if it is not. Without one this is `send()` and nothing else.
+ * Run a composer's send. If the box holds this key's draft, `send` is given its id to put in the
+ * message's metadata (the server then decides the AI mark), and the draft is erased once the
+ * message is sent and offered again if it is not. Without one this is `send()` and nothing else.
  */
-export const sendWithAppDraft = async <T>(key: string, send: () => Promise<T>): Promise<T> => {
+export const sendWithAppDraft = async <T>(
+    key: string,
+    send: (draftId?: string) => Promise<T>
+): Promise<T> => {
     const draft = drafts.get(key);
     if (!draft || !isAppDraftUsed(key)) return send();
     // Taken before the composer's emptied box can offer it again.
@@ -188,7 +192,7 @@ export const sendWithAppDraft = async <T>(key: string, send: () => Promise<T>): 
     notify();
     let sent = false;
     try {
-        const result = await send();
+        const result = await send(draft.id);
         sent = result !== false;
         return result;
     } finally {

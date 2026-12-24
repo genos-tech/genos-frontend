@@ -1,3 +1,4 @@
+import { activityTaskHref } from "../../features/chat/utils/activityTaskLink";
 import {
     AI_APP_SURFACE,
     aiAppCategory,
@@ -385,7 +386,8 @@ export const buildActivityIntent = (
     // user who just took the action, so the notification is
     // self-attribution. Task comments are exempt (senderIsBot is false
     // for them). NOTE: a real human @mention in a NON-task PM thread is
-    // also still suppressed here — a known, accepted limitation.
+    // also still suppressed here — a known, accepted limitation. A reply
+    // typed under a task card is sent as a task comment, so it toasts (MIP-3601).
     if (senderIsBot && activity.isThread === true) {
         return null;
     }
@@ -425,9 +427,13 @@ export const buildActivityIntent = (
     // `senderName` isn't declared on `ActivityMessageProps` today but
     // the wire payload carries it for the display path. Narrow cast.
     const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
-    const subjectLabel = activity.projectName
-        ? fmt(routerMessages.activityProjectLabel, { projectName: activity.projectName })
-        : labelForChatType(activity.chatType, activity.chatName);
+    // A row with a task link is about the task for someone who has no project chat to name
+    // (MIP-3596): the toast names the task by its display id.
+    const subjectLabel = activity.taskUrl
+        ? activity.displayId || labelForChatType(activity.chatType)
+        : activity.projectName
+          ? fmt(routerMessages.activityProjectLabel, { projectName: activity.projectName })
+          : labelForChatType(activity.chatType, activity.chatName);
     // Use the bot-form title when the sender is the project's system
     // user — `senderIsBot` is already computed at the top of this
     // function and reused here so the redundant-prefix fix kicks in
@@ -475,7 +481,10 @@ export const buildActivityIntent = (
     // the project chat and its thread, and a click opened the CHAT (MIP-1659). Open the task at the
     // comment instead. The activity has the task but not its project; the project chat it lives in
     // does, and a member of the project has that chat loaded. Without it the chat stays the target.
-    const commentTaskUrl = (() => {
+    // A row the API sends with a task link goes there (`activityTaskHref`).
+    const taskLink = (() => {
+        const linked = activityTaskHref(activity);
+        if (linked) return linked;
         if (!isTaskComment || !activity.taskId) return undefined;
         const projectId =
             activity.projectId ||
@@ -520,7 +529,7 @@ export const buildActivityIntent = (
                 : activity.threadId || undefined,
         },
         title,
-        ...(commentTaskUrl ? { url: commentTaskUrl } : {}),
+        ...(taskLink ? { url: taskLink } : {}),
         // A change made through the official Claude / ChatGPT app (MIP-1608): the toast
         // shows that app's mark instead of the project / sender avatar. The adapter kept
         // only the two exact family strings.

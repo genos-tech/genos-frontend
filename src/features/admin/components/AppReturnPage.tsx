@@ -6,6 +6,7 @@ import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
 import { AppReturnRequest, decideAppReturn, getAppReturnRequest } from "../services/appReturn";
+import { signInInstead } from "../services/signInWays";
 
 type Phase =
     | { kind: "loading" }
@@ -13,7 +14,7 @@ type Phase =
     /** The browser was sent to the app; it often stays on this page, so the page says what next. */
     | { kind: "opened"; app: string; url: string }
     | { kind: "cancelled" }
-    | { kind: "failed"; reason: string; primary: string | null }
+    | { kind: "failed"; reason: string; primary?: string | null; also?: string | null }
     | { kind: "unreachable" };
 
 const own = <T extends object>(map: T, key: string | null): T[keyof T] | undefined =>
@@ -41,7 +42,7 @@ export const AppReturnPage = () => {
         const res = await getAppReturnRequest();
         if (!isCurrent()) return;
         if (res.kind === "ok") setPhase({ kind: "asking", request: res.request });
-        else if (res.kind === "over") setPhase({ kind: "failed", reason: "over", primary: null });
+        else if (res.kind === "over") setPhase({ kind: "failed", reason: "over" });
         else setPhase({ kind: "unreachable" });
     }, []);
 
@@ -49,7 +50,12 @@ export const AppReturnPage = () => {
         const query = new URLSearchParams(search);
         const reason = query.get("error");
         if (reason) {
-            setPhase({ kind: "failed", reason, primary: query.get("primary") });
+            setPhase({
+                kind: "failed",
+                reason,
+                primary: query.get("primary"),
+                also: query.get("also"),
+            });
             return;
         }
         let current = true;
@@ -70,7 +76,7 @@ export const AppReturnPage = () => {
         const res = await decideAppReturn(request.id, allow);
         setBusy(null);
         if (res.kind === "over") {
-            setPhase({ kind: "failed", reason: "over", primary: null });
+            setPhase({ kind: "failed", reason: "over" });
             return;
         }
         if (res.kind === "error") {
@@ -86,15 +92,16 @@ export const AppReturnPage = () => {
 
     const providerName = (provider: string) => own(oauth.methods, provider) ?? provider;
     const appName = (app: string) => own(c.apps, app) ?? c.apps.fallback;
-    const failureText = (reason: string, primary: string | null) => {
+    const failureText = ({ reason, primary, also }: Extract<Phase, { kind: "failed" }>) => {
         const text =
             own(c.reasons, reason) ??
             own(oauth.failureReasons, reason) ??
             oauth.failureReasons.fallback;
-        const method = own(oauth.methods, primary);
-        return method && (reason === "email_in_use" || reason === "not_a_login_account")
-            ? `${text} ${fmt(oauth.useAnotherMethod, { method })}`
-            : text;
+        const remedy =
+            reason === "email_in_use" || reason === "not_a_login_account"
+                ? signInInstead(oauth, primary ?? null, also ?? null)
+                : null;
+        return remedy ? `${text} ${remedy}` : text;
     };
 
     const heading = (text: string) => (
@@ -238,7 +245,7 @@ export const AppReturnPage = () => {
                     <Stack sx={{ gap: 2 }}>
                         {heading(c.failedTitle)}
                         <Alert color="danger" role="alert" sx={{ borderRadius: g.radius.lg }}>
-                            {failureText(phase.reason, phase.primary)}
+                            {failureText(phase)}
                         </Alert>
                         {note(c.failedBody)}
                     </Stack>

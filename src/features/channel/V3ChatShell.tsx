@@ -168,7 +168,7 @@ export function V3ChatShell({ myself, useNM }: V3ChatShellProps = {}) {
                     height: "100%",
                     minWidth: 0,
                     fontFamily: "system-ui, sans-serif",
-                    paddingBottom: "var(--mobile-bottom-inset, 60px)",
+                    paddingBottom: "var(--app-screen-bottom-inset, 60px)",
                 }}
             >
                 {!selected ? (

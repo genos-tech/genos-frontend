@@ -187,6 +187,9 @@ export interface PendingApprovalPayload {
     // Undo is shown afterwards is the result event's `undo`, never this.
     undoable?: boolean;
     undo_reason?: string;
+    // Chat writes only (genos-api `agent/chat_write.py`, MIP-3519): who receives the
+    // message and what will be stored. Read with `readChatCard`; absent otherwise.
+    chat?: unknown;
     approval_token: string;
     run_id: string;
 }
@@ -1956,6 +1959,7 @@ function dispatchLine(line: string, h: BaseStreamHandlers): boolean {
                 ...(evt.undoable === false && typeof evt.undo_reason === "string"
                     ? { undo_reason: evt.undo_reason }
                     : {}),
+                ...(evt.chat ? { chat: evt.chat } : {}),
                 approval_token: evt.approval_token,
                 run_id: evt.run_id,
             };

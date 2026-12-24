@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { authApi } from "../../../../services/api";
+import { PROJECT_READ } from "../../../../services/projectRead";
 import { ProjectMilestonesResponse } from "../types";
 
 export type LoadProjectMilestonesOptions = {
@@ -27,7 +28,7 @@ export const loadProjectMilestones = async (
             if (opts?.sprintId !== undefined && opts.sprintId !== null) {
                 params.set("sprint_id", String(opts.sprintId));
             }
-            const res = await api.get(`/milestone/list/?${params.toString()}`);
+            const res = await api.get(`/milestone/list/?${params.toString()}`, PROJECT_READ);
             return res.data;
         }
         console.error("Unauthorized. Auth token is not found.");

@@ -10,6 +10,8 @@ import { emitRequestError } from "./requestErrorNotifier";
 declare module "axios" {
     export interface AxiosRequestConfig {
         suppressErrorToast?: boolean;
+        /** Statuses this request handles as "nothing to read here": no error toast for them. */
+        quietStatuses?: readonly number[];
     }
 }
 
@@ -105,7 +107,9 @@ const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
             // (AuthContext retries / signs out), so toasting it would fire on
             // every normal token expiry.
             const status = error.response.status;
-            if (!error.config?.suppressErrorToast && status !== 401) {
+            const quiet =
+                error.config?.suppressErrorToast || error.config?.quietStatuses?.includes(status);
+            if (!quiet && status !== 401) {
                 if (status >= 500) {
                     emitRequestError("serverError");
                 } else if (status === 403) {

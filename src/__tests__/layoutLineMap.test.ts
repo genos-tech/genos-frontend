@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import type { TaskGraph } from "../features/tasks/diagram/types";
 import { computeSchedule, type Schedule } from "../features/tasks/diagram/utils/computeSchedule";
-import { layoutLineMap, type LineMap } from "../features/tasks/diagram/utils/layoutLineMap";
+import {
+    layoutLineMap,
+    type LineMap,
+    type LineMapInput,
+} from "../features/tasks/diagram/utils/layoutLineMap";
 import type { TaskTableProps } from "../types/tasks";
 
 // MIP-3112. Today is Monday 2026-12-07; the milestone (task 1) is due Friday 2026-12-18.
@@ -48,6 +52,31 @@ const ids = (from: number, to: number): T[] =>
     Array.from({ length: to - from + 1 }, (_, i) => ({ id: from + i }));
 
 const lineIdsOf = (m: LineMap, i: number): number[] => m.lines[i].taskIds;
+
+/** Processor time of `run`, the least of five: what load on the machine changes least. */
+const bestCpuMs = (run: () => void): number => {
+    let best = Infinity;
+    for (let i = 0; i < 5; i++) {
+        const before = process.cpuUsage();
+        run();
+        const spent = process.cpuUsage(before);
+        best = Math.min(best, (spent.user + spent.system) / 1000);
+    }
+    return best;
+};
+
+/** `n` tasks, each waiting on the one before it. Built directly: the layout alone is measured. */
+const oneChain = (n: number): LineMapInput => ({
+    tasks: Array.from({ length: n }, (_, i) => ({
+        taskId: i + 1,
+        start: TODAY,
+        end: TODAY,
+        latestEnd: "2026-12-18",
+        spareDays: 1,
+        waitingOn: i > 0 ? [i] : [],
+        done: false,
+    })),
+});
 
 /** The two acceptance rules: every task on exactly one line, no overlap on a row. */
 const expectValid = (s: Schedule, m: LineMap) => {
@@ -272,7 +301,9 @@ describe("layoutLineMap", () => {
         expect(m.lines.map((l) => l.taskIds)).toEqual([[2, 3]]);
     });
 
-    it("lays out 500 tasks in under 50 ms", () => {
+    // Speed is measured as processor time, best of a few runs: on a busy machine the clock on the
+    // wall also counts the time spent waiting for a core, which failed these tests for nothing.
+    it("lays out 500 tasks in under 50 ms of processor time", () => {
         const tasks: T[] = ids(2, 501);
         const blocks: Array<[number, number]> = [];
         for (let id = 3; id <= 501; id++) {
@@ -282,21 +313,31 @@ describe("layoutLineMap", () => {
         }
         const s = schedule(tasks, blocks);
         expect(s.tasks).toHaveLength(500);
-        layoutLineMap(s); // warm up
-        const t0 = performance.now();
-        const m = layoutLineMap(s);
-        const ms = performance.now() - t0;
-        expectValid(s, m);
-        expect(ms).toBeLessThan(50);
+        expectValid(s, layoutLineMap(s));
+        expect(bestCpuMs(() => layoutLineMap(s))).toBeLessThan(50);
     });
 
-    it("lays out 500 unlinked tasks in under 50 ms", () => {
+    it("lays out 500 unlinked tasks in under 50 ms of processor time", () => {
         const s = schedule(ids(2, 501));
-        const t0 = performance.now();
         const m = layoutLineMap(s);
-        const ms = performance.now() - t0;
         expectValid(s, m);
         expect(m.lines).toHaveLength(500);
-        expect(ms).toBeLessThan(50);
+        expect(bestCpuMs(() => layoutLineMap(s))).toBeLessThan(50);
     });
+
+    // A limit in milliseconds lets a step that grows with the square of the input through, as long
+    // as it is still small at 500 tasks. This one compares two sizes of the same total work: one
+    // long chain, 32 times with 1,000 tasks against once with 32,000. Growth in step with the tasks
+    // gives about 2 (sorting and memory), a step done once per task over all tasks about 6 or more.
+    // (Many separate lines are left out: finding a free row for each already grows with the square.)
+    it("takes time in step with the number of tasks on one chain", () => {
+        const small = oneChain(1_000);
+        const large = oneChain(32_000);
+        expect(layoutLineMap(large).lines).toHaveLength(1);
+        const manySmall = bestCpuMs(() => {
+            for (let i = 0; i < 32; i++) layoutLineMap(small);
+        });
+        const oneLarge = bestCpuMs(() => layoutLineMap(large));
+        expect(oneLarge / manySmall).toBeLessThan(4);
+    }, 30_000);
 });

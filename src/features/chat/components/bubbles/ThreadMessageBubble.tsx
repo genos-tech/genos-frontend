@@ -362,14 +362,13 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
             chatType={thread.chatType}
             displayId={thread.displayId}
             dtSent={dtSent}
+            editedAt={message.editedAt}
             isSent={isSent}
             isSimpleBubble={simple}
             isThread={true}
             sender={message.sender}
             taskId={thread.taskId}
             taskStatus={null}
-            tsSent={message.tsSent}
-            tsUpdated={message.tsUpdated}
             viaAi={message.viaAi}
             viaApp={message.viaApp}
         />

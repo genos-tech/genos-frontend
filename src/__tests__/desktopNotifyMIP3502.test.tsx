@@ -85,6 +85,56 @@ describe("a hidden window", () => {
     });
 });
 
+describe("a desktop app that raises notifications itself, with the chosen sound (MIP-3549)", () => {
+    const app = () => ({ ...desktop(), notify: vi.fn() });
+    const withPicture = (manager: NotificationManager) =>
+        manager.notify({
+            id: "chat:1:c1:m2",
+            category: "chats",
+            title: "Alice",
+            body: "Hello",
+            icon: "https://media.example/alice.png",
+        } as Parameters<NotificationManager["notify"]>[0]);
+
+    it("is handed the notification, and the page raises none of its own", () => {
+        const bridge = app();
+        window.genosDesktop = bridge;
+        const manager = new NotificationManager({ currentUserId: "me" });
+        expect(withPicture(manager)).toBe("browser");
+        expect(withPicture(manager)).toBe("ignored-duplicate");
+        expect(shown).toHaveLength(0);
+        expect(bridge.notify).toHaveBeenCalledOnce();
+        expect(bridge.notify.mock.calls[0]![0]).toEqual({
+            title: "Alice",
+            body: "Hello",
+            icon: "https://media.example/alice.png",
+            tag: "chat:1:c1:m2",
+        });
+    });
+
+    it("opens the message when the app says the notification was clicked", () => {
+        const bridge = app();
+        window.genosDesktop = bridge;
+        const open = vi.fn();
+        message(new NotificationManager({ currentUserId: "me", onOpenIntent: open }));
+        bridge.notify.mock.calls[0]![1]();
+        expect(open).toHaveBeenCalledOnce();
+    });
+
+    it("is asked for nothing when the permission is refused, or in a window that is seen", () => {
+        const bridge = app();
+        window.genosDesktop = bridge;
+        FakeNotification.permission = "denied";
+        expect(message(new NotificationManager({ currentUserId: "me" }))).toBe(
+            "ignored-permission"
+        );
+        FakeNotification.permission = "granted";
+        vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+        expect(message(new NotificationManager({ currentUserId: "me" }))).toBe("toast");
+        expect(bridge.notify).not.toHaveBeenCalled();
+    });
+});
+
 describe("the unread number", () => {
     it("goes to the desktop app, and is cleared when the workspace is left", () => {
         const bridge = desktop();

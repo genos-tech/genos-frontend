@@ -625,6 +625,7 @@ export function v3MessageToLegacy(args: {
         },
         tsSent: m.tsSent,
         tsUpdated: m.tsUpdated,
+        editedAt: m.editedAt,
         numReplies: m.replyCount ?? 0,
         taskCommentCount,
         // The legacy `taskExist` is "this PM message is linked to a
@@ -866,6 +867,7 @@ export function v3ThreadMessageToLegacy(args: {
         displayId,
         tsSent: m.tsSent,
         tsUpdated: m.tsUpdated,
+        editedAt: m.editedAt,
         reactions: (m.reactions ?? []).map(v3ReactionToLegacy),
         taskExist: taskId != null,
         isFlagged: flaggedMessageIds?.has(m.id) ?? false,

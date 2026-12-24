@@ -280,8 +280,9 @@ export interface LinkedBranchesResponse {
     branches: LinkedBranch[];
 }
 
-// PR auto-linked to a task via branch naming convention (head ref
-// contains the task's display ID). The backend dedupes by html_url.
+// A PR of a task: found by the branch naming convention (head ref contains the task's display
+// ID) or, in the batched list, also recorded on the task (what its page lists under Delivery).
+// The backend dedupes by html_url.
 export interface LinkedPull {
     owner: string;
     repo: string;
@@ -289,7 +290,8 @@ export interface LinkedPull {
     number: number;
     html_url: string;
     title: string;
-    state: "open" | "closed";
+    /** "unknown": a recorded link whose PR state nobody has read yet. */
+    state: "open" | "closed" | "unknown";
     draft: boolean;
     merged_at: string | null;
 }
