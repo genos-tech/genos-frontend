@@ -64,8 +64,8 @@ describe("PrivacyPage", () => {
 
     it("says when it was last updated, in both languages, under the title", () => {
         renderPage();
-        const ja = screen.getByText("最終更新日：2026年12月24日");
-        const en = screen.getByText("Last updated: December 24, 2026");
+        const ja = screen.getByText("最終更新日：2026年12月25日");
+        const en = screen.getByText("Last updated: December 25, 2026");
         const header = screen.getByRole("heading", { level: 1 }).closest("header");
         expect(header).toContainElement(ja);
         expect(header).toContainElement(en);
