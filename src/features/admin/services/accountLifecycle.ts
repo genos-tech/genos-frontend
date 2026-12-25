@@ -3,6 +3,7 @@
 // server-side in `services/account_deletion.py` / `account_export.py`.
 
 import { authApi } from "../../../services/api";
+import { recentAuthAsk, type RecentAuthAsk } from "../../../services/recentAuth";
 
 export interface BlockingTeam {
     teamId: string;
@@ -84,15 +85,41 @@ export const deleteAccount = async (
     }
 };
 
-/** Download the export as a JSON file. Returns false on failure. */
-export const downloadAccountExport = async (accessToken: string | null): Promise<boolean> => {
+/** What a refused download asks for. The call wants a file, so its refusal arrives as one too. */
+const refusalInBlob = async (error: unknown): Promise<RecentAuthAsk | null> => {
+    const response = (error as { response?: { status?: number; data?: unknown } })?.response;
+    if (!(response?.data instanceof Blob)) return null;
+    try {
+        const body = JSON.parse(await response.data.text()) as { code?: unknown };
+        return recentAuthAsk(response.status, body.code);
+    } catch {
+        return null;
+    }
+};
+
+export type AccountExportResult =
+    | { status: "ok" }
+    // The server wants the password (or a passkey) typed just now (MIP-3834).
+    | { status: "recent_auth"; ask: RecentAuthAsk }
+    | { status: "error" };
+
+/** Download the export as a JSON file. */
+export const downloadAccountExport = async (
+    accessToken: string | null,
+    recentAuthToken: string | undefined
+): Promise<AccountExportResult> => {
     const api = authApi(accessToken);
-    if (!api) return false;
+    if (!api) return { status: "error" };
     try {
         // Blob, not JSON: the server sets Content-Disposition and we
         // hand the bytes straight to a download without re-serializing
         // (which would risk mangling the note bodies).
-        const res = await api.get("/user/account/export/", { responseType: "blob" });
+        const res = await api.post(
+            "/user/account/export/",
+            { recent_auth_token: recentAuthToken },
+            // The page answers a refusal itself: the password window, or its own error line.
+            { responseType: "blob", suppressErrorToast: true }
+        );
         const url = URL.createObjectURL(new Blob([res.data], { type: "application/json" }));
         const anchor = document.createElement("a");
         anchor.href = url;
@@ -101,8 +128,9 @@ export const downloadAccountExport = async (accessToken: string | null): Promise
         anchor.click();
         anchor.remove();
         URL.revokeObjectURL(url);
-        return true;
-    } catch {
-        return false;
+        return { status: "ok" };
+    } catch (error) {
+        const ask = await refusalInBlob(error);
+        return ask ? { status: "recent_auth", ask } : { status: "error" };
     }
 };

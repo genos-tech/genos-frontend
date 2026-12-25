@@ -761,6 +761,10 @@ export const fr: DeepPartial<FullMessages> = {
         changesTitle: "Titre",
         changesBody: "Corps",
         changesFolder: "Déplacement de dossier",
+        textTakenOut: "Texte retiré",
+        textPutIn: "Texte ajouté",
+        hiddenCharacters:
+            "Ce texte contient des caractères invisibles. Vérifiez-le bien avant d'approuver.",
         showDetails: "Afficher les détails",
         hideDetails: "Masquer les détails",
         planFooter: "Tâche(s) {tasks} · Dépendance(s) {deps}",
@@ -838,6 +842,8 @@ export const fr: DeepPartial<FullMessages> = {
             links: "Liens",
             template: "Modèle",
             tags: "Balises",
+            assignee_id: "Assigné",
+            reason: "Motif",
             assignee_ids: "Assignés",
             milestone_folder_id: "Dossier",
             sprint_id: "Sprint",
@@ -896,6 +902,8 @@ export const fr: DeepPartial<FullMessages> = {
             "Ajout de {count, plural, one {# personne} other {# personnes}} : {people}",
         projectCodeHint: "Le code est le préfixe des identifiants de tâche du projet.",
         addProjectMember: "Ajouter {person} à {project}",
+        removeProjectMember: "Retirer {person} de {project}",
+        alsoUnassigns: "Ses tâches ouvertes du projet ne lui seront plus assignées.",
         projectMemberGetsChat: "Cette personne rejoint aussi le chat du projet.",
         makeProjectEditor: "Faire de {person} un éditeur de {project}",
         makeProjectViewer: "Faire de {person} un lecteur de {project}",
@@ -5189,7 +5197,7 @@ export const fr: DeepPartial<FullMessages> = {
                 expiresSoon: "Expire dans {count, plural, one {# jour} other {# jours}}",
                 neverExpires: "N'expire jamais — remplacez-la par une nouvelle clé",
                 allowDestructive:
-                    "Autoriser aussi les actions irréversibles ou qui modifient les accès (supprimer des événements d'agenda, des jalons, des sprints, des notes et des dossiers de notes ; ajouter des personnes à des projets ou approuver leurs demandes d'adhésion ; partager des notes)",
+                    "Autoriser aussi les actions irréversibles ou qui modifient les accès (supprimer des événements d'agenda, des jalons, des sprints, des notes et des dossiers de notes ; ajouter des personnes à des projets ou approuver leurs demandes d'adhésion ; partager des notes ; événements d'agenda avec des invités extérieurs à l'équipe)",
                 destructiveChip: "Peut supprimer",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "En pause",
@@ -5320,6 +5328,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "account.deleted": "Compte supprimé",
                     "webhook.created": "Webhook créé",
                     "webhook.deleted": "Webhook supprimé",
+                    "webhook.paused": "Webhook mis en pause",
                     "oauth.connected": "Compte connecté",
                     "oauth.disconnected": "Compte déconnecté",
                     "alert.export": "Alerte : données exportées",
@@ -5378,7 +5387,11 @@ export const fr: DeepPartial<FullMessages> = {
                     "Le forfait de votre équipe autorise {limit} webhooks et en compte déjà {used}. Supprimez-en un ou passez à un forfait supérieur. Les webhooks existants continuent d'être livrés.",
                 planLimitFree:
                     "Les webhooks ne sont pas inclus dans le forfait de votre équipe. Passez à un forfait supérieur pour en ajouter un.",
-                projectScopeAll: "Projets : tous (sélectionnez-en pour affiner)",
+                paused: "En pause",
+                pausedWhy:
+                    "La personne qui l'a ajouté ne gère plus cette équipe. Ajoutez-le à nouveau si vous en avez encore besoin.",
+                projectScopeAll:
+                    "Projets : tous ceux dont vous êtes membre (sélectionnez-en pour affiner)",
                 projectScopeSome: "Projets : uniquement",
                 channelScopeRequired:
                     "Chaînes à regarder – obligatoire. Le texte du message est envoyé à votre URL, chaque canal doit donc être choisi. Les messages directs ne sont jamais éligibles.",
@@ -5403,6 +5416,8 @@ export const fr: DeepPartial<FullMessages> = {
             exportDescription:
                 "Téléchargez tout ce que vous avez créé — profil, notes, tâches, messages et commentaires — dans un fichier JSON. Le contenu d'équipe rédigé par d'autres n'est pas inclus.",
             exportButton: "Télécharger mes données",
+            exportConfirm:
+                "Pour votre sécurité, saisissez votre mot de passe avant de télécharger vos données. Il ne vous sera plus demandé pendant quelques minutes.",
             activityHeading: "Votre activité de sécurité",
             activityDescription:
                 "Vos connexions, déconnexions, exports de données, comptes connectés et clés API récents, ainsi que les tentatives de connexion échouées à votre compte. Pour une tentative échouée, l'adresse affichée est celle d'où elle provient, pas la vôtre. Si quelque chose ici ne vient pas de vous, changez votre mot de passe.",

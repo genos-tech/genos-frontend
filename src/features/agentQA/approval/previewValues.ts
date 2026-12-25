@@ -24,6 +24,30 @@ export const diffValue = (proposed: unknown, current: unknown, cleared: string):
         ? placeValue(proposed, cleared)
         : `${placeValue(current, cleared)} → ${placeValue(proposed, cleared)}`;
 
+/** What is left of an object without the named keys, and without what is not set. */
+export const without = (fields: object, known: readonly string[]): Record<string, unknown> =>
+    Object.fromEntries(
+        Object.entries(fields).filter(
+            ([k, v]) => v !== undefined && v !== null && !known.includes(k)
+        )
+    );
+
+// Direction overrides, zero-width spaces and "tag" letters: they change or hide words without
+// showing. The joiners of emoji, Persian and Hindi, and the marks of Arabic, are ordinary, and so
+// are the tag letters of a flag emoji (Scotland).
+const HIDDEN_CHARACTERS =
+    /[\u202A-\u202E\u2066-\u2069\u200B\u2060-\u2064\uFEFF\u{E0000}-\u{E007F}]/u;
+const FLAG_TAGS = /\u{1F3F4}[\u{E0061}-\u{E007A}]{1,6}\u{E007F}/gu;
+
+/** Whether any text of a call holds characters a person cannot see. */
+export const hasHiddenCharacters = (args: unknown): boolean =>
+    HIDDEN_CHARACTERS.test(
+        (JSON.stringify(args, (k, v) => (k === "current" ? undefined : v)) ?? "").replace(
+            FLAG_TAGS,
+            ""
+        )
+    );
+
 /** `2026-11-06T09:00:00+09:00` -> `2026-11-06 09:00`: already the user's own time. */
 export const shortTime = (iso: string): string => iso.slice(0, 16).replace("T", " ");
 
