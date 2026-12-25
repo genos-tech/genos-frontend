@@ -197,12 +197,12 @@ const TeamWords = ({ teamId }: { teamId: string }) => {
                             disabled={!text.trim()}
                             loading={adding}
                             size="sm"
+                            type="submit"
                             sx={{
                                 alignSelf: "flex-start",
                                 flexShrink: 0,
                                 minHeight: { xs: TOUCH_TARGET, md: 32 },
                             }}
-                            type="submit"
                         >
                             {w.add}
                         </Button>
@@ -223,7 +223,7 @@ const TeamWords = ({ teamId }: { teamId: string }) => {
                             }}
                         >
                             {list.words.map((row) => (
-                                <Box component="li" key={row.id} sx={{ maxWidth: "100%" }}>
+                                <Box key={row.id} component="li" sx={{ maxWidth: "100%" }}>
                                     <Chip
                                         ref={row.id === marked ? markedRef : undefined}
                                         color={row.id === marked ? "primary" : "neutral"}
