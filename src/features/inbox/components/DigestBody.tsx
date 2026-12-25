@@ -21,6 +21,7 @@ import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import { useNavigate } from "react-router-dom";
 
 import { useUrlLinkModal } from "../../../hooks/common/UrlLinkModalContext";
+import { inAppPath } from "../../../utils/inAppPath";
 import { ExternalLink } from "../../agentQA/agentMarkdown";
 import { agentMarkdownComponents } from "../../agentQA/agentMarkdownComponents";
 
@@ -79,6 +80,8 @@ const DigestBody = ({ text, isDark }: { text: string; isDark: boolean }) => {
                             return <Typography component="span">{children}</Typography>;
                         }
                         if (href.startsWith("/")) {
+                            // "//host" reads as another site: a label, not a link.
+                            if (!inAppPath(href)) return <span>{children}</span>;
                             return (
                                 <a
                                     href={href}

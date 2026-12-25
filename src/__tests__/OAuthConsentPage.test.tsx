@@ -290,7 +290,7 @@ describe("OAuthConsentPage", () => {
         expect(assign).not.toHaveBeenCalled();
     });
 
-    it("a request the API refuses with a trusted address sends the browser back to the app", async () => {
+    it("a request the API refuses goes back to the app only when the person says so", async () => {
         getConsentContext.mockResolvedValue({
             ok: false,
             failure: {
@@ -301,11 +301,10 @@ describe("OAuthConsentPage", () => {
             },
         });
         render();
-        await waitFor(() =>
-            expect(assign).toHaveBeenCalledWith(
-                "https://claude.ai/cb?error=invalid_scope&state=xyz"
-            )
-        );
+        const back = await screen.findByRole("button", { name: "Go back to claude.ai" });
+        expect(assign).not.toHaveBeenCalled();
+        await userEvent.setup().click(back);
+        expect(assign).toHaveBeenCalledWith("https://claude.ai/cb?error=invalid_scope&state=xyz");
     });
 
     it("a request refused with no trusted address is shown, and the browser stays", async () => {
