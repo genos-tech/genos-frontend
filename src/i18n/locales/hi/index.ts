@@ -3293,7 +3293,7 @@ export const hi: DeepPartial<FullMessages> = {
             previewAudio: "ऑडियो",
             previewFile: "फ़ाइल",
             previewTable: "मेज़",
-            unreadCount: "{count, plural, one {# अनरीड मेसेज} other {# अनरीड मेसेज}}",
+            unreadCount: "{count, plural, one {# अनरीड चैट} other {# अनरीड चैट}}",
             allCaughtUp: "सब कुछ पूरा",
             unreadFilter: "अपठित",
             externalBadge: "बाहरी",

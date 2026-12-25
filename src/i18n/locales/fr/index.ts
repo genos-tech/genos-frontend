@@ -1691,7 +1691,8 @@ export const fr: DeepPartial<FullMessages> = {
             previewAudio: "Audio",
             previewFile: "Fichier",
             previewTable: "Tableau",
-            unreadCount: "{count, plural, one {# message non lu} other {# messages non lus}}",
+            unreadCount:
+                "{count, plural, one {# discussion non lue} other {# discussions non lues}}",
             allCaughtUp: "Tout est à jour",
             unreadFilter: "Non lu",
             externalBadge: "Externe",

@@ -1583,7 +1583,7 @@ export const zh: DeepPartial<FullMessages> = {
             previewAudio: "声音的",
             previewFile: "文件",
             previewTable: "桌子",
-            unreadCount: "{count, plural, one {# 条未读消息} other {# 条未读消息}}",
+            unreadCount: "{count, plural, one {# 个未读聊天} other {# 个未读聊天}}",
             allCaughtUp: "全部已读",
             unreadFilter: "未读",
             externalBadge: "外部的",
