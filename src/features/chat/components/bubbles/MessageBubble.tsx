@@ -170,10 +170,12 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         const typePath = CHAT_TYPE_PATH[chat.chatType];
         // In the dialog there is no message URL to go to: the page stays.
         if (typePath && !hostingDialog) {
-            // For PM (chatType 3), use taskId instead of messageId to match the indexMap key format
-            // The indexMap for PM uses messageIdWithChatId = `${chatId}-${taskId}`
+            // In a project chat a number in the address is a task's: a card is named by its
+            // task's number, any other message by its id.
             const messageIdentifier =
-                chat.chatType === 3 && message.taskId ? message.taskId : message.messageId;
+                chat.chatType === 3
+                    ? message.taskId || message.messageIdWithChatId
+                    : message.messageId;
             navigate(`/workspace/chat/${typePath}/${chat.chatId}/message/${messageIdentifier}`);
         }
 

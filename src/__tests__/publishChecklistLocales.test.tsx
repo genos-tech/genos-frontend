@@ -141,9 +141,12 @@ describe("the server's sentences", () => {
     it.each(Object.keys(CATALOGS) as Array<keyof typeof CATALOGS>)("each read in %s", (locale) => {
         const words = CATALOGS[locale].settings!.genosSkills!.hub!.publish!.server!;
         for (const [key, sentence] of Object.entries(SERVER_SENTENCES)) {
-            const shown = publishServerText(sentence.replace("{days}", "7"), words as never);
-            expect(shown).toBe(words[key as keyof typeof words]!.replace("{days}", "7"));
-            expect(shown).not.toBe(sentence.replace("{days}", "7"));
+            const shown = publishServerText(
+                sentence.replace(/\{(days|count)\}/, "7"),
+                words as never
+            );
+            expect(shown).toBe(words[key as keyof typeof words]!.replace(/\{(days|count)\}/, "7"));
+            expect(shown).not.toBe(sentence.replace(/\{(days|count)\}/, "7"));
         }
     });
 
