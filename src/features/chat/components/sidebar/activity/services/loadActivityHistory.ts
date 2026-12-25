@@ -10,6 +10,8 @@ const periodDays: number = 30;
 // The server pages at 200, so this is 10,000 entries in the 30-day window:
 // far past any real feed, and a stop for a server that never says "done".
 const MAX_PAGES = 50;
+// Later reads wait for the one that runs, so a request that never answers must end.
+const REQUEST_TIMEOUT_MS = 30_000;
 
 export interface ActivityDeltaItem extends ActivityMessageProps {
     isDeleted?: boolean;
@@ -79,6 +81,7 @@ export const loadActivityHistory = async (
             const res = await axios.get(url, {
                 headers: { Authorization: `Bearer ${accessToken}` },
                 withCredentials: true,
+                timeout: REQUEST_TIMEOUT_MS,
             });
             if (Array.isArray(res.data?.activities)) {
                 activities.push(...res.data.activities);

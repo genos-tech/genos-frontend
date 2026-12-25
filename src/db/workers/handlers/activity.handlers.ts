@@ -11,6 +11,7 @@ import { CheckpointRepository } from "../../repositories/checkpoints";
 import { ActivityService } from "../../services";
 import type { ActivityRequests } from "../contracts";
 import type { HandlerMap } from "../poolWorker";
+import { shareWithFollowUp } from "../utils/shareWithFollowUp";
 import { syncWithCheckpoint } from "../utils/syncWithCheckpoint";
 
 const BATCH_SIZE = 1000;
@@ -23,13 +24,15 @@ const ACTIVITY_RETENTION_DAYS = 30;
 export const ACTIVITY_FULL_RELOAD_MS = 24 * 60 * 60 * 1000;
 const checkpointRepo = new CheckpointRepository();
 const activityService = new ActivityService();
+type LoadRequest = ActivityRequests["loadActivityHistory"]["req"];
 
 export const activityHandlers: HandlerMap<ActivityRequests> = {
     addActivityMessage: async ({ activityMessage }) => {
         await activityService.addActivityMessage(activityMessage);
     },
 
-    loadActivityHistory: async ({ myself, accessToken }) => {
+    // Boot, wake and reconnect can ask together.
+    loadActivityHistory: shareWithFollowUp(async ({ myself, accessToken }: LoadRequest) => {
         // Boot and wake both come here. A delta, plus the server's lists of the ids it holds
         // and of those still unread, keeps read and deleted rows right across devices; the
         // whole window is fetched only when the last full load is old (MIP-2722).
@@ -161,7 +164,7 @@ export const activityHandlers: HandlerMap<ActivityRequests> = {
             Date.now() - ACTIVITY_RETENTION_DAYS * 24 * 60 * 60 * 1000
         ).toISOString();
         await activityService.pruneActivitiesOlderThan(cutoff);
-    },
+    }),
 
     popActivityMessages: async ({ myself }) => {
         const messages: ActivityMessageProps[] = await activityService.getAllActivityMessages();
