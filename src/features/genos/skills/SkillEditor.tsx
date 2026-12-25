@@ -17,6 +17,7 @@ import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
+import { publishServerText } from "./publishServerText";
 import { SkillBodyEditor, type SkillBodyEditorHandle } from "./SkillBodyEditor";
 import { SkillDetailsForm } from "./SkillDetailsForm";
 import {
@@ -301,7 +302,11 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
             setBodyEdited(false); // a typed-then-undone edit is not a change
             void fetchSkill(accessToken, skill.id).then((r) => r.ok && setSkill(r.data));
         } else {
-            setNotice(res.message || e.publishFailed);
+            setNotice(
+                res.message
+                    ? publishServerText(res.message, m.hub.publish.server)
+                    : e.publishFailed
+            );
         }
     };
 

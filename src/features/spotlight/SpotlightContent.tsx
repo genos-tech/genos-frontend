@@ -91,6 +91,7 @@ import {
     type CompletedTurn,
     type UndoRequest,
 } from "../agentQA";
+import { readableAiError } from "../agentQA/readableAiError";
 import { openSkillsList } from "../genos/skills/openSkillsList";
 import { useRunnableSkills } from "../genos/skills/useRunnableSkills";
 import { takePendingAskRefs } from "./askGenosAbout";
@@ -2052,7 +2053,7 @@ interface HistorySessionDetailViewProps {
     onFeedback?: (runId: string, rating: number) => void;
 }
 
-const HistorySessionDetailView = ({
+export const HistorySessionDetailView = ({
     detail,
     isLoading,
     layout,
@@ -2206,7 +2207,7 @@ const HistoryArchiveTurn = ({
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         {turn.error ? (
                             <Typography level="body-md" sx={{ color: g.danger.text }}>
-                                {turn.error}
+                                {readableAiError(turn.error, ts.states.notAnswered)}
                             </Typography>
                         ) : unanswered && !turn.answer ? (
                             <Typography level="body-md" sx={{ color: g.text.secondary }}>
