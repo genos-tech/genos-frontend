@@ -78,6 +78,7 @@ import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { useMarkTaskDrawn } from "../../hooks/useMarkTaskDrawn";
 import { useRecordTaskOpen } from "../../hooks/useRecordTaskOpen";
 import { useTaskReminder } from "../../reminders/useTaskReminder";
+import { attachmentFromUpload } from "../../services/attachmentFromUpload";
 import { cachedTaskViewOf } from "../../services/cachedTaskDraw";
 import { forgetCachedSubtree } from "../../services/forgetCachedSubtree";
 import { loadSpecificTask } from "../../services/loadSpecificTask";
@@ -2226,13 +2227,7 @@ const MilestonePreviewInner = ({
                         pending,
                         accessToken
                     );
-                    uploadedAttachments = uploaded.map((a) => ({
-                        attachment_id: a.attachment_id,
-                        file: a.attached_file,
-                        file_base64: a.file_base64,
-                        name: a.name,
-                        type: a.attached_type,
-                    }));
+                    uploadedAttachments = uploaded.map(attachmentFromUpload);
                 } catch (err) {
                     // Don't block the metadata diff below on an upload
                     // failure — the user's tag / sprint / status edits

@@ -18,6 +18,7 @@ import { useEditorDraft } from "../../../hooks/common/useEditorDraft";
 import { channelService } from "../../../services/channel/channelService";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { matchesShortcut, type KeyLike } from "../../../shortcuts";
+import { isPictureType } from "../../../utils/drawableImage";
 import { draftClearings, readDraft, writeDraft } from "../../../utils/editorDraftStorage";
 import { readImageFileSize, withImageSize } from "../../../utils/imageSize";
 import { useFileSizeGuard } from "../../ui/feedback/useFileSizeGuard";
@@ -159,8 +160,8 @@ export interface UseChatComposerOptions<R> {
     linePlace?: string | null;
 }
 
-const fileBlock = (file: File, url: string) =>
-    file.type.startsWith("image/")
+export const fileBlock = (file: File, url: string) =>
+    isPictureType(file.type)
         ? { type: "image", props: { url, name: file.name } }
         : { type: "file", props: { url, name: file.name } };
 
