@@ -153,8 +153,8 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
                     <Button
                         color="neutral"
                         size="sm"
-                        variant="outlined"
                         sx={{ "@media (pointer: coarse)": { minHeight: 44, flex: 1 } }}
+                        variant="outlined"
                         onClick={() => dismissRing(ring.huddleId, accessToken)}
                     >
                         {words.ring.notNow}
