@@ -351,8 +351,8 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
         if (call && call.channelId !== channelId) finish();
         tries = 0;
         clickOnly = false;
-        // Nobody was in it yet, so my join starts it: in a direct message the other one rings.
-        const rings = answer.huddle.channelKind === 1 && !answer.huddle.startedAt;
+        // Nobody is in it, so I am calling: in a direct message the other one rings.
+        const rings = answer.huddle.channelKind === 1 && answer.huddle.participants.length === 0;
         setCallState({
             joining: null,
             call: {

@@ -11,8 +11,6 @@ export type LiveHuddle = {
     maxParticipants?: number;
     /** 1 is a direct message. */
     channelKind?: number;
-    /** Null until somebody is in. */
-    startedAt?: string | null;
     /** In the list only: since it started, by the server's clock. */
     ageSeconds?: number;
 };
