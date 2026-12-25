@@ -9700,6 +9700,7 @@ export const zh: DeepPartial<FullMessages> = {
             failed: "屏蔽失败，请重试。",
             limit: "屏蔽的人数已达上限。请在“设置 → 安全”中取消屏蔽一些人。",
             unblock: "取消屏蔽",
+            youBlocked: "你已屏蔽 {name}。",
             listTitle: "已屏蔽的人",
             since: "自 {date} 起",
             none: "你还没有屏蔽任何人。",

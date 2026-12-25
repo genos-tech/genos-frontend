@@ -65,7 +65,9 @@ import { ProjectReadOnlyGate } from "../../../archive/ProjectReadOnly";
 import { loadTaskNotes } from "../../../notes/task-notes/services/loadTaskNotes";
 import { askGenosMenuItem } from "../../../spotlight/askGenosMenuItem";
 import { askGenosTaskRequest } from "../../../taskAsk/taskAskLink";
+import { AppWaiting } from "../../../webPart/AppWaiting";
 import { descriptionOnly } from "../../../webPart/descriptionOnly";
+import { waitsLikeApp } from "../../../webPart/waitingState";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import { DIAGRAM_LIFT } from "../../diagram/diagramZIndex";
 import { TaskOpenLandingContext } from "../../hooks/TaskOpenLandingContext";
@@ -2774,6 +2776,8 @@ const MilestonePreviewInner = ({
                     title={t.tasks.preview.descriptionLoadFailed}
                     onRetry={() => void pullMilestone()}
                 />
+            ) : waitsLikeApp() ? (
+                <AppWaiting label={t.tasks.preview.loadingDescription} />
             ) : (
                 <Stack alignItems="center" justifyContent="center" sx={{ minHeight: 118 }}>
                     <LoadingIndicator isDark={isDark} label={t.tasks.preview.loadingDescription} />
