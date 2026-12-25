@@ -81,6 +81,7 @@ import remarkGfm from "remark-gfm";
 import { AppTooltip } from "../../components/ui/AppTooltip";
 import { Bubble, BubbleMeta, type BubbleLayout } from "../../components/ui/bubble";
 import { Spinner } from "../../components/ui/feedback/Skeleton";
+import { failedActionsTouchSx } from "../../components/ui/touchTargets";
 import { fmt } from "../../i18n";
 import {
     isOutOfCreditsError,
@@ -111,7 +112,7 @@ import { droppedReferenceNotices } from "./droppedReferences";
 import { FeedbackThumbs } from "./FeedbackThumbs";
 import { markdownAnswerSx } from "./markdownAnswerSx";
 import type { AgentMentionRef } from "./mentions/types";
-import { readableAgentError } from "./readableAiError";
+import { readableAgentError, readableAnswer } from "./readableAiError";
 import { SelectedTextQuote } from "./SelectedTextQuote";
 import { formatDurationMs } from "./toolProgressHelpers";
 import { ToolProgressList } from "./ToolProgressList";
@@ -259,7 +260,7 @@ AnswerMarkdown.displayName = "AnswerMarkdown";
 
 const AgentTurnInner = ({
     askedQuery,
-    answer,
+    answer: rawAnswer,
     answerSources,
     sourcesById: sourcesByIdOverride,
     toolEvents,
@@ -291,6 +292,11 @@ const AgentTurnInner = ({
     renderExtraActions,
     renderAnswerStatus,
 }: AgentTurnProps) => {
+    // What is shown, copied and saved: the server's closing notice in the person's language.
+    const answer = useMemo(
+        () => readableAnswer(rawAnswer, labels.states),
+        [rawAnswer, labels.states]
+    );
     const [copied, setCopied] = useState(false);
     const copiedTimerRef = useRef<number | null>(null);
     useEffect(
@@ -442,7 +448,10 @@ const AgentTurnInner = ({
             tail={false}
             actions={
                 showActions ? (
-                    <Box className="turn-actions" sx={{ display: "flex", gap: 0.25 }}>
+                    <Box
+                        className="turn-actions"
+                        sx={{ display: "flex", gap: 0.25, ...(askError && failedActionsTouchSx) }}
+                    >
                         {extraActions}
                         {showFeedback && (
                             <FeedbackThumbs
@@ -455,7 +464,7 @@ const AgentTurnInner = ({
                             />
                         )}
                         {reportId && answer && !isStreaming && (
-                            <ReportAnswerButton answer={answer} runId={reportId} />
+                            <ReportAnswerButton answer={rawAnswer} runId={reportId} />
                         )}
                         {showCopy && (
                             <AppTooltip

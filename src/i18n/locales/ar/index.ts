@@ -3606,6 +3606,7 @@ export const ar: DeepPartial<FullMessages> = {
                 addMembers: "إضافة أعضاء",
             },
             gmProfile: {
+                title: "ملف رسالة المجموعة - {name}",
                 editProfileImageTooltip: "تعديل صورة الملف الشخصي",
                 searchMembersPlaceholder: "ابحث عن الأعضاء...",
                 yes: "نعم",
@@ -7431,6 +7432,23 @@ export const ar: DeepPartial<FullMessages> = {
             lengthLimit: "بلغ Genos حد الطول قبل أن يتمكن من كتابة إجابة. اسأل عن جزء أصغر.",
             conversationTooLong:
                 "أصبحت هذه المحادثة أطول من أن يجيب Genos فيها. ابدأ محادثة جديدة أو اسأل عن جزء أصغر.",
+            declined: "رفض Genos الإجابة عن هذا السؤال. غيّر صياغته أو اسأل عن شيء أكثر تحديدًا.",
+            requestTooLarge:
+                "تطلّب هذا السؤال عملًا أكبر من أن يُكمله Genos. اسأل سؤالًا أكثر تحديدًا.",
+            creditsRanOut:
+                "نفد رصيد الذكاء الاصطناعي لديك، فتوقف Genos في منتصف الطريق. يتجدد رصيدك في بداية الشهر القادم. للمتابعة الآن، اشترِ رصيدًا أو رقِّ خطتك.",
+            writeTooLong:
+                "كان ذلك أطول من أن يُكتب دفعة واحدة، لذا لم يُقترح أي شيء. اطلبه على أجزاء أصغر (مثلًا بضع مهام أو قسمًا واحدًا في كل مرة)، أو اطلب نسخة أقصر.",
+            cutOffNotice:
+                "بلغ هذا الرد حد الطول فانقطع. اطلب من Genos المتابعة. وإذا طلبت منه كتابة شيء، فاطلبه على أجزاء أصغر.",
+            stoppedNotice:
+                "توقف هذا الرد قبل أن يكتمل، لذا قد يكون ناقصًا. السبب: {check}. غيّر صياغة سؤالك أو اطلب من Genos المتابعة.",
+            checkSafety: "فحص الأمان",
+            checkRepeatedText: "فحص تكرار نص موجود",
+            checkBlockedTerms: "فحص المصطلحات المحظورة",
+            checkContentPolicy: "سياسة المحتوى",
+            checkPersonalData: "فحص البيانات الشخصية",
+            checkContentFilter: "مرشّح المحتوى",
         },
         dropped: {
             message: "لم يتمكن Genos من استخدام الرسالة التي حددتها، فأجاب من دونها.",

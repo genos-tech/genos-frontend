@@ -140,6 +140,18 @@ describe("where each host's labels come from", () => {
             promptBlocked: sp.states.promptBlocked,
             lengthLimit: sp.states.lengthLimit,
             conversationTooLong: sp.states.conversationTooLong,
+            declined: sp.states.declined,
+            requestTooLarge: sp.states.requestTooLarge,
+            creditsRanOut: sp.states.creditsRanOut,
+            writeTooLong: sp.states.writeTooLong,
+            cutOffNotice: sp.states.cutOffNotice,
+            stoppedNotice: sp.states.stoppedNotice,
+            checkSafety: sp.states.checkSafety,
+            checkRepeatedText: sp.states.checkRepeatedText,
+            checkBlockedTerms: sp.states.checkBlockedTerms,
+            checkContentPolicy: sp.states.checkContentPolicy,
+            checkPersonalData: sp.states.checkPersonalData,
+            checkContentFilter: sp.states.checkContentFilter,
         });
         expect(l.actions).toEqual({
             approve: sp.actions.approve,
