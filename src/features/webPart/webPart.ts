@@ -109,12 +109,15 @@ export const cameFrom = (shown: string, source: string): string => {
     return shown;
 };
 
+/** The real address of a file, given the one the page shows it from. */
+export const sourceOf = (shown: string): string => sources.get(shown) ?? shown;
+
 /** Hands an address to the app, which opens its own screen for it or the phone's browser. */
 export const openInApp = (address: string | URL): void => {
     try {
         tellApp({
             type: "open-link",
-            url: new URL(sources.get(String(address)) ?? address, window.location.href).href,
+            url: new URL(sourceOf(String(address)), window.location.href).href,
         });
     } catch {
         // Not an address: there is nothing to open.

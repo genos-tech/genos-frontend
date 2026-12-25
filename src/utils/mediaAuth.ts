@@ -165,10 +165,12 @@ export const isProtectedMediaUrl = (url: string): boolean => {
     return !PUBLIC_MEDIA_PREFIXES.some((prefix) => rest.startsWith(prefix));
 };
 
-const evictToBudget = (): void => {
+/** `keep` is the file being handed out now: it stays, however large it is. */
+const evictToBudget = (keep: string): void => {
     // Map iterates in insertion order, so this drops least-recently-added.
     for (const [key, entry] of cache) {
         if (cachedBytes <= CACHE_BUDGET_BYTES) return;
+        if (key === keep) continue;
         if (entry.objectUrl?.startsWith("blob:")) URL.revokeObjectURL(entry.objectUrl);
         cache.delete(key);
         cachedBytes -= entry.bytes;
@@ -203,7 +205,7 @@ export const resolveProtectedMediaUrl = async (url: string): Promise<string> => 
             entry.objectUrl = objectUrl;
             entry.bytes = blob.size;
             cachedBytes += blob.size;
-            evictToBudget();
+            evictToBudget(url);
             return objectUrl;
         } catch {
             // Offline, CORS, anything: render what we were given.
