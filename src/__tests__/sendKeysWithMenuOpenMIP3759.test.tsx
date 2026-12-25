@@ -298,9 +298,9 @@ describe('the ":" emoji menu (MIP-3766)', () => {
         expect(menu()).toBeNull();
     });
 
-    it.each(["document", "todo"] as const)("leaves a %s's menu as it was", async (preset) => {
+    it.each(["document", "todo"] as const)("is the same in a %s (MIP-3775)", async (preset) => {
         await mount(preset);
         await type("thanks:smile");
-        await listsEmoji();
+        expect(menu()).toBeNull();
     });
 });
