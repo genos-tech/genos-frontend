@@ -3,13 +3,13 @@ import { Box, CssBaseline } from "@mui/joy";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
-import { Spinner } from "../../components/ui/feedback/Skeleton";
 import { I18nProvider, useTranslation } from "../../i18n";
 import { authApi } from "../../services/api";
 import { ColorThemeProvider } from "../../theme/ColorThemeProvider";
 import type { Team } from "../../types/admin";
 import { loadMyTeams, membershipTeams } from "../admin/services/loadMyTeams";
 import { rememberMyself, type MeResponse } from "../admin/services/rememberMyself";
+import { AppWaiting } from "./AppWaiting";
 import { enterWebPart, tellApp, tokenFromApp } from "./webPart";
 import { readWebPartAddress } from "./webPartAddress";
 
@@ -80,7 +80,7 @@ const Entry = () => {
                     onRetry={() => void enter()}
                 />
             ) : (
-                <Spinner />
+                <AppWaiting />
             )}
         </Box>
     );

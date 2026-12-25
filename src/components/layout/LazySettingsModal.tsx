@@ -2,6 +2,8 @@ import { Suspense, useEffect, useState, type ComponentProps } from "react";
 import { useTheme } from "@mui/joy/styles";
 
 import { DialogLoadFailed } from "../../components/ui/modal/DialogLoadFailed";
+import { AppWaiting } from "../../features/webPart/AppWaiting";
+import { waitsLikeApp } from "../../features/webPart/appWaiting";
 import { lazyScreen } from "../../utils/preloadableLazy";
 import { ModalLoadingFallback } from "../ui/modal/ModalLoadingFallback";
 import type { SettingsModal as SettingsModalComponent } from "./SettingsModal";
@@ -29,7 +31,9 @@ export const LazySettingsModal = (props: SettingsModalProps) => {
     return (
         <Suspense
             fallback={
-                props.open ? (
+                props.open && waitsLikeApp() ? (
+                    <AppWaiting />
+                ) : props.open ? (
                     <ModalLoadingFallback
                         height={760}
                         size="xl"

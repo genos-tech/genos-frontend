@@ -6,6 +6,8 @@ import {
     LoadingIndicator,
 } from "../../../../components/ui/misc/LoadingIndicator";
 import { useTranslation } from "../../../../i18n";
+import { AppWaiting } from "../../../webPart/AppWaiting";
+import { waitsLikeApp } from "../../../webPart/appWaiting";
 
 /**
  * What the notes pane shows while a note is being fetched and has no tab yet (MIP-1675).
@@ -38,6 +40,7 @@ export const NoteOpeningState = ({ overlay = false }: NoteOpeningStateProps) => 
     const { t } = useTranslation();
     const { mode } = useColorScheme();
     const label = t.notes.editor.loadingNote;
+    if (waitsLikeApp()) return <AppWaiting label={label} />;
     return (
         <Box
             aria-busy="true"
