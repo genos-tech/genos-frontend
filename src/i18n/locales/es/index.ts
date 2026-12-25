@@ -3319,7 +3319,7 @@ export const es: DeepPartial<FullMessages> = {
             navActivity: "Actividad reciente (últimos 30 días)",
             navActivityShort: "Actividad",
             currentSectionFallback: "Mensajes",
-            unreadCount: "{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}",
+            unreadCount: "{count, plural, one {# chat sin leer} other {# chats sin leer}}",
             allCaughtUp: "Todo al día",
             newGroupMessageMenu: "Nuevo mensaje de grupo",
             newDmWithFriendsMenu: "Nuevo DM con amigos",
@@ -7588,6 +7588,16 @@ export const es: DeepPartial<FullMessages> = {
             emptyResponse: "Genos devolvió una respuesta vacía. Vuelve a preguntar.",
             stepLimit:
                 "Genos no pudo terminar dentro de su límite de pasos. Pregunta por una parte más pequeña.",
+            badToolCall:
+                "Genos no pudo preparar un paso necesario, ni siquiera al segundo intento. Pregunta de forma más sencilla o más concreta.",
+            modelStopped:
+                "Genos se detuvo sin responder, incluso tras un segundo intento. Vuelve a preguntar en un momento.",
+            promptBlocked:
+                "Un control de seguridad bloqueó esta pregunta. Formúlala de otra manera o pregunta algo más concreto.",
+            lengthLimit:
+                "Genos alcanzó su límite de longitud antes de poder escribir una respuesta. Pregunta por una parte más pequeña.",
+            conversationTooLong:
+                "Esta conversación es demasiado larga para que Genos responda. Empieza una conversación nueva o pregunta por una parte más pequeña.",
         },
         dropped: {
             message: "Genos no pudo usar el mensaje que indicaste, así que respondió sin él.",
