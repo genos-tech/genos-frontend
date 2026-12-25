@@ -34,55 +34,61 @@ type GenosSuggestionMenusProps = {
  * notes / chats / projects, `/` blocks, `:` emoji. Place it inside the `BlockNoteView`
  * (or its `BlockNoteViewEditor`). Cheap to re-render: BlockNote subscribes the controllers
  * itself, and nothing here holds state.
+ *
+ * In a message box (`chat`, and the scheduled message's `message`) no menu opens inside a word:
+ * there a menu takes the send key. In a document each still does.
  */
 export const GenosSuggestionMenus = ({
     editor,
     getMentionSources,
     slash,
-}: GenosSuggestionMenusProps) => (
-    <>
-        {/* "#" mentions: tasks / notes / GM chats / projects */}
-        <HashSuggestionMenuController editor={editor} />
-        <SuggestionMenuController
-            suggestionMenuComponent={MentionSuggestionMenu}
-            triggerCharacter={"@"}
-            getItems={async (query) => {
-                const s = getMentionSources();
-                return filterAndRankSuggestionItems(
-                    MentionMenuItems(
-                        s.teamMemberProfiles,
-                        editor,
-                        s.teamMembers,
-                        s.myselfUserId,
-                        s.mentionGroups
-                    ),
-                    query
-                );
-            }}
-        />
-        {slash && (
+}: GenosSuggestionMenusProps) => {
+    const shouldOpen =
+        slash?.preset === "chat" || slash?.preset === "message" ? opensOutsideAWord : undefined;
+    return (
+        <>
+            {/* "#" mentions: tasks / notes / GM chats / projects */}
+            <HashSuggestionMenuController editor={editor} shouldOpen={shouldOpen} />
             <SuggestionMenuController
-                // Only where Cmd/Ctrl+Enter sends: there, a menu opened by an address's path
-                // took the key. A document keeps the menu inside a word.
-                shouldOpen={slash.preset === "chat" ? opensOutsideAWord : undefined}
-                triggerCharacter={"/"}
-                // Replaces the default slash items with ours. The built-in menu must be off
-                // on the view (`slashMenu={false}`) or BOTH render on "/".
-                getItems={async (query) =>
-                    filterSuggestionItems(
-                        genosSlashItems(slash.preset, editor, slash.setShowGifPicker),
+                shouldOpen={shouldOpen}
+                suggestionMenuComponent={MentionSuggestionMenu}
+                triggerCharacter={"@"}
+                getItems={async (query) => {
+                    const s = getMentionSources();
+                    return filterAndRankSuggestionItems(
+                        MentionMenuItems(
+                            s.teamMemberProfiles,
+                            editor,
+                            s.teamMembers,
+                            s.myselfUserId,
+                            s.mentionGroups
+                        ),
                         query
-                    )
-                }
+                    );
+                }}
             />
-        )}
-        <SuggestionMenuController
-            getItems={async (query) => getEmojiSuggestionItems(editor, query)}
-            minQueryLength={2}
-            // In every box, a document too: there Enter would pick an emoji for the minutes
-            // of "10:30" (MIP-3775).
-            shouldOpen={opensOutsideAWord}
-            triggerCharacter={":"}
-        />
-    </>
-);
+            {slash && (
+                <SuggestionMenuController
+                    shouldOpen={shouldOpen}
+                    triggerCharacter={"/"}
+                    // Replaces the default slash items with ours. The built-in menu must be off
+                    // on the view (`slashMenu={false}`) or BOTH render on "/".
+                    getItems={async (query) =>
+                        filterSuggestionItems(
+                            genosSlashItems(slash.preset, editor, slash.setShowGifPicker),
+                            query
+                        )
+                    }
+                />
+            )}
+            <SuggestionMenuController
+                getItems={async (query) => getEmojiSuggestionItems(editor, query)}
+                minQueryLength={2}
+                // In every box, a document too: there Enter would pick an emoji for the minutes
+                // of "10:30" (MIP-3775).
+                shouldOpen={opensOutsideAWord}
+                triggerCharacter={":"}
+            />
+        </>
+    );
+};

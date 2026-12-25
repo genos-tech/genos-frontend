@@ -51,6 +51,7 @@ import {
 } from "../../../components/editors/composer/useChatComposer";
 import { createGenosSchema } from "../../../components/editors/genos/genosSchema";
 import { HashSuggestionMenuController } from "../../../components/editors/HashMention";
+import { opensOutsideAWord } from "../../../components/editors/opensOutsideAWord";
 import { hasSendableContent } from "../../../components/editors/utils/messageBlocks";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../i18n";
@@ -286,9 +287,13 @@ export function MessageComposerV3({
                         slashMenu={true}
                         onChange={composer.viewProps.onChange}
                     >
-                        <HashSuggestionMenuController editor={editor} />
+                        <HashSuggestionMenuController
+                            editor={editor}
+                            shouldOpen={opensOutsideAWord}
+                        />
                         <SuggestionMenuController
                             getItems={getMentionItems}
+                            shouldOpen={opensOutsideAWord}
                             triggerCharacter="@"
                         />
                     </BlockNoteView>
