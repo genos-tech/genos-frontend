@@ -3688,6 +3688,7 @@ export const es: DeepPartial<FullMessages> = {
                 addMembers: "Añadir miembros",
             },
             gmProfile: {
+                title: "Perfil del mensaje de grupo - {name}",
                 editProfileImageTooltip: "Editar imagen de perfil",
                 searchMembersPlaceholder: "Buscar miembros…",
                 yes: "Sí",

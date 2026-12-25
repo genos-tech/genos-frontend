@@ -1034,8 +1034,10 @@ export const SpotlightContent = ({
                                     // visually clear ("Ask AI") on its own.
                                     px: { xs: 1, sm: 1.5 },
                                     minWidth: 0,
+                                    // Joy's own gap, given back from `sm` up:
+                                    // an unset value would keep the xs 0.
                                     "& .MuiButton-startDecorator": {
-                                        m: { xs: 0, sm: undefined },
+                                        marginRight: { xs: 0, sm: "var(--Button-gap)" },
                                     },
                                 }}
                                 onClick={submitAsk}

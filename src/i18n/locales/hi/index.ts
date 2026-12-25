@@ -3673,6 +3673,7 @@ export const hi: DeepPartial<FullMessages> = {
                 addMembers: "मेंबर जोड़ें",
             },
             gmProfile: {
+                title: "ग्रुप मेसेज प्रोफ़ाइल - {name}",
                 editProfileImageTooltip: "प्रोफाइल इमेज एडिट करें",
                 searchMembersPlaceholder: "मेंबर खोजें…",
                 yes: "हाँ",

@@ -2046,6 +2046,7 @@ export const ja: DeepPartial<FullMessages> = {
                 addMembers: "メンバーを追加",
             },
             gmProfile: {
+                title: "グループメッセージのプロフィール - {name}",
                 editProfileImageTooltip: "プロフィール画像を編集",
                 searchMembersPlaceholder: "メンバーを検索…",
                 yes: "はい",
