@@ -7,7 +7,7 @@
 // is configured.
 
 import { getDeviceId } from "../../utils/deviceId";
-import { deletePushSubscription, registerPushSubscription } from "./notificationApi";
+import { registerPushSubscription } from "./notificationApi";
 import { openAppUrl } from "./openAppUrl";
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
@@ -151,18 +151,24 @@ export const ensurePushSubscription = async (
     }
 };
 
-/** Drop the local subscription and tell the server to forget it (logout). */
-export const unsubscribeFromPush = async (
-    accessToken: string | null | undefined
-): Promise<void> => {
+const UNSUBSCRIBE_WAIT_MS = 2000;
+
+/**
+ * End this browser's subscription when the person is signed out here. The server forgets its copy
+ * by itself when the session ends. Never throws, and does not hold up a sign-out for long: the
+ * push service may be out of reach.
+ */
+export const unsubscribeFromPush = async (): Promise<void> => {
     if (!isPushSupported()) return;
-    try {
+    const drop = async (): Promise<void> => {
         const reg = await navigator.serviceWorker.getRegistration();
-        const sub = await reg?.pushManager.getSubscription();
-        if (!sub) return;
-        const { endpoint } = sub;
-        await sub.unsubscribe();
-        await deletePushSubscription(accessToken, endpoint);
+        await (await reg?.pushManager.getSubscription())?.unsubscribe();
+    };
+    try {
+        await Promise.race([
+            drop(),
+            new Promise<void>((resolve) => setTimeout(resolve, UNSUBSCRIBE_WAIT_MS)),
+        ]);
     } catch (err) {
         console.warn("[push] unsubscribe failed", err);
     }
