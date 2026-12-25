@@ -40,6 +40,7 @@ import {
     markdownAnswerSx,
     type AgentQALabels,
 } from "../agentQA";
+import { readableAiError } from "../agentQA/readableAiError";
 import { useFollowAnswer } from "../agentQA/useFollowAnswer";
 import { SpotlightResult } from "../spotlight/types";
 import { saveThreadAskAsNote } from "./saveThreadAskAsNote";
@@ -325,7 +326,7 @@ export const ThreadAskModal = ({
                 <ErrorState
                     data-error="threadAsk-summary"
                     size="xs"
-                    title={state.summaryError}
+                    title={readableAiError(state.summaryError, t.threadAsk.errors.loadFailed)}
                     onRetry={state.refreshSummary}
                 />
             ) : null}
