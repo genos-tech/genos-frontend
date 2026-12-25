@@ -23,6 +23,7 @@ import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../i18n";
+import { emitRequestError } from "../../services/requestErrorNotifier";
 import { UserProps } from "../../types/admin";
 import { TaskCommentProps, TaskProps } from "../../types/tasks";
 import { getLocalCurrentTimestamp } from "../../utils/dateUtils";
@@ -185,8 +186,8 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
             setTaskComments([...taskComments, optimistic]);
             setNumEditorLines(0);
 
-            // Settles with the server's answer, so a comment its content filter did not take
-            // goes back into the box (MIP-3694).
+            // Settles with the server's answer, so a comment it did not take goes back to its
+            // task's box (MIP-3694, MIP-3755).
             return new Promise<false | void>((resolve) => {
                 socket!.emit(
                     "task_comment",
@@ -199,18 +200,19 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
                         comment_body: commentBodySnapshot,
                         is_private: task.project?.isPrivate || false,
                     },
-                    (ack?: { refusal?: unknown }) => {
+                    (ack?: { ok?: boolean; refusal?: unknown }) => {
                         // Round-trip done: ask the rest of the app to refetch
                         // so the optimistic row is replaced with the canonical
                         // server payload (correct commentId, ts, mentions…).
                         useTM.setIsTaskCommentUpdated({ isUpdate: true, scrollToBottom: true });
                         const refusal = refusalFrom(ack?.refusal);
-                        if (refusal) {
+                        if (refusal || ack?.ok === false) {
                             const shown = latestComments.current;
                             if (shown.includes(optimistic)) {
                                 setTaskComments(shown.filter((c) => c !== optimistic));
                             }
-                            answer.refused(refusal);
+                            if (refusal) answer.refused(refusal);
+                            else emitRequestError("messageSendFailed");
                             resolve(false);
                             return;
                         }

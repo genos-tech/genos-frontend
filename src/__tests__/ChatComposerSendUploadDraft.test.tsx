@@ -383,7 +383,7 @@ describe.each([
                 expect(sendButton().disabled).toBe(false);
             });
 
-            it("does NOT overwrite a message the user started meanwhile when the send fails", async () => {
+            it("keeps both when the send fails after a new message was started: the unsent one first", async () => {
                 const pending = deferred<any>();
                 if (isChat) vi.mocked(sendChatMessage).mockReturnValue(pending.promise);
                 else send.mockReturnValue(pending.promise);
@@ -394,7 +394,10 @@ describe.each([
                 if (isChat) pending.resolve(false);
                 else pending.reject(new Error("nope"));
                 await flush();
-                expect(lastEditor().document[0].content[0].text).toBe("second");
+                expect(lastEditor().document.map((b: any) => b.content[0].text)).toEqual([
+                    "first",
+                    "second",
+                ]);
             });
 
             it("does not restore after a successful send", async () => {
