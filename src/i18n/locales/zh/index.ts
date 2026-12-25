@@ -8727,6 +8727,8 @@ export const zh: DeepPartial<FullMessages> = {
                     error: "无法加载“今天”。",
                     retry: "重试",
                     unavailable: "此服务器暂不支持“今天”。",
+                    updating: "正在更新",
+                    stale: "无法更新。此内容加载于 {time}。",
                 },
             },
             tabMilestones: "里程碑",

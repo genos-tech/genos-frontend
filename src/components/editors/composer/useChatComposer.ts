@@ -18,8 +18,10 @@ import { useEditorDraft } from "../../../hooks/common/useEditorDraft";
 import { channelService } from "../../../services/channel/channelService";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { matchesShortcut, type KeyLike } from "../../../shortcuts";
+import { isPictureType } from "../../../utils/drawableImage";
 import { draftClearings, readDraft, writeDraft } from "../../../utils/editorDraftStorage";
 import { readImageFileSize, withImageSize } from "../../../utils/imageSize";
+import { jpegNameOf } from "../../../utils/storedPhoto";
 import { useFileSizeGuard } from "../../ui/feedback/useFileSizeGuard";
 import { useUploadCounter } from "../../ui/feedback/useUploadCounter";
 import { useBlockNoteDictionary } from "../blockNoteI18n";
@@ -159,10 +161,12 @@ export interface UseChatComposerOptions<R> {
     linePlace?: string | null;
 }
 
-const fileBlock = (file: File, url: string) =>
-    file.type.startsWith("image/")
-        ? { type: "image", props: { url, name: file.name } }
+export const fileBlock = (file: File, url: string) => {
+    const jpeg = jpegNameOf(file.name, url);
+    return jpeg || isPictureType(file.type)
+        ? { type: "image", props: { url, name: jpeg ?? file.name } }
         : { type: "file", props: { url, name: file.name } };
+};
 
 export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) => {
     const {

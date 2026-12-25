@@ -968,6 +968,44 @@ html .bn-mantine .bn-thread {
     color: var(--g-text) !important;
 }
 
+/* A file card (MIP-3888): name, size, download. A long name wraps inside the card. */
+.bn-file-name-with-icon {
+    align-items: center;
+    max-width: 100%;
+}
+.bn-file-name-with-icon .bn-file-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.gp-file-size {
+    flex-shrink: 0;
+    color: var(--g-text-secondary);
+    font-size: 0.8em;
+    white-space: nowrap;
+}
+.gp-file-download {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+button.gp-file-download:hover,
+button.gp-file-download:focus-visible {
+    background: var(--g-accent-subtle);
+}
+.gp-file-download svg {
+    width: 16px;
+    height: 16px;
+}
+
 /* The file name in a dark bubble is the accent as text, and its hover the text
    color, from the rules above: it used to be forced to #1b60ae / #0800ff, 2:1 and
    1.5:1 on a dark bubble. The size is secondary text. */
