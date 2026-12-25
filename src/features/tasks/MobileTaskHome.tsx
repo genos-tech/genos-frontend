@@ -47,6 +47,7 @@ import { UserProps } from "../../types/admin";
 import { ProjectProfileDialogs } from "../admin/components/modals/ProjectProfileDialogs";
 import { archiveProject, unarchiveProject } from "../archive/archiveApi";
 import { ArchivedBanner } from "../archive/ArchivedBanner";
+import { ArchiveProjectDialog } from "../archive/ArchiveProjectDialog";
 import { useArchiveState, useIsProjectArchived } from "../archive/archiveState";
 import { useCreateTaskBlockedByArchive } from "../archive/createTaskGuard";
 import { canCustomizeTaskFields, isOwnerOfProject } from "../archive/projectOwner";
@@ -251,6 +252,12 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
         setProfileProjectId(null);
     }
 
+    // The project the confirmation is asking about, held like the profile above.
+    const [archiveAskId, setArchiveAskId] = useState<number | null>(null);
+    if (archiveAskId !== null && (!isActiveRoute || archiveAskId !== openProjectId || archived)) {
+        setArchiveAskId(null);
+    }
+
     // Archive the open project, or put an archived one back. The list moves at once; a refusal
     // says so in one line, and the project stays as it was.
     const toggleArchive = async () => {
@@ -291,6 +298,16 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 flexDirection: "column",
             }}
         >
+            {archiveAskId !== null && (
+                <ArchiveProjectDialog
+                    projectName={usePM.currentProject?.projectName ?? ""}
+                    onClose={() => setArchiveAskId(null)}
+                    onConfirm={() => {
+                        setArchiveAskId(null);
+                        void toggleArchive();
+                    }}
+                />
+            )}
             {openStatuses && openProjectId != null && (
                 <ModalProjectStatuses
                     projectId={openProjectId}
@@ -502,7 +519,11 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                             <ArchiveOutlinedIcon sx={{ fontSize: 18 }} />
                                         )
                                     }
-                                    onClick={toggleArchive}
+                                    onClick={
+                                        archived
+                                            ? toggleArchive
+                                            : () => setArchiveAskId(openProjectId ?? null)
+                                    }
                                 >
                                     {archived
                                         ? t.common.archive.unarchiveMenuProject
