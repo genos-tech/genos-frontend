@@ -16,9 +16,10 @@
 // Directive rationale (from a full audit of what the app loads):
 //   script-src  'self' + the two PostHog paths posthog-js loads scripts
 //               from (below); the library itself is bundled.
-//               No 'unsafe-inline'/'unsafe-eval': one inline script, the boot
-//               guard of index.html, is allowed by the hash of its text; the
-//               rest of the app is src= module scripts with no dependency evals.
+//               No 'unsafe-inline'/'unsafe-eval': no dependency evals. The inline
+//               scripts of a built page, the boot guard of index.html and the
+//               import map (`build.chunkImportMap`), are allowed by the hash of
+//               their text; the rest of the app is src= module scripts.
 //   style-src   'unsafe-inline' is required — MUI Joy/Emotion and
 //               BlockNote inject runtime <style> without nonces.
 //   img-src     an ALLOWLIST, not "any https origin" (MIP-734): an <img>
@@ -52,7 +53,7 @@
 //               X-Frame-Options: DENY (it protects the app, not the frame).
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -177,9 +178,34 @@ const bootGuardHash = `'sha256-${createHash("sha256")
     .update(bootGuard.replace(/\r\n?/g, "\n"))
     .digest("base64")}'`;
 
+// The hash of every import map the built pages carry (index.html, and the public pages copied
+// from it). A map that no page carries, or that is not allowed, leaves the app unable to load,
+// so the build stops instead.
+const importMapHashes = () => {
+    const pages = [join(outDir, "index.html")];
+    const seo = join(outDir, "_seo");
+    if (existsSync(seo)) {
+        for (const name of readdirSync(seo, { recursive: true })) {
+            if (String(name).endsWith(".html")) pages.push(join(seo, String(name)));
+        }
+    }
+    const hashes = pages.filter(existsSync).flatMap((file) => {
+        const found = readFileSync(file, "utf8").matchAll(
+            /<script type="importmap">([\s\S]*?)<\/script>/g
+        );
+        return [...found].map(
+            ([, map]) => `'sha256-${createHash("sha256").update(map).digest("base64")}'`
+        );
+    });
+    if (hashes.length === 0 && existsSync(join(outDir, "importmap.json"))) {
+        throw new Error("[serve-config] importmap.json is there, but no page carries the map");
+    }
+    return uniq(hashes);
+};
+
 const csp = [
     `default-src 'self'`,
-    `script-src ${uniq(["'self'", bootGuardHash, ...posthogScripts, turnstileOrigin]).join(" ")}`,
+    `script-src ${uniq(["'self'", bootGuardHash, ...importMapHashes(), ...posthogScripts, turnstileOrigin]).join(" ")}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src ${uniq(["'self'", "data:", "blob:", djangoOrigin, mediaOrigin, ...EXTERNAL_IMAGE_HOSTS]).join(" ")}`,
     `font-src 'self' data:`,

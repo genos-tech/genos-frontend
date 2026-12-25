@@ -7851,7 +7851,7 @@ export const ar: DeepPartial<FullMessages> = {
                 taskCommentTitle: "علّق {senderName} على مهمة",
                 commentTitle: "ترك {senderName} تعليقًا",
                 taskClosedTitle: "أغلق {senderName} مهمة",
-                taskClosedTitleNoActor: "تم إغلاق مهمة",
+                taskClosedTitleNoActor: "أغلق Genos مهمة",
                 activityProjectLabel: "المشروع • {projectName}",
                 inboxFallback: "عنصر جديد في صندوق الوارد",
                 inboxTitleNewActivity: "نشاط جديد",

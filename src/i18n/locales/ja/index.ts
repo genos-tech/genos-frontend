@@ -4680,7 +4680,7 @@ export const ja: DeepPartial<FullMessages> = {
                 taskCommentTitle: "{senderName} がタスクにコメントしました",
                 commentTitle: "{senderName} さんがコメントしました",
                 taskClosedTitle: "{senderName} さんがタスクをクローズしました",
-                taskClosedTitleNoActor: "タスクがクローズされました",
+                taskClosedTitleNoActor: "Genos がタスクをクローズしました",
                 activityProjectLabel: "プロジェクト • {projectName}",
                 inboxFallback: "新しい受信箱項目",
                 inboxTitleNewActivity: "新しいアクティビティ",
