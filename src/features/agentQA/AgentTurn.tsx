@@ -111,7 +111,7 @@ import { droppedReferenceNotices } from "./droppedReferences";
 import { FeedbackThumbs } from "./FeedbackThumbs";
 import { markdownAnswerSx } from "./markdownAnswerSx";
 import type { AgentMentionRef } from "./mentions/types";
-import { readableAiError } from "./readableAiError";
+import { readableAgentError } from "./readableAiError";
 import { SelectedTextQuote } from "./SelectedTextQuote";
 import { formatDurationMs } from "./toolProgressHelpers";
 import { ToolProgressList } from "./ToolProgressList";
@@ -582,7 +582,7 @@ const AgentTurnInner = ({
 
                         {askError && (
                             <Typography level="body-md" sx={{ color: g.danger.text, mb: 0.5 }}>
-                                {readableAiError(askError, labels.states.notAnswered)}
+                                {readableAgentError(askError, labels.states)}
                             </Typography>
                         )}
 

@@ -34,6 +34,11 @@ export const spotlight = {
         notDecided: "This ask was not approved or rejected.",
         approvalExpired: "This ask expired before it was approved or rejected.",
         notAnswered: "This ask couldn't be answered.",
+        agentCrashed:
+            "Something went wrong while Genos was answering. Please ask again. Reference: {ref}",
+        emptyResponse: "Genos returned an empty answer. Please ask again.",
+        stepLimit:
+            "Genos could not finish within its step limit. Try asking about a smaller part.",
     },
     // What the server could not use of what an ask pointed at (the `dropped_references` of the
     // `done` event, and of the approval card's event on a run that pauses, MIP-1058, MIP-1585).

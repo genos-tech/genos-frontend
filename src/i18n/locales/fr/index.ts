@@ -936,6 +936,10 @@ export const fr: DeepPartial<FullMessages> = {
             "Ce n'est pas le nom du projet. Le projet n'est supprimé que si le nom correspond exactement.",
         newNoteFolder: "Créer le dossier {name}",
         renameNoteFolder: "Renommer le dossier {folder} en {name}",
+        moveNoteFolder: "Déplacer le dossier {folder} dans {destination}",
+        moveNoteFolderTop: "Déplacer le dossier {folder} au premier niveau",
+        moveNoteFolderAccess:
+            "Dans les notes d’équipe, cela peut changer qui peut ouvrir le dossier et ses notes.",
         insideNoteFolder: "Dans {folder}",
         noteSpaceMine: "Mes notes",
         noteSpaceTeam: "Notes d'équipe",
@@ -1188,6 +1192,13 @@ export const fr: DeepPartial<FullMessages> = {
             list_note_access: "Vérification de qui peut ouvrir une note",
             fetch_note_history: "Lecture de l'historique d'une note",
             restore_note_version: "Restauration d'une version antérieure d'une note",
+            comment_on_note: "Commentaire sur une note",
+            edit_note_block: "Modification d'une partie d'une note",
+            get_genos_help: "Consultation du manuel de Genos",
+            get_timeline: "Lecture d'une chronologie",
+            list_my_waiting_comments: "Vérification des commentaires qui vous attendent",
+            list_project_tags: "Consultation des balises et champs du projet",
+            remove_task_delivery: "Retrait du lien entre une pull request et une tâche",
         },
     },
     app: {
@@ -3670,74 +3681,6 @@ export const fr: DeepPartial<FullMessages> = {
             updated: "{repo} #{number} · {date} mis à jour",
             draft: "Brouillon",
             openOnGithub: "Ouvert sur GitHub",
-            webhook: {
-                title: "Fermeture automatique des tâches à la fusion de leur PR",
-                noSetupTitle: "Aucune configuration nécessaire",
-                noSetupBody:
-                    "Collez l'URL d'une PR GitHub dans les liens d'une tâche : Genos enregistre automatiquement le webhook sur ce dépôt avec votre compte GitHub connecté. Une fois la PR fusionnée, la tâche passe à l'état Fermé.",
-                showManual: "Afficher la configuration manuelle",
-                showManualHint:
-                    "(nécessaire uniquement si vous n'avez pas d'administrateur de dépôt)",
-                hideManual: "Masquer la configuration manuelle",
-                manualIntro:
-                    "Si l'enregistrement automatique a échoué, généralement parce que votre compte GitHub n'a pas les droits d'administration sur le dépôt, un administrateur peut coller manuellement l'URL ci-dessous dans les paramètres du webhook.",
-                urlLabel: "URL du webhook",
-                copied: "Copié",
-                copyUrl: "Copier l'URL du webhook",
-                stepsTitle: "Étapes manuelles (une fois par dépôt)",
-                stepSettings: "Sur le dépôt GitHub :",
-                settingsPath: "Paramètres → Webhooks → Ajouter un webhook",
-                stepPayload: "URL de payload : collez l'URL ci-dessus. Type de contenu :",
-                contentTypeLabel: "application/json",
-                stepSecret:
-                    "Secret : saisissez une valeur quelconque (GitHub en exige une). Le webhook ne fait rien tant qu'un membre ayant connecté GitHub n'a pas lié une PR ou une branche de ce dépôt ; Genos lui attribue alors son propre secret.",
-                stepEventsPrefix: "Événements : sélectionnez",
-                eventSelectionLabel: '"Laissez-moi sélectionner des événements individuels"',
-                stepEventsList:
-                    "→ cochez Pull requests, Issue comments et Pull request review comments (les trois).",
-                saveSuffix: "Enregistrer.",
-                stepRegister:
-                    "Enregistrez ensuite le dépôt avec le bouton ci-dessus (ou liez-en une PR à une tâche). Tant que ce n'est pas fait, le hook n'est rattaché à aucune équipe et ne lie donc rien.",
-            },
-            register: {
-                title: "Enregistrer un dépôt",
-                intro: "Installez le webhook sur un dépôt, ou reprenez celui qu'un administrateur du dépôt a ajouté à la main. Vous devez avoir un accès administrateur au dépôt sur GitHub.",
-                placeholder: "propriétaire/dépôt ou une URL GitHub",
-                button: "Enregistrer",
-                invalid:
-                    "Saisissez un dépôt sous la forme propriétaire/dépôt, ou collez son URL GitHub.",
-                success: {
-                    created:
-                        "{repo} enregistré. Les PR et branches liées à des tâches seront synchronisées à partir de maintenant.",
-                    adopted:
-                        "Le webhook existant sur {repo} a été repris et ses événements corrigés. Les PR et branches seront synchronisées à partir de maintenant.",
-                    already_registered: "{repo} est déjà enregistré.",
-                },
-                reasons: {
-                    no_admin:
-                        "Votre compte GitHub n'est pas administrateur de ce dépôt, il ne peut donc pas ajouter le webhook. Demandez à un administrateur du dépôt de l'enregistrer ici.",
-                    repo_not_found:
-                        "GitHub ne voit pas ce dépôt avec votre compte. Vérifiez le nom, et que son organisation a accordé l'accès à Genos (voir Accès aux dépôts).",
-                    not_connected: "Connectez d'abord GitHub.",
-                    token_unavailable:
-                        "Votre connexion GitHub a expiré. Autorisez à nouveau GitHub ci-dessous.",
-                    adopt_failed:
-                        "Ce dépôt a déjà un webhook que GitHub ne nous a pas laissé remplacer, et aucun de ses hooks ne pointe vers Genos. Supprimez l'ancien webhook sur GitHub, puis enregistrez à nouveau.",
-                    encryption_unavailable:
-                        "Genos ne peut pas stocker le secret du webhook pour le moment.",
-                    github_unreachable: "Impossible de joindre GitHub. Réessayez dans un instant.",
-                    github_error: "GitHub a refusé la requête. Réessayez dans un instant.",
-                    invalid_repo: "Cela ne ressemble pas à un dépôt GitHub.",
-                    request_failed: "Un problème est survenu. Réessayez.",
-                },
-                unknownTitle:
-                    "Dépôts qui envoient des événements que Genos ne peut pas encore utiliser",
-                unknownIntro:
-                    "Ces dépôts ont un webhook pointant vers Genos, mais aucun n'est enregistré dans une équipe, donc leurs PR ne sont liées à rien. Enregistrez-les pour lancer la synchronisation.",
-                events: "{count, plural, one {# événement} other {# événements}}",
-                lastEvent: "dernier : {event}",
-                needsAdmin: "Nécessite d'être administrateur du dépôt",
-            },
             repoAccess: {
                 loadFailed: "Impossible de charger vos dépôts",
                 title: "Accès aux dépôts",
@@ -4670,6 +4613,13 @@ export const fr: DeepPartial<FullMessages> = {
                 idle: "L’application n’est pas ouverte : ce navigateur affiche vos notifications.",
                 retry: "Cela n’a pas fonctionné. Réessayez.",
                 undo: "Annuler",
+                openLinks: "Ouvrir les liens Genos dans l’application",
+                openLinksHelp:
+                    "Les liens cliqués dans d’autres programmes, tant que l’application est ouverte.",
+                asked: "Ouverture demandée à l’application Genos",
+                openHere: "Ouvrir ici",
+                openInApp: "Ouvrir dans l’application",
+                notRunning: "L’application Genos n’est pas ouverte",
                 titleInApp: "Votre navigateur sur cet ordinateur",
                 onInApp: "Il reste silencieux tant que cette application est ouverte.",
                 linked: {
@@ -7178,6 +7128,11 @@ export const fr: DeepPartial<FullMessages> = {
             notDecided: "Cette question n’a été ni approuvée ni refusée.",
             approvalExpired: "Cette question a expiré avant d’être approuvée ou refusée.",
             notAnswered: "Impossible de répondre à cette question.",
+            agentCrashed:
+                "Un problème est survenu pendant que Genos répondait. Reposez votre question. Référence : {ref}",
+            emptyResponse: "Genos a renvoyé une réponse vide. Reposez votre question.",
+            stepLimit:
+                "Genos n’a pas pu terminer dans sa limite d’étapes. Posez une question plus précise.",
         },
         dropped: {
             message:
