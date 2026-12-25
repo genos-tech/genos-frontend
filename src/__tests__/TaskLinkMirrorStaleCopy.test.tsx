@@ -11,6 +11,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tryLoadLinkedPulls } from "../features/integrations/services/github";
+import { getCachedOrFetchPrStatus } from "../features/integrations/services/prStatusCache";
+import { noteTypedPrUrls } from "../features/integrations/utils/typedPrUrls";
 import { TaskPreview } from "../features/tasks/components/contents/TaskPreview";
 import { loadTaskDependenciesInto } from "../features/tasks/services/loadTaskDependencies";
 import type { TaskProps } from "../types/tasks";
@@ -320,6 +322,7 @@ describe("a task preview holding an old copy", () => {
         network.puts.length = 0;
         network.pending.length = 0;
         vi.mocked(tryLoadLinkedPulls).mockResolvedValue(null);
+        vi.mocked(getCachedOrFetchPrStatus).mockClear();
     });
     afterEach(() => {
         vi.useRealTimers();
@@ -339,8 +342,45 @@ describe("a task preview holding an old copy", () => {
         network.stored = makeTask(921, { status: status("Closed"), body: withUrl });
         await open(makeTask(921, { status: status("WIP"), body: withUrl }));
 
+        // Somebody else wrote it: GitHub is not asked, and the link says where it is from.
         expect(network.puts).toEqual([
-            { task_id: 921, links: [expect.objectContaining({ url: PR.html_url })] },
+            {
+                task_id: 921,
+                links: [
+                    {
+                        id: expect.any(String),
+                        url: PR.html_url,
+                        title: "acme/app#5",
+                        isGitHub: true,
+                        foundInText: true,
+                    },
+                ],
+            },
+        ]);
+        expect(getCachedOrFetchPrStatus).not.toHaveBeenCalled();
+    });
+
+    it("gives a link its title from GitHub when this person wrote the address", async () => {
+        vi.mocked(getCachedOrFetchPrStatus).mockResolvedValue({
+            kind: "ok",
+            payload: { pull: { title: PR.title } },
+        } as never);
+        noteTypedPrUrls(925, [{ type: "update", block: withUrl[0], prevBlock: undefined }]);
+        network.stored = makeTask(925, { body: withUrl });
+        await open(makeTask(925, { body: withUrl }));
+
+        expect(network.puts).toEqual([
+            {
+                task_id: 925,
+                links: [
+                    {
+                        id: expect.any(String),
+                        url: PR.html_url,
+                        title: PR.title,
+                        isGitHub: true,
+                    },
+                ],
+            },
         ]);
     });
 

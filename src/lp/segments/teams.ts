@@ -97,12 +97,10 @@ export const teams: SegmentConfig = {
             "会議ノート等からタスク計画を提案（Pro以上は最大20件を1回の承認で、Coreは1件ずつ）",
             "タスク、ノート、Todo、Googleカレンダーの予定の承認付き作成・更新（Core以上）",
             "UI言語に合わせたAI回答",
+            "スキル：よく使う指示を保存して、スケジュールで実行する（Core以上）",
             "チャットの返信下書き（送信するのはあなた）",
         ],
-        coming: [
-            "AIへの質問にPDFや画像を直接添付する",
-            "ルーティン：よく使う指示を保存して、スケジュールで実行する",
-        ],
+        coming: ["AIへの質問にPDFや画像を直接添付する"],
         audience: {
             title: "毎週同じ確認と転記を繰り返している、小さな業務チームへ。",
             items: [
@@ -238,12 +236,10 @@ export const teams: SegmentConfig = {
             "Propose a task plan from meeting notes (up to 20 tasks in one approval on Pro and up; one task at a time on Core)",
             "Create or update tasks, notes, to-dos, and Google Calendar events through approval (Core and up)",
             "Receive AI answers in the active interface language",
+            "Skills: save an instruction and run it on a schedule (Core and up)",
             "Reply drafts in chat (you press send)",
         ],
-        coming: [
-            "Attach a PDF or image directly to an AI question",
-            "Routines: save an instruction and run it on a schedule",
-        ],
+        coming: ["Attach a PDF or image directly to an AI question"],
         audience: {
             title: "For small teams that repeat the same follow-up and copy work every week.",
             items: [

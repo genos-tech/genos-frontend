@@ -93,6 +93,7 @@ import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFro
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { SettingsScreen } from "./features/webPart/SettingsScreen";
 import { inWebPart, tellApp } from "./features/webPart/webPart";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
 import { UiLanguageBridge } from "./hooks/common/UiLanguageBridge";
@@ -2243,6 +2244,34 @@ const AppBody = () => {
                                                                                                                     }
                                                                                                                 />
                                                                                                             )}
+                                                                                                            {/* The settings as a screen of the phone app (MIP-3500). */}
+                                                                                                            {webPart && (
+                                                                                                                <Route
+                                                                                                                    path="settings"
+                                                                                                                    element={
+                                                                                                                        <SettingsScreen
+                                                                                                                            myself={
+                                                                                                                                myself
+                                                                                                                            }
+                                                                                                                            setMyself={
+                                                                                                                                setMyself
+                                                                                                                            }
+                                                                                                                            socket={
+                                                                                                                                socketInstance
+                                                                                                                            }
+                                                                                                                            useCM={
+                                                                                                                                useCM
+                                                                                                                            }
+                                                                                                                            useTEM={
+                                                                                                                                useTEM
+                                                                                                                            }
+                                                                                                                            useUISM={
+                                                                                                                                useUISM
+                                                                                                                            }
+                                                                                                                        />
+                                                                                                                    }
+                                                                                                                />
+                                                                                                            )}
                                                                                                             {/* Design-system review page (MIP-1106).
                                                                                         URL only, no nav entry; English only. */}
                                                                                                             <Route
@@ -2618,37 +2647,39 @@ const AppBody = () => {
                                                                                                             }
                                                                                                         />
                                                                                                     )}
-                                                                                                    <MobileAccountSheet
-                                                                                                        myself={
-                                                                                                            myself
-                                                                                                        }
-                                                                                                        open={
-                                                                                                            accountSheetOpen
-                                                                                                        }
-                                                                                                        setMyself={
-                                                                                                            setMyself
-                                                                                                        }
-                                                                                                        socket={
-                                                                                                            socketInstance
-                                                                                                        }
-                                                                                                        useCM={
-                                                                                                            useCM
-                                                                                                        }
-                                                                                                        useTEM={
-                                                                                                            useTEM
-                                                                                                        }
-                                                                                                        useUISM={
-                                                                                                            useUISM
-                                                                                                        }
-                                                                                                        onClose={() =>
-                                                                                                            setAccountSheetOpen(
-                                                                                                                false
-                                                                                                            )
-                                                                                                        }
-                                                                                                        onOpenHistory={
-                                                                                                            openHistory
-                                                                                                        }
-                                                                                                    />
+                                                                                                    {!webPart && (
+                                                                                                        <MobileAccountSheet
+                                                                                                            myself={
+                                                                                                                myself
+                                                                                                            }
+                                                                                                            open={
+                                                                                                                accountSheetOpen
+                                                                                                            }
+                                                                                                            setMyself={
+                                                                                                                setMyself
+                                                                                                            }
+                                                                                                            socket={
+                                                                                                                socketInstance
+                                                                                                            }
+                                                                                                            useCM={
+                                                                                                                useCM
+                                                                                                            }
+                                                                                                            useTEM={
+                                                                                                                useTEM
+                                                                                                            }
+                                                                                                            useUISM={
+                                                                                                                useUISM
+                                                                                                            }
+                                                                                                            onClose={() =>
+                                                                                                                setAccountSheetOpen(
+                                                                                                                    false
+                                                                                                                )
+                                                                                                            }
+                                                                                                            onOpenHistory={
+                                                                                                                openHistory
+                                                                                                            }
+                                                                                                        />
+                                                                                                    )}
                                                                                                     {/* Hidden on the Genos page itself — a
                                                                                     "go to Genos" button there is dead
                                                                                     weight over the conversation. */}

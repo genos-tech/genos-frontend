@@ -60,6 +60,9 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * Decided (owner): MIP-767 Stripe keeps the customer email (needed for
  *   receipts and Checkout); Stripe customer and billing history are kept
  *   at account deletion (2026-11-02, MIP-874).
+ *
+ * Ken approved on 2026-12-24: the sentence on when a chat draft left by a connected app is
+ * deleted (MIP-3522).
  */
 
 const LAST_UPDATED_JA = "最終更新日：2026年12月25日";

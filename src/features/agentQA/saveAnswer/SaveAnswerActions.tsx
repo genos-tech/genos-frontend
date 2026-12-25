@@ -39,9 +39,10 @@ import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { DialogLoadFailed } from "../../../components/ui/modal/DialogLoadFailed";
 import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingFallback";
 import { useOptionalAccessToken } from "../../../context/authState";
-import { useTranslation } from "../../../i18n";
+import { getMessages, useTranslation } from "../../../i18n";
 import { lazyScreen } from "../../../utils/preloadableLazy";
 import type { SpotlightResult } from "../../spotlight/types";
+import { canBuyHere } from "../../webPart/webPart";
 import { emitNoteChanged } from "../noteWriteTools";
 import { answerTitle, buildAnswerBody } from "./answerBlocks";
 import { NoteLimitError, saveAnswerAsNote } from "./saveAnswerAsNote";
@@ -136,7 +137,9 @@ const failureText = (
     failure: SaveFailure | undefined,
     s: ReturnType<typeof useTranslation>["t"]["agentSave"]
 ) => {
-    if (failure === "limitReached") return s.note.limitReached;
+    if (failure === "limitReached") {
+        return canBuyHere() ? s.note.limitReached : getMessages().app.snackbar.limitReachedInApp;
+    }
     if (failure === "tooLong") return kind === "note" ? s.note.tooLong : s.task.tooLong;
     return s.note.failed;
 };

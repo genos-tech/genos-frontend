@@ -383,7 +383,7 @@ describe.each([
                 expect(sendButton().disabled).toBe(false);
             });
 
-            it("does NOT overwrite a message the user started meanwhile when the send fails", async () => {
+            it("keeps both when the send fails after a new message was started: the unsent one first", async () => {
                 const pending = deferred<any>();
                 if (isChat) vi.mocked(sendChatMessage).mockReturnValue(pending.promise);
                 else send.mockReturnValue(pending.promise);
@@ -394,7 +394,10 @@ describe.each([
                 if (isChat) pending.resolve(false);
                 else pending.reject(new Error("nope"));
                 await flush();
-                expect(lastEditor().document[0].content[0].text).toBe("second");
+                expect(lastEditor().document.map((b: any) => b.content[0].text)).toEqual([
+                    "first",
+                    "second",
+                ]);
             });
 
             it("does not restore after a successful send", async () => {
@@ -502,14 +505,17 @@ describe.each([
                 // as before; what matters is the hook asked for the clear first)
                 await flush();
                 expect(uploadInline).toHaveBeenCalledTimes(1);
-                // The upload settles after the unmount. BlockNote's view unsubscribed with it, so
-                // no draft save may be scheduled: it would outlive this test and write the
-                // storage in the middle of a later one (MIP-2629).
+                // The upload settles after the unmount: the file is kept in the chat's draft,
+                // written at once. BlockNote's view unsubscribed with the box, so no later draft
+                // save may be scheduled: it would outlive this test and write the storage in
+                // the middle of a later one (MIP-2629).
                 vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
                 await act(async () => first.resolve("u"));
                 await flush();
+                const kept = readStoredDraft(key);
+                expect(kept.map((b: any) => b.type)).toContain("image");
                 act(() => vi.advanceTimersByTime(800));
-                expect(readStoredDraft(key)).toBeNull();
+                expect(readStoredDraft(key)).toEqual(kept);
             });
 
             it("skips a file that fails and keeps going", async () => {

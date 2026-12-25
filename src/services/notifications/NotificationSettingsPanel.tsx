@@ -18,6 +18,7 @@ import { AppTooltip } from "../../components/ui/AppTooltip";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { SettingRow } from "../../components/ui/settings/SettingRow";
 import { chatDisplayName } from "../../features/chat/utils/chatDisplayName";
+import { inWebPart } from "../../features/webPart/webPart";
 import { fmt, Messages, useTranslation } from "../../i18n";
 import { g as tokens } from "../../theme/tokens";
 import { UserProps } from "../../types/admin";
@@ -292,34 +293,39 @@ export const NotificationSettingsPanel = ({
 
             {/* Permission state */}
             <Divider sx={{ mt: 1.5 }} />
-            <Stack
-                alignItems="center"
-                direction="row"
-                spacing={1}
-                sx={{ mb: 1.5, flexWrap: "wrap" }}
-            >
-                <Typography level="body-sm">{settingsMessages.browserPermissionLabel}</Typography>
-                <Chip
-                    size="sm"
-                    variant="soft"
-                    color={
-                        permission === "granted"
-                            ? "success"
-                            : permission === "denied"
-                              ? "danger"
-                              : permission === "unsupported"
-                                ? "neutral"
-                                : "warning"
-                    }
+            {/* The page of the phone app shows no notifications: the app does (MIP-3500). */}
+            {!inWebPart() && (
+                <Stack
+                    alignItems="center"
+                    direction="row"
+                    spacing={1}
+                    sx={{ mb: 1.5, flexWrap: "wrap" }}
                 >
-                    {permissionLabel}
-                </Chip>
-                {permission === "default" && (
-                    <Button size="sm" onClick={requestPermission}>
-                        {settingsMessages.allow}
-                    </Button>
-                )}
-            </Stack>
+                    <Typography level="body-sm">
+                        {settingsMessages.browserPermissionLabel}
+                    </Typography>
+                    <Chip
+                        size="sm"
+                        variant="soft"
+                        color={
+                            permission === "granted"
+                                ? "success"
+                                : permission === "denied"
+                                  ? "danger"
+                                  : permission === "unsupported"
+                                    ? "neutral"
+                                    : "warning"
+                        }
+                    >
+                        {permissionLabel}
+                    </Chip>
+                    {permission === "default" && (
+                        <Button size="sm" onClick={requestPermission}>
+                            {settingsMessages.allow}
+                        </Button>
+                    )}
+                </Stack>
+            )}
             <LinkedAppRow state={linkedApp} />
 
             <Divider />

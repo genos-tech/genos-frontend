@@ -7,6 +7,7 @@ import {
     formatLimitLabel,
     isFileSizeAllowed,
 } from "../../../utils/uploadLimits";
+import { refusedUpload } from "../../safety/filterLine/uploadRefusals";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
 
@@ -113,6 +114,10 @@ export const uploadTaskAttachments = async (
         const data = await res.json().catch(() => null);
 
         if (!res.ok) {
+            // A file the content filter did not take: it says so itself, the other files still go
+            // up, and nothing of the answer is logged (MIP-3694).
+            if (refusedUpload(data, filePayload, filename)) continue;
+
             // Surface the actual serializer/server error instead of the
             // generic fallback. Server returns `{ field: ["msg"] }` for
             // serializer failures, so stringify the whole payload to

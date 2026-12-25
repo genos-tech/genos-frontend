@@ -50,11 +50,9 @@ const PlanNote = ({ kept, onLeave }: { kept: boolean; onLeave: () => void }) => 
                 <Box component="h3" sx={{ ...type("title-sm"), m: 0 }}>
                     {words.planTitle}
                 </Box>
-                {canBuyHere() && (
-                    <Chip color="primary" size="sm" variant="soft">
-                        {plans.upgradeChip}
-                    </Chip>
-                )}
+                <Chip color="primary" size="sm" variant="soft">
+                    {canBuyHere() ? plans.upgradeChip : t.app.snackbar.notInPlanInApp}
+                </Chip>
             </Box>
             <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>
                 {words.planBody}
@@ -99,6 +97,7 @@ type Props = {
 export const RuleList = (props: Props) => {
     const { rules, planAllows, busyId, onNew, onLeave } = props;
     const words = useAutomationWords();
+    const { t } = useTranslation();
     const lookups = useLookups();
     const ids = useId();
     const later = useLater();
@@ -179,7 +178,8 @@ export const RuleList = (props: Props) => {
         const editable = planAllows && !hidden;
         // Turning on needs the plan and a rule the reader may save; turning off never does.
         const locked = !rule.enabled && (!planAllows || hidden);
-        const lockedWhy = !planAllows ? words.planSwitchHint : words.hiddenHint;
+        const planHint = canBuyHere() ? words.planSwitchHint : t.app.snackbar.notInPlanInApp;
+        const lockedWhy = !planAllows ? planHint : words.hiddenHint;
         return (
             <Box
                 key={rule.ruleId}

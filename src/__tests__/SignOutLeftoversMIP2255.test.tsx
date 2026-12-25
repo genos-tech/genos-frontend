@@ -6,12 +6,12 @@
  */
 
 import { render, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AuthProvider } from "../context/AuthContext";
 import { DatabaseUtils } from "../db/utils/database";
 import { useSignOut } from "../hooks/common/useSignOut";
-import { clearSignOutLocalStorage } from "../utils/signOutLeftovers";
+import { clearSignOutLeftovers, clearSignOutLocalStorage } from "../utils/signOutLeftovers";
 
 const calls: string[] = [];
 const navigate = vi.fn();
@@ -89,6 +89,55 @@ describe("normal sign-out", () => {
         expectLeftoversGone();
         expect(wipe).toHaveBeenCalledTimes(1);
         expect(navigate).toHaveBeenCalledWith("/signin");
+    });
+});
+
+describe("the browser's push subscription", () => {
+    const browserWith = (unsubscribe: () => Promise<boolean>) => {
+        vi.stubGlobal("isSecureContext", true);
+        vi.stubGlobal("PushManager", class {});
+        vi.stubGlobal("Notification", class {});
+        vi.stubGlobal("navigator", {
+            serviceWorker: {
+                getRegistration: async () => ({
+                    pushManager: { getSubscription: async () => ({ unsubscribe }) },
+                }),
+            },
+        });
+    };
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it("ends with a sign-out", async () => {
+        const unsubscribe = vi.fn(async () => true);
+        browserWith(unsubscribe);
+        await clearSignOutLeftovers();
+        expect(unsubscribe).toHaveBeenCalledTimes(1);
+    });
+
+    it("stays when somebody is signed in", async () => {
+        const unsubscribe = vi.fn(async () => true);
+        browserWith(unsubscribe);
+        localStorage.setItem("isSigningIn", "yes");
+        await clearSignOutLeftovers();
+        expect(unsubscribe).not.toHaveBeenCalled();
+    });
+
+    it("does not hold up a sign-out when the push service fails or never answers", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => {});
+        browserWith(async () => {
+            throw new Error("offline");
+        });
+        await clearSignOutLeftovers();
+
+        vi.useFakeTimers();
+        browserWith(() => new Promise(() => {}));
+        const done = vi.fn();
+        void clearSignOutLeftovers().then(done);
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(done).toHaveBeenCalled();
     });
 });
 

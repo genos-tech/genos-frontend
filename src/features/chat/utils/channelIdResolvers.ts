@@ -92,10 +92,9 @@ export function resolveV3ThreadRootUuid(
  * carries the v3 UUID, so the focus highlight needs the UUID format
  * to match. Resolve seq → UUID via the cached snapshot.
  *
- * For PM channels, the URL `messageId` segment is actually the task
- * id (legacy convention — see `MessageBubble.handleMessageClick`).
- * `isPm=true` triggers a task-id lookup instead of a seq lookup so
- * PM URLs roundtrip correctly.
+ * For PM channels, a number in the URL `messageId` segment is a task
+ * id when a card has it (`MessageBubble.handleMessageClick` writes
+ * those), and otherwise the message's `seq` (a reminder's link).
  *
  * Returns null if the row isn't in the snapshot — callers should
  * fall back to leaving `moveToSpecificIndex` unset rather than
@@ -115,14 +114,8 @@ export function resolveV3MessageUuid(
     }
     const messages = channelService.getSnapshot().messagesByChannel.get(channelUuid);
     if (!messages) return null;
-    for (const m of messages) {
-        // A reply also sent to the chat (MIP-2486) has a row there too.
-        if (!isInMainTimeline(m)) continue;
-        if (isPm) {
-            if (m.taskId === messageIdOrTaskId) return m.id;
-        } else {
-            if (m.seq === messageIdOrTaskId) return m.id;
-        }
-    }
-    return null;
+    // A reply also sent to the chat (MIP-2486) has a row there too.
+    const rows = messages.filter(isInMainTimeline);
+    const card = isPm ? rows.find((m) => m.taskId === messageIdOrTaskId) : undefined;
+    return (card ?? rows.find((m) => m.seq === messageIdOrTaskId))?.id ?? null;
 }

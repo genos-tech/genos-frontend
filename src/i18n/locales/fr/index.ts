@@ -1084,6 +1084,9 @@ export const fr: DeepPartial<FullMessages> = {
                 unknown: "Impossible de défaire cette modification.",
             },
         },
+        stepRejected: "Rejetée",
+        stepFailed: "Impossible d'effectuer cette action",
+        notPrepared: "La préparation a échoué : rien n'a été modifié.",
         toolNames: {
             search_knowledge_base: "Recherche dans votre espace de travail",
             search_past_conversations: "Recherche dans les conversations passées",
@@ -1213,6 +1216,7 @@ export const fr: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Ceci est archivé et en lecture seule. Désarchivez-le pour le modifier.",
             limitReachedInApp: "Vous avez atteint une limite du forfait de votre équipe.",
+            notInPlanInApp: "Non inclus dans le forfait de votre équipe.",
             limitReached:
                 "Vous avez atteint une limite de votre forfait. Voir Paramètres → Forfait et utilisation.",
             actionFailed: "Impossible d'effectuer cette action. Veuillez réessayer.",
@@ -6369,6 +6373,44 @@ export const fr: DeepPartial<FullMessages> = {
                     unpublishConfirm: "Rendre privée",
                 },
                 publish: {
+                    server: {
+                        planOk: "Offre Core ou supérieure",
+                        planNeeded: "La publication nécessite l’offre Core",
+                        emailOk: "E-mail vérifié",
+                        emailNeeded: "Vérifiez votre e-mail",
+                        ageOk: "Le compte a au moins {days} jours",
+                        ageNeeded: "Votre compte doit avoir {days} jours",
+                        handleOk: "Identifiant public choisi",
+                        handleNeeded: "Choisissez un identifiant public",
+                        detailsOk:
+                            "Titre, description, un tag, et aucune mention, image ni lien vers l’espace de travail",
+                        privateOk: "Aucun secret, e-mail, numéro de téléphone ni nom de collègue",
+                        scanOk: "Le contrôle de sécurité automatique n’a rien relevé",
+                        scanHeld:
+                            "Le contrôle de sécurité automatique a signalé le texte : un opérateur Genos le vérifiera avant qu’il soit répertorié",
+                        planProblem: "La publication nécessite l’offre Core ou supérieure.",
+                        emailProblem: "Vérifiez votre e-mail avant de publier.",
+                        ageProblem: "Votre compte doit avoir au moins {days} jours pour publier.",
+                        termsProblem:
+                            "Confirmez les conditions de contenu et la licence avant de publier.",
+                        handleProblem: "Choisissez un identifiant public.",
+                        addTitle: "Ajoutez un titre.",
+                        addDescription: "Ajoutez une description.",
+                        addTag: "Ajoutez au moins un tag.",
+                        emptyText: "Le texte de la compétence est vide.",
+                        noChips:
+                            "Une compétence publique ne peut pas contenir de mentions @ ou #. Retirez-les.",
+                        noMedia:
+                            "Une compétence publique ne peut pas contenir d’images ni de pièces jointes. Retirez-les.",
+                        noLinks:
+                            "Une compétence publique ne peut pas contenir de liens vers votre espace de travail. Retirez-les.",
+                        secret: "Le texte semble contenir un secret (une clé, un jeton ou un mot de passe).",
+                        emailAddress:
+                            "Le texte contient une adresse e-mail. Retirez-la avant de le rendre public.",
+                        phoneNumber:
+                            "Le texte contient un numéro de téléphone. Retirez-le avant de le rendre public.",
+                        teammate: "Le texte nomme une personne de votre équipe. Retirez le nom.",
+                    },
                     title: "Publier dans le Genos Hub",
                     body: "Toute personne connectée à Genos pourra lire, exécuter et copier cette compétence. Vérifiez la liste, puis confirmez.",
                     confirm: "Publier",
@@ -10311,6 +10353,15 @@ export const fr: DeepPartial<FullMessages> = {
                 handled: "Traité",
                 item_deleted: "Supprimé",
             },
+        },
+        filterLine: {
+            sent: "Non envoyé : {reason}",
+            saved: "Non enregistré : {reason}",
+            added: "Non ajouté : {reason}",
+            link: "un lien d’arnaque connu",
+            file: "un fichier dangereux",
+            word: "un mot non autorisé",
+            quoted: "« {found} »",
         },
         fold: {
             messageOne: "1 message de {name}",

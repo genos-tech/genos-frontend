@@ -184,10 +184,11 @@ describe("DevelopersPage", () => {
     // ── MCP ──────────────────────────────────────────────────────────
 
     // `fixtures/mcp_catalog_snapshot.json` is a copy (Prettier-formatted) of genos-api
-    // `origin/tests/fixtures/mcp_catalog_snapshot.json` (113 tools).
+    // `origin/tests/fixtures/mcp_catalog_snapshot.json`, without the tools whose switch is off in
+    // production (`upload_html_note`).
     // This repo cannot import that one: when the catalog changes, copy the file again and
     // `MCP_TOOLS` changes with it (MIP-2309: the page listed 85 of 110 and the home page said
-    // "85 tools"). Switch-gated tools are listed too: the switches are on in production.
+    // "85 tools"). The other switch-gated tools are listed: their switches are on in production.
     const MCP_CATALOG = {
         read: mcpSnapshot.filter((t) => !t.write).map((t) => t.name),
         write: mcpSnapshot.filter((t) => t.write).map((t) => t.name),
@@ -214,9 +215,9 @@ describe("DevelopersPage", () => {
         ]);
     });
 
-    it("lists as many tools as the snapshot has (113)", () => {
+    it("lists as many tools as production offers (118)", () => {
         renderPage();
-        expect(mcpTable()).toHaveLength(113);
+        expect(mcpTable()).toHaveLength(118);
     });
 
     it("says every destructive tool needs the destructive opt-in", () => {
@@ -314,6 +315,7 @@ describe("DevelopersPage", () => {
             "delete_milestone",
             "delete_sprint",
             "manage_project_members",
+            "manage_group_access",
             "approve_join_request",
             "delete_note",
             "delete_note_folder",

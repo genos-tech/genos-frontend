@@ -1,7 +1,7 @@
 /**
  * A refused approval of a chat write in the step list (MIP-3582). The server sends the reason as
  * a code beside its English sentence (`error_code` on `tool_call_error`); the row says it in the
- * person's language. With no code, or one this client has no words for, it shows the sentence.
+ * person's language. With no code, or one this client has no words for, it says the action failed.
  */
 
 import { CssVarsProvider } from "@mui/joy/styles";
@@ -101,10 +101,11 @@ describe("a refused chat write in the step list", () => {
     );
 
     it.each([undefined, "a_code_from_later", "toString", "__proto__", ""])(
-        "shows the server's sentence for the code %s",
+        "says the action failed for the code %s",
         (error_code) => {
             show(refused({ error_code }), "ja");
-            expect(screen.getByText(`${label("ja")}: ${SENTENCE}`)).toBeTruthy();
+            const words = ja.agentApproval!.stepFailed as string;
+            expect(screen.getByText(`${label("ja")}: ${words}`)).toBeTruthy();
         }
     );
 });

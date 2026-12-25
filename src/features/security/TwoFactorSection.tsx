@@ -34,6 +34,7 @@ import { ModalFrame } from "../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../context/authState";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
+import { inWebPart } from "../webPart/webPart";
 import { groupKey } from "./groupKey";
 import { QrCode } from "./QrCode";
 
@@ -518,14 +519,17 @@ export const TwoFactorSection = () => {
                             >
                                 {copied === "codes" ? m.setup.copied : m.setup.copyAll}
                             </Button>
-                            <Button
-                                size="sm"
-                                startDecorator={<DownloadRoundedIcon />}
-                                variant="soft"
-                                onClick={download}
-                            >
-                                {m.setup.download}
-                            </Button>
+                            {/* The phone app has no place to put the file (MIP-3500). */}
+                            {!inWebPart() && (
+                                <Button
+                                    size="sm"
+                                    startDecorator={<DownloadRoundedIcon />}
+                                    variant="soft"
+                                    onClick={download}
+                                >
+                                    {m.setup.download}
+                                </Button>
+                            )}
                         </Stack>
                         <Checkbox
                             checked={saved}

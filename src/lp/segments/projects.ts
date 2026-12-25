@@ -98,12 +98,10 @@ export const projects: SegmentConfig = {
             "GitHub PRのコメント、ファイル、レビュー、コミットの読み取り（Pro以上、GitHub連携時）",
             "マイルストーン、タスクツリー、依存関係を含む計画の承認付き作成（Pro以上。Coreは1件ずつ）",
             "出典リンク付きAI回答と長文要約",
+            "スキル：よく使う指示を保存して、スケジュールで実行する（Core以上）",
             "チャットの返信下書き（送信するのはあなた）",
         ],
-        coming: [
-            "AIへの質問にPDFや画像を直接添付する",
-            "ルーティン：よく使う指示を保存して、スケジュールで実行する",
-        ],
+        coming: ["AIへの質問にPDFや画像を直接添付する"],
         audience: {
             title: "変更が多く、判断理由と実行が離れやすいプロジェクトへ。",
             items: [
@@ -240,12 +238,10 @@ export const projects: SegmentConfig = {
             "Read selected GitHub pull-request comments, files, reviews, and commits (Pro and up, with GitHub connected)",
             "Create an approved plan containing a milestone, task tree, and dependencies (Pro and up; on Core, one task per approval)",
             "Receive source-linked AI answers and summarize long content",
+            "Skills: save an instruction and run it on a schedule (Core and up)",
             "Reply drafts in chat (you press send)",
         ],
-        coming: [
-            "Attach a PDF or image directly to an AI question",
-            "Routines: save an instruction and run it on a schedule",
-        ],
+        coming: ["Attach a PDF or image directly to an AI question"],
         audience: {
             title: "For projects where decisions change quickly and execution loses the reason behind them.",
             items: [

@@ -128,7 +128,7 @@ export const SchedulesUpgradePrompt = memo(({ hasKept, onNavigateAway }: Props) 
                     {s.upgradeTitle}
                 </Typography>
                 <Chip color="primary" size="sm" variant="soft">
-                    {s.upgradeChip}
+                    {canBuyHere() ? s.upgradeChip : t.app.snackbar.notInPlanInApp}
                 </Chip>
             </Box>
             <Typography sx={{ ...type("body-sm"), color: g.text.secondary }}>

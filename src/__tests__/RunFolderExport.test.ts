@@ -262,6 +262,21 @@ describe("runFolderExport", () => {
         expect(result.imagesIncluded).toBe(1);
     });
 
+    it("fetches a picture from another site without this session's credentials", async () => {
+        const href = "https://pictures.example.com/shot.png";
+        mockedBulk.mockResolvedValue([{ noteId: 10, title: "A", body: [image(href)] }]);
+
+        const result = await runFolderExport({
+            plan: planFor([folder(1, "Roadmap")], [meta(10, "A", { folderId: 1 })]),
+            source: "personal",
+            myself,
+            accessToken: "tok",
+        });
+
+        expect(vi.mocked(fetch).mock.calls).toEqual([[href]]);
+        expect(result.imagesIncluded).toBe(1);
+    });
+
     it("still exports a note whose image can't be downloaded", async () => {
         vi.stubGlobal(
             "fetch",

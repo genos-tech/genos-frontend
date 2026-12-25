@@ -152,12 +152,14 @@ export const CreditBalance = ({ credits, hideUpgradeNote, tier }: Props) => {
 
             {(empty || low) && (
                 <Typography level="body-xs" sx={{ color: "warning.plainColor" }}>
-                    {fmt(
-                        empty
-                            ? t.settings.llmModel.creditsEmptyWarning
-                            : t.settings.llmModel.creditsLowWarning,
-                        { when: resetLabel.toLowerCase() }
-                    )}
+                    {empty && !canBuyHere()
+                        ? t.app.snackbar.limitReachedInApp
+                        : fmt(
+                              empty
+                                  ? t.settings.llmModel.creditsEmptyWarning
+                                  : t.settings.llmModel.creditsLowWarning,
+                              { when: resetLabel.toLowerCase() }
+                          )}
                 </Typography>
             )}
 

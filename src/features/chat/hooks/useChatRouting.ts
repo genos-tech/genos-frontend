@@ -403,7 +403,7 @@ export const useChatRouting = ({ useCM, useTM, myself, isActiveRoute }: UseChatR
                                     ? (resolveV3MessageUuid(chatId, messageId, isPm) ?? undefined)
                                     : undefined
                                 : isValidChat
-                                  ? (resolveV3MessageUuid(chatId, threadId, isPm) ?? undefined)
+                                  ? (resolveV3ThreadRootUuid(chatId, threadId, isPm) ?? undefined)
                                   : undefined;
                         useCM.setCurrentMainChat({
                             ...newChat,

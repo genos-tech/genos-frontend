@@ -170,19 +170,6 @@ export const registerPushSubscription = async (
     }
 };
 
-export const deletePushSubscription = async (
-    accessToken: string | null | undefined,
-    endpoint: string
-): Promise<void> => {
-    const api = authApi(accessToken);
-    if (!api) return;
-    try {
-        await api.delete("/user/push-subscriptions/", { data: { endpoint } });
-    } catch (err) {
-        console.warn("[notifications] deletePushSubscription failed", err);
-    }
-};
-
 // Best-effort "THIS DEVICE has a visible tab" heartbeat. The server
 // records it against the device id with a short TTL, so the dispatcher
 // suppresses push for this device only — the tab you're looking at shows

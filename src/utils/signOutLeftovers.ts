@@ -16,6 +16,7 @@ import {
     stopKeepingUnsavedBodies,
     UNSAVED_TASK_BODY_PREFIX,
 } from "../features/tasks/services/unsavedTaskBody";
+import { unsubscribeFromPush } from "../services/notifications/pushSubscription";
 
 // Exact keys: the chat thread memory (which thread the person had open), the
 // per-browser device id that ties a push subscription to this device, and the
@@ -49,7 +50,8 @@ export const clearSignOutLocalStorage = (): void => {
 
 /**
  * Local storage plus the IndexedDB cache (team stores and every per-document
- * Yjs database). Never throws: a wipe that cannot finish must not keep
+ * Yjs database), and the browser's push subscription: a push shows message text
+ * and comes without a session. Never throws: a wipe that cannot finish must not keep
  * someone signed in on a screen that says they are not.
  *
  * Every caller has emptied `isSigningIn` first. Once it says "yes" again the storage belongs to
@@ -59,9 +61,11 @@ export const clearSignOutLeftovers = async (): Promise<void> => {
     if (isBrowserSignedIn()) return;
     closeLocalCache();
     clearSignOutLocalStorage();
+    const unsubscribed = unsubscribeFromPush();
     try {
         await DatabaseUtils.wipeLocalCache(isBrowserSignedIn);
     } catch (error) {
         console.error("Could not clear the local cache on sign-out:", error);
     }
+    await unsubscribed;
 };

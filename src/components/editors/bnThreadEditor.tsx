@@ -14,6 +14,8 @@ import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { appDraftKey, sendWithAppDraft } from "../../features/chat/appDrafts/appDraftStore";
 import { AppDraftStrip } from "../../features/chat/appDrafts/AppDraftStrip";
 import { getFirstLine } from "../../features/chat/utils/common";
+import { FilterLine } from "../../features/safety/filterLine/FilterLine";
+import { refusalOf } from "../../features/safety/filterLine/textRefusal";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
 import { useAnchorClickIntercept } from "../../hooks/common/useAnchorClickIntercept";
@@ -134,6 +136,8 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
     // "Also send to <chat>": off for each reply. The ref is what `submit` reads, so a send
     // fired from a stale closure still sees the box as it is now.
     const threadKey = `${thread.chatId}:${thread.threadId}`;
+    const threadKeyRef = useRef(threadKey);
+    threadKeyRef.current = threadKey;
     const [alsoSendFor, setAlsoSendFor] = useState<string | null>(null);
     const alsoSendForRef = useRef(alsoSendFor);
     const chooseAlsoSend = (key: string | null) => {
@@ -184,7 +188,7 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                 ? `thread:${thread.chatType}:${thread.chatId}:${thread.threadId}`
                 : null,
         onLinesChange: setNumEditorLines,
-        submit: async (content) => {
+        submit: async (content, answer) => {
             // v3 cutover. The legacy `socket.emit("thread_message", POST,
             // ...)` + manual optimistic append + addThreadMessage IDB
             // write is replaced by `channelService.send(channelUuid,
@@ -235,8 +239,11 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                 return true;
             } catch (e) {
                 console.error("[bnThreadEditor] channelService.send failed:", e);
-                emitRequestError("messageSendFailed");
-                if (alsoInChannel) chooseAlsoSend(sentFor);
+                const refusal = refusalOf(e);
+                if (refusal) answer.refused(refusal);
+                else emitRequestError("messageSendFailed");
+                // Not over the tick of a thread opened meanwhile (MIP-3755).
+                if (alsoInChannel && threadKeyRef.current === sentFor) chooseAlsoSend(sentFor);
                 return false;
             }
         },
@@ -371,6 +378,7 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                         />
                     </BlockNoteView>
                 </Box>
+                <FilterLine place={composer.linePlace} />
                 {canAlsoSend && (
                     <Checkbox
                         checked={alsoSendFor === threadKey}
