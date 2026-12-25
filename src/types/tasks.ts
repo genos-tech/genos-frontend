@@ -328,6 +328,9 @@ export type TaskProps = {
         // even after the source branch has been deleted (typical
         // post-merge cleanup).
         isAutoLinked?: boolean;
+        // True when the app found this address in the description and the person who had the
+        // task open did not write it there. The server does nothing on GitHub for such a link.
+        foundInText?: boolean;
     }[];
     attachments: AttachmentFileProps[];
     parentTaskId: number | null;
