@@ -10359,6 +10359,18 @@ export const fr: DeepPartial<FullMessages> = {
             cropped: "une photo recadrée impossible à traiter (enregistrez-la d’abord en JPEG)",
             quoted: "« {found} »",
         },
+        words: {
+            title: "Mots autorisés",
+            hint: "Le filtre de mots les laisse passer dans cette équipe.",
+            input: "Mot ou expression",
+            add: "Autoriser",
+            remove: "Retirer {word}",
+            none: "Aucun mot autorisé pour l’instant.",
+            loadFailed: "Les mots autorisés n’ont pas été chargés.",
+            addFailed: "Le mot n’a pas été ajouté. Réessayez.",
+            removeFailed: "« {word} » est toujours autorisé. Réessayez.",
+            full: "La liste est pleine. Retirez d’abord un mot.",
+        },
         fold: {
             messageOne: "1 message de {name}",
             messageMany: "{count} messages de {name}",

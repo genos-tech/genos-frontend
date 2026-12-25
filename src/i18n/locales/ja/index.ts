@@ -10173,6 +10173,18 @@ export const ja: DeepPartial<FullMessages> = {
             cropped: "処理できないトリミングされた写真（先にJPEGで書き出してください）",
             quoted: "「{found}」",
         },
+        words: {
+            title: "許可する単語",
+            hint: "このチームでは、これらの語は単語フィルターを通ります。",
+            input: "単語またはフレーズ",
+            add: "許可",
+            remove: "{word} を削除",
+            none: "許可している単語はまだありません。",
+            loadFailed: "許可する単語の一覧を読み込めませんでした。",
+            addFailed: "追加できませんでした。もう一度お試しください。",
+            removeFailed: "「{word}」は許可されたままです。もう一度お試しください。",
+            full: "一覧がいっぱいです。先にいずれかを削除してください。",
+        },
         fold: {
             messageOne: "{name} さんのメッセージ 1 件",
             messageMany: "{name} さんのメッセージ {count} 件",
