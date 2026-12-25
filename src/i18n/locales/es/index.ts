@@ -5007,6 +5007,8 @@ export const es: DeepPartial<FullMessages> = {
                     error: "No se pudo cargar Hoy.",
                     retry: "Reintentar",
                     unavailable: "Hoy aún no está disponible en este servidor.",
+                    updating: "Actualizando",
+                    stale: "No se pudo actualizar. Esto se cargó {time}.",
                 },
             },
             tabMilestones: "Hitos",

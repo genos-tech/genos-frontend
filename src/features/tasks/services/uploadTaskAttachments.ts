@@ -30,6 +30,10 @@ export type UploadedTaskAttachment = {
     attachment_id: number;
     // Typed File to match AttachmentFileProps.file (a stored path string at runtime).
     attached_file: File;
+    /** The stored file's path and `/media/` address, as `attachments=meta` gives them. */
+    file?: string;
+    file_url?: string;
+    /** An API that answers with the bytes, in place of the two above. */
     file_base64?: string;
     name: string;
     attached_type: string;

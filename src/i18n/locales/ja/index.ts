@@ -9038,6 +9038,8 @@ export const ja: DeepPartial<FullMessages> = {
                     error: "今日を読み込めませんでした。",
                     retry: "再試行",
                     unavailable: "このサーバーではまだ今日を表示できません。",
+                    updating: "更新中",
+                    stale: "更新できませんでした。{time}に読み込んだ内容です。",
                 },
             },
             tabMilestones: "マイルストーン",

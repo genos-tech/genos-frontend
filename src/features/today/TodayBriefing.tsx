@@ -11,8 +11,9 @@ import OutboxRoundedIcon from "@mui/icons-material/OutboxRounded";
 import PersonAddAlt1RoundedIcon from "@mui/icons-material/PersonAddAlt1Rounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
-import { Box, IconButton, Typography } from "@mui/joy";
+import { Box, Button, IconButton, Typography } from "@mui/joy";
 
+import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { AppTooltip } from "../../components/ui/AppTooltip";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { useHashMentionData } from "../../context/HashMentionDataContext";
@@ -219,9 +220,11 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                         : a.sinceFirst}
                 </Typography>
             </Box>
-            <AppTooltip title={a.refresh}>
+            <AppTooltip title={view.updating ? a.states.updating : a.refresh}>
                 <IconButton
                     aria-label={a.refresh}
+                    // Also the sign that a newer answer is on its way (MIP-3884).
+                    loading={view.updating}
                     size="sm"
                     sx={{ minWidth: 44, minHeight: 44 }}
                     variant="plain"
@@ -230,6 +233,9 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                     <RefreshRoundedIcon />
                 </IconButton>
             </AppTooltip>
+            <Box aria-live="polite" data-testid="today-updating-words" sx={visuallyHidden}>
+                {view.updating ? a.states.updating : ""}
+            </Box>
         </Box>
     );
 
@@ -238,7 +244,7 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
         body = <TodaySkeleton label={a.states.loading} />;
     } else if (view.status === "unavailable") {
         body = <EmptyState size="sm" title={a.states.unavailable} />;
-    } else if (view.status === "error" || !view.data) {
+    } else if (!view.data) {
         body = (
             <EmptyState
                 action={{ label: a.states.retry, onClick: view.refresh }}
@@ -453,6 +459,31 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
         const quiet = total(d) === 0;
         body = (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                {view.status === "error" ? (
+                    <Box
+                        role="alert"
+                        sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}
+                    >
+                        <Typography level="body-sm" sx={{ color: g.danger.text }}>
+                            {view.loadedAt
+                                ? fmt(a.states.stale, {
+                                      time: formatAgentWhen(
+                                          new Date(view.loadedAt).toISOString(),
+                                          locale
+                                      ),
+                                  })
+                                : a.states.error}
+                        </Typography>
+                        <Button
+                            size="sm"
+                            sx={{ minHeight: 44 }}
+                            variant="outlined"
+                            onClick={view.refresh}
+                        >
+                            {a.states.retry}
+                        </Button>
+                    </Box>
+                ) : null}
                 <TodaySummary anchors={anchors} copy={a} data={d} />
                 {extra}
                 {quiet ? (
