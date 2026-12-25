@@ -54,6 +54,7 @@ export const safety = {
         failed: "The block did not work. Try again.",
         limit: "You have blocked as many people as you can. Unblock someone in Settings → Security.",
         unblock: "Unblock",
+        youBlocked: "You blocked {name}.",
         listTitle: "Blocked people",
         since: "Since {date}",
         none: "You haven't blocked anyone.",

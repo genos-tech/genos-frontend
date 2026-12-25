@@ -10288,6 +10288,7 @@ export const fr: DeepPartial<FullMessages> = {
             failed: "Le blocage n'a pas fonctionné. Réessayez.",
             limit: "Vous avez atteint le nombre maximal de personnes bloquées. Débloquez quelqu'un dans Paramètres → Sécurité.",
             unblock: "Débloquer",
+            youBlocked: "Vous avez bloqué {name}.",
             listTitle: "Personnes bloquées",
             since: "Depuis le {date}",
             none: "Vous n'avez bloqué personne.",
