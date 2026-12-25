@@ -15,6 +15,7 @@ import {
 } from "../../features/tasks/services/taskSaveFields";
 import { TaskSaveRefusedError } from "../../features/tasks/services/taskSaveRefusedError";
 import {
+    earlierTaskBodySave,
     trackTaskBodySave,
     unsavedBodyRepairOf,
 } from "../../features/tasks/services/unsavedTaskBody";
@@ -186,13 +187,20 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // Read now too: a save that answers during the wait below is no longer in flight
             // by the time this one compares, and this copy's record is from before it.
             const alsoSend = fieldsInFlight(Number(baseTaskContent.id));
-            const repair = unsavedBodyRepairOf(Number(baseTaskContent.id));
-            if (repair) await repair;
+            // Files another save is uploading stay with it. Read before any wait below.
             const uploadKey = (id: number) => `${baseTaskContent.id}:${id}`;
             if (baseTaskContent.attachments?.some((a) => a.attachment_id < 0)) {
                 baseTaskContent.attachments = baseTaskContent.attachments.filter(
                     (a) => !uploadingRef.current.has(uploadKey(a.attachment_id))
                 );
+            }
+            const repair = unsavedBodyRepairOf(Number(baseTaskContent.id));
+            if (repair) await repair;
+            // The body of a task being left goes after the save on its way, so that the newer
+            // text is the one stored (MIP-3899).
+            if (taskSwitched && sendContent) {
+                let earlier;
+                while ((earlier = earlierTaskBodySave(Number(baseTaskContent.id)))) await earlier;
             }
 
             // Snapshot of negative-id rows being sent up — anything
