@@ -148,7 +148,7 @@ describe("no mark where there was no edit", () => {
                 edited_arguments: { tags: ["nope"] },
             }),
         ]);
-        expect(screen.getByText(/Unknown tag: nope/)).toBeTruthy();
+        expect(screen.getByText(/Couldn't complete that action/)).toBeTruthy();
         expect(screen.queryByText("Edited")).toBeNull();
         expect(screen.queryByText(/Tags: nope/)).toBeNull();
     });

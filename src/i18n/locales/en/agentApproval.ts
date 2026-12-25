@@ -423,6 +423,7 @@ export const agentApproval = {
     },
     // A step in the step list that ended without its change (MIP-3758).
     stepRejected: "Rejected",
+    stepFailed: "Couldn't complete that action",
     notPrepared: "This couldn't be prepared, so nothing was changed.",
     // Friendly, non-technical labels for every agent tool, keyed by the
     // backend `tool_name`. Used for the in-flight tool-progress strip
