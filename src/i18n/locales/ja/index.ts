@@ -6989,6 +6989,16 @@ export const ja: DeepPartial<FullMessages> = {
             emptyResponse: "Genos の回答が空でした。もう一度質問してください。",
             stepLimit:
                 "Genos はステップ数の上限内に回答を終えられませんでした。内容を絞って質問してください。",
+            badToolCall:
+                "Genos は回答に必要な処理を、再試行しても組み立てられませんでした。内容をより簡単にするか、絞って質問してください。",
+            modelStopped:
+                "Genos は再試行しても回答を返さずに停止しました。少し時間をおいて、もう一度質問してください。",
+            promptBlocked:
+                "安全性チェックによりこの質問はブロックされました。言い方を変えるか、より具体的に質問してください。",
+            lengthLimit:
+                "Genos は回答を書く前に長さの上限に達しました。内容を絞って質問してください。",
+            conversationTooLong:
+                "この会話は長くなりすぎて、Genos は回答できません。新しい会話を始めるか、内容を絞って質問してください。",
         },
         dropped: {
             message:
