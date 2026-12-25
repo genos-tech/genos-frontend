@@ -1,6 +1,8 @@
 import { Box, Sheet } from "@mui/joy";
 
 import { LoadingIndicator } from "../../../../../components/ui/misc/LoadingIndicator";
+import { AppWaiting } from "../../../../webPart/AppWaiting";
+import { waitsLikeApp } from "../../../../webPart/waitingState";
 
 // Loading state for the task / milestone / create panes.
 //
@@ -32,6 +34,7 @@ type TaskPaneLoadingProps = {
 };
 
 export const TaskPaneLoading = ({ isDark, label, fadeInDelayMs }: TaskPaneLoadingProps) => {
+    if (waitsLikeApp()) return <AppWaiting label={label} />;
     return (
         <Sheet
             aria-busy="true"

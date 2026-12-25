@@ -5,6 +5,7 @@ import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { ProjectManagementState } from "../../../hooks/common/useProjectManagement";
 import { TaskManagementState } from "../../../hooks/tasks/useTaskManagement";
 import { findProject, useArchiveState } from "../../archive/archiveState";
+import { inWebPart } from "../../webPart/webPart";
 
 type UseTaskRoutingProps = {
     usePM: ProjectManagementState;
@@ -177,10 +178,14 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
 
                 // Use loadTask which will properly fetch and set the task
                 useTM.loadTask(projectId, taskId).finally(() => {
-                    setTimeout(() => {
-                        isNavigatingFromUrl.current = false;
-                        useTM.setIsTaskPreviewVisible(true);
-                    }, 100);
+                    setTimeout(
+                        () => {
+                            isNavigatingFromUrl.current = false;
+                            useTM.setIsTaskPreviewVisible(true);
+                        },
+                        // A page of the phone app has no screen before it to settle (MIP-3743).
+                        inWebPart() ? 0 : 100
+                    );
                 });
             } else {
                 // The shown task under another project: the link is the newest word on

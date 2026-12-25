@@ -29,6 +29,7 @@ import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
 import { resyncActivities } from "../../features/chat/services/resyncActivities";
 import { refreshLiveHuddles } from "../../features/huddle/liveHuddles";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { askWhen, useAskWhen } from "../../features/webPart/askWhen";
 import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSocketTokenRebind";
 import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
@@ -87,9 +88,11 @@ export function useChannelServiceBootstrap(
     // replaces a refused one knows it follows a gap.
     const connectedFor = useRef("");
 
+    // In a screen of the phone app the socket and its loads wait until it is drawn (MIP-3743).
+    const wanted = useAskWhen("live");
     useEffect(() => {
         const token = tokenRef.current;
-        if (!token) {
+        if (!token || !wanted) {
             // Not signed in — leave the service idle. Any prior socket
             // gets cleaned up by the unmount path of the previous run.
             return;
@@ -264,7 +267,7 @@ export function useChannelServiceBootstrap(
         // decides which `team:{id}` room the v3 connect handler joins.
         // Left out, a team switch kept the connection in the previous
         // team's room and re-hydrated its channels from IDB.
-    }, [hasToken, userId, teamId, socketGeneration]);
+    }, [hasToken, userId, teamId, socketGeneration, wanted]);
 
     // No token can be got (the API is unreachable at page load): read the cached chats now,
     // so the list keeps them (MIP-3680). With a token, the effect below reads them. Not over
@@ -293,11 +296,18 @@ export function useChannelServiceBootstrap(
         // Reminders come from the server every time — they are never
         // cached, never broadcast, and a reminder the user cannot see is
         // one they set twice.
-        void channelService.hydrateFromIDB().then(() => {
-            void channelService.fetchPins();
-            void channelService.fetchActiveFlags();
-            void channelService.fetchReminders();
-        });
+        const hydrated = channelService.hydrateFromIDB();
+        // The cache is read at once (the workspace's start waits for it); what the server says
+        // about it is for a chat, so a phone app screen asks once it is drawn (MIP-3743).
+        return askWhen(
+            "live",
+            () =>
+                void hydrated.then(() => {
+                    void channelService.fetchPins();
+                    void channelService.fetchActiveFlags();
+                    void channelService.fetchReminders();
+                })
+        );
     }, [sessionKey, userId, teamId]);
 
     return { socket };
