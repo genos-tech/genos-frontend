@@ -23,6 +23,7 @@ import { SignUpForm } from "./features/admin/components/SignUpForm";
 import { VerifyEmailHandler } from "./features/admin/components/VerifyEmailHandler";
 import { RootGate } from "./features/admin/RootGate";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
+import { KeptPage } from "./features/webPart/KeptPage";
 import { preloadWebPartScreen } from "./features/webPart/preloadScreen";
 import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
@@ -31,7 +32,7 @@ import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscr
 import { startStoredCodeCleanup } from "./services/notifications/storedCode";
 import { startLongTaskObserver } from "./services/perfObserver";
 import { startLabellingExternalLinks } from "./utils/labelExternalLinks";
-import { lazyScreen } from "./utils/preloadableLazy";
+import { lazyScreen, screenWhenLoaded } from "./utils/preloadableLazy";
 
 import { App } from "./App";
 import { AuthLayout } from "./AuthLayout";
@@ -98,8 +99,9 @@ const GenosAccessibilityPage = lazyScreen(
 const GenosChangelogPage = lazyScreen(() => import("./lp/ChangelogPage"), PublicPageLoadFailed);
 
 // A screen of the Genos phone app opens its web part here (MIP-3500). No such address in a browser.
-const WebPartEntry = lazyScreen(
-    () => import("./features/webPart/WebPartEntry"),
+// Not `lazy()`: behind a fallback the token is asked for about 300 ms later (MIP-3743).
+const WebPartEntry = screenWhenLoaded(
+    () => import("./features/webPart/WebPartEntry").then((module) => module.default),
     PublicPageLoadFailed
 );
 
@@ -153,6 +155,8 @@ const publicSegmentPage = (segment: SegmentKey) => (
 const tree = (
     <Router>
         <AnalyticsRouteGate />
+        {/* The phone app sends its one web view from page to page (MIP-3847). */}
+        {hasApp() && <KeptPage />}
         <LangPathRoutes>
             {/* Public company / marketing page. Fully isolated from the auth
                 stack: no AuthProvider, no guards, no redirects. */}
@@ -233,9 +237,7 @@ const tree = (
             {/* One manual topic (MIP-2331), rendered from src/manual/manual.<lang>.json. */}
             <Route element={publicPage(GenosDocsPage)} path="/docs/:topic" />
 
-            {hasApp() && (
-                <Route element={publicPage(WebPartEntry)} path={`${WEB_PART_PREFIX}/*`} />
-            )}
+            {hasApp() && <Route element={<WebPartEntry />} path={`${WEB_PART_PREFIX}/*`} />}
 
             {/* All routes that need authentication context. */}
             <Route element={<AuthLayout />}>

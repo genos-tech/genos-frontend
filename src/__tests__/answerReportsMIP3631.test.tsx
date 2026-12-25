@@ -144,6 +144,20 @@ describe("the card", () => {
         );
     });
 
+    it("shows a reported answer as stored, with where its links go, and the question", async () => {
+        reports[`r${id}`] = report(`r${id}`, {
+            item: { kind: "assistant_answer", runId: "run-1" },
+            reportedPerson: null,
+            canDeleteItem: false,
+            copy: { question: "Where do I sign in?", text: "[Sign in](https://evil.example/x)" },
+        });
+        renderCard();
+        const card = await screen.findByTestId("report-card");
+        expect(within(card).getByText("Genos")).toBeTruthy();
+        expect(within(card).getByText("Where do I sign in?")).toBeTruthy();
+        expect(within(card).getByText("[Sign in](https://evil.example/x)")).toBeTruthy();
+    });
+
     it.each([
         ["Handled", "handled"],
         ["No action", "kept"],

@@ -1129,6 +1129,8 @@ export const useSpotlight = ({
                 askedQuery: result.title || "",
                 answer: result.answer_text || "",
                 answerSources: result.answer_sources || [],
+                // The id of a collected answer is `spotlight_answer:<run id>`.
+                reportRunId: result.entity_id?.replace(/^spotlight_answer:/, ""),
             });
             setHistoryMode("closed");
             setHistoryDetail(null);

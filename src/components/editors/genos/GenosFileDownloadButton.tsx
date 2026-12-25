@@ -1,6 +1,5 @@
 import { blockHasType } from "@blocknote/core";
 import {
-    FileDownloadButton,
     useBlockNoteEditor,
     useComponentsContext,
     useDictionary,
@@ -8,14 +7,13 @@ import {
 } from "@blocknote/react";
 import { RiDownload2Fill } from "react-icons/ri";
 
-import { downloadFile, upgradeInsecureUrl } from "../../../utils/downloadUtils";
-import { isProtectedMediaUrl } from "../../../utils/mediaAuth";
+import { downloadFile } from "../../../utils/downloadUtils";
 
 /**
- * The download button of a selected file block in a document. BlockNote's own opens the address
- * the editor shows the file from, which for one of our pictures is a copy held by this page. One
- * of our files is saved from its real address, with the session's token and under its name
- * (MIP-3744); any other keeps BlockNote's button.
+ * The download button of a selected file block, in every editor. It saves the file under its
+ * name (`downloadFile`, from the block's real address, with the session's token for our own
+ * files), whatever its type: a file is never opened as a page. Use this in place of BlockNote's
+ * `FileDownloadButton`.
  */
 export const GenosFileDownloadButton = () => {
     const dict = useDictionary();
@@ -36,7 +34,7 @@ export const GenosFileDownloadButton = () => {
     });
 
     const url = String((block?.props as { url?: string } | undefined)?.url ?? "");
-    if (!block || !isProtectedMediaUrl(upgradeInsecureUrl(url))) return <FileDownloadButton />;
+    if (!block || !url) return null;
 
     const tooltips = dict.formatting_toolbar.file_download.tooltip;
     const label = tooltips[block.type] || tooltips["file"];

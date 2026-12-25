@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useOptionalAccessToken } from "../../../context/authState";
 import { emitTaskTouched } from "../../tasks/services/taskEvents";
+import { inWebPart } from "../../webPart/webPart";
 import { announceQuestionsChanged, onQuestionsChanged } from "../agentQuestionsEvent";
 import {
     answerAgentQuestion,
@@ -47,7 +48,8 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
     const latest = useRef(0);
 
     const refresh = useCallback(async () => {
-        if (!teamId) return;
+        // A screen of the phone app has no inbox, nor its badge (MIP-3743).
+        if (!teamId || inWebPart()) return;
         const ticket = ++latest.current;
         const next = await loadAgentQuestions(accessToken, teamId);
         if (next === null || ticket !== latest.current) return;

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Box } from "@mui/joy";
 import { Socket } from "socket.io-client";
 
@@ -12,6 +13,8 @@ import { UserProps } from "../../../../types/admin";
 import { ChatProps, MessageProps, ThreadMessageProps, ThreadProps } from "../../../../types/chat";
 import { ArchivedBanner } from "../../../archive/ArchivedBanner";
 import { useIsChatArchived } from "../../../archive/archiveState";
+import { BlockedChatNotice } from "../../../safety/BlockedChatNotice";
+import { useBlockedPartner } from "../../../safety/useBlockedPartner";
 
 interface ChatEditorSectionProps {
     useCM: ChatManagementState;
@@ -57,6 +60,14 @@ export const ChatEditorSection = ({
     // An archived group chat (or project chat) takes no message, so its composer is replaced by the
     // read-only notice (MIP-1693). The thread belongs to the chat, so it is covered too.
     const archived = useIsChatArchived(chat as ChatProps);
+    // A direct chat with somebody the reader blocked has no text box (MIP-3864): nothing is sent to
+    // them by mistake. A message already being edited keeps its editor.
+    const blocked = useBlockedPartner(chat);
+    const closedByBlock = blocked !== null && !isInEdit;
+    // A file dropped on such a chat must not wait for the text box to come back.
+    useEffect(() => {
+        if (closedByBlock && pendingFiles?.length) clearPendingFiles?.();
+    }, [closedByBlock, pendingFiles, clearPendingFiles]);
     if (archived) {
         return (
             <Box sx={{ paddingLeft: 1, paddingRight: 1, paddingBottom: 1 }}>
@@ -64,6 +75,13 @@ export const ChatEditorSection = ({
                     kind="chat"
                     projectChat={(chat as ChatProps).project?.projectId != null}
                 />
+            </Box>
+        );
+    }
+    if (closedByBlock) {
+        return (
+            <Box sx={{ paddingLeft: 1, paddingRight: 1, paddingBottom: 1 }}>
+                <BlockedChatNotice person={blocked} />
             </Box>
         );
     }

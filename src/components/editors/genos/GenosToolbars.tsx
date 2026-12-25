@@ -7,7 +7,6 @@ import {
     CreateLinkButton,
     FileCaptionButton,
     FileDeleteButton,
-    FileDownloadButton,
     FilePreviewButton,
     FileRenameButton,
     FileReplaceButton,
@@ -165,7 +164,7 @@ export const GenosChatToolbar = ({
         <FileCaptionButton key={"fileCaptionButton"} />
         <FileReplaceButton key={"replaceFileButton"} />
         <FileDeleteButton key={"fileDeleteButton"} />
-        <FileDownloadButton key={"fileDownloadButton"} />
+        <GenosFileDownloadButton key={"fileDownloadButton"} />
         <FilePreviewButton key={"filePreviewButton"} />
         <FileRenameButton key={"fileRenameButton"} />
 

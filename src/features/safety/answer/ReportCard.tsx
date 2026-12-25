@@ -168,11 +168,16 @@ export const ReportCard = (props: Props) => {
     );
 };
 
-const quoteOf = (report: ReportDetail) => ({
-    author: report.reportedPerson?.name ?? "",
-    time: report.copy?.sentAt ? extractYYYYMMDDHHMM(report.copy.sentAt) : undefined,
-    text: report.copy ? copyText(report.copy) : "",
-});
+const quoteOf = (report: ReportDetail) => {
+    // Genos wrote an answer, whoever asked for it. Its text is shown as stored, markdown and all:
+    // whoever answers must see where a link in it goes.
+    const isAnswer = report.item.kind === "assistant_answer";
+    return {
+        author: isAnswer ? "Genos" : (report.reportedPerson?.name ?? ""),
+        time: report.copy?.sentAt ? extractYYYYMMDDHHMM(report.copy.sentAt) : undefined,
+        text: report.copy ? copyText(report.copy) : "",
+    };
+};
 
 const Copy = ({ report }: { report: ReportDetail }) => {
     const { t } = useTranslation(withSafety);
@@ -186,6 +191,15 @@ const Copy = ({ report }: { report: ReportDetail }) => {
     }
     return (
         <Box sx={{ mt: 1 }}>
+            {report.copy.question && (
+                <Box sx={{ mb: 0.75 }}>
+                    <ReportQuote
+                        author={t.safety.answer.question}
+                        moreLabel={t.safety.answer.more}
+                        text={report.copy.question}
+                    />
+                </Box>
+            )}
             <ReportQuote {...quoteOf(report)} moreLabel={t.safety.answer.more} />
             {files.map((file, index) => (
                 <Typography

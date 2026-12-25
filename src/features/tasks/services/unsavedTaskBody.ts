@@ -115,6 +115,18 @@ export const trackTaskBodySave = (taskId: number, body: PartialBlock[]): (() => 
     };
 };
 
+// A request that never answers must not stop every later save (as for notes).
+const EARLIER_SAVE_WAIT_MS = 30_000;
+
+/** True while a save of this task's body is on its way. A second one now could overtake it,
+ *  and the older text landing last is what the task would keep. Not for a repair: a save made
+ *  meanwhile waits for it (`unsavedBodyRepairOf`). */
+export const isTaskBodySaveInFlight = (taskId: number): boolean => {
+    if (repairing.has(taskId)) return false;
+    const entry = saves.get(taskId);
+    return !!entry?.inFlight.length && Date.now() - entry.lastStartedAt < EARLIER_SAVE_WAIT_MS;
+};
+
 const repairing = new Map<number, Promise<unknown>>();
 /** A repair of this task on its way: a save made now must follow it, or the older text could
  *  land last. */
