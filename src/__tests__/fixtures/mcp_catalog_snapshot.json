@@ -144,6 +144,12 @@
         "switch": ""
     },
     {
+        "name": "list_mention_groups",
+        "write": false,
+        "destructive": false,
+        "switch": ""
+    },
+    {
         "name": "list_project_tags",
         "write": false,
         "destructive": false,
@@ -250,6 +256,12 @@
         "write": false,
         "destructive": false,
         "switch": ""
+    },
+    {
+        "name": "get_change_reads",
+        "write": false,
+        "destructive": false,
+        "switch": "AGENT_CHANGE_READS"
     },
     {
         "name": "get_team_task_summary",
@@ -480,6 +492,12 @@
         "switch": ""
     },
     {
+        "name": "manage_group_access",
+        "write": true,
+        "destructive": true,
+        "switch": ""
+    },
+    {
         "name": "add_project_tag",
         "write": true,
         "destructive": false,
@@ -594,6 +612,12 @@
         "switch": ""
     },
     {
+        "name": "record_question_answer",
+        "write": true,
+        "destructive": false,
+        "switch": "AGENT_QUESTIONS"
+    },
+    {
         "name": "get_my_importance",
         "write": false,
         "destructive": false,
@@ -616,6 +640,12 @@
         "write": false,
         "destructive": false,
         "switch": ""
+    },
+    {
+        "name": "get_my_agent_track_record",
+        "write": false,
+        "destructive": false,
+        "switch": "AGENT_TRACK_RECORD"
     },
     {
         "name": "forget_my_memory",
