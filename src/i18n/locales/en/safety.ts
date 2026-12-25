@@ -5,6 +5,7 @@ export const safety = {
         reportComment: "Report comment…",
         reportNote: "Report note…",
         reportPerson: "Report person…",
+        reportAnswer: "Report answer…",
         block: "Block…",
     },
     report: {
@@ -12,6 +13,7 @@ export const safety = {
         titleComment: "Report comment",
         titleNote: "Report note",
         titlePerson: "Report person",
+        titleAnswer: "Report answer",
         reasonLabel: "Reason",
         reasons: {
             harassment: "Harassment or bullying",
@@ -29,6 +31,10 @@ export const safety = {
         alwaysSupport: "Genos support answers these.",
         whoSees: "They see your name and a copy of this.",
         whoSeesPerson: "They see your name and a copy of this. {name} isn't told.",
+        answerSupportOnly:
+            "Your team doesn't see it. Genos support sees your name and a copy of the answer.",
+        includeQuestion: "Include the question",
+        includeQuestionHint: "Only the answer is sent unless this is on.",
         alsoBlock: "Also block {name}",
         alsoBlockHint: "No direct messages, calls or notifications from them.",
         send: "Send report",
@@ -68,6 +74,7 @@ export const safety = {
             answer: "{name} reported an answer from Genos",
         },
         somebody: "Somebody",
+        question: "Question",
         loading: "Report",
         answerBy: "Answer by {when}",
         supportToo: "Genos support looks at it too",

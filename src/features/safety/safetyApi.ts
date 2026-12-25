@@ -10,7 +10,9 @@ export type ReportItem =
     | { kind: "task_body_comment"; taskId: number; commentId: string }
     | { kind: "note"; noteType: number; noteId: number }
     | { kind: "note_comment"; noteType: number; noteId: number; commentId: string }
-    | { kind: "person"; teamId: string; userId: string };
+    | { kind: "person"; teamId: string; userId: string }
+    // The person's own question is sent with the answer only when they agree (`includeQuestion`).
+    | { kind: "assistant_answer"; runId: string; includeQuestion?: boolean };
 
 export const REPORT_REASONS = [
     "harassment",
@@ -76,12 +78,14 @@ export const unblockPerson = (accessToken: string | null, userId: string) =>
 
 export type ReportPerson = { id: string; name: string };
 export type ReportOutcome = "kept" | "handled" | "item_deleted";
-export type ReportKind = ReportItem["kind"] | "assistant_answer";
+export type ReportKind = ReportItem["kind"];
 
 /** The item as it was when it was reported. Which fields there are depends on the kind. */
 export type ReportCopy = {
     text?: string;
     truncated?: boolean;
+    /** Of an assistant answer, when the reporter agreed to send it. */
+    question?: string;
     title?: string;
     sentAt?: string;
     chatId?: string;
