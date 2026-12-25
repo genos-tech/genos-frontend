@@ -12,6 +12,7 @@ import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../types/admin";
 import { TaskTableProps } from "../../../../types/tasks";
+import { inWebPart } from "../../../webPart/webPart";
 import { useDeleteTask } from "../../hooks/useDeleteTask";
 import { addTask } from "../../services/addTask";
 import { onTaskTouched } from "../../services/taskEvents";
@@ -609,7 +610,10 @@ export const useTaskGraphData = ({
                     ghost && ghost.projectId != null ? ghost.projectId : projectId;
                 // Milestone-backing nodes open the milestone view; everything else the task view.
                 const href =
-                    internal?.isMilestone === true && internal.milestoneId != null
+                    internal?.isMilestone === true &&
+                    internal.milestoneId != null &&
+                    // The phone app shows a milestone as its task (MIP-3500).
+                    !inWebPart()
                         ? `/workspace/tasks/project/${targetProjectId}/milestone/${internal.milestoneId}`
                         : `/workspace/tasks/project/${targetProjectId}/task/${taskId}`;
                 reloadOnCloseRef.current = true;

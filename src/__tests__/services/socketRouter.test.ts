@@ -92,7 +92,7 @@ describe("registerSocketRouter", () => {
         vi.spyOn(channelService, "handleMessageUpdated").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReplyCountChanged").mockImplementation(() => {});
         vi.spyOn(channelService, "handleMessageDeleted").mockReturnValue(false);
-        vi.spyOn(channelService, "handleMessagesDeleted").mockImplementation(() => {});
+        vi.spyOn(channelService, "handleMessagesDeleted").mockReturnValue(false);
         vi.spyOn(channelService, "handleReactionAdded").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReactionRemoved").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReadAdvanced").mockImplementation(() => {});
@@ -279,6 +279,26 @@ describe("registerSocketRouter", () => {
         env.fire("messages.deleted", e);
         expect(channelService.handleMessagesDeleted).toHaveBeenCalledTimes(1);
         expect(channelService.handleMessagesDeleted).toHaveBeenCalledWith(e);
+    });
+
+    it.each([
+        ["held the chat's preview message", true, 1],
+        ["held only other messages", false, 0],
+    ])("messages.deleted that %s re-reads the list to match", (_name, wasPreview, reads) => {
+        vi.useFakeTimers();
+        try {
+            const refresh = vi.spyOn(channelService, "refreshChannels").mockResolvedValue();
+            vi.mocked(channelService.handleMessagesDeleted).mockReturnValue(wasPreview);
+            env.fire("messages.deleted", {
+                channelId: "c1",
+                channelKind: ChannelKind.DM,
+                messageIds: ["m1"],
+            });
+            vi.advanceTimersByTime(CHANNEL_APPEARED_DEBOUNCE_MS);
+            expect(refresh).toHaveBeenCalledTimes(reads);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     // ---- reaction.* -------------------------------------------------------

@@ -16,6 +16,7 @@ import { NoteManagementState } from "../../hooks/notes/useNoteManagement";
 import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { UserProps } from "../../types/admin";
+import { inWebPart } from "../webPart/webPart";
 import { NoteContentRenderer } from "./common/components/NoteContentRenderer";
 import { NoteSidebar } from "./common/components/NoteSidebar";
 import { NoteUnreadProvider } from "./common/context/NoteUnreadContext";
@@ -104,7 +105,7 @@ export const NoteHome = (props: NoteHomeProps) => {
         <NoteUnreadProvider value={noteUnread}>
             <Box sx={LayoutStyles.outerWrapper}>
                 <Sheet sx={ls.serviceSurface}>
-                    {isMobile ? (
+                    {isMobile || inWebPart() ? (
                         <MobileNoteHome
                             myself={myself}
                             setMyself={setMyself}

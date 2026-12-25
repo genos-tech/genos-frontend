@@ -32,7 +32,7 @@ In a project, the owner and editors can change **Customize Task Fields** (requir
 ## Remove people, leave a team
 
 - To remove a member, an owner or editor opens the Team Profile and chooses **Remove** next to the person. Genos asks whether to unassign their open work. The owner cannot be removed: transfer ownership first.
-- To leave a team yourself, open Settings > **Account** > **Your teams** and choose **Leave**. You lose access to that team's chats, projects and notes. Your account and your other teams stay. The owner cannot leave: transfer ownership first.
+- To leave a team yourself, open Settings > **Account** > **Your teams** and choose **Leave**. You lose access to that team's chats, projects and notes. Direct chats with people you still share a team with stay. Your account and your other teams stay. The owner cannot leave: transfer ownership first.
 - There is no screen for deleting a team.
 
 ## Hand over or recover ownership

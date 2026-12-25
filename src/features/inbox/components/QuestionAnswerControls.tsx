@@ -8,6 +8,7 @@ import { invisibleHitAreaSx } from "../../../components/ui/touchTargets";
 import { fmt, useTranslation } from "../../../i18n";
 import { withInbox } from "../../../i18n/sections/inbox";
 import { g } from "../../../theme/tokens";
+import { FilterLineView } from "../../safety/filterLine/FilterLine";
 import {
     recommendedOption,
     type AgentQuestion,
@@ -56,7 +57,7 @@ export const QuestionAnswerControls = ({ question, outcome, onAnswer }: Props) =
             onClick={(event) => event.stopPropagation()}
             onDoubleClick={(event) => event.stopPropagation()}
         >
-            {outcome?.kind === "failed" && (
+            {outcome?.kind === "failed" && !outcome.refusal && (
                 <Typography color="danger" level="body-xs" role="alert" sx={{ mb: 0.75 }}>
                     {t.inbox.agentQuestion.failed}
                 </Typography>
@@ -177,6 +178,10 @@ export const QuestionAnswerControls = ({ question, outcome, onAnswer }: Props) =
                         </Typography>
                     )}
                 </Stack>
+            )}
+            {/* The typed words stay in the box above; this says why they were not taken. */}
+            {outcome?.kind === "failed" && outcome.refusal && (
+                <FilterLineView line={{ refusal: outcome.refusal, action: "send" }} />
             )}
         </Box>
     );

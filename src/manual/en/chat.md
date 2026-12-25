@@ -41,6 +41,12 @@ The owner of a group can archive it. An archived group keeps everything but is r
 - **Also block** blocks the person with the same tap. It is off until you turn it on, and the message that follows has **Undo block**.
 - You can't report your own content or messages from Genos itself.
 
+### When something is not sent
+
+Genos does not take a known scam link, a dangerous file or a word that isn't allowed. One line under the box says which of the three it was and what was found, for example **Not sent: a known scam link**. Your text and files stay where they are: change them and send again. It is the same when you edit (**Not saved**) and when you attach a file (**Not added**). If you don't see the line and everything is sent as usual, this is not turned on in your Genos yet.
+
+This covers messages, thread replies, task comments, comments in a note or a task's text, and the answer you type to a question.
+
 ### Answer a report
 
 The owners and editors of a team get reports in **Inbox** > **Requests**. The card shows who reported it, why, their note, and a copy of what was reported. Whoever answers first closes it for everybody.

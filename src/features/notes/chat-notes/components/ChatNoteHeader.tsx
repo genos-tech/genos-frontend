@@ -45,6 +45,7 @@ import { siteUrl } from "../../../../utils/siteUrl";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { useNoteReportItems } from "../../../safety/useNoteReportItems";
 import { SpotlightResult } from "../../../spotlight/types";
+import { inWebPart } from "../../../webPart/webPart";
 import { ModalDeleteChatNote } from "../../chat-notes/modals/ModalDeleteChatNote";
 import { LazyModalImportMarkdown } from "../../common/components/LazyModalImportMarkdown";
 import type { ImportMarkdownContext } from "../../common/components/ModalImportMarkdown";
@@ -545,7 +546,8 @@ export const ChatNoteHeader = ({
                             kind: "export",
                             label: t.notes.header.exportMarkdown,
                             icon: <FileDownloadRoundedIcon sx={{ fontSize: 18 }} />,
-                            visible: activeChatNoteId != null,
+                            // The phone app has no place to put the file (MIP-3500).
+                            visible: activeChatNoteId != null && !inWebPart(),
                             onClick: () => {
                                 void handleExportMarkdown();
                             },

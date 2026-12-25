@@ -23,6 +23,7 @@ import { SignUpForm } from "./features/admin/components/SignUpForm";
 import { VerifyEmailHandler } from "./features/admin/components/VerifyEmailHandler";
 import { RootGate } from "./features/admin/RootGate";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
+import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
 import { startLongTaskObserver } from "./services/perfObserver";
@@ -87,6 +88,12 @@ const GenosAccessibilityPage = lazyScreen(
     PublicPageLoadFailed
 );
 const GenosChangelogPage = lazyScreen(() => import("./lp/ChangelogPage"), PublicPageLoadFailed);
+
+// A screen of the Genos phone app opens its web part here (MIP-3500). No such address in a browser.
+const WebPartEntry = lazyScreen(
+    () => import("./features/webPart/WebPartEntry"),
+    PublicPageLoadFailed
+);
 
 // Initialize PostHog once, before React mounts, unless this first page is a public
 // marketing page: those store nothing and send nothing until a visitor enters the app
@@ -214,6 +221,10 @@ const tree = (
             <Route element={publicPage(GenosQuickStartPage)} path="/docs/quick-start" />
             {/* One manual topic (MIP-2331), rendered from src/manual/manual.<lang>.json. */}
             <Route element={publicPage(GenosDocsPage)} path="/docs/:topic" />
+
+            {hasApp() && (
+                <Route element={publicPage(WebPartEntry)} path={`${WEB_PART_PREFIX}/*`} />
+            )}
 
             {/* All routes that need authentication context. */}
             <Route element={<AuthLayout />}>

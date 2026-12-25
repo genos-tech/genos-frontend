@@ -128,6 +128,12 @@ export const MCP_TOOLS: McpTool[] = [
     { name: "get_team_members", type: "read", meaning: "Who is in the team, for assigning." },
     { name: "list_project_members", type: "read", meaning: "Who is in one project." },
     {
+        name: "list_mention_groups",
+        type: "read",
+        meaning:
+            "The team's mention groups (like @design), with their ids, descriptions and member counts.",
+    },
+    {
         name: "list_project_tags",
         type: "read",
         meaning:
@@ -225,6 +231,12 @@ export const MCP_TOOLS: McpTool[] = [
             "What changed at or under one task or milestone, newest first: which task, how far below it, the kind of change, who, when and how it arrived. For 'is this milestone moving?'. Takes a start date and a limit.",
     },
     {
+        name: "get_change_reads",
+        type: "read",
+        meaning:
+            "What your AI app had read just before it made a change on a task: the tasks, notes and chats it opened. Only your own apps' changes show this.",
+    },
+    {
         name: "get_team_task_summary",
         type: "read",
         meaning: "A task rollup across every project you are in.",
@@ -309,6 +321,12 @@ export const MCP_TOOLS: McpTool[] = [
         type: "read",
         meaning:
             "What Genos has stored about you from your activity, how long it is kept, and whether it is recording (Settings, What Genos remembers). References and counts, never any text.",
+    },
+    {
+        name: "get_my_agent_track_record",
+        type: "read",
+        meaning:
+            "How often you undid what each of your AI apps did, by kind of change, over the last 7 and 90 days. Only your own apps; counts only.",
     },
     {
         name: "list_my_schedules",
@@ -529,6 +547,12 @@ export const MCP_TOOLS: McpTool[] = [
             "Add a teammate to a project, who also gets the project's chat, or change a member's role. Needs a key that also has the destructive opt-in, because it changes who has access.",
     },
     {
+        name: "manage_group_access",
+        type: "write",
+        meaning:
+            "Give or take the owner or manager role in a mention group, or choose who may change its members. Needs a key that also has the destructive opt-in, because it changes who has access.",
+    },
+    {
         name: "add_project_tag",
         type: "write",
         meaning:
@@ -613,6 +637,12 @@ export const MCP_TOOLS: McpTool[] = [
             "Put an earlier version of a note back, title and body. What the note says now is kept as a version first, so a restore can itself be undone. If the live editor could not be updated, the result says so. A note is named by its url, or by its id with its note_type.",
     },
     {
+        name: "record_question_answer",
+        type: "write",
+        meaning:
+            "Record the answer to a question asked on a task, wherever the person gave it. It changes no task status.",
+    },
+    {
         name: "set_item_importance",
         type: "write",
         taskRef: true,
@@ -654,6 +684,12 @@ export const MCP_TOOLS: McpTool[] = [
         type: "write",
         meaning:
             "Run one of your schedules once, now: the report arrives in your Inbox, or the chat the schedule posts to, like a scheduled one. It does not change when the schedule runs next, and a schedule can be run at most once a minute.",
+    },
+    {
+        name: "create_chat_draft",
+        type: "write",
+        meaning:
+            "Leave a draft above the message box of one of your chats for you to send. It sends nothing.",
     },
 ];
 

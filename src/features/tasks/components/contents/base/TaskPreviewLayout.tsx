@@ -93,6 +93,7 @@ export const TaskPreviewLayout = forwardRef<HTMLDivElement, TaskPreviewLayoutPro
                     the ~342px available, and the header row inside is the
                     most width-starved part of the pane. */}
                 <Box
+                    data-preview-part="header"
                     sx={{
                         p: { xs: 1.5, md: 2.5 },
                         pt: { xs: 2, md: 3 },
@@ -103,10 +104,13 @@ export const TaskPreviewLayout = forwardRef<HTMLDivElement, TaskPreviewLayoutPro
                     {header}
                 </Box>
 
-                <Box sx={{ p: { xs: 1.5, md: 2.5 } }}>{mainContent}</Box>
+                <Box data-preview-part="main" sx={{ p: { xs: 1.5, md: 2.5 } }}>
+                    {mainContent}
+                </Box>
 
                 {tabs != null && (
                     <Box
+                        data-preview-part="tabs"
                         sx={{
                             borderTop: "1px solid",
                             borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",

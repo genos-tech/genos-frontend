@@ -1,6 +1,7 @@
-import { useTranslation } from "../../../i18n";
+import { getMessages, useTranslation } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
 import type { FullMessages } from "../../../i18n/types";
+import { canBuyHere } from "../../webPart/webPart";
 import type { RuleTarget } from "./types";
 
 export type AutomationWords = FullMessages["tasks"]["automation"];
@@ -32,6 +33,7 @@ const ALIASES: Record<string, string> = {
 export const reasonText = (words: AutomationWords, code: string): string => {
     const known = words.reason as Record<string, string>;
     const key = ALIASES[code] ?? code;
+    if (key === "plan" && !canBuyHere()) return getMessages().app.snackbar.notInPlanInApp;
     return Object.prototype.hasOwnProperty.call(known, key) ? known[key] : known.fallback;
 };
 

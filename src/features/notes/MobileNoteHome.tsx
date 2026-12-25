@@ -12,6 +12,7 @@ import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMiles
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
 import { UserProps } from "../../types/admin";
 import { TaskPreview } from "../tasks/components/contents/TaskPreview";
+import { inWebPart, tellApp } from "../webPart/webPart";
 import { NoteContentRenderer } from "./common/components/NoteContentRenderer";
 import { NoteSidebar } from "./common/components/NoteSidebar";
 
@@ -74,10 +75,19 @@ export const MobileNoteHome = (props: MobileNoteHomeProps) => {
     // here, since it wasn't a tab. With Home gone, `openTick` above is
     // the only trigger.)
 
-    const showSidebar = mobileViewMode === "sidebar";
-    const showContent = mobileViewMode === "content";
+    // A note opened in a screen of the phone app (MIP-3500): the list and the way back are the
+    // app's own, and once the note is gone (deleted, or its tab closed) the screen is done.
+    const webPart = inWebPart();
+    const hadTabRef = useRef(false);
+    useEffect(() => {
+        if (useNM.tabsApi.tabs.length > 0) hadTabRef.current = true;
+        else if (webPart && hadTabRef.current) tellApp({ type: "close" });
+    }, [webPart, useNM.tabsApi.tabs.length]);
 
-    const handleBack = () => setMobileViewMode("sidebar");
+    const showSidebar = mobileViewMode === "sidebar" && !webPart;
+    const showContent = mobileViewMode === "content" || webPart;
+
+    const handleBack = webPart ? undefined : () => setMobileViewMode("sidebar");
 
     return (
         <Box

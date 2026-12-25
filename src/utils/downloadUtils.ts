@@ -1,5 +1,6 @@
+import { inWebPart, openInApp } from "../features/webPart/webPart";
 import { decodeTextBytes } from "./decodeText";
-import { mediaAuthHeaders, resolveProtectedMediaUrl } from "./mediaAuth";
+import { mediaRequestInit, resolveProtectedMediaUrl } from "./mediaAuth";
 
 /**
  * Upgrade an `http://` URL to `https://` when the current page is served
@@ -53,6 +54,8 @@ export const resolveInsecureFileUrl = (url: string): Promise<string> =>
  */
 export const downloadFile = async (rawUrl: string, filename?: string): Promise<void> => {
     const url = upgradeInsecureUrl(rawUrl);
+    // The phone app has its own viewer, which can also save and share (MIP-3500).
+    if (inWebPart()) return openInApp(url);
     try {
         // Fetch the file as a blob to handle CORS and ensure proper download.
         // Two credentials, because either can be the one that works. The
@@ -61,10 +64,8 @@ export const downloadFile = async (rawUrl: string, filename?: string): Promise<v
         // there is when no token has been pushed in yet. Bare fetch()
         // defaults to same-origin credentials, which sends nothing to the
         // cross-origin API host and would 401 every attachment download.
-        const response = await fetch(url, {
-            credentials: "include",
-            headers: mediaAuthHeaders(),
-        });
+        // Another site's address gets neither (`mediaRequestInit`).
+        const response = await fetch(url, mediaRequestInit(url));
         if (!response.ok) throw new Error("Network response was not ok");
 
         const blob = await response.blob();
@@ -120,11 +121,7 @@ export const downloadFile = async (rawUrl: string, filename?: string): Promise<v
 export const fetchMediaText = async (rawUrl: string): Promise<string> => {
     const url = upgradeInsecureUrl(rawUrl);
     // Local object URLs (a not-yet-uploaded attachment) carry no session.
-    const isLocal = url.startsWith("blob:") || url.startsWith("data:");
-    const response = await fetch(
-        url,
-        isLocal ? undefined : { credentials: "include", headers: mediaAuthHeaders() }
-    );
+    const response = await fetch(url, mediaRequestInit(url));
     if (!response.ok) throw new Error(`Could not read the file (${response.status})`);
     return decodeTextBytes(await response.arrayBuffer());
 };

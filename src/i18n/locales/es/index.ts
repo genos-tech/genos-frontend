@@ -391,7 +391,7 @@ export const es: DeepPartial<FullMessages> = {
             genericError: "No se pudo salir. Inténtalo de nuevo.",
             teamTitle: "¿Dejar el equipo?",
             teamDescription:
-                "Perderás el acceso a los chats y proyectos de este equipo. Puedes volver a unirte más tarde.",
+                "Perderás el acceso a los chats y proyectos de este equipo. Los mensajes directos con personas con las que sigas compartiendo un equipo se conservan. Puedes volver a unirte más tarde.",
             projectTitle: "¿Dejar el proyecto?",
             projectDescription:
                 "Ya no verás los mensajes de este proyecto. Puedes volver a unirte más tarde si es público.",
@@ -539,7 +539,7 @@ export const es: DeepPartial<FullMessages> = {
             titleProject: "¿Quitar a {name} de {scope}?",
             titleChat: "¿Quitar a {name} de {scope}?",
             bodyTeam:
-                "{name} perderá el acceso a {scope} y a todos los proyectos y chats que contiene. Sus claves de API del equipo dejarán de funcionar y sus apps de IA conectadas perderán este equipo. Sus mensajes y su trabajo anteriores se conservan. Puedes invitarle de nuevo más tarde.",
+                "{name} perderá el acceso a {scope} y a todos los proyectos y chats que contiene. Los mensajes directos con personas con las que siga compartiendo un equipo se conservan. Sus claves de API del equipo dejarán de funcionar y sus apps de IA conectadas perderán este equipo. Sus mensajes y su trabajo anteriores se conservan. Puedes invitarle de nuevo más tarde.",
             bodyProject:
                 "{name} perderá el acceso a {scope} y a su chat. Sigue en el equipo y conserva sus otros proyectos. Puedes añadirle de nuevo más tarde.",
             bodyChat:
@@ -644,6 +644,8 @@ export const es: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Está archivado y es de solo lectura. Desarchívalo para hacer cambios.",
             actionFailed: "No se pudo completar la acción. Inténtalo de nuevo.",
+            limitReachedInApp: "Has alcanzado un límite del plan de tu equipo.",
+            notInPlanInApp: "No está incluido en el plan de tu equipo.",
             limitReached:
                 "Has alcanzado un límite de tu plan. Consulta Configuración → Plan y uso.",
             messageSendFailed: "No se pudo enviar tu mensaje. Inténtalo de nuevo.",
@@ -934,7 +936,7 @@ export const es: DeepPartial<FullMessages> = {
             activityLoadMore: "Mostrar anteriores",
             teamsHeading: "Tus equipos",
             teamsDescription:
-                "Salir de un equipo termina tu acceso a sus chats, proyectos y notas. Tu cuenta y tus demás equipos no cambian, y alguien puede volver a invitarte más adelante.",
+                "Salir de un equipo termina tu acceso a sus chats, proyectos y notas. Los mensajes directos con personas con las que sigas compartiendo un equipo se conservan. Tu cuenta y tus demás equipos no cambian, y alguien puede volver a invitarte más adelante.",
             teamsCurrent: "Actual",
             teamsOwnerHint:
                 "Eres propietario de este equipo: transfiere la propiedad desde su perfil antes de salir.",
@@ -1842,6 +1844,44 @@ export const es: DeepPartial<FullMessages> = {
                     unpublishConfirm: "Hacer privada",
                 },
                 publish: {
+                    server: {
+                        planOk: "Plan Core o superior",
+                        planNeeded: "Para publicar necesitas el plan Core",
+                        emailOk: "Correo verificado",
+                        emailNeeded: "Verifica tu correo",
+                        ageOk: "La cuenta tiene al menos {days} días",
+                        ageNeeded: "Tu cuenta debe tener {days} días",
+                        handleOk: "Identificador público elegido",
+                        handleNeeded: "Elige un identificador público",
+                        detailsOk:
+                            "Título, descripción, una etiqueta y sin menciones, imágenes ni enlaces al espacio de trabajo",
+                        privateOk: "Sin secretos, correos, teléfonos ni nombres de compañeros",
+                        scanOk: "La comprobación de seguridad automática no encontró nada que revisar",
+                        scanHeld:
+                            "La comprobación de seguridad automática marcó el texto: un operador de Genos lo revisará antes de que aparezca en la lista",
+                        planProblem: "Para publicar necesitas el plan Core o superior.",
+                        emailProblem: "Verifica tu correo antes de publicar.",
+                        ageProblem: "Tu cuenta debe tener al menos {days} días para publicar.",
+                        termsProblem:
+                            "Confirma las condiciones de contenido y la licencia antes de publicar.",
+                        handleProblem: "Elige un identificador público.",
+                        addTitle: "Añade un título.",
+                        addDescription: "Añade una descripción.",
+                        addTag: "Añade al menos una etiqueta.",
+                        emptyText: "El texto de la habilidad está vacío.",
+                        noChips:
+                            "Una habilidad pública no puede contener menciones con @ ni #. Quítalas.",
+                        noMedia:
+                            "Una habilidad pública no puede contener imágenes ni archivos adjuntos. Quítalos.",
+                        noLinks:
+                            "Una habilidad pública no puede contener enlaces a tu espacio de trabajo. Quítalos.",
+                        secret: "Parece que el texto contiene un secreto (una clave, un token o una contraseña).",
+                        emailAddress:
+                            "El texto contiene una dirección de correo. Quítala antes de hacerlo público.",
+                        phoneNumber:
+                            "El texto contiene un número de teléfono. Quítalo antes de hacerlo público.",
+                        teammate: "El texto nombra a una persona de tu equipo. Quita el nombre.",
+                    },
                     title: "Publicar en el Genos Hub",
                     body: "Todos los que tienen sesión en Genos podrán leer, ejecutar y copiar esta habilidad. Revisa la lista y confirma.",
                     confirm: "Publicar",
@@ -7070,6 +7110,7 @@ export const es: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "Importar Markdown o HTML",
             chooseFile: "Elige un archivo .md o .html…",
+            notOnPlanInApp: "Las páginas HTML no están incluidas en el plan de este equipo.",
             notOnPlan:
                 "Las páginas HTML forman parte del plan Core y superiores. Mejora tu plan en Ajustes → Plan y uso para importar esta página.",
             tooLarge:
@@ -9511,6 +9552,9 @@ export const es: DeepPartial<FullMessages> = {
                 unknown: "No se pudo deshacer este cambio.",
             },
         },
+        stepRejected: "Rechazada",
+        stepFailed: "No se pudo completar la acción",
+        notPrepared: "No se pudo preparar, así que no se cambió nada.",
         toolNames: {
             search_knowledge_base: "Buscando en tu espacio de trabajo",
             search_past_conversations: "Buscando conversaciones anteriores",
@@ -10220,6 +10264,15 @@ export const es: DeepPartial<FullMessages> = {
                 handled: "Resuelto",
                 item_deleted: "Eliminado",
             },
+        },
+        filterLine: {
+            sent: "No enviado: {reason}",
+            saved: "No guardado: {reason}",
+            added: "No añadido: {reason}",
+            link: "un enlace fraudulento conocido",
+            file: "un archivo peligroso",
+            word: "una palabra no permitida",
+            quoted: "«{found}»",
         },
         fold: {
             messageOne: "1 mensaje de {name}",

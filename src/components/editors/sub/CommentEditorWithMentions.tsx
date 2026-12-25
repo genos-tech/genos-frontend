@@ -3,6 +3,7 @@ import { CommentsExtension, type CommentData } from "@blocknote/core/comments";
 import { BlockNoteView, components as mantineComponents } from "@blocknote/mantine";
 import {
     ComponentsContext,
+    EmojiPickerController,
     FloatingComposerController,
     FloatingThreadController,
     FormattingToolbar,
@@ -17,6 +18,8 @@ import {
 } from "@blocknote/react";
 
 import { useMentionGroupsContext } from "../../../context/MentionGroupsContext";
+import { useCommentFilterLine } from "../../../features/safety/filterLine/commentFilter";
+import { FilterLineView } from "../../../features/safety/filterLine/FilterLine";
 import { FoldedLine } from "../../../features/safety/fold/FoldedLine";
 import { useFoldedPeople } from "../../../features/safety/fold/useFoldedPeople";
 import { useReportMenuItems } from "../../../features/safety/useReportMenuItem";
@@ -24,6 +27,7 @@ import { UserProps } from "../../../types/admin";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
 import { HashSuggestionMenuController } from "../HashMention";
 import { MentionMenuItems, MentionSuggestionMenu } from "../Mention";
+import { opensOutsideAWord } from "../opensOutsideAWord";
 import { ThreadsSidebarErrorBoundary } from "./ThreadsSidebarErrorBoundary";
 import { useCommentAuthor } from "./useCommentAuthor";
 
@@ -89,47 +93,62 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
     const blockNoteContext = useBlockNoteContext();
     const mentionData = useContext(CommentMentionDataContext);
     const { mentionGroups } = useMentionGroupsContext();
+    const filter = useCommentFilterLine(editor, editable);
 
     return (
-        <BlockNoteView
-            autoFocus={autoFocus}
-            className={className}
-            editable={editable}
-            editor={editor}
-            filePanel={false}
-            formattingToolbar={false}
-            sideMenu={false}
-            slashMenu={false}
-            tableHandles={false}
-            theme={blockNoteContext?.colorSchemePreference}
-            onBlur={onBlur}
-            onFocus={onFocus}
-        >
-            <FormattingToolbarController formattingToolbar={commentFormattingToolbar} />
-            {/* `@` mentions — only while the comment is editable (the
+        // The same shape with and without the line, so the editor is never remounted.
+        <>
+            <BlockNoteView
+                autoFocus={autoFocus}
+                className={className}
+                editable={editable}
+                editor={editor}
+                // Ours is mounted below: BlockNote's own also opens inside "10:30".
+                emojiPicker={false}
+                filePanel={false}
+                formattingToolbar={false}
+                sideMenu={false}
+                slashMenu={false}
+                tableHandles={false}
+                theme={blockNoteContext?.colorSchemePreference}
+                onBlur={onBlur}
+                onChange={filter.onChange}
+                onFocus={onFocus}
+            >
+                <FormattingToolbarController formattingToolbar={commentFormattingToolbar} />
+                {/* `@` mentions — only while the comment is editable (the
                 read-only display of committed comments passes editable=false).
                 Needs the member data the editor provided via context. */}
-            {editable && mentionData && (
-                <SuggestionMenuController
-                    suggestionMenuComponent={MentionSuggestionMenu}
-                    triggerCharacter={"@"}
-                    getItems={async (query) =>
-                        filterAndRankSuggestionItems(
-                            MentionMenuItems(
-                                mentionData.teamMemberProfiles,
-                                editor,
-                                mentionData.teamMembers,
-                                mentionData.myselfUserId,
-                                mentionGroups
-                            ),
-                            query
-                        )
-                    }
-                />
-            )}
-            {/* `#` hash mentions — self-sufficient (reads its own context). */}
-            {editable && <HashSuggestionMenuController editor={editor} />}
-        </BlockNoteView>
+                {editable && mentionData && (
+                    <SuggestionMenuController
+                        shouldOpen={opensOutsideAWord}
+                        suggestionMenuComponent={MentionSuggestionMenu}
+                        triggerCharacter={"@"}
+                        getItems={async (query) =>
+                            filterAndRankSuggestionItems(
+                                MentionMenuItems(
+                                    mentionData.teamMemberProfiles,
+                                    editor,
+                                    mentionData.teamMembers,
+                                    mentionData.myselfUserId,
+                                    mentionGroups
+                                ),
+                                query
+                            )
+                        }
+                    />
+                )}
+                {/* `#` hash mentions — self-sufficient (reads its own context). */}
+                {editable && (
+                    <HashSuggestionMenuController editor={editor} shouldOpen={opensOutsideAWord} />
+                )}
+                {editable && (
+                    <EmojiPickerController shouldOpen={opensOutsideAWord} triggerCharacter={":"} />
+                )}
+            </BlockNoteView>
+            {/* Under the text, above Save. */}
+            {filter.line && <FilterLineView line={filter.line} />}
+        </>
     );
 };
 

@@ -31,6 +31,7 @@ import {
 import { getCachedOrFetchPrStatus } from "../../../../integrations/services/prStatusCache";
 import { extractPrUrlsFromBlocks } from "../../../../integrations/utils/extractPrUrls";
 import { parsePrUrl } from "../../../../integrations/utils/parsePrUrl";
+import { wasTypedHere } from "../../../../integrations/utils/typedPrUrls";
 import { joinOpenLanding, useTaskOpenLanding } from "../../../hooks/TaskOpenLandingContext";
 import { useIsOutsideProject } from "../../../hooks/useIsOutsideProject";
 import { useTaskDeliveries } from "../../../hooks/useTaskDeliveries";
@@ -560,15 +561,18 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
 
             // Resolve the real PR title via `prStatusCache` so the Link
             // entry shows the PR's subject instead of the synthetic
-            // `owner/repo#number` placeholder. Fetches are parallel and
-            // cached (60s module-scope TTL) — re-pasting the same URL
-            // doesn't hit the network. Falls back to the placeholder on
-            // any failure (no auth, PR not accessible, etc.).
+            // `owner/repo#number` placeholder, but only for an address this
+            // person wrote: GitHub answers with their access, and the title
+            // is stored where every reader of the task sees it. Fetches are
+            // parallel and cached (60s module-scope TTL) — re-pasting the
+            // same URL doesn't hit the network. Falls back to the placeholder
+            // on any failure (no auth, PR not accessible, etc.).
+            const typedHere = (url: string) => wasTypedHere(taskContent.id, url);
             const titles = await Promise.all(
                 newUrls.map(async (url): Promise<string> => {
                     const ref = parsePrUrl(url);
                     const fallback = ref ? `${ref.owner}/${ref.repo}#${ref.number}` : url;
-                    if (!ref || !accessToken) return fallback;
+                    if (!ref || !accessToken || !typedHere(url)) return fallback;
                     const r = await getCachedOrFetchPrStatus(accessToken, url);
                     return r.kind === "ok" ? r.payload.pull.title || fallback : fallback;
                 })
@@ -580,6 +584,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                 url,
                 title: titles[i],
                 isGitHub: true,
+                ...(!typedHere(url) && { foundInText: true }),
             }));
             await addMirroredLinks(taskContent.id, (links, stored) => {
                 // An old copy's description may hold an address that is gone since.

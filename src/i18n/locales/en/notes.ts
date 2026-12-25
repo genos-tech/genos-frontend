@@ -381,6 +381,7 @@ export const notes = {
     htmlImport: {
         heading: "Import Markdown or HTML",
         chooseFile: "Choose a .md or .html file…",
+        notOnPlanInApp: "HTML pages are not part of this team's plan.",
         notOnPlan:
             "HTML pages are part of the Core plan and up. Upgrade in Settings → Plan & Usage to import this page.",
         tooLarge: "This page is {size}, over your plan's {limit} limit for an HTML page.",

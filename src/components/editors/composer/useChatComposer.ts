@@ -7,9 +7,18 @@ import {
 } from "react";
 import { PartialBlock } from "@blocknote/core";
 
+import {
+    clearFilterLine,
+    showFilterLine,
+    type RefusedAction,
+} from "../../../features/safety/filterLine/filterLineStore";
+import { filterLineText } from "../../../features/safety/filterLine/filterLineText";
+import { refusalOf, type TextRefusal } from "../../../features/safety/filterLine/textRefusal";
 import { useEditorDraft } from "../../../hooks/common/useEditorDraft";
 import { channelService } from "../../../services/channel/channelService";
+import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { matchesShortcut, type KeyLike } from "../../../shortcuts";
+import { draftClearings, readDraft, writeDraft } from "../../../utils/editorDraftStorage";
 import { readImageFileSize, withImageSize } from "../../../utils/imageSize";
 import { useFileSizeGuard } from "../../ui/feedback/useFileSizeGuard";
 import { useUploadCounter } from "../../ui/feedback/useUploadCounter";
@@ -18,6 +27,15 @@ import { GenosSchema } from "../genos/genosSchema";
 import { useGenosEditor } from "../genos/useGenosEditor";
 import { replaceBlocksSafely } from "../safeBlocks";
 import { hasSendableContent } from "../utils/messageBlocks";
+import {
+    boxShowing,
+    nextSend,
+    openBox,
+    placeOfUnsent,
+    unsentCopy,
+    withUnsent,
+} from "./unsentText";
+import { useSendPastEmptyMenu } from "./useSendPastEmptyMenu";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the editor's raw block array, as everywhere */
 
@@ -36,7 +54,9 @@ import { hasSendableContent } from "../utils/messageBlocks";
  *   - the upload pipeline: counter badge, size guard, `uploadFile`, the series upload with its
  *     progress, the hidden file picker handler, the queue of files dropped on the pane;
  *   - the draft (`useEditorDraft`), `canSend`, and the Cmd/Ctrl+Enter chord;
- *   - the send flow around the composer's own transport.
+ *   - the send flow around the composer's own transport, and what happens when the server does
+ *     not take the text: it stays with the chat, thread or task it was written in (MIP-3755),
+ *     and when the content filter refused it one line says why (MIP-3694).
  * What it does not own: schema, toolbar, pickers, the surface-specific transport (`submit`),
  * the edit-in-place re-seeding effects, markup.
  *
@@ -75,14 +95,20 @@ export const countEditorLines = (nodes: any[]): number => {
 type GenosDictionary = ReturnType<typeof useBlockNoteDictionary>;
 
 export type ComposerClearMode =
-    /** Empty the composer, THEN send in the background; put the text back if the send fails
-     *  (chat, thread, task comment). */
+    /** Empty the composer, THEN send in the background; if the send fails, the text goes back to
+     *  the chat, thread or task it was written in (chat, thread, task comment). */
     | "before"
     /** Keep the text while the request is in flight (a `busy` flag is raised), empty it only
      *  after a clean send (v3). A second send while one is in flight is ignored. */
     | "after"
     /** Never touch the composer: edit-in-place editors are torn down by their host. */
     | "never";
+
+/** What a transport tells the composer besides "it failed". */
+export interface ComposerAnswer {
+    /** The content filter did not take the text: resolve `false` after calling this. */
+    refused: (refusal: TextRefusal) => void;
+}
 
 export interface UseChatComposerOptions<R> {
     schema: GenosSchema;
@@ -115,14 +141,22 @@ export interface UseChatComposerOptions<R> {
     /** The transport. Receives the document read synchronously at the moment of the send (an
      *  edit-in-place host unmounts the editor right after firing it, so there must be no await
      *  before this call). Resolve `false` for a failed send: with `clear: "before"` the text is
-     *  put back when the composer is still empty, with `"after"` it is not cleared. */
-    submit: (blocks: any[]) => Promise<R | false | void> | R | false | void;
+     *  put back, with `"after"` it is not cleared. */
+    submit: (
+        blocks: any[],
+        answer: ComposerAnswer
+    ) => Promise<R | false | void> | R | false | void;
     /** After a clean send and the clear (`clear: "after"`): the v3 composer's own cleanup. */
     onSent?: (result: R) => void;
     /** Called synchronously right after the chord or `trigger()` has started a send, whether or
      *  not the guards let it through (edit-in-place hosts close their editor here, as they
      *  always did, even when there was nothing to save). */
     onSendAttempt?: () => void;
+    /** Edit-in-place: true to keep the editor open until the server has answered, so a text it
+     *  does not take is still there. `onSendAttempt` then runs only after a good save. */
+    waitForAnswer?: () => boolean;
+    /** Where the content filter's line of this box belongs. Default: the draft key. */
+    linePlace?: string | null;
 }
 
 const fileBlock = (file: File, url: string) =>
@@ -146,7 +180,30 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         submit,
         onSent,
         onSendAttempt,
+        waitForAnswer,
+        linePlace,
     } = options;
+
+    const place = linePlace ?? draftKey;
+    // What the box stands for NOW: an answer can arrive after the writer moved on.
+    const placeRef = useRef(place);
+    placeRef.current = place;
+    const draftKeyRef = useRef(draftKey);
+    draftKeyRef.current = draftKey;
+    const mountedRef = useRef(true);
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
+    // An edit that is closed takes its line with it: the next one starts from the stored text.
+    useEffect(
+        () => () => {
+            if (clear === "never" && place) clearFilterLine(place);
+        },
+        [clear, place]
+    );
 
     // Counter wraps every `uploadFile` call so the "Uploading n files" pill reflects in-flight
     // work both for BlockNote's own inserts (slash menu, drag, paste: it calls `uploadFile`
@@ -178,12 +235,29 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
     // decided at mount (no channel at mount: its own file inserts stay inert, as before).
     const latestUpload = useRef(uploadFile);
     latestUpload.current = uploadFile;
+
+    /** A file the content filter did not take: the line names it (the server does not). */
+    const showRefusedFile = (error: unknown, file: File, at: string | null) => {
+        const refusal = refusalOf(error);
+        if (refusal && at) showFilterLine(at, { ...refusal, found: file.name }, "add");
+    };
+
     const editorUploadFile = uploadFile
-        ? (file: File) => {
+        ? (file: File, blockId?: string) => {
               const upload = latestUpload.current;
-              return upload
-                  ? upload(file)
-                  : Promise.reject(new Error("There is no chat to upload this file to."));
+              if (!upload) {
+                  return Promise.reject(new Error("There is no chat to upload this file to."));
+              }
+              const at = placeRef.current;
+              return upload(file).catch((error: unknown) => {
+                  if (refusalOf(error)) {
+                      // BlockNote keeps the empty block it made for a failed upload: a refused
+                      // file is not part of the text.
+                      if (blockId && editor.getBlock(blockId)) editor.removeBlocks([blockId]);
+                      showRefusedFile(error, file, at);
+                  }
+                  throw error;
+              });
           }
         : undefined;
     const editor = useGenosEditor({
@@ -204,21 +278,46 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         name: string;
     } | null>(null);
 
+    /** A file block after what this box holds. */
+    const appendHere = (block: any, key: string | null) => {
+        editor.insertBlocks([block], editor.document[editor.document.length - 1], "after");
+        // Stored at once: the writer may move on inside the draft's wait.
+        if (key) writeDraft(key, editor.document);
+    };
+    const appendHereRef = useRef(appendHere);
+    appendHereRef.current = appendHere;
+
+    /** An uploaded file goes to the chat, thread or task it was added in, whatever this box
+     *  shows by then: to the box of that draft, or into the stored draft (MIP-3773). */
+    const putFile = (block: any, key: string | null) => {
+        if (!key) {
+            if (mountedRef.current && !draftKeyRef.current) appendHere(block, null);
+            return;
+        }
+        const box = boxShowing(key);
+        if (box) box([block], true);
+        else {
+            const since = readDraft(key);
+            writeDraft(key, Array.isArray(since) ? [...since, block] : [block]);
+        }
+    };
+
     // Upload files in series and insert each as an image/file block at the end of the doc.
     const insertFiles = async (files: File[], upload: (file: File) => Promise<string>) => {
+        const addedIn = draftKeyRef.current;
+        const addedAt = placeRef.current;
+        const clearings = draftClearings();
         try {
             for (let i = 0; i < files.length; i += 1) {
                 const file = files[i];
                 setPendingUpload({ index: i + 1, total: files.length, name: file.name });
                 try {
                     const url = await upload(file);
-                    editor.insertBlocks(
-                        [fileBlock(file, url) as any],
-                        editor.document[editor.document.length - 1],
-                        "after"
-                    );
+                    // Signed out meanwhile: the drafts were cleared, and this must not add one.
+                    if (draftClearings() === clearings) putFile(fileBlock(file, url), addedIn);
                 } catch (err) {
                     console.error("Failed to insert file:", err);
+                    showRefusedFile(err, file, addedAt);
                 }
             }
         } finally {
@@ -282,6 +381,93 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         setCanSend(false);
     };
 
+    const sayInAToast = (refusal: TextRefusal, action: RefusedAction) =>
+        emitRequestError("serverMessage", filterLineText({ refusal, action }));
+
+    /** An unsent text arriving in this box: in front of whatever was typed since. `key` is the
+     *  draft the box shows, which `draftKeyRef` is not for a moment while the box is moving on. */
+    const takeBack = (unsent: any[], key: string | null) => {
+        const since = editor.document as any[];
+        const written = isSendable(since);
+        // Stored at once: the writer may move on inside the draft's wait.
+        if (key) writeDraft(key, written ? withUnsent(unsent, since) : unsent);
+        try {
+            if (written) {
+                // Inserted, not replaced: the cursor stays where the writer is typing.
+                const at = placeOfUnsent(unsent, since);
+                const next = since[at];
+                editor.insertBlocks(
+                    unsent,
+                    next ?? since[since.length - 1],
+                    next ? "before" : "after"
+                );
+            } else {
+                replaceBlocksSafely(editor, unsent, "putting the unsent message back");
+            }
+        } catch {
+            /* stale block shape: it is in the draft */
+        }
+    };
+    const takeBackRef = useRef(takeBack);
+    takeBackRef.current = takeBack;
+    // After `useEditorDraft`'s load, so the box is only known by a draft it already shows.
+    useEffect(() => {
+        if (!draftKey) return;
+        return openBox(draftKey, (blocks, atEnd) => {
+            if (atEnd) appendHereRef.current(blocks[0], draftKey);
+            else takeBackRef.current(blocks, draftKey);
+        });
+    }, [draftKey]);
+
+    /** A new text the server did not take goes back to the box of its own draft, or into the
+     *  draft when that box is not on screen. Never into the box of another chat (MIP-3755).
+     *  True when a box on screen took it. */
+    const keepUnsent = (blocks: any[], sentDraftKey: string | null, send: number): boolean => {
+        const unsent = unsentCopy(blocks, send);
+        if (!sentDraftKey) {
+            // No draft to go by: this box, unless it stands for something else by now.
+            const stillThis = mountedRef.current && !draftKeyRef.current;
+            if (stillThis) takeBack(unsent, null);
+            return stillThis;
+        }
+        const box = boxShowing(sentDraftKey);
+        if (box) box(unsent);
+        else {
+            const since = readDraft(sentDraftKey);
+            writeDraft(sentDraftKey, Array.isArray(since) ? withUnsent(unsent, since) : unsent);
+        }
+        return box !== undefined;
+    };
+
+    /** A save that keeps the editor open until the server has answered. */
+    const saveAndWait = async (): Promise<void> => {
+        const blocks: any[] = editor.document;
+        if (!isSendable(blocks) || (canSubmit && !canSubmit())) {
+            onSendAttempt?.();
+            return;
+        }
+        if (sendingRef.current) return;
+        sendingRef.current = true;
+        setBusy(true);
+        const at = placeRef.current;
+        if (at) clearFilterLine(at);
+        const got: { refusal?: TextRefusal } = {};
+        try {
+            const result = await submit(blocks, { refused: (r) => (got.refusal = r) });
+            // The writer may have closed the editor, or opened another one in it, meanwhile.
+            const stillThis = mountedRef.current && placeRef.current === at;
+            if (got.refusal) {
+                if (stillThis && at) showFilterLine(at, got.refusal, "save");
+                else sayInAToast(got.refusal, "save");
+            } else if (result !== false && stillThis) {
+                onSendAttempt?.();
+            }
+        } finally {
+            sendingRef.current = false;
+            if (mountedRef.current) setBusy(false);
+        }
+    };
+
     const send = async (): Promise<void> => {
         // The document is read synchronously: nothing may be awaited before `submit` is called.
         const blocks: any[] = editor.document;
@@ -289,8 +475,11 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         if (canSubmit && !canSubmit()) return;
         if (uploadInProgress) return;
 
+        const got: { refusal?: TextRefusal } = {};
+        const answer: ComposerAnswer = { refused: (r) => (got.refusal = r) };
+
         if (clear === "never") {
-            await submit(blocks);
+            await submit(blocks, answer);
             return;
         }
 
@@ -301,7 +490,7 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
             sendingRef.current = true;
             setBusy(true);
             try {
-                const result = await submit(blocks);
+                const result = await submit(blocks, answer);
                 if (result !== false) {
                     clearComposer();
                     onSent?.(result as R);
@@ -315,23 +504,22 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
 
         // "before": capture, empty the composer IMMEDIATELY (do not freeze it on the server
         // round-trip, up to the backend's 10 s read timeout), send in the background.
+        const sentDraftKey = draftKeyRef.current;
+        const sentPlace = placeRef.current;
+        const number = nextSend();
+        const clearings = draftClearings();
+        if (sentPlace) clearFilterLine(sentPlace);
         clearComposer();
-        const result = await submit(blocks);
-        // On failure (the transport has already surfaced a toast) put the text back so it is
-        // not lost, but only if the user has not started a new message meanwhile. Re-insert a
-        // JSON deep-clone, NOT the live block objects just removed: that mirrors how
-        // `useEditorDraft` restores a draft from storage, the path BlockNote re-hydrates cleanly,
-        // so there is no id-reuse rejection.
-        if (result === false && !isSendable(editor.document)) {
-            try {
-                replaceBlocksSafely(
-                    editor,
-                    JSON.parse(JSON.stringify(blocks)),
-                    "putting the unsent message back"
-                );
-            } catch {
-                /* stale block shape: nothing else we can do */
-            }
+        const result = await submit(blocks, answer);
+        // Signed out meanwhile: the drafts were cleared, and this must not put one back.
+        if (draftClearings() !== clearings) return;
+        if (got.refusal) {
+            const onScreen = keepUnsent(blocks, sentDraftKey, number);
+            if (sentPlace) showFilterLine(sentPlace, got.refusal, "send");
+            if (!onScreen) sayInAToast(got.refusal, "send");
+        } else if (result === false) {
+            // The transport has already surfaced a toast.
+            keepUnsent(blocks, sentDraftKey, number);
         }
     };
 
@@ -341,16 +529,25 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         // attachment. Do nothing, and do not let an edit-in-place host close the editor over the
         // upload either (MIP-1224: only the new-message composers held back before).
         if (uploadInProgress) return;
+        if (clear === "never" && waitForAnswer?.()) {
+            void saveAndWait();
+            return;
+        }
         void send();
         onSendAttempt?.();
     };
+
+    useSendPastEmptyMenu(editor, trigger);
 
     /** Props for `BlockNoteView`. */
     const viewProps = {
         onChange: () => {
             const doc = editor.document;
             onLinesChange?.(countEditorLines(doc));
-            setCanSend(isSendable(doc));
+            const sendable = isSendable(doc);
+            // Emptied by hand: there is nothing left the line could be about.
+            if (canSend && !sendable && placeRef.current) clearFilterLine(placeRef.current);
+            setCanSend(sendable);
             saveDraft(doc);
         },
         onKeyDown: (event: ReactKeyboardEvent) => {
@@ -367,6 +564,8 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         canSend,
         busy,
         uploadInProgress,
+        /** For `<FilterLine place={...} />` under the box. */
+        linePlace: place,
         /** For the Send button: nothing to send, or an upload still running. */
         sendDisabled: !canSend || uploadInProgress,
         /** The "Uploading n files" pill. */

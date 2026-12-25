@@ -3,6 +3,7 @@ import { Box, Button, Stack, Typography } from "@mui/joy";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../../context/authState";
+import { canBuyHere } from "../../../features/webPart/webPart";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
@@ -177,7 +178,7 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
                 </Box>
             )}
 
-            {state === "ready" && data && !credits && (
+            {state === "ready" && data && !credits && canBuyHere() && (
                 <Typography level="body-sm" sx={{ color: "text.secondary" }}>
                     {u.notAuthoritative}
                 </Typography>
@@ -185,11 +186,15 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
 
             {state === "ready" && (depleted || low) && (
                 <Typography level="body-sm" sx={{ color: "warning.plainColor" }}>
-                    {depleted ? u.depletedWarning : u.lowWarning}
+                    {!depleted
+                        ? u.lowWarning
+                        : canBuyHere()
+                          ? u.depletedWarning
+                          : t.app.snackbar.limitReachedInApp}
                 </Typography>
             )}
 
-            {state === "ready" && credits && !unlimited && (
+            {state === "ready" && credits && !unlimited && canBuyHere() && (
                 <Stack direction="row" flexWrap="wrap" gap={1}>
                     <Button size="sm" variant="solid" onClick={() => goPlans("#credit-packs")}>
                         {u.buyCredits}

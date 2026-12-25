@@ -93,6 +93,7 @@ import { CREDIT_PACKS_PATH, PLANS_PATH } from "../billing/billingPaths";
 import { openSkillsList } from "../genos/skills/openSkillsList";
 import { entitySubtitle } from "../spotlight/spotlightResultHelpers";
 import type { SpotlightResult } from "../spotlight/types";
+import { canBuyHere } from "../webPart/webPart";
 import { agentMarkdownComponents } from "./agentMarkdownComponents";
 import type { AgentTurnLabels } from "./agentTurnLabels";
 import { SourceChipRow } from "./AgentTurnSources";
@@ -587,7 +588,7 @@ const AgentTurnInner = ({
                             </Box>
                         )}
 
-                        {isOutOfCreditsError(askError) && (
+                        {isOutOfCreditsError(askError) && canBuyHere() && (
                             <Box
                                 sx={{
                                     display: "flex",

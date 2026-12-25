@@ -11,11 +11,6 @@ import { DatabaseUtils } from "../../../db/utils";
 import { fmt, useTranslation } from "../../../i18n";
 import { authApi } from "../../../services/api";
 import { trackSignupCompleted } from "../../../services/marketingFunnel";
-import {
-    noteAccountMark,
-    privateProfileFromWire,
-    setPrivateProfile,
-} from "../../../services/privateProfileStore";
 import { refreshSession } from "../../../services/refreshSession";
 import { purplePalette } from "../../../theme/purplePalette";
 import { takeReturn } from "../../../utils/pendingReturn";
@@ -24,25 +19,8 @@ import {
     peekRememberedOAuthProvider,
     signUpPathFor,
 } from "../../integrations/oauthProvider";
+import { rememberMyself, type MeResponse } from "../services/rememberMyself";
 import { signInInstead } from "../services/signInWays";
-
-interface MeResponse {
-    id: string;
-    username: string;
-    email: string;
-    profile_image_file_name: string | null;
-    is_offline_forced: boolean;
-    custom_status: string | null;
-    role: string | null;
-    current_location: string | null;
-    // Opt-out for showing location to others; optional so an older server
-    // that omits it doesn't break parsing (treated as shared).
-    location_shared?: boolean;
-    about_me: string | null;
-    ts_created_at: string;
-    // No analytics for a marked account (MIP-2653); an older api omits it.
-    is_internal?: boolean;
-}
 
 // The bounce page sees every Google / GitHub sign-in, new or returning, and the API does not say
 // which. An account the API created moments ago is a sign-up (MIP-1778); the window is generous
@@ -183,21 +161,7 @@ export const OAuthSuccessHandler = () => {
                 }
 
                 setAccessToken(access);
-                localStorage.setItem("isSigningIn", "yes");
-                localStorage.setItem("userName", me.username || "");
-                localStorage.setItem("userId", me.id || "");
-                localStorage.setItem("tsJoined", me.ts_created_at || "");
-                localStorage.setItem("isOfflineForced", me.is_offline_forced ? "true" : "false");
-                localStorage.setItem("role", me.role || "");
-                localStorage.setItem(
-                    "locationShared",
-                    me.location_shared === false ? "false" : "true"
-                );
-                localStorage.setItem("customStatus", me.custom_status || "");
-                localStorage.setItem("avatarImgPath", me.profile_image_file_name || "");
-                // Email, country, location and bio: memory only (MIP-619).
-                setPrivateProfile(privateProfileFromWire(me));
-                noteAccountMark(me);
+                rememberMyself(me);
 
                 if (isDifferentUser) {
                     await DatabaseUtils.clearTeamScopedStores();

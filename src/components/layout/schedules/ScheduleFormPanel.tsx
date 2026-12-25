@@ -65,6 +65,7 @@ import {
     paramHintKey,
     paramRequiredNow,
 } from "../../../features/schedules/scheduleParams";
+import { canBuyHere } from "../../../features/webPart/webPart";
 import { useIsMobile } from "../../../hooks/common/useIsMobile";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
@@ -517,12 +518,14 @@ export const ScheduleFormPanel = ({
                                             </Select>
                                             <FormHelperText sx={{ color: g.text.secondary }}>
                                                 {creditsOut
-                                                    ? s.scheduleModeOutOfCredits
+                                                    ? canBuyHere()
+                                                        ? s.scheduleModeOutOfCredits
+                                                        : t.app.snackbar.limitReachedInApp
                                                     : on
                                                       ? s[modeAiHintKey(job.job)]
                                                       : s.scheduleModePlainHint}
                                             </FormHelperText>
-                                            {creditsOut && (
+                                            {creditsOut && canBuyHere() && (
                                                 <Box
                                                     sx={{
                                                         display: "flex",

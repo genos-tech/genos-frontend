@@ -14,7 +14,8 @@
  *     "accepted",
  *   - the signed-in account is marked internal or test (MIP-2653, `setInternalAccount`): the
  *     library is not started, nothing is captured or identified, and what an already started
- *     library tries to send on its own is dropped, or
+ *     library tries to send on its own is dropped,
+ *   - the page is shown inside the phone app (`inAppWebMode`, MIP-3829), or
  *   - the user has switched analytics off (Settings, or the marketing banner / footer).
  *
  * `init()` reads the opt-out preference directly from localStorage so it
@@ -30,6 +31,7 @@
 
 import type { CaptureOptions } from "posthog-js";
 
+import { inAppWebMode } from "../features/webPart/webPart";
 import { sanitizeCaptureResult, sanitizeMarketingCaptureResult } from "./analyticsSanitize";
 import { readConsent } from "./consentStorage";
 
@@ -119,7 +121,7 @@ const isInternalAccount = (): boolean => {
 // preference is off. `enabled` is the value a caller has just decided on (the switch being
 // turned on); without it the stored preference decides.
 const start = (enabled?: boolean, onMarketingPage = false): void => {
-    if (initialized || isInternalAccount()) return;
+    if (initialized || isInternalAccount() || inAppWebMode()) return;
     const key = import.meta.env.VITE_POSTHOG_KEY;
     const host = import.meta.env.VITE_POSTHOG_HOST;
     if (!key || !host) return;
@@ -354,7 +356,9 @@ export const analytics = {
      * performance recorder) honours the same choice: off until "Accept" (MIP-1781).
      */
     isEnabled(): boolean {
-        return userEnabled && readConsent() === "accepted" && !isInternalAccount();
+        return (
+            userEnabled && readConsent() === "accepted" && !isInternalAccount() && !inAppWebMode()
+        );
     },
 
     setEnabled(enabled: boolean): void {

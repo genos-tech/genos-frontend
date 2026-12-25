@@ -40,7 +40,7 @@
 import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
 
-import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { BlockNoteView } from "@blocknote/mantine";
 import { DefaultReactSuggestionItem, SuggestionMenuController } from "@blocknote/react";
 
@@ -51,13 +51,16 @@ import {
 } from "../../../components/editors/composer/useChatComposer";
 import { createGenosSchema } from "../../../components/editors/genos/genosSchema";
 import { HashSuggestionMenuController } from "../../../components/editors/HashMention";
+import { opensOutsideAWord } from "../../../components/editors/opensOutsideAWord";
 import { hasSendableContent } from "../../../components/editors/utils/messageBlocks";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../i18n";
 import { channelService, ChannelServiceError } from "../../../services/channel/channelService";
 import type { Message } from "../../../types/channel";
+import { draftClearings, removeDraft, writeDraft } from "../../../utils/editorDraftStorage";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
 import { useAttachmentDraft } from "../hooks/useAttachmentDraft";
+import { useBoxState } from "../hooks/useBoxState";
 import { createMentionGroupSpecV3, createMentionSpecV3 } from "./MentionV3";
 import { deriveBodyText, draftKeyFor } from "./messageComposerV3Helpers";
 import { PendingAttachmentStrip } from "./PendingAttachmentStrip";
@@ -89,7 +92,12 @@ export interface MessageComposerV3Props {
     testIdPrefix?: string;
 }
 
-export function MessageComposerV3({
+/** One composer per chat or thread: nothing in it carries over to the next (MIP-3774). */
+export function MessageComposerV3(props: MessageComposerV3Props) {
+    return <ComposerBox key={draftKeyFor(props.channelId, props.parentId)} {...props} />;
+}
+
+function ComposerBox({
     channelId,
     parentId,
     currentUserId,
@@ -123,7 +131,13 @@ export function MessageComposerV3({
         [currentUserId]
     );
 
-    const attachments = useAttachmentDraft();
+    const boxKey = draftKeyFor(channelId, parentId);
+    const attachments = useAttachmentDraft(`files:${boxKey}`);
+    // A send outlives a switch to another chat, so the composer drawn on coming back has to
+    // know about it: whether one is in flight, and how many have arrived.
+    const [sending, setSending] = useBoxState(`sending:${boxKey}`, false);
+    const [sent, setSent] = useBoxState(`sent:${boxKey}`, 0);
+    const sentFromHere = useRef(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const hasAttachments = attachments.pending.some((p) => p.error === null);
 
@@ -159,6 +173,9 @@ export function MessageComposerV3({
         // runs; it does NOT stop a second Cmd+Enter (the text stays until the ack), so a fast
         // double chord sends twice. Kept as it was; see MIP-1161.
         submit: async (blocks) => {
+            if (sending) return false;
+            sentFromHere.current = true;
+            setSending(true);
             try {
                 const bodyText = deriveBodyText(blocks);
                 const msg = await channelService.send(channelId, blocks, { bodyText, parentId });
@@ -174,11 +191,14 @@ export function MessageComposerV3({
                         );
                     }
                 }
+                setSent((n) => n + 1);
                 return msg ?? null;
             } catch (e) {
                 const err = e as ChannelServiceError;
                 onError?.(`${err.code ?? "ERROR"}: ${err.message ?? String(e)}`);
                 return false;
+            } finally {
+                setSending(false);
             }
         },
         // After the clear. Pending strip is only reset when there are no remaining errors —
@@ -191,6 +211,31 @@ export function MessageComposerV3({
         },
     });
     const { editor, busy } = composer;
+    // Sent from an earlier composer of this chat and still on its way.
+    const waiting = sending && !busy;
+
+    // What an earlier composer sent has arrived: the copy shown here goes.
+    const sentSeen = useRef(sent);
+    const clearRef = useRef(composer.clear);
+    clearRef.current = composer.clear;
+    useEffect(() => {
+        if (sent === sentSeen.current) return;
+        sentSeen.current = sent;
+        if (sentFromHere.current) sentFromHere.current = false;
+        else clearRef.current();
+    }, [sent]);
+
+    // Text typed within the draft's save delay is stored before the box goes, unless the drafts
+    // were cleared meanwhile (sign-out): that text must not come back.
+    useEffect(() => {
+        const clearings = draftClearings();
+        return () => {
+            if (draftClearings() !== clearings) return;
+            const blocks = editor.document;
+            if (hasSendableContent(blocks)) writeDraft(boxKey, blocks);
+            else removeDraft(boxKey);
+        };
+    }, [editor, boxKey]);
 
     const getMentionItems = useCallback(
         async (query: string): Promise<DefaultReactSuggestionItem[]> => {
@@ -254,7 +299,7 @@ export function MessageComposerV3({
                 <AppTooltip title={t.chat.channel.composer.attachFiles}>
                     <button
                         data-testid={`${testIdPrefix}-attach`}
-                        disabled={busy}
+                        disabled={busy || waiting}
                         type="button"
                         style={{
                             alignSelf: "flex-end",
@@ -279,6 +324,7 @@ export function MessageComposerV3({
                     }}
                 >
                     <BlockNoteView
+                        editable={!waiting}
                         editor={editor}
                         emojiPicker={false}
                         formattingToolbar={true}
@@ -286,9 +332,13 @@ export function MessageComposerV3({
                         slashMenu={true}
                         onChange={composer.viewProps.onChange}
                     >
-                        <HashSuggestionMenuController editor={editor} />
+                        <HashSuggestionMenuController
+                            editor={editor}
+                            shouldOpen={opensOutsideAWord}
+                        />
                         <SuggestionMenuController
                             getItems={getMentionItems}
+                            shouldOpen={opensOutsideAWord}
                             triggerCharacter="@"
                         />
                     </BlockNoteView>
@@ -298,7 +348,10 @@ export function MessageComposerV3({
                     style={{ alignSelf: "flex-end", marginBottom: 4 }}
                     type="button"
                     disabled={
-                        busy || attachments.isUploading || (!composer.canSend && !hasAttachments)
+                        busy ||
+                        waiting ||
+                        attachments.isUploading ||
+                        (!composer.canSend && !hasAttachments)
                     }
                     onClick={() => void composer.send()}
                 >

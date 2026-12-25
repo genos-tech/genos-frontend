@@ -21,6 +21,8 @@ import { seedingEditors } from "../../components/editors/sub/remoteChange";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
 import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
 import { destroyCollabProvider } from "../../features/notes/common/services/destroyCollabProvider";
+import { guardThreadStore } from "../../features/safety/filterLine/commentFilter";
+import { cameFrom, inWebPart } from "../../features/webPart/webPart";
 import { getMessages } from "../../i18n";
 import { isDueForRefresh } from "../../services/accessTokenExpiry";
 import { UserProps } from "../../types/admin";
@@ -119,6 +121,8 @@ function isBlankBody(body: PartialBlock[]): boolean {
     );
 }
 
+const resolveForApp = async (url: string) => cameFrom(await resolveInsecureFileUrl(url), url);
+
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
     if (path.startsWith("http://") || path.startsWith("https://")) return path;
@@ -184,6 +188,8 @@ export function useCollaborativeBlockNote({
     // provider and the Y.Doc under someone who is typing.
     const accessTokenRef = useRef(accessToken);
     accessTokenRef.current = accessToken;
+    const teamIdRef = useRef(myself.teamId);
+    teamIdRef.current = myself.teamId;
     const hasAccessToken = !!accessToken;
 
     const syncedRef = useRef(false);
@@ -608,10 +614,14 @@ export function useCollaborativeBlockNote({
 
     const threadStore = useMemo(() => {
         if (!enableComments || !editorProvider) return null;
-        return new YjsThreadStore(
-            userId,
-            doc.getMap("threads"),
-            new DefaultThreadStoreAuth(userId, "editor")
+        // A comment's text goes past the API, so the content filter is asked first (MIP-3694).
+        return guardThreadStore(
+            new YjsThreadStore(
+                userId,
+                doc.getMap("threads"),
+                new DefaultThreadStoreAuth(userId, "editor")
+            ),
+            () => ({ accessToken: accessTokenRef.current, teamId: teamIdRef.current })
         );
     }, [doc, editorProvider, userId, enableComments]);
 
@@ -774,6 +784,8 @@ export function useCollaborativeBlockNote({
             schema,
             dictionary,
             uploadFile,
+            // No cookie in a screen of the phone app (MIP-3500): pictures are fetched with the token.
+            ...(inWebPart() ? { resolveFileUrl: resolveForApp } : {}),
             ...(allExtensions.length > 0 ? { extensions: allExtensions } : {}),
             collaboration: {
                 // Hocuspocus types `awareness` as `Awareness | null`; BlockNote's

@@ -1060,6 +1060,9 @@ export const ja: DeepPartial<FullMessages> = {
                 unknown: "この変更を元に戻せませんでした。",
             },
         },
+        stepRejected: "却下済み",
+        stepFailed: "操作を完了できませんでした",
+        notPrepared: "準備できなかったため、何も変更されていません。",
         toolNames: {
             search_knowledge_base: "ワークスペースを検索中",
             search_past_conversations: "過去の会話を検索中",
@@ -1190,6 +1193,8 @@ export const ja: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived:
                 "アーカイブされているため読み取り専用です。変更するにはアーカイブを解除してください。",
+            limitReachedInApp: "チームのプランの上限に達しました。",
+            notInPlanInApp: "チームのプランには含まれていません。",
             limitReached:
                 "プランの上限に達しました。詳細は 設定 → プランと使用状況 をご確認ください。",
             actionFailed: "操作を完了できませんでした。もう一度お試しください。",
@@ -2226,7 +2231,7 @@ export const ja: DeepPartial<FullMessages> = {
             genericError: "退出できませんでした。もう一度お試しください。",
             teamTitle: "チームから退出しますか？",
             teamDescription:
-                "このチームのチャットやプロジェクトにアクセスできなくなります。後で再参加できます。",
+                "このチームのチャットやプロジェクトにアクセスできなくなります。引き続き同じチームに所属している相手とのダイレクトメッセージは残ります。後で再参加できます。",
             projectTitle: "プロジェクトから退出しますか？",
             projectDescription:
                 "このプロジェクトのメッセージは表示されなくなります。公開されている場合は、後で再参加できます。",
@@ -2488,7 +2493,7 @@ export const ja: DeepPartial<FullMessages> = {
             titleProject: "{name} を {scope} から削除しますか？",
             titleChat: "{name} を {scope} から削除しますか？",
             bodyTeam:
-                "{name} は {scope} と、その中のすべてのプロジェクトとチャットにアクセスできなくなります。チームの API キーは使えなくなり、接続済みの AI アプリからもこのチームが外れます。過去のメッセージや作業は残ります。後からまた招待できます。",
+                "{name} は {scope} と、その中のすべてのプロジェクトとチャットにアクセスできなくなります。引き続き同じチームに所属している相手とのダイレクトメッセージは残ります。チームの API キーは使えなくなり、接続済みの AI アプリからもこのチームが外れます。過去のメッセージや作業は残ります。後からまた招待できます。",
             bodyProject:
                 "{name} は {scope} とそのチャットにアクセスできなくなります。チームには残り、ほかのプロジェクトも引き続き使えます。後からまた追加できます。",
             bodyChat:
@@ -4237,6 +4242,7 @@ export const ja: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "MarkdownまたはHTMLをインポート",
             chooseFile: ".md または .html ファイルを選択…",
+            notOnPlanInApp: "HTMLページはこのチームのプランに含まれていません。",
             notOnPlan:
                 "HTMLページはCoreプラン以上でご利用いただけます。このページをインポートするには、設定 → プランと使用状況でアップグレードしてください。",
             tooLarge:
@@ -5298,7 +5304,7 @@ export const ja: DeepPartial<FullMessages> = {
             activityLoadMore: "さらに古い記録を表示",
             teamsHeading: "参加中のチーム",
             teamsDescription:
-                "チームから抜けると、そのチームのチャット・プロジェクト・ノートにアクセスできなくなります。アカウントや他のチームはそのまま残り、あとから招待してもらうこともできます。",
+                "チームから抜けると、そのチームのチャット・プロジェクト・ノートにアクセスできなくなります。引き続き同じチームに所属している相手とのダイレクトメッセージは残ります。アカウントや他のチームはそのまま残り、あとから招待してもらうこともできます。",
             teamsCurrent: "現在のチーム",
             teamsOwnerHint:
                 "あなたがオーナーのチームです。抜ける前にチームのプロフィールからオーナー権限を譲渡してください。",
@@ -6237,6 +6243,47 @@ export const ja: DeepPartial<FullMessages> = {
                     unpublishConfirm: "非公開にする",
                 },
                 publish: {
+                    server: {
+                        planOk: "Core 以上のプランです",
+                        planNeeded: "公開には Core プランが必要です",
+                        emailOk: "メールアドレスは確認済みです",
+                        emailNeeded: "メールアドレスを確認してください",
+                        ageOk: "アカウント作成から {days} 日以上たっています",
+                        ageNeeded: "アカウント作成から {days} 日たっている必要があります",
+                        handleOk: "公開用ハンドルは設定済みです",
+                        handleNeeded: "公開用ハンドルを決めてください",
+                        detailsOk:
+                            "タイトル、説明、タグがあり、チップ・画像・ワークスペースへのリンクはありません",
+                        privateOk:
+                            "秘密情報、メールアドレス、電話番号、チームメンバーの名前はありません",
+                        scanOk: "自動の安全チェックで問題は見つかりませんでした",
+                        scanHeld:
+                            "自動の安全チェックで確認が必要と判定されました。一覧に載る前に、Genos の運営担当者が確認します",
+                        planProblem: "公開には Core 以上のプランが必要です。",
+                        emailProblem: "公開する前にメールアドレスを確認してください。",
+                        ageProblem:
+                            "公開するには、アカウント作成から {days} 日以上たっている必要があります。",
+                        termsProblem:
+                            "公開する前に、コンテンツの規約とライセンスを確認してください。",
+                        handleProblem: "公開用ハンドルを決めてください。",
+                        addTitle: "タイトルを追加してください。",
+                        addDescription: "説明を追加してください。",
+                        addTag: "タグを1つ以上追加してください。",
+                        emptyText: "スキルの本文が空です。",
+                        noChips:
+                            "公開スキルには @ や # のチップを入れられません。削除してください。",
+                        noMedia:
+                            "公開スキルには画像や添付ファイルを入れられません。削除してください。",
+                        noLinks:
+                            "公開スキルにはワークスペース内へのリンクを入れられません。削除してください。",
+                        secret: "本文に秘密情報（キー、トークン、パスワード）が含まれているようです。",
+                        emailAddress:
+                            "本文にメールアドレスが含まれています。公開する前に削除してください。",
+                        phoneNumber:
+                            "本文に電話番号が含まれています。公開する前に削除してください。",
+                        teammate:
+                            "本文にチームメンバーの名前が含まれています。名前を削除してください。",
+                    },
                     title: "Genos Hub に公開",
                     body: "Genos にサインインしている全員がこのスキルを読み、実行し、コピーできるようになります。チェックリストを確認してから確定してください。",
                     confirm: "公開する",
@@ -10120,6 +10167,15 @@ export const ja: DeepPartial<FullMessages> = {
                 handled: "対応済み",
                 item_deleted: "削除済み",
             },
+        },
+        filterLine: {
+            sent: "送信されませんでした：{reason}",
+            saved: "保存されませんでした：{reason}",
+            added: "追加されませんでした：{reason}",
+            link: "既知の詐欺リンク",
+            file: "危険なファイル",
+            word: "使用できない言葉",
+            quoted: "「{found}」",
         },
         fold: {
             messageOne: "{name} さんのメッセージ 1 件",
