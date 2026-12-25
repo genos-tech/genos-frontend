@@ -2177,6 +2177,7 @@ export const zh: DeepPartial<FullMessages> = {
                 "为只读状态：取消归档前无法新建任务、编辑或评论。没有任何内容被删除。",
             chatBannerBody: "为只读状态：取消归档前无法发送新消息。没有任何内容被删除。",
             archiveProjectTitle: "要归档此项目吗？",
+            archiveGroupTitle: "要归档此群组吗？",
             archiveAction: "归档",
             unarchiveAction: "取消归档",
             showArchived: "显示已归档 ({count})",
@@ -6706,6 +6707,13 @@ export const zh: DeepPartial<FullMessages> = {
             agentCrashed: "Genos 作答时出现问题，请重新提问。参考代码：{ref}",
             emptyResponse: "Genos 返回了空白回答，请重新提问。",
             stepLimit: "Genos 未能在步骤上限内完成回答，请缩小问题范围后再问。",
+            badToolCall:
+                "即使重试，Genos 也未能完成回答所需的步骤。请用更简单或更小的范围重新提问。",
+            modelStopped: "即使重试，Genos 仍未给出回答就停止了。请稍后重新提问。",
+            promptBlocked: "安全检查拦截了这个问题。请换一种说法，或问得更具体一些。",
+            lengthLimit: "Genos 在写出回答之前已达到长度上限。请缩小问题范围后再问。",
+            conversationTooLong:
+                "这段对话太长，Genos 无法继续回答。请开始新对话，或缩小问题范围。",
         },
         dropped: {
             message: "Genos 无法使用你指定的消息，因此未参考该消息作答。",
