@@ -32,7 +32,7 @@ const EMPTY_USER: UserProps = {
     isSystemUser: false,
 };
 
-function getMyself(): UserProps {
+export function getMyself(): UserProps {
     return {
         ...EMPTY_USER,
         userId: localStorage.getItem("userId") || "",

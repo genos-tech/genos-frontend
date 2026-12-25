@@ -121,6 +121,7 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
                 Needs the member data the editor provided via context. */}
                 {editable && mentionData && (
                     <SuggestionMenuController
+                        shouldOpen={opensOutsideAWord}
                         suggestionMenuComponent={MentionSuggestionMenu}
                         triggerCharacter={"@"}
                         getItems={async (query) =>
@@ -138,7 +139,9 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
                     />
                 )}
                 {/* `#` hash mentions — self-sufficient (reads its own context). */}
-                {editable && <HashSuggestionMenuController editor={editor} />}
+                {editable && (
+                    <HashSuggestionMenuController editor={editor} shouldOpen={opensOutsideAWord} />
+                )}
                 {editable && (
                     <EmojiPickerController shouldOpen={opensOutsideAWord} triggerCharacter={":"} />
                 )}

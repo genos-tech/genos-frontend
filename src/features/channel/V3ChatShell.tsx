@@ -19,6 +19,7 @@ import { ChannelListV3 } from "./components/ChannelListV3";
 import type { ImportableAttachment } from "./components/MessageAttachments";
 import { MessagesPaneV3 } from "./components/MessagesPaneV3";
 import { ThreadPanelV3 } from "./components/ThreadPanelV3";
+import { clearBoxState } from "./hooks/useBoxState";
 
 import { paneDivider } from "../../components/ui/paneDivider";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
@@ -42,6 +43,8 @@ interface V3ChatShellProps {
 }
 
 export function V3ChatShell({ myself, useNM }: V3ChatShellProps = {}) {
+    // Staged files and unsent replies go with the chat screens.
+    useEffect(() => clearBoxState, []);
     // The attachment being imported, with the channel it came from (the
     // default destination is that channel's chat note).
     const [importing, setImporting] = useState<{
