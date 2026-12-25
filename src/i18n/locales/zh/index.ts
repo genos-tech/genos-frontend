@@ -6717,7 +6717,7 @@ export const zh: DeepPartial<FullMessages> = {
             declined: "Genos 拒绝回答这个问题。请换一种说法，或问得更具体一些。",
             requestTooLarge: "这个问题需要的处理量太大，Genos 无法完成。请问得更具体一些。",
             creditsRanOut:
-                "您的 AI 额度已用完，Genos 中途停止了。额度将在下月初重置。如需现在继续，请升级套餐。",
+                "您的 AI 额度已用完，Genos 中途停止了。额度将在下月初重置。如需现在继续，请购买额度或升级套餐。",
             writeTooLong:
                 "内容太长，无法一次写完，因此没有提出任何更改。请分成更小的部分提出（例如每次几个任务或一个章节），或要求更短的版本。",
             cutOffNotice:

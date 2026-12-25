@@ -54,7 +54,7 @@ export const spotlight = {
         requestTooLarge:
             "This question needed too much work for Genos to finish. Ask a more specific one.",
         creditsRanOut:
-            "You've run out of AI credits, so Genos stopped partway. Your credits reset at the start of next month. To continue now, upgrade your plan.",
+            "You've run out of AI credits, so Genos stopped partway. Your credits reset at the start of next month. To continue now, buy credits or upgrade your plan.",
         writeTooLong:
             "That was too long to write in one go, so nothing was proposed. Ask for it in smaller parts (for example a few tasks or one section at a time), or ask for a shorter version.",
         cutOffNotice:

@@ -7152,7 +7152,7 @@ export const fr: DeepPartial<FullMessages> = {
             requestTooLarge:
                 "Cette question demandait trop de travail pour que Genos la termine. Posez une question plus précise.",
             creditsRanOut:
-                "Vous n'avez plus de crédits d'IA : Genos s'est arrêté en cours de route. Vos crédits sont renouvelés au début du mois prochain. Pour continuer maintenant, passez à une offre supérieure.",
+                "Vous n'avez plus de crédits d'IA : Genos s'est arrêté en cours de route. Vos crédits sont renouvelés au début du mois prochain. Pour continuer maintenant, achetez des crédits ou passez à une offre supérieure.",
             writeTooLong:
                 "C'était trop long pour être écrit en une fois : rien n'a été proposé. Demandez-le en parties plus petites (par exemple quelques tâches ou une section à la fois), ou demandez une version plus courte.",
             cutOffNotice:

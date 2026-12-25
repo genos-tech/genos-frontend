@@ -7606,7 +7606,7 @@ export const es: DeepPartial<FullMessages> = {
             requestTooLarge:
                 "Esta pregunta exigía demasiado trabajo y Genos no pudo terminarla. Haz una pregunta más concreta.",
             creditsRanOut:
-                "Se te han acabado los créditos de IA, así que Genos se detuvo a mitad. Tus créditos se renuevan a principios del mes que viene. Para continuar ahora, mejora tu plan.",
+                "Se te han acabado los créditos de IA, así que Genos se detuvo a mitad. Tus créditos se renuevan a principios del mes que viene. Para continuar ahora, compra créditos o mejora tu plan.",
             writeTooLong:
                 "Era demasiado largo para escribirlo de una vez, así que no se propuso nada. Pídelo en partes más pequeñas (por ejemplo, unas pocas tareas o una sección cada vez) o pide una versión más corta.",
             cutOffNotice:
