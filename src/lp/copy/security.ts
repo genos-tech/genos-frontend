@@ -110,8 +110,10 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                     // Evidence: settings.py PASSWORD validators; Django default hashers (PBKDF2 first); simplejwt settings
                     // (ACCESS 30 min by default since MIP-2242, REFRESH 7 d, read 2026-12-24, rotation, blacklist, CHECK_REVOKE_TOKEN, CHECK_USER_IS_ACTIVE default True);
                     // auth_views.py throttles and _record_signin_failed.
+                    // Phone app: services/app_sessions.py (IDLE 30 d, LONGEST 180 d), Settings > Security > Signed-in phones.
                     "Passwords are never stored in readable form. They are hashed with PBKDF2 and a salt. A password must be at least 8 characters, and common or all-numeric passwords are refused.",
                     "Signing in gives you an access token valid for 30 minutes and a refresh token (7 days) that is rotated each time it is used. Signing out revokes your refresh token. Changing or resetting your password signs out existing sessions. A deactivated account is refused on its next request.",
+                    "The phone app stays signed in for up to 30 days without use, 180 days at most. You can sign a phone out in Settings > Security.",
                     "Sign-in, sign-up and password-reset requests are rate-limited per network address. Failed sign-in attempts are recorded.",
                 ],
             },
@@ -279,6 +281,7 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                 body: [
                     "パスワードは読める形では保存しません。PBKDF2 とソルトでハッシュ化しています。パスワードは 8 文字以上が必要で、よく使われるものや数字だけのものは受け付けません。",
                     "サインインすると、30 分間有効のアクセストークンと、使うたびに更新される 7 日間有効のリフレッシュトークンが発行されます。サインアウトするとリフレッシュトークンは無効になります。パスワードを変更またはリセットすると、既存のセッションはサインアウトされます。停止されたアカウントは次のリクエストから拒否されます。",
+                    "スマートフォンアプリは、使わないままなら最長 30 日、長くても 180 日までサインインしたままになります。スマートフォンは「設定 > セキュリティ」でサインアウトできます。",
                     "サインイン、新規登録、パスワード再設定のリクエストは、ネットワークアドレスごとに回数を制限しています。失敗したサインインの試行は記録されます。",
                 ],
             },
