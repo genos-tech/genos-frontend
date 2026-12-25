@@ -9940,6 +9940,7 @@ export const ar: DeepPartial<FullMessages> = {
             reportComment: "الإبلاغ عن التعليق…",
             reportNote: "الإبلاغ عن الملاحظة…",
             reportPerson: "الإبلاغ عن هذا الشخص…",
+            reportAnswer: "الإبلاغ عن هذه الإجابة…",
             block: "حظر…",
         },
         report: {
@@ -9947,6 +9948,7 @@ export const ar: DeepPartial<FullMessages> = {
             titleComment: "الإبلاغ عن تعليق",
             titleNote: "الإبلاغ عن ملاحظة",
             titlePerson: "الإبلاغ عن شخص",
+            titleAnswer: "الإبلاغ عن إجابة",
             reasonLabel: "السبب",
             reasons: {
                 harassment: "مضايقة أو تنمّر",
@@ -9964,6 +9966,9 @@ export const ar: DeepPartial<FullMessages> = {
             alwaysSupport: "يتولى دعم Genos الرد على هذه البلاغات.",
             whoSees: "سيظهر لهم اسمك ونسخة من هذا المحتوى.",
             whoSeesPerson: "سيظهر لهم اسمك ونسخة من هذا المحتوى. لن يصل أي إشعار إلى {name}.",
+            answerSupportOnly: "لن يراه فريقك. يرى دعم Genos اسمك ونسخة من الإجابة.",
+            includeQuestion: "تضمين السؤال",
+            includeQuestionHint: "تُرسل الإجابة فقط ما لم تفعّل هذا الخيار.",
             alsoBlock: "حظر {name} أيضًا",
             alsoBlockHint: "لا رسائل مباشرة ولا مكالمات ولا إشعارات من هذا الشخص.",
             send: "إرسال البلاغ",
@@ -10003,6 +10008,7 @@ export const ar: DeepPartial<FullMessages> = {
                 answer: "بلاغ من {name} عن إجابة من Genos",
             },
             somebody: "أحد الأعضاء",
+            question: "السؤال",
             loading: "بلاغ",
             answerBy: "الرد قبل {when}",
             supportToo: "يطّلع عليه دعم Genos أيضًا",

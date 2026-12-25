@@ -10175,6 +10175,7 @@ export const es: DeepPartial<FullMessages> = {
             reportComment: "Denunciar comentario…",
             reportNote: "Denunciar nota…",
             reportPerson: "Denunciar a esta persona…",
+            reportAnswer: "Denunciar esta respuesta…",
             block: "Bloquear…",
         },
         report: {
@@ -10182,6 +10183,7 @@ export const es: DeepPartial<FullMessages> = {
             titleComment: "Denunciar comentario",
             titleNote: "Denunciar nota",
             titlePerson: "Denunciar a esta persona",
+            titleAnswer: "Denunciar esta respuesta",
             reasonLabel: "Motivo",
             reasons: {
                 harassment: "Acoso o intimidación",
@@ -10199,6 +10201,10 @@ export const es: DeepPartial<FullMessages> = {
             alwaysSupport: "El soporte de Genos responde a estas denuncias.",
             whoSees: "Verán tu nombre y una copia de esto.",
             whoSeesPerson: "Verán tu nombre y una copia de esto. No se avisa a {name}.",
+            answerSupportOnly:
+                "Tu equipo no la ve. El soporte de Genos ve tu nombre y una copia de la respuesta.",
+            includeQuestion: "Incluir la pregunta",
+            includeQuestionHint: "Si no lo activas, solo se envía la respuesta.",
             alsoBlock: "Bloquear también a {name}",
             alsoBlockHint: "Sin mensajes directos, llamadas ni notificaciones suyas.",
             send: "Enviar denuncia",
@@ -10238,6 +10244,7 @@ export const es: DeepPartial<FullMessages> = {
                 answer: "{name} denunció una respuesta de Genos",
             },
             somebody: "Alguien",
+            question: "Pregunta",
             loading: "Denuncia",
             answerBy: "Responde antes de: {when}",
             supportToo: "El soporte de Genos también lo revisa",

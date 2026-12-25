@@ -10263,6 +10263,7 @@ export const fr: DeepPartial<FullMessages> = {
             reportComment: "Signaler le commentaire…",
             reportNote: "Signaler la note…",
             reportPerson: "Signaler cette personne…",
+            reportAnswer: "Signaler cette réponse…",
             block: "Bloquer…",
         },
         report: {
@@ -10270,6 +10271,7 @@ export const fr: DeepPartial<FullMessages> = {
             titleComment: "Signaler le commentaire",
             titleNote: "Signaler la note",
             titlePerson: "Signaler cette personne",
+            titleAnswer: "Signaler cette réponse",
             reasonLabel: "Motif",
             reasons: {
                 harassment: "Harcèlement ou intimidation",
@@ -10288,6 +10290,10 @@ export const fr: DeepPartial<FullMessages> = {
             whoSees: "Votre nom et une copie de ce contenu leur seront visibles.",
             whoSeesPerson:
                 "Votre nom et une copie de ce contenu leur seront visibles. Aucun avis n'est envoyé à {name}.",
+            answerSupportOnly:
+                "Votre équipe ne le voit pas. Le support Genos voit votre nom et une copie de la réponse.",
+            includeQuestion: "Joindre la question",
+            includeQuestionHint: "Sans cette option, seule la réponse est envoyée.",
             alsoBlock: "Bloquer aussi {name}",
             alsoBlockHint: "Plus de messages directs, d'appels ni de notifications de sa part.",
             send: "Envoyer le signalement",
@@ -10327,6 +10333,7 @@ export const fr: DeepPartial<FullMessages> = {
                 answer: "{name} a signalé une réponse de Genos",
             },
             somebody: "Quelqu'un",
+            question: "Question",
             loading: "Signalement",
             answerBy: "À traiter avant : {when}",
             supportToo: "Le support Genos l'examine aussi",

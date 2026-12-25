@@ -31,7 +31,7 @@ The owner of a group can archive it. An archived group keeps everything but is r
 
 ## Report something
 
-**Report** is the last item in the … menu of a message, a comment or a note, and beside **Send DM** on a person's profile. If you don't see it, reporting is not turned on in your Genos yet.
+**Report** is the last item in the … menu of a message, a comment or a note, beside **Send DM** on a person's profile, and next to the thumbs under an answer from Genos. If you don't see it, reporting is not turned on in your Genos yet.
 
 1. Choose a reason. You can add a short note.
 2. Check **Send to**. **Team managers** are the owners and editors of your team. You can choose **Genos support** instead. Reports about hate, threats or sexual content, and about comments inside a note or a task's text, always go to Genos support.
@@ -39,7 +39,8 @@ The owner of a group can archive it. An archived group keeps everything but is r
 
 - Those who answer see your name and a copy of what you reported. The person you report isn't told that you did.
 - **Also block** blocks the person with the same tap. It is off until you turn it on, and the message that follows has **Undo block**.
-- You can't report your own content or messages from Genos itself.
+- A report of an answer from Genos always goes to **Genos support**, never to your team, and no AI is used. It holds the answer. Your question is added only if you turn on **Include the question**.
+- You can't report your own content, or the messages Genos posts in a chat.
 
 ### When something is not sent
 

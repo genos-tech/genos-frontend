@@ -91,6 +91,7 @@ import { requestAppNavigate } from "../../services/appNavigate";
 import { g } from "../../theme/tokens";
 import { CREDIT_PACKS_PATH, PLANS_PATH } from "../billing/billingPaths";
 import { openSkillsList } from "../genos/skills/openSkillsList";
+import { ReportAnswerButton } from "../safety/ReportAnswerButton";
 import { entitySubtitle } from "../spotlight/spotlightResultHelpers";
 import type { SpotlightResult } from "../spotlight/types";
 import { canBuyHere } from "../webPart/webPart";
@@ -192,6 +193,8 @@ export interface AgentTurnProps {
     droppedReferences?: DroppedReference[];
     // AgentRun id keying the 👍/👎 feedback. Absent: no thumbs.
     runId?: string | null;
+    // The run to report when there is no `runId` (a collected past answer): see `CompletedTurn`.
+    reportRunId?: string;
     // Lets a cited note read "Team note" rather than "My note".
     noteScopes?: ReadonlyMap<number, "shared" | "team">;
     // The host will not take another ask right now: Retry is disabled.
@@ -275,6 +278,7 @@ const AgentTurnInner = ({
     selection,
     droppedReferences,
     runId,
+    reportRunId,
     noteScopes,
     askDisabled,
     onPreview,
@@ -380,6 +384,8 @@ const AgentTurnInner = ({
     // it errored.
     const showCopy = Boolean(answer);
     const showRetry = Boolean(askedQuery) && Boolean(onRetry) && (!isCurrent || Boolean(askError));
+    // The run a report of this answer names.
+    const reportId = runId ?? reportRunId;
     // Thumbs need a run id to key the POST, and only make sense on a
     // finished, non-error answer.
     const showFeedback =
@@ -446,6 +452,9 @@ const AgentTurnInner = ({
                                 }}
                                 onFeedback={onFeedback}
                             />
+                        )}
+                        {reportId && answer && !isStreaming && (
+                            <ReportAnswerButton answer={answer} runId={reportId} />
                         )}
                         {showCopy && (
                             <AppTooltip

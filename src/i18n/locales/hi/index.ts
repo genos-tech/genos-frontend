@@ -10050,6 +10050,7 @@ export const hi: DeepPartial<FullMessages> = {
             reportComment: "टिप्पणी की रिपोर्ट करें…",
             reportNote: "नोट की रिपोर्ट करें…",
             reportPerson: "इस व्यक्ति की रिपोर्ट करें…",
+            reportAnswer: "इस जवाब की रिपोर्ट करें…",
             block: "ब्लॉक करें…",
         },
         report: {
@@ -10057,6 +10058,7 @@ export const hi: DeepPartial<FullMessages> = {
             titleComment: "टिप्पणी की रिपोर्ट करें",
             titleNote: "नोट की रिपोर्ट करें",
             titlePerson: "इस व्यक्ति की रिपोर्ट करें",
+            titleAnswer: "इस जवाब की रिपोर्ट करें",
             reasonLabel: "कारण",
             reasons: {
                 harassment: "उत्पीड़न या धौंस",
@@ -10075,6 +10077,10 @@ export const hi: DeepPartial<FullMessages> = {
             whoSees: "उन्हें आपका नाम और इसकी एक प्रति दिखेगी।",
             whoSeesPerson:
                 "उन्हें आपका नाम और इसकी एक प्रति दिखेगी। {name} को सूचना नहीं दी जाती।",
+            answerSupportOnly:
+                "आपकी टीम इसे नहीं देखती। Genos सपोर्ट को आपका नाम और जवाब की एक प्रति दिखती है।",
+            includeQuestion: "सवाल भी भेजें",
+            includeQuestionHint: "इसे चालू न करने पर केवल जवाब भेजा जाता है।",
             alsoBlock: "{name} को ब्लॉक भी करें",
             alsoBlockHint: "उनकी ओर से कोई सीधा संदेश, कॉल या सूचना नहीं।",
             send: "रिपोर्ट भेजें",
@@ -10114,6 +10120,7 @@ export const hi: DeepPartial<FullMessages> = {
                 answer: "{name} ने Genos के एक जवाब की रिपोर्ट की",
             },
             somebody: "किसी",
+            question: "सवाल",
             loading: "रिपोर्ट",
             answerBy: "{when} तक जवाब दें",
             supportToo: "Genos सपोर्ट भी इसे देखता है",

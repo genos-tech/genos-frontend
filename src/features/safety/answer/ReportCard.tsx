@@ -9,6 +9,7 @@ import { fmt, useTranslation } from "../../../i18n";
 import { withSafety } from "../../../i18n/sections/safety";
 import { g, type } from "../../../theme/tokens";
 import { extractYYYYMMDDHHMM } from "../../../utils/dateUtils";
+import { plainAnswer } from "../plainAnswer";
 import { ReportIcon } from "../ReportIcon";
 import { ReportQuote } from "../ReportQuote";
 import type { ReportCopy, ReportDetail } from "../safetyApi";
@@ -168,11 +169,16 @@ export const ReportCard = (props: Props) => {
     );
 };
 
-const quoteOf = (report: ReportDetail) => ({
-    author: report.reportedPerson?.name ?? "",
-    time: report.copy?.sentAt ? extractYYYYMMDDHHMM(report.copy.sentAt) : undefined,
-    text: report.copy ? copyText(report.copy) : "",
-});
+const quoteOf = (report: ReportDetail) => {
+    // An answer of the assistant has no person behind it, and is stored as markdown.
+    const isAnswer = report.item.kind === "assistant_answer";
+    const text = report.copy ? copyText(report.copy) : "";
+    return {
+        author: isAnswer ? "Genos" : (report.reportedPerson?.name ?? ""),
+        time: report.copy?.sentAt ? extractYYYYMMDDHHMM(report.copy.sentAt) : undefined,
+        text: isAnswer ? plainAnswer(text) : text,
+    };
+};
 
 const Copy = ({ report }: { report: ReportDetail }) => {
     const { t } = useTranslation(withSafety);
@@ -186,6 +192,15 @@ const Copy = ({ report }: { report: ReportDetail }) => {
     }
     return (
         <Box sx={{ mt: 1 }}>
+            {report.copy.question && (
+                <Box sx={{ mb: 0.75 }}>
+                    <ReportQuote
+                        author={t.safety.answer.question}
+                        moreLabel={t.safety.answer.more}
+                        text={report.copy.question}
+                    />
+                </Box>
+            )}
             <ReportQuote {...quoteOf(report)} moreLabel={t.safety.answer.more} />
             {files.map((file, index) => (
                 <Typography
