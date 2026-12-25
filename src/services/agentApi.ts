@@ -34,6 +34,7 @@
 import { clipSelectionText } from "../features/agentQA/askSelection";
 import { asSkillsList, type SkillsList } from "../features/genos/skills/openSkillsList";
 import type { SpotlightResult } from "../features/spotlight/types";
+import { canBuyHere } from "../features/webPart/webPart";
 import { fmt, getMessages, resolveInitialLocale } from "../i18n";
 import { cleanRejectReason } from "./agentRejectReason";
 import { ANALYTICS_EVENTS } from "./analytics";
@@ -900,6 +901,7 @@ export async function fetchNoteSummary(args: {
         try {
             const data = await resp.json();
             if (data?.error) msg = data.error;
+            msg = dailyLimitRefusal(resp.status, data) ?? msg;
             if (isMonthlyLimitRefusal(resp.status, data)) {
                 msg = getMessages().services.agent.monthlyLimit;
             }
@@ -948,6 +950,7 @@ export async function fetchThreadSummary(args: {
         try {
             const data = await resp.json();
             if (data?.error) msg = data.error;
+            msg = dailyLimitRefusal(resp.status, data) ?? msg;
             if (isMonthlyLimitRefusal(resp.status, data)) {
                 msg = getMessages().services.agent.monthlyLimit;
             }
@@ -1709,6 +1712,29 @@ const isMonthlyLimitRefusal = (status: number, data: unknown): boolean =>
 const isOutOfCreditsRefusal = (status: number, data: unknown): boolean =>
     status === 429 && (data as { category?: unknown } | null)?.category === "ai_credits";
 
+/** A daily AI limit refuses the request (429): the server's sentence is English only, so ours is
+ *  shown. `null` for any other answer, and for a body without what the sentence names. */
+const dailyLimitRefusal = (status: number, data: unknown): string | null => {
+    if (status !== 429) return null;
+    const body = (data ?? {}) as Record<string, unknown>;
+    const m = getMessages().services.agent;
+    const { category, limit } = body;
+    if (category === "demo_limit") return m.demoDailyLimit;
+    if (category === "rate_limit") return m.unusualDailyUse;
+    if (typeof limit !== "number" || (category !== "llm_ask" && category !== "model")) return null;
+    // Each of these sentences says to upgrade, which the store app never does.
+    if (!canBuyHere()) return getMessages().app.snackbar.limitReachedInApp;
+    if (category === "llm_ask") return fmt(m.dailyAskLimit, { limit });
+    const effort = { low: m.effortLow, medium: m.effortMedium, high: m.effortHigh }[
+        String(body.effort)
+    ];
+    if (effort) return fmt(m.dailyEffortLimit, { limit, effort });
+    // The body carries the model's id; its name is in the server's sentence.
+    const named = /^You've used all \d+ (.+) asks for today\./.exec(String(body.error));
+    const model = named?.[1] ?? (typeof body.model === "string" ? body.model : "");
+    return model ? fmt(m.dailyModelLimit, { limit, model }) : null;
+};
+
 /** True for the turn error `runNdjsonStream` files when the AI credits are used up: the turn then
  *  shows the buy / upgrade actions. Compared by text, because a turn error is a plain string. */
 export const isOutOfCreditsError = (message: string | null | undefined): boolean =>
@@ -1775,6 +1801,7 @@ async function runNdjsonStream(
             if (isMonthlyLimitRefusal(resp.status, data)) {
                 message = getMessages().services.agent.monthlyLimit;
             }
+            message = dailyLimitRefusal(resp.status, data) ?? message;
             platformError = typeof data?.error === "string";
             if (data?.code === "install_required" && typeof data.slug === "string") {
                 skillList = asSkillsList(data.where);

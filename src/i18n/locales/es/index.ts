@@ -7844,6 +7844,19 @@ export const es: DeepPartial<FullMessages> = {
             outOfCreditsUpgrade: "Mejorar el plan",
             monthlyLimit:
                 "Genos AI ha alcanzado su límite mensual, así que ahora no puede hacer esto. Vuelve a principios del mes que viene. La búsqueda y todo lo demás siguen funcionando.",
+            dailyAskLimit:
+                "Has usado las {limit} consultas de IA de hoy. Mejora tu plan para continuar.",
+            dailyModelLimit:
+                "Has usado las {limit} consultas de {model} de hoy. Cambia de modelo o mejora tu plan para continuar.",
+            dailyEffortLimit:
+                "Has usado las {limit} consultas de hoy con esfuerzo «{effort}». Baja el esfuerzo o mejora tu plan para continuar.",
+            effortLow: "Bajo",
+            effortMedium: "Medio",
+            effortHigh: "Alto",
+            demoDailyLimit:
+                "La IA de la demo ha alcanzado su límite de hoy. Crea una cuenta gratuita para seguir usando Genos AI.",
+            unusualDailyUse:
+                "Has hecho un número inusual de solicitudes de IA hoy. Vuelve a intentarlo mañana o contacta con soporte si necesitas un límite mayor.",
             taskSessionLoadFailed: "No se pudo cargar tu conversación anterior sobre esta tarea.",
         },
         pwaInstall: {

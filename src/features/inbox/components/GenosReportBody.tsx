@@ -11,8 +11,10 @@ import { Box, Typography } from "@mui/joy";
 import { useNavigate } from "react-router-dom";
 
 import { useUrlLinkModal } from "../../../hooks/common/UrlLinkModalContext";
+import { useTranslation } from "../../../i18n";
 import { focusRing, g, type } from "../../../theme/tokens";
 import { ExternalLink } from "../../agentQA/agentMarkdown";
+import { readableReportLine, type AnswerNoticeSentences } from "../../agentQA/readableAiError";
 import { projectAvatarSrcMap } from "../../tasks/utils/projectAvatar";
 import {
     GenosReport,
@@ -210,6 +212,29 @@ const useChatMarks = (
     }, [keys, allChats]);
 };
 
+/** The report with an answer's closing notice in the person's language. The same object when it
+ *  holds none, so a memoized card is not drawn again. */
+const withReadableNotices = <
+    R extends { summary: string; sections: { items: { text: string }[] }[] },
+>(
+    report: R | null,
+    sentences: AnswerNoticeSentences
+): R | null => {
+    if (!report) return report;
+    let changed = false;
+    const read = (text: string) => {
+        const readable = readableReportLine(text, sentences);
+        changed ||= readable !== text;
+        return readable;
+    };
+    const summary = read(report.summary);
+    const sections = report.sections.map((section) => ({
+        ...section,
+        items: section.items.map((item) => ({ ...item, text: read(item.text) })),
+    }));
+    return changed ? { ...report, summary, sections } : report;
+};
+
 /** The card body for an inbox item of type 10. A body with `version` 2 gets the rich card; one
  *  without it (a report stored before the typed fields) is drawn exactly as it always was.
  *  Renders nothing for a body that is not a report. The body is parsed once per body object and
@@ -222,13 +247,21 @@ export const GenosReportBody = ({
     teamId,
     costOnly,
 }: GenosReportBodyProps) => {
+    const { t } = useTranslation();
+    const sentences = t.spotlight.states;
     // Parsed once per body object: `typed` for a version-2 body, `plain` for any other.
     const { typed, plain } = useMemo(
         () =>
             isReportV2(itemBody)
-                ? { typed: parseGenosReportV2(itemBody), plain: null }
-                : { typed: null, plain: parseGenosReport(itemBody) },
-        [itemBody]
+                ? {
+                      typed: withReadableNotices(parseGenosReportV2(itemBody), sentences),
+                      plain: null,
+                  }
+                : {
+                      typed: null,
+                      plain: withReadableNotices(parseGenosReport(itemBody), sentences),
+                  },
+        [itemBody, sentences]
     );
     const avatars = useProjectAvatars(typed, allChats);
     const chatMarks = useChatMarks(typed, allChats);
