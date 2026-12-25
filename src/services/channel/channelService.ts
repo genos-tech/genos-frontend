@@ -2502,6 +2502,59 @@ export class ChannelService {
         await this.refreshChannels();
     }
 
+    // ---- The reader's own "unread" mark ----------------------------------
+    //
+    // The server tells this person's other apps to re-read their chat list
+    // (`channel.appeared`), which carries `markedUnread`.
+
+    /** Mark a chat unread for this person. Throws, having changed nothing, when it cannot. */
+    async markUnread(channelId: string): Promise<void> {
+        try {
+            await this.api().post(`/api/v3/channels/${channelId}/unread/`);
+        } catch (e) {
+            throw unwrapAxiosError(e);
+        }
+        this._setMarkedUnread(channelId, true);
+    }
+
+    /** Take the mark off a chat that has one. A failure keeps it, for the next open. */
+    async clearUnread(channelId: string): Promise<void> {
+        if (!this._channels.get(channelId)?.markedUnread) return;
+        try {
+            await this.api().delete(`/api/v3/channels/${channelId}/unread/`);
+        } catch (e) {
+            console.error("[ChannelService] could not take the unread mark off:", e);
+            return;
+        }
+        this._setMarkedUnread(channelId, false);
+    }
+
+    /**
+     * The person opened a chat: `clearUnread`, once the server's row for it is here (a cached row
+     * may be older than a mark made on another device). Returns a function that stops waiting.
+     */
+    clearUnreadOnOpen(channelId: string): () => void {
+        if (this._listedSeq.has(channelId)) {
+            void this.clearUnread(channelId);
+            return () => {};
+        }
+        const stop = this.subscribe(() => {
+            if (!this._listedSeq.has(channelId)) return;
+            stop();
+            void this.clearUnread(channelId);
+        });
+        return stop;
+    }
+
+    private _setMarkedUnread(channelId: string, markedUnread: boolean): void {
+        const ch = this._channels.get(channelId);
+        if (!ch) return;
+        this._channels.set(channelId, { ...ch, markedUnread });
+        this._bumpChannels();
+        this._notify();
+        void this._persistChannel(this._channels.get(channelId)!);
+    }
+
     /**
      * The team's public group chats, a page at a time (MIP-1694). The server decides what is
      * listed (never private, external, archived or deleted chats); this is a read, not part of
