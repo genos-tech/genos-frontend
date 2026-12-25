@@ -53,6 +53,9 @@ afterAll(() => {
     for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
+/** The one inline script of index.html (MIP-3879); bootLoadFailureMIP3879 checks the value. */
+const BOOT_GUARD_HASH = /^'sha256-[A-Za-z0-9+/]{43}='$/;
+
 describe("img-src", () => {
     const img = () => directives(PROD)["img-src"];
 
@@ -221,6 +224,7 @@ describe("script-src and analytics", () => {
         const csp = directives({ ...PROD, ...POSTHOG });
         expect(csp["script-src"]).toEqual([
             "'self'",
+            expect.stringMatching(BOOT_GUARD_HASH),
             "https://us-assets.i.posthog.com/static/",
             "https://us-assets.i.posthog.com/array/phc_ours/",
         ]);
@@ -230,6 +234,9 @@ describe("script-src and analytics", () => {
     });
 
     it("allows nothing in a build without analytics", () => {
-        expect(directives(PROD)["script-src"]).toEqual(["'self'"]);
+        expect(directives(PROD)["script-src"]).toEqual([
+            "'self'",
+            expect.stringMatching(BOOT_GUARD_HASH),
+        ]);
     });
 });
