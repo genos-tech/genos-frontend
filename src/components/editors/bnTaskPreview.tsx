@@ -23,6 +23,12 @@ import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { isNoteCommentingArchived, useArchiveState } from "../../features/archive/archiveState";
+import {
+    dropRefusedBlock,
+    refusedUpload,
+    removeBlockIfThere,
+    type BlockHolder,
+} from "../../features/safety/filterLine/uploadRefusals";
 import { isThinTaskBody } from "../../features/tasks/utils/taskBodyWords";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
@@ -156,7 +162,9 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     // Per-file size cap. See `bnChatEditor` for the rationale.
     const { rejection, dismissRejection, guardUploadFile } = useFileSizeGuard();
 
-    const uploadFile = guardUploadFile(
+    // Set once the editor exists: a refused file takes its empty block with it (MIP-3694).
+    const uploadEditorRef = useRef<BlockHolder | null>(null);
+    const guardedUpload = guardUploadFile(
         trackUpload(async (file: File) => {
             const formData = new FormData();
             formData.append("body_attachment_file", file);
@@ -175,6 +183,8 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
             const uploadTaskBodyAttachmentData = await uploadTaskBodyAttachmentResponse.json();
 
             if (!uploadTaskBodyAttachmentResponse.ok) {
+                const refused = refusedUpload(uploadTaskBodyAttachmentData, file, file.name);
+                if (refused) throw refused;
                 throw new Error(
                     uploadTaskBodyAttachmentData.message ||
                         t.common.editor.taskBodyAttachmentUploadFailed
@@ -183,6 +193,9 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
 
             return `${django_url}${uploadTaskBodyAttachmentData.taskBodyAttachmentUrl}`;
         })
+    );
+    const uploadFile = dropRefusedBlock(guardedUpload, (blockId) =>
+        removeBlockIfThere(uploadEditorRef.current, blockId)
     );
 
     const dictionary = useBlockNoteDictionary();
@@ -208,6 +221,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         uploadFile,
         body,
     });
+    uploadEditorRef.current = editor;
 
     // Fan @-mentions left in inline comments out to the activity system,
     // exactly as a task-body mention does. Host = task body (surface 5);

@@ -10125,6 +10125,15 @@ export const ja: DeepPartial<FullMessages> = {
                 item_deleted: "削除済み",
             },
         },
+        filterLine: {
+            sent: "送信されませんでした：{reason}",
+            saved: "保存されませんでした：{reason}",
+            added: "追加されませんでした：{reason}",
+            link: "既知の詐欺リンク",
+            file: "危険なファイル",
+            word: "使用できない言葉",
+            quoted: "「{found}」",
+        },
         fold: {
             messageOne: "{name} さんのメッセージ 1 件",
             messageMany: "{name} さんのメッセージ {count} 件",

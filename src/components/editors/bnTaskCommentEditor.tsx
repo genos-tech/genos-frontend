@@ -12,6 +12,8 @@ import { withTrailingBlank } from "./utils/messageBlocks";
 import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
+import { FilterLine } from "../../features/safety/filterLine/FilterLine";
+import { refusalFrom } from "../../features/safety/filterLine/textRefusal";
 import { emitTaskTouched } from "../../features/tasks/services/taskEvents";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
@@ -119,6 +121,10 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
 
     const [numEditorLines, setNumEditorLines] = useState<number>(0);
 
+    // The list as it is when an answer arrives, not as it was at the send.
+    const latestComments = useRef(taskComments);
+    latestComments.current = taskComments;
+
     // Upload pipeline, drop queue, draft, canSend and the send flow are the shared composer
     // hook's (see `composer/useChatComposer`).
     //
@@ -160,7 +166,7 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
         draftKey: task?.id != null ? `task-comment:${task.id}` : null,
         onLinesChange: setNumEditorLines,
         canSubmit: () => !!socket && !!task.id,
-        submit: (blocks) => {
+        submit: (blocks, answer) => {
             // Stored with the trailing blank line every reader expects (MIP-1039).
             const commentBodySnapshot = withTrailingBlank(blocks);
 
@@ -179,30 +185,45 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
             setTaskComments([...taskComments, optimistic]);
             setNumEditorLines(0);
 
-            socket!.emit(
-                "task_comment",
-                {
-                    method_type: "POST",
-                    project_id: task.project?.projectId,
-                    project_name: task.project?.projectName,
-                    task_id: task.id,
-                    display_id: task.displayId,
-                    comment_body: commentBodySnapshot,
-                    is_private: task.project?.isPrivate || false,
-                },
-                () => {
-                    // Round-trip done: ask the rest of the app to refetch
-                    // so the optimistic row is replaced with the canonical
-                    // server payload (correct commentId, ts, mentions…).
-                    useTM.setIsTaskCommentUpdated({ isUpdate: true, scrollToBottom: true });
-                    emitTaskTouched(Number(task.id), "comment");
-                    // (Removed a dead `thread_message` emit that used to bump the
-                    // PM bubble's comment-count chip: its Flask handler was
-                    // dropped in the v3 migration, so it posted nowhere. The chip
-                    // now reads the server-computed `taskCommentCount`, refreshed
-                    // by the `task_comment` broadcast + this `task-touched` event.)
-                }
-            );
+            // Settles with the server's answer, so a comment its content filter did not take
+            // goes back into the box (MIP-3694).
+            return new Promise<false | void>((resolve) => {
+                socket!.emit(
+                    "task_comment",
+                    {
+                        method_type: "POST",
+                        project_id: task.project?.projectId,
+                        project_name: task.project?.projectName,
+                        task_id: task.id,
+                        display_id: task.displayId,
+                        comment_body: commentBodySnapshot,
+                        is_private: task.project?.isPrivate || false,
+                    },
+                    (ack?: { refusal?: unknown }) => {
+                        // Round-trip done: ask the rest of the app to refetch
+                        // so the optimistic row is replaced with the canonical
+                        // server payload (correct commentId, ts, mentions…).
+                        useTM.setIsTaskCommentUpdated({ isUpdate: true, scrollToBottom: true });
+                        const refusal = refusalFrom(ack?.refusal);
+                        if (refusal) {
+                            const shown = latestComments.current;
+                            if (shown.includes(optimistic)) {
+                                setTaskComments(shown.filter((c) => c !== optimistic));
+                            }
+                            answer.refused(refusal);
+                            resolve(false);
+                            return;
+                        }
+                        emitTaskTouched(Number(task.id), "comment");
+                        // (Removed a dead `thread_message` emit that used to bump the
+                        // PM bubble's comment-count chip: its Flask handler was
+                        // dropped in the v3 migration, so it posted nowhere. The chip
+                        // now reads the server-computed `taskCommentCount`, refreshed
+                        // by the `task_comment` broadcast + this `task-touched` event.)
+                        resolve();
+                    }
+                );
+            });
         },
     });
     const { editor } = composer;
@@ -390,6 +411,7 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
                     />
                 </BlockNoteView>
             </Box>
+            <FilterLine place={composer.linePlace} />
         </Box>
     );
 };

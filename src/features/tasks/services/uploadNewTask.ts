@@ -8,6 +8,8 @@ import { channelService } from "../../../services/channel/channelService";
 import { trackProductEvent } from "../../../services/productEvents";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
+import { filterLineText } from "../../safety/filterLine/filterLineText";
+import { refusalFrom } from "../../safety/filterLine/textRefusal";
 import { ASSIGNEE_NOT_ON_DESTINATION } from "../utils/moveRefusal";
 import { toServerTimestamp } from "../utils/serverTimestamp";
 import { taskMessageTemplate } from "../utils/TaskMessageTemplate";
@@ -277,6 +279,17 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                         // only exist in this form, and closing it would drop
                         // them with no way back. Keep the form up with the
                         // reason; see the retry caveat in the docstring above.
+                        // The content filter's reason is said in our words, and its answer is
+                        // not logged (MIP-3694).
+                        const refusal = refusalFrom(uploadAttachmentData);
+                        if (refusal) {
+                            return fail(
+                                filterLineText({
+                                    refusal: { ...refusal, found: attachment.file.name },
+                                    action: "add",
+                                })
+                            );
+                        }
                         console.error(
                             "[uploadNewTask] attachment upload failed:",
                             uploadAttachmentResponse.status,
