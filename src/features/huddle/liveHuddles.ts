@@ -7,6 +7,7 @@
 import { useSyncExternalStore } from "react";
 
 import { getMyProfile } from "../admin/services/getMyProfile";
+import { inWebPart } from "../webPart/webPart";
 import { fetchLiveHuddles } from "./huddleApi";
 import { followHuddles, noteDismissed, noteMissed, offerHuddle, resetRings } from "./ringing";
 import type { LiveHuddle } from "./types";
@@ -110,7 +111,8 @@ const read = async (): Promise<void> => {
 
 /** Reads the list. Asked while a read is on its way, it reads once more after it. */
 export const refreshLiveHuddles = (): Promise<void> => {
-    if (!session || Date.now() < offUntil) return Promise.resolve();
+    // A screen of the phone app shows no chat, so no huddle either (MIP-3743).
+    if (!session || Date.now() < offUntil || inWebPart()) return Promise.resolve();
     if (running) {
         askAgain = true;
         return running;

@@ -16,6 +16,7 @@ import {
 } from "../../features/tasks/services/loadProjectTasks";
 import { isProjectGoneError } from "../../features/tasks/services/loadProjectTasksFromApi";
 import { loadTeamProjects } from "../../features/tasks/services/loadTeamProjects";
+import { useAskWhen } from "../../features/webPart/askWhen";
 import { syncStatus, tasksScope } from "../../services/syncStatus";
 import { UserProps } from "../../types/admin";
 import { ProjectProps } from "../../types/tasks";
@@ -394,10 +395,12 @@ export const useProjectManagement = (
     // Skipping the effect entirely until myself is ready means the
     // first valid run is the only run, no wasted call.
     const hasToken = Boolean(accessToken);
+    // A note of the phone app shows no project: there only the `#` menu needs them (MIP-3743).
+    const wanted = useAskWhen("projects");
     useEffect(() => {
         // No token yet: the project list would only log "token was not found" and stamp the
         // throttle below. The token's arrival is a key of this effect, so it runs again then.
-        if (!myself.teamId || !myself.userId || !accessToken) return;
+        if (!wanted || !myself.teamId || !myself.userId || !accessToken) return;
         const intervalMs: number = 1000;
         const now = Date.now();
         const last = tsLastLoadProjectAndTasks.current;
@@ -436,7 +439,7 @@ export const useProjectManagement = (
         // for the project list again. The token's ARRIVAL stays a key because the load reads it and the
         // first run can come before it; a renewed token (a string to another string) does not re-run.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [myself.userId, myself.teamId, hasToken]);
+    }, [myself.userId, myself.teamId, hasToken, wanted]);
 
     return {
         teamProjects,
