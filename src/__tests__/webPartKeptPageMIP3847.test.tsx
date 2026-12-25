@@ -169,6 +169,36 @@ describe("sent from page to page", () => {
         await waitFor(() => expect(preloaded).toHaveBeenCalled());
     });
 
+    it("starts each page with the storage of a new view, keeping who and the device's choices", async () => {
+        open("/app/workspace/notes/my/1?team=t1&kept=1");
+        await screen.findByTestId("page");
+        // What a page writes about itself, and would be drawn first by the next one.
+        localStorage.setItem("noteTabs:t1", '{"selectedTabIndex":0}');
+        localStorage.setItem("lastOpenTaskNoteId", "7");
+        sessionStorage.setItem("something", "of the page");
+        localStorage.setItem("customStatus", "set on this page");
+        localStorage.setItem("genos-locale", "ja");
+
+        act(() => void say({ type: "open", path: "/app/workspace/notes/my/2?team=t1&kept=2" }));
+        await waitFor(() =>
+            expect(screen.getByTestId("page").textContent).toBe("/workspace/notes/my/2")
+        );
+        expect(localStorage.getItem("noteTabs:t1")).toBeNull();
+        expect(localStorage.getItem("lastOpenTaskNoteId")).toBeNull();
+        expect(sessionStorage.getItem("something")).toBeNull();
+        expect(localStorage.getItem("genos-locale")).toBe("ja");
+        expect(localStorage.getItem("customStatus")).toBe("set on this page");
+        expect(localStorage.getItem("teamId")).toBe("t1");
+        expect(keptVisit()).toBe(2);
+    });
+
+    it("leaves the storage alone in a view of its own", async () => {
+        localStorage.setItem("noteTabs:t1", "kept");
+        open("/app/workspace/notes/my/1?team=t1");
+        await screen.findByTestId("page");
+        expect(localStorage.getItem("noteTabs:t1")).toBe("kept");
+    });
+
     it("asks who it is once for a team, and again for another", async () => {
         open(`${WEB_PART_IDLE}?team=t3&kept=0`);
         await waitFor(() => expect(preloaded).toHaveBeenCalled());

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { Spinner } from "../../components/ui/feedback/Skeleton";
+import { DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS } from "../../context/authState";
 import { I18nProvider, useTranslation } from "../../i18n";
 import { authApi } from "../../services/api";
 import { ColorThemeProvider } from "../../theme/ColorThemeProvider";
@@ -11,7 +12,14 @@ import type { Team } from "../../types/admin";
 import { loadMyTeams, membershipTeams } from "../admin/services/loadMyTeams";
 import { rememberMyself, type MeResponse } from "../admin/services/rememberMyself";
 import { preloadWebPartScreens } from "./preloadScreen";
-import { enterWebPart, keptVisit, tellApp, tokenFromApp, WEB_PART_IDLE } from "./webPart";
+import {
+    enterWebPart,
+    keptVisit,
+    startVisit,
+    tellApp,
+    tokenFromApp,
+    WEB_PART_IDLE,
+} from "./webPart";
 import { readWebPartAddress } from "./webPartAddress";
 
 /** Who the view that the app keeps has signed in as (MIP-3847). */
@@ -20,6 +28,40 @@ let signedIn: { wanted: string | null; teamId: string; teamName: string } | null
 const rememberTeam = ({ teamId, teamName }: { teamId: string; teamName: string }) => {
     localStorage.setItem("teamId", teamId);
     localStorage.setItem("teamName", teamName);
+};
+
+/** Who is signed in, as `rememberMyself` and `rememberTeam` write it, and this view's device id. */
+const WHO_KEYS = [
+    "isSigningIn",
+    "userId",
+    "userName",
+    "teamId",
+    "teamName",
+    "tsJoined",
+    "role",
+    "isOfflineForced",
+    "locationShared",
+    "customStatus",
+    "customStatusExpiry",
+    "avatarImgPath",
+    "genos.deviceId",
+];
+
+/**
+ * A kept view starts each page from the storage of a new one, as every screen had before: what the
+ * page before wrote there, such as its open note tabs, would be drawn first. Who is signed in and
+ * the choices of the device, such as the language, stay.
+ */
+const freshStorage = (): void => {
+    const visit = keptVisit();
+    if (visit === null) return;
+    const stay = [...WHO_KEYS, ...DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS].map(
+        (key) => [key, localStorage.getItem(key)] as const
+    );
+    localStorage.clear();
+    for (const [key, value] of stay) if (value !== null) localStorage.setItem(key, value);
+    sessionStorage.clear();
+    startVisit(visit);
 };
 
 /** Signs the page in as the person of the app. Throws when it cannot now. */
@@ -61,6 +103,8 @@ const Entry = () => {
             setFailed(false);
             const target = readWebPartAddress(pathname, search, hash);
             try {
+                // Here the page before is gone, with all that it writes as it goes.
+                freshStorage();
                 // A kept view with no screen: ready for the next one, and showing nothing.
                 if (pathname === WEB_PART_IDLE) {
                     await signIn(new URLSearchParams(search).get("team"));
