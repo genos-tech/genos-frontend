@@ -69,11 +69,6 @@ export const hasGithubAppConnection = (data: ConnectionsResponse | null): boolea
 export const isGithubConnected = (data: ConnectionsResponse | null): boolean =>
     !!data?.connections.some((c) => c.provider === "github") || hasGithubAppConnection(data);
 
-/** The team's GitHub connection is the App (App on and an installation linked): the OAuth-era
- *  panels (register a repository, set up a webhook by hand) have nothing to do there. */
-export const teamUsesGithubApp = (data: ConnectionsResponse | null): boolean =>
-    (githubAppBlock(data)?.installations.length ?? 0) > 0;
-
 // Specific Google Calendar API scope needed to read/write events. A
 // sign-in-via-Google user starts with only `openid email profile` —
 // any calendar call against that token returns 403 with

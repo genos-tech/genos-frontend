@@ -184,8 +184,6 @@ describe("feedback adoption", () => {
             "features/chat/components/modals/ModalCreateMDM.tsx": "no match in a member picker",
             "features/inbox/components/GenosReportCard.tsx":
                 "the all-clear banner (a success, not an empty list)",
-            "features/integrations/IntegrationsHome.tsx":
-                "success banner: the webhook needs no setup",
             "features/integrations/components/ConnectionsSection.tsx": "fallback of a value",
             "features/notes/common/components/AttachmentDestinationPicker.tsx":
                 "helper under a select that has no option",

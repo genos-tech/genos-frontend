@@ -91,7 +91,7 @@ import {
     type CompletedTurn,
     type UndoRequest,
 } from "../agentQA";
-import { readableAiError } from "../agentQA/readableAiError";
+import { readableAgentError } from "../agentQA/readableAiError";
 import { openSkillsList } from "../genos/skills/openSkillsList";
 import { useRunnableSkills } from "../genos/skills/useRunnableSkills";
 import { takePendingAskRefs } from "./askGenosAbout";
@@ -2207,7 +2207,7 @@ const HistoryArchiveTurn = ({
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         {turn.error ? (
                             <Typography level="body-md" sx={{ color: g.danger.text }}>
-                                {readableAiError(turn.error, ts.states.notAnswered)}
+                                {readableAgentError(turn.error, ts.states)}
                             </Typography>
                         ) : unanswered && !turn.answer ? (
                             <Typography level="body-md" sx={{ color: g.text.secondary }}>

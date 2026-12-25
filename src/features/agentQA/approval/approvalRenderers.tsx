@@ -61,13 +61,23 @@ interface Card {
     // Anything else in a call is listed under the card (`OtherFields`), so that nobody approves a
     // field they were not shown (MIP-3818). `approvalCardShowsEverything.test.tsx` checks it.
     says: string[];
+    // For a tool that does one of several things: the field that says which, and the ones this card
+    // can draw. A call that asks for another gets the plain list of its fields, never a card that
+    // reads as one of these.
+    does?: { field: string; known: string[] };
 }
 
 const words = (list: string) => list.split(" ");
-const card = (preview: FC<ApprovalPreviewProps>, says: string): Card => ({
-    preview,
-    says: words(says),
-});
+/** `says`: the field names; the one that says what is done is written `action=create|rename`. */
+const card = (preview: FC<ApprovalPreviewProps>, says: string): Card => {
+    const fields = words(says).map((word) => word.split("="));
+    const doing = fields.find(([, known]) => known);
+    return {
+        preview,
+        says: fields.map(([field]) => field),
+        ...(doing ? { does: { field: doing[0], known: doing[1].split("|") } } : {}),
+    };
+};
 
 const CALENDAR =
     "account calendar_id event_id summary description location start_iso end_iso time_zone attendees add_meet account_label account_default account_count member_time_zone event_found current";
@@ -112,32 +122,32 @@ const approvalRenderers: Record<string, Card> = {
     delete_todo_item: card(DeleteTodoPreview, "item_id current"),
     manage_milestone: card(
         ManageMilestonePreview,
-        "action milestone_id project_id title description_markdown status priority effort_level start_date due_date tags assignee_ids milestone_folder_id sprint_id folder_name task_id current"
+        "action=create|update|create_folder|rename_folder|delete_folder|convert milestone_id project_id title description_markdown status priority effort_level start_date due_date tags assignee_ids milestone_folder_id sprint_id folder_name task_id current"
     ),
     delete_milestone: card(DeleteMilestonePreview, "milestone_id current"),
     // The same split for sprints: one card for the tool that branches on its
     // `action`, one for its delete.
     manage_sprint: card(
         ManageSprintPreview,
-        "action sprint_id project_id name start_date end_date"
+        "action=create|update sprint_id project_id name start_date end_date"
     ),
     delete_sprint: card(DeleteSprintPreview, "sprint_id"),
     // Projects: one card per tool, each branching on its `action` (create or
     // change a project; add or remove a member, or change a member's role).
     manage_project: card(
         ManageProjectPreview,
-        "action project_id name code is_private member_ids"
+        "action=create|update project_id name code is_private member_ids"
     ),
     manage_project_members: card(
         ManageProjectMembersPreview,
-        "action project_id user_id role unassign_open_tasks"
+        "action=add|set_role|remove project_id user_id role unassign_open_tasks"
     ),
     // A project's tag list and the team's project labels, answering a request
     // to join a project, and (in the app only) deleting a project for good.
     add_project_tag: card(AddProjectTagPreview, "project_id tag_name color"),
     manage_project_labels: card(
         ManageProjectLabelsPreview,
-        "action project_id label_ids name color"
+        "action=create|assign|unassign project_id label_ids name color"
     ),
     approve_join_request: card(ApproveJoinRequestPreview, "inbox_item_id"),
     decline_join_request: card(DeclineJoinRequestPreview, "inbox_item_id"),
@@ -153,20 +163,23 @@ const approvalRenderers: Record<string, Card> = {
     // nothing to a person; the words do.
     edit_note_block: card(
         BlockEditPreview,
-        `${NOTE} op content_text block_id base_block_hash block_old_text block_old_type`
+        `${NOTE} op=replace|insert_after|delete content_text block_id base_block_hash block_old_text block_old_type`
     ),
     // Note folders and favorites: a card for the folder tool (it branches on
     // its `action`) and one for starring or unstarring a note or a folder.
     manage_note_folder: card(
         ManageNoteFolderPreview,
-        "action folder_id name parent_folder_id space"
+        "action=create|rename|move folder_id name parent_folder_id space"
     ),
     favorite_note: card(FavoriteNotePreview, `${NOTE} favorite folder_id`),
     // The note writes that can't be taken back or that change who has access:
     // two deletes, and one card for sharing that branches on its `action`.
     delete_note: card(DeleteNotePreview, NOTE),
     delete_note_folder: card(DeleteNoteFolderPreview, "folder_id include_contents"),
-    manage_note_sharing: card(ManageNoteSharingPreview, `${NOTE} action user_id role`),
+    manage_note_sharing: card(
+        ManageNoteSharingPreview,
+        `${NOTE} action=share|unshare user_id role`
+    ),
     // Putting an earlier version of a note back (the current text is kept as a
     // version first, so it can be undone).
     restore_note_version: card(RestoreNoteVersionPreview, `${NOTE} version_no`),
@@ -193,7 +206,10 @@ export const getApprovalRenderer = (
     const gate = flagged[toolName];
     // No arguments to look at (a caller that only asks "is there a card for this tool?") is a yes.
     if (gate && args && !gate(args)) return undefined;
-    return approvalRenderers[toolName]?.preview;
+    const found = approvalRenderers[toolName];
+    const asked = found?.does && args?.[found.does.field];
+    if (asked && !found.does?.known.includes(String(asked))) return undefined;
+    return found?.preview;
 };
 
 /** The arguments of a call that its card does not say itself. */

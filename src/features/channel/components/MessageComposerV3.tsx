@@ -92,6 +92,10 @@ export interface MessageComposerV3Props {
     testIdPrefix?: string;
 }
 
+/** As BlockNote's own "/" menu: not in a table cell. And not inside a word. */
+const opensSlashMenu: typeof opensOutsideAWord = (tr) =>
+    !tr.selection.$from.parent.type.isInGroup("tableContent") && !!opensOutsideAWord?.(tr);
+
 /** One composer per chat or thread: nothing in it carries over to the next (MIP-3774). */
 export function MessageComposerV3(props: MessageComposerV3Props) {
     return <ComposerBox key={draftKeyFor(props.channelId, props.parentId)} {...props} />;
@@ -329,9 +333,14 @@ function ComposerBox({
                         emojiPicker={false}
                         formattingToolbar={true}
                         sideMenu={false}
-                        slashMenu={true}
+                        slashMenu={false}
                         onChange={composer.viewProps.onChange}
                     >
+                        {/* BlockNote's own "/" items, on a controller that takes `shouldOpen`. */}
+                        <SuggestionMenuController
+                            shouldOpen={opensSlashMenu}
+                            triggerCharacter={"/"}
+                        />
                         <HashSuggestionMenuController
                             editor={editor}
                             shouldOpen={opensOutsideAWord}

@@ -14,7 +14,7 @@
 import { createElement, type ReactNode } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadSpecificTask } from "../../features/tasks/services/loadSpecificTask";
 import { useProjectTaskManagement } from "../../hooks/common/useProjectTaskManagement";
@@ -152,7 +152,15 @@ const open = async (view: Awaited<ReturnType<typeof setup>>, id: number) => {
     await flush();
 };
 
+// The hook reloads the lists half a second after a task is created. On a fake clock that timer
+// ends with its test, never after the file, when `localStorage` is already gone.
+afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+});
+
 beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.clearAllMocks();
     server = { 5: T10, 6: T11 };
     loader.mockImplementation((async (_me: unknown, _p: number, taskId: number) => {
