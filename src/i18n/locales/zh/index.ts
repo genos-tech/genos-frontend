@@ -6046,6 +6046,8 @@ export const zh: DeepPartial<FullMessages> = {
                         emailAddress: "正文包含邮箱地址。公开前请删除。",
                         phoneNumber: "正文包含电话号码。公开前请删除。",
                         teammate: "正文提到了你团队中的成员。请删除姓名。",
+                        dayLimit: "每天最多可发布 {count} 次。请明天再试。",
+                        publicLimit: "最多可以有 {count} 个公开技能。请先将其中一个设为私有。",
                     },
                     title: "发布到 Genos Hub",
                     body: "所有登录 Genos 的人都将能阅读、运行和复制这个技能。请检查清单，然后确认。",
