@@ -16,8 +16,9 @@
 // Directive rationale (from a full audit of what the app loads):
 //   script-src  'self' + the two PostHog paths posthog-js loads scripts
 //               from (below); the library itself is bundled.
-//               No 'unsafe-inline'/'unsafe-eval': index.html has only a
-//               src= module script and no dependency evals.
+//               No 'unsafe-inline'/'unsafe-eval': no dependency evals, and the
+//               one inline script of a built page, the import map
+//               (`build.chunkImportMap`), is allowed by its hash.
 //   style-src   'unsafe-inline' is required — MUI Joy/Emotion and
 //               BlockNote inject runtime <style> without nonces.
 //   img-src     an ALLOWLIST, not "any https origin" (MIP-734): an <img>
@@ -50,7 +51,8 @@
 //               challenges.cloudflare.com, MIP-2294). frame-ancestors 'none' mirrors
 //               X-Frame-Options: DENY (it protects the app, not the frame).
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -162,9 +164,37 @@ const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY?.trim()
     ? "https://challenges.cloudflare.com"
     : null;
 
+// Overridable so a test can write somewhere other than a real build's dist/.
+const outDir = process.env.SERVE_CONFIG_OUT_DIR || join(root, "dist");
+
+// The hash of every import map the built pages carry (index.html, and the public pages copied
+// from it). A map that no page carries, or that is not allowed, leaves the app unable to load,
+// so the build stops instead.
+const importMapHashes = () => {
+    const pages = [join(outDir, "index.html")];
+    const seo = join(outDir, "_seo");
+    if (existsSync(seo)) {
+        for (const name of readdirSync(seo, { recursive: true })) {
+            if (String(name).endsWith(".html")) pages.push(join(seo, String(name)));
+        }
+    }
+    const hashes = pages.filter(existsSync).flatMap((page) => {
+        const found = readFileSync(page, "utf8").matchAll(
+            /<script type="importmap">([\s\S]*?)<\/script>/g
+        );
+        return [...found].map(
+            ([, map]) => `'sha256-${createHash("sha256").update(map).digest("base64")}'`
+        );
+    });
+    if (hashes.length === 0 && existsSync(join(outDir, "importmap.json"))) {
+        throw new Error("[serve-config] importmap.json is there, but no page carries the map");
+    }
+    return uniq(hashes);
+};
+
 const csp = [
     `default-src 'self'`,
-    `script-src ${uniq(["'self'", ...posthogScripts, turnstileOrigin]).join(" ")}`,
+    `script-src ${uniq(["'self'", ...importMapHashes(), ...posthogScripts, turnstileOrigin]).join(" ")}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src ${uniq(["'self'", "data:", "blob:", djangoOrigin, mediaOrigin, ...EXTERNAL_IMAGE_HOSTS]).join(" ")}`,
     `font-src 'self' data:`,
@@ -237,8 +267,6 @@ const config = {
     ],
 };
 
-// Overridable so a test can write somewhere other than a real build's dist/.
-const outDir = process.env.SERVE_CONFIG_OUT_DIR || join(root, "dist");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "serve.json"), JSON.stringify(config, null, 4) + "\n");
 console.log(`[serve-config] wrote ${join(outDir, "serve.json")}`);

@@ -5,6 +5,7 @@ import { visualizer } from "rollup-plugin-visualizer";
 import { defineConfig } from "vitest/config";
 
 import { bundleGuard } from "./scripts/bundleGuard";
+import { importMapGuard } from "./scripts/importMapGuard";
 import { lpSeo } from "./scripts/lpSeo";
 import { resourceHints } from "./scripts/resourceHints";
 
@@ -142,7 +143,7 @@ export default defineConfig({
     // if a chunk that must stay lazy becomes statically reachable from the
     // entry. See scripts/bundleGuard.ts for why that check earns a hard
     // failure while the size budget is only a warning.
-    plugins: [react(), tailwindcss(), bundleGuard(), resourceHints(), lpSeo()],
+    plugins: [react(), tailwindcss(), bundleGuard(), resourceHints(), lpSeo(), importMapGuard()],
     server: {
         port: 3000,
         strictPort: true,
@@ -150,6 +151,13 @@ export default defineConfig({
     build: {
         sourcemap: true,
         chunkSizeWarningLimit: 5000, // in kB, default is 500
+        // Chunks name each other by names that stay the same across builds, and an import map
+        // in index.html says which file each one is. A change then renames the files whose
+        // content changed, not every file that leads to them, so a browser keeps the rest.
+        // Needs import maps (Chrome 89, Firefox 108, Safari 16.4), which is inside Vite's
+        // default build target. The map is an inline script: scripts/generate-serve-config.mjs
+        // allows it by hash. Workers are bundled apart and do not use it.
+        chunkImportMap: true,
         rolldownOptions: {
             output: {
                 // Split heavy vendor deps into named chunks so they
