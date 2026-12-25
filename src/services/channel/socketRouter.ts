@@ -98,10 +98,14 @@ export function registerSocketRouter(socket: Socket): () => void {
         }
     });
 
-    // Several messages of one chat force-deleted at once (ids only): blank those rows now.
+    // Messages of one chat removed by the server itself (ids only): blank those rows now.
     on<{ channelId: string; channelKind: ChannelKind; messageIds: string[] }>(
         "messages.deleted",
-        (e) => channelService.handleMessagesDeleted(e)
+        (e) => {
+            if (channelService.handleMessagesDeleted(e)) {
+                handleChannelAppeared({ teamId: "", channelId: e.channelId, kind: e.channelKind });
+            }
+        }
     );
 
     on<{

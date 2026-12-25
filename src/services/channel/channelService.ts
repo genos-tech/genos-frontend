@@ -3238,10 +3238,11 @@ export class ChannelService {
      * named row the same way the server did (no text, files, reactions or mentions; tombstoned), in
      * the store, in the chat list's latest-message preview and in IndexedDB, so the text is gone
      * from this device now instead of at the next sync. Ids this device does not hold are fine.
+     * Returns true when one of them was the chat's latest message, as `handleMessageDeleted` does.
      */
-    handleMessagesDeleted(event: MessagesDeletedPayload): void {
+    handleMessagesDeleted(event: MessagesDeletedPayload): boolean {
         const ids = new Set(event.messageIds);
-        if (ids.size === 0) return;
+        if (ids.size === 0) return false;
         this._dropMessagePins(event.channelId, ids);
         const arr = this._messages.get(event.channelId);
         if (arr) {
@@ -3253,9 +3254,10 @@ export class ChannelService {
                 this._flagsVersion += 1;
             }
         }
-        this._blankChannelLatest(event.channelId, ids);
+        const wasPreview = this._blankChannelLatest(event.channelId, ids);
         this._notify();
         void this._persistBlankedByIds([...ids]);
+        return wasPreview;
     }
 
     /** Blank the chat list's latest message if it is one of `ids`, in the store and in IndexedDB. */

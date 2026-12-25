@@ -18,6 +18,7 @@ import { GenosSchema } from "../genos/genosSchema";
 import { useGenosEditor } from "../genos/useGenosEditor";
 import { replaceBlocksSafely } from "../safeBlocks";
 import { hasSendableContent } from "../utils/messageBlocks";
+import { useSendPastEmptyMenu } from "./useSendPastEmptyMenu";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the editor's raw block array, as everywhere */
 
@@ -344,6 +345,8 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         void send();
         onSendAttempt?.();
     };
+
+    useSendPastEmptyMenu(editor, trigger);
 
     /** Props for `BlockNoteView`. */
     const viewProps = {

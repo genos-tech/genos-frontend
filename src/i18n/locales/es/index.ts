@@ -9514,6 +9514,8 @@ export const es: DeepPartial<FullMessages> = {
                 unknown: "No se pudo deshacer este cambio.",
             },
         },
+        stepRejected: "Rechazada",
+        notPrepared: "No se pudo preparar, así que no se cambió nada.",
         toolNames: {
             search_knowledge_base: "Buscando en tu espacio de trabajo",
             search_past_conversations: "Buscando conversaciones anteriores",
