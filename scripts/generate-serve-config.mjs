@@ -16,9 +16,10 @@
 // Directive rationale (from a full audit of what the app loads):
 //   script-src  'self' + the two PostHog paths posthog-js loads scripts
 //               from (below); the library itself is bundled.
-//               No 'unsafe-inline'/'unsafe-eval': no dependency evals, and the
-//               one inline script of a built page, the import map
-//               (`build.chunkImportMap`), is allowed by its hash.
+//               No 'unsafe-inline'/'unsafe-eval': no dependency evals. The inline
+//               scripts of a built page, the boot guard of index.html and the
+//               import map (`build.chunkImportMap`), are allowed by the hash of
+//               their text; the rest of the app is src= module scripts.
 //   style-src   'unsafe-inline' is required — MUI Joy/Emotion and
 //               BlockNote inject runtime <style> without nonces.
 //   img-src     an ALLOWLIST, not "any https origin" (MIP-734): an <img>
@@ -167,6 +168,16 @@ const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY?.trim()
 // Overridable so a test can write somewhere other than a real build's dist/.
 const outDir = process.env.SERVE_CONFIG_OUT_DIR || join(root, "dist");
 
+// The boot guard runs before any file of the app (MIP-3879), so it is inline and allowed by the
+// hash of exactly what is served: the built page, or the source page where nothing is built.
+const builtPage = join(outDir, "index.html");
+const page = readFileSync(existsSync(builtPage) ? builtPage : join(root, "index.html"), "utf8");
+const bootGuard = /<script data-boot-guard>([\s\S]*?)<\/script>/.exec(page)?.[1];
+if (!bootGuard) throw new Error("[serve-config] no boot guard script in index.html");
+const bootGuardHash = `'sha256-${createHash("sha256")
+    .update(bootGuard.replace(/\r\n?/g, "\n"))
+    .digest("base64")}'`;
+
 // The hash of every import map the built pages carry (index.html, and the public pages copied
 // from it). A map that no page carries, or that is not allowed, leaves the app unable to load,
 // so the build stops instead.
@@ -178,8 +189,8 @@ const importMapHashes = () => {
             if (String(name).endsWith(".html")) pages.push(join(seo, String(name)));
         }
     }
-    const hashes = pages.filter(existsSync).flatMap((page) => {
-        const found = readFileSync(page, "utf8").matchAll(
+    const hashes = pages.filter(existsSync).flatMap((file) => {
+        const found = readFileSync(file, "utf8").matchAll(
             /<script type="importmap">([\s\S]*?)<\/script>/g
         );
         return [...found].map(
@@ -194,7 +205,7 @@ const importMapHashes = () => {
 
 const csp = [
     `default-src 'self'`,
-    `script-src ${uniq(["'self'", ...importMapHashes(), ...posthogScripts, turnstileOrigin]).join(" ")}`,
+    `script-src ${uniq(["'self'", bootGuardHash, ...importMapHashes(), ...posthogScripts, turnstileOrigin]).join(" ")}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src ${uniq(["'self'", "data:", "blob:", djangoOrigin, mediaOrigin, ...EXTERNAL_IMAGE_HOSTS]).join(" ")}`,
     `font-src 'self' data:`,

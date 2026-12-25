@@ -10262,6 +10262,7 @@ export const es: DeepPartial<FullMessages> = {
             link: "un enlace fraudulento conocido",
             file: "un archivo peligroso",
             word: "una palabra no permitida",
+            cropped: "una foto recortada que no se puede procesar (guárdala antes como JPEG)",
             quoted: "«{found}»",
         },
         fold: {

@@ -29,8 +29,11 @@ const scriptSrc = (files: Record<string, string>): string => {
     return csp.split("; ").find((d) => d.startsWith("script-src"))!;
 };
 
+// Every built page carries the boot guard too (index.html), allowed by its own hash.
+const GUARD = "void 0;";
+const bare = `<html><head><script data-boot-guard>${GUARD}</script></head><body></body></html>`;
 const page = (map: string) =>
-    `<html><head><script type="importmap">${map}</script></head><body></body></html>`;
+    bare.replace("</head>", `<script type="importmap">${map}</script></head>`);
 const hashOf = (text: string) => `'sha256-${createHash("sha256").update(text).digest("base64")}'`;
 
 const MAP = '{"imports":{"/assets/a-11111111.js":"/assets/a-22222222.js"}}';
@@ -41,9 +44,9 @@ afterAll(() => {
 });
 
 describe("script-src and the import map", () => {
-    it("allows the map in index.html by its hash, and no other inline script", () => {
+    it("allows the map in index.html by its hash, beside the boot guard", () => {
         const src = scriptSrc({ "index.html": page(MAP), "importmap.json": MAP });
-        expect(src).toBe(`script-src 'self' ${hashOf(MAP)}`);
+        expect(src).toBe(`script-src 'self' ${hashOf(GUARD)} ${hashOf(MAP)}`);
     });
 
     it("names each map once, those of the public pages included", () => {
@@ -53,16 +56,14 @@ describe("script-src and the import map", () => {
             "_seo/en/a.html": page(MAP),
             "_seo/ja/b.html": page(OTHER),
         });
-        expect(src).toBe(`script-src 'self' ${hashOf(MAP)} ${hashOf(OTHER)}`);
+        expect(src).toBe(`script-src 'self' ${hashOf(GUARD)} ${hashOf(MAP)} ${hashOf(OTHER)}`);
     });
 
     it("fails the build when there is a map that no page carries", () => {
-        expect(() =>
-            scriptSrc({ "index.html": "<html></html>", "importmap.json": MAP })
-        ).toThrow();
+        expect(() => scriptSrc({ "index.html": bare, "importmap.json": MAP })).toThrow();
     });
 
     it("is as before for a build without a map", () => {
-        expect(scriptSrc({ "index.html": "<html></html>" })).toBe("script-src 'self'");
+        expect(scriptSrc({ "index.html": bare })).toBe(`script-src 'self' ${hashOf(GUARD)}`);
     });
 });
