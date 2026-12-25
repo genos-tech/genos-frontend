@@ -1085,6 +1085,7 @@ export const fr: DeepPartial<FullMessages> = {
             },
         },
         stepRejected: "Rejetée",
+        stepFailed: "Impossible d'effectuer cette action",
         notPrepared: "La préparation a échoué : rien n'a été modifié.",
         toolNames: {
             search_knowledge_base: "Recherche dans votre espace de travail",

@@ -9401,6 +9401,7 @@ export const hi: DeepPartial<FullMessages> = {
             },
         },
         stepRejected: "अस्वीकार किया गया",
+        stepFailed: "कार्य पूरा नहीं हो सका",
         notPrepared: "इसे तैयार नहीं किया जा सका, इसलिए कुछ भी नहीं बदला गया।",
         toolNames: {
             search_knowledge_base: "आपके वर्कस्पेस में खोज रहा है",

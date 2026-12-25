@@ -237,8 +237,11 @@ export const BubbleMoreMenu = (props: BubbleMoreMenuProps) => {
     const handleCopyLinkClick = async () => {
         const typePath = CHAT_TYPE_PATH[chat.chatType];
         if (typePath) {
+            // In a project chat a number in the address is a task's, so the link
+            // names the message by its id.
+            const messageRef = (isProjectChat && message.messageIdWithChatId) || message.messageId;
             const messageUrl = siteUrl(
-                `/workspace/chat/${typePath}/${chat.chatId}/message/${message.messageId}`
+                `/workspace/chat/${typePath}/${chat.chatId}/message/${messageRef}`
             );
             try {
                 await navigator.clipboard.writeText(messageUrl);

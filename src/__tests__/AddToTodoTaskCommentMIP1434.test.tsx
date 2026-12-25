@@ -268,6 +268,26 @@ describe("AddToTodoHost", () => {
         expect(document.body.textContent).not.toContain(en.chat.feedback.todoAddedFromMessage);
     });
 
+    it.each([
+        [3, "0b7c1d2e-message-id"],
+        [2, 9],
+    ])("names a chat %i message in its link by %s", async (chatType, expected) => {
+        vi.mocked(appendTodoFromMessage).mockResolvedValue({ itemId: 1 } as never);
+        host();
+        act(() =>
+            setTodoFromMessageBubble({
+                chatId: "ch-1",
+                chatType,
+                content: [{ type: "paragraph", content: [{ type: "text", text: "hi" }] }],
+                messageId: 9,
+                messageIdWithChatId: "0b7c1d2e-message-id",
+                taskId: null,
+            } as never)
+        );
+        await waitFor(() => expect(appendTodoFromMessage).toHaveBeenCalledTimes(1));
+        expect(vi.mocked(appendTodoFromMessage).mock.calls[0][2].messageId).toBe(expected);
+    });
+
     it("ignores a comment with no project", async () => {
         host();
         act(() => setTodoFromMessageBubble(comment({ projectId: null })));

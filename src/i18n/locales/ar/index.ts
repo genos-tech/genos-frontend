@@ -8994,6 +8994,7 @@ export const ar: DeepPartial<FullMessages> = {
             },
         },
         stepRejected: "تم الرفض",
+        stepFailed: "تعذّر إكمال الإجراء",
         notPrepared: "تعذّر تحضير هذا، لذا لم يتغيّر شيء.",
         toolNames: {
             search_knowledge_base: "البحث في مساحة عملك",

@@ -1061,6 +1061,7 @@ export const ja: DeepPartial<FullMessages> = {
             },
         },
         stepRejected: "却下済み",
+        stepFailed: "操作を完了できませんでした",
         notPrepared: "準備できなかったため、何も変更されていません。",
         toolNames: {
             search_knowledge_base: "ワークスペースを検索中",
