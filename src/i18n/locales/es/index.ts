@@ -10253,6 +10253,18 @@ export const es: DeepPartial<FullMessages> = {
             word: "una palabra no permitida",
             quoted: "«{found}»",
         },
+        words: {
+            title: "Palabras permitidas",
+            hint: "El filtro de palabras deja pasar estas en este equipo.",
+            input: "Palabra o frase",
+            add: "Permitir",
+            remove: "Quitar {word}",
+            none: "Todavía no hay palabras permitidas.",
+            loadFailed: "No se cargaron las palabras permitidas.",
+            addFailed: "No se añadió la palabra. Inténtalo de nuevo.",
+            removeFailed: "“{word}” sigue permitida. Inténtalo de nuevo.",
+            full: "La lista está llena. Quita una palabra primero.",
+        },
         fold: {
             messageOne: "1 mensaje de {name}",
             messageMany: "{count} mensajes de {name}",

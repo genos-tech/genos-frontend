@@ -10127,6 +10127,18 @@ export const hi: DeepPartial<FullMessages> = {
             word: "एक शब्द जिसकी अनुमति नहीं है",
             quoted: "“{found}”",
         },
+        words: {
+            title: "अनुमत शब्द",
+            hint: "इस टीम में शब्द फ़िल्टर इन्हें नहीं रोकता।",
+            input: "शब्द या वाक्यांश",
+            add: "अनुमति दें",
+            remove: "{word} हटाएँ",
+            none: "अभी कोई अनुमत शब्द नहीं है।",
+            loadFailed: "अनुमत शब्द लोड नहीं हुए।",
+            addFailed: "शब्द नहीं जुड़ा। फिर से कोशिश करें।",
+            removeFailed: "“{word}” अब भी अनुमत है। फिर से कोशिश करें।",
+            full: "सूची भर गई है। पहले कोई शब्द हटाएँ।",
+        },
         fold: {
             messageOne: "{name} का 1 संदेश",
             messageMany: "{name} के {count} संदेश",

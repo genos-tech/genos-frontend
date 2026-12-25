@@ -67,6 +67,8 @@ import {
     listConnections,
 } from "../../features/integrations/services/connections";
 import { redirectToOAuthConnect } from "../../features/integrations/services/oauth";
+import { AllowedWordsSection } from "../../features/safety/AllowedWordsSection";
+import { allowedWordsTeam } from "../../features/safety/allowedWordsTeam";
 import { BlockedPeopleSection } from "../../features/safety/BlockedPeopleSection";
 import { PasskeySection } from "../../features/security/PasskeySection";
 import { SignedInPhonesSection } from "../../features/security/SignedInPhonesSection";
@@ -2016,6 +2018,13 @@ export const SettingsModal = ({
     // The team the Genos tab works in (its memory page and its schedules).
     const genosTeamId =
         useTEM?.currentTeamId || myself?.teamId || localStorage.getItem("teamId") || "";
+    // The word filter's allowed words are the owner's and editors' to change.
+    const wordsTeamId = allowedWordsTeam(
+        genosTeamId,
+        myself?.userId,
+        useTEM?.currentTeam,
+        useTEM?.teamMembers
+    );
     return (
         <ModalFrame
             // In the phone app, the app's own bar leads back (MIP-3500).
@@ -2240,6 +2249,7 @@ export const SettingsModal = ({
                     <TabPanel data-guide-id="security" sx={PANEL_SX} value="security">
                         <Stack spacing={2}>
                             <BlockedPeopleSection />
+                            <AllowedWordsSection teamId={wordsTeamId} />
                             <PasskeySection />
                             <SignedInPhonesSection />
                             <TwoFactorSection />
