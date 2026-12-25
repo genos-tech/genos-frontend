@@ -7581,6 +7581,11 @@ export const es: DeepPartial<FullMessages> = {
             notDecided: "Esta pregunta no se aprobó ni se rechazó.",
             approvalExpired: "Esta pregunta caducó antes de aprobarse o rechazarse.",
             notAnswered: "No se pudo responder a esta pregunta.",
+            agentCrashed:
+                "Algo salió mal mientras Genos respondía. Vuelve a preguntar. Referencia: {ref}",
+            emptyResponse: "Genos devolvió una respuesta vacía. Vuelve a preguntar.",
+            stepLimit:
+                "Genos no pudo terminar dentro de su límite de pasos. Pregunta por una parte más pequeña.",
         },
         dropped: {
             message: "Genos no pudo usar el mensaje que indicaste, así que respondió sin él.",

@@ -7691,6 +7691,11 @@ export const hi: DeepPartial<FullMessages> = {
             notDecided: "इस सवाल को न मंज़ूरी दी गई, न अस्वीकार किया गया।",
             approvalExpired: "मंज़ूरी या अस्वीकृति से पहले ही इस सवाल की समय-सीमा खत्म हो गई।",
             notAnswered: "इस सवाल का जवाब नहीं दिया जा सका।",
+            agentCrashed:
+                "Genos के जवाब देते समय कुछ गड़बड़ हो गई। कृपया दोबारा पूछें। संदर्भ कोड: {ref}",
+            emptyResponse: "Genos का जवाब खाली आया। कृपया दोबारा पूछें।",
+            stepLimit:
+                "Genos चरणों की सीमा के भीतर जवाब पूरा नहीं कर सका। सवाल का दायरा छोटा करके पूछें।",
         },
         dropped: {
             message:
