@@ -34,9 +34,6 @@ const TITLE = {
     person: "titlePerson",
 } as const satisfies Record<ReportSubject, string>;
 
-/** A comment inside a note or a task's text: the server sends every one of them to support. */
-const ALWAYS_SUPPORT = new Set(["note_comment", "task_body_comment"]);
-
 type Props = { target: ReportTarget; onClose: () => void };
 
 /**
@@ -60,8 +57,7 @@ export const ReportDialog = ({ target, onClose }: Props) => {
 
     const { person, quote, item } = target;
     const name = person?.userName ?? "";
-    const forcedSupport =
-        ALWAYS_SUPPORT.has(item.kind) || (reason !== null && reasonsForSupport().includes(reason));
+    const forcedSupport = reason !== null && reasonsForSupport().includes(reason);
 
     const send = async () => {
         if (!reason) return;

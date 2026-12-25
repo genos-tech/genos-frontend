@@ -299,12 +299,14 @@ describe("the dialog", () => {
         expect(requests[0].body).toMatchObject({ toSupport: true });
     });
 
-    it("says a comment inside a document always goes to support", async () => {
-        const dialog = await openDialog({
-            subject: "comment",
-            item: { kind: "note_comment", noteType: 1, noteId: 3, commentId: "c1" },
-        });
-        expect(within(dialog).getByRole("combobox").textContent).toBe("Genos support");
+    it.each([
+        { kind: "note_comment", noteType: 1, noteId: 3, commentId: "c1" } as const,
+        { kind: "task_body_comment", taskId: 42, commentId: "c1" } as const,
+    ])("offers the same choice for a comment inside a document ($kind)", async (item) => {
+        const dialog = await openDialog({ subject: "comment", item });
+        const sendTo = within(dialog).getByRole("combobox");
+        expect(sendTo.textContent).toBe("Team managers");
+        expect(sendTo).toHaveProperty("disabled", false);
     });
 
     it("blocks with the same tap when asked, and can take it back", async () => {
