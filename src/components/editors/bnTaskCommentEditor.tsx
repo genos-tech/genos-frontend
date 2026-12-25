@@ -125,6 +125,14 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
     // The list as it is when an answer arrives, not as it was at the send.
     const latestComments = useRef(taskComments);
     latestComments.current = taskComments;
+    // Once this box has gone, that list is no longer the one on screen.
+    const boxGone = useRef(false);
+    useEffect(() => {
+        boxGone.current = false;
+        return () => {
+            boxGone.current = true;
+        };
+    }, []);
 
     // Upload pipeline, drop queue, draft, canSend and the send flow are the shared composer
     // hook's (see `composer/useChatComposer`).
@@ -208,7 +216,7 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
                         const refusal = refusalFrom(ack?.refusal);
                         if (refusal || ack?.ok === false) {
                             const shown = latestComments.current;
-                            if (shown.includes(optimistic)) {
+                            if (!boxGone.current && shown.includes(optimistic)) {
                                 setTaskComments(shown.filter((c) => c !== optimistic));
                             }
                             if (refusal) answer.refused(refusal);

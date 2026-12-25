@@ -18,7 +18,7 @@ import { useEditorDraft } from "../../../hooks/common/useEditorDraft";
 import { channelService } from "../../../services/channel/channelService";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { matchesShortcut, type KeyLike } from "../../../shortcuts";
-import { readDraft, writeDraft } from "../../../utils/editorDraftStorage";
+import { draftClearings, readDraft, writeDraft } from "../../../utils/editorDraftStorage";
 import { readImageFileSize, withImageSize } from "../../../utils/imageSize";
 import { useFileSizeGuard } from "../../ui/feedback/useFileSizeGuard";
 import { useUploadCounter } from "../../ui/feedback/useUploadCounter";
@@ -480,9 +480,12 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         const sentDraftKey = draftKeyRef.current;
         const sentPlace = placeRef.current;
         const number = nextSend();
+        const clearings = draftClearings();
         if (sentPlace) clearFilterLine(sentPlace);
         clearComposer();
         const result = await submit(blocks, answer);
+        // Signed out meanwhile: the drafts were cleared, and this must not put one back.
+        if (draftClearings() !== clearings) return;
         if (got.refusal) {
             const onScreen = keepUnsent(blocks, sentDraftKey, number);
             if (sentPlace) showFilterLine(sentPlace, got.refusal, "send");

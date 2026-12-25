@@ -17,6 +17,7 @@ import { boxShowing } from "../components/editors/composer/unsentText";
 import { sendChatMessage } from "../features/chat/services/sendChatMessage";
 import { channelService } from "../services/channel/channelService";
 import { emitRequestError } from "../services/requestErrorNotifier";
+import { clearAllEditorDrafts } from "../utils/editorDraftStorage";
 import { harness, lastEditor, para, pressChord, typeInto } from "./helpers_composerHarness";
 
 vi.mock("../db/config/schema", () => ({
@@ -308,6 +309,29 @@ describe.each([
         expect(boxText()).toEqual([]);
     });
 
+    it("writes nothing back once the drafts have been cleared by a sign-out", async () => {
+        const view = render(box(a));
+        await send("only for A");
+        view.unmount();
+        clearAllEditorDrafts();
+        await fail();
+
+        expect(readStoredDraft(keyA)).toBeNull();
+    });
+
+    it("keeps an upload still running in the box", async () => {
+        render(box(a));
+        await send("first");
+        // The block BlockNote inserts for a dropped picture, before its address has come.
+        lastEditor().document = [{ id: "pic", type: "image", props: { url: "" } }];
+        await fail();
+
+        expect(lastEditor().document.map((block: any) => block.type)).toEqual([
+            "paragraph",
+            "image",
+        ]);
+    });
+
     it("gives back nothing after a delivered send", async () => {
         const view = render(box(a));
         await send("only for A");
@@ -376,6 +400,18 @@ describe("task comment box", () => {
         expect(boxText()).toEqual(["a comment"]);
         expect(setTaskComments).toHaveBeenLastCalledWith([]);
         expect(emitRequestError).toHaveBeenCalledWith("messageSendFailed");
+    });
+
+    it("leaves the comment list alone once its box has gone", async () => {
+        const view = render(box(1));
+        await send("a comment");
+        const optimistic = setTaskComments.mock.calls[0][0][0];
+        view.rerender(box(1, [optimistic]));
+        view.unmount();
+        setTaskComments.mockClear();
+        await notSaved();
+
+        expect(setTaskComments).not.toHaveBeenCalled();
     });
 
     it("keeps it with its own task when another task is open by then", async () => {
