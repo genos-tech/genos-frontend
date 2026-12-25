@@ -19,6 +19,19 @@ export const services = {
         outOfCreditsUpgrade: "Upgrade plan",
         monthlyLimit:
             "Genos AI has reached its monthly limit, so it can't do this right now. It comes back at the start of next month. Search and everything else still work.",
+        dailyAskLimit:
+            "You've used all {limit} AI asks for today. Upgrade your plan to keep going.",
+        dailyModelLimit:
+            "You've used all {limit} {model} asks for today. Switch to another model or upgrade your plan to keep going.",
+        dailyEffortLimit:
+            "You've used all {limit} {effort}-effort asks for today. Switch to a lower effort or upgrade your plan to keep going.",
+        effortLow: "Low",
+        effortMedium: "Medium",
+        effortHigh: "High",
+        demoDailyLimit:
+            "The demo's AI is at its limit for today. Create a free account to keep using Genos AI.",
+        unusualDailyUse:
+            "You've made an unusual number of AI requests today. Please try again tomorrow, or contact support if you need a higher limit.",
         taskSessionLoadFailed: "Couldn't load your earlier conversation about this task.",
     },
     // Install-to-home-screen banner (InstallBanner.tsx). `iosBody` is the

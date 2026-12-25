@@ -85,6 +85,7 @@ export const readableAgentError = (message: string, sentences: AgentErrorSentenc
 // genos-api also ends some answers with a notice of its own, inside the answer's text.
 const CUT_OFF_NOTICE =
     "This reply was cut off because it reached the length limit. Ask me to continue, or, if you asked me to write something, ask for it in smaller parts.";
+const STOPPED_START = "This reply was stopped early by the AI model's ";
 const STOPPED_NOTICE =
     /^This reply was stopped early by the AI model's (.+), so it may be incomplete\. Try rephrasing, or ask me to continue\.$/;
 // The whole of the last paragraph: `*(notice)*`.
@@ -124,4 +125,32 @@ export const readableAnswer = (answer: string, sentences: AnswerNoticeSentences)
     const closing = CLOSING_NOTICE.exec(answer);
     const sentence = closing && readableNotice(closing[1], sentences);
     return sentence ? `${answer.slice(0, closing.index)}\n\n*(${sentence})*` : answer;
+};
+
+/** A line of a scheduled report: the closing notice is a line of its own, without emphasis. */
+export const readableReportLine = (line: string, sentences: AnswerNoticeSentences): string => {
+    const inner = /^\((.+)\)$/.exec(line)?.[1];
+    const sentence = inner && readableNotice(inner, sentences);
+    return sentence ? `(${sentence})` : line;
+};
+
+/** A short preview of an answer: one line, which may end inside the notice (`...`). */
+export const readableAnswerPreview = (
+    preview: string,
+    sentences: AnswerNoticeSentences
+): string => {
+    const at = preview.lastIndexOf("*(");
+    if (at < 0) return preview;
+    const tail = preview.slice(at + 2);
+    if (tail.endsWith(")*")) {
+        const sentence = readableNotice(tail.slice(0, -2), sentences);
+        return sentence ? `${preview.slice(0, at)}(${sentence})` : preview;
+    }
+    const clipped = tail.endsWith("...") ? tail.slice(0, -3) : "";
+    const isNotice =
+        clipped.startsWith("This reply was") &&
+        (CUT_OFF_NOTICE.startsWith(clipped) ||
+            STOPPED_START.startsWith(clipped) ||
+            clipped.startsWith(STOPPED_START));
+    return isNotice ? `${preview.slice(0, at).trimEnd()}...` : preview;
 };

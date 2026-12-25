@@ -4220,6 +4220,17 @@ export const zh: DeepPartial<FullMessages> = {
             outOfCreditsUpgrade: "升级套餐",
             monthlyLimit:
                 "Genos AI 已达到本月上限，目前无法执行此操作。下月初将恢复。搜索和其他功能仍可正常使用。",
+            dailyAskLimit: "今天的 {limit} 次 AI 提问已全部用完。升级套餐即可继续使用。",
+            dailyModelLimit:
+                "今天的 {limit} 次 {model} 提问已全部用完。请切换到其他模型，或升级套餐以继续使用。",
+            dailyEffortLimit:
+                "今天“{effort}”强度的 {limit} 次提问已全部用完。请切换到更低的强度，或升级套餐以继续使用。",
+            effortLow: "低",
+            effortMedium: "中",
+            effortHigh: "高",
+            demoDailyLimit: "演示版的 AI 今天已达到上限。创建免费账户即可继续使用 Genos AI。",
+            unusualDailyUse:
+                "今天的 AI 请求次数异常偏多。请明天再试；如需更高的上限，请联系支持团队。",
             taskSessionLoadFailed: "无法加载你之前关于此任务的对话。",
         },
         pwaInstall: {

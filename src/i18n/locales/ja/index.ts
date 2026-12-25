@@ -4404,6 +4404,19 @@ export const ja: DeepPartial<FullMessages> = {
             outOfCreditsUpgrade: "プランをアップグレード",
             monthlyLimit:
                 "Genos AIは今月の利用上限に達したため、いまは実行できません。来月の初めに再開します。検索やその他の機能は引き続き使えます。",
+            dailyAskLimit:
+                "本日のAIへの質問（{limit}回）をすべて使いました。続けるにはプランをアップグレードしてください。",
+            dailyModelLimit:
+                "本日の {model} への質問（{limit}回）をすべて使いました。続けるには別のモデルに切り替えるか、プランをアップグレードしてください。",
+            dailyEffortLimit:
+                "本日の思考レベル「{effort}」の質問（{limit}回）をすべて使いました。続けるには思考レベルを下げるか、プランをアップグレードしてください。",
+            effortLow: "低",
+            effortMedium: "中",
+            effortHigh: "高",
+            demoDailyLimit:
+                "デモのAIは本日の上限に達しました。Genos AI を引き続き使うには、無料アカウントを作成してください。",
+            unusualDailyUse:
+                "本日のAIリクエストの回数が通常より多くなっています。明日もう一度お試しください。上限の引き上げが必要な場合は、サポートにお問い合わせください。",
             taskSessionLoadFailed: "このタスクについての以前の会話を読み込めませんでした。",
         },
         pwaInstall: {

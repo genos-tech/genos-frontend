@@ -4485,6 +4485,19 @@ export const fr: DeepPartial<FullMessages> = {
             outOfCreditsUpgrade: "Changer de formule",
             monthlyLimit:
                 "Genos AI a atteint sa limite mensuelle et ne peut donc pas le faire pour le moment. Elle revient au début du mois prochain. La recherche et tout le reste continuent de fonctionner.",
+            dailyAskLimit:
+                "Vous avez utilisé vos {limit} questions à l’IA pour aujourd’hui. Changez de formule pour continuer.",
+            dailyModelLimit:
+                "Vous avez utilisé vos {limit} questions à {model} pour aujourd’hui. Changez de modèle ou de formule pour continuer.",
+            dailyEffortLimit:
+                "Vous avez utilisé vos {limit} questions du jour au niveau d’effort « {effort} ». Choisissez un effort plus faible ou changez de formule pour continuer.",
+            effortLow: "Faible",
+            effortMedium: "Moyen",
+            effortHigh: "Élevé",
+            demoDailyLimit:
+                "L’IA de la démo a atteint sa limite pour aujourd’hui. Créez un compte gratuit pour continuer à utiliser Genos AI.",
+            unusualDailyUse:
+                "Vous avez fait un nombre inhabituel de demandes à l’IA aujourd’hui. Réessayez demain ou contactez l’assistance si vous avez besoin d’une limite plus élevée.",
             taskSessionLoadFailed:
                 "Impossible de charger votre conversation précédente à propos de cette tâche.",
         },
