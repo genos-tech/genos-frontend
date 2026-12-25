@@ -49,6 +49,24 @@ export const spotlight = {
             "Genos reached its length limit before it could write an answer. Ask about a smaller part.",
         conversationTooLong:
             "This conversation is too long for Genos to answer in. Start a new conversation or ask about a smaller part.",
+        declined:
+            "Genos declined to answer this question. Word it differently or ask about something more specific.",
+        requestTooLarge:
+            "This question needed too much work for Genos to finish. Ask a more specific one.",
+        creditsRanOut:
+            "You've run out of AI credits, so Genos stopped partway. Your credits reset at the start of next month. To continue now, upgrade your plan.",
+        writeTooLong:
+            "That was too long to write in one go, so nothing was proposed. Ask for it in smaller parts (for example a few tasks or one section at a time), or ask for a shorter version.",
+        cutOffNotice:
+            "This reply reached the length limit and was cut off. Ask Genos to continue. If you asked it to write something, ask for smaller parts.",
+        stoppedNotice:
+            "This reply was stopped early, so it may be incomplete. Reason: {check}. Word your question differently, or ask Genos to continue.",
+        checkSafety: "safety check",
+        checkRepeatedText: "check for copied text",
+        checkBlockedTerms: "blocked-terms check",
+        checkContentPolicy: "content policy",
+        checkPersonalData: "personal-data check",
+        checkContentFilter: "content filter",
     },
     // What the server could not use of what an ask pointed at (the `dropped_references` of the
     // `done` event, and of the approval card's event on a run that pauses, MIP-1058, MIP-1585).

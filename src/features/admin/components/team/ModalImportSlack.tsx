@@ -5,7 +5,6 @@ import { Alert, Box, Button, Checkbox, Chip, Stack, Typography } from "@mui/joy"
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useOptionalAccessToken } from "../../../../context/authState";
 import { fmt, useTranslation } from "../../../../i18n";
-import { withSlackImport } from "../../../../i18n/sections/slackImport";
 import { channelService } from "../../../../services/channel/channelService";
 import { g } from "../../../../theme/tokens";
 import {
@@ -35,7 +34,7 @@ interface Props {
  * button of the preview step.
  */
 export const ModalImportSlack = ({ open, onClose, teamId, hostZIndex }: Props) => {
-    const { t } = useTranslation(withSlackImport);
+    const { t } = useTranslation();
     const c = t.admin.slackImport;
     const accessToken = useOptionalAccessToken();
     const fileInputRef = useRef<HTMLInputElement>(null);

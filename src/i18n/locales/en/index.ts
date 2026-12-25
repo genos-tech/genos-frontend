@@ -5,6 +5,7 @@ import { app } from "./app";
 import { calendar } from "./calendar";
 import { chat } from "./chat";
 import { common } from "./common";
+import { history } from "./history";
 import { integrations } from "./integrations";
 import { layout } from "./layout";
 import { noteAsk } from "./noteAsk";
@@ -40,4 +41,5 @@ export const en = {
     agentApproval,
     agentSave,
     calendar,
+    history,
 } as const;

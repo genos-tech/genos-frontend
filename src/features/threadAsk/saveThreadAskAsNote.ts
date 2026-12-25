@@ -15,7 +15,6 @@
 import { PartialBlock } from "@blocknote/core";
 
 import { getMessages } from "../../i18n";
-import { withAgentStops } from "../../i18n/sections/agentStops";
 import { ANALYTICS_EVENTS } from "../../services/analytics";
 import { authApi } from "../../services/api";
 import { trackProductEvent } from "../../services/productEvents";
@@ -49,11 +48,6 @@ const italicPara = (text: string): PartialBlock => ({
     props: PARA_PROPS,
     content: [{ text, type: "text", styles: { italic: true, textColor: "gray" } }],
     children: [],
-});
-
-const stopSentences = () => ({
-    ...getMessages().spotlight.states,
-    ...withAgentStops(getMessages()).agentStops,
 });
 
 export interface SaveThreadAskArgs {
@@ -111,7 +105,7 @@ export const saveThreadAskAsNote = async (args: SaveThreadAskArgs): Promise<numb
             // Q: heading.
             body.push(heading(`${args.qLabel}: ${turn.askedQuery}`));
             if (turn.askError) {
-                const reason = readableAgentError(turn.askError, stopSentences());
+                const reason = readableAgentError(turn.askError, getMessages().spotlight.states);
                 body.push(italicPara(`${args.aLabel}: (error) ${reason}`));
             } else if (!turn.answer.trim()) {
                 body.push(italicPara(`${args.aLabel}: (no answer)`));
@@ -119,7 +113,7 @@ export const saveThreadAskAsNote = async (args: SaveThreadAskArgs): Promise<numb
                 // A: prefix, then the answer parsed as markdown with
                 // citations resolved to inline link blocks.
                 const answerBlocks = markdownToBlocks(
-                    readableAnswer(turn.answer, stopSentences()),
+                    readableAnswer(turn.answer, getMessages().spotlight.states),
                     sourcesById
                 );
                 // Prepend "A: " inline to the first paragraph so the

@@ -31,8 +31,7 @@ import {
 import { ProjectManagementState } from "../../hooks/common/useProjectManagement";
 import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
-import { fmt, useTranslation } from "../../i18n";
-import { withHistory } from "../../i18n/sections/history";
+import { fmt, useTranslation, type Messages } from "../../i18n";
 import { AllChatProps } from "../../types/chat";
 import { useAvatarContext } from "../ui/avatars/AvatarContext";
 import { BaseAvatar } from "../ui/avatars/BaseAvatar";
@@ -64,9 +63,7 @@ type Props = {
 // Small relative-time formatter. Avoids pulling in dayjs's relativeTime
 // plugin just for this surface; values render once per modal open so a
 // passive helper is fine.
-type HistoryMessages = ReturnType<typeof withHistory>["history"];
-
-const formatRelative = (ts: number, messages: HistoryMessages["relative"]): string => {
+const formatRelative = (ts: number, messages: Messages["history"]["relative"]): string => {
     const diffMs = Date.now() - ts;
     if (diffMs < 0) return messages.justNow;
     const sec = Math.floor(diffMs / 1000);
@@ -248,7 +245,7 @@ const renderProjectAvatar = (
 const NOTE_TYPE_VISUAL: Record<
     number,
     {
-        labelKey: keyof HistoryMessages["types"];
+        labelKey: keyof Messages["history"]["types"];
         icon: React.ReactNode;
         light: string;
         dark: string;
@@ -301,7 +298,7 @@ type RowProps = {
     timestamp: number;
     onClick: () => void;
     isDark: boolean;
-    relativeMessages: HistoryMessages["relative"];
+    relativeMessages: Messages["history"]["relative"];
     // The avatar is a button of its own (a multi-person DM's members): the row's button then
     // lies under the row instead of around it.
     avatarIsButton?: boolean;
@@ -487,7 +484,7 @@ export const HistoryModal = ({
 }: Props) => {
     const { mode } = useColorScheme();
     const theme = useTheme();
-    const { t } = useTranslation(withHistory);
+    const { t } = useTranslation();
     const isDark = mode === "dark";
     const { myself, teamMemberProfiles } = useAvatarContext();
     const { chatsEntries, tasksEntries, notesEntries, clear } = useHistory();

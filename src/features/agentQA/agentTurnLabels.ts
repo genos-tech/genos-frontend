@@ -22,7 +22,6 @@
 // entity vocabulary) is Spotlight's, the way the thumbs already were.
 
 import type { Messages } from "../../i18n";
-import { withAgentStops } from "../../i18n/sections/agentStops";
 import type { EntitySubtitleLabels } from "../spotlight/SpotlightResultItem";
 import type { DroppedLabels } from "./droppedReferences";
 import { getToolLabel } from "./toolLabels";
@@ -143,7 +142,18 @@ export const buildAgentTurnLabels = (t: Messages, host: AgentTurnHost): AgentTur
             promptBlocked: sp.states.promptBlocked,
             lengthLimit: sp.states.lengthLimit,
             conversationTooLong: sp.states.conversationTooLong,
-            ...withAgentStops(t).agentStops,
+            declined: sp.states.declined,
+            requestTooLarge: sp.states.requestTooLarge,
+            creditsRanOut: sp.states.creditsRanOut,
+            writeTooLong: sp.states.writeTooLong,
+            cutOffNotice: sp.states.cutOffNotice,
+            stoppedNotice: sp.states.stoppedNotice,
+            checkSafety: sp.states.checkSafety,
+            checkRepeatedText: sp.states.checkRepeatedText,
+            checkBlockedTerms: sp.states.checkBlockedTerms,
+            checkContentPolicy: sp.states.checkContentPolicy,
+            checkPersonalData: sp.states.checkPersonalData,
+            checkContentFilter: sp.states.checkContentFilter,
         },
         actions: {
             approve: own ? own.actions.approve : sp.actions.approve,

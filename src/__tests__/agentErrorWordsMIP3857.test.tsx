@@ -13,7 +13,6 @@ import { HistorySessionDetailView } from "../features/spotlight/SpotlightContent
 import { saveThreadAskAsNote } from "../features/threadAsk/saveThreadAskAsNote";
 import { UrlLinkModalProvider } from "../hooks/common/UrlLinkModalContext";
 import { getMessages, loadLocale, type Locale } from "../i18n";
-import { withAgentStops } from "../i18n/sections/agentStops";
 import { authApi } from "../services/api";
 
 vi.mock("../services/api", () => ({ authApi: vi.fn(), nonAuthApi: vi.fn() }));
@@ -57,13 +56,8 @@ const CASES = [
     ],
 ] as const;
 
-const statesOf = (locale: Locale) => ({
-    ...getMessages(locale).spotlight.states,
-    ...withAgentStops(getMessages(locale)).agentStops,
-});
-
 const sentenceFor = (locale: Locale, key: (typeof CASES)[number][2]) =>
-    statesOf(locale)[key].replace("{ref}", REF);
+    getMessages(locale).spotlight.states[key].replace("{ref}", REF);
 
 beforeAll(async () => {
     await Promise.all(LOCALES.map((locale) => loadLocale(locale)));
@@ -71,7 +65,7 @@ beforeAll(async () => {
 
 describe.each(CASES)("%s", (_name, raw, key) => {
     it.each(LOCALES)("has its own sentence in %s", (locale) => {
-        const shown = readableAgentError(raw, statesOf(locale));
+        const shown = readableAgentError(raw, getMessages(locale).spotlight.states);
         expect(shown).toBe(sentenceFor(locale, key));
         expect(shown).not.toContain("{");
         if (locale !== "en") expect(shown).not.toBe(sentenceFor("en", key));
@@ -167,7 +161,7 @@ describe.each(CASES)("%s", (_name, raw, key) => {
 });
 
 describe("readableAgentError", () => {
-    const states = statesOf("en");
+    const states = getMessages("en").spotlight.states;
 
     it("replaces a failed model call with the general sentence", () => {
         expect(readableAgentError("LLM call failed: RuntimeError", states)).toBe(

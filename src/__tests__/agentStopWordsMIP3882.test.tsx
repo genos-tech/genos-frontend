@@ -13,8 +13,6 @@ import { HistorySessionDetailView } from "../features/spotlight/SpotlightContent
 import { saveThreadAskAsNote } from "../features/threadAsk/saveThreadAskAsNote";
 import { UrlLinkModalProvider } from "../hooks/common/UrlLinkModalContext";
 import { fmt, getMessages, loadLocale, type Locale } from "../i18n";
-import { I18nContext } from "../i18n/i18nContext";
-import { withAgentStops } from "../i18n/sections/agentStops";
 import { authApi } from "../services/api";
 
 vi.mock("../services/api", () => ({ authApi: vi.fn(), nonAuthApi: vi.fn() }));
@@ -65,10 +63,8 @@ const CHECKS = [
     ["content filter", "checkContentFilter"],
 ] as const;
 
-const statesOf = (locale: Locale) => ({
-    ...getMessages(locale).spotlight.states,
-    ...withAgentStops(getMessages(locale)).agentStops,
-});
+type States = ReturnType<typeof getMessages>["spotlight"]["states"];
+const statesOf = (locale: Locale): States => getMessages(locale).spotlight.states;
 const cutOffIn = (locale: Locale) => `\n\n*(${statesOf(locale).cutOffNotice})*`;
 const stoppedIn = (locale: Locale, key: (typeof CHECKS)[number][1]) =>
     `\n\n*(${fmt(statesOf(locale).stoppedNotice, { check: statesOf(locale)[key] })})*`;
@@ -92,35 +88,33 @@ const turn = (locale: Locale, props: { answer: string; askError: string | null }
 );
 
 const history = (locale: Locale, answer: string, error: string | null) => (
-    <I18nContext.Provider value={{ t: getMessages(locale), locale, setLocale: () => {} }}>
-        <CssVarsProvider>
-            <UrlLinkModalProvider value={null as never}>
-                <HistorySessionDetailView
-                    inset={0}
-                    isLoading={false}
-                    layout="bubble"
-                    ts={getMessages(locale).spotlight}
-                    detail={{
-                        session_id: "s1",
-                        created_at: "2026-11-28T10:00:00Z",
-                        last_active_at: "2026-11-28T10:00:00Z",
-                        turns: [
-                            {
-                                run_id: "r1",
-                                query: "q",
-                                answer,
-                                status: error ? "error" : "done",
-                                error,
-                                started_at: "2026-11-28T10:00:00Z",
-                                sources: [],
-                            },
-                        ],
-                    }}
-                    onPreview={vi.fn()}
-                />
-            </UrlLinkModalProvider>
-        </CssVarsProvider>
-    </I18nContext.Provider>
+    <CssVarsProvider>
+        <UrlLinkModalProvider value={null as never}>
+            <HistorySessionDetailView
+                inset={0}
+                isLoading={false}
+                layout="bubble"
+                ts={getMessages(locale).spotlight}
+                detail={{
+                    session_id: "s1",
+                    created_at: "2026-11-28T10:00:00Z",
+                    last_active_at: "2026-11-28T10:00:00Z",
+                    turns: [
+                        {
+                            run_id: "r1",
+                            query: "q",
+                            answer,
+                            status: error ? "error" : "done",
+                            error,
+                            started_at: "2026-11-28T10:00:00Z",
+                            sources: [],
+                        },
+                    ],
+                }}
+                onPreview={vi.fn()}
+            />
+        </UrlLinkModalProvider>
+    </CssVarsProvider>
 );
 
 const savedNote = async (answer: string, askError: string | null) => {

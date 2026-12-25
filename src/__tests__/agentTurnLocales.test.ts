@@ -33,7 +33,6 @@ import { fr } from "../i18n/locales/fr";
 import { hi } from "../i18n/locales/hi";
 import { ja } from "../i18n/locales/ja";
 import { zh } from "../i18n/locales/zh";
-import { withAgentStops } from "../i18n/sections/agentStops";
 
 const OTHERS = { ja, es, fr, zh, ar, hi } as const;
 const NAMES = Object.keys(OTHERS) as Array<keyof typeof OTHERS>;
@@ -141,7 +140,18 @@ describe("where each host's labels come from", () => {
             promptBlocked: sp.states.promptBlocked,
             lengthLimit: sp.states.lengthLimit,
             conversationTooLong: sp.states.conversationTooLong,
-            ...withAgentStops(t()).agentStops,
+            declined: sp.states.declined,
+            requestTooLarge: sp.states.requestTooLarge,
+            creditsRanOut: sp.states.creditsRanOut,
+            writeTooLong: sp.states.writeTooLong,
+            cutOffNotice: sp.states.cutOffNotice,
+            stoppedNotice: sp.states.stoppedNotice,
+            checkSafety: sp.states.checkSafety,
+            checkRepeatedText: sp.states.checkRepeatedText,
+            checkBlockedTerms: sp.states.checkBlockedTerms,
+            checkContentPolicy: sp.states.checkContentPolicy,
+            checkPersonalData: sp.states.checkPersonalData,
+            checkContentFilter: sp.states.checkContentFilter,
         });
         expect(l.actions).toEqual({
             approve: sp.actions.approve,

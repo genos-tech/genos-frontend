@@ -3,7 +3,6 @@ import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
 import { Box, Button, FormControl, FormLabel, Typography } from "@mui/joy";
 
 import { useTranslation } from "../../../../i18n";
-import { withSlackImport } from "../../../../i18n/sections/slackImport";
 import { g } from "../../../../theme/tokens";
 import { ModalImportSlack } from "./ModalImportSlack";
 
@@ -16,7 +15,7 @@ interface Props {
 
 /** The "Import from Slack…" row of the team profile (MIP-1836). */
 export const SlackImportPanel = ({ isOwner, teamId, zIndex }: Props) => {
-    const { t } = useTranslation(withSlackImport);
+    const { t } = useTranslation();
     const c = t.admin.slackImport;
     const [open, setOpen] = useState(false);
     if (!isOwner) return null;

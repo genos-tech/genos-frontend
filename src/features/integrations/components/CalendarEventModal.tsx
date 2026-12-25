@@ -29,7 +29,6 @@ import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { compareText } from "../../../i18n/collate";
-import { withCalendarEventForm } from "../../../i18n/sections/calendarEventForm";
 import { g } from "../../../theme/tokens";
 import { RepeatPicker } from "../../calendar/components/RepeatPicker";
 import {
@@ -233,7 +232,7 @@ export const CalendarEventModal = ({
     onError,
     zIndex,
 }: CalendarEventModalProps) => {
-    const { t } = useTranslation(withCalendarEventForm);
+    const { t } = useTranslation();
     const theme = useTheme();
     // Raised, the lists its pickers open go above it too (per picker: a sibling rule would claim every
     // list on the page). Joy pins a list to the modal layer plus one, which is behind a raised dialog.

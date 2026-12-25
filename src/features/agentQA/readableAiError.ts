@@ -24,19 +24,45 @@ type StoppedSentence =
     | "creditsRanOut"
     | "writeTooLong";
 
-// A run that ended without an answer, matched by the server's opening words to the sentence that
-// stands for it. Opening words, not the whole text: this file is on the first screen's path.
-const STOPPED: [string, StoppedSentence][] = [
-    ["The AI model could not put together the request", "badToolCall"],
-    ["The AI model stopped without giving an answer", "modelStopped"],
-    ["The AI model's safety check blocked this request", "promptBlocked"],
-    ["The AI model used up its length limit", "lengthLimit"],
-    ["This conversation has grown too long", "conversationTooLong"],
-    ["The AI model declined to answer", "declined"],
-    ["This request grew too large", "requestTooLarge"],
-    ["You've run out of AI credits, so this request", "creditsRanOut"],
-    ["That was too long to write in one go", "writeTooLong"],
-];
+// A run that ended without an answer, matched word for word, to the sentence that stands for it.
+const STOPPED = new Map<string, StoppedSentence>([
+    [
+        "The AI model could not put together the request it needed in order to answer, even after a second try. Please try again, or ask in a simpler or narrower way.",
+        "badToolCall",
+    ],
+    [
+        "The AI model stopped without giving an answer, even after a second try. This is usually temporary: please try again in a moment.",
+        "modelStopped",
+    ],
+    [
+        "The AI model's safety check blocked this request before it could be answered. Try rephrasing it or asking about something more specific.",
+        "promptBlocked",
+    ],
+    [
+        "The AI model used up its length limit thinking about this and did not write an answer. Ask for a smaller part of it, or a narrower question.",
+        "lengthLimit",
+    ],
+    [
+        "This conversation has grown too long for the AI model to answer in. Start a new conversation, or ask about a smaller part of it.",
+        "conversationTooLong",
+    ],
+    [
+        "The AI model declined to answer this request. Try rephrasing it or asking about something more specific.",
+        "declined",
+    ],
+    [
+        "This request grew too large to finish. Try narrowing it to a more specific question.",
+        "requestTooLarge",
+    ],
+    [
+        "You've run out of AI credits, so this request stopped partway. Your credits reset at the start of next month — or upgrade your plan to keep going now.",
+        "creditsRanOut",
+    ],
+    [
+        "That was too long to write in one go, so nothing was proposed. Ask for it in smaller parts (for example a few tasks at a time, or one section at a time), or ask for a shorter version.",
+        "writeTooLong",
+    ],
+]);
 
 export interface AgentErrorSentences extends Record<StoppedSentence, string> {
     notAnswered: string;
@@ -51,15 +77,16 @@ export const readableAgentError = (message: string, sentences: AgentErrorSentenc
     if (ref) return fmt(sentences.agentCrashed, { ref });
     if (message === EMPTY_RESPONSE) return sentences.emptyResponse;
     if (STEP_LIMIT.test(message)) return sentences.stepLimit;
-    const stopped = STOPPED.find(([opening]) => message.startsWith(opening));
-    if (stopped) return sentences[stopped[1]];
+    const stopped = STOPPED.get(message);
+    if (stopped) return sentences[stopped];
     return readableAiError(message, sentences.notAnswered);
 };
 
 // genos-api also ends some answers with a notice of its own, inside the answer's text.
-const CUT_OFF_NOTICE = "This reply was cut off because it reached the length limit.";
+const CUT_OFF_NOTICE =
+    "This reply was cut off because it reached the length limit. Ask me to continue, or, if you asked me to write something, ask for it in smaller parts.";
 const STOPPED_NOTICE =
-    /^This reply was stopped early by the AI model's (.+), so it may be incomplete\./;
+    /^This reply was stopped early by the AI model's (.+), so it may be incomplete\. Try rephrasing, or ask me to continue\.$/;
 // The whole of the last paragraph: `*(notice)*`.
 const CLOSING_NOTICE = /\n\n\*\(([^\n]+)\)\*\s*$/;
 
@@ -87,7 +114,7 @@ export interface AnswerNoticeSentences extends Record<CheckName, string> {
 }
 
 const readableNotice = (notice: string, sentences: AnswerNoticeSentences): string | null => {
-    if (notice.startsWith(CUT_OFF_NOTICE)) return sentences.cutOffNotice;
+    if (notice === CUT_OFF_NOTICE) return sentences.cutOffNotice;
     const check = CHECKS.get(STOPPED_NOTICE.exec(notice)?.[1] ?? "");
     return check ? fmt(sentences.stoppedNotice, { check: sentences[check] }) : null;
 };
