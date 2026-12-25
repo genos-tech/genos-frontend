@@ -79,14 +79,10 @@ export const GenosSuggestionMenus = ({
         <SuggestionMenuController
             getItems={async (query) => getEmojiSuggestionItems(editor, query)}
             minQueryLength={2}
+            // In every box, a document too: there Enter would pick an emoji for the minutes
+            // of "10:30" (MIP-3775).
+            shouldOpen={opensOutsideAWord}
             triggerCharacter={":"}
-            // A message box only, the scheduled message's too: in a document the menu still
-            // opens inside a word.
-            shouldOpen={
-                slash?.preset === "chat" || slash?.preset === "message"
-                    ? opensOutsideAWord
-                    : undefined
-            }
         />
     </>
 );

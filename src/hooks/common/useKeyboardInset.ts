@@ -63,8 +63,8 @@ export const isTypingTarget = (el: Element | null): boolean => {
     return el.isContentEditable || el.getAttribute("contenteditable") === "true";
 };
 
-/** A phone-width touch device: the only place the bottom tab bar exists. */
-const isPhoneTouch = (): boolean =>
+/** A phone-width touch device: where a focused typing field hides the bottom tab bar. */
+export const isPhoneTouch = (): boolean =>
     typeof window.matchMedia === "function" &&
     window.matchMedia("(hover: none) and (pointer: coarse) and (max-width: 899.98px)").matches;
 

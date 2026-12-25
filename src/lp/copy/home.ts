@@ -10,7 +10,8 @@ import type { Lang } from "../lpLang";
  *  - Anything not live in production says so (`coming: true`, rendered as a
  *    "Coming" badge). Checked 2026-11-08: the MCP OAuth server is live
  *    (`api.genosai.dev/.well-known/oauth-authorization-server`); ChatGPT's
- *    directory listing (MIP-1108) and Routines (MIP-1067) are not.
+ *    directory listing (MIP-1108) is not. Skills on a schedule (MIP-2045) are live
+ *    (checked 2026-12-25).
  *  - Numbers that can drift are not typed here: the MCP tool count is a round
  *    floor derived from the developers page's tool list (`{tools}` below,
  *    "more than 100"), never the exact length (MIP-2309).
@@ -371,7 +372,7 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     text: "決まった時間に受信箱へレポート。使ったAIクレジットを表示し、ワンクリックで止められます",
                     plan: "Core以上",
                 },
-                { text: "ルーティン：よく使う指示を保存して、スケジュールで実行", coming: true },
+                { text: "スキル：よく使う指示を保存して、スケジュールで実行", plan: "Core以上" },
                 { text: "チャットの返信下書き。送信するのはあなた", coming: true },
             ],
             privacy:
@@ -700,7 +701,10 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     text: "Reports in your Inbox on your schedule, with the AI credits used shown and a one-click off",
                     plan: "Core and up",
                 },
-                { text: "Routines: save an instruction and run it on a schedule", coming: true },
+                {
+                    text: "Skills: save an instruction and run it on a schedule",
+                    plan: "Core and up",
+                },
                 { text: "Reply drafts in chat; you press send", coming: true },
             ],
             privacy:

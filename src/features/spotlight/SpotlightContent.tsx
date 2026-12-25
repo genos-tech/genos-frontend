@@ -52,6 +52,7 @@ import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { SkeletonLines, SkeletonRows, Spinner } from "../../components/ui/feedback/Skeleton";
 import { chipHitAreaSx } from "../../components/ui/touchTargets";
 import { useBubbleStylePreference } from "../../hooks/common/bubbleStylePreferenceState";
+import { isPhoneTouch } from "../../hooks/common/useKeyboardInset";
 import { fmt, useTranslation, type Locale, type Messages } from "../../i18n";
 import type {
     AgentSessionDetail,
@@ -349,10 +350,14 @@ export const SpotlightContent = ({
     // while its surface is showing (overlay open / page active), so
     // mount === "the surface just appeared". Defer to next tick so we
     // don't fight the keydown that triggered an overlay open.
+    // Not on a phone's Genos page: a focused field hides the bottom tab bar
+    // (`useKeyboardInset`), and a focus the person did not make brings up no
+    // keyboard there, so the bar would just vanish on arrival.
     useEffect(() => {
+        if (variant === "page" && isPhoneTouch()) return;
         const t = window.setTimeout(() => inputRef.current?.focus(), 0);
         return () => window.clearTimeout(t);
-    }, []);
+    }, [variant]);
 
     // Page mode: hand the host a focus function so Cmd-K can focus this
     // input (see `useSpotlight.registerPageInputFocus`). The ref-based

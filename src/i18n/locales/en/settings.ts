@@ -1583,6 +1583,41 @@ export const settings = {
                 unpublishConfirm: "Make private",
             },
             publish: {
+                server: {
+                    planOk: "Core plan or above",
+                    planNeeded: "Publishing needs the Core plan",
+                    emailOk: "Email verified",
+                    emailNeeded: "Verify your email",
+                    ageOk: "Account at least {days} days old",
+                    ageNeeded: "Your account must be {days} days old",
+                    handleOk: "Public handle chosen",
+                    handleNeeded: "Choose a public handle",
+                    detailsOk:
+                        "Title, description, a tag, and no chips, images or workspace links",
+                    privateOk: "No secrets, emails, phone numbers or teammates' names",
+                    scanOk: "The automatic safety check found nothing to look at",
+                    scanHeld:
+                        "The automatic safety check flagged the text: a Genos operator will look at it before it is listed",
+                    planProblem: "Publishing needs the Core plan or above.",
+                    emailProblem: "Verify your email before you publish.",
+                    ageProblem: "Your account must be at least {days} days old to publish.",
+                    termsProblem: "Confirm the content terms and the license before you publish.",
+                    handleProblem: "Choose a public handle.",
+                    addTitle: "Add a title.",
+                    addDescription: "Add a description.",
+                    addTag: "Add at least one tag.",
+                    emptyText: "The skill text is empty.",
+                    noChips: "A public skill cannot contain @ and # chips. Remove them.",
+                    noMedia: "A public skill cannot contain images and attachments. Remove them.",
+                    noLinks:
+                        "A public skill cannot contain links into your workspace. Remove them.",
+                    secret: "The text looks like it contains a secret (a key, a token or a password).",
+                    emailAddress:
+                        "The text contains an email address. Remove it before it is public.",
+                    phoneNumber:
+                        "The text contains a phone number. Remove it before it is public.",
+                    teammate: "The text names a person from your team. Remove the name.",
+                },
                 title: "Publish to the Genos Hub",
                 body: "Everyone signed in to Genos will be able to read, run and copy this skill. Check the list, then confirm.",
                 confirm: "Publish",
