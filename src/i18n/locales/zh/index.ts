@@ -5015,6 +5015,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "account.deleted": "账户已删除",
                     "webhook.created": "已创建 webhook",
                     "webhook.deleted": "已删除 webhook",
+                    "webhook.paused": "已暂停 webhook",
                     "oauth.connected": "账户已连接",
                     "oauth.disconnected": "账户已断开",
                     "alert.export": "告警：数据已导出",
@@ -5067,7 +5068,9 @@ export const zh: DeepPartial<FullMessages> = {
                 planLimit:
                     "你团队的套餐最多允许 {limit} 个 webhook，目前已有 {used} 个。请删除一个，或升级团队套餐。现有的 webhook 会继续发送。",
                 planLimitFree: "你团队的套餐不包含 webhook。升级团队套餐后即可添加。",
-                projectScopeAll: "项目：全部（选择一些以缩小范围）",
+                paused: "已暂停",
+                pausedWhy: "添加它的人已不再管理此团队。如仍需要，请重新添加。",
+                projectScopeAll: "项目：你参与的全部项目（选择一些以缩小范围）",
                 projectScopeSome: "项目：仅选定的项目",
                 channelScopeRequired:
                     "观看频道 — 必填。消息文本将发送到你的 URL，因此必须选择每个渠道。直接消息永远不符合资格。",
@@ -5091,6 +5094,7 @@ export const zh: DeepPartial<FullMessages> = {
             exportDescription:
                 "将你创建的内容（个人资料、笔记、待办、任务、消息和评论）下载为 JSON 文件。不包含其他成员撰写的团队内容。",
             exportButton: "下载我的数据",
+            exportConfirm: "为了你的安全，下载数据前请输入密码。几分钟内不会再次询问。",
             activityHeading: "你的安全活动",
             activityDescription:
                 "你最近的登录、登出、数据导出、已连接的账户和 API 密钥，以及登录你账户的失败尝试。对于失败的尝试，显示的地址是尝试来源的地址，而不是你的地址。如果其中有不是你本人所为的操作，请修改密码。",

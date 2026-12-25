@@ -41,6 +41,7 @@ describe("CookiesPage", () => {
         const { container } = renderPage(<CookiesPage />);
         const text = container.textContent ?? "";
         expect(text).toContain("refresh");
+        expect(text).toContain("known_browser");
         expect(text).toContain("genos-marketing-consent:v1");
         expect(text).toContain("genos-analytics-preferences:v1");
         expect(text).toContain("genos-first-touch-utm:v1");

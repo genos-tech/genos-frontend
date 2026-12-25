@@ -27,6 +27,12 @@ const JA_ROWS: Row[] = [
         when: "サインイン中。サインアウトすると削除され、期限が過ぎると無効になります。",
     },
     {
+        name: "known_browser",
+        kind: "Cookie（HttpOnly。JavaScript からは読み取れません）",
+        purpose: "新しいブラウザからアカウントにサインインがあったとき、メールでお知らせするため",
+        when: "最後のサインインから 400 日間。サインアウト後も残りますが、これでサインインすることはできません。",
+    },
+    {
         name: "genos-marketing-consent:v1",
         kind: "ブラウザのストレージ",
         purpose: "マーケティングページで選んだ「同意する」「拒否する」の選択を覚える",
@@ -64,6 +70,12 @@ const EN_ROWS: Row[] = [
         kind: "Cookie (HttpOnly; JavaScript cannot read it)",
         purpose: "Keeps you signed in",
         when: "While you are signed in. Removed when you sign out; it stops working when it expires.",
+    },
+    {
+        name: "known_browser",
+        kind: "Cookie (HttpOnly; JavaScript cannot read it)",
+        purpose: "Lets us email you when someone signs in to your account from a new browser",
+        when: "400 days from your last sign-in. It stays after you sign out; it cannot sign anyone in.",
     },
     {
         name: "genos-marketing-consent:v1",

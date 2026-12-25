@@ -5218,6 +5218,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "account.deleted": "アカウントの削除",
                     "webhook.created": "Webhook の作成",
                     "webhook.deleted": "Webhook の削除",
+                    "webhook.paused": "Webhook の一時停止",
                     "oauth.connected": "アカウントの連携",
                     "oauth.disconnected": "アカウントの連携解除",
                     "alert.export": "アラート: データのエクスポート",
@@ -5271,7 +5272,11 @@ export const ja: DeepPartial<FullMessages> = {
                     "チームのプランで使える Webhook は {limit} 件までで、現在 {used} 件あります。1 件削除するか、チームのプランをアップグレードしてください。既存の Webhook は引き続き配信されます。",
                 planLimitFree:
                     "チームのプランには Webhook が含まれていません。追加するにはチームのプランをアップグレードしてください。",
-                projectScopeAll: "プロジェクト: すべて (一部を選択してフィルターします)",
+                paused: "一時停止中",
+                pausedWhy:
+                    "追加した人がこのチームの管理者ではなくなりました。まだ必要な場合は、もう一度追加してください。",
+                projectScopeAll:
+                    "プロジェクト: 自分が参加しているすべて (一部を選んで絞り込めます)",
                 projectScopeSome: "プロジェクト: 選択したもののみ",
                 channelScopeRequired:
                     "サブスクライブするチャンネル — 必須。メッセージ テキストは URL に送信されるため、各チャネルを選択する必要があります。ダイレクトメッセージは決して対象外です。",
@@ -5296,6 +5301,8 @@ export const ja: DeepPartial<FullMessages> = {
             exportDescription:
                 "プロフィール、ノート、To-Do、タスク、メッセージ、コメントなど、あなたが作成したデータをJSONファイルでダウンロードします。他のメンバーが書いたチームのコンテンツは含まれません。",
             exportButton: "データをダウンロード",
+            exportConfirm:
+                "セキュリティのため、データをダウンロードする前にパスワードを入力してください。数分間は再度求められません。",
             activityHeading: "セキュリティ アクティビティ",
             activityDescription:
                 "最近のサインイン、サインアウト、データのエクスポート、連携したアカウント、API キーに加え、あなたのアカウントへのサインイン失敗の記録です。失敗した試行に表示されるアドレスは、試行元のものであり、あなたのものではありません。心当たりのない記録があれば、パスワードを変更してください。",
