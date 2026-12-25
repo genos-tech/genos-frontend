@@ -1881,6 +1881,10 @@ export const es: DeepPartial<FullMessages> = {
                         phoneNumber:
                             "El texto contiene un número de teléfono. Quítalo antes de hacerlo público.",
                         teammate: "El texto nombra a una persona de tu equipo. Quita el nombre.",
+                        dayLimit:
+                            "Puedes publicar {count} veces al día. Vuelve a intentarlo mañana.",
+                        publicLimit:
+                            "Puedes tener {count} habilidades públicas. Haz privada una primero.",
                     },
                     title: "Publicar en el Genos Hub",
                     body: "Todos los que tienen sesión en Genos podrán leer, ejecutar y copiar esta habilidad. Revisa la lista y confirma.",
