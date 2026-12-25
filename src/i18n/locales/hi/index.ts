@@ -8256,6 +8256,8 @@ export const hi: DeepPartial<FullMessages> = {
                 openLinksHelp: "दूसरे प्रोग्राम में क्लिक किए गए लिंक, जब ऐप चल रहा हो।",
                 asked: "Genos ऐप से इसे खोलने को कहा गया है",
                 openHere: "यहीं खोलें",
+                openInApp: "ऐप में खोलें",
+                notRunning: "Genos ऐप नहीं चल रहा है",
                 titleInApp: "इस कंप्यूटर पर आपका ब्राउज़र",
                 onInApp: "यह ऐप चलते समय ब्राउज़र नोटिफिकेशन नहीं दिखाता।",
                 linked: {

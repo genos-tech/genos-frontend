@@ -4666,6 +4666,8 @@ export const fr: DeepPartial<FullMessages> = {
                     "Les liens cliqués dans d’autres programmes, tant que l’application est ouverte.",
                 asked: "Ouverture demandée à l’application Genos",
                 openHere: "Ouvrir ici",
+                openInApp: "Ouvrir dans l’application",
+                notRunning: "L’application Genos n’est pas ouverte",
                 titleInApp: "Votre navigateur sur cet ordinateur",
                 onInApp: "Il reste silencieux tant que cette application est ouverte.",
                 linked: {

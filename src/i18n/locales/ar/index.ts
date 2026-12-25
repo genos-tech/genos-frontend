@@ -7702,6 +7702,8 @@ export const ar: DeepPartial<FullMessages> = {
                 openLinksHelp: "الروابط التي تنقرها في برامج أخرى، أثناء تشغيل التطبيق.",
                 asked: "طُلب من تطبيق Genos فتح هذا",
                 openHere: "الفتح هنا بدلاً من ذلك",
+                openInApp: "الفتح في التطبيق",
+                notRunning: "تطبيق Genos لا يعمل الآن",
                 titleInApp: "متصفحك على هذا الكمبيوتر",
                 onInApp: "لا يعرض إشعارات أثناء تشغيل هذا التطبيق.",
                 linked: {

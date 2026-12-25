@@ -7875,6 +7875,8 @@ export const es: DeepPartial<FullMessages> = {
                     "Los enlaces pulsados en otros programas, mientras la app está abierta.",
                 asked: "Se ha pedido a la app de Genos que abra esto",
                 openHere: "Abrir aquí",
+                openInApp: "Abrir en la app",
+                notRunning: "La app de Genos no está abierta",
                 titleInApp: "Tu navegador en este ordenador",
                 onInApp: "No avisa mientras esta app está abierta.",
                 linked: {

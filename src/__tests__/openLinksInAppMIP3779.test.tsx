@@ -3,7 +3,7 @@
  * what is handed over, when it is not, the banner, and the switch.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -354,10 +354,70 @@ describe("the page says so", () => {
         vi.stubGlobal("location", { ...nativeLocation, assign });
     };
 
+    const banner = en.services.notifications.linkedApp;
+    const link = `dev.genosai.desktop:/open?path=${encodeURIComponent(TASK)}`;
+    const shown = async () => {
+        arrive();
+        show();
+        await screen.findByText(banner.asked);
+        expect(assign).toHaveBeenCalledTimes(1);
+    };
+    const pressOpenInApp = () =>
+        userEvent.click(screen.getByRole("button", { name: banner.openInApp }));
+
+    it("Open in the app asks for the same link again, after the same question", async () => {
+        await shown();
+        await pressOpenInApp();
+        await waitFor(() => expect(assign).toHaveBeenCalledTimes(2));
+        expect(assign).toHaveBeenLastCalledWith(link);
+        expect(api.get).toHaveBeenCalledTimes(2);
+        expect(screen.getByTestId("CheckRoundedIcon")).toBeTruthy();
+        expect(screen.getByText(banner.asked)).toBeTruthy();
+    });
+
+    it("Open in the app also after the person has used the page, later", async () => {
+        await shown();
+        window.dispatchEvent(new Event("keydown"));
+        vi.spyOn(performance, "now").mockReturnValue(TOO_LATE_MS * 10);
+        await pressOpenInApp();
+        await waitFor(() => expect(assign).toHaveBeenCalledTimes(2));
+    });
+
+    it.each([
+        ["the app no longer runs", { data: { ...linked, running: false } }],
+        ["the browser is no longer linked", { data: { ...linked, linked: false } }],
+    ])("says so instead when %s", async (_name, answer) => {
+        await shown();
+        api.get.mockResolvedValue(answer);
+        await pressOpenInApp();
+        await screen.findByText(banner.notRunning);
+        expect(assign).toHaveBeenCalledTimes(1);
+    });
+
+    it("says it did not work when the server does not answer, and works on a next try", async () => {
+        await shown();
+        api.get.mockRejectedValueOnce(new Error("offline"));
+        await pressOpenInApp();
+        await screen.findByText(banner.retry);
+        expect(assign).toHaveBeenCalledTimes(1);
+        await pressOpenInApp();
+        await screen.findByText(banner.asked);
+        expect(assign).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not open the app when the person chose to stay while it was asking", async () => {
+        await shown();
+        let answer: (value: unknown) => void = () => {};
+        api.get.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+        await pressOpenInApp();
+        await userEvent.click(screen.getByRole("button", { name: banner.openHere }));
+        await act(async () => answer({ data: linked }));
+        expect(assign).toHaveBeenCalledTimes(1);
+    });
+
     it("what was asked, with a button to stay, which closes it", async () => {
         arrive();
         show();
-        const banner = en.services.notifications.linkedApp;
         await screen.findByText(banner.asked);
         await userEvent.click(screen.getByRole("button", { name: banner.openHere }));
         expect(screen.queryByText(banner.asked)).toBeNull();

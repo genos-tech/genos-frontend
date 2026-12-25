@@ -189,6 +189,8 @@ export const services = {
             openLinksHelp: "Links clicked in other programs, while the app runs.",
             asked: "Asked the Genos app to open this",
             openHere: "Open here instead",
+            openInApp: "Open in the app",
+            notRunning: "The Genos app is not running",
             titleInApp: "Your browser on this computer",
             onInApp: "It stays quiet while this app runs.",
             linked: {

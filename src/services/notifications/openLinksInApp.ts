@@ -225,15 +225,39 @@ export const takeArrival = (): Arrival | null => {
     return taken;
 };
 
+/** The app is asked only when this browser is linked to it and it runs. */
+const appTakes = async (token: string): Promise<"yes" | "no" | "unknown"> => {
+    const link = await fetchAppLink(token, ASK_TIMEOUT_MS);
+    if (!link) return "unknown";
+    return link.linked && link.running ? "yes" : "no";
+};
+
 /** Hand the arrival to the app, if this browser is linked to it and it runs. Resolves to whether
  *  the app was asked. */
 export const handOver = async (token: string, from: Arrival): Promise<boolean> => {
-    const link = await fetchAppLink(token, ASK_TIMEOUT_MS);
-    if (!link?.linked || !link.running) return false;
+    if ((await appTakes(token)) !== "yes") return false;
     // A late answer would pull the person away from a page they are reading or using, and a tab
     // nobody looks at was not clicked to be looked at now.
     if (from.used || performance.now() > TOO_LATE_MS) return false;
     if (document.visibilityState !== "visible") return false;
     window.location.assign(appLink(from.path));
     return true;
+};
+
+/**
+ * The person's own "Open in the app" for the same address. Chrome opens an app once until the page
+ * is clicked or typed in, so it can drop the request of `handOver` without a word; this one comes
+ * with a click. The browser counts the click for a few seconds, longer than the question takes.
+ * `stillWanted`: the person has not closed the notice meanwhile.
+ */
+export const askAgain = async (
+    token: string,
+    path: string,
+    stillWanted: () => boolean
+): Promise<"asked" | "notRunning" | "failed"> => {
+    const takes = await appTakes(token);
+    if (takes === "unknown") return "failed";
+    if (takes === "no") return "notRunning";
+    if (stillWanted()) window.location.assign(appLink(path));
+    return "asked";
 };
