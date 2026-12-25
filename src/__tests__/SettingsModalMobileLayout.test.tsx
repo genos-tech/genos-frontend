@@ -226,6 +226,12 @@ describe("Settings as a screen of the phone app (MIP-3500)", () => {
             "true"
         );
         expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+        // The web view forgets the answer and analytics is off there (MIP-3829): no switch,
+        // which sits in the General tab, on any tab.
+        for (const tab of screen.getAllByRole("tab")) {
+            fireEvent.click(tab);
+            expect(screen.queryByRole("switch", { name: "Share usage data" })).toBeNull();
+        }
     });
 
     it("keeps every tab and its close button in a browser", () => {
@@ -233,5 +239,6 @@ describe("Settings as a screen of the phone app (MIP-3500)", () => {
         expect(tabs()).toEqual(expect.arrayContaining(["General", "Chat"]));
         expect(tabs().length).toBeGreaterThan(10);
         expect(screen.getByRole("button", { name: "Close" })).toBeVisible();
+        expect(screen.getByRole("switch", { name: "Share usage data" })).toBeInTheDocument();
     });
 });
