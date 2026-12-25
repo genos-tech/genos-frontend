@@ -5010,6 +5010,7 @@ export const es: DeepPartial<FullMessages> = {
                     unavailable: "Hoy aún no está disponible en este servidor.",
                     updating: "Actualizando",
                     stale: "No se pudo actualizar. Esto se cargó {time}.",
+                    nextError: "No se pudo cargar la lista más reciente.",
                 },
             },
             tabMilestones: "Hitos",
