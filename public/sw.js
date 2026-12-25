@@ -455,8 +455,9 @@ const onHuddleTap = async (action, huddle, url) => {
         return;
     }
     if (apps[0]) {
-        await apps[0].focus();
+        // Told first: a browser that refuses to bring the window forward must not lose the tap.
         apps[0].postMessage(message);
+        await apps[0].focus();
         return;
     }
     // Left for the page this opens: it can read it, and no link can write it.
