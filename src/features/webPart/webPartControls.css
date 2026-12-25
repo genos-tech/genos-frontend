@@ -39,6 +39,13 @@
     font-size: 16px;
 }
 
+/* Filter chips that open a list */
+:root[data-web-part] .MuiMenuButton-root:not(.MuiIconButton-root) {
+    min-height: 44px;
+    border-radius: 999px;
+    padding-inline: 14px;
+}
+
 /* Switches, boxes and dots */
 :root[data-web-part] .MuiSwitch-root {
     --Switch-trackWidth: 51px;
