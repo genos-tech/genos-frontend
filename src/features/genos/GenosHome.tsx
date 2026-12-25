@@ -121,7 +121,6 @@ export const GenosHome = ({
     // while there's no conversation, chat-layout once there is one.
     const conversationActive =
         spotlight.turns.length > 0 ||
-        Boolean(spotlight.ask.sessionId) ||
         hasAskContent(spotlight.ask) ||
         spotlight.historyMode !== "closed";
 

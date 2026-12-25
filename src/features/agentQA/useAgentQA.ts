@@ -248,6 +248,9 @@ export const useAgentQA = ({
         (askedTurnId: number, resumedRunId?: string) => {
             const stillCurrent = (prev: AskState) => prev.turnId === askedTurnId;
             return {
+                onSession: (sessionId: string) => {
+                    setAsk((prev) => (stillCurrent(prev) ? { ...prev, sessionId } : prev));
+                },
                 onSources: (sources: SpotlightResult[]) => {
                     const live = liveSourcesRef.current;
                     if (!live || live.turnId !== askedTurnId) return;

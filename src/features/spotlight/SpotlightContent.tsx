@@ -643,16 +643,17 @@ export const SpotlightContent = ({
     // placeholder/tooltip can explain *why* without re-deriving them.
     const askBusy = ask.isStreaming || ask.pendingApproval !== null;
     const askDisabled = askBusy || !aiAnswersEnabled;
-    // Show "Follow up" when there is at least one completed turn or the
-    // current session is active — i.e., the user is mid-conversation.
-    const hasConversation = turns.length > 0 || Boolean(ask.sessionId);
+    // Show "Follow up" when there is at least one completed turn — i.e., the
+    // user is mid-conversation. A session id alone shows nothing: it is known
+    // from the answer's first byte, also for an answer stopped with no text.
+    const hasConversation = turns.length > 0;
     // Agent mode: the moment the user presses Enter we flip the layout
     // so the conversation panel becomes the main surface and the input
     // sits at the bottom (chat-style). Using `hasAskContent` rather
     // than `hasConversation` makes the flip happen synchronously on
-    // submit — `ask.sessionId` only arrives ~9s later in `onDone`,
-    // which would otherwise leave the input awkwardly at the top while
-    // the first answer streams in.
+    // submit — a turn only lands when its answer ends, which would
+    // otherwise leave the input awkwardly at the top while the first
+    // answer streams in.
     //
     // The history panel also lives in agent mode — opening History
     // from a clean state still flips layout so the archive view gets
@@ -1348,7 +1349,7 @@ export const SpotlightContent = ({
 
             {/* Results / states — hidden the moment an ask is in
                     flight (not waiting for `hasConversation` which only
-                    flips on sessionId). In Q&A mode the user is talking
+                    flips when a turn ends). In Q&A mode the user is talking
                     to the agent, not browsing search results. "New
                     conversation" in the conversation header returns
                     them to search. */}
@@ -1484,7 +1485,7 @@ const EmptyHint = ({ text, tone }: { text: string; tone?: "error" }) => (
 //
 // Renders, in document order:
 //   1. A conversation header with the "New conversation" button
-//      (visible when there's any prior turn or an active sessionId).
+//      (visible when there's any prior turn or an ask on screen).
 //   2. Every completed turn from `turns` as an immutable <AgentTurn>.
 //   3. The in-flight `ask` as a current-flagged <AgentTurn>, if it
 //      has anything to show.
@@ -1610,8 +1611,7 @@ const ConversationPanel = memo(
         // The panel renders when there's any conversation activity OR
         // when the user has explicitly opened History (which can happen
         // from a clean state too).
-        const showHeader =
-            turns.length > 0 || Boolean(ask.sessionId) || hasAskContent(ask) || historyOpen;
+        const showHeader = turns.length > 0 || hasAskContent(ask) || historyOpen;
         const showAsk = hasAskContent(ask);
 
         // Auto-scroll on relevant updates. requestAnimationFrame coalesces
@@ -1788,31 +1788,29 @@ const ConversationPanel = memo(
                                     </IconButton>
                                 </AppTooltip>
                             )}
-                            {!historyOpen &&
-                                (turns.length > 0 || ask.sessionId || hasAskContent(ask)) && (
-                                    // Visible during streaming too: ask.sessionId
-                                    // only arrives on `onDone`, but the user can
-                                    // already want to bail back to search the
-                                    // moment they hit Enter.
-                                    <AppTooltip
-                                        placement="bottom"
+                            {!historyOpen && (turns.length > 0 || hasAskContent(ask)) && (
+                                // Visible during streaming too: the user can
+                                // already want to bail back to search the
+                                // moment they hit Enter.
+                                <AppTooltip
+                                    placement="bottom"
+                                    size="sm"
+                                    title={ts.conversation.backToSearchTooltip}
+                                >
+                                    <Button
+                                        color="primary"
                                         size="sm"
-                                        title={ts.conversation.backToSearchTooltip}
+                                        sx={{ fontSize: "0.875rem", py: 0.25 }}
+                                        variant="soft"
+                                        startDecorator={
+                                            <ArrowBackRoundedIcon sx={{ fontSize: 14 }} />
+                                        }
+                                        onClick={onNewConversation}
                                     >
-                                        <Button
-                                            color="primary"
-                                            size="sm"
-                                            sx={{ fontSize: "0.875rem", py: 0.25 }}
-                                            variant="soft"
-                                            startDecorator={
-                                                <ArrowBackRoundedIcon sx={{ fontSize: 14 }} />
-                                            }
-                                            onClick={onNewConversation}
-                                        >
-                                            {ts.actions.backToSearch}
-                                        </Button>
-                                    </AppTooltip>
-                                )}
+                                        {ts.actions.backToSearch}
+                                    </Button>
+                                </AppTooltip>
+                            )}
                         </Box>
                     </Box>
                 )}
