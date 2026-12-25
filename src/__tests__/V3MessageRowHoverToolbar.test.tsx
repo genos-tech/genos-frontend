@@ -183,6 +183,36 @@ describe("messageDeepLinkUrl", () => {
     });
 });
 
+describe("MessagesPaneV3 row — a task comment's chat copy (MIP-3875)", () => {
+    const me: UserLite = {
+        userId: "u-me",
+        userName: "Me",
+        userEmail: "me@x",
+        avatarImgPath: null,
+        isSystemUser: false,
+    };
+
+    beforeEach(async () => {
+        await resetService();
+        localStorage.setItem("userId", "u-me");
+    });
+
+    it("offers no Edit or Delete on your own, and keeps them on your other messages", () => {
+        channelService.handleChannelCreated(fakeChannel("c-1"));
+        channelService.handleMessageCreated(
+            fakeMessage("m-copy", "c-1", me, { metadata: { taskCommentId: 12 } })
+        );
+        channelService.handleMessageCreated(fakeMessage("m-plain", "c-1", me, { seq: 2 }));
+        render(<MessagesPaneV3 channelId="c-1" />);
+
+        expect(screen.queryByTestId("message-row-edit-m-copy")).toBeNull();
+        expect(screen.queryByTestId("message-row-delete-m-copy")).toBeNull();
+        expect(screen.getByTestId("message-row-react-m-copy")).toBeTruthy();
+        expect(screen.getByTestId("message-row-edit-m-plain")).toBeTruthy();
+        expect(screen.getByTestId("message-row-delete-m-plain")).toBeTruthy();
+    });
+});
+
 describe("MessagesPaneV3 row — hover visibility", () => {
     beforeEach(async () => {
         await resetService();
