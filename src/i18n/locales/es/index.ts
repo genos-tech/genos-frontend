@@ -8012,7 +8012,7 @@ export const es: DeepPartial<FullMessages> = {
                 taskCommentTitle: "{senderName} comentó en una tarea",
                 commentTitle: "{senderName} dejó un comentario",
                 taskClosedTitle: "{senderName} cerró una tarea",
-                taskClosedTitleNoActor: "Se cerró una tarea",
+                taskClosedTitleNoActor: "Genos cerró una tarea",
                 activityProjectLabel: "Proyecto • {projectName}",
                 inboxFallback: "Nuevo elemento en la bandeja",
                 inboxTitleNewActivity: "Nueva actividad",

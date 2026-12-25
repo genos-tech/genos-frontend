@@ -1,3 +1,4 @@
+import genosLogo from "../../assets/genos-logo.png";
 import { activityTaskHref } from "../../features/chat/utils/activityTaskLink";
 import {
     AI_APP_SURFACE,
@@ -475,7 +476,11 @@ export const buildActivityIntent = (
             ? lookupChatProfileImage(useCM, 3, activity.chatId)
             : lookupProjectImage(useCM, activity.projectId);
     const senderImage = useTEM.teamMemberProfiles[activity.senderId]?.avatarImgPath;
-    const icon = buildAvatarSrc(projectImage || senderImage);
+    // No person closed it: the Genos mark, not the project's picture (MIP-3901).
+    const icon =
+        activity.isTaskClosed && !activity.senderId
+            ? genosLogo
+            : buildAvatarSrc(projectImage || senderImage);
 
     const isNoteSurface =
         activity.chatType === 6 || activity.chatType === 7 || activity.chatType === 8;

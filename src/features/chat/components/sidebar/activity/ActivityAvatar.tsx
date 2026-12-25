@@ -12,6 +12,7 @@ import {
     GroupChatAvatar,
     ProjectChatAvatar,
 } from "../../../../../components/ui/avatars/ChatKindAvatar";
+import { GenosAuthorAvatar } from "../../../../../components/ui/avatars/GenosAuthor";
 import { GMAvatar } from "../../../../../components/ui/avatars/GMAvatar";
 import { MDMAvatarButton } from "../../../../../components/ui/avatars/MDMAvatarButton";
 import { ProjectAvatar } from "../../../../../components/ui/avatars/ProjectAvatar";
@@ -20,6 +21,7 @@ import { TeamManagementState } from "../../../../../hooks/common/useTeamManageme
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { UserProps } from "../../../../../types/admin";
 import { ActivityMessageProps } from "../../../../../types/chat";
+import { isClosedByGenos } from "./isClosedByGenos";
 
 interface ActivityAvatarProps {
     activity: ActivityMessageProps;
@@ -42,6 +44,8 @@ export const ActivityAvatar: React.FC<ActivityAvatarProps> = ({
     useCM,
     isYou,
 }) => {
+    if (isClosedByGenos(activity)) return <GenosAuthorAvatar />;
+
     // chat_type=4 is dual-purpose:
     //   - task-comment activities (activity.taskId truthy) belong to a PM
     //     chat (chat_type=3), and `activity.chatId` is the project_id.

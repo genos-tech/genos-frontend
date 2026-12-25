@@ -13,6 +13,7 @@ import { ActivityMessageProps } from "../../../../../types/chat";
 import { extractYYYYMMDDHHMM } from "../../../../../utils/dateUtils";
 import { ActivityAvatar } from "./ActivityAvatar";
 import { ActivityTypeChips } from "./ActivityTypeChips";
+import { isClosedByGenos } from "./isClosedByGenos";
 
 interface ActivityHeaderProps {
     useTEM: TeamManagementState;
@@ -62,7 +63,11 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
             ? useCM.allChats.find((chat) => chat.chatId === String(activity.chatId))?.chatName
             : undefined;
     const rawChatName = resolvedFromChatList || activity.chatName;
-    const resolvedChatName = rawChatName === "?" ? "" : rawChatName;
+    const resolvedChatName = isClosedByGenos(activity)
+        ? t.admin.brand.name
+        : rawChatName === "?"
+          ? ""
+          : rawChatName;
 
     // DM, GM and the task / note surfaces (1, 2, 5-8) have a title of their own.
     const hasTitle = activity.chatType === 1 || activity.chatType === 2 || activity.chatType >= 5;

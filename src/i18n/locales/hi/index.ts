@@ -8347,7 +8347,7 @@ export const hi: DeepPartial<FullMessages> = {
                 taskCommentTitle: "{senderName} ने एक टास्क पर टिप्पणी किया",
                 commentTitle: "{senderName} ने टिप्पणी की",
                 taskClosedTitle: "{senderName} ने एक टास्क बंद किया",
-                taskClosedTitleNoActor: "एक टास्क बंद हो गया",
+                taskClosedTitleNoActor: "Genos ने एक टास्क बंद किया",
                 activityProjectLabel: "प्रोजेक्ट • {projectName}",
                 inboxFallback: "नया इनबॉक्स आइटम",
                 inboxTitleNewActivity: "नई गतिविधि",

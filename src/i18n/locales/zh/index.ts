@@ -4474,7 +4474,7 @@ export const zh: DeepPartial<FullMessages> = {
                 taskCommentTitle: "{senderName} 在任务下发表了评论",
                 commentTitle: "{senderName} 留下了评论",
                 taskClosedTitle: "{senderName} 关闭了一个任务",
-                taskClosedTitleNoActor: "有任务已关闭",
+                taskClosedTitleNoActor: "Genos 关闭了一个任务",
                 activityProjectLabel: "项目 • {projectName}",
                 inboxFallback: "新收件箱项目",
                 inboxTitleNewActivity: "新动态",
