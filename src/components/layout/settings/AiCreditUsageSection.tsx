@@ -178,7 +178,7 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
                 </Box>
             )}
 
-            {state === "ready" && data && !credits && (
+            {state === "ready" && data && !credits && canBuyHere() && (
                 <Typography level="body-sm" sx={{ color: "text.secondary" }}>
                     {u.notAuthoritative}
                 </Typography>
@@ -186,7 +186,11 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
 
             {state === "ready" && (depleted || low) && (
                 <Typography level="body-sm" sx={{ color: "warning.plainColor" }}>
-                    {depleted ? u.depletedWarning : u.lowWarning}
+                    {!depleted
+                        ? u.lowWarning
+                        : canBuyHere()
+                          ? u.depletedWarning
+                          : t.app.snackbar.limitReachedInApp}
                 </Typography>
             )}
 

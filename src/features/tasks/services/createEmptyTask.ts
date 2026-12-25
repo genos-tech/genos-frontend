@@ -2,6 +2,7 @@ import { fmt, getMessages } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
 import { LimitReachedError, parseLimitReached } from "../../../services/limitErrors";
 import { UserProps } from "../../../types/admin";
+import { canBuyHere } from "../../webPart/webPart";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
 
@@ -72,12 +73,14 @@ export const createEmptyTask = async (props: createEmptyTaskProps): Promise<numb
         const limitErr = await parseLimitReached(taskCreateResponse);
         if (limitErr) {
             throw new LimitReachedError(
-                limitErr.limit != null
-                    ? fmt(errMsgs.taskLimitReached, {
-                          used: String(limitErr.used ?? limitErr.limit),
-                          limit: String(limitErr.limit),
-                      })
-                    : limitErr.message || errMsgs.createTaskFailed,
+                !canBuyHere()
+                    ? getMessages().app.snackbar.limitReachedInApp
+                    : limitErr.limit != null
+                      ? fmt(errMsgs.taskLimitReached, {
+                            used: String(limitErr.used ?? limitErr.limit),
+                            limit: String(limitErr.limit),
+                        })
+                      : limitErr.message || errMsgs.createTaskFailed,
                 limitErr
             );
         }

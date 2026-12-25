@@ -1,11 +1,17 @@
 import { WEB_PART_PREFIX, type WebPartView } from "./webPart";
 
 /** The parts of the workspace a screen of the phone app may open. */
-const SURFACES = ["/workspace/notes", "/workspace/tasks"] as const;
+const SURFACES = ["/workspace/notes", "/workspace/tasks", "/workspace/settings"] as const;
 
 /** Which of them an address belongs to; null for any other page. */
 export const surfaceOf = (pathname: string): string | null =>
     SURFACES.find((one) => pathname === one || pathname.startsWith(`${one}/`)) ?? null;
+
+const viewOf = (page: string): WebPartView => {
+    if (surfaceOf(page) !== "/workspace/tasks" || /\/(task|milestone)\//.test(page))
+        return "screen";
+    return page.includes("/project/") ? "project" : "dashboard";
+};
 
 export type WebPartAddress = {
     /** The page to go on to, without what was only meant for the entry. */
@@ -18,6 +24,8 @@ export type WebPartAddress = {
 /**
  * `/app/workspace/notes/my/12?team=<id>&lang=ja` → the note 12 in that team.
  * `/app/workspace/tasks/project/1/task/2?team=<id>&view=description` → its description alone.
+ * `/app/workspace/tasks/project/1?team=<id>&view=board` → the project's board.
+ * `/app/workspace/tasks?team=<id>&view=today` → that tab of the dashboard.
  */
 export const readWebPartAddress = (
     pathname: string,
@@ -29,8 +37,11 @@ export const readWebPartAddress = (
     if (!surfaceOf(page)) return null;
     const query = new URLSearchParams(search);
     const team = query.get("team");
-    const view: WebPartView = query.get("view") === "description" ? "description" : "screen";
-    for (const own of ["team", "view", "lang"]) query.delete(own);
+    const wanted = query.get("view");
+    const own = wanted === "description" || wanted === "board";
+    const view: WebPartView = own ? wanted : viewOf(page);
+    // Any other `view` is the page's own: a tab of the dashboard.
+    for (const name of own ? ["team", "lang", "view"] : ["team", "lang"]) query.delete(name);
     const rest = query.toString();
     return { address: page + (rest ? `?${rest}` : "") + hash, team, view };
 };

@@ -21,6 +21,7 @@ import { localizeJob } from "../../../features/schedules/scheduleParams";
 import { rowTargets } from "../../../features/schedules/scheduleRowParams";
 import { describeRule } from "../../../features/schedules/scheduleRule";
 import { useRunningPoll } from "../../../features/schedules/useRunningPoll";
+import { canBuyHere } from "../../../features/webPart/webPart";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
@@ -398,6 +399,7 @@ export const SchedulesSection = ({
     const when = (iso: string) => formatMoment(iso, zone, locale);
     const pauseText = (reason: string): string => {
         const known = PAUSE_REASONS[reason as keyof typeof PAUSE_REASONS];
+        if (known === "pausedByPlan" && !canBuyHere()) return t.app.snackbar.notInPlanInApp;
         return known ? s[known] : reason;
     };
 

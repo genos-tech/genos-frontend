@@ -71,7 +71,7 @@ import { BlockedPeopleSection } from "../../features/safety/BlockedPeopleSection
 import { PasskeySection } from "../../features/security/PasskeySection";
 import { SignedInPhonesSection } from "../../features/security/SignedInPhonesSection";
 import { TwoFactorSection } from "../../features/security/TwoFactorSection";
-import { canBuyHere } from "../../features/webPart/webPart";
+import { canBuyHere, inWebPart } from "../../features/webPart/webPart";
 import { useAnalyticsPreferences } from "../../hooks/common/analyticsPreferenceState";
 import {
     MAX_PINNED_BUBBLE_ACTIONS,
@@ -1058,7 +1058,7 @@ export const LlmModelSection = () => {
                                     <Stack alignItems="center" direction="row" spacing={0.75}>
                                         {locked && <LockRoundedIcon fontSize="small" />}
                                         <Typography level="body-sm">{effortLabel(e)}</Typography>
-                                        {locked && (
+                                        {locked && canBuyHere() && (
                                             <Typography
                                                 level="body-xs"
                                                 sx={{ color: "text.tertiary" }}
@@ -1201,7 +1201,7 @@ export const LlmModelSection = () => {
                             ))}
                     </Stack>
 
-                    {data.tier === "free" && (
+                    {data.tier === "free" && canBuyHere() && (
                         <Typography level="body-xs" sx={{ mt: 1.5, color: "text.tertiary" }}>
                             {t.settings.llmModel.upgradeNote}
                         </Typography>
@@ -1584,6 +1584,9 @@ const AutoSyncCalendarSection = () => {
     const togglesDisabled =
         loading || googleConnected === false || calendarAuthorized === false || needsReconnect;
 
+    // Google is connected on Google's own pages, which the phone app does not open (MIP-3500).
+    if (inWebPart() && togglesDisabled) return null;
+
     let helperText: string = t.settings.autoSyncCalendar.toggleHelper;
     if (googleConnected === false) {
         helperText = t.settings.autoSyncCalendar.connectPrompt;
@@ -1729,6 +1732,25 @@ type SettingsTabDef = {
     /** Left out of the rail and the panels when false (build switch). */
     enabled: boolean;
 };
+
+/**
+ * Not in the phone app (MIP-3500): it follows the phone's own look and language, its chats have
+ * their own look, plans are for sale there, a phone has no keyboard shortcuts, and connecting
+ * another service goes through that service's own site.
+ */
+const NOT_IN_THE_APP: ReadonlySet<SettingsTabKey> = new Set([
+    "general",
+    "planUsage",
+    "chat",
+    "shortcuts",
+    "integrations",
+]);
+
+const isThere = ({ enabled, key }: { enabled: boolean; key: SettingsTabKey }): boolean =>
+    enabled && !(inWebPart() && NOT_IN_THE_APP.has(key));
+
+/** The tab that is open at first, and in place of one that is not there. */
+const firstTab = (): SettingsTabKey => (inWebPart() ? "spotlight" : "general");
 
 /**
  * The tabs, in the order the rail shows them. The rail and the panel ids both come from here,
@@ -1897,15 +1919,15 @@ export const SettingsModal = ({
     // navigate around, close — there's no need to persist this across
     // sessions. Default to "general" because it holds the broadest
     // app-wide preferences (appearance, language, privacy).
-    const [tab, setTab] = useState<SettingsTabKey>("general");
+    const [tab, setTab] = useState<SettingsTabKey>(firstTab);
     // A requested tab (`initialTab`) is applied each time the modal opens.
     useEffect(() => {
         if (!open || !initialTab) return;
         // A key that is not an enabled tab (a stale link) opens General, never a blank panel.
         setTab(
-            SETTINGS_TABS.some((def) => def.enabled && def.key === initialTab)
+            SETTINGS_TABS.some((def) => isThere(def) && def.key === initialTab)
                 ? initialTab
-                : "general"
+                : firstTab()
         );
     }, [open, initialTab]);
     // Browser Back / Forward (MIP-2376): opening Settings and each tab switch is one history
@@ -1940,10 +1962,10 @@ export const SettingsModal = ({
         // A requested tab is applied by the effect above in this same commit; wait for it, so
         // opening on Developer is one entry, not General and then Developer.
         const requested =
-            initialTab && SETTINGS_TABS.some((def) => def.enabled && def.key === initialTab)
+            initialTab && SETTINGS_TABS.some((def) => isThere(def) && def.key === initialTab)
                 ? initialTab
                 : initialTab
-                  ? "general"
+                  ? firstTab()
                   : null;
         if (pushedTab.current === null && requested && requested !== tab) return;
         pushedTab.current = tab;
@@ -1996,6 +2018,8 @@ export const SettingsModal = ({
         useTEM?.currentTeamId || myself?.teamId || localStorage.getItem("teamId") || "";
     return (
         <ModalFrame
+            // In the phone app, the app's own bar leads back (MIP-3500).
+            closable={!inWebPart()}
             // One height for every tab (MIP-2414): the card must not resize on a switch.
             height={SETTINGS_HEIGHT}
             icon={<SettingsRoundedIcon />}
@@ -2072,10 +2096,7 @@ export const SettingsModal = ({
                         }}
                         onScroll={(e) => updateStripFade(e.currentTarget)}
                     >
-                        {SETTINGS_TABS.filter(
-                            // Plans are for sale there: not in the phone app (MIP-3500).
-                            (def) => def.enabled && (def.key !== "planUsage" || canBuyHere())
-                        ).map(({ key, Icon, label }) => (
+                        {SETTINGS_TABS.filter(isThere).map(({ key, Icon, label }) => (
                             <Tab
                                 key={key}
                                 sx={isMobile ? [SIDEBAR_TAB_SX, PHONE_TAB_SX] : SIDEBAR_TAB_SX}
@@ -2118,7 +2139,9 @@ export const SettingsModal = ({
                         <GenosSettingsPanel
                             skillsHost={editorHost}
                             teamId={genosTeamId}
-                            onOpenLanguageSettings={() => setTab("general")}
+                            onOpenLanguageSettings={
+                                inWebPart() ? undefined : () => setTab("general")
+                            }
                         >
                             <LlmModelSection />
                             <SpotlightSection />

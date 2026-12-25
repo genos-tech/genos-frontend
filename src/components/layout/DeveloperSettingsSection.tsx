@@ -22,6 +22,7 @@ import {
 } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { canBuyHere } from "../../features/webPart/webPart";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
@@ -241,9 +242,11 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
             setHookError(res.message);
         } else if (res.status === "limit") {
             setHookError(
-                res.limit === 0
-                    ? d.webhooks.planLimitFree
-                    : fmt(d.webhooks.planLimit, { limit: res.limit, used: res.used })
+                !canBuyHere()
+                    ? t.app.snackbar.limitReachedInApp
+                    : res.limit === 0
+                      ? d.webhooks.planLimitFree
+                      : fmt(d.webhooks.planLimit, { limit: res.limit, used: res.used })
             );
         } else if (res.status === "forbidden") {
             setHookError(d.webhooks.managerOnly);
