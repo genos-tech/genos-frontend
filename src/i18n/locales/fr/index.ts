@@ -1215,6 +1215,7 @@ export const fr: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Ceci est archivé et en lecture seule. Désarchivez-le pour le modifier.",
             limitReachedInApp: "Vous avez atteint une limite du forfait de votre équipe.",
+            notInPlanInApp: "Non inclus dans le forfait de votre équipe.",
             limitReached:
                 "Vous avez atteint une limite de votre forfait. Voir Paramètres → Forfait et utilisation.",
             actionFailed: "Impossible d'effectuer cette action. Veuillez réessayer.",

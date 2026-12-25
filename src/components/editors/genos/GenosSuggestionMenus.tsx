@@ -1,5 +1,4 @@
 import { filterSuggestionItems } from "@blocknote/core";
-import { SuggestionMenuOptions } from "@blocknote/core/extensions";
 import { SuggestionMenuController } from "@blocknote/react";
 
 import { UserProps } from "../../../types/admin";
@@ -7,6 +6,7 @@ import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
 import { getEmojiSuggestionItems } from "../EmojiSuggestion";
 import { HashSuggestionMenuController } from "../HashMention";
 import { MentionMenuItems, MentionSuggestionMenu } from "../Mention";
+import { opensOutsideAWord } from "../opensOutsideAWord";
 import { genosSlashItems, SlashPreset } from "./genosSlashItems";
 
 // The editors hand these helpers the editor they built, whose type depends on the schema; the
@@ -28,12 +28,6 @@ type GenosSuggestionMenusProps = {
     /** Omit for a surface with no `/` menu. */
     slash?: { preset: SlashPreset; setShowGifPicker: (value: boolean) => void };
 };
-
-/** A `/` typed right after a Latin letter, a digit or ASCII punctuation is part of a word or
- *  an address, not a command (MIP-3759). After a space, at the start of a line and after text
- *  written without spaces (Japanese) it opens the menu. */
-const startsACommand: SuggestionMenuOptions["shouldOpen"] = (tr) =>
-    !/[!-~\p{Script=Latin}]$/u.test(tr.selection.$from.nodeBefore?.text ?? "");
 
 /**
  * The four suggestion menus every Genos editor mounts: `@` people and groups, `#` tasks /
@@ -70,7 +64,7 @@ export const GenosSuggestionMenus = ({
             <SuggestionMenuController
                 // Only where Cmd/Ctrl+Enter sends: there, a menu opened by an address's path
                 // took the key. A document keeps the menu inside a word.
-                shouldOpen={slash.preset === "chat" ? startsACommand : undefined}
+                shouldOpen={slash.preset === "chat" ? opensOutsideAWord : undefined}
                 triggerCharacter={"/"}
                 // Replaces the default slash items with ours. The built-in menu must be off
                 // on the view (`slashMenu={false}`) or BOTH render on "/".
@@ -86,6 +80,13 @@ export const GenosSuggestionMenus = ({
             getItems={async (query) => getEmojiSuggestionItems(editor, query)}
             minQueryLength={2}
             triggerCharacter={":"}
+            // A message box only, the scheduled message's too: in a document the menu still
+            // opens inside a word.
+            shouldOpen={
+                slash?.preset === "chat" || slash?.preset === "message"
+                    ? opensOutsideAWord
+                    : undefined
+            }
         />
     </>
 );

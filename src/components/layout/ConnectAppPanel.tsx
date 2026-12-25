@@ -22,6 +22,7 @@ import {
 
 import { useAuth } from "../../context/authState";
 import { formatRelativeAge } from "../../features/tasks/utils/relativeAge";
+import { canBuyHere } from "../../features/webPart/webPart";
 import { useCopyText } from "../../hooks/common/useCopyText";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, getDocumentDirection, useTranslation } from "../../i18n";
@@ -409,17 +410,19 @@ export const ConnectAppPanel = ({
                                 sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
                                 variant="soft"
                                 endDecorator={
-                                    <Button
-                                        color="warning"
-                                        size="sm"
-                                        variant="outlined"
-                                        onClick={openPlanUsage}
-                                    >
-                                        {t.settings.tabs.planUsage}
-                                    </Button>
+                                    canBuyHere() && (
+                                        <Button
+                                            color="warning"
+                                            size="sm"
+                                            variant="outlined"
+                                            onClick={openPlanUsage}
+                                        >
+                                            {t.settings.tabs.planUsage}
+                                        </Button>
+                                    )
                                 }
                             >
-                                {ai.freePlan}
+                                {canBuyHere() ? ai.freePlan : t.app.snackbar.notInPlanInApp}
                             </Alert>
                         )}
 

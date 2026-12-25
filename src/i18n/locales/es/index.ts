@@ -645,6 +645,7 @@ export const es: DeepPartial<FullMessages> = {
             archived: "Está archivado y es de solo lectura. Desarchívalo para hacer cambios.",
             actionFailed: "No se pudo completar la acción. Inténtalo de nuevo.",
             limitReachedInApp: "Has alcanzado un límite del plan de tu equipo.",
+            notInPlanInApp: "No está incluido en el plan de tu equipo.",
             limitReached:
                 "Has alcanzado un límite de tu plan. Consulta Configuración → Plan y uso.",
             messageSendFailed: "No se pudo enviar tu mensaje. Inténtalo de nuevo.",

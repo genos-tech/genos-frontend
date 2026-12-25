@@ -42,6 +42,7 @@ import { withSettings } from "../../../i18n/sections/settings";
 import { trackPending } from "../../../services/pending/pendingStore";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
+import { canBuyHere } from "../../webPart/webPart";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
 import { SkillEditor } from "./SkillEditor";
 import { SkillHub } from "./SkillHub";
@@ -366,7 +367,9 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
 
             {!onHub && limitNote && (
                 <Alert color="warning" size="sm" variant="soft">
-                    {fmt(m.list.limitReached, limitNote)}
+                    {canBuyHere()
+                        ? fmt(m.list.limitReached, limitNote)
+                        : t.app.snackbar.limitReachedInApp}
                 </Alert>
             )}
 

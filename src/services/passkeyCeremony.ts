@@ -9,6 +9,8 @@ import type {
 } from "@simplewebauthn/browser";
 import type { AxiosInstance } from "axios";
 
+import { inWebPart } from "../features/webPart/webPart";
+
 // The library is not part of the first download. It is fetched with the first challenge, so it
 // is already here by the time a click has to open the browser's sheet.
 type Library = typeof import("@simplewebauthn/browser");
@@ -62,7 +64,8 @@ export const requestPasskeyChallenge = async (
 
 /** The library's `browserSupportsWebAuthn`, which screens need before it has loaded. */
 export const passkeysSupported = (): boolean =>
-    typeof globalThis.PublicKeyCredential === "function";
+    // A view inside the phone app may not use the passkeys of the site (MIP-3500).
+    typeof globalThis.PublicKeyCredential === "function" && !inWebPart();
 
 /** `PublicKeyCredential.isConditionalMediationAvailable()`: passkeys in the autofill list. */
 export const passkeyAutofillSupported = async (): Promise<boolean> => {
