@@ -6,6 +6,7 @@ import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { UserProps } from "../../../types/admin";
 import { ChatProps } from "../../../types/chat";
 import { isV3Uuid } from "../../../utils/legacyId";
+import { refusalOf, type TextRefusal } from "../../safety/filterLine/textRefusal";
 import { getFirstLine } from "../utils/common";
 
 /**
@@ -42,6 +43,7 @@ export const sendChatMessage = async ({
     content,
     myself,
     draftId,
+    onRefused,
 }: {
     socket: Socket;
     chat: ChatProps;
@@ -53,6 +55,9 @@ export const sendChatMessage = async ({
     setCurrentChat: (chat: ChatProps) => void;
     /** The connected app's draft the box was filled from (MIP-3520). */
     draftId?: string;
+    /** The content filter did not take the message: the caller says why under its box, and no
+     *  toast says to try again (MIP-3694). */
+    onRefused?: (refusal: TextRefusal) => void;
 }): Promise<boolean> => {
     const bodyText = getFirstLine(content[0]);
     // Fail fast on stale legacy-integer chatIds. A non-UUID chatId
@@ -97,7 +102,9 @@ export const sendChatMessage = async ({
         // failure to the caller — bnChatEditor restores the text to the
         // composer so it isn't lost.
         console.error("[sendChatMessage] channelService.send failed:", e);
-        emitRequestError("messageSendFailed");
+        const refusal = refusalOf(e);
+        if (refusal && onRefused) onRefused(refusal);
+        else emitRequestError("messageSendFailed");
         return false;
     }
     // No explicit chat-list refresh here anymore: the optimistic echo /

@@ -9725,6 +9725,15 @@ export const zh: DeepPartial<FullMessages> = {
                 item_deleted: "已删除",
             },
         },
+        filterLine: {
+            sent: "未发送：{reason}",
+            saved: "未保存：{reason}",
+            added: "未添加：{reason}",
+            link: "已知的诈骗链接",
+            file: "危险文件",
+            word: "不允许使用的词语",
+            quoted: "“{found}”",
+        },
         fold: {
             messageOne: "{name} 的 1 条消息",
             messageMany: "{name} 的 {count} 条消息",

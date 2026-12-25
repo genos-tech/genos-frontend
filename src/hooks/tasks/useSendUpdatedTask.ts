@@ -3,6 +3,7 @@ import { PartialBlock } from "@blocknote/core";
 import axios from "axios";
 import { Socket } from "socket.io-client";
 
+import { wasRefusedFile } from "../../features/safety/filterLine/uploadRefusals";
 import { reloadStoredTask } from "../../features/tasks/services/reloadStoredTask";
 import { sendUpdatedSpecificTask } from "../../features/tasks/services/sendUpdatedSpecificTask";
 import { emitTaskTouched } from "../../features/tasks/services/taskEvents";
@@ -520,6 +521,17 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                           }))
                     : [];
 
+            // The rows of files the content filter did not take go too, or the next save would
+            // send them again (MIP-3694).
+            const refusedIds = new Set(
+                (baseTaskContent.attachments ?? [])
+                    .filter((a) => wasRefusedFile(a.file))
+                    .map((a) => a.attachment_id)
+            );
+            if (refusedIds.size > 0) {
+                setUploadedFiles((prev) => prev.filter((a) => !refusedIds.has(a.attachment_id)));
+            }
+
             if (persistedAttachments.length > 0) {
                 // Functional updater so any files added during the
                 // upload survive: we only strip the negative ids we
@@ -561,6 +573,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // was re-rendering the whole App mid-typing-session.
             const writebackNeeded =
                 persistedAttachments.length > 0 ||
+                refusedIds.size > 0 ||
                 baseTaskContent.title !== tmpCurrentTaskContent.title;
             if (!taskSwitched && writebackNeeded) {
                 // Use a functional updater so files the user added during

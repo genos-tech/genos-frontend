@@ -10226,6 +10226,15 @@ export const es: DeepPartial<FullMessages> = {
                 item_deleted: "Eliminado",
             },
         },
+        filterLine: {
+            sent: "No enviado: {reason}",
+            saved: "No guardado: {reason}",
+            added: "No añadido: {reason}",
+            link: "un enlace fraudulento conocido",
+            file: "un archivo peligroso",
+            word: "una palabra no permitida",
+            quoted: "«{found}»",
+        },
         fold: {
             messageOne: "1 mensaje de {name}",
             messageMany: "{count} mensajes de {name}",

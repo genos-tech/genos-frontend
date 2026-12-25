@@ -10103,6 +10103,15 @@ export const hi: DeepPartial<FullMessages> = {
                 item_deleted: "हटाया गया",
             },
         },
+        filterLine: {
+            sent: "नहीं भेजा गया: {reason}",
+            saved: "सेव नहीं हुआ: {reason}",
+            added: "नहीं जोड़ा गया: {reason}",
+            link: "एक जाना-पहचाना धोखाधड़ी वाला लिंक",
+            file: "एक खतरनाक फ़ाइल",
+            word: "एक शब्द जिसकी अनुमति नहीं है",
+            quoted: "“{found}”",
+        },
         fold: {
             messageOne: "{name} का 1 संदेश",
             messageMany: "{name} के {count} संदेश",
