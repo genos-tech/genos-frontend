@@ -16,6 +16,9 @@ import {
 import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
+import { FilterLine } from "../../features/safety/filterLine/FilterLine";
+import { refusalFrom } from "../../features/safety/filterLine/textRefusal";
+import { isSafetyOn } from "../../features/safety/safetySwitch";
 import { emitTaskTouched } from "../../features/tasks/services/taskEvents";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
@@ -24,6 +27,7 @@ import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
+import { emitRequestError } from "../../services/requestErrorNotifier";
 import { UserProps } from "../../types/admin";
 import { TaskCommentProps } from "../../types/tasks";
 import { EmojiPicker } from "../ui/emoji/EmojiPicker";
@@ -34,6 +38,9 @@ import { insertEmojiValue } from "./customEmojiHelpers";
 import { useGenosSchema } from "./genos/genosSchema";
 import { GenosSuggestionMenus } from "./genos/GenosSuggestionMenus";
 import { GenosChatToolbar } from "./genos/GenosToolbars";
+
+/** How long Save waits for the real-time server before it says the change did not go through. */
+const ANSWER_TIMEOUT_MS = 15000;
 
 type BnUpdateTaskCommentEditorProps = {
     useTEM: TeamManagementState;
@@ -119,28 +126,53 @@ export const BnUpdateTaskCommentEditor = (props: BnUpdateTaskCommentEditorProps)
         onLinesChange: setNumEditorLines,
         canSubmit: () => !!socket,
         clear: "never",
-        // Save and Cmd/Ctrl+Enter both close the editor right after firing the save.
+        // Save and Cmd/Ctrl+Enter both close the editor right after firing the save. With the
+        // content filter on, only after the server has taken it (MIP-3694).
         onSendAttempt: () => setIsInEdit(false),
-        submit: (blocks) => {
-            socket?.emit(
-                "task_comment",
-                {
-                    method_type: "PUT",
-                    project_id: projectId,
-                    project_name: projectName,
-                    task_id: taskId,
-                    // Mirrors the POST-side emit in bnTaskCommentEditor so the
-                    // derived activity broadcast carries the friendly task id.
-                    display_id: taskDisplayId,
-                    comment_id: targetComment.commentId,
-                    comment_body: withTrailingBlank(blocks),
-                    is_private: isPrivate || false,
-                },
-                () => {
-                    useTM.setIsTaskCommentUpdated({ isUpdate: true, scrollToBottom: true });
-                    emitTaskTouched(Number(taskId), "comment");
-                }
-            );
+        waitForAnswer: isSafetyOn,
+        linePlace: `edit-task-comment:${taskId}:${targetComment.commentId}`,
+        submit: (blocks, answer) => {
+            const waiting = isSafetyOn();
+            return new Promise<false | void>((resolve) => {
+                const giveUp = waiting
+                    ? setTimeout(() => {
+                          emitRequestError("actionFailed");
+                          resolve(false);
+                      }, ANSWER_TIMEOUT_MS)
+                    : undefined;
+                socket?.emit(
+                    "task_comment",
+                    {
+                        method_type: "PUT",
+                        project_id: projectId,
+                        project_name: projectName,
+                        task_id: taskId,
+                        // Mirrors the POST-side emit in bnTaskCommentEditor so the
+                        // derived activity broadcast carries the friendly task id.
+                        display_id: taskDisplayId,
+                        comment_id: targetComment.commentId,
+                        comment_body: withTrailingBlank(blocks),
+                        is_private: isPrivate || false,
+                    },
+                    (ack?: { ok?: boolean; refusal?: unknown }) => {
+                        clearTimeout(giveUp);
+                        const refusal = refusalFrom(ack?.refusal);
+                        if (refusal) {
+                            answer.refused(refusal);
+                            resolve(false);
+                            return;
+                        }
+                        useTM.setIsTaskCommentUpdated({ isUpdate: true, scrollToBottom: true });
+                        emitTaskTouched(Number(taskId), "comment");
+                        if (waiting && ack?.ok === false) {
+                            emitRequestError("actionFailed");
+                            resolve(false);
+                            return;
+                        }
+                        resolve();
+                    }
+                );
+            });
         },
     });
     const { editor } = composer;
@@ -282,7 +314,8 @@ export const BnUpdateTaskCommentEditor = (props: BnUpdateTaskCommentEditorProps)
                 >
                     <IconButton
                         color="success"
-                        disabled={composer.sendDisabled}
+                        disabled={composer.sendDisabled || composer.busy}
+                        loading={composer.busy}
                         size="sm"
                         variant="solid"
                         sx={{
@@ -343,6 +376,7 @@ export const BnUpdateTaskCommentEditor = (props: BnUpdateTaskCommentEditorProps)
                     />
                 </BlockNoteView>
             </Box>
+            <FilterLine place={composer.linePlace} />
         </Box>
     );
 };

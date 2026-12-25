@@ -16,6 +16,9 @@ import axios from "axios";
 import { ANALYTICS_EVENTS } from "../../../services/analytics";
 import { authApi } from "../../../services/api";
 import { trackProductEvent } from "../../../services/productEvents";
+import { checkText } from "../../safety/filterLine/checkText";
+import { refusalFrom, type TextRefusal } from "../../safety/filterLine/textRefusal";
+import { isSafetyOn } from "../../safety/safetySwitch";
 
 /** One open question, as the server lists it (snake_case on the wire, mapped below). */
 export type AgentQuestion = {
@@ -186,7 +189,8 @@ export type QuestionOutcome =
     | { kind: "saving"; answer: string }
     | { kind: "saved"; answer: string }
     | { kind: "already"; answer: string; where: string | null }
-    | { kind: "failed" };
+    /** `refusal`: the content filter did not take the typed answer (MIP-3694). */
+    | { kind: "failed"; refusal?: TextRefusal };
 
 /** Who answered, and where, when somebody else got there first. */
 export type AnsweredElsewhere = {
@@ -199,7 +203,7 @@ export type AnswerResult =
     | { kind: "saved"; answer: string }
     | { kind: "already"; elsewhere: AnsweredElsewhere }
     | { kind: "gone" }
-    | { kind: "failed" };
+    | { kind: "failed"; refusal?: TextRefusal };
 
 type AnswerBody = { choice: string } | { answerText: string };
 
@@ -244,6 +248,15 @@ export const answerAgentQuestion = async (
                 };
             }
             if (status === 404) return { kind: "gone" };
+            // The API writes the answer as a task comment, and a comment the content filter did
+            // not take comes back without its reason: ask for it (MIP-3694).
+            const refusal =
+                status === 422
+                    ? refusalFrom(error.response?.data)
+                    : status === 400 && isSafetyOn()
+                      ? await checkText(accessToken, teamId, text)
+                      : null;
+            if (refusal) return { kind: "failed", refusal };
         }
         return { kind: "failed" };
     }
@@ -260,5 +273,5 @@ export const outcomeOf = (result: AnswerResult, given: string): QuestionOutcome 
             where: result.elsewhere.where,
         };
     }
-    return result.kind === "gone" ? null : { kind: "failed" };
+    return result.kind === "gone" ? null : result;
 };

@@ -9994,6 +9994,15 @@ export const ar: DeepPartial<FullMessages> = {
                 item_deleted: "تم الحذف",
             },
         },
+        filterLine: {
+            sent: "لم يُرسَل: {reason}",
+            saved: "لم يُحفَظ: {reason}",
+            added: "لم تُضَف: {reason}",
+            link: "رابط احتيالي معروف",
+            file: "ملف خطير",
+            word: "كلمة غير مسموح بها",
+            quoted: "«{found}»",
+        },
         fold: {
             messageOne: "رسالة واحدة من {name}",
             messageMany: "رسائل من {name}: {count}",
