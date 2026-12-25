@@ -1,5 +1,6 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useAskWhen } from "../../features/webPart/askWhen";
 import {
     createTeamEmoji,
     deleteTeamEmoji,
@@ -82,9 +83,11 @@ export const useTeamEmoji = (myself: UserProps, accessToken: string | null): Tea
         setLoading(false);
     }, [teamId, sessionKey, getToken]);
 
+    // In a screen of the phone app, once it is drawn (MIP-3743).
+    const wanted = useAskWhen("emoji");
     useEffect(() => {
-        void refresh();
-    }, [refresh]);
+        if (wanted) void refresh();
+    }, [refresh, wanted]);
 
     const create = useCallback(
         async (name: string, file: File) => {

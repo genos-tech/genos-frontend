@@ -2,7 +2,8 @@ import { Suspense, useEffect, useState, type ComponentProps } from "react";
 import { useTheme } from "@mui/joy/styles";
 
 import { DialogLoadFailed } from "../../components/ui/modal/DialogLoadFailed";
-import { lazyScreen } from "../../utils/preloadableLazy";
+import { inWebPart } from "../../features/webPart/webPart";
+import { lazyScreen, screenWhenLoaded } from "../../utils/preloadableLazy";
 import { ModalLoadingFallback } from "../ui/modal/ModalLoadingFallback";
 import type { SettingsModal as SettingsModalComponent } from "./SettingsModal";
 
@@ -11,10 +12,13 @@ import type { SettingsModal as SettingsModalComponent } from "./SettingsModal";
 // sheet and the Spotlight settings, so every page load downloaded and ran all of it, open or not
 // (MIP-2716: a large part of what grew the critical path back over its 760 kB budget). It is fetched
 // when it is first opened and then stays mounted, as it did when it was always mounted.
+const loadSettingsModal = () => import("./SettingsModal").then((m) => m.SettingsModal);
 const SettingsModalImpl = lazyScreen(
-    () => import("./SettingsModal").then((m) => ({ default: m.SettingsModal })),
+    () => loadSettingsModal().then((component) => ({ default: component })),
     DialogLoadFailed
 );
+// The phone app opens a page that IS the settings: a fallback there holds them back (MIP-3743).
+const SettingsPage = screenWhenLoaded(loadSettingsModal, DialogLoadFailed);
 
 export type SettingsModalProps = ComponentProps<typeof SettingsModalComponent>;
 
@@ -26,6 +30,7 @@ export const LazySettingsModal = (props: SettingsModalProps) => {
         if (props.open) setEverOpened(true);
     }, [props.open]);
     if (!everOpened && !props.open) return null;
+    if (inWebPart()) return <SettingsPage {...props} />;
     return (
         <Suspense
             fallback={

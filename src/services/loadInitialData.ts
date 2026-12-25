@@ -72,6 +72,12 @@ export const loadInitialData = (
     // whatever is cached (empty on a cold start). The network refresh is
     // driven separately by `App` so it isn't on the first-paint path.
     useEffect(() => {
+        // No screen of the phone app shows the inbox or activity, and reading either cache
+        // starts a worker (MIP-3743).
+        if (inWebPart()) {
+            setIsInboxLoaded(true);
+            return;
+        }
         if (!isReady(accessToken, myself)) return;
         let cancelled = false;
         inboxChannel
@@ -89,6 +95,10 @@ export const loadInitialData = (
     }, [myself, accessToken]);
 
     useEffect(() => {
+        if (inWebPart()) {
+            setIsActivityHistoryLoaded(true);
+            return;
+        }
         if (!isReady(accessToken, myself)) return;
         let cancelled = false;
         activityChannel
@@ -268,12 +278,7 @@ export const loadInitialData = (
             isProjectTasksLoaded;
         if (!cacheReady) return;
         const warm = isTeamHydrated(myself.teamId);
-        // A screen of the phone app is always "cold" (it keeps nothing). A note, settings or a
-        // description needs none of the refresh to be drawn, so it is shown at once (MIP-3743).
-        // A board, project or dashboard still waits: drawn early, they show a project picker or
-        // an empty list first.
-        const atOnce = inWebPart() && shownAtOnce(webPartView());
-        if (warm || firstRefreshDone || atOnce) {
+        if (warm || firstRefreshDone) {
             setIsLoading(false);
             // A cold boot whose first refresh FAILED fetched nothing: marking the
             // team hydrated would make the next boot "warm" (an instant, empty
@@ -293,6 +298,18 @@ export const loadInitialData = (
         myself.teamId,
         latestRef,
     ]);
+
+    // A screen of the phone app is always "cold" (it keeps nothing). A note, settings or a
+    // description needs neither a cache nor the refresh to be drawn, so it is shown as soon as
+    // the team is known (MIP-3743). A board, project or dashboard still waits above: drawn
+    // early, they show a project picker or an empty list first.
+    useEffect(() => {
+        if (!myself.teamId || !inWebPart() || !shownAtOnce(webPartView())) return;
+        // After App has entered the team: entering shows the loading screen again, in the
+        // same pass as this effect.
+        const t = window.setTimeout(() => latestRef.current.setIsLoading(false), 0);
+        return () => window.clearTimeout(t);
+    }, [myself.teamId, latestRef]);
 
     // Safety cap: never hold the spinner longer than the ceiling. Does NOT
     // mark the team hydrated (the cache may not have refreshed), so a boot that

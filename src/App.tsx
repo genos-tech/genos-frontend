@@ -94,7 +94,9 @@ import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFro
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { useAskWhen } from "./features/webPart/askWhen";
 import { sayReady } from "./features/webPart/firstShow";
+import { sectionScreen } from "./features/webPart/sectionScreen";
 import { SettingsScreen } from "./features/webPart/SettingsScreen";
 import { inWebPart, webPartView } from "./features/webPart/webPart";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
@@ -187,12 +189,12 @@ const InboxHome = lazyScreen(
     () => import("./features/inbox/inboxHome").then((m) => ({ default: m.InboxHome })),
     ScreenLoadFailed
 );
-const NoteHome = lazyScreen(
-    () => import("./features/notes/NoteHome").then((m) => ({ default: m.NoteHome })),
+const NoteHome = sectionScreen(
+    () => import("./features/notes/NoteHome").then((m) => m.NoteHome),
     ScreenLoadFailed
 );
-const TaskHome = lazyScreen(
-    () => import("./features/tasks/taskHome").then((m) => ({ default: m.TaskHome })),
+const TaskHome = sectionScreen(
+    () => import("./features/tasks/taskHome").then((m) => m.TaskHome),
     ScreenLoadFailed
 );
 const IntegrationsHome = lazyScreen(
@@ -274,9 +276,10 @@ const AppBody = () => {
     // render a stale/blank self-avatar from localStorage. See the hook for why.
     useReconcileMyselfAvatar(myself, setMyself, useTEM.teamMemberProfiles);
 
-    // WebSocket management
+    // WebSocket management. In a screen of the phone app, once it is drawn (MIP-3743).
+    const live = useAskWhen("live");
     const { socketInstance, showDisconnected: showWsDisconnected } = useWebSocket(
-        accessToken,
+        live ? accessToken : null,
         myself,
         useTEM.currentTeamId
     );

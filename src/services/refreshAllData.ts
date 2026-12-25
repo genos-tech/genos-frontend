@@ -75,7 +75,9 @@ export const refreshAllData = async ({
     // when the user returns to this one. `refreshChannels` is best-effort
     // and swallows its own errors, so it doesn't need the `withTimeout`
     // wrapper the worker-channel calls use.
-    const channelsRefreshed = channelService.refreshChannels();
+    // A screen of the phone app lists them once it is drawn (`useServiceInitialization`), and
+    // its start does not wait for them (MIP-3743).
+    const channelsRefreshed = inWebPart() ? Promise.resolve() : channelService.refreshChannels();
     // Stamp the inbox sync clock so the focus resync does not repeat this one.
     markInboxSyncing();
     // `scopes[i]` names what `tasks[i]` loads, for `syncStatus` (MIP-1298); the

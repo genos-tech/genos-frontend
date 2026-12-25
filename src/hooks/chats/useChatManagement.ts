@@ -22,6 +22,7 @@ import {
     resolveV3ThreadRootUuid,
 } from "../../features/chat/utils/channelIdResolvers";
 import { threadTaskMessage } from "../../features/chat/utils/threadTask";
+import { inWebPart } from "../../features/webPart/webPart";
 import { channelService } from "../../services/channel/channelService";
 import { UserProps } from "../../types/admin";
 import {
@@ -250,6 +251,8 @@ export const useChatManagement = (
     };
 
     const funcSetActivityMessages = async () => {
+        // No screen of the phone app shows activity, and reading it starts a worker (MIP-3743).
+        if (inWebPart()) return;
         const activityMessages: ActivityMessageProps[] = await popActivityMessages(myself);
         if (activityMessages) {
             setActivityMessages(activityMessages);

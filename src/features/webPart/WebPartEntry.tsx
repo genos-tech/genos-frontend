@@ -6,18 +6,24 @@ import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { Spinner } from "../../components/ui/feedback/Skeleton";
 import { I18nProvider, useTranslation } from "../../i18n";
 import { authApi } from "../../services/api";
+import { handOverToken } from "../../services/refreshSession";
 import { ColorThemeProvider } from "../../theme/ColorThemeProvider";
 import type { Team } from "../../types/admin";
 import { loadMyTeams, membershipTeams } from "../admin/services/loadMyTeams";
 import { rememberMyself, type MeResponse } from "../admin/services/rememberMyself";
+import { askContentFirst, askProjectRowsFirst } from "./askContentFirst";
 import { enterWebPart, tellApp, tokenFromApp } from "./webPart";
-import { readWebPartAddress } from "./webPartAddress";
+import { readWebPartAddress, type WebPartAddress } from "./webPartAddress";
 
 /** Signs the page in as the person of the app. Throws when it cannot now. */
-const signIn = async (wantedTeam: string | null): Promise<void> => {
+const signIn = async (target: WebPartAddress): Promise<void> => {
+    const wantedTeam = target.team;
     const token = await tokenFromApp();
     const api = token ? authApi(token) : null;
-    if (!api) throw new Error("The app has no access token now");
+    if (!token || !api) throw new Error("The app has no access token now");
+    // The workspace starts with the same token, and what the screen draws is asked for now.
+    handOverToken(token);
+    if (wantedTeam) askContentFirst(target, wantedTeam, token);
     const me = (await api.get<MeResponse>("/user/me/")).data;
     const all = ((await loadMyTeams(token, me.id)) ?? []) as Team[];
     const own = membershipTeams(all);
@@ -28,6 +34,7 @@ const signIn = async (wantedTeam: string | null): Promise<void> => {
     rememberMyself(me);
     localStorage.setItem("teamId", team.teamId);
     localStorage.setItem("teamName", team.teamName);
+    askProjectRowsFirst(target, team.teamId, me.id, token);
 };
 
 /** The workspace starts on the last project opened: here that is the one in the address. */
@@ -48,10 +55,11 @@ const Entry = () => {
             const target = readWebPartAddress(pathname, search, hash);
             try {
                 if (!target) throw new Error("Not a page for the app");
-                await signIn(target.team);
+                // Before the sign-in: the project's rows are loaded as the address says.
+                openProjectFirst(target.address);
+                await signIn(target);
                 if (!isCurrent()) return;
                 enterWebPart(target.view);
-                openProjectFirst(target.address);
                 navigate(target.address, { replace: true });
             } catch (error) {
                 console.error("[webPart] could not open:", error);

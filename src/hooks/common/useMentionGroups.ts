@@ -1,5 +1,6 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useAskWhen } from "../../features/webPart/askWhen";
 import {
     addMentionGroupMembers,
     createMentionGroup,
@@ -73,9 +74,11 @@ export const useMentionGroups = (
         setLoading(false);
     }, [teamId, sessionKey, getToken]);
 
+    // In a screen of the phone app, at the first tap or key (MIP-3743).
+    const wanted = useAskWhen("mentionGroups");
     useEffect(() => {
-        void refresh();
-    }, [refresh]);
+        if (wanted) void refresh();
+    }, [refresh, wanted]);
 
     const createGroup = useCallback(
         async (name: string, description?: string) => {
