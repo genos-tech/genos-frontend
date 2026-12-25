@@ -10034,6 +10034,18 @@ export const ar: DeepPartial<FullMessages> = {
             cropped: "صورة مقصوصة تتعذّر معالجتها (احفظها أولًا بصيغة JPEG)",
             quoted: "«{found}»",
         },
+        words: {
+            title: "الكلمات المسموح بها",
+            hint: "يمرّر مرشّح الكلمات هذه الكلمات في هذا الفريق.",
+            input: "كلمة أو عبارة",
+            add: "سماح",
+            remove: "إزالة {word}",
+            none: "لا توجد كلمات مسموح بها بعد.",
+            loadFailed: "تعذّر تحميل الكلمات المسموح بها.",
+            addFailed: "لم تُضف الكلمة. حاول مرة أخرى.",
+            removeFailed: "لا تزال «{word}» مسموحًا بها. حاول مرة أخرى.",
+            full: "القائمة ممتلئة. أزل كلمة أولًا.",
+        },
         fold: {
             messageOne: "رسالة واحدة من {name}",
             messageMany: "رسائل من {name}: {count}",

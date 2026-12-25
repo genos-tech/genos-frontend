@@ -8,7 +8,7 @@ import { ErrorState } from "./ErrorState";
 const LoadFailed = ({ size }: { size: "md" | "sm" }) => {
     const { t } = useTranslation();
     // The phone app covers the page until it has something to show, and this is it (MIP-3500).
-    useEffect(() => tellApp({ type: "ready" }), []);
+    useEffect(() => tellApp({ type: "ready", failed: true }), []);
     return (
         <ErrorState
             data-error="screen-load"

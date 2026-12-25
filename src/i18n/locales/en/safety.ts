@@ -108,6 +108,18 @@ export const safety = {
         cropped: "a cropped photo that can't be processed (save it as a JPEG first)",
         quoted: "“{found}”",
     },
+    words: {
+        title: "Allowed words",
+        hint: "The word filter lets these through in this team.",
+        input: "Word or phrase",
+        add: "Allow",
+        remove: "Remove {word}",
+        none: "No allowed words yet.",
+        loadFailed: "The allowed words didn't load.",
+        addFailed: "The word was not added. Try again.",
+        removeFailed: "“{word}” is still allowed. Try again.",
+        full: "The list is full. Remove a word first.",
+    },
     fold: {
         messageOne: "1 message from {name}",
         messageMany: "{count} messages from {name}",

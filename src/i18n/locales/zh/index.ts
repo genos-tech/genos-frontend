@@ -9753,6 +9753,18 @@ export const zh: DeepPartial<FullMessages> = {
             cropped: "无法处理的裁剪照片（请先另存为 JPEG）",
             quoted: "“{found}”",
         },
+        words: {
+            title: "允许的词语",
+            hint: "在此团队中，词语过滤器会放行这些词语。",
+            input: "词语或短语",
+            add: "允许",
+            remove: "移除 {word}",
+            none: "还没有允许的词语。",
+            loadFailed: "无法加载允许的词语。",
+            addFailed: "未能添加该词语，请重试。",
+            removeFailed: "“{word}”仍处于允许状态，请重试。",
+            full: "列表已满，请先移除一个词语。",
+        },
         fold: {
             messageOne: "{name} 的 1 条消息",
             messageMany: "{name} 的 {count} 条消息",
