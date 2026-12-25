@@ -119,7 +119,7 @@ const JA_ROWS: Row[] = [
     },
     {
         label: "動作環境",
-        body: "最新版の Google Chrome / Microsoft Edge / Firefox / Safari（Safari と iOS は 16.4 以上）",
+        body: "最新版の Google Chrome / Microsoft Edge / Firefox / Safari",
     },
 ];
 
